@@ -1,0 +1,53 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RSipe.DAL;
+
+namespace RSipe.App.Tests.Support;
+
+/// <summary>
+/// Runs the real app in memory, on its own temporary SQLite file, and deletes that file afterwards.
+/// </summary>
+public sealed class AppFactory : WebApplicationFactory<Program>
+{
+    private static readonly string[] DatabaseFileSuffixes = ["", "-journal", "-shm", "-wal"];
+
+    public AppFactory()
+    {
+        DatabasePath = Path.Combine(Path.GetTempPath(), $"rsipe-test-{Guid.NewGuid():N}.db");
+        // No pooling, so no open connection keeps the file locked when the test deletes it.
+        ConnectionString = $"Data Source={DatabasePath};Pooling=False";
+    }
+
+    public string DatabasePath { get; }
+
+    public string ConnectionString { get; init; }
+
+    public string EnvironmentName { get; init; } = "Testing";
+
+    public async Task MigrateDatabaseAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
+        await database.Database.MigrateAsync(cancellationToken);
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+
+        foreach (var suffix in DatabaseFileSuffixes)
+        {
+            File.Delete(DatabasePath + suffix);
+        }
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.UseEnvironment(EnvironmentName);
+        builder.UseSetting("ConnectionStrings:RSipe", ConnectionString);
+    }
+}
