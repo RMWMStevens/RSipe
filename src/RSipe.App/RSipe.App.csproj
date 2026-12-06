@@ -7,8 +7,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" />
-    <!-- Only for the dotnet ef tools and the migration bundle; it stays out of the publish output. -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" Publish="false" />
+    <!-- Only for the dotnet ef tools and the migration bundle. It is a development dependency, so publish leaves it out. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
