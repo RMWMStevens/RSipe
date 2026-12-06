@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Over deze versie</value>
+  </data>
+  <data name="AppVersion" xml:space="preserve">
+    <value>App-versie</value>
+  </data>
+  <data name="ApiVersion" xml:space="preserve">
+    <value>API-versie</value>
+  </data>
+  <data name="StartTime" xml:space="preserve">
+    <value>Starttijd</value>
+  </data>
+  <data name="FromCache" xml:space="preserve">
+    <value>uit de cache</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>onbekend</value>
+  </data>
+  <data name="StartTimesLink" xml:space="preserve">
+    <value>Starttijden</value>
+  </data>
+  <data name="StartTimesTitle" xml:space="preserve">
+    <value>Laatste 5 starttijden</value>
+  </data>
+  <data name="NoStartTimes" xml:space="preserve">
+    <value>Nog geen starttijden.</value>
+  </data>
+  <data name="Median" xml:space="preserve">
+    <value>Mediaan</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Deze pagina bestaat niet.</value>
+  </data>
+  <data name="UpdateBanner" xml:space="preserve">
+    <value>Nieuwe versie, tik om bij te werken</value>
+  </data>
+</root>

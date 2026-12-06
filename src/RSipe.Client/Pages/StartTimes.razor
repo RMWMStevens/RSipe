@@ -1,0 +1,29 @@
+@page "/start-times"
+@using RSipe.Lib.Statistics
+@inject StartTimeStore Store
+@inject IStringLocalizer<Strings> Text
+
+<h1>@Text["StartTimesTitle"]</h1>
+
+@if (_startTimes.Count == 0)
+{
+    <p>@Text["NoStartTimes"]</p>
+}
+else
+{
+    <ol id="start-times" class="start-times">
+        @foreach (var milliseconds in _startTimes)
+        {
+            <li>@($"{milliseconds:0} ms")</li>
+        }
+    </ol>
+    <p>@Text["Median"]: <strong id="median">@($"{Median.Of(_startTimes):0} ms")</strong></p>
+}
+
+<p><a href="">@Text["Back"]</a></p>
+
+@code {
+    private IReadOnlyList<double> _startTimes = [];
+
+    protected override void OnInitialized() => _startTimes = Store.Load();
+}
