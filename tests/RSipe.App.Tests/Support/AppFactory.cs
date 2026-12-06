@@ -49,5 +49,8 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
         builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("ConnectionStrings:RSipe", ConnectionString);
+        // Outside Development the host only sees its own wwwroot. This adds the client's files
+        // from its build output, as a publish puts them under wwwroot/app.
+        builder.UseStaticWebAssets();
     }
 }

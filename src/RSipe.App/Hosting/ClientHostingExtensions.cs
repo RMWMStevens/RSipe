@@ -7,6 +7,9 @@ public static class ClientHostingExtensions
     /// <summary>The path the Blazor client is served under.</summary>
     public const string BasePath = "/app";
 
+    private const string FallbackPattern = "app/{*path:nonfile}";
+    private const string IndexFile = "app/index.html";
+
     /// <summary>
     /// Answers every path under <c>/app</c> that is not a file with the client's index.html, so a
     /// deep link such as <c>/app/start-times</c> reloads. A missing file, such as a wrong name
@@ -16,7 +19,7 @@ public static class ClientHostingExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
 
-        app.MapFallbackToFile($"{BasePath.TrimStart('/')}/{{*path:nonfile}}", $"{BasePath.TrimStart('/')}/index.html", new StaticFileOptions
+        app.MapFallbackToFile(FallbackPattern, IndexFile, new StaticFileOptions
         {
             // Same as MapStaticAssets sends for index.html: the browser checks for a new version each time.
             OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = CacheControlHeaderValue.NoCacheString,
