@@ -1,10 +1,7 @@
 @page "/"
-@using System.Text.Json
-@using RSipe.Lib
-@using RSipe.Lib.Health
+@implements IDisposable
 @using RSipe.Lib.Versioning
-@inject HttpClient Http
-@inject BrowserStorage Storage
+@inject ApiStatus Api
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 
@@ -16,8 +13,8 @@
 
     <dt>@Text["ApiVersion"]</dt>
     <dd id="api-version">
-        @(_health?.Version ?? Text["Unknown"])
-        @if (_health is not null && _fromCache)
+        @(Api.Health?.Version ?? Text["Unknown"])
+        @if (Api.Health is not null && !Api.HealthIsFresh)
         {
             <span class="note">(@Text["FromCache"])</span>
         }
@@ -30,30 +27,12 @@
 <p><a href="start-times">@Text["StartTimesLink"]</a></p>
 
 @code {
-    private const string HealthStorageKey = "rsipe.health";
-
     private static readonly string ClientVersion = AppVersion.Of(typeof(Home).Assembly);
 
-    private HealthResponse? _health;
-    private bool _fromCache;
+    // The layout has started ApiStatus already, so the first render shows the answer cached on the device.
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
 
-    // Synchronous on purpose: the first render shows the answer cached on the device.
-    protected override void OnInitialized()
-    {
-        _health = ReadCachedHealth();
-        _fromCache = _health is not null;
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-        var fresh = await FetchHealthAsync();
-        if (fresh is null)
-            return;
-
-        _health = fresh;
-        _fromCache = false;
-        Storage.Set(HealthStorageKey, JsonSerializer.Serialize(fresh, RSipeJsonContext.Default.HealthResponse));
-    }
+    public void Dispose() => Api.Changed -= OnApiChanged;
 
     protected override void OnAfterRender(bool firstRender)
     {
@@ -63,35 +42,5 @@
         }
     }
 
-    private HealthResponse? ReadCachedHealth()
-    {
-        var json = Storage.Get(HealthStorageKey);
-        if (json is null)
-            return null;
-
-        try
-        {
-            return JsonSerializer.Deserialize(json, RSipeJsonContext.Default.HealthResponse);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
-    private async Task<HealthResponse?> FetchHealthAsync()
-    {
-        try
-        {
-            using var response = await Http.GetAsync(HealthResponse.Path);
-            if (!response.IsSuccessStatusCode)
-                return null;
-
-            return await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.HealthResponse);
-        }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or TaskCanceledException)
-        {
-            return null;
-        }
-    }
+    private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
 }

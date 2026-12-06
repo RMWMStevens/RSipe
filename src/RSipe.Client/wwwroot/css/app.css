@@ -68,6 +68,11 @@ a {
     cursor: pointer;
 }
 
+.banner-retry {
+    color: #1f2933;
+    background: #fff4cc;
+}
+
 #blazor-error-ui {
     display: none;
     position: fixed;

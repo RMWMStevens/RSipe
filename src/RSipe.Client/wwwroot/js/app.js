@@ -77,6 +77,17 @@
             },
         },
 
+        visibility: {
+            // Called by .NET once: the app checks the API again each time it comes back to the foreground.
+            subscribe(listener) {
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        listener.invokeMethodAsync('OnVisibleAsync');
+                    }
+                });
+            },
+        },
+
         update: {
             // Called by .NET once the banner is on screen; a worker that waits already is announced at once.
             subscribe(listener) {

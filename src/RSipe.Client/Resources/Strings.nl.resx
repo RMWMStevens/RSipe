@@ -51,4 +51,7 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>Nieuwe versie, tik om bij te werken</value>
   </data>
+  <data name="RetryBanner" xml:space="preserve">
+    <value>Kan RSipe niet bereiken, opnieuw proberen…</value>
+  </data>
 </root>
