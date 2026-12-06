@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- The server runs Linux, so the lock file covers linux-x64 and CI can publish with locked restore. -->
+  <PropertyGroup>
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" />
+    <!-- Only for the dotnet ef tools and the migration bundle; it stays out of the publish output. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" Publish="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RSipe.DAL\RSipe.DAL.csproj" />
+    <ProjectReference Include="..\RSipe.Lib\RSipe.Lib.csproj" />
+  </ItemGroup>
+
+</Project>
