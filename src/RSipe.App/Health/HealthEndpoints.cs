@@ -32,6 +32,15 @@ public static class HealthEndpoints
         CancellationToken cancellationToken)
     {
         var logger = loggerFactory.CreateLogger(LogCategory);
+
+        // Without this check a missing file or folder counts as "every migration pending":
+        // EF Core treats a database that does not exist as one without a migration history.
+        if (!await database.Database.CanConnectAsync(cancellationToken))
+        {
+            logger.LogWarning("Health check failed: the database file cannot be opened");
+            return Respond(HealthStatus.Unavailable);
+        }
+
         try
         {
             var pendingMigrations = (await database.Database.GetPendingMigrationsAsync(cancellationToken)).Count();
@@ -42,7 +51,7 @@ public static class HealthEndpoints
         }
         catch (DbException exception)
         {
-            logger.LogWarning(exception, "Health check failed: the database cannot be opened");
+            logger.LogWarning(exception, "Health check failed: the file is not a readable SQLite database");
         }
 
         return Respond(HealthStatus.Unavailable);

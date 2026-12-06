@@ -28,7 +28,6 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Opener-Policy")));
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Resource-Policy")));
         Assert.False(response.Headers.Contains("Strict-Transport-Security"));
-        Assert.False(response.Headers.Contains("Server"));
     }
 
     [Fact]

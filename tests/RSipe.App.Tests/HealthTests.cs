@@ -42,6 +42,19 @@ public sealed class HealthTests
     }
 
     [Fact]
+    public async Task Health_FileIsNotDatabase_Returns503()
+    {
+        await using var factory = new AppFactory();
+        await File.WriteAllTextAsync(factory.DatabasePath, "not a database", Token);
+
+        var response = await factory.CreateClient().GetAsync(new Uri(HealthEndpoints.Path, UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        Assert.Equal("unavailable", body.GetProperty("status").GetString());
+    }
+
+    [Fact]
     public async Task Health_MigrationPending_Returns503()
     {
         await using var factory = new AppFactory();

@@ -15,8 +15,7 @@ public static class AppVersion
         ArgumentNullException.ThrowIfNull(assembly);
 
         var informationalVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? assembly.GetName().Version?.ToString()
-            ?? string.Empty;
+            ?? throw new InvalidOperationException($"{assembly.GetName().Name} has no AssemblyInformationalVersionAttribute.");
         return Shorten(informationalVersion);
     }
 

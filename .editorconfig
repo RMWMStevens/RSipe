@@ -25,7 +25,8 @@ dotnet_separate_import_directive_groups = false
 csharp_using_directive_placement = outside_namespace:warning
 
 # Braces: required when a body spans more than one line (IDE0011).
-# The single-exit guard clause exception in standards.md is checked in review.
+# A single return, break, continue or throw under a one-line condition may go without braces;
+# IDE0011 cannot tell that case apart, so review checks it.
 csharp_prefer_braces = when_multiline:warning
 
 # Language style
