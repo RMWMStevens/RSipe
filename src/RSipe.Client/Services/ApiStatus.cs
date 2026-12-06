@@ -1,6 +1,6 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using RSipe.Lib;
 using RSipe.Lib.Health;
@@ -17,10 +17,10 @@ namespace RSipe.Client.Services;
 /// When the app is down, Apache answers with an HTML page and 503, or Cloudflare with its own 502
 /// page, so only a 200 counts as reachable.
 /// </remarks>
-public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js) : IDisposable
+public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, ILogger<ApiStatus> logger) : IDisposable
 {
-    public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
-    public static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
 
     private const string HealthPath = "/api/v1/health";
     private const string HealthStorageKey = "rsipe.health";
@@ -73,7 +73,7 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
         {
             while (true)
             {
-                var fresh = await FetchHealthAsync();
+                var fresh = await TryFetchHealthAsync();
                 if (fresh is not null)
                 {
                     Health = fresh;
@@ -99,7 +99,10 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
         }
     }
 
-    private async Task<HealthResponse?> FetchHealthAsync()
+    // Returns null when the API did not give a usable answer. The checks run in the background, so
+    // an unexpected error is logged (to the browser console) and counts as a failed attempt,
+    // instead of ending the retry loop unseen.
+    private async Task<HealthResponse?> TryFetchHealthAsync()
     {
         using var timeout = new CancellationTokenSource(RequestTimeout);
         try
@@ -108,10 +111,17 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
             if (response.StatusCode != HttpStatusCode.OK)
                 return null;
 
-            return await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.HealthResponse, timeout.Token);
+            // Read as a stream, so a 200 with any other body ends in a JsonException, whatever its charset.
+            await using var body = await response.Content.ReadAsStreamAsync(timeout.Token);
+            return await JsonSerializer.DeserializeAsync(body, RSipeJsonContext.Default.HealthResponse, timeout.Token);
         }
         catch (Exception exception) when (exception is HttpRequestException or JsonException or OperationCanceledException)
         {
+            return null;
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Health check of the API failed unexpectedly");
             return null;
         }
     }
