@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RSipe.App/RSipe.App.csproj" />
+    <Project Path="src/RSipe.DAL/RSipe.DAL.csproj" />
+    <Project Path="src/RSipe.Lib/RSipe.Lib.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RSipe.App.Tests/RSipe.App.Tests.csproj" />
+    <Project Path="tests/RSipe.Lib.Tests/RSipe.Lib.Tests.csproj" />
+  </Folder>
+</Solution>
