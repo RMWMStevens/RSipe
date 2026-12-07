@@ -99,8 +99,8 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  # Checks the server files in deploy/: the deploy script against fake releases, and the Apache
-  # directives in a local Apache. Has no access to any secret.
+  # Runs shellcheck on every shell script, and tests the server files in deploy/: the deploy script
+  # against fake releases, and the Apache directives in a local Apache. Has no access to any secret.
   deploy-files:
     name: deploy-files
     runs-on: ubuntu-latest
@@ -128,9 +128,6 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency:
-      group: production
-      cancel-in-progress: false
     steps:
       - name: Download release
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
