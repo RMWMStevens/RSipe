@@ -12,7 +12,7 @@ updates:
         patterns:
           - "Microsoft.*"
           - "System.*"
-          # Only matters if Dependabot updates .config/dotnet-tools.json; then it moves with EF Core.
+          # dotnet-ef in .config/dotnet-tools.json moves with EF Core.
           - "dotnet-ef"
       tests:
         patterns:
