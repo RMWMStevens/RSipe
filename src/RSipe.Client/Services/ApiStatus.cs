@@ -144,7 +144,8 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
         }
     }
 
-    // The API stores its version only after a 200, so a cached version stands for an answer that was ok.
+    // CheckAsync stores the version only after a 200 with the health JSON, so a cached version stands
+    // for an answer that was ok.
     private HealthResponse? ReadCachedHealth() =>
         storage.Get(VersionStorageKey) is { Length: > 0 } version ? new HealthResponse(HealthStatus.Ok, version) : null;
 }
