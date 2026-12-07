@@ -10,8 +10,6 @@ namespace RSipe.App.Health;
 
 public static class HealthEndpoints
 {
-    public const string Path = "/api/v1/health";
-
     private const string LogCategory = "RSipe.App.Health";
 
     private static readonly string Version = AppVersion.Of(typeof(HealthEndpoints).Assembly);
@@ -22,7 +20,7 @@ public static class HealthEndpoints
     /// </summary>
     public static IEndpointRouteBuilder MapHealthEndpoint(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet(Path, GetHealthAsync);
+        endpoints.MapGet(HealthResponse.Path, GetHealthAsync);
         return endpoints;
     }
 

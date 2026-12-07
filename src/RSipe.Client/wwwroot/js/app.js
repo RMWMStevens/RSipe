@@ -1,0 +1,105 @@
+// Browser features .NET can't reach by itself: the service worker and localStorage. Loaded before
+// Blazor, so the worker registers while .NET starts.
+(() => {
+    'use strict';
+
+    const scope = '/app/';
+    let waitingWorker = null;
+    let updateListener = null;
+    let updateRequested = false;
+
+    // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
+    document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+
+    function announceUpdate(worker) {
+        waitingWorker = worker;
+        if (updateListener) {
+            updateListener.invokeMethodAsync('OnUpdateReady');
+        }
+    }
+
+    function watchForUpdates(registration) {
+        // A waiting worker while another one controls the page is a new version.
+        if (registration.waiting && navigator.serviceWorker.controller) {
+            announceUpdate(registration.waiting);
+        }
+
+        registration.addEventListener('updatefound', () => {
+            const installing = registration.installing;
+            if (!installing) {
+                return;
+            }
+            installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                    announceUpdate(installing);
+                }
+            });
+        });
+
+        // An app left open on a phone only checks for a new worker on navigation, so check
+        // again each time it comes back to the foreground.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                registration.update().catch(error => console.warn('RSipe could not check for a new version.', error));
+            }
+        });
+    }
+
+    if ('serviceWorker' in navigator) {
+        // Reload once the new worker has taken over, but only after a tap on the banner.
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (updateRequested) {
+                updateRequested = false;
+                window.location.reload();
+            }
+        });
+
+        navigator.serviceWorker.register('service-worker.js', { scope, updateViaCache: 'none' })
+            .then(watchForUpdates)
+            .catch(error => console.warn('RSipe runs without offline use: the service worker did not register.', error));
+    }
+
+    window.rsipe = {
+        storage: {
+            // Private mode or full: the app runs without its cache.
+            get(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (error) {
+                    console.warn('RSipe could not read localStorage.', key, error);
+                    return null;
+                }
+            },
+            set(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                } catch (error) {
+                    console.warn('RSipe could not write localStorage.', key, error);
+                }
+            },
+        },
+
+        update: {
+            // Called by .NET once the banner is on screen; a worker that waits already is announced at once.
+            subscribe(listener) {
+                updateListener = listener;
+                if (waitingWorker) {
+                    listener.invokeMethodAsync('OnUpdateReady');
+                }
+            },
+            apply() {
+                if (!waitingWorker) {
+                    return;
+                }
+                // A tap in another window of the app activated this worker already, so no
+                // controllerchange will follow here.
+                if (waitingWorker.state !== 'installed') {
+                    window.location.reload();
+                    return;
+                }
+                updateRequested = true;
+                waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+            },
+        },
+    };
+})();

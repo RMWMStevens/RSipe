@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/RSipe.App/RSipe.App.csproj" />
+    <Project Path="src/RSipe.Client/RSipe.Client.csproj" />
     <Project Path="src/RSipe.DAL/RSipe.DAL.csproj" />
     <Project Path="src/RSipe.Lib/RSipe.Lib.csproj" />
   </Folder>

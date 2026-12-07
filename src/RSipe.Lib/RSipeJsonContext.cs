@@ -10,4 +10,5 @@ namespace RSipe.Lib;
 /// </summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(HealthResponse))]
+[JsonSerializable(typeof(double[]))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;
