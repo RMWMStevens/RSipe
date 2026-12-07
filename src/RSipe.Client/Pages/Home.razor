@@ -30,7 +30,6 @@
 <p><a href="start-times">@Text["StartTimesLink"]</a></p>
 
 @code {
-    private const string HealthPath = "/api/v1/health";
     private const string HealthStorageKey = "rsipe.health";
 
     private static readonly string ClientVersion = AppVersion.Of(typeof(Home).Assembly);
@@ -84,7 +83,7 @@
     {
         try
         {
-            using var response = await Http.GetAsync(HealthPath);
+            using var response = await Http.GetAsync(HealthResponse.Path);
             if (!response.IsSuccessStatusCode)
                 return null;
 
