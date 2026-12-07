@@ -87,8 +87,10 @@ a {
     box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.5);
 }
 
+/* The text colour, not the accent: the accent on this background stays under 4.5:1 contrast. */
 #blazor-error-ui .reload {
     margin-left: 0.5rem;
+    color: inherit;
 }
 
 /*
@@ -103,13 +105,13 @@ a {
     margin: 3rem auto 0;
 }
 
-/* The sleeve runs past the top right corner and fades out there. */
 .start-animation div,
 .start-animation svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    /* Lets the sleeve run past the top right corner, where it fades out. */
     overflow: visible;
 }
 
@@ -160,7 +162,6 @@ a {
 .start-caption {
     margin: 1.5rem 0 0;
     text-align: center;
-    color: #9aa5b1;
 }
 
 .start-caption span {
