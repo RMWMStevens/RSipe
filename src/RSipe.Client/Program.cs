@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using RSipe.Client;
 using RSipe.Client.Services;
 
+// Before RunAsync, which loads the resource files of the current culture.
+AppCulture.Apply();
+
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 
