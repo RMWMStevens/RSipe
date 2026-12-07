@@ -8,7 +8,7 @@ using RSipe.Lib.Health;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Knows whether the API answers, one per app. It asks <c>/api/v1/health</c> at start and each time
+/// Knows whether the API answers, one per app. It asks <see cref="HealthResponse.Path"/> at start and each time
 /// the app comes back to the foreground. A network error, no answer within
 /// <see cref="RequestTimeout"/>, or any status other than 200 marks the API unreachable; it then
 /// asks again every <see cref="RetryInterval"/> until the answer is 200.
@@ -22,7 +22,6 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
 
-    private const string HealthPath = "/api/v1/health";
     private const string HealthStorageKey = "rsipe.health";
 
     private DotNetObjectReference<ApiStatus>? _reference;
@@ -107,7 +106,7 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
         using var timeout = new CancellationTokenSource(RequestTimeout);
         try
         {
-            using var response = await http.GetAsync(HealthPath, timeout.Token);
+            using var response = await http.GetAsync(HealthResponse.Path, timeout.Token);
             if (response.StatusCode != HttpStatusCode.OK)
                 return null;
 
