@@ -1,5 +1,4 @@
-// Browser features .NET can't reach by itself: the service worker, the clock since navigation
-// start, and localStorage. Loaded before Blazor, so the worker registers while .NET starts.
+// Browser features .NET can't reach by itself: the service worker and localStorage. Loaded before Blazor, so the worker registers while .NET starts.
 (() => {
     'use strict';
 
@@ -40,7 +39,7 @@
         // again each time it comes back to the foreground.
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-                registration.update().catch(() => { });
+                registration.update().catch(error => console.warn('RSipe could not check for a new version.', error));
             }
         });
     }
@@ -60,8 +59,6 @@
     }
 
     window.rsipe = {
-        now: () => performance.now(),
-
         storage: {
             get(key) {
                 try {

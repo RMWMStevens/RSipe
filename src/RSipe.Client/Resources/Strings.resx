@@ -34,7 +34,7 @@
     <value>Start times</value>
   </data>
   <data name="StartTimesTitle" xml:space="preserve">
-    <value>Last 5 start times</value>
+    <value>Last {0} start times</value>
   </data>
   <data name="NoStartTimes" xml:space="preserve">
     <value>No start times yet.</value>

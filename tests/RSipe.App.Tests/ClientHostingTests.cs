@@ -60,6 +60,7 @@ public sealed class ClientHostingTests(AppFactory factory) : IClassFixture<AppFa
         Assert.Equal(expected, Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
     }
 
+    // A build writes only .gz copies; the check of the publish covers br.
     [Fact]
     public async Task FrameworkFile_WithAcceptEncoding_ComesBackCompressed()
     {
