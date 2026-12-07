@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Shared by the server and the Blazor client, so it holds no server-only code.
+    The server publish restores this project for linux-x64 too, so its lock file covers it.
+  -->
+  <PropertyGroup>
+    <IsTrimmable>true</IsTrimmable>
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+</Project>

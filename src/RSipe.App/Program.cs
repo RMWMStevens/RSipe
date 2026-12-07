@@ -1,0 +1,49 @@
+using Microsoft.AspNetCore.HttpOverrides;
+using RSipe.App.Health;
+using RSipe.App.Hosting;
+using RSipe.App.Security;
+using RSipe.DAL;
+
+const long MaxRequestBodyBytes = 1024 * 1024;
+const string ConnectionStringName = "RSipe";
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.AddServerHeader = false;
+    kestrel.Limits.MaxRequestBodySize = MaxRequestBodyBytes;
+});
+
+builder.Services.AddSystemd();
+builder.Services.AddProblemDetails();
+
+// Apache runs on the same server, and loopback proxies are trusted by default. Apache and
+// Cloudflare redirect to https, so the app does no redirect of its own.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+
+var connectionString = builder.Configuration.GetConnectionString(ConnectionStringName);
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        $"The setting 'ConnectionStrings:{ConnectionStringName}' is missing. " +
+        $"Set it, for example with the environment variable ConnectionStrings__{ConnectionStringName}.");
+}
+
+builder.Services.AddRSipeDatabase(connectionString);
+
+var app = builder.Build();
+
+app.UseForwardedHeaders();
+app.UseSecurityHeaders();
+app.UseApiErrorHandling();
+
+// Rewrites / to /index.html. Routing runs after it, so the rewritten path finds its static file.
+app.UseDefaultFiles();
+app.UseRouting();
+
+app.MapStaticAssets();
+app.MapHealthEndpoint();
+
+app.Run();
