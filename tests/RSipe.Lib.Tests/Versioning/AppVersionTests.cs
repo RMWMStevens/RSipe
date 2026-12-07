@@ -35,6 +35,6 @@ public sealed class AppVersionTests
     {
         var version = AppVersion.Of(typeof(AppVersion).Assembly);
 
-        Assert.Matches(@"^\d+\.\d+\.\d+(\+[0-9a-f]{7})?$", version);
+        Assert.Matches(@"^\d+\.\d+\.\d+\+[0-9a-f]{7}$", version);
     }
 }
