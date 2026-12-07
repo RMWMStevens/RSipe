@@ -35,6 +35,7 @@ R1 to R11 are the requirements of the walking skeleton, the first deploy. They a
 ## Conventions
 
 - A PR that changes RSipe updates these pages in the same PR, so they always describe `main`.
+- `CLAUDE.md` in the repo root gives Claude Code this rule, with the check to run before a PR.
 - A page starts with what the feature does for the user, in one or two sentences. Then how it works, then the files involved as paths, such as `src/RSipe.Client/Services/ApiStatus.cs`.
 - Diagrams are in Mermaid, which GitHub draws: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, and `block-beta` for wireframes.
 - Plain English, short sentences. Describe the code as it is now, without its history.
