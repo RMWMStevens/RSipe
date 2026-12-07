@@ -42,8 +42,8 @@
             }
         }
 
-        // The menu steps show again. The focus goes to their heading, so it doesn't fall back to
-        // the top of the page with the hidden button.
+        // The menu steps show again, and the focus goes to their heading. Without that, the focus
+        // would fall back to the top of the page when the button hides.
         function showMenuSteps() {
             delete root.dataset.install;
             document.getElementById('menu-steps')?.focus();
