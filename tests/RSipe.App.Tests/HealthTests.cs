@@ -25,7 +25,7 @@ public sealed class HealthTests
     }
 
     [Fact]
-    public async Task Health_DatabaseCannotOpen_Returns503()
+    public async Task Health_DatabaseFileMissing_Returns503()
     {
         var missingFolder = Path.Combine(Path.GetTempPath(), $"rsipe-test-missing-{Guid.NewGuid():N}");
         await using var factory = new AppFactory
