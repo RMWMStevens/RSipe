@@ -12,6 +12,7 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
     [InlineData("/", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
     [InlineData("/index.html", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
     [InlineData("/css/landing.css", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/js/landing.js", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
     [InlineData("/does-not-exist", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
     [InlineData("/apple", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
     [InlineData("/api/v1/health", SecurityHeadersMiddleware.ApiContentSecurityPolicy)]
@@ -31,6 +32,17 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Opener-Policy")));
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Resource-Policy")));
         Assert.False(response.Headers.Contains("Strict-Transport-Security"));
+    }
+
+    // The install page may run its own script, register the app's worker and link the app's
+    // manifest, all from the site. Nothing inline.
+    [Fact]
+    public void PagePolicy_AllowsOnlyFilesFromTheSite()
+    {
+        Assert.Equal(
+            "default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; " +
+            "img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            SecurityHeadersMiddleware.PageContentSecurityPolicy);
     }
 
     [Fact]

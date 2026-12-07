@@ -26,9 +26,9 @@ On the server the app gets plain http from Apache. It counts a request as https 
 |---|---|---|
 | `/api` and below | `default-src 'none'; frame-ancestors 'none'` | JSON only: nothing to load |
 | `/app` and below | `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Microsoft's starting policy for Blazor WebAssembly: the .NET runtime needs `'wasm-unsafe-eval'`, and `connect-src 'self'` lets the app call `/api` |
-| Every other path, such as `/` | `default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Static pages: styles, images and fonts from the site, no script |
+| Every other path, such as `/` | `default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Static pages. The [landing page](landing-page.md) runs `/js/landing.js`, registers the app's service worker and links the app's manifest, all from the site |
 
-The client's `index.html` holds no inline script and no import map (`OverrideHtmlAssetPlaceholders` is `false` in `RSipe.Client.csproj`), so the app policy needs no hash that changes per build.
+The client's `index.html` holds no inline script and no import map (`OverrideHtmlAssetPlaceholders` is `false` in `RSipe.Client.csproj`), so the app policy needs no hash that changes per build. The landing page holds no inline script or style either.
 
 ## Other protections in the app
 
