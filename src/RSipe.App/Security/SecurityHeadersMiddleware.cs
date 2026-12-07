@@ -35,8 +35,6 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 
     public Task InvokeAsync(HttpContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         context.Response.OnStarting(static state =>
         {
             var (context, requestedPath) = ((HttpContext, PathString))state;

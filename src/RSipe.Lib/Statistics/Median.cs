@@ -8,8 +8,6 @@ public static class Median
     /// </summary>
     public static double? Of(IEnumerable<double> values)
     {
-        ArgumentNullException.ThrowIfNull(values);
-
         var sorted = values.Order().ToArray();
         if (sorted.Length == 0)
             return null;

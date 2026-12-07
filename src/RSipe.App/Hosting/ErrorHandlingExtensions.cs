@@ -8,8 +8,6 @@ public static class ErrorHandlingExtensions
     /// </summary>
     public static WebApplication UseApiErrorHandling(this WebApplication app)
     {
-        ArgumentNullException.ThrowIfNull(app);
-
         app.UseWhen(context => ApiPaths.IsApi(context.Request.Path), api =>
         {
             api.UseExceptionHandler();
