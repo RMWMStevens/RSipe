@@ -7,6 +7,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # .NET 10 (LTS) stays; a new major version comes with a planned .NET upgrade.
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet-ef"
+        update-types: ["version-update:semver-major"]
     groups:
       microsoft:
         patterns:

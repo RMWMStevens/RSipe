@@ -30,21 +30,21 @@ new_case() {
     mkdir -p "${publish}/wwwroot/app"
 }
 
-# file <path under wwwroot/app> <bytes>
-file() {
+# make_file <path under wwwroot/app> <bytes>
+make_file() {
     mkdir -p "$(dirname "${publish}/wwwroot/app/$1")"
     head -c "$2" /dev/zero > "${publish}/wwwroot/app/$1"
 }
 
 # A small client: 3 counted files, 3584 bytes = 3.5 KiB.
 small_client() {
-    file _framework/a.wasm 4096
-    file _framework/a.wasm.br 1024      # a.wasm counts at this size
-    file _framework/a.wasm.gz 2048      # never counted
-    file _framework/b.js 2048           # no .br copy, so it counts at its own size
-    file index.html 1000
-    file index.html.br 512
-    file js/app.js.map 9999             # never counted
+    make_file _framework/a.wasm 4096
+    make_file _framework/a.wasm.br 1024      # a.wasm counts at this size
+    make_file _framework/a.wasm.gz 2048      # never counted
+    make_file _framework/b.js 2048           # no .br copy, so it counts at its own size
+    make_file index.html 1000
+    make_file index.html.br 512
+    make_file js/app.js.map 9999             # never counted
 }
 
 # check [budget-KiB]: runs the script; output in $out, exit code in $code.
@@ -84,7 +84,7 @@ run_test() {
 }
 
 test_fails_without_framework_folder() {
-    file index.html 1000
+    make_file index.html 1000
     check
 
     expect "exit code 1" equals "$code" 1

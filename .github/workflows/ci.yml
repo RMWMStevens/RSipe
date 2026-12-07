@@ -67,8 +67,8 @@ jobs:
       - name: Check the download size of /app
         run: bash .github/scripts/check-download-size.sh out
 
-      # The bundle runs the app's startup, which stops without a connection string. The deploy
-      # script sets the real one on the server.
+      # The bundle runs the app's startup, which stops without a connection string.
+      # rsipe-com-migrate.service sets the real one on the server.
       - name: Build the migration bundle
         env:
           ConnectionStrings__RSipe: "Data Source=placeholder.db"
@@ -76,7 +76,7 @@ jobs:
           dotnet ef migrations bundle --project src/RSipe.DAL --startup-project src/RSipe.App
           --configuration Release --self-contained -r "$RUNTIME_ID" -o out/efbundle
 
-      # Same as the deploy script: from the release folder, against a new database file.
+      # As rsipe-com-migrate.service runs it: from the release folder, against a new database file.
       - name: Run the migration bundle once
         working-directory: out
         run: |
@@ -96,6 +96,8 @@ jobs:
         with:
           name: app
           path: app.tar.gz
+          # The tarball is already gzipped; zipping it again only costs time.
+          compression-level: 0
           retention-days: 7
           if-no-files-found: error
 
