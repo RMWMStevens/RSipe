@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 #
 # Runs deploy/rsipe-com-deploy.sh against fake releases on a fake server: a temporary home
-# folder, a fake sudo that records each service restart, and a fake curl that answers the health
-# check. Needs Linux, because the script switches a symlink:
+# folder, a fake sudo that plays the migration unit and records each service restart, a fake
+# systemctl that reports the migration's result, and a fake curl that answers the health check.
+# Also checks that the unit files and the sudoers rule fit the script. Needs Linux, because the
+# script switches a symlink:
 #
 #   bash deploy/tests/test-deploy.sh
 
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly DEPLOY_SCRIPT="${script_dir}/../rsipe-com-deploy.sh"
+readonly DEPLOY_DIR="${script_dir}/.."
+readonly DEPLOY_SCRIPT="${DEPLOY_DIR}/rsipe-com-deploy.sh"
 
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
@@ -35,11 +38,37 @@ new_server() {
     mkdir -p "${home}/app/releases" "${home}/app/data" "${server}/bin"
     : > "$log"
 
-    # Records each restart with the release that is live at that moment.
+    # Runs the bundle as rsipe-com-migrate.service does, from the staging folder, and keeps its
+    # result; a release that holds "migration-hangs" ends as a time-out. Records each restart with
+    # the release that is live at that moment.
     cat > "${server}/bin/sudo" << 'EOF'
 #!/usr/bin/env bash
-[[ "$*" == "-n /usr/bin/systemctl restart rsipe-com" ]] || { echo "fake sudo: unexpected: $*" >&2; exit 1; }
-echo "restart $(basename "$(readlink -e "${HOME}/app/current")")" >> "$FAKE_LOG"
+case "$*" in
+    "-n /usr/bin/systemctl start rsipe-com-migrate")
+        staging="${HOME}/app/staging"
+        if (cd "$staging" && ConnectionStrings__RSipe="Data Source=${HOME}/app/data/rsipe.db" ./efbundle); then
+            result=success
+        else
+            result=exit-code
+        fi
+        if [[ -f "${staging}/migration-hangs" ]]; then result=timeout; fi
+        echo "$result" > "${FAKE_LOG%/*}/migrate-result"
+        [[ "$result" == "success" ]]
+        ;;
+    "-n /usr/bin/systemctl restart rsipe-com")
+        echo "restart $(basename "$(readlink -e "${HOME}/app/current")")" >> "$FAKE_LOG"
+        ;;
+    *)
+        echo "fake sudo: unexpected: $*" >&2
+        exit 1
+        ;;
+esac
+EOF
+
+    cat > "${server}/bin/systemctl" << 'EOF'
+#!/usr/bin/env bash
+[[ "$*" == "show -p Result --value rsipe-com-migrate" ]] || { echo "fake systemctl: unexpected: $*" >&2; exit 1; }
+cat "${FAKE_LOG%/*}/migrate-result"
 EOF
 
     # Healthy when the live release holds a file named "healthy".
@@ -50,14 +79,7 @@ url="${*: -1}"
 echo "health $(basename "$(readlink -e "${HOME}/app/current")")" >> "$FAKE_LOG"
 [[ -f "${HOME}/app/current/healthy" ]] || exit 22
 EOF
-
-    # The real timeout, with 1 second in place of the script's limit.
-    cat > "${server}/bin/timeout" << 'EOF'
-#!/usr/bin/env bash
-[[ "$1 $2" == "-k 10" && "$3" =~ ^[0-9]+$ ]] || { echo "fake timeout: unexpected: $*" >&2; exit 2; }
-exec /usr/bin/timeout -k 1 1 "${@:4}"
-EOF
-    chmod 755 "${server}/bin/sudo" "${server}/bin/curl" "${server}/bin/timeout"
+    chmod 755 "${server}/bin/sudo" "${server}/bin/systemctl" "${server}/bin/curl"
 }
 
 # make_release <name> [healthy] [migration-fails] [migration-hangs] [no-app] [no-bundle] [symlink]
@@ -69,14 +91,10 @@ make_release() {
     rm -rf -- "$dir"
     mkdir -p "$dir"
     printf '#!/bin/sh\necho app\n' > "${dir}/RSipe.App"
-    # Records the connection string and the extraction folder it got, unpacks a file there as
-    # .NET does, and hangs or fails when the release holds "migration-hangs" or "migration-fails".
+    # Records the connection string it got, and fails when the release holds "migration-fails".
     cat > "${dir}/efbundle" << 'EOF'
 #!/usr/bin/env bash
 echo "bundle ${ConnectionStrings__RSipe:-<unset>}" >> "$FAKE_LOG"
-echo "${DOTNET_BUNDLE_EXTRACT_BASE_DIR:-<unset>}" > "${FAKE_LOG%/*}/extract-dir"
-touch "${DOTNET_BUNDLE_EXTRACT_BASE_DIR}/libe_sqlite3.so" || exit 3
-[[ ! -f ./migration-hangs ]] || exec sleep 30
 [[ ! -f ./migration-fails ]]
 EOF
     chmod 644 "${dir}/RSipe.App" "${dir}/efbundle"
@@ -112,6 +130,12 @@ live() {
 
 releases() {
     find "${home}/app/releases" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | paste -sd ' ' -
+}
+
+# What the deploy leaves next to releases/, current and data/: nothing, after any deploy.
+leftovers() {
+    find "${home}/app" -mindepth 1 -maxdepth 1 ! -name releases ! -name data ! -name current -printf '%f\n' \
+        | sort | paste -sd ' ' -
 }
 
 calls() {
@@ -164,9 +188,8 @@ test_good_release_goes_live() {
         "bundle Data Source=${home}/app/data/rsipe.db|restart ${RELEASE_1}|health ${RELEASE_1}"
     expect "no bundle left in the release" test ! -e "${home}/app/releases/${RELEASE_1}/efbundle"
     expect "the app is executable by its owner only" equals "$(stat -c %a "${home}/app/releases/${RELEASE_1}/RSipe.App")" 700
-    expect "the bundle unpacks into the temporary folder" contains "$(cat "${server}/extract-dir")" \
-        "${home}/app/releases/.incoming."
-    expect "no temporary folder left" equals "$(releases)" "$RELEASE_1"
+    expect "no staging folder or upload left" equals "$(leftovers)" ""
+    expect "only the release in releases/" equals "$(releases)" "$RELEASE_1"
 }
 
 test_unhealthy_release_rolls_back() {
@@ -216,7 +239,9 @@ test_failed_migration_changes_nothing() {
     deploy "deploy ${RELEASE_2}" "${work}/bad-migration.tar.gz"
 
     expect "exit code 1" equals "$code" 1
-    expect "'migration failed' in the output" contains "$out" "the migration failed"
+    expect "'migration failed' with its result" contains "$out" "the migration failed (result: exit-code)"
+    expect "where its output is" contains "$out" "journalctl -u rsipe-com-migrate"
+    expect "no staging folder or upload left" equals "$(leftovers)" ""
     expect "the bundle ran, and no restart" equals "$(calls)" "bundle Data Source=${home}/app/data/rsipe.db"
     expect "the release before is still live" equals "$(live)" "$RELEASE_1"
     expect "no folder for the failed release" equals "$(releases)" "$RELEASE_1"
@@ -230,11 +255,22 @@ test_hanging_migration_changes_nothing() {
     deploy "deploy ${RELEASE_2}" "${work}/hanging-migration.tar.gz"
 
     expect "exit code 1" equals "$code" 1
-    expect "the time limit is named" contains "$out" "the migration did not finish within 300 seconds"
+    expect "the time limit is named" contains "$out" "did not finish within the time limit of rsipe-com-migrate.service"
     expect "the lock is named, with its docs" contains "$out" "#concurrent-migrations-protection"
     expect "the bundle ran, and no restart" equals "$(calls)" "bundle Data Source=${home}/app/data/rsipe.db"
     expect "the release before is still live" equals "$(live)" "$RELEASE_1"
     expect "no folder for the failed release" equals "$(releases)" "$RELEASE_1"
+}
+
+test_clears_what_a_stopped_deploy_left() {
+    make_release good healthy
+    mkdir -p "${home}/app/staging"
+    touch "${home}/app/staging/stale-file" "${home}/app/upload.tar.gz"
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "the stale file is not in the release" test ! -e "${home}/app/releases/${RELEASE_1}/stale-file"
+    expect "no staging folder or upload left" equals "$(leftovers)" ""
 }
 
 test_refuses_other_commands() {
@@ -325,12 +361,37 @@ test_never_deletes_the_live_release() {
     expect "the live release stays next to the newest three" equals "$(releases)" "${RELEASE_1} ${RELEASE_3} ${RELEASE_4} ${RELEASE_5}"
 }
 
+# The unit files and the sudoers rule must fit what the script and the fakes above assume.
+test_setup_files_fit_the_script() {
+    local app_unit="${DEPLOY_DIR}/rsipe-com.service"
+    local migrate_unit="${DEPLOY_DIR}/rsipe-com-migrate.service"
+    local sudoers="${DEPLOY_DIR}/sudoers.rsipe-com"
+    local line
+
+    # shellcheck disable=SC2016 # the line as it stands in the script, not expanded
+    expect "the script stages in app/staging" grep -qxF 'readonly STAGING_DIR="${APP_DIR}/staging"' "$DEPLOY_SCRIPT"
+    expect "the unit runs the bundle from app/staging" grep -qxF 'ExecStart=/home/__USER__/app/staging/efbundle' "$migrate_unit"
+    expect "the unit works in app/staging" grep -qxF 'WorkingDirectory=/home/__USER__/app/staging' "$migrate_unit"
+    expect "both units have the same connection string" equals \
+        "$(grep '^Environment="ConnectionStrings__RSipe=' "$migrate_unit")" \
+        "$(grep '^Environment="ConnectionStrings__RSipe=' "$app_unit")"
+    expect "the bundle unpacks into the unit's private /tmp" grep -qxF 'Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp' "$migrate_unit"
+    while read -r line; do
+        expect "the migrate unit has '${line}'" grep -qxF "$line" "$migrate_unit"
+    done < <(sed -n '/^NoNewPrivileges=/,/^UMask=/p' "$app_unit")
+    expect "sudoers allows the migration" grep -qxF '__USER__ ALL=(root) NOPASSWD: /usr/bin/systemctl start rsipe-com-migrate' "$sudoers"
+    expect "sudoers allows the restart" grep -qxF '__USER__ ALL=(root) NOPASSWD: /usr/bin/systemctl restart rsipe-com' "$sudoers"
+    expect "sudoers allows nothing else" equals "$(grep -c '^__USER__' "$sudoers")" 2
+}
+
+run_test test_setup_files_fit_the_script
 run_test test_good_release_goes_live
 run_test test_unhealthy_release_rolls_back
 run_test test_rollback_to_an_unhealthy_release_says_so
 run_test test_unhealthy_first_release_has_nothing_to_roll_back_to
 run_test test_failed_migration_changes_nothing
 run_test test_hanging_migration_changes_nothing
+run_test test_clears_what_a_stopped_deploy_left
 run_test test_refuses_other_commands
 run_test test_refuses_a_release_with_a_symlink
 run_test test_refuses_a_release_without_app_or_bundle

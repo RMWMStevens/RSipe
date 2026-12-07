@@ -24,7 +24,7 @@ Environment=ASPNETCORE_URLS=http://127.0.0.1:5082
 Environment=DOTNET_NOLOGO=true
 # No debugger, profiler or dump attach on the production process.
 Environment=DOTNET_EnableDiagnostics=0
-# Same value as in rsipe-com-deploy.sh, which runs the migration bundle against this file.
+# Same value as in rsipe-com-migrate.service, which runs the migration bundle against this file.
 Environment="ConnectionStrings__RSipe=Data Source=/home/__USER__/app/data/rsipe.db"
 # Secrets only; empty for now. Owned by root with mode 600; systemd reads it before it drops to __USER__.
 EnvironmentFile=-/etc/rsipe-com/app.env

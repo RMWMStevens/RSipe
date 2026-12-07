@@ -9,8 +9,9 @@
 #   restrict,command="/usr/local/bin/rsipe-com-deploy" ssh-ed25519 AAAA... rsipe-com-deploy
 #
 # The key can then do one thing: `deploy <yyyyMMddHHmmss-sha7>`, with the release tarball on
-# stdin. The script unpacks the release, runs its migration bundle, switches the `current`
-# symlink, restarts the service and checks its health. When the check fails, it switches back.
+# stdin. The script unpacks the release, runs its migration bundle in the sandboxed unit
+# rsipe-com-migrate.service, switches the `current` symlink, restarts the service and checks
+# its health. When the check fails, it switches back.
 
 set -euo pipefail
 umask 077
@@ -19,14 +20,14 @@ readonly APP_DIR="${HOME}/app"
 readonly RELEASES_DIR="${APP_DIR}/releases"
 readonly CURRENT_LINK="${APP_DIR}/current"
 readonly DATA_DIR="${APP_DIR}/data"
-# Same value as in rsipe-com.service. The bundle runs the app's startup, which stops without it.
-readonly CONNECTION_STRING="Data Source=${DATA_DIR}/rsipe.db"
+# The release is unpacked here, because rsipe-com-migrate.service runs the bundle from this folder.
+readonly STAGING_DIR="${APP_DIR}/staging"
+readonly UPLOAD="${APP_DIR}/upload.tar.gz"
 readonly SERVICE="rsipe-com"
+readonly MIGRATE_SERVICE="rsipe-com-migrate"
 readonly HEALTH_URL="http://127.0.0.1:5082/api/v1/health"
 readonly APP_EXECUTABLE="RSipe.App"
 readonly MIGRATION_BUNDLE="efbundle"
-# On SQLite, a lock left by a bundle that was stopped makes the next bundle wait forever.
-readonly MIGRATION_TIMEOUT_SECONDS=300
 readonly MIGRATION_LOCK_DOCS="https://learn.microsoft.com/ef/core/providers/sqlite/limitations#concurrent-migrations-protection"
 readonly KEEP_RELEASES=3
 readonly MAX_UPLOAD_BYTES=$((300 * 1024 * 1024))
@@ -59,48 +60,44 @@ new_dir="${RELEASES_DIR}/${release}"
 [[ ! -e "$new_dir" ]] || fail "release ${release} already exists"
 [[ -d "$DATA_DIR" ]] || fail "the data folder ${DATA_DIR} is missing"
 
-# 2. Receive and unpack the tarball in a temporary folder.
+# 2. Receive and unpack the tarball. A stopped deploy can leave the staging folder behind.
 mkdir -p "$RELEASES_DIR"
-incoming="$(mktemp -d "${RELEASES_DIR}/.incoming.XXXXXX")"
-trap 'rm -rf -- "$incoming"' EXIT
+rm -rf -- "$STAGING_DIR" "$UPLOAD"
+trap 'rm -rf -- "$STAGING_DIR" "$UPLOAD"' EXIT
 
 # Read one byte more than the limit, so an oversized upload is rejected instead of cut off.
-head -c $((MAX_UPLOAD_BYTES + 1)) > "${incoming}/app.tar.gz"
-size="$(stat -c %s "${incoming}/app.tar.gz")"
+head -c $((MAX_UPLOAD_BYTES + 1)) > "$UPLOAD"
+size="$(stat -c %s "$UPLOAD")"
 (( size > 0 )) || fail "the upload is empty"
 (( size <= MAX_UPLOAD_BYTES )) || fail "the upload is larger than ${MAX_UPLOAD_BYTES} bytes"
 
-mkdir "${incoming}/files"
-tar -xzf "${incoming}/app.tar.gz" -C "${incoming}/files" --no-same-owner
-rm -- "${incoming}/app.tar.gz"
-[[ -z "$(find "${incoming}/files" -type l -print -quit)" ]] || fail "the release contains symlinks"
+mkdir "$STAGING_DIR"
+tar -xzf "$UPLOAD" -C "$STAGING_DIR" --no-same-owner
+rm -- "$UPLOAD"
+[[ -z "$(find "$STAGING_DIR" -type l -print -quit)" ]] || fail "the release contains symlinks"
 for executable in "$APP_EXECUTABLE" "$MIGRATION_BUNDLE"; do
-    [[ -f "${incoming}/files/${executable}" ]] || fail "the release has no ${executable}"
-    chmod 700 "${incoming}/files/${executable}"
+    [[ -f "${STAGING_DIR}/${executable}" ]] || fail "the release has no ${executable}"
+    chmod 700 "${STAGING_DIR}/${executable}"
 done
 
-# 3. Migrate the database before the switch. A rollback keeps the migrated schema, so every
-#    migration must also work with the release before it. The bundle unpacks its native
-#    libraries (SQLite) into the temporary folder, so they go away with it.
-echo "deploy: running the migration bundle"
-mkdir "${incoming}/bundle-extract"
-migration_status=0
-(cd "${incoming}/files" \
-    && ConnectionStrings__RSipe="$CONNECTION_STRING" DOTNET_BUNDLE_EXTRACT_BASE_DIR="${incoming}/bundle-extract" \
-        timeout -k 10 "$MIGRATION_TIMEOUT_SECONDS" "./${MIGRATION_BUNDLE}") || migration_status=$?
-if (( migration_status == 124 )); then
-    fail "the migration did not finish within ${MIGRATION_TIMEOUT_SECONDS} seconds; the live release was" \
-        "not changed. A lock left by an earlier, stopped migration can cause this: ${MIGRATION_LOCK_DOCS}"
+# 3. Migrate the database before the switch, in the same sandbox as the app: the bundle comes
+#    from the upload, so it must not run with this user's full rights. A rollback keeps the
+#    migrated schema, so every migration must also work with the release before it.
+echo "deploy: running the migration bundle (${MIGRATE_SERVICE})"
+if ! sudo -n /usr/bin/systemctl start "$MIGRATE_SERVICE"; then
+    result="$(systemctl show -p Result --value "$MIGRATE_SERVICE" || true)"
+    if [[ "$result" == "timeout" ]]; then
+        fail "the migration did not finish within the time limit of ${MIGRATE_SERVICE}.service; the live" \
+            "release was not changed. A lock left by an earlier, stopped migration can cause this: ${MIGRATION_LOCK_DOCS}"
+    fi
+    fail "the migration failed (result: ${result:-unknown}); the live release was not changed." \
+        "Its output is in the journal: journalctl -u ${MIGRATE_SERVICE}"
 fi
-(( migration_status == 0 )) || fail "the migration failed; the live release was not changed"
-rm -- "${incoming}/files/${MIGRATION_BUNDLE}"
-mv "${incoming}/files" "$new_dir"
+rm -- "${STAGING_DIR}/${MIGRATION_BUNDLE}"
+mv "$STAGING_DIR" "$new_dir"
 
 # 4. Switch to the new release, restart, and switch back when it is not healthy.
-previous=""
-if [[ -L "$CURRENT_LINK" ]]; then
-    previous="$(readlink -e "$CURRENT_LINK" || true)"
-fi
+previous="$(readlink -e "$CURRENT_LINK" || true)"
 activate "$new_dir"
 
 if restart_service && healthy; then
