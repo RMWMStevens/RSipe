@@ -38,9 +38,10 @@ var app = builder.Build();
 app.UseForwardedHeaders();
 app.UseSecurityHeaders();
 app.UseApiErrorHandling();
+app.UseLandingPageLanguage();
 
-// Rewrites / to /index.html, and redirects /app to /app/. Routing runs after it, so the rewritten
-// path finds its static file.
+// Rewrites / to /index.html (the English landing page, unless the line above chose Dutch), and
+// redirects /app to /app/. Routing runs after it, so the rewritten path finds its static file.
 app.UseDefaultFiles();
 app.UseRouting();
 
