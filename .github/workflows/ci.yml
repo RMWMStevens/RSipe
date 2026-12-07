@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Checks the server files in deploy/: the deploy script against fake releases, and the Apache
+  # directives in a local Apache. Has no access to any secret.
+  deploy-files:
+    name: deploy-files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check shell scripts
+        run: shellcheck deploy/*.sh deploy/tests/*.sh
+
+      - name: Test the deploy script
+        run: bash deploy/tests/test-deploy.sh
+
+      - name: Test the Apache directives
+        run: bash deploy/tests/test-apache.sh

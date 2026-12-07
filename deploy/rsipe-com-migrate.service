@@ -1,0 +1,49 @@
+# systemd unit that runs the migration bundle of a new release, in the same sandbox as the app.
+# The deploy script unpacks the release in ~/app/staging and starts this unit through sudo. Replace
+# __USER__ with the {admin-panel} domain user, then install it as
+# /etc/systemd/system/rsipe-com-migrate.service. Don't enable it: it only runs during a deploy.
+
+[Unit]
+Description=RSipe database migration for a new release
+
+[Service]
+Type=oneshot
+User=__USER__
+Group=__USER__
+WorkingDirectory=/home/__USER__/app/staging
+ExecStart=/home/__USER__/app/staging/efbundle
+# On SQLite, a lock left by a stopped migration makes the next one wait forever.
+TimeoutStartSec=300
+SyslogIdentifier=rsipe-com-migrate
+
+# The bundle runs the app's startup, so it gets the app's settings. Unset, EF Core picks Development.
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_EnableDiagnostics=0
+# Same value as in rsipe-com.service; the startup stops without it.
+Environment="ConnectionStrings__RSipe=Data Source=/home/__USER__/app/data/rsipe.db"
+# The bundle unpacks its native libraries (SQLite) here; PrivateTmp removes them when it ends.
+Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp
+
+# Sandbox: the same as rsipe-com.service.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/__USER__/app/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+UMask=0077
+# Left out on purpose: MemoryDenyWriteExecute=true breaks the .NET JIT compiler.
