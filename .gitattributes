@@ -10,3 +10,4 @@
 *.ico binary
 *.jpg binary
 *.gz binary
+*.aotprofile binary
