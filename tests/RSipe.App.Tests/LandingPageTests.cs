@@ -20,7 +20,7 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
     [InlineData("en, nl", "en")]
     [InlineData("nl;q=0, en", "en")]
     [InlineData("de-DE", "en")]
-    [InlineData("!!!", "en")]
+    [InlineData("@@@", "en")]
     [InlineData(null, "en")]
     public async Task Root_ShowsTheBrowsersLanguage(string? acceptLanguage, string language)
     {
@@ -76,7 +76,9 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/", UriKind.Relative));
         if (acceptLanguage is not null)
+        {
             request.Headers.TryAddWithoutValidation("Accept-Language", acceptLanguage);
+        }
 
         return await factory.CreateClient().SendAsync(request, Token);
     }

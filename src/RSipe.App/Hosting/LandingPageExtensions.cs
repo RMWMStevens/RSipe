@@ -5,7 +5,7 @@ namespace RSipe.App.Hosting;
 public static class LandingPageExtensions
 {
     /// <summary>The Dutch landing page. The default file, index.html, is the English one.</summary>
-    public const string DutchPage = "/index.nl.html";
+    private const string DutchPage = "/index.nl.html";
 
     /// <summary>
     /// Serves the Dutch landing page at <c>/</c> when the browser prefers Dutch to English, and
@@ -25,7 +25,9 @@ public static class LandingPageExtensions
                 });
 
                 if (PrefersDutch(context.Request.GetTypedHeaders().AcceptLanguage))
+                {
                     context.Request.Path = DutchPage;
+                }
             }
 
             return next(context);
@@ -36,10 +38,8 @@ public static class LandingPageExtensions
     /// first. Regions count as their language (<c>nl-BE</c> is Dutch); a quality of 0 means "not
     /// wanted". Anything else, also no header at all, gets English.
     /// </summary>
-    public static bool PrefersDutch(IList<StringWithQualityHeaderValue> languages)
+    private static bool PrefersDutch(IList<StringWithQualityHeaderValue> languages)
     {
-        ArgumentNullException.ThrowIfNull(languages);
-
         var preferred = languages
             .Select((language, order) => (Language: language, Order: order, Quality: language.Quality ?? 1))
             .Where(entry => entry.Quality > 0 && (Is(entry.Language, "nl") || Is(entry.Language, "en")))
@@ -51,12 +51,7 @@ public static class LandingPageExtensions
         return preferred is not null && Is(preferred, "nl");
     }
 
-    private static bool Is(StringWithQualityHeaderValue language, string code)
-    {
-        var value = language.Value;
-        return value.Equals(code, StringComparison.OrdinalIgnoreCase)
-            || (value.Length > code.Length
-                && value.StartsWith(code, StringComparison.OrdinalIgnoreCase)
-                && value[code.Length] == '-');
-    }
+    private static bool Is(StringWithQualityHeaderValue language, string code) =>
+        language.Value.Equals(code, StringComparison.OrdinalIgnoreCase)
+        || language.Value.StartsWith(code + "-", StringComparison.OrdinalIgnoreCase);
 }
