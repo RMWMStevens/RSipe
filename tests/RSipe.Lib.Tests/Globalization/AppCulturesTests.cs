@@ -30,6 +30,7 @@ public sealed class AppCulturesTests
 
         Assert.Equal("1,5", 1.5.ToString(culture));
         Assert.Equal("1.234,5", 1234.5.ToString("N1", culture));
+        Assert.Equal("12,5 %", 0.125.ToString("P1", culture));
     }
 
     [Fact]
