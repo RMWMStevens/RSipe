@@ -5,8 +5,9 @@ namespace RSipe.App.Tests;
 
 public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFactory>
 {
-    private const string Dutch = "RSipe komt eraan";
-    private const string English = "RSipe is coming soon";
+    private const string Dutch = "Recepten voor familie en vrienden";
+    private const string English = "Recipes for family and friends";
+    private const string LandingScript = "<script src=\"/js/landing.js\"></script>";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -32,7 +33,46 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
         Assert.Contains($"<html lang=\"{language}\">", html, StringComparison.Ordinal);
         Assert.Contains(language == "nl" ? Dutch : English, html, StringComparison.Ordinal);
         Assert.DoesNotContain(language == "nl" ? English : Dutch, html, StringComparison.Ordinal);
-        Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+        // One script, from the site: the page's CSP allows no inline script.
+        Assert.Equal(1, CountOf("<script", html));
+        Assert.Contains(LandingScript, html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("nl-NL", new[] { "Zet op beginscherm", "Open als webapp", "Voeg toe", "Toon meer" })]
+    [InlineData("en-US", new[] { "Add to Home Screen", "Open as Web App", "Add", "View More" })]
+    public async Task Root_HasEveryViewInBothLanguages(string acceptLanguage, string[] appleLabels)
+    {
+        var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
+
+        foreach (var view in new[] { "android-install", "android-menu", "ios", "pc" })
+        {
+            Assert.Equal(1, CountOf($"<section data-view=\"{view}\"", html));
+        }
+
+        Assert.Contains("<link rel=\"manifest\" href=\"/app/manifest.webmanifest\">", html, StringComparison.Ordinal);
+        Assert.Contains("<link rel=\"apple-touch-icon\" href=\"/app/icons/icon-192.png\">", html, StringComparison.Ordinal);
+        foreach (var label in appleLabels)
+        {
+            Assert.Contains($"<strong>{label}</strong>", html, StringComparison.Ordinal);
+        }
+
+        // The page's CSP blocks inline styles.
+        Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task LandingScript_IsCachedAsTheStylesheet()
+    {
+        var client = factory.CreateClient();
+
+        var script = await client.GetAsync(new Uri("/js/landing.js", UriKind.Relative), Token);
+        var stylesheet = await client.GetAsync(new Uri("/css/landing.css", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.OK, script.StatusCode);
+        Assert.Equal("text/javascript", script.Content.Headers.ContentType?.MediaType);
+        Assert.NotNull(script.Headers.CacheControl);
+        Assert.Equal(stylesheet.Headers.CacheControl, script.Headers.CacheControl);
     }
 
     [Theory]
@@ -63,6 +103,7 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
     [InlineData("/index.html")]
     [InlineData("/index.nl.html")]
     [InlineData("/css/landing.css")]
+    [InlineData("/js/landing.js")]
     [InlineData("/api/v1/health")]
     [InlineData("/does-not-exist")]
     public async Task OtherPath_HasNoIndex(string path)
@@ -82,4 +123,6 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
 
         return await factory.CreateClient().SendAsync(request, Token);
     }
+
+    private static int CountOf(string value, string html) => html.Split(value).Length - 1;
 }

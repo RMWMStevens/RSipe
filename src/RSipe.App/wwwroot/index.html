@@ -4,13 +4,73 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RSipe</title>
-    <meta name="description" content="RSipe is coming soon.">
+    <meta name="description" content="RSipe: recipes for family and friends. Put the app on your phone.">
     <link rel="stylesheet" href="/css/landing.css">
+    <!-- In the head, so it picks the view for this device before the first paint. -->
+    <script src="/js/landing.js"></script>
+    <link rel="manifest" href="/app/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/app/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/app/icons/icon-192.png">
 </head>
 <body>
-    <main>
+    <header>
         <h1>RSipe</h1>
-        <p>RSipe is coming soon.</p>
+        <p class="tagline">Recipes for family and friends.</p>
+    </header>
+
+    <main>
+        <!-- Android, once Chrome offers its install dialog. -->
+        <section data-view="android-install">
+            <div class="action">
+                <button type="button" id="install" class="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+                    Install RSipe
+                </button>
+                <a id="open-installed" class="button" href="/app/">Open RSipe</a>
+                <p class="note before-install">Puts RSipe on your home screen. No app store needed.</p>
+            </div>
+            <p class="already before-install">Already installed? <a href="/app/">Open RSipe</a></p>
+        </section>
+
+        <!-- Android in other browsers, or when Chrome offers no install dialog. -->
+        <section data-view="android-menu">
+            <h2>Put RSipe on your home screen</h2>
+            <!-- role="list": Safari drops the list from screen readers when it has no bullets. -->
+            <ol class="steps" role="list">
+                <li><span class="step-number" aria-hidden="true">1</span><span>Tap the menu button <svg class="icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="(three dots)"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> of your browser.</span></li>
+                <li><span class="step-number" aria-hidden="true">2</span><span>Tap <strong>Add app to Home screen</strong>, <strong>Install app</strong> or <strong>Install and create shortcut</strong>. In Firefox it is under <strong>More</strong>.</span></li>
+            </ol>
+            <p class="note">In Chrome, an Install button shows here instead.</p>
+            <p class="already">Already installed? <a href="/app/">Open RSipe</a></p>
+        </section>
+
+        <!-- iPhone and iPad, in Safari. The words are those of Apple's own guides for iOS and iPadOS 26 and 27. -->
+        <section data-view="ios">
+            <h2>Put RSipe on your Home Screen</h2>
+            <ol class="steps" role="list">
+                <li><span class="step-number" aria-hidden="true">1</span><span>Tap the Share button <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="(a square with an arrow up)"><path d="M8.5 9.5H6.5v11h11v-11h-2"/><path d="M12 14V3.5"/><path d="M8.5 7l3.5-3.5L15.5 7"/></svg>.<span class="iphone"> Don't see it? First tap the menu button next to the address bar, then <strong>Share</strong>.</span></span></li>
+                <li><span class="step-number" aria-hidden="true">2</span><span><span class="iphone">Scroll down and tap</span><span class="ipad">Tap <strong>View More</strong> or the More button <svg class="icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="(three dots)"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>, then</span> <strong>Add to Home Screen</strong> <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="(a square with a plus)"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>.</span></li>
+                <li><span class="step-number" aria-hidden="true">3</span><span>Check that <strong>Open as Web App</strong> is on, then tap <strong>Add</strong>.</span></li>
+            </ol>
+            <p class="note">Opened this link inside another app? Open rsipe.com in Safari first.</p>
+            <p class="already">Already on your Home Screen? Open RSipe from there.</p>
+        </section>
+
+        <!-- A PC, and every page without JavaScript. -->
+        <section data-view="pc">
+            <div class="action">
+                <a class="button" href="/app/">Open RSipe</a>
+                <p class="note">On a computer, RSipe runs in your browser.</p>
+            </div>
+            <div class="phone-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+                <p>To put RSipe on your phone, open <strong>rsipe.com</strong> on your phone.</p>
+            </div>
+        </section>
     </main>
+
+    <footer>
+        <p class="note">RSipe is still being built, and is invite-only.</p>
+    </footer>
 </body>
 </html>

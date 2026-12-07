@@ -11,9 +11,13 @@ namespace RSipe.App.Security;
 /// </remarks>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
+    /// <summary>
+    /// The landing page and every other path outside <c>/app</c> and <c>/api</c>. The landing page
+    /// runs <c>/js/landing.js</c>, links the app's manifest and registers the app's service worker.
+    /// </summary>
     public const string PageContentSecurityPolicy =
-        "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; " +
-        "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        "default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; " +
+        "img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
     public const string ApiContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
 

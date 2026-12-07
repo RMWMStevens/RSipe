@@ -4,13 +4,73 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RSipe</title>
-    <meta name="description" content="RSipe komt eraan.">
+    <meta name="description" content="RSipe: recepten voor familie en vrienden. Zet de app op je telefoon.">
     <link rel="stylesheet" href="/css/landing.css">
+    <!-- In the head, so it picks the view for this device before the first paint. -->
+    <script src="/js/landing.js"></script>
+    <link rel="manifest" href="/app/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/app/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/app/icons/icon-192.png">
 </head>
 <body>
-    <main>
+    <header>
         <h1>RSipe</h1>
-        <p>RSipe komt eraan.</p>
+        <p class="tagline">Recepten voor familie en vrienden.</p>
+    </header>
+
+    <main>
+        <!-- Android, once Chrome offers its install dialog. -->
+        <section data-view="android-install">
+            <div class="action">
+                <button type="button" id="install" class="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+                    Installeer RSipe
+                </button>
+                <a id="open-installed" class="button" href="/app/">Open RSipe</a>
+                <p class="note before-install">RSipe komt op je startscherm. Geen app store nodig.</p>
+            </div>
+            <p class="already before-install">Al geïnstalleerd? <a href="/app/">Open RSipe</a></p>
+        </section>
+
+        <!-- Android in other browsers, or when Chrome offers no install dialog. -->
+        <section data-view="android-menu">
+            <h2>Zet RSipe op je startscherm</h2>
+            <!-- role="list": Safari drops the list from screen readers when it has no bullets. -->
+            <ol class="steps" role="list">
+                <li><span class="step-number" aria-hidden="true">1</span><span>Tik op de menuknop <svg class="icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="(drie puntjes)"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> van je browser.</span></li>
+                <li><span class="step-number" aria-hidden="true">2</span><span>Tik op <strong>App aan startscherm toevoegen</strong>, <strong>App installeren</strong> of <strong>Installeren en snelkoppeling maken</strong>. In Firefox staat het onder <strong>Meer</strong>.</span></li>
+            </ol>
+            <p class="note">In Chrome zie je hier in plaats daarvan een installatieknop.</p>
+            <p class="already">Al geïnstalleerd? <a href="/app/">Open RSipe</a></p>
+        </section>
+
+        <!-- iPhone and iPad, in Safari. The words are those of Apple's own guides for iOS and iPadOS 26 and 27. -->
+        <section data-view="ios">
+            <h2>Zet RSipe op je beginscherm</h2>
+            <ol class="steps" role="list">
+                <li><span class="step-number" aria-hidden="true">1</span><span>Tik op de deelknop <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="(een vierkant met een pijl omhoog)"><path d="M8.5 9.5H6.5v11h11v-11h-2"/><path d="M12 14V3.5"/><path d="M8.5 7l3.5-3.5L15.5 7"/></svg>.<span class="iphone"> Zie je die niet? Tik eerst op de menuknop naast het adres, dan op <strong>Deel</strong>.</span></span></li>
+                <li><span class="step-number" aria-hidden="true">2</span><span><span class="iphone">Scroll omlaag en tik op</span><span class="ipad">Tik op <strong>Toon meer</strong> of op de knop Meer <svg class="icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="(drie puntjes)"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>, dan op</span> <strong>Zet op beginscherm</strong> <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="(een vierkant met een plus)"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>.</span></li>
+                <li><span class="step-number" aria-hidden="true">3</span><span>Controleer dat <strong>Open als webapp</strong> aan staat en tik op <strong>Voeg toe</strong>.</span></li>
+            </ol>
+            <p class="note">Deze link geopend in een andere app? Open rsipe.com eerst in Safari.</p>
+            <p class="already">Staat RSipe al op je beginscherm? Open het daar.</p>
+        </section>
+
+        <!-- A PC, and every page without JavaScript. -->
+        <section data-view="pc">
+            <div class="action">
+                <a class="button" href="/app/">Open RSipe</a>
+                <p class="note">Op een computer werkt RSipe in je browser.</p>
+            </div>
+            <div class="phone-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+                <p>Wil je RSipe op je telefoon? Open dan <strong>rsipe.com</strong> op je telefoon.</p>
+            </div>
+        </section>
     </main>
+
+    <footer>
+        <p class="note">RSipe wordt nog gebouwd, en is alleen op uitnodiging.</p>
+    </footer>
 </body>
 </html>
