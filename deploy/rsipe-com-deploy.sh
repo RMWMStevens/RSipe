@@ -108,26 +108,21 @@ mv "$STAGING_DIR" "$new_dir"
 previous="$(readlink -e "$CURRENT_LINK" || true)"
 activate "$new_dir"
 
-if restart_service && healthy; then
-    echo "deploy: ${release} is live"
-else
+if ! { restart_service && healthy; }; then
     echo "deploy: ${release} did not pass the health check" >&2
-    if [[ -n "$previous" ]]; then
-        activate "$previous"
-        if restart_service && healthy; then
-            echo "deploy: rolled back to $(basename "$previous")" >&2
-        else
-            echo "deploy: rolled back to $(basename "$previous"), but it is not healthy either" >&2
-        fi
+    [[ -n "$previous" ]] || exit 1
+    activate "$previous"
+    if ! { restart_service && healthy; }; then
+        fail "rolled back to $(basename "$previous"), but it is not healthy either"
     fi
-    exit 1
+    fail "rolled back to $(basename "$previous")"
 fi
+echo "deploy: ${release} is live"
 
-# 5. Keep the newest releases. Never delete the live one.
-live="$(basename "$(readlink -e "$CURRENT_LINK")")"
+# 5. Keep the newest releases. Never delete the live one: the new release.
 find "$RELEASES_DIR" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' -printf '%f\n' \
     | sort -r \
     | tail -n +$((KEEP_RELEASES + 1)) \
     | while read -r old; do
-        [[ "$old" == "$live" ]] || rm -rf -- "${RELEASES_DIR:?}/${old}"
+        [[ "$old" == "$release" ]] || rm -rf -- "${RELEASES_DIR:?}/${old}"
     done

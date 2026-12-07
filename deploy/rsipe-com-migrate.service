@@ -16,10 +16,10 @@ ExecStart=/home/__USER__/app/staging/efbundle
 TimeoutStartSec=300
 SyslogIdentifier=rsipe-com-migrate
 
-# The bundle runs the app's startup: in Production, as the app. Unset, EF Core picks Development.
+# The bundle runs the app's startup, so it gets the app's settings. Unset, EF Core picks Development.
 Environment=ASPNETCORE_ENVIRONMENT=Production
 Environment=DOTNET_EnableDiagnostics=0
-# Same value as in rsipe-com.service. The bundle runs the app's startup, which stops without it.
+# Same value as in rsipe-com.service; the startup stops without it.
 Environment="ConnectionStrings__RSipe=Data Source=/home/__USER__/app/data/rsipe.db"
 # The bundle unpacks its native libraries (SQLite) here; PrivateTmp removes them when it ends.
 Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp
