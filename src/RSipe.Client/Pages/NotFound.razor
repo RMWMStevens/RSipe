@@ -1,0 +1,17 @@
+@page "/not-found"
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+
+<h1>@Text["NotFoundTitle"]</h1>
+<p><a href="">@Text["Back"]</a></p>
+
+@code {
+    // The app can start on this page: then this is Blazor's first render.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            StartTimes.RecordOnce();
+        }
+    }
+}

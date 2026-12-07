@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Runs Apache with deploy/apache-ssl-directives.conf in a test website on port 8099, first with
+# Runs Apache with deploy/rsipe-com-ssl.conf in a test website on port 8099, first with
 # no app on port 5082, then with a fake app, and checks the fallback page and the proxy headers.
 # Needs Linux with apache2, python3 and sudo, as on the GitHub runner. It changes the machine's
 # Apache setup and restarts Apache, so it runs only in GitHub Actions:
@@ -37,7 +37,7 @@ Listen 127.0.0.1:8099
 <VirtualHost 127.0.0.1:8099>
     ServerName rsipe.com
     DocumentRoot ${SITE_ROOT}
-    Include ${deploy_dir}/apache-ssl-directives.conf
+    Include ${deploy_dir}/rsipe-com-ssl.conf
 </VirtualHost>
 EOF
 sudo a2enmod -q proxy proxy_http headers

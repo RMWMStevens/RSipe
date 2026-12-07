@@ -39,11 +39,13 @@ app.UseForwardedHeaders();
 app.UseSecurityHeaders();
 app.UseApiErrorHandling();
 
-// Rewrites / to /index.html. Routing runs after it, so the rewritten path finds its static file.
+// Rewrites / to /index.html, and redirects /app to /app/. Routing runs after it, so the rewritten
+// path finds its static file.
 app.UseDefaultFiles();
 app.UseRouting();
 
 app.MapStaticAssets();
 app.MapHealthEndpoint();
+app.MapClientFallback();
 
 app.Run();

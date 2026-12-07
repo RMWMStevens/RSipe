@@ -1,0 +1,36 @@
+@implements IDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<Strings> Text
+
+@if (_updateReady)
+{
+    <button type="button" class="banner banner-update" @onclick="ApplyUpdateAsync">@Text["UpdateBanner"]</button>
+}
+
+@code {
+    private DotNetObjectReference<UpdateBanner>? _reference;
+    private bool _updateReady;
+
+    /// <summary>
+    /// Called by js/app.js when a new version of the service worker waits.
+    /// </summary>
+    [JSInvokable]
+    public void OnUpdateReady()
+    {
+        _updateReady = true;
+        StateHasChanged();
+    }
+
+    public void Dispose() => _reference?.Dispose();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        _reference = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("rsipe.update.subscribe", _reference);
+    }
+
+    private async Task ApplyUpdateAsync() => await JS.InvokeVoidAsync("rsipe.update.apply");
+}
