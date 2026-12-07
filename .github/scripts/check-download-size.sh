@@ -19,8 +19,6 @@ if [[ ! "$budget_kib" =~ ^[0-9]+$ ]]; then
     exit 2
 fi
 
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-client_project="${script_dir}/../../src/RSipe.Client"
 app_dir="${publish_dir}/wwwroot/app"
 
 # Prints a line, and adds it to the job summary in GitHub Actions.
@@ -29,10 +27,6 @@ report() {
     if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then echo "$1" >> "$GITHUB_STEP_SUMMARY"; fi
 }
 
-if [[ ! -d "$client_project" ]]; then
-    report "Size check: no client yet (no src/RSipe.Client), so there is nothing to measure."
-    exit 0
-fi
 if [[ ! -d "${app_dir}/_framework" ]]; then
     echo "size check: ${app_dir}/_framework is missing, so the publish holds no client" >&2
     exit 1

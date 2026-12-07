@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Runs .github/scripts/check-download-size.sh against fake publish folders, in a fake repo
-# where src/RSipe.Client is present or not. Runs on Linux and in Git Bash on Windows:
+# Runs .github/scripts/check-download-size.sh against fake publish folders. Runs on Linux and in
+# Git Bash on Windows:
 #
 #   bash .github/scripts/tests/test-check-download-size.sh
 
@@ -17,8 +17,7 @@ passed=0
 failed=0
 cases=0
 
-# The fake repo and publish folder of the running test.
-repo=""
+# The fake publish folder of the running test.
 publish=""
 # Output and exit code of the last check.
 out=""
@@ -27,13 +26,9 @@ test_failed=0
 
 new_case() {
     cases=$((cases + 1))
-    repo="${work}/case-${cases}/repo"
     publish="${work}/case-${cases}/publish"
-    mkdir -p "${repo}/.github/scripts" "${publish}/wwwroot/app"
-    cp "$CHECK_SCRIPT" "${repo}/.github/scripts/check-download-size.sh"
+    mkdir -p "${publish}/wwwroot/app"
 }
-
-with_client() { mkdir -p "${repo}/src/RSipe.Client"; }
 
 # file <path under wwwroot/app> <bytes>
 file() {
@@ -52,11 +47,11 @@ small_client() {
     file js/app.js.map 9999             # never counted
 }
 
-# check [budget-KiB]: runs the copied script; output in $out, exit code in $code.
+# check [budget-KiB]: runs the script; output in $out, exit code in $code.
 check() {
     set +e
     out="$(GITHUB_STEP_SUMMARY="${work}/case-${cases}/summary.md" \
-        bash "${repo}/.github/scripts/check-download-size.sh" "$publish" "$@" 2>&1)"
+        bash "$CHECK_SCRIPT" "$publish" "$@" 2>&1)"
     code=$?
     set -e
 }
@@ -88,15 +83,7 @@ run_test() {
     fi
 }
 
-test_passes_without_client() {
-    check
-
-    expect "exit code 0" equals "$code" 0
-    expect "'no client yet' in the output" contains "$out" "no client yet"
-}
-
-test_fails_when_client_has_no_framework_folder() {
-    with_client
+test_fails_without_framework_folder() {
     file index.html 1000
     check
 
@@ -105,7 +92,6 @@ test_fails_when_client_has_no_framework_folder() {
 }
 
 test_counts_br_sizes_once_and_skips_maps() {
-    with_client
     small_client
     check 4
 
@@ -118,7 +104,6 @@ test_counts_br_sizes_once_and_skips_maps() {
 }
 
 test_uses_2900_kib_by_default() {
-    with_client
     small_client
     check
 
@@ -127,7 +112,6 @@ test_uses_2900_kib_by_default() {
 }
 
 test_fails_above_budget() {
-    with_client
     small_client
     check 3
 
@@ -136,7 +120,6 @@ test_fails_above_budget() {
 }
 
 test_refuses_a_budget_that_is_not_a_number() {
-    with_client
     small_client
     check 2.9MB
 
@@ -144,8 +127,7 @@ test_refuses_a_budget_that_is_not_a_number() {
     expect "the bad value is named" contains "$out" "not '2.9MB'"
 }
 
-run_test test_passes_without_client
-run_test test_fails_when_client_has_no_framework_folder
+run_test test_fails_without_framework_folder
 run_test test_counts_br_sizes_once_and_skips_maps
 run_test test_uses_2900_kib_by_default
 run_test test_fails_above_budget
