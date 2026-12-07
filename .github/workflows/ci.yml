@@ -99,7 +99,7 @@ jobs:
         with:
           name: app
           path: app.tar.gz
-          # The tarball is already gzipped; zipping it again only costs time.
+          # The tarball is already gzipped; compressing it again only costs time.
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
