@@ -22,7 +22,9 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
 
-    private const string HealthStorageKey = "rsipe.health";
+    // Only the version: the first screen shows nothing else of the answer. As plain text it needs no
+    // JSON before the first render; building the JSON metadata of a type takes tens of ms on a phone.
+    private const string VersionStorageKey = "rsipe.apiVersion";
 
     private DotNetObjectReference<ApiStatus>? _reference;
     private bool _cacheRead;
@@ -95,7 +97,7 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
                     Health = fresh;
                     HealthIsFresh = true;
                     IsUnreachable = false;
-                    storage.Set(HealthStorageKey, JsonSerializer.Serialize(fresh, RSipeJsonContext.Default.HealthResponse));
+                    storage.Set(VersionStorageKey, fresh.Version);
                     Changed?.Invoke();
                     return;
                 }
@@ -142,19 +144,7 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
         }
     }
 
-    private HealthResponse? ReadCachedHealth()
-    {
-        var json = storage.Get(HealthStorageKey);
-        if (json is null)
-            return null;
-
-        try
-        {
-            return JsonSerializer.Deserialize(json, RSipeJsonContext.Default.HealthResponse);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    // The API stores its version only after a 200, so a cached version stands for an answer that was ok.
+    private HealthResponse? ReadCachedHealth() =>
+        storage.Get(VersionStorageKey) is { Length: > 0 } version ? new HealthResponse(HealthStatus.Ok, version) : null;
 }
