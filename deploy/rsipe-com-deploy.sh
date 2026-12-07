@@ -25,6 +25,9 @@ readonly SERVICE="rsipe-com"
 readonly HEALTH_URL="http://127.0.0.1:5082/api/v1/health"
 readonly APP_EXECUTABLE="RSipe.App"
 readonly MIGRATION_BUNDLE="efbundle"
+# On SQLite, a lock left by a bundle that was stopped makes the next bundle wait forever.
+readonly MIGRATION_TIMEOUT_SECONDS=300
+readonly MIGRATION_LOCK_DOCS="https://learn.microsoft.com/ef/core/providers/sqlite/limitations#concurrent-migrations-protection"
 readonly KEEP_RELEASES=3
 readonly MAX_UPLOAD_BYTES=$((300 * 1024 * 1024))
 
@@ -77,10 +80,19 @@ for executable in "$APP_EXECUTABLE" "$MIGRATION_BUNDLE"; do
 done
 
 # 3. Migrate the database before the switch. A rollback keeps the migrated schema, so every
-#    migration must also work with the release before it.
+#    migration must also work with the release before it. The bundle unpacks its native
+#    libraries (SQLite) into the temporary folder, so they go away with it.
 echo "deploy: running the migration bundle"
-(cd "${incoming}/files" && ConnectionStrings__RSipe="$CONNECTION_STRING" "./${MIGRATION_BUNDLE}") \
-    || fail "the migration failed; the live release was not changed"
+mkdir "${incoming}/bundle-extract"
+migration_status=0
+(cd "${incoming}/files" \
+    && ConnectionStrings__RSipe="$CONNECTION_STRING" DOTNET_BUNDLE_EXTRACT_BASE_DIR="${incoming}/bundle-extract" \
+        timeout -k 10 "$MIGRATION_TIMEOUT_SECONDS" "./${MIGRATION_BUNDLE}") || migration_status=$?
+if (( migration_status == 124 )); then
+    fail "the migration did not finish within ${MIGRATION_TIMEOUT_SECONDS} seconds; the live release was" \
+        "not changed. A lock left by an earlier, stopped migration can cause this: ${MIGRATION_LOCK_DOCS}"
+fi
+(( migration_status == 0 )) || fail "the migration failed; the live release was not changed"
 rm -- "${incoming}/files/${MIGRATION_BUNDLE}"
 mv "${incoming}/files" "$new_dir"
 
@@ -97,8 +109,11 @@ else
     echo "deploy: ${release} did not pass the health check" >&2
     if [[ -n "$previous" ]]; then
         activate "$previous"
-        restart_service || true
-        echo "deploy: rolled back to $(basename "$previous")" >&2
+        if restart_service && healthy; then
+            echo "deploy: rolled back to $(basename "$previous")" >&2
+        else
+            echo "deploy: rolled back to $(basename "$previous"), but it is not healthy either" >&2
+        fi
     fi
     exit 1
 fi
