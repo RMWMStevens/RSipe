@@ -1,0 +1,63 @@
+# Retry banner
+
+When the app can't reach the API, it keeps running from its cache and shows "Can't reach RSipe, retrying…" ("Kan RSipe niet bereiken, opnieuw proberen…"). The banner goes away as soon as the API answers again. Requirement: R10, the app's part.
+
+## How it works
+
+`ApiStatus` is one service per app. It holds the last health answer and knows whether the API is reachable.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Checking: App starts, shows the cached answer
+    Checking --> Reachable: 200 with the health JSON
+    Checking --> Unreachable: Any other result
+    Reachable --> Checking: App back in the foreground
+    Unreachable --> Unreachable: Wait 5 s, ask again, any other result
+    Unreachable --> Reachable: 200 with the health JSON
+    note right of Unreachable: The banner shows only here
+```
+
+- **When it checks:** at start, because `MainLayout` calls `Start()` before its first render, and each time the app comes back to the foreground, because `js/app.js` then calls `OnVisibleAsync`.
+- **What counts as reachable:** only a 200 with the health JSON. A network error, no answer within 10 s, another status or another body counts as unreachable. When the app is down, Apache answers 503 with an HTML page, or Cloudflare 502 with its own page, so the status alone is not enough. A 503 from the app itself, when its database is not ready, also counts as unreachable.
+- **While unreachable,** it asks again every 5 s until it gets that answer. One check runs at a time: a foreground event during the retry loop does nothing, because the loop is the check.
+- **An unexpected error** in a check is logged to the browser console and counts as a failed try, so the loop keeps going.
+- **On an answer,** it stores it in `localStorage` under `rsipe.health`. The next start then shows it before the API answers, marked "(from cache)".
+
+`RetryBanner` shows the banner while `IsUnreachable` is true, with `role="status"`. The banner and the home page draw again each time `ApiStatus` raises `Changed`.
+
+```mermaid
+sequenceDiagram
+    participant Status as ApiStatus
+    participant API as /api/v1/health
+    participant Banner as RetryBanner
+
+    Note over API: The app on the server stops
+    Status->>API: GET, the app is back in the foreground
+    API-->>Status: 503 from Apache, with HTML
+    Status->>Banner: Changed: unreachable
+    Note over Banner: "Can't reach RSipe, retrying…"
+    loop Every 5 s
+        Status->>API: GET
+        API-->>Status: 503, an error, or no answer in 10 s
+    end
+    Note over API: The app is back
+    Status->>API: GET
+    API-->>Status: 200 with the health JSON
+    Status->>Status: Store the answer in localStorage
+    Status->>Banner: Changed: reachable
+    Note over Banner: The banner goes away
+```
+
+## On the server
+
+When the app is stopped or restarting, Apache answers with `deploy/rsipe-fallback.html` and status 503: "RSipe is back in a moment", in Dutch and English. When the app hangs or crashes during a request, Apache answers 502 or 504, and Cloudflare shows its own error page instead. See [Deployment](deployment.md).
+
+## Files
+
+- `src/RSipe.Client/Services/ApiStatus.cs`
+- `src/RSipe.Client/Layout/RetryBanner.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
+- `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.visibility`, `rsipe.storage`)
+- `src/RSipe.Client/Services/BrowserStorage.cs`
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`RetryBanner`)
+- `deploy/rsipe-fallback.html`, `deploy/rsipe-com-ssl.conf`

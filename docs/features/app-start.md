@@ -1,0 +1,119 @@
+# App start
+
+`/app` is the RSipe app: a Blazor WebAssembly PWA that can be installed on a phone. It starts from files cached on the device: a static shell shows at once, and the first screen draws from data cached on the device. The app measures its own start time and keeps the last five. Requirements: R3 and R6.
+
+The target (R6): the median of 5 cached starts is under 0.5 s on a Pixel 9 Pro, with the app installed from Chrome.
+
+## What the user sees
+
+The home page, "About this version":
+
+```mermaid
+block-beta
+    columns 2
+    header["RSipe"]:2
+    update["New version, tap to update"]:2
+    retry["Can't reach RSipe, retrying…"]:2
+    title["About this version"]:2
+    appLabel["App version"] appValue["0.1.0+abc1234"]
+    apiLabel["API version"] apiValue["0.1.0+abc1234 (from cache)"]
+    startLabel["Start time"] startValue["n ms"]
+    link["Start times (link)"]:2
+```
+
+- **App version:** the client's own build version.
+- **API version:** from the [health check](health.md). Until the API answers, it shows the answer cached on the device with "(from cache)", or "unknown" when there is none.
+- **Start time:** this start's time in ms, or "…" until it is recorded.
+- The two banners show only when they apply: see [Update banner](update-banner.md) and [Retry banner](retry-banner.md).
+
+The start-times page, `/app/start-times`:
+
+```mermaid
+block-beta
+    columns 1
+    header["RSipe"]
+    title["Last 5 start times"]
+    t1["1. n ms"]
+    t2["2. n ms"]
+    t3["3. n ms"]
+    t4["4. n ms"]
+    t5["5. n ms"]
+    median["Median: n ms"]
+    back["Back (link)"]
+```
+
+It lists the stored start times, oldest first, and their median. With none stored it shows "No start times yet." An unknown path under `/app/` shows "This page does not exist." with a link back.
+
+## How a cached start works
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Browser page
+    participant SW as Service worker
+    participant JS as js/app.js
+    participant NET as Blazor (.NET)
+    participant API as /api/v1/health
+
+    User->>Page: Open the installed app
+    Page->>SW: GET /app/ (navigation)
+    SW-->>Page: index.html from the cache
+    Note over Page: The static shell shows
+    Page->>SW: GET js/app.js and the _framework files
+    SW-->>Page: Files from the cache
+    Page->>JS: Run app.js
+    JS->>JS: Set html lang, register the service worker
+    Page->>NET: blazor.webassembly.js starts .NET
+    NET->>JS: Read rsipe.health from localStorage
+    JS-->>NET: The cached health answer
+    NET-)API: GET /api/v1/health, not through the worker
+    NET->>Page: First render of the home page
+    NET->>JS: performance.now()
+    JS-->>NET: Start time in ms
+    NET->>JS: Save it in rsipe.startTimes
+    API--)NET: 200 with the fresh version
+    NET->>Page: Show the fresh API version
+```
+
+1. **The static shell.** `wwwroot/index.html` holds the header and an empty main area, so they show before .NET starts. `MainLayout.razor` draws the same structure, so the page does not jump when Blazor takes over.
+2. **`js/app.js`** loads before Blazor, so the service worker registers while .NET starts. It also sets `<html lang>` and gives .NET the browser features it can't reach itself: `localStorage`, the foreground event and the update flow.
+3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. Requests outside `/app/`, such as `/api`, don't go through the worker.
+4. **Blazor starts.** `MainLayout` starts `ApiStatus` before its first render: it reads the cached health answer from `localStorage` and asks the API in the background. See [Retry banner](retry-banner.md).
+5. **The first render records the start time:** `performance.now()`, the time since navigation start. The page the app starts on records it, whichever that is: home, start times or not found. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`.
+6. **When the API answers**, the home page shows the fresh version, and `ApiStatus` stores the answer for the next start.
+
+## The service worker cache
+
+The published worker, `service-worker.published.js`, works as follows:
+
+- **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches every app file in it with its hash. It leaves out the worker itself, and the culture data for Chinese, Japanese and Korean (`icudt_CJK`). The cache is named `offline-cache-{version}`, with the version from the asset list.
+- **Activate:** it deletes the caches of older versions.
+- **A new version** waits until the user taps the update banner. See [Update banner](update-banner.md).
+
+In development, `service-worker.js` does nothing, so every load comes from the network and a change shows at once. The publish replaces it with `service-worker.published.js`.
+
+## On the server
+
+- `/app` redirects to `/app/` with a 301.
+- A path under `/app/` that is not a file gets the client's `index.html`, so a deep link such as `/app/start-times` reloads. A missing file, such as a wrong name under `/app/_framework/`, gets 404.
+- Files without a hash in their name (`index.html`, `service-worker.js`, `service-worker-assets.js`, `manifest.webmanifest`) get `Cache-Control: no-cache`, so the browser checks for a new version each time.
+- A browser that sends `Accept-Encoding` gets the framework files compressed.
+- `StaticWebAssetBasePath` in `RSipe.Client.csproj` puts the client's files under `/app/`, and `<base href="/app/">` in its `index.html` tells Blazor its base path.
+
+## Install
+
+`manifest.webmanifest` makes the app installable: name "RSipe", `start_url` and `scope` `/app/`, `display` `standalone`, and icons of 192 and 512 pixels, one of them maskable.
+
+The size of the first download of `/app` is checked in CI: see [Deployment](deployment.md).
+
+## Files
+
+- `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
+- `src/RSipe.Client/wwwroot/service-worker.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`
+- `src/RSipe.Client/wwwroot/manifest.webmanifest`, `src/RSipe.Client/wwwroot/icons/`
+- `src/RSipe.Client/Program.cs`, `src/RSipe.Client/App.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
+- `src/RSipe.Client/Pages/Home.razor`, `src/RSipe.Client/Pages/StartTimes.razor`, `src/RSipe.Client/Pages/NotFound.razor`
+- `src/RSipe.Client/Services/StartTimeStore.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`
+- `src/RSipe.Lib/Statistics/Median.cs`
+- `src/RSipe.App/Hosting/ClientHostingExtensions.cs`
+- `tests/RSipe.App.Tests/ClientHostingTests.cs`, `tests/RSipe.Lib.Tests/Statistics/MedianTests.cs`
