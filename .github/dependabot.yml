@@ -1,0 +1,33 @@
+version: 2
+
+updates:
+  # The app is published self-contained, so it only gets .NET security fixes through a
+  # redeploy. Merging these updates is how runtime patches reach the server.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # .NET 10 (LTS) stays; a new major version comes with a planned .NET upgrade.
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet-ef"
+        update-types: ["version-update:semver-major"]
+    groups:
+      microsoft:
+        patterns:
+          - "Microsoft.*"
+          - "System.*"
+          # dotnet-ef in .config/dotnet-tools.json moves with EF Core.
+          - "dotnet-ef"
+      tests:
+        patterns:
+          - "xunit*"
+
+  # Actions are pinned to a commit SHA; Dependabot updates the SHA and the version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

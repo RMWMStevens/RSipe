@@ -13,9 +13,99 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  RUNTIME_ID: linux-x64
+
 jobs:
-  # Checks the server files in deploy/: the deploy script against fake releases, and the Apache
-  # directives in a local Apache. Has no access to any secret.
+  # Builds, checks and tests every change, measures the download size of /app, and runs the
+  # migration bundle once. On main it also packs the release for the deploy job. Has no access
+  # to any secret.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Keeps the .git folder: the SDK adds the commit sha to the version the app shows.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The newest 10.0 SDK, so the self-contained publish includes the newest runtime patch.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # Relinks the WebAssembly runtime of the client, which makes it smaller.
+      - name: Install the wasm-tools workload
+        run: dotnet workload install wasm-tools
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Restore (locked)
+        run: dotnet restore RSipe.slnx --locked-mode
+
+      - name: Check formatting
+        run: dotnet format RSipe.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build RSipe.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test RSipe.slnx -c Release --no-build
+
+      - name: Test the size check
+        run: bash .github/scripts/tests/test-check-download-size.sh
+
+      - name: Publish
+        run: dotnet publish src/RSipe.App -c Release -r "$RUNTIME_ID" --self-contained -o out
+
+      - name: Check the download size of /app
+        run: bash .github/scripts/check-download-size.sh out
+
+      # The bundle runs the app's startup, which stops without a connection string.
+      # rsipe-com-migrate.service sets the real one on the server.
+      - name: Build the migration bundle
+        env:
+          ConnectionStrings__RSipe: "Data Source=placeholder.db"
+        run: >-
+          dotnet ef migrations bundle --project src/RSipe.DAL --startup-project src/RSipe.App
+          --configuration Release --self-contained -r "$RUNTIME_ID" -o out/efbundle
+
+      # As rsipe-com-migrate.service runs it: from the release folder, in Production, against a new
+      # database file.
+      - name: Run the migration bundle once
+        working-directory: out
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+        run: |
+          mkdir -p "$RUNNER_TEMP/bundle-test"
+          ConnectionStrings__RSipe="Data Source=$RUNNER_TEMP/bundle-test/rsipe.db" ./efbundle
+
+      # A tarball keeps the executable bits, which an artifact zip loses.
+      - name: Pack the release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          tar -czf app.tar.gz -C out .
+          echo "Release tarball: $(( $(stat -c %s app.tar.gz) / 1024 / 1024 )) MiB" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: app.tar.gz
+          # The tarball is already gzipped; compressing it again only costs time.
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  # Runs shellcheck on every shell script, and tests the server files in deploy/: the deploy script
+  # against fake releases, and the Apache directives in a local Apache. Has no access to any secret.
   deploy-files:
     name: deploy-files
     runs-on: ubuntu-latest
@@ -27,10 +117,66 @@ jobs:
           persist-credentials: false
 
       - name: Check shell scripts
-        run: shellcheck deploy/*.sh deploy/tests/*.sh
+        run: shellcheck deploy/*.sh deploy/tests/*.sh .github/scripts/*.sh .github/scripts/tests/*.sh
 
       - name: Test the deploy script
         run: bash deploy/tests/test-deploy.sh
 
       - name: Test the Apache directives
         run: bash deploy/tests/test-apache.sh
+
+  # Ships main to the server. Runs only when the repository variable DEPLOY_ENABLED is "true".
+  # A private repo on GitHub Free has no environments, so the secrets are repository secrets.
+  deploy:
+    name: deploy
+    needs: [build, deploy-files]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $DEPLOY_HOST
+            Port ${DEPLOY_PORT:-22}
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+          EOF
+          chmod 600 ~/.ssh/config
+
+      # The deploy key can only run deploy/rsipe-com-deploy.sh on the server.
+      - name: Deploy
+        run: |
+          release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          ssh vps "deploy ${release}" < app.tar.gz
+
+      # Through Cloudflare and Apache; the version must be this commit's.
+      - name: Check production health
+        run: |
+          health="$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://rsipe.com/api/v1/health)"
+          version="$(jq -r .version <<< "$health")"
+          echo "rsipe.com runs ${version}"
+          [[ "$version" == *"+${GITHUB_SHA::7}" ]] || { echo "expected a version ending in +${GITHUB_SHA::7}" >&2; exit 1; }
+
+      - name: Remove SSH files
+        if: always()
+        run: rm -rf ~/.ssh
