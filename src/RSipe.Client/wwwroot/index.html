@@ -5,17 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RSipe</title>
     <base href="/app/">
-    <meta name="theme-color" content="#b4532a">
+    <meta name="theme-color" content="#1f2228">
     <link rel="stylesheet" href="css/app.css">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
-    <!-- The static shell: it shows before .NET starts. MainLayout.razor draws the same structure. -->
+    <!--
+        The static shell: it shows before .NET starts. MainLayout.razor draws the same structure.
+        The start animation is a pan seen from above, with a hand stirring a spoon round and round.
+        It is SVG with CSS animations (css/app.css), no script; Blazor replaces it at its first render.
+    -->
     <div id="app">
         <header class="app-header">RSipe</header>
-        <main class="app-main"></main>
+        <main class="app-main">
+            <div class="start-animation" aria-hidden="true">
+                <svg viewBox="0 0 220 220">
+                    <rect x="2" y="116" width="40" height="18" rx="9" fill="#3a3f47"/>
+                    <circle cx="12" cy="125" r="4" fill="#16181d"/>
+                    <circle cx="100" cy="125" r="76" fill="#3a3f47"/>
+                    <circle cx="100" cy="125" r="66" fill="#26292f"/>
+                    <circle cx="100" cy="125" r="56" fill="#9a4423"/>
+                </svg>
+                <div class="start-swirl">
+                    <svg viewBox="0 0 220 220">
+                        <path d="M100 125 A5 5 0 0 1 110 125 A8 8 0 0 1 94 125 A11 11 0 0 1 116 125 A14 14 0 0 1 88 125 A17 17 0 0 1 122 125 A20 20 0 0 1 82 125 A23 23 0 0 1 128 125 A26 26 0 0 1 76 125" fill="none" stroke="#e8895c" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+                        <circle cx="78" cy="102" r="3" fill="#7a9a5a"/>
+                        <circle cx="128" cy="148" r="3" fill="#7a9a5a"/>
+                        <circle cx="134" cy="108" r="2.5" fill="#7a9a5a"/>
+                        <circle cx="82" cy="152" r="2.5" fill="#7a9a5a"/>
+                    </svg>
+                </div>
+                <div class="start-stir-x">
+                    <div class="start-stir-y">
+                        <svg viewBox="0 0 220 220">
+                            <linearGradient id="start-sleeve" gradientUnits="userSpaceOnUse" x1="190" y1="28" x2="250" y2="-42">
+                                <stop offset="0" stop-color="#3d4452"/>
+                                <stop offset="1" stop-color="#3d4452" stop-opacity="0"/>
+                            </linearGradient>
+                            <line x1="190" y1="28" x2="250" y2="-42" stroke="url(#start-sleeve)" stroke-width="28"/>
+                            <line x1="112" y1="118" x2="184" y2="34" stroke="#c8955c" stroke-width="7" stroke-linecap="round"/>
+                            <ellipse cx="106" cy="126" rx="11" ry="15" transform="rotate(41 106 126)" fill="#c8955c"/>
+                            <ellipse cx="106" cy="126" rx="7" ry="10" transform="rotate(41 106 126)" fill="#a87843"/>
+                            <ellipse cx="182" cy="38" rx="15" ry="21" transform="rotate(41 182 38)" fill="#ede8e1" stroke="#b9b2a8" stroke-width="1.5"/>
+                            <ellipse cx="167.5" cy="33.4" rx="5" ry="9" transform="rotate(41 167.5 33.4)" fill="#ede8e1" stroke="#b9b2a8" stroke-width="1.5"/>
+                            <path d="M174.9 37.1 L168.4 44.7 M179.4 41 L172.9 48.6 M184 44.9 L177.5 52.5" stroke="#b9b2a8" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
 
     <div id="blazor-error-ui">

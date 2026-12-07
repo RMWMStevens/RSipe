@@ -1,8 +1,8 @@
 :root {
-    color-scheme: light;
+    color-scheme: dark;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: #1f2933;
-    background: #faf7f2;
+    color: #ede8e1;
+    background: #16181d;
 }
 
 body {
@@ -13,8 +13,9 @@ body {
     padding: 0.75rem 1rem;
     font-size: 1.5rem;
     font-weight: 600;
-    color: #ffffff;
-    background: #b4532a;
+    color: #e8895c;
+    background: #1f2228;
+    border-bottom: 1px solid #2b2f36;
 }
 
 .app-main {
@@ -31,7 +32,7 @@ h1:focus {
 }
 
 a {
-    color: #b4532a;
+    color: #e8895c;
 }
 
 .facts {
@@ -50,7 +51,7 @@ a {
 }
 
 .note {
-    color: #616e7c;
+    color: #9aa5b1;
 }
 
 .banner {
@@ -69,8 +70,8 @@ a {
 }
 
 .banner-retry {
-    color: #1f2933;
-    background: #fff4cc;
+    color: #ffe8a3;
+    background: #4a3b10;
 }
 
 #blazor-error-ui {
@@ -81,10 +82,82 @@ a {
     width: 100%;
     box-sizing: border-box;
     padding: 0.75rem 1rem;
-    background: #fff4cc;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    color: #ffe8a3;
+    background: #4a3b10;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.5);
 }
 
 #blazor-error-ui .reload {
     margin-left: 0.5rem;
+}
+
+/*
+ * The start animation in the static shell (index.html): the spoon goes round and round, and the
+ * sauce turns with it. Only transform animates, on HTML elements, so the browser can run it apart
+ * from the main thread while .NET starts.
+ */
+.start-animation {
+    position: relative;
+    width: 176px;
+    height: 176px;
+    margin: 3rem auto 0;
+}
+
+/* The sleeve runs past the top right corner and fades out there. */
+.start-animation div,
+.start-animation svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Turns around the centre of the pan, at (100, 125) in the 220 by 220 drawing. */
+.start-swirl {
+    transform-origin: 45.45% 56.82%;
+    animation: start-swirl 3.2s linear infinite;
+}
+
+/*
+ * Two sine-like moves a quarter turn apart make a circle: left and right on the outer element,
+ * up and down on the inner one. The spoon goes round once every 1.6 s, counter-clockwise,
+ * the same way as the sauce.
+ */
+.start-stir-x {
+    animation: start-stir-x 0.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+
+.start-stir-y {
+    animation: start-stir-y 0.8s cubic-bezier(0.37, 0, 0.63, 1) -0.4s infinite alternate;
+}
+
+@keyframes start-swirl {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+@keyframes start-stir-x {
+    from {
+        transform: translateX(-13px);
+    }
+    to {
+        transform: translateX(13px);
+    }
+}
+
+@keyframes start-stir-y {
+    from {
+        transform: translateY(-13px);
+    }
+    to {
+        transform: translateY(13px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .start-animation div {
+        animation: none;
+    }
 }
