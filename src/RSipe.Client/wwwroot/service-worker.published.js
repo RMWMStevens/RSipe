@@ -2,7 +2,7 @@
 // offline use and fast starts. How it differs from the template:
 // 1. A new version waits until the app sends SKIP_WAITING, after a tap on the update banner.
 // 2. Asset URLs resolve against the site root, because the asset list names them app/_framework/...
-// 3. Only requests under /app/ go through the cache, and the CJK culture data stays out of it.
+// 3. Only requests under /app/ go through the cache.
 
 self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall()));
@@ -17,9 +17,8 @@ self.addEventListener('message', event => {
 const cacheNamePrefix = 'offline-cache-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
 const offlineAssetsInclude = [/\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.blat$/, /\.dat$/, /\.webmanifest$/];
-// The worker itself never goes in its own cache. Chinese, Japanese and Korean culture data is
-// only for browsers in those languages, which the app does not support.
-const offlineAssetsExclude = [/(^|\/)service-worker\.js$/, /icudt_CJK/];
+// The worker itself never goes in its own cache.
+const offlineAssetsExclude = [/(^|\/)service-worker\.js$/];
 
 const siteRoot = new URL('/', self.origin);
 const scopeUrl = new URL('/app/', self.origin).href;

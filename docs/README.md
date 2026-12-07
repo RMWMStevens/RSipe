@@ -1,0 +1,42 @@
+# RSipe docs
+
+RSipe is a small recipe app for family and friends, at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API, on .NET 10. What RSipe is meant to become (goal, stack, data model, priorities) is in [the product plan]({plan-link}) in Claude Docs.
+
+These pages describe the code on `main`: what each feature does and how it works.
+
+## What RSipe does today
+
+`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has a landing page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time.
+
+## Pages
+
+| Page | What it covers | Requirements |
+|---|---|---|
+| [Architecture](architecture.md) | The projects, what calls what, the paths and the request pipeline | R1 |
+| [Fast start](fast-start.md) | The rules that keep a cached start fast for every feature, partial AOT, and how to measure a start | R6, R7 |
+| [Landing page](features/landing-page.md) | `/`: the static "coming soon" page in Dutch or English | R2 |
+| [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
+| [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
+| [App start](features/app-start.md) | The static shell, the service worker cache, the start time and the start-times page | R3, R6 |
+| [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
+| [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
+| [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
+| [Deployment](features/deployment.md) | What happens on a merge to `main` | R7 to R10 |
+
+R1 to R11 are the requirements of the walking skeleton, the first deploy. They are in the project notes, outside this repo.
+
+## How the pages are organised
+
+- `architecture.md` describes the whole: the projects, the paths and the request pipeline.
+- `fast-start.md` holds the rules every feature follows to keep the start fast, and how partial AOT works.
+- `features/` has one page per feature.
+- A class that needs explaining gets its own page in `classes/`. No class needs one yet.
+
+## Conventions
+
+- A PR that changes RSipe updates these pages in the same PR, so they always describe `main`.
+- A page starts with what the feature does for the user, in one or two sentences. Then how it works, then the files involved as paths, such as `src/RSipe.Client/Services/ApiStatus.cs`.
+- Diagrams are in Mermaid, which GitHub draws: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, and `block-beta` for wireframes.
+- Plain English, short sentences. Describe the code as it is now, without its history.
+- Facts come from the code: open the file before describing it.
+- A new page goes in the table above.

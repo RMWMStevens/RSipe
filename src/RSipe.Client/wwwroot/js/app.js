@@ -1,6 +1,6 @@
-// Browser features .NET can't reach by itself: the service worker, localStorage, and when the app
-// comes back to the foreground. Loaded in the head, before Blazor, so the worker registers while
-// .NET starts.
+// Browser features .NET can't reach by itself: the service worker, localStorage, when the app comes
+// back to the foreground, and the language picked from the browser. Loaded in the head, before
+// Blazor, so the worker registers while .NET starts.
 (() => {
     'use strict';
 
