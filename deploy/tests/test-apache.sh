@@ -3,11 +3,16 @@
 # Runs Apache with deploy/apache-ssl-directives.conf in a test website on port 8099, first with
 # no app on port 5082, then with a fake app, and checks the fallback page and the proxy headers.
 # Needs Linux with apache2, python3 and sudo, as on the GitHub runner. It changes the machine's
-# Apache setup, so run it only on a throwaway machine such as CI:
+# Apache setup and restarts Apache, so it runs only in GitHub Actions:
 #
 #   bash deploy/tests/test-apache.sh
 
 set -euo pipefail
+
+[[ "${GITHUB_ACTIONS:-}" == "true" ]] || {
+    echo "test-apache: runs only in GitHub Actions, because it changes this machine's Apache setup" >&2
+    exit 1
+}
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 deploy_dir="$(cd "${script_dir}/.." && pwd)"
