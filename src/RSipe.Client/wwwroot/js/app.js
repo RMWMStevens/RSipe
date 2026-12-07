@@ -61,18 +61,20 @@
 
     window.rsipe = {
         storage: {
+            // Private mode or full: the app runs without its cache.
             get(key) {
                 try {
                     return window.localStorage.getItem(key);
-                } catch {
+                } catch (error) {
+                    console.warn('RSipe could not read localStorage.', key, error);
                     return null;
                 }
             },
             set(key, value) {
                 try {
                     window.localStorage.setItem(key, value);
-                } catch {
-                    // Private mode or full: the app runs without its cache.
+                } catch (error) {
+                    console.warn('RSipe could not write localStorage.', key, error);
                 }
             },
         },
@@ -87,6 +89,12 @@
             },
             apply() {
                 if (!waitingWorker) {
+                    return;
+                }
+                // A tap in another window of the app activated this worker already, so no
+                // controllerchange will follow here.
+                if (waitingWorker.state !== 'installed') {
+                    window.location.reload();
                     return;
                 }
                 updateRequested = true;
