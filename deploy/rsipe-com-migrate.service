@@ -16,7 +16,8 @@ ExecStart=/home/__USER__/app/staging/efbundle
 TimeoutStartSec=300
 SyslogIdentifier=rsipe-com-migrate
 
-Environment=DOTNET_NOLOGO=true
+# The bundle runs the app's startup: in Production, as the app. Unset, EF Core picks Development.
+Environment=ASPNETCORE_ENVIRONMENT=Production
 Environment=DOTNET_EnableDiagnostics=0
 # Same value as in rsipe-com.service. The bundle runs the app's startup, which stops without it.
 Environment="ConnectionStrings__RSipe=Data Source=/home/__USER__/app/data/rsipe.db"

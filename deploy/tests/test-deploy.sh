@@ -38,20 +38,27 @@ new_server() {
     mkdir -p "${home}/app/releases" "${home}/app/data" "${server}/bin"
     : > "$log"
 
-    # Runs the bundle as rsipe-com-migrate.service does, from the staging folder, and keeps its
-    # result; a release that holds "migration-hangs" ends as a time-out. Records each restart with
-    # the release that is live at that moment.
+    # Runs the bundle as rsipe-com-migrate.service does: in its WorkingDirectory, with its
+    # connection string, both read from the unit file. Keeps the result; a release that holds
+    # "migration-hangs" ends as a time-out, and a server with "no-migrate-unit" has no unit.
+    # Records each restart with the release that is live at that moment.
     cat > "${server}/bin/sudo" << 'EOF'
 #!/usr/bin/env bash
+unit_value() { sed -n "s|^$1||p" "$FAKE_MIGRATE_UNIT" | sed "s|/home/__USER__|${HOME}|g"; }
 case "$*" in
     "-n /usr/bin/systemctl start rsipe-com-migrate")
-        staging="${HOME}/app/staging"
-        if (cd "$staging" && ConnectionStrings__RSipe="Data Source=${HOME}/app/data/rsipe.db" ./efbundle); then
+        if [[ -f "${FAKE_LOG%/*}/no-migrate-unit" ]]; then
+            echo "Failed to start rsipe-com-migrate.service: Unit rsipe-com-migrate.service not found." >&2
+            exit 5
+        fi
+        work_dir="$(unit_value 'WorkingDirectory=')"
+        connection="$(unit_value 'Environment="ConnectionStrings__RSipe=' | sed 's|"$||')"
+        if (cd "$work_dir" && ConnectionStrings__RSipe="$connection" ./efbundle); then
             result=success
         else
             result=exit-code
         fi
-        if [[ -f "${staging}/migration-hangs" ]]; then result=timeout; fi
+        if [[ -f "${work_dir}/migration-hangs" ]]; then result=timeout; fi
         echo "$result" > "${FAKE_LOG%/*}/migrate-result"
         [[ "$result" == "success" ]]
         ;;
@@ -68,7 +75,8 @@ EOF
     cat > "${server}/bin/systemctl" << 'EOF'
 #!/usr/bin/env bash
 [[ "$*" == "show -p Result --value rsipe-com-migrate" ]] || { echo "fake systemctl: unexpected: $*" >&2; exit 1; }
-cat "${FAKE_LOG%/*}/migrate-result"
+# systemd reports success for a unit that never ran.
+cat "${FAKE_LOG%/*}/migrate-result" 2> /dev/null || echo success
 EOF
 
     # Healthy when the live release holds a file named "healthy".
@@ -117,7 +125,8 @@ EOF
 # deploy <ssh command> <tarball>: runs the script as the forced command of the deploy key would.
 deploy() {
     set +e
-    out="$(HOME="$home" PATH="${server}/bin:${PATH}" FAKE_LOG="$log" SSH_ORIGINAL_COMMAND="$1" \
+    out="$(HOME="$home" PATH="${server}/bin:${PATH}" FAKE_LOG="$log" \
+        FAKE_MIGRATE_UNIT="${DEPLOY_DIR}/rsipe-com-migrate.service" SSH_ORIGINAL_COMMAND="$1" \
         bash "$DEPLOY_SCRIPT" < "$2" 2>&1)"
     code=$?
     set -e
@@ -262,6 +271,22 @@ test_hanging_migration_changes_nothing() {
     expect "no folder for the failed release" equals "$(releases)" "$RELEASE_1"
 }
 
+test_missing_migrate_unit_changes_nothing() {
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    touch "${server}/no-migrate-unit"
+    deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
+
+    expect "exit code 1" equals "$code" 1
+    expect "the start error is shown" contains "$out" "Unit rsipe-com-migrate.service not found"
+    expect "'could not start' in the output" contains "$out" "could not start rsipe-com-migrate.service"
+    expect "no 'result: success'" not_contains "$out" "result: success"
+    expect "nothing ran" equals "$(calls)" ""
+    expect "the release before is still live" equals "$(live)" "$RELEASE_1"
+    expect "no folder for the failed release" equals "$(releases)" "$RELEASE_1"
+}
+
 test_clears_what_a_stopped_deploy_left() {
     make_release good healthy
     mkdir -p "${home}/app/staging"
@@ -372,6 +397,9 @@ test_setup_files_fit_the_script() {
     expect "the script stages in app/staging" grep -qxF 'readonly STAGING_DIR="${APP_DIR}/staging"' "$DEPLOY_SCRIPT"
     expect "the unit runs the bundle from app/staging" grep -qxF 'ExecStart=/home/__USER__/app/staging/efbundle' "$migrate_unit"
     expect "the unit works in app/staging" grep -qxF 'WorkingDirectory=/home/__USER__/app/staging' "$migrate_unit"
+    expect "both units run in Production" equals \
+        "$(grep -c '^Environment=ASPNETCORE_ENVIRONMENT=Production$' "$app_unit" "$migrate_unit" | paste -sd ' ' -)" \
+        "${app_unit}:1 ${migrate_unit}:1"
     expect "both units have the same connection string" equals \
         "$(grep '^Environment="ConnectionStrings__RSipe=' "$migrate_unit")" \
         "$(grep '^Environment="ConnectionStrings__RSipe=' "$app_unit")"
@@ -391,6 +419,7 @@ run_test test_rollback_to_an_unhealthy_release_says_so
 run_test test_unhealthy_first_release_has_nothing_to_roll_back_to
 run_test test_failed_migration_changes_nothing
 run_test test_hanging_migration_changes_nothing
+run_test test_missing_migrate_unit_changes_nothing
 run_test test_clears_what_a_stopped_deploy_left
 run_test test_refuses_other_commands
 run_test test_refuses_a_release_with_a_symlink
