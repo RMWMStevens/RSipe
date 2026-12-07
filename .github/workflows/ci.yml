@@ -33,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # The newest 10.0 SDK, so the self-contained publish includes the newest runtime patch.
+      # The newest 10.0 SDK, so the client includes the newest WebAssembly runtime patch.
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -61,20 +61,34 @@ jobs:
       - name: Test the size check
         run: bash .github/scripts/tests/test-check-download-size.sh
 
+      # Framework-dependent: the server runs Ubuntu's ASP.NET Core 10 runtime, which Ubuntu patches
+      # by itself.
       - name: Publish
-        run: dotnet publish src/RSipe.App -c Release -r "$RUNTIME_ID" --self-contained -o out
+        run: dotnet publish src/RSipe.App -c Release -r "$RUNTIME_ID" --no-self-contained -o out
+
+      # A libhostfxr.so or libcoreclr.so next to the executable means a runtime of its own: the app
+      # would then skip the runtime that Ubuntu patches.
+      - name: Check the release has no runtime of its own
+        run: |
+          for file in libhostfxr.so libcoreclr.so; do
+            if [[ -e "out/${file}" ]]; then
+              echo "::error::out/${file} found: publish with --no-self-contained" >&2
+              exit 1
+            fi
+          done
 
       - name: Check the download size of /app
         run: bash .github/scripts/check-download-size.sh out
 
-      # The bundle runs the app's startup, which stops without a connection string.
+      # Framework-dependent, as the app. The bundle runs the app's startup, which stops without a
+      # connection string.
       # rsipe-com-migrate.service sets the real one on the server.
       - name: Build the migration bundle
         env:
           ConnectionStrings__RSipe: "Data Source=placeholder.db"
         run: >-
           dotnet ef migrations bundle --project src/RSipe.DAL --startup-project src/RSipe.App
-          --configuration Release --self-contained -r "$RUNTIME_ID" -o out/efbundle
+          --configuration Release -r "$RUNTIME_ID" -o out/efbundle
 
       # As rsipe-com-migrate.service runs it: from the release folder, in Production, against a new
       # database file.
@@ -102,7 +116,7 @@ jobs:
           # The tarball is already gzipped; compressing it again only costs time.
           compression-level: 0
           # The deploy job uses it within minutes, and a rollback uses the releases on the server.
-          # A short life keeps the 116 MB artifacts inside GitHub Free's 500 MB of storage.
+          # A short life keeps the artifacts inside GitHub Free's 500 MB of storage.
           retention-days: 1
           if-no-files-found: error
 
