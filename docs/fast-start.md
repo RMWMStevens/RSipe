@@ -1,0 +1,55 @@
+# Fast start
+
+RSipe must open fast from the device's cache: the target is a median under 0.5 s for 5 cached starts on a Pixel 9 Pro (R6). These rules keep it fast as features are added. Every feature follows them, and a PR that breaks one says why.
+
+## Why the first render costs time
+
+In the browser, .NET runs code in an interpreter, except the methods that [partial AOT](#partial-aot) compiles ahead of time. The interpreter turns each method into its own code the first time the method runs, and it does that again on every start: nothing is kept between starts. In one profiled cached start without AOT on a phone (an ASUS Zenfone 9, 7 Dec 2026), that step took about 350 of 720 ms of CPU time. So every method that runs before the first render adds to every start.
+
+## Rules
+
+1. **Before the first render, run only what the first screen needs.** `Program.cs` and the `OnInitialized` methods of the layout and the first page all run before the first screen shows.
+2. **No `IJSRuntime` calls before the first render:** they send their arguments and results as JSON, and the first call with a new argument type builds its JSON metadata first. Call the browser through [`[JSImport]`](https://learn.microsoft.com/aspnet/core/blazor/javascript-interoperability/import-export-interop) instead, as `BrowserStorage`, `StartTimeStore` and `AppCulture` do.
+3. **No JSON before the first render.** Keep a value the first screen needs as plain text in `localStorage`, as `ApiStatus` does with the API version (`rsipe.apiVersion`).
+4. **No HTTP before the first render.**
+5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser can show the first screen before the work runs. `MainLayout` (through `ApiStatus.StartChecksAsync`), `UpdateBanner` and `FocusAfterStart` do this.
+6. **Show cached data at the first render, and fresh data after.** The home page does this with the API version: first the version cached on the device, marked "(from cache)", then the fresh one.
+7. **Load rarely used parts later**, as [lazy-loaded assemblies](https://learn.microsoft.com/aspnet/core/blazor/webassembly-lazy-load-assemblies), so they are not part of the first download or of the start.
+
+Two exceptions on `main`:
+
+- On every start, `StartTimeStore.RecordOnce` reads and writes the start times as JSON in the first `OnAfterRender`, without `Task.Yield()`. It runs after `performance.now()`, so the start time doesn't include it. Plain text instead of JSON measured no faster (7 Dec 2026).
+- The start-times page reads its list of start times as JSON in `OnInitialized`. So a start on `/app/start-times` parses JSON before its first render.
+
+## Partial AOT
+
+R7 asks for it. The publish compiles the methods that run at start to WebAssembly ahead of time (`RunAOTCompilation` and `WasmAotProfilePath` in `RSipe.Client.csproj`). The list of those methods is `src/RSipe.Client/AotProfile/startup.aotprofile`. All other code stays in the interpreter. Measured on an ASUS Zenfone 9 (7 Dec 2026, see the comment in `RSipe.Client.csproj`), a cached start is about 85 ms faster than without AOT. It is also 65 ms faster than AOT for all code, whose 14 MB of WebAssembly take longer to load.
+
+Record the list again after bigger code changes and after a .NET update, and commit the new list:
+
+```sh
+cd tools/record-aot-profile
+npm ci
+node record-aot-profile.mjs
+```
+
+It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It publishes a copy of the repo with .NET's AOT profiler (`-p:RecordAotProfile=true`), opens the app in Chrome with a Dutch browser language, and saves the list after a cached start.
+
+- A stale list makes the start slower, not wrong: a method that is not on it runs in the interpreter.
+- The list must hold `TimerQueue.TimerHandler` and `ThreadPool.BackgroundJobHandler`. Without them, the app crashes at its first timer or thread pool job. The recording checks that both are on it.
+- Only the recording build has the code in `AotProfile/AotProfileRecorder.cs` (behind `#if RECORD_AOT_PROFILE`) and ships `wwwroot/RSipe.Client.lib.module.js`. The module turns the profiler on, and `AotProfileRecorder` marks where the profiler hands over the list.
+- The recording uses .NET's AOT profiler, which Microsoft does not document for apps (an undocumented trick). If a .NET update breaks it, publish with AOT for all code or without AOT until the recording works again.
+
+## How to measure
+
+- **The start-times page,** `/app/start-times` in the installed app, shows the last 5 start times and their median: the number R6 sets the target for. See [App start](features/app-start.md).
+- **Two builds on a phone:** a script in the project notes runs build A and build B on a phone connected over adb, in the order A B B A. Compare builds only within one batch: the phone's speed drifted 5 to 8% between batches.
+- **The first download:** CI reports its size and fails above 2900 KiB. See [Deployment](features/deployment.md#download-size).
+
+## Files
+
+- `src/RSipe.Client/RSipe.Client.csproj`, `src/RSipe.Client/AotProfile/`
+- `src/RSipe.Client/wwwroot/RSipe.Client.lib.module.js`
+- `tools/record-aot-profile/record-aot-profile.mjs`
+- `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`, `src/RSipe.Client/Services/StartTimeStore.cs`
+- `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`
