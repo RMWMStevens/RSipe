@@ -1,0 +1,48 @@
+# Theme
+
+The app is dark: light text on a neutral dark background, with a blue accent for the title, links and the update banner. Every text pair has a contrast of at least 4.5:1, and every focus ring at least 3:1, as WCAG 2.2 AA asks. There is no light mode yet.
+
+## The palette
+
+All colours are CSS variables in one `:root` block at the top of `css/app.css`. Contrast is by the WCAG formula.
+
+| Variable | Colour | Used for | Contrast |
+|---|---|---|---|
+| `--bg` | `#161616` | the page background, and the hole in the pan's handle | |
+| `--panel` | `#232323` | the top bar | |
+| `--border` | `#333333` | the line under the top bar | |
+| `--text` | `#ececec` | text | 15.3:1 on `--bg` |
+| `--muted` | `#a3a3a3` | "(from cache)" and "Preparing…" | 7.2:1 on `--bg` |
+| `--accent` | `#5b9dff` | "RSipe" in the top bar, links, the update banner, the stir line in the start animation | 6.7:1 on `--bg`, 5.8:1 on `--panel` |
+| `--accent-hover` | `#8ab8ff` | a link under the mouse | 9.0:1 on `--bg` |
+| `--on-accent` | `#161616` | text and the focus ring on the update banner | 6.7:1 on `--accent` |
+| `--focus` | `#ececec` | the focus ring | 15.3:1 on `--bg`, 13.3:1 on `--panel` |
+| `--warning`, `--warning-bg` | `#ffe8a3` on `#4a3b10` | the retry banner and the error bar | 9.0:1 |
+| `--pan`, `--pan-inside` | `#3d3d3d`, `#292929` | the pan in the start animation | shapes only |
+
+With "reduce motion", "Preparing…" pulses in `--text` down to 0.55 opacity: at its faintest that is `#8c8c8c`, 5.4:1 on `--bg`.
+
+## How it works
+
+```mermaid
+flowchart LR
+    root[":root in css/app.css"] --> rules["CSS rules: var(--…)"]
+    root --> svg["Start animation: classes start-pan, start-pan-inside, start-hole, start-line"]
+    fixed["Fixed values: theme-color in index.html, theme_color and background_color in manifest.webmanifest"]
+```
+
+- **CSS rules** use `var(--…)`, never a colour of their own. A new rule does the same, so light mode can later be one more block that sets the same variables.
+- **The start animation** in `index.html` is SVG. It takes its palette colours from classes, because an SVG attribute can't read a CSS variable and the content security policy allows no `style` attributes. The sauce, the herbs, the spoon, the hand and the sleeve keep their own colours in the SVG.
+- **Fixed values:** the browser reads three colours outside CSS, so they repeat the palette. `theme-color` in `index.html` and `theme_color` in the manifest are `#232323`, the top bar, so the phone's status bar matches it. `background_color` in the manifest is `#161616`: Android shows it on the splash screen while the installed app opens. Change these with `--panel` and `--bg`.
+- **The focus ring** is 3 px in `--focus`, 3 px outside a link or a button. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
+- **The placeholder icons** in `icons/` are "RS" in `#161616` on `#5b9dff`.
+- **The page at `/`** has its own stylesheet, `src/RSipe.App/wwwroot/css/landing.css`, with fixed colour values. See [Landing page](landing-page.md).
+
+When you change a colour, compute the contrast of each pair in the table again.
+
+## Files
+
+- `src/RSipe.Client/wwwroot/css/app.css`
+- `src/RSipe.Client/wwwroot/index.html`
+- `src/RSipe.Client/wwwroot/manifest.webmanifest`
+- `src/RSipe.Client/wwwroot/icons/`
