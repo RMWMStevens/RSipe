@@ -3,7 +3,8 @@
  * Contrast, by the WCAG formula: --text 15.3:1 on --bg, --muted 7.2:1, --accent 6.7:1 (5.8:1 on
  * --panel), --accent-hover 9.0:1, --on-accent on --accent 6.7:1, --warning on --warning-bg 9.0:1,
  * and --focus 15.3:1 on --bg. --border, --pan, --pan-inside and --shadow are only lines and shapes.
- * The theme-color in index.html and the colours in manifest.webmanifest repeat --panel and --bg.
+ * The theme-color in index.html and the colours in manifest.webmanifest repeat --panel and --bg,
+ * and the page at / uses the same palette in its own css/landing.css.
  */
 :root {
     --bg: #161616;
