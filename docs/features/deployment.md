@@ -1,12 +1,12 @@
 # Deployment
 
-A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. Pull requests run the same checks without the deploy. A pull request that changes only files in `docs/` or Markdown files starts no CI run; a merge to `main` always runs. A pull request that changes the app or its build also gets a [start-time check](#start-time-check) once it leaves draft. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
+A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. Pull requests run the same checks without the deploy. A push to `main` or a pull request that changes only files in `docs/` or Markdown files starts no CI run. A pull request that changes the app or its build also gets a [start-time check](#start-time-check) once it leaves draft. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
 This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
 ## On GitHub Actions
 
-`ci.yml` has two jobs. A pull request that changes only `docs/` or Markdown files starts neither: no Markdown file is a build input. GitHub checks all the files the PR changes, not only its last commit. A push to `main` always starts both, so every merge deploys.
+`ci.yml` has two jobs. A change to only `docs/` or Markdown files starts neither: no Markdown file is a build input. For a pull request, GitHub checks all the files the PR changes, not only its last commit.
 
 1. **build**, on every PR and on `main`. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, and a test of the Apache directives in a local Apache. Then a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
 2. **deploy**, only on `main` and only when the repository variable `DEPLOY_ENABLED` is `true`: sends the tarball to the server over SSH, then checks `https://rsipe.com/api/v1/health` for this commit's version.

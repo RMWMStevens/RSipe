@@ -1,9 +1,8 @@
 name: CI
 
-# A PR that changes only files in docs/ or Markdown files starts no run: no Markdown file is a
-# build input, and each run costs Actions minutes. A PR that also changes other files still starts
-# a run. A push to main always runs, so every merge deploys: with the same filter on push, GitHub
-# skipped a merge to main that changed this file (7 Dec 2026).
+# A push or PR that changes only files in docs/ or Markdown files starts no run: no Markdown file
+# is a build input, so it builds and deploys nothing new, and each run costs Actions minutes. One
+# that also changes other files still starts a run.
 on:
   pull_request:
     paths-ignore:
@@ -11,6 +10,9 @@ on:
       - "**.md"
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
   workflow_dispatch:
 
 permissions:
@@ -26,12 +28,11 @@ env:
   RUNTIME_ID: linux-x64
 
 jobs:
-  # Builds, checks and tests every push to main and every PR outside docs/ and Markdown files,
-  # measures the download size of /app, and runs the migration bundle once. Also runs shellcheck on
-  # every shell script, and tests the server files in deploy/: the deploy script against fake
-  # releases, and the Apache directives in a local Apache. On main it also packs the release for the
-  # deploy job. Has no access to any secret. One job, because GitHub rounds each job up to a whole
-  # minute.
+  # Builds, checks and tests every change outside docs/ and Markdown files, measures the download
+  # size of /app, and runs the migration bundle once. Also runs shellcheck on every shell script,
+  # and tests the server files in deploy/: the deploy script against fake releases, and the Apache
+  # directives in a local Apache. On main it also packs the release for the deploy job. Has no
+  # access to any secret. One job, because GitHub rounds each job up to a whole minute.
   build:
     name: build
     runs-on: ubuntu-latest
