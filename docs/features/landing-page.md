@@ -147,7 +147,7 @@ These are cases from `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/L
 
 ## Colours and accessibility
 
-Text `#ececec` on `#161616`, muted text `#a3a3a3`, panels `#232323`, and the accent `#5b9dff` for the title, links and buttons, with `#161616` text on a button. Every text pair has a contrast of at least 4.5:1; the ratios are in a comment at the top of `css/landing.css`. Links and buttons get a 3 px `#ececec` focus ring and are at least 44 px high. The steps are an ordered list, and an icon next to a word is labelled for screen readers. Sizes are in `rem`, and a long word wraps, so the page still fits at 320 px wide and at 200% text size.
+Text `#ececec` on `#161616`, muted text `#a3a3a3`, panels `#232323`, and the accent `#5b9dff` for the title, links and buttons, with `#161616` text on a button. Every text pair has a contrast of at least 4.5:1; the ratios are in a comment at the top of `css/landing.css`. The app at `/app` uses the same palette: see [Theme](theme.md). Links and buttons get a 3 px `#ececec` focus ring and are at least 44 px high. The steps are an ordered list, and an icon next to a word is labelled for screen readers. Sizes are in `rem`, and a long word wraps, so the page still fits at 320 px wide and at 200% text size.
 
 ## Files
 
