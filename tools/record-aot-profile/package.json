@@ -1,0 +1,8 @@
+{
+  "name": "rsipe-record-aot-profile",
+  "private": true,
+  "description": "Records which .NET methods run when the RSipe app starts, for partial AOT.",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
