@@ -1,16 +1,115 @@
 # Landing page
 
-`https://rsipe.com/` shows a short "RSipe is coming soon" page in Dutch or English, dark with light text. It is the only page that search engines may index. Requirement: R2.
+`https://rsipe.com/` is the install page: it shows how to put RSipe on this device, in Dutch or English, and downloads the app in the background so its first start is fast. It is the only page that search engines may index. Requirements: R2, and R1 to R9 of the install page (project notes).
 
-## How it works
+## What it shows
 
-The page is two static files in `src/RSipe.App/wwwroot/`, without Blazor and without script: `index.html` (English) and `index.nl.html` (Dutch). Both use `css/landing.css`.
+The page has four views. One small script picks the one that fits the device, before the first paint. Every view has the same header ("RSipe", "Recipes for family and friends.") and footer ("RSipe is still being built, and is invite-only.").
 
-1. `UseLandingPageLanguage` reads `Accept-Language` on a request for `/`. When the browser prefers Dutch, it rewrites the path to `/index.nl.html`.
-2. Otherwise `UseDefaultFiles` rewrites `/` to `/index.html`.
-3. `MapStaticAssets` sends the file, with `Cache-Control: no-cache`.
+Android, once Chrome offers its install dialog:
 
-The answer for `/` sends `Vary: Accept-Language`, so a cache keeps one copy per language. Each language has its own `ETag`.
+```mermaid
+block-beta
+    columns 1
+    install["Install RSipe (button)"]
+    note["Puts RSipe on your home screen. No app store needed."]
+    already["Already installed? Open RSipe (link)"]
+```
+
+After the install, "Open RSipe" (a link to `/app/`) takes the place of the button, the note and the "Already installed?" line.
+
+Android in other browsers, or when Chrome offers no dialog (for example because RSipe is installed already):
+
+```mermaid
+block-beta
+    columns 1
+    title["Put RSipe on your home screen"]
+    step1["1. Tap the menu button (three dots) of your browser."]
+    step2["2. Tap Add app to Home screen, Install app or Install and create shortcut. In Firefox it is under More."]
+    note["In Chrome, an Install button shows here instead."]
+    already["Already installed? Open RSipe (link)"]
+```
+
+iPhone and iPad, in Safari:
+
+```mermaid
+block-beta
+    columns 1
+    title["Put RSipe on your Home Screen"]
+    step1["1. Tap the Share button. Don't see it? First tap the menu button next to the address bar, then Share."]
+    step2["2. Scroll down and tap Add to Home Screen."]
+    step3["3. Check that Open as Web App is on, then tap Add."]
+    note["Opened this link inside another app? Open rsipe.com in Safari first."]
+    already["Already on your Home Screen? Open RSipe from there."]
+```
+
+On an iPad, step 1 has no "Don't see it?" part, and step 2 reads "Tap View More or the More button (three dots), then Add to Home Screen". The steps use the words of Apple's own guides for iOS and iPadOS 26 and 27, in English and Dutch. The icons next to them are RSipe's own, not Apple's.
+
+A PC, and any browser without JavaScript:
+
+```mermaid
+block-beta
+    columns 1
+    open["Open RSipe (button, a link to /app/)"]
+    note["On a computer, RSipe runs in your browser."]
+    hint["To put RSipe on your phone, open rsipe.com on your phone."]
+```
+
+## How the view is picked
+
+`js/landing.js` loads with a plain `<script>` in the head, so it runs before the browser draws the body. It sets attributes on `<html>`, and `css/landing.css` shows the view that matches them.
+
+```mermaid
+flowchart TD
+    start["landing.js runs in the head"] --> standalone{"Opened as an installed app?"}
+    standalone -- yes --> app["location.replace to /app/"]
+    standalone -- no --> ios{"iPhone, iPad or iPod in the user agent, or Macintosh with a touch screen?"}
+    ios -- yes --> iosView["data-platform=ios: Home Screen steps; data-device=ipad on an iPad"]
+    ios -- no --> android{"Android in the user agent?"}
+    android -- yes --> menu["data-platform=android: menu steps"]
+    menu --> event{"Chrome fires beforeinstallprompt"}
+    event --> button["data-install=ready: Install button"]
+    android -- no --> pc["No attribute: PC view"]
+    nojs["No JavaScript"] --> pc
+```
+
+- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`.
+- **iPad:** Safari on an iPad asks for the desktop site and then says it is a Mac. A Mac has no touch screen, so `Macintosh` with `navigator.maxTouchPoints > 1` counts as an iPad.
+- **Install button (Android only):** the script keeps Chrome's `beforeinstallprompt` event and shows the button. A tap calls `prompt()`. When the user accepts, or on `appinstalled`, `data-install="done"` shows "Open RSipe", and after a tap the focus moves to it. When the user dismisses the dialog, the menu steps show again. On a PC the script leaves the event alone, so Chrome keeps its own install icon in the address bar.
+
+On Android in Chrome, the menu steps show first, and the Install button takes their place when Chrome fires the event.
+
+## Installing from `/`
+
+`/` links the app's manifest (`/app/manifest.webmanifest`), so Chrome on Android offers to install the app from `/`. The manifest's `start_url` and `scope` stay `/app/`: the installed app opens `/app/`, and links to the rest of rsipe.com stay in the browser. `/` also links the app's icon as its icon and as `apple-touch-icon`.
+
+## Pre-download
+
+After `load`, the page registers the app's service worker, with the same script, scope and options as the app's own `js/app.js`. The worker then downloads and caches the app, so the first start of the app comes from the cache. When the app starts, its own `register()` finds this registration.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Page at /
+    participant SW as App's service worker
+    participant Server
+
+    User->>Page: Open rsipe.com
+    Page->>Server: GET /, /css/landing.css, /js/landing.js
+    Note over Page: landing.js picks the view in the head
+    alt Not an iPhone or iPad, and Data Saver off
+        Page->>SW: On load: register /app/service-worker.js, scope /app/
+        SW->>Server: GET service-worker-assets.js, then every app file
+        SW->>SW: Cache them in offline-cache-{version}
+    end
+    User->>Page: Tap Open RSipe, or start the installed app later
+    Page->>SW: GET /app/
+    SW-->>Page: The app from the cache
+```
+
+- **Not on iPhone and iPad:** a Home Screen app there gets its own storage, so a download in Safari would be lost.
+- **Not with Data Saver on** (`navigator.connection.saveData`).
+- **A failure** (private mode, workers turned off, the network gone) only writes a warning to the console. The app then downloads itself on its first start.
 
 ## How the language is picked
 
@@ -30,12 +129,24 @@ Dutch wins when it has a higher quality (the `q=` value) than English, or the sa
 
 These are cases from `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/LandingPageTests.cs`. The app at `/app` picks its language in another way: see [Languages](languages.md).
 
-## Indexing
+1. `UseLandingPageLanguage` reads `Accept-Language` on a request for `/`. When the browser prefers Dutch, it rewrites the path to `/index.nl.html`.
+2. Otherwise `UseDefaultFiles` rewrites `/` to `/index.html`.
+3. `MapStaticAssets` sends the file, with `Cache-Control: no-cache`. The stylesheet and the script get the same.
 
-Only `/` may be indexed. Every other answer sends `X-Robots-Tag: noindex`, also `/index.html` and `/index.nl.html` when a browser asks for them by name. The security headers decide this on the path as the browser asked for it, before the rewrite. See [Security headers](security-headers.md).
+The answer for `/` sends `Vary: Accept-Language`, so a cache keeps one copy per language. Each language has its own `ETag`.
+
+## Security and indexing
+
+- The page's content security policy allows a script, a service worker and a manifest from the site, and nothing inline. See [Security headers](security-headers.md).
+- Only `/` may be indexed. Every other answer sends `X-Robots-Tag: noindex`, also `/index.html`, `/index.nl.html` and `/js/landing.js`. The security headers decide this on the path as the browser asked for it, before the rewrite.
+
+## Colours and accessibility
+
+Text `#ececec` on `#161616`, muted text `#a3a3a3`, panels `#232323`, and the accent `#5b9dff` for the title, links and buttons, with `#161616` text on a button. Every text pair has a contrast of at least 4.5:1; the ratios are in a comment at the top of `css/landing.css`. Links and buttons get a 3 px `#ececec` focus ring and are at least 44 px high. The steps are an ordered list, and an icon next to a word is labelled for screen readers. Sizes are in `rem`, and a long word wraps, so the page still fits at 320 px wide and at 200% text size.
 
 ## Files
 
 - `src/RSipe.App/Hosting/LandingPageExtensions.cs`
-- `src/RSipe.App/wwwroot/index.html`, `src/RSipe.App/wwwroot/index.nl.html`, `src/RSipe.App/wwwroot/css/landing.css`
+- `src/RSipe.App/wwwroot/index.html`, `src/RSipe.App/wwwroot/index.nl.html`
+- `src/RSipe.App/wwwroot/css/landing.css`, `src/RSipe.App/wwwroot/js/landing.js`
 - `tests/RSipe.App.Tests/LandingPageTests.cs`

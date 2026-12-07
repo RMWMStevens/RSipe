@@ -1,6 +1,6 @@
 # Architecture
 
-RSipe is one ASP.NET Core app that serves three things: a static landing page at `/`, the API under `/api`, and the Blazor WebAssembly app under `/app`. On the server it runs behind Apache and Cloudflare, and keeps its data in one SQLite file. Requirement: R1.
+RSipe is one ASP.NET Core app that serves three things: a static landing page at `/` that shows how to install the app, the API under `/api`, and the Blazor WebAssembly app under `/app`. On the server it runs behind Apache and Cloudflare, and keeps its data in one SQLite file. Requirement: R1.
 
 ## Projects
 
@@ -54,7 +54,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 
 | Path | Answer | Page |
 |---|---|---|
-| `/` | The landing page, in Dutch or English | [Landing page](features/landing-page.md) |
+| `/` | The landing page: how to install the app on this device, in Dutch or English | [Landing page](features/landing-page.md) |
 | `/app` | A 301 redirect to `/app/` | [App start](features/app-start.md) |
 | `/app/...`, a file | The client's file | [App start](features/app-start.md) |
 | `/app/...`, not a file | The client's `index.html`, so a deep link such as `/app/start-times` reloads | [App start](features/app-start.md) |

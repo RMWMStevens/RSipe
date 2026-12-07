@@ -107,6 +107,8 @@ The published worker, `service-worker.published.js`, works as follows:
 - **Activate:** it deletes the caches of older versions.
 - **A new version** waits until the user taps the update banner. See [Update banner](update-banner.md).
 
+The landing page at `/` registers the same worker, with the same options, so the app is often in the cache before its first start. See [Landing page](landing-page.md#pre-download).
+
 In development, `service-worker.js` does nothing, so every load comes from the network and a change shows at once. The publish replaces it with `service-worker.published.js`.
 
 ## On the server

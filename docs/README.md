@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has a landing page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time.
+`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has an install page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time.
 
 ## Pages
 
@@ -14,7 +14,7 @@ These pages describe the code on `main`: what each feature does and how it works
 |---|---|---|
 | [Architecture](architecture.md) | The projects, what calls what, the paths and the request pipeline | R1 |
 | [Fast start](fast-start.md) | The rules that keep a cached start fast for every feature, partial AOT, and how to measure a start | R6, R7 |
-| [Landing page](features/landing-page.md) | `/`: the static "coming soon" page in Dutch or English | R2 |
+| [Landing page](features/landing-page.md) | `/`: the install page per platform in Dutch or English, and the pre-download of the app | R2, and the install page's R1 to R9 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time and the start-times page | R3, R6 |
