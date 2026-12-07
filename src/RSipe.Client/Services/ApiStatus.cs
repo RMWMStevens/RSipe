@@ -27,7 +27,6 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
     private const string VersionStorageKey = "rsipe.apiVersion";
 
     private DotNetObjectReference<ApiStatus>? _reference;
-    private bool _cacheRead;
     private bool _checking;
 
     /// <summary>Raised when <see cref="Health"/> or <see cref="IsUnreachable"/> changes.</summary>
@@ -43,22 +42,20 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
     public bool IsUnreachable { get; private set; }
 
     /// <summary>
-    /// Reads the answer cached on the device, so the first render can show it. Later calls do nothing.
+    /// Reads the answer cached on the device, so the first render can show it. Does nothing once an
+    /// answer is known.
     /// </summary>
-    public void ReadCache()
-    {
-        if (_cacheRead)
-            return;
-
-        _cacheRead = true;
-        Health = ReadCachedHealth();
-    }
+    public void ReadCache() => Health ??= ReadCachedHealth();
 
     /// <summary>
     /// Starts the first check, and a check each time the app comes back to the foreground. Called
     /// after the first render: setting up HTTP and the JS callback takes time on a phone, and the
     /// first screen does not need it. Later calls do nothing.
     /// </summary>
+    /// <remarks>
+    /// The task ends when a check gets the health answer. While the API is unreachable, it is the
+    /// retry loop, so code after an await of this task waits until the API answers.
+    /// </remarks>
     public async Task StartChecksAsync()
     {
         if (_reference is not null)
