@@ -1,6 +1,7 @@
 using System.Text.Json;
 using RSipe.App.Health;
 using RSipe.App.Tests.Support;
+using RSipe.Lib.Health;
 using RSipe.Lib.Versioning;
 
 namespace RSipe.App.Tests;
@@ -15,7 +16,7 @@ public sealed class HealthTests
         await using var factory = new AppFactory();
         await factory.MigrateDatabaseAsync(Token);
 
-        var response = await factory.CreateClient().GetAsync(new Uri(HealthEndpoints.Path, UriKind.Relative), Token);
+        var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
@@ -33,7 +34,7 @@ public sealed class HealthTests
             ConnectionString = $"Data Source={Path.Combine(missingFolder, "rsipe.db")};Pooling=False",
         };
 
-        var response = await factory.CreateClient().GetAsync(new Uri(HealthEndpoints.Path, UriKind.Relative), Token);
+        var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
@@ -47,7 +48,7 @@ public sealed class HealthTests
         await using var factory = new AppFactory();
         await File.WriteAllTextAsync(factory.DatabasePath, "not a database", Token);
 
-        var response = await factory.CreateClient().GetAsync(new Uri(HealthEndpoints.Path, UriKind.Relative), Token);
+        var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
@@ -60,7 +61,7 @@ public sealed class HealthTests
         await using var factory = new AppFactory();
         await File.WriteAllBytesAsync(factory.DatabasePath, [], Token);
 
-        var response = await factory.CreateClient().GetAsync(new Uri(HealthEndpoints.Path, UriKind.Relative), Token);
+        var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);

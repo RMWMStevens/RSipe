@@ -12,8 +12,6 @@ public static class AppVersion
     /// </summary>
     public static string Of(Assembly assembly)
     {
-        ArgumentNullException.ThrowIfNull(assembly);
-
         var informationalVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? throw new InvalidOperationException($"{assembly.GetName().Name} has no AssemblyInformationalVersionAttribute.");
         return Shorten(informationalVersion);
@@ -25,8 +23,6 @@ public static class AppVersion
     /// </summary>
     public static string Shorten(string informationalVersion)
     {
-        ArgumentNullException.ThrowIfNull(informationalVersion);
-
         var plus = informationalVersion.IndexOf('+', StringComparison.Ordinal);
         if (plus < 0 || informationalVersion.Length - plus - 1 <= ShortShaLength)
             return informationalVersion;

@@ -10,6 +10,11 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.15" />
   </ItemGroup>
 
+  <ItemGroup Label="Client">
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.15" />
+  </ItemGroup>
+
   <ItemGroup Label="Database">
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />

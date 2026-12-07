@@ -17,6 +17,14 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 
     public const string ApiContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
 
+    /// <summary>
+    /// Microsoft's starting policy for client-side Blazor: the runtime needs
+    /// <c>'wasm-unsafe-eval'</c>. <c>connect-src 'self'</c> lets the app call <c>/api</c>.
+    /// </summary>
+    public const string AppContentSecurityPolicy =
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; " +
+        "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
     public const string PermissionsPolicy =
         "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), " +
         "microphone=(), payment=(), usb=()";
@@ -27,8 +35,6 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 
     public Task InvokeAsync(HttpContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         context.Response.OnStarting(static state =>
         {
             var (context, requestedPath) = ((HttpContext, PathString))state;
@@ -42,9 +48,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
     private static void AddHeaders(HttpContext context, PathString requestedPath)
     {
         var headers = context.Response.Headers;
-        headers.ContentSecurityPolicy = ApiPaths.IsApi(requestedPath)
-            ? ApiContentSecurityPolicy
-            : PageContentSecurityPolicy;
+        headers.ContentSecurityPolicy = ContentSecurityPolicyFor(requestedPath);
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "no-referrer";
@@ -61,5 +65,16 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         {
             headers.StrictTransportSecurity = StrictTransportSecurity;
         }
+    }
+
+    private static string ContentSecurityPolicyFor(PathString requestedPath)
+    {
+        if (ApiPaths.IsApi(requestedPath))
+            return ApiContentSecurityPolicy;
+
+        if (requestedPath.StartsWithSegments(ClientHostingExtensions.BasePath, StringComparison.OrdinalIgnoreCase))
+            return AppContentSecurityPolicy;
+
+        return PageContentSecurityPolicy;
     }
 }
