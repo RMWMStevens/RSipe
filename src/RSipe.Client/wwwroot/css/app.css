@@ -14,11 +14,15 @@ body {
     font-size: 1.5rem;
     font-weight: 600;
     color: #e8895c;
+    text-align: center;
     background: #1f2228;
     border-bottom: 1px solid #2b2f36;
 }
 
+/* A column in the middle of the window; on a phone it is the full width. */
 .app-main {
+    max-width: 40rem;
+    margin: 0 auto;
     padding: 1rem;
 }
 
@@ -95,14 +99,29 @@ a {
 
 /*
  * The start animation in the static shell (index.html): the spoon goes round and round, and the
- * sauce turns with it. Only transform animates, on HTML elements, so the browser can run it apart
- * from the main thread while .NET starts.
+ * sauce turns with it. Only transform and opacity animate, on HTML elements, so the browser can
+ * run them apart from the main thread while .NET starts.
  */
+
+/*
+ * The animation and its caption, with the middle of the animation at a third of the window height.
+ * No ancestor is positioned, so top counts from the top of the window, the top bar included.
+ * 88px is half the animation's height. svh is the window height with the browser's bars shown;
+ * in the installed app it is the same as vh. The 5rem floor keeps it under the top bar in a short
+ * window, such as a phone on its side.
+ */
+.start {
+    position: absolute;
+    top: max(5rem, calc(100svh / 3 - 88px));
+    left: 0;
+    right: 0;
+}
+
 .start-animation {
     position: relative;
     width: 176px;
     height: 176px;
-    margin: 3rem auto 0;
+    margin: 0 auto;
 }
 
 .start-animation div,
@@ -123,8 +142,8 @@ a {
 
 /*
  * Two sine-like moves a quarter turn apart make a circle: left and right on the outer element,
- * up and down on the inner one. The spoon goes round once every 1.6 s, counter-clockwise,
- * the same way as the sauce.
+ * up and down on the inner one. The spoon goes round once every 1.6 s, clockwise (left, top,
+ * right, bottom), the same way as the sauce.
  */
 .start-stir-x {
     animation: start-stir-x 0.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
@@ -136,7 +155,7 @@ a {
 
 @keyframes start-swirl {
     to {
-        transform: rotate(-360deg);
+        transform: rotate(360deg);
     }
 }
 
@@ -151,10 +170,10 @@ a {
 
 @keyframes start-stir-y {
     from {
-        transform: translateY(-13px);
+        transform: translateY(13px);
     }
     to {
-        transform: translateY(13px);
+        transform: translateY(-13px);
     }
 }
 
@@ -176,5 +195,21 @@ html:lang(en) .start-caption span:lang(en) {
 @media (prefers-reduced-motion: reduce) {
     .start-animation div {
         animation: none;
+    }
+
+    /*
+     * The spoon stands still: "Preparing…" fades out and in instead, once every 1.6 s, to show the
+     * app is working. Opacity runs apart from the main thread, as transform does. In the text
+     * colour, the caption keeps 5.2:1 contrast at its faintest; in the grey of .note it would not.
+     */
+    .start-caption {
+        color: #ede8e1;
+        animation: start-pulse 0.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+    }
+}
+
+@keyframes start-pulse {
+    to {
+        opacity: 0.55;
     }
 }
