@@ -59,14 +59,16 @@ sequenceDiagram
     Page->>SW: GET /app/ (navigation)
     SW-->>Page: index.html from the cache
     Note over Page: The static shell shows
-    Page->>SW: GET js/app.js and the _framework files
+    Page->>SW: GET js/app.js and _framework/blazor.webassembly.js
     SW-->>Page: Files from the cache
     Page->>JS: Run app.js
     JS->>JS: Set html lang, register the service worker
     Page->>NET: blazor.webassembly.js starts .NET
+    NET->>SW: GET the other _framework files
+    SW-->>NET: Files from the cache
     NET->>JS: Read rsipe.health from localStorage
     JS-->>NET: The cached health answer
-    NET-)API: GET /api/v1/health, not through the worker
+    NET-)API: GET /api/v1/health, passed on by the worker
     NET->>Page: First render of the home page
     NET->>JS: performance.now()
     JS-->>NET: Start time in ms
@@ -77,7 +79,7 @@ sequenceDiagram
 
 1. **The static shell.** `wwwroot/index.html` holds the header and an empty main area, so they show before .NET starts. `MainLayout.razor` draws the same structure, so the page does not jump when Blazor takes over.
 2. **`js/app.js`** loads before Blazor, so the service worker registers while .NET starts. It also sets `<html lang>` and gives .NET the browser features it can't reach itself: `localStorage`, the foreground event and the update flow.
-3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. Requests outside `/app/`, such as `/api`, don't go through the worker.
+3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched.
 4. **Blazor starts.** `MainLayout` starts `ApiStatus` before its first render: it reads the cached health answer from `localStorage` and asks the API in the background. See [Retry banner](retry-banner.md).
 5. **The first render records the start time:** `performance.now()`, the time since navigation start. The page the app starts on records it, whichever that is: home, start times or not found. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`.
 6. **When the API answers**, the home page shows the fresh version, and `ApiStatus` stores the answer for the next start.
@@ -86,7 +88,7 @@ sequenceDiagram
 
 The published worker, `service-worker.published.js`, works as follows:
 
-- **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches every app file in it with its hash. It leaves out the worker itself, and the culture data for Chinese, Japanese and Korean (`icudt_CJK`). The cache is named `offline-cache-{version}`, with the version from the asset list.
+- **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches each file in it of the types the worker lists (code, `.wasm`, data, styles, images and the manifest), with its hash. It leaves out `.map` files, the worker itself, and the culture data for Chinese, Japanese and Korean (`icudt_CJK`). The cache is named `offline-cache-{version}`, with the version from the asset list.
 - **Activate:** it deletes the caches of older versions.
 - **A new version** waits until the user taps the update banner. See [Update banner](update-banner.md).
 

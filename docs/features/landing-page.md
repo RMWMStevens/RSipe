@@ -14,7 +14,7 @@ The answer for `/` sends `Vary: Accept-Language`, so a cache keeps one copy per 
 
 ## How the language is picked
 
-Dutch wins when it has a higher quality than English, or the same quality and comes first. A region counts as its language: `nl-BE` is Dutch and `en-US` is English. A quality of 0 means "not wanted". Every other case gets English: a header without Dutch or English, a header that can't be read, or no header at all.
+Dutch wins when it has a higher quality (the `q=` value) than English, or the same quality and comes first. A region counts as its language: `nl-BE` is Dutch and `en-US` is English. A quality of 0 means "not wanted". Every other case gets English: a header without Dutch or English, a header that can't be read, or no header at all.
 
 | `Accept-Language` | Page |
 |---|---|

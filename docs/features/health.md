@@ -4,7 +4,7 @@
 
 ## Answers
 
-| Status | Body | When |
+| Status | Body, as a JSON parser reads it | When |
 |---|---|---|
 | 200 | `{"status":"ok","version":"0.1.0+abc1234"}` | The database file opens and no migration is pending |
 | 503 | `{"status":"unavailable","version":"0.1.0+abc1234"}` | The database file is missing, the file is not a SQLite database, or a migration is pending |
@@ -21,7 +21,7 @@ flowchart TD
 
 Each failed check logs a warning that names the case.
 
-`version` is the app's build version: `VersionPrefix` from `Directory.Build.props`, a `+`, and the first 7 characters of the commit sha (`AppVersion.Of`). The raw JSON writes the `+` as `+`, because System.Text.Json escapes it by default; a JSON parser reads `+`. So a check parses the JSON, for example with `jq -r .version`.
+`version` is the app's build version: `VersionPrefix` from `Directory.Build.props`, a `+`, and the first 7 characters of the commit sha (`AppVersion.Of`). The raw JSON writes the `+` as `\u002B`, because System.Text.Json escapes it by default; a JSON parser reads `+`. So a check parses the JSON, for example with `jq -r .version`.
 
 The endpoint needs no login, on purpose: the deploy script and the app call it without one.
 

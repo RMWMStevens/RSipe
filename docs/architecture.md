@@ -41,7 +41,7 @@ flowchart LR
         DB[(rsipe.db, SQLite)]
     end
     Client -->|"/app files"| SW
-    SW -->|"install and update"| Cloudflare
+    SW -->|"install, update, files not cached"| Cloudflare
     Client -->|"/api"| Cloudflare
     Cloudflare --> Apache --> App --> DB
 ```
@@ -79,7 +79,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
 | `ASPNETCORE_URLS` | Server: `http://127.0.0.1:5082` | Where the app listens |
 
-The app also calls `AddSystemd()`, so systemd knows when it is ready. Kestrel sends no `Server` header and refuses request bodies over 1 MB.
+The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits on requests are in [Security headers](features/security-headers.md#other-protections-in-the-app).
 
 ## Database
 

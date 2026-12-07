@@ -19,8 +19,8 @@ stateDiagram-v2
 ```
 
 - **When it checks:** at start, because `MainLayout` calls `Start()` before its first render, and each time the app comes back to the foreground, because `js/app.js` then calls `OnVisibleAsync`.
-- **What counts as reachable:** only a 200 with the health JSON. A network error, no answer within 10 s, another status or another body counts as unreachable. When the app is down, Apache answers 503 with an HTML page, or Cloudflare 502 with its own page, so the status alone is not enough. A 503 from the app itself, when its database is not ready, also counts as unreachable.
-- **While unreachable,** it asks again every 5 s until it gets that answer. One check runs at a time: a foreground event during the retry loop does nothing, because the loop is the check.
+- **What counts as reachable:** only a 200 with the health JSON. A network error, no answer within 10 s, another status or another body counts as unreachable. Apache's 503 page and Cloudflare's 502 page fail on their status. A 200 with another body, such as an HTML page, fails because it is not the health JSON. A 503 from the app itself, when its database is not ready, also counts as unreachable.
+- **While unreachable,** it waits 5 s after each failed try, then asks again, until it gets that answer. One check runs at a time: a foreground event during the retry loop does nothing, because the loop is the check.
 - **An unexpected error** in a check is logged to the browser console and counts as a failed try, so the loop keeps going.
 - **On an answer,** it stores it in `localStorage` under `rsipe.health`. The next start then shows it before the API answers, marked "(from cache)".
 
@@ -37,7 +37,7 @@ sequenceDiagram
     API-->>Status: 503 from Apache, with HTML
     Status->>Banner: Changed: unreachable
     Note over Banner: "Can't reach RSipe, retrying…"
-    loop Every 5 s
+    loop Wait 5 s, then ask again
         Status->>API: GET
         API-->>Status: 503, an error, or no answer in 10 s
     end

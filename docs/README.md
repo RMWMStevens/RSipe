@@ -1,6 +1,6 @@
 # RSipe docs
 
-RSipe is a small recipe app for family and friends, at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API, on .NET 10. What RSipe is meant to become (goal, stack, data model, priorities) is in the product plan in Claude Docs: [RSipe — plan]({plan-link}).
+RSipe is a small recipe app for family and friends, at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API, on .NET 10. What RSipe is meant to become (goal, stack, data model, priorities) is in [the product plan]({plan-link}) in Claude Docs.
 
 These pages describe the code on `main`: what each feature does and how it works.
 
@@ -13,6 +13,7 @@ These pages describe the code on `main`: what each feature does and how it works
 | Page | What it covers | Requirements |
 |---|---|---|
 | [Architecture](architecture.md) | The projects, what calls what, the paths and the request pipeline | R1 |
+| [Fast start](fast-start.md) | The rules that keep a cached start fast, for every feature, and how to measure it | R6 |
 | [Landing page](features/landing-page.md) | `/`: the static "coming soon" page in Dutch or English | R2 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
@@ -27,6 +28,7 @@ R1 to R11 are the requirements of the walking skeleton, the first deploy. They a
 ## How the pages are organised
 
 - `architecture.md` describes the whole: the projects, the paths and the request pipeline.
+- `fast-start.md` holds the rules every feature follows to keep the start fast.
 - `features/` has one page per feature.
 - A class that needs explaining gets its own page in `classes/`. No class needs one yet.
 

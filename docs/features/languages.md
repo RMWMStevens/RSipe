@@ -5,7 +5,7 @@ RSipe shows its text in Dutch or English. The app follows the browser's first la
 ## In the app
 
 - All UI text comes from two resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers.
-- The app sets no culture itself. Blazor WebAssembly takes it from the browser's first language, `navigator.languages[0]`: this is the standard behaviour of .NET in the browser ([`WebAssemblyCultureProvider`](https://github.com/dotnet/aspnetcore/blob/release/10.0/src/Components/WebAssembly/WebAssembly/src/Hosting/WebAssemblyCultureProvider.cs)).
+- The app sets no culture itself. .NET in the browser takes it from the browser's first language, `navigator.languages[0]`. This is standard behaviour, not RSipe code: the Emscripten runtime that .NET 10 uses (3.1.56) sets the locale from it ([`library_wasi.js`](https://github.com/emscripten-core/emscripten/blob/3.1.56/src/library_wasi.js#L55)).
 - .NET's resource lookup falls back from the region to the language, then to the default. So `nl-NL` and `nl-BE` get `Strings.nl.resx`, and `de-DE` or any other language gets `Strings.resx`.
 - `js/app.js` sets `<html lang>` to `nl` when the browser language starts with `nl`, and to `en` otherwise, to match the text.
 - `SatelliteResourceLanguages` in `RSipe.Client.csproj` is `nl;en`, so the publish ships only the Dutch and English resources of the framework.
@@ -20,7 +20,7 @@ The two rules can differ. A browser set to German first and Dutch second gets th
 
 ## Text in both languages
 
-Some text shows when .NET is not running, so it can't come from the resource files. It holds both languages:
+Some text shows outside the Blazor app, when it has failed or the server is down, so it can't come from the resource files. It holds both languages:
 
 - the error bar in the client's `index.html`: "Er ging iets mis. / Something went wrong.";
 - the fallback page `deploy/rsipe-fallback.html`, which Apache serves when the app is down.

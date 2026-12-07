@@ -33,7 +33,7 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 ## Other protections in the app
 
 - Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body.
-- In Production, `AllowedHosts` accepts only `rsipe.com`, `www.rsipe.com` and `127.0.0.1`. A request with another `Host` gets 400.
+- In Production, a request whose `Host` is not in `AllowedHosts` gets 400. The hosts are in [Architecture](../architecture.md#settings).
 - Kestrel sends no `Server` header and refuses request bodies over 1 MB. Apache has the same limit.
 
 ## The fallback page

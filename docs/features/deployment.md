@@ -2,7 +2,7 @@
 
 A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. Pull requests run the same checks without the deploy. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
-This page is an overview. The details are in the comments of `.github/workflows/ci.yml` and the files in `deploy/`.
+This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
 ## On GitHub Actions
 
@@ -41,14 +41,15 @@ sequenceDiagram
     else Not healthy
         Script->>Script: Point current back at the previous release
         Script->>App: systemctl restart
-        Script-->>GH: Failed, rolled back
+        Script->>App: GET /api/v1/health on 127.0.0.1:5082
+        Script-->>GH: Failed: rolled back, healthy or not
     end
 ```
 
 1. The script receives the tarball (at most 300 MB) and unpacks it into `~/app/staging`. It refuses a release that holds a symlink or lacks `RSipe.App` or `efbundle`.
 2. It runs the migration bundle through `rsipe-com-migrate.service`, in the same sandbox as the app. When the migration fails, the deploy stops and the live release stays as it is.
 3. It moves the release to `~/app/releases/`, points the `current` symlink at it and restarts `rsipe-com.service`.
-4. It checks the [health](health.md) on the server. When that fails, it points `current` back at the previous release and restarts again.
+4. It checks the [health](health.md) on the server. When that fails, it points `current` back at the previous release, restarts again and checks the health again. The deploy fails either way, and its message says whether the previous release is healthy. A first deploy has no previous release: it just fails.
 5. It keeps the newest 3 releases.
 
 The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback moves the code back, not the database schema, so every migration must also work with the release before it.
@@ -65,7 +66,7 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 
 ## Files
 
-- `.github/workflows/ci.yml`, `.github/scripts/check-download-size.sh`, `.github/dependabot.yml`
-- `deploy/rsipe-com-deploy.sh`, `deploy/rsipe-com.service`, `deploy/rsipe-com-migrate.service`, `deploy/sudoers.rsipe-com`
-- `deploy/rsipe-com-ssl.conf`, `deploy/rsipe-fallback.html`
-- `deploy/tests/`, `.github/scripts/tests/`
+- [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/dependabot.yml`](../../.github/dependabot.yml)
+- [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
+- [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
+- [`deploy/tests/`](../../deploy/tests), [`.github/scripts/tests/`](../../.github/scripts/tests)
