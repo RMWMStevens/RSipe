@@ -51,4 +51,7 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>New version, tap to update</value>
   </data>
+  <data name="RetryBanner" xml:space="preserve">
+    <value>Can't reach RSipe, retrying…</value>
+  </data>
 </root>

@@ -1,5 +1,5 @@
-// Browser features .NET can't reach by itself: the service worker and localStorage. Loaded before
-// Blazor, so the worker registers while .NET starts.
+// Browser features .NET can't reach by itself: the service worker, localStorage, and when the app
+// comes back to the foreground. Loaded before Blazor, so the worker registers while .NET starts.
 (() => {
     'use strict';
 
@@ -76,6 +76,17 @@
                 } catch (error) {
                     console.warn('RSipe could not write localStorage.', key, error);
                 }
+            },
+        },
+
+        visibility: {
+            // Called by .NET once: the app checks the API again each time it comes back to the foreground.
+            subscribe(listener) {
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        listener.invokeMethodAsync('OnVisibleAsync');
+                    }
+                });
             },
         },
 

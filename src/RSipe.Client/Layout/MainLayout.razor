@@ -1,8 +1,15 @@
 @inherits LayoutComponentBase
+@inject ApiStatus Api
 
 @* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. *@
 <header class="app-header">RSipe</header>
 <UpdateBanner />
+<RetryBanner />
 <main class="app-main">
     @Body
 </main>
+
+@code {
+    // Before the first render, so the page shows the cached health answer and the check starts early.
+    protected override void OnInitialized() => Api.Start();
+}

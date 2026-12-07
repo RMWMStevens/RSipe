@@ -9,5 +9,7 @@ builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.H
 builder.Services.AddLocalization();
 builder.Services.AddSingleton<BrowserStorage>();
 builder.Services.AddSingleton<StartTimeStore>();
+// Scoped like the HttpClient it uses. In WebAssembly there is one scope, so one per app.
+builder.Services.AddScoped<ApiStatus>();
 
 await builder.Build().RunAsync();
