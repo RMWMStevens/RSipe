@@ -1,0 +1,94 @@
+name: Start time
+
+# Compares the cached start of a PR's build with its base's, in Chrome on one runner, and fails when
+# the PR is more than 10% slower (tools/measure-start/compare-start.mjs). Runs when a PR that changes
+# the app or its build leaves draft, and on every push to it after that. A draft gets no run: each
+# run costs Actions minutes, and a PR leaves draft when its work is done and reviewed.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - "src/**"
+      - "tools/**"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "global.json"
+      - "RSipe.slnx"
+      - ".config/**"
+      - ".github/scripts/publish-app.sh"
+      - ".github/workflows/start-time.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: start-time-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  RUNTIME_ID: linux-x64
+
+jobs:
+  # Has no access to any secret.
+  start-time:
+    name: start-time
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # The merge commit of the PR into its base. Its first parent is that base.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Check out the base
+        run: git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install the wasm-tools workload
+        run: dotnet workload install wasm-tools
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      # Both with the PR's script: a change to publish-app.sh itself is not measured here.
+      - name: Publish the base
+        run: bash .github/scripts/publish-app.sh "$RUNNER_TEMP/base" "$RUNNER_TEMP/publish-base"
+
+      - name: Publish the PR
+        run: bash .github/scripts/publish-app.sh . "$RUNNER_TEMP/publish-pr"
+
+      # One database for both builds, with the PR's migrations: the base has the same ones or fewer.
+      # Run as in ci.yml: from the release folder, in Production.
+      - name: Create the database
+        env:
+          ConnectionStrings__RSipe: "Data Source=placeholder.db"
+        run: |
+          dotnet ef migrations bundle --project src/RSipe.DAL --startup-project src/RSipe.App \
+            --configuration Release -r "$RUNTIME_ID" -o "$RUNNER_TEMP/efbundle"
+          mkdir -p "$RUNNER_TEMP/db"
+          cd "$RUNNER_TEMP/publish-pr"
+          ASPNETCORE_ENVIRONMENT=Production ConnectionStrings__RSipe="Data Source=$RUNNER_TEMP/db/rsipe.db" \
+            "$RUNNER_TEMP/efbundle"
+
+      - name: Install Playwright
+        working-directory: tools/measure-start
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Test the comparison
+        working-directory: tools/measure-start
+        run: node --test
+
+      # Google Chrome comes with the runner image.
+      - name: Compare the start time
+        run: >-
+          node tools/measure-start/compare-start.mjs "$RUNNER_TEMP/publish-base" "$RUNNER_TEMP/publish-pr"
+          --db "$RUNNER_TEMP/db/rsipe.db"

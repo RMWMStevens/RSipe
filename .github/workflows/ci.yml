@@ -82,10 +82,10 @@ jobs:
       - name: Test the size check
         run: bash .github/scripts/tests/test-check-download-size.sh
 
-      # Framework-dependent: the server runs Ubuntu's ASP.NET Core 10 runtime, which Ubuntu patches
-      # by itself.
+      # Framework-dependent, for Ubuntu's ASP.NET Core 10 runtime on the server. start-time.yml
+      # publishes with the same script.
       - name: Publish
-        run: dotnet publish src/RSipe.App -c Release -r "$RUNTIME_ID" --no-self-contained -o out
+        run: bash .github/scripts/publish-app.sh . out
 
       # A libhostfxr.so or libcoreclr.so next to the executable means a runtime of its own: the app
       # would then skip the runtime that Ubuntu patches.

@@ -1,0 +1,8 @@
+{
+  "name": "rsipe-measure-start",
+  "private": true,
+  "description": "Compares the cached start of two RSipe builds in Google Chrome, for the start-time check in CI.",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
