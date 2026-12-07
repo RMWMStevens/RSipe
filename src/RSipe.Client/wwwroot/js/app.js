@@ -1,5 +1,6 @@
 // Browser features .NET can't reach by itself: the service worker, localStorage, and when the app
-// comes back to the foreground. Loaded before Blazor, so the worker registers while .NET starts.
+// comes back to the foreground. Loaded in the head, before Blazor, so the worker registers while
+// .NET starts.
 (() => {
     'use strict';
 
@@ -11,10 +12,16 @@
     // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
     document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
 
+    // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
+    // instead of as an unhandled rejection.
+    function callDotNet(listener, method) {
+        listener.invokeMethodAsync(method).catch(error => console.error(`RSipe: ${method} failed.`, error));
+    }
+
     function announceUpdate(worker) {
         waitingWorker = worker;
         if (updateListener) {
-            updateListener.invokeMethodAsync('OnUpdateReady');
+            callDotNet(updateListener, 'OnUpdateReady');
         }
     }
 
@@ -89,7 +96,7 @@
             subscribe(listener) {
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') {
-                        listener.invokeMethodAsync('OnVisibleAsync');
+                        callDotNet(listener, 'OnVisibleAsync');
                     }
                 });
             },
@@ -100,7 +107,7 @@
             subscribe(listener) {
                 updateListener = listener;
                 if (waitingWorker) {
-                    listener.invokeMethodAsync('OnUpdateReady');
+                    callDotNet(listener, 'OnUpdateReady');
                 }
             },
             apply() {

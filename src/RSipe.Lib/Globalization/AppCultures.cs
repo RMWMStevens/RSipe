@@ -10,7 +10,8 @@ namespace RSipe.Lib.Globalization;
 /// <remarks>
 /// Neutral cultures ("nl", not "nl-NL"): without culture data every culture's parent is the invariant
 /// culture, so .NET only finds the Dutch resource files under the name "nl". A third language needs
-/// its own method here, next to its resource file.
+/// its own method here, next to its resource file. Only number and date formats are set: currency and
+/// percentages keep the invariant formats ("¤1,234.50", "50 %") until the app shows them.
 /// </remarks>
 public static class AppCultures
 {
