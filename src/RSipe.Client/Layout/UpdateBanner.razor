@@ -28,6 +28,10 @@
         if (!firstRender)
             return;
 
+        // After the first screen: an IJSRuntime call with argument types it has not seen builds their
+        // JSON metadata first, which takes tens of milliseconds on a phone. The yield moves this
+        // out of the first render's task, so the browser can show the first render first.
+        await Task.Yield();
         _reference = DotNetObjectReference.Create(this);
         await JS.InvokeVoidAsync("rsipe.update.subscribe", _reference);
     }

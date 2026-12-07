@@ -1,4 +1,4 @@
-using Microsoft.JSInterop;
+using System.Runtime.InteropServices.JavaScript;
 
 namespace RSipe.Client.Services;
 
@@ -7,11 +7,20 @@ namespace RSipe.Client.Services;
 /// read cached data before its first render. When the browser blocks storage (private mode, full),
 /// reads return <see langword="null"/> and writes do nothing.
 /// </summary>
-public sealed class BrowserStorage(IJSRuntime js)
+/// <remarks>
+/// <c>[JSImport]</c> passes the strings as they are. <c>IJSRuntime</c> turns them into JSON, and the
+/// first call with an argument type it has not seen builds the JSON metadata for that type first,
+/// which takes tens of milliseconds on a phone. These calls run before the first render.
+/// </remarks>
+public sealed partial class BrowserStorage
 {
-    private readonly IJSInProcessRuntime _js = (IJSInProcessRuntime)js;
+    public string? Get(string key) => GetItem(key);
 
-    public string? Get(string key) => _js.Invoke<string?>("rsipe.storage.get", key);
+    public void Set(string key, string value) => SetItem(key, value);
 
-    public void Set(string key, string value) => _js.InvokeVoid("rsipe.storage.set", key, value);
+    [JSImport("globalThis.rsipe.storage.get")]
+    private static partial string? GetItem(string key);
+
+    [JSImport("globalThis.rsipe.storage.set")]
+    private static partial void SetItem(string key, string value);
 }

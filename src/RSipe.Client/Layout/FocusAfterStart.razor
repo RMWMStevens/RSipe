@@ -1,0 +1,30 @@
+@* Blazor's FocusOnNavigate, added after the first render. FocusOnNavigate calls JS through
+   IJSRuntime, and a call with argument types IJSRuntime has not seen builds their JSON metadata
+   first, which takes tens of milliseconds on a phone. Added later, it still moves the focus to
+   the heading at start and after each navigation. *@
+
+@if (_started)
+{
+    <FocusOnNavigate RouteData="RouteData" Selector="@Selector" />
+}
+
+@code {
+    private bool _started;
+
+    [Parameter, EditorRequired]
+    public RouteData RouteData { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string Selector { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // Moves this out of the first render's task, so the browser can show the first render first.
+        await Task.Yield();
+        _started = true;
+        StateHasChanged();
+    }
+}

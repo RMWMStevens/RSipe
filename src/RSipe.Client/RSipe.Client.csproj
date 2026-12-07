@@ -11,6 +11,8 @@
     <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
     <!-- Only Dutch and English resources of the framework; the app has no other languages. -->
     <SatelliteResourceLanguages>nl;en</SatelliteResourceLanguages>
+    <!-- [JSImport] needs it: the code it generates uses pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
