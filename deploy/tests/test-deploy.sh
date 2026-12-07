@@ -276,6 +276,7 @@ test_missing_migrate_unit_changes_nothing() {
     deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
     : > "$log"
     touch "${server}/no-migrate-unit"
+    rm "${server}/migrate-result"
     deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
 
     expect "exit code 1" equals "$code" 1
@@ -397,9 +398,8 @@ test_setup_files_fit_the_script() {
     expect "the script stages in app/staging" grep -qxF 'readonly STAGING_DIR="${APP_DIR}/staging"' "$DEPLOY_SCRIPT"
     expect "the unit runs the bundle from app/staging" grep -qxF 'ExecStart=/home/__USER__/app/staging/efbundle' "$migrate_unit"
     expect "the unit works in app/staging" grep -qxF 'WorkingDirectory=/home/__USER__/app/staging' "$migrate_unit"
-    expect "both units run in Production" equals \
-        "$(grep -c '^Environment=ASPNETCORE_ENVIRONMENT=Production$' "$app_unit" "$migrate_unit" | paste -sd ' ' -)" \
-        "${app_unit}:1 ${migrate_unit}:1"
+    expect "the app unit runs in Production" grep -qxF 'Environment=ASPNETCORE_ENVIRONMENT=Production' "$app_unit"
+    expect "the migrate unit runs in Production" grep -qxF 'Environment=ASPNETCORE_ENVIRONMENT=Production' "$migrate_unit"
     expect "both units have the same connection string" equals \
         "$(grep '^Environment="ConnectionStrings__RSipe=' "$migrate_unit")" \
         "$(grep '^Environment="ConnectionStrings__RSipe=' "$app_unit")"
