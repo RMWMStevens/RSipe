@@ -26,13 +26,19 @@ updates:
         patterns:
           - "xunit*"
 
-  # Playwright, which drives Chrome in both tools. Keep both folders on the same version.
+  # Playwright, which drives Chrome in both tools: one PR for both folders, so they keep the same
+  # version.
   - package-ecosystem: npm
     directories:
       - /tools/measure-start
       - /tools/record-aot-profile
     schedule:
       interval: weekly
+    groups:
+      playwright:
+        patterns:
+          - "playwright"
+        group-by: dependency-name
 
   # Actions are pinned to a commit SHA; Dependabot updates the SHA and the version comment.
   - package-ecosystem: github-actions

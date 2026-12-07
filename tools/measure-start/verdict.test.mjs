@@ -1,7 +1,7 @@
-// Tests the medians and the verdict of compare-start.mjs: node --test (in this folder).
+// Tests verdict.mjs, the sums of compare-start.mjs: node --test (in this folder).
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { median, verdict } from './compare-start.mjs';
+import { median, verdict } from './verdict.mjs';
 
 test('median of an odd count is the middle value', () => {
     assert.equal(median([900, 500, 700]), 700);

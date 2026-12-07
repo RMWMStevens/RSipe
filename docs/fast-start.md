@@ -44,12 +44,13 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 
 - **The start-times page,** `/app/start-times` in the installed app, shows the last 5 start times and their median: the number R6 sets the target for. See [App start](features/app-start.md).
 - **Two builds on a phone:** a script in the project notes runs build A and build B on a phone connected over adb, in the order A B B A. Compare builds only within one batch: the phone's speed drifted 5 to 8% between batches.
+- **Two builds in CI:** the [start-time check](features/deployment.md#start-time-check) compares a PR's cached start with its base's on a GitHub runner, once the PR leaves draft.
 - **The first download:** CI reports its size and fails above 2900 KiB. See [Deployment](features/deployment.md#download-size).
 
 ## Files
 
 - `src/RSipe.Client/RSipe.Client.csproj`, `src/RSipe.Client/AotProfile/`
 - `src/RSipe.Client/wwwroot/RSipe.Client.lib.module.js`
-- `tools/record-aot-profile/record-aot-profile.mjs`
+- `tools/record-aot-profile/record-aot-profile.mjs`, `tools/measure-start/compare-start.mjs`
 - `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`, `src/RSipe.Client/Services/StartTimeStore.cs`
 - `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`

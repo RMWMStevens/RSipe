@@ -1,7 +1,7 @@
 name: Start time
 
 # Compares the cached start of a PR's build with its base's, in Chrome on one runner, and fails when
-# the PR is more than 10% slower (tools/measure-start/compare-start.mjs). Runs when a PR that changes
+# the PR is more than 10% slower (tools/measure-start/compare-start.mjs; docs/features/deployment.md). Runs when a PR that changes
 # the app or its build leaves draft, and on every push to it after that. A draft gets no run: each
 # run costs Actions minutes, and a PR leaves draft when its work is done and reviewed.
 on:
@@ -48,6 +48,15 @@ jobs:
       - name: Check out the base
         run: git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
 
+      # First, because these take seconds and need no .NET.
+      - name: Install Playwright
+        working-directory: tools/measure-start
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Test the comparison
+        working-directory: tools/measure-start
+        run: node --test
+
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -78,14 +87,6 @@ jobs:
           cd "$RUNNER_TEMP/publish-pr"
           ASPNETCORE_ENVIRONMENT=Production ConnectionStrings__RSipe="Data Source=$RUNNER_TEMP/db/rsipe.db" \
             "$RUNNER_TEMP/efbundle"
-
-      - name: Install Playwright
-        working-directory: tools/measure-start
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Test the comparison
-        working-directory: tools/measure-start
-        run: node --test
 
       # Google Chrome comes with the runner image.
       - name: Compare the start time

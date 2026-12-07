@@ -33,7 +33,7 @@ block-beta
 
 - **App version:** the client's own build version.
 - **API version:** from the [health check](health.md). Until the API answers, it shows the answer cached on the device with "(from cache)", or "unknown" when there is none.
-- **Start time:** this start's time in ms, or "…" until it is recorded.
+- **Start time:** this start's time in ms, or "…" until it is recorded. The start-time check in CI and the AOT recorder wait until it shows "{n} ms", so keep that id (`#start-time`) and that format.
 - The two banners show only when they apply: see [Update banner](update-banner.md) and [Retry banner](retry-banner.md).
 
 The start-times page, `/app/start-times`:
