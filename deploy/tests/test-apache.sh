@@ -22,8 +22,10 @@ readonly FALLBACK_CSP="default-src 'none'; base-uri 'none'; form-action 'none'; 
 
 work="$(mktemp -d)"
 app_pid=""
+# Also stops Apache, so the later steps of the CI job run without it.
 cleanup() {
     if [[ -n "$app_pid" ]]; then kill "$app_pid" 2> /dev/null || true; fi
+    sudo systemctl stop apache2 2> /dev/null || true
     rm -rf -- "$work"
 }
 trap cleanup EXIT
