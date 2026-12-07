@@ -9,18 +9,21 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
-    [InlineData("/", false)]
-    [InlineData("/index.html", false)]
-    [InlineData("/css/landing.css", false)]
-    [InlineData("/does-not-exist", false)]
-    [InlineData("/api/v1/health", true)]
-    [InlineData("/api/does-not-exist", true)]
-    public async Task Response_HasSecurityHeaders(string path, bool isApi)
+    [InlineData("/", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/index.html", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/css/landing.css", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/does-not-exist", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/apple", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/api/v1/health", SecurityHeadersMiddleware.ApiContentSecurityPolicy)]
+    [InlineData("/api/does-not-exist", SecurityHeadersMiddleware.ApiContentSecurityPolicy)]
+    [InlineData("/app/", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
+    [InlineData("/app/start-times", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
+    [InlineData("/app/js/app.js", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
+    public async Task Response_HasSecurityHeaders(string path, string contentSecurityPolicy)
     {
         var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
 
-        var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
-        Assert.Equal(isApi ? SecurityHeadersMiddleware.ApiContentSecurityPolicy : SecurityHeadersMiddleware.PageContentSecurityPolicy, policy);
+        Assert.Equal(contentSecurityPolicy, Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
         Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));

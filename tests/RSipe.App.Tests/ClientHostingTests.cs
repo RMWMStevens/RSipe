@@ -1,5 +1,5 @@
 using System.Net.Http.Headers;
-using RSipe.App.Security;
+using Microsoft.AspNetCore.Mvc.Testing;
 using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
@@ -24,6 +24,18 @@ public sealed class ClientHostingTests(AppFactory factory) : IClassFixture<AppFa
         Assert.True(response.Headers.CacheControl?.NoCache, $"Cache-Control: {response.Headers.CacheControl}");
     }
 
+    // UseDefaultFiles sends this redirect, as an absolute URL built from the Host header.
+    [Fact]
+    public async Task BasePathWithoutSlash_RedirectsToBasePathWithSlash()
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var response = await client.GetAsync(new Uri("/app", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.MovedPermanently, response.StatusCode);
+        Assert.Equal(new Uri("http://localhost/app/"), response.Headers.Location);
+    }
+
     [Theory]
     [InlineData("/app/_framework/does-not-exist.js")]
     [InlineData("/app/css/does-not-exist.css")]
@@ -45,19 +57,6 @@ public sealed class ClientHostingTests(AppFactory factory) : IClassFixture<AppFa
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoCache, $"Cache-Control: {response.Headers.CacheControl}");
-    }
-
-    [Theory]
-    [InlineData("/app/", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
-    [InlineData("/app/start-times", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
-    [InlineData("/app/js/app.js", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
-    [InlineData("/", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
-    [InlineData("/apple", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
-    public async Task Response_HasContentSecurityPolicyForItsPath(string path, string expected)
-    {
-        var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
-
-        Assert.Equal(expected, Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
     }
 
     // A build writes only .gz copies; the check of the publish covers br.
