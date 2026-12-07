@@ -25,6 +25,7 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
     private const string HealthStorageKey = "rsipe.health";
 
     private DotNetObjectReference<ApiStatus>? _reference;
+    private bool _cacheRead;
     private bool _checking;
 
     /// <summary>Raised when <see cref="Health"/> or <see cref="IsUnreachable"/> changes.</summary>
@@ -40,17 +41,33 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
     public bool IsUnreachable { get; private set; }
 
     /// <summary>
-    /// Reads the cached answer and starts the first check. Later calls do nothing.
+    /// Reads the answer cached on the device, so the first render can show it. Later calls do nothing.
     /// </summary>
-    public void Start()
+    public void ReadCache()
+    {
+        if (_cacheRead)
+            return;
+
+        _cacheRead = true;
+        Health = ReadCachedHealth();
+    }
+
+    /// <summary>
+    /// Starts the first check, and a check each time the app comes back to the foreground. Called
+    /// after the first render: setting up HTTP and the JS callback takes time on a phone, and the
+    /// first screen does not need it. Later calls do nothing.
+    /// </summary>
+    public async Task StartChecksAsync()
     {
         if (_reference is not null)
             return;
 
-        Health = ReadCachedHealth();
         _reference = DotNetObjectReference.Create(this);
+        // Lets the other components finish their first OnAfterRender, such as Home, which records
+        // the start time, before this work runs.
+        await Task.Yield();
         ((IJSInProcessRuntime)js).InvokeVoid("rsipe.visibility.subscribe", _reference);
-        _ = CheckAsync();
+        await CheckAsync();
     }
 
     /// <summary>
