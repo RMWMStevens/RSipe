@@ -1,0 +1,58 @@
+# systemd unit for RSipe at rsipe.com. Replace __USER__ with the {admin-panel} domain user, then
+# install it as /etc/systemd/system/rsipe-com.service.
+
+[Unit]
+Description=RSipe, the recipe app at rsipe.com
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# The app tells systemd when it is ready, so `systemctl restart` waits for a real start.
+Type=notify
+User=__USER__
+Group=__USER__
+WorkingDirectory=/home/__USER__/app/current
+ExecStart=/home/__USER__/app/current/RSipe.App
+Restart=always
+RestartSec=5
+TimeoutStartSec=60
+TimeoutStopSec=30
+SyslogIdentifier=rsipe-com
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5082
+Environment=DOTNET_NOLOGO=true
+# No debugger, profiler or dump attach on the production process.
+Environment=DOTNET_EnableDiagnostics=0
+# Same value as in rsipe-com-deploy.sh, which runs the migration bundle against this file.
+Environment="ConnectionStrings__RSipe=Data Source=/home/__USER__/app/data/rsipe.db"
+# Secrets only; empty for now. Owned by root with mode 600; systemd reads it before it drops to __USER__.
+EnvironmentFile=-/etc/rsipe-com/app.env
+
+# Sandbox: the app can only write to its data folder and cannot gain privileges. SQLite also
+# writes its -wal and -shm files there.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/__USER__/app/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+UMask=0077
+# Left out on purpose: MemoryDenyWriteExecute=true breaks the .NET JIT compiler.
+
+[Install]
+WantedBy=multi-user.target
