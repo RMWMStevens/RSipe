@@ -11,6 +11,14 @@
     <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
     <!-- Only Dutch and English resources of the framework; the app has no other languages. -->
     <SatelliteResourceLanguages>nl;en</SatelliteResourceLanguages>
+    <!--
+      No culture data from .NET: a cached start is about 30 ms faster on a phone, and a Dutch
+      browser's first download about 690 KiB smaller (measured 2026-12-07). RSipe.Lib's AppCultures
+      sets the Dutch and English formats instead, and AppCulture.cs picks one. Creating "nl" and
+      "en" needs PredefinedCulturesOnly off.
+    -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
     <!-- [JSImport] needs it: the code it generates uses pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

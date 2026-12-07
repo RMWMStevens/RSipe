@@ -60,6 +60,11 @@
     }
 
     window.rsipe = {
+        // The language picked above, for the .NET culture (AppCulture.cs).
+        language() {
+            return document.documentElement.lang;
+        },
+
         storage: {
             // Private mode or full: the app runs without its cache.
             get(key) {
