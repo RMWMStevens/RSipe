@@ -101,7 +101,9 @@ jobs:
           path: app.tar.gz
           # The tarball is already gzipped; compressing it again only costs time.
           compression-level: 0
-          retention-days: 7
+          # The deploy job uses it within minutes, and a rollback uses the releases on the server.
+          # A short life keeps the 116 MB artifacts inside GitHub Free's 500 MB of storage.
+          retention-days: 1
           if-no-files-found: error
 
   # Runs shellcheck on every shell script, and tests the server files in deploy/: the deploy script
@@ -126,7 +128,9 @@ jobs:
         run: bash deploy/tests/test-apache.sh
 
   # Ships main to the server. Runs only when the repository variable DEPLOY_ENABLED is "true".
-  # A private repo on GitHub Free has no environments, so the secrets are repository secrets.
+  # A private repo on GitHub Free has no environments, so the key and the host key are repository
+  # secrets. Host, port and user are repository variables: as secrets, GitHub would mask "rsipe"
+  # everywhere in the log.
   deploy:
     name: deploy
     needs: [build, deploy-files]
@@ -141,9 +145,9 @@ jobs:
 
       - name: Configure SSH
         env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
