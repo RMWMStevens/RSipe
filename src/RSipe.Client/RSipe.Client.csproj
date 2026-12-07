@@ -29,8 +29,10 @@
     AotProfile/startup.aotprofile; all other code stays interpreted. A cached start is about 85 ms
     faster on a phone than without AOT, and 65 ms faster than AOT for all code, whose 14 MB of
     WebAssembly take longer to load (measured 2026-12-07). Record the list again after bigger code
-    or .NET changes: tools/record-aot-profile. A stale list is slower, never wrong: methods that are
-    not on it run in the interpreter.
+    or .NET changes: tools/record-aot-profile. Methods that are not on the list run in the
+    interpreter, so a stale list is slower, not wrong, as long as it holds the runtime's callbacks
+    TimerQueue.TimerHandler and ThreadPool.BackgroundJobHandler: without them the app crashes at its
+    first timer or thread pool job. The recording makes sure they are on it.
   -->
   <PropertyGroup Condition="'$(RecordAotProfile)' != 'true'">
     <RunAOTCompilation>true</RunAOTCompilation>
@@ -40,7 +42,6 @@
   <!-- The build that records the list: .NET's AOT profiler, and AotProfileRecorder.cs. -->
   <PropertyGroup Condition="'$(RecordAotProfile)' == 'true'">
     <WasmProfilers>aot</WasmProfilers>
-    <EnableDiagnostics>false</EnableDiagnostics>
     <DefineConstants>$(DefineConstants);RECORD_AOT_PROFILE</DefineConstants>
   </PropertyGroup>
 
