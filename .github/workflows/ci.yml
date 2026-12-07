@@ -39,7 +39,8 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      # Relinks the WebAssembly runtime of the client, which makes it smaller.
+      # Needed for the publish: it compiles the client's start methods ahead of time (partial AOT),
+      # and relinks the WebAssembly runtime, which makes it smaller.
       - name: Install the wasm-tools workload
         run: dotnet workload install wasm-tools
 
