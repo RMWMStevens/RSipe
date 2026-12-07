@@ -2,7 +2,7 @@
 // offline use and fast starts. How it differs from the template:
 // 1. A new version waits until the app sends SKIP_WAITING, after a tap on the update banner.
 // 2. Asset URLs resolve against the site root, because the asset list names them app/_framework/...
-// 3. Only requests under /app/ go through the cache, and the CJK culture data is never fetched.
+// 3. Only requests under /app/ go through the cache, and the CJK culture data stays out of it.
 
 self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall()));

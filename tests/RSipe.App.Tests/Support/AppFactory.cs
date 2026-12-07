@@ -45,8 +45,6 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(builder);
-
         builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("ConnectionStrings:RSipe", ConnectionString);
         // Outside Development the host only sees its own wwwroot. This adds the client's files

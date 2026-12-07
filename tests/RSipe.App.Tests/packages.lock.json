@@ -608,7 +608,6 @@
       "rsipe.app": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.AspNetCore.Components.WebAssembly.Server": "[10.0.15, )",
           "Microsoft.Extensions.Hosting.Systemd": "[10.0.15, )",
           "RSipe.Client": "[0.1.0, )",
           "RSipe.DAL": "[0.1.0, )",
@@ -643,15 +642,6 @@
           "Microsoft.Extensions.Configuration.Json": "10.0.15",
           "Microsoft.Extensions.Logging": "10.0.15",
           "Microsoft.JSInterop.WebAssembly": "10.0.15"
-        }
-      },
-      "Microsoft.AspNetCore.Components.WebAssembly.Server": {
-        "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
-        "resolved": "10.0.15",
-        "contentHash": "0fLVpTv9PMxOihGgSCxwTFQ8MOk0He2lqD5Hh97WKhXyZPiOj3N7c3SEBNYwUlk7J4Bv6Qe49G58SldIoJq1EA==",
-        "dependencies": {
-          "Microsoft.AspNetCore.Components.WebAssembly": "10.0.15"
         }
       },
       "Microsoft.EntityFrameworkCore.Sqlite": {

@@ -35,7 +35,7 @@ public static class HealthEndpoints
         // EF Core treats a database that does not exist as one without a migration history.
         if (!await database.Database.CanConnectAsync(cancellationToken))
         {
-            logger.LogWarning("Health check failed: the database file cannot be opened");
+            logger.LogWarning("Health check failed: the database file was not found");
             return Respond(HealthStatus.Unavailable);
         }
 

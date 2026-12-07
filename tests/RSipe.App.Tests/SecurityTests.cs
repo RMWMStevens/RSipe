@@ -9,18 +9,21 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
-    [InlineData("/", false)]
-    [InlineData("/index.html", false)]
-    [InlineData("/css/landing.css", false)]
-    [InlineData("/does-not-exist", false)]
-    [InlineData("/api/v1/health", true)]
-    [InlineData("/api/does-not-exist", true)]
-    public async Task Response_HasSecurityHeaders(string path, bool isApi)
+    [InlineData("/", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/index.html", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/css/landing.css", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/does-not-exist", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/apple", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/api/v1/health", SecurityHeadersMiddleware.ApiContentSecurityPolicy)]
+    [InlineData("/api/does-not-exist", SecurityHeadersMiddleware.ApiContentSecurityPolicy)]
+    [InlineData("/app/", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
+    [InlineData("/app/start-times", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
+    [InlineData("/app/js/app.js", SecurityHeadersMiddleware.AppContentSecurityPolicy)]
+    public async Task Response_HasSecurityHeaders(string path, string contentSecurityPolicy)
     {
         var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
 
-        var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
-        Assert.Equal(isApi ? SecurityHeadersMiddleware.ApiContentSecurityPolicy : SecurityHeadersMiddleware.PageContentSecurityPolicy, policy);
+        Assert.Equal(contentSecurityPolicy, Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
         Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
@@ -38,6 +41,24 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
         var response = await client.GetAsync(new Uri("/", UriKind.Relative), Token);
 
         Assert.Equal(SecurityHeadersMiddleware.StrictTransportSecurity, Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
+    }
+
+    // In production Apache calls the app over http from loopback and sends X-Forwarded-Proto.
+    [Theory]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("203.0.113.5", false)]
+    public async Task ForwardedHttps_HasStrictTransportSecurityOnlyFromLoopback(string remoteAddress, bool expected)
+    {
+        var context = await factory.Server.SendAsync(
+            context =>
+            {
+                context.Request.Path = "/";
+                context.Request.Headers["X-Forwarded-Proto"] = "https";
+                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteAddress);
+            },
+            Token);
+
+        Assert.Equal(expected, context.Response.Headers.ContainsKey("Strict-Transport-Security"));
     }
 
     [Fact]

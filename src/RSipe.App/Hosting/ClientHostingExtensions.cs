@@ -17,8 +17,6 @@ public static class ClientHostingExtensions
     /// </summary>
     public static WebApplication MapClientFallback(this WebApplication app)
     {
-        ArgumentNullException.ThrowIfNull(app);
-
         app.MapFallbackToFile(FallbackPattern, IndexFile, new StaticFileOptions
         {
             // Same as MapStaticAssets sends for index.html: the browser checks for a new version each time.

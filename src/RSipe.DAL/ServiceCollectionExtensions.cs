@@ -11,8 +11,6 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddRSipeDatabase(this IServiceCollection services, string connectionString)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
-
         return services.AddDbContext<RSipeDbContext>(options => options.UseSqlite(connectionString));
     }
 }
