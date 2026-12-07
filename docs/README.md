@@ -21,7 +21,7 @@ These pages describe the code on `main`: what each feature does and how it works
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
-| [Deployment](features/deployment.md) | What happens on a merge to `main` | R7 to R10 |
+| [Deployment](features/deployment.md) | What happens on a pull request and on a merge to `main` | R7 to R10 |
 
 R1 to R11 are the requirements of the walking skeleton, the first deploy. They are in the project notes, outside this repo.
 
