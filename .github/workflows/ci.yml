@@ -76,9 +76,12 @@ jobs:
           dotnet ef migrations bundle --project src/RSipe.DAL --startup-project src/RSipe.App
           --configuration Release --self-contained -r "$RUNTIME_ID" -o out/efbundle
 
-      # As rsipe-com-migrate.service runs it: from the release folder, against a new database file.
+      # As rsipe-com-migrate.service runs it: from the release folder, in Production, against a new
+      # database file.
       - name: Run the migration bundle once
         working-directory: out
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
         run: |
           mkdir -p "$RUNNER_TEMP/bundle-test"
           ConnectionStrings__RSipe="Data Source=$RUNNER_TEMP/bundle-test/rsipe.db" ./efbundle
