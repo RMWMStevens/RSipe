@@ -8,12 +8,12 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 |---|---|---|
 | `RSipe.App` | The ASP.NET Core host: the landing page, the API endpoints, the security headers, and the hosting of the client under `/app` | Server |
 | `RSipe.Client` | The Blazor WebAssembly PWA: pages, layout, banners, `js/app.js` and the service worker | Browser |
-| `RSipe.Lib` | Code the server and the client share: the health response, the JSON context, the app version and the median | Both |
+| `RSipe.Lib` | Code the server and the client share: the health response, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
 | `RSipe.DAL` | EF Core on SQLite: `RSipeDbContext` and its migrations | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own temporary SQLite file | CI |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | CI |
 
-Namespaces match the project names. The arrows below are project references.
+Namespaces match the project names. `tools/record-aot-profile/` holds the script that records the client's list of start methods for [partial AOT](fast-start.md#partial-aot). The arrows below are project references.
 
 ```mermaid
 flowchart LR

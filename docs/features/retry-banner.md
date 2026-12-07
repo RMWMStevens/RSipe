@@ -9,7 +9,7 @@ When the app can't reach the API, it keeps running from its cache and shows "Can
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Checking: App starts, shows the cached answer
+    [*] --> Checking: First screen shown, with the cached version
     Checking --> Reachable: 200 with the health JSON
     Checking --> Unreachable: Any other result
     Reachable --> Checking: App back in the foreground
@@ -18,11 +18,11 @@ stateDiagram-v2
     note right of Unreachable: The banner shows only here
 ```
 
-- **When it checks:** at start, because `MainLayout` calls `Start()` before its first render, and each time the app comes back to the foreground, because `js/app.js` then calls `OnVisibleAsync`.
+- **When it checks:** at start, just after the first render: `MainLayout` calls `StartChecksAsync()` in `OnAfterRenderAsync`, and that waits for a `Task.Yield()` first. Then each time the app comes back to the foreground, because `js/app.js` then calls `OnVisibleAsync`.
 - **What counts as reachable:** only a 200 with the health JSON. A network error, no answer within 10 s, another status or another body counts as unreachable. Apache's 503 page and Cloudflare's 502 page fail on their status. A 200 with another body, such as an HTML page, fails because it is not the health JSON. A 503 from the app itself, when its database is not ready, also counts as unreachable.
 - **While unreachable,** it waits 5 s after each failed try, then asks again, until it gets that answer. One check runs at a time: a foreground event during the retry loop does nothing, because the loop is the check.
 - **An unexpected error** in a check is logged to the browser console and counts as a failed try, so the loop keeps going.
-- **On an answer,** it stores it in `localStorage` under `rsipe.health`. The next start then shows it before the API answers, marked "(from cache)".
+- **On an answer,** it stores only the version, as plain text, in `localStorage` under `rsipe.apiVersion`. It stores nothing for a failed check, so a cached version stands for an answer that was ok. The next start reads it before its first render (`ReadCache()`), without JSON, and shows it until the API answers, marked "(from cache)".
 
 `RetryBanner` shows the banner while `IsUnreachable` is true, with `role="status"`. The banner and the home page draw again each time `ApiStatus` raises `Changed`.
 

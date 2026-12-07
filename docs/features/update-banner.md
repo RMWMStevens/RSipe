@@ -38,7 +38,7 @@ sequenceDiagram
 1. **The browser looks for a new worker** when the app loads. `js/app.js` also calls `registration.update()` each time the app comes back to the foreground, because an app left open on a phone would otherwise only check on a navigation. The worker is registered with `updateViaCache: 'none'`, and the server sends the worker files with `Cache-Control: no-cache`, so each check reaches the server.
 2. **The new worker installs** next to the old one. It downloads the new files into its own cache, `offline-cache-{version}`. Then it waits: it does not take over by itself.
 3. **`js/app.js` sees the waiting worker:** one that already waits when the page loads, or one that reaches `installed` while the old worker controls the page.
-4. **The banner shows.** After its first render, `UpdateBanner` subscribes with `rsipe.update.subscribe`. `app.js` calls its `OnUpdateReady` method at once when a worker already waits, or as soon as one does.
+4. **The banner shows.** After its first render, behind `Task.Yield()`, `UpdateBanner` subscribes with `rsipe.update.subscribe`. `app.js` calls its `OnUpdateReady` method at once when a worker already waits, or as soon as one does.
 5. **A tap** calls `rsipe.update.apply`, which sends `{ type: 'SKIP_WAITING' }` to the waiting worker. The worker calls `skipWaiting()`, becomes active and deletes the caches of older versions.
 6. **The page reloads** on `controllerchange`, but only after a tap in this window. The new worker serves the new files, and the home page shows the new app version.
 

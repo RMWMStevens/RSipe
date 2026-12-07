@@ -78,13 +78,15 @@ sequenceDiagram
     Page->>NET: blazor.webassembly.js starts .NET
     NET->>SW: GET the other _framework files
     SW-->>NET: Files from the cache
-    NET->>JS: Read rsipe.health from localStorage
-    JS-->>NET: The cached health answer
-    NET-)API: GET /api/v1/health, passed on by the worker
+    NET->>JS: rsipe.language(), through [JSImport]
+    JS-->>NET: nl or en: .NET sets its culture
+    NET->>JS: Read rsipe.apiVersion from localStorage, through [JSImport]
+    JS-->>NET: The cached API version, as plain text
     NET->>Page: First render of the home page
-    NET->>JS: performance.now()
-    JS-->>NET: Start time in ms
-    NET->>JS: Save it in rsipe.startTimes
+    NET->>Page: performance.now(), through [JSImport]: the start time
+    NET->>JS: Save the start time in rsipe.startTimes
+    Note over NET: Task.Yield(): the browser shows the first screen
+    NET-)API: GET /api/v1/health, passed on by the worker
     API--)NET: 200 with the fresh version
     NET->>Page: Show the fresh API version
 ```
@@ -92,15 +94,16 @@ sequenceDiagram
 1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while the stylesheet loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language. It registers the service worker, so that runs while .NET starts. And it gives .NET the browser features it can't reach itself: `localStorage`, the foreground event and the update flow.
 2. **The static shell** in `index.html` holds the header and the start animation, so they show before .NET starts. The animation is SVG moved by CSS animations in `css/app.css`, without script. Only `transform` animates, so the browser can run it apart from the main thread while .NET starts. With "reduce motion" set in the system, it stands still. `MainLayout.razor` draws the same header, so the page does not jump when Blazor replaces the shell at its first render.
 3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched.
-4. **Blazor starts.** `MainLayout` starts `ApiStatus` before its first render: it reads the cached health answer from `localStorage` and asks the API in the background. See [Retry banner](retry-banner.md).
+4. **Blazor starts.** The methods that run at start are compiled ahead of time; see [Fast start](../fast-start.md#partial-aot). `Program.cs` first sets the culture from the language `app.js` picked; see [Languages](languages.md). Before its first render, `MainLayout` has `ApiStatus` read the cached API version, as plain text through `[JSImport]`.
 5. **The first render records the start time:** `performance.now()`, the time since navigation start. The page the app starts on records it, whichever that is: home, start times or not found. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`.
-6. **When the API answers**, the home page shows the fresh version, and `ApiStatus` stores the answer for the next start.
+6. **After the first render,** each behind `Task.Yield()` so the browser shows the first screen first: `ApiStatus` starts the health checks (see [Retry banner](retry-banner.md)), the update banner subscribes (see [Update banner](update-banner.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
+7. **When the API answers**, the home page shows the fresh version, and `ApiStatus` stores it for the next start.
 
 ## The service worker cache
 
 The published worker, `service-worker.published.js`, works as follows:
 
-- **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches each file in it of the types the worker lists (code, `.wasm`, data, styles, images and the manifest), with its hash. It leaves out `.map` files, the worker itself, and the culture data for Chinese, Japanese and Korean (`icudt_CJK`). The cache is named `offline-cache-{version}`, with the version from the asset list.
+- **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches each file in it of the types the worker lists (code, `.wasm`, data, styles, images and the manifest), with its hash. It leaves out `.map` files and the worker itself. Its rule for the culture data of Chinese, Japanese and Korean (`icudt_CJK`) matches no file, because the client ships no culture data. The cache is named `offline-cache-{version}`, with the version from the asset list.
 - **Activate:** it deletes the caches of older versions.
 - **A new version** waits until the user taps the update banner. See [Update banner](update-banner.md).
 
@@ -125,7 +128,7 @@ The size of the first download of `/app` is checked in CI: see [Deployment](depl
 - `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/wwwroot/service-worker.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`, `src/RSipe.Client/wwwroot/icons/`
-- `src/RSipe.Client/Program.cs`, `src/RSipe.Client/App.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
+- `src/RSipe.Client/Program.cs`, `src/RSipe.Client/App.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`
 - `src/RSipe.Client/Pages/Home.razor`, `src/RSipe.Client/Pages/StartTimes.razor`, `src/RSipe.Client/Pages/NotFound.razor`
 - `src/RSipe.Client/Services/StartTimeStore.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`
 - `src/RSipe.Lib/Statistics/Median.cs`

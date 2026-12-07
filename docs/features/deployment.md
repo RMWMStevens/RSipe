@@ -8,7 +8,7 @@ This page is an overview. The details are in the comments of [`ci.yml`](../../.g
 
 `ci.yml` has three jobs.
 
-1. **build**, on every PR and on `main`: a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day.
+1. **build**, on every PR and on `main`: a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day.
 2. **deploy-files**, on every PR and on `main`: `shellcheck` on every shell script, the tests of the deploy script against fake releases, and a test of the Apache directives in a local Apache.
 3. **deploy**, only on `main` and only when the repository variable `DEPLOY_ENABLED` is `true`: sends the tarball to the server over SSH, then checks `https://rsipe.com/api/v1/health` for this commit's version.
 
