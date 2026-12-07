@@ -41,7 +41,8 @@ a:hover {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+[tabindex="-1"]:focus-visible {
     outline: 3px solid #ececec;
     outline-offset: 3px;
 }

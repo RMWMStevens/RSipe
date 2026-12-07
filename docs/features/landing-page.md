@@ -73,9 +73,9 @@ flowchart TD
     nojs["No JavaScript"] --> pc
 ```
 
-- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`.
+- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`. It sets `data-platform="installed"` first, which no view matches, so only the header shows while `/app/` loads.
 - **iPad:** Safari on an iPad asks for the desktop site and then says it is a Mac. A Mac has no touch screen, so `Macintosh` with `navigator.maxTouchPoints > 1` counts as an iPad.
-- **Install button (Android only):** the script keeps Chrome's `beforeinstallprompt` event and shows the button. A tap calls `prompt()`. When the user accepts, or on `appinstalled`, `data-install="done"` shows "Open RSipe", and after a tap the focus moves to it. When the user dismisses the dialog, the menu steps show again. On a PC the script leaves the event alone, so Chrome keeps its own install icon in the address bar.
+- **Install button (Android only):** the script keeps Chrome's `beforeinstallprompt` event and shows the button. A tap calls `prompt()`. When the user accepts, or on `appinstalled`, `data-install="done"` shows "Open RSipe", and after a tap the focus moves to it. When the user dismisses the dialog, or it fails, the menu steps show again and the focus moves to their heading. On a PC the script leaves the event alone, so Chrome keeps its own install icon in the address bar.
 
 On Android in Chrome, the menu steps show first, and the Install button takes their place when Chrome fires the event.
 
@@ -109,7 +109,18 @@ sequenceDiagram
 
 - **Not on iPhone and iPad:** a Home Screen app there gets its own storage, so a download in Safari would be lost.
 - **Not with Data Saver on** (`navigator.connection.saveData`).
-- **A failure** (private mode, workers turned off, the network gone) only writes a warning to the console. The app then downloads itself on its first start.
+- **A browser without service workers** skips it.
+- **A failed registration** (for example the network gone) only writes a warning to the console. The app then downloads itself on its first start.
+
+## How `/` is served
+
+The page is two static files in `src/RSipe.App/wwwroot/`, without Blazor: `index.html` (English) and `index.nl.html` (Dutch). Both use `css/landing.css` and `js/landing.js`. A request for `/` is served in three steps:
+
+1. `UseLandingPageLanguage` reads `Accept-Language` on a request for `/`. When the browser prefers Dutch, it rewrites the path to `/index.nl.html`.
+2. Otherwise `UseDefaultFiles` rewrites `/` to `/index.html`.
+3. `MapStaticAssets` sends the file, with `Cache-Control: no-cache`. The stylesheet and the script get the same.
+
+The answer for `/` sends `Vary: Accept-Language`, so a cache keeps one copy per language. Each language has its own `ETag`.
 
 ## How the language is picked
 
@@ -128,12 +139,6 @@ Dutch wins when it has a higher quality (the `q=` value) than English, or the sa
 | none | English |
 
 These are cases from `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/LandingPageTests.cs`. The app at `/app` picks its language in another way: see [Languages](languages.md).
-
-1. `UseLandingPageLanguage` reads `Accept-Language` on a request for `/`. When the browser prefers Dutch, it rewrites the path to `/index.nl.html`.
-2. Otherwise `UseDefaultFiles` rewrites `/` to `/index.html`.
-3. `MapStaticAssets` sends the file, with `Cache-Control: no-cache`. The stylesheet and the script get the same.
-
-The answer for `/` sends `Vary: Accept-Language`, so a cache keeps one copy per language. Each language has its own `ETag`.
 
 ## Security and indexing
 

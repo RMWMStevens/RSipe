@@ -7,8 +7,10 @@
     const appPath = '/app/';
     const root = document.documentElement;
 
-    // Opened as an installed app, for example from a Home Screen icon that saved this page.
+    // Opened as an installed app, for example from a Home Screen icon that saved this page. No view
+    // matches "installed", so only the header shows while /app/ loads.
     if (window.matchMedia('(display-mode: standalone)').matches) {
+        root.dataset.platform = 'installed';
         window.location.replace(appPath);
         return;
     }
@@ -40,6 +42,13 @@
             }
         }
 
+        // The menu steps show again. The focus goes to their heading, so it doesn't fall back to
+        // the top of the page with the hidden button.
+        function showMenuSteps() {
+            delete root.dataset.install;
+            document.getElementById('menu-steps')?.focus();
+        }
+
         window.addEventListener('beforeinstallprompt', event => {
             event.preventDefault();
             installEvent = event;
@@ -59,20 +68,19 @@
             // Chrome lets each event show its dialog once.
             const prompt = installEvent;
             installEvent = null;
-            // As a promise, so a prompt() that throws ends up in the catch below too.
-            new Promise(resolve => resolve(prompt.prompt()))
+            prompt.prompt()
                 .then(() => prompt.userChoice)
                 .then(choice => {
                     if (choice.outcome === 'accepted') {
                         showInstalled(true);
                     } else {
                         // The menu steps still work, and Chrome's own menu still offers the install.
-                        delete root.dataset.install;
+                        showMenuSteps();
                     }
                 })
                 .catch(error => {
                     console.warn('RSipe could not show the install dialog.', error);
-                    delete root.dataset.install;
+                    showMenuSteps();
                 });
         });
     }

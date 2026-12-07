@@ -37,7 +37,7 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
     // The install page may run its own script, register the app's worker and link the app's
     // manifest, all from the site. Nothing inline.
     [Fact]
-    public void PagePolicy_AllowsOnlyScriptsWorkersAndManifestsFromTheSite()
+    public void PagePolicy_AllowsOnlyFilesFromTheSite()
     {
         Assert.Equal(
             "default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; " +

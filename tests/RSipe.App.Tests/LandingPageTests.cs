@@ -62,7 +62,7 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
     }
 
     [Fact]
-    public async Task LandingScript_IsCachedAsTheStylesheet()
+    public async Task LandingScript_IsCachedLikeTheStylesheet()
     {
         var client = factory.CreateClient();
 
