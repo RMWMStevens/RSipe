@@ -86,12 +86,20 @@ done
 echo "deploy: running the migration bundle (${MIGRATE_SERVICE})"
 if ! sudo -n /usr/bin/systemctl start "$MIGRATE_SERVICE"; then
     result="$(systemctl show -p Result --value "$MIGRATE_SERVICE" || true)"
-    if [[ "$result" == "timeout" ]]; then
-        fail "the migration did not finish within the time limit of ${MIGRATE_SERVICE}.service; the live" \
-            "release was not changed. A lock left by an earlier, stopped migration can cause this: ${MIGRATION_LOCK_DOCS}"
-    fi
-    fail "the migration failed (result: ${result:-unknown}); the live release was not changed." \
-        "Its output is in the journal: journalctl -u ${MIGRATE_SERVICE}"
+    case "$result" in
+        timeout)
+            fail "the migration did not finish within the time limit of ${MIGRATE_SERVICE}.service; the live" \
+                "release was not changed. A lock left by an earlier, stopped migration can cause this: ${MIGRATION_LOCK_DOCS}"
+            ;;
+        success)
+            # A unit that never ran, for example because it isn't installed, also reports success.
+            fail "could not start ${MIGRATE_SERVICE}.service (see the error above); the live release was not changed"
+            ;;
+        *)
+            fail "the migration failed (result: ${result:-unknown}); the live release was not changed." \
+                "Its output is in the journal: journalctl -u ${MIGRATE_SERVICE}"
+            ;;
+    esac
 fi
 rm -- "${STAGING_DIR}/${MIGRATION_BUNDLE}"
 mv "$STAGING_DIR" "$new_dir"
