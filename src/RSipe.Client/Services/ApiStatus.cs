@@ -10,12 +10,12 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// Knows whether the API answers, one per app. It asks <see cref="HealthResponse.Path"/> at start and each time
 /// the app comes back to the foreground. A network error, no answer within
-/// <see cref="RequestTimeout"/>, or any status other than 200 marks the API unreachable; it then
-/// asks again every <see cref="RetryInterval"/> until the answer is 200.
+/// <see cref="RequestTimeout"/>, or any answer other than a 200 with the health JSON marks the API
+/// unreachable; it then asks again every <see cref="RetryInterval"/> until it gets that answer.
 /// </summary>
 /// <remarks>
 /// When the app is down, Apache answers with an HTML page and 503, or Cloudflare with its own 502
-/// page, so only a 200 counts as reachable.
+/// page, so only a 200 with the health JSON counts as reachable.
 /// </remarks>
 public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, ILogger<ApiStatus> logger) : IDisposable
 {
