@@ -1,0 +1,25 @@
+version: 2
+
+updates:
+  # The app is published self-contained, so it only gets .NET security fixes through a
+  # redeploy. Merging these updates is how runtime patches reach the server.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      microsoft:
+        patterns:
+          - "Microsoft.*"
+          - "System.*"
+          # Only matters if Dependabot updates .config/dotnet-tools.json; then it moves with EF Core.
+          - "dotnet-ef"
+      tests:
+        patterns:
+          - "xunit*"
+
+  # Actions are pinned to a commit SHA; Dependabot updates the SHA and the version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
