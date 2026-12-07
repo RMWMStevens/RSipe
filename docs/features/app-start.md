@@ -6,7 +6,17 @@ The target (R6): the median of 5 cached starts is under 0.5 s on a Pixel 9 Pro, 
 
 ## What the user sees
 
-The home page, "About this version":
+While .NET starts, the static shell shows the header and a start animation: a pan seen from above, with a hand stirring a spoon round and round, and "Preparing…" ("Wordt bereid…") under it.
+
+```mermaid
+block-beta
+    columns 1
+    header["RSipe"]
+    animation["Start animation: a spoon stirs a pan"]
+    caption["Preparing…"]
+```
+
+The home page, "About this version", replaces it at Blazor's first render:
 
 ```mermaid
 block-beta
@@ -58,11 +68,13 @@ sequenceDiagram
     User->>Page: Open the installed app
     Page->>SW: GET /app/ (navigation)
     SW-->>Page: index.html from the cache
-    Note over Page: The static shell shows
-    Page->>SW: GET js/app.js and _framework/blazor.webassembly.js
+    Page->>SW: GET css/app.css and js/app.js, from the head
     SW-->>Page: Files from the cache
     Page->>JS: Run app.js
     JS->>JS: Set html lang, register the service worker
+    Note over Page: The static shell shows, with the start animation
+    Page->>SW: GET _framework/blazor.webassembly.js
+    SW-->>Page: From the cache
     Page->>NET: blazor.webassembly.js starts .NET
     NET->>SW: GET the other _framework files
     SW-->>NET: Files from the cache
@@ -77,8 +89,8 @@ sequenceDiagram
     NET->>Page: Show the fresh API version
 ```
 
-1. **The static shell.** `wwwroot/index.html` holds the header and an empty main area, so they show before .NET starts. `MainLayout.razor` draws the same structure, so the page does not jump when Blazor takes over.
-2. **`js/app.js`** loads before Blazor, so the service worker registers while .NET starts. It also sets `<html lang>` and gives .NET the browser features it can't reach itself: `localStorage`, the foreground event and the update flow.
+1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while the stylesheet loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language. It registers the service worker, so that runs while .NET starts. And it gives .NET the browser features it can't reach itself: `localStorage`, the foreground event and the update flow.
+2. **The static shell** in `index.html` holds the header and the start animation, so they show before .NET starts. The animation is SVG moved by CSS animations in `css/app.css`, without script. Only `transform` animates, so the browser can run it apart from the main thread while .NET starts. With "reduce motion" set in the system, it stands still. `MainLayout.razor` draws the same header, so the page does not jump when Blazor replaces the shell at its first render.
 3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched.
 4. **Blazor starts.** `MainLayout` starts `ApiStatus` before its first render: it reads the cached health answer from `localStorage` and asks the API in the background. See [Retry banner](retry-banner.md).
 5. **The first render records the start time:** `performance.now()`, the time since navigation start. The page the app starts on records it, whichever that is: home, start times or not found. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`.
@@ -110,7 +122,7 @@ The size of the first download of `/app` is checked in CI: see [Deployment](depl
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
+- `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/wwwroot/service-worker.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`, `src/RSipe.Client/wwwroot/icons/`
 - `src/RSipe.Client/Program.cs`, `src/RSipe.Client/App.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
