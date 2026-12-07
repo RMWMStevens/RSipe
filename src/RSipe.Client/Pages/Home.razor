@@ -29,7 +29,7 @@
 @code {
     private static readonly string ClientVersion = AppVersion.Of(typeof(Home).Assembly);
 
-    // The layout has started ApiStatus already, so the first render shows the answer cached on the device.
+    // The layout has read the answer cached on the device already, so the first render shows it.
     protected override void OnInitialized() => Api.Changed += OnApiChanged;
 
     public void Dispose() => Api.Changed -= OnApiChanged;

@@ -10,6 +10,12 @@
 </main>
 
 @code {
-    // Before the first render, so the page shows the cached health answer and the check starts early.
-    protected override void OnInitialized() => Api.Start();
+    // Before the first render, so the page shows the health answer cached on the device.
+    protected override void OnInitialized() => Api.ReadCache();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await Api.StartChecksAsync();
+    }
 }

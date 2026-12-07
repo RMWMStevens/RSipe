@@ -11,7 +11,43 @@
     <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
     <!-- Only Dutch and English resources of the framework; the app has no other languages. -->
     <SatelliteResourceLanguages>nl;en</SatelliteResourceLanguages>
+    <!--
+      No culture data from .NET: a cached start is about 30 ms faster on a phone, and a Dutch
+      browser's first download about 690 KiB smaller (measured 2026-12-07). RSipe.Lib's AppCultures
+      sets the Dutch and English formats instead, and AppCulture.cs picks one. Creating "nl" and
+      "en" needs PredefinedCulturesOnly off.
+    -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <!-- [JSImport] needs it: the code it generates uses pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <!--
+    Partial AOT: publish compiles the methods that run at start to WebAssembly ahead of time, so the
+    phone runs them directly instead of through .NET's interpreter. The list of those methods is
+    AotProfile/startup.aotprofile; all other code stays interpreted. A cached start is about 85 ms
+    faster on a phone than without AOT, and 65 ms faster than AOT for all code, whose 14 MB of
+    WebAssembly take longer to load (measured 2026-12-07). Record the list again after bigger code
+    or .NET changes: tools/record-aot-profile. Methods that are not on the list run in the
+    interpreter, so a stale list is slower, not wrong, as long as it holds the runtime's callbacks
+    TimerQueue.TimerHandler and ThreadPool.BackgroundJobHandler: without them the app crashes at its
+    first timer or thread pool job. The recording makes sure they are on it.
+  -->
+  <PropertyGroup Condition="'$(RecordAotProfile)' != 'true'">
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <WasmAotProfilePath>$(MSBuildThisFileDirectory)AotProfile/startup.aotprofile</WasmAotProfilePath>
+  </PropertyGroup>
+
+  <!-- The build that records the list: .NET's AOT profiler, and AotProfileRecorder.cs. -->
+  <PropertyGroup Condition="'$(RecordAotProfile)' == 'true'">
+    <WasmProfilers>aot</WasmProfilers>
+    <DefineConstants>$(DefineConstants);RECORD_AOT_PROFILE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(RecordAotProfile)' != 'true'">
+    <Content Remove="wwwroot\RSipe.Client.lib.module.js" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />

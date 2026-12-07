@@ -22,7 +22,9 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
 
-    private const string HealthStorageKey = "rsipe.health";
+    // Only the version: the first screen shows nothing else of the answer. As plain text it needs no
+    // JSON before the first render; building the JSON metadata of a type takes tens of ms on a phone.
+    private const string VersionStorageKey = "rsipe.apiVersion";
 
     private DotNetObjectReference<ApiStatus>? _reference;
     private bool _checking;
@@ -40,17 +42,31 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
     public bool IsUnreachable { get; private set; }
 
     /// <summary>
-    /// Reads the cached answer and starts the first check. Later calls do nothing.
+    /// Reads the answer cached on the device, so the first render can show it. Does nothing once an
+    /// answer is known.
     /// </summary>
-    public void Start()
+    public void ReadCache() => Health ??= ReadCachedHealth();
+
+    /// <summary>
+    /// Starts the first check, and a check each time the app comes back to the foreground. Called
+    /// after the first render: setting up HTTP and the JS callback takes time on a phone, and the
+    /// first screen does not need it. Later calls do nothing.
+    /// </summary>
+    /// <remarks>
+    /// The task ends when a check gets the health answer. While the API is unreachable, it is the
+    /// retry loop, so code after an await of this task waits until the API answers.
+    /// </remarks>
+    public async Task StartChecksAsync()
     {
         if (_reference is not null)
             return;
 
-        Health = ReadCachedHealth();
         _reference = DotNetObjectReference.Create(this);
+        // Lets the other components finish their first OnAfterRender, such as Home, which records
+        // the start time, before this work runs.
+        await Task.Yield();
         ((IJSInProcessRuntime)js).InvokeVoid("rsipe.visibility.subscribe", _reference);
-        _ = CheckAsync();
+        await CheckAsync();
     }
 
     /// <summary>
@@ -78,7 +94,7 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
                     Health = fresh;
                     HealthIsFresh = true;
                     IsUnreachable = false;
-                    storage.Set(HealthStorageKey, JsonSerializer.Serialize(fresh, RSipeJsonContext.Default.HealthResponse));
+                    storage.Set(VersionStorageKey, fresh.Version);
                     Changed?.Invoke();
                     return;
                 }
@@ -125,19 +141,8 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
         }
     }
 
-    private HealthResponse? ReadCachedHealth()
-    {
-        var json = storage.Get(HealthStorageKey);
-        if (json is null)
-            return null;
-
-        try
-        {
-            return JsonSerializer.Deserialize(json, RSipeJsonContext.Default.HealthResponse);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    // CheckAsync stores the version only after a 200 with the health JSON, so a cached version stands
+    // for an answer that was ok.
+    private HealthResponse? ReadCachedHealth() =>
+        storage.Get(VersionStorageKey) is { Length: > 0 } version ? new HealthResponse(HealthStatus.Ok, version) : null;
 }

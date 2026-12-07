@@ -12,10 +12,16 @@
     // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
     document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
 
+    // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
+    // instead of as an unhandled rejection.
+    function callDotNet(listener, method) {
+        listener.invokeMethodAsync(method).catch(error => console.error(`RSipe: ${method} failed.`, error));
+    }
+
     function announceUpdate(worker) {
         waitingWorker = worker;
         if (updateListener) {
-            updateListener.invokeMethodAsync('OnUpdateReady');
+            callDotNet(updateListener, 'OnUpdateReady');
         }
     }
 
@@ -61,6 +67,11 @@
     }
 
     window.rsipe = {
+        // The language picked above, for the .NET culture (AppCulture.cs).
+        language() {
+            return document.documentElement.lang;
+        },
+
         storage: {
             // Private mode or full: the app runs without its cache.
             get(key) {
@@ -85,7 +96,7 @@
             subscribe(listener) {
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') {
-                        listener.invokeMethodAsync('OnVisibleAsync');
+                        callDotNet(listener, 'OnVisibleAsync');
                     }
                 });
             },
@@ -96,7 +107,7 @@
             subscribe(listener) {
                 updateListener = listener;
                 if (waitingWorker) {
-                    listener.invokeMethodAsync('OnUpdateReady');
+                    callDotNet(listener, 'OnUpdateReady');
                 }
             },
             apply() {
