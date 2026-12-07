@@ -40,6 +40,24 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
         Assert.Equal(SecurityHeadersMiddleware.StrictTransportSecurity, Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
     }
 
+    // In production Apache calls the app over http from loopback and sends X-Forwarded-Proto.
+    [Theory]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("203.0.113.5", false)]
+    public async Task ForwardedHttps_HasStrictTransportSecurityOnlyFromLoopback(string remoteAddress, bool expected)
+    {
+        var context = await factory.Server.SendAsync(
+            context =>
+            {
+                context.Request.Path = "/";
+                context.Request.Headers["X-Forwarded-Proto"] = "https";
+                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteAddress);
+            },
+            Token);
+
+        Assert.Equal(expected, context.Response.Headers.ContainsKey("Strict-Transport-Security"));
+    }
+
     [Fact]
     public async Task ApiNotFound_ReturnsProblemDetails()
     {
