@@ -47,16 +47,16 @@ The start-times page, `/app/start-times`:
 
 ```mermaid
 block-beta
-    columns 1
-    header["RSipe"]
-    title["Last 5 start times"]
-    t1["1. n ms"]
-    t2["2. n ms"]
-    t3["3. n ms"]
-    t4["4. n ms"]
-    t5["5. n ms"]
-    median["Median: n ms"]
-    back["Back (link)"]
+    columns 3
+    header["RSipe"]:3
+    space title["Last 5 start times"] space
+    space t1["1. n ms"] space
+    space t2["2. n ms"] space
+    space t3["3. n ms"] space
+    space t4["4. n ms"] space
+    space t5["5. n ms"] space
+    space median["Median: n ms"] space
+    space back["Back (link)"] space
 ```
 
 It lists the stored start times, oldest first, and their median. With none stored it shows "No start times yet." An unknown path under `/app/` shows "This page does not exist." with a link back.
@@ -99,7 +99,7 @@ sequenceDiagram
 ```
 
 1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while the stylesheet loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language. It registers the service worker, so that runs while .NET starts. And it gives .NET what it can't reach itself: the language it picked, `localStorage`, the foreground event and the update flow.
-2. **The static shell** in `index.html` holds the header and the start animation, so they show before .NET starts. The animation is SVG moved by CSS animations in `css/app.css`, without script. Only `transform` and `opacity` animate, so the browser can run them apart from the main thread while .NET starts. The wrapper `.start` is placed from the top of the window with `position: absolute`: at a third of the window height (in `svh`), and at least 5rem down, so it stays under the header in a short window. With "reduce motion" set in the system, the spoon stands still and the caption pulses. `MainLayout.razor` draws the same header and `main`, with the same classes, so the page does not jump when Blazor replaces the shell at its first render.
+2. **The static shell** in `index.html` holds the header and the start animation, so they show before .NET starts. The animation is SVG moved by CSS animations in `css/app.css`, without script. Only `transform` and `opacity` animate, so the browser can run them apart from the main thread while .NET starts. The wrapper `.start` is placed from the top of the window with `position: absolute`, so the animation's middle sits at a third of the window height (in `svh`). The wrapper stays at least 5rem down, so it stays under the header in a short window. With "reduce motion" set in the system, the spoon stands still and the caption pulses. `MainLayout.razor` draws the same header and `main`, with the same classes, so the page does not jump when Blazor replaces the shell at its first render.
 3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched.
 4. **Blazor starts.** The methods that run at start are compiled ahead of time; see [Fast start](../fast-start.md#partial-aot). `Program.cs` first sets the culture from the language `app.js` picked; see [Languages](languages.md). Before its first render, `MainLayout` has `ApiStatus` read the cached API version, as plain text through `[JSImport]`.
 5. **The first render records the start time:** `performance.now()`, the time since navigation start. The page the app starts on records it, whichever that is: home, start times or not found. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`.
