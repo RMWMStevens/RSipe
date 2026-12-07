@@ -156,6 +156,22 @@ a {
     }
 }
 
+/* The caption shows in the page language, which js/app.js sets from the browser language. */
+.start-caption {
+    margin: 1.5rem 0 0;
+    text-align: center;
+    color: #9aa5b1;
+}
+
+.start-caption span {
+    display: none;
+}
+
+html:lang(nl) .start-caption span:lang(nl),
+html:lang(en) .start-caption span:lang(en) {
+    display: inline;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .start-animation div {
         animation: none;
