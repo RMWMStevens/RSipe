@@ -1,8 +1,8 @@
 version: 2
 
 updates:
-  # The app is published self-contained, so it only gets .NET security fixes through a
-  # redeploy. Merging these updates is how runtime patches reach the server.
+  # Ubuntu patches the .NET runtime on the server by itself. Fixes in NuGet packages, such as
+  # EF Core, reach the server only when these updates are merged and deployed.
   - package-ecosystem: nuget
     directory: /
     schedule:
