@@ -6,7 +6,7 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Keeps the start times of the last <see cref="Kept"/> app starts on the device. A start time is
-/// the time from navigation start to the first render of the home page.
+/// the time from navigation start to Blazor's first render, on whichever page the app starts.
 /// </summary>
 public sealed class StartTimeStore(BrowserStorage storage, IJSRuntime js)
 {
@@ -30,7 +30,7 @@ public sealed class StartTimeStore(BrowserStorage storage, IJSRuntime js)
         if (ThisStart is not null)
             return false;
 
-        ThisStart = _js.Invoke<double>("rsipe.now");
+        ThisStart = _js.Invoke<double>("performance.now");
         var startTimes = Load().Append(ThisStart.Value).TakeLast(Kept).ToArray();
         storage.Set(StorageKey, JsonSerializer.Serialize(startTimes, RSipeJsonContext.Default.DoubleArray));
         return true;

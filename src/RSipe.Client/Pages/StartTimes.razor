@@ -3,7 +3,7 @@
 @inject StartTimeStore Store
 @inject IStringLocalizer<Strings> Text
 
-<h1>@Text["StartTimesTitle"]</h1>
+<h1>@Text["StartTimesTitle", StartTimeStore.Kept]</h1>
 
 @if (_startTimes.Count == 0)
 {
@@ -26,4 +26,14 @@ else
     private IReadOnlyList<double> _startTimes = [];
 
     protected override void OnInitialized() => _startTimes = Store.Load();
+
+    // The app can start on this page: then this is Blazor's first render.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && Store.RecordOnce())
+        {
+            _startTimes = Store.Load();
+            StateHasChanged();
+        }
+    }
 }
