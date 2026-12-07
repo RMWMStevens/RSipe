@@ -13,14 +13,14 @@ These pages describe the code on `main`: what each feature does and how it works
 | Page | What it covers | Requirements |
 |---|---|---|
 | [Architecture](architecture.md) | The projects, what calls what, the paths and the request pipeline | R1 |
-| [Fast start](fast-start.md) | The rules that keep a cached start fast, for every feature, partial AOT, and how to measure a start | R6, R7 |
+| [Fast start](fast-start.md) | The rules that keep a cached start fast for every feature, partial AOT, and how to measure a start | R6, R7 |
 | [Landing page](features/landing-page.md) | `/`: the static "coming soon" page in Dutch or English | R2 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time and the start-times page | R3, R6 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
-| [Languages](features/languages.md) | Dutch and English text, and how each part picks its language | R2, R3 |
+| [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
 | [Deployment](features/deployment.md) | What happens on a merge to `main` | R7 to R10 |
 
 R1 to R11 are the requirements of the walking skeleton, the first deploy. They are in the project notes, outside this repo.

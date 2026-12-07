@@ -44,7 +44,7 @@ sequenceDiagram
     Note over API: The app is back
     Status->>API: GET
     API-->>Status: 200 with the health JSON
-    Status->>Status: Store the answer in localStorage
+    Status->>Status: Store the version in localStorage
     Status->>Banner: Changed: reachable
     Note over Banner: The banner goes away
 ```

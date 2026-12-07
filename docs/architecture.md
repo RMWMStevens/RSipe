@@ -13,7 +13,7 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own temporary SQLite file | CI |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | CI |
 
-Namespaces match the project names. `tools/record-aot-profile/` holds the script that records the client's list of start methods for [partial AOT](fast-start.md#partial-aot). The arrows below are project references.
+Namespaces match the project names. The arrows below are project references.
 
 ```mermaid
 flowchart LR
@@ -24,6 +24,8 @@ flowchart LR
     AppTests[RSipe.App.Tests] --> App
     LibTests[RSipe.Lib.Tests] --> Lib
 ```
+
+`tools/record-aot-profile/` holds the script that records the client's list of start methods for [partial AOT](fast-start.md#partial-aot).
 
 `RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser.
 

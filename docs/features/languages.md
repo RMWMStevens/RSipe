@@ -1,6 +1,6 @@
 # Languages
 
-RSipe shows its text in Dutch or English. The app is Dutch when the browser's language is Dutch, and English otherwise; the landing page follows the browser's preference between Dutch and English. Requirements: R2 (the landing page) and R3 (the app's text from resource files).
+RSipe shows its text in Dutch or English. The app is Dutch when the browser's first language is Dutch, and English otherwise; the landing page follows the browser's preference between Dutch and English. Requirements: R2 (the landing page), R3 (the app's text from resource files) and R7 (no .NET culture data).
 
 ## In the app
 
@@ -14,18 +14,19 @@ To add text, add the key to both `.resx` files. A key that is missing from `Stri
 
 The client ships without .NET's culture data (`InvariantGlobalization` in `RSipe.Client.csproj`): a cached start is faster, and the first download smaller. So `AppCultures` in `RSipe.Lib` builds the two cultures itself, with the formats the app needs:
 
-| Culture | `1.5` | Date and time (`g`) | Long date (`D`) |
+| Culture | The number 1.5 | Date and time (`g`) | Long date (`D`) |
 |---|---|---|---|
 | `nl` | `1,5` | `7-12-2026 16:05` | `maandag 7 december 2026` |
 | `en` | `1.5` | `07/12/2026 16:05` | `Monday, 7 December 2026` |
 
-These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`.
+These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`. That test project also runs without culture data, so these are the formats a phone shows.
 
 - Both are neutral cultures (`nl`, not `nl-NL`): without culture data, .NET finds the Dutch resource file only under the name `nl`.
-- Both weeks start on Monday.
-- Currency and percentages keep the invariant formats (`¤1,234.50`, `50 %`) until the app shows them.
-- String comparison and sorting are ordinal, by character code, in this mode ([invariant mode](https://github.com/dotnet/runtime/blob/main/docs/design/features/globalization-invariant-mode.md#string-sorting-and-searching)). So accented letters don't sort as in a dictionary.
-- A third language needs its own method in `AppCultures`, next to its resource file.
+- In both, the week starts on Monday.
+- Currency keeps the invariant format (`¤1,234.50`). Percentages keep the invariant pattern (`50 %`), with the culture's decimal separator (`12,5 %` in Dutch). This holds until the app shows them.
+- Without culture data, string comparison and sorting are ordinal, by character code ([invariant mode](https://github.com/dotnet/runtime/blob/main/docs/design/features/globalization-invariant-mode.md#string-sorting-and-searching)). So accented letters don't sort as in a dictionary.
+- `Normalize` returns the string unchanged ([string normalization](https://github.com/dotnet/runtime/blob/main/docs/design/features/globalization-invariant-mode.md#string-normalization)), so .NET can't remove accents. When recipes need sorting or search without accents, use the browser's `Intl.Collator` and `String.prototype.normalize`.
+- A third language needs changes wherever `nl` is named: a method and a case in `AppCultures`, its resource file, the pick in `js/app.js`, `SatelliteResourceLanguages`, and the caption in the client's `index.html`.
 - `SatelliteResourceLanguages` in `RSipe.Client.csproj` is `nl;en`, so the publish ships only the Dutch and English resources of the framework.
 
 ## On the landing page

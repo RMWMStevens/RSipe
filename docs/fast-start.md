@@ -12,15 +12,18 @@ In the browser, .NET runs code in an interpreter, except the methods that [parti
 2. **No `IJSRuntime` calls before the first render:** they send their arguments and results as JSON, and the first call with a new argument type builds its JSON metadata first. Call the browser through [`[JSImport]`](https://learn.microsoft.com/aspnet/core/blazor/javascript-interoperability/import-export-interop) instead, as `BrowserStorage`, `StartTimeStore` and `AppCulture` do.
 3. **No JSON before the first render.** Keep a value the first screen needs as plain text in `localStorage`, as `ApiStatus` does with the API version (`rsipe.apiVersion`).
 4. **No HTTP before the first render.**
-5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser shows the first screen before the work runs. `ApiStatus.StartChecksAsync`, `UpdateBanner` and `FocusAfterStart` do this.
+5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser can show the first screen before the work runs. `MainLayout` (through `ApiStatus.StartChecksAsync`), `UpdateBanner` and `FocusAfterStart` do this.
 6. **Show cached data at the first render, and fresh data after.** The home page does this with the API version: first the version cached on the device, marked "(from cache)", then the fresh one.
 7. **Load rarely used parts later**, as [lazy-loaded assemblies](https://learn.microsoft.com/aspnet/core/blazor/webassembly-lazy-load-assemblies), so they are not part of the first download or of the start.
 
-One exception on `main`: the start-times page reads its list of start times as JSON in `OnInitialized`. So a start on `/app/start-times` parses JSON before its first render. A start on the home page doesn't.
+Two exceptions on `main`:
+
+- On every start, `StartTimeStore.RecordOnce` reads and writes the start times as JSON in the first `OnAfterRender`, without `Task.Yield()`. It runs after `performance.now()`, so the start time doesn't include it. Plain text instead of JSON measured no faster (7 Dec 2026).
+- The start-times page reads its list of start times as JSON in `OnInitialized`. So a start on `/app/start-times` parses JSON before its first render.
 
 ## Partial AOT
 
-The publish compiles the methods that run at start to WebAssembly ahead of time (`RunAOTCompilation` and `WasmAotProfilePath` in `RSipe.Client.csproj`). The list of those methods is `src/RSipe.Client/AotProfile/startup.aotprofile`. All other code stays in the interpreter. Measured on a phone (7 Dec 2026, in the comment in `RSipe.Client.csproj`), a cached start is about 85 ms faster than without AOT, and 65 ms faster than AOT for all code, whose 14 MB of WebAssembly take longer to load.
+R7 asks for it. The publish compiles the methods that run at start to WebAssembly ahead of time (`RunAOTCompilation` and `WasmAotProfilePath` in `RSipe.Client.csproj`). The list of those methods is `src/RSipe.Client/AotProfile/startup.aotprofile`. All other code stays in the interpreter. Measured on an ASUS Zenfone 9 (7 Dec 2026, see the comment in `RSipe.Client.csproj`), a cached start is about 85 ms faster than without AOT. It is also 65 ms faster than AOT for all code, whose 14 MB of WebAssembly take longer to load.
 
 Record the list again after bigger code changes and after a .NET update, and commit the new list:
 
@@ -34,7 +37,8 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 
 - A stale list makes the start slower, not wrong: a method that is not on it runs in the interpreter.
 - The list must hold `TimerQueue.TimerHandler` and `ThreadPool.BackgroundJobHandler`. Without them, the app crashes at its first timer or thread pool job. The recording checks that both are on it.
-- Only the recording build holds `AotProfile/AotProfileRecorder.cs` and `wwwroot/RSipe.Client.lib.module.js`, which turn the profiler on and save the list.
+- Only the recording build has the code in `AotProfile/AotProfileRecorder.cs` (behind `#if RECORD_AOT_PROFILE`) and ships `wwwroot/RSipe.Client.lib.module.js`. The module turns the profiler on, and `AotProfileRecorder` marks where the profiler hands over the list.
+- The recording uses .NET's AOT profiler, which Microsoft does not document for apps (an undocumented trick). If a .NET update breaks it, publish with AOT for all code or without AOT until the recording works again.
 
 ## How to measure
 

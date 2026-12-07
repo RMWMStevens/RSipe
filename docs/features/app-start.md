@@ -85,25 +85,25 @@ sequenceDiagram
     NET->>Page: First render of the home page
     NET->>Page: performance.now(), through [JSImport]: the start time
     NET->>JS: Save the start time in rsipe.startTimes
-    Note over NET: Task.Yield(): the browser shows the first screen
+    Note over NET: Task.Yield(): the browser can show the first screen
     NET-)API: GET /api/v1/health, passed on by the worker
     API--)NET: 200 with the fresh version
     NET->>Page: Show the fresh API version
 ```
 
-1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while the stylesheet loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language. It registers the service worker, so that runs while .NET starts. And it gives .NET the browser features it can't reach itself: `localStorage`, the foreground event and the update flow.
+1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while the stylesheet loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language. It registers the service worker, so that runs while .NET starts. And it gives .NET what it can't reach itself: the language it picked, `localStorage`, the foreground event and the update flow.
 2. **The static shell** in `index.html` holds the header and the start animation, so they show before .NET starts. The animation is SVG moved by CSS animations in `css/app.css`, without script. Only `transform` animates, so the browser can run it apart from the main thread while .NET starts. With "reduce motion" set in the system, it stands still. `MainLayout.razor` draws the same header, so the page does not jump when Blazor replaces the shell at its first render.
 3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched.
 4. **Blazor starts.** The methods that run at start are compiled ahead of time; see [Fast start](../fast-start.md#partial-aot). `Program.cs` first sets the culture from the language `app.js` picked; see [Languages](languages.md). Before its first render, `MainLayout` has `ApiStatus` read the cached API version, as plain text through `[JSImport]`.
 5. **The first render records the start time:** `performance.now()`, the time since navigation start. The page the app starts on records it, whichever that is: home, start times or not found. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`.
-6. **After the first render,** each behind `Task.Yield()` so the browser shows the first screen first: `ApiStatus` starts the health checks (see [Retry banner](retry-banner.md)), the update banner subscribes (see [Update banner](update-banner.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
+6. **After the first render,** each behind `Task.Yield()` so the browser can show the first screen first: `ApiStatus` starts the health checks (see [Retry banner](retry-banner.md)), the update banner subscribes (see [Update banner](update-banner.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
 7. **When the API answers**, the home page shows the fresh version, and `ApiStatus` stores it for the next start.
 
 ## The service worker cache
 
 The published worker, `service-worker.published.js`, works as follows:
 
-- **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches each file in it of the types the worker lists (code, `.wasm`, data, styles, images and the manifest), with its hash. It leaves out `.map` files and the worker itself. Its rule for the culture data of Chinese, Japanese and Korean (`icudt_CJK`) matches no file, because the client ships no culture data. The cache is named `offline-cache-{version}`, with the version from the asset list.
+- **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches each file in it of the types the worker lists (code, `.wasm`, data, styles, images and the manifest), with its hash. It leaves out `.map` files and the worker itself. The cache is named `offline-cache-{version}`, with the version from the asset list.
 - **Activate:** it deletes the caches of older versions.
 - **A new version** waits until the user taps the update banner. See [Update banner](update-banner.md).
 
