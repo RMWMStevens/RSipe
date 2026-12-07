@@ -207,10 +207,6 @@ async function measureRun(chromium, name, publishFolder, options) {
             fail(`could not start Google Chrome: install it, then run this again. (${error.message.split('\n')[0]})`);
         }
         await context.addInitScript(observeLargestPaint);
-        if (name === 'B') {
-            // TEMPORARY control for the catch test: 260 ms of busy work at the start of every B page.
-            await context.addInitScript(() => { const end = performance.now() + 260; while (performance.now() < end) { /* busy */ } });
-        }
 
         const install = await context.newPage();
         const problems = collectProblems(install);

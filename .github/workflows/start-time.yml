@@ -34,7 +34,7 @@ jobs:
   # Has no access to any secret.
   start-time:
     name: start-time
-    if: true # TEMPORARY: runs on drafts for the noise test; reverted before review
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
