@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, with a timer on each step that has a duration, and has a three-page editor. The recipe API needs a signed-in member; until login ships, only local runs and tests can sign in, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one.
+RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, with a timer on each step that has a duration, and has a three-page editor. The recipe API needs a signed-in member. Invited people sign in with a code from their mail, and the admin invites people; the login stays off until `Login:Enabled` is set, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one.
 
 ## Pages
 
@@ -14,24 +14,29 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 |---|---|---|
 | [Architecture](architecture.md) | The projects, what calls what, the paths and the request pipeline | R1 |
 | [Fast start](fast-start.md) | The rules that keep a cached start fast for every feature, partial AOT, and how to measure a start | R6, R7 |
+| [Migrations](migrations.md) | The rules every migration follows, the copy of the database before each migration, and how to put a copy back | The backup feature's R1 to R7 |
 | [Landing page](features/landing-page.md) | `/`: the install page per platform in Dutch or English, and the pre-download of the app | R2, and the install page's R1 to R9 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time, "About this version" and the start-times page | R3, R6 |
 | [Recipes](features/recipes.md) | The recipe list, a recipe with scaling and sources, the editor, the data, the API, the Development sign-in and the seed list | The recipes feature's R1 to R19 |
+| [Login](features/login.md) | Sign-in with a mailed code, sessions, limits, invites and the People page, leaving, the switch that keeps it off, the mail, and the go-live steps | The login feature's R1 to R18 |
 | [Step timers](features/step-timers.md) | A timer on each step with a duration, several at once, the timers bar, the chime and vibration at the end, the screen kept on, and what happens when the app is in the background | The step timers feature's R1 to R11 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
+| [Backups](features/backups.md) | The nightly copy of the database to the home server, the 30 days, the alert when copies stop, and how to put a copy back | The nightly backups' R1 to R9 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
 | [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
 | [Deployment](features/deployment.md) | What happens on a pull request and on a merge to `main` | R7 to R10 |
+| [Logging](features/logging.md) | Traces, logs and metrics to OpenObserve, the app's error reports, the uptime check and the alerts | The logging feature's R1 to R15 |
 
-R1 to R11 are the requirements of the walking skeleton, the first deploy. They are in the project notes, outside this repo.
+R1 to R11 are the requirements of the walking skeleton, the first deploy. They, and those of later features, are in the project notes, outside this repo.
 
 ## How the pages are organised
 
 - `architecture.md` describes the whole: the projects, the paths and the request pipeline.
 - `fast-start.md` holds the rules every feature follows to keep the start fast, and how partial AOT works.
+- `migrations.md` holds the rules every migration follows, and how to undo one on the server.
 - `features/` has one page per feature.
 - A class that needs explaining gets its own page in `classes/`. No class needs one yet.
 

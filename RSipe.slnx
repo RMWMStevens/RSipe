@@ -4,6 +4,7 @@
     <Project Path="src/RSipe.Client/RSipe.Client.csproj" />
     <Project Path="src/RSipe.DAL/RSipe.DAL.csproj" />
     <Project Path="src/RSipe.Lib/RSipe.Lib.csproj" />
+    <Project Path="src/RSipe.Providers.Email/RSipe.Providers.Email.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RSipe.App.Tests/RSipe.App.Tests.csproj" />

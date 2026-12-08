@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Accounts;
 
 namespace RSipe.App.Security;
 
@@ -30,7 +31,7 @@ public sealed class DevelopmentSignInHandler(
             return AuthenticateResult.NoResult();
 
         var name = cookie.Trim();
-        if (!DevelopmentSignIn.IsValidName(name))
+        if (!SignInRules.IsValidName(name))
             return AuthenticateResult.Fail("The Development sign-in cookie holds no valid name.");
 
         var cancellationToken = Context.RequestAborted;

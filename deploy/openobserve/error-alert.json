@@ -1,0 +1,21 @@
+{
+  "name": "rsipe-errors",
+  "description": "Error and Critical logs of RSipe: server errors and the app's error reports. Checks every 5 minutes, then stays quiet for an hour after it fires.",
+  "stream_type": "logs",
+  "stream_name": "default",
+  "is_real_time": false,
+  "enabled": true,
+  "query_condition": {
+    "type": "sql",
+    "sql": "SELECT _timestamp FROM \"default\" WHERE severity_number >= 17"
+  },
+  "trigger_condition": {
+    "period": 5,
+    "frequency": 5,
+    "frequency_type": "minutes",
+    "operator": ">=",
+    "threshold": 1,
+    "silence": 60
+  },
+  "destinations": ["ntfy"]
+}

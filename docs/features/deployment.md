@@ -8,12 +8,14 @@ This page is an overview. The details are in the comments of [`ci.yml`](../../.g
 
 `ci.yml` has two jobs. A change to only `docs/` or Markdown files starts neither: no Markdown file is a build input. For a pull request, GitHub checks all the files the PR changes, not only its last commit.
 
-1. **build**, on every PR and on `main`. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, and a test of the Apache directives in a local Apache. Then a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
+1. **build**, on every PR and on `main`. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, a test of the Apache directives in a local Apache, and `systemd-analyze verify` on every unit in `deploy/` (`deploy/tests/test-units.sh`). Then a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
 2. **deploy**, only on `main` and only when the repository variable `DEPLOY_ENABLED` is `true`: sends the tarball to the server over SSH, then checks `https://rsipe.com/api/v1/health` for this commit's version.
 
 The build job has no access to any secret.
 
 Among its first checks, before .NET is set up, the build job runs the Node tests of the client's scripts in `tests/js/`. It uses the runner's own Node and Node's own test runner, so it installs nothing for them.
+
+Right after the tests of the deploy script, it runs the [tests of the backup scripts](backups.md#tests), with the runner's own `sqlite3`.
 
 ## On the server
 
@@ -29,8 +31,10 @@ sequenceDiagram
 
     GH->>Script: ssh "deploy {release id}", with the tarball
     Script->>Script: Unpack into ~/app/staging and check it
+    Script->>Script: Copy rsipe.db to ~/app/backups/ (failed: stop, the live release stays)
     Script->>Migrate: systemctl start, runs efbundle
     Migrate-->>Script: Done (failed: stop, the live release stays)
+    Script->>Script: Keep the copy only when a migration ran
     Script->>Script: Move to ~/app/releases/, point current at it
     Script->>App: systemctl restart
     Script->>App: GET /api/v1/health on 127.0.0.1:5082
@@ -48,12 +52,12 @@ sequenceDiagram
 ```
 
 1. The script receives the tarball (at most 300 MB) and unpacks it into `~/app/staging`. It refuses a release that holds a symlink or lacks `RSipe.App` or `efbundle`.
-2. It runs the migration bundle through `rsipe-com-migrate.service`, in the same sandbox as the app. When the migration fails, the deploy stops and the live release stays as it is.
+2. When `~/app/data/rsipe.db` exists, it copies it to `~/app/backups/`, and stops when the copy fails. Then it runs the migration bundle through `rsipe-com-migrate.service`, in the same sandbox as the app. When the migration fails, the deploy stops and the live release stays as it is. It keeps the copy only when a migration ran or failed; see [Migrations](../migrations.md#a-copy-before-each-migration).
 3. It moves the release to `~/app/releases/`, points the `current` symlink at it and restarts `rsipe-com.service`.
 4. It checks the [health](health.md) on the server. When that fails, it points `current` back at the previous release, restarts again and checks the health again. The deploy fails either way, and its message says whether the previous release is healthy. A first deploy has no previous release: it just fails.
 5. It keeps the newest 3 releases.
 
-The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback moves the code back, not the database schema, so every migration must also work with the release before it.
+The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback moves the code back, not the database schema, so every migration must also work with the release before it. The rules for migrations, and how to put a copy back, are in [Migrations](../migrations.md).
 
 ## Download size
 
@@ -74,14 +78,19 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 ## Around the app
 
 - The app runs as the systemd service `rsipe-com` on Ubuntu's ASP.NET Core 10 runtime, at `http://127.0.0.1:5082`. Its sandbox can write only to `~/app/data`.
+- The unit reads `/etc/rsipe-com/app.env` (root only) when it exists: the place for settings that never go in git. [Logging](logging.md#settings-on-the-server) uses it for OpenObserve's ingestion token (`OTEL_EXPORTER_OTLP_HEADERS`). The [login](login.md#settings) uses it for `Mail__Password` and the other `Mail__*` settings, `Login__AdminEmail` and `Login__AdminName`, once the login is switched on.
 - Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare. When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
+- OpenObserve runs next to it as the systemd service `openobserve` (`deploy/openobserve.service`), on `127.0.0.1:5090`, and keeps the app's telemetry. The deploy doesn't touch it; see [Logging](logging.md#openobserve-on-the-server).
+- The unit files in `deploy/` are installed by hand, once and after each change to them. A deploy changes only the release.
 - The DNS, Cloudflare and three redirects are set up outside this repo: rsepi.com (R9) and www.rsipe.com to rsipe.com, and app.rsipe.com to rsipe.com/app/. Each is a 301 that keeps the path and query.
+- Every night the home server fetches a checked copy of `rsipe.db` with its own key, which can only run `deploy/rsipe-com-backup-send.sh`; see [Backups](backups.md). The deploy doesn't touch it.
 
 ## Files
 
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh), [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/dependabot.yml`](../../.github/dependabot.yml)
 - [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs)
-- [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
+- [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com-db-copy.sh`](../../deploy/rsipe-com-db-copy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
 - [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
+- [`deploy/openobserve.service`](../../deploy/openobserve.service), [`deploy/openobserve/`](../../deploy/openobserve)
 - [`deploy/tests/`](../../deploy/tests), [`.github/scripts/tests/`](../../.github/scripts/tests)
 - [`tests/js/`](../../tests/js)

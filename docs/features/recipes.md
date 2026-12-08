@@ -1,6 +1,6 @@
 # Recipes
 
-Members keep their recipes in RSipe: a name, a description, types, a yield, a source, ingredient lines that point to a shared ingredient catalogue, and steps in the author's order. The recipe list is the app's start screen. A recipe page scales the amounts to another yield. A three-page editor adds and changes recipes. A draft is seen only by its author; publishing shows it to every member. Until login ships, every recipe call needs a signed-in member, so on rsipe.com the app says that sign-in is coming.
+Members keep their recipes in RSipe: a name, a description, types, a yield, a source, ingredient lines that point to a shared ingredient catalogue, and steps in the author's order. The recipe list is the app's start screen. A recipe page scales the amounts to another yield. A three-page editor adds and changes recipes. A draft is seen only by its author; publishing shows it to every member. Every recipe call needs a signed-in member. While the [login](login.md) is off, as on rsipe.com, the app says that sign-in is coming.
 
 ## What the user sees
 
@@ -9,7 +9,7 @@ Members keep their recipes in RSipe: a name, a description, types, a yield, a so
 ```mermaid
 block-beta
     columns 3
-    theme["Theme button"] header["RSipe"] space
+    theme["Theme button"] header["RSipe"] account["Account button"]
     title["Recipes"]:2 new["+ New recipe (button)"]
     card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:3
     card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:3
@@ -18,7 +18,7 @@ block-beta
 ```
 
 - Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". An author who left shows as "former member".
-- With no recipes it invites to add the first one. Without a signed-in member it says "Sign-in is coming soon. Until then, recipes stay closed."
+- With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 - "About this version" opens `/app/about`: the app's and the API's version and the start time, see [App start](app-start.md).
 
 ### A recipe, `/app/recipes/{id}`
@@ -26,7 +26,7 @@ block-beta
 ```mermaid
 block-beta
     columns 4
-    theme["Theme button"] header["RSipe"]:2 space
+    theme["Theme button"] header["RSipe"]:2 account["Account button"]
     back["‹ Recipes"]:3 edit["Edit (author only)"]
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
@@ -154,9 +154,9 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
 | `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id and names |
 
-- **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it.
+- **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it. `JsonOnlyFilter` answers 415 to a body that is not JSON (see [Security headers](security-headers.md#calls-from-other-sites)).
 - **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`.
-- **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because until login every call on rsipe.com is one.
+- **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because while the login is off every call on rsipe.com is one.
 - **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once are caught by the version check in the database update. A line names a catalogue ingredient by id, or a new one by name and language: the server reuses an ingredient with the same normalized name in either language.
 - **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line; description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
 - **Publishing** also needs at least one type, one ingredient and one step. A published recipe keeps to that on every save.
@@ -183,7 +183,7 @@ sequenceDiagram
 
 ## Development sign-in
 
-Until login ships, only the Development and Testing environments can sign in: the cookie `rsipe-dev-user` names a synthetic user, and every call with it acts as that user, who is added on first use. `GET /api/v1/dev/sign-in?name=Mia` sets the cookie (default name "Test cook") and opens the app; `GET /api/v1/dev/sign-out` clears it. The cookie is `HttpOnly`, `SameSite=Strict` and sent only to `/api`. In Production neither the scheme nor these paths exist, so every recipe call gets 401. The server's unit sets Production (`deploy/rsipe-com.service`). Tests sign in with `AppFactory.CreateClientFor(name)`.
+Local runs and tests can sign in without a mail: the cookie `rsipe-dev-user` names a synthetic user, and every call with it acts as that user, who is added on first use. `GET /api/v1/dev/sign-in?name=Mia` sets the cookie (default name "Test cook") and opens the app; `GET /api/v1/dev/sign-out` clears it. The cookie is `HttpOnly`, `SameSite=Strict` and sent only to `/api`. Only the Development and Testing environments have it; with the [login](login.md#the-switch) on as well, a call with this cookie uses the Development sign-in and any other call the session. In Production neither the scheme nor these paths exist. The server's unit sets Production (`deploy/rsipe-com.service`). Tests sign in with `AppFactory.CreateClientFor(name)`.
 
 ## Scaling
 
@@ -208,9 +208,9 @@ The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `
 The start screen follows [Fast start](../fast-start.md):
 
 1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators). No JSON, HTTP or `IJSRuntime`.
-2. The first render shows the first 10 cards of that list, what a phone screen holds, or "sign-in is coming" when the last answer was 401. With all 30 cached recipes drawn at once, a cached start on a phone was 31 ms slower than the build before recipes; with 10 it was 5 ms slower, within the noise (median of 10 starts each, Zenfone 9, 8 Dec 2026).
+2. The first render shows the first 10 cards of that list, what a phone screen holds, or, when the last answer was 401, the sign-in form or "sign-in is coming" (from the member kept on the device, see [Login](login.md#the-app)). With all 30 cached recipes drawn at once, a cached start on a phone was 31 ms slower than the build before recipes; with 10 it was 5 ms slower, within the noise (median of 10 starts each, Zenfone 9, 8 Dec 2026).
 3. After the first render, behind `Task.Yield()`, it draws the other cards, then fetches the list and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
-4. It stores the fresh list for the next start. A 401 stores "signed out". When the fetch fails, the cached list stays, and the page tries again once the [retry banner](retry-banner.md)'s health check reaches the API.
+4. It stores the fresh list for the next start. A 401 stores "signed out", and forgets the member kept on the device. When the fetch fails, the cached list stays, and the page tries again once the [retry banner](retry-banner.md)'s health check reaches the API.
 
 ## Files
 

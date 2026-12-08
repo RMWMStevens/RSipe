@@ -1,0 +1,33 @@
+@implements IDisposable
+@inject AccountStore Account
+@inject IStringLocalizer<Strings> Text
+
+@* What a page shows when the API answered 401: the sign-in form, or "sign-in is coming" while the
+   login is off on the server. *@
+
+@switch (Account.State)
+{
+    case AccountState.Off:
+        <p class="sign-in-coming">@Text["SignInComing"]</p>
+        break;
+    case AccountState.Unknown:
+        <p class="note" role="status">@Text["Loading"]</p>
+        break;
+    default:
+        <SignInForm />
+        break;
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        // The API said nobody is signed in, so the member on the device is out of date.
+        if (Account.IsSignedIn)
+            Account.SignedOut();
+        Account.Changed += OnChanged;
+    }
+
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+}

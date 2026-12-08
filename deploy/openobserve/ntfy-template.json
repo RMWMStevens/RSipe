@@ -1,0 +1,6 @@
+{
+  "name": "rsipe-ntfy",
+  "type": "http",
+  "title": "",
+  "body": "RSipe: new errors ({alert_count}) in the last 5 minutes. Open OpenObserve through the SSH tunnel to see them."
+}

@@ -1,0 +1,259 @@
+@page "/people"
+@using System.Globalization
+@using RSipe.Lib.Accounts
+@implements IDisposable
+@inject AccountStore Account
+@inject AccountApi Accounts
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+
+<BackLink Href="account" Text="@Text["YourAccount"]" />
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else if (!Account.IsAdmin || _notAdmin)
+{
+    <h1>@Text["PeopleTitle"]</h1>
+    <p>@Text["AdminOnly"]</p>
+}
+else
+{
+    <h1>@Text["PeopleTitle"]</h1>
+
+    <section class="account-section">
+        <h2>@Text["InviteTitle"]</h2>
+        <form class="invite-form" @onsubmit="InviteAsync" novalidate>
+            <div class="field">
+                <label class="field-label" for="invite-name">@Text["NameLabel"]</label>
+                <input id="invite-name" class="input" autocomplete="off" maxlength="@SignInRules.NameMax" @bind="_name" @bind:event="oninput"
+                       aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "invite-name-error")" />
+                <FieldError Id="invite-name-error" Message="@_nameError" Announce />
+            </div>
+            <div class="field">
+                <label class="field-label" for="invite-email">@Text["EmailField"]</label>
+                <input id="invite-email" class="input" type="email" autocomplete="off" maxlength="@EmailAddress.MaxLength" @bind="_email" @bind:event="oninput"
+                       aria-invalid="@(_emailError is null ? null : "true")" aria-describedby="@(_emailError is null ? null : "invite-email-error")" />
+                <FieldError Id="invite-email-error" Message="@_emailError" Announce />
+            </div>
+            <fieldset class="field">
+                <legend class="field-label">@Text["MailLanguageField"]</legend>
+                <label class="radio"><input type="radio" name="invite-language" value="nl" checked="@_dutch" @onchange="() => _dutch = true" />@Text["LanguageDutch"]</label>
+                <label class="radio"><input type="radio" name="invite-language" value="en" checked="@(!_dutch)" @onchange="() => _dutch = false" />@Text["LanguageEnglish"]</label>
+            </fieldset>
+            <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SendInvite"]</button>
+        </form>
+        <p class="note">@Text["InviteHelp"]</p>
+        @if (_status is not null)
+        {
+            <p class="notice" role="status">@_status</p>
+        }
+        <FieldError Id="invite-error" Message="@_error" Announce />
+    </section>
+
+    <section class="account-section">
+        <h2>@Text["OpenInvitesTitle"]</h2>
+        @if (_people is null)
+        {
+            <p class="note" role="status">@(_loadFailed ? Text["AccountFailed"] : Text["Loading"])</p>
+        }
+        else if (_people.Invites.Length == 0)
+        {
+            <p class="note">@Text["NoOpenInvites"]</p>
+        }
+        else
+        {
+            <ul class="people-list">
+                @foreach (var invite in _people.Invites)
+                {
+                    <li @key="invite.Id" class="person-card">
+                        <span class="person-name">
+                            @invite.Name
+                            <span class="badge-draft">@Text["Waiting"]</span>
+                        </span>
+                        <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
+                        <span class="person-actions">
+                            <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["SendAgainLabel", invite.Name]" @onclick="() => SendAgainAsync(invite)">@Text["SendAgain"]</button>
+                            <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["WithdrawLabel", invite.Name]" @onclick="() => WithdrawAsync(invite)">@Text["Withdraw"]</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    @if (_people is not null)
+    {
+        <section class="account-section">
+            <h2>@Text["MembersTitle"]</h2>
+            <ul class="people-list">
+                @foreach (var member in _people.Members)
+                {
+                    var isMe = member.Id == Account.Me?.Id;
+                    <li @key="member.Id" class="person-card">
+                        <span class="person-name">@(member.Name) @(isMe ? Text["YouMarker"] : "")</span>
+                        <span class="person-meta">@PersonMeta(member)</span>
+                        @if (_removing == member.Id)
+                        {
+                            <span class="person-confirm" role="group" aria-label="@Text["RemoveMemberLabel", member.Name]">
+                                <span>@Text["RemoveConfirm", member.Name]</span>
+                                <span class="person-actions">
+                                    <button type="button" class="button button-danger" disabled="@_busy" @onclick="() => RemoveAsync(member)">@Text["Remove"]</button>
+                                    <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["Cancel"]</button>
+                                </span>
+                            </span>
+                        }
+                        else if (Account.Me is not null && !isMe)
+                        {
+                            <span class="person-actions">
+                                <button type="button" class="button button-outline" aria-label="@Text["RemoveMemberLabel", member.Name]" @onclick="() => _removing = member.Id">@Text["RemoveMember"]</button>
+                            </span>
+                        }
+                    </li>
+                }
+            </ul>
+            <p class="note">@Text["RemoveNote"]</p>
+        </section>
+    }
+}
+
+@code {
+    private PeopleList? _people;
+    private bool _loadFailed;
+    private bool _notAdmin;
+    private bool _busy;
+    private string _name = "";
+    private string _email = "";
+    private bool _dutch = MailLanguages.From(CultureInfo.CurrentUICulture.Name) == MailLanguage.Nl;
+    private string? _nameError;
+    private string? _emailError;
+    private string? _error;
+    private string? _status;
+    private int? _removing;
+
+    protected override void OnInitialized() => Account.Changed += OnChanged;
+
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Accounts.PeopleAsync();
+        _loadFailed = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                _people = result.Value;
+                break;
+            case ApiOutcome.Forbidden:
+                _notAdmin = true;
+                break;
+            case ApiOutcome.SignedOut:
+                Account.SignedOut();
+                break;
+            default:
+                _loadFailed = true;
+                break;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task InviteAsync()
+    {
+        _status = null;
+        _error = null;
+        var name = _name.Trim();
+        var email = _email.Trim();
+        _nameError = SignInRules.IsValidName(name) ? null : Text["InviteNameInvalid"].Value;
+        _emailError = EmailAddress.IsValid(email) ? null : Text["EmailInvalid"].Value;
+        if (_nameError is not null || _emailError is not null)
+            return;
+
+        _busy = true;
+        var result = await Accounts.InviteAsync(new InviteRequest(name, email, _dutch ? MailLanguage.Nl : MailLanguage.En));
+        _busy = false;
+        if (result.IsOk)
+        {
+            _status = Text["InviteSent", email];
+            _name = "";
+            _email = "";
+        }
+        else
+        {
+            _error = ErrorFor(result.Outcome, result.RetryAfter);
+        }
+
+        if (result.Outcome is ApiOutcome.Ok or ApiOutcome.Unavailable)
+            await LoadAsync();
+    }
+
+    private async Task SendAgainAsync(InviteSummary invite)
+    {
+        _status = null;
+        _error = null;
+        _busy = true;
+        var result = await Accounts.SendAgainAsync(invite.Id);
+        _busy = false;
+        if (result.IsOk)
+            _status = Text["InviteSent", invite.Email];
+        else
+            _error = ErrorFor(result.Outcome, result.RetryAfter);
+    }
+
+    private async Task WithdrawAsync(InviteSummary invite)
+    {
+        _status = null;
+        _error = null;
+        _busy = true;
+        var result = await Accounts.WithdrawAsync(invite.Id);
+        _busy = false;
+        if (result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound))
+            _error = ErrorFor(result.Outcome, null);
+        await LoadAsync();
+    }
+
+    private async Task RemoveAsync(PersonSummary member)
+    {
+        _status = null;
+        _error = null;
+        _busy = true;
+        var result = await Accounts.RemoveAsync(member.Id);
+        _busy = false;
+        _removing = null;
+        if (result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound))
+            _error = ErrorFor(result.Outcome, null);
+        await LoadAsync();
+    }
+
+    private string ErrorFor(ApiOutcome outcome, TimeSpan? retryAfter) => outcome switch
+    {
+        ApiOutcome.Conflict => Text["InviteConflict"],
+        ApiOutcome.TooMany => $"{Text["MailLimit"]} {AccountText.TryAgain(Text, retryAfter)}",
+        ApiOutcome.Unavailable => Text["MailFailed"],
+        ApiOutcome.Invalid => Text["EmailInvalid"],
+        _ => Text["AccountFailed"],
+    };
+
+    private string PersonMeta(PersonSummary member)
+    {
+        var parts = new List<string>(3);
+        if (member.Email is { } email)
+            parts.Add(email);
+        parts.Add(member.Role == UserRole.Admin ? Text["RoleAdmin"] : AccountText.Active(Text, member.LastActiveAt));
+        return string.Join(" · ", parts);
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+}

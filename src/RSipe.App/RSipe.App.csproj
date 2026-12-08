@@ -9,12 +9,17 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" />
     <!-- Only for the dotnet ef tools and the migration bundle. It is a development dependency, so publish leaves it out. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\RSipe.Client\RSipe.Client.csproj" />
     <ProjectReference Include="..\RSipe.DAL\RSipe.DAL.csproj" />
     <ProjectReference Include="..\RSipe.Lib\RSipe.Lib.csproj" />
+    <ProjectReference Include="..\RSipe.Providers.Email\RSipe.Providers.Email.csproj" />
   </ItemGroup>
 
 </Project>

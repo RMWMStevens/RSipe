@@ -1,0 +1,169 @@
+{
+  "version": 5,
+  "dashboardId": "rsipe",
+  "title": "RSipe",
+  "description": "Requests, server errors, timings per route, memory and CPU of RSipe at rsipe.com. See docs/features/logging.md in the RSipe repo.",
+  "role": "",
+  "owner": "",
+  "created": "2026-12-08T00:00:00Z",
+  "defaultDatetimeDuration": { "type": "relative", "relativeTimePeriod": "24h" },
+  "variables": { "list": [], "showDynamicFilters": false },
+  "tabs": [
+    {
+      "tabId": "default",
+      "name": "RSipe",
+      "panels": [
+        {
+          "id": "Panel_requests",
+          "type": "line",
+          "title": "Requests a minute",
+          "description": "All requests to the app, a 5-minute average.",
+          "config": { "show_legends": false, "unit": "short", "decimals": 1, "drilldown": [], "mark_line": [], "connect_nulls": false },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum(rate(http_server_request_duration_count{service_name=\"rsipe\"}[5m])) * 60",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "http_server_request_duration_count",
+                "stream_type": "metrics",
+                "x": [], "y": [], "z": [], "breakdown": [],
+                "filter": { "filterType": "group", "logicalOperator": "AND", "conditions": [] }
+              },
+              "config": { "promql_legend": "requests a minute" }
+            }
+          ],
+          "layout": { "x": 0, "y": 0, "w": 24, "h": 9, "i": 1 },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_errors",
+          "type": "line",
+          "title": "Server errors (share of requests)",
+          "description": "Requests that got a 5xx answer, as a share of all requests, a 5-minute average.",
+          "config": { "show_legends": false, "unit": "percent-1", "decimals": 1, "drilldown": [], "mark_line": [], "connect_nulls": false },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "(sum(rate(http_server_request_duration_count{service_name=\"rsipe\", http_response_status_code=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_request_duration_count{service_name=\"rsipe\"}[5m]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "http_server_request_duration_count",
+                "stream_type": "metrics",
+                "x": [], "y": [], "z": [], "breakdown": [],
+                "filter": { "filterType": "group", "logicalOperator": "AND", "conditions": [] }
+              },
+              "config": { "promql_legend": "5xx share" }
+            }
+          ],
+          "layout": { "x": 24, "y": 0, "w": 24, "h": 9, "i": 2 },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_median",
+          "type": "line",
+          "title": "Duration per route, median",
+          "description": "Half of the requests to a route were faster than this. Requests without a route, such as a 404, are left out. The target: API calls under 100 ms.",
+          "config": { "show_legends": true, "legends_position": "bottom", "unit": "seconds", "decimals": 3, "drilldown": [], "mark_line": [], "connect_nulls": false },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "histogram_quantile(0.5, sum by (le, http_route) (rate(http_server_request_duration_bucket{service_name=\"rsipe\", http_route!=\"\"}[5m])))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "http_server_request_duration_bucket",
+                "stream_type": "metrics",
+                "x": [], "y": [], "z": [], "breakdown": [],
+                "filter": { "filterType": "group", "logicalOperator": "AND", "conditions": [] }
+              },
+              "config": { "promql_legend": "{http_route}" }
+            }
+          ],
+          "layout": { "x": 0, "y": 9, "w": 24, "h": 9, "i": 3 },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_p95",
+          "type": "line",
+          "title": "Duration per route, 95th percentile",
+          "description": "95 of 100 requests to a route were faster than this.",
+          "config": { "show_legends": true, "legends_position": "bottom", "unit": "seconds", "decimals": 3, "drilldown": [], "mark_line": [], "connect_nulls": false },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_bucket{service_name=\"rsipe\", http_route!=\"\"}[5m])))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "http_server_request_duration_bucket",
+                "stream_type": "metrics",
+                "x": [], "y": [], "z": [], "breakdown": [],
+                "filter": { "filterType": "group", "logicalOperator": "AND", "conditions": [] }
+              },
+              "config": { "promql_legend": "{http_route}" }
+            }
+          ],
+          "layout": { "x": 24, "y": 9, "w": 24, "h": 9, "i": 4 },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_memory",
+          "type": "line",
+          "title": "Memory (working set)",
+          "description": "The app's memory as the server sees it. Right after a restart the old process shows for up to 5 minutes; the line shows the larger of the two.",
+          "config": { "show_legends": false, "unit": "bytes", "decimals": 0, "drilldown": [], "mark_line": [], "connect_nulls": false },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "max(dotnet_process_memory_working_set{service_name=\"rsipe\"})",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "dotnet_process_memory_working_set",
+                "stream_type": "metrics",
+                "x": [], "y": [], "z": [], "breakdown": [],
+                "filter": { "filterType": "group", "logicalOperator": "AND", "conditions": [] }
+              },
+              "config": { "promql_legend": "working set" }
+            }
+          ],
+          "layout": { "x": 0, "y": 18, "w": 24, "h": 9, "i": 5 },
+          "htmlContent": "",
+          "markdownContent": ""
+        },
+        {
+          "id": "Panel_cpu",
+          "type": "line",
+          "title": "CPU (cores in use)",
+          "description": "CPU time the app used per second, a 5-minute average: 1 is one core fully busy.",
+          "config": { "show_legends": false, "unit": "short", "decimals": 3, "drilldown": [], "mark_line": [], "connect_nulls": false },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum(rate(dotnet_process_cpu_time{service_name=\"rsipe\"}[5m]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "dotnet_process_cpu_time",
+                "stream_type": "metrics",
+                "x": [], "y": [], "z": [], "breakdown": [],
+                "filter": { "filterType": "group", "logicalOperator": "AND", "conditions": [] }
+              },
+              "config": { "promql_legend": "cores" }
+            }
+          ],
+          "layout": { "x": 24, "y": 18, "w": 24, "h": 9, "i": 6 },
+          "htmlContent": "",
+          "markdownContent": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using RSipe.Lib.Accounts;
 using RSipe.Lib.Health;
 using RSipe.Lib.Recipes;
 
@@ -18,4 +19,11 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(RecipeSave))]
 [JsonSerializable(typeof(IngredientName[]))]
 [JsonSerializable(typeof(ValidationProblemBody))]
+[JsonSerializable(typeof(CodeRequest))]
+[JsonSerializable(typeof(VerifyRequest))]
+[JsonSerializable(typeof(SignInFailure))]
+[JsonSerializable(typeof(Me))]
+[JsonSerializable(typeof(PeopleList))]
+[JsonSerializable(typeof(InviteRequest))]
+[JsonSerializable(typeof(InviteSummary))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;

@@ -7,6 +7,7 @@ AppCulture.Apply();
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
+builder.Logging.AddClientErrorReporting();
 
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddLocalization();
@@ -15,8 +16,10 @@ builder.Services.AddSingleton<StartTimeStore>();
 builder.Services.AddSingleton<StepTimerService>();
 builder.Services.AddSingleton<RecipeListStore>();
 builder.Services.AddSingleton<RecipeEditor>();
+builder.Services.AddSingleton<AccountStore>();
 // Scoped like the HttpClient they use. In WebAssembly there is one scope, so one per app.
 builder.Services.AddScoped<ApiStatus>();
 builder.Services.AddScoped<RecipeApi>();
+builder.Services.AddScoped<AccountApi>();
 
 await builder.Build().RunAsync();

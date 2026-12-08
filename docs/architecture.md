@@ -6,10 +6,11 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 
 | Project | What it holds | Runs on |
 |---|---|---|
-| `RSipe.App` | The ASP.NET Core host: the landing page, the API endpoints, the Development sign-in, the security headers, and the hosting of the client under `/app` | Server |
+| `RSipe.App` | The ASP.NET Core host: the landing page, the API endpoints, the login and its sessions, the Development sign-in, the security headers, and the hosting of the client under `/app` | Server |
 | `RSipe.Client` | The Blazor WebAssembly PWA: pages, components, layout, banners, the step timers, `js/app.js`, `js/step-timers.js` and the service worker | Browser |
-| `RSipe.Lib` | Code the server and the client share: the health response, the recipe API's records and rules, scaling and amount formats, the step timer rules and their stored text, name normalizing, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
+| `RSipe.Lib` | Code the server and the client share: the health response, the recipe API's records and rules, the login API's records and rules, the mail sender's interface, scaling and amount formats, the step timer rules and their stored text, name normalizing, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
 | `RSipe.DAL` | EF Core on SQLite: `RSipeDbContext`, its entities, its migrations and the ingredient seed list | Server |
+| `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/login.md#mail) | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own temporary SQLite file | CI |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | CI |
 
@@ -20,6 +21,8 @@ flowchart LR
     App[RSipe.App] --> Client[RSipe.Client]
     App --> DAL[RSipe.DAL]
     App --> Lib[RSipe.Lib]
+    App --> Email[RSipe.Providers.Email]
+    Email --> Lib
     Client --> Lib
     DAL --> Lib
     AppTests[RSipe.App.Tests] --> App
@@ -30,7 +33,7 @@ flowchart LR
 
 `tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's own test runner, without installing anything. See [Languages](features/languages.md#tests).
 
-`RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser.
+`RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser. A provider project per outside system (`RSipe.Providers.*`) holds the code that talks to it; its interface is in `RSipe.Lib`.
 
 ## What calls what
 
@@ -44,14 +47,17 @@ flowchart LR
         Apache
         App[RSipe.App on 127.0.0.1:5082]
         DB[(rsipe.db, SQLite)]
+        OO[(OpenObserve on 127.0.0.1:5090)]
     end
     Client -->|"/app files"| SW
     SW -->|"install, update, files not cached"| Cloudflare
     Client -->|"/api"| Cloudflare
     Cloudflare --> Apache --> App --> DB
+    App -->|"SMTP, login on only"| Migadu
+    App -->|"traces, logs, metrics"| OO
 ```
 
-The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md).
+The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
 
 ## Paths
 
@@ -61,8 +67,12 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | `/app` | A 301 redirect to `/app/` | [App start](features/app-start.md) |
 | `/app/...`, a file | The client's file | [App start](features/app-start.md) |
 | `/app/...`, not a file | The client's `index.html`, so a deep link such as `/app/start-times` reloads | [App start](features/app-start.md) |
+| `/api/v1/client-errors` | POST only: takes an error report from the app | [Logging](features/logging.md#client-error-reports) |
 | `/api/v1/health` | The health check | [Health](features/health.md) |
 | `/api/v1/recipes`, `/api/v1/ingredients` and below | The recipe API; 401 without a signed-in member | [Recipes](features/recipes.md#api) |
+| `/api/v1/auth/code`, `/api/v1/auth/verify` | Login on only: ask for a code, and sign in with it | [Login](features/login.md#api) |
+| `/api/v1/auth/sign-out`, `/api/v1/auth/sign-out-everywhere`, `/api/v1/me` | Login on only: the signed-in member; 401 without one | [Login](features/login.md#api) |
+| `/api/v1/people` and below | Login on only: the admin's invites and members; 401 without a member, 403 for a member | [Login](features/login.md#api) |
 | `/api/v1/dev/sign-in`, `/api/v1/dev/sign-out` | Development and Testing only: the Development sign-in | [Recipes](features/recipes.md#development-sign-in) |
 | `/api/...`, anything else | 404 as JSON ProblemDetails | [Security headers](features/security-headers.md) |
 | Any other path | A file from `src/RSipe.App/wwwroot/`, or 404 with an empty body | |
@@ -77,23 +87,31 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 4. `UseLandingPageLanguage`: rewrites `/` to `/index.nl.html` for a browser that prefers Dutch.
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.
-7. `UseAuthentication`: finds the signed-in member. Only Development and Testing have a scheme, the [Development sign-in](features/recipes.md#development-sign-in); Production has none until login ships.
-8. The endpoints: `MapStaticAssets` (the files), `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
+7. `UseAuthentication`: finds the signed-in member, from the session cookie or bearer token when the [login](features/login.md#the-switch) is on, or from the [Development sign-in](features/recipes.md#development-sign-in) in Development and Testing. Production with the login off has no scheme.
+8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
+
+With the login on, a hosted service runs the app's one background runner (`BackgroundWork`), which mails sign-in codes after the answer.
 
 ## Settings
 
 | Setting | Value | What it does |
 |---|---|---|
 | `ConnectionStrings:RSipe` | Required. Development: `Data Source=rsipe.dev.db`. Server: set by the systemd unit | The SQLite file. Without it the app stops at start, with a message that names the setting |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:5090/api/default`, set by the systemd unit. Unset elsewhere | Turns on the export to OpenObserve. Not an `http` or `https` URL: the app stops at start, with a message that names the setting |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Server: in `/etc/rsipe-com/app.env` | OpenObserve's ingestion token. See [Logging](features/logging.md#settings-on-the-server) |
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
 | `ASPNETCORE_URLS` | Server: `http://127.0.0.1:5082` | Where the app listens |
 | `ASPNETCORE_ENVIRONMENT` | Server: `Production` (systemd unit). Local runs: `Development`; tests: `Testing` | Development and Testing add the Development sign-in |
+| `Login:Enabled`, `Login:AdminEmail`, `Login:AdminName` | Off unless set. Development: on, with `admin@example.com` | The login; see [Login](features/login.md#settings) |
+| `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env`, never in git | SMTP for the login's mails. With the login on outside Development and Testing, the app stops at start when one is missing |
 
 The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits on requests are in [Security headers](features/security-headers.md#other-protections-in-the-app).
 
 ## Database
 
-`RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). A migration only adds, because a rollback runs the release before it on the new schema.
+`RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). The third, `AddLogin`, adds the account columns of `Users` and the tables `Invites`, `SignInCodes`, `Sessions` and `SentMails`; see [Login](features/login.md#data). A migration only adds, because a rollback runs the release before it on the new schema.
+
+Every night the home server fetches a checked copy of `rsipe.db` and keeps 30 days of copies; see [Backups](features/backups.md).
 
 ## Build settings
 
@@ -104,9 +122,10 @@ The version is `VersionPrefix` from that file plus the commit sha, which the .NE
 ## Files
 
 - `RSipe.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`
-- `src/RSipe.App/Program.cs`
+- `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/ServiceCollectionExtensions.cs`, `src/RSipe.DAL/Migrations/`
-- `src/RSipe.App/Security/DevelopmentSignIn.cs`
+- `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Login/LoginSetup.cs`, `src/RSipe.App/Login/BackgroundWork.cs`
+- `src/RSipe.Providers.Email/RSipe.Providers.Email.csproj`
 - `src/RSipe.Lib/Versioning/AppVersion.cs`
 - `tests/RSipe.App.Tests/Support/AppFactory.cs`

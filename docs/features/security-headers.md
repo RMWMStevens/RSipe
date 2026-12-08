@@ -14,6 +14,7 @@ Every answer from the app carries headers that limit what a browser lets a page 
 | `Cross-Origin-Opener-Policy` | `same-origin` | Always |
 | `Cross-Origin-Resource-Policy` | `same-origin` | Always |
 | `Strict-Transport-Security` | `max-age=31536000` | Only on https |
+| `Cache-Control` | `no-store` | Under `/api`, unless the answer sets its own: API answers read or set the session and hold one member's data |
 | `X-Robots-Tag` | `noindex` | Every path except `/` |
 
 `SecurityHeadersMiddleware` adds them just before an answer starts, so error answers get them too. It goes by the path as the browser asked for it, before the landing page rewrites `/` to a file name.
@@ -35,6 +36,17 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 - Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body.
 - In Production, a request whose `Host` is not in `AllowedHosts` gets 400. The hosts are in [Architecture](../architecture.md#settings).
 - Kestrel sends no `Server` header and refuses request bodies over 1 MB. Apache has the same limit.
+- `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 20 reports a minute. See [Logging](logging.md#what-the-endpoint-answers).
+
+## Calls from other sites
+
+A page on another site can make the browser send a form post to RSipe, with RSipe's cookies. Three things stop such a call from acting as a member:
+
+- The session cookie `__Host-rsipe-session` is `SameSite=Strict`: the browser sends it only with calls that RSipe's own pages start. The Development sign-in's cookie is `Strict` too.
+- `JsonOnlyFilter` answers 415 to a call that changes data with a body that is not JSON. A form can only post form or text bodies; a JSON body from another site needs the browser to ask RSipe first (a CORS preflight).
+- The app allows no CORS: it sends no `Access-Control-Allow-Origin`, so the browser never lets another site read an answer or send JSON.
+
+So the app needs no antiforgery token. The limits on asking for codes and on sign-in tries are in [Login](login.md#limits).
 
 ## The fallback page
 
@@ -44,7 +56,8 @@ When the app is down, Apache serves `deploy/rsipe-fallback.html` and sets its he
 
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`, `src/RSipe.App/Security/SecurityExtensions.cs`
 - `src/RSipe.App/Hosting/ApiPaths.cs`, `src/RSipe.App/Hosting/ErrorHandlingExtensions.cs`
+- `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Login/Sessions.cs` (the session cookie)
 - `src/RSipe.App/Program.cs` (forwarded headers, Kestrel limits)
 - `src/RSipe.App/appsettings.Production.json` (`AllowedHosts`)
 - `deploy/rsipe-com-ssl.conf` (the fallback page's headers)
-- `tests/RSipe.App.Tests/SecurityTests.cs`
+- `tests/RSipe.App.Tests/SecurityTests.cs`, `tests/RSipe.App.Tests/SessionTests.cs`

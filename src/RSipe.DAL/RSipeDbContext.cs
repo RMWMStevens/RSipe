@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Accounts;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.DAL;
@@ -12,11 +13,54 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<Recipe> Recipes => Set<Recipe>();
 
+    public DbSet<Invite> Invites => Set<Invite>();
+
+    public DbSet<SignInCode> SignInCodes => Set<SignInCode>();
+
+    public DbSet<Session> Sessions => Set<Session>();
+
+    public DbSet<SentMail> SentMails => Set<SentMail>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // SHA-256 in hex.
+        const int HashLength = 64;
+
         modelBuilder.Entity<User>(user =>
         {
             user.Property(u => u.DisplayName).HasMaxLength(User.DisplayNameMax);
+            user.Property(u => u.Email).HasMaxLength(EmailAddress.MaxLength);
+            user.HasIndex(u => u.Email).IsUnique().HasFilter("\"Email\" IS NOT NULL");
+        });
+
+        modelBuilder.Entity<Invite>(invite =>
+        {
+            invite.Property(i => i.Name).HasMaxLength(SignInRules.NameMax);
+            invite.Property(i => i.Email).HasMaxLength(EmailAddress.MaxLength);
+            // One open invite per address.
+            invite.HasIndex(i => i.Email).IsUnique().HasFilter("\"UserId\" IS NULL");
+            invite.HasOne<User>().WithMany().HasForeignKey(i => i.InvitedById).OnDelete(DeleteBehavior.Restrict);
+            invite.HasOne<User>().WithMany().HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<SignInCode>(code =>
+        {
+            code.Property(c => c.EmailHash).HasMaxLength(HashLength).IsFixedLength();
+            code.Property(c => c.CodeHash).HasMaxLength(HashLength).IsFixedLength();
+            code.HasIndex(c => new { c.EmailHash, c.CreatedAt });
+            code.HasIndex(c => c.CreatedAt);
+        });
+
+        modelBuilder.Entity<Session>(session =>
+        {
+            session.Property(s => s.TokenHash).HasMaxLength(HashLength).IsFixedLength();
+            session.HasIndex(s => s.TokenHash).IsUnique();
+            session.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SentMail>(mail =>
+        {
+            mail.HasIndex(m => m.SentAt);
         });
 
         modelBuilder.Entity<Ingredient>(ingredient =>

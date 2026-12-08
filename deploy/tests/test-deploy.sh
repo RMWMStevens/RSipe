@@ -3,8 +3,9 @@
 # Runs deploy/rsipe-com-deploy.sh against fake releases on a fake server: a temporary home
 # folder, a fake sudo that plays the migration unit and records each service restart, a fake
 # systemctl that reports the migration's result, and a fake curl that answers the health check.
-# Also checks that the unit files and the sudoers rule fit the script. Needs Linux, because the
-# script switches a symlink:
+# The deploy script and its copy step are installed side by side, as on the server, and the copy
+# step runs the real sqlite3 on a real database. Also checks that the unit files and the sudoers
+# rule fit the script. Needs Linux, because the script switches a symlink, and sqlite3:
 #
 #   bash deploy/tests/test-deploy.sh
 
@@ -13,9 +14,20 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly DEPLOY_DIR="${script_dir}/.."
 readonly DEPLOY_SCRIPT="${DEPLOY_DIR}/rsipe-com-deploy.sh"
+readonly DB_COPY_SCRIPT="${DEPLOY_DIR}/rsipe-com-db-copy.sh"
+
+SQLITE3="$(command -v sqlite3)" || { echo "test-deploy: sqlite3 is missing: install it with 'sudo apt install sqlite3'" >&2; exit 1; }
+readonly SQLITE3
 
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
+
+# A PATH with every program of /usr/bin except sqlite3, for the test without it.
+readonly NO_SQLITE_BIN="${work}/no-sqlite-bin"
+mkdir "$NO_SQLITE_BIN"
+for program in /usr/bin/*; do
+    [[ "${program##*/}" == "sqlite3" ]] || ln -s "$program" "${NO_SQLITE_BIN}/${program##*/}"
+done
 
 passed=0
 failed=0
@@ -25,6 +37,10 @@ servers=0
 server=""
 home=""
 log=""
+database=""
+backups=""
+# The PATH after the fakes; a test can drop sqlite3 from it.
+system_path=""
 # Output and exit code of the last deploy.
 out=""
 code=0
@@ -35,8 +51,15 @@ new_server() {
     server="${work}/server-${servers}"
     home="${server}/home"
     log="${server}/calls.log"
-    mkdir -p "${home}/app/releases" "${home}/app/data" "${server}/bin"
+    database="${home}/app/data/rsipe.db"
+    backups="${home}/app/backups"
+    system_path="$PATH"
+    mkdir -p "${home}/app/releases" "${home}/app/data" "${server}/bin" "${server}/usr/local/bin"
     : > "$log"
+
+    # As on the server: both scripts in one folder, under their installed names.
+    install -m 0755 "$DEPLOY_SCRIPT" "${server}/usr/local/bin/rsipe-com-deploy"
+    install -m 0755 "$DB_COPY_SCRIPT" "${server}/usr/local/bin/rsipe-com-db-copy"
 
     # Runs the bundle as rsipe-com-migrate.service does: in its WorkingDirectory, with its
     # connection string, both read from the unit file. Keeps the result; a release that holds
@@ -90,7 +113,7 @@ EOF
     chmod 755 "${server}/bin/sudo" "${server}/bin/systemctl" "${server}/bin/curl"
 }
 
-# make_release <name> [healthy] [migration-fails] [migration-hangs] [no-app] [no-bundle] [symlink]
+# make_release <name> [healthy] [adds-migration] [migration-fails] [migration-hangs] [no-app] [no-bundle] [symlink]
 # Writes the tarball "${work}/<name>.tar.gz".
 make_release() {
     local name="$1"
@@ -99,10 +122,20 @@ make_release() {
     rm -rf -- "$dir"
     mkdir -p "$dir"
     printf '#!/bin/sh\necho app\n' > "${dir}/RSipe.App"
-    # Records the connection string it got, and fails when the release holds "migration-fails".
+    # Records the connection string it got. When the database exists, a release that holds
+    # "adds-migration" adds a table and its history row, and one that holds "migration-fails"
+    # adds a table and then fails, as a migration that stops half way.
     cat > "${dir}/efbundle" << 'EOF'
 #!/usr/bin/env bash
 echo "bundle ${ConnectionStrings__RSipe:-<unset>}" >> "$FAKE_LOG"
+database="${ConnectionStrings__RSipe#Data Source=}"
+if [[ -f "$database" && -f ./adds-migration ]]; then
+    sqlite3 "$database" "CREATE TABLE Tags (Id INTEGER PRIMARY KEY);
+        INSERT INTO __EFMigrationsHistory VALUES ('20261209000000_AddTags', '10.0.15');"
+fi
+if [[ -f "$database" && -f ./migration-fails ]]; then
+    sqlite3 "$database" "CREATE TABLE Half (Id INTEGER PRIMARY KEY);"
+fi
 [[ ! -f ./migration-fails ]]
 EOF
     chmod 644 "${dir}/RSipe.App" "${dir}/efbundle"
@@ -111,6 +144,7 @@ EOF
     for option in "$@"; do
         case "$option" in
             healthy) touch "${dir}/healthy" ;;
+            adds-migration) touch "${dir}/adds-migration" ;;
             migration-fails) touch "${dir}/migration-fails" ;;
             migration-hangs) touch "${dir}/migration-hangs" ;;
             no-app) rm "${dir}/RSipe.App" ;;
@@ -125,12 +159,38 @@ EOF
 # deploy <ssh command> <tarball>: runs the script as the forced command of the deploy key would.
 deploy() {
     set +e
-    out="$(HOME="$home" PATH="${server}/bin:${PATH}" FAKE_LOG="$log" \
+    out="$(HOME="$home" PATH="${server}/bin:${system_path}" FAKE_LOG="$log" \
         FAKE_MIGRATE_UNIT="${DEPLOY_DIR}/rsipe-com-migrate.service" SSH_ORIGINAL_COMMAND="$1" \
-        bash "$DEPLOY_SCRIPT" < "$2" 2>&1)"
+        "${server}/usr/local/bin/rsipe-com-deploy" < "$2" 2>&1)"
     code=$?
     set -e
 }
+
+# A database as the app leaves it: WAL mode, two applied migrations and three recipes.
+seed_database() {
+    "$SQLITE3" "$database" "PRAGMA journal_mode=WAL;
+        CREATE TABLE __EFMigrationsHistory (MigrationId TEXT PRIMARY KEY, ProductVersion TEXT NOT NULL);
+        INSERT INTO __EFMigrationsHistory VALUES ('20261206232257_Initial', '10.0.15'), ('20261208041948_AddRecipes', '10.0.15');
+        CREATE TABLE Recipes (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL);
+        INSERT INTO Recipes (Title) VALUES ('Pancakes'), ('Lasagne'), ('Soup');" > /dev/null
+}
+
+query() { "$SQLITE3" -batch "$1" "$2"; }
+
+history_of() {
+    query "$1" "SELECT group_concat(MigrationId, ' ') FROM (SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId);"
+}
+
+# What the database holds, schema and rows, as one hash: unlike the file's, it doesn't change when
+# SQLite folds the WAL file into the database.
+content() { query "$1" .dump | sha256sum | cut -d' ' -f1; }
+
+copies() {
+    if [[ -d "$backups" ]]; then find "$backups" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | paste -sd ' ' -; fi
+}
+
+# A copy's name for a time some days ago: <yyyyMMddHHmmss>-<release id>.db
+copy_name() { echo "$(date -u -d "$1 days ago" +%Y%m%d%H%M%S)-${RELEASE_1}.db"; }
 
 # The id of the live release, or nothing.
 live() {
@@ -141,10 +201,10 @@ releases() {
     find "${home}/app/releases" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | paste -sd ' ' -
 }
 
-# What the deploy leaves next to releases/, current and data/: nothing, after any deploy.
+# What the deploy leaves next to releases/, current, data/ and backups/: nothing, after any deploy.
 leftovers() {
-    find "${home}/app" -mindepth 1 -maxdepth 1 ! -name releases ! -name data ! -name current -printf '%f\n' \
-        | sort | paste -sd ' ' -
+    find "${home}/app" -mindepth 1 -maxdepth 1 ! -name releases ! -name data ! -name current ! -name backups \
+        -printf '%f\n' | sort | paste -sd ' ' -
 }
 
 calls() {
@@ -162,6 +222,7 @@ expect() {
 }
 
 equals() { [[ "$1" == "$2" ]] || { echo "    got: '$1'" >&2; return 1; }; }
+matches() { [[ "$1" =~ $2 ]] || { echo "    got: '$1'" >&2; return 1; }; }
 contains() { [[ "$1" == *"$2"* ]]; }
 not_contains() { [[ "$1" != *"$2"* ]]; }
 
@@ -387,6 +448,223 @@ test_never_deletes_the_live_release() {
     expect "the live release stays next to the newest three" equals "$(releases)" "${RELEASE_1} ${RELEASE_3} ${RELEASE_4} ${RELEASE_5}"
 }
 
+test_copies_the_database_before_a_migration() {
+    seed_database
+    make_release good healthy
+    make_release migrating healthy adds-migration
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    deploy "deploy ${RELEASE_2}" "${work}/migrating.tar.gz"
+
+    local copy
+    copy="${backups}/$(copies)"
+    expect "exit code 0" equals "$code" 0
+    expect "the release is live" equals "$(live)" "$RELEASE_2"
+    expect "one copy, named by the time and the release before" \
+        matches "$(copies)" "^[0-9]{14}-${RELEASE_1}\.db$"
+    expect "the output names the copy" contains "$out" "deploy: kept the copy from before the migration: ${copy}"
+    expect "the copy passes its check" equals "$(query "$copy" 'PRAGMA quick_check;')" "ok"
+    expect "the copy has the rows" equals "$(query "$copy" 'SELECT group_concat(Title) FROM Recipes;')" \
+        "Pancakes,Lasagne,Soup"
+    expect "the copy has the history from before the migration" equals "$(history_of "$copy")" \
+        "20261206232257_Initial 20261208041948_AddRecipes"
+    expect "the live database has the new migration" equals "$(history_of "$database")" \
+        "20261206232257_Initial 20261208041948_AddRecipes 20261209000000_AddTags"
+    expect "only the owner can read the copy" equals "$(stat -c %a "$copy")" 600
+    expect "only the owner can open the backups folder" equals "$(stat -c %a "$backups")" 700
+}
+
+test_removes_the_copy_when_no_migration_ran() {
+    seed_database
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "the copy was made" contains "$out" "deploy: copying the database to ${backups}/"
+    expect "'removed' in the output" contains "$out" "deploy: no migration ran, so the copy is removed"
+    expect "no copy left" equals "$(copies)" ""
+    expect "the release is live" equals "$(live)" "$RELEASE_1"
+}
+
+test_keeps_the_copy_when_the_migration_fails() {
+    seed_database
+    make_release good healthy
+    make_release bad-migration healthy migration-fails
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    deploy "deploy ${RELEASE_2}" "${work}/bad-migration.tar.gz"
+
+    local copy
+    copy="${backups}/$(copies)"
+    expect "exit code 1" equals "$code" 1
+    expect "one copy, named by the release before" matches "$(copies)" "^[0-9]{14}-${RELEASE_1}\.db$"
+    expect "the output names the copy and the restore" contains "$out" \
+        "deploy: kept the copy from before the migration: ${copy}. To put it back, see docs/migrations.md"
+    expect "'migration failed' in the output" contains "$out" "the migration failed (result: exit-code)"
+    expect "the half migration is in the live database" equals "$(query "$database" "SELECT count(*) FROM sqlite_master WHERE name = 'Half';")" 1
+    expect "the copy is from before it" equals "$(query "$copy" "SELECT count(*) FROM sqlite_master WHERE name = 'Half';")" 0
+    expect "the release before is still live" equals "$(live)" "$RELEASE_1"
+}
+
+test_makes_no_copy_without_a_database() {
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "the output says why" contains "$out" "deploy: no database at ${database} yet, so no copy before the migration"
+    expect "no backups folder" test ! -e "$backups"
+    expect "the release is live" equals "$(live)" "$RELEASE_1"
+}
+
+test_keeps_the_copy_when_the_history_cannot_be_read() {
+    "$SQLITE3" "$database" "CREATE TABLE Recipes (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL);"
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "the output says why" contains "$out" "deploy: could not read the migration history (see above), so the copy is kept:"
+    expect "one copy" matches "$(copies)" "^[0-9]{14}-none\.db$"
+    expect "the release is live" equals "$(live)" "$RELEASE_1"
+}
+
+test_stops_when_the_backups_folder_cannot_be_made() {
+    seed_database
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    local before
+    before="$(content "$database")"
+    rmdir "$backups"
+    : > "$backups"
+    deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
+
+    expect "the folder is named" contains "$out" "deploy: could not make ${backups} (see above)"
+    expect "exit code 1" equals "$code" 1
+    expect "the release before is still live" equals "$(live)" "$RELEASE_1"
+    expect "no bundle and no restart" equals "$(calls)" ""
+    expect "the database is unchanged" equals "$(content "$database")" "$before"
+}
+
+# Checks that the last deploy stopped before the migration and changed nothing.
+expect_stopped_before_the_migration() {
+    local before="$1"
+    expect "exit code 1" equals "$code" 1
+    expect "the live release was not changed" contains "$out" "the live release was not changed"
+    expect "the release before is still live" equals "$(live)" "$RELEASE_1"
+    expect "no folder for the new release" equals "$(releases)" "$RELEASE_1"
+    expect "no bundle and no restart" equals "$(calls)" ""
+    expect "the database is unchanged" equals "$(content "$database")" "$before"
+    expect "no copy and no temporary file" equals "$(copies)" ""
+}
+
+test_stops_without_sqlite3() {
+    seed_database
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    local before
+    before="$(content "$database")"
+    system_path="$NO_SQLITE_BIN"
+    deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
+
+    expect "how to install it" contains "$out" "db-copy: sqlite3 is missing: install it with 'sudo apt install sqlite3'"
+    expect_stopped_before_the_migration "$before"
+}
+
+test_stops_without_the_copy_step() {
+    seed_database
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    local before
+    before="$(content "$database")"
+    rm "${server}/usr/local/bin/rsipe-com-db-copy"
+    deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
+
+    expect "where to install it" contains "$out" \
+        "the copy step ${server}/usr/local/bin/rsipe-com-db-copy is missing: install deploy/rsipe-com-db-copy.sh there"
+    expect_stopped_before_the_migration "$before"
+}
+
+test_stops_when_the_copy_fails() {
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    printf 'not a database%.0s' {1..300} > "$database"
+    local before
+    before="$(sha256sum < "$database")"
+    deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
+
+    expect "the copy step's error" contains "$out" "file is not a database"
+    expect "what to check" contains "$out" "db-copy: the copy of ${database} to "
+    expect "'could not copy' in the output" contains "$out" "deploy: could not copy the database (see above)"
+    expect "the file is unchanged" equals "$(sha256sum < "$database")" "$before"
+    expect "exit code 1" equals "$code" 1
+    expect "the release before is still live" equals "$(live)" "$RELEASE_1"
+    expect "no bundle and no restart" equals "$(calls)" ""
+    expect "no copy and no temporary file" equals "$(copies)" ""
+}
+
+test_stops_when_the_copy_fails_its_check() {
+    seed_database
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    local before
+    before="$(content "$database")"
+    # A sqlite3 that reports a damaged copy, and runs the real one for everything else.
+    cat > "${server}/bin/sqlite3" << EOF
+#!/usr/bin/env bash
+if [[ "\${*: -1}" == "PRAGMA quick_check;" ]]; then
+    printf '*** in database main ***\nPage 7: btreeInitPage() returns error code 11\n'
+    exit 0
+fi
+exec "${SQLITE3}" "\$@"
+EOF
+    chmod 755 "${server}/bin/sqlite3"
+    deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
+
+    expect "the check's first line" contains "$out" \
+        "db-copy: the copy did not pass PRAGMA quick_check: *** in database main ***."
+    expect "how to check the database" contains "$out" "may be damaged: check it with sqlite3 -safe"
+    expect_stopped_before_the_migration "$before"
+}
+
+test_keeps_the_newest_five_copies() {
+    seed_database
+    make_release good healthy
+    make_release migrating healthy adds-migration
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    mkdir -p "${backups}/replaced-20261201000000"
+    : > "${backups}/notes.txt"
+    local day
+    local -A name
+    for day in 1 2 3 4 5 6; do
+        name[$day]="$(copy_name "$day")"
+        : > "${backups}/${name[$day]}"
+    done
+    deploy "deploy ${RELEASE_2}" "${work}/migrating.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "the new copy and the newest four stay; other files stay" matches "$(copies)" \
+        "^${name[4]} ${name[3]} ${name[2]} ${name[1]} [0-9]{14}-${RELEASE_1}\.db notes\.txt replaced-20261201000000$"
+}
+
+test_removes_copies_older_than_30_days() {
+    seed_database
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    local day
+    local -A name
+    for day in 2 29 31 45; do
+        name[$day]="$(copy_name "$day")"
+        : > "${backups}/${name[$day]}"
+    done
+    deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "also after a deploy without a migration, only copies up to 30 days old stay" \
+        equals "$(copies)" "${name[29]} ${name[2]}"
+}
+
 # The unit files and the sudoers rule must fit what the script and the fakes above assume.
 test_setup_files_fit_the_script() {
     local app_unit="${DEPLOY_DIR}/rsipe-com.service"
@@ -396,6 +674,11 @@ test_setup_files_fit_the_script() {
 
     # shellcheck disable=SC2016 # the line as it stands in the script, not expanded
     expect "the script stages in app/staging" grep -qxF 'readonly STAGING_DIR="${APP_DIR}/staging"' "$DEPLOY_SCRIPT"
+    # shellcheck disable=SC2016 # the line as it stands in the script, not expanded
+    expect "the script keeps copies in app/backups" grep -qxF 'readonly BACKUPS_DIR="${APP_DIR}/backups"' "$DEPLOY_SCRIPT"
+    # The loop below checks that the migrate unit has the same line.
+    expect "the app and the bundle can write only to app/data, not to the copies" equals \
+        "$(grep '^ReadWritePaths=' "$app_unit")" 'ReadWritePaths=/home/__USER__/app/data'
     expect "the unit runs the bundle from app/staging" grep -qxF 'ExecStart=/home/__USER__/app/staging/efbundle' "$migrate_unit"
     expect "the unit works in app/staging" grep -qxF 'WorkingDirectory=/home/__USER__/app/staging' "$migrate_unit"
     expect "the app unit runs in Production" grep -qxF 'Environment=ASPNETCORE_ENVIRONMENT=Production' "$app_unit"
@@ -429,6 +712,18 @@ run_test test_refuses_an_empty_upload
 run_test test_refuses_without_data_folder
 run_test test_keeps_the_newest_three_releases
 run_test test_never_deletes_the_live_release
+run_test test_copies_the_database_before_a_migration
+run_test test_removes_the_copy_when_no_migration_ran
+run_test test_keeps_the_copy_when_the_migration_fails
+run_test test_makes_no_copy_without_a_database
+run_test test_keeps_the_copy_when_the_history_cannot_be_read
+run_test test_stops_when_the_backups_folder_cannot_be_made
+run_test test_stops_without_sqlite3
+run_test test_stops_without_the_copy_step
+run_test test_stops_when_the_copy_fails
+run_test test_stops_when_the_copy_fails_its_check
+run_test test_keeps_the_newest_five_copies
+run_test test_removes_copies_older_than_30_days
 
 echo "${passed} passed, ${failed} failed"
 (( failed == 0 ))

@@ -10,6 +10,20 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.15" />
   </ItemGroup>
 
+  <!--
+    Telemetry: traces, logs and metrics over OTLP to OpenObserve (docs/features/logging.md). Held at
+    1.20: from 1.21 on .NET 10, OpenTelemetry needs System.Diagnostics.DiagnosticSource 11, which the
+    app would then load instead of the runtime's copy, so Ubuntu's .NET patches would miss it.
+  -->
+  <ItemGroup Label="Telemetry">
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
+    <!-- ASP.NET Core 10's own request spans have no status code, route or error status. -->
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.20.2" />
+    <!-- EF Core has no tracing of its own. Never released as stable; pinned to this beta. -->
+    <PackageVersion Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.20.2-beta.1" />
+  </ItemGroup>
+
   <ItemGroup Label="Client">
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.15" />
@@ -20,8 +34,15 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
   </ItemGroup>
 
+  <!-- Microsoft advises MailKit over SmtpClient for new code (SmtpClient's remarks in the .NET docs). -->
+  <ItemGroup Label="Mail">
+    <PackageVersion Include="MailKit" Version="5.0.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Tests">
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <!-- Collects the spans, logs and metrics of the real telemetry pipeline in a test. -->
+    <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.20.1" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
   </ItemGroup>
 
