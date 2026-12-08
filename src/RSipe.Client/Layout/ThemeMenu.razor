@@ -133,9 +133,8 @@
             return;
         }
 
-        // Read again on each open: another window of the app may have changed the choice, and the
-        // device its setting. A key held while the menu last closed sends its keyup elsewhere.
-        _choice = BrowserTheme.Choice();
+        // Read the device again on each open: its setting may have changed. A key held while the menu
+        // last closed sends its keyup elsewhere.
         _device = BrowserTheme.Device();
         _arrowKeyDown = false;
         _open = true;

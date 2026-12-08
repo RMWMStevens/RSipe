@@ -9,11 +9,11 @@ All palette colours are CSS variables at the top of `css/app.css`: the dark pale
 | Variable | Dark | Light | Used for | Contrast, dark / light |
 |---|---|---|---|---|
 | `--bg` | `#161616` | `#efefef` | the page background, and the hole in the pan's handle | |
-| `--panel` | `#232323` | `#f8f8f8` | the top bar and the theme menu | |
-| `--border` | `#333333` | `#d6d6d6` | the line under the top bar | |
+| `--panel` | `#232323` | `#f8f8f8` | the top bar, recipe cards, tiles, steps, fields and the theme menu | |
+| `--border` | `#333333` | `#d6d6d6` | the line under the top bar, the lines between ingredients, a recipe card under the mouse, the suggestion list | |
 | `--text` | `#ececec` | `#161616` | text, and the theme button's icon | 15.3 / 15.7 on `--bg`, 13.3 / 17.0 on `--panel` |
-| `--muted` | `#a3a3a3` | `#5c5c5c` | "(from cache)", "Preparing…", the menu's title and "Now light" | 7.2 / 5.8 on `--bg`, 5.7 / 5.4 on `--selected` |
-| `--accent` | `#5b9dff` | `#1b5cc8` | "RSipe" in the top bar, links, the update banner, the checked radio button | 6.6 / 5.4 on `--bg`, 5.8 / 5.8 on `--panel` |
+| `--muted` | `#a3a3a3` | `#5c5c5c` | "(from cache)", "Preparing…", notes, a card's details, field hints, placeholders, the menu's title and "Now light" | 7.2 / 5.8 on `--bg`, 6.2 / 6.3 on `--panel`, 5.7 / 5.4 on `--selected` |
+| `--accent` | `#5b9dff` | `#1b5cc8` | "RSipe" in the top bar, links, buttons, step numbers, the update banner, the edge of the open ingredient form, the bar on the active suggestion, the checked radio button | 6.6 / 5.4 on `--bg`, 5.8 / 5.8 on `--panel` |
 | `--accent-hover` | `#8ab8ff` | `#154a9e` | a link under the mouse | 8.9 / 7.3 on `--bg` |
 | `--on-accent` | `#161616` | `#f8f8f8` | text and the focus ring on the update banner | 6.6 / 5.8 on `--accent` |
 | `--focus` | `#ececec` | `#161616` | the focus ring | 15.3 / 15.7 on `--bg`, 9.2 / 14.9 on `--warning-bg` |
@@ -29,7 +29,7 @@ All palette colours are CSS variables at the top of `css/app.css`: the dark pale
 | `--shadow` | `rgba(0, 0, 0, 0.5)` | `rgba(0, 0, 0, 0.15)` | the shadow above the error bar and under the theme menu | shapes only |
 | `--pulse-faintest` | `0.55` | `0.65` | how far "Preparing…" fades under "reduce motion" | see below |
 
-On cards (`--panel`), muted text is 6.2 / 6.3. A recipe card under the mouse and the suggestion list have `--border` behind them: text 10.7 / 12.5, muted text 5.0 / 4.6, the "Draft" badge 7.5 / 4.7, and "+ New ingredient" in `--accent-hover` 6.2 / 5.8 (7.1 / 6.7 when it is the active suggestion). A picked type button also shows a check mark and bold text, and the "Draft" badge is text, so no meaning rests on colour alone.
+A recipe card under the mouse and the suggestion list have `--border` behind them: text 10.7 / 12.5, muted text 5.0 / 4.6, the "Draft" badge 7.5 / 4.7, and "+ New ingredient" in `--accent-hover` 6.2 / 5.8 (7.1 / 6.7 when it is the active suggestion). A picked type button also shows a check mark and bold text, and the "Draft" badge is text, so no meaning rests on colour alone.
 
 - `#5b9dff` as text is 2.4:1 on `#efefef`, so the light palette uses `#1b5cc8`: the same hue, darker. The spiral keeps `#5b9dff` in both palettes, because `--spiral` is set only in the dark block. On the sauce (`#9a4423`) the darker blue would be 1.06:1 and vanish.
 - With "reduce motion", "Preparing…" pulses in `--text` down to `--pulse-faintest`. At its faintest that is 5.4:1 on `--bg` in dark and 5.3:1 in light. At 0.55, the light palette would give 3.8:1.
@@ -85,8 +85,8 @@ block-beta
 - **Open:** a tap, Enter or Space on the button opens a menu under it, with three radio buttons in a fieldset titled "Theme". The button gets `aria-expanded="true"` and the `--selected` background. The focus moves to the checked radio button. Same as device says what it gives now: "Now light" or "Now dark".
 - **Pick by tap:** a tap on a choice applies it, stores it and closes the menu.
 - **Pick by keyboard:** the arrow keys move through the choices, and each step applies at once while the menu stays open; Enter or Space closes it. An arrow key's keydown sets a flag that its keyup clears, so the radio button's click and change events know not to close the menu.
-- **Close:** Escape, Enter or a tap outside the menu closes it and puts the focus back on the button, one task later, so Enter's keypress doesn't reach the button and open the menu again. While the menu is open, a transparent layer (`.theme-backdrop`) covers the rest of the page, so a tap outside the menu lands there, also on an iPhone, where a tap on plain page content moves no focus. Focus that leaves the menu by Tab also closes it, so the open menu never covers the element with the focus (WCAG 2.2 success criterion 2.4.11). The wrapper around the button and the menu has `tabindex="-1"`, so a tap on the menu's padding or title keeps the focus inside it.
-- **Each open** reads the choice and the device again, so the menu is right after a pick in another window of the app.
+- **Close:** Escape, Enter or a tap outside the menu closes it and puts the focus back on the button, one task later, so Enter's keypress doesn't reach the button and open the menu again. While the menu is open, a transparent layer (`.theme-backdrop`) covers the page and the theme button, so a tap outside the menu, also on the button, lands there and not on what is under it. It also works on an iPhone, where a tap on plain page content moves no focus. Focus that leaves the menu by Tab also closes it, so the open menu never covers the element with the focus (WCAG 2.2 success criterion 2.4.11). The wrapper around the button and the menu has `tabindex="-1"`, so a tap on the menu's padding or title keeps the focus inside it.
+- **Each open** reads the device again, so "Now light" or "Now dark" is current. A pick in another window of the app reaches this window at its next start: `app.js` doesn't listen for changes to `localStorage`.
 - **Sizes:** the button is 44 × 44 px, and each choice is at least 48 px high. The radio buttons get the 3 px focus ring.
 
 ## Colours outside the variables

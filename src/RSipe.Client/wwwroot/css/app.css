@@ -625,6 +625,12 @@ legend.field-label {
     background: var(--panel);
 }
 
+/* The browsers' own placeholder grey is under 4.5:1 on light --panel (Chromium #757575, WebKit #a9a9a9). */
+.input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
 textarea.input {
     padding: 0.75rem 0.875rem;
     line-height: 1.4;
