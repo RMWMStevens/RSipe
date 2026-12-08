@@ -13,7 +13,8 @@ namespace RSipe.Lib.Timers;
 /// The text starts with a version, then one record per timer. Records are separated by the ASCII record
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, step number, state (R, P or D),
 /// the end time in milliseconds since 1 January 1970 UTC (running and done timers, else empty), the time
-/// left in milliseconds (paused timers, else empty), alerted (1 or 0) and the recipe's name. Names never hold control characters: <see cref="Encode"/> turns any into a space.
+/// left in milliseconds (paused timers, else empty), alerted (1 or 0) and the recipe's name. Names never
+/// hold control characters: <see cref="Encode"/> turns any into a space.
 /// </remarks>
 public static class TimerText
 {

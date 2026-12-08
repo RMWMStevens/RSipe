@@ -38,6 +38,7 @@
 
 @code {
     private string _announcement = "";
+    private TimerKey[] _announced = [];
 
     protected override void OnInitialized()
     {
@@ -70,16 +71,20 @@
 
     private void OnChanged()
     {
-        // With no done timer left the text is stale: clear it, so the next alert, even for the same
-        // step, is a change that a screen reader announces.
-        if (!Timers.Timers.Any(timer => timer.State == TimerState.Done))
+        // Once a timer the text names is no longer done, the text is stale: clear it, so the next alert,
+        // even for the same step, is a change that a screen reader announces.
+        if (_announced.Any(key => Timers.Find(key) is not { State: TimerState.Done }))
+        {
             _announcement = "";
+            _announced = [];
+        }
 
         _ = InvokeAsync(StateHasChanged);
     }
 
     private void OnAlerted(IReadOnlyList<StepTimer> alerts)
     {
+        _announced = [.. alerts.Select(timer => timer.Key)];
         _announcement = string.Join(" ", alerts.Select(timer => (string)Text["TimerDoneAnnounce", timer.Key.Step, timer.RecipeName]));
         _ = InvokeAsync(StateHasChanged);
     }
