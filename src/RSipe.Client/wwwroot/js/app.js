@@ -10,7 +10,13 @@
     let updateRequested = false;
 
     // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
-    document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+    // Same rule as the landing page on / (PrefersDutch in LandingPageExtensions.cs): the first language
+    // in the browser's list that is Dutch or English decides, with a region counting as its language,
+    // so German first and Dutch second gives Dutch. A list with neither gives English.
+    // tests/js/app-language.test.mjs tests it.
+    const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+    const preferred = languages.find(language => /^(nl|en)(-|$)/i.test(language ?? '')) ?? 'en';
+    document.documentElement.lang = preferred.slice(0, 2).toLowerCase();
 
     // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
     // instead of as an unhandled rejection.
