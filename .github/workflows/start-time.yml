@@ -16,6 +16,7 @@ on:
       - "RSipe.slnx"
       - ".config/**"
       - ".github/scripts/publish-app.sh"
+      - ".github/scripts/install-wasm-tools.sh"
       - ".github/workflows/start-time.yml"
 
 permissions:
@@ -57,23 +58,34 @@ jobs:
         working-directory: tools/measure-start
         run: node --test
 
-      - name: Set up .NET
+      # The SDK in each tree's global.json (see ci.yml): a PR that moves to a new SDK is published
+      # with that SDK, and its base with the old one, because each tree's lock files fit only its
+      # own SDK. The second step installs nothing when both name the same SDK.
+      - name: Set up .NET for the PR
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
-      - name: Install the wasm-tools workload
-        run: dotnet workload install wasm-tools
+      - name: Set up .NET for the base
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ${{ runner.temp }}/base/global.json
 
       - name: Restore tools
         run: dotnet tool restore
 
-      # Both with the PR's script: a change to publish-app.sh itself is not measured here.
+      # Each with the PR's scripts: a change to publish-app.sh itself is not measured here. The
+      # workload set of the tree's SDK, installed again for the PR: the base's replaces it when
+      # the two SDKs differ, and installing the same set again changes nothing.
       - name: Publish the base
-        run: bash .github/scripts/publish-app.sh "$RUNNER_TEMP/base" "$RUNNER_TEMP/publish-base"
+        run: |
+          bash .github/scripts/install-wasm-tools.sh "$RUNNER_TEMP/base"
+          bash .github/scripts/publish-app.sh "$RUNNER_TEMP/base" "$RUNNER_TEMP/publish-base"
 
       - name: Publish the PR
-        run: bash .github/scripts/publish-app.sh . "$RUNNER_TEMP/publish-pr"
+        run: |
+          bash .github/scripts/install-wasm-tools.sh .
+          bash .github/scripts/publish-app.sh . "$RUNNER_TEMP/publish-pr"
 
       # One database for both builds, with the PR's migrations: the base has the same ones or fewer.
       # Run as in ci.yml: from the release folder, in Production.

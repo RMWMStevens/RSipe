@@ -48,6 +48,18 @@ updates:
           - "playwright"
         group-by: dependency-name
 
+  # global.json pins the .NET SDK, so CI's SDK and wasm workload change only in a PR. The PR changes
+  # only global.json: its CI fails at "Restore (locked)" until the lock files are regenerated with
+  # the new SDK and pushed to it (docs/architecture.md, "Build settings"). Every PC that builds
+  # RSipe needs the new SDK before it merges. .NET 10 (LTS) stays.
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   # Actions are pinned to a commit SHA; Dependabot updates the SHA and the version comment.
   - package-ecosystem: github-actions
     directory: /
