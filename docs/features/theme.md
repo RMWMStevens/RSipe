@@ -9,16 +9,16 @@ All palette colours are CSS variables at the top of `css/app.css`: the dark pale
 | Variable | Dark | Light | Used for | Contrast, dark / light |
 |---|---|---|---|---|
 | `--bg` | `#161616` | `#efefef` | the page background, and the hole in the pan's handle | |
-| `--panel` | `#232323` | `#f8f8f8` | the top bar, recipe cards, tiles, steps, fields, the theme menu, the timers bar, and the account facts and the account, People and invite cards | |
+| `--panel` | `#232323` | `#f8f8f8` | the top bar, recipe cards, tiles, steps, fields, the theme menu, the timers bar, and the account facts and the account, People and invite cards, and the disc of the cooking mode swipe hint | |
 | `--border` | `#333333` | `#d6d6d6` | the line under the top bar, the line above the timers bar, the lines between ingredients, a recipe card under the mouse, the suggestion list | |
-| `--text` | `#ececec` | `#161616` | text, and the icons of the theme button and the account button | 15.3 / 15.7 on `--bg`, 13.3 / 17.0 on `--panel` |
+| `--text` | `#ececec` | `#161616` | text, the icons of the theme button and the account button, and the arrows of the cooking mode swipe hint | 15.3 / 15.7 on `--bg`, 13.3 / 17.0 on `--panel` |
 | `--muted` | `#a3a3a3` | `#5c5c5c` | "(from cache)", "Preparing…", notes, a card's details, field hints, placeholders, the menu's title and "Now light" | 7.2 / 5.8 on `--bg`, 6.2 / 6.3 on `--panel`, 5.7 / 5.4 on `--selected` |
-| `--accent` | `#5b9dff` | `#1b5cc8` | "RSipe" in the top bar, links, buttons, step numbers, the update banner, the edge of the open ingredient form, the bar on the active suggestion, the checked radio button | 6.6 / 5.4 on `--bg`, 5.8 / 5.8 on `--panel` |
+| `--accent` | `#5b9dff` | `#1b5cc8` | "RSipe" in the top bar, links, buttons, step numbers, the update banner, the edge of the open ingredient form, the bar on the active suggestion, the checked radio button, the progress bar and the current step's number in cooking mode | 6.6 / 5.4 on `--bg`, 5.8 / 5.8 on `--panel` |
 | `--accent-hover` | `#8ab8ff` | `#154a9e` | a link under the mouse | 8.9 / 7.3 on `--bg` |
 | `--on-accent` | `#161616` | `#f8f8f8` | text and the focus ring on the update banner | 6.6 / 5.8 on `--accent` |
 | `--focus` | `#ececec` | `#161616` | the focus ring | 15.3 / 15.7 on `--bg`, 9.2 / 14.9 on `--warning-bg` |
 | `--warning`, `--warning-bg` | `#ffe8a3` on `#4a3b10` | `#4a3b10` on `#ffe8a3` | the retry banner, and the error bar with its "Reload" link | 9.0 / 9.0 |
-| `--edge` | `#8a8a8a` | `#767676` | the edges of fields, round buttons, type buttons, the source badge and the theme menu | 5.2 / 4.0 on `--bg`, 4.6 / 4.3 on `--panel`, 4.9 / 4.1 on `--field` |
+| `--edge` | `#8a8a8a` | `#767676` | the edges of fields, round buttons, type buttons, the source badge, the theme menu and the ring of the cooking mode swipe hint | 5.2 / 4.0 on `--bg`, 4.6 / 4.3 on `--panel`, 4.9 / 4.1 on `--field` |
 | `--field` | `#1c1c1c` | `#f3f3f3` | fields inside a card, the open ingredient form | `--text` 14.4 / 16.3, `--muted` 6.8 / 6.0, `--accent` 6.3 / 5.5 on it |
 | `--selected` | `#1d2a40` | `#dbe7fb` | a picked type button, the active suggestion, the checked choice in the theme menu, the theme button while the menu is open, and the account button on the account pages | `--text` 12.2 / 14.5 on it; its `--accent` edge 5.3 / 4.9 |
 | `--draft` | `#e8c37a` | `#7a5400` | the "Draft" badge, and the "Waiting" badge on the People page, text and edge | 9.4 / 6.4 on `--panel`, 10.8 / 5.9 on `--bg` |
