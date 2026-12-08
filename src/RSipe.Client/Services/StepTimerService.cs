@@ -111,7 +111,7 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
     /// <summary>
     /// Removes every timer and silences them, for every end of a session: the timers keep a recipe's name,
     /// and the next person on the device must not see it. The stored text is replaced also when no
-    /// timer was readable: a damaged record keeps its name too. With no timer left this never awaits.
+    /// timer was readable: a damaged record keeps its name too.
     /// </summary>
     public Task ClearAsync()
     {

@@ -84,7 +84,7 @@ Every member sees every published recipe, and only its author changes it. The ru
 
 These hold with the Development sign-in and with login sessions alike (`SessionTests`). A member who leaves keeps their published recipes as "former member" and loses their drafts ([Login](login.md)).
 
-On a shared device the app also keeps nothing of the last member when the next one signs in: at every end of a session it forgets the recipe list (it holds drafts), drops the editor's working copy and removes the step timers ([Login](login.md#the-app)). Text typed in the editor and not saved is lost then; a session ends mid-edit only after "Sign out on all devices" elsewhere, a removal by the admin, or 180 days without use.
+On a shared device the app also keeps nothing of the last member when the next one signs in: at every end of a session it forgets the recipe list (it holds drafts), drops the editor's working copy and removes the step timers ([Login](login.md#the-app)). Text typed in the editor and not saved is lost then; a session ends mid-edit only when it ends in another tab or window of the same browser ("Sign out" clears the one session cookie), on another device ("Sign out on all devices"), by a removal by the admin, or after 180 days without use.
 
 ## Data
 

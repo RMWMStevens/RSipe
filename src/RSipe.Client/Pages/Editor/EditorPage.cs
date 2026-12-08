@@ -36,8 +36,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     public int? Id { get; set; }
 
     /// <summary>
-    /// How loading the recipe ended; empty while it loads or when nothing had to load. Signed out
-    /// once the account is: the editor was closed then, and the page asks to sign in.
+    /// How loading the recipe ended; empty while it loads or when nothing had to load. Also
+    /// <c>SignedOut</c> after the session ends: the editor is closed then, and the page shows the
+    /// sign-in form.
     /// </summary>
     protected ApiOutcome? LoadOutcome { get; private set; }
 
@@ -193,7 +194,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     break;
-                case ApiOutcome.SignedOut when await SessionEndedAsync():
+                case ApiOutcome.SignedOut:
+                    if (!await SessionEndedAsync())
+                        Message = Text["SaveFailed"];
                     break;
                 default:
                     Message = Text["SaveFailed"];
