@@ -22,8 +22,7 @@
     protected override async Task OnInitializedAsync()
     {
         // The API said nobody is signed in, so the member on the device is out of date.
-        if (Account.IsSignedIn)
-            await Account.SignedOutAsync();
+        await Account.SessionEndedAsync();
         Account.Changed += OnChanged;
     }
 

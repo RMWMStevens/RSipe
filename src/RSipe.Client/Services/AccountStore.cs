@@ -98,6 +98,20 @@ public sealed class AccountStore(
         Set(AccountState.SignedOut, SignedOutText);
     }
 
+    /// <summary>
+    /// For a 401 on a page. When a member was signed in, the session ended: runs
+    /// <see cref="SignedOutAsync"/> and returns true. Returns false, and changes nothing, when no
+    /// member was signed in.
+    /// </summary>
+    public async Task<bool> SessionEndedAsync()
+    {
+        if (!IsSignedIn)
+            return false;
+
+        await SignedOutAsync();
+        return true;
+    }
+
     public void LoginOff()
     {
         Me = null;

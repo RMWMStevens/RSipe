@@ -129,7 +129,7 @@ else
         _catalogue = result.Value ?? [];
         _catalogueFailed = !result.IsOk && result.Outcome != ApiOutcome.SignedOut;
         if (result.Outcome == ApiOutcome.SignedOut)
-            await SessionEndedAsync();
+            await Account.SessionEndedAsync();
         StateHasChanged();
     }
 

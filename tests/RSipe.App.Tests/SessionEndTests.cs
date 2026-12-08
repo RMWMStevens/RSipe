@@ -67,6 +67,20 @@ public sealed class SessionEndTests
     }
 
     [Fact]
+    public async Task SessionEndedAsync_ForgetsWhenAMemberWasSignedIn_AndDoesNothingOtherwise()
+    {
+        _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
+
+        Assert.False(await _account.SessionEndedAsync());
+        Assert.NotNull(_list.Recipes);
+
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        Assert.True(await _account.SessionEndedAsync());
+        Assert.Null(_list.Recipes);
+        Assert.False(_account.IsSignedIn);
+    }
+
+    [Fact]
     public async Task SignedOutAsync_ForgetsBeforeTheSignInFormCanShow()
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
