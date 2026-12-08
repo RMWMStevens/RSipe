@@ -128,6 +128,8 @@ else
         var result = await Recipes.IngredientsAsync();
         _catalogue = result.Value ?? [];
         _catalogueFailed = !result.IsOk && result.Outcome != ApiOutcome.SignedOut;
+        if (result.Outcome == ApiOutcome.SignedOut)
+            await SessionEndedAsync();
         StateHasChanged();
     }
 

@@ -131,8 +131,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     }
 
     /// <summary>
-    /// The catalogue for the ingredient picker: id and names. An ingredient shows when the seed list
-    /// has it, a published recipe uses it, or a recipe of the caller uses it. So a new ingredient
+    /// The catalogue for the ingredient picker: id and names. An ingredient shows when its labels are
+    /// checked (the seed list counts as checked), a published recipe uses it, or a recipe of the
+    /// caller uses it. So a new ingredient
     /// typed in someone else's draft stays hidden until a published recipe uses it.
     /// </summary>
     public Task<IngredientName[]> ListIngredientsAsync(int me, CancellationToken cancellationToken) =>

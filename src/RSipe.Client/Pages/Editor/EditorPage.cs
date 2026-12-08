@@ -13,8 +13,6 @@ namespace RSipe.Client.Pages.Editor;
 /// </summary>
 public abstract class EditorPage : ComponentBase, IDisposable
 {
-    private ApiOutcome? _loadOutcome;
-
     [Inject]
     protected RecipeEditor Editor { get; set; } = default!;
 
@@ -41,7 +39,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// How loading the recipe ended; empty while it loads or when nothing had to load. Signed out
     /// once the account is: the editor was closed then, and the page asks to sign in.
     /// </summary>
-    protected ApiOutcome? LoadOutcome => _loadOutcome ?? (Account.State == AccountState.SignedOut ? ApiOutcome.SignedOut : null);
+    protected ApiOutcome? LoadOutcome { get; private set; }
 
     protected bool Ready => Editor.Holds(Id);
 
@@ -64,8 +62,14 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     public void Dispose() => Account.Changed -= OnAccountChanged;
 
-    // The session can end under an open page: the editor closes then, and the page must follow.
-    private void OnAccountChanged() => _ = InvokeAsync(StateHasChanged);
+    // The session can end under an open page: the editor closes then, and the page asks to sign in,
+    // also after a load that went well.
+    private void OnAccountChanged()
+    {
+        if (Account.State == AccountState.SignedOut)
+            LoadOutcome = ApiOutcome.SignedOut;
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     protected override void OnParametersSet()
     {
@@ -90,16 +94,16 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// <summary>Loads the recipe from the API, dropping anything typed before.</summary>
     protected async Task LoadAsync()
     {
-        _loadOutcome = null;
+        LoadOutcome = null;
         IsStale = false;
         Errors = [];
         Message = null;
         StateHasChanged();
 
         var result = await Recipes.GetAsync(Id!.Value);
-        _loadOutcome = result.Outcome;
+        LoadOutcome = result.Outcome;
         if (result.Value is { IsMine: false })
-            _loadOutcome = ApiOutcome.Forbidden;
+            LoadOutcome = ApiOutcome.Forbidden;
         else if (result.Value is { } recipe)
             Editor.Load(recipe);
         StateHasChanged();
@@ -155,11 +159,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     IsStale = true;
                     break;
                 case ApiOutcome.SignedOut:
-                    // The session ended: the account forgets the device's data, so the editor closes and
-                    // the page shows the sign-in form.
-                    if (Account.IsSignedIn)
-                        await Account.SignedOutAsync();
-                    else
+                    if (!await SessionEndedAsync())
                         Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
                     break;
                 case ApiOutcome.Forbidden or ApiOutcome.NotFound:
@@ -193,6 +193,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     break;
+                case ApiOutcome.SignedOut when await SessionEndedAsync():
+                    break;
                 default:
                     Message = Text["SaveFailed"];
                     break;
@@ -204,6 +206,20 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             Busy = false;
         }
+    }
+
+    /// <summary>
+    /// For a 401. When a member was signed in, the session ended: the account forgets the device's
+    /// data, so the editor closes and the page shows the sign-in form. Returns false when no member
+    /// was signed in, and nothing changed.
+    /// </summary>
+    protected async Task<bool> SessionEndedAsync()
+    {
+        if (!Account.IsSignedIn)
+            return false;
+
+        await Account.SignedOutAsync();
+        return true;
     }
 
     /// <summary>Goes to another page of the editor, or to the recipe once it is done.</summary>
