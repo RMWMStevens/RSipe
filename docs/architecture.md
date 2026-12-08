@@ -81,7 +81,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | Setting | Value | What it does |
 |---|---|---|
 | `ConnectionStrings:RSipe` | Required. Development: `Data Source=rsipe.dev.db`. Server: set by the systemd unit | The SQLite file. Without it the app stops at start, with a message that names the setting |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:5090/api/default`, set by the systemd unit. Unset elsewhere | Turns on the export to OpenObserve. Not an absolute URL: the app stops at start, with a message that names the setting |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:5090/api/default`, set by the systemd unit. Unset elsewhere | Turns on the export to OpenObserve. Not an `http` or `https` URL: the app stops at start, with a message that names the setting |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Server: in `/etc/rsipe-com/app.env` | OpenObserve's ingestion token. See [Logging](features/logging.md#settings-on-the-server) |
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
 | `ASPNETCORE_URLS` | Server: `http://127.0.0.1:5082` | Where the app listens |

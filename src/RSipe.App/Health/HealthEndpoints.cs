@@ -12,7 +12,8 @@ public static class HealthEndpoints
 {
     private const string LogCategory = "RSipe.App.Health";
 
-    private static readonly string Version = AppVersion.Of(typeof(HealthEndpoints).Assembly);
+    /// <summary>The app's build version, for example <c>0.1.0+abc1234</c>.</summary>
+    public static readonly string Version = AppVersion.Of(typeof(HealthEndpoints).Assembly);
 
     /// <summary>
     /// Maps <c>GET /api/v1/health</c>: 200 when the database opens and no migration is pending,

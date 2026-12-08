@@ -52,9 +52,6 @@ public static partial class ClientErrorLogger
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
-            if (!IsEnabled(logLevel))
-                return;
-
             try
             {
                 Report("dotnet", formatter(state, exception), exception?.ToString());

@@ -1,7 +1,7 @@
 # systemd unit for OpenObserve, which keeps RSipe's traces, logs and metrics for 30 days
 # (docs/features/logging.md). Install the binary as /usr/local/bin/openobserve, put the admin login
 # in /etc/openobserve/root.env (owned by root, mode 600), then install this file as
-# /etc/systemd/system/openobserve.service. The server plan has the steps.
+# /etc/systemd/system/openobserve.service.
 
 [Unit]
 Description=OpenObserve, the store for RSipe's telemetry

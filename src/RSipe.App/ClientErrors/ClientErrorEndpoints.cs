@@ -103,13 +103,6 @@ public static class ClientErrorEndpoints
         return buffer.AsMemory(0, length);
     }
 
-    // Cuts before a surrogate pair rather than through it.
-    private static string? Cut(string? value, int maxLength)
-    {
-        if (value is null || value.Length <= maxLength)
-            return value;
-
-        var length = char.IsHighSurrogate(value[maxLength - 1]) ? maxLength - 1 : maxLength;
-        return value[..length];
-    }
+    private static string? Cut(string? value, int maxLength) =>
+        value is null || value.Length <= maxLength ? value : value[..maxLength];
 }

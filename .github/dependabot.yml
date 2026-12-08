@@ -25,6 +25,10 @@ updates:
       tests:
         patterns:
           - "xunit*"
+      # The instrumentation packages need the same version of OpenTelemetry's core packages.
+      opentelemetry:
+        patterns:
+          - "OpenTelemetry.*"
 
   # Playwright, which drives Chrome in both tools: one PR for both folders, so they keep the same
   # version.

@@ -1,18 +1,17 @@
-using RSipe.Lib.Versioning;
+using RSipe.App.Health;
 
 namespace RSipe.App.Telemetry;
 
 /// <summary>
-/// Logs one line when the app starts, with the version that <c>GET /api/v1/health</c> returns too.
+/// Logs one line once the app has started and listens, with the version that
+/// <c>GET /api/v1/health</c> returns.
 /// </summary>
-public sealed class StartLog(ILogger<StartLog> logger) : IHostedService
+public sealed class StartLog(ILogger<StartLog> logger, IHostApplicationLifetime lifetime) : IHostedService
 {
-    /// <summary>The app's build version, for example <c>0.1.0+abc1234</c>.</summary>
-    public static readonly string Version = AppVersion.Of(typeof(StartLog).Assembly);
-
+    // A hosted service starts before the server listens; ApplicationStarted comes after it.
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        logger.LogInformation("RSipe {Version} started", Version);
+        lifetime.ApplicationStarted.Register(() => logger.LogInformation("RSipe {Version} started", HealthEndpoints.Version));
         return Task.CompletedTask;
     }
 

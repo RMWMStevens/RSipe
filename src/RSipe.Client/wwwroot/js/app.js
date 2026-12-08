@@ -23,6 +23,9 @@
     // it reaches the server's logs. Nothing runs for it until an error happens.
     const maxReports = 10;
     const versionTimeoutMs = 1000;
+    // The API's limits (ClientErrorEndpoints.cs): longer text is cut here, so the body stays under 16 KB.
+    const maxMessageLength = 1000;
+    const maxStackLength = 8000;
     const reportedErrors = new Set();
 
     // The app's version, from .NET when it runs; null when .NET has not started or doesn't answer.
@@ -45,7 +48,13 @@
             .then(version => fetch('/api/v1/client-errors', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ kind, message, stack, version, path: window.location.pathname }),
+                body: JSON.stringify({
+                    kind,
+                    message: String(message).slice(0, maxMessageLength),
+                    stack: stack ? String(stack).slice(0, maxStackLength) : null,
+                    version,
+                    path: window.location.pathname,
+                }),
                 keepalive: true,
             }))
             .then(response => {

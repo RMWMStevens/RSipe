@@ -4,6 +4,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using RSipe.App.Health;
 
 namespace RSipe.App.Telemetry;
 
@@ -35,15 +36,17 @@ public static class TelemetryExtensions
         if (string.IsNullOrWhiteSpace(endpoint))
             return builder;
 
-        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var baseUrl))
+        // "localhost:5090/api/default" parses as a URL with the scheme "localhost", so the scheme is checked too.
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var baseUrl)
+            || (baseUrl.Scheme != Uri.UriSchemeHttp && baseUrl.Scheme != Uri.UriSchemeHttps))
         {
             throw new InvalidOperationException(
-                $"The setting '{EndpointSetting}' is not an absolute URL: '{endpoint}'. " +
+                $"The setting '{EndpointSetting}' is not an http or https URL: '{endpoint}'. " +
                 "Set it to OpenObserve's OTLP base URL, for example http://127.0.0.1:5090/api/default, or remove it.");
         }
 
         builder.Services.AddOpenTelemetry()
-            .ConfigureResource(resource => resource.AddService(ServiceName, serviceVersion: StartLog.Version))
+            .ConfigureResource(resource => resource.AddService(ServiceName, serviceVersion: HealthEndpoints.Version))
             .WithTracing(tracing => tracing
                 // Request spans: method, route, status code and duration. Query string values show
                 // as "Redacted"; headers, bodies and the client address stay out.

@@ -52,7 +52,9 @@ The exporter sends in batches on its own thread, so a slow or stopped OpenObserv
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `deploy/rsipe-com.service` | `http://127.0.0.1:5090/api/default`. The exporter adds `/v1/traces`, `/v1/logs` and `/v1/metrics`, over HTTP with protobuf |
 | `OTEL_EXPORTER_OTLP_HEADERS` | `/etc/rsipe-com/app.env`, root only | `Authorization=Basic%20{base64 of email:token}`, with OpenObserve's ingestion token, which can only send data |
 
-A value of `OTEL_EXPORTER_OTLP_ENDPOINT` that is not an absolute URL stops the app at start, with a message that names the setting.
+A value of `OTEL_EXPORTER_OTLP_ENDPOINT` that is not an `http` or `https` URL stops the app at start, with a message that names the setting.
+
+The exporter reports its own failures only to an `EventSource` (`OpenTelemetry-Exporter-OpenTelemetryProtocol`), not to the journal. So a refused token, or an OpenObserve that is down, stops the telemetry and the error alert without a line anywhere; the uptime check still watches the app itself.
 
 ## What is never sent
 
@@ -61,7 +63,7 @@ A value of `OTEL_EXPORTER_OTLP_ENDPOINT` that is not an absolute URL stops the a
 - The client address.
 - SQL parameter values. Only the experimental variable `OTEL_DOTNET_EXPERIMENTAL_EFCORE_ENABLE_TRACE_DB_QUERY_PARAMETERS` would add them, and nothing sets it.
 
-`TelemetryTests` checks each of these.
+`TelemetryTests` checks the query string, the cookie, the `Authorization` header, the client address and the SQL parameter values. Bodies and other headers are left out by the ASP.NET Core instrumentation's defaults, which the app doesn't change.
 
 Every placeholder value of a log message is sent, so every log call follows this rule: **never log login codes, tokens, email addresses (log the user's id instead), allergies or photos.** A client error report can quote what a user typed, so its message is cut to 1,000 characters.
 
@@ -94,6 +96,7 @@ sequenceDiagram
 ```
 
 - Each distinct error is reported once per start, and at most 10 per start. A failed send is dropped with a console warning.
+- `js/app.js` cuts the message to 1,000 and the stack to 8,000 characters before it sends, so a long .NET exception still fits in the 16 KB the endpoint takes.
 - The path is `location.pathname`, without query string or hash.
 - Nothing runs for it at start unless an error happens: `js/app.js` only adds two listeners, and a filter keeps every log below `Critical` away from `ClientErrorLogger`. The version is asked for only when an error is reported.
 - An error in the client's `Program.cs` before the host is built shows the error bar, but is not reported: Blazor catches it itself.
@@ -111,7 +114,7 @@ The checks run in this order. Only valid reports count toward the limit, so junk
 | 429 | More than 20 reports in the current minute, for all senders together |
 | 204 | Logged. Fields longer than these are cut: message 1,000, stack 8,000, version 100 and path 300 characters |
 
-The endpoint needs no login: errors before sign-in count too. Every refusal is a JSON ProblemDetails, as everywhere under `/api`. The limit is one for all senders, because the app sees Cloudflare's address, not the visitor's. A flood of junk therefore adds at most 28,800 reports a day, of at most 9,400 characters each after the cuts: about 270 MB of log text before compression.
+The endpoint needs no login: errors before sign-in count too. Every refusal is a JSON ProblemDetails, as everywhere under `/api`. The limit is one for all senders, because the app sees Cloudflare's address, not the visitor's. A flood of junk therefore adds at most 28,800 reports a day, of at most 9,400 characters each after the cuts. OpenObserve holds each report's text twice, in the message and in its attributes, and the journal once more.
 
 ## Alerts
 

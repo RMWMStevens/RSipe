@@ -35,11 +35,14 @@ public sealed class TelemetryTests
             provider => provider.GetType().Namespace?.StartsWith("OpenTelemetry", StringComparison.Ordinal) == true);
     }
 
-    [Fact]
-    public void EndpointNotAUrl_StopsWithMessageThatNamesSetting()
+    [Theory]
+    [InlineData("not a url")]
+    [InlineData("localhost:5090/api/default")]
+    [InlineData("ftp://127.0.0.1:5090/api/default")]
+    public void EndpointNotAnHttpUrl_StopsWithMessageThatNamesSetting(string endpoint)
     {
         using var factory = new AppFactory();
-        using var app = factory.WithWebHostBuilder(builder => builder.UseSetting(TelemetryExtensions.EndpointSetting, "not a url"));
+        using var app = factory.WithWebHostBuilder(builder => builder.UseSetting(TelemetryExtensions.EndpointSetting, endpoint));
 
         var exception = Assert.ThrowsAny<Exception>(app.CreateClient);
 

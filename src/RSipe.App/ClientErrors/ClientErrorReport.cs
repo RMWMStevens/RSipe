@@ -1,6 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace RSipe.App.ClientErrors;
 
 /// <summary>
@@ -25,7 +22,3 @@ public sealed record ClientErrorReport(string? Kind, string? Message, string? St
 
     public bool IsValid => Kind is not null && Kinds.Contains(Kind) && !string.IsNullOrWhiteSpace(Message);
 }
-
-[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
-[JsonSerializable(typeof(ClientErrorReport))]
-internal sealed partial class ClientErrorJsonContext : JsonSerializerContext;
