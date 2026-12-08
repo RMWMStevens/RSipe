@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using RSipe.App.Health;
 using RSipe.App.Hosting;
+using RSipe.App.Login;
 using RSipe.App.Recipes;
 using RSipe.App.Security;
 using RSipe.DAL;
@@ -33,7 +34,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 builder.Services.AddRSipeDatabase(connectionString);
-builder.Services.AddRSipeAuthentication(builder.Environment);
+builder.AddRSipeLogin();
 builder.Services.AddScoped<RecipeOrchestrator>();
 
 var app = builder.Build();
@@ -47,13 +48,14 @@ app.UseLandingPageLanguage();
 // redirects /app to /app/. Routing runs after it, so the rewritten path finds its static file.
 app.UseDefaultFiles();
 app.UseRouting();
-// Finds the signed-in member. Production has no sign-in until login ships, so there every
-// member-only endpoint answers 401.
+// Finds the signed-in member. While Login:Enabled is off, Production has no sign-in, so there
+// every member-only endpoint answers 401.
 app.UseAuthentication();
 
 app.MapStaticAssets();
 app.MapHealthEndpoint();
 app.MapRecipeEndpoints();
+app.MapLoginEndpoints();
 app.MapDevelopmentSignIn();
 app.MapClientFallback();
 

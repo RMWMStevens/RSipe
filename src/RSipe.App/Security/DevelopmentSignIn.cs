@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Authentication;
-using RSipe.DAL.Entities;
+using RSipe.Lib.Accounts;
 
 namespace RSipe.App.Security;
 
 /// <summary>
 /// A sign-in for local runs and tests only: the cookie <see cref="CookieName"/> names a synthetic
 /// user, and every call with it acts as that user. Only the Development and Testing environments
-/// register it; on the server, which runs as Production, it does not exist and every member-only
-/// call gets 401 until login ships.
+/// register it; on the server, which runs as Production, it does not exist. <c>LoginSetup</c> puts
+/// it next to the real login.
 /// </summary>
 public static class DevelopmentSignIn
 {
@@ -20,22 +20,9 @@ public static class DevelopmentSignIn
     public static bool IsAvailable(IHostEnvironment environment) =>
         environment.IsDevelopment() || environment.IsEnvironment("Testing");
 
-    /// <summary>
-    /// Sets up authentication: with no scheme in Production, and with the Development sign-in as the
-    /// only scheme in Development and Testing.
-    /// </summary>
-    public static IServiceCollection AddRSipeAuthentication(this IServiceCollection services, IHostEnvironment environment)
-    {
-        if (!IsAvailable(environment))
-        {
-            services.AddAuthentication();
-            return services;
-        }
-
-        services.AddAuthentication(Scheme)
-            .AddScheme<AuthenticationSchemeOptions, DevelopmentSignInHandler>(Scheme, configureOptions: null);
-        return services;
-    }
+    /// <summary>Adds the Development sign-in's scheme.</summary>
+    public static AuthenticationBuilder AddDevelopmentSignIn(this AuthenticationBuilder authentication) =>
+        authentication.AddScheme<AuthenticationSchemeOptions, DevelopmentSignInHandler>(Scheme, configureOptions: null);
 
     /// <summary>
     /// In Development and Testing, maps <c>GET /api/v1/dev/sign-in?name=…</c>, which sets the cookie
@@ -65,8 +52,7 @@ public static class DevelopmentSignIn
         return app;
     }
 
-    internal static bool IsValidName(string name) =>
-        name.Length is > 0 and <= User.DisplayNameMax && !name.Any(char.IsControl);
+    internal static bool IsValidName(string name) => SignInRules.IsValidName(name);
 
     // Only API calls carry it. Strict, so another site can't make the browser send it.
     private static CookieOptions CookieOptions() => new()

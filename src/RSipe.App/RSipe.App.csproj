@@ -15,6 +15,7 @@
     <ProjectReference Include="..\RSipe.Client\RSipe.Client.csproj" />
     <ProjectReference Include="..\RSipe.DAL\RSipe.DAL.csproj" />
     <ProjectReference Include="..\RSipe.Lib\RSipe.Lib.csproj" />
+    <ProjectReference Include="..\RSipe.Providers.Email\RSipe.Providers.Email.csproj" />
   </ItemGroup>
 
 </Project>

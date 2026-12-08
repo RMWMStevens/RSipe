@@ -1,0 +1,19 @@
+namespace RSipe.Lib.Accounts;
+
+/// <summary>The paths of the login, account and people API, for the server and the client.</summary>
+public static class AccountPaths
+{
+    public const string Code = "/api/v1/auth/code";
+    public const string Verify = "/api/v1/auth/verify";
+    public const string SignOut = "/api/v1/auth/sign-out";
+    public const string SignOutEverywhere = "/api/v1/auth/sign-out-everywhere";
+    public const string Me = "/api/v1/me";
+    public const string People = "/api/v1/people";
+    public const string Invites = "/api/v1/people/invites";
+
+    public static string Invite(int id) => $"{Invites}/{id}";
+
+    public static string SendInvite(int id) => $"{Invites}/{id}/send";
+
+    public static string Member(int id) => $"{People}/members/{id}";
+}

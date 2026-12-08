@@ -18,7 +18,7 @@ public static class RecipeEndpoints
 
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var recipes = endpoints.MapGroup(RecipePaths.Recipes).AddEndpointFilter<RequireMemberFilter>();
+        var recipes = endpoints.MapGroup(RecipePaths.Recipes).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         recipes.MapGet("", ListAsync);
         recipes.MapGet("{id:int}", GetAsync);
         recipes.MapPost("", CreateAsync);

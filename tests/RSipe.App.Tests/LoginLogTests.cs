@@ -1,0 +1,66 @@
+using RSipe.App.Tests.Support;
+using RSipe.Lib;
+using RSipe.Lib.Accounts;
+
+namespace RSipe.App.Tests;
+
+// R15: the login logs its events with ids, never an address, a code or a token.
+public sealed class LoginLogTests : IAsyncLifetime
+{
+    private const string Mia = "mia@example.com";
+    private const string Ans = "ans@example.com";
+    private const string Stranger = "stranger@example.com";
+
+    private readonly AppFactory _app = new() { LoginEnabled = true };
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        await _app.MigrateDatabaseAsync(Token);
+        await _app.AddMemberAsync("Mia", Mia);
+    }
+
+    public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+
+    [Fact]
+    public async Task LoginFlow_LogsEvents_WithoutAddressesCodesOrTokens()
+    {
+        var secrets = new List<string>();
+        var client = _app.NewClient();
+        await client.AskCodeAsync(Stranger);
+        var code = await _app.AskAndReadCodeAsync(Mia);
+        secrets.Add(code);
+        var wrong = code == "975318" ? "975319" : "975318";
+        secrets.Add(wrong);
+        await client.VerifyAsync(Mia, wrong);
+        var verified = await client.VerifyAsync(Mia, code);
+        var token = LoginKit.SessionTokenIn(verified);
+        secrets.Add(token);
+        var mia = _app.ClientWithSession(token);
+        await mia.PostAsync(AccountPaths.SignOut, content: null, Token);
+
+        var adminToken = await _app.SignInAsync(AppFactory.AdminEmail);
+        secrets.Add(adminToken);
+        secrets.Add(FakeMailSender.CodeIn(_app.Mail.Sent.Last(mail => mail.To == AppFactory.AdminEmail)));
+        var admin = _app.ClientWithSession(adminToken);
+        await admin.PostAsync(AccountPaths.Invites, JsonContent.Create(new InviteRequest("Ans", Ans, MailLanguage.En), RSipeJsonContext.Default.InviteRequest), Token);
+        _app.Clock.Advance(TimeSpan.FromMinutes(2));
+        var miaAgain = _app.ClientWithSession(await _app.SignInAsync(Mia, mailNumber: 2));
+        await miaAgain.PostAsync(AccountPaths.SignOutEverywhere, content: null, Token);
+        _app.Clock.Advance(TimeSpan.FromMinutes(2));
+        var miaThird = _app.ClientWithSession(await _app.SignInAsync(Mia, mailNumber: 3));
+        await miaThird.DeleteAsync(AccountPaths.Me, Token);
+
+        var lines = _app.Logs.Lines;
+        string[] events =
+        [
+            "Sign-in code", "asked", "mailed to user", "no member, open invite or admin", "wrong code", "signed in with code",
+            "signed out", "signed out on all devices", "deleted their account", "left:", "Invite", "mailed by user", "joined as admin",
+        ];
+        foreach (var text in events)
+            Assert.Contains(lines, line => line.Contains(text, StringComparison.Ordinal));
+        foreach (var secret in secrets.Concat([Mia, Ans, Stranger, AppFactory.AdminEmail, "mia@", "stranger@"]))
+            Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
+    }
+}

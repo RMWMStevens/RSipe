@@ -1,0 +1,173 @@
+using Microsoft.EntityFrameworkCore;
+using RSipe.DAL;
+using RSipe.DAL.Entities;
+using RSipe.Lib.Accounts;
+using RSipe.Lib.Mail;
+
+namespace RSipe.App.Login;
+
+/// <summary>
+/// The signed-in member's account, and the admin's People page: invites and members.
+/// </summary>
+public sealed class AccountOrchestrator(
+    RSipeDbContext database,
+    TimeProvider clock,
+    MailBudget budget,
+    IMailSender mail,
+    ILogger<AccountOrchestrator> logger)
+{
+    /// <summary>Returns the member, or <see langword="null"/> when the account left.</summary>
+    public Task<Me?> MeAsync(int userId, CancellationToken cancellationToken) =>
+        database.Users
+            .Where(user => user.Id == userId && user.LeftAt == null)
+            .Select(user => new Me(user.Id, user.DisplayName, user.Email, user.Role))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    /// <summary>
+    /// Clears the member's name and email address and keeps the row, so their published recipes
+    /// show "former member". Ends their sessions, and deletes their codes, invites and drafts.
+    /// Returns <see langword="false"/> when there is no such member.
+    /// </summary>
+    public async Task<bool> RemoveAsync(int userId, CancellationToken cancellationToken)
+    {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var user = await database.Users.FirstOrDefaultAsync(row => row.Id == userId && row.LeftAt == null, cancellationToken);
+        if (user is null)
+            return false;
+
+        var email = user.Email;
+        user.DisplayName = "";
+        user.Email = null;
+        user.LeftAt = clock.GetUtcNow().UtcDateTime;
+        await database.SaveChangesAsync(cancellationToken);
+
+        var sessions = await database.Sessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        // The database deletes a draft's ingredient lines and steps with it.
+        var drafts = await database.Recipes.Where(row => row.AuthorId == userId && row.PublishedAt == null).ExecuteDeleteAsync(cancellationToken);
+        await database.Invites.Where(row => row.UserId == userId || (email != null && row.Email == email)).ExecuteDeleteAsync(cancellationToken);
+        if (email is not null)
+        {
+            var emailHash = Secrets.EmailHash(email);
+            await database.SignInCodes.Where(row => row.EmailHash == emailHash).ExecuteDeleteAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        logger.LogInformation("User {UserId} left: {Sessions} sessions ended, {Drafts} drafts deleted", userId, sessions, drafts);
+        return true;
+    }
+
+    /// <summary>The members, and the invites nobody signed in with yet.</summary>
+    public async Task<PeopleList> PeopleAsync(CancellationToken cancellationToken)
+    {
+        var members = await database.Users
+            .Where(user => user.LeftAt == null)
+            .OrderBy(user => user.DisplayName)
+            .Select(user => new PersonSummary(user.Id, user.DisplayName, user.Email, user.Role, user.LastActiveAt))
+            .ToArrayAsync(cancellationToken);
+        var invites = await database.Invites
+            .Where(invite => invite.UserId == null && invite.WithdrawnAt == null)
+            .OrderBy(invite => invite.CreatedAt)
+            .ToArrayAsync(cancellationToken);
+        return new PeopleList(
+            [.. members.Select(member => member with { LastActiveAt = Utc(member.LastActiveAt) })],
+            [.. invites.Select(ToSummary)]);
+    }
+
+    /// <summary>Adds an invite and mails it.</summary>
+    public async Task<InviteResult> InviteAsync(int adminId, InviteRequest request, string siteUrl, CancellationToken cancellationToken)
+    {
+        var email = EmailAddress.Normalize(request.Email);
+        if (await database.Users.AnyAsync(user => user.Email == email && user.LeftAt == null, cancellationToken))
+            return InviteResult.Of(InviteOutcome.AlreadyMember);
+        if (await database.Invites.AnyAsync(invite => invite.Email == email && invite.UserId == null && invite.WithdrawnAt == null, cancellationToken))
+            return InviteResult.Of(InviteOutcome.AlreadyInvited);
+        if (await budget.WaitAsync(database, cancellationToken) is { } wait)
+            return InviteResult.Wait(wait);
+
+        var invite = new Invite
+        {
+            Name = request.Name.Trim(),
+            Email = email,
+            Language = request.Language,
+            InvitedById = adminId,
+            CreatedAt = clock.GetUtcNow().UtcDateTime,
+        };
+        database.Invites.Add(invite);
+        await database.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Invite {InviteId} added by user {UserId}", invite.Id, adminId);
+        return await MailInviteAsync(invite, adminId, siteUrl, cancellationToken);
+    }
+
+    /// <summary>Mails an open invite again.</summary>
+    public async Task<InviteResult> SendAgainAsync(int inviteId, int adminId, string siteUrl, CancellationToken cancellationToken)
+    {
+        var invite = await database.Invites.FirstOrDefaultAsync(row => row.Id == inviteId && row.UserId == null && row.WithdrawnAt == null, cancellationToken);
+        return invite is null ? InviteResult.Of(InviteOutcome.NotFound) : await MailInviteAsync(invite, adminId, siteUrl, cancellationToken);
+    }
+
+    /// <summary>Withdraws an open invite, so its address gets no code from it.</summary>
+    public async Task<bool> WithdrawAsync(int inviteId, int adminId, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        var withdrawn = await database.Invites
+            .Where(row => row.Id == inviteId && row.UserId == null && row.WithdrawnAt == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(row => row.WithdrawnAt, now), cancellationToken);
+        if (withdrawn > 0)
+            logger.LogInformation("Invite {InviteId} withdrawn by user {UserId}", inviteId, adminId);
+        return withdrawn > 0;
+    }
+
+    private async Task<InviteResult> MailInviteAsync(Invite invite, int adminId, string siteUrl, CancellationToken cancellationToken)
+    {
+        if (!await budget.TryTakeAsync(database, SentMailKind.Invite, cancellationToken))
+        {
+            logger.LogWarning("Invite {InviteId}: not mailed, the day's {MailsPerDay} mails are used up", invite.Id, MailBudget.PerDay);
+            return InviteResult.Wait(await budget.WaitAsync(database, cancellationToken) ?? TimeSpan.FromMinutes(1));
+        }
+
+        var inviter = await database.Users.Where(user => user.Id == adminId).Select(user => user.DisplayName).FirstAsync(cancellationToken);
+        try
+        {
+            await mail.SendAsync(LoginMails.Invite(invite.Language, invite.Email, invite.Name, inviter, siteUrl), cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "Invite {InviteId}: the mail failed", invite.Id);
+            return InviteResult.Of(InviteOutcome.MailFailed);
+        }
+
+        invite.LastSentAt = clock.GetUtcNow().UtcDateTime;
+        await database.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Invite {InviteId} mailed by user {UserId}", invite.Id, adminId);
+        return new InviteResult(InviteOutcome.Sent, ToSummary(invite), null);
+    }
+
+    private static InviteSummary ToSummary(Invite invite) =>
+        new(invite.Id, invite.Name, invite.Email, invite.Language, Utc(invite.CreatedAt), Utc(invite.LastSentAt));
+
+    // SQLite gives back times without a kind. They are UTC, and the JSON must say so.
+    private static DateTime Utc(DateTime time) => DateTime.SpecifyKind(time, DateTimeKind.Utc);
+
+    private static DateTime? Utc(DateTime? time) => time is { } value ? Utc(value) : null;
+}
+
+public enum InviteOutcome
+{
+    Sent,
+    AlreadyMember,
+    AlreadyInvited,
+    NotFound,
+
+    /// <summary>The day's mails are used up; <see cref="InviteResult.RetryAfter"/> says for how long.</summary>
+    MailsUsedUp,
+
+    /// <summary>The mail server refused the mail or could not be reached. The invite stays.</summary>
+    MailFailed,
+}
+
+public sealed record InviteResult(InviteOutcome Outcome, InviteSummary? Invite, TimeSpan? RetryAfter)
+{
+    public static InviteResult Of(InviteOutcome outcome) => new(outcome, null, null);
+
+    public static InviteResult Wait(TimeSpan retryAfter) => new(InviteOutcome.MailsUsedUp, null, retryAfter);
+}

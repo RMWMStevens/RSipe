@@ -510,6 +510,11 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
+      "MimeKit.Core": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "0RLaVyex/BjUGqiw9xtGwzyCMaBcsu33Rth61bDCeVeQaaQK7tjcy4TA+nHKTqwUdp4OGd+gnhuq2fuR+c20qA=="
+      },
       "SQLitePCLRaw.bundle_e_sqlite3": {
         "type": "Transitive",
         "resolved": "2.1.13",
@@ -611,7 +616,8 @@
           "Microsoft.Extensions.Hosting.Systemd": "[10.0.15, )",
           "RSipe.Client": "[0.1.0, )",
           "RSipe.DAL": "[0.1.0, )",
-          "RSipe.Lib": "[0.1.0, )"
+          "RSipe.Lib": "[0.1.0, )",
+          "RSipe.Providers.Email": "[0.1.0, )"
         }
       },
       "rsipe.client": {
@@ -631,6 +637,22 @@
       },
       "rsipe.lib": {
         "type": "Project"
+      },
+      "rsipe.providers.email": {
+        "type": "Project",
+        "dependencies": {
+          "MailKit": "[5.0.0, )",
+          "RSipe.Lib": "[0.1.0, )"
+        }
+      },
+      "MailKit": {
+        "type": "CentralTransitive",
+        "requested": "[5.0.0, )",
+        "resolved": "5.0.0",
+        "contentHash": "PG6hnsklTzd/iK9A6j03OxDOas9mh8zOBkbPzcsLmFOODE8Hw3HTy7HAKiJvVHXNpKc3/KMVG/4QvOAKCBbGhA==",
+        "dependencies": {
+          "MimeKit.Core": "5.0.0"
+        }
       },
       "Microsoft.AspNetCore.Components.WebAssembly": {
         "type": "CentralTransitive",

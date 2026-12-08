@@ -5,9 +5,10 @@ namespace RSipe.App.Security;
 /// so a new endpoint in the group can't forget the check.
 /// </summary>
 /// <remarks>
-/// A filter instead of ASP.NET Core authorization: until login ships, Production has no
-/// authentication scheme, and authorization without a challenge scheme throws instead of answering
-/// 401. Until then every call on rsipe.com ends here, so the log line is Information, not Warning.
+/// A filter instead of ASP.NET Core authorization: while <c>Login:Enabled</c> is off, Production has
+/// no authentication scheme, and authorization without a challenge scheme throws instead of
+/// answering 401. A call without a session is normal (the app asks <c>/api/v1/me</c> at every
+/// start), so the log line is Information, not Warning.
 /// </remarks>
 public sealed class RequireMemberFilter(ILogger<RequireMemberFilter> logger) : IEndpointFilter
 {
