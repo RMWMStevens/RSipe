@@ -9,9 +9,12 @@
 #   restrict,command="/usr/local/bin/rsipe-com-deploy" ssh-ed25519 AAAA... rsipe-com-deploy
 #
 # The key can then do one thing: `deploy <yyyyMMddHHmmss-sha7>`, with the release tarball on
-# stdin. The script unpacks the release, runs its migration bundle in the sandboxed unit
-# rsipe-com-migrate.service, switches the `current` symlink, restarts the service and checks
-# its health. When the check fails, it switches back.
+# stdin. The script unpacks the release, copies the database, runs the release's migration bundle
+# in the sandboxed unit rsipe-com-migrate.service, switches the `current` symlink, restarts the
+# service and checks its health. When the check fails, it switches back.
+#
+# The copy step, rsipe-com-db-copy.sh, is installed next to this script as rsipe-com-db-copy.
+# docs/migrations.md says how to put a copy back.
 
 set -euo pipefail
 umask 077
@@ -20,6 +23,13 @@ readonly APP_DIR="${HOME}/app"
 readonly RELEASES_DIR="${APP_DIR}/releases"
 readonly CURRENT_LINK="${APP_DIR}/current"
 readonly DATA_DIR="${APP_DIR}/data"
+readonly DATABASE="${DATA_DIR}/rsipe.db"
+# Outside data/, so the app and the bundle can read the copies but not change them.
+readonly BACKUPS_DIR="${APP_DIR}/backups"
+DB_COPY="$(dirname -- "${BASH_SOURCE[0]}")/rsipe-com-db-copy"
+readonly DB_COPY
+readonly KEEP_COPIES=5
+readonly MAX_COPY_AGE_DAYS=30
 # The release is unpacked here, because rsipe-com-migrate.service runs the bundle from this folder.
 readonly STAGING_DIR="${APP_DIR}/staging"
 readonly UPLOAD="${APP_DIR}/upload.tar.gz"
@@ -48,6 +58,26 @@ healthy() {
 
 restart_service() {
     sudo -n /usr/bin/systemctl restart "$SERVICE"
+}
+
+# The ids of the applied migrations, in order, on one line. Fails when the database can't be read.
+migration_history() {
+    sqlite3 -safe -batch "$1" \
+        "SELECT group_concat(MigrationId, ' ') FROM (SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId);"
+}
+
+# Keeps the newest copies, and none older than the age limit. Leaves other files alone.
+prune_copies() {
+    local cutoff name n=0
+    cutoff="$(date -u -d "${MAX_COPY_AGE_DAYS} days ago" +%Y%m%d%H%M%S)"
+    while read -r name; do
+        n=$((n + 1))
+        if (( n > KEEP_COPIES )) || [[ "${name:0:14}" < "$cutoff" ]]; then
+            rm -f -- "${BACKUPS_DIR:?}/${name}"
+        fi
+    done < <(find "$BACKUPS_DIR" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' \
+        | grep -E '^[0-9]{14}-([0-9]{14}-[0-9a-f]{7}|none)\.db$' \
+        | sort -r)
 }
 
 # 1. Accept only "deploy <release-id>".
@@ -80,11 +110,30 @@ for executable in "$APP_EXECUTABLE" "$MIGRATION_BUNDLE"; do
     chmod 700 "${STAGING_DIR}/${executable}"
 done
 
-# 3. Migrate the database before the switch, in the same sandbox as the app: the bundle comes
+# 3. Copy the database, so a failed or wrong migration can be undone by putting the copy back.
+#    The name holds the time (UTC) and the release that runs on this schema.
+previous="$(readlink -e "$CURRENT_LINK" || true)"
+copy=""
+if [[ -f "$DATABASE" ]]; then
+    [[ -x "$DB_COPY" ]] || fail "the copy step ${DB_COPY} is missing: install deploy/rsipe-com-db-copy.sh" \
+        "there, as docs/migrations.md says; the live release was not changed"
+    mkdir -p "$BACKUPS_DIR" || fail "could not make ${BACKUPS_DIR} (see above); the live release was not changed"
+    copy="${BACKUPS_DIR}/$(date -u +%Y%m%d%H%M%S)-$(basename "${previous:-none}").db"
+    echo "deploy: copying the database to ${copy}"
+    "$DB_COPY" "$DATABASE" "$copy" || fail "could not copy the database (see above); the live release was not changed"
+    history_before="$(migration_history "$copy")" || history_before="unreadable"
+else
+    echo "deploy: no database at ${DATABASE} yet, so no copy before the migration"
+fi
+
+# 4. Migrate the database before the switch, in the same sandbox as the app: the bundle comes
 #    from the upload, so it must not run with this user's full rights. A rollback keeps the
 #    migrated schema, so every migration must also work with the release before it.
 echo "deploy: running the migration bundle (${MIGRATE_SERVICE})"
 if ! sudo -n /usr/bin/systemctl start "$MIGRATE_SERVICE"; then
+    if [[ -n "$copy" ]]; then
+        echo "deploy: kept the copy from before the migration: ${copy}. To put it back, see docs/migrations.md" >&2
+    fi
     result="$(systemctl show -p Result --value "$MIGRATE_SERVICE" || true)"
     case "$result" in
         timeout)
@@ -104,8 +153,22 @@ fi
 rm -- "${STAGING_DIR}/${MIGRATION_BUNDLE}"
 mv "$STAGING_DIR" "$new_dir"
 
-# 4. Switch to the new release, restart, and switch back when it is not healthy.
-previous="$(readlink -e "$CURRENT_LINK" || true)"
+# 5. Keep the copy only when a migration ran: then it holds the schema and data from before it.
+#    When either history can't be read, keep it. Then remove old copies.
+if [[ -n "$copy" ]]; then
+    history_after="$(migration_history "$DATABASE")" || history_after="unreadable"
+    if [[ "$history_before" == "unreadable" || "$history_after" == "unreadable" ]]; then
+        echo "deploy: could not read the migration history (see above), so the copy is kept: ${copy}"
+    elif [[ "$history_before" == "$history_after" ]]; then
+        rm -f -- "$copy"
+        echo "deploy: no migration ran, so the copy is removed"
+    else
+        echo "deploy: kept the copy from before the migration: ${copy}"
+    fi
+    prune_copies
+fi
+
+# 6. Switch to the new release, restart, and switch back when it is not healthy.
 activate "$new_dir"
 
 if ! { restart_service && healthy; }; then
@@ -119,7 +182,7 @@ if ! { restart_service && healthy; }; then
 fi
 echo "deploy: ${release} is live"
 
-# 5. Keep the newest releases. Never delete the live one: the new release.
+# 7. Keep the newest releases. Never delete the live one: the new release.
 find "$RELEASES_DIR" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' -printf '%f\n' \
     | sort -r \
     | tail -n +$((KEEP_RELEASES + 1)) \

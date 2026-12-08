@@ -29,8 +29,10 @@ sequenceDiagram
 
     GH->>Script: ssh "deploy {release id}", with the tarball
     Script->>Script: Unpack into ~/app/staging and check it
+    Script->>Script: Copy rsipe.db to ~/app/backups/ (failed: stop, the live release stays)
     Script->>Migrate: systemctl start, runs efbundle
     Migrate-->>Script: Done (failed: stop, the live release stays)
+    Script->>Script: Keep the copy only when a migration ran
     Script->>Script: Move to ~/app/releases/, point current at it
     Script->>App: systemctl restart
     Script->>App: GET /api/v1/health on 127.0.0.1:5082
@@ -48,12 +50,12 @@ sequenceDiagram
 ```
 
 1. The script receives the tarball (at most 300 MB) and unpacks it into `~/app/staging`. It refuses a release that holds a symlink or lacks `RSipe.App` or `efbundle`.
-2. It runs the migration bundle through `rsipe-com-migrate.service`, in the same sandbox as the app. When the migration fails, the deploy stops and the live release stays as it is.
+2. When `~/app/data/rsipe.db` exists, it copies it to `~/app/backups/`, and stops when the copy fails. Then it runs the migration bundle through `rsipe-com-migrate.service`, in the same sandbox as the app. When the migration fails, the deploy stops and the live release stays as it is. It keeps the copy only when a migration ran or failed; see [Migrations](../migrations.md#a-copy-before-each-migration).
 3. It moves the release to `~/app/releases/`, points the `current` symlink at it and restarts `rsipe-com.service`.
 4. It checks the [health](health.md) on the server. When that fails, it points `current` back at the previous release, restarts again and checks the health again. The deploy fails either way, and its message says whether the previous release is healthy. A first deploy has no previous release: it just fails.
 5. It keeps the newest 3 releases.
 
-The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback moves the code back, not the database schema, so every migration must also work with the release before it.
+The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback moves the code back, not the database schema, so every migration must also work with the release before it. The rules for migrations, and how to put a copy back, are in [Migrations](../migrations.md).
 
 ## Download size
 
@@ -81,7 +83,7 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh), [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/dependabot.yml`](../../.github/dependabot.yml)
 - [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs)
-- [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
+- [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com-db-copy.sh`](../../deploy/rsipe-com-db-copy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
 - [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
 - [`deploy/tests/`](../../deploy/tests), [`.github/scripts/tests/`](../../.github/scripts/tests)
 - [`tests/js/`](../../tests/js)
