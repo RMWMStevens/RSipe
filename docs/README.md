@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has an install page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time.
+`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has an install page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time. The server sends its telemetry to OpenObserve, and the app reports its errors to the server.
 
 ## Pages
 
@@ -23,8 +23,9 @@ These pages describe the code on `main`: what each feature does and how it works
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
 | [Theme](features/theme.md) | The app's colours, their contrast, and where they are set | The install page's R10 |
 | [Deployment](features/deployment.md) | What happens on a pull request and on a merge to `main` | R7 to R10 |
+| [Logging](features/logging.md) | Traces, logs and metrics to OpenObserve, the app's error reports, the uptime check and the alerts | The logging feature's R1 to R15 |
 
-R1 to R11 are the requirements of the walking skeleton, the first deploy. They are in the project notes, outside this repo.
+R1 to R11 are the requirements of the walking skeleton, the first deploy. They, and those of later features, are in the project notes, outside this repo.
 
 ## How the pages are organised
 

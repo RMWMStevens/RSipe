@@ -6,8 +6,8 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 
 | Project | What it holds | Runs on |
 |---|---|---|
-| `RSipe.App` | The ASP.NET Core host: the landing page, the API endpoints, the security headers, and the hosting of the client under `/app` | Server |
-| `RSipe.Client` | The Blazor WebAssembly PWA: pages, layout, banners, `js/app.js` and the service worker | Browser |
+| `RSipe.App` | The ASP.NET Core host: the landing page, the API endpoints, the security headers, the telemetry, and the hosting of the client under `/app` | Server |
+| `RSipe.Client` | The Blazor WebAssembly PWA: pages, layout, banners, the error reports, `js/app.js` and the service worker | Browser |
 | `RSipe.Lib` | Code the server and the client share: the health response, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
 | `RSipe.DAL` | EF Core on SQLite: `RSipeDbContext` and its migrations | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own temporary SQLite file | CI |
@@ -41,14 +41,16 @@ flowchart LR
         Apache
         App[RSipe.App on 127.0.0.1:5082]
         DB[(rsipe.db, SQLite)]
+        OO[(OpenObserve on 127.0.0.1:5090)]
     end
     Client -->|"/app files"| SW
     SW -->|"install, update, files not cached"| Cloudflare
     Client -->|"/api"| Cloudflare
     Cloudflare --> Apache --> App --> DB
+    App -->|"traces, logs, metrics"| OO
 ```
 
-The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md).
+The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
 
 ## Paths
 
@@ -59,6 +61,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | `/app/...`, a file | The client's file | [App start](features/app-start.md) |
 | `/app/...`, not a file | The client's `index.html`, so a deep link such as `/app/start-times` reloads | [App start](features/app-start.md) |
 | `/api/v1/health` | The health check | [Health](features/health.md) |
+| `/api/v1/client-errors` | POST only: takes an error report from the app | [Logging](features/logging.md#client-error-reports) |
 | `/api/...`, anything else | 404 as JSON ProblemDetails | [Security headers](features/security-headers.md) |
 | Any other path | A file from `src/RSipe.App/wwwroot/`, or 404 with an empty body | |
 
@@ -71,7 +74,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 3. `UseApiErrorHandling`: under `/api`, turns errors into JSON ProblemDetails without exception details.
 4. `UseLandingPageLanguage`: rewrites `/` to `/index.nl.html` for a browser that prefers Dutch.
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
-6. `UseRouting`, then the endpoints: `MapStaticAssets` (the files), `MapHealthEndpoint` and `MapClientFallback`.
+6. `UseRouting`, then the endpoints: `MapStaticAssets` (the files), `MapHealthEndpoint`, `MapClientErrorEndpoint` and `MapClientFallback`.
 
 ## Settings
 
@@ -80,6 +83,8 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | `ConnectionStrings:RSipe` | Required. Development: `Data Source=rsipe.dev.db`. Server: set by the systemd unit | The SQLite file. Without it the app stops at start, with a message that names the setting |
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
 | `ASPNETCORE_URLS` | Server: `http://127.0.0.1:5082` | Where the app listens |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:5090/api/default`, set by the systemd unit. Unset elsewhere | Turns on the export to OpenObserve. Not an absolute URL: the app stops at start, with a message that names the setting |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Server: in `/etc/rsipe-com/app.env` | OpenObserve's ingestion token. See [Logging](features/logging.md#settings-on-the-server) |
 
 The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits on requests are in [Security headers](features/security-headers.md#other-protections-in-the-app).
 
@@ -96,7 +101,7 @@ The version is `VersionPrefix` from that file plus the commit sha, which the .NE
 ## Files
 
 - `RSipe.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`
-- `src/RSipe.App/Program.cs`
+- `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/ServiceCollectionExtensions.cs`, `src/RSipe.DAL/Migrations/`
 - `src/RSipe.Lib/Versioning/AppVersion.cs`
