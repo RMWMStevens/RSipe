@@ -16,7 +16,9 @@
         </div>
         <div class="field field-grow">
             <label class="field-label" for="unit">@Text["UnitField"]</label>
-            <select id="unit" class="input" @bind="Line.Unit">
+            @* No @bind on an enum: its converter pulls System.ComponentModel.TypeConverter into the download. *@
+            <select id="unit" class="input" value="@Line.Unit.ToString()"
+                    @onchange="change => Line.Unit = Enum.TryParse<Unit>(change.Value?.ToString(), out var unit) ? unit : Line.Unit">
                 @foreach (var unit in Units)
                 {
                     <option value="@unit">@RecipeText.UnitChoice(Text, unit)</option>

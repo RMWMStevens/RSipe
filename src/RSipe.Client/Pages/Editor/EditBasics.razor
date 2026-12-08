@@ -37,7 +37,9 @@ else
         <div class="field-row">
             <input id="yield" class="input input-number" inputmode="numeric" aria-label="@Text["YieldAmount"]" @bind="Draft.YieldText"
                    aria-invalid="@Invalid("yieldAmount")" aria-describedby="@Described("yieldAmount")" />
-            <select class="input" aria-label="@Text["YieldUnitField"]" @bind="Draft.YieldUnit">
+            @* No @bind on an enum: its converter pulls System.ComponentModel.TypeConverter into the download. *@
+            <select class="input" aria-label="@Text["YieldUnitField"]" value="@Draft.YieldUnit.ToString()"
+                    @onchange="change => Draft.YieldUnit = Enum.TryParse<YieldUnit>(change.Value?.ToString(), out var unit) ? unit : Draft.YieldUnit">
                 @foreach (var unit in Enum.GetValues<YieldUnit>())
                 {
                     <option value="@unit">@RecipeText.YieldUnitName(Text, unit, 2)</option>
