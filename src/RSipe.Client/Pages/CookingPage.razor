@@ -44,7 +44,7 @@ else
                 <div class="cook-nav">
                     <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
                         <span class="cook-dir">@Text["Next"]</span>
-                        <span>@Text["CookingStepName", 1]</span>
+                        <span>@Text["StepLabel", 1]</span>
                     </button>
                 </div>
                 break;
@@ -52,9 +52,9 @@ else
             case CookingScreenKind.Step:
                 <progress class="cook-progress" max="@steps.Count" value="@step" aria-label="@Text["CookingProgress"]"></progress>
                 <h1 class="cook-step-title" tabindex="-1" @ref="_heading">
-                    @if (steps.GroupOf(step) != CookingGroup.None)
+                    @if (steps.Grouped)
                     {
-                        <span class="cook-kicker">@Text[steps.GroupOf(step) == CookingGroup.Prep ? "Prep" : "Cook"]</span>
+                        <span class="cook-kicker">@Text[steps[step].IsPrep ? "Prep" : "Cook"]</span>
                     }
                     @Text["CookingStepOf", step, steps.Count]
                 </h1>
@@ -72,11 +72,11 @@ else
                 <div class="cook-nav">
                     <button type="button" class="button button-outline" @onclick="() => Go(_screen.Previous())">
                         <span class="cook-dir">@Text["Back"]</span>
-                        <span>@(step == 1 ? Text["IngredientsTitle"] : Text["CookingStepName", step - 1])</span>
+                        <span>@(step == 1 ? Text["IngredientsTitle"] : Text["StepLabel", step - 1])</span>
                     </button>
                     <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
                         <span class="cook-dir">@Text["Next"]</span>
-                        <span>@(step == steps.Count ? Text["CookingAllSteps"] : Text["CookingStepName", step + 1])</span>
+                        <span>@(step == steps.Count ? Text["CookingAllSteps"] : Text["StepLabel", step + 1])</span>
                     </button>
                 </div>
                 break;
@@ -102,6 +102,7 @@ else
     private ElementReference _heading;
     private bool _focusHeading;
     private bool _disposed;
+    private int _loadedId;
 
     [Parameter]
     public int Id { get; set; }
@@ -113,13 +114,14 @@ else
         _disposed = true;
         Cooking.StepRequested -= OnStepRequested;
         Cooking.Close();
-        _ = Timers.CookingScreenAsync(false);
+        _ = Timers.CookingOpenAsync(false);
     }
 
-    // The router keeps this page when only the recipe changes, for example for a typed address: load that recipe.
+    // The router keeps this page when only the recipe changes, for example for a typed address: load that
+    // recipe, also when the first load is still running or failed.
     protected override async Task OnParametersSetAsync()
     {
-        if (_recipe is { } shown && shown.Id != Id)
+        if (_loadedId != 0 && _loadedId != Id)
         {
             _recipe = null;
             _steps = null;
@@ -150,6 +152,7 @@ else
     {
         _outcome = null;
         var id = Id;
+        _loadedId = id;
         var result = await Recipes.GetAsync(id);
         // The page closed, or another recipe was asked for while this one loaded: that one wins.
         if (_disposed || id != Id)
@@ -188,7 +191,7 @@ else
         StateHasChanged();
 
         // Also when the app starts here and no tap came before: the script loads, and the lock is asked for.
-        await Timers.CookingScreenAsync(true);
+        await Timers.CookingOpenAsync(true);
     }
 
     private void Go(CookingScreen screen)

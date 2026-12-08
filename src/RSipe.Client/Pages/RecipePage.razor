@@ -208,7 +208,7 @@ else
     {
         var recipe = _recipe!;
         Cooking.Begin(recipe.Id, recipe.Version, _servings);
-        var screen = Timers.CookingScreenAsync(true);
+        var screen = Timers.CookingOpenAsync(true);
         // Replaces this address, so Close (which replaces too) leaves one entry for the recipe, not two.
         Navigation.NavigateTo($"recipes/{recipe.Id}/cook", replace: true);
         await screen;

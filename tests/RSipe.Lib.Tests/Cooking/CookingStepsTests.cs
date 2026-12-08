@@ -24,14 +24,6 @@ public sealed class CookingStepsTests
     }
 
     [Fact]
-    public void GroupOf_PrepFirst_SplitsAtThePrepCount()
-    {
-        var steps = CookingSteps.Of(StepLayout.PrepFirst, Mixed);
-
-        Assert.Equal([CookingGroup.Prep, CookingGroup.Prep, CookingGroup.Cook, CookingGroup.Cook], Enumerable.Range(1, 4).Select(steps.GroupOf));
-    }
-
-    [Fact]
     public void Of_OtherLayout_KeepsTheAuthorsOrderAndHasNoGroups()
     {
         var steps = CookingSteps.Of(StepLayout.OneList, Mixed);
@@ -39,7 +31,6 @@ public sealed class CookingStepsTests
         Assert.Equal(["cook a", "prep a", "cook b", "prep b"], steps.Steps.Select(step => step.Text));
         Assert.False(steps.Grouped);
         Assert.Equal(0, steps.PrepCount);
-        Assert.Equal(CookingGroup.None, steps.GroupOf(2));
     }
 
     [Fact]
@@ -48,6 +39,6 @@ public sealed class CookingStepsTests
         var steps = CookingSteps.Of(StepLayout.PrepFirst, [Step("a", false), Step("b", false)]);
 
         Assert.Equal(0, steps.PrepCount);
-        Assert.Equal(CookingGroup.Cook, steps.GroupOf(1));
+        Assert.True(steps.Grouped);
     }
 }

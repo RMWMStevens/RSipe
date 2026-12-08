@@ -94,7 +94,7 @@ The text starts with a version so a later version can add fields, such as ticked
 
 Cooking mode follows [Fast start](../fast-start.md):
 
-1. Nothing of cooking mode runs before the first render. The page loads its recipe, reads its kept place and loads the timer script after its first render, behind `Task.Yield()`, as `RecipePage` does. The app can start on `recipes/{id}/cook`, for a tab the browser restored.
+1. Before the first render, only the timers bar resolves `CookingStore` (an empty constructor) and subscribes to its `Changed` event; nothing is read from storage. The cooking page loads its recipe, reads its kept place and loads the timer script after its first render, behind `Task.Yield()`, as `RecipePage` does. The app can start on `recipes/{id}/cook`, for a tab the browser restored.
 2. The kept places are read the first time a place is asked for, plain text with no JSON.
 3. The timer script also loads on a recipe page with a step, so the tap on Start cooking needs no wait, and on the cooking page itself.
 

@@ -32,7 +32,7 @@
         {
             var step = index;
             var current = step == Current;
-            var state = TimerText(step, now);
+            var state = TimerState(step, now);
             <li @key="step">
                 <button type="button" class="@(current ? "cook-row cook-current" : "cook-row")" aria-current="@(current ? "step" : null)"
                         @onclick="() => OnGo.InvokeAsync(CookingScreen.ForStep(step))">
@@ -93,12 +93,7 @@
         return (end < 0 ? text : text[..end]).Trim();
     }
 
-    // The time left of the step's timer, "Paused" with it, or "Done"; null for a step without a timer.
-    private string? TimerText(int step, DateTimeOffset now) => Timers.Find(new TimerKey(Recipe.Id, step)) switch
-    {
-        null => null,
-        { State: TimerState.Done } timer => RecipeText.TimerDone(Text, timer.EndedAgo(now)),
-        { State: TimerState.Paused } timer => $"{TimerFormat.Countdown(timer.LeftAt(now))} · {Text["TimerPaused"]}",
-        var timer => TimerFormat.Countdown(timer.LeftAt(now)),
-    };
+    // The step's timer state, or null for a step without a timer.
+    private string? TimerState(int step, DateTimeOffset now) =>
+        Timers.Find(new TimerKey(Recipe.Id, step)) is { } timer ? RecipeText.TimerRowState(Text, timer, now) : null;
 }

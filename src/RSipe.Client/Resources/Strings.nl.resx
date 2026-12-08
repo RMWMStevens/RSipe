@@ -426,9 +426,6 @@
   <data name="CookingAllSteps" xml:space="preserve">
     <value>Alle stappen</value>
   </data>
-  <data name="CookingStepName" xml:space="preserve">
-    <value>Stap {0}</value>
-  </data>
   <data name="CookingStepOf" xml:space="preserve">
     <value>Stap {0} van {1}</value>
   </data>

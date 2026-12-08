@@ -2,15 +2,6 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Cooking;
 
-/// <summary>Which group a step is in on a recipe with prep steps listed first.</summary>
-public enum CookingGroup
-{
-    /// <summary>The recipe has no groups: its steps are one list.</summary>
-    None,
-    Prep,
-    Cook,
-}
-
 /// <summary>
 /// The steps of a recipe in the order the recipe page numbers them. For <see cref="StepLayout.PrepFirst"/>
 /// that is the prep steps first, then the cook steps, each in the author's order; otherwise the
@@ -37,9 +28,6 @@ public sealed class CookingSteps
 
     /// <summary>The step with this number, from 1 to <see cref="Count"/>.</summary>
     public RecipeStep this[int number] => Steps[number - 1];
-
-    public CookingGroup GroupOf(int number) =>
-        !Grouped ? CookingGroup.None : number <= PrepCount ? CookingGroup.Prep : CookingGroup.Cook;
 
     public static CookingSteps Of(StepLayout layout, IReadOnlyList<RecipeStep> steps)
     {

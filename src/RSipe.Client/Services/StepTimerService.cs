@@ -66,7 +66,7 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
     /// asks for the lock inside the tap. Closing does nothing when the script never loaded. The script gets
     /// the latest state, so a close during the load is not undone when the load ends.
     /// </summary>
-    public async Task CookingScreenAsync(bool open)
+    public async Task CookingOpenAsync(bool open)
     {
         _cookingOpen = open;
         if (open)
