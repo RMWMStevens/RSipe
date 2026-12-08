@@ -63,9 +63,9 @@ else
         <div class="stepper" role="group" aria-labelledby="servings-label">
             <span id="servings-label" class="stepper-label">@Text[$"Serves{recipe.YieldUnit}"]</span>
             <button type="button" class="round-button" aria-label="@Text["Fewer"]" disabled="@(_servings <= RecipeRules.YieldMin)" @onclick="() => SetServings(_servings - 1)">−</button>
-            <input @key="_servingsField" id="servings" class="stepper-input" type="number" inputmode="numeric" min="@RecipeRules.YieldMin" max="@RecipeRules.YieldMax"
+            <input id="servings" class="stepper-input" type="number" inputmode="numeric" min="@RecipeRules.YieldMin" max="@RecipeRules.YieldMax"
                    aria-label="@Text["ServingsAmount", RecipeText.YieldUnitName(Text, recipe.YieldUnit, 2)]"
-                   value="@_servings" @onchange="OnServingsTyped" />
+                   value="@(_servingsShown ?? _servings.ToString(System.Globalization.CultureInfo.InvariantCulture))" @onchange="OnServingsTyped" />
             <button type="button" class="round-button" aria-label="@Text["More"]" disabled="@(_servings >= RecipeRules.YieldMax)" @onclick="() => SetServings(_servings + 1)">+</button>
             <span>@RecipeText.YieldUnitName(Text, recipe.YieldUnit, _servings)</span>
         </div>
@@ -129,7 +129,7 @@ else
     private RecipeDetails? _recipe;
     private ApiOutcome? _outcome;
     private int _servings;
-    private int _servingsField;
+    private string? _servingsShown;
 
     [Parameter]
     public int Id { get; set; }
@@ -158,15 +158,21 @@ else
 
     private void SetServings(int servings) => _servings = Math.Clamp(servings, RecipeRules.YieldMin, RecipeRules.YieldMax);
 
-    private void OnServingsTyped(ChangeEventArgs change)
+    private async Task OnServingsTyped(ChangeEventArgs change)
     {
         var text = change.Value?.ToString();
         if (int.TryParse(text, out var typed))
             SetServings(typed);
+        if (text == _servings.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            return;
+
         // A number past the limits, or no number: the field must show what the amounts use. Blazor
-        // only writes a value that changed, so the field is drawn again.
-        if (text != _servings.ToString(System.Globalization.CultureInfo.InvariantCulture))
-            _servingsField++;
+        // only writes a value that changed since its last render, so it renders the typed text once
+        // first. The field stays the same element, so it keeps the focus.
+        _servingsShown = text;
+        StateHasChanged();
+        await Task.Yield();
+        _servingsShown = null;
     }
 
     private sealed record LineGroup(string? Section, List<RecipeIngredientLine> Lines);
