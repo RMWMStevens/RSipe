@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Recipes;
 
@@ -29,10 +30,10 @@ public static class RecipeListText
         {
             text.Append(RecordSeparator)
                 .Append(recipe.Id.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
-                .Append(Clean(recipe.Name)).Append(FieldSeparator)
+                .Append(TextNormalizer.ReplaceControls(recipe.Name)).Append(FieldSeparator)
                 .Append(((int)recipe.Types).ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
                 .Append(recipe.ReadyInMinutes?.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
-                .Append(Clean(recipe.AuthorName)).Append(FieldSeparator)
+                .Append(TextNormalizer.ReplaceControls(recipe.AuthorName)).Append(FieldSeparator)
                 .Append(recipe.IsDraft ? '1' : '0').Append(FieldSeparator)
                 .Append(recipe.IsMine ? '1' : '0');
         }
@@ -90,11 +91,4 @@ public static class RecipeListText
         value = number;
         return true;
     }
-
-    private static string Clean(string? text) =>
-        text is null ? "" : string.Create(text.Length, text, (span, source) =>
-        {
-            for (var index = 0; index < source.Length; index++)
-                span[index] = char.IsControl(source[index]) ? ' ' : source[index];
-        });
 }

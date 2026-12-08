@@ -48,7 +48,7 @@ public sealed class TimerSetTests
 
         Assert.False(timers.Start(Rice, "Chicken satay", 5, Noon.AddMinutes(1)));
 
-        Assert.Equal(TimeSpan.FromMinutes(12), Assert.Single(timers.Timers).Length);
+        Assert.Equal(Noon.AddMinutes(12), Assert.Single(timers.Timers).EndsAt);
     }
 
     [Fact]

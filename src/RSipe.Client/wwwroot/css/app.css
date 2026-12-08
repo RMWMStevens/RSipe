@@ -617,6 +617,11 @@ a.source-badge:hover {
     width: 100%;
 }
 
+/* A focused element scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). */
+html:has(.timer-bar) {
+    scroll-padding-bottom: calc(3 * 48px + 1px);
+}
+
 .timer-bar {
     position: sticky;
     bottom: 0;

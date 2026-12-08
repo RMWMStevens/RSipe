@@ -2,14 +2,6 @@ using System.Globalization;
 
 namespace RSipe.Lib.Timers;
 
-/// <summary>How long ago a timer ended, in the unit the screen shows.</summary>
-public enum AgoUnit
-{
-    JustNow,
-    Minutes,
-    Hours,
-}
-
 /// <summary>The time words of the timers, the same in Dutch and English.</summary>
 public static class TimerFormat
 {

@@ -4,37 +4,25 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The timer of one recipe step, in the step's card, after the text: the start button with the duration,
-   then, while a timer exists, the time left with Pause or Resume and Stop, or "Done" with Stop. The
-   first button is one element in every state, so the focus stays on it from Start to Pause.
+   then, while a timer exists, the time left with Pause or Resume and Stop, or "Done" with Stop.
+   Start, Pause and Resume are one button element, and so are the two Stop buttons: Blazor changes
+   an element in place only when it is the same one in the markup, and the keyboard focus stays on it.
+   After Stop the button is gone, so the focus goes to the start button (OnAfterRenderAsync).
    It draws again only when its own text changes, not each second for every step of the page. *@
 
 @{
     var now = StepTimerService.Now;
     var timer = Timers.Find(Key);
+    var done = timer is { State: TimerState.Done };
+    var running = timer is { State: TimerState.Running };
     _shown = Describe(timer, now);
 }
 
 <span class="step-timer">
-    @if (timer is null)
+    @if (!done)
     {
-        <button type="button" class="button button-outline timer-main" aria-label="@StartLabel" @onclick="StartAsync">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
-            @RecipeText.Minutes(Text, Minutes)
-        </button>
-    }
-    else if (timer.State == TimerState.Done)
-    {
-        <span class="timer-done">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" /></svg>
-            @DoneText(timer, now)
-        </span>
-        <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerStopStep", Step]" @onclick="() => Timers.StopAsync(Key)">@Text["TimerStop"]</button>
-    }
-    else
-    {
-        var running = timer.State == TimerState.Running;
-        <button type="button" class="round-button timer-main" aria-label="@Text[running ? "TimerPause" : "TimerResume", Step]"
-                @onclick="() => running ? Timers.PauseAsync(Key) : Timers.ResumeAsync(Key)">
+        <button @ref="_main" type="button" class="@(timer is null ? "button button-outline timer-main" : "round-button timer-main")"
+                aria-label="@(timer is null ? StartLabel : Text[running ? "TimerPause" : "TimerResume", Step])" @onclick="MainAsync">
             @if (running)
             {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
@@ -43,20 +31,46 @@
             {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
             }
+            @if (timer is null)
+            {
+                @RecipeText.Minutes(Text, Minutes)
+            }
         </button>
-        <span class="timer-time">@TimerFormat.Countdown(timer.LeftAt(now))</span>
-        @if (!running)
+    }
+    @if (timer is not null)
+    {
+        if (done)
         {
-            <span class="note">@Text["TimerPaused"]</span>
+            <span class="timer-done">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" /></svg>
+                @DoneText(timer, now)
+            </span>
         }
-        <button type="button" class="round-button" aria-label="@Text["TimerStopStep", Step]" @onclick="() => Timers.StopAsync(Key)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+        else
+        {
+            <span class="timer-time">@TimerFormat.Countdown(timer.LeftAt(now))</span>
+            @if (!running)
+            {
+                <span class="note">@Text["TimerPaused"]</span>
+            }
+        }
+        <button type="button" class="@(done ? "button button-outline timer-stop-text" : "round-button")" aria-label="@Text["TimerStopStep", Step]" @onclick="StopAsync">
+            @if (done)
+            {
+                @Text["TimerStop"]
+            }
+            else
+            {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+            }
         </button>
     }
 </span>
 
 @code {
     private string _shown = "";
+    private ElementReference _main;
+    private bool _focusMain;
 
     [Parameter, EditorRequired]
     public int RecipeId { get; set; }
@@ -81,7 +95,33 @@
 
     public void Dispose() => Timers.Changed -= OnChanged;
 
-    private Task StartAsync() => Timers.StartAsync(Key, RecipeName, Minutes);
+    // Start, Pause or Resume, by the state at the tap. Start goes straight on from the tap: the audio and
+    // the screen lock are asked for inside it.
+    private Task MainAsync() => Timers.Find(Key) switch
+    {
+        null => Timers.StartAsync(Key, RecipeName, Minutes),
+        { State: TimerState.Running } => Timers.PauseAsync(Key),
+        { State: TimerState.Paused } => Timers.ResumeAsync(Key),
+        _ => Task.CompletedTask,
+    };
+
+    private Task StopAsync()
+    {
+        _focusMain = true;
+        return Timers.StopAsync(Key);
+    }
+
+    // The Stop button that had the focus is gone: the focus goes to the start button, so a keyboard or
+    // screen reader user does not lose their place.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusMain)
+            return;
+
+        _focusMain = false;
+        if (Timers.Find(Key) is null)
+            await _main.FocusAsync();
+    }
 
     // Draws again only when what this step shows changed: for a step without a timer, never.
     private void OnChanged()
@@ -98,5 +138,5 @@
         _ => $"{(timer.State == TimerState.Running ? 'R' : 'P')}{TimerFormat.Countdown(timer.LeftAt(now))}",
     };
 
-    private string DoneText(StepTimer timer, DateTimeOffset now) => TimerWords.Done(Text, timer.EndedAgo(now));
+    private string DoneText(StepTimer timer, DateTimeOffset now) => RecipeText.TimerDone(Text, timer.EndedAgo(now));
 }

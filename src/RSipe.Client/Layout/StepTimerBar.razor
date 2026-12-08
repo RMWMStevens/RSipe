@@ -63,12 +63,20 @@
 
     private string RowState(StepTimer timer, DateTimeOffset now) => timer.State switch
     {
-        TimerState.Done => TimerWords.Done(Text, timer.EndedAgo(now)),
+        TimerState.Done => RecipeText.TimerDone(Text, timer.EndedAgo(now)),
         TimerState.Paused => $"{TimerFormat.Countdown(timer.LeftAt(now))} · {Text["TimerPaused"]}",
         _ => TimerFormat.Countdown(timer.LeftAt(now)),
     };
 
-    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnChanged()
+    {
+        // With no done timer left the text is stale: clear it, so the next alert, even for the same
+        // step, is a change that a screen reader announces.
+        if (!Timers.Timers.Any(timer => timer.State == TimerState.Done))
+            _announcement = "";
+
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     private void OnAlerted(IReadOnlyList<StepTimer> alerts)
     {

@@ -13,7 +13,7 @@ namespace RSipe.Client.Services;
 /// <see cref="StartupAsync"/> after it, and that loads the script only when a timer exists. A timer's
 /// time left is always worked out from its end time and the clock. The tick only decides when to look.
 /// </remarks>
-public sealed class StepTimerService(BrowserStorage storage)
+public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerService> logger)
 {
     private const string StorageKey = "rsipe.timers";
 
@@ -173,6 +173,11 @@ public sealed class StepTimerService(BrowserStorage storage)
                 await RefreshAsync(changed: false);
             }
         }
+        catch (Exception exception)
+        {
+            // The loop starts again with the next change. Without this the task's error would go unseen.
+            logger.LogError(exception, "Step timer tick stopped");
+        }
         finally
         {
             _looping = false;
@@ -218,14 +223,24 @@ public sealed class StepTimerService(BrowserStorage storage)
         {
             // Offline before the first load, or blocked: the timers still count, without sound or screen lock.
             _scriptFailed = true;
-            Report($"RSipe timers run without sound: the script did not load. {exception.Message}");
+            logger.LogWarning(exception, "Step timer script did not load, so timers run without sound");
         }
     }
 
     // The app is in the foreground again: look at the clock at once, as the ticks may have stood still.
-    private void OnVisible() => _ = RefreshAsync(changed: false);
+    private async void OnVisible()
+    {
+        try
+        {
+            await RefreshAsync(changed: false);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Step timer refresh after the app became visible failed");
+        }
+    }
 
-    private static void Call(Action call)
+    private void Call(Action call)
     {
         try
         {
@@ -233,11 +248,9 @@ public sealed class StepTimerService(BrowserStorage storage)
         }
         catch (Exception exception)
         {
-            Report($"RSipe timer script call failed. {exception.Message}");
+            logger.LogWarning(exception, "Step timer script call failed");
         }
     }
-
-    private static void Report(string message) => Console.Error.WriteLine(message);
 
     private static string KeyText(TimerKey key) =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{key.RecipeId}:{key.Step}");

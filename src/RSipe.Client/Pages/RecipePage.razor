@@ -3,7 +3,6 @@
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject NavigationManager Navigation
-@implements IDisposable
 @inject IStringLocalizer<Strings> Text
 
 <div class="page-top">
@@ -111,18 +110,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" RecipeId="Id" RecipeName="@recipe.Name" />
+                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="Id" RecipeName="@recipe.Name" />
+                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="recipe.Steps" Start="1" RecipeId="Id" RecipeName="@recipe.Name" />
+                <StepList Steps="recipe.Steps" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
             }
         </section>
     }
@@ -138,10 +137,6 @@ else
 
     [Parameter]
     public int Id { get; set; }
-
-    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
-
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 
     // The router keeps this page when only the recipe changes, for example after a tap on the timers
     // bar for another recipe: load that recipe.
@@ -175,8 +170,13 @@ else
     private async Task LoadAsync()
     {
         _outcome = null;
-        _loadedId = Id;
-        var result = await Recipes.GetAsync(Id);
+        var id = Id;
+        _loadedId = id;
+        var result = await Recipes.GetAsync(id);
+        // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins.
+        if (id != Id)
+            return;
+
         _outcome = result.Outcome;
         _recipe = result.Value;
         // The stepper starts at the recipe's own yield each time the page opens.
@@ -187,14 +187,6 @@ else
         // A step with a timer: load the timer script now, so the tap on Start needs no wait.
         if (_recipe is not null && _recipe.Steps.Any(step => step.DurationMinutes >= 1))
             await Timers.PrepareAsync();
-    }
-
-    // A tap on a row of the timers bar for this recipe only changes the fragment: scroll to the step.
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
-    {
-        _scrollToStep = StepIdInAddress();
-        if (_scrollToStep is not null)
-            _ = InvokeAsync(StateHasChanged);
     }
 
     // "step-4" for an address ending in #step-4, else null.

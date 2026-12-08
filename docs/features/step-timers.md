@@ -20,9 +20,9 @@ block-beta
 ```
 
 - **A step with a timer:** the start button takes the place of " · 12 min" and shows the duration. A step with no duration, or with 0 minutes, has no button.
-- **A running timer:** the time left (`m:ss`, `h:mm:ss` from an hour), a Pause button that becomes Resume, and Stop. The first button is one element in every state, so the keyboard focus stays on it from Start to Pause.
+- **A running timer:** the time left (`m:ss`, `h:mm:ss` from an hour), a Pause button that becomes Resume, and Stop. Start, Pause and Resume are one `<button>` that changes its look, label and action by state, so the keyboard focus stays on it from Start to Pause. After Stop the Stop button is gone, so the focus goes to the start button.
 - **A done timer:** a bell icon and "Done", with Stop. After a restart, or when the app was hidden, "Done, 5 min ago".
-- **The timers bar:** fixed at the bottom of the window on every app page while a timer runs, is paused or is done. One row per timer: the recipe's name, the step number and the time left or "Done". A tap on a row opens that recipe at that step. Stop is on each row, so a ringing timer can be stopped from any page. Above three rows the bar scrolls inside itself.
+- **The timers bar:** at the bottom of the window on every app page while a timer runs, is paused or is done. One row per timer: the recipe's name, the step number and the time left or "Done". A tap on a row opens that recipe at that step: for the open recipe the browser scrolls to the step, for another recipe the page loads it and scrolls. Stop is on each row, so a ringing timer can be stopped from any page. Above three rows the bar scrolls inside itself. A focused button or link scrolls clear of the bar (`scroll-padding-bottom` on `html`).
 - **One timer per step.** A step with a timer shows Pause and Stop, not Start.
 
 Pages without timers keep their normal layout. With a bar, `#app:has(.timer-bar)` makes the page a column as high as the window, and the bar is `position: sticky; bottom: 0`: it sits at the bottom of a short page, stays at the bottom of the window on a long one, and never covers content.
@@ -44,7 +44,7 @@ A timer is `Running` (it has an end time), `Paused` (it has the time left) or `D
 
 **The time left always comes from the end time and the clock,** never from counted ticks. After the app was hidden, the phone was locked, or the browser slowed the page's timers, the next look at the clock is right.
 
-`StepTimerService` ticks once a second while a timer runs, and once in 30 seconds when only done timers are left (to keep "Done, 5 min ago" right). The tick only decides when to look at the clock. `StepTimerControl` (one per step) and `StepTimerBar` draw again on each tick, but the recipe page does not, so typing in the servings field stays smooth. A control draws again only when its own text changes.
+`StepTimerService` ticks once a second while a timer runs, and once in 30 seconds when only done timers are left (to keep "Done, 5 min ago" right). The tick only decides when to look at the clock. `StepTimerBar` draws again on each tick, but the recipe page does not, so typing in the servings field stays smooth. `StepTimerControl` (one per step) draws again only when its own text changes.
 
 ## The app in the background
 
@@ -89,7 +89,9 @@ The wake lock needs no header change: `Permissions-Policy` does not name `screen
 
 ## Keeping timers across a restart
 
-The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, the length, whether the alert sounded, and the recipe's name. A damaged record is dropped and the others stay.
+The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, and the recipe's name. A damaged record is dropped and the others stay.
+
+The timers belong to one window. Each window of the app keeps its own list and writes the whole list, so with the app open in two windows at once (the installed app and a browser tab), a timer stopped in one comes back at the next write of the other, and rings there. Use one window while a timer runs.
 
 When the app opens again, a timer that ended while it was closed shows "Done, 5 min ago" and sounds once, because its alert was not marked as sounded. A timer that was already done, and had sounded, does not sound again.
 
@@ -114,9 +116,9 @@ Cooking mode (one step per screen, screen kept on for the whole session), a free
 
 ## Files
 
-- `src/RSipe.Lib/Timers/` (`StepTimer`, `TimerSet`, `TimerText`, `TimerFormat`)
+- `src/RSipe.Lib/Timers/` (`StepTimer`, `TimerState`, `TimerKey`, `TimerSet`, `TimerText`, `TimerFormat`, `AgoUnit`)
 - `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`
-- `src/RSipe.Client/Components/StepTimerControl.razor`, `src/RSipe.Client/Components/TimerWords.cs`, `src/RSipe.Client/Components/StepList.razor`
+- `src/RSipe.Client/Components/StepTimerControl.razor`, `src/RSipe.Client/Components/RecipeText.cs`, `src/RSipe.Client/Components/StepList.razor`
 - `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Step timers" block)
 - `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`

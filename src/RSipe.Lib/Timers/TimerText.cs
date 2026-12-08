@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Timers;
 
@@ -12,8 +13,7 @@ namespace RSipe.Lib.Timers;
 /// The text starts with a version, then one record per timer. Records are separated by the ASCII record
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, step number, state (R, P or D),
 /// the end time in milliseconds since 1 January 1970 UTC (running and done timers, else empty), the time
-/// left in milliseconds (paused timers, else empty), the length in seconds, alerted (1 or 0) and the
-/// recipe's name. Names never hold control characters: <see cref="Encode"/> turns any into a space.
+/// left in milliseconds (paused timers, else empty), alerted (1 or 0) and the recipe's name. Names never hold control characters: <see cref="Encode"/> turns any into a space.
 /// </remarks>
 public static class TimerText
 {
@@ -33,9 +33,8 @@ public static class TimerText
                 .Append(timer.State switch { TimerState.Running => 'R', TimerState.Paused => 'P', _ => 'D' }).Append(FieldSeparator)
                 .Append(running ? timer.EndsAt.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture) : "").Append(FieldSeparator)
                 .Append(running ? "" : ((long)timer.Left.TotalMilliseconds).ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
-                .Append(((long)timer.Length.TotalSeconds).ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
                 .Append(timer.Alerted ? '1' : '0').Append(FieldSeparator)
-                .Append(Clean(timer.RecipeName));
+                .Append(TextNormalizer.ReplaceControls(timer.RecipeName));
         }
 
         return text.ToString();
@@ -69,32 +68,30 @@ public static class TimerText
     {
         timer = null!;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length != 8
+        if (fields.Length != 7
             || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
             || !TryNumber(fields[1], out var step) || step < 1 || step > RecipeRules.StepsMax
-            || !TryNumber(fields[5], out var lengthSeconds) || lengthSeconds < 60 || lengthSeconds > RecipeRules.StepMinutesMax * 60L
-            || fields[6] is not ("0" or "1"))
+            || fields[5] is not ("0" or "1"))
         {
             return false;
         }
 
         var key = new TimerKey((int)recipeId, (int)step);
-        var name = fields[7].Length > RecipeRules.NameMax ? fields[7][..RecipeRules.NameMax] : fields[7];
-        var length = TimeSpan.FromSeconds(lengthSeconds);
-        var alerted = fields[6] == "1";
+        var name = fields[6].Length > RecipeRules.NameMax ? fields[6][..RecipeRules.NameMax] : fields[6];
+        var alerted = fields[5] == "1";
 
         switch (fields[2])
         {
             // A running timer is never alerted: the alert comes when it ends.
             case "R" when fields[4].Length == 0 && !alerted && TryTime(fields[3], out var endsAt):
-                timer = new StepTimer(key, name, length, TimerState.Running, endsAt, TimeSpan.Zero, false);
+                timer = new StepTimer(key, name, TimerState.Running, endsAt, TimeSpan.Zero, false);
                 return true;
             case "D" when fields[4].Length == 0 && TryTime(fields[3], out var endedAt):
-                timer = new StepTimer(key, name, length, TimerState.Done, endedAt, TimeSpan.Zero, alerted);
+                timer = new StepTimer(key, name, TimerState.Done, endedAt, TimeSpan.Zero, alerted);
                 return true;
             case "P" when fields[3].Length == 0 && !alerted && TryNumber(fields[4], out var leftMilliseconds)
-                && leftMilliseconds > 0 && leftMilliseconds <= lengthSeconds * 1000:
-                timer = new StepTimer(key, name, length, TimerState.Paused, DateTimeOffset.UnixEpoch, TimeSpan.FromMilliseconds(leftMilliseconds), false);
+                && leftMilliseconds > 0 && leftMilliseconds <= RecipeRules.StepMinutesMax * 60_000L:
+                timer = new StepTimer(key, name, TimerState.Paused, DateTimeOffset.UnixEpoch, TimeSpan.FromMilliseconds(leftMilliseconds), false);
                 return true;
             default:
                 return false;
@@ -113,11 +110,4 @@ public static class TimerText
         time = DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
         return true;
     }
-
-    private static string Clean(string? text) =>
-        text is null ? "" : string.Create(text.Length, text, (span, source) =>
-        {
-            for (var index = 0; index < source.Length; index++)
-                span[index] = char.IsControl(source[index]) ? ' ' : source[index];
-        });
 }

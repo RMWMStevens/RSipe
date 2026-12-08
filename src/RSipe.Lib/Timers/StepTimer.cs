@@ -1,23 +1,11 @@
 namespace RSipe.Lib.Timers;
 
-/// <summary>Where a timer is: counting down, paused, or at zero.</summary>
-public enum TimerState
-{
-    Running,
-    Paused,
-    Done,
-}
-
-/// <summary>The step a timer belongs to: a recipe and the step's number on the recipe page.</summary>
-public readonly record struct TimerKey(int RecipeId, int Step);
-
 /// <summary>
 /// A timer of one recipe step. The time left comes from <see cref="EndsAt"/> and the clock, never from
 /// counted ticks, so it stays right when the app was hidden or the browser slowed its timers.
 /// </summary>
 /// <param name="Key">The step the timer belongs to.</param>
 /// <param name="RecipeName">The recipe's name when the timer started, for the timers bar.</param>
-/// <param name="Length">The step's duration.</param>
 /// <param name="State">Running, paused or done.</param>
 /// <param name="EndsAt">When it ends (running) or ended (done). Not used while paused.</param>
 /// <param name="Left">The time left while paused. Not used otherwise.</param>
@@ -25,7 +13,6 @@ public readonly record struct TimerKey(int RecipeId, int Step);
 public sealed record StepTimer(
     TimerKey Key,
     string RecipeName,
-    TimeSpan Length,
     TimerState State,
     DateTimeOffset EndsAt,
     TimeSpan Left,
@@ -33,7 +20,7 @@ public sealed record StepTimer(
 {
     /// <summary>Returns a running timer that ends <paramref name="length"/> after <paramref name="now"/>.</summary>
     public static StepTimer Start(TimerKey key, string recipeName, TimeSpan length, DateTimeOffset now) =>
-        new(key, recipeName, length, TimerState.Running, now + length, TimeSpan.Zero, false);
+        new(key, recipeName, TimerState.Running, now + length, TimeSpan.Zero, false);
 
     /// <summary>Returns the time left at <paramref name="now"/>, never below zero.</summary>
     public TimeSpan LeftAt(DateTimeOffset now) => State switch

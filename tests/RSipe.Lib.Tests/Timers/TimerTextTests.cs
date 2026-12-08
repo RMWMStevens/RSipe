@@ -38,7 +38,7 @@ public sealed class TimerTextTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("garbage")]
-    [InlineData("v2\u001E1\u001F2\u001FR\u001F1\u001F\u001F600\u001F0\u001Fx")]
+    [InlineData("v2\u001E1\u001F2\u001FR\u001F1\u001F\u001F0\u001Fx")]
     public void Decode_MissingOrOfAnotherVersion_GivesNoTimers(string? text) =>
         Assert.Empty(TimerText.Decode(text));
 
@@ -54,25 +54,23 @@ public sealed class TimerTextTests
     }
 
     [Theory]
-    [InlineData("0", "3", "R", "1000", "", "720", "0")] // recipe id 0
-    [InlineData("7", "0", "R", "1000", "", "720", "0")] // step 0
-    [InlineData("7", "51", "R", "1000", "", "720", "0")] // more steps than a recipe may have
-    [InlineData("7", "3", "X", "1000", "", "720", "0")] // unknown state
-    [InlineData("7", "3", "R", "", "", "720", "0")] // running without an end time
-    [InlineData("7", "3", "R", "abc", "", "720", "0")] // end time is not a number
-    [InlineData("7", "3", "R", "-5", "", "720", "0")] // negative number
-    [InlineData("7", "3", "R", "1000", "", "30", "0")] // shorter than a minute
-    [InlineData("7", "3", "R", "1000", "", "86401", "0")] // longer than a day
-    [InlineData("7", "3", "R", "1000", "", "720", "2")] // alerted is not 0 or 1
-    [InlineData("7", "3", "R", "1000", "", "720", "1")] // a running timer is never alerted
-    [InlineData("7", "3", "P", "", "", "720", "0")] // paused without a time left
-    [InlineData("7", "3", "P", "", "900000", "720", "0")] // more left than its length
-    [InlineData("7", "3", "P", "", "0", "720", "0")] // nothing left
-    [InlineData("7", "3", "P", "1000", "5000", "720", "0")] // paused with an end time too
-    [InlineData("7", "3", "D", "1000", "5000", "720", "1")] // done with a time left
-    public void Decode_ImpossibleValues_DropTheRecord(string recipe, string step, string state, string endsAt, string left, string length, string alerted)
+    [InlineData("0", "3", "R", "1000", "", "0")] // recipe id 0
+    [InlineData("7", "0", "R", "1000", "", "0")] // step 0
+    [InlineData("7", "51", "R", "1000", "", "0")] // more steps than a recipe may have
+    [InlineData("7", "3", "X", "1000", "", "0")] // unknown state
+    [InlineData("7", "3", "R", "", "", "0")] // running without an end time
+    [InlineData("7", "3", "R", "abc", "", "0")] // end time is not a number
+    [InlineData("7", "3", "R", "-5", "", "0")] // negative number
+    [InlineData("7", "3", "R", "1000", "", "2")] // alerted is not 0 or 1
+    [InlineData("7", "3", "R", "1000", "", "1")] // a running timer is never alerted
+    [InlineData("7", "3", "P", "", "", "0")] // paused without a time left
+    [InlineData("7", "3", "P", "", "86400001", "0")] // more left than the longest step, a day
+    [InlineData("7", "3", "P", "", "0", "0")] // nothing left
+    [InlineData("7", "3", "P", "1000", "5000", "0")] // paused with an end time too
+    [InlineData("7", "3", "D", "1000", "5000", "1")] // done with a time left
+    public void Decode_ImpossibleValues_DropTheRecord(string recipe, string step, string state, string endsAt, string left, string alerted)
     {
-        var text = "v1" + Records + string.Join(Fields, recipe, step, state, endsAt, left, length, alerted, "Name");
+        var text = "v1" + Records + string.Join(Fields, recipe, step, state, endsAt, left, alerted, "Name");
 
         Assert.Empty(TimerText.Decode(text));
     }
@@ -80,7 +78,7 @@ public sealed class TimerTextTests
     [Fact]
     public void Decode_SecondTimerForTheSameStep_IsDropped()
     {
-        var record = string.Join(Fields, "7", "3", "R", "1000", "", "720", "0", "Name");
+        var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", "Name");
 
         var decoded = TimerText.Decode("v1" + Records + record + Records + record);
 
@@ -101,7 +99,7 @@ public sealed class TimerTextTests
     [Fact]
     public void Decode_VeryLongName_IsCutToTheNameLimit()
     {
-        var record = string.Join(Fields, "7", "3", "R", "1000", "", "720", "0", new string('x', 500));
+        var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", new string('x', 500));
 
         Assert.Equal(120, Assert.Single(TimerText.Decode("v1" + Records + record)).RecipeName.Length);
     }

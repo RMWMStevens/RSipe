@@ -9,8 +9,8 @@ All palette colours are CSS variables at the top of `css/app.css`: the dark pale
 | Variable | Dark | Light | Used for | Contrast, dark / light |
 |---|---|---|---|---|
 | `--bg` | `#161616` | `#efefef` | the page background, and the hole in the pan's handle | |
-| `--panel` | `#232323` | `#f8f8f8` | the top bar, recipe cards, tiles, steps, fields and the theme menu | |
-| `--border` | `#333333` | `#d6d6d6` | the line under the top bar, the lines between ingredients, a recipe card under the mouse, the suggestion list | |
+| `--panel` | `#232323` | `#f8f8f8` | the top bar, recipe cards, tiles, steps, fields, the theme menu and the timers bar | |
+| `--border` | `#333333` | `#d6d6d6` | the line under the top bar, the line above the timers bar, the lines between ingredients, a recipe card under the mouse, the suggestion list | |
 | `--text` | `#ececec` | `#161616` | text, and the theme button's icon | 15.3 / 15.7 on `--bg`, 13.3 / 17.0 on `--panel` |
 | `--muted` | `#a3a3a3` | `#5c5c5c` | "(from cache)", "Preparing…", notes, a card's details, field hints, placeholders, the menu's title and "Now light" | 7.2 / 5.8 on `--bg`, 6.2 / 6.3 on `--panel`, 5.7 / 5.4 on `--selected` |
 | `--accent` | `#5b9dff` | `#1b5cc8` | "RSipe" in the top bar, links, buttons, step numbers, the update banner, the edge of the open ingredient form, the bar on the active suggestion, the checked radio button | 6.6 / 5.4 on `--bg`, 5.8 / 5.8 on `--panel` |
