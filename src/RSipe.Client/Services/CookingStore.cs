@@ -16,6 +16,12 @@ public sealed class CookingStore(BrowserStorage storage)
 {
     private const string StorageKey = "rsipe.cooking";
 
+    /// <summary>
+    /// The history entry state of the cooking address that "Start cooking" opens. Cooking mode then
+    /// closes by going back to the recipe page, which is the entry before it.
+    /// </summary>
+    public const string FromRecipePage = "cooking-from-recipe";
+
     private CookingPlaces? _places;
 
     /// <summary>The recipe whose cooking mode is open, or <see langword="null"/>.</summary>

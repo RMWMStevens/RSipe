@@ -671,6 +671,8 @@ html:has(.timer-bar) {
     gap: 1rem;
     min-height: 70vh;
     min-height: 70dvh;
+    /* A sideways swipe changes the screen (CookingPage.razor), so the browser keeps only the vertical scroll and the pinch zoom. */
+    touch-action: pan-y pinch-zoom;
 }
 
 .cook-top {

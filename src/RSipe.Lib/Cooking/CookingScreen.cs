@@ -38,6 +38,18 @@ public readonly record struct CookingScreen(CookingScreenKind Kind, int Step = 0
         _ => Overview(stepCount),
     };
 
+    /// <summary>
+    /// The screen a swipe goes to: the same as the Next and Back buttons of a step. The ingredients have
+    /// no screen before them, and the overview is not in the row of steps, so a swipe there stays.
+    /// </summary>
+    public CookingScreen Swipe(CookingMove move, int stepCount) => (Kind, move) switch
+    {
+        (CookingScreenKind.Overview, _) => this,
+        (_, CookingMove.Next) => Next(stepCount),
+        (CookingScreenKind.Step, CookingMove.Previous) => Previous(),
+        _ => this,
+    };
+
     /// <summary>The screen before a step: step 1 goes back to the ingredients.</summary>
     public CookingScreen Previous() => Kind == CookingScreenKind.Step && Step > 1 ? ForStep(Step - 1) : Ingredients;
 

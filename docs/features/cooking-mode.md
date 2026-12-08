@@ -9,10 +9,10 @@ Cooking mode lives in the app on the device. It reads the recipe through the exi
 ```mermaid
 stateDiagram-v2
     [*] --> Ingredients: Start cooking
-    Ingredients --> Step: Next
-    Step --> Step: Back, Next
-    Step --> Ingredients: Back on step 1
-    Step --> Overview: Next on the last step
+    Ingredients --> Step: Next, swipe left
+    Step --> Step: Back or Next, swipe right or left
+    Step --> Ingredients: Back on step 1, swipe right
+    Step --> Overview: Next on the last step, swipe left
     Ingredients --> Overview: All steps
     Step --> Overview: All steps
     Overview --> Ingredients: the ingredients row
@@ -37,10 +37,11 @@ block-beta
 - **Start cooking:** a wide button on the recipe page, under the tiles, for a recipe with at least one step. The recipe page's servings carry over: cooking mode shows the amounts for them. To cook for another number of people, go back, change the servings and tap Start cooking again.
 - **Ingredients:** the lines as on the recipe page (same order, same section headings), scaled to the servings, with "Scaled from" when they differ. Each line is a checkbox of at least 48 px. A ticked line is struck through and muted, so its state shows by the box and the line, not by colour alone.
 - **A step:** "Prep" or "Cook" (for a prep-first recipe) and "Step 4 of 7" above the text, a progress bar, and the text at 1.625 rem (26 px at 100%), with its line breaks. The numbers are those of the recipe page, where the prep steps come first. A step of 1 minute or more shows its [step timer](step-timers.md), larger. Back and Next are buttons of 56 px that name the step they go to. Back on step 1 goes to the ingredients, and Next on the last step opens the overview.
+- **Swipe:** a swipe to the left on the ingredients or a step does the same as Next, and a swipe to the right on a step does the same as Back (nothing on the ingredients, which have no screen before them). The overview is not in the row of steps, so a swipe there does nothing. The buttons stay: they are the way without a gesture. A swipe is a mostly sideways move of at least 60 px (`CookingSwipe`): the sideways part must be at least twice the vertical part, so scrolling a long step never turns the page, and a tap does nothing. Only one finger counts, so a pinch zoom is not a swipe, and `touch-action: pan-y pinch-zoom` on `.cook` leaves the browser only the vertical scroll and the zoom. The page listens with Blazor's `ontouchstart`, `ontouchend` and `ontouchcancel`. A swipe changes the screen and the kept place like a button, adds no history entry, and moves the focus to the new heading. It works on `.cook`, which is at least 70% of the window high; the app header and the timers bar do not take it.
 - **All steps:** reached from a button on every screen and after the last step. It lists the ingredients with how many are ticked, then every step (under "Prep" and "Cook" when the recipe has them) with its number, its first line, and its timer's time left, "Paused" or "Done". The step the cook is on has a filled number, bold text and `aria-current="step"`. A tap on a row opens that screen. "Finish cooking" removes the kept place and returns to the recipe.
-- **Close (the X):** returns to the recipe page and keeps the place.
+- **Close (the X):** returns to the recipe page and keeps the place. It does the same as the phone's Back button (below).
 - **The timers bar** stays at the bottom. While cooking mode is open (`CookingStore.OpenRecipeId`), a tap on a bar row of the same recipe does not navigate: `CookingStore.ShowStep` tells the page, which shows that step's screen. So the tap adds no history entry. A row of another recipe opens its recipe page, as everywhere else.
-- **The phone's Back button** leaves cooking mode. A move between screens changes the page's state only and adds no history entry: with one entry per step, leaving a 20-step recipe would take 20 presses. "Start cooking" and Close both replace the address, so the recipe page is in the history once. Back from cooking mode goes to the page before the recipe page, and Close goes to the recipe page.
+- **The phone's Back button** leaves cooking mode and returns to the recipe page. A move between screens (a button, a swipe, a row of the overview) changes the page's state only and adds no history entry: with one entry per step, leaving a 20-step recipe would take 20 presses. "Start cooking" opens `recipes/{id}/cook` as a new history entry on top of the recipe page, with the history state `CookingStore.FromRecipePage`. So Back lands on the recipe page. Close then goes one step back too (`BrowserHistory.Back`, through `rsipe.history.back` in `js/app.js`), so the recipe page is in the history once and Back from it leaves for the page before it, not for cooking mode. When the page does not know it was opened from the recipe page (a tab the browser restored, or a typed address), Close replaces the address with the recipe page instead. The browser then still has the entry for the recipe page before the restored one, so Back works there too, and the recipe page is in the history twice after Close.
 - **Focus:** each screen change moves the keyboard focus to the screen's heading, so a screen reader reads the new step.
 
 ## The timers are the same timers
@@ -104,12 +105,12 @@ All text is in both resource files. Real buttons, links and checkboxes. Targets 
 
 ## Not here yet
 
-Ticks on steps (the kept text and the overview's number circles leave room for them), allergy and rule warnings (they come with the food rules and allergen icons), amounts inside the steps, swipe between screens, reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that was not loaded.
+Ticks on steps (the kept text and the overview's number circles leave room for them), allergy and rule warnings (they come with the food rules and allergen icons), amounts inside the steps, reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that was not loaded.
 
 ## Files
 
-- `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`
+- `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingSwipe`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`
 - `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`, `src/RSipe.Client/Components/CookingOverview.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
-- `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`
+- `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.history.back`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Cooking mode" block)
-- `tests/RSipe.Lib.Tests/Cooking/`, `tests/RSipe.Lib.Tests/Recipes/IngredientGroupTests.cs`, `tests/js/step-timers.test.mjs`
+- `tests/RSipe.Lib.Tests/Cooking/` (also `CookingSwipeTests`), `tests/RSipe.Lib.Tests/Recipes/IngredientGroupTests.cs`, `tests/js/step-timers.test.mjs`

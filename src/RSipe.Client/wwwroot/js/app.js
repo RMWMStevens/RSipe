@@ -205,6 +205,13 @@
             set: writeStorage,
         },
 
+        // One step back in the browser history, for Close in cooking mode (Services/BrowserHistory.cs).
+        history: {
+            back() {
+                window.history.back();
+            },
+        },
+
         // For the theme menu (Layout/ThemeMenu.razor, through Services/BrowserTheme.cs).
         theme: {
             // 'system' for Same as device, 'light' or 'dark'.

@@ -10,7 +10,8 @@
 
 @* Cooking mode: one screen at a time, in large text. The ingredients to tick off, then one screen per
    step with its timer, then "All steps". Docs: docs/features/cooking-mode.md. A move between screens
-   changes this page's state only: the address stays, so the phone's Back leaves cooking mode. *@
+   changes this page's state only: the address stays, so the phone's Back leaves cooking mode. A swipe to
+   the left or right does the same as Next and Back. *@
 
 @if (_recipe is null || _steps is null)
 {
@@ -24,7 +25,7 @@ else
     var recipe = _recipe;
     var steps = _steps;
     var step = _screen.Step;
-    <div class="cook">
+    <div class="cook" @ontouchstart="SwipeStart" @ontouchend="SwipeEnd" @ontouchcancel="SwipeCancel">
         <div class="cook-top">
             <button type="button" class="round-button" aria-label="@Text["CookingClose"]" @onclick="Close">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -101,6 +102,7 @@ else
     private readonly SortedSet<int> _ticked = [];
     private ElementReference _heading;
     private bool _focusHeading;
+    private (double X, double Y)? _swipeFrom;
     private bool _disposed;
     private int _loadedId;
 
@@ -214,8 +216,35 @@ else
             Cooking.Save(recipe.Id, recipe.Version, _servings, _screen, [.. _ticked]);
     }
 
-    // The X: keeps the place. Replaces this address, so the phone's Back does not come back here.
-    private void Close() => Navigation.NavigateTo($"recipes/{Id}", replace: true);
+    // The X: keeps the place. After "Start cooking" the recipe page is the entry before this one, so Close is
+    // the phone's Back: the recipe page stays in the history once. Else (a restored or typed address) the
+    // page before this one is not known to be the recipe page, so the address is replaced.
+    private void Close()
+    {
+        if (Navigation.HistoryEntryState == CookingStore.FromRecipePage)
+            BrowserHistory.Back();
+        else
+            Navigation.NavigateTo($"recipes/{Id}", replace: true);
+    }
+
+    // A swipe: where the finger went from the touch start. Only one finger counts, so a pinch is not a swipe.
+    private void SwipeStart(TouchEventArgs e) =>
+        _swipeFrom = e.Touches.Length == 1 && e.ChangedTouches.Length == 1 ? (e.ChangedTouches[0].ClientX, e.ChangedTouches[0].ClientY) : null;
+
+    private void SwipeCancel() => _swipeFrom = null;
+
+    private void SwipeEnd(TouchEventArgs e)
+    {
+        var from = _swipeFrom;
+        _swipeFrom = null;
+        if (from is not { } start || _steps is not { } steps || e.Touches.Length != 0 || e.ChangedTouches.Length != 1)
+            return;
+
+        var touch = e.ChangedTouches[0];
+        var next = _screen.Swipe(CookingSwipe.Of(touch.ClientX - start.X, touch.ClientY - start.Y), steps.Count);
+        if (next != _screen)
+            Go(next);
+    }
 
     // "Finish cooking": the recipe is done, so its place and ticks go.
     private void Finish()
