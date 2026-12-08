@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Runs Apache with deploy/rsipe-com-ssl.conf in a test website on port 8099, first with
-# no app on port 5082, then with a fake app, and checks the fallback page and the proxy headers.
+# no app on port 5082, then with a fake app, and checks the fallback page, the proxy headers, and
+# that a client other than Cloudflare or the machine itself gets 403.
 # Needs Linux with apache2, python3 and sudo, as on the GitHub runner. It changes the machine's
 # Apache setup and restarts Apache, so it runs only in GitHub Actions:
 #
@@ -54,6 +55,13 @@ status=""
 # request <path>: GET with Host rsipe.com. Sets $status; the headers and body land in $work.
 request() {
     status="$(curl -sS -o "${work}/body" -D "${work}/headers" -w '%{http_code}' -H 'Host: rsipe.com' "${BASE}$1")"
+    sed -i 's/\r$//' "${work}/headers"
+}
+
+# request_from <source address> <path>: as request, but from another address. Linux answers every
+# 127.x address on its loopback, and the directives let in only 127.0.0.1 of those.
+request_from() {
+    status="$(curl -sS -o "${work}/body" -D "${work}/headers" -w '%{http_code}' --interface "$1" -H 'Host: rsipe.com' "${BASE}$2")"
     sed -i 's/\r$//' "${work}/headers"
 }
 
@@ -144,6 +152,14 @@ check "with the app: Apache passes Host and X-Forwarded-Proto" body_equals "host
 request /api/v1/health
 check "with the app: the app's own 503 passes through" equals "$status" 503
 check "with the app: the app's own body passes through" body_equals '{"status":"unavailable"}'
+
+# 3. With the app up, a client that is not Cloudflare or the machine itself gets 403 on every path,
+#    with a plain text that names no server.
+for path in / /app/ /api/v1/health /echo /rsipe-fallback.html /.well-known/acme-challenge/rsipe-test; do
+    request_from 127.0.0.2 "$path"
+    check "from another address: ${path} gives 403" equals "$status" 403
+    check "from another address: ${path} gives a plain Forbidden" body_equals Forbidden
+done
 
 echo "${passed} passed, ${failed} failed"
 (( failed == 0 ))

@@ -99,16 +99,27 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 
 - The app runs as the systemd service `rsipe-com` on Ubuntu's ASP.NET Core 10 runtime, at `http://127.0.0.1:5082`. Its sandbox can write only to `~/app/data`.
 - The unit reads `/etc/rsipe-com/app.env` (root only) when it exists: the place for settings that never go in git. [Logging](logging.md#settings-on-the-server) uses it for OpenObserve's ingestion token (`OTEL_EXPORTER_OTLP_HEADERS`). The [login](login.md#settings) uses it for `Mail__Password` and the other `Mail__*` settings, `Login__AdminEmail` and `Login__AdminName`, once the login is switched on.
-- Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare. When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
+- Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare, and answers [only Cloudflare](#only-cloudflare). When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
 - OpenObserve runs next to it as the systemd service `openobserve` (`deploy/openobserve.service`), on `127.0.0.1:5090`, and keeps the app's telemetry. The deploy doesn't touch it; see [Logging](logging.md#openobserve-on-the-server).
 - The unit files in `deploy/` are installed by hand, once and after each change to them. A deploy changes only the release.
 - The DNS, Cloudflare and three redirects are set up outside this repo: rsepi.com (R9) and www.rsipe.com to rsipe.com, and app.rsipe.com to rsipe.com/app/. Each is a 301 that keeps the path and query.
 - Every night the home server fetches a checked copy of `rsipe.db` with its own key, which can only run `deploy/rsipe-com-backup-send.sh`; see [Backups](backups.md). The deploy doesn't touch it.
 
+## Only Cloudflare
+
+rsipe.com is proxied by Cloudflare, so a visitor never connects to the server itself. The SSL website lets in only Cloudflare's IP ranges and the machine's own `127.0.0.1` and `::1`: any other client gets 403 with the plain text "Forbidden". So nobody can skip Cloudflare by calling the server's IP. Apache checks the address of the connection (`CONN_REMOTE_ADDR`), not the visitor's, so the rule keeps working once [login](login.md#go-live-steps) step 4 has Apache take the visitor's address from `CF-Connecting-IP`.
+
+- All Cloudflare customers share these ranges. The rule stops a call straight at the server, not a request sent through another Cloudflare account ([Cloudflare](https://developers.cloudflare.com/fundamentals/security/protect-your-origin-server/)).
+- The http website only redirects to https and serves `/.well-known/acme-challenge/`, so certificate renewals don't change.
+- `deploy/tests/test-apache.sh` checks that a request from `127.0.0.2` gets 403 on every path, with the app up.
+- `.github/workflows/cloudflare-ips.yml` runs `deploy/tests/check-cloudflare-ips.sh` at 06:17 UTC on the 1st of each month, and by hand. It fails when the ranges in `deploy/rsipe-com-ssl.conf` differ from [Cloudflare's lists](https://www.cloudflare.com/ips/), and says which to add or remove. Cloudflare adds a range to its lists before it uses it.
+- After a change to `deploy/rsipe-com-ssl.conf`, a PR updates the file, and after the merge it is installed on the server by hand, as root, from a copy of `deploy/`: `install -o root -g root -m 0644 rsipe-com-ssl.conf /etc/apache2/rsipe-com-ssl.conf && apache2ctl configtest && systemctl reload apache2`. A deploy doesn't install it.
+
 ## Files
 
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh), [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/dependabot.yml`](../../.github/dependabot.yml)
 - [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs)
+- [`.github/workflows/cloudflare-ips.yml`](../../.github/workflows/cloudflare-ips.yml), [`deploy/tests/check-cloudflare-ips.sh`](../../deploy/tests/check-cloudflare-ips.sh)
 - [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com-db-copy.sh`](../../deploy/rsipe-com-db-copy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
 - [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
 - [`deploy/openobserve.service`](../../deploy/openobserve.service), [`deploy/openobserve/`](../../deploy/openobserve)

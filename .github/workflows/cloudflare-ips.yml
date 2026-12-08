@@ -1,0 +1,31 @@
+name: Cloudflare IPs
+
+# Checks once a month that deploy/rsipe-com-ssl.conf lets in every IP range Cloudflare publishes,
+# and no other (deploy/tests/check-cloudflare-ips.sh). Cloudflare adds a range to its lists before
+# it uses it, so a failed run here comes before visitors get 403. It also runs by hand:
+#
+#   gh workflow run cloudflare-ips.yml --ref <branch>
+on:
+  schedule:
+    # 06:17 UTC on the 1st of each month: 07:17 in Amsterdam in winter, 08:17 in summer. GitHub
+    # runs schedules in UTC.
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Has no access to any secret.
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare with Cloudflare's lists
+        run: bash deploy/tests/check-cloudflare-ips.sh
