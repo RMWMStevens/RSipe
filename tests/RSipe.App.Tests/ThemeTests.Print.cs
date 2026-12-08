@@ -32,6 +32,15 @@ public sealed partial class ThemeTests
         Assert.True(missing.Length == 0 && extra.Length == 0, $"Print palette lacks: {missing}. Only in the print palette: {extra}.");
     }
 
+    // Paper is white whatever the variable says, so the contrast pairs hold only if --bg is white.
+    [Fact]
+    public async Task PrintPalette_BackgroundIsPaperWhite()
+    {
+        var palette = PrintPalette(await GetAsync("/app/css/print.css"));
+
+        Assert.Equal("#ffffff", palette["bg"]);
+    }
+
     [Theory]
     [MemberData(nameof(PrintPairs))]
     public async Task PrintPair_HasEnoughContrastOnPaper(string foreground, string background, double minimum)
@@ -41,7 +50,6 @@ public sealed partial class ThemeTests
         var ratio = Contrast(Rgb(palette[foreground]), Rgb(palette[background]));
 
         Assert.True(ratio >= minimum, Invariant($"--{foreground} on --{background} in print: {ratio:0.00}:1, needs {minimum}:1"));
-        Assert.Equal("#ffffff", palette["bg"]);
     }
 
     // Loaded for print only, so it is not on the screen's render path.

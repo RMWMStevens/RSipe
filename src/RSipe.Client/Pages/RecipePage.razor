@@ -178,12 +178,17 @@ else
     private int _loadedId;
     private string? _scrollToStep;
     private bool _printFailed;
+    private bool _disposed;
 
     [Parameter]
     public int Id { get; set; }
 
     // The tab's title is the recipe's name while this page is open, so "Save as PDF" suggests it as the file name.
-    public void Dispose() => BrowserPrint.SetTitle(BrowserPrint.AppTitle);
+    public void Dispose()
+    {
+        _disposed = true;
+        BrowserPrint.SetTitle(BrowserPrint.AppTitle);
+    }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen
     // app that ignores printing, a message says so.
@@ -229,8 +234,9 @@ else
         var id = Id;
         _loadedId = id;
         var result = await Recipes.GetAsync(id);
-        // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins.
-        if (id != Id)
+        // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins. A page that
+        // was closed meanwhile must not set the title of the page that replaced it.
+        if (id != Id || _disposed)
             return;
 
         _outcome = result.Outcome;

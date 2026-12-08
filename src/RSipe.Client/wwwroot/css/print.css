@@ -210,26 +210,21 @@ a.source-badge:hover {
     line-height: 1.4;
 }
 
-/* Layout B: the ingredients are a float on the left. A float breaks across pages, and each step is its own
-   block that doesn't wrap around it, so a step below the column's end gets the full width on its own. */
+/* Layout B: each group of ingredient lines is a float on the left, stacked under the one before, and each step
+   is its own block that doesn't wrap around them, so a step below the column's end gets the full width on its own.
+   One float per group, not one for the whole list: Chrome moves a float that does not fit the rest of a page, but
+   would fit a page of its own, to the next page whole, which left the first page without its ingredients. A group
+   that moves leaves only the groups after it for the next page. */
 .print-ingredients {
-    float: left;
-    width: 32%;
-    margin: 0 1.5rem 0.75rem 0;
-}
-
-.recipe-section h2 {
-    margin: 0 0 0.375rem;
-    font-size: 1.25rem;
-}
-
-.ingredient-section {
-    margin: 0.625rem 0 0.125rem;
-    font-size: 1rem;
+    display: contents;
 }
 
 .ingredient-lines {
     display: block;
+    float: left;
+    clear: left;
+    width: 32%;
+    margin: 0 1.5rem 0 0;
     font-size: 1rem;
     line-height: 1.4;
 }
