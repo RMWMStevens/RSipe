@@ -15,6 +15,7 @@ In the browser, .NET runs code in an interpreter, except the methods that [parti
 5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser can show the first screen before the work runs. `MainLayout` (through `ApiStatus.StartChecksAsync`), `UpdateBanner` and `FocusAfterStart` do this.
 6. **Show cached data at the first render, and fresh data after.** The start screen does this with the recipe list: first the list kept on the device as plain text (`rsipe.recipes`), then the fresh one; see [Recipes](features/recipes.md#the-start-screen-and-fast-start). "About this version" does it with the API version, marked "(from cache)" until the fresh one comes.
 7. **Load rarely used parts later**, as [lazy-loaded assemblies](https://learn.microsoft.com/aspnet/core/blazor/webassembly-lazy-load-assemblies), so they are not part of the first download or of the start.
+8. **No `@bind` on an enum.** Its converter keeps `System.ComponentModel.TypeConverter` and five more assemblies in the first download, which the app loads at every start: two enum selects in the editor cost 63 KiB (local publish, 8 Dec 2026). Use `value` with `@onchange` and `Enum.TryParse`, as `IngredientForm` and `EditBasics` do.
 
 Two exceptions on `main`:
 
