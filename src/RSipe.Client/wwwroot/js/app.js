@@ -72,6 +72,11 @@
             return document.documentElement.lang;
         },
 
+        // Called by .NET once, at the first render: the tools that measure a start read it here.
+        markStart(milliseconds) {
+            document.documentElement.dataset.startTime = String(Math.round(milliseconds));
+        },
+
         storage: {
             // Private mode or full: the app runs without its cache.
             get(key) {

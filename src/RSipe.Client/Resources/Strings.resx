@@ -12,7 +12,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="HomeTitle" xml:space="preserve">
+  <data name="AboutTitle" xml:space="preserve">
     <value>About this version</value>
   </data>
   <data name="AppVersion" xml:space="preserve">
@@ -53,5 +53,512 @@
   </data>
   <data name="RetryBanner" xml:space="preserve">
     <value>Can't reach RSipe, retrying…</value>
+  </data>
+  <data name="Recipes" xml:space="preserve">
+    <value>Recipes</value>
+  </data>
+  <data name="RecipesTitle" xml:space="preserve">
+    <value>Recipes</value>
+  </data>
+  <data name="NewRecipe" xml:space="preserve">
+    <value>New recipe</value>
+  </data>
+  <data name="SignInComing" xml:space="preserve">
+    <value>Sign-in is coming soon. Until then, recipes stay closed.</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="ListFailed" xml:space="preserve">
+    <value>Can't load the recipes right now.</value>
+  </data>
+  <data name="NoRecipesYet" xml:space="preserve">
+    <value>No recipes yet. Add the first one with "New recipe".</value>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="ListNote" xml:space="preserve">
+    <value>Newest first. Your drafts are listed too; nobody else sees them until you publish.</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="OnlyYouSeeIt" xml:space="preserve">
+    <value>only you see it</value>
+  </data>
+  <data name="TypeDinner" xml:space="preserve">
+    <value>Dinner</value>
+  </data>
+  <data name="TypeLunch" xml:space="preserve">
+    <value>Lunch</value>
+  </data>
+  <data name="TypeBreakfast" xml:space="preserve">
+    <value>Breakfast</value>
+  </data>
+  <data name="TypeDessert" xml:space="preserve">
+    <value>Dessert</value>
+  </data>
+  <data name="TypeBaking" xml:space="preserve">
+    <value>Baking</value>
+  </data>
+  <data name="TypeSide" xml:space="preserve">
+    <value>Side</value>
+  </data>
+  <data name="TypeSnack" xml:space="preserve">
+    <value>Snack</value>
+  </data>
+  <data name="TypeBasics" xml:space="preserve">
+    <value>Basics</value>
+  </data>
+  <data name="TypeDrink" xml:space="preserve">
+    <value>Drink</value>
+  </data>
+  <data name="FormerMember" xml:space="preserve">
+    <value>former member</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="YieldPeople" xml:space="preserve">
+    <value>people</value>
+  </data>
+  <data name="YieldPeopleOne" xml:space="preserve">
+    <value>person</value>
+  </data>
+  <data name="YieldPieces" xml:space="preserve">
+    <value>pieces</value>
+  </data>
+  <data name="YieldPiecesOne" xml:space="preserve">
+    <value>piece</value>
+  </data>
+  <data name="YieldTins" xml:space="preserve">
+    <value>tins</value>
+  </data>
+  <data name="YieldTinsOne" xml:space="preserve">
+    <value>tin</value>
+  </data>
+  <data name="UnitGram" xml:space="preserve">
+    <value>g</value>
+  </data>
+  <data name="UnitKilogram" xml:space="preserve">
+    <value>kg</value>
+  </data>
+  <data name="UnitMillilitre" xml:space="preserve">
+    <value>ml</value>
+  </data>
+  <data name="UnitLitre" xml:space="preserve">
+    <value>l</value>
+  </data>
+  <data name="UnitTablespoon" xml:space="preserve">
+    <value>tbsp</value>
+  </data>
+  <data name="UnitTeaspoon" xml:space="preserve">
+    <value>tsp</value>
+  </data>
+  <data name="UnitPinch" xml:space="preserve">
+    <value>pinch</value>
+  </data>
+  <data name="UnitPinches" xml:space="preserve">
+    <value>pinches</value>
+  </data>
+  <data name="UnitChoiceGram" xml:space="preserve">
+    <value>g (gram)</value>
+  </data>
+  <data name="UnitChoiceKilogram" xml:space="preserve">
+    <value>kg</value>
+  </data>
+  <data name="UnitChoiceMillilitre" xml:space="preserve">
+    <value>ml</value>
+  </data>
+  <data name="UnitChoiceLitre" xml:space="preserve">
+    <value>l (litre)</value>
+  </data>
+  <data name="UnitChoiceTablespoon" xml:space="preserve">
+    <value>tbsp (tablespoon)</value>
+  </data>
+  <data name="UnitChoiceTeaspoon" xml:space="preserve">
+    <value>tsp (teaspoon)</value>
+  </data>
+  <data name="UnitChoicePiece" xml:space="preserve">
+    <value>pieces</value>
+  </data>
+  <data name="UnitChoicePinch" xml:space="preserve">
+    <value>pinch</value>
+  </data>
+  <data name="UnitChoiceNone" xml:space="preserve">
+    <value>no unit</value>
+  </data>
+  <data name="RuleRequired" xml:space="preserve">
+    <value>Fill this in.</value>
+  </data>
+  <data name="RuleLinkRequired" xml:space="preserve">
+    <value>Add the link to the recipe.</value>
+  </data>
+  <data name="RuleIngredientRequired" xml:space="preserve">
+    <value>Pick or type an ingredient.</value>
+  </data>
+  <data name="RuleTooLong" xml:space="preserve">
+    <value>This is too long.</value>
+  </data>
+  <data name="RuleOneLine" xml:space="preserve">
+    <value>Keep this on one line.</value>
+  </data>
+  <data name="RuleLinkNotWeb" xml:space="preserve">
+    <value>Use a web link that starts with https://.</value>
+  </data>
+  <data name="RuleAmountNotANumber" xml:space="preserve">
+    <value>Type an amount, such as 1.5 or ½.</value>
+  </data>
+  <data name="RuleWholeNumber" xml:space="preserve">
+    <value>Type a whole number.</value>
+  </data>
+  <data name="RuleAmountRange" xml:space="preserve">
+    <value>Use an amount above 0, up to {0}.</value>
+  </data>
+  <data name="RuleRange" xml:space="preserve">
+    <value>Use a number from {0} to {1}.</value>
+  </data>
+  <data name="RuleMinutesRange" xml:space="preserve">
+    <value>Use 0 to {0} minutes.</value>
+  </data>
+  <data name="RuleTooManyIngredients" xml:space="preserve">
+    <value>A recipe has at most {0} ingredients.</value>
+  </data>
+  <data name="RuleTooManySteps" xml:space="preserve">
+    <value>A recipe has at most {0} steps.</value>
+  </data>
+  <data name="RuleNeedsType" xml:space="preserve">
+    <value>Pick at least one type to publish.</value>
+  </data>
+  <data name="RuleNeedsIngredient" xml:space="preserve">
+    <value>Add at least one ingredient to publish.</value>
+  </data>
+  <data name="RuleNeedsStep" xml:space="preserve">
+    <value>Add at least one step to publish.</value>
+  </data>
+  <data name="RuleUnknownValue" xml:space="preserve">
+    <value>Pick one of the options.</value>
+  </data>
+  <data name="OpensInNewTab" xml:space="preserve">
+    <value>(opens in a new tab)</value>
+  </data>
+  <data name="AdaptedBy" xml:space="preserve">
+    <value>adapted by {0}</value>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>By {0}</value>
+  </data>
+  <data name="SourceOwn" xml:space="preserve">
+    <value>My own recipe</value>
+  </data>
+  <data name="SourceWebsite" xml:space="preserve">
+    <value>From a website</value>
+  </data>
+  <data name="SourceProduct" xml:space="preserve">
+    <value>From a product (a box or pack)</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="TypesLabel" xml:space="preserve">
+    <value>Types</value>
+  </data>
+  <data name="ReadyIn" xml:space="preserve">
+    <value>Ready in</value>
+  </data>
+  <data name="IngredientsTitle" xml:space="preserve">
+    <value>Ingredients</value>
+  </data>
+  <data name="ServesPeople" xml:space="preserve">
+    <value>Serves</value>
+  </data>
+  <data name="ServesPieces" xml:space="preserve">
+    <value>Makes</value>
+  </data>
+  <data name="ServesTins" xml:space="preserve">
+    <value>Makes</value>
+  </data>
+  <data name="Fewer" xml:space="preserve">
+    <value>Fewer</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="ServingsAmount" xml:space="preserve">
+    <value>Number of {0}</value>
+  </data>
+  <data name="ScaledFrom" xml:space="preserve">
+    <value>Scaled from {0}.</value>
+  </data>
+  <data name="BackTo" xml:space="preserve">
+    <value>Back to {0}</value>
+  </data>
+  <data name="StepsWrittenFor" xml:space="preserve">
+    <value>The steps are written for {0}.</value>
+  </data>
+  <data name="Prep" xml:space="preserve">
+    <value>Prep</value>
+  </data>
+  <data name="Cook" xml:space="preserve">
+    <value>Cook</value>
+  </data>
+  <data name="StepsTitle" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="RecipeNotFound" xml:space="preserve">
+    <value>This recipe does not exist, or it is someone else's draft.</value>
+  </data>
+  <data name="NotYours" xml:space="preserve">
+    <value>Only the author can change this recipe.</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>Can't load this recipe right now.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="PageBasics" xml:space="preserve">
+    <value>Page 1</value>
+  </data>
+  <data name="PageIngredients" xml:space="preserve">
+    <value>Page 2, ingredients</value>
+  </data>
+  <data name="PageSteps" xml:space="preserve">
+    <value>Page 3, steps</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Couldn't save. Check the connection and try again; what you typed is still here.</value>
+  </data>
+  <data name="StaleSave" xml:space="preserve">
+    <value>This recipe was changed on another device. What you typed is still here: copy what you need, then load the newest version.</value>
+  </data>
+  <data name="LoadNewest" xml:space="preserve">
+    <value>Load the newest version</value>
+  </data>
+  <data name="FixOtherPages" xml:space="preserve">
+    <value>Fix these first:</value>
+  </data>
+  <data name="TypesField" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="OneOrMore" xml:space="preserve">
+    <value>(one or more)</value>
+  </data>
+  <data name="MoreTypes" xml:space="preserve">
+    <value>More types</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="PageOf" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="NewRecipeTitle" xml:space="preserve">
+    <value>New recipe</value>
+  </data>
+  <data name="EditRecipeTitle" xml:space="preserve">
+    <value>Edit recipe</value>
+  </data>
+  <data name="NameField" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="DescriptionField" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>(optional)</value>
+  </data>
+  <data name="YieldField" xml:space="preserve">
+    <value>Makes</value>
+  </data>
+  <data name="YieldAmount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="YieldUnitField" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="SourceField" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="WebsiteName" xml:space="preserve">
+    <value>Website name</value>
+  </data>
+  <data name="WebsiteLink" xml:space="preserve">
+    <value>Link to the recipe</value>
+  </data>
+  <data name="ProductBrand" xml:space="preserve">
+    <value>Brand</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Product name</value>
+  </data>
+  <data name="ProductLink" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="NextIngredients" xml:space="preserve">
+    <value>Next: ingredients</value>
+  </data>
+  <data name="NextSavesDraft" xml:space="preserve">
+    <value>Next saves the recipe as a draft. Only you see a draft.</value>
+  </data>
+  <data name="DeleteRecipe" xml:space="preserve">
+    <value>Delete recipe</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Delete "{0}"? This can't be undone.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeepIt" xml:space="preserve">
+    <value>Keep it</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>Couldn't delete the recipe. Try again.</value>
+  </data>
+  <data name="AmountField" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="UnitField" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="IngredientField" xml:space="preserve">
+    <value>Ingredient</value>
+  </data>
+  <data name="NewIngredient" xml:space="preserve">
+    <value>+ New ingredient "{0}"</value>
+  </data>
+  <data name="NoteField" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="NoteExample" xml:space="preserve">
+    <value>such as: finely chopped</value>
+  </data>
+  <data name="DontScale" xml:space="preserve">
+    <value>Don't scale (a pinch, to taste)</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="SaveLine" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="MoveLineUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="MoveLineDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="RemoveLine" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="CatalogueFailed" xml:space="preserve">
+    <value>The ingredient list could not load. You can still type an ingredient: it is added as a new one.</value>
+  </data>
+  <data name="SectionTitle" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="SectionName" xml:space="preserve">
+    <value>Section name</value>
+  </data>
+  <data name="RemoveSection" xml:space="preserve">
+    <value>Remove section (keeps its ingredients)</value>
+  </data>
+  <data name="ChangeSection" xml:space="preserve">
+    <value>Change section {0}</value>
+  </data>
+  <data name="ChangeLine" xml:space="preserve">
+    <value>Change ingredient</value>
+  </data>
+  <data name="AddLineTo" xml:space="preserve">
+    <value>Add an ingredient to "{0}"</value>
+  </data>
+  <data name="AddLine" xml:space="preserve">
+    <value>Add an ingredient</value>
+  </data>
+  <data name="NewSection" xml:space="preserve">
+    <value>New section</value>
+  </data>
+  <data name="SectionExample" xml:space="preserve">
+    <value>such as: For the sauce</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Ingredient" xml:space="preserve">
+    <value>Ingredient</value>
+  </data>
+  <data name="Section" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="NextSteps" xml:space="preserve">
+    <value>Next: steps</value>
+  </data>
+  <data name="IngredientsFor" xml:space="preserve">
+    <value>For {0}. Tap a line to change, move or remove it.</value>
+  </data>
+  <data name="IngredientsHelp" xml:space="preserve">
+    <value>Tap a line to change, move or remove it.</value>
+  </data>
+  <data name="FinishLineFirst" xml:space="preserve">
+    <value>Add or cancel the open ingredient first.</value>
+  </data>
+  <data name="MoveStepUp" xml:space="preserve">
+    <value>Move step {0} up</value>
+  </data>
+  <data name="MoveStepDown" xml:space="preserve">
+    <value>Move step {0} down</value>
+  </data>
+  <data name="StepLabel" xml:space="preserve">
+    <value>Step {0}</value>
+  </data>
+  <data name="MinutesField" xml:space="preserve">
+    <value>Minutes</value>
+  </data>
+  <data name="RemoveStep" xml:space="preserve">
+    <value>Remove step {0}</value>
+  </data>
+  <data name="LayoutField" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="LayoutPrepFirst" xml:space="preserve">
+    <value>Prep first, then cook (two lists)</value>
+  </data>
+  <data name="LayoutOneList" xml:space="preserve">
+    <value>Prep while cooking (one list)</value>
+  </data>
+  <data name="PrepStep" xml:space="preserve">
+    <value>Prep step</value>
+  </data>
+  <data name="CookStep" xml:space="preserve">
+    <value>Cook step</value>
+  </data>
+  <data name="Step" xml:space="preserve">
+    <value>Step</value>
+  </data>
+  <data name="ReadyInField" xml:space="preserve">
+    <value>Ready in (minutes)</value>
+  </data>
+  <data name="StepsAddUpTo" xml:space="preserve">
+    <value>The steps add up to {0} minutes. Change it when steps overlap.</value>
+  </data>
+  <data name="ReadyInHelp" xml:space="preserve">
+    <value>How long the recipe takes in total.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="SaveAsDraft" xml:space="preserve">
+    <value>Save as draft</value>
+  </data>
+  <data name="PublishNote" xml:space="preserve">
+    <value>Publish shows the recipe to everyone in RSipe.</value>
   </data>
 </root>

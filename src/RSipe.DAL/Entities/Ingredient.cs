@@ -1,0 +1,39 @@
+using RSipe.Lib.Ingredients;
+
+namespace RSipe.DAL.Entities;
+
+/// <summary>
+/// An ingredient of the shared catalogue that recipe lines point to. It has a name in at least one
+/// language. Each label is empty while unknown.
+/// </summary>
+public sealed class Ingredient
+{
+    public int Id { get; set; }
+
+    public string? NameNl { get; set; }
+
+    public string? PluralNl { get; set; }
+
+    public string? NameEn { get; set; }
+
+    public string? PluralEn { get; set; }
+
+    /// <summary><see cref="NameNl"/> as <c>TextNormalizer</c> writes it; unique.</summary>
+    public string? NameNlNormalized { get; set; }
+
+    /// <summary><see cref="NameEn"/> as <c>TextNormalizer</c> writes it; unique.</summary>
+    public string? NameEnNormalized { get; set; }
+
+    public DietLevel? Diet { get; set; }
+
+    public Allergens? Allergens { get; set; }
+
+    public int? DaysFresh { get; set; }
+
+    public SupermarketSection? Section { get; set; }
+
+    public bool? IsStaple { get; set; }
+
+    /// <summary>True when a person checked the labels; the seed list counts as checked.</summary>
+    public bool LabelsVerified { get; set; }
+}

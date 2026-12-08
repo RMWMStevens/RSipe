@@ -1,0 +1,77 @@
+@inject IStringLocalizer<Strings> Text
+
+@* One step in the editor. The move control sits around the step's number: up above it, down
+   below it, so one tap moves the step. *@
+
+<li class="step-edit">
+    <div class="step-move">
+        <button type="button" class="move-button" aria-label="@Text["MoveStepUp", Number]" disabled="@(!CanMoveUp)" @onclick="OnMoveUp" @ref="_up">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+        </button>
+        <span class="step-number" aria-hidden="true">@Number</span>
+        <button type="button" class="move-button" aria-label="@Text["MoveStepDown", Number]" disabled="@(!CanMoveDown)" @onclick="OnMoveDown" @ref="_down">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+    </div>
+    <div class="step-fields">
+        <label class="field-label" for="step-@Step.Key">@Text["StepLabel", Number]</label>
+        <textarea id="step-@Step.Key" class="input" rows="2" maxlength="@RecipeRules.StepTextMax" @bind="Step.Text" @ref="_text"
+                  aria-invalid="@(TextError is null ? null : "true")" aria-describedby="@(TextError is null ? null : $"step-{Step.Key}-text-error")"></textarea>
+        <FieldError Id="@($"step-{Step.Key}-text-error")" Message="@TextError" />
+        <div class="field-row">
+            <label class="minutes-label" for="minutes-@Step.Key">@Text["MinutesField"]</label>
+            <input id="minutes-@Step.Key" class="input input-minutes" inputmode="numeric" autocomplete="off" @bind="Step.MinutesText" @bind:after="() => OnMinutesChanged.InvokeAsync()"
+                   aria-invalid="@(MinutesError is null ? null : "true")" aria-describedby="@(MinutesError is null ? null : $"step-{Step.Key}-minutes-error")" />
+            <span class="field-grow"></span>
+            <button type="button" class="round-button" aria-label="@Text["RemoveStep", Number]" @onclick="OnRemove">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>
+            </button>
+        </div>
+        <FieldError Id="@($"step-{Step.Key}-minutes-error")" Message="@MinutesError" />
+    </div>
+</li>
+
+@code {
+    private ElementReference _up;
+    private ElementReference _down;
+    private ElementReference _text;
+
+    [Parameter, EditorRequired]
+    public StepDraft Step { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public int Number { get; set; }
+
+    [Parameter]
+    public bool CanMoveUp { get; set; }
+
+    [Parameter]
+    public bool CanMoveDown { get; set; }
+
+    [Parameter]
+    public EventCallback OnMoveUp { get; set; }
+
+    [Parameter]
+    public EventCallback OnMoveDown { get; set; }
+
+    [Parameter]
+    public EventCallback OnRemove { get; set; }
+
+    /// <summary>Called when the minutes change, so the page can update "Ready in".</summary>
+    [Parameter]
+    public EventCallback OnMinutesChanged { get; set; }
+
+    [Parameter]
+    public string? TextError { get; set; }
+
+    [Parameter]
+    public string? MinutesError { get; set; }
+
+    /// <summary>
+    /// Puts the focus back on a move button after the step moved: the one just used, or the other one
+    /// when the step reached the end.
+    /// </summary>
+    public ValueTask FocusMoveAsync(bool up) => (up && CanMoveUp) || (!up && !CanMoveDown) ? _up.FocusAsync() : _down.FocusAsync();
+
+    public ValueTask FocusTextAsync() => _text.FocusAsync();
+}

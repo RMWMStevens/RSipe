@@ -1,0 +1,56 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.DAL.Entities;
+
+/// <summary>
+/// A recipe. It is a draft, seen only by its author, until <see cref="PublishedAt"/> is set; then
+/// every member sees it.
+/// </summary>
+public sealed class Recipe
+{
+    public int Id { get; set; }
+
+    public string Name { get; set; } = "";
+
+    /// <summary><see cref="Name"/> as <c>TextNormalizer</c> writes it, for search.</summary>
+    public string NameNormalized { get; set; } = "";
+
+    public string? Description { get; set; }
+
+    public RecipeTypes Types { get; set; }
+
+    public int YieldAmount { get; set; }
+
+    public YieldUnit YieldUnit { get; set; }
+
+    public int? ReadyInMinutes { get; set; }
+
+    public StepLayout StepLayout { get; set; }
+
+    public SourceKind SourceKind { get; set; }
+
+    /// <summary>The website's name, or the product's name.</summary>
+    public string? SourceName { get; set; }
+
+    public string? SourceBrand { get; set; }
+
+    public string? SourceLink { get; set; }
+
+    public int AuthorId { get; set; }
+
+    public User Author { get; set; } = null!;
+
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime UpdatedAt { get; set; }
+
+    /// <summary>Empty while the recipe is a draft.</summary>
+    public DateTime? PublishedAt { get; set; }
+
+    /// <summary>Goes up by one on every change, so a save from an older version is refused.</summary>
+    public int Version { get; set; }
+
+    public List<RecipeIngredient> Ingredients { get; set; } = [];
+
+    public List<Step> Steps { get; set; } = [];
+}

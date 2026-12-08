@@ -1,0 +1,28 @@
+@inject IStringLocalizer<Strings> Text
+
+@* Steps as the recipe page shows them: a numbered card each, with the duration after the text. *@
+
+<ol class="step-list" start="@Start">
+    @for (var index = 0; index < Steps.Count; index++)
+    {
+        var step = Steps[index];
+        <li class="step-card">
+            <span class="step-number" aria-hidden="true">@(Start + index)</span>
+            <span>
+                @step.Text
+                @if (step.DurationMinutes is { } minutes)
+                {
+                    @(" ")<span class="note step-duration">· @RecipeText.Minutes(Text, minutes)</span>
+                }
+            </span>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RecipeStep> Steps { get; set; } = default!;
+
+    [Parameter]
+    public int Start { get; set; } = 1;
+}

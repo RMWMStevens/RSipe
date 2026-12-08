@@ -625,7 +625,8 @@
       "rsipe.dal": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, )"
+          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, )",
+          "RSipe.Lib": "[0.1.0, )"
         }
       },
       "rsipe.lib": {
