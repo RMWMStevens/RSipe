@@ -1,14 +1,14 @@
 # Languages
 
-RSipe shows its text in Dutch or English. The app is Dutch when the browser's first language is Dutch, and English otherwise; the landing page follows the browser's preference between Dutch and English. Requirements: R2 (the landing page), R3 (the app's text from resource files) and R7 (no .NET culture data).
+RSipe shows its text in Dutch or English. The landing page and the app pick it with one rule: of the languages in the browser's settings, the first one that is Dutch or English decides, and a browser with neither gets English. So a browser set to German first and Dutch second gets Dutch. Requirements: R2 (the landing page), R3 (the app's text from resource files) and R7 (no .NET culture data).
 
 ## In the app
 
-1. `js/app.js` picks the language, in the head before the first paint: `nl` when `navigator.language` starts with `nl`, otherwise `en`. It sets `<html lang>` to it.
+1. `js/app.js` picks the language, in the head before the first paint. It goes through `navigator.languages` in order, and the first entry that is Dutch or English decides: `nl`, `en`, or one of them with a region (`nl-BE`, `en-US`), in any case. A list with neither gives `en`. When the browser has no list, it uses `navigator.language`. It sets `<html lang>` to `nl` or `en`.
 2. `Program.cs` calls `AppCulture.Apply()` before anything else. It reads that language through `[JSImport]` (`rsipe.language()`), and sets the .NET culture, for the UI text and the formats, to the culture `AppCultures.For` returns.
 3. All UI text comes from two resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers.
 
-To add text, add the key to both `.resx` files. A key that is missing from `Strings.nl.resx` shows the English text.
+To add text, add the key to both `.resx` files. `ResourceFileTests` fails when a key is in one file but not the other, or when a `.resx` file under `src/` has no Dutch or English partner. Without that test, a key missing from `Strings.nl.resx` would quietly show the English text.
 
 ### Formats without .NET culture data
 
@@ -32,9 +32,26 @@ These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`. 
 
 ## On the landing page
 
-The server picks Dutch or English from `Accept-Language`, and weighs every language in it, not only the first. See [Landing page](landing-page.md).
+The server picks Dutch or English from `Accept-Language`: of the languages that are Dutch or English, the one with the highest quality (`q=`) wins, and on a tie the first. See [Landing page](landing-page.md#how-the-language-is-picked).
 
-The two rules can differ. A browser set to German first and Dutch second gets the Dutch landing page and the English app.
+This is the app's rule. A browser's `Accept-Language` "generally lists the same locales as the `navigator.languages` property, with decreasing q values" ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/languages)), so the first Dutch or English entry in the list also has the highest quality in the header. The rule lives in two places, `PrefersDutch` in `LandingPageExtensions.cs` and the top of `js/app.js`: a change to one needs the same change in the other.
+
+## Tests
+
+- `tests/RSipe.App.Tests/ResourceFileTests.cs`: every `X.resx` under `src/` has an `X.nl.resx` with the same keys, and the other way round. Its message names each missing key and the file it is missing from. A third language needs a change here too, and in `PrefersDutch`.
+- `tests/js/app-language.test.mjs`: runs `js/app.js` in a fake browser for each case, and checks `<html lang>`. It needs only Node, with Node's own test runner and no packages. From the repo root: `node --test tests/js/*.test.mjs`. The `build` job in CI runs it.
+- `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/LandingPageTests.cs`: the landing page's cases.
+
+Some cases of the app's pick:
+
+| `navigator.languages` | App |
+|---|---|
+| `de-DE, nl` | Dutch |
+| `en-US, nl` | English |
+| `fr, en-GB, nl` | English |
+| `nl-BE` | Dutch |
+| `de-DE` | English |
+| empty, with `navigator.language` `nl-NL` | Dutch |
 
 ## Text outside the resource files
 
@@ -51,4 +68,5 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 - `src/RSipe.Lib/Globalization/AppCultures.cs`, `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`
 - `src/RSipe.App/Hosting/LandingPageExtensions.cs`
+- `tests/RSipe.App.Tests/ResourceFileTests.cs`, `tests/js/app-language.test.mjs`, `tests/RSipe.App.Tests/LandingPageTests.cs`
 - `deploy/rsipe-fallback.html`

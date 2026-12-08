@@ -36,7 +36,8 @@ public static class LandingPageExtensions
     /// <summary>
     /// Returns true when Dutch has a higher quality than English, or the same quality and comes
     /// first. Regions count as their language (<c>nl-BE</c> is Dutch); a quality of 0 means "not
-    /// wanted". Anything else, also no header at all, gets English.
+    /// wanted". Anything else, also no header at all, gets English. The client's <c>js/app.js</c>
+    /// picks the app's language with the same rule, so change both together.
     /// </summary>
     private static bool PrefersDutch(IList<StringWithQualityHeaderValue> languages)
     {

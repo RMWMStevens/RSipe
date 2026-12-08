@@ -13,6 +13,8 @@ This page is an overview. The details are in the comments of [`ci.yml`](../../.g
 
 The build job has no access to any secret.
 
+Among its first checks, before .NET is set up, the build job runs the Node tests of the client's scripts in `tests/js/`. It uses the runner's own Node and Node's own test runner, so it installs nothing for them.
+
 ## On the server
 
 The deploy key can run one command: `deploy/rsipe-com-deploy.sh`, with a release id and the tarball on stdin.
@@ -82,3 +84,4 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 - [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
 - [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
 - [`deploy/tests/`](../../deploy/tests), [`.github/scripts/tests/`](../../.github/scripts/tests)
+- [`tests/js/`](../../tests/js)
