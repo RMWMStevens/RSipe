@@ -1,6 +1,6 @@
 // Browser features .NET can't reach by itself: the service worker, localStorage, when the app comes
-// back to the foreground, and the language picked from the browser. Loaded in the head, before
-// Blazor, so the worker registers while .NET starts.
+// back to the foreground, the language picked from the browser, and the theme. Loaded in the head,
+// before Blazor, so the worker registers while .NET starts, and the theme is set before the first paint.
 (() => {
     'use strict';
 
@@ -17,6 +17,66 @@
     const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
     const preferred = languages.find(language => /^(nl|en)(-|$)/i.test(language)) ?? 'en';
     document.documentElement.lang = preferred.slice(0, 2).toLowerCase();
+
+    // localStorage throws in private mode, when it is full, or when the browser blocks it: the app
+    // then runs without what it keeps there.
+    function readStorage(key) {
+        try {
+            return window.localStorage.getItem(key);
+        } catch (error) {
+            console.warn('RSipe could not read localStorage.', key, error);
+            return null;
+        }
+    }
+
+    function writeStorage(key, value) {
+        try {
+            window.localStorage.setItem(key, value);
+        } catch (error) {
+            console.warn('RSipe could not write localStorage.', key, error);
+        }
+    }
+
+    function removeStorage(key) {
+        try {
+            window.localStorage.removeItem(key);
+        } catch (error) {
+            console.warn('RSipe could not write localStorage.', key, error);
+        }
+    }
+
+    // The theme: Light or Dark as picked on this device, or, with nothing stored, the same as the
+    // device. Set here, before the first paint, so the static shell shows in the right colours.
+    // css/app.css holds both palettes; data-theme on <html> picks one.
+    const themeKey = 'rsipe.theme';
+    // The --panel of each palette in css/app.css, for the phone's status bar.
+    const themeColors = { dark: '#232323', light: '#f8f8f8' };
+    const darkDevice = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    let themeChoice = validTheme(readStorage(themeKey));
+
+    // 'light' or 'dark', or null for Same as device.
+    function validTheme(value) {
+        return value === 'light' || value === 'dark' ? value : null;
+    }
+
+    // Dark when the browser can't tell: the palette the manifest's colours match.
+    function deviceTheme() {
+        return darkDevice && !darkDevice.matches ? 'light' : 'dark';
+    }
+
+    function applyTheme() {
+        const theme = themeChoice ?? deviceTheme();
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
+    }
+
+    applyTheme();
+    // With Same as device, the open app follows the device, for example to dark mode at sunset.
+    darkDevice?.addEventListener('change', () => {
+        if (!themeChoice) {
+            applyTheme();
+        }
+    });
 
     // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
     // instead of as an unhandled rejection.
@@ -84,20 +144,27 @@
         },
 
         storage: {
-            // Private mode or full: the app runs without its cache.
-            get(key) {
-                try {
-                    return window.localStorage.getItem(key);
-                } catch (error) {
-                    console.warn('RSipe could not read localStorage.', key, error);
-                    return null;
-                }
+            get: readStorage,
+            set: writeStorage,
+        },
+
+        // For the theme menu (Layout/ThemeMenu.razor, through Services/BrowserTheme.cs).
+        theme: {
+            // 'system' for Same as device, 'light' or 'dark'.
+            choice() {
+                return themeChoice ?? 'system';
             },
-            set(key, value) {
-                try {
-                    window.localStorage.setItem(key, value);
-                } catch (error) {
-                    console.warn('RSipe could not write localStorage.', key, error);
+            // What Same as device gives now: 'light' or 'dark'.
+            device: deviceTheme,
+            // Applies the pick at once and keeps it on this device. Without localStorage it lasts
+            // until the app closes.
+            choose(choice) {
+                themeChoice = validTheme(choice);
+                applyTheme();
+                if (themeChoice) {
+                    writeStorage(themeKey, themeChoice);
+                } else {
+                    removeStorage(themeKey);
                 }
             },
         },

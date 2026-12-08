@@ -51,6 +51,27 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>Nieuwe versie, tik om bij te werken</value>
   </data>
+  <data name="ThemeButton" xml:space="preserve">
+    <value>Thema: {0}</value>
+  </data>
+  <data name="ThemeTitle" xml:space="preserve">
+    <value>Thema</value>
+  </data>
+  <data name="ThemeSameAsDevice" xml:space="preserve">
+    <value>Zelfde als apparaat</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Donker</value>
+  </data>
+  <data name="ThemeNowLight" xml:space="preserve">
+    <value>Nu licht</value>
+  </data>
+  <data name="ThemeNowDark" xml:space="preserve">
+    <value>Nu donker</value>
+  </data>
   <data name="RetryBanner" xml:space="preserve">
     <value>Kan RSipe niet bereiken, opnieuw proberen…</value>
   </data>

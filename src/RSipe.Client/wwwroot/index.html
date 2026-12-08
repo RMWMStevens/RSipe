@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RSipe</title>
     <base href="/app/">
+    <!-- The dark --panel; js/app.js sets the light one before the first paint when the theme is light. -->
     <meta name="theme-color" content="#232323">
     <link rel="stylesheet" href="css/app.css">
-    <!-- In the head, so it sets the page language before the first paint: the caption under the
-         start animation shows in that language. It loads while the stylesheet loads. -->
+    <!-- In the head, so it sets the page language and the theme before the first paint: the shell
+         shows in the right colours, and the caption under the start animation in the right language.
+         It loads while the stylesheet loads. -->
     <script src="js/app.js"></script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icons/rsipe-192.png">
@@ -54,9 +56,9 @@
                                 <line x1="112" y1="118" x2="184" y2="34" stroke="#c8955c" stroke-width="7" stroke-linecap="round"/>
                                 <ellipse cx="106" cy="126" rx="11" ry="15" transform="rotate(41 106 126)" fill="#c8955c"/>
                                 <ellipse cx="106" cy="126" rx="7" ry="10" transform="rotate(41 106 126)" fill="#a87843"/>
-                                <ellipse cx="182" cy="38" rx="15" ry="21" transform="rotate(41 182 38)" fill="#ede8e1" stroke="#b9b2a8" stroke-width="1.5"/>
-                                <ellipse cx="167.5" cy="33.4" rx="5" ry="9" transform="rotate(41 167.5 33.4)" fill="#ede8e1" stroke="#b9b2a8" stroke-width="1.5"/>
-                                <path d="M174.9 37.1 L168.4 44.7 M179.4 41 L172.9 48.6 M184 44.9 L177.5 52.5" stroke="#b9b2a8" stroke-width="2" stroke-linecap="round"/>
+                                <ellipse cx="182" cy="38" rx="15" ry="21" transform="rotate(41 182 38)" fill="#ede8e1" class="start-hand-line" stroke-width="1.5"/>
+                                <ellipse cx="167.5" cy="33.4" rx="5" ry="9" transform="rotate(41 167.5 33.4)" fill="#ede8e1" class="start-hand-line" stroke-width="1.5"/>
+                                <path d="M174.9 37.1 L168.4 44.7 M179.4 41 L172.9 48.6 M184 44.9 L177.5 52.5" class="start-hand-line" stroke-width="2" stroke-linecap="round"/>
                             </svg>
                         </div>
                     </div>

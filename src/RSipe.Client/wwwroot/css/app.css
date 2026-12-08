@@ -1,8 +1,11 @@
 /*
  * Every palette colour of the app, in one place: the rules below use these variables, not their own values.
- * The contrast of each pair is in docs/features/theme.md: compute it again when you change a colour.
- * The theme-color in index.html and the colours in manifest.webmanifest repeat --panel and --bg,
- * and the page at / uses the same palette in its own css/landing.css.
+ * Two palettes: dark in :root, and light in the block after it, which sets the same variables.
+ * js/app.js picks one before the first paint, with data-theme on <html>.
+ * tests/RSipe.App.Tests/ThemeTests.cs checks that both palettes set the same variables and that each
+ * pair has enough contrast. The contrast of each pair is in docs/features/theme.md.
+ * The theme-color in index.html and js/app.js repeats --panel, and manifest.webmanifest repeats the dark
+ * --panel and --bg. The page at / uses the dark palette in its own css/landing.css.
  */
 :root {
     --bg: #161616;
@@ -25,6 +28,11 @@
     --draft: #e8c37a;
     --danger: #ff8f80;
     --on-danger: #161616;
+    --hand-line: #b9b2a8;
+    /* Only here: the light palette keeps this blue, as its darker accent would vanish on the sauce. */
+    --spiral: #5b9dff;
+    /* The opacity "Preparing…" pulses down to under "reduce motion". */
+    --pulse-faintest: 0.55;
 
     color-scheme: dark;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -32,11 +40,38 @@
     background: var(--bg);
 }
 
+:root[data-theme="light"] {
+    --bg: #efefef;
+    --panel: #f8f8f8;
+    --border: #d6d6d6;
+    --text: #161616;
+    --muted: #5c5c5c;
+    --accent: #1b5cc8;
+    --accent-hover: #154a9e;
+    --on-accent: #f8f8f8;
+    --focus: #161616;
+    --warning: #4a3b10;
+    --warning-bg: #ffe8a3;
+    --pan: #bdbdbd;
+    --pan-inside: #cfcfcf;
+    --shadow: rgba(0, 0, 0, 0.15);
+    --edge: #767676;
+    --field: #f3f3f3;
+    --selected: #dbe7fb;
+    --draft: #7a5400;
+    --danger: #b42318;
+    --on-danger: #f8f8f8;
+    --hand-line: #8c8478;
+    --pulse-faintest: 0.65;
+
+    color-scheme: light;
+}
+
 body {
     margin: 0;
 }
 
-/* Three columns, as in the static shell: a free spot, "RSipe" in the middle, and the account button. */
+/* Three columns, as in the static shell: the theme button, "RSipe" in the middle, and the account button. */
 .app-header {
     display: grid;
     grid-template-columns: 44px 1fr 44px;
@@ -767,6 +802,12 @@ legend.field-label {
     background: var(--panel);
 }
 
+/* The browsers' own placeholder grey is under 4.5:1 on light --panel (Chromium #757575, WebKit #a9a9a9). */
+.input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
 textarea.input {
     padding: 0.75rem 0.875rem;
     line-height: 1.4;
@@ -1070,6 +1111,125 @@ main > .button-outline {
     color: inherit;
 }
 
+/* The theme button in the top bar, and the menu it opens (Layout/ThemeMenu.razor). */
+.theme {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+}
+
+/* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */
+.theme:focus {
+    outline: none;
+}
+
+.theme-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.theme-button[aria-expanded="true"] {
+    background: var(--selected);
+}
+
+/* 1px, not 3px: the button sits 4px under the top of the window, so a ring further out is cut off. */
+.theme-button:focus-visible {
+    outline-offset: 1px;
+}
+
+/* Under the menu, over the rest of the page, while the menu is open. */
+.theme-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+/* Safari on an iPhone sends a tap's click only to an element that looks clickable. */
+@media (hover: none) {
+    .theme-backdrop {
+        cursor: pointer;
+    }
+}
+
+.theme-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 2;
+    width: 17rem;
+    max-width: calc(100vw - 1rem);
+    box-sizing: border-box;
+    padding: 0.5rem;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px var(--shadow);
+}
+
+.theme-menu fieldset {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.theme-menu legend {
+    padding: 0.5rem 0.5rem 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.theme-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.25rem 0.5rem;
+    box-sizing: border-box;
+    border-radius: 10px;
+    font-size: 1.0625rem;
+    cursor: pointer;
+}
+
+.theme-option-checked {
+    font-weight: 600;
+    background: var(--selected);
+}
+
+.theme-option input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.theme-option-text {
+    display: flex;
+    flex-direction: column;
+}
+
+/* "Now light" or "Now dark", under Same as device. */
+.theme-hint {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+}
+
 /*
  * The start animation in the static shell (index.html): the spoon goes round and round, and the
  * sauce turns with it. Only transform and opacity animate, on HTML elements, so the browser can
@@ -1108,8 +1268,8 @@ main > .button-outline {
 }
 
 /*
- * The drawing's colours that come from the palette. The sauce, the herbs, the spoon, the hand and
- * the sleeve keep their own colours in the SVG.
+ * The drawing's colours that come from the palette. The sauce, the herbs, the spoon, the hand's
+ * fill and the sleeve keep their own colours in the SVG.
  */
 .start-pan {
     fill: var(--pan);
@@ -1125,7 +1285,12 @@ main > .button-outline {
 }
 
 .start-spiral {
-    stroke: var(--accent);
+    stroke: var(--spiral);
+}
+
+/* Darker in the light palette, so the pale hand still shows on the light page. */
+.start-hand-line {
+    stroke: var(--hand-line);
 }
 
 /* Turns around the centre of the pan, at (100, 125) in the 220 by 220 drawing. */
@@ -1194,7 +1359,8 @@ html:lang(en) .start-caption span:lang(en) {
     /*
      * The spoon stands still: "Preparing…" fades out and in instead, once every 1.6 s, to show the
      * app is working. Opacity runs apart from the main thread, as transform does. In the text
-     * colour, the caption keeps 5.4:1 contrast at its faintest; in the grey of .note it would not.
+     * colour, the caption keeps at least 5.3:1 contrast at its faintest (--pulse-faintest), in
+     * both palettes; in the grey of .note it would not.
      */
     .start-caption {
         color: var(--text);
@@ -1204,6 +1370,6 @@ html:lang(en) .start-caption span:lang(en) {
 
 @keyframes start-pulse {
     to {
-        opacity: 0.55;
+        opacity: var(--pulse-faintest);
     }
 }
