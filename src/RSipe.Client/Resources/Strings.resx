@@ -51,6 +51,27 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>New version, tap to update</value>
   </data>
+  <data name="ThemeButton" xml:space="preserve">
+    <value>Theme: {0}</value>
+  </data>
+  <data name="ThemeTitle" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ThemeSameAsDevice" xml:space="preserve">
+    <value>Same as device</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="ThemeNowLight" xml:space="preserve">
+    <value>Now light</value>
+  </data>
+  <data name="ThemeNowDark" xml:space="preserve">
+    <value>Now dark</value>
+  </data>
   <data name="RetryBanner" xml:space="preserve">
     <value>Can't reach RSipe, retrying…</value>
   </data>

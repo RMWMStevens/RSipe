@@ -1,56 +1,119 @@
 # Theme
 
-The app is dark: light text on a neutral dark background, with a blue accent for the title, links and the update banner. Every text pair has a contrast of at least 4.5:1, and every focus ring at least 3:1, as WCAG 2.2 AA asks. There is no light mode yet.
+The app has a dark and a light palette. Each device picks one of three choices with the theme button at the top left: **Same as device** (the default), **Light** or **Dark**. Same as device follows the phone's or computer's own setting, also when it changes while the app is open, such as dark mode at sunset. Both palettes use the blue accent on neutral greys. Every text pair has a contrast of at least 4.5:1, and every focus ring and edge at least 3:1, as WCAG 2.2 AA asks.
 
-## The palette
+## The palettes
 
-All palette colours are CSS variables in one `:root` block at the top of `css/app.css`. Contrast is by the WCAG formula.
+All palette colours are CSS variables at the top of `css/app.css`: the dark palette in the `:root` block, and the light palette in a `:root[data-theme="light"]` block that sets the same variables. Contrast is by the WCAG formula.
 
-| Variable | Colour | Used for | Contrast |
-|---|---|---|---|
-| `--bg` | `#161616` | the page background, and the hole in the pan's handle | |
-| `--panel` | `#232323` | the top bar | |
-| `--border` | `#333333` | the line under the top bar | |
-| `--text` | `#ececec` | text | 15.3:1 on `--bg` |
-| `--muted` | `#a3a3a3` | "(from cache)" and "Preparing…" | 7.2:1 on `--bg` |
-| `--accent` | `#5b9dff` | "RSipe" in the top bar, links, the update banner, the spiral in the start animation | 6.7:1 on `--bg`, 5.8:1 on `--panel` |
-| `--accent-hover` | `#8ab8ff` | a link under the mouse | 9.0:1 on `--bg` |
-| `--on-accent` | `#161616` | text and the focus ring on the update banner | 6.7:1 on `--accent` |
-| `--focus` | `#ececec` | the focus ring | 15.3:1 on `--bg`, 9.2:1 on `--warning-bg` |
-| `--warning`, `--warning-bg` | `#ffe8a3` on `#4a3b10` | the retry banner, and the error bar with its "Reload" link | 9.0:1 |
-| `--pan`, `--pan-inside` | `#3d3d3d`, `#292929` | the pan in the start animation | shapes only |
-| `--shadow` | `rgba(0, 0, 0, 0.5)` | the shadow above the error bar | shapes only |
-| `--edge` | `#8a8a8a` | the edges of fields, round buttons, type buttons and the source badge | 5.2:1 on `--bg`, 4.6:1 on `--panel`, 4.9:1 on `--field` |
-| `--field` | `#1c1c1c` | fields inside a card, the open ingredient form | `--text` 14.4:1, `--muted` 6.8:1, `--accent` 6.3:1 on it |
-| `--selected` | `#1d2a40` | a picked type button, the active suggestion | `--text` 12.2:1 on it; its `--accent` edge 5.3:1 |
-| `--draft` | `#e8c37a` | the "Draft" badge, text and edge | 9.4:1 on `--panel`, 10.8:1 on `--bg` |
-| `--danger`, `--on-danger` | `#ff8f80`, `#161616` | field errors (with an icon), "Delete" | 8.2:1 on `--bg`, 7.1:1 on `--panel`; `--on-danger` 8.2:1 on `--danger` |
+| Variable | Dark | Light | Used for | Contrast, dark / light |
+|---|---|---|---|---|
+| `--bg` | `#161616` | `#efefef` | the page background, and the hole in the pan's handle | |
+| `--panel` | `#232323` | `#f8f8f8` | the top bar, recipe cards, tiles, steps, fields and the theme menu | |
+| `--border` | `#333333` | `#d6d6d6` | the line under the top bar, the lines between ingredients, a recipe card under the mouse, the suggestion list | |
+| `--text` | `#ececec` | `#161616` | text, and the theme button's icon | 15.3 / 15.7 on `--bg`, 13.3 / 17.0 on `--panel` |
+| `--muted` | `#a3a3a3` | `#5c5c5c` | "(from cache)", "Preparing…", notes, a card's details, field hints, placeholders, the menu's title and "Now light" | 7.2 / 5.8 on `--bg`, 6.2 / 6.3 on `--panel`, 5.7 / 5.4 on `--selected` |
+| `--accent` | `#5b9dff` | `#1b5cc8` | "RSipe" in the top bar, links, buttons, step numbers, the update banner, the edge of the open ingredient form, the bar on the active suggestion, the checked radio button | 6.6 / 5.4 on `--bg`, 5.8 / 5.8 on `--panel` |
+| `--accent-hover` | `#8ab8ff` | `#154a9e` | a link under the mouse | 8.9 / 7.3 on `--bg` |
+| `--on-accent` | `#161616` | `#f8f8f8` | text and the focus ring on the update banner | 6.6 / 5.8 on `--accent` |
+| `--focus` | `#ececec` | `#161616` | the focus ring | 15.3 / 15.7 on `--bg`, 9.2 / 14.9 on `--warning-bg` |
+| `--warning`, `--warning-bg` | `#ffe8a3` on `#4a3b10` | `#4a3b10` on `#ffe8a3` | the retry banner, and the error bar with its "Reload" link | 9.0 / 9.0 |
+| `--edge` | `#8a8a8a` | `#767676` | the edges of fields, round buttons, type buttons, the source badge and the theme menu | 5.2 / 4.0 on `--bg`, 4.6 / 4.3 on `--panel`, 4.9 / 4.1 on `--field` |
+| `--field` | `#1c1c1c` | `#f3f3f3` | fields inside a card, the open ingredient form | `--text` 14.4 / 16.3, `--muted` 6.8 / 6.0, `--accent` 6.3 / 5.5 on it |
+| `--selected` | `#1d2a40` | `#dbe7fb` | a picked type button, the active suggestion, the checked choice in the theme menu, and the theme button while the menu is open | `--text` 12.2 / 14.5 on it; its `--accent` edge 5.3 / 4.9 |
+| `--draft` | `#e8c37a` | `#7a5400` | the "Draft" badge, text and edge | 9.4 / 6.4 on `--panel`, 10.8 / 5.9 on `--bg` |
+| `--danger`, `--on-danger` | `#ff8f80`, `#161616` | `#b42318`, `#f8f8f8` | field errors (with an icon), "Delete" | 8.2 / 5.7 on `--bg`, 7.1 / 6.2 on `--panel`, 7.7 / 5.9 on `--field`; `--on-danger` 8.2 / 6.2 on `--danger` |
+| `--pan`, `--pan-inside` | `#3d3d3d`, `#292929` | `#bdbdbd`, `#cfcfcf` | the pan in the start animation | shapes only |
+| `--hand-line` | `#b9b2a8` | `#8c8478` | the outline of the hand in the start animation | shapes only |
+| `--spiral` | `#5b9dff` | the same | the spiral in the start animation | shapes only |
+| `--shadow` | `rgba(0, 0, 0, 0.5)` | `rgba(0, 0, 0, 0.15)` | the shadow above the error bar and under the theme menu | shapes only |
+| `--pulse-faintest` | `0.55` | `0.65` | how far "Preparing…" fades under "reduce motion" | see below |
 
-On cards (`--panel`) text is 13.3:1, muted text 6.2:1 and the accent 5.8:1; the suggestion list (`--border`) holds text at 10.7:1 and "+ New ingredient" in `--accent-hover` at 6.3:1. A picked type button also shows a check mark and bold text, and the "Draft" badge is text, so no meaning rests on colour alone.
+A recipe card under the mouse and the suggestion list have `--border` behind them: text 10.7 / 12.5, muted text 5.0 / 4.6, the "Draft" badge 7.5 / 4.7, and "+ New ingredient" in `--accent-hover` 6.2 / 5.8 (7.1 / 6.7 when it is the active suggestion). A picked type button also shows a check mark and bold text, and the "Draft" badge is text, so no meaning rests on colour alone.
 
-With "reduce motion", "Preparing…" pulses in `--text` down to 0.55 opacity: at its faintest that is `#8c8c8c`, 5.4:1 on `--bg`.
+- `#5b9dff` as text is 2.4:1 on `#efefef`, so the light palette uses `#1b5cc8`: the same hue, darker. The spiral keeps `#5b9dff` in both palettes, because `--spiral` is set only in the dark block. On the sauce (`#9a4423`) the darker blue would be 1.06:1 and vanish.
+- With "reduce motion", "Preparing…" pulses in `--text` down to `--pulse-faintest`. At its faintest that is 5.4:1 on `--bg` in dark and 5.3:1 in light. At 0.55, the light palette would give 3.8:1.
 
-## How it works
+`tests/RSipe.App.Tests/ThemeTests.cs` checks, on every build in CI, that the light block sets every variable of the dark one except `--spiral`, and that each text pair, focus ring and edge has its minimum contrast in both palettes. A new variable without a light value fails that test.
+
+## Choosing the theme
 
 ```mermaid
-flowchart LR
-    root[":root in css/app.css"] --> rules["CSS rules: var(--…)"]
-    root --> svg["Start animation: classes start-pan, start-pan-inside, start-hole, start-spiral"]
-    fixed["Fixed values: theme-color in index.html, theme_color and background_color in manifest.webmanifest"]
+sequenceDiagram
+    participant Page as Browser page
+    participant JS as js/app.js (in the head)
+    participant Store as localStorage
+    participant Menu as ThemeMenu.razor
+
+    Page->>JS: Run app.js, before the body is drawn
+    JS->>Store: Read rsipe.theme
+    Store-->>JS: light, dark, or nothing (Same as device)
+    JS->>JS: Nothing stored: dark device gives dark, else light
+    JS->>Page: data-theme on html, and the theme-color meta
+    Note over Page: The static shell draws in that theme
+    Note over Menu: After Blazor's first render, the button shows
+    Menu->>JS: rsipe.theme.choice(), through [JSImport]
+    Menu->>JS: rsipe.theme.choose("light"), on a pick
+    JS->>Page: data-theme and theme-color, at once
+    JS->>Store: Write rsipe.theme, or remove it for Same as device
 ```
 
-- **CSS rules** use `var(--…)`, never a colour of their own. A new rule does the same, so light mode can later be one more block that sets the same variables.
-- **The start animation** in `index.html` is SVG. It takes its palette colours from classes, because an SVG attribute can't read a CSS variable and the content security policy allows no `style` attributes. The sauce, the herbs, the spoon, the hand and the sleeve keep their own colours in the SVG.
-- **Fixed values:** the browser reads three colours outside CSS, so they repeat the palette. `theme-color` in `index.html` and `theme_color` in the manifest are `#232323`, the top bar, so the phone's status bar matches it. `background_color` in the manifest is `#161616`: Android shows it on the splash screen while the installed app opens. When you change `--panel` or `--bg`, change these too.
-- **The focus ring** is 3 px in `--focus`, 3 px outside a link or a button, 2 px outside a field. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
-- **The placeholder icons** in `icons/` are "RS" in `#161616` on `#5b9dff`: `rsipe-192.png`, `rsipe-512.png` and `rsipe-maskable-512.png`. The manifest, the app's `index.html` and both pages of `/` link them. Chrome on Android doesn't download an icon again while its URL stays the same, so a new icon needs new file names; an installed app then offers it under **⋮ → Review app update** ([Chrome](https://developer.chrome.com/blog/improvements-to-web-app-updates)).
-- **The page at `/`** uses the same palette, with fixed values in its own stylesheet, `src/RSipe.App/wwwroot/css/landing.css`. Change both together. See [Landing page](landing-page.md#colours-and-accessibility).
+1. **Before the first paint**, `js/app.js` reads `rsipe.theme` from `localStorage`: `light` or `dark`, or nothing for Same as device. For Same as device it reads the `prefers-color-scheme` media query: dark on a dark device, light on a light one, and dark when the browser can't tell. It sets `data-theme="light"` or `"dark"` on `<html>`, and the `theme-color` meta. It runs in the head, so the static shell and its start animation already draw in the right theme.
+2. **While the app is open** with Same as device, a change of the media query applies at once, without a reload. With Light or Dark stored, it changes nothing.
+3. **The theme button** (`Layout/ThemeMenu.razor`) sits in the top bar's left column. It shows after Blazor's first render, behind `Task.Yield()`, so the first render runs no JS call for it (see [Fast start](../fast-start.md)). Its icon shows the choice: a half-filled circle for Same as device, a sun for Light, a moon for Dark. Its label is "Theme: {choice}" ("Thema: …" in Dutch). It reads and changes the choice through `Services/BrowserTheme.cs`.
+4. **A pick** in the menu calls `rsipe.theme.choose`: the theme changes at once, and the choice is stored. Same as device removes the key.
+5. **Without `localStorage`** (blocked, or private mode), each read gives nothing, so the app follows the device, and a pick lasts until the app closes. Each failed read or write logs a console warning.
 
-When you change a colour, compute the contrast of each pair in the table again.
+The choice is per device, not per person. `tests/js/app-theme.test.mjs` runs `app.js` in a fake browser with Node (`node --test tests/js/*.test.mjs`) and checks these steps: the theme per stored choice and device, following the device, a pick, and a browser without `localStorage`.
+
+## The theme menu
+
+```mermaid
+block-beta
+    columns 3
+    button["Theme button"] title["RSipe"] space
+    block:menu:2
+        columns 1
+        legend["Theme"]
+        system["(o) Same as device, Now light"]
+        light["( ) Light"]
+        dark["( ) Dark"]
+    end
+    space
+```
+
+- **Open:** a tap, Enter or Space on the button opens a menu under it, with three radio buttons in a fieldset titled "Theme". The button gets `aria-expanded="true"` and the `--selected` background. The focus moves to the checked radio button. Same as device says what it gives now: "Now light" or "Now dark".
+- **Pick by tap:** a tap on a choice applies it, stores it and closes the menu.
+- **Pick by keyboard:** the arrow keys move through the choices, and each step applies at once while the menu stays open; Enter or Space closes it. An arrow key's keydown sets a flag that its keyup clears, so the radio button's click and change events know not to close the menu.
+- **Close:** Escape, Enter or a tap outside the menu closes it and puts the focus back on the button, one task later, so Enter's keypress doesn't reach the button and open the menu again. While the menu is open, a transparent layer (`.theme-backdrop`) covers the page and the theme button, so a tap outside the menu, also on the button, lands there and not on what is under it. It also works on an iPhone, where a tap on plain page content moves no focus. Focus that leaves the menu by Tab also closes it, so the open menu never covers the element with the focus (WCAG 2.2 success criterion 2.4.11). The wrapper around the button and the menu has `tabindex="-1"`, so a tap on the menu's padding or title keeps the focus inside it.
+- **Each open** reads the device again, so "Now light" or "Now dark" is current. A pick in another window of the app reaches this window at its next start: `app.js` doesn't listen for changes to `localStorage`.
+- **Sizes:** the button is 44 × 44 px, and each choice is at least 48 px high. The radio buttons get the 3 px focus ring.
+
+## Colours outside the variables
+
+- **`theme-color`**, the colour of the phone's status bar: `index.html` holds the dark `--panel`, `#232323`. `js/app.js` sets `#232323` or `#f8f8f8`, the `--panel` of each palette, before the first paint and on each change. `ThemeTests` checks both files against `css/app.css`. On an ASUS Zenfone 9 with Chrome 158, the installed app's status bar follows the meta, at start and on a switch while the app is open (8 Dec 2026).
+- **The manifest** (`manifest.webmanifest`) has `theme_color` `#232323` and `background_color` `#161616`, the dark `--panel` and `--bg`; `ThemeTests` checks them too. One manifest serves every device, and a manifest has no colours per theme, so Android's splash screen stays dark when the app opens light.
+- **The start animation** in `index.html` is SVG. It takes its palette colours from classes (`start-pan`, `start-pan-inside`, `start-hole`, `start-spiral`, `start-hand-line`), because an SVG attribute can't read a CSS variable and the content security policy allows no `style` attributes. The sauce, the herbs, the spoon, the hand's fill and the sleeve keep their own colours in the SVG.
+- **The theme button's icons** are inline SVG in `ThemeMenu.razor`, drawn in `currentColor`, which is `--text`.
+- **The placeholder icons** in `icons/` are "RS" in `#161616` on `#5b9dff`, which reads on both palettes: `rsipe-192.png`, `rsipe-512.png` and `rsipe-maskable-512.png`. The manifest, the app's `index.html` and both pages of `/` link them. Chrome on Android doesn't download an icon again while its URL stays the same, so a new icon needs new file names; an installed app then offers it under **⋮ → Review app update** ([Chrome](https://developer.chrome.com/blog/improvements-to-web-app-updates)).
+- **The page at `/`** is dark only. It uses the dark palette, with fixed values in its own stylesheet, `src/RSipe.App/wwwroot/css/landing.css`. Change both together. See [Landing page](landing-page.md#colours-and-accessibility).
+
+## How the CSS is built
+
+- **CSS rules** use `var(--…)`, never a colour of their own, so both palettes reach every rule. A new rule does the same, and a new variable gets a value in both blocks.
+- **The focus ring** is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a field or a radio button, and 1 px outside the theme button, which sits 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
+- **`color-scheme`** is `dark` in the dark block and `light` in the light block, so the browser draws its own parts, such as radio buttons and scroll bars, to match.
+
+When you change a colour, run `ThemeTests`, and put the new contrast in the table above.
 
 ## Files
 
 - `src/RSipe.Client/wwwroot/css/app.css`
+- `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/wwwroot/index.html`
+- `src/RSipe.Client/Layout/ThemeMenu.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
+- `src/RSipe.Client/Services/BrowserTheme.cs`
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`
 - `src/RSipe.Client/wwwroot/icons/`
+- `tests/RSipe.App.Tests/ThemeTests.cs`, `tests/js/app-theme.test.mjs`

@@ -196,6 +196,9 @@ async function measureRun(name, publishFolder, options, warmUpStarts) {
                 channel: 'chrome',
                 locale: 'nl-NL',
                 viewport: { width: 412, height: 915 },
+                // Headless Chrome reports a light device, and the app follows the device: dark draws
+                // the base and the PR in the same palette.
+                colorScheme: 'dark',
             });
         } catch (error) {
             fail(`could not start Google Chrome: install it, then run this again. (${error.message.split('\n')[0]})`);
