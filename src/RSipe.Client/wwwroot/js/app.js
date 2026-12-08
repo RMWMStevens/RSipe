@@ -10,7 +10,13 @@
     let updateRequested = false;
 
     // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
-    document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+    // Same rule as the landing page on / (PrefersDutch in LandingPageExtensions.cs): the first language
+    // in the browser's list that is Dutch or English decides, with a region counting as its language,
+    // so German first and Dutch second gives Dutch. A list with neither gives English.
+    // tests/js/app-language.test.mjs tests it.
+    const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+    const preferred = languages.find(language => /^(nl|en)(-|$)/i.test(language)) ?? 'en';
+    document.documentElement.lang = preferred.slice(0, 2).toLowerCase();
 
     // localStorage throws in private mode, when it is full, or when the browser blocks it: the app
     // then runs without what it keeps there.
@@ -130,6 +136,11 @@
         // The language picked above, for the .NET culture (AppCulture.cs).
         language() {
             return document.documentElement.lang;
+        },
+
+        // Called by .NET once, at the first render: the tools that measure a start read it here.
+        markStart(milliseconds) {
+            document.documentElement.dataset.startTime = String(Math.round(milliseconds));
         },
 
         storage: {

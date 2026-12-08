@@ -1,0 +1,32 @@
+@inject IStringLocalizer<Strings> Text
+
+@* What a page shows while its recipe loads, or why it could not load. *@
+
+@switch (Outcome)
+{
+    case null:
+        <p class="note" role="status">@Text["Loading"]</p>
+        break;
+    case ApiOutcome.SignedOut:
+        <p class="sign-in-coming">@Text["SignInComing"]</p>
+        break;
+    case ApiOutcome.NotFound:
+        <h1>@Text["RecipeNotFound"]</h1>
+        <p><a href="">@Text["Back"]</a></p>
+        break;
+    case ApiOutcome.NotYours:
+        <p>@Text["NotYours"]</p>
+        break;
+    default:
+        <p role="alert">@Text["LoadFailed"]</p>
+        <button type="button" class="button button-outline" @onclick="OnRetry">@Text["TryAgain"]</button>
+        break;
+}
+
+@code {
+    [Parameter]
+    public ApiOutcome? Outcome { get; set; }
+
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+}

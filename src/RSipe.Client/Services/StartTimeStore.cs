@@ -29,6 +29,9 @@ public sealed partial class StartTimeStore(BrowserStorage storage)
             return false;
 
         ThisStart = Now();
+        // For the tools that measure a start (tools/measure-start, tools/record-aot-profile): they read
+        // it from <html data-start-time>, on whichever page the app starts.
+        MarkStart(ThisStart.Value);
         var startTimes = Load().Append(ThisStart.Value).TakeLast(Kept).ToArray();
         storage.Set(StorageKey, JsonSerializer.Serialize(startTimes, RSipeJsonContext.Default.DoubleArray));
         return true;
@@ -56,4 +59,7 @@ public sealed partial class StartTimeStore(BrowserStorage storage)
     // [JSImport], not IJSRuntime: the JSON work of IJSRuntime would count as part of the start.
     [JSImport("globalThis.performance.now")]
     private static partial double Now();
+
+    [JSImport("globalThis.rsipe.markStart")]
+    private static partial void MarkStart(double milliseconds);
 }

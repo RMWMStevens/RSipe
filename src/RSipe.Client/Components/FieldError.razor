@@ -1,0 +1,18 @@
+@* The error under a field, with an icon so it does not rely on colour. Id is the id the field's
+   aria-describedby names. *@
+
+@if (Message is not null)
+{
+    <p class="field-error" id="@Id">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+        @Message
+    </p>
+}
+
+@code {
+    [Parameter]
+    public string? Message { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = default!;
+}

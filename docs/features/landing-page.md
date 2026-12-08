@@ -138,7 +138,7 @@ Dutch wins when it has a higher quality (the `q=` value) than English, or the sa
 | `de-DE` | English |
 | none | English |
 
-These are cases from `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/LandingPageTests.cs`. The app at `/app` picks its language in another way: see [Languages](languages.md).
+These are cases from `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/LandingPageTests.cs`. The app at `/app` picks its language with the same rule, from `navigator.languages`: see [Languages](languages.md#on-the-landing-page).
 
 ## Security and indexing
 

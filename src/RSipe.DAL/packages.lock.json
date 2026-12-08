@@ -175,6 +175,9 @@
         "dependencies": {
           "SQLitePCLRaw.core": "2.1.13"
         }
+      },
+      "rsipe.lib": {
+        "type": "Project"
       }
     },
     "net10.0/linux-x64": {

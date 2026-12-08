@@ -18,13 +18,18 @@ All palette colours are CSS variables at the top of `css/app.css`: the dark pale
 | `--on-accent` | `#161616` | `#f8f8f8` | text and the focus ring on the update banner | 6.6 / 5.8 on `--accent` |
 | `--focus` | `#ececec` | `#161616` | the focus ring | 15.3 / 15.7 on `--bg`, 9.2 / 14.9 on `--warning-bg` |
 | `--warning`, `--warning-bg` | `#ffe8a3` on `#4a3b10` | `#4a3b10` on `#ffe8a3` | the retry banner, and the error bar with its "Reload" link | 9.0 / 9.0 |
-| `--edge` | `#8a8a8a` | `#767676` | the theme menu's edge | 4.6 / 4.3 on `--panel` |
-| `--selected` | `#1d2a40` | `#dbe7fb` | the checked choice in the theme menu, and the button while the menu is open | text 12.2 / 14.5 on it |
+| `--edge` | `#8a8a8a` | `#767676` | the edges of fields, round buttons, type buttons, the source badge and the theme menu | 5.2 / 4.0 on `--bg`, 4.6 / 4.3 on `--panel`, 4.9 / 4.1 on `--field` |
+| `--field` | `#1c1c1c` | `#f3f3f3` | fields inside a card, the open ingredient form | `--text` 14.4 / 16.3, `--muted` 6.8 / 6.0, `--accent` 6.3 / 5.5 on it |
+| `--selected` | `#1d2a40` | `#dbe7fb` | a picked type button, the active suggestion, the checked choice in the theme menu, and the theme button while the menu is open | `--text` 12.2 / 14.5 on it; its `--accent` edge 5.3 / 4.9 |
+| `--draft` | `#e8c37a` | `#7a5400` | the "Draft" badge, text and edge | 9.4 / 6.4 on `--panel`, 10.8 / 5.9 on `--bg` |
+| `--danger`, `--on-danger` | `#ff8f80`, `#161616` | `#b42318`, `#f8f8f8` | field errors (with an icon), "Delete" | 8.2 / 5.7 on `--bg`, 7.1 / 6.2 on `--panel`, 7.7 / 5.9 on `--field`; `--on-danger` 8.2 / 6.2 on `--danger` |
 | `--pan`, `--pan-inside` | `#3d3d3d`, `#292929` | `#bdbdbd`, `#cfcfcf` | the pan in the start animation | shapes only |
 | `--hand-line` | `#b9b2a8` | `#8c8478` | the outline of the hand in the start animation | shapes only |
 | `--spiral` | `#5b9dff` | the same | the spiral in the start animation | shapes only |
 | `--shadow` | `rgba(0, 0, 0, 0.5)` | `rgba(0, 0, 0, 0.15)` | the shadow above the error bar and under the theme menu | shapes only |
 | `--pulse-faintest` | `0.55` | `0.65` | how far "Preparing…" fades under "reduce motion" | see below |
+
+On cards (`--panel`), muted text is 6.2 / 6.3. A recipe card under the mouse and the suggestion list have `--border` behind them: text 10.7 / 12.5, muted text 5.0 / 4.6, the "Draft" badge 7.5 / 4.7, and "+ New ingredient" in `--accent-hover` 6.2 / 5.8 (7.1 / 6.7 when it is the active suggestion). A picked type button also shows a check mark and bold text, and the "Draft" badge is text, so no meaning rests on colour alone.
 
 - `#5b9dff` as text is 2.4:1 on `#efefef`, so the light palette uses `#1b5cc8`: the same hue, darker. The spiral keeps `#5b9dff` in both palettes, because `--spiral` is set only in the dark block. On the sauce (`#9a4423`) the darker blue would be 1.06:1 and vanish.
 - With "reduce motion", "Preparing…" pulses in `--text` down to `--pulse-faintest`. At its faintest that is 5.4:1 on `--bg` in dark and 5.3:1 in light. At 0.55, the light palette would give 3.8:1.
@@ -96,7 +101,7 @@ block-beta
 ## How the CSS is built
 
 - **CSS rules** use `var(--…)`, never a colour of their own, so both palettes reach every rule. A new rule does the same, and a new variable gets a value in both blocks.
-- **The focus ring** is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a radio button, and 1 px outside the theme button, which sits 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
+- **The focus ring** is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a field or a radio button, and 1 px outside the theme button, which sits 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
 - **`color-scheme`** is `dark` in the dark block and `light` in the light block, so the browser draws its own parts, such as radio buttons and scroll bars, to match.
 
 When you change a colour, run `ThemeTests`, and put the new contrast in the table above.

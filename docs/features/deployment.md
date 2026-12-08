@@ -13,6 +13,8 @@ This page is an overview. The details are in the comments of [`ci.yml`](../../.g
 
 The build job has no access to any secret.
 
+Among its first checks, before .NET is set up, the build job runs the Node tests of the client's scripts in `tests/js/`. It uses the runner's own Node and Node's own test runner, so it installs nothing for them.
+
 ## On the server
 
 The deploy key can run one command: `deploy/rsipe-com-deploy.sh`, with a release id and the tarball on stdin.
@@ -64,7 +66,7 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 1. It checks out the PR's merge commit, and the base (the merge commit's first parent) in a second folder.
 2. It publishes both with `.github/scripts/publish-app.sh`, the script the build job uses for the release. Both use the PR's copy of the script, so a change to the script itself is not measured.
 3. It builds the PR's migration bundle and runs it once on a new SQLite file. Both builds use that file.
-4. `tools/measure-start/compare-start.mjs` runs the builds in the order base, PR, PR, base. Each run starts the build and opens it in Google Chrome with a new profile, a Dutch browser language, a 412 x 915 window and a dark colour scheme, so the base and the PR draw the same palette. One visit installs the app, then warm-up starts follow: three in the first run, one in the others. Then it counts 5 starts from the cache, each in a new tab with a 4x CPU slowdown. The number is the app's own start time, `#start-time`.
+4. `tools/measure-start/compare-start.mjs` runs the builds in the order base, PR, PR, base. Each run starts the build and opens it in Google Chrome with a new profile, a Dutch browser language, a 412 x 915 window and a dark colour scheme, so the base and the PR draw the same palette. One visit installs the app, then warm-up starts follow: three in the first run, one in the others. Then it counts 5 starts from the cache, each in a new tab with a 4x CPU slowdown. The number is the app's own start time, from `<html data-start-time>`; a base build from before that attribute shows it in `#start-time` on its home page, which the script also reads. The app runs as Production, so the start screen of a PR build says that sign-in is coming: the check measures a start without a signed-in member.
 5. The check fails when the PR's median of 10 starts is more than 10% above the base's. The job summary shows both medians, the change, the largest contentful paint and each run's median.
 
 A red check does not block the merge. Rerun it once to rule out noise. A PR that makes the start slower on purpose says why in its description. A CPU slowdown is not a phone: the check catches more work at start, not effects that only a phone shows.
@@ -82,3 +84,4 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 - [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
 - [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
 - [`deploy/tests/`](../../deploy/tests), [`.github/scripts/tests/`](../../.github/scripts/tests)
+- [`tests/js/`](../../tests/js)

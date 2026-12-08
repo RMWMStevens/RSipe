@@ -9,4 +9,13 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\RSipe.Lib\RSipe.Lib.csproj" />
+  </ItemGroup>
+
+  <!-- The ingredient seed files. A migration reads its file from the assembly, so the bundle needs no extra files. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Seed\*.csv" />
+  </ItemGroup>
+
 </Project>
