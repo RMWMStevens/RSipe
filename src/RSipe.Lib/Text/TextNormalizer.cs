@@ -1,0 +1,83 @@
+using System.Text;
+
+namespace RSipe.Lib.Text;
+
+/// <summary>
+/// Turns a name into the form RSipe compares and stores for search: lower case, accents removed,
+/// spaces trimmed and collapsed. "  Crème   Fraîche " becomes "creme fraiche".
+/// </summary>
+/// <remarks>
+/// It folds accents with a table of its own instead of Unicode normalization: the Blazor client has no
+/// culture data (<c>InvariantGlobalization</c>), and the server and the client must give the same
+/// result, because the server stores it in a unique column. The table covers the Latin letters of
+/// Dutch, English and the languages recipes usually borrow from; other letters stay as they are.
+/// </remarks>
+public static class TextNormalizer
+{
+    private static readonly Dictionary<char, string> Folds = BuildFolds();
+
+    public static string Normalize(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var result = new StringBuilder(text.Length);
+        var pendingSpace = false;
+        foreach (var original in text)
+        {
+            if (char.IsWhiteSpace(original))
+            {
+                pendingSpace = result.Length > 0;
+                continue;
+            }
+
+            if (pendingSpace)
+            {
+                result.Append(' ');
+                pendingSpace = false;
+            }
+
+            var lower = char.ToLowerInvariant(original);
+            if (Folds.TryGetValue(lower, out var folded))
+                result.Append(folded);
+            else
+                result.Append(lower);
+        }
+
+        return result.ToString();
+    }
+
+    private static Dictionary<char, string> BuildFolds()
+    {
+        var folds = new Dictionary<char, string>();
+        void Add(string letters, string plain)
+        {
+            foreach (var letter in letters)
+                folds[letter] = plain;
+        }
+
+        Add("àáâãäåāăą", "a");
+        Add("æ", "ae");
+        Add("çćĉċč", "c");
+        Add("ďđ", "d");
+        Add("èéêëēĕėęě", "e");
+        Add("ĝğġģ", "g");
+        Add("ĥħ", "h");
+        Add("ìíîïĩīĭįı", "i");
+        Add("ĳ", "ij");
+        Add("ĵ", "j");
+        Add("ķ", "k");
+        Add("ĺļľŀł", "l");
+        Add("ñńņňŉ", "n");
+        Add("òóôõöøōŏő", "o");
+        Add("œ", "oe");
+        Add("ŕŗř", "r");
+        Add("śŝşš", "s");
+        Add("ß", "ss");
+        Add("ţťŧ", "t");
+        Add("ùúûüũūŭůűų", "u");
+        Add("ŵ", "w");
+        Add("ýÿŷ", "y");
+        Add("źżž", "z");
+        return folds;
+    }
+}

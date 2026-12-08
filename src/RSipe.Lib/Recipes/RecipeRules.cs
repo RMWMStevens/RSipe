@@ -1,0 +1,230 @@
+namespace RSipe.Lib.Recipes;
+
+/// <summary>A rule a recipe breaks. The server sends its name; the client shows its own text for it.</summary>
+public enum RecipeRule
+{
+    Required,
+    TooLong,
+    OutOfRange,
+    NotANumber,
+    ControlCharacters,
+    UnknownValue,
+    TooMany,
+    LinkNotWeb,
+    NeedsType,
+    NeedsIngredient,
+    NeedsStep,
+}
+
+/// <summary>
+/// A broken rule. <see cref="Field"/> names the field in camel case, as in the JSON, such as
+/// <c>name</c> or <c>ingredients[2].amount</c>.
+/// </summary>
+public sealed record RuleError(string Field, RecipeRule Rule);
+
+/// <summary>
+/// The rules for a recipe, checked by the server on every save and by the editor before it saves.
+/// </summary>
+public static class RecipeRules
+{
+    public const int NameMax = 120;
+    public const int DescriptionMax = 2000;
+    public const int IngredientsMax = 100;
+    public const int StepsMax = 50;
+    public const int StepTextMax = 2000;
+    public const decimal AmountMax = 100_000m;
+    public const int StepMinutesMax = 1440;
+    public const int YieldMin = 1;
+    public const int YieldMax = 1000;
+    public const int ReadyInMax = 10_080;
+    public const int SourceNameMax = 120;
+    public const int SourceLinkMax = 500;
+    public const int SectionMax = 60;
+    public const int NoteMax = 200;
+    public const int IngredientNameMax = 80;
+
+    /// <summary>Returns every rule the save breaks, or none.</summary>
+    public static IReadOnlyList<RuleError> CheckSave(RecipeSave recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+
+        var errors = new List<RuleError>();
+
+        CheckLine(errors, "name", recipe.Name, NameMax, required: true);
+        if ((recipe.Description?.Length ?? 0) > DescriptionMax)
+            errors.Add(new("description", RecipeRule.TooLong));
+        if ((recipe.Types & ~RecipeTypeOrder.Defined) != 0)
+            errors.Add(new("types", RecipeRule.UnknownValue));
+        if (recipe.YieldAmount is < YieldMin or > YieldMax)
+            errors.Add(new("yieldAmount", RecipeRule.OutOfRange));
+        if (!Enum.IsDefined(recipe.YieldUnit))
+            errors.Add(new("yieldUnit", RecipeRule.UnknownValue));
+        if (recipe.ReadyInMinutes is < 0 or > ReadyInMax)
+            errors.Add(new("readyInMinutes", RecipeRule.OutOfRange));
+        if (!Enum.IsDefined(recipe.StepLayout))
+            errors.Add(new("stepLayout", RecipeRule.UnknownValue));
+
+        CheckSource(errors, recipe);
+        CheckIngredients(errors, recipe.Ingredients);
+        CheckSteps(errors, recipe.Steps);
+
+        return errors;
+    }
+
+    /// <summary>
+    /// Returns every rule the recipe breaks to be published: the save rules, a type, an ingredient
+    /// and a step. A published recipe keeps to these on every save.
+    /// </summary>
+    public static IReadOnlyList<RuleError> CheckPublish(RecipeSave recipe)
+    {
+        var errors = CheckSave(recipe).ToList();
+        if (recipe.Types == RecipeTypes.None)
+            errors.Add(new("types", RecipeRule.NeedsType));
+        if (recipe.Ingredients is not { Count: > 0 })
+            errors.Add(new("ingredients", RecipeRule.NeedsIngredient));
+        if (recipe.Steps is not { Count: > 0 })
+            errors.Add(new("steps", RecipeRule.NeedsStep));
+        return errors;
+    }
+
+    /// <summary>
+    /// Returns <see langword="true"/> for an absolute http or https link with a host, such as
+    /// <c>https://example.com/satay</c>. A <c>javascript:</c> link is not one.
+    /// </summary>
+    public static bool IsWebLink(string link) =>
+        (link.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || link.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        && !link.Any(char.IsWhiteSpace)
+        && Uri.TryCreate(link, UriKind.Absolute, out var uri)
+        && uri.Scheme is "https" or "http"
+        && uri.Host.Length > 0;
+
+    private static void CheckSource(List<RuleError> errors, RecipeSave recipe)
+    {
+        switch (recipe.SourceKind)
+        {
+            case SourceKind.Own:
+                return;
+            case SourceKind.Website:
+                CheckLine(errors, "sourceName", recipe.SourceName, SourceNameMax, required: true);
+                CheckLink(errors, recipe.SourceLink, required: true);
+                return;
+            case SourceKind.Product:
+                CheckLine(errors, "sourceBrand", recipe.SourceBrand, SourceNameMax, required: true);
+                CheckLine(errors, "sourceName", recipe.SourceName, SourceNameMax, required: false);
+                CheckLink(errors, recipe.SourceLink, required: false);
+                return;
+            default:
+                // Copied is set by the copy feature only, so a save can't choose it.
+                errors.Add(new("sourceKind", RecipeRule.UnknownValue));
+                return;
+        }
+    }
+
+    private static void CheckLink(List<RuleError> errors, string? link, bool required)
+    {
+        if (string.IsNullOrWhiteSpace(link))
+        {
+            if (required)
+                errors.Add(new("sourceLink", RecipeRule.Required));
+            return;
+        }
+
+        if (link.Trim().Length > SourceLinkMax)
+            errors.Add(new("sourceLink", RecipeRule.TooLong));
+        else if (!IsWebLink(link.Trim()))
+            errors.Add(new("sourceLink", RecipeRule.LinkNotWeb));
+    }
+
+    private static void CheckIngredients(List<RuleError> errors, IReadOnlyList<RecipeIngredientSave>? lines)
+    {
+        if (lines is null)
+        {
+            errors.Add(new("ingredients", RecipeRule.Required));
+            return;
+        }
+
+        if (lines.Count > IngredientsMax)
+        {
+            errors.Add(new("ingredients", RecipeRule.TooMany));
+            return;
+        }
+
+        for (var index = 0; index < lines.Count; index++)
+        {
+            var line = lines[index];
+            var field = $"ingredients[{index}]";
+            if (line is null)
+            {
+                errors.Add(new(field, RecipeRule.Required));
+                continue;
+            }
+
+            if (line.Amount is { } amount && (amount <= 0 || amount > AmountMax))
+                errors.Add(new($"{field}.amount", RecipeRule.OutOfRange));
+            if (!Enum.IsDefined(line.Unit))
+                errors.Add(new($"{field}.unit", RecipeRule.UnknownValue));
+
+            if (line.IngredientId is null)
+            {
+                CheckLine(errors, $"{field}.ingredient", line.NewIngredientName, IngredientNameMax, required: true);
+                if (line.NewIngredientLanguage is not ("nl" or "en"))
+                    errors.Add(new($"{field}.newIngredientLanguage", RecipeRule.UnknownValue));
+            }
+
+            CheckLine(errors, $"{field}.section", line.Section, SectionMax, required: false);
+            CheckLine(errors, $"{field}.note", line.Note, NoteMax, required: false);
+        }
+    }
+
+    private static void CheckSteps(List<RuleError> errors, IReadOnlyList<RecipeStep>? steps)
+    {
+        if (steps is null)
+        {
+            errors.Add(new("steps", RecipeRule.Required));
+            return;
+        }
+
+        if (steps.Count > StepsMax)
+        {
+            errors.Add(new("steps", RecipeRule.TooMany));
+            return;
+        }
+
+        for (var index = 0; index < steps.Count; index++)
+        {
+            var step = steps[index];
+            var field = $"steps[{index}]";
+            if (step is null)
+            {
+                errors.Add(new(field, RecipeRule.Required));
+                continue;
+            }
+
+            var text = step.Text?.Trim() ?? "";
+            if (text.Length == 0)
+                errors.Add(new($"{field}.text", RecipeRule.Required));
+            else if (text.Length > StepTextMax)
+                errors.Add(new($"{field}.text", RecipeRule.TooLong));
+
+            if (step.DurationMinutes is < 0 or > StepMinutesMax)
+                errors.Add(new($"{field}.durationMinutes", RecipeRule.OutOfRange));
+        }
+    }
+
+    // A one-line field: trimmed length, and no control characters (no line breaks, no tabs).
+    private static void CheckLine(List<RuleError> errors, string field, string? value, int max, bool required)
+    {
+        var text = value?.Trim() ?? "";
+        if (text.Length == 0)
+        {
+            if (required)
+                errors.Add(new(field, RecipeRule.Required));
+            return;
+        }
+
+        if (text.Length > max)
+            errors.Add(new(field, RecipeRule.TooLong));
+        else if (text.Any(char.IsControl))
+            errors.Add(new(field, RecipeRule.ControlCharacters));
+    }
+}
