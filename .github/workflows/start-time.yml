@@ -1,12 +1,14 @@
 name: Start time
 
 # Compares the cached start of a PR's build with its base's, in Chrome on one runner, and fails when
-# the PR is more than 10% slower (tools/measure-start/compare-start.mjs; docs/features/deployment.md). Runs when a PR that changes
-# the app or its build leaves draft, and on every push to it after that. A draft gets no run: each
-# run costs Actions minutes, and a PR leaves draft when its work is done and reviewed.
+# the PR is more than 10% slower (tools/measure-start/compare-start.mjs; docs/features/deployment.md).
+# Runs only on demand: add the label "start-time" to a PR that changes the app or its build. For
+# another run, remove the label and add it again. Each run costs 7 to 8 Actions minutes, and a
+# comparison on a phone measures the start before a PR leaves draft (docs/features/deployment.md,
+# "Checks before a merge").
 on:
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [labeled]
     paths:
       - "src/**"
       - "tools/**"
@@ -34,7 +36,7 @@ jobs:
   # Has no access to any secret.
   start-time:
     name: start-time
-    if: ${{ !github.event.pull_request.draft }}
+    if: github.event.label.name == 'start-time'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

@@ -1,14 +1,14 @@
 # Deployment
 
-A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. Pull requests run the same checks without the deploy. A push to `main` or a pull request that changes only files in `docs/` or Markdown files starts no CI run. A pull request that changes the app or its build also gets a [start-time check](#start-time-check) once it leaves draft. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
+A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/` or Markdown files starts no CI run. The [start-time check](#start-time-check) runs only on demand. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
 This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
 ## On GitHub Actions
 
-`ci.yml` has two jobs. A change to only `docs/` or Markdown files starts neither: no Markdown file is a build input. For a pull request, GitHub checks all the files the PR changes, not only its last commit.
+`ci.yml` has two jobs. It runs on a push to `main`, and on any branch when started by hand (`gh workflow run ci.yml --ref <branch>`). It never runs on a pull request, because each run costs Actions minutes on GitHub Free. A push that changes only `docs/` or Markdown files starts no run: no Markdown file is a build input.
 
-1. **build**, on every PR and on `main`. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, a test of the Apache directives in a local Apache, and `systemd-analyze verify` on every unit in `deploy/` (`deploy/tests/test-units.sh`). Then a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
+1. **build**, on `main` and on a branch it is started on. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, a test of the Apache directives in a local Apache, and `systemd-analyze verify` on every unit in `deploy/` (`deploy/tests/test-units.sh`). Then a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
 2. **deploy**, only on `main` and only when the repository variable `DEPLOY_ENABLED` is `true`: sends the tarball to the server over SSH, then checks `https://rsipe.com/api/v1/health` for this commit's version.
 
 The build job has no access to any secret.
@@ -16,6 +16,26 @@ The build job has no access to any secret.
 Among its first checks, before .NET is set up, the build job runs the Node tests of the client's scripts in `tests/js/`. It uses the runner's own Node and Node's own test runner, so it installs nothing for them.
 
 Right after the tests of the deploy script, it runs the [tests of the backup scripts](backups.md#tests), with the runner's own `sqlite3`.
+
+## Checks before a merge
+
+A pull request gets no CI run. Before it leaves draft, the chat that made it runs the build job's checks on the PC, in Git Bash from the repo folder:
+
+```bash
+dotnet restore RSipe.slnx --locked-mode
+dotnet format RSipe.slnx --verify-no-changes --no-restore
+dotnet build RSipe.slnx -c Release --no-restore
+dotnet test RSipe.slnx -c Release --no-build
+```
+
+Then, for what the PR changes:
+
+- the client's scripts: `node --test tests/js/`;
+- a shell script: the `shellcheck` line of `ci.yml`;
+- the client or its build: the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"`, then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
+- `deploy/` or `.github/`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units): `gh workflow run ci.yml --ref <branch>`.
+
+The build on `main` runs every check again. When one fails there, the deploy job does not run, so the server keeps the release it has.
 
 ## On the server
 
@@ -65,7 +85,7 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 
 ## Start-time check
 
-`.github/workflows/start-time.yml` checks that a pull request does not make a start from the cache slower. It runs when a pull request that changes `src/`, `tools/`, the build files or the check's own files leaves draft, and on every push to it after that. A draft gets no run, because each run costs 7 to 8 Actions minutes (measured 7 Dec 2026).
+`.github/workflows/start-time.yml` checks that a pull request does not make a start from the cache slower. It runs only on demand: when a pull request that changes `src/`, `tools/`, the build files or the check's own files gets the label `start-time` (`gh pr edit <number> --add-label start-time`). For another run, remove the label and add it again. Each run costs 7 to 8 Actions minutes (measured 7 Dec 2026), and the comparison on a phone (see [Checks before a merge](#checks-before-a-merge)) measures the start before a PR leaves draft.
 
 1. It checks out the PR's merge commit, and the base (the merge commit's first parent) in a second folder.
 2. It publishes both with `.github/scripts/publish-app.sh`, the script the build job uses for the release. Both use the PR's copy of the script, so a change to the script itself is not measured.
