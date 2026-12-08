@@ -1,17 +1,26 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using RSipe.App.Security;
 using RSipe.DAL;
+using RSipe.Lib.Mail;
 
 namespace RSipe.App.Tests.Support;
 
 /// <summary>
 /// Runs the real app in memory, on its own temporary SQLite file, and deletes that file afterwards.
+/// With <see cref="LoginEnabled"/>, the login is on, with a test clock, a fake mail sender and a
+/// copy of every log line.
 /// </summary>
 public sealed class AppFactory : WebApplicationFactory<Program>
 {
+    public const string AdminEmail = "admin@example.com";
+    public const string AdminName = "Admin";
+
     private static readonly string[] DatabaseFileSuffixes = ["", "-journal", "-shm", "-wal"];
 
     public AppFactory()
@@ -26,6 +35,18 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     public string ConnectionString { get; init; }
 
     public string EnvironmentName { get; init; } = "Testing";
+
+    /// <summary>Switches the login on, with <see cref="AdminEmail"/> as the admin setting.</summary>
+    public bool LoginEnabled { get; init; }
+
+    /// <summary>More settings, as <c>Section:Key</c>.</summary>
+    public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
+
+    public TestClock Clock { get; } = new();
+
+    public FakeMailSender Mail { get; } = new();
+
+    public LogCapture Logs { get; } = new();
 
     /// <summary>
     /// Returns a client that is signed in as the synthetic user <paramref name="displayName"/>,
@@ -45,6 +66,13 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         await database.Database.MigrateAsync(cancellationToken);
     }
 
+    /// <summary>Runs <paramref name="work"/> on a database context of its own.</summary>
+    public async Task<T> WithDatabaseAsync<T>(Func<RSipeDbContext, Task<T>> work)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await work(scope.ServiceProvider.GetRequiredService<RSipeDbContext>());
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
@@ -59,8 +87,29 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("ConnectionStrings:RSipe", ConnectionString);
+        foreach (var (key, value) in Settings)
+        {
+            builder.UseSetting(key, value);
+        }
+
         // Outside Development the host only sees its own wwwroot. This adds the client's files
         // from its build output, as a publish puts them under wwwroot/app.
         builder.UseStaticWebAssets();
+
+        if (!LoginEnabled)
+            return;
+
+        builder.UseSetting("Login:Enabled", "true");
+        builder.UseSetting("Login:AdminEmail", AdminEmail);
+        builder.UseSetting("Login:AdminName", AdminName);
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
+            services.RemoveAll<IMailSender>();
+            services.AddSingleton<IMailSender>(Mail);
+            services.AddSingleton<ILoggerProvider>(Logs);
+            services.AddSingleton<IStartupFilter, TestClientAddress>();
+        });
     }
 }

@@ -28,6 +28,9 @@ public abstract class EditorPage : ComponentBase
     [Inject]
     protected NavigationManager Navigation { get; set; } = default!;
 
+    [Inject]
+    protected AccountStore Account { get; set; } = default!;
+
     /// <summary>The recipe's id; empty on page 1 of a new recipe.</summary>
     [Parameter]
     public int? Id { get; set; }
@@ -84,7 +87,7 @@ public abstract class EditorPage : ComponentBase
         var result = await Recipes.GetAsync(Id!.Value);
         LoadOutcome = result.Outcome;
         if (result.Value is { IsMine: false })
-            LoadOutcome = ApiOutcome.NotYours;
+            LoadOutcome = ApiOutcome.Forbidden;
         else if (result.Value is { } recipe)
             Editor.Load(recipe);
         StateHasChanged();
@@ -136,13 +139,15 @@ public abstract class EditorPage : ComponentBase
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     break;
-                case ApiOutcome.Stale:
+                case ApiOutcome.Conflict:
                     IsStale = true;
                     break;
                 case ApiOutcome.SignedOut:
-                    Message = Text["SignInComing"];
+                    Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
+                    if (Account.IsSignedIn)
+                        Account.SignedOut();
                     break;
-                case ApiOutcome.NotYours or ApiOutcome.NotFound:
+                case ApiOutcome.Forbidden or ApiOutcome.NotFound:
                     Message = Text["NotYours"];
                     break;
                 default:

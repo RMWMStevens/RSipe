@@ -28,8 +28,9 @@ Environment="ConnectionStrings__RSipe=Data Source=/home/__USER__/app/data/rsipe.
 # OpenObserve (openobserve.service), which keeps the traces, logs and metrics. Without the token
 # line in app.env, OpenObserve refuses the data and the app drops it; requests go on as normal.
 Environment=OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:5090/api/default
-# Secrets only: OTEL_EXPORTER_OTLP_HEADERS with OpenObserve's ingestion token. Owned by root with
-# mode 600; systemd reads it before it drops to __USER__.
+# Settings that never go in git: OTEL_EXPORTER_OTLP_HEADERS with OpenObserve's ingestion token, and
+# with the login on the Mail__* and Login__Admin* settings (docs/features/login.md). Owned by root
+# with mode 600; systemd reads it before it drops to __USER__.
 EnvironmentFile=-/etc/rsipe-com/app.env
 
 # Sandbox: the app can only write to its data folder and cannot gain privileges. SQLite also

@@ -1,9 +1,11 @@
+using Microsoft.Net.Http.Headers;
 using RSipe.App.Hosting;
 
 namespace RSipe.App.Security;
 
 /// <summary>
-/// Adds the security headers and <c>X-Robots-Tag</c> to every response, including error responses.
+/// Adds the security headers and <c>X-Robots-Tag</c> to every response, including error responses,
+/// and <c>Cache-Control: no-store</c> to API responses.
 /// </summary>
 /// <remarks>
 /// The headers follow the path as the browser asked for it, read before the default-file rewrite
@@ -37,6 +39,8 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 
     public const string NoIndex = "noindex";
 
+    public const string NoStore = "no-store";
+
     public Task InvokeAsync(HttpContext context)
     {
         context.Response.OnStarting(static state =>
@@ -68,6 +72,12 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         if (context.Request.IsHttps)
         {
             headers.StrictTransportSecurity = StrictTransportSecurity;
+        }
+
+        // API answers read or set the session, and hold one member's data: no cache may keep them.
+        if (ApiPaths.IsApi(requestedPath) && !headers.ContainsKey(HeaderNames.CacheControl))
+        {
+            headers.CacheControl = NoStore;
         }
     }
 

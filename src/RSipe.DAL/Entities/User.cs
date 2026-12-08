@@ -1,14 +1,36 @@
+using RSipe.Lib.Accounts;
+
 namespace RSipe.DAL.Entities;
 
 /// <summary>
-/// A member of RSipe, as the author of recipes. The login feature adds the account columns.
+/// A member of RSipe: the author of recipes, and the account that signs in with a mailed code.
 /// </summary>
 public sealed class User
 {
-    public const int DisplayNameMax = 80;
+    public const int DisplayNameMax = SignInRules.NameMax;
 
     public int Id { get; set; }
 
     /// <summary>Empty for a member who left: the row stays, and the app shows "former member".</summary>
     public string DisplayName { get; set; } = "";
+
+    /// <summary>
+    /// The address the member signs in with, as <see cref="EmailAddress.Normalize"/> writes it. Empty
+    /// for a member who left, and for a user of the Development sign-in.
+    /// </summary>
+    public string? Email { get; set; }
+
+    public UserRole Role { get; set; }
+
+    /// <summary>The language of mails the member did not ask for in the app.</summary>
+    public MailLanguage MailLanguage { get; set; }
+
+    /// <summary>Empty for a user from before the login existed.</summary>
+    public DateTime? CreatedAt { get; set; }
+
+    /// <summary>The last sign-in or session use, written at most once a day.</summary>
+    public DateTime? LastActiveAt { get; set; }
+
+    /// <summary>When the member left, on their own or through an admin.</summary>
+    public DateTime? LeftAt { get; set; }
 }

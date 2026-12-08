@@ -1,10 +1,14 @@
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject ApiStatus Api
+@inject AccountStore Account
+@inject AccountApi Accounts
 
 @* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. *@
 <header class="app-header">
     <ThemeMenu />
     <span class="app-title">RSipe</span>
+    <AccountButton />
 </header>
 <UpdateBanner />
 <RetryBanner />
@@ -13,12 +17,57 @@
 </main>
 
 @code {
-    // Before the first render, so the page shows the health answer cached on the device.
-    protected override void OnInitialized() => Api.ReadCache();
+    private bool _accountFailed;
+
+    // Before the first render, so the page shows the health answer and the member cached on the device.
+    protected override void OnInitialized()
+    {
+        Api.ReadCache();
+        Account.ReadCache();
+        Api.Changed += OnApiChanged;
+    }
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
-            await Api.StartChecksAsync();
+        if (!firstRender)
+            return;
+
+        // Both start now; the account's task is awaited first, so an error in it is not lost while
+        // the health checks retry.
+        var checks = Api.StartChecksAsync();
+        await RefreshAccountAsync();
+        await checks;
+    }
+
+    // Asks who is signed in, after the first render: 404 means the login is off on the server.
+    private async Task RefreshAccountAsync()
+    {
+        await Task.Yield();
+        var result = await Accounts.MeAsync();
+        _accountFailed = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                Account.SignedIn(result.Value!);
+                break;
+            case ApiOutcome.SignedOut:
+                Account.SignedOut();
+                break;
+            case ApiOutcome.NotFound:
+                Account.LoginOff();
+                break;
+            default:
+                _accountFailed = true;
+                break;
+        }
+    }
+
+    // Asks again when the API answers after it could not be reached, as the start screen does for the list.
+    private void OnApiChanged()
+    {
+        if (_accountFailed && !Api.IsUnreachable)
+            _ = InvokeAsync(RefreshAccountAsync);
     }
 }

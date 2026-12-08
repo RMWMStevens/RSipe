@@ -1,0 +1,61 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using Microsoft.Extensions.Logging;
+using RSipe.Lib;
+using RSipe.Lib.Accounts;
+
+namespace RSipe.Client.Services;
+
+/// <summary>
+/// Calls the login, account and People API. Every call answers with an <see cref="ApiResult{T}"/>
+/// instead of throwing. Scoped like the HttpClient it uses.
+/// </summary>
+public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger)
+{
+    public Task<ApiResult<Me>> MeAsync() => SendAsync(() => http.GetAsync(AccountPaths.Me), RSipeJsonContext.Default.Me);
+
+    public Task<ApiResult<bool>> AskCodeAsync(string email, MailLanguage language) =>
+        SendAsync<bool>(() => http.PostAsync(AccountPaths.Code, JsonContent.Create(new CodeRequest(email, language), RSipeJsonContext.Default.CodeRequest)), null);
+
+    public Task<ApiResult<Me>> VerifyAsync(string email, string code, MailLanguage language) =>
+        SendAsync(() => http.PostAsync(AccountPaths.Verify, JsonContent.Create(new VerifyRequest(email, code, language), RSipeJsonContext.Default.VerifyRequest)), RSipeJsonContext.Default.Me);
+
+    public Task<ApiResult<bool>> SignOutAsync() => SendAsync<bool>(() => http.PostAsync(AccountPaths.SignOut, content: null), null);
+
+    public Task<ApiResult<bool>> SignOutEverywhereAsync() => SendAsync<bool>(() => http.PostAsync(AccountPaths.SignOutEverywhere, content: null), null);
+
+    public Task<ApiResult<bool>> LeaveAsync() => SendAsync<bool>(() => http.DeleteAsync(AccountPaths.Me), null);
+
+    public Task<ApiResult<PeopleList>> PeopleAsync() => SendAsync(() => http.GetAsync(AccountPaths.People), RSipeJsonContext.Default.PeopleList);
+
+    public Task<ApiResult<InviteSummary>> InviteAsync(InviteRequest invite) =>
+        SendAsync(() => http.PostAsync(AccountPaths.Invites, JsonContent.Create(invite, RSipeJsonContext.Default.InviteRequest)), RSipeJsonContext.Default.InviteSummary);
+
+    public Task<ApiResult<InviteSummary>> SendAgainAsync(int inviteId) =>
+        SendAsync(() => http.PostAsync(AccountPaths.SendInvite(inviteId), content: null), RSipeJsonContext.Default.InviteSummary);
+
+    public Task<ApiResult<bool>> WithdrawAsync(int inviteId) => SendAsync<bool>(() => http.DeleteAsync(AccountPaths.Invite(inviteId)), null);
+
+    public Task<ApiResult<bool>> RemoveAsync(int userId) => SendAsync<bool>(() => http.DeleteAsync(AccountPaths.Member(userId)), null);
+
+    // typeInfo null: the answer has no body that matters, and Ok carries true.
+    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, [], Failure: await ReadFailureAsync(response)), logger);
+
+    // Only a sign-in answers 400 with a SignInFailure; other 400s are problem details.
+    private static async Task<SignInFailure?> ReadFailureAsync(HttpResponseMessage response)
+    {
+        if (response.Content.Headers.ContentType?.MediaType != "application/json")
+            return null;
+
+        try
+        {
+            return await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.SignInFailure);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+}

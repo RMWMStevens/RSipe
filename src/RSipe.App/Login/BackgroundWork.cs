@@ -1,0 +1,23 @@
+using System.Threading.Channels;
+
+namespace RSipe.App.Login;
+
+/// <summary>
+/// The app's one background runner: work that should not hold up the answer, such as mailing a
+/// sign-in code. <see cref="BackgroundWorkService"/> runs one piece at a time, in order, each in its
+/// own DI scope.
+/// </summary>
+public sealed class BackgroundWork
+{
+    private readonly Channel<Func<IServiceProvider, CancellationToken, Task>> _queue =
+        Channel.CreateUnbounded<Func<IServiceProvider, CancellationToken, Task>>(new UnboundedChannelOptions { SingleReader = true });
+
+    /// <summary>Queues the work. It gets the services of its own scope and the app's stop token.</summary>
+    public void Enqueue(Func<IServiceProvider, CancellationToken, Task> work)
+    {
+        if (!_queue.Writer.TryWrite(work))
+            throw new InvalidOperationException("The background runner has stopped.");
+    }
+
+    internal ChannelReader<Func<IServiceProvider, CancellationToken, Task>> Reader => _queue.Reader;
+}

@@ -12,9 +12,9 @@
 // in the repo's own obj folder, files left by an AOT publish break that build ("NIY encountered").
 // Then it starts the build and opens the app in Chrome with a Dutch browser language: once to fill
 // the cache, and again for the start the list is about, a start from the cache. It answers the health
-// check and the recipe list itself, with 30 synthetic recipes, so the start takes a signed-in member's
-// path. It saves the list once that start has drawn the cached recipes, shown the fresh ones and
-// handled the health answer.
+// check, who is signed in and the recipe list itself, with 30 synthetic recipes, so the start takes a
+// signed-in member's path. It saves the list once that start has drawn the cached recipes, shown the
+// fresh ones and handled the health and member answers.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -112,6 +112,8 @@ async function startOnce(page, problems, origin, how) {
         () => document.querySelector('.recipes[data-list-state="fresh"] .recipe-card'));
     // The app keeps the API version once the health check answered.
     await waitFor(page, problems, `the health answer (${how})`, () => localStorage.getItem('rsipe.apiVersion') === '0.0.0');
+    // The app keeps the member's role and name once /api/v1/me answered.
+    await waitFor(page, problems, `the member answer (${how})`, () => localStorage.getItem('rsipe.account') === 'in\nMember\nTest cook');
 }
 
 // What a signed-in member's list could hold: 30 published recipes and drafts.
@@ -150,8 +152,9 @@ try {
     page.on('console', message => message.type() === 'error' && problems.push(message.text()));
     page.on('pageerror', error => problems.push(error.message));
     // A healthy API and a signed-in member, so each start takes the usual path: the answers shown
-    // and cached. The app runs as Production, which has no sign-in until login ships.
+    // and cached. The app runs as Production, where the login is off.
     await page.route('**/api/v1/health', route => route.fulfill({ json: { status: 'ok', version: '0.0.0' } }));
+    await page.route('**/api/v1/me', route => route.fulfill({ json: { id: 1, name: 'Test cook', email: 'cook@example.com', role: 'Member' } }));
     await page.route('**/api/v1/recipes', route => route.fulfill({ json: recipes }));
 
     await startOnce(page, problems, started.origin, 'first visit');

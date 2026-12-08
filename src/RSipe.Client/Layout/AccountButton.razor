@@ -1,0 +1,33 @@
+@implements IDisposable
+@inject AccountStore Account
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* The header's account button, on the right, while someone is signed in. *@
+
+@if (Account.IsSignedIn)
+{
+    <a class="account-button" href="account" aria-label="@Text["YourAccount"]" aria-current="@(OnAccountPage ? "page" : null)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+    </a>
+}
+
+@code {
+    private bool OnAccountPage => Navigation.ToBaseRelativePath(Navigation.Uri) == "account";
+
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    public void Dispose()
+    {
+        Account.Changed -= OnChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+}

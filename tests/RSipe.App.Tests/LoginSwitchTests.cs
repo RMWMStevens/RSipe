@@ -1,0 +1,120 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using RSipe.App.Login;
+using RSipe.App.Tests.Support;
+using RSipe.Lib.Accounts;
+using RSipe.Lib.Mail;
+
+namespace RSipe.App.Tests;
+
+// Login:Enabled is off unless set, and off means no login at all. Also: the migrations match the model.
+public sealed class LoginSwitchTests
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Theory]
+    [InlineData("POST", AccountPaths.Code)]
+    [InlineData("POST", AccountPaths.Verify)]
+    [InlineData("POST", AccountPaths.SignOut)]
+    [InlineData("POST", AccountPaths.SignOutEverywhere)]
+    [InlineData("GET", AccountPaths.Me)]
+    [InlineData("DELETE", AccountPaths.Me)]
+    [InlineData("GET", AccountPaths.People)]
+    [InlineData("POST", AccountPaths.Invites)]
+    public async Task LoginOff_LoginEndpointsDoNotExist(string method, string path)
+    {
+        await using var app = new AppFactory();
+        await app.MigrateDatabaseAsync(Token);
+        using var request = new HttpRequestMessage(new HttpMethod(method), path);
+        if (method == "POST")
+            request.Content = JsonContent.Create(new { email = "mia@example.com" });
+
+        var response = await app.CreateClientFor("Test cook").SendAsync(request, Token);
+
+        // A path without an endpoint: 404, or 405 for a method other than GET, because the static
+        // files' catch-all route takes only GET and HEAD.
+        Assert.Equal(method == "GET" ? HttpStatusCode.NotFound : HttpStatusCode.MethodNotAllowed, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task LoginOff_AppLearnsItFromMe_404()
+    {
+        await using var app = new AppFactory();
+
+        var response = await app.CreateClient().GetAsync(AccountPaths.Me, Token);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task LoginOff_RegistersNoMailSender()
+    {
+        await using var app = new AppFactory();
+
+        Assert.Null(app.Services.GetService<IMailSender>());
+    }
+
+    // The real appsettings.json and appsettings.Production.json, as the server loads them.
+    [Fact]
+    public async Task Production_RealSettings_LoginIsOff()
+    {
+        await using var production = new AppFactory { EnvironmentName = "Production" };
+
+        Assert.False(LoginSetup.IsEnabled(production.Services.GetRequiredService<IConfiguration>()));
+        Assert.Null(production.Services.GetService<IMailSender>());
+    }
+
+    [Fact]
+    public async Task Production_LoginOnWithoutMailSettings_StopsAtStartAndNamesThem()
+    {
+        await using var production = new AppFactory
+        {
+            EnvironmentName = "Production",
+            Settings = new Dictionary<string, string?> { ["Login:Enabled"] = "true", ["Mail:Host"] = "smtp.example.com" },
+        };
+
+        var error = Assert.Throws<InvalidOperationException>(() => production.CreateClient());
+
+        Assert.Contains("Mail:User", error.Message, StringComparison.Ordinal);
+        Assert.Contains("Mail:Password", error.Message, StringComparison.Ordinal);
+        Assert.Contains("Mail:From", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Mail:Host", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Production_LoginOnWithMailSettings_Starts()
+    {
+        await using var production = new AppFactory
+        {
+            EnvironmentName = "Production",
+            Settings = new Dictionary<string, string?>
+            {
+                ["Login:Enabled"] = "true",
+                ["Mail:Host"] = "smtp.example.com",
+                ["Mail:User"] = "rsipe@example.com",
+                ["Mail:Password"] = "not-a-real-password",
+                ["Mail:From"] = "rsipe@example.com",
+            },
+        };
+
+        Assert.IsType<RSipe.Providers.Email.SmtpMailSender>(production.Services.GetRequiredService<IMailSender>());
+    }
+
+    [Fact]
+    public async Task Testing_LoginOnWithoutMailHost_WritesMailsToTheLog()
+    {
+        await using var app = new AppFactory { Settings = new Dictionary<string, string?> { ["Login:Enabled"] = "true" } };
+
+        Assert.IsType<DevelopmentMailSender>(app.Services.GetRequiredService<IMailSender>());
+    }
+
+    [Fact]
+    public async Task Migrations_MatchTheModel()
+    {
+        await using var app = new AppFactory();
+        await app.MigrateDatabaseAsync(Token);
+
+        Assert.False(await app.WithDatabaseAsync(database => Task.FromResult(database.Database.HasPendingModelChanges())));
+    }
+}

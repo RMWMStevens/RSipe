@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, and has a three-page editor. The recipe API needs a signed-in member; until login ships, only local runs and tests can sign in, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one.
+RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, and has a three-page editor. The recipe API needs a signed-in member. Invited people sign in with a code from their mail, and the admin invites people; the login stays off until `Login:Enabled` is set, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one.
 
 ## Pages
 
@@ -20,6 +20,7 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time, "About this version" and the start-times page | R3, R6 |
 | [Recipes](features/recipes.md) | The recipe list, a recipe with scaling and sources, the editor, the data, the API, the Development sign-in and the seed list | The recipes feature's R1 to R19 |
+| [Login](features/login.md) | Sign-in with a mailed code, sessions, limits, invites and the People page, leaving, the switch that keeps it off, the mail, and the go-live steps | The login feature's R1 to R18 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Backups](features/backups.md) | The nightly copy of the database to the home server, the 30 days, the alert when copies stop, and how to put a copy back | The nightly backups' R1 to R9 |

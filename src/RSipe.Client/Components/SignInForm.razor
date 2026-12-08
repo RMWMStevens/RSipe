@@ -1,0 +1,212 @@
+@using System.Globalization
+@using RSipe.Lib.Accounts
+@implements IDisposable
+@inject AccountApi Accounts
+@inject AccountStore Account
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* Sign-in in two steps: the email address, then the code from the mail. After a sign-in the app
+   goes to the start screen. *@
+
+@if (_sentTo is null)
+{
+    <h1>@Text["SignInTitle"]</h1>
+    <p class="sign-in-text">@Text["SignInIntro"]</p>
+    <form class="sign-in-form" @onsubmit="AskCodeAsync" novalidate>
+        <div class="field">
+            <label class="field-label" for="sign-in-email">@Text["EmailField"]</label>
+            <input id="sign-in-email" class="input" type="email" autocomplete="email" maxlength="@EmailAddress.MaxLength"
+                   @bind="_email" @bind:event="oninput"
+                   aria-invalid="@(_emailError is null ? null : "true")" aria-describedby="@(_emailError is null ? null : "sign-in-email-error")" />
+            <FieldError Id="sign-in-email-error" Message="@_emailError" Announce />
+        </div>
+        <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SendCode"]</button>
+    </form>
+    <p class="note sign-in-text">@Text["NoInviteYet"]</p>
+}
+else
+{
+    <h1>@Text["CheckEmailTitle"]</h1>
+    <p class="sign-in-text">@Text["CodeSentBefore"] <strong class="sign-in-address">@_sentTo</strong>@Text["CodeSentAfter"]</p>
+    <form class="sign-in-form" @onsubmit="VerifyAsync" novalidate>
+        <div class="field">
+            <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
+            <input id="sign-in-code" class="input input-code" inputmode="numeric" autocomplete="one-time-code" maxlength="@SignInRules.CodeLength"
+                   @ref="_codeInput" @bind="_code" @bind:event="oninput"
+                   aria-invalid="@(_codeError is null ? null : "true")" aria-describedby="@(_codeError is null ? null : "sign-in-code-error")" />
+            <FieldError Id="sign-in-code-error" Message="@_codeError" Announce />
+        </div>
+        <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SignInTitle"]</button>
+    </form>
+    <p class="note sign-in-text">@Text["NoMailHint"]</p>
+    <div class="sign-in-links">
+        <button type="button" class="link-button" disabled="@(_wait > 0 || _busy)" @onclick="SendNewCodeAsync">
+            @(_wait > 0 ? Text["SendNewCodeIn", _wait] : Text["SendNewCode"])
+        </button>
+        @if (_newCodeSent)
+        {
+            <p class="note" role="status">@Text["NewCodeSent"]</p>
+        }
+        <button type="button" class="link-button" @onclick="UseAnotherAddress">@Text["UseAnotherAddress"]</button>
+    </div>
+    <p class="note sign-in-text">@Text["StaySignedIn"]</p>
+}
+
+@code {
+    private readonly CancellationTokenSource _disposed = new();
+    private ElementReference _codeInput;
+    private string _email = "";
+    private string? _sentTo;
+    private string _code = "";
+    private string? _emailError;
+    private string? _codeError;
+    private bool _busy;
+    private bool _newCodeSent;
+    private bool _focusCode;
+    private int _wait;
+
+    public void Dispose()
+    {
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusCode)
+            return;
+
+        _focusCode = false;
+        await _codeInput.FocusAsync();
+    }
+
+    private static MailLanguage Language => MailLanguages.From(CultureInfo.CurrentUICulture.Name);
+
+    private async Task AskCodeAsync()
+    {
+        var email = _email.Trim();
+        if (!EmailAddress.IsValid(email))
+        {
+            _emailError = Text["EmailInvalid"];
+            return;
+        }
+
+        _busy = true;
+        _emailError = null;
+        var result = await Accounts.AskCodeAsync(email, Language);
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                _sentTo = email;
+                _code = "";
+                _codeError = null;
+                _focusCode = true;
+                StartWait(SignInRules.CodeInterval);
+                break;
+            case ApiOutcome.Invalid:
+                _emailError = Text["EmailInvalid"];
+                break;
+            case ApiOutcome.TooMany:
+                _emailError = $"{Text["TooManyTries"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
+                break;
+            default:
+                _emailError = Text["AccountFailed"];
+                break;
+        }
+    }
+
+    private async Task SendNewCodeAsync()
+    {
+        _busy = true;
+        _newCodeSent = false;
+        var result = await Accounts.AskCodeAsync(_sentTo!, Language);
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                _newCodeSent = true;
+                _code = "";
+                _codeError = null;
+                StartWait(SignInRules.CodeInterval);
+                break;
+            case ApiOutcome.TooMany:
+                _codeError = $"{Text["TooManyTries"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
+                StartWait(result.RetryAfter is { } wait && wait < TimeSpan.FromMinutes(2) ? wait : TimeSpan.Zero);
+                break;
+            default:
+                _codeError = Text["AccountFailed"];
+                break;
+        }
+    }
+
+    private async Task VerifyAsync()
+    {
+        var code = _code.Trim();
+        if (code.Length != SignInRules.CodeLength || !code.All(char.IsAsciiDigit))
+        {
+            _codeError = Text["CodeFormat"];
+            return;
+        }
+
+        _busy = true;
+        _codeError = null;
+        _newCodeSent = false;
+        var result = await Accounts.VerifyAsync(_sentTo!, code, Language);
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                Account.SignedIn(result.Value!);
+                Navigation.NavigateTo("");
+                break;
+            case ApiOutcome.Invalid when result.Failure is { Reason: SignInFailureReason.WrongCode, TriesLeft: var left }:
+                _codeError = left == 1 ? Text["CodeWrongOnce"] : Text["CodeWrong", left];
+                break;
+            case ApiOutcome.Invalid:
+                _codeError = Text["CodeNewNeeded"];
+                break;
+            case ApiOutcome.TooMany:
+                _codeError = $"{Text["TooManyTries"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
+                break;
+            default:
+                _codeError = Text["AccountFailed"];
+                break;
+        }
+    }
+
+    private void UseAnotherAddress()
+    {
+        _sentTo = null;
+        _code = "";
+        _codeError = null;
+        _newCodeSent = false;
+    }
+
+    // Counts down the seconds until the address may ask for a new code.
+    private void StartWait(TimeSpan wait)
+    {
+        var start = _wait == 0;
+        _wait = (int)Math.Ceiling(wait.TotalSeconds);
+        if (start && _wait > 0)
+            _ = CountDownAsync();
+    }
+
+    private async Task CountDownAsync()
+    {
+        try
+        {
+            while (_wait > 0)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(1), _disposed.Token);
+                _wait--;
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The form closed.
+        }
+    }
+}
