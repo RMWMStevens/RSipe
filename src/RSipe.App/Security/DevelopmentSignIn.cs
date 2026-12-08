@@ -1,9 +1,4 @@
-using System.Security.Claims;
-using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using RSipe.DAL;
 using RSipe.DAL.Entities;
 
 namespace RSipe.App.Security;
@@ -22,11 +17,8 @@ public static class DevelopmentSignIn
     public const string SignOutPath = "/api/v1/dev/sign-out";
     public const string DefaultName = "Test cook";
 
-    public static bool IsAvailable(IHostEnvironment environment)
-    {
-        ArgumentNullException.ThrowIfNull(environment);
-        return environment.IsDevelopment() || environment.IsEnvironment("Testing");
-    }
+    public static bool IsAvailable(IHostEnvironment environment) =>
+        environment.IsDevelopment() || environment.IsEnvironment("Testing");
 
     /// <summary>
     /// Sets up authentication: with no scheme in Production, and with the Development sign-in as the
@@ -51,7 +43,6 @@ public static class DevelopmentSignIn
     /// </summary>
     public static WebApplication MapDevelopmentSignIn(this WebApplication app)
     {
-        ArgumentNullException.ThrowIfNull(app);
         if (!IsAvailable(app.Environment))
             return app;
 
@@ -85,43 +76,4 @@ public static class DevelopmentSignIn
         SameSite = SameSiteMode.Strict,
         IsEssential = true,
     };
-}
-
-/// <summary>
-/// Signs in the synthetic user that the cookie <see cref="DevelopmentSignIn.CookieName"/> names,
-/// and adds that user when it does not exist yet.
-/// </summary>
-public sealed class DevelopmentSignInHandler(
-    IOptionsMonitor<AuthenticationSchemeOptions> options,
-    ILoggerFactory logger,
-    UrlEncoder encoder,
-    RSipeDbContext database)
-    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-{
-    protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
-    {
-        if (!Request.Cookies.TryGetValue(DevelopmentSignIn.CookieName, out var cookie) || string.IsNullOrWhiteSpace(cookie))
-            return AuthenticateResult.NoResult();
-
-        var name = cookie.Trim();
-        if (!DevelopmentSignIn.IsValidName(name))
-            return AuthenticateResult.Fail("The Development sign-in cookie holds no valid name.");
-
-        var cancellationToken = Context.RequestAborted;
-        var user = await database.Users.FirstOrDefaultAsync(u => u.DisplayName == name, cancellationToken);
-        if (user is null)
-        {
-            user = new User { DisplayName = name };
-            database.Users.Add(user);
-            await database.SaveChangesAsync(cancellationToken);
-        }
-
-        Claim[] claims =
-        [
-            new(ClaimTypes.NameIdentifier, user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            new(ClaimTypes.Name, user.DisplayName),
-        ];
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, DevelopmentSignIn.Scheme));
-        return AuthenticateResult.Success(new AuthenticationTicket(principal, DevelopmentSignIn.Scheme));
-    }
 }

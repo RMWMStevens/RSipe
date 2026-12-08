@@ -1,27 +1,5 @@
 namespace RSipe.Lib.Recipes;
 
-/// <summary>A rule a recipe breaks. The server sends its name; the client shows its own text for it.</summary>
-public enum RecipeRule
-{
-    Required,
-    TooLong,
-    OutOfRange,
-    NotANumber,
-    ControlCharacters,
-    UnknownValue,
-    TooMany,
-    LinkNotWeb,
-    NeedsType,
-    NeedsIngredient,
-    NeedsStep,
-}
-
-/// <summary>
-/// A broken rule. <see cref="Field"/> names the field in camel case, as in the JSON, such as
-/// <c>name</c> or <c>ingredients[2].amount</c>.
-/// </summary>
-public sealed record RuleError(string Field, RecipeRule Rule);
-
 /// <summary>
 /// The rules for a recipe, checked by the server on every save and by the editor before it saves.
 /// </summary>
@@ -46,8 +24,6 @@ public static class RecipeRules
     /// <summary>Returns every rule the save breaks, or none.</summary>
     public static IReadOnlyList<RuleError> CheckSave(RecipeSave recipe)
     {
-        ArgumentNullException.ThrowIfNull(recipe);
-
         var errors = new List<RuleError>();
 
         CheckLine(errors, "name", recipe.Name, NameMax, required: true);

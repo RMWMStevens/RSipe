@@ -25,7 +25,7 @@ public sealed class RecipeApiTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
 
-    // The satay recipe of the mockup, with one ingredient from the seed list and one new one.
+    // The satay recipe of the mockup. All four ingredients are in the seed list, named in either language.
     private static RecipeSave Satay(int version = 0) => new(
         "Chicken satay with rice",
         "Sweet and spicy chicken with a quick peanut sauce.",

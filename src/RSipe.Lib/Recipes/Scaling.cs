@@ -28,11 +28,8 @@ public static class Scaling
     }
 
     /// <summary>Returns the amount of a line at <paramref name="targetYield"/>, or as written when it doesn't scale.</summary>
-    public static decimal? Scale(RecipeIngredientLine line, int recipeYield, int targetYield)
-    {
-        ArgumentNullException.ThrowIfNull(line);
-        return line is { Amount: { } amount, DontScale: false } ? Scale(amount, line.Unit, recipeYield, targetYield) : line.Amount;
-    }
+    public static decimal? Scale(RecipeIngredientLine line, int recipeYield, int targetYield) =>
+        line is { Amount: { } amount, DontScale: false } ? Scale(amount, line.Unit, recipeYield, targetYield) : line.Amount;
 
     internal static decimal Round(decimal value, Unit unit)
     {

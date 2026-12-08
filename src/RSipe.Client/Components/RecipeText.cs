@@ -58,8 +58,6 @@ public static class RecipeText
     /// <summary>The text for a broken rule, for the field it names.</summary>
     public static string Rule(IStringLocalizer<Strings> text, RuleError error)
     {
-        ArgumentNullException.ThrowIfNull(error);
-
         var field = error.Field[(error.Field.LastIndexOf('.') + 1)..];
         return (error.Rule, field) switch
         {

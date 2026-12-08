@@ -18,8 +18,6 @@ public static class TextNormalizer
 
     public static string Normalize(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
-
         var result = new StringBuilder(text.Length);
         var pendingSpace = false;
         foreach (var original in text)

@@ -34,6 +34,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddRSipeDatabase(connectionString);
 builder.Services.AddRSipeAuthentication(builder.Environment);
+builder.Services.AddScoped<RecipeOrchestrator>();
 
 var app = builder.Build();
 

@@ -139,9 +139,14 @@ else
     // A new recipe or a draft is saved, so nothing typed is lost; a published recipe saves at the end.
     private async Task NextAsync()
     {
+        var isNew = Id is null;
         if (!Editor.IsPublished && !await SaveAsync(toPublish: false))
             return;
 
+        // The new recipe has an id now: Back from page 2 must reach its page 1, which keeps what
+        // was typed, not /recipes/new, which starts over.
+        if (isNew)
+            Navigation.NavigateTo($"recipes/{Editor.Id}/edit", replace: true);
         GoTo("/edit/ingredients");
     }
 

@@ -1,25 +1,8 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore.Migrations;
 using RSipe.Lib.Ingredients;
-using RSipe.Lib.Text;
 
 namespace RSipe.DAL.Seed;
-
-/// <summary>A row of an ingredient seed file, with its labels read.</summary>
-public sealed record IngredientSeedRow(
-    string NameNl,
-    string? PluralNl,
-    string NameEn,
-    string? PluralEn,
-    DietLevel Diet,
-    Allergens Allergens,
-    SupermarketSection Section,
-    bool IsStaple)
-{
-    public string NameNlNormalized => TextNormalizer.Normalize(NameNl);
-
-    public string NameEnNormalized => TextNormalizer.Normalize(NameEn);
-}
 
 /// <summary>
 /// Reads an ingredient seed file: a CSV in this folder, embedded in the assembly. A seed file never
@@ -30,6 +13,7 @@ public sealed record IngredientSeedRow(
 /// Columns: <c>name_nl,plural_nl,name_en,plural_en,diet,allergens,section,staple</c>. Diet is
 /// vegan, vegetarian, fish or meat; allergens are codes separated by ";", such as
 /// <c>gluten;soybeans</c>; section is a code such as <c>vegetables-fruit</c>; staple is yes or no.
+/// Fields are split on commas only: no field holds a comma or a quote.
 /// </remarks>
 public static class IngredientSeed
 {
@@ -90,8 +74,6 @@ public static class IngredientSeed
     /// </summary>
     public static void Insert(MigrationBuilder migrationBuilder, string fileName)
     {
-        ArgumentNullException.ThrowIfNull(migrationBuilder);
-
         var rows = Read(fileName);
         var values = new object?[rows.Count, 11];
         for (var index = 0; index < rows.Count; index++)
@@ -119,30 +101,36 @@ public static class IngredientSeed
 
     /// <summary>Reads the embedded seed file <paramref name="fileName"/>.</summary>
     /// <exception cref="InvalidDataException">The file breaks the format; the message names the line.</exception>
-    public static IReadOnlyList<IngredientSeedRow> Read(string fileName)
+    public static IReadOnlyList<IngredientSeedRow> Read(string fileName) => Parse(ReadText(fileName), fileName);
+
+    /// <summary>Returns the text of the embedded seed file <paramref name="fileName"/>.</summary>
+    public static string ReadText(string fileName)
     {
         var assembly = typeof(IngredientSeed).Assembly;
         var resource = $"{typeof(IngredientSeed).Namespace}.{fileName}";
         using var stream = assembly.GetManifestResourceStream(resource)
             ?? throw new InvalidDataException($"The seed file {fileName} is not embedded in {assembly.GetName().Name}.");
         using var reader = new StreamReader(stream, Encoding.UTF8);
-        return Parse(reader.ReadToEnd(), fileName);
+        return reader.ReadToEnd();
     }
 
     /// <summary>Reads seed rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
     public static IReadOnlyList<IngredientSeedRow> Parse(string csv, string source)
     {
-        ArgumentNullException.ThrowIfNull(csv);
-
-        var lines = ReadRecords(csv);
-        if (lines.Count == 0 || !lines[0].SequenceEqual(Header))
+        var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
+        if (lines[^1].Length == 0)
+            lines.RemoveAt(lines.Count - 1);
+        if (lines.Count == 0 || lines[0] != string.Join(',', Header))
             throw new InvalidDataException($"{source}: the first line must be '{string.Join(',', Header)}'.");
 
         var rows = new List<IngredientSeedRow>(lines.Count - 1);
         for (var index = 1; index < lines.Count; index++)
         {
-            var fields = lines[index];
             var line = index + 1;
+            if (lines[index].Contains('"', StringComparison.Ordinal))
+                throw new InvalidDataException($"{source}, line {line}: holds a quote; fields are split on commas only.");
+
+            var fields = lines[index].Split(',');
             if (fields.Length != Header.Length)
                 throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of {Header.Length}.");
 
@@ -184,59 +172,5 @@ public static class IngredientSeed
         foreach (var code in value.Split(';'))
             allergens |= Lookup(AllergenCodes, code, source, line, "allergens");
         return allergens;
-    }
-
-    // RFC 4180: fields separated by commas, a field in quotes may hold commas, quotes ("") and line breaks.
-    private static List<string[]> ReadRecords(string csv)
-    {
-        var records = new List<string[]>();
-        var fields = new List<string>();
-        var field = new StringBuilder();
-        var quoted = false;
-
-        for (var index = 0; index < csv.Length; index++)
-        {
-            var character = csv[index];
-            if (quoted)
-            {
-                if (character != '"')
-                    field.Append(character);
-                else if (index + 1 < csv.Length && csv[index + 1] == '"')
-                    field.Append(csv[++index]);
-                else
-                    quoted = false;
-                continue;
-            }
-
-            switch (character)
-            {
-                case '"':
-                    quoted = true;
-                    break;
-                case ',':
-                    fields.Add(field.ToString());
-                    field.Clear();
-                    break;
-                case '\r':
-                    break;
-                case '\n':
-                    fields.Add(field.ToString());
-                    field.Clear();
-                    records.Add([.. fields]);
-                    fields.Clear();
-                    break;
-                default:
-                    field.Append(character);
-                    break;
-            }
-        }
-
-        if (field.Length > 0 || fields.Count > 0)
-        {
-            fields.Add(field.ToString());
-            records.Add([.. fields]);
-        }
-
-        return records;
     }
 }

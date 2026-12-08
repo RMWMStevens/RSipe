@@ -8,37 +8,12 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
 
-/// <summary>How a call to the recipe API ended.</summary>
-public enum ApiOutcome
-{
-    Ok,
-    /// <summary>401: nobody is signed in.</summary>
-    SignedOut,
-    /// <summary>403: the recipe is someone else's.</summary>
-    NotYours,
-    /// <summary>404: no such recipe, or someone else's draft.</summary>
-    NotFound,
-    /// <summary>409: the recipe changed since the version the editor started from.</summary>
-    Stale,
-    /// <summary>400: the recipe breaks rules; <see cref="ApiResult{T}.Errors"/> says which.</summary>
-    Invalid,
-    /// <summary>No answer, or an answer the app can't read.</summary>
-    Failed,
-}
-
-public sealed record ApiResult<T>(ApiOutcome Outcome, T? Value, IReadOnlyList<RuleError> Errors)
-{
-    public bool IsOk => Outcome == ApiOutcome.Ok;
-}
-
 /// <summary>
 /// Calls the recipe API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing,
 /// so a page can show the right text for each outcome. Scoped like the HttpClient it uses.
 /// </summary>
 public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
 {
-    private IngredientName[]? _ingredients;
-
     public Task<ApiResult<RecipeSummary[]>> ListAsync() =>
         SendAsync(() => http.GetAsync(RecipePaths.Recipes), RSipeJsonContext.Default.RecipeSummaryArray);
 
@@ -48,32 +23,17 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
     public Task<ApiResult<RecipeDetails>> CreateAsync(RecipeSave recipe) =>
         SendAsync(() => http.PostAsync(RecipePaths.Recipes, JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails);
 
-    public async Task<ApiResult<RecipeDetails>> SaveAsync(int id, RecipeSave recipe)
-    {
-        var result = await SendAsync(
-            () => http.PutAsync(RecipePaths.Recipe(id), JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)),
-            RSipeJsonContext.Default.RecipeDetails);
-        if (result.IsOk && recipe.Ingredients.Any(line => line.IngredientId is null))
-            _ingredients = null; // The save may have added ingredients to the catalogue.
-        return result;
-    }
+    public Task<ApiResult<RecipeDetails>> SaveAsync(int id, RecipeSave recipe) =>
+        SendAsync(() => http.PutAsync(RecipePaths.Recipe(id), JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails);
 
     public Task<ApiResult<RecipeDetails>> PublishAsync(int id) =>
         SendAsync(() => http.PostAsync(RecipePaths.Publish(id), content: null), RSipeJsonContext.Default.RecipeDetails);
 
     public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Recipe(id)), typeInfo: null);
 
-    /// <summary>The catalogue for the ingredient picker, loaded once and kept until a save adds to it.</summary>
-    public async Task<ApiResult<IngredientName[]>> IngredientsAsync()
-    {
-        if (_ingredients is not null)
-            return new(ApiOutcome.Ok, _ingredients, []);
-
-        var result = await SendAsync(() => http.GetAsync(RecipePaths.Ingredients), RSipeJsonContext.Default.IngredientNameArray);
-        if (result.IsOk)
-            _ingredients = result.Value;
-        return result;
-    }
+    /// <summary>The catalogue for the ingredient picker, with what other members added.</summary>
+    public Task<ApiResult<IngredientName[]>> IngredientsAsync() =>
+        SendAsync(() => http.GetAsync(RecipePaths.Ingredients), RSipeJsonContext.Default.IngredientNameArray);
 
     // typeInfo null: the answer has no body, and Ok carries true.
     private async Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo)

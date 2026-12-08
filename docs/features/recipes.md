@@ -63,8 +63,8 @@ block-beta
 ```
 
 - **Types** are toggle buttons, most common first: Dinner, Lunch and Breakfast on the first line with a "…" button; Dessert, Baking, Side, Snack, Basics and Drink on a second line that shows after "…", or at once when the recipe has one of them.
-- **Next** saves a new recipe or a draft, so nothing typed is lost. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
-- **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
+- **Next** saves a new recipe or a draft, so nothing typed is lost. After the first save of a new recipe, page 1's address becomes `/app/recipes/{id}/edit`, so the browser's Back from page 2 returns to it with what was typed. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
+- **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. Page 2 loads the catalogue each time it opens, so ingredients other members added show up. "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
 - **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number.
 - **Delete** on page 1, after a confirmation.
 - **Errors** show under their field, with an icon, before anything is sent: the editor runs the same rules as the server (`RecipeRules`). An error on another page shows at the top with a link to that page.
@@ -155,6 +155,8 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id and names |
 
 - **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it.
+- **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`.
+- **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because until login every call on rsipe.com is one.
 - **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once are caught by the version check in the database update. A line names a catalogue ingredient by id, or a new one by name and language: the server reuses an ingredient with the same normalized name in either language.
 - **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line; description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
 - **Publishing** also needs at least one type, one ingredient and one step. A published recipe keeps to that on every save.
@@ -199,7 +201,7 @@ Amounts use the app's number format: "1,5" in Dutch, "1.5" in English (`AmountTe
 
 ## Seed list
 
-The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `src/RSipe.DAL/Seed/20261208-ingredients.csv`, which GitHub shows as a table: names and plurals in Dutch and English, diet (vegan, vegetarian, fish, meat), the 14 allergens of Regulation (EU) No 1169/2011 Annex II, the supermarket section and staple. Days fresh stays empty. The migration reads the file from the DAL assembly (`IngredientSeed`), so the bundle needs no extra file, and marks the labels as verified. The file never changes once it ships, because a new database runs the same migration: a later change comes as a new file and a new migration that never overwrites a label someone changed. `IngredientSeedTests` checks every value, both names on every row, no two names that are the same after normalizing, and plurals in pairs.
+The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `src/RSipe.DAL/Seed/20261208-ingredients.csv`, which GitHub shows as a table: names and plurals in Dutch and English, diet (vegan, vegetarian, fish, meat), the 14 allergens of Regulation (EU) No 1169/2011 Annex II, the supermarket section and staple. Days fresh stays empty. The migration reads the file from the DAL assembly (`IngredientSeed`), so the bundle needs no extra file, and marks the labels as verified. The file never changes once it ships, because a new database runs the same migration: a later change comes as a new file and a new migration that never overwrites a label someone changed. `IngredientSeedTests` checks every value, both names on every row, no name twice after normalizing (across both columns, since the server matches a new name against both), and plurals in pairs. It also pins the file's SHA-256, so an edit fails with a message to add a new file instead. The file holds no commas or quotes inside a field: the reader splits on commas only and refuses a quote.
 
 ## The start screen and fast start
 
@@ -212,10 +214,10 @@ The start screen follows [Fast start](../fast-start.md):
 
 ## Files
 
-- `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/IngredientEnums.cs`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`
-- `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Program.cs`
+- `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
-- `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/Services/RecipeListStore.cs`, `src/RSipe.Client/Services/RecipeEditor.cs`
+- `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs` and `StepDraft.cs` in `src/RSipe.Client/Services/`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
 - `tests/RSipe.Lib.Tests/Recipes/`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`

@@ -62,8 +62,8 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
             return;
 
         _reference = DotNetObjectReference.Create(this);
-        // Lets the other components finish their first OnAfterRender, such as Home, which records
-        // the start time, before this work runs.
+        // Lets the other components finish their first OnAfterRender, such as the page the app
+        // starts on, which records the start time, before this work runs.
         await Task.Yield();
         ((IJSInProcessRuntime)js).InvokeVoid("rsipe.visibility.subscribe", _reference);
         await CheckAsync();

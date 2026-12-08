@@ -63,7 +63,7 @@ else
         <div class="stepper" role="group" aria-labelledby="servings-label">
             <span id="servings-label" class="stepper-label">@Text[$"Serves{recipe.YieldUnit}"]</span>
             <button type="button" class="round-button" aria-label="@Text["Fewer"]" disabled="@(_servings <= RecipeRules.YieldMin)" @onclick="() => SetServings(_servings - 1)">−</button>
-            <input id="servings" class="stepper-input" type="number" inputmode="numeric" min="@RecipeRules.YieldMin" max="@RecipeRules.YieldMax"
+            <input @key="_servingsField" id="servings" class="stepper-input" type="number" inputmode="numeric" min="@RecipeRules.YieldMin" max="@RecipeRules.YieldMax"
                    aria-label="@Text["ServingsAmount", RecipeText.YieldUnitName(Text, recipe.YieldUnit, 2)]"
                    value="@_servings" @onchange="OnServingsTyped" />
             <button type="button" class="round-button" aria-label="@Text["More"]" disabled="@(_servings >= RecipeRules.YieldMax)" @onclick="() => SetServings(_servings + 1)">+</button>
@@ -129,6 +129,7 @@ else
     private RecipeDetails? _recipe;
     private ApiOutcome? _outcome;
     private int _servings;
+    private int _servingsField;
 
     [Parameter]
     public int Id { get; set; }
@@ -159,8 +160,13 @@ else
 
     private void OnServingsTyped(ChangeEventArgs change)
     {
-        if (int.TryParse(change.Value?.ToString(), out var typed))
+        var text = change.Value?.ToString();
+        if (int.TryParse(text, out var typed))
             SetServings(typed);
+        // A number past the limits, or no number: the field must show what the amounts use. Blazor
+        // only writes a value that changed, so the field is drawn again.
+        if (text != _servings.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            _servingsField++;
     }
 
     private sealed record LineGroup(string? Section, List<RecipeIngredientLine> Lines);

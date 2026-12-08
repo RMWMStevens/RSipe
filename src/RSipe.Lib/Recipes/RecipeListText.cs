@@ -24,8 +24,6 @@ public static class RecipeListText
 
     public static string Encode(IReadOnlyList<RecipeSummary> recipes)
     {
-        ArgumentNullException.ThrowIfNull(recipes);
-
         var text = new StringBuilder(Version);
         foreach (var recipe in recipes)
         {

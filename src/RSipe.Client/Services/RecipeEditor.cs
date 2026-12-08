@@ -3,86 +3,6 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
 
-/// <summary>An ingredient line as the editor holds it: the amount as typed, and the ingredient picked or typed.</summary>
-public sealed class LineDraft
-{
-    public string AmountText { get; set; } = "";
-
-    public Unit Unit { get; set; } = Unit.Gram;
-
-    /// <summary>The catalogue ingredient, or <see langword="null"/> for a new one named by <see cref="NewName"/>.</summary>
-    public IngredientName? Ingredient { get; set; }
-
-    public string NewName { get; set; } = "";
-
-    public string? Section { get; set; }
-
-    public string Note { get; set; } = "";
-
-    public bool DontScale { get; set; }
-
-    public LineDraft Copy() => (LineDraft)MemberwiseClone();
-}
-
-/// <summary>A step as the editor holds it. <see cref="Key"/> stays the same while the step moves.</summary>
-public sealed class StepDraft
-{
-    private static int _nextKey;
-
-    public int Key { get; } = Interlocked.Increment(ref _nextKey);
-
-    public string Text { get; set; } = "";
-
-    public string MinutesText { get; set; } = "";
-
-    public bool IsPrep { get; set; }
-
-    /// <summary>The minutes as a number, or <see langword="null"/> when empty or not a number.</summary>
-    public int? Minutes => int.TryParse(MinutesText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var minutes) ? minutes : null;
-}
-
-/// <summary>The whole recipe as the editor holds it, with numbers as typed.</summary>
-public sealed class RecipeDraft
-{
-    public string Name { get; set; } = "";
-
-    public string Description { get; set; } = "";
-
-    public RecipeTypes Types { get; set; }
-
-    public string YieldText { get; set; } = "4";
-
-    public YieldUnit YieldUnit { get; set; }
-
-    /// <summary>Empty while "Ready in" follows the sum of the step durations.</summary>
-    public string ReadyInText { get; set; } = "";
-
-    public StepLayout Layout { get; set; }
-
-    public SourceKind Source { get; set; }
-
-    public string SourceName { get; set; } = "";
-
-    public string SourceBrand { get; set; } = "";
-
-    public string SourceLink { get; set; } = "";
-
-    public List<LineDraft> Lines { get; } = [];
-
-    public List<StepDraft> Steps { get; } = [];
-
-    /// <summary>The sum of the step durations, or <see langword="null"/> when no step has one.</summary>
-    public int? StepMinutes => Steps.Any(step => step.Minutes is not null) ? Steps.Sum(step => step.Minutes ?? 0) : null;
-
-    /// <summary>Puts the prep steps before the cook steps, each in their own order, as the prep-first layout lists them.</summary>
-    public void OrderPrepFirst()
-    {
-        var ordered = Steps.Where(step => step.IsPrep).Concat(Steps.Where(step => !step.IsPrep)).ToList();
-        Steps.Clear();
-        Steps.AddRange(ordered);
-    }
-}
-
 /// <summary>
 /// Holds the recipe the editor works on, so its three pages share what was typed: Back and Next
 /// keep it, and only Cancel or the end of the editor drops it. One per app.
@@ -114,8 +34,6 @@ public sealed class RecipeEditor
     /// <summary>Starts editing <paramref name="recipe"/>, dropping anything typed before.</summary>
     public void Load(RecipeDetails recipe)
     {
-        ArgumentNullException.ThrowIfNull(recipe);
-
         var draft = new RecipeDraft
         {
             Name = recipe.Name,
@@ -161,7 +79,6 @@ public sealed class RecipeEditor
     /// <summary>Keeps what was typed, and takes the id and version of the saved recipe.</summary>
     public void Saved(RecipeDetails recipe)
     {
-        ArgumentNullException.ThrowIfNull(recipe);
         Id = recipe.Id;
         Version = recipe.Version;
         IsPublished = !recipe.IsDraft;

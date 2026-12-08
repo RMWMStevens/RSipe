@@ -11,8 +11,6 @@ public static class IngredientText
     /// </summary>
     public static string Name(IngredientName ingredient, decimal? amount, Unit unit, string language)
     {
-        ArgumentNullException.ThrowIfNull(ingredient);
-
         var dutch = (Name: ingredient.NameNl, Plural: ingredient.PluralNl);
         var english = (Name: ingredient.NameEn, Plural: ingredient.PluralEn);
         var (first, second) = language == "nl" ? (dutch, english) : (english, dutch);
