@@ -49,8 +49,8 @@ app.UseDefaultFiles();
 app.UseRouting();
 
 app.MapStaticAssets();
-app.MapHealthEndpoint();
 app.MapClientErrorEndpoint();
+app.MapHealthEndpoint();
 app.MapClientFallback();
 
 app.Run();

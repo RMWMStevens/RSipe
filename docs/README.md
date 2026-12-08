@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has an install page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time. The server sends its telemetry to OpenObserve, and the app reports its errors to the server.
+`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has an install page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time.
 
 ## Pages
 
