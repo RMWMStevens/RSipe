@@ -1,5 +1,5 @@
 /*
- * Every colour of the app, in one place: the rules below use these variables, not their own values.
+ * Every palette colour of the app, in one place: the rules below use these variables, not their own values.
  * The contrast of each pair is in docs/features/theme.md: compute it again when you change a colour.
  * The theme-color in index.html and the colours in manifest.webmanifest repeat --panel and --bg,
  * and the page at / uses the same palette in its own css/landing.css.
@@ -92,6 +92,7 @@ button:focus-visible {
 .banner {
     display: block;
     width: 100%;
+    box-sizing: border-box;
     padding: 0.75rem 1rem;
     border: 0;
     font: inherit;

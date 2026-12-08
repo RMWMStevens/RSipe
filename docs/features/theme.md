@@ -4,7 +4,7 @@ The app is dark: light text on a neutral dark background, with a blue accent for
 
 ## The palette
 
-All colours are CSS variables in one `:root` block at the top of `css/app.css`. Contrast is by the WCAG formula.
+All palette colours are CSS variables in one `:root` block at the top of `css/app.css`. Contrast is by the WCAG formula.
 
 | Variable | Colour | Used for | Contrast |
 |---|---|---|---|
