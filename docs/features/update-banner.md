@@ -40,7 +40,7 @@ sequenceDiagram
 3. **`js/app.js` sees the waiting worker:** one that already waits when the page loads, or one that reaches `installed` while the old worker controls the page.
 4. **The banner shows.** After its first render, behind `Task.Yield()`, `UpdateBanner` subscribes with `rsipe.update.subscribe`. `app.js` calls its `OnUpdateReady` method at once when a worker already waits, or as soon as one does.
 5. **A tap** calls `rsipe.update.apply`, which sends `{ type: 'SKIP_WAITING' }` to the waiting worker. The worker calls `skipWaiting()`, becomes active and deletes the caches of older versions.
-6. **The page reloads** on `controllerchange`, but only after a tap in this window. The new worker serves the new files, and the home page shows the new app version.
+6. **The page reloads** on `controllerchange`, but only after a tap in this window. The new worker serves the new files, and "About this version" shows the new app version.
 
 When the app is open in two windows, a tap in one activates the new worker for both. The other window keeps its banner, and a tap there reloads at once.
 

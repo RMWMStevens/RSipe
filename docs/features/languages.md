@@ -25,7 +25,8 @@ These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`. 
 - In both, the week starts on Monday.
 - Currency keeps the invariant format (`¤1,234.50`). Percentages keep the invariant pattern (`50 %`), with the culture's decimal separator (`12,5 %` in Dutch). This holds until the app shows them.
 - Without culture data, string comparison and sorting are ordinal, by character code ([invariant mode](https://github.com/dotnet/runtime/blob/main/docs/design/features/globalization-invariant-mode.md#string-sorting-and-searching)). So accented letters don't sort as in a dictionary.
-- `Normalize` returns the string unchanged ([string normalization](https://github.com/dotnet/runtime/blob/main/docs/design/features/globalization-invariant-mode.md#string-normalization)), so .NET can't remove accents. When recipes need sorting or search without accents, use the browser's `Intl.Collator` and `String.prototype.normalize`.
+- `Normalize` returns the string unchanged ([string normalization](https://github.com/dotnet/runtime/blob/main/docs/design/features/globalization-invariant-mode.md#string-normalization)), so .NET can't remove accents. `TextNormalizer` in `RSipe.Lib` folds them with a table of its own, so the server and the browser compare recipe and ingredient names the same way; see [Recipes](recipes.md#data). For sorting as in a dictionary, use the browser's `Intl.Collator`.
+- Recipe amounts use these number formats, and units and ingredient names follow the app's language: see [Recipes](recipes.md#scaling).
 - A third language needs changes wherever `nl` is named: a method and a case in `AppCultures`, its resource file, the pick in `js/app.js`, `SatelliteResourceLanguages`, and the caption in the client's `index.html`.
 - `SatelliteResourceLanguages` in `RSipe.Client.csproj` is `nl;en`, so the publish ships only the Dutch and English resources of the framework.
 

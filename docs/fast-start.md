@@ -13,7 +13,7 @@ In the browser, .NET runs code in an interpreter, except the methods that [parti
 3. **No JSON before the first render.** Keep a value the first screen needs as plain text in `localStorage`, as `ApiStatus` does with the API version (`rsipe.apiVersion`).
 4. **No HTTP before the first render.**
 5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser can show the first screen before the work runs. `MainLayout` (through `ApiStatus.StartChecksAsync`), `UpdateBanner` and `FocusAfterStart` do this.
-6. **Show cached data at the first render, and fresh data after.** The home page does this with the API version: first the version cached on the device, marked "(from cache)", then the fresh one.
+6. **Show cached data at the first render, and fresh data after.** The start screen does this with the recipe list: first the list kept on the device as plain text (`rsipe.recipes`), then the fresh one; see [Recipes](features/recipes.md#the-start-screen-and-fast-start). "About this version" does it with the API version, marked "(from cache)" until the fresh one comes.
 7. **Load rarely used parts later**, as [lazy-loaded assemblies](https://learn.microsoft.com/aspnet/core/blazor/webassembly-lazy-load-assemblies), so they are not part of the first download or of the start.
 
 Two exceptions on `main`:
@@ -42,7 +42,8 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 
 ## How to measure
 
-- **The start-times page,** `/app/start-times` in the installed app, shows the last 5 start times and their median: the number R6 sets the target for. See [App start](features/app-start.md).
+- **The start-times page,** `/app/start-times` in the installed app, shows the last 5 start times and their median: the number R6 sets the target for. See [App start](features/app-start.md). The tools read a start's time from `<html data-start-time>`, which the first render sets on whichever page the app starts.
+- **The AOT recording** answers the health check and the recipe list itself, with 30 synthetic recipes, so the recorded start takes a signed-in member's path: the cached list at the first render, then the fresh one.
 - **Two builds on a phone:** a script in the project notes runs build A and build B on a phone connected over adb, in the order A B B A. Compare builds only within one batch: the phone's speed drifted 5 to 8% between batches.
 - **Two builds in CI:** the [start-time check](features/deployment.md#start-time-check) compares a PR's cached start with its base's on a GitHub runner, once the PR leaves draft.
 - **The first download:** CI reports its size and fails above 2900 KiB. See [Deployment](features/deployment.md#download-size).
@@ -52,5 +53,6 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 - `src/RSipe.Client/RSipe.Client.csproj`, `src/RSipe.Client/AotProfile/`
 - `src/RSipe.Client/wwwroot/RSipe.Client.lib.module.js`
 - `tools/record-aot-profile/record-aot-profile.mjs`, `tools/measure-start/compare-start.mjs`
-- `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`, `src/RSipe.Client/Services/StartTimeStore.cs`
+- `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`, `src/RSipe.Client/Services/StartTimeStore.cs`, `src/RSipe.Client/Services/RecipeListStore.cs`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Lib/Recipes/RecipeListText.cs`
 - `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`

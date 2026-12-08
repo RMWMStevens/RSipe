@@ -1,0 +1,221 @@
+# Recipes
+
+Members keep their recipes in RSipe: a name, a description, types, a yield, a source, ingredient lines that point to a shared ingredient catalogue, and steps in the author's order. The recipe list is the app's start screen. A recipe page scales the amounts to another yield. A three-page editor adds and changes recipes. A draft is seen only by its author; publishing shows it to every member. Until login ships, every recipe call needs a signed-in member, so on rsipe.com the app says that sign-in is coming.
+
+## What the user sees
+
+### The start screen, `/app/`
+
+```mermaid
+block-beta
+    columns 3
+    header["RSipe"]:3
+    title["Recipes"]:2 new["+ New recipe (button)"]
+    card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:3
+    card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:3
+    note["Newest first. Your drafts are listed too…"]:3
+    space about["About this version (link)"] space
+```
+
+- Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". An author who left shows as "former member".
+- With no recipes it invites to add the first one. Without a signed-in member it says "Sign-in is coming soon. Until then, recipes stay closed."
+- "About this version" opens `/app/about`: the app's and the API's version and the start time, see [App start](app-start.md).
+
+### A recipe, `/app/recipes/{id}`
+
+```mermaid
+block-beta
+    columns 4
+    header["RSipe"]:4
+    back["‹ Recipes"]:3 edit["Edit (author only)"]
+    title["Chicken satay with rice"]:4
+    badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
+    type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
+    serves["Serves"] minus["−"] amount["6"] plus["+ people"]
+    scaled["Scaled from 4 people. Back to 4"]:4
+    line1["900 g"] name1["chicken thighs, in cubes"]:3
+    section["For the sauce"]:4
+    line2["1½"] name2["onions, finely chopped"]:3
+    written["The steps are written for 4 people."]:4
+    prep["Prep"]:4
+    step1["① Mix the chicken… · 15 min"]:4
+    cook["Cook"]:4
+    step3["③ Cook the rice. · 12 min"]:4
+```
+
+- **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
+- **Ingredients** in the author's order, with a heading where the section changes.
+- **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. Each shows its duration.
+- **Scaling** (below): the stepper starts at the recipe's yield each time the page opens.
+
+### The editor
+
+`/app/recipes/new`, then `/app/recipes/{id}/edit`, `…/edit/ingredients` and `…/edit/steps`.
+
+```mermaid
+block-beta
+    columns 1
+    p1["Page 1: name, description, types, yield (people, pieces or tins), source"]
+    p2["Page 2: ingredient lines and sections, each line: amount, unit, ingredient, note, don't scale"]
+    p3["Page 3: layout, steps with minutes, ready-in time, Publish or Save as draft"]
+    p1 --> p2
+    p2 --> p3
+```
+
+- **Types** are toggle buttons, most common first: Dinner, Lunch and Breakfast on the first line with a "…" button; Dessert, Baking, Side, Snack, Basics and Drink on a second line that shows after "…", or at once when the recipe has one of them.
+- **Next** saves a new recipe or a draft, so nothing typed is lost. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
+- **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
+- **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number.
+- **Delete** on page 1, after a confirmation.
+- **Errors** show under their field, with an icon, before anything is sent: the editor runs the same rules as the server (`RecipeRules`). An error on another page shows at the top with a link to that page.
+- **A save from an older version** gets 409: the editor says the recipe changed on another device, keeps what was typed, and offers to load the newest version.
+
+## Data
+
+One migration, `AddRecipes`, adds the tables. It only adds, so the release before it keeps working on the new schema.
+
+```mermaid
+erDiagram
+    Users ||--o{ Recipes : "is the author of"
+    Recipes ||--o{ RecipeIngredients : has
+    Recipes ||--o{ Steps : has
+    Ingredients ||--o{ RecipeIngredients : "is used in"
+    Users {
+        int Id
+        string DisplayName "empty: former member"
+    }
+    Recipes {
+        int Id
+        string Name
+        string NameNormalized
+        string Description
+        int Types "flags"
+        int YieldAmount
+        int YieldUnit "people, pieces, tins"
+        int ReadyInMinutes
+        int StepLayout "prep first, one list"
+        int SourceKind "own, website, product, copied"
+        string SourceName
+        string SourceBrand
+        string SourceLink
+        int AuthorId
+        datetime CreatedAt
+        datetime UpdatedAt
+        datetime PublishedAt "empty: draft"
+        int Version "concurrency token"
+    }
+    RecipeIngredients {
+        int Position
+        decimal Amount "empty: none"
+        int Unit
+        int IngredientId
+        string Section
+        string Note
+        bool DontScale
+    }
+    Steps {
+        int Position
+        string Text
+        int DurationMinutes
+        bool IsPrep
+    }
+    Ingredients {
+        int Id
+        string NameNl
+        string PluralNl
+        string NameEn
+        string PluralEn
+        string NameNlNormalized "unique"
+        string NameEnNormalized "unique"
+        int Diet "empty: unknown"
+        int Allergens "flags, empty: unknown"
+        int DaysFresh
+        int Section "supermarket section"
+        bool IsStaple
+        bool LabelsVerified
+    }
+```
+
+- **Normalized names:** lower case, accents removed, spaces trimmed and collapsed, by `TextNormalizer` in `RSipe.Lib`: "Crème fraîche" becomes "creme fraiche". It uses a table of its own, not Unicode normalization, so the server and the browser (which has no culture data) give the same result. An ingredient's normalized names are unique per language.
+- **Enums** are stored as numbers: a value keeps its number for good. The API writes them as names.
+- **Units:** g, kg, ml, l, tablespoon, teaspoon, pieces, pinch, and no unit.
+
+## API
+
+Every call needs a signed-in member: without one it answers 401. Errors are JSON ProblemDetails.
+
+| Call | Answer |
+|---|---|
+| `GET /api/v1/recipes` | The list: every published recipe and the caller's drafts, newest first, with only what the list shows |
+| `GET /api/v1/recipes/{id}` | The whole recipe, or 404 for someone else's draft |
+| `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe |
+| `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |
+| `POST /api/v1/recipes/{id}/publish` | Publishes: 200 with the recipe; again on a published recipe changes nothing |
+| `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
+| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id and names |
+
+- **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it.
+- **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once are caught by the version check in the database update. A line names a catalogue ingredient by id, or a new one by name and language: the server reuses an ingredient with the same normalized name in either language.
+- **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line; description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
+- **Publishing** also needs at least one type, one ingredient and one step. A published recipe keeps to that on every save.
+
+```mermaid
+sequenceDiagram
+    actor Cook
+    participant Editor as Editor (Blazor)
+    participant API as /api/v1/recipes
+    participant DB as SQLite
+    Cook->>Editor: Next on page 1
+    Editor->>Editor: RecipeRules.CheckSave
+    Editor->>API: POST the recipe
+    API->>DB: Insert, version 1
+    API-->>Editor: 201, id and version
+    Cook->>Editor: Publish on page 3
+    Editor->>Editor: RecipeRules.CheckPublish
+    Editor->>API: PUT the recipe, version 1
+    API->>DB: Update where version = 1
+    API-->>Editor: 200, version 2
+    Editor->>API: POST /publish
+    API-->>Editor: 200, published, version 3
+```
+
+## Development sign-in
+
+Until login ships, only the Development and Testing environments can sign in: the cookie `rsipe-dev-user` names a synthetic user, and every call with it acts as that user, who is added on first use. `GET /api/v1/dev/sign-in?name=Mia` sets the cookie (default name "Test cook") and opens the app; `GET /api/v1/dev/sign-out` clears it. The cookie is `HttpOnly`, `SameSite=Strict` and sent only to `/api`. In Production neither the scheme nor these paths exist, so every recipe call gets 401. The server's unit sets Production (`deploy/rsipe-com.service`). Tests sign in with `AppFactory.CreateClientFor(name)`.
+
+## Scaling
+
+The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000. Each amount is multiplied by the new yield ÷ the recipe's yield and rounded by `Scaling` in `RSipe.Lib`:
+
+| Unit | Rounded to |
+|---|---|
+| g, ml | 0.5 below 10; 1 from 10 to 100; 5 above 100 (150 g × 1.5 = 225 g) |
+| kg, l | 0.05 |
+| tablespoon, teaspoon, pinch, pieces, no unit | a quarter, shown as ¼ ½ ¾ (3 tbsp × 1.5 = 4½ tbsp) |
+
+An amount above zero never rounds to zero: it shows the smallest step of its unit. Lines marked "don't scale" and lines without an amount stay as written. At the recipe's own yield the page shows the author's amounts. The steps keep their own text, with "The steps are written for 4 people." above them while scaled. The ready-in time doesn't change.
+
+Amounts use the app's number format: "1,5" in Dutch, "1.5" in English (`AmountText`). The editor reads "1,5", "1.5", "½", "1½" and "1 1/2". Units show in the app's language (el and tl in Dutch, tbsp and tsp in English). An ingredient shows its name in the app's language, else the other one; with a plural in the catalogue it shows the plural for a counted amount other than 1 and for any weight or volume: "1 onion", "1½ onions", "500 g potatoes" (`IngredientText`).
+
+## Seed list
+
+The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `src/RSipe.DAL/Seed/20261208-ingredients.csv`, which GitHub shows as a table: names and plurals in Dutch and English, diet (vegan, vegetarian, fish, meat), the 14 allergens of Regulation (EU) No 1169/2011 Annex II, the supermarket section and staple. Days fresh stays empty. The migration reads the file from the DAL assembly (`IngredientSeed`), so the bundle needs no extra file, and marks the labels as verified. The file never changes once it ships, because a new database runs the same migration: a later change comes as a new file and a new migration that never overwrites a label someone changed. `IngredientSeedTests` checks every value, both names on every row, no two names that are the same after normalizing, and plurals in pairs.
+
+## The start screen and fast start
+
+The start screen follows [Fast start](../fast-start.md):
+
+1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators). No JSON, HTTP or `IJSRuntime`.
+2. The first render shows that list, or "sign-in is coming" when the last answer was 401.
+3. After the first render, behind `Task.Yield()`, it fetches the list and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
+4. It stores the fresh list for the next start. A 401 stores "signed out". When the fetch fails, the cached list stays, and the page tries again once the [retry banner](retry-banner.md)'s health check reaches the API.
+
+## Files
+
+- `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/IngredientEnums.cs`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`
+- `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Program.cs`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
+- `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/Services/RecipeListStore.cs`, `src/RSipe.Client/Services/RecipeEditor.cs`
+- `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
+- `tests/RSipe.Lib.Tests/Recipes/`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`
