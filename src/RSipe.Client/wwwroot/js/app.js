@@ -53,7 +53,7 @@
         return value === 'light' || value === 'dark' ? value : null;
     }
 
-    // Dark when the browser can't tell: the app's only palette before light mode.
+    // Dark when the browser can't tell: the palette the manifest's colours match.
     function deviceTheme() {
         return darkDevice && !darkDevice.matches ? 'light' : 'dark';
     }
@@ -144,9 +144,7 @@
                 return themeChoice ?? 'system';
             },
             // What Same as device gives now: 'light' or 'dark'.
-            device() {
-                return deviceTheme();
-            },
+            device: deviceTheme,
             // Applies the pick at once and keeps it on this device. Without localStorage it lasts
             // until the app closes.
             choose(choice) {

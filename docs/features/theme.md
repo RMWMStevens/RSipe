@@ -80,7 +80,8 @@ block-beta
 - **Open:** a tap, Enter or Space on the button opens a menu under it, with three radio buttons in a fieldset titled "Theme". The button gets `aria-expanded="true"` and the `--selected` background. The focus moves to the checked radio button. Same as device says what it gives now: "Now light" or "Now dark".
 - **Pick by tap:** a tap on a choice applies it, stores it and closes the menu.
 - **Pick by keyboard:** the arrow keys move through the choices, and each step applies at once while the menu stays open; Enter or Space closes it. An arrow key's keydown sets a flag that its keyup clears, so the radio button's click and change events know not to close the menu.
-- **Close:** Escape or Enter closes it and puts the focus back on the button, one task later, so Enter's keypress doesn't reach the button and open the menu again. Focus that leaves the menu, by Tab or by a tap elsewhere, also closes it, so the open menu never covers the element with the focus (WCAG 2.2 success criterion 2.4.11). The wrapper around the button and the menu has `tabindex="-1"`, so a tap on the menu's padding or title keeps the focus inside it.
+- **Close:** Escape, Enter or a tap outside the menu closes it and puts the focus back on the button, one task later, so Enter's keypress doesn't reach the button and open the menu again. While the menu is open, a transparent layer (`.theme-backdrop`) covers the rest of the page, so a tap outside the menu lands there, also on an iPhone, where a tap on plain page content moves no focus. Focus that leaves the menu by Tab also closes it, so the open menu never covers the element with the focus (WCAG 2.2 success criterion 2.4.11). The wrapper around the button and the menu has `tabindex="-1"`, so a tap on the menu's padding or title keeps the focus inside it.
+- **Each open** reads the choice and the device again, so the menu is right after a pick in another window of the app.
 - **Sizes:** the button is 44 × 44 px, and each choice is at least 48 px high. The radio buttons get the 3 px focus ring.
 
 ## Colours outside the variables
@@ -95,7 +96,7 @@ block-beta
 ## How the CSS is built
 
 - **CSS rules** use `var(--…)`, never a colour of their own, so both palettes reach every rule. A new rule does the same, and a new variable gets a value in both blocks.
-- **The focus ring** is 3 px in `--focus`: 3 px outside a link or a button, and 2 px outside a radio button. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
+- **The focus ring** is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a radio button, and 1 px outside the theme button, which sits 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
 - **`color-scheme`** is `dark` in the dark block and `light` in the light block, so the browser draws its own parts, such as radio buttons and scroll bars, to match.
 
 When you change a colour, run `ThemeTests`, and put the new contrast in the table above.

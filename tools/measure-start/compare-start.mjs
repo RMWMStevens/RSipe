@@ -185,8 +185,8 @@ async function measureRun(name, publishFolder, options, warmUpStarts) {
                 channel: 'chrome',
                 locale: 'nl-NL',
                 viewport: { width: 412, height: 915 },
-                // The app follows the device by default, and headless Chrome reports a light one. Dark
-                // draws both builds in the same palette, also a base from before light mode.
+                // Headless Chrome reports a light device, and the app follows the device: dark draws
+                // the base and the PR in the same palette.
                 colorScheme: 'dark',
             });
         } catch (error) {

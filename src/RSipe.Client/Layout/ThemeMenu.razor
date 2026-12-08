@@ -36,6 +36,9 @@
         </button>
         @if (_open)
         {
+            @* Covers the page while the menu is open: a tap outside the menu lands here and closes it,
+               also on an iPhone, where a tap on plain page content moves no focus. *@
+            <div class="theme-backdrop" @onclick="Close"></div>
             <div id="@MenuId" class="theme-menu" @onkeydown="OnMenuKeyDown" @onkeyup="() => _arrowKeyDown = false">
                 <fieldset>
                     <legend>@Text["ThemeTitle"]</legend>
@@ -130,19 +133,14 @@
             return;
         }
 
+        // Read again on each open: another window of the app may have changed the choice, and the
+        // device its setting. A key held while the menu last closed sends its keyup elsewhere.
+        _choice = BrowserTheme.Choice();
         _device = BrowserTheme.Device();
+        _arrowKeyDown = false;
         _open = true;
-        // Also after a tap: the focus inside the menu lets a tap outside close it, through OnFocusOutAsync.
+        // Also after a tap: with the focus inside the menu, Tab away closes it, through OnFocusOutAsync.
         _focusAfterRender = FocusTarget.CheckedOption;
-    }
-
-    private void Choose(string choice)
-    {
-        if (choice == _choice)
-            return;
-
-        _choice = choice;
-        BrowserTheme.Choose(choice);
     }
 
     // From the click and the change event of a radio button, whichever comes first: once the menu
@@ -151,7 +149,12 @@
     // so the menu stays open until Enter or Escape: a keyboard user can go from Same as device to Dark.
     private void Pick(string choice)
     {
-        Choose(choice);
+        if (choice != _choice)
+        {
+            _choice = choice;
+            BrowserTheme.Choose(choice);
+        }
+
         if (!_arrowKeyDown)
             Close();
     }
@@ -179,9 +182,9 @@
 
     private void OnFocusIn() => _focusInside = true;
 
-    // Focus that leaves the wrapper (Tab away, a tap elsewhere on the page) closes the menu, so the
-    // open menu never covers the element with the focus. Focus that moves inside the wrapper sends
-    // focusout, then focusin: after the yield, focusin has run.
+    // Focus that leaves the wrapper (Tab away) closes the menu, so the open menu never covers the
+    // element with the focus. Focus that moves inside the wrapper sends focusout, then focusin:
+    // after the yield, focusin has run.
     private async Task OnFocusOutAsync()
     {
         _focusInside = false;
