@@ -46,6 +46,7 @@ block-beta
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Ingredients** in the author's order, with a heading where the section changes.
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min".
+- **Start cooking:** a wide button under the tiles, for a recipe with at least one step. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page.
 - **Scaling** (below): the stepper starts at the recipe's yield each time the page opens.
 
 ### The editor

@@ -22,7 +22,7 @@ block-beta
 - **A step with a timer:** the start button takes the place of " · 12 min" and shows the duration. A step with no duration, or with 0 minutes, has no button.
 - **A running timer:** the time left (`m:ss`, `h:mm:ss` from an hour), a Pause button that becomes Resume, and Stop. Start, Pause and Resume are one `<button>` that changes its look, label and action by state, so the keyboard focus stays on it from Start to Pause. After Stop the Stop button is gone, so the focus goes to the start button.
 - **A done timer:** a bell icon and "Done", with Stop. After a restart, or when the app was hidden, "Done, 5 min ago".
-- **The timers bar:** at the bottom of the window on every app page while a timer runs, is paused or is done. One row per timer: the recipe's name, the step number and the time left or "Done". A tap on a row opens that recipe at that step: for the open recipe Blazor's link handling scrolls the step to the top of the window, for another recipe the page loads it and scrolls the step to the middle. Stop is on each row, so a ringing timer can be stopped from any page. Above three rows the bar scrolls inside itself. A focused button or link scrolls clear of the bar (`scroll-padding-bottom` on `html`).
+- **The timers bar:** at the bottom of the window on every app page while a timer runs, is paused or is done. One row per timer: the recipe's name, the step number and the time left or "Done". A tap on a row opens that recipe at that step: for the open recipe Blazor's link handling scrolls the step to the top of the window, for another recipe the page loads it and scrolls the step to the middle. While that recipe's [cooking mode](cooking-mode.md) is open, the row shows that step's screen there instead. Stop is on each row, so a ringing timer can be stopped from any page. Above three rows the bar scrolls inside itself. A focused button or link scrolls clear of the bar (`scroll-padding-bottom` on `html`).
 - **One timer per step.** A step with a timer shows Pause and Stop, not Start.
 
 Pages without timers keep their normal layout. With a bar, `#app:has(.timer-bar)` makes the page a column as high as the window, and the bar is `position: sticky; bottom: 0`: it sits at the bottom of a short page, stays at the bottom of the window on a long one, and never covers content.
@@ -73,7 +73,7 @@ sequenceDiagram
 What a web app can and cannot do on a locked phone:
 
 - **No alert while the page is hidden or the phone is locked.** A browser stops a hidden page's timers after a while (Chrome freezes a background page after 5 minutes, in some versions after 1; an iPhone stops JavaScript soon after the app leaves the screen), and a web page cannot schedule a notification ahead of time. An alert from the background needs a push from a server, which RSipe does not have yet.
-- **So the app keeps the screen on** while a running timer ends within 60 minutes (`TimerSet.ScreenOnWithin`): the phone does not lock by itself. The wake lock is asked for first inside the tap that starts a timer (Safari only allows the first request after a tap), and again each time the app becomes visible, because the browser drops it when the page is hidden. It is let go when no such timer is left. A 2-hour timer alone holds no lock, to spare the battery.
+- **So the app keeps the screen on** while a running timer ends within 60 minutes (`TimerSet.ScreenOnWithin`): the phone does not lock by itself. The wake lock is asked for first inside the tap that starts a timer (Safari only allows the first request after a tap), and again each time the app becomes visible, because the browser drops it when the page is hidden. It is let go when no such timer is left. A 2-hour timer alone holds no lock, to spare the battery. [Cooking mode](cooking-mode.md#the-screen-stays-on) is a second reason for the same lock: the script keeps it while either reason wants it, so a timer that is running keeps the screen on after cooking mode closes, and cooking mode keeps it on after the last timer is gone.
 - **A timer that ended while the app was hidden or the phone was locked** sounds as soon as the browser runs the app again, at the latest when it is visible, and shows how long ago it ended.
 
 The wake lock needs no header change: `Permissions-Policy` does not name `screen-wake-lock`, so it keeps its default, allowed for the page's own origin ([Security headers](security-headers.md)).
@@ -95,7 +95,7 @@ The timers belong to one window. Each window of the app keeps its own list and w
 
 When the app opens again, a timer that ended while it was closed shows "Done, 5 min ago" and sounds once, because its alert was not marked as sounded. A timer that was already done, and had sounded, does not sound again.
 
-Signing out, or leaving RSipe, removes every timer and silences it, as it forgets the recipe list kept on the device: a timer holds its recipe's name, and that recipe may be a draft that only its author sees.
+Signing out, or leaving RSipe, removes every timer and silences it, as it forgets the recipe list kept on the device: a timer holds its recipe's name, and that recipe may be a draft that only its author sees. Cooking mode's kept places go at the same two moments.
 
 A timer belongs to a recipe id and a step number. When the author reorders the steps after a timer started, the timer keeps its number.
 
@@ -105,7 +105,7 @@ Timers follow [Fast start](../fast-start.md):
 
 1. `StepTimerBar` is in `MainLayout` and draws nothing in the first render.
 2. After the first render, behind `Task.Yield()`, `StepTimerService.StartupAsync` reads the stored text (plain text, no JSON). With no timers it stops there: nothing loads.
-3. The script `js/step-timers.js` loads with `JSHost.ImportAsync`, once, when a timer exists, when a recipe page shows a step with a timer (so the tap on Start needs no wait), or when a recipe is opened at a `#step-` address.
+3. The script `js/step-timers.js` loads with `JSHost.ImportAsync`, once, when a timer exists, when a recipe page shows a step (so the tap on a timer's Start, or on Start cooking, needs no wait), or when a recipe is opened at a `#step-` address.
 4. If the script cannot load (offline before its first load, blocked), the timers still count; there is no sound and no screen lock, and the console says why.
 
 ## Words and access
@@ -114,7 +114,7 @@ All text is in both resource files. Buttons are at least 44 px, with labels that
 
 ## Not here yet
 
-Cooking mode (one step per screen, screen kept on for the whole session), a free kitchen timer, a change of a running timer's length, a choice of sound, timers shared between devices, and an alert on a locked phone, which needs a server push.
+A free kitchen timer, a change of a running timer's length, a choice of sound, timers shared between devices, and an alert on a locked phone, which needs a server push.
 
 ## Files
 
