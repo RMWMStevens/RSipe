@@ -112,7 +112,7 @@ stateDiagram-v2
 - Any 401 forgets the member on the device: the start screen, a recipe page and the editor then show the sign-in form, or "You are signed out".
 - The header shows an account button on the right while someone is signed in, opposite the [theme button](theme.md) on the left, with "RSipe" centred between them. `/app/account` shows the name, email address and role, "People and invites" for the admin, "Sign out", "Sign out on all devices" and "Delete my account…", which opens `/app/account/delete` to confirm.
 - `/app/people` (admin only): invite with a name, an email address and the mail's language; the open invites with "Waiting", "Send again" and "Withdraw"; the members with when they were last active, and "Remove…", which asks first.
-- When the session ends (a sign-out, leaving RSipe or a 401), `RecipeSearchState` forgets the search text, the filters and the results, through `AccountStore.Changed`, so the next member on the device doesn't see them ([Search and filters](search.md#what-the-user-sees)).
+- When the session ends (a sign-out, leaving RSipe or a 401) or the login is switched off, `RecipeSearchState` forgets the search text, the filters and the results, through `AccountStore.Changed`, so the next member on the device doesn't see them ([Search and filters](search.md#what-the-user-sees)).
 - Every text is in `Strings.resx` and `Strings.nl.resx`. Errors have an icon and `role="alert"`, so they don't rely on colour. The colours are the app's palette ([Theme](theme.md)).
 
 ## Mail

@@ -43,9 +43,26 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             }
         }
 
-        var rows = await found
+        var newestFirst = found
             .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
-            .ThenByDescending(r => r.Id)
+            .ThenByDescending(r => r.Id);
+
+        // No search text: the plain list, with only the columns the cards show.
+        if (words.Count == 0)
+        {
+            return await newestFirst
+                .Select(r => new RecipeSummary(
+                    r.Id,
+                    r.Name,
+                    r.Types,
+                    r.ReadyInMinutes,
+                    r.Author.DisplayName == "" ? null : r.Author.DisplayName,
+                    r.PublishedAt == null,
+                    r.AuthorId == me))
+                .ToArrayAsync(cancellationToken);
+        }
+
+        var rows = await newestFirst
             .Select(r => new Row(
                 r.NameNormalized,
                 new RecipeSummary(
@@ -60,7 +77,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
         // A stable sort, so each group keeps the newest-first order.
         return rows
-            .OrderBy(row => words.Count > 0 && words.All(word => row.NameNormalized.Contains(word, StringComparison.Ordinal)) ? 0 : 1)
+            .OrderBy(row => words.All(word => row.NameNormalized.Contains(word, StringComparison.Ordinal)) ? 0 : 1)
             .Select(row => row.Summary)
             .ToArray();
     }
@@ -76,7 +93,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 && database.Recipes.Any(r => r.AuthorId == u.Id && r.PublishedAt != null))
             .Select(u => new Cook(u.Id, u.DisplayName))
             .ToArrayAsync(cancellationToken);
-        return cooks.OrderBy(cook => cook.Name, StringComparer.OrdinalIgnoreCase).ThenBy(cook => cook.Id).ToArray();
+        // By the normalized name, so "Émile" sorts with the E names.
+        return cooks.OrderBy(cook => TextNormalizer.Normalize(cook.Name), StringComparer.Ordinal).ThenBy(cook => cook.Id).ToArray();
     }
 
     public async Task<RecipeResult> GetAsync(int id, int me, CancellationToken cancellationToken)

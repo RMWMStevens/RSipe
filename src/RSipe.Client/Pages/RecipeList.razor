@@ -52,7 +52,7 @@ else
     }
     else
     {
-        <RecipeSearchBar Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" OnClearAll="ClearAll" />
+        <RecipeSearchBar Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" OnClearAll="ClearAll" OnSignedOut="RefreshAsync" />
 
         @if (!Searching)
         {
@@ -191,7 +191,8 @@ else
             case ApiOutcome.SignedOut:
                 // The session ended: the plain list call gets the same 401 and signs the page out.
                 await RefreshAsync();
-                // When that call is not a 401, the session is back: the search can try again.
+                // When that call is not a 401, the session is back: the search shows its failure
+                // until the member changes the query.
                 Search.Failed = !Store.SignedOut;
                 break;
             default:

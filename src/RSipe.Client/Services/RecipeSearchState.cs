@@ -80,7 +80,8 @@ public sealed class RecipeSearchState : IDisposable
 
     private void OnAccountChanged()
     {
-        if (_account.State == AccountState.SignedOut)
+        // Off: the login was switched off, so there is no member any more either.
+        if (_account.State is AccountState.SignedOut or AccountState.Off)
             Forget();
     }
 }

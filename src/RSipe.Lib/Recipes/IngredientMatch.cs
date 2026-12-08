@@ -8,6 +8,9 @@ namespace RSipe.Lib.Recipes;
 /// </summary>
 public static class IngredientMatch
 {
+    /// <summary>How many suggestions the pickers show at most.</summary>
+    public const int Suggestions = 6;
+
     /// <summary>The ingredients that match, best first, at most <paramref name="max"/>.</summary>
     /// <param name="catalogue">The catalogue to search.</param>
     /// <param name="query">What the member typed.</param>

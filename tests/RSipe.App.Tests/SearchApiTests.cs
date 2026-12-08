@@ -273,6 +273,22 @@ public sealed class SearchApiTests : IAsyncLifetime
         Assert.Equal([new Cook(other, "Anna"), new Cook(_basId, "Bas")], cooks!);
     }
 
+    [Fact]
+    public async Task Cooks_AreSortedByNormalizedName_SoAnAccentedFirstLetterSortsWithItsLetter()
+    {
+        var emile = await AddUserAsync("Émile");
+        var zoe = await AddUserAsync("Zoë");
+        var anna = await AddUserAsync("anna");
+        foreach (var author in new[] { zoe, emile, anna })
+        {
+            await AddRecipeAsync(author, "Recept " + author);
+        }
+
+        var cooks = await _mia.GetFromJsonAsync(RecipePaths.Cooks, RSipeJsonContext.Default.CookArray, Token);
+
+        Assert.Equal(["anna", "Émile", "Zoë"], cooks!.Select(cook => cook.Name));
+    }
+
     [Theory]
     [InlineData("?by=abc")]
     [InlineData("?by=0")]

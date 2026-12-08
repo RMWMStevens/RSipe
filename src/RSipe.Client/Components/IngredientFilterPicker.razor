@@ -47,8 +47,6 @@
 </div>
 
 @code {
-    private const int MaxSuggestions = 6;
-
     private ElementReference _input;
     private string _query = "";
     private bool _open;
@@ -123,13 +121,10 @@
     // Catalogue ingredients that match the typed text and are in neither field yet.
     private IReadOnlyList<IngredientName> Suggest(string query)
     {
-        if (TextNormalizer.Normalize(query).Length == 0)
-            return [];
-
         var free = Catalogue
             .Where(ingredient => !Picked.Any(picked => picked.Id == ingredient.Id) && !PickedElsewhere.Any(picked => picked.Id == ingredient.Id))
             .ToList();
-        return IngredientMatch.Find(free, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), MaxSuggestions, out _);
+        return IngredientMatch.Find(free, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), IngredientMatch.Suggestions, out _);
     }
 
     private async Task PickAsync(int index)

@@ -51,11 +51,12 @@
         <IngredientFilterPicker Id="without" Label="@Text["LeaveOut"]" Catalogue="_catalogue" Picked="State.Without"
                                 PickedElsewhere="State.With" OnChanged="OnChanged" />
     }
-    else if (_failed)
+
+    @if (_failed)
     {
         <p class="notice notice-warning" role="status">@Text["FilterListsFailed"]</p>
     }
-    else
+    else if (_catalogue is null)
     {
         <p class="note" role="status">@Text["Loading"]</p>
     }
@@ -88,6 +89,10 @@
     [Parameter]
     public EventCallback OnClearAll { get; set; }
 
+    /// <summary>The cooks or the catalogue call got a 401.</summary>
+    [Parameter]
+    public EventCallback OnSignedOut { get; set; }
+
     private WhoseKind Whose => State.Mine ? WhoseKind.Mine : State.Cook is not null || _cookMode ? WhoseKind.Cook : WhoseKind.Everyone;
 
     // The cooks the API gave, and the cook picked before the panel was opened again, if that one is not in the list.
@@ -107,13 +112,17 @@
         var catalogue = Recipes.IngredientsAsync();
         await Task.WhenAll(cooks, catalogue);
 
-        // A 401 is for the list's own call to handle: it ends the session.
         if (cooks.Result.Outcome == ApiOutcome.Ok)
             _cooks = cooks.Result.Value!;
         if (catalogue.Result.Outcome == ApiOutcome.Ok)
             _catalogue = catalogue.Result.Value!;
-        _failed = _catalogue is null || cooks.Result.Outcome != ApiOutcome.Ok;
         _cookMode = _cookMode || State.Cook is not null;
+
+        // A 401 means the session ended: the page signs out, so this is not a failure to report.
+        if (cooks.Result.Outcome == ApiOutcome.SignedOut || catalogue.Result.Outcome == ApiOutcome.SignedOut)
+            await OnSignedOut.InvokeAsync();
+        else
+            _failed = _catalogue is null || cooks.Result.Outcome != ApiOutcome.Ok;
     }
 
     private RenderFragment Choice(string group, bool on, string label, Func<Task> pick) => __builder =>

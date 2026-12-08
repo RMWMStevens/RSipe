@@ -83,8 +83,6 @@
 </div>
 
 @code {
-    private const int MaxSuggestions = 6;
-
     private static readonly Unit[] Units =
         [Unit.Gram, Unit.Kilogram, Unit.Millilitre, Unit.Litre, Unit.Tablespoon, Unit.Teaspoon, Unit.Piece, Unit.Pinch, Unit.None];
 
@@ -213,7 +211,7 @@
         if (TextNormalizer.Normalize(query).Length == 0)
             return [];
 
-        var options = IngredientMatch.Find(Catalogue, query, Label, MaxSuggestions, out var same)
+        var options = IngredientMatch.Find(Catalogue, query, Label, IngredientMatch.Suggestions, out var same)
             .Select(ingredient => new Option(ingredient, Label(ingredient)))
             .ToList();
         if (!same)

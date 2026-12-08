@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Recipes;
@@ -153,18 +152,8 @@ public sealed record RecipeQuery(
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }
 
-    private static string Ids(IReadOnlyList<int> ids)
-    {
-        var text = new StringBuilder();
-        foreach (var id in ids)
-        {
-            if (text.Length > 0)
-                text.Append(',');
-            text.Append(id.ToString(CultureInfo.InvariantCulture));
-        }
-
-        return text.ToString();
-    }
+    private static string Ids(IReadOnlyList<int> ids) =>
+        string.Join(',', ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));
 
     private static bool TryParseId(string text, out int id) =>
         int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id) && id > 0;
