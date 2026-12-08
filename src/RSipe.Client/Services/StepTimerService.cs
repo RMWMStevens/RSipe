@@ -108,6 +108,24 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
         return RefreshAsync(changed: true);
     }
 
+    /// <summary>
+    /// Removes every timer and silences them, for sign-out and leaving: the timers keep a recipe's name,
+    /// and the next person on the device must not see it.
+    /// </summary>
+    public Task ClearAsync()
+    {
+        Load();
+        var keys = _set!.Timers.Select(timer => timer.Key).ToArray();
+        foreach (var key in keys)
+        {
+            _set.Stop(key);
+            if (_scriptReady)
+                Call(() => StepTimerScript.Silence(KeyText(key)));
+        }
+
+        return keys.Length > 0 ? RefreshAsync(changed: true) : Task.CompletedTask;
+    }
+
     private void Load() => _set ??= new TimerSet(TimerText.Decode(storage.Get(StorageKey)));
 
     private async Task RefreshAsync(bool changed, bool arm = false)

@@ -95,6 +95,8 @@ The timers belong to one window. Each window of the app keeps its own list and w
 
 When the app opens again, a timer that ended while it was closed shows "Done, 5 min ago" and sounds once, because its alert was not marked as sounded. A timer that was already done, and had sounded, does not sound again.
 
+Signing out, or leaving RSipe, removes every timer and silences it, as it forgets the recipe list kept on the device: a timer holds its recipe's name, and that recipe may be a draft that only its author sees.
+
 A timer belongs to a recipe id and a step number. When the author reorders the steps after a timer started, the timer keeps its number.
 
 ## Fast start
