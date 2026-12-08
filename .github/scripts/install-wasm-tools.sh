@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Installs the wasm-tools workload set that matches the SDK in global.json (SDK 10.0.404 gets
-# workload set 10.0.404). Without --version, .NET 10 installs the newest workload set of the SDK's
+# Installs the wasm-tools workload set that matches the SDK in global.json (a workload set has the
+# same version number as its SDK). Without --version, .NET 10 installs the newest workload set of the SDK's
 # feature band, and its runtime packs end up in the client's lock file. ci.yml and start-time.yml
 # use it. Run it from the repo root; needs jq:
 #

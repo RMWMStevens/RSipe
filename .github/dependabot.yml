@@ -50,8 +50,8 @@ updates:
 
   # global.json pins the .NET SDK, so CI's SDK and wasm workload change only in a PR. The PR changes
   # only global.json: its CI fails at "Restore (locked)" until the lock files are regenerated with
-  # the new SDK and pushed to it (docs/architecture.md, "The .NET SDK"). Every PC that builds
-  # RSipe needs the new SDK before it merges. .NET 10 (LTS) stays.
+  # the new SDK and pushed to it (docs/architecture.md, "The .NET SDK"). The chat that does that
+  # needs the new SDK; every other PC needs it once the PR has merged. .NET 10 (LTS) stays.
   - package-ecosystem: dotnet-sdk
     directory: /
     schedule:
