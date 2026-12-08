@@ -36,7 +36,7 @@
     else
     {
         <ul class="recipe-list">
-            @foreach (var recipe in Store.Recipes)
+            @foreach (var recipe in _started ? Store.Recipes : Store.Recipes.Take(FirstRenderCards))
             {
                 <li @key="recipe.Id">
                     <a class="recipe-card" href="recipes/@recipe.Id">
@@ -59,7 +59,12 @@
 <p class="about-link"><a href="about">@Text["AboutTitle"]</a></p>
 
 @code {
+    // The first render draws only the cards a phone screen holds, so a long list doesn't slow the
+    // start (docs/fast-start.md, rule 1); the rest follow right after it.
+    private const int FirstRenderCards = 10;
+
     private bool _failed;
+    private bool _started;
 
     // Plain text from localStorage, so no JSON and no HTTP before the first render.
     protected override void OnInitialized()
@@ -77,8 +82,10 @@
 
         // The app can start on this page: then this is Blazor's first render.
         StartTimes.RecordOnce();
-        // Lets the browser show the first screen before the HTTP and JSON work runs.
+        // Lets the browser show the first screen before the other cards, the HTTP and the JSON work.
         await Task.Yield();
+        _started = true;
+        StateHasChanged();
         await RefreshAsync();
     }
 
