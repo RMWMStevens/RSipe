@@ -2,8 +2,6 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject AccountApi Accounts
-@inject RecipeListStore RecipeList
-@inject StepTimerService Timers
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -82,9 +80,7 @@ else
             return;
         }
 
-        RecipeList.MarkSignedOut();
-        await Timers.ClearAsync();
-        Account.SignedOut();
+        await Account.SignedOutAsync();
         Navigation.NavigateTo("");
     }
 

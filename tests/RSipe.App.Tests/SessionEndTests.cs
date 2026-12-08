@@ -1,0 +1,91 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.Client.Services;
+using RSipe.Lib.Accounts;
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Timers;
+
+namespace RSipe.App.Tests;
+
+/// <summary>
+/// What the app forgets on the device when a session ends: member A's drafts, timers and half-typed
+/// recipe must not show to member B on the same device. The client's one place for it is
+/// <see cref="AccountStore.SignedOutAsync"/>, run here over a fake browser storage.
+/// </summary>
+public sealed class SessionEndTests
+{
+    private const string ListKey = "rsipe.recipes";
+    private const string TimersKey = "rsipe.timers";
+
+    private readonly FakeStorage _storage = new();
+    private readonly RecipeListStore _list;
+    private readonly RecipeEditor _editor = new();
+    private readonly StepTimerService _timers;
+    private readonly AccountStore _account;
+
+    public SessionEndTests()
+    {
+        _list = new RecipeListStore(_storage);
+        _timers = new StepTimerService(_storage, NullLogger<StepTimerService>.Instance);
+        _account = new AccountStore(_storage, _list, _editor, _timers);
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_ForgetsTheListTheEditorAndTheTimers()
+    {
+        var me = new Me(7, "Ann", "ann@example.com", UserRole.Member);
+        _account.SignedIn(me);
+        _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
+        _editor.StartNew();
+        _editor.Draft!.Name = "Half typed";
+        _storage.Set(TimersKey, TimerText.Encode(
+            [StepTimer.Start(new TimerKey(3, 1), "Ann's secret draft", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]));
+
+        await _account.SignedOutAsync();
+
+        Assert.False(_account.IsSignedIn);
+        Assert.Null(_list.Recipes);
+        Assert.True(_list.SignedOut);
+        Assert.Equal(RecipeListText.SignedOut, _storage.Get(ListKey));
+        Assert.Null(_editor.Draft);
+        Assert.False(_editor.Holds(null));
+        Assert.Empty(_timers.Timers);
+        Assert.DoesNotContain("secret", _storage.Get(TimersKey));
+        Assert.Empty(TimerText.Decode(_storage.Get(TimersKey)));
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_AlsoRemovesADamagedTimerRecord()
+    {
+        // Step 0 is not a step, so the record is damaged: the app reads no timer, but the text still holds the name.
+        var damaged = TimerText.Encode([StepTimer.Start(new TimerKey(3, 0), "Ann's secret draft", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]);
+        _storage.Set(TimersKey, damaged);
+        Assert.Empty(TimerText.Decode(damaged));
+
+        await _account.SignedOutAsync();
+
+        Assert.DoesNotContain("secret", _storage.Get(TimersKey));
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_ForgetsBeforeTheSignInFormCanShow()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
+        _editor.StartNew();
+        List<string> seen = [];
+        _account.Changed += () => seen.Add($"{_account.State}, list {(_list.Recipes is null ? "empty" : "kept")}, editor {(_editor.Draft is null ? "closed" : "open")}");
+
+        await _account.SignedOutAsync();
+
+        Assert.Equal(["SignedOut, list empty, editor closed"], seen);
+    }
+
+    private sealed class FakeStorage : BrowserStorage
+    {
+        private readonly Dictionary<string, string> _items = [];
+
+        public override string? Get(string key) => _items.GetValueOrDefault(key);
+
+        public override void Set(string key, string value) => _items[key] = value;
+    }
+}

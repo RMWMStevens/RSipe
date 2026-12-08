@@ -11,8 +11,10 @@ namespace RSipe.Client.Pages.Editor;
 /// What the editor's three pages share: loading the recipe into <see cref="RecipeEditor"/> when it
 /// does not hold it yet, saving, and the errors and messages that come back.
 /// </summary>
-public abstract class EditorPage : ComponentBase
+public abstract class EditorPage : ComponentBase, IDisposable
 {
+    private ApiOutcome? _loadOutcome;
+
     [Inject]
     protected RecipeEditor Editor { get; set; } = default!;
 
@@ -35,8 +37,11 @@ public abstract class EditorPage : ComponentBase
     [Parameter]
     public int? Id { get; set; }
 
-    /// <summary>How loading the recipe ended; empty while it loads or when nothing had to load.</summary>
-    protected ApiOutcome? LoadOutcome { get; private set; }
+    /// <summary>
+    /// How loading the recipe ended; empty while it loads or when nothing had to load. Signed out
+    /// once the account is: the editor was closed then, and the page asks to sign in.
+    /// </summary>
+    protected ApiOutcome? LoadOutcome => _loadOutcome ?? (Account.State == AccountState.SignedOut ? ApiOutcome.SignedOut : null);
 
     protected bool Ready => Editor.Holds(Id);
 
@@ -54,6 +59,13 @@ public abstract class EditorPage : ComponentBase
 
     /// <summary>Returns true for the fields this page shows, such as <c>name</c> on page 1.</summary>
     protected abstract bool ShowsField(string field);
+
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+
+    public void Dispose() => Account.Changed -= OnAccountChanged;
+
+    // The session can end under an open page: the editor closes then, and the page must follow.
+    private void OnAccountChanged() => _ = InvokeAsync(StateHasChanged);
 
     protected override void OnParametersSet()
     {
@@ -78,16 +90,16 @@ public abstract class EditorPage : ComponentBase
     /// <summary>Loads the recipe from the API, dropping anything typed before.</summary>
     protected async Task LoadAsync()
     {
-        LoadOutcome = null;
+        _loadOutcome = null;
         IsStale = false;
         Errors = [];
         Message = null;
         StateHasChanged();
 
         var result = await Recipes.GetAsync(Id!.Value);
-        LoadOutcome = result.Outcome;
+        _loadOutcome = result.Outcome;
         if (result.Value is { IsMine: false })
-            LoadOutcome = ApiOutcome.Forbidden;
+            _loadOutcome = ApiOutcome.Forbidden;
         else if (result.Value is { } recipe)
             Editor.Load(recipe);
         StateHasChanged();
@@ -143,9 +155,12 @@ public abstract class EditorPage : ComponentBase
                     IsStale = true;
                     break;
                 case ApiOutcome.SignedOut:
-                    Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
+                    // The session ended: the account forgets the device's data, so the editor closes and
+                    // the page shows the sign-in form.
                     if (Account.IsSignedIn)
-                        Account.SignedOut();
+                        await Account.SignedOutAsync();
+                    else
+                        Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
                     break;
                 case ApiOutcome.Forbidden or ApiOutcome.NotFound:
                     Message = Text["NotYours"];
