@@ -22,7 +22,7 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Recipes](features/recipes.md) | The recipe list, a recipe with scaling and sources, the editor, the data, the API, the Development sign-in and the seed list | The recipes feature's R1 to R19 |
 | [Login](features/login.md) | Sign-in with a mailed code, sessions, limits, invites and the People page, leaving, the switch that keeps it off, the mail, and the go-live steps | The login feature's R1 to R18 |
 | [Step timers](features/step-timers.md) | A timer on each step with a duration, several at once, the timers bar, the chime and vibration at the end, the screen kept on, and what happens when the app is in the background | The step timers feature's R1 to R11 |
-| [Cooking mode](features/cooking-mode.md) | "Start cooking": the ingredients to tick off, one large step per screen with its timer, swipe between screens, the overview, the screen kept on, and the place kept on the device | The cooking mode feature's R1 to R14 |
+| [Cooking mode](features/cooking-mode.md) | "Start cooking": the ingredients to tick off, one large step per screen with its timer, swipe between screens with a hint that fades out, the overview, the screen kept on, and the place kept on the device | The cooking mode feature's R1 to R15 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Backups](features/backups.md) | The nightly copy of the database to the home server, the 30 days, the alert when copies stop, and how to put a copy back | The nightly backups' R1 to R9 |

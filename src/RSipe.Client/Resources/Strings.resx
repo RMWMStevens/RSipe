@@ -435,6 +435,9 @@
   <data name="CookingTicked" xml:space="preserve">
     <value>{0} of {1} ticked</value>
   </data>
+  <data name="CookingSwipeHint" xml:space="preserve">
+    <value>Swipe left for the next screen and right for the one before, or use the Back and Next buttons.</value>
+  </data>
   <data name="CookingFinish" xml:space="preserve">
     <value>Finish cooking</value>
   </data>

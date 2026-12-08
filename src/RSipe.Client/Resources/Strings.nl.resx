@@ -435,6 +435,9 @@
   <data name="CookingTicked" xml:space="preserve">
     <value>{0} van {1} afgevinkt</value>
   </data>
+  <data name="CookingSwipeHint" xml:space="preserve">
+    <value>Veeg naar links voor het volgende scherm en naar rechts voor het vorige, of gebruik de knoppen Terug en Volgende.</value>
+  </data>
   <data name="CookingFinish" xml:space="preserve">
     <value>Klaar met koken</value>
   </data>
