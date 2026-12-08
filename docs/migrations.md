@@ -70,7 +70,7 @@ else echo "STOP: not {server}"; fi; echo "--- end"
 
 ### 2. Put the copy back
 
-Put the copy's name after `c=`. The block stops the app, moves `rsipe.db` and its `-wal` and `-shm` files into a new folder `~/app/backups/replaced-{time}`, puts the copy in place, starts the app and checks its health.
+Put the copy's name after `c=`. The block stops the app, moves `rsipe.db` and its `-wal` and `-shm` files into a new folder `~/app/backups/replaced-{time}`, puts the copy in place, starts the app and checks its health. It also switches the copy to WAL mode: `VACUUM INTO` writes a copy in rollback journal mode, and EF Core sets WAL mode only when it creates a database.
 
 ```bash
 if [ "$(hostname)" = "{server}" ]; then
@@ -78,7 +78,8 @@ if [ "$(hostname)" = "{server}" ]; then
   h=$(getent passwd rsipe | cut -d: -f6); d="$h/app/data"; b="$h/app/backups"; r="$b/replaced-$(date -u +%Y%m%d%H%M%S)"
   if [ -n "$h" ] && [ -f "$b/$c" ] && [ "$(sudo -u rsipe sqlite3 -safe -batch "$b/$c" 'PRAGMA quick_check;')" = "ok" ]; then
     if systemctl stop rsipe-com && install -d -o rsipe -g rsipe -m 700 "$r" && mv "$d"/rsipe.db* "$r"/ &&
-      install -o rsipe -g rsipe -m 600 "$b/$c" "$d/rsipe.db" && systemctl start rsipe-com; then
+      install -o rsipe -g rsipe -m 600 "$b/$c" "$d/rsipe.db" &&
+      [ "$(sudo -u rsipe sqlite3 -safe -batch "$d/rsipe.db" 'PRAGMA journal_mode=wal;')" = "wal" ] && systemctl start rsipe-com; then
       sleep 5; curl -fsS http://127.0.0.1:5082/api/v1/health; echo; echo "replaced files: $r"; ls -l "$r" "$d"
     else echo "FAILED: see the error above; the app may be stopped. Files already moved are in $r"; ls -l "$r" "$d"; fi
   else echo "STOP: no copy $b/$c, or it fails its check"; fi
