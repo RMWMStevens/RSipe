@@ -85,7 +85,7 @@ block-beta
 
 ## Colours outside the variables
 
-- **`theme-color`**, the colour of the phone's status bar: `index.html` holds the dark `--panel`, `#232323`. `js/app.js` sets `#232323` or `#f8f8f8`, the `--panel` of each palette, before the first paint and on each change. `ThemeTests` checks both files against `css/app.css`. ⚠️ Whether Chrome's installed app follows a changed `theme-color` meta, or only the manifest's `theme_color`, is not settled.
+- **`theme-color`**, the colour of the phone's status bar: `index.html` holds the dark `--panel`, `#232323`. `js/app.js` sets `#232323` or `#f8f8f8`, the `--panel` of each palette, before the first paint and on each change. `ThemeTests` checks both files against `css/app.css`. On an ASUS Zenfone 9 with Chrome 158, the installed app's status bar follows the meta, at start and on a switch while the app is open (8 Dec 2026).
 - **The manifest** (`manifest.webmanifest`) has `theme_color` `#232323` and `background_color` `#161616`, the dark `--panel` and `--bg`; `ThemeTests` checks them too. One manifest serves every device, and a manifest has no colours per theme, so Android's splash screen stays dark when the app opens light.
 - **The start animation** in `index.html` is SVG. It takes its palette colours from classes (`start-pan`, `start-pan-inside`, `start-hole`, `start-spiral`, `start-hand-line`), because an SVG attribute can't read a CSS variable and the content security policy allows no `style` attributes. The sauce, the herbs, the spoon, the hand's fill and the sleeve keep their own colours in the SVG.
 - **The theme button's icons** are inline SVG in `ThemeMenu.razor`, drawn in `currentColor`, which is `--text`.
