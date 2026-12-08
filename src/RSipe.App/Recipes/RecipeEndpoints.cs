@@ -20,6 +20,7 @@ public static class RecipeEndpoints
     {
         var recipes = endpoints.MapGroup(RecipePaths.Recipes).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         recipes.MapGet("", ListAsync);
+        recipes.MapGet("cooks", CooksAsync);
         recipes.MapGet("{id:int}", GetAsync);
         recipes.MapPost("", CreateAsync);
         recipes.MapPut("{id:int}", SaveAsync);
@@ -32,9 +33,24 @@ public static class RecipeEndpoints
         return endpoints;
     }
 
-    private static async Task<JsonHttpResult<RecipeSummary[]>> ListAsync(
+    // The query-string values are read by RecipeQuery.TryParse, so a bad one answers 400. The search
+    // text is never logged: only which parameter was wrong.
+    private static async Task<IResult> ListAsync(
+        HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken,
+        string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null)
+    {
+        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, out var query, out var error))
+        {
+            loggers.CreateLogger(LogCategory).LogInformation("Recipe list: search rejected, {Reason}", error);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The search is not valid: " + error + ".");
+        }
+
+        return TypedResults.Json(await recipes.ListAsync(Members.Id(context.User), query, cancellationToken), RSipeJsonContext.Default.RecipeSummaryArray);
+    }
+
+    private static async Task<JsonHttpResult<Cook[]>> CooksAsync(
         HttpContext context, RecipeOrchestrator recipes, CancellationToken cancellationToken) =>
-        TypedResults.Json(await recipes.ListAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.RecipeSummaryArray);
+        TypedResults.Json(await recipes.CooksAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.CookArray);
 
     private static async Task<IResult> GetAsync(
         int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken) =>
