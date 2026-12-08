@@ -16,7 +16,6 @@ on:
       - "RSipe.slnx"
       - ".config/**"
       - ".github/scripts/publish-app.sh"
-      - ".github/scripts/install-wasm-tools.sh"
       - ".github/workflows/start-time.yml"
 
 permissions:
@@ -66,7 +65,7 @@ jobs:
           global-json-file: global.json
 
       - name: Install the wasm-tools workload
-        run: bash .github/scripts/install-wasm-tools.sh
+        run: dotnet workload install wasm-tools --version "$(dotnet --version)"
 
       - name: Restore tools
         run: dotnet tool restore

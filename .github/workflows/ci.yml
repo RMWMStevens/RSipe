@@ -83,9 +83,11 @@ jobs:
       # The client's build and publish need it. The publish compiles the client's start methods ahead
       # of time (partial AOT), and relinks the WebAssembly runtime, which makes it smaller. The
       # workload set of the SDK's version, for the same reason as the SDK above: the set decides
-      # the runtime packs, and one of them is in the client's lock file.
+      # the runtime packs, and one of them is in the client's lock file. Without --version, .NET 10
+      # installs the newest workload set of the SDK's feature band. The SDK is the one global.json
+      # names (rollForward is disable), so "dotnet --version" is that version.
       - name: Install the wasm-tools workload
-        run: bash .github/scripts/install-wasm-tools.sh
+        run: dotnet workload install wasm-tools --version "$(dotnet --version)"
 
       - name: Restore tools
         run: dotnet tool restore
