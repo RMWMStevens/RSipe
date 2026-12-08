@@ -27,6 +27,8 @@ flowchart LR
 
 `tools/` holds two scripts that open the app in Chrome: `record-aot-profile/` records the client's list of start methods for [partial AOT](fast-start.md#partial-aot), and `measure-start/` compares the start time of two builds for the [start-time check](features/deployment.md#start-time-check).
 
+`tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's own test runner, without installing anything. See [Languages](features/languages.md#tests).
+
 `RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser.
 
 ## What calls what

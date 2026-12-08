@@ -8,13 +8,14 @@ import vm from 'node:vm';
 const appScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/app.js', import.meta.url), 'utf8');
 
 // Runs app.js once with this navigator, and returns the page's global object. The navigator has no
-// serviceWorker, so app.js skips the worker.
+// serviceWorker, so app.js skips the worker. A new browser call at the top of app.js needs its fake here.
 function runApp(navigator) {
     const noop = () => {};
     const page = vm.createContext({
         navigator,
-        document: { documentElement: { lang: '' }, addEventListener: noop },
+        document: { documentElement: { lang: '', dataset: {} }, addEventListener: noop, querySelector: () => null },
         addEventListener: noop,
+        localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
         console,
     });
     page.window = page;
