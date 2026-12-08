@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, and has a three-page editor. The recipe API needs a signed-in member; until login ships, only local runs and tests can sign in, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time.
+RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, and has a three-page editor. The recipe API needs a signed-in member; until login ships, only local runs and tests can sign in, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one.
 
 ## Pages
 
@@ -22,7 +22,7 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
-| [Theme](features/theme.md) | The app's colours, their contrast, and where they are set | The install page's R10 |
+| [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
 | [Deployment](features/deployment.md) | What happens on a pull request and on a merge to `main` | R7 to R10 |
 
 R1 to R11 are the requirements of the walking skeleton, the first deploy. They are in the project notes, outside this repo.
