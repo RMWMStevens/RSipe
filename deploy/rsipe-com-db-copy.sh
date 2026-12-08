@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Makes a checked copy of a SQLite database while the app keeps running. Install it as a root-owned
-# file next to the deploy script, which runs it before each migration:
+# file next to the deploy script, which runs it before each migration, and the backup send script,
+# which runs it for the nightly copy:
 #
 #   install -o root -g root -m 0755 rsipe-com-db-copy.sh /usr/local/bin/rsipe-com-db-copy
 #
