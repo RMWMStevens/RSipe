@@ -1,0 +1,113 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Tests.Recipes;
+
+public sealed class RecipeQueryTests
+{
+    [Fact]
+    public void Empty_IsNotActive_AndHasNoQueryString()
+    {
+        Assert.False(RecipeQuery.Empty.IsActive);
+        Assert.Equal(0, RecipeQuery.Empty.FilterCount);
+        Assert.Equal("", RecipeQuery.Empty.ToQueryString());
+    }
+
+    [Fact]
+    public void ToQueryString_ThenTryParse_KeepsEveryField()
+    {
+        var query = new RecipeQuery("kip curry & zo", false, 7, RecipeTypes.Dinner | RecipeTypes.Lunch, 30, [3, 4], [9]);
+
+        var text = query.ToQueryString();
+        var values = System.Web.HttpUtility.ParseQueryString(text);
+        var parsed = RecipeQuery.TryParse(values["q"], values["by"], values["types"], values["ready"], values["with"], values["without"], out var read, out var error);
+
+        Assert.True(parsed, error);
+        Assert.Equal("kip curry & zo", read.Text);
+        Assert.Equal(7, read.CookId);
+        Assert.False(read.Mine);
+        Assert.Equal(RecipeTypes.Dinner | RecipeTypes.Lunch, read.Types);
+        Assert.Equal(30, read.ReadyMax);
+        Assert.Equal([3, 4], read.With);
+        Assert.Equal([9], read.Without);
+    }
+
+    [Fact]
+    public void ToQueryString_Mine_IsByMine()
+    {
+        Assert.Equal("?by=mine", (RecipeQuery.Empty with { Mine = true }).ToQueryString());
+    }
+
+    [Fact]
+    public void Words_AreNormalized_AndWithoutRepeats()
+    {
+        var query = RecipeQuery.Empty with { Text = "  Crème   BRÛLÉE creme " };
+
+        Assert.Equal(["creme", "brulee"], query.Words);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("k")]
+    [InlineData("  k  ")]
+    public void Words_UnderTwoCharacters_AreNone(string text)
+    {
+        var query = RecipeQuery.Empty with { Text = text };
+
+        Assert.Empty(query.Words);
+        Assert.False(query.IsActive);
+    }
+
+    [Fact]
+    public void FilterCount_CountsEveryChip()
+    {
+        var query = new RecipeQuery("kip", true, null, RecipeTypes.Dinner | RecipeTypes.Lunch, 30, [1], [2, 3]);
+
+        // Whose, two types, the time, one to have, two to leave out. The text is not a filter.
+        Assert.Equal(7, query.FilterCount);
+        Assert.True(query.IsActive);
+    }
+
+    [Theory]
+    [InlineData(null, null, null, null, null, null)]
+    [InlineData("", "", "", "", "", "")]
+    [InlineData("soep", "mine", "1", "1", "5", "6")]
+    [InlineData("soep", "12", "511", "10080", "1,2,3,4,5,6,7,8,9,10", "11")]
+    public void TryParse_ValidValues_Succeed(string? text, string? by, string? types, string? ready, string? with, string? without)
+    {
+        Assert.True(RecipeQuery.TryParse(text, by, types, ready, with, without, out _, out var error), error);
+    }
+
+    [Theory]
+    [InlineData("a", "abc", null, null, null, null)]
+    [InlineData("a", "0", null, null, null, null)]
+    [InlineData("a", null, "0", null, null, null)]
+    [InlineData("a", null, "512", null, null, null)]
+    [InlineData("a", null, "-1", null, null, null)]
+    [InlineData("a", null, null, "0", null, null)]
+    [InlineData("a", null, null, "10081", null, null)]
+    [InlineData("a", null, null, null, "1,a", null)]
+    [InlineData("a", null, null, null, null, "0")]
+    [InlineData("a", null, null, null, "1,2,3,4,5,6,7,8,9,10,11", null)]
+    [InlineData("a", null, null, null, null, "1,2,3,4,5,6,7,8,9,10,11")]
+    public void TryParse_BadValues_FailWithAReason(string? text, string? by, string? types, string? ready, string? with, string? without)
+    {
+        Assert.False(RecipeQuery.TryParse(text, by, types, ready, with, without, out _, out var error));
+        Assert.False(string.IsNullOrEmpty(error));
+    }
+
+    [Fact]
+    public void TryParse_TextOverTheLimit_Fails_AndTheReasonHasNoText()
+    {
+        var text = new string('x', RecipeQuery.TextMax + 1);
+
+        Assert.False(RecipeQuery.TryParse(text, null, null, null, null, null, out _, out var error));
+        Assert.DoesNotContain("xxx", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryParse_RepeatedIds_AreKeptOnce()
+    {
+        Assert.True(RecipeQuery.TryParse(null, null, null, null, "4,4,5", null, out var query, out _));
+        Assert.Equal([4, 5], query.With);
+    }
+}

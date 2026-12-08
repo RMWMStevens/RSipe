@@ -1,0 +1,4 @@
+namespace RSipe.Lib.Recipes;
+
+/// <summary>A member with at least one published recipe, for the "whose recipes" filter.</summary>
+public sealed record Cook(int Id, string Name);

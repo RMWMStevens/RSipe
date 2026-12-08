@@ -1,0 +1,201 @@
+using System.Globalization;
+using System.Text;
+using RSipe.Lib.Text;
+
+namespace RSipe.Lib.Recipes;
+
+/// <summary>
+/// What the start screen asks the recipe list for: a search text and filters. The client builds the
+/// query string with <see cref="ToQueryString"/>, and the server reads it with <see cref="TryParse"/>.
+/// A query with nothing set is the whole list, as before search existed.
+/// </summary>
+/// <param name="Text">What the member typed. It is ignored under <see cref="TextMin"/> characters.</param>
+/// <param name="Mine">Only the caller's recipes, drafts included.</param>
+/// <param name="CookId">Only the published recipes of this member.</param>
+/// <param name="Types">A recipe matches when it has any of these types; none means every type.</param>
+/// <param name="ReadyMax">A recipe matches when it is ready in at most this many minutes.</param>
+/// <param name="With">A recipe must have every one of these catalogue ingredients.</param>
+/// <param name="Without">A recipe must have none of these catalogue ingredients.</param>
+public sealed record RecipeQuery(
+    string Text,
+    bool Mine,
+    int? CookId,
+    RecipeTypes Types,
+    int? ReadyMax,
+    IReadOnlyList<int> With,
+    IReadOnlyList<int> Without)
+{
+    public const int TextMax = 100;
+
+    /// <summary>The fewest normalized characters a search text needs to count.</summary>
+    public const int TextMin = 2;
+
+    public const int IngredientsMax = 10;
+
+    /// <summary>The ready-in limits the filter offers, in minutes.</summary>
+    public static readonly IReadOnlyList<int> ReadyChoices = [15, 30, 45, 60];
+
+    /// <summary>No search and no filter: the whole list.</summary>
+    public static RecipeQuery Empty { get; } = new("", false, null, RecipeTypes.None, null, [], []);
+
+    /// <summary>The words of the search text, normalized and without repeats; none when the text is too short.</summary>
+    public IReadOnlyList<string> Words
+    {
+        get
+        {
+            var normalized = TextNormalizer.Normalize(Text);
+            return normalized.Length < TextMin
+                ? []
+                : normalized.Split(' ').Distinct(StringComparer.Ordinal).ToArray();
+        }
+    }
+
+    /// <summary>The number of filters that are on, as the chips show them. The search text is not a filter.</summary>
+    public int FilterCount =>
+        (Mine || CookId is not null ? 1 : 0)
+        + RecipeTypeOrder.Split(Types).Count()
+        + (ReadyMax is null ? 0 : 1)
+        + With.Count
+        + Without.Count;
+
+    /// <summary>True when the query changes the list: a search text of enough characters, or any filter.</summary>
+    public bool IsActive => Words.Count > 0 || FilterCount > 0;
+
+    /// <summary>
+    /// Reads the query-string values of <c>GET /api/v1/recipes</c>: <paramref name="by"/> is
+    /// <c>mine</c> or a member id, the lists are ids and types are the flags as one number. Returns
+    /// false, with a short reason, for a value that is too long, too many, out of range or malformed.
+    /// </summary>
+    public static bool TryParse(
+        string? text, string? by, string? types, string? ready, string? with, string? without,
+        out RecipeQuery query, out string? error)
+    {
+        query = Empty;
+        error = null;
+
+        text ??= "";
+        if (text.Length > TextMax)
+        {
+            error = "q is too long";
+            return false;
+        }
+
+        var mine = false;
+        int? cook = null;
+        if (!string.IsNullOrEmpty(by))
+        {
+            if (by == "mine")
+            {
+                mine = true;
+            }
+            else if (TryParseId(by, out var id))
+            {
+                cook = id;
+            }
+            else
+            {
+                error = "by is not mine or a member id";
+                return false;
+            }
+        }
+
+        var typeFlags = RecipeTypes.None;
+        if (!string.IsNullOrEmpty(types))
+        {
+            if (!int.TryParse(types, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                || number == 0 || ((RecipeTypes)number & ~RecipeTypeOrder.Defined) != 0)
+            {
+                error = "types is not a set of known types";
+                return false;
+            }
+
+            typeFlags = (RecipeTypes)number;
+        }
+
+        int? readyMax = null;
+        if (!string.IsNullOrEmpty(ready))
+        {
+            if (!int.TryParse(ready, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes)
+                || minutes is < 1 or > RecipeRules.ReadyInMax)
+            {
+                error = "ready is not a number of minutes from 1 to " + RecipeRules.ReadyInMax.ToString(CultureInfo.InvariantCulture);
+                return false;
+            }
+
+            readyMax = minutes;
+        }
+
+        if (!TryParseIds(with, out var withIds, out error, "with") || !TryParseIds(without, out var withoutIds, out error, "without"))
+            return false;
+
+        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds);
+        return true;
+    }
+
+    /// <summary>Returns the query string for the API, with its leading <c>?</c>, or an empty string for an empty query.</summary>
+    public string ToQueryString()
+    {
+        var parts = new List<string>(6);
+        if (Text.Length > 0)
+            parts.Add("q=" + Uri.EscapeDataString(Text));
+        if (Mine)
+            parts.Add("by=mine");
+        else if (CookId is { } cook)
+            parts.Add("by=" + cook.ToString(CultureInfo.InvariantCulture));
+        if (Types != RecipeTypes.None)
+            parts.Add("types=" + ((int)Types).ToString(CultureInfo.InvariantCulture));
+        if (ReadyMax is { } minutes)
+            parts.Add("ready=" + minutes.ToString(CultureInfo.InvariantCulture));
+        if (With.Count > 0)
+            parts.Add("with=" + Ids(With));
+        if (Without.Count > 0)
+            parts.Add("without=" + Ids(Without));
+        return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
+    }
+
+    private static string Ids(IReadOnlyList<int> ids)
+    {
+        var text = new StringBuilder();
+        foreach (var id in ids)
+        {
+            if (text.Length > 0)
+                text.Append(',');
+            text.Append(id.ToString(CultureInfo.InvariantCulture));
+        }
+
+        return text.ToString();
+    }
+
+    private static bool TryParseId(string text, out int id) =>
+        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id) && id > 0;
+
+    private static bool TryParseIds(string? text, out IReadOnlyList<int> ids, out string? error, string name)
+    {
+        ids = [];
+        error = null;
+        if (string.IsNullOrEmpty(text))
+            return true;
+
+        var parsed = new List<int>();
+        foreach (var part in text.Split(','))
+        {
+            if (!TryParseId(part, out var id))
+            {
+                error = name + " is not a list of ingredient ids";
+                return false;
+            }
+
+            if (!parsed.Contains(id))
+                parsed.Add(id);
+        }
+
+        if (parsed.Count > IngredientsMax)
+        {
+            error = name + " has more than " + IngredientsMax.ToString(CultureInfo.InvariantCulture) + " ingredients";
+            return false;
+        }
+
+        ids = parsed;
+        return true;
+    }
+}
