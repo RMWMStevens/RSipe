@@ -514,7 +514,36 @@ test_makes_no_copy_without_a_database() {
     expect "the release is live" equals "$(live)" "$RELEASE_1"
 }
 
-# Runs a deploy that must stop before the migration, and checks that nothing changed.
+test_keeps_the_copy_when_the_history_cannot_be_read() {
+    "$SQLITE3" "$database" "CREATE TABLE Recipes (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL);"
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "the output says why" contains "$out" "deploy: could not read the migration history (see above), so the copy is kept:"
+    expect "one copy" matches "$(copies)" "^[0-9]{14}-none\.db$"
+    expect "the release is live" equals "$(live)" "$RELEASE_1"
+}
+
+test_stops_when_the_backups_folder_cannot_be_made() {
+    seed_database
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    local before
+    before="$(content "$database")"
+    rmdir "$backups"
+    : > "$backups"
+    deploy "deploy ${RELEASE_2}" "${work}/good.tar.gz"
+
+    expect "the folder is named" contains "$out" "deploy: could not make ${backups} (see above)"
+    expect "exit code 1" equals "$code" 1
+    expect "the release before is still live" equals "$(live)" "$RELEASE_1"
+    expect "no bundle and no restart" equals "$(calls)" ""
+    expect "the database is unchanged" equals "$(content "$database")" "$before"
+}
+
+# Checks that the last deploy stopped before the migration and changed nothing.
 expect_stopped_before_the_migration() {
     local before="$1"
     expect "exit code 1" equals "$code" 1
@@ -647,8 +676,9 @@ test_setup_files_fit_the_script() {
     expect "the script stages in app/staging" grep -qxF 'readonly STAGING_DIR="${APP_DIR}/staging"' "$DEPLOY_SCRIPT"
     # shellcheck disable=SC2016 # the line as it stands in the script, not expanded
     expect "the script keeps copies in app/backups" grep -qxF 'readonly BACKUPS_DIR="${APP_DIR}/backups"' "$DEPLOY_SCRIPT"
-    expect "the app can't write the copies" not_contains "$(grep '^ReadWritePaths=' "$app_unit")" "backups"
-    expect "the bundle can't write the copies" not_contains "$(grep '^ReadWritePaths=' "$migrate_unit")" "backups"
+    # The loop below checks that the migrate unit has the same line.
+    expect "the app and the bundle can write only to app/data, not to the copies" equals \
+        "$(grep '^ReadWritePaths=' "$app_unit")" 'ReadWritePaths=/home/__USER__/app/data'
     expect "the unit runs the bundle from app/staging" grep -qxF 'ExecStart=/home/__USER__/app/staging/efbundle' "$migrate_unit"
     expect "the unit works in app/staging" grep -qxF 'WorkingDirectory=/home/__USER__/app/staging' "$migrate_unit"
     expect "the app unit runs in Production" grep -qxF 'Environment=ASPNETCORE_ENVIRONMENT=Production' "$app_unit"
@@ -686,6 +716,8 @@ run_test test_copies_the_database_before_a_migration
 run_test test_removes_the_copy_when_no_migration_ran
 run_test test_keeps_the_copy_when_the_migration_fails
 run_test test_makes_no_copy_without_a_database
+run_test test_keeps_the_copy_when_the_history_cannot_be_read
+run_test test_stops_when_the_backups_folder_cannot_be_made
 run_test test_stops_without_sqlite3
 run_test test_stops_without_the_copy_step
 run_test test_stops_when_the_copy_fails
