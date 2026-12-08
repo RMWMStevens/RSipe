@@ -15,6 +15,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "dotnet-ef"
         update-types: ["version-update:semver-major"]
+      # OpenTelemetry stays on 1.20 patches: from 1.21 it brings System.Diagnostics.DiagnosticSource
+      # 11 on .NET 10, which Ubuntu's runtime patches would miss. Lift this with the move to .NET 12.
+      - dependency-name: "OpenTelemetry.*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       microsoft:
         patterns:

@@ -20,7 +20,7 @@ flowchart LR
     Browser -->|"POST /api/v1/client-errors"| App
     App -->|"OTLP over HTTP: traces, logs, metrics"| OO
     App -->|"console logs"| Journal
-    OO -->|"alert: new errors"| Ntfy
+    OO -->|"alerts: new errors, no data"| Ntfy
     Kuma -->|"GET /api/v1/health every 60 s"| App
     Kuma -->|"down, up again"| Ntfy
     Ntfy --> Push
@@ -37,13 +37,15 @@ flowchart LR
 | Logs | The app's `ILogger` calls, at the levels in `appsettings.json` | The message, each placeholder value as an attribute, the trace id of the request, and an exception's type and stack |
 | Request metrics | ASP.NET Core's own meters | `http.server.request.duration` per route, method and status code: rate, errors and duration |
 | Runtime metrics | .NET's built-in `System.Runtime` meter | Memory, CPU, garbage collection and thread pool, every 60 s |
-| The start log | `StartLog` | `RSipe {Version} started`, with the version `GET /api/v1/health` returns |
+| The start log | `StartLog` | `RSipe {Version} started`, once the app listens, with the version `GET /api/v1/health` returns |
 
 Every span, log and metric carries `service.name` `rsipe` and the app version.
 
 An unhandled server exception gives an `Error` log with its type and stack, from ASP.NET Core's exception handler. Its request span gets status error with `error.type` `500`; the log and the span share the trace id.
 
 The exporter sends in batches on its own thread, so a slow or stopped OpenObserve never holds up a request: what it can't send, it drops.
+
+The OpenTelemetry packages stay on 1.20 (`Directory.Packages.props`, and an ignore rule in `.github/dependabot.yml`): from 1.21 on .NET 10 they need `System.Diagnostics.DiagnosticSource` 11, which the app would then load instead of the runtime's own copy, so Ubuntu's .NET patches would miss it. The move to .NET 12 lifts the hold.
 
 ### Settings on the server
 
@@ -54,7 +56,7 @@ The exporter sends in batches on its own thread, so a slow or stopped OpenObserv
 
 A value of `OTEL_EXPORTER_OTLP_ENDPOINT` that is not an `http` or `https` URL stops the app at start, with a message that names the setting.
 
-The exporter reports its own failures only to an `EventSource` (`OpenTelemetry-Exporter-OpenTelemetryProtocol`), not to the journal. So a refused token, or an OpenObserve that is down, stops the telemetry and the error alert without a line anywhere; the uptime check still watches the app itself.
+The exporter reports its own failures only to an `EventSource` (`OpenTelemetry-Exporter-OpenTelemetryProtocol`), not to the journal. So a refused token stops the telemetry without a line anywhere; the [no-data alert](#alerts) then sends a push. An OpenObserve that is down runs no alerts at all; the uptime check still watches the app itself.
 
 ## What is never sent
 
@@ -121,9 +123,10 @@ The endpoint needs no login: errors before sign-in count too. Every refusal is a
 | Alert | From | When | Message |
 |---|---|---|---|
 | New errors | OpenObserve's alert `rsipe-errors` | Every 5 minutes it counts the `Error` and `Critical` logs (`severity_number >= 17`) of the last 5 minutes. At 1 or more it sends, then stays quiet for 60 minutes | "RSipe: new errors (3) in the last 5 minutes." |
+| No data | OpenObserve's alert `rsipe-no-data` | Every 5 minutes it counts the traces of `rsipe` in the last 15 minutes. At 0 it sends, then stays quiet for 60 minutes. Uptime Kuma's health call makes a trace every minute, so 0 means a broken token or export, a stopped app, or a stopped Uptime Kuma | "RSipe: no data in OpenObserve for 15 minutes." |
 | Down, up again | Uptime Kuma on the home server | It calls `https://rsipe.com/api/v1/health` every 60 s. Only a 200 with `status` `ok` counts. After 3 failed checks in a row it is down | Kuma's own "down" and "up" messages |
 
-Both go to the same topic on ntfy.sh, which Roel's phone follows in the ntfy app. Topics on ntfy.sh are public, so the topic has a long random name and the messages hold no data from the logs. No alert goes by mail: the mail account allows 20 outgoing mails a day for all of Roel's sites together.
+All go to the same topic on ntfy.sh, which Roel's phone follows in the ntfy app. Topics on ntfy.sh are public, so the topic has a long random name and the messages hold no data from the logs. No alert goes by mail: the mail account allows 20 outgoing mails a day for all of Roel's sites together.
 
 A deploy restarts the app in a few seconds, so it gives no "down". Uptime Kuma runs at home because nothing on the server can report that the server itself is down.
 
@@ -138,7 +141,7 @@ OpenObserve runs as its own service, `deploy/openobserve.service`, next to the a
 - systemd makes its user (`DynamicUser`) and its data folder, `/var/lib/openobserve`. The admin login sits in `/etc/openobserve/root.env`, readable by root only.
 - It is a single binary that Ubuntu doesn't update. Updates are a step by hand.
 
-`deploy/openobserve/` holds what is made in OpenObserve after the install: the alert (`error-alert.json`), its message (`ntfy-template.json`) and the dashboard (`dashboard.json`). The destination, with the ntfy topic, is made on the server only, so the topic stays out of the repo.
+`deploy/openobserve/` holds what is made in OpenObserve after the install: the two alerts (`error-alert.json`, `no-data-alert.json`), their messages (`ntfy-template.json`, `ntfy-no-data-template.json`) and the dashboard (`dashboard.json`). The destination, with the ntfy topic, is made on the server only, so the topic stays out of the repo.
 
 ### Opening OpenObserve
 
