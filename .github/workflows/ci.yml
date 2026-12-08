@@ -59,6 +59,11 @@ jobs:
       - name: Test the deploy script
         run: bash deploy/tests/test-deploy.sh
 
+      # The copy step, the VPS's send script and the home server's pull script, with the runner's
+      # own sqlite3, so nothing is installed.
+      - name: Test the backup scripts
+        run: bash deploy/tests/test-backup.sh
+
       - name: Test the Apache directives
         run: bash deploy/tests/test-apache.sh
 

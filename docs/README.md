@@ -23,6 +23,7 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Login](features/login.md) | Sign-in with a mailed code, sessions, limits, invites and the People page, leaving, the switch that keeps it off, the mail, and the go-live steps | The login feature's R1 to R18 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
+| [Backups](features/backups.md) | The nightly copy of the database to the home server, the 30 days, the alert when copies stop, and how to put a copy back | The nightly backups' R1 to R9 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
 | [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
 | [Deployment](features/deployment.md) | What happens on a pull request and on a merge to `main` | R7 to R10 |

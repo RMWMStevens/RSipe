@@ -45,7 +45,7 @@ flowchart TD
 - **Which copies stay:** the deploy keeps the copy when the bundle failed, or when the migration history changed or can't be read (the deploy says which). When no migration ran, it removes the copy. So the copies follow migrations, and a day with many deploys doesn't push out the copy of a migration.
 - **How many:** after the bundle, a deploy with a database keeps the newest 5 copies and removes copies older than 30 days, by the time in their names. Other files in the folder stay. The 30 days also bound how long deleted data stays in a copy; a copy that turns 30 days old goes at the next deploy.
 - **When it can't copy:** without `sqlite3`, without the copy step, or when the copy or its check fails, the deploy stops before the bundle. Its message says how to fix it, and the live release and the database stay as they were. Without a database file, on a first deploy, there is nothing to copy and the deploy goes on.
-- The copies are on the same server as the database: they undo a migration, not the loss of the server.
+- The copies are on the same server as the database: they undo a migration, not the loss of the server. The [nightly backups](features/backups.md) on the home server cover that, with the same copy step.
 
 ## Put a copy back
 
