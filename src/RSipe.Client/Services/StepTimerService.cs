@@ -25,6 +25,7 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
     private TimerSet? _set;
     private bool _scriptReady;
     private bool _scriptFailed;
+    private bool _cookingOpen;
     private bool _looping;
     private bool? _screenSent;
     private CancellationTokenSource? _wake;
@@ -62,14 +63,19 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
     /// <summary>
     /// Tells the script that cooking mode opened or closed, so it holds the screen lock for it, beside the
     /// timers' own reason. Opening goes straight on when the script is loaded already, so a call from a tap
-    /// asks for the lock inside the tap. Closing does nothing when the script never loaded.
+    /// asks for the lock inside the tap. Closing does nothing when the script never loaded. The script gets
+    /// the latest state, so a close during the load is not undone when the load ends.
     /// </summary>
     public async Task CookingScreenAsync(bool open)
     {
+        _cookingOpen = open;
         if (open)
             await EnsureScriptAsync();
         if (_scriptReady)
-            Call(() => StepTimerScript.Cooking(open));
+        {
+            var latest = _cookingOpen;
+            Call(() => StepTimerScript.Cooking(latest));
+        }
     }
 
     /// <summary>Scrolls a step of the recipe page into view, for a tap on a row of the timers bar.</summary>

@@ -38,13 +38,8 @@ public readonly record struct CookingScreen(CookingScreenKind Kind, int Step = 0
         _ => Overview(stepCount),
     };
 
-    /// <summary>The screen before this one: step 1 goes back to the ingredients.</summary>
-    public CookingScreen Previous(int stepCount) => Kind switch
-    {
-        CookingScreenKind.Step when Step > 1 => ForStep(Step - 1),
-        CookingScreenKind.Overview => ForStep(Step > 0 ? Step : stepCount),
-        _ => Ingredients,
-    };
+    /// <summary>The screen before a step: step 1 goes back to the ingredients.</summary>
+    public CookingScreen Previous() => Kind == CookingScreenKind.Step && Step > 1 ? ForStep(Step - 1) : Ingredients;
 
     /// <summary>
     /// This screen when the recipe has it, else the ingredients: for a kept place whose step is not

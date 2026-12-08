@@ -39,8 +39,8 @@ block-beta
 - **A step:** "Prep" or "Cook" (for a prep-first recipe) and "Step 4 of 7" above the text, a progress bar, and the text at 1.625 rem (26 px at 100%), with its line breaks. The numbers are those of the recipe page, where the prep steps come first. A step of 1 minute or more shows its [step timer](step-timers.md), larger. Back and Next are buttons of 56 px that name the step they go to. Back on step 1 goes to the ingredients, and Next on the last step opens the overview.
 - **All steps:** reached from a button on every screen and after the last step. It lists the ingredients with how many are ticked, then every step (under "Prep" and "Cook" when the recipe has them) with its number, its first line, and its timer's time left, "Paused" or "Done". The step the cook is on has a filled number, bold text and `aria-current="step"`. A tap on a row opens that screen. "Finish cooking" removes the kept place and returns to the recipe.
 - **Close (the X):** returns to the recipe page and keeps the place.
-- **The timers bar** stays at the bottom. While cooking mode is open (`CookingStore.OpenRecipeId`), a bar row of the same recipe links to `recipes/{id}/cook/{step}`. The page shows that step's screen and goes back to `recipes/{id}/cook`, so the same row works again at the next tap. The step is in the path, so a tap is always a navigation that the router passes to the page. A row of another recipe opens its recipe page, as everywhere else.
-- **The phone's Back button** leaves cooking mode. A move between screens changes the page's state only and adds no history entry: with one entry per step, leaving a 20-step recipe would take 20 presses.
+- **The timers bar** stays at the bottom. While cooking mode is open (`CookingStore.OpenRecipeId`), a tap on a bar row of the same recipe does not navigate: `CookingStore.ShowStep` tells the page, which shows that step's screen. So the tap adds no history entry. A row of another recipe opens its recipe page, as everywhere else.
+- **The phone's Back button** leaves cooking mode. A move between screens changes the page's state only and adds no history entry: with one entry per step, leaving a 20-step recipe would take 20 presses. "Start cooking" and Close both replace the address, so the recipe page is in the history once. Back from cooking mode goes to the page before the recipe page, and Close goes to the recipe page.
 - **Focus:** each screen change moves the keyboard focus to the screen's heading, so a screen reader reads the new step.
 
 ## The timers are the same timers
@@ -96,7 +96,7 @@ Cooking mode follows [Fast start](../fast-start.md):
 
 1. Nothing of cooking mode runs before the first render. The page loads its recipe, reads its kept place and loads the timer script after its first render, behind `Task.Yield()`, as `RecipePage` does. The app can start on `recipes/{id}/cook`, for a tab the browser restored.
 2. The kept places are read the first time a place is asked for, plain text with no JSON.
-3. The only new script load is the timer script on a recipe page with a step (before: a step with a timer).
+3. The timer script also loads on a recipe page with a step, so the tap on Start cooking needs no wait, and on the cooking page itself.
 
 ## Words and access
 

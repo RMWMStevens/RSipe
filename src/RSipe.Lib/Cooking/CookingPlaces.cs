@@ -31,9 +31,20 @@ public sealed class CookingPlaces
             _places.RemoveRange(Max, _places.Count - Max);
     }
 
-    public void Remove(int recipeId) => _places.RemoveAll(place => place.RecipeId == recipeId);
+    /// <summary>
+    /// Keeps and returns the place for a recipe opened at the servings picked now. With a kept place for
+    /// this version of the recipe, the cook keeps the screen and the ticks; the servings are the new ones.
+    /// </summary>
+    public CookingPlace Begin(int recipeId, int version, int servings, DateTimeOffset now)
+    {
+        var place = Find(recipeId, version, now) is { } kept
+            ? kept with { Servings = servings, SavedAt = now }
+            : new CookingPlace(recipeId, version, now, servings, CookingScreen.Ingredients, []);
+        Save(place);
+        return place;
+    }
 
-    public void Clear() => _places.Clear();
+    public void Remove(int recipeId) => _places.RemoveAll(place => place.RecipeId == recipeId);
 
     /// <summary>True when the place is not older than <see cref="KeepFor"/>.</summary>
     public static bool IsFresh(CookingPlace place, DateTimeOffset now) => now - place.SavedAt <= KeepFor;

@@ -1,5 +1,4 @@
 @page "/recipes/{Id:int}/cook"
-@page "/recipes/{Id:int}/cook/{Step:int}"
 @using RSipe.Lib.Cooking
 @implements IDisposable
 @inject RecipeApi Recipes
@@ -11,8 +10,7 @@
 
 @* Cooking mode: one screen at a time, in large text. The ingredients to tick off, then one screen per
    step with its timer, then "All steps". Docs: docs/features/cooking-mode.md. A move between screens
-   changes this page's state only: the address stays, so the phone's Back leaves cooking mode. The second
-   address, with a step, is for a tap on a timers bar row: it shows that step, then goes back to the first. *@
+   changes this page's state only: the address stays, so the phone's Back leaves cooking mode. *@
 
 @if (_recipe is null || _steps is null)
 {
@@ -44,7 +42,7 @@ else
                 <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
                 <CookingIngredients Recipe="recipe" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
                 <div class="cook-nav">
-                    <button type="button" class="button button-primary cook-next" @onclick="() => Go(_screen.Next(steps.Count))">
+                    <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
                         <span class="cook-dir">@Text["Next"]</span>
                         <span>@Text["CookingStepName", 1]</span>
                     </button>
@@ -71,8 +69,8 @@ else
                 {
                     <p class="note">@RecipeText.Minutes(Text, none)</p>
                 }
-                <div class="cook-nav cook-nav-two">
-                    <button type="button" class="button button-outline" @onclick="() => Go(_screen.Previous(steps.Count))">
+                <div class="cook-nav">
+                    <button type="button" class="button button-outline" @onclick="() => Go(_screen.Previous())">
                         <span class="cook-dir">@Text["Back"]</span>
                         <span>@(step == 1 ? Text["IngredientsTitle"] : Text["CookingStepName", step - 1])</span>
                     </button>
@@ -87,7 +85,7 @@ else
                 <h1 tabindex="-1" @ref="_heading">@Text["CookingAllSteps"]</h1>
                 <CookingOverview Recipe="recipe" Steps="steps" Current="step" TickedCount="_ticked.Count" OnGo="Go" />
                 <div class="cook-nav">
-                    <button type="button" class="button button-primary cook-next" @onclick="Finish">@Text["CookingFinish"]</button>
+                    <button type="button" class="button button-primary" @onclick="Finish">@Text["CookingFinish"]</button>
                 </div>
                 break;
         }
@@ -104,27 +102,29 @@ else
     private ElementReference _heading;
     private bool _focusHeading;
     private bool _disposed;
-    private bool _open;
 
     [Parameter]
     public int Id { get; set; }
 
-    /// <summary>The step a tap on a timers bar row asks for. Null at the usual address.</summary>
-    [Parameter]
-    public int? Step { get; set; }
+    protected override void OnInitialized() => Cooking.StepRequested += OnStepRequested;
 
     public void Dispose()
     {
         _disposed = true;
-        if (_open && Cooking.Close(Id))
-            _ = Timers.CookingScreenAsync(false);
+        Cooking.StepRequested -= OnStepRequested;
+        Cooking.Close();
+        _ = Timers.CookingScreenAsync(false);
     }
 
-    // The page is open already: show the step the bar row asks for.
-    protected override void OnParametersSet()
+    // The router keeps this page when only the recipe changes, for example for a typed address: load that recipe.
+    protected override async Task OnParametersSetAsync()
     {
-        if (_steps is not null)
-            ShowRequestedStep();
+        if (_recipe is { } shown && shown.Id != Id)
+        {
+            _recipe = null;
+            _steps = null;
+            await LoadAsync();
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -149,8 +149,10 @@ else
     private async Task LoadAsync()
     {
         _outcome = null;
-        var result = await Recipes.GetAsync(Id);
-        if (_disposed)
+        var id = Id;
+        var result = await Recipes.GetAsync(id);
+        // The page closed, or another recipe was asked for while this one loaded: that one wins.
+        if (_disposed || id != Id)
             return;
 
         _outcome = result.Outcome;
@@ -180,8 +182,6 @@ else
 
         _recipe = recipe;
         _steps = steps;
-        ShowRequestedStep();
-        _open = true;
         Cooking.Open(recipe.Id);
         SavePlace();
         _focusHeading = true;
@@ -208,7 +208,7 @@ else
     private void SavePlace()
     {
         if (_recipe is { } recipe)
-            Cooking.Save(new CookingPlace(recipe.Id, recipe.Version, CookingStore.Now, _servings, _screen, [.. _ticked]));
+            Cooking.Save(recipe.Id, recipe.Version, _servings, _screen, [.. _ticked]);
     }
 
     // The X: keeps the place. Replaces this address, so the phone's Back does not come back here.
@@ -221,16 +221,13 @@ else
         Close();
     }
 
-    // A tap on a timers bar row of this recipe opens the address with a step: show that step's screen, then
-    // go back to the usual address, so the same row works again at the next tap. The step is in the path,
-    // so a tap is always a navigation that the router passes to this page.
-    private void ShowRequestedStep()
+    // A tap on a timers bar row of this recipe: show that step's screen.
+    private void OnStepRequested(int step) => _ = InvokeAsync(() =>
     {
-        if (Step is not { } step)
-            return;
-
         if (_steps is { } steps && step >= 1 && step <= steps.Count)
+        {
             Go(CookingScreen.ForStep(step));
-        Navigation.NavigateTo($"recipes/{Id}/cook", replace: true);
-    }
+            StateHasChanged();
+        }
+    });
 }

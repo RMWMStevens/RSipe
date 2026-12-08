@@ -1,4 +1,5 @@
 @page "/recipes/{Id:int}"
+@using RSipe.Lib.Cooking
 @inject RecipeApi Recipes
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
@@ -114,8 +115,10 @@ else
             }
             @if (recipe.StepLayout == StepLayout.PrepFirst)
             {
-                var prep = recipe.Steps.Where(step => step.IsPrep).ToArray();
-                var cook = recipe.Steps.Where(step => !step.IsPrep).ToArray();
+                // One source for the numbering, shared with cooking mode: the timers' keys use it.
+                var ordered = CookingSteps.Of(recipe.StepLayout, recipe.Steps);
+                var prep = ordered.Steps.Take(ordered.PrepCount).ToArray();
+                var cook = ordered.Steps.Skip(ordered.PrepCount).ToArray();
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
@@ -206,7 +209,8 @@ else
         var recipe = _recipe!;
         Cooking.Begin(recipe.Id, recipe.Version, _servings);
         var screen = Timers.CookingScreenAsync(true);
-        Navigation.NavigateTo($"recipes/{recipe.Id}/cook");
+        // Replaces this address, so Close (which replaces too) leaves one entry for the recipe, not two.
+        Navigation.NavigateTo($"recipes/{recipe.Id}/cook", replace: true);
         await screen;
     }
 

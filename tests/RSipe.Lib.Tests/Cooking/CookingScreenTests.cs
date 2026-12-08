@@ -19,21 +19,9 @@ public sealed class CookingScreenTests
     [Fact]
     public void Previous_WalksBackToTheIngredients()
     {
-        Assert.Equal(CookingScreen.ForStep(2), CookingScreen.ForStep(3).Previous(3));
-        Assert.Equal(CookingScreen.Ingredients, CookingScreen.ForStep(1).Previous(3));
-        Assert.Equal(CookingScreen.Ingredients, CookingScreen.Ingredients.Previous(3));
+        Assert.Equal(CookingScreen.ForStep(2), CookingScreen.ForStep(3).Previous());
+        Assert.Equal(CookingScreen.Ingredients, CookingScreen.ForStep(1).Previous());
     }
-
-    [Fact]
-    public void Previous_FromTheOverview_GoesBackToTheStepTheCookWasOn()
-    {
-        Assert.Equal(CookingScreen.ForStep(2), CookingScreen.Overview(2).Previous(3));
-        Assert.Equal(CookingScreen.ForStep(3), CookingScreen.Overview().Previous(3));
-    }
-
-    [Fact]
-    public void Next_FromTheOverview_StaysOnTheOverview() =>
-        Assert.Equal(CookingScreen.Overview(3), CookingScreen.Overview(1).Next(3));
 
     [Fact]
     public void Valid_AStepThatIsNotInTheRecipe_IsTheIngredients()

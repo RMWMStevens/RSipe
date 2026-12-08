@@ -24,28 +24,28 @@ public sealed class CookingStore(BrowserStorage storage)
     /// <summary>Raised when cooking mode opens or closes.</summary>
     public event Action? Changed;
 
-    public static DateTimeOffset Now => DateTimeOffset.UtcNow;
+    /// <summary>Raised with a step's number when a tap on a timers bar row asks for that step's screen.</summary>
+    public event Action<int>? StepRequested;
+
+    private static DateTimeOffset Now => DateTimeOffset.UtcNow;
 
     /// <summary>The kept place for this version of the recipe, or <see langword="null"/>.</summary>
     public CookingPlace? Find(int recipeId, int version) => Load().Find(recipeId, version, Now);
 
-    /// <summary>
-    /// Opens a recipe at the servings picked on the recipe page. With a kept place for this version of the
-    /// recipe, the cook keeps the screen and the ticks; the servings are the ones picked now.
-    /// </summary>
+    /// <summary>Opens a recipe at the servings picked on the recipe page, at its kept place if it has one.</summary>
     public void Begin(int recipeId, int version, int servings)
     {
-        var kept = Find(recipeId, version);
-        Save(kept is null
-            ? new CookingPlace(recipeId, version, Now, servings, CookingScreen.Ingredients, [])
-            : kept with { Servings = servings, SavedAt = Now });
+        var places = Load();
+        places.Begin(recipeId, version, servings, Now);
+        Persist(places);
     }
 
-    public void Save(CookingPlace place)
+    /// <summary>Keeps where the cook is in this recipe.</summary>
+    public void Save(int recipeId, int version, int servings, CookingScreen screen, IReadOnlyList<int> ticked)
     {
         var places = Load();
-        places.Save(place with { SavedAt = Now });
-        storage.Set(StorageKey, CookingText.Encode(places.Places));
+        places.Save(new CookingPlace(recipeId, version, Now, servings, screen, ticked));
+        Persist(places);
     }
 
     /// <summary>Drops the kept place of one recipe, for "Finish cooking".</summary>
@@ -53,7 +53,7 @@ public sealed class CookingStore(BrowserStorage storage)
     {
         var places = Load();
         places.Remove(recipeId);
-        storage.Set(StorageKey, CookingText.Encode(places.Places));
+        Persist(places);
     }
 
     /// <summary>
@@ -73,19 +73,17 @@ public sealed class CookingStore(BrowserStorage storage)
         Changed?.Invoke();
     }
 
-    /// <summary>
-    /// Cooking mode of this recipe closed. Returns false, and does nothing, when it was not the open one:
-    /// another recipe's cooking mode opened since.
-    /// </summary>
-    public bool Close(int recipeId)
+    /// <summary>Cooking mode closed.</summary>
+    public void Close()
     {
-        if (OpenRecipeId != recipeId)
-            return false;
-
         OpenRecipeId = null;
         Changed?.Invoke();
-        return true;
     }
+
+    /// <summary>Asks the open cooking mode to show a step.</summary>
+    public void ShowStep(int step) => StepRequested?.Invoke(step);
+
+    private void Persist(CookingPlaces places) => storage.Set(StorageKey, CookingText.Encode(places.Places));
 
     private CookingPlaces Load() => _places ??= new CookingPlaces(CookingText.Decode(storage.Get(StorageKey), Now));
 }
