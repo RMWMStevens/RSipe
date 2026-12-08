@@ -1,0 +1,181 @@
+@page "/recipes/{Id:int}"
+@inject RecipeApi Recipes
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+
+<div class="page-top">
+    <BackLink Href="" Text="@Text["Recipes"]" />
+    @if (_recipe is { IsMine: true })
+    {
+        <a class="button button-outline" href="recipes/@Id/edit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+            @Text["Edit"]
+        </a>
+    }
+</div>
+
+@if (_recipe is null)
+{
+    <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
+}
+else
+{
+    var recipe = _recipe;
+    var scaled = _servings != recipe.YieldAmount;
+
+    <div class="recipe-head">
+        <h1>
+            @recipe.Name
+            @if (recipe.IsDraft)
+            {
+                <span class="badge-draft">@Text["Draft"]</span>
+            }
+        </h1>
+        <SourceBadge Recipe="recipe" />
+        @if (!string.IsNullOrEmpty(recipe.Description))
+        {
+            <p class="recipe-description">@recipe.Description</p>
+        }
+    </div>
+
+    @if (recipe.Types != RecipeTypes.None || recipe.ReadyInMinutes is not null)
+    {
+        <dl class="tiles">
+            @if (recipe.Types != RecipeTypes.None)
+            {
+                <div class="tile">
+                    <dt>@Text[RecipeTypeOrder.Split(recipe.Types).Count() == 1 ? "TypeLabel" : "TypesLabel"]</dt>
+                    <dd>@RecipeText.Types(Text, recipe.Types)</dd>
+                </div>
+            }
+            @if (recipe.ReadyInMinutes is { } readyIn)
+            {
+                <div class="tile">
+                    <dt>@Text["ReadyIn"]</dt>
+                    <dd>@RecipeText.Minutes(Text, readyIn)</dd>
+                </div>
+            }
+        </dl>
+    }
+
+    <section class="recipe-section" aria-labelledby="ingredients-title">
+        <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
+        <div class="stepper" role="group" aria-labelledby="servings-label">
+            <span id="servings-label" class="stepper-label">@Text[$"Serves{recipe.YieldUnit}"]</span>
+            <button type="button" class="round-button" aria-label="@Text["Fewer"]" disabled="@(_servings <= RecipeRules.YieldMin)" @onclick="() => SetServings(_servings - 1)">−</button>
+            <input id="servings" class="stepper-input" type="number" inputmode="numeric" min="@RecipeRules.YieldMin" max="@RecipeRules.YieldMax"
+                   aria-label="@Text["ServingsAmount", RecipeText.YieldUnitName(Text, recipe.YieldUnit, 2)]"
+                   value="@_servings" @onchange="OnServingsTyped" />
+            <button type="button" class="round-button" aria-label="@Text["More"]" disabled="@(_servings >= RecipeRules.YieldMax)" @onclick="() => SetServings(_servings + 1)">+</button>
+            <span>@RecipeText.YieldUnitName(Text, recipe.YieldUnit, _servings)</span>
+        </div>
+        @if (scaled)
+        {
+            <p class="note" role="status">
+                @Text["ScaledFrom", RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit)]
+                <button type="button" class="link-button" @onclick="() => SetServings(recipe.YieldAmount)">@Text["BackTo", recipe.YieldAmount]</button>
+            </p>
+        }
+
+        @foreach (var group in Groups(recipe.Ingredients))
+        {
+            @if (group.Section is not null)
+            {
+                <h3 class="ingredient-section">@group.Section</h3>
+            }
+            <ul class="ingredient-lines">
+                @foreach (var line in group.Lines)
+                {
+                    <li>
+                        <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    @if (recipe.Steps.Count > 0)
+    {
+        <section class="recipe-section" aria-label="@Text["StepsTitle"]">
+            @if (scaled)
+            {
+                <p class="note">@Text["StepsWrittenFor", RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit)]</p>
+            }
+            @if (recipe.StepLayout == StepLayout.PrepFirst)
+            {
+                var prep = recipe.Steps.Where(step => step.IsPrep).ToArray();
+                var cook = recipe.Steps.Where(step => !step.IsPrep).ToArray();
+                @if (prep.Length > 0)
+                {
+                    <h2>@Text["Prep"]</h2>
+                    <StepList Steps="prep" Start="1" />
+                }
+                @if (cook.Length > 0)
+                {
+                    <h2>@Text["Cook"]</h2>
+                    <StepList Steps="cook" Start="prep.Length + 1" />
+                }
+            }
+            else
+            {
+                <h2>@Text["StepsTitle"]</h2>
+                <StepList Steps="recipe.Steps" Start="1" />
+            }
+        </section>
+    }
+}
+
+@code {
+    private RecipeDetails? _recipe;
+    private ApiOutcome? _outcome;
+    private int _servings;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        var result = await Recipes.GetAsync(Id);
+        _outcome = result.Outcome;
+        _recipe = result.Value;
+        // The stepper starts at the recipe's own yield each time the page opens.
+        _servings = _recipe?.YieldAmount ?? 1;
+        StateHasChanged();
+    }
+
+    private void SetServings(int servings) => _servings = Math.Clamp(servings, RecipeRules.YieldMin, RecipeRules.YieldMax);
+
+    private void OnServingsTyped(ChangeEventArgs change)
+    {
+        if (int.TryParse(change.Value?.ToString(), out var typed))
+            SetServings(typed);
+    }
+
+    private sealed record LineGroup(string? Section, List<RecipeIngredientLine> Lines);
+
+    // Lines in the author's order, a heading where the section changes.
+    private static List<LineGroup> Groups(IReadOnlyList<RecipeIngredientLine> lines)
+    {
+        var groups = new List<LineGroup>();
+        foreach (var line in lines)
+        {
+            if (groups.Count == 0 || groups[^1].Section != line.Section)
+                groups.Add(new LineGroup(line.Section, []));
+            groups[^1].Lines.Add(line);
+        }
+
+        return groups;
+    }
+}

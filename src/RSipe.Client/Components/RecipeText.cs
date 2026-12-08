@@ -1,0 +1,86 @@
+using System.Globalization;
+using Microsoft.Extensions.Localization;
+using RSipe.Client.Resources;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Client.Components;
+
+/// <summary>The recipe words the screens share, in the app's language.</summary>
+public static class RecipeText
+{
+    /// <summary>The app's language: "nl" or "en", as AppCulture set it.</summary>
+    public static string Language => CultureInfo.CurrentUICulture.Name == "nl" ? "nl" : "en";
+
+    public static string Type(IStringLocalizer<Strings> text, RecipeTypes type) => text[$"Type{type}"];
+
+    /// <summary>"Breakfast, Lunch", most common type first.</summary>
+    public static string Types(IStringLocalizer<Strings> text, RecipeTypes types) =>
+        string.Join(", ", RecipeTypeOrder.Split(types).Select(type => Type(text, type)));
+
+    /// <summary>The author's name, or "former member" for someone who left.</summary>
+    public static string Author(IStringLocalizer<Strings> text, string? authorName) =>
+        string.IsNullOrEmpty(authorName) ? text["FormerMember"] : authorName;
+
+    public static string Minutes(IStringLocalizer<Strings> text, int minutes) => text["Minutes", minutes];
+
+    /// <summary>"4 people", "1 tin", "24 pieces".</summary>
+    public static string Yield(IStringLocalizer<Strings> text, int amount, YieldUnit unit) =>
+        $"{amount.ToString(CultureInfo.CurrentCulture)} {YieldUnitName(text, unit, amount)}";
+
+    public static string YieldUnitName(IStringLocalizer<Strings> text, YieldUnit unit, int amount) =>
+        text[$"Yield{unit}{(amount == 1 ? "One" : "")}"];
+
+    /// <summary>The unit after an amount: "g", "el", "snufjes"; empty for pieces and no unit.</summary>
+    public static string UnitAfter(IStringLocalizer<Strings> text, Unit unit, decimal? amount) => unit switch
+    {
+        Unit.None or Unit.Piece => "",
+        Unit.Pinch => text[amount is null or 1 ? "UnitPinch" : "UnitPinches"],
+        _ => text[$"Unit{unit}"],
+    };
+
+    /// <summary>The unit's name in the editor's unit list: "g", "tbsp", "pieces", "no unit".</summary>
+    public static string UnitChoice(IStringLocalizer<Strings> text, Unit unit) => text[$"UnitChoice{unit}"];
+
+    /// <summary>The amount and unit of a line, such as "4½ el", or empty for a line without an amount.</summary>
+    public static string Amount(IStringLocalizer<Strings> text, decimal? amount, Unit unit)
+    {
+        if (amount is not { } value)
+            return "";
+
+        var number = AmountText.Format(value, unit, CultureInfo.CurrentCulture);
+        var after = UnitAfter(text, unit, value);
+        return after.Length == 0 ? number : $"{number} {after}";
+    }
+
+    public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit) =>
+        IngredientText.Name(ingredient, amount, unit, Language);
+
+    /// <summary>The text for a broken rule, for the field it names.</summary>
+    public static string Rule(IStringLocalizer<Strings> text, RuleError error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+
+        var field = error.Field[(error.Field.LastIndexOf('.') + 1)..];
+        return (error.Rule, field) switch
+        {
+            (RecipeRule.Required, "sourceLink") => text["RuleLinkRequired"],
+            (RecipeRule.Required, "ingredient") => text["RuleIngredientRequired"],
+            (RecipeRule.Required, _) => text["RuleRequired"],
+            (RecipeRule.TooLong, _) => text["RuleTooLong"],
+            (RecipeRule.ControlCharacters, _) => text["RuleOneLine"],
+            (RecipeRule.LinkNotWeb, _) => text["RuleLinkNotWeb"],
+            (RecipeRule.NotANumber, "amount") => text["RuleAmountNotANumber"],
+            (RecipeRule.NotANumber, _) => text["RuleWholeNumber"],
+            (RecipeRule.OutOfRange, "amount") => text["RuleAmountRange", RecipeRules.AmountMax.ToString(CultureInfo.CurrentCulture)],
+            (RecipeRule.OutOfRange, "yieldAmount") => text["RuleRange", RecipeRules.YieldMin, RecipeRules.YieldMax],
+            (RecipeRule.OutOfRange, "durationMinutes") => text["RuleMinutesRange", RecipeRules.StepMinutesMax],
+            (RecipeRule.OutOfRange, "readyInMinutes") => text["RuleMinutesRange", RecipeRules.ReadyInMax],
+            (RecipeRule.TooMany, "ingredients") => text["RuleTooManyIngredients", RecipeRules.IngredientsMax],
+            (RecipeRule.TooMany, _) => text["RuleTooManySteps", RecipeRules.StepsMax],
+            (RecipeRule.NeedsType, _) => text["RuleNeedsType"],
+            (RecipeRule.NeedsIngredient, _) => text["RuleNeedsIngredient"],
+            (RecipeRule.NeedsStep, _) => text["RuleNeedsStep"],
+            _ => text["RuleUnknownValue"],
+        };
+    }
+}

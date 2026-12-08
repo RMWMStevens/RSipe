@@ -1,11 +1,13 @@
-@page "/"
+@page "/about"
 @implements IDisposable
 @using RSipe.Lib.Versioning
 @inject ApiStatus Api
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 
-<h1>@Text["HomeTitle"]</h1>
+<BackLink Href="" Text="@Text["Recipes"]" />
+
+<h1>@Text["AboutTitle"]</h1>
 
 <dl class="facts">
     <dt>@Text["AppVersion"]</dt>
@@ -27,13 +29,14 @@
 <p><a href="start-times">@Text["StartTimesLink"]</a></p>
 
 @code {
-    private static readonly string ClientVersion = AppVersion.Of(typeof(Home).Assembly);
+    private static readonly string ClientVersion = AppVersion.Of(typeof(About).Assembly);
 
     // The layout has read the answer cached on the device already, so the first render shows it.
     protected override void OnInitialized() => Api.Changed += OnApiChanged;
 
     public void Dispose() => Api.Changed -= OnApiChanged;
 
+    // The app can start on this page: then this is Blazor's first render.
     protected override void OnAfterRender(bool firstRender)
     {
         if (firstRender && StartTimes.RecordOnce())

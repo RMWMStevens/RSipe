@@ -1,0 +1,56 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Client.Services;
+
+/// <summary>
+/// The recipe list the start screen shows: the copy kept on the device until the API answers, then
+/// the fresh one. One per app.
+/// </summary>
+/// <remarks>
+/// The copy is plain text in <c>localStorage</c> (<see cref="RecipeListText"/>), so the start screen
+/// can read it before its first render without JSON (docs/fast-start.md, rules 3 and 6).
+/// </remarks>
+public sealed class RecipeListStore(BrowserStorage storage)
+{
+    private const string StorageKey = "rsipe.recipes";
+
+    private bool _read;
+
+    /// <summary>The last known list, or <see langword="null"/> when none is known.</summary>
+    public IReadOnlyList<RecipeSummary>? Recipes { get; private set; }
+
+    /// <summary>True when the last answer said nobody is signed in.</summary>
+    public bool SignedOut { get; private set; }
+
+    /// <summary>True once the API answered in this app session.</summary>
+    public bool IsFresh { get; private set; }
+
+    /// <summary>Reads the copy kept on the device, once per app session.</summary>
+    public void ReadCache()
+    {
+        if (_read)
+            return;
+
+        _read = true;
+        var text = storage.Get(StorageKey);
+        SignedOut = text == RecipeListText.SignedOut;
+        Recipes = RecipeListText.Decode(text);
+    }
+
+    public void Update(IReadOnlyList<RecipeSummary> recipes)
+    {
+        Recipes = recipes;
+        SignedOut = false;
+        IsFresh = true;
+        storage.Set(StorageKey, RecipeListText.Encode(recipes));
+    }
+
+    /// <summary>Forgets the list: the next start shows that sign-in is needed, and no recipes.</summary>
+    public void MarkSignedOut()
+    {
+        Recipes = null;
+        SignedOut = true;
+        IsFresh = true;
+        storage.Set(StorageKey, RecipeListText.SignedOut);
+    }
+}

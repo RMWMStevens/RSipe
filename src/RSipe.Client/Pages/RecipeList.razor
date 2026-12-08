@@ -1,0 +1,131 @@
+@page "/"
+@implements IDisposable
+@inject RecipeListStore Store
+@inject RecipeApi Recipes
+@inject ApiStatus Api
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+
+@* The start screen. Its first render shows the list kept on the device, read as plain text
+   (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. *@
+
+<div class="recipes" data-list-state="@(Store.IsFresh ? "fresh" : "cached")">
+    <div class="page-top">
+        <h1>@Text["RecipesTitle"]</h1>
+        @if (!Store.SignedOut)
+        {
+            <a class="button button-primary" href="recipes/new">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                @Text["NewRecipe"]
+            </a>
+        }
+    </div>
+
+    @if (Store.SignedOut)
+    {
+        <p class="sign-in-coming">@Text["SignInComing"]</p>
+    }
+    else if (Store.Recipes is null)
+    {
+        <p class="note" role="status">@(_failed ? Text["ListFailed"] : Text["Loading"])</p>
+    }
+    else if (Store.Recipes.Count == 0)
+    {
+        <p>@Text["NoRecipesYet"]</p>
+    }
+    else
+    {
+        <ul class="recipe-list">
+            @foreach (var recipe in Store.Recipes)
+            {
+                <li @key="recipe.Id">
+                    <a class="recipe-card" href="recipes/@recipe.Id">
+                        <span class="recipe-card-title">
+                            <span class="recipe-card-name">@recipe.Name</span>
+                            @if (recipe.IsDraft)
+                            {
+                                <span class="badge-draft">@Text["Draft"]</span>
+                            }
+                        </span>
+                        <span class="recipe-card-meta">@Meta(recipe)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <p class="note">@Text["ListNote"]</p>
+    }
+</div>
+
+<p class="about-link"><a href="about">@Text["AboutTitle"]</a></p>
+
+@code {
+    private bool _failed;
+
+    // Plain text from localStorage, so no JSON and no HTTP before the first render.
+    protected override void OnInitialized()
+    {
+        Store.ReadCache();
+        Api.Changed += OnApiChanged;
+    }
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        // Lets the browser show the first screen before the HTTP and JSON work runs.
+        await Task.Yield();
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        var result = await Recipes.ListAsync();
+        _failed = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                Store.Update(result.Value!);
+                break;
+            case ApiOutcome.SignedOut:
+                Store.MarkSignedOut();
+                break;
+            default:
+                _failed = true;
+                break;
+        }
+
+        StateHasChanged();
+    }
+
+    // Loads the list again when the API answers after it could not be reached.
+    private void OnApiChanged()
+    {
+        if (_failed && !Api.IsUnreachable)
+            _ = InvokeAsync(RefreshAsync);
+    }
+
+    private string Meta(RecipeSummary recipe)
+    {
+        var parts = new List<string>(4);
+        if (recipe.Types != RecipeTypes.None)
+            parts.Add(RecipeText.Types(Text, recipe.Types));
+        if (recipe.ReadyInMinutes is { } minutes)
+            parts.Add(RecipeText.Minutes(Text, minutes));
+        if (recipe.IsDraft)
+        {
+            parts.Add(Text["You"]);
+            parts.Add(Text["OnlyYouSeeIt"]);
+        }
+        else
+        {
+            parts.Add(RecipeText.Author(Text, recipe.AuthorName));
+        }
+
+        return string.Join(" · ", parts);
+    }
+}

@@ -1,0 +1,23 @@
+@inject IStringLocalizer<Strings> Text
+
+@* One ingredient line: "900 g chicken thigh, in cubes", with the amount in bold. *@
+
+<strong class="amount">@RecipeText.Amount(Text, Amount, Unit)</strong>
+@RecipeText.IngredientName(Ingredient, Amount, Unit)@if (!string.IsNullOrEmpty(Note))
+{
+    @(", ")<span class="note">@Note</span>
+}
+
+@code {
+    [Parameter]
+    public decimal? Amount { get; set; }
+
+    [Parameter]
+    public Unit Unit { get; set; }
+
+    [Parameter, EditorRequired]
+    public IngredientName Ingredient { get; set; } = default!;
+
+    [Parameter]
+    public string? Note { get; set; }
+}

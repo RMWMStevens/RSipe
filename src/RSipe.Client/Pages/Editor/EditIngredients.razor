@@ -1,0 +1,281 @@
+@page "/recipes/{Id:int}/edit/ingredients"
+@inherits EditorPage
+
+<div class="page-top">
+    <a class="back-link" href="recipes/@Id/edit">@Text["Back"]</a>
+    <span class="note">@Text["PageOf", 2, 3]</span>
+</div>
+
+@if (!Ready)
+{
+    <LoadState Outcome="LoadOutcome" OnRetry="LoadAsync" />
+}
+else
+{
+    <h1>@Text["IngredientsTitle"]</h1>
+    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync" />
+    <p class="note">@YieldNote</p>
+    @if (_catalogueFailed)
+    {
+        <p class="notice notice-warning" role="status">@Text["CatalogueFailed"]</p>
+    }
+    <FieldError Id="ingredients-error" Message="@ErrorFor("ingredients")" />
+
+    @foreach (var group in Groups())
+    {
+        @if (group.Section is not null)
+        {
+            @if (_renaming == group.Start)
+            {
+                <div class="line-form" role="group" aria-labelledby="section-form-title">
+                    <h2 id="section-form-title" class="ingredient-section">@Text["SectionTitle"]</h2>
+                    <div class="field">
+                        <label class="field-label" for="section-name">@Text["SectionName"]</label>
+                        <input id="section-name" class="input" maxlength="@RecipeRules.SectionMax" @bind="_sectionName" />
+                    </div>
+                    <div class="field-row">
+                        <button type="button" class="button button-primary field-grow" @onclick="() => RenameSection(group)">@Text["SaveLine"]</button>
+                        <button type="button" class="button button-outline" @onclick="() => _renaming = -1">@Text["Cancel"]</button>
+                    </div>
+                    <button type="button" class="button button-danger-outline" @onclick="() => RemoveSection(group)">@Text["RemoveSection"]</button>
+                </div>
+            }
+            else
+            {
+                <h2 class="ingredient-section">
+                    <button type="button" class="section-button" aria-label="@Text["ChangeSection", group.Section]" @onclick="() => StartRename(group)">@group.Section</button>
+                </h2>
+            }
+        }
+        <ul class="editor-lines">
+            @for (var index = group.Start; index < group.End; index++)
+            {
+                var number = index;
+                var line = Draft.Lines[number];
+                <li @key="line">
+                    @if (_editing == number && _form is not null)
+                    {
+                        <IngredientForm Line="_form" Catalogue="_catalogue" Title="@Text["ChangeLine"]"
+                                        CanMoveUp="number > 0" CanMoveDown="number < Draft.Lines.Count - 1"
+                                        OnSave="SaveLine" OnCancel="CloseForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
+                                        OnRemove="() => Remove(number)" />
+                    }
+                    else
+                    {
+                        <button type="button" class="line-button" @onclick="() => StartEdit(number)">
+                            <IngredientLineText Amount="Amount(line)" Unit="line.Unit" Ingredient="Name(line)" Note="@line.Note" />
+                        </button>
+                        <FieldError Id="@($"line-{number}-error")" Message="@LineError(number)" />
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @if (_adding && _form is not null)
+    {
+        <IngredientForm Line="_form" Catalogue="_catalogue" IsNew="true"
+                        Title="@(_form.Section is { } section ? Text["AddLineTo", section] : Text["AddLine"])"
+                        OnSave="SaveLine" OnCancel="CloseForm" />
+    }
+    else if (_newSection)
+    {
+        <div class="line-form" role="group" aria-labelledby="new-section-title">
+            <h2 id="new-section-title" class="ingredient-section">@Text["NewSection"]</h2>
+            <div class="field">
+                <label class="field-label" for="new-section-name">@Text["SectionName"]</label>
+                <input id="new-section-name" class="input" maxlength="@RecipeRules.SectionMax" placeholder="@Text["SectionExample"]" @bind="_sectionName" />
+            </div>
+            <div class="field-row">
+                <button type="button" class="button button-primary field-grow" @onclick="StartSection">@Text["Next"]</button>
+                <button type="button" class="button button-outline" @onclick="CloseForm">@Text["Cancel"]</button>
+            </div>
+        </div>
+    }
+    else if (_editing < 0 && _renaming < 0)
+    {
+        <div class="field-row field-wrap">
+            <button type="button" class="button button-outline" @onclick="StartAdd">+ @Text["Ingredient"]</button>
+            <button type="button" class="button button-outline" @onclick="() => { _newSection = true; _sectionName = string.Empty; }">+ @Text["Section"]</button>
+        </div>
+    }
+
+    <div class="actions">
+        <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="NextAsync">@Text["NextSteps"]</button>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<IngredientName> _catalogue = [];
+    private bool _catalogueFailed;
+    private LineDraft? _form;
+    private int _editing = -1;
+    private bool _adding;
+    private bool _newSection;
+    private int _renaming = -1;
+    private string _sectionName = "";
+
+    private sealed record Group(string? Section, int Start, int End);
+
+    protected override bool ShowsField(string field) => field.StartsWith("ingredients", StringComparison.Ordinal);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!firstRender)
+            return;
+
+        var result = await Recipes.IngredientsAsync();
+        _catalogue = result.Value ?? [];
+        _catalogueFailed = !result.IsOk && result.Outcome != ApiOutcome.SignedOut;
+        StateHasChanged();
+    }
+
+    private string YieldNote =>
+        int.TryParse(Draft.YieldText, out var amount) && amount > 0
+            ? Text["IngredientsFor", RecipeText.Yield(Text, amount, Draft.YieldUnit)]
+            : Text["IngredientsHelp"];
+
+    // Runs of lines with the same section, in the author's order.
+    private List<Group> Groups()
+    {
+        var groups = new List<Group>();
+        var start = 0;
+        for (var index = 1; index <= Draft.Lines.Count; index++)
+        {
+            if (index == Draft.Lines.Count || Draft.Lines[index].Section != Draft.Lines[start].Section)
+            {
+                groups.Add(new Group(Draft.Lines[start].Section, start, index));
+                start = index;
+            }
+        }
+
+        return groups;
+    }
+
+    private static decimal? Amount(LineDraft line) => AmountText.TryParse(line.AmountText, out var amount) ? amount : null;
+
+    private static IngredientName Name(LineDraft line) => line.Ingredient ?? new IngredientName(0, line.NewName, null, line.NewName, null);
+
+    private string? LineError(int index) =>
+        Errors.FirstOrDefault(error => error.Field.StartsWith($"ingredients[{index}].", StringComparison.Ordinal)) is { } error
+            ? RecipeText.Rule(Text, error)
+            : null;
+
+    private void StartEdit(int index)
+    {
+        CloseForm();
+        _editing = index;
+        _form = Draft.Lines[index].Copy();
+    }
+
+    private void StartAdd()
+    {
+        CloseForm();
+        _adding = true;
+        _form = new LineDraft { Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null };
+    }
+
+    private void StartSection()
+    {
+        var name = _sectionName.Trim();
+        if (name.Length == 0)
+            return;
+
+        CloseForm();
+        _adding = true;
+        _form = new LineDraft { Section = name };
+    }
+
+    private void SaveLine(LineDraft line)
+    {
+        if (_adding)
+            Draft.Lines.Add(line);
+        else if (_editing >= 0)
+            Draft.Lines[_editing] = line;
+        CloseForm();
+    }
+
+    private void CloseForm()
+    {
+        _form = null;
+        _editing = -1;
+        _adding = false;
+        _newSection = false;
+        _renaming = -1;
+    }
+
+    // A line moves past its neighbour in the same section, or else joins the neighbouring section.
+    private void Move(int index, int direction)
+    {
+        var target = index + direction;
+        if (target < 0 || target >= Draft.Lines.Count)
+            return;
+
+        var line = Draft.Lines[index];
+        var neighbour = Draft.Lines[target];
+        if (neighbour.Section == line.Section)
+        {
+            Draft.Lines[index] = neighbour;
+            Draft.Lines[target] = line;
+            _editing = target;
+        }
+        else
+        {
+            line.Section = neighbour.Section;
+        }
+
+        _form!.Section = line.Section;
+    }
+
+    private void Remove(int index)
+    {
+        Draft.Lines.RemoveAt(index);
+        CloseForm();
+    }
+
+    private void StartRename(Group group)
+    {
+        CloseForm();
+        _renaming = group.Start;
+        _sectionName = group.Section ?? "";
+    }
+
+    private void RenameSection(Group group)
+    {
+        var name = _sectionName.Trim();
+        for (var index = group.Start; index < group.End; index++)
+            Draft.Lines[index].Section = name.Length == 0 ? null : name;
+        CloseForm();
+    }
+
+    // The lines stay, under the section before them.
+    private void RemoveSection(Group group)
+    {
+        var previous = group.Start > 0 ? Draft.Lines[group.Start - 1].Section : null;
+        for (var index = group.Start; index < group.End; index++)
+            Draft.Lines[index].Section = previous;
+        CloseForm();
+    }
+
+    private async Task ReloadAsync()
+    {
+        CloseForm();
+        await LoadAsync();
+    }
+
+    private async Task NextAsync()
+    {
+        // An open line could hold typed text: it must be added or cancelled first.
+        if (_form is not null || _newSection || _renaming >= 0)
+        {
+            Message = Text["FinishLineFirst"];
+            return;
+        }
+
+        if (!Editor.IsPublished && !await SaveAsync(toPublish: false))
+            return;
+
+        GoTo("/edit/steps");
+    }
+}

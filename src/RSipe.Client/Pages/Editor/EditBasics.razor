@@ -1,0 +1,161 @@
+@page "/recipes/new"
+@page "/recipes/{Id:int}/edit"
+@inherits EditorPage
+
+<div class="page-top">
+    <a class="back-link" href="@CancelHref" @onclick="Cancel">@Text["Cancel"]</a>
+    <span class="note">@Text["PageOf", 1, 3]</span>
+</div>
+
+@if (!Ready)
+{
+    <LoadState Outcome="LoadOutcome" OnRetry="LoadAsync" />
+}
+else
+{
+    <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
+    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync" />
+
+    <div class="field">
+        <label class="field-label" for="name">@Text["NameField"]</label>
+        <input id="name" class="input" maxlength="@RecipeRules.NameMax" autocomplete="off" @bind="Draft.Name"
+               aria-invalid="@Invalid("name")" aria-describedby="@Described("name")" />
+        <FieldError Id="name-error" Message="@ErrorFor("name")" />
+    </div>
+
+    <div class="field">
+        <label class="field-label" for="description">@Text["DescriptionField"] <span class="field-hint">@Text["Optional"]</span></label>
+        <textarea id="description" class="input" rows="3" maxlength="@RecipeRules.DescriptionMax" @bind="Draft.Description"
+                  aria-invalid="@Invalid("description")" aria-describedby="@Described("description")"></textarea>
+        <FieldError Id="description-error" Message="@ErrorFor("description")" />
+    </div>
+
+    <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
+
+    <div class="field" role="group" aria-labelledby="yield-label">
+        <span id="yield-label" class="field-label">@Text["YieldField"]</span>
+        <div class="field-row">
+            <input id="yield" class="input input-number" inputmode="numeric" aria-label="@Text["YieldAmount"]" @bind="Draft.YieldText"
+                   aria-invalid="@Invalid("yieldAmount")" aria-describedby="@Described("yieldAmount")" />
+            <select class="input" aria-label="@Text["YieldUnitField"]" @bind="Draft.YieldUnit">
+                @foreach (var unit in Enum.GetValues<YieldUnit>())
+                {
+                    <option value="@unit">@RecipeText.YieldUnitName(Text, unit, 2)</option>
+                }
+            </select>
+        </div>
+        <FieldError Id="yieldAmount-error" Message="@ErrorFor("yieldAmount")" />
+    </div>
+
+    <fieldset class="field">
+        <legend class="field-label">@Text["SourceField"]</legend>
+        @foreach (var kind in Kinds)
+        {
+            <label class="radio">
+                <input type="radio" name="source" checked="@(Draft.Source == kind)" @onchange="() => Draft.Source = kind" />
+                @Text[$"Source{kind}"]
+            </label>
+        }
+    </fieldset>
+
+    @if (Draft.Source == SourceKind.Website)
+    {
+        <div class="field">
+            <label class="field-label" for="source-name">@Text["WebsiteName"]</label>
+            <input id="source-name" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceName"
+                   aria-invalid="@Invalid("sourceName")" aria-describedby="@Described("sourceName")" />
+            <FieldError Id="sourceName-error" Message="@ErrorFor("sourceName")" />
+        </div>
+        <div class="field">
+            <label class="field-label" for="source-link">@Text["WebsiteLink"]</label>
+            <input id="source-link" class="input" type="url" inputmode="url" maxlength="@RecipeRules.SourceLinkMax" placeholder="https://" @bind="Draft.SourceLink"
+                   aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
+            <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
+        </div>
+    }
+    else if (Draft.Source == SourceKind.Product)
+    {
+        <div class="field">
+            <label class="field-label" for="source-brand">@Text["ProductBrand"]</label>
+            <input id="source-brand" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceBrand"
+                   aria-invalid="@Invalid("sourceBrand")" aria-describedby="@Described("sourceBrand")" />
+            <FieldError Id="sourceBrand-error" Message="@ErrorFor("sourceBrand")" />
+        </div>
+        <div class="field">
+            <label class="field-label" for="source-name">@Text["ProductName"] <span class="field-hint">@Text["Optional"]</span></label>
+            <input id="source-name" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceName"
+                   aria-invalid="@Invalid("sourceName")" aria-describedby="@Described("sourceName")" />
+            <FieldError Id="sourceName-error" Message="@ErrorFor("sourceName")" />
+        </div>
+        <div class="field">
+            <label class="field-label" for="source-link">@Text["ProductLink"] <span class="field-hint">@Text["Optional"]</span></label>
+            <input id="source-link" class="input" type="url" inputmode="url" maxlength="@RecipeRules.SourceLinkMax" placeholder="https://" @bind="Draft.SourceLink"
+                   aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
+            <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
+        </div>
+    }
+
+    <div class="actions">
+        <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="NextAsync">@Text["NextIngredients"]</button>
+        @if (!Editor.IsPublished)
+        {
+            <p class="note actions-note">@Text["NextSavesDraft"]</p>
+        }
+    </div>
+
+    @if (Editor.Id is not null)
+    {
+        <div class="danger-zone">
+            @if (!_confirmDelete)
+            {
+                <button type="button" class="button button-danger-outline" @onclick="() => _confirmDelete = true">@Text["DeleteRecipe"]</button>
+            }
+            else
+            {
+                <div class="notice notice-danger" role="alert">
+                    <p>@Text["DeleteConfirm", Draft.Name]</p>
+                    <div class="field-row">
+                        <button type="button" class="button button-danger" disabled="@Busy" @onclick="DeleteAsync">@Text["Delete"]</button>
+                        <button type="button" class="button button-outline" @onclick="() => _confirmDelete = false">@Text["KeepIt"]</button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private static readonly SourceKind[] Kinds = [SourceKind.Own, SourceKind.Website, SourceKind.Product];
+
+    private bool _confirmDelete;
+
+    protected override bool ShowsField(string field) =>
+        field is "name" or "description" or "types" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";
+
+    private string? Invalid(string field) => ErrorFor(field) is null ? null : "true";
+
+    private string? Described(string field) => ErrorFor(field) is null ? null : $"{field}-error";
+
+    // A new recipe or a draft is saved, so nothing typed is lost; a published recipe saves at the end.
+    private async Task NextAsync()
+    {
+        if (!Editor.IsPublished && !await SaveAsync(toPublish: false))
+            return;
+
+        GoTo("/edit/ingredients");
+    }
+
+    private async Task DeleteAsync()
+    {
+        var result = await Recipes.DeleteAsync(Editor.Id!.Value);
+        if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
+        {
+            Editor.Close();
+            Navigation.NavigateTo("");
+            return;
+        }
+
+        _confirmDelete = false;
+        Message = Text["DeleteFailed"];
+    }
+}
