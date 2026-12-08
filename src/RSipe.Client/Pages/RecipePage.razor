@@ -123,7 +123,7 @@ else
                            inside the first line's item, which never breaks (css/print.css). *@
                         @if (index == 0)
                         {
-                            @if (group == groups[0])
+                            @if (ReferenceEquals(group, groups[0]))
                             {
                                 <span class="print-only print-heading print-title">@Text["IngredientsTitle"]</span>
                             }
