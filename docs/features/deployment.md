@@ -109,13 +109,14 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 
 ## Only Cloudflare
 
-rsipe.com is proxied by Cloudflare, so a visitor never connects to the server itself. The SSL website lets in only Cloudflare's IP ranges and the machine's own `127.0.0.1` and `::1`: any other client gets 403 with the plain text "Forbidden". So nobody can skip Cloudflare by calling the server's IP. Apache checks the address of the connection (`CONN_REMOTE_ADDR`), not the visitor's, so the rule keeps working once [login](login.md#go-live-steps) step 4 has Apache take the visitor's address from `CF-Connecting-IP`.
+rsipe.com is proxied by Cloudflare, so a visitor never connects to the server itself. The SSL website lets in only Cloudflare's IP ranges and the machine's own `127.0.0.1` and `::1`: any other client gets 403 with the plain text "Forbidden". So nobody can reach the app by calling the server's IP. Apache checks the address of the connection (`CONN_REMOTE_ADDR`), not the visitor's, so the rule keeps working once [login](login.md#go-live-steps) step 4 has Apache take the visitor's address from `CF-Connecting-IP`.
 
 - All Cloudflare customers share these ranges. The rule stops a call straight at the server, not a request sent through another Cloudflare account ([Cloudflare](https://developers.cloudflare.com/fundamentals/security/protect-your-origin-server/)).
 - The http website only redirects to https and serves `/.well-known/acme-challenge/`, so certificate renewals don't change.
-- `deploy/tests/test-apache.sh` checks that a request from `127.0.0.2` gets 403 on every path, with the app up.
-- `.github/workflows/cloudflare-ips.yml` runs `deploy/tests/check-cloudflare-ips.sh` at 06:17 UTC on the 1st of each month, and by hand. It fails when the ranges in `deploy/rsipe-com-ssl.conf` differ from [Cloudflare's lists](https://www.cloudflare.com/ips/), and says which to add or remove. Cloudflare adds a range to its lists before it uses it.
+- `deploy/tests/test-apache.sh` checks that a request from `127.0.0.2` gets 403 on six paths, among them the ACME and fallback paths, with the app up.
+- `.github/workflows/cloudflare-ips.yml` runs `deploy/tests/check-cloudflare-ips.sh` at 06:17 UTC on the 1st of each month, and by hand. It fails when the ranges in `deploy/rsipe-com-ssl.conf` differ from [Cloudflare's lists](https://www.cloudflare.com/ips/), and says which to add or remove. Cloudflare adds a range to its lists before it uses it, but gives no lead time ([Cloudflare](https://developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/)), so a new range can give 403 until the check fails and the file is installed again.
 - After a change to `deploy/rsipe-com-ssl.conf`, a PR updates the file, and after the merge it is installed on the server by hand, as root, from a copy of `deploy/`: `install -o root -g root -m 0644 rsipe-com-ssl.conf /etc/apache2/rsipe-com-ssl.conf && apache2ctl configtest && systemctl reload apache2`. A deploy doesn't install it.
+- Before the rsipe.com record at Cloudflare is set to "DNS only" (not proxied), remove the `<Location "/">` block, or every visitor gets 403.
 
 ## Files
 

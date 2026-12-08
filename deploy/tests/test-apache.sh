@@ -52,16 +52,12 @@ passed=0
 failed=0
 status=""
 
-# request <path>: GET with Host rsipe.com. Sets $status; the headers and body land in $work.
+# request <path> [curl options...]: GET with Host rsipe.com. Sets $status; the headers and body
+# land in $work.
 request() {
-    status="$(curl -sS -o "${work}/body" -D "${work}/headers" -w '%{http_code}' -H 'Host: rsipe.com' "${BASE}$1")"
-    sed -i 's/\r$//' "${work}/headers"
-}
-
-# request_from <source address> <path>: as request, but from another address. Linux answers every
-# 127.x address on its loopback, and the directives let in only 127.0.0.1 of those.
-request_from() {
-    status="$(curl -sS -o "${work}/body" -D "${work}/headers" -w '%{http_code}' --interface "$1" -H 'Host: rsipe.com' "${BASE}$2")"
+    local path="$1"
+    shift
+    status="$(curl -sS -o "${work}/body" -D "${work}/headers" -w '%{http_code}' "$@" -H 'Host: rsipe.com' "${BASE}${path}")"
     sed -i 's/\r$//' "${work}/headers"
 }
 
@@ -154,9 +150,10 @@ check "with the app: the app's own 503 passes through" equals "$status" 503
 check "with the app: the app's own body passes through" body_equals '{"status":"unavailable"}'
 
 # 3. With the app up, a client that is not Cloudflare or the machine itself gets 403 on every path,
-#    with a plain text that names no server.
+#    with a plain text that names no server. Linux answers every 127.x address on its loopback, and
+#    the directives let in only 127.0.0.1 of those.
 for path in / /app/ /api/v1/health /echo /rsipe-fallback.html /.well-known/acme-challenge/rsipe-test; do
-    request_from 127.0.0.2 "$path"
+    request "$path" --interface 127.0.0.2
     check "from another address: ${path} gives 403" equals "$status" 403
     check "from another address: ${path} gives a plain Forbidden" body_equals Forbidden
 done

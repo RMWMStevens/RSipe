@@ -2,7 +2,9 @@ name: Cloudflare IPs
 
 # Checks once a month that deploy/rsipe-com-ssl.conf lets in every IP range Cloudflare publishes,
 # and no other (deploy/tests/check-cloudflare-ips.sh). Cloudflare adds a range to its lists before
-# it uses it, so a failed run here comes before visitors get 403. It also runs by hand:
+# it uses it, but gives no lead time, so a new range can give 403 until this check fails and the
+# file is installed again (developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/).
+# It also runs by hand:
 #
 #   gh workflow run cloudflare-ips.yml --ref <branch>
 on:

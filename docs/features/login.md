@@ -192,7 +192,7 @@ The login stays off on rsipe.com until Roel does these, in this order:
 1. The [nightly backups](backups.md) run first: from then on `rsipe.db` holds real people's data.
 2. Migadu: a sender address on rsipe.com, and its SMTP password in `/etc/rsipe-com/app.env`.
 3. Cloudflare DNS: Migadu's MX, SPF, DKIM and DMARC replace the temporary records that make every mail from rsipe.com fail.
-4. Apache: `RemoteIPHeader CF-Connecting-IP` with Cloudflare's ranges as trusted proxies, so the per-client limits see the visitor. Apache already answers [only Cloudflare](deployment.md#only-cloudflare), but that alone leaves Cloudflare's address as the client's.
+4. Apache: `RemoteIPHeader CF-Connecting-IP` with Cloudflare's ranges as trusted proxies, so the per-client limits see the visitor. Apache already answers [only Cloudflare](deployment.md#only-cloudflare), but that alone leaves Cloudflare's address as the client's. The trusted ranges then also go in the monthly range check, `deploy/tests/check-cloudflare-ips.sh`.
 5. `app.env`: `Login__AdminEmail`, `Login__AdminName`, and the `Mail__*` settings.
 6. A PR that sets `Login:Enabled` in `appsettings.Production.json`.
 7. Check: a code mail reaches a Gmail and an Outlook address and passes SPF, DKIM and DMARC.
