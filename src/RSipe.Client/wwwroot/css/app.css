@@ -887,8 +887,8 @@ html:has(.cook) {
  * --edge ring at least 3:1 on --bg and --panel (ThemeTests), at full opacity: the fade starts at 3 s.
  * The arrows are not the only cue: the Back and Next buttons stay, and a screen reader gets the text
  * of the hint. A mouse cannot swipe, so a device with a mouse shows no arrows.
- * Only opacity and transform change, so the arrows can sit hidden on a screen with no swipe
- * (visibility does not restart the animation, display would).
+ * A screen with no swipe hides an arrow with visibility, not display: display: none would start
+ * the animation again on the next screen.
  */
 .cook-hints {
     display: contents;

@@ -26,7 +26,7 @@ else
     var steps = _steps;
     var step = _screen.Step;
     <div class="cook" @ontouchstart="SwipeStart" @ontouchend="SwipeEnd" @ontouchcancel="SwipeCancel">
-        @* The swipe hint: its CSS animation runs once, when the page has loaded, and fades it out after about 4 s.
+        @* The swipe hint: its CSS animation runs once, when the recipe has loaded, and fades it out after about 4 s.
            It stays in the markup on every screen, so a new screen does not start it again. *@
         <div class="@(_screen.Kind == CookingScreenKind.Overview ? "cook-hints cook-hints-off" : "cook-hints")">
             <span class="cook-hint cook-hint-back@(_screen.Kind == CookingScreenKind.Ingredients ? " cook-hint-off" : "")" aria-hidden="true">
