@@ -25,8 +25,9 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
 | [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
 | [Deployment](features/deployment.md) | What happens on a pull request and on a merge to `main` | R7 to R10 |
+| [Logging](features/logging.md) | Traces, logs and metrics to OpenObserve, the app's error reports, the uptime check and the alerts | The logging feature's R1 to R15 |
 
-R1 to R11 are the requirements of the walking skeleton, the first deploy. They are in the project notes, outside this repo.
+R1 to R11 are the requirements of the walking skeleton, the first deploy. They, and those of later features, are in the project notes, outside this repo.
 
 ## How the pages are organised
 

@@ -44,14 +44,16 @@ flowchart LR
         Apache
         App[RSipe.App on 127.0.0.1:5082]
         DB[(rsipe.db, SQLite)]
+        OO[(OpenObserve on 127.0.0.1:5090)]
     end
     Client -->|"/app files"| SW
     SW -->|"install, update, files not cached"| Cloudflare
     Client -->|"/api"| Cloudflare
     Cloudflare --> Apache --> App --> DB
+    App -->|"traces, logs, metrics"| OO
 ```
 
-The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md).
+The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
 
 ## Paths
 
@@ -61,6 +63,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | `/app` | A 301 redirect to `/app/` | [App start](features/app-start.md) |
 | `/app/...`, a file | The client's file | [App start](features/app-start.md) |
 | `/app/...`, not a file | The client's `index.html`, so a deep link such as `/app/start-times` reloads | [App start](features/app-start.md) |
+| `/api/v1/client-errors` | POST only: takes an error report from the app | [Logging](features/logging.md#client-error-reports) |
 | `/api/v1/health` | The health check | [Health](features/health.md) |
 | `/api/v1/recipes`, `/api/v1/ingredients` and below | The recipe API; 401 without a signed-in member | [Recipes](features/recipes.md#api) |
 | `/api/v1/dev/sign-in`, `/api/v1/dev/sign-out` | Development and Testing only: the Development sign-in | [Recipes](features/recipes.md#development-sign-in) |
@@ -78,13 +81,15 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.
 7. `UseAuthentication`: finds the signed-in member. Only Development and Testing have a scheme, the [Development sign-in](features/recipes.md#development-sign-in); Production has none until login ships.
-8. The endpoints: `MapStaticAssets` (the files), `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
+8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
 
 ## Settings
 
 | Setting | Value | What it does |
 |---|---|---|
 | `ConnectionStrings:RSipe` | Required. Development: `Data Source=rsipe.dev.db`. Server: set by the systemd unit | The SQLite file. Without it the app stops at start, with a message that names the setting |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:5090/api/default`, set by the systemd unit. Unset elsewhere | Turns on the export to OpenObserve. Not an `http` or `https` URL: the app stops at start, with a message that names the setting |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Server: in `/etc/rsipe-com/app.env` | OpenObserve's ingestion token. See [Logging](features/logging.md#settings-on-the-server) |
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
 | `ASPNETCORE_URLS` | Server: `http://127.0.0.1:5082` | Where the app listens |
 | `ASPNETCORE_ENVIRONMENT` | Server: `Production` (systemd unit). Local runs: `Development`; tests: `Testing` | Development and Testing add the Development sign-in |
@@ -104,7 +109,7 @@ The version is `VersionPrefix` from that file plus the commit sha, which the .NE
 ## Files
 
 - `RSipe.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`
-- `src/RSipe.App/Program.cs`
+- `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/ServiceCollectionExtensions.cs`, `src/RSipe.DAL/Migrations/`
 - `src/RSipe.App/Security/DevelopmentSignIn.cs`

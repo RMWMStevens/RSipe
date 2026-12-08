@@ -79,7 +79,7 @@ sequenceDiagram
     Page->>SW: GET css/app.css and js/app.js, from the head
     SW-->>Page: Files from the cache
     Page->>JS: Run app.js
-    JS->>JS: Set html lang and the theme, register the service worker
+    JS->>JS: Set html lang and the theme, listen for errors, register the service worker
     Note over Page: The static shell shows, with the start animation
     Page->>SW: GET _framework/blazor.webassembly.js
     SW-->>Page: From the cache
@@ -99,7 +99,7 @@ sequenceDiagram
     NET->>Page: Show the fresh list
 ```
 
-1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while the stylesheet loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language, and the theme, so the shell draws in the right colours (see [Theme](theme.md)). It registers the service worker, so that runs while .NET starts. And it gives .NET what it can't reach itself: the language it picked, `localStorage`, the theme choice, the foreground event and the update flow.
+1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while the stylesheet loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language, and the theme, so the shell draws in the right colours (see [Theme](theme.md)). It registers the service worker, so that runs while .NET starts. And it gives .NET what it can't reach itself: the language it picked, `localStorage`, the theme choice, the foreground event and the update flow. It also listens for errors and reports them, also a start where .NET fails to load; see [Logging](logging.md#client-error-reports).
 2. **The static shell** in `index.html` holds the header and the start animation, so they show before .NET starts. The animation is SVG moved by CSS animations in `css/app.css`, without script; its colours are in [Theme](theme.md). Only `transform` and `opacity` animate, so the browser can run them apart from the main thread while .NET starts. The wrapper `.start` is placed from the top of the window with `position: absolute`, so the animation's middle sits at a third of the window height (in `svh`). The wrapper stays at least 5rem down, so it stays under the header in a short window. With "reduce motion" set in the system, the spoon stands still and the caption pulses. `MainLayout.razor` draws the same header and `main`, with the same classes and the same three columns in the header, so the page does not jump when Blazor replaces the shell at its first render.
 3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched.
 4. **Blazor starts.** The methods that run at start are compiled ahead of time; see [Fast start](../fast-start.md#partial-aot). `Program.cs` first sets the culture from the language `app.js` picked; see [Languages](languages.md). Before its first render, `MainLayout` has `ApiStatus` read the cached API version, and the start screen has `RecipeListStore` read the cached recipe list, both as plain text through `[JSImport]`.

@@ -8,7 +8,7 @@ This page is an overview. The details are in the comments of [`ci.yml`](../../.g
 
 `ci.yml` has two jobs. A change to only `docs/` or Markdown files starts neither: no Markdown file is a build input. For a pull request, GitHub checks all the files the PR changes, not only its last commit.
 
-1. **build**, on every PR and on `main`. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, and a test of the Apache directives in a local Apache. Then a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
+1. **build**, on every PR and on `main`. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, a test of the Apache directives in a local Apache, and `systemd-analyze verify` on every unit in `deploy/` (`deploy/tests/test-units.sh`). Then a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
 2. **deploy**, only on `main` and only when the repository variable `DEPLOY_ENABLED` is `true`: sends the tarball to the server over SSH, then checks `https://rsipe.com/api/v1/health` for this commit's version.
 
 The build job has no access to any secret.
@@ -77,6 +77,8 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 
 - The app runs as the systemd service `rsipe-com` on Ubuntu's ASP.NET Core 10 runtime, at `http://127.0.0.1:5082`. Its sandbox can write only to `~/app/data`.
 - Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare. When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
+- OpenObserve runs next to it as the systemd service `openobserve` (`deploy/openobserve.service`), on `127.0.0.1:5090`, and keeps the app's telemetry. The deploy doesn't touch it; see [Logging](logging.md#openobserve-on-the-server).
+- The unit files in `deploy/` are installed by hand, once and after each change to them. A deploy changes only the release.
 - The DNS, Cloudflare and three redirects are set up outside this repo: rsepi.com (R9) and www.rsipe.com to rsipe.com, and app.rsipe.com to rsipe.com/app/. Each is a 301 that keeps the path and query.
 
 ## Files
@@ -85,5 +87,6 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 - [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs)
 - [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com-db-copy.sh`](../../deploy/rsipe-com-db-copy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
 - [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
+- [`deploy/openobserve.service`](../../deploy/openobserve.service), [`deploy/openobserve/`](../../deploy/openobserve)
 - [`deploy/tests/`](../../deploy/tests), [`.github/scripts/tests/`](../../.github/scripts/tests)
 - [`tests/js/`](../../tests/js)

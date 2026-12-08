@@ -1,0 +1,22 @@
+{
+  "name": "rsipe-no-data",
+  "description": "No traces from RSipe in the last 15 minutes. Uptime Kuma's health call makes one every minute, so this means the app's token, the export or the app itself is broken, or Uptime Kuma is down. Checks every 5 minutes, then stays quiet for an hour after it fires.",
+  "stream_type": "traces",
+  "stream_name": "default",
+  "is_real_time": false,
+  "enabled": true,
+  "query_condition": {
+    "type": "sql",
+    "sql": "SELECT _timestamp FROM \"default\" WHERE service_name = 'rsipe'"
+  },
+  "trigger_condition": {
+    "period": 15,
+    "frequency": 5,
+    "frequency_type": "minutes",
+    "operator": "<",
+    "threshold": 1,
+    "silence": 60
+  },
+  "destinations": ["ntfy"],
+  "template": "rsipe-ntfy-no-data"
+}

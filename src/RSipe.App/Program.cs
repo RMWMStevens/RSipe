@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.HttpOverrides;
+using RSipe.App.ClientErrors;
 using RSipe.App.Health;
 using RSipe.App.Hosting;
 using RSipe.App.Recipes;
 using RSipe.App.Security;
+using RSipe.App.Telemetry;
 using RSipe.DAL;
 
 const long MaxRequestBodyBytes = 1024 * 1024;
@@ -18,6 +20,7 @@ builder.WebHost.ConfigureKestrel(kestrel =>
 
 builder.Services.AddSystemd();
 builder.Services.AddProblemDetails();
+builder.AddRSipeTelemetry();
 
 // Apache runs on the same server, and loopback proxies are trusted by default. Apache and
 // Cloudflare redirect to https, so the app does no redirect of its own.
@@ -52,6 +55,7 @@ app.UseRouting();
 app.UseAuthentication();
 
 app.MapStaticAssets();
+app.MapClientErrorEndpoint();
 app.MapHealthEndpoint();
 app.MapRecipeEndpoints();
 app.MapDevelopmentSignIn();
