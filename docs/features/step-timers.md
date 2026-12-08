@@ -89,13 +89,13 @@ The wake lock needs no header change: `Permissions-Policy` does not name `screen
 
 ## Keeping timers across a restart
 
-The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, and the recipe's name. A damaged record is dropped and the others stay.
+The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, and the recipe's name. A damaged record is dropped and the others stay, until a sign-out replaces the whole text (below).
 
 The timers belong to one window. Each window of the app keeps its own list and writes the whole list, so with the app open in two windows at once (the installed app and a browser tab), a timer stopped in one comes back at the next write of the other, and rings there. Use one window while a timer runs.
 
 When the app opens again, a timer that ended while it was closed shows "Done, 5 min ago" and sounds once, because its alert was not marked as sounded. A timer that was already done, and had sounded, does not sound again.
 
-Signing out, or leaving RSipe, removes every timer and silences it, as it forgets the recipe list kept on the device: a timer holds its recipe's name, and that recipe may be a draft that only its author sees.
+Every end of a session removes every timer and silences it, as it forgets the recipe list kept on the device: signing out, signing out on all devices, leaving RSipe, and a 401 on any page ([Login](login.md#the-app)). A timer holds its recipe's name, and that recipe may be a draft that only its author sees. The stored text is replaced also when no timer was readable, so a damaged record's name goes too.
 
 A timer belongs to a recipe id and a step number. When the author reorders the steps after a timer started, the timer keeps its number.
 
