@@ -91,10 +91,6 @@ textarea,
     padding: 0;
 }
 
-h1 {
-    break-after: avoid;
-}
-
 /* The list headings are the print-only copies inside the first item of each list (see .print-heading). */
 .print-ingredients h2,
 .print-ingredients h3,
@@ -212,9 +208,8 @@ a.source-badge:hover {
 
 /* Layout B: each group of ingredient lines is a float on the left, stacked under the one before, and each step
    is its own block that doesn't wrap around them, so a step below the column's end gets the full width on its own.
-   One float per group, not one for the whole list: Chrome moves a float that does not fit the rest of a page, but
-   would fit a page of its own, to the next page whole, which left the first page without its ingredients. A group
-   that moves leaves only the groups after it for the next page. */
+   Each group is a float of its own because Chrome moves a float that does not fit the rest of a page, but would fit
+   a page of its own, to the next page whole: that is one group, not the whole column. */
 .print-ingredients {
     display: contents;
 }
