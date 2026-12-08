@@ -12,7 +12,7 @@
                 @step.Text
                 @if (step.DurationMinutes is { } minutes)
                 {
-                    <span class="note step-duration">· @RecipeText.Minutes(Text, minutes)</span>
+                    @(" ")<span class="note step-duration">· @RecipeText.Minutes(Text, minutes)</span>
                 }
             </span>
         </li>
