@@ -147,7 +147,7 @@ else
             last = Draft.Steps[^1];
         }
 
-        last.Text = last.Text.Length == 0 || char.IsWhiteSpace(last.Text[^1]) ? last.Text + name : $"{last.Text} {name}";
+        last.Text = last.Text.Length == 0 || char.IsWhiteSpace(last.Text[^1]) || last.Text[^1] == '(' ? last.Text + name : $"{last.Text} {name}";
         _focusText = last.Key;
     }
 

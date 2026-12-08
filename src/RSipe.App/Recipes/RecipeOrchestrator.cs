@@ -278,7 +278,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     private static CoverageIngredient CoverageOf(Ingredient ingredient) =>
         ingredient.Id == 0
             ? CoverageIngredient.New(ingredient.NameNl ?? ingredient.NameEn ?? "")
-            : CoverageIngredient.Of(new IngredientName(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn));
+            : CoverageIngredient.Of(NameOf(ingredient));
+
+    private static IngredientName NameOf(Ingredient ingredient) =>
+        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn);
 
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
@@ -321,7 +324,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .Select(line => new RecipeIngredientLine(
                 line.Amount,
                 line.Unit,
-                new IngredientName(line.Ingredient.Id, line.Ingredient.NameNl, line.Ingredient.PluralNl, line.Ingredient.NameEn, line.Ingredient.PluralEn),
+                NameOf(line.Ingredient),
                 line.Section,
                 line.Note,
                 line.DontScale))

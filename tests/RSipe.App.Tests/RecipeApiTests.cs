@@ -425,6 +425,29 @@ public sealed class RecipeApiTests : IAsyncLifetime
         Assert.Equal(["NeedsIngredientsInSteps"], (await ErrorsAsync(unnamed))["steps.ingredients"]);
     }
 
+    [Theory]
+    [InlineData("Fry the chicken thigh, ketjap manis, onion, salt and the Dragon Fruit.", HttpStatusCode.OK)]
+    [InlineData("Fry the chicken thigh, ketjap manis, onion and salt.", HttpStatusCode.BadRequest)]
+    public async Task Save_PublishedRecipeWithANewIngredient_NeedsItsTypedNameInAStep(string step, HttpStatusCode expected)
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var recipe = await CreateAsync(cook, Satay());
+        await PublishAsync(cook, recipe.Id);
+        var withNew = Satay(version: 2) with
+        {
+            Ingredients = [.. Satay().Ingredients, new RecipeIngredientSave(1m, Unit.Piece, null, "dragon fruit", "en", null, null, false)],
+            Steps = [new RecipeStep(step, null, false)],
+        };
+
+        var response = await PutAsync(cook, recipe.Id, withNew);
+
+        Assert.Equal(expected, response.StatusCode);
+        if (expected == HttpStatusCode.BadRequest)
+        {
+            Assert.Equal(["NeedsIngredientsInSteps"], (await ErrorsAsync(response))["steps.ingredients"]);
+        }
+    }
+
     [Fact]
     public async Task Save_DraftWithAnIngredientNamedInNoStep_Saves()
     {
