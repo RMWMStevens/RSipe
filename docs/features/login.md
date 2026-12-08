@@ -93,7 +93,7 @@ The bodies are JSON (`RSipeJsonContext`), with the languages as `"Nl"` and `"En"
 
 ## Leaving
 
-"Delete my account", and an admin's "Remove", do the same, in one transaction (`AccountOrchestrator.RemoveAsync`): the name and email address are cleared and `LeftAt` is set, and the row stays, so published recipes show "former member". All sessions end. The member's codes, invites (the one they joined with, and any with their address) and drafts are deleted; the database deletes a draft's lines and steps with it. It can't be undone: to come back, someone needs a new invite.
+"Delete my account", and an admin's "Remove", do the same, in one transaction (`AccountOrchestrator.RemoveAsync`): the name and email address are cleared and `LeftAt` is set, and the row stays, so published recipes show "former member". All sessions end. The member's codes, invites (the one they joined with, and any with their address) and drafts are deleted; the database deletes a draft's lines and steps with it. It can't be undone: to come back, someone needs a new invite. The [nightly database copies](backups.md) keep the old name and email address for up to 30 days.
 
 ## The app
 
@@ -189,7 +189,7 @@ Through `ILogger`, with ids only: a code asked, mailed (to a user id, an invite 
 
 The login stays off on rsipe.com until Roel does these, in this order:
 
-1. The backups ship first: from then on `rsipe.db` holds real people's data.
+1. The [nightly backups](backups.md) run first: from then on `rsipe.db` holds real people's data.
 2. Migadu: a sender address on rsipe.com, and its SMTP password in `/etc/rsipe-com/app.env`.
 3. Cloudflare DNS: Migadu's MX, SPF, DKIM and DMARC replace the temporary records that make every mail from rsipe.com fail.
 4. Apache: `RemoteIPHeader CF-Connecting-IP` with Cloudflare's ranges as trusted proxies (or Apache accepts only Cloudflare), so the per-client limits see the visitor.

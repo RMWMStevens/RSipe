@@ -9,7 +9,7 @@ Members keep their recipes in RSipe: a name, a description, types, a yield, a so
 ```mermaid
 block-beta
     columns 3
-    theme["Theme button"] header["RSipe"] space
+    theme["Theme button"] header["RSipe"] account["Account button"]
     title["Recipes"]:2 new["+ New recipe (button)"]
     card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:3
     card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:3
@@ -26,7 +26,7 @@ block-beta
 ```mermaid
 block-beta
     columns 4
-    theme["Theme button"] header["RSipe"]:2 space
+    theme["Theme button"] header["RSipe"]:2 account["Account button"]
     back["‹ Recipes"]:3 edit["Edit (author only)"]
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2

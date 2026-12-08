@@ -67,7 +67,7 @@ The exporter reports its own failures only to an `EventSource` (`OpenTelemetry-E
 
 `TelemetryTests` checks the query string, the cookie, the `Authorization` header, the client address and the SQL parameter values. Bodies and other headers are left out by the ASP.NET Core instrumentation's defaults, which the app doesn't change.
 
-Every placeholder value of a log message is sent, so every log call follows this rule: **never log login codes, tokens, email addresses (log the user's id instead), allergies or photos.** A client error report can quote what a user typed, so its message is cut to 1,000 characters.
+Every placeholder value of a log message is sent, so every log call follows this rule: **never log login codes, tokens, email addresses (log the user's id instead), allergies or photos.** The one exception is the login's Development mail sender, which writes the whole mail to the log: it runs only in Development and Testing, which export nothing (see [Login](login.md#logging)). A client error report can quote what a user typed, so its message is cut to 1,000 characters.
 
 ## Client error reports
 
