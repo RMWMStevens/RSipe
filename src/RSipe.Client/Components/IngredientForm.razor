@@ -95,6 +95,7 @@
     private List<Option> _options = [];
     private string? _amountError;
     private string? _ingredientError;
+    private IReadOnlyList<IngredientName>? _suggestedFrom;
 
     [Parameter, EditorRequired]
     public LineDraft Line { get; set; } = default!;
@@ -133,6 +134,17 @@
 
     protected override void OnInitialized() =>
         _query = Line.Ingredient is { } ingredient ? Label(ingredient) : Line.NewName;
+
+    // The catalogue loads after the page opens: text typed before it came gets its suggestions now.
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(_suggestedFrom, Catalogue))
+            return;
+
+        _suggestedFrom = Catalogue;
+        if (_open)
+            _options = Suggest(_query);
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
