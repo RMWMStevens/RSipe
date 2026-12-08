@@ -317,4 +317,17 @@ public sealed class SearchApiTests : IAsyncLifetime
         Assert.Equal(["Soep van '; DROP TABLE Recipes;--"], await NamesAsync("?q=%27%3B%20drop"));
         Assert.Equal(2, (await SearchAsync("")).Length);
     }
+
+    [Fact]
+    public async Task SearchText_IsNeverLogged_NotForAnAnswerNorForARejection()
+    {
+        await AddRecipeAsync(_basId, "Zuurkoolstamppot");
+
+        await SearchAsync("?q=zuurkoolstamppot");
+        await _mia.GetAsync(new Uri(RecipePaths.Recipes + "?q=zuurkoolstamppot&by=zuurkool", UriKind.Relative), Token);
+        await _mia.GetAsync(new Uri(RecipePaths.Recipes + "?q=zuurkool" + new string('x', RecipeQuery.TextMax), UriKind.Relative), Token);
+
+        Assert.DoesNotContain(_app.Logs.Lines, line => line.Contains("zuurkool", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(_app.Logs.Lines, line => line.Contains("search rejected", StringComparison.Ordinal));
+    }
 }

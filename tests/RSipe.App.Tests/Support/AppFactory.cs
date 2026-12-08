@@ -95,6 +95,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         // Outside Development the host only sees its own wwwroot. This adds the client's files
         // from its build output, as a publish puts them under wwwroot/app.
         builder.UseStaticWebAssets();
+        builder.ConfigureTestServices(services => services.AddSingleton<ILoggerProvider>(Logs));
 
         if (!LoginEnabled)
             return;
@@ -108,7 +109,6 @@ public sealed class AppFactory : WebApplicationFactory<Program>
             services.AddSingleton<TimeProvider>(Clock);
             services.RemoveAll<IMailSender>();
             services.AddSingleton<IMailSender>(Mail);
-            services.AddSingleton<ILoggerProvider>(Logs);
             services.AddSingleton<IStartupFilter, TestClientAddress>();
         });
     }
