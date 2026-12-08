@@ -32,6 +32,9 @@ The endpoint needs no login, on purpose: the deploy script and the app call it w
 | The deploy script, `deploy/rsipe-com-deploy.sh` | `http://127.0.0.1:5082/api/v1/health`, on the server | Checks it after the restart, up to 11 tries 2 s apart, 5 s each. Not healthy: switches back to the previous release |
 | The CI deploy job, `.github/workflows/ci.yml` | `https://rsipe.com/api/v1/health`, through Cloudflare and Apache | Checks that `version` ends in `+` and this commit's 7-character sha |
 | The app, `ApiStatus` | `/api/v1/health` | Shows the API version. Anything but a 200 with this JSON shows the [retry banner](retry-banner.md) |
+| Uptime Kuma on the home server | `https://rsipe.com/api/v1/health`, every 60 s | Counts only a 200 with `status` `ok`. After 3 failures in a row it sends "down", and "up" when it is back. See [Logging](logging.md#alerts) |
+
+Each call gives a request span with a span per SQL command, so OpenObserve has the health timings too.
 
 The server and the client share the path and the body type through `RSipe.Lib`, and read and write the JSON with the source-generated `RSipeJsonContext`.
 

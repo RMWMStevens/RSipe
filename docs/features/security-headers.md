@@ -36,6 +36,7 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 - Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body.
 - In Production, a request whose `Host` is not in `AllowedHosts` gets 400. The hosts are in [Architecture](../architecture.md#settings).
 - Kestrel sends no `Server` header and refuses request bodies over 1 MB. Apache has the same limit.
+- `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 20 reports a minute. See [Logging](logging.md#what-the-endpoint-answers).
 
 ## Calls from other sites
 

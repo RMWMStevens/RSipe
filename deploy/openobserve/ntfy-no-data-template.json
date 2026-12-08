@@ -1,0 +1,6 @@
+{
+  "name": "rsipe-ntfy-no-data",
+  "type": "http",
+  "title": "",
+  "body": "RSipe: no data in OpenObserve for 15 minutes. Check the app's token in app.env, OpenObserve and Uptime Kuma."
+}

@@ -84,6 +84,63 @@
         listener.invokeMethodAsync(method).catch(error => console.error(`RSipe: ${method} failed.`, error));
     }
 
+    // Error reports (docs/features/logging.md): each uncaught error, unhandled rejected promise and
+    // unhandled .NET error goes to the API once per start, at most 10 per start. The API logs it, so
+    // it reaches the server's logs. Nothing runs for it until an error happens.
+    const maxReports = 10;
+    const versionTimeoutMs = 1000;
+    // The API's limits (ClientErrorEndpoints.cs): longer text is cut here, so the body stays under 16 KB.
+    const maxMessageLength = 1000;
+    const maxStackLength = 8000;
+    const reportedErrors = new Set();
+
+    // The app's version, from .NET when it runs; null when .NET has not started or doesn't answer.
+    function clientVersion() {
+        const timeout = new Promise(resolve => setTimeout(() => resolve(null), versionTimeoutMs));
+        const version = Promise.resolve()
+            .then(() => window.DotNet.invokeMethodAsync('RSipe.Client', 'ClientVersion'))
+            .catch(() => null);
+        return Promise.race([version, timeout]);
+    }
+
+    function reportError(kind, message, stack) {
+        const key = `${kind}\n${message}\n${stack}`;
+        if (reportedErrors.has(key) || reportedErrors.size >= maxReports) {
+            return;
+        }
+        reportedErrors.add(key);
+
+        clientVersion()
+            .then(version => fetch('/api/v1/client-errors', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    kind,
+                    message: String(message).slice(0, maxMessageLength),
+                    stack: stack ? String(stack).slice(0, maxStackLength) : null,
+                    version,
+                    path: window.location.pathname,
+                }),
+                keepalive: true,
+            }))
+            .then(response => {
+                if (!response.ok) {
+                    console.warn(`RSipe could not report an error: the API answered ${response.status}.`);
+                }
+            })
+            .catch(error => console.warn('RSipe could not report an error.', error));
+    }
+
+    function reportThrown(kind, thrown, fallbackStack) {
+        const message = thrown instanceof Error ? `${thrown.name}: ${thrown.message}` : String(thrown);
+        reportError(kind, message, (thrown instanceof Error && thrown.stack) || fallbackStack || null);
+    }
+
+    window.addEventListener('error', event =>
+        reportThrown('error', event.error ?? event.message, `${event.filename}:${event.lineno}:${event.colno}`));
+    // Also a start where .NET fails to load: Blazor 10 leaves "Failed to start platform" unhandled.
+    window.addEventListener('unhandledrejection', event => reportThrown('rejection', event.reason));
+
     function announceUpdate(worker) {
         waitingWorker = worker;
         if (updateListener) {
@@ -200,6 +257,13 @@
                 }
                 updateRequested = true;
                 waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+            },
+        },
+
+        errors: {
+            // Called by .NET for each unhandled .NET error (Services/ClientErrorLogger.cs).
+            report(kind, message, stack) {
+                reportError(kind, message, stack);
             },
         },
     };
