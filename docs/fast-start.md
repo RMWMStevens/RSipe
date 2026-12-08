@@ -12,7 +12,7 @@ In the browser, .NET runs code in an interpreter, except the methods that [parti
 2. **No `IJSRuntime` calls before the first render:** they send their arguments and results as JSON, and the first call with a new argument type builds its JSON metadata first. Call the browser through [`[JSImport]`](https://learn.microsoft.com/aspnet/core/blazor/javascript-interoperability/import-export-interop) instead, as `BrowserStorage`, `StartTimeStore` and `AppCulture` do.
 3. **No JSON before the first render.** Keep a value the first screen needs as plain text in `localStorage`, as `ApiStatus` does with the API version (`rsipe.apiVersion`).
 4. **No HTTP before the first render.**
-5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser can show the first screen before the work runs. `MainLayout` (through `ApiStatus.StartChecksAsync`), `UpdateBanner` and `FocusAfterStart` do this.
+5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser can show the first screen before the work runs. `MainLayout` (through `ApiStatus.StartChecksAsync`), `UpdateBanner`, `ThemeMenu` and `FocusAfterStart` do this.
 6. **Show cached data at the first render, and fresh data after.** The home page does this with the API version: first the version cached on the device, marked "(from cache)", then the fresh one.
 7. **Load rarely used parts later**, as [lazy-loaded assemblies](https://learn.microsoft.com/aspnet/core/blazor/webassembly-lazy-load-assemblies), so they are not part of the first download or of the start.
 
@@ -53,4 +53,4 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 - `src/RSipe.Client/wwwroot/RSipe.Client.lib.module.js`
 - `tools/record-aot-profile/record-aot-profile.mjs`, `tools/measure-start/compare-start.mjs`
 - `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`, `src/RSipe.Client/Services/StartTimeStore.cs`
-- `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`
+- `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`, `src/RSipe.Client/Layout/ThemeMenu.razor`

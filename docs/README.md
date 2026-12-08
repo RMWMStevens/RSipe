@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has an install page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time.
+`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has an install page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time. It has a dark and a light theme: it follows the device unless the user picks one.
 
 ## Pages
 
@@ -21,7 +21,7 @@ These pages describe the code on `main`: what each feature does and how it works
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
-| [Theme](features/theme.md) | The app's colours, their contrast, and where they are set | The install page's R10 |
+| [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
 | [Deployment](features/deployment.md) | What happens on a pull request and on a merge to `main` | R7 to R10 |
 
 R1 to R11 are the requirements of the walking skeleton, the first deploy. They are in the project notes, outside this repo.
