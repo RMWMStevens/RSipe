@@ -19,7 +19,7 @@ Right after the tests of the deploy script, it runs the [tests of the backup scr
 
 ## Checks before a merge
 
-A pull request gets no CI run. Before it leaves draft, the chat that made it runs the build job's checks on the PC, in Git Bash from the repo folder:
+Before a pull request leaves draft, the chat that made it runs the build job's checks on the PC, in Git Bash from the repo folder:
 
 ```bash
 dotnet restore RSipe.slnx --locked-mode
@@ -30,10 +30,12 @@ dotnet test RSipe.slnx -c Release --no-build
 
 Then, for what the PR changes:
 
-- the client's scripts: `node --test tests/js/`;
+- the client's scripts: `node --test tests/js/*.test.mjs`;
 - a shell script: the `shellcheck` line of `ci.yml`;
 - the client or its build: the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"`, then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
-- `deploy/` or `.github/`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units): `gh workflow run ci.yml --ref <branch>`.
+- `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and the migration bundle's run: `gh workflow run ci.yml --ref <branch>`.
+
+A Dependabot PR is never a draft and no chat made it: it gets one CI run on its branch, started by hand, before the merge.
 
 The build on `main` runs every check again. When one fails there, the deploy job does not run, so the server keeps the release it has.
 
