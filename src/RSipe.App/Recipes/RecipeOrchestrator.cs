@@ -87,6 +87,14 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
+        // Only now are the names of the ingredients known, also for a line that came by id.
+        if (recipe.PublishedAt is not null)
+        {
+            var uncovered = RecipeRules.CheckCoverage(lines.Select(line => CoverageOf(line.Ingredient)), save.Steps);
+            if (uncovered.Count > 0)
+                return RecipeResult.Broken(uncovered);
+        }
+
         Apply(recipe, save, lines);
         recipe.Version++;
         recipe.UpdatedAt = DateTime.UtcNow;
@@ -104,7 +112,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
         if (recipe!.PublishedAt is null)
         {
-            var errors = RecipeRules.CheckPublish(ToSave(recipe));
+            var save = ToSave(recipe);
+            var errors = RecipeRules.CheckPublish(save)
+                .Concat(RecipeRules.CheckCoverage(recipe.Ingredients.Select(line => CoverageOf(line.Ingredient)), save.Steps))
+                .ToList();
             if (errors.Count > 0)
                 return RecipeResult.Broken(errors);
 
@@ -262,6 +273,12 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             return false;
         }
     }
+
+    // An ingredient that is not saved yet has no id: key it by its name, as the editor does.
+    private static CoverageIngredient CoverageOf(Ingredient ingredient) =>
+        ingredient.Id == 0
+            ? CoverageIngredient.New(ingredient.NameNl ?? ingredient.NameEn ?? "")
+            : CoverageIngredient.Of(new IngredientName(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn));
 
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 

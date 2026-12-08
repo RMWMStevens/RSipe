@@ -64,6 +64,17 @@ public static class RecipeRules
     }
 
     /// <summary>
+    /// Returns the error when a published recipe has an ingredient that no step names. It comes next
+    /// to <see cref="CheckPublish"/>: a save names a catalogue ingredient by id only, so the caller
+    /// brings the names. With no step the result is empty, because <see cref="CheckPublish"/> already
+    /// reports that.
+    /// </summary>
+    public static IReadOnlyList<RuleError> CheckCoverage(IEnumerable<CoverageIngredient> ingredients, IReadOnlyList<RecipeStep> steps) =>
+        steps is { Count: > 0 } && IngredientCoverage.Missing(ingredients, steps.Select(step => step.Text ?? "")).Count > 0
+            ? [new RuleError("steps.ingredients", RecipeRule.NeedsIngredientsInSteps)]
+            : [];
+
+    /// <summary>
     /// Returns <see langword="true"/> for an absolute http or https link with a host, such as
     /// <c>https://example.com/satay</c>. A <c>javascript:</c> link is not one.
     /// </summary>
