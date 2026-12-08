@@ -1,0 +1,242 @@
+// The browser side of the step timers: the chime and vibration at the end of a timer, and the screen
+// wake lock while a timer runs. .NET counts the time (Services/StepTimerService.cs); this file only
+// reaches what .NET can't. An ES module that .NET imports on first use with JSHost.ImportAsync
+// (Services/StepTimerScript.cs), so a start without timers loads nothing of it.
+// tests/js/step-timers.test.mjs tests it, with fakes for the browser.
+
+// A chime sounds every 4 s until Stop is tapped, and goes quiet 1 minute after the timer ended.
+const chimeEveryMs = 4000;
+const ringForMs = 60000;
+// Timers that end together share one chime: a chime within this time of the last one is skipped.
+const sameChimeMs = 500;
+
+/**
+ * Makes the timer functions on top of an environment, so a test can pass a fake browser.
+ * @param {{ document: any, navigator: any, AudioContext: any, setTimeout: Function, clearTimeout: Function, now: () => number, warn: Function }} env
+ */
+export function create(env) {
+    let audio = null;
+    // Screen lock: wanted by .NET, held by the browser (a WakeLockSentinel), or being requested.
+    let screenWanted = false;
+    let sentinel = null;
+    let requesting = false;
+    // Timers that ring: key -> the time (ms) they stop ringing at.
+    const ringing = new Map();
+    let chimeTimer = null;
+    let lastChimeAt = -Infinity;
+    const counts = { chimes: 0, vibrations: 0, vibrationsAccepted: 0 };
+
+    function ensureAudio() {
+        if (!audio) {
+            const Context = env.AudioContext;
+            if (!Context) {
+                return null;
+            }
+            try {
+                audio = new Context();
+            } catch (error) {
+                env.warn('RSipe has no sound for timers: no audio context.', error);
+                return null;
+            }
+        }
+        if (audio.state === 'suspended') {
+            Promise.resolve(audio.resume()).catch(error => env.warn('RSipe could not wake the audio.', error));
+        }
+        return audio;
+    }
+
+    // One tone: a short sine with a soft start and end, so it does not click.
+    function tone(context, frequency, delay, length) {
+        const start = context.currentTime + delay;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.4, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + length + 0.05);
+    }
+
+    // Two notes, high then higher, and a short buzz where the device vibrates (Chrome on Android, while
+    // the app is visible: the browser refuses it for a hidden page).
+    function chime() {
+        lastChimeAt = env.now();
+        counts.chimes++;
+        const context = ensureAudio();
+        if (context) {
+            try {
+                tone(context, 880, 0, 0.35);
+                tone(context, 1175, 0.4, 0.5);
+            } catch (error) {
+                env.warn('RSipe could not play the timer sound.', error);
+            }
+        }
+        vibrate([200, 100, 200]);
+    }
+
+    function vibrate(pattern) {
+        if (typeof env.navigator.vibrate !== 'function' || env.document.visibilityState !== 'visible') {
+            return;
+        }
+        try {
+            counts.vibrations++;
+            if (env.navigator.vibrate(pattern)) {
+                counts.vibrationsAccepted++;
+            }
+        } catch (error) {
+            env.warn('RSipe could not vibrate.', error);
+        }
+    }
+
+    function nextChime() {
+        chimeTimer = null;
+        const now = env.now();
+        for (const [key, until] of ringing) {
+            if (until <= now) {
+                ringing.delete(key);
+            }
+        }
+        if (ringing.size === 0) {
+            return;
+        }
+        chime();
+        chimeTimer = env.setTimeout(nextChime, chimeEveryMs);
+    }
+
+    async function syncScreenLock() {
+        if (!env.navigator.wakeLock) {
+            return;
+        }
+        if (!screenWanted) {
+            const held = sentinel;
+            sentinel = null;
+            if (held) {
+                held.release().catch(() => { });
+            }
+            return;
+        }
+        // The browser drops the lock when the page is hidden, and refuses a request from a hidden page.
+        if (sentinel || requesting || env.document.visibilityState !== 'visible') {
+            return;
+        }
+        requesting = true;
+        try {
+            const lock = await env.navigator.wakeLock.request('screen');
+            if (screenWanted) {
+                sentinel = lock;
+                lock.addEventListener('release', () => {
+                    if (sentinel === lock) {
+                        sentinel = null;
+                    }
+                });
+            } else {
+                await lock.release();
+            }
+        } catch (error) {
+            // For example a low battery, or Safari without a tap: the timers still count.
+            env.warn('RSipe could not keep the screen on.', error);
+        } finally {
+            requesting = false;
+        }
+    }
+
+    return {
+        // Called once when .NET loads this module. onVisible runs each time the app comes back to the
+        // foreground: .NET looks at the clock then, and the lock is taken again.
+        init(onVisible) {
+            env.document.addEventListener('visibilitychange', () => {
+                if (env.document.visibilityState === 'visible') {
+                    syncScreenLock();
+                    onVisible();
+                }
+            });
+        },
+
+        // Called inside the tap that starts a timer: a browser only wakes the audio, and Safari only
+        // gives the first wake lock, after a tap. audioSession 'playback' keeps an iPhone's silent
+        // switch from muting the timer.
+        arm() {
+            try {
+                if (env.navigator.audioSession) {
+                    env.navigator.audioSession.type = 'playback';
+                }
+            } catch (error) {
+                env.warn('RSipe could not set the audio session.', error);
+            }
+            ensureAudio();
+        },
+
+        // .NET says whether a timer that ends within the hour is running: the screen stays on then.
+        holdScreen(wanted) {
+            screenWanted = wanted;
+            return syncScreenLock();
+        },
+
+        // A timer ended: chime and vibrate now, and again every few seconds until silence(key) or 1 minute
+        // after endedAtMs. An end that is a minute or more ago chimes once.
+        ring(key, endedAtMs) {
+            const now = env.now();
+            const until = endedAtMs + ringForMs;
+            if (until > now) {
+                ringing.set(key, until);
+            }
+            if (now - lastChimeAt > sameChimeMs) {
+                chime();
+            }
+            if (ringing.size > 0 && chimeTimer === null) {
+                chimeTimer = env.setTimeout(nextChime, chimeEveryMs);
+            }
+        },
+
+        // A tap on a row of the timers bar opens the recipe at that step: scrolls the step's card to
+        // the middle of the window once the page has drawn it.
+        scrollTo(id) {
+            env.document.getElementById(id)?.scrollIntoView({ block: 'center' });
+        },
+
+        // Stop was tapped for a timer.
+        silence(key) {
+            ringing.delete(key);
+            if (ringing.size === 0) {
+                if (chimeTimer !== null) {
+                    env.clearTimeout(chimeTimer);
+                    chimeTimer = null;
+                }
+                if (typeof env.navigator.vibrate === 'function') {
+                    try {
+                        env.navigator.vibrate(0);
+                    } catch {
+                        // Nothing to cancel.
+                    }
+                }
+            }
+        },
+
+        // What the browser side holds now, for the tools that check a run.
+        status() {
+            return {
+                audioState: audio?.state ?? null,
+                ringing: ringing.size,
+                screenHeld: sentinel !== null,
+                screenWanted,
+                ...counts,
+            };
+        },
+    };
+}
+
+const timers = create({
+    get document() { return globalThis.document; },
+    get navigator() { return globalThis.navigator; },
+    get AudioContext() { return globalThis.AudioContext ?? globalThis.webkitAudioContext; },
+    setTimeout: (callback, milliseconds) => globalThis.setTimeout(callback, milliseconds),
+    clearTimeout: id => globalThis.clearTimeout(id),
+    now: () => Date.now(),
+    warn: (...args) => console.warn(...args),
+});
+
+export const { init, arm, holdScreen, ring, scrollTo, silence, status } = timers;

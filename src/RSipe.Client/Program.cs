@@ -13,6 +13,7 @@ builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.H
 builder.Services.AddLocalization();
 builder.Services.AddSingleton<BrowserStorage>();
 builder.Services.AddSingleton<StartTimeStore>();
+builder.Services.AddSingleton<StepTimerService>();
 builder.Services.AddSingleton<RecipeListStore>();
 builder.Services.AddSingleton<RecipeEditor>();
 builder.Services.AddSingleton<AccountStore>();

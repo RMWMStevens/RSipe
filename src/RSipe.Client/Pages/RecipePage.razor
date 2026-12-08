@@ -1,6 +1,8 @@
 @page "/recipes/{Id:int}"
 @inject RecipeApi Recipes
 @inject StartTimeStore StartTimes
+@inject StepTimerService Timers
+@inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
 <div class="page-top">
@@ -108,18 +110,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" />
+                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" />
+                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="recipe.Steps" Start="1" />
+                <StepList Steps="recipe.Steps" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
             }
         </section>
     }
@@ -130,30 +132,68 @@ else
     private ApiOutcome? _outcome;
     private int _servings;
     private string? _servingsShown;
+    private int _loadedId;
+    private string? _scrollToStep;
 
     [Parameter]
     public int Id { get; set; }
 
+    // The router keeps this page when only the recipe changes, for example after a tap on the timers
+    // bar for another recipe: load that recipe.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId != 0 && _loadedId != Id)
+        {
+            _recipe = null;
+            await LoadAsync();
+        }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        if (firstRender)
+        {
+            // The app can start on this page: then this is Blazor's first render.
+            StartTimes.RecordOnce();
+            await Task.Yield();
+            await LoadAsync();
             return;
+        }
 
-        // The app can start on this page: then this is Blazor's first render.
-        StartTimes.RecordOnce();
-        await Task.Yield();
-        await LoadAsync();
+        if (_scrollToStep is { } stepId && _recipe is not null)
+        {
+            _scrollToStep = null;
+            await Timers.ScrollToAsync(stepId);
+        }
     }
 
     private async Task LoadAsync()
     {
         _outcome = null;
-        var result = await Recipes.GetAsync(Id);
+        var id = Id;
+        _loadedId = id;
+        var result = await Recipes.GetAsync(id);
+        // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins.
+        if (id != Id)
+            return;
+
         _outcome = result.Outcome;
         _recipe = result.Value;
         // The stepper starts at the recipe's own yield each time the page opens.
         _servings = _recipe?.YieldAmount ?? 1;
+        _scrollToStep = StepIdInAddress();
         StateHasChanged();
+
+        // A step with a timer: load the timer script now, so the tap on Start needs no wait.
+        if (_recipe is not null && _recipe.Steps.Any(step => step.DurationMinutes >= 1))
+            await Timers.PrepareAsync();
+    }
+
+    // "step-4" for an address ending in #step-4, else null.
+    private string? StepIdInAddress()
+    {
+        var fragment = new Uri(Navigation.Uri).Fragment;
+        return fragment.StartsWith("#step-", StringComparison.Ordinal) ? fragment[1..] : null;
     }
 
     private void SetServings(int servings) => _servings = Math.Clamp(servings, RecipeRules.YieldMin, RecipeRules.YieldMax);

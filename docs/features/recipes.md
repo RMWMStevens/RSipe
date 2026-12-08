@@ -38,14 +38,14 @@ block-beta
     line2["1½"] name2["onions, finely chopped"]:3
     written["The steps are written for 4 people."]:4
     prep["Prep"]:4
-    step1["① Mix the chicken… · 15 min"]:4
+    step1["① Mix the chicken… (play) 15 min"]:4
     cook["Cook"]:4
-    step3["③ Cook the rice. · 12 min"]:4
+    step3["③ Cook the rice. (play) 12 min"]:4
 ```
 
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Ingredients** in the author's order, with a heading where the section changes.
-- **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. Each shows its duration.
+- **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min".
 - **Scaling** (below): the stepper starts at the recipe's yield each time the page opens.
 
 ### The editor

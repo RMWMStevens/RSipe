@@ -378,6 +378,45 @@
   <data name="Minutes" xml:space="preserve">
     <value>{0} min</value>
   </data>
+  <data name="TimersTitle" xml:space="preserve">
+    <value>Timers</value>
+  </data>
+  <data name="TimerStart" xml:space="preserve">
+    <value>Start timer voor stap {0}, {1}</value>
+  </data>
+  <data name="TimerPause" xml:space="preserve">
+    <value>Zet de timer van stap {0} op pauze</value>
+  </data>
+  <data name="TimerResume" xml:space="preserve">
+    <value>Hervat de timer van stap {0}</value>
+  </data>
+  <data name="TimerStopStep" xml:space="preserve">
+    <value>Stop de timer van stap {0}</value>
+  </data>
+  <data name="TimerBarStop" xml:space="preserve">
+    <value>Stop de timer van stap {0} van {1}</value>
+  </data>
+  <data name="TimerStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="TimerPaused" xml:space="preserve">
+    <value>Gepauzeerd</value>
+  </data>
+  <data name="TimerDone" xml:space="preserve">
+    <value>Klaar</value>
+  </data>
+  <data name="TimerDoneMinutesAgo" xml:space="preserve">
+    <value>Klaar, {0} min geleden</value>
+  </data>
+  <data name="TimerDoneHoursAgo" xml:space="preserve">
+    <value>Klaar, {0} u geleden</value>
+  </data>
+  <data name="TimerBarRow" xml:space="preserve">
+    <value>{0} · stap {1} · {2}</value>
+  </data>
+  <data name="TimerDoneAnnounce" xml:space="preserve">
+    <value>De timer van stap {0} van {1} is klaar.</value>
+  </data>
   <data name="YieldPeople" xml:space="preserve">
     <value>personen</value>
   </data>

@@ -7,8 +7,8 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | Project | What it holds | Runs on |
 |---|---|---|
 | `RSipe.App` | The ASP.NET Core host: the landing page, the API endpoints, the login and its sessions, the Development sign-in, the security headers, and the hosting of the client under `/app` | Server |
-| `RSipe.Client` | The Blazor WebAssembly PWA: pages, components, layout, banners, `js/app.js` and the service worker | Browser |
-| `RSipe.Lib` | Code the server and the client share: the health response, the recipe API's records and rules, the login API's records and rules, the mail sender's interface, scaling and amount formats, name normalizing, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
+| `RSipe.Client` | The Blazor WebAssembly PWA: pages, components, layout, banners, the step timers, `js/app.js`, `js/step-timers.js` and the service worker | Browser |
+| `RSipe.Lib` | Code the server and the client share: the health response, the recipe API's records and rules, the login API's records and rules, the mail sender's interface, scaling and amount formats, the step timer rules and their stored text, name normalizing, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
 | `RSipe.DAL` | EF Core on SQLite: `RSipeDbContext`, its entities, its migrations and the ingredient seed list | Server |
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/login.md#mail) | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own temporary SQLite file | CI |

@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Timers;
 
 namespace RSipe.Client.Components;
 
@@ -22,6 +23,14 @@ public static class RecipeText
         string.IsNullOrEmpty(authorName) ? text["FormerMember"] : authorName;
 
     public static string Minutes(IStringLocalizer<Strings> text, int minutes) => text["Minutes", minutes];
+
+    /// <summary>A step timer that ended: "Done", or "Done, 5 min ago" when it ended a minute or more ago.</summary>
+    public static string TimerDone(IStringLocalizer<Strings> text, TimeSpan endedAgo) => TimerFormat.Ago(endedAgo) switch
+    {
+        (AgoUnit.Minutes, var minutes) => text["TimerDoneMinutesAgo", minutes],
+        (AgoUnit.Hours, var hours) => text["TimerDoneHoursAgo", hours],
+        _ => text["TimerDone"],
+    };
 
     /// <summary>"4 people", "1 tin", "24 pieces".</summary>
     public static string Yield(IStringLocalizer<Strings> text, int amount, YieldUnit unit) =>

@@ -555,6 +555,106 @@ a.source-badge:hover {
     white-space: nowrap;
 }
 
+/*
+ * Step timers: the control after a step's text, and the timers bar at the bottom of the window.
+ * Docs: docs/features/step-timers.md. Palette variables only, so both themes work. Buttons are 44px.
+ */
+
+/* A step card keeps line breaks of the step text; the control's own markup must not add any. */
+.step-timer {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.25rem;
+    vertical-align: middle;
+    white-space: normal;
+}
+
+.timer-time {
+    min-width: 3.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 600;
+}
+
+.timer-stop-text {
+    min-width: 44px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/*
+ * With a timers bar, the page is a column as high as the window, so the bar sits at the bottom of a
+ * short page, and stays at the bottom of the window on a long one, without covering content. Pages
+ * without timers keep their normal layout.
+ */
+#app:has(.timer-bar) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+#app:has(.timer-bar) .app-main {
+    flex: 1 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* A focused element scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). */
+html:has(.timer-bar) {
+    scroll-padding-bottom: calc(3 * 48px + 1px);
+}
+
+.timer-bar {
+    position: sticky;
+    bottom: 0;
+    /* Three rows of 48px and the border: more rows scroll inside the bar. */
+    max-height: calc(3 * 48px + 1px);
+    overflow-y: auto;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+}
+
+.timer-rows {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+    list-style: none;
+}
+
+.timer-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+}
+
+.timer-row-link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+}
+
 .sign-in-coming {
     padding: 0.875rem 1rem;
     border-radius: 14px;

@@ -44,6 +44,18 @@ public static class TextNormalizer
         return result.ToString();
     }
 
+    /// <summary>
+    /// Returns <paramref name="text"/> with every control character (a line break, a tab, a separator)
+    /// turned into a space, for text stored in a format that uses control characters as separators.
+    /// Null gives an empty string.
+    /// </summary>
+    public static string ReplaceControls(string? text) =>
+        text is null ? "" : string.Create(text.Length, text, (span, source) =>
+        {
+            for (var index = 0; index < source.Length; index++)
+                span[index] = char.IsControl(source[index]) ? ' ' : source[index];
+        });
+
     private static Dictionary<char, string> BuildFolds()
     {
         var folds = new Dictionary<char, string>();
