@@ -1,8 +1,13 @@
 @inherits LayoutComponentBase
 @inject ApiStatus Api
+@inject AccountStore Account
+@inject AccountApi Accounts
 
 @* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. *@
-<header class="app-header">RSipe</header>
+<header class="app-header">
+    <span class="app-title">RSipe</span>
+    <AccountButton />
+</header>
 <UpdateBanner />
 <RetryBanner />
 <main class="app-main">
@@ -10,12 +15,38 @@
 </main>
 
 @code {
-    // Before the first render, so the page shows the health answer cached on the device.
-    protected override void OnInitialized() => Api.ReadCache();
+    // Before the first render, so the page shows the health answer and the member cached on the device.
+    protected override void OnInitialized()
+    {
+        Api.ReadCache();
+        Account.ReadCache();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
-            await Api.StartChecksAsync();
+        if (!firstRender)
+            return;
+
+        _ = RefreshAccountAsync();
+        await Api.StartChecksAsync();
+    }
+
+    // Asks who is signed in, after the first render: 404 means the login is off on the server.
+    private async Task RefreshAccountAsync()
+    {
+        await Task.Yield();
+        var result = await Accounts.MeAsync();
+        switch (result.Outcome)
+        {
+            case AccountOutcome.Ok:
+                Account.SignedIn(result.Value!);
+                break;
+            case AccountOutcome.SignedOut:
+                Account.SignedOut();
+                break;
+            case AccountOutcome.NotFound:
+                Account.LoginOff();
+                break;
+        }
     }
 }

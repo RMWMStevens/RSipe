@@ -1,0 +1,74 @@
+@page "/account/delete"
+@implements IDisposable
+@inject AccountStore Account
+@inject AccountApi Accounts
+@inject RecipeListStore RecipeList
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+<a class="back-link" href="account">@Text["Cancel"]</a>
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else
+{
+    <h1>@Text["DeleteAccountQuestion"]</h1>
+
+    <ul class="delete-facts">
+        <li>@Text["DeleteFactName"]</li>
+        <li>@Text["DeleteFactRecipes"]</li>
+        <li>@Text["DeleteFactDrafts"]</li>
+        <li>@Text["DeleteFactSignOut"]</li>
+    </ul>
+    <p class="delete-warning">@Text["DeleteCantUndo"]</p>
+
+    <div class="actions">
+        <FieldError Id="delete-error" Message="@_error" Announce />
+        <button type="button" class="button button-danger button-wide" disabled="@_busy" @onclick="DeleteAsync">@Text["DeleteMyAccount"]</button>
+        <a class="button button-outline button-wide" href="account">@Text["KeepMyAccount"]</a>
+    </div>
+}
+
+@code {
+    private bool _busy;
+    private string? _error;
+
+    protected override void OnInitialized() => Account.Changed += OnChanged;
+
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    // The app can start on this page: then this is Blazor's first render.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+            StartTimes.RecordOnce();
+    }
+
+    private async Task DeleteAsync()
+    {
+        _busy = true;
+        _error = null;
+        var result = await Accounts.LeaveAsync();
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case AccountOutcome.Ok:
+                RecipeList.MarkSignedOut();
+                Account.SignedOut();
+                Navigation.NavigateTo("");
+                break;
+            case AccountOutcome.SignedOut:
+                // The session ended before the delete: the page now asks to sign in again.
+                Account.SignedOut();
+                break;
+            default:
+                _error = Text["AccountFailed"];
+                break;
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+}

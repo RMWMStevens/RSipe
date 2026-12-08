@@ -4,11 +4,19 @@
 @inject RecipeApi Recipes
 @inject ApiStatus Api
 @inject StartTimeStore StartTimes
+@inject AccountStore Account
 @inject IStringLocalizer<Strings> Text
 
 @* The start screen. Its first render shows the list kept on the device, read as plain text
-   (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. *@
+   (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
+   it is the sign-in form, or "sign-in is coming" while the login is off. *@
 
+@if (Store.SignedOut && Account.State == AccountState.SignedOut)
+{
+    <SignInForm />
+}
+else
+{
 <div class="recipes" data-list-state="@(Store.IsFresh ? "fresh" : "cached")">
     <div class="page-top">
         <h1>@Text["RecipesTitle"]</h1>
@@ -23,7 +31,14 @@
 
     @if (Store.SignedOut)
     {
-        <p class="sign-in-coming">@Text["SignInComing"]</p>
+        @if (Account.IsOff)
+        {
+            <p class="sign-in-coming">@Text["SignInComing"]</p>
+        }
+        else
+        {
+            <p class="note" role="status">@Text["Loading"]</p>
+        }
     }
     else if (Store.Recipes is null)
     {
@@ -55,6 +70,7 @@
         <p class="note">@Text["ListNote"]</p>
     }
 </div>
+}
 
 <p class="about-link"><a href="about">@Text["AboutTitle"]</a></p>
 
@@ -71,9 +87,14 @@
     {
         Store.ReadCache();
         Api.Changed += OnApiChanged;
+        Account.Changed += OnAccountChanged;
     }
 
-    public void Dispose() => Api.Changed -= OnApiChanged;
+    public void Dispose()
+    {
+        Api.Changed -= OnApiChanged;
+        Account.Changed -= OnAccountChanged;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -100,6 +121,9 @@
                 break;
             case ApiOutcome.SignedOut:
                 Store.MarkSignedOut();
+                // The session on the device ended, so the member cached there is out of date.
+                if (Account.IsSignedIn)
+                    Account.SignedOut();
                 break;
             default:
                 _failed = true;
@@ -114,6 +138,15 @@
     {
         if (_failed && !Api.IsUnreachable)
             _ = InvokeAsync(RefreshAsync);
+    }
+
+    // Loads the list after a sign-in, and shows the sign-in form or "sign-in is coming" once known.
+    private void OnAccountChanged()
+    {
+        if (Account.IsSignedIn && (Store.SignedOut || _failed))
+            _ = InvokeAsync(RefreshAsync);
+        else
+            _ = InvokeAsync(StateHasChanged);
     }
 
     private string Meta(RecipeSummary recipe)

@@ -66,6 +66,243 @@
   <data name="SignInComing" xml:space="preserve">
     <value>Inloggen komt binnenkort. Tot dan blijven de recepten dicht.</value>
   </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Inloggen</value>
+  </data>
+  <data name="SignInIntro" xml:space="preserve">
+    <value>RSipe is voor uitgenodigde familie en vrienden. Vul het e-mailadres in waar je uitnodiging naartoe ging, dan mailt RSipe je een code van 6 cijfers. Een wachtwoord heb je niet nodig.</value>
+  </data>
+  <data name="EmailField" xml:space="preserve">
+    <value>E-mailadres</value>
+  </data>
+  <data name="SendCode" xml:space="preserve">
+    <value>Code sturen</value>
+  </data>
+  <data name="NoInviteYet" xml:space="preserve">
+    <value>Nog geen uitnodiging? Vraag degene die RSipe voor je familie beheert om je uit te nodigen.</value>
+  </data>
+  <data name="EmailInvalid" xml:space="preserve">
+    <value>Vul een e-mailadres in, zoals naam@voorbeeld.nl.</value>
+  </data>
+  <data name="CheckEmailTitle" xml:space="preserve">
+    <value>Kijk in je mail</value>
+  </data>
+  <data name="CodeSentBefore" xml:space="preserve">
+    <value>RSipe heeft een code van 6 cijfers gestuurd naar</value>
+  </data>
+  <data name="CodeSentAfter" xml:space="preserve">
+    <value>. De code werkt 10 minuten.</value>
+  </data>
+  <data name="CodeField" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="CodeWrong" xml:space="preserve">
+    <value>Die code klopt niet. Je kunt het nog {0} keer proberen.</value>
+  </data>
+  <data name="CodeWrongOnce" xml:space="preserve">
+    <value>Die code klopt niet. Je kunt het nog 1 keer proberen.</value>
+  </data>
+  <data name="CodeNewNeeded" xml:space="preserve">
+    <value>Deze code werkt niet meer. Stuur een nieuwe code.</value>
+  </data>
+  <data name="CodeFormat" xml:space="preserve">
+    <value>Vul de 6 cijfers uit de mail in.</value>
+  </data>
+  <data name="NoMailHint" xml:space="preserve">
+    <value>Geen mail? Kijk in je spammap. Een nieuwe code vervangt de oude.</value>
+  </data>
+  <data name="SendNewCode" xml:space="preserve">
+    <value>Stuur een nieuwe code</value>
+  </data>
+  <data name="SendNewCodeIn" xml:space="preserve">
+    <value>Stuur een nieuwe code (over {0} s)</value>
+  </data>
+  <data name="NewCodeSent" xml:space="preserve">
+    <value>Er is een nieuwe code onderweg.</value>
+  </data>
+  <data name="UseAnotherAddress" xml:space="preserve">
+    <value>Ander e-mailadres gebruiken</value>
+  </data>
+  <data name="StaySignedIn" xml:space="preserve">
+    <value>RSipe houdt je maanden ingelogd op dit apparaat, tot je uitlogt.</value>
+  </data>
+  <data name="TooManyTries" xml:space="preserve">
+    <value>RSipe kan nu geen codes meer sturen of controleren.</value>
+  </data>
+  <data name="TryAgainInAMinute" xml:space="preserve">
+    <value>Probeer het over een minuut opnieuw.</value>
+  </data>
+  <data name="TryAgainInMinutes" xml:space="preserve">
+    <value>Probeer het over {0} minuten opnieuw.</value>
+  </data>
+  <data name="TryAgainInHours" xml:space="preserve">
+    <value>Probeer het over {0} uur opnieuw.</value>
+  </data>
+  <data name="AccountFailed" xml:space="preserve">
+    <value>RSipe is niet bereikbaar. Probeer het opnieuw.</value>
+  </data>
+  <data name="SessionEnded" xml:space="preserve">
+    <value>Je bent uitgelogd. Log opnieuw in op het startscherm.</value>
+  </data>
+  <data name="YourAccount" xml:space="preserve">
+    <value>Je account</value>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="EmailLabel" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="RoleLabel" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Beheerder</value>
+  </data>
+  <data name="RoleMember" xml:space="preserve">
+    <value>Lid</value>
+  </data>
+  <data name="PeopleLink" xml:space="preserve">
+    <value>Mensen en uitnodigingen</value>
+  </data>
+  <data name="SigningOutTitle" xml:space="preserve">
+    <value>Uitloggen</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Uitloggen</value>
+  </data>
+  <data name="SignOutEverywhere" xml:space="preserve">
+    <value>Uitloggen op alle apparaten</value>
+  </data>
+  <data name="SignOutEverywhereHelp" xml:space="preserve">
+    <value>Logt je ook uit op je andere telefoons, tablets en computers. Gebruik dit als je een apparaat kwijt bent.</value>
+  </data>
+  <data name="DeleteAccountTitle" xml:space="preserve">
+    <value>Je account verwijderen</value>
+  </data>
+  <data name="DeleteAccountText" xml:space="preserve">
+    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten blijven, als van "oud-lid". Je concepten worden verwijderd.</value>
+  </data>
+  <data name="DeleteAccountLink" xml:space="preserve">
+    <value>Mijn account verwijderen…</value>
+  </data>
+  <data name="DeleteAccountQuestion" xml:space="preserve">
+    <value>Je account verwijderen?</value>
+  </data>
+  <data name="DeleteFactName" xml:space="preserve">
+    <value>Je naam en e-mailadres worden uit RSipe gehaald.</value>
+  </data>
+  <data name="DeleteFactRecipes" xml:space="preserve">
+    <value>Je gepubliceerde recepten blijven, als van "oud-lid".</value>
+  </data>
+  <data name="DeleteFactDrafts" xml:space="preserve">
+    <value>Je concepten worden verwijderd.</value>
+  </data>
+  <data name="DeleteFactSignOut" xml:space="preserve">
+    <value>Je wordt op al je apparaten uitgelogd.</value>
+  </data>
+  <data name="DeleteCantUndo" xml:space="preserve">
+    <value>Dit kun je niet ongedaan maken. Om terug te komen heb je een nieuwe uitnodiging nodig.</value>
+  </data>
+  <data name="DeleteMyAccount" xml:space="preserve">
+    <value>Mijn account verwijderen</value>
+  </data>
+  <data name="KeepMyAccount" xml:space="preserve">
+    <value>Mijn account houden</value>
+  </data>
+  <data name="PeopleTitle" xml:space="preserve">
+    <value>Mensen</value>
+  </data>
+  <data name="InviteTitle" xml:space="preserve">
+    <value>Iemand uitnodigen</value>
+  </data>
+  <data name="MailLanguageField" xml:space="preserve">
+    <value>Taal van de mail</value>
+  </data>
+  <data name="LanguageDutch" xml:space="preserve">
+    <value>Nederlands</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="SendInvite" xml:space="preserve">
+    <value>Uitnodiging sturen</value>
+  </data>
+  <data name="InviteHelp" xml:space="preserve">
+    <value>Diegene krijgt een mail met een link naar RSipe, en logt in met dit adres. Codes en uitnodigingen delen een grens van 10 mails per dag.</value>
+  </data>
+  <data name="InviteNameInvalid" xml:space="preserve">
+    <value>Vul een naam in van 1 tot 80 tekens.</value>
+  </data>
+  <data name="InviteSent" xml:space="preserve">
+    <value>Uitnodiging gestuurd naar {0}.</value>
+  </data>
+  <data name="InviteConflict" xml:space="preserve">
+    <value>Dit adres is al lid of heeft al een open uitnodiging.</value>
+  </data>
+  <data name="MailFailed" xml:space="preserve">
+    <value>De mail kon niet worden verstuurd. De uitnodiging staat in de lijst: stuur hem later opnieuw.</value>
+  </data>
+  <data name="MailLimit" xml:space="preserve">
+    <value>Codes en uitnodigingen hebben de grens van 10 mails voor vandaag bereikt.</value>
+  </data>
+  <data name="OpenInvitesTitle" xml:space="preserve">
+    <value>Uitgenodigd, nog niet ingelogd</value>
+  </data>
+  <data name="NoOpenInvites" xml:space="preserve">
+    <value>Geen open uitnodigingen.</value>
+  </data>
+  <data name="Waiting" xml:space="preserve">
+    <value>Wacht</value>
+  </data>
+  <data name="InvitedOn" xml:space="preserve">
+    <value>uitgenodigd {0}</value>
+  </data>
+  <data name="SendAgain" xml:space="preserve">
+    <value>Opnieuw sturen</value>
+  </data>
+  <data name="SendAgainLabel" xml:space="preserve">
+    <value>Opnieuw sturen naar {0}</value>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Intrekken</value>
+  </data>
+  <data name="WithdrawLabel" xml:space="preserve">
+    <value>Intrekken: uitnodiging aan {0}</value>
+  </data>
+  <data name="MembersTitle" xml:space="preserve">
+    <value>Leden</value>
+  </data>
+  <data name="YouMarker" xml:space="preserve">
+    <value>(jij)</value>
+  </data>
+  <data name="ActiveToday" xml:space="preserve">
+    <value>vandaag actief</value>
+  </data>
+  <data name="ActiveOn" xml:space="preserve">
+    <value>actief {0}</value>
+  </data>
+  <data name="NotActiveYet" xml:space="preserve">
+    <value>nog niet actief</value>
+  </data>
+  <data name="RemoveMember" xml:space="preserve">
+    <value>Verwijderen…</value>
+  </data>
+  <data name="RemoveMemberLabel" xml:space="preserve">
+    <value>{0} verwijderen</value>
+  </data>
+  <data name="RemoveConfirm" xml:space="preserve">
+    <value>{0} verwijderen? De gepubliceerde recepten blijven, als van "oud-lid".</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="RemoveNote" xml:space="preserve">
+    <value>Iemand verwijderen werkt zoals zelf je account verwijderen: de gepubliceerde recepten blijven, als van "oud-lid".</value>
+  </data>
+  <data name="AdminOnly" xml:space="preserve">
+    <value>Alleen een beheerder ziet deze pagina.</value>
+  </data>
   <data name="Loading" xml:space="preserve">
     <value>Laden…</value>
   </data>
