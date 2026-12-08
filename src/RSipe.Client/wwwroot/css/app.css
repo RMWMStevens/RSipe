@@ -883,9 +883,10 @@ html:has(.cook) {
 /*
  * The swipe hint: an arrow on each side of the screen on entering cooking mode. It pulses sideways
  * three times and fades out at about 4 s (CookingPage.razor). It takes no touch (pointer-events), so a
- * tap or a swipe that starts under it reaches the page. --text on --panel has 4.5:1 and the --edge
- * ring has 3:1 on --bg and --panel (ThemeTests), at full opacity: the fade starts at 3 s. The arrows are
- * not the only cue: the Back and Next buttons stay, and a screen reader gets the text of the hint.
+ * tap or a swipe that starts under it reaches the page. --text on --panel has at least 4.5:1 and the
+ * --edge ring at least 3:1 on --bg and --panel (ThemeTests), at full opacity: the fade starts at 3 s.
+ * The arrows are not the only cue: the Back and Next buttons stay, and a screen reader gets the text
+ * of the hint. A mouse cannot swipe, so a device with a mouse shows no arrows.
  * Only opacity and transform change, so the arrows can sit hidden on a screen with no swipe
  * (visibility does not restart the animation, display would).
  */
@@ -900,8 +901,8 @@ html:has(.cook) {
 
 .cook-hint {
     position: fixed;
-    top: calc(50% - 22px);
-    z-index: 5;
+    top: calc(50% - 24px);
+    z-index: 1;
     display: grid;
     place-items: center;
     width: 44px;
@@ -947,6 +948,12 @@ html:has(.cook) {
     /* A static arrow that still fades. */
     .cook-hint {
         animation: cook-hint-fade 4s linear forwards;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cook-hint {
+        display: none;
     }
 }
 

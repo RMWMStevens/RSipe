@@ -436,7 +436,7 @@
     <value>{0} van {1} afgevinkt</value>
   </data>
   <data name="CookingSwipeHint" xml:space="preserve">
-    <value>Veeg naar links voor het volgende scherm en naar rechts voor het vorige, of gebruik de knoppen Terug en Volgende.</value>
+    <value>Gebruik de knoppen Terug en Volgende om tussen de schermen te gaan. Zonder schermlezer kun je ook naar links vegen voor het volgende scherm en naar rechts voor het vorige.</value>
   </data>
   <data name="CookingFinish" xml:space="preserve">
     <value>Klaar met koken</value>
