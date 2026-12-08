@@ -121,7 +121,7 @@ if [[ -f "$DATABASE" ]]; then
     copy="${BACKUPS_DIR}/$(date -u +%Y%m%d%H%M%S)-$(basename "${previous:-none}").db"
     echo "deploy: copying the database to ${copy}"
     "$DB_COPY" "$DATABASE" "$copy" || fail "could not copy the database (see above); the live release was not changed"
-    history_before="$(migration_history "$copy" || echo "unreadable")"
+    history_before="$(migration_history "$copy")" || history_before="unreadable"
 else
     echo "deploy: no database at ${DATABASE} yet, so no copy before the migration"
 fi
@@ -156,8 +156,10 @@ mv "$STAGING_DIR" "$new_dir"
 # 5. Keep the copy only when a migration ran: then it holds the schema and data from before it.
 #    When either history can't be read, keep it. Then remove old copies.
 if [[ -n "$copy" ]]; then
-    history_after="$(migration_history "$DATABASE" || echo "unreadable")"
-    if [[ "$history_before" == "$history_after" && "$history_before" != "unreadable" ]]; then
+    history_after="$(migration_history "$DATABASE")" || history_after="unreadable"
+    if [[ "$history_before" == "unreadable" || "$history_after" == "unreadable" ]]; then
+        echo "deploy: could not read the migration history (see above), so the copy is kept: ${copy}"
+    elif [[ "$history_before" == "$history_after" ]]; then
         rm -f -- "$copy"
         echo "deploy: no migration ran, so the copy is removed"
     else
