@@ -12,9 +12,9 @@ In the browser, .NET runs code in an interpreter, except the methods that [parti
 2. **No `IJSRuntime` calls before the first render:** they send their arguments and results as JSON, and the first call with a new argument type builds its JSON metadata first. Call the browser through [`[JSImport]`](https://learn.microsoft.com/aspnet/core/blazor/javascript-interoperability/import-export-interop) instead, as `BrowserStorage`, `StartTimeStore` and `AppCulture` do.
 3. **No JSON before the first render.** Keep a value the first screen needs as plain text in `localStorage`, as `ApiStatus` does with the API version (`rsipe.apiVersion`).
 4. **No HTTP before the first render.**
-5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser can show the first screen before the work runs. `MainLayout` (through `ApiStatus.StartChecksAsync`), `UpdateBanner`, `ThemeMenu` and `FocusAfterStart` do this.
+5. **Start that work after the first render**, in `OnAfterRenderAsync` when `firstRender` is true, behind `await Task.Yield()`, so the browser can show the first screen before the work runs. `MainLayout` (through `ApiStatus.StartChecksAsync`), `UpdateBanner`, `ThemeMenu`, `FocusAfterStart` and `StepTimerBar` (the stored timers) do this.
 6. **Show cached data at the first render, and fresh data after.** The start screen does this with the recipe list: first the list kept on the device as plain text (`rsipe.recipes`), then the fresh one; see [Recipes](features/recipes.md#the-start-screen-and-fast-start). "About this version" does it with the API version, marked "(from cache)" until the fresh one comes.
-7. **Load rarely used parts later**, as [lazy-loaded assemblies](https://learn.microsoft.com/aspnet/core/blazor/webassembly-lazy-load-assemblies), so they are not part of the first download or of the start.
+7. **Load rarely used parts later**, as [lazy-loaded assemblies](https://learn.microsoft.com/aspnet/core/blazor/webassembly-lazy-load-assemblies), so they are not part of the first download or of the start. A script loads the same way with `JSHost.ImportAsync` when it is first needed: the [step timers](features/step-timers.md#fast-start) load `js/step-timers.js` only when a timer exists or a recipe page shows a step with a timer.
 8. **No `@bind` on an enum.** Its converter keeps `System.ComponentModel.TypeConverter` and five more assemblies in the first download, which the app loads at every start: two enum selects in the editor cost 63 KiB (local publish, 8 Dec 2026). Use `value` with `@onchange` and `Enum.TryParse`, as `IngredientForm` and `EditBasics` do.
 
 Two exceptions on `main`:
@@ -58,4 +58,5 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 - `tools/record-aot-profile/record-aot-profile.mjs`, `tools/measure-start/compare-start.mjs`
 - `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`, `src/RSipe.Client/Services/StartTimeStore.cs`, `src/RSipe.Client/Services/RecipeListStore.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Lib/Recipes/RecipeListText.cs`
-- `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`, `src/RSipe.Client/Layout/ThemeMenu.razor`
+- `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`, `src/RSipe.Client/Layout/ThemeMenu.razor`, `src/RSipe.Client/Layout/StepTimerBar.razor`
+- `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/wwwroot/js/step-timers.js`

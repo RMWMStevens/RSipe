@@ -1,0 +1,122 @@
+# Step timers
+
+A step on the recipe page that has a duration of 1 minute or more has a start button. A tap starts a countdown, and the cook can run several timers at once, also across recipes. A bar at the bottom of every app page lists the timers, so they stay in view after the cook leaves the recipe. When a timer ends, the app chimes and vibrates until the cook taps Stop.
+
+Timers live in the app on the device. There is no API, no table and no migration.
+
+## What the cook sees
+
+```mermaid
+block-beta
+    columns 4
+    header["RSipe"]:4
+    cook["Cook"]:4
+    step3["③ Cook the rice."]:3 start3["(play) 12 min"]
+    step4["④ Grill the skewers."]:2 left4["7:42"] ctl4["(pause) (stop)"]
+    step5["⑤ Let the meat rest."]:2 done5["(bell) Done"] stop5["Stop"]
+    space:4
+    bar1["Chicken satay · step 4 · 7:42"]:3 barstop1["(stop)"]
+    bar2["Chicken satay · step 5 · (bell) Done"]:3 barstop2["Stop"]
+```
+
+- **A step with a timer:** the start button takes the place of " · 12 min" and shows the duration. A step with no duration, or with 0 minutes, has no button.
+- **A running timer:** the time left (`m:ss`, `h:mm:ss` from an hour), a Pause button that becomes Resume, and Stop. The first button is one element in every state, so the keyboard focus stays on it from Start to Pause.
+- **A done timer:** a bell icon and "Done", with Stop. After a restart, or when the app was hidden, "Done, 5 min ago".
+- **The timers bar:** fixed at the bottom of the window on every app page while a timer runs, is paused or is done. One row per timer: the recipe's name, the step number and the time left or "Done". A tap on a row opens that recipe at that step. Stop is on each row, so a ringing timer can be stopped from any page. Above three rows the bar scrolls inside itself.
+- **One timer per step.** A step with a timer shows Pause and Stop, not Start.
+
+Pages without timers keep their normal layout. With a bar, `#app:has(.timer-bar)` makes the page a column as high as the window, and the bar is `position: sticky; bottom: 0`: it sits at the bottom of a short page, stays at the bottom of the window on a long one, and never covers content.
+
+## A timer
+
+```mermaid
+stateDiagram-v2
+    [*] --> Running: tap Start
+    Running --> Paused: Pause
+    Paused --> Running: Resume
+    Running --> Done: end time reached
+    Done --> [*]: Stop
+    Running --> [*]: Stop
+    Paused --> [*]: Stop
+```
+
+A timer is `Running` (it has an end time), `Paused` (it has the time left) or `Done` (it has the end time, and whether the app has sounded the alert for it). The rules are in `TimerSet`, which takes the time as a parameter, so a unit test moves the clock by hand.
+
+**The time left always comes from the end time and the clock,** never from counted ticks. After the app was hidden, the phone was locked, or the browser slowed the page's timers, the next look at the clock is right.
+
+`StepTimerService` ticks once a second while a timer runs, and once in 30 seconds when only done timers are left (to keep "Done, 5 min ago" right). The tick only decides when to look at the clock. `StepTimerControl` (one per step) and `StepTimerBar` draw again on each tick, but the recipe page does not, so typing in the servings field stays smooth. A control draws again only when its own text changes.
+
+## The app in the background
+
+```mermaid
+sequenceDiagram
+    participant Cook
+    participant App as App (.NET)
+    participant Script as step-timers.js
+    participant Browser
+    Cook->>App: tap Start (12 min)
+    App->>Script: arm: wake the audio
+    App->>Script: holdScreen(true)
+    Script->>Browser: wakeLock.request('screen')
+    Note over App: end time = now + 12 min, kept in localStorage
+    Cook->>Browser: switches to another app
+    Browser-->>Script: lock released, page hidden
+    Note over App,Browser: the page may stop for a while: no tick runs
+    Browser-->>Script: page visible again (visibilitychange)
+    Script->>Browser: wakeLock.request('screen')
+    Script->>App: onVisible
+    App->>App: Settle(now): the end time has passed
+    App->>Script: ring(key, end time)
+    Script->>Cook: chime and vibration, every 4 s until Stop or 1 minute after the end
+```
+
+What a web app can and cannot do on a locked phone:
+
+- **No alert while the page is hidden or the phone is locked.** A browser stops a hidden page's timers after a while (Chrome freezes a background page after 5 minutes, in some versions after 1; an iPhone stops JavaScript soon after the app leaves the screen), and a web page cannot schedule a notification ahead of time. An alert from the background needs a push from a server, which RSipe does not have yet.
+- **So the app keeps the screen on** while a running timer ends within 60 minutes (`TimerSet.ScreenOnWithin`): the phone does not lock by itself. The wake lock is asked for first inside the tap that starts a timer (Safari only allows the first request after a tap), and again each time the app becomes visible, because the browser drops it when the page is hidden. It is let go when no such timer is left. A 2-hour timer alone holds no lock, to spare the battery.
+- **A timer that ended while the app was hidden or the phone was locked** sounds as soon as the browser runs the app again, at the latest when it is visible, and shows how long ago it ended.
+
+The wake lock needs no header change: `Permissions-Policy` does not name `screen-wake-lock`, so it keeps its default, allowed for the page's own origin ([Security headers](security-headers.md)).
+
+## At the end of a timer
+
+`js/step-timers.js` plays the alert:
+
+- **Sound:** two notes made with Web Audio, no audio file. The tap that starts a timer wakes the `AudioContext` (a browser only plays after a tap, except in an installed app), and sets `navigator.audioSession.type = 'playback'` where it exists, so an iPhone's silent switch does not mute the timer.
+- **Vibration:** a short buzz with each chime, where the device can: Chrome on Android, while the app is visible. Safari has no vibration API.
+- **Repeat:** a chime every 4 seconds until Stop is tapped on the step or in the bar, and quiet 1 minute after the timer ended. The timer then stays "Done" until it is stopped. Timers that end together share one chime. A timer that ended more than a minute ago chimes once.
+- **Screen reader:** the bar has a hidden status region that says once "Timer for step 4 of Chicken satay is done." The countdown itself is not read out each second.
+
+## Keeping timers across a restart
+
+The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, the length, whether the alert sounded, and the recipe's name. A damaged record is dropped and the others stay.
+
+When the app opens again, a timer that ended while it was closed shows "Done, 5 min ago" and sounds once, because its alert was not marked as sounded. A timer that was already done, and had sounded, does not sound again.
+
+A timer belongs to a recipe id and a step number. When the author reorders the steps after a timer started, the timer keeps its number.
+
+## Fast start
+
+Timers follow [Fast start](../fast-start.md):
+
+1. `StepTimerBar` is in `MainLayout` and draws nothing in the first render.
+2. After the first render, behind `Task.Yield()`, `StepTimerService.StartupAsync` reads the stored text (plain text, no JSON). With no timers it stops there: nothing loads.
+3. The script `js/step-timers.js` loads with `JSHost.ImportAsync`, once, when a timer exists, when a recipe page shows a step with a timer (so the tap on Start needs no wait), or when a recipe is opened at a `#step-` address.
+4. If the script cannot load (offline before its first load, blocked), the timers still count; there is no sound and no screen lock, and the console says why.
+
+## Words and access
+
+All text is in both resource files. Buttons are at least 44 px, with labels that name the step and end with the words the button shows ("Start timer for step 3, 12 min"), so the accessible name holds the visible text. Done is shown by an icon and text, not by colour. The colours are palette variables that already have their contrast in [Theme](theme.md), in both palettes.
+
+## Not here yet
+
+Cooking mode (one step per screen, screen kept on for the whole session), a free kitchen timer, a change of a running timer's length, a choice of sound, timers shared between devices, and an alert on a locked phone, which needs a server push.
+
+## Files
+
+- `src/RSipe.Lib/Timers/` (`StepTimer`, `TimerSet`, `TimerText`, `TimerFormat`)
+- `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`
+- `src/RSipe.Client/Components/StepTimerControl.razor`, `src/RSipe.Client/Components/TimerWords.cs`, `src/RSipe.Client/Components/StepList.razor`
+- `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
+- `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Step timers" block)
+- `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`

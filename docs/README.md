@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, and has a three-page editor. The recipe API needs a signed-in member; until login ships, only local runs and tests can sign in, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one.
+RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, with a timer on each step that has a duration, and has a three-page editor. The recipe API needs a signed-in member; until login ships, only local runs and tests can sign in, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one.
 
 ## Pages
 
@@ -19,6 +19,7 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time, "About this version" and the start-times page | R3, R6 |
 | [Recipes](features/recipes.md) | The recipe list, a recipe with scaling and sources, the editor, the data, the API, the Development sign-in and the seed list | The recipes feature's R1 to R19 |
+| [Step timers](features/step-timers.md) | A timer on each step with a duration, several at once, the timers bar, the chime and vibration at the end, the screen kept on, and what happens when the app is in the background | The step timers feature's R1 to R11 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
