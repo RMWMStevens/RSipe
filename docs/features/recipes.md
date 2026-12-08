@@ -116,7 +116,7 @@ sequenceDiagram
     Step->>Bar: oninput: Missing(ingredients, steps)
     Bar-->>Cook: the chip "ui" turns normal
     Cook->>Bar: taps the chip "knoflook"
-    Bar->>Script: insertAtCursor("knoflook")
+    Bar->>Script: insert("knoflook")
     Script->>Step: text with the name, then an input event
     Cook->>Bar: Publish while a chip is red
     Bar-->>Cook: "Name every ingredient in a step before you publish: gember."

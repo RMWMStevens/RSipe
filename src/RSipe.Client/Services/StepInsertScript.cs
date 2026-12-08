@@ -26,14 +26,14 @@ internal static partial class StepInsertScript
     public static partial void Init();
 
     /// <summary>Stops tracking, when page 3 closes.</summary>
-    [JSImport("dispose", Module)]
+    [JSImport("stop", Module)]
     public static partial void Stop();
 
     /// <summary>
     /// Puts <paramref name="name"/> into the step field that last had the focus, at its cursor; else at
-    /// the end of the field with the id <paramref name="fallbackId"/>. Returns "ok", or "none" when there
-    /// is no field to put it in.
+    /// the end of the field with the id <paramref name="fallbackId"/>. Returns false when there is no
+    /// field to put it in.
     /// </summary>
-    [JSImport("insertAtCursor", Module)]
-    public static partial string Insert(string name, string fallbackId);
+    [JSImport("insert", Module)]
+    public static partial bool Insert(string name, string fallbackId);
 }

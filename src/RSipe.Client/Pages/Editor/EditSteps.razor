@@ -138,7 +138,7 @@ else
     private void Pick(string name)
     {
         var last = Draft.Steps.LastOrDefault();
-        if (_scriptReady && StepInsertScript.Insert(name, last is null ? "" : $"step-{last.Key}") != "none")
+        if (_scriptReady && StepInsertScript.Insert(name, last is null ? "" : $"step-{last.Key}"))
             return;
 
         if (last is null)

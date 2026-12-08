@@ -70,7 +70,7 @@ public static class RecipeRules
     /// reports that.
     /// </summary>
     public static IReadOnlyList<RuleError> CheckCoverage(IEnumerable<CoverageIngredient> ingredients, IReadOnlyList<RecipeStep> steps) =>
-        steps is { Count: > 0 } && IngredientCoverage.Missing(ingredients, steps.Select(step => step.Text ?? "")).Count > 0
+        steps.Count > 0 && IngredientCoverage.Missing(ingredients, steps.Select(step => step.Text ?? "")).Count > 0
             ? [new RuleError("steps.ingredients", RecipeRule.NeedsIngredientsInSteps)]
             : [];
 

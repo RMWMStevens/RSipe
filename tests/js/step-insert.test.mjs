@@ -77,7 +77,7 @@ test('insert: puts the name at the cursor of the field that last had the focus a
     script.init();
     browser.focus(first);
 
-    assert.equal(script.insert('ui', 'step-9'), 'ok');
+    assert.equal(script.insert('ui', 'step-9'), true);
 
     assert.equal(first.value, 'Snijd de ui fijn');
     assert.equal(first.selectionStart, 'Snijd de ui'.length);
@@ -130,7 +130,7 @@ test('insert: without a focused field, goes to the end of the fallback field', (
     const script = create(fakeBrowser({ 'step-9': last }).env);
     script.init();
 
-    assert.equal(script.insert('ui', 'step-9'), 'ok');
+    assert.equal(script.insert('ui', 'step-9'), true);
 
     assert.equal(last.value, 'Bak de kip. ui');
     assert.equal(last.selectionStart, last.value.length);
@@ -151,21 +151,21 @@ test('insert: a focused field that left the page falls back to the end of the fa
     assert.equal(last.value, 'Laatste ui');
 });
 
-test('insert: no field at all gives none, and changes nothing', () => {
+test('insert: no field at all gives false', () => {
     const script = create(fakeBrowser().env);
     script.init();
 
-    assert.equal(script.insert('ui', 'step-9'), 'none');
+    assert.equal(script.insert('ui', 'step-9'), false);
 });
 
-test('dispose: stops tracking the focus', () => {
+test('stop: stops tracking the focus', () => {
     const first = field({ value: 'Bak', start: 3 });
     const browser = fakeBrowser();
     const script = create(browser.env);
     script.init();
     browser.focus(first);
-    script.dispose();
+    script.stop();
 
     assert.equal(browser.listeners.length, 0);
-    assert.equal(script.insert('ui', 'step-9'), 'none');
+    assert.equal(script.insert('ui', 'step-9'), false);
 });

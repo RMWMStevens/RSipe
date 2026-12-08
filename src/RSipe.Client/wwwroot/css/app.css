@@ -625,8 +625,6 @@ html:has(.timer-bar) {
 .timer-bar {
     position: sticky;
     bottom: 0;
-    /* Above a disabled button, which opacity makes its own layer; under the theme backdrop (2). */
-    z-index: 1;
     /* Three rows of 48px and the border: more rows scroll inside the bar. */
     max-height: calc(3 * 48px + 1px);
     overflow-y: auto;
@@ -1252,6 +1250,8 @@ main > .button-outline {
     display: none;
     position: fixed;
     bottom: 0;
+    /* Above every bar and the theme menu, so its Reload link stays in reach. */
+    z-index: 4;
     left: 0;
     width: 100%;
     box-sizing: border-box;

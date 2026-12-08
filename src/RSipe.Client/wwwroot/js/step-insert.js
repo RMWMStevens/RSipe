@@ -44,7 +44,7 @@ export function create(env) {
         },
 
         // Page 3 closed.
-        dispose() {
+        stop() {
             env.document.removeEventListener('focusin', onFocus);
             last = null;
         },
@@ -52,8 +52,8 @@ export function create(env) {
         // Puts the name into the step field that last had the focus, at its cursor or selection. Without
         // one (or when it left the page), it goes to the end of the field with the id fallbackId. The
         // text goes in through an input event, so Blazor takes it as typed. A text past the field's
-        // maxlength goes in too: the step's own too-long rule reports it on save. Returns 'ok', or
-        // 'none' when there is no field to put it in.
+        // maxlength goes in too: the step's own too-long rule reports it on save. Returns false when
+        // there is no field to put it in.
         insert(name, fallbackId) {
             let target = last?.isConnected ? last : null;
             const atEnd = target === null;
@@ -61,7 +61,7 @@ export function create(env) {
                 target = env.document.getElementById(fallbackId);
             }
             if (!target) {
-                return 'none';
+                return false;
             }
 
             const start = atEnd ? target.value.length : target.selectionStart;
@@ -73,7 +73,7 @@ export function create(env) {
             target.focus();
             target.setSelectionRange(result.caret, result.caret);
             last = target;
-            return 'ok';
+            return true;
         },
     };
 }
@@ -83,5 +83,4 @@ const script = create({
     get Event() { return globalThis.Event; },
 });
 
-export const { init, dispose } = script;
-export const insertAtCursor = script.insert;
+export const { init, stop, insert } = script;
