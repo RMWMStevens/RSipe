@@ -35,7 +35,6 @@ public sealed class ClientErrorTests
     }
 
     [Theory]
-    [InlineData("start")]
     [InlineData("error")]
     [InlineData("rejection")]
     public async Task EachKind_Returns204(string kind)
@@ -76,6 +75,7 @@ public sealed class ClientErrorTests
     [InlineData("""{"kind":"dotnet","message":"  "}""")]
     [InlineData("""{"message":"Synthetic"}""")]
     [InlineData("""{"kind":"other","message":"Synthetic"}""")]
+    [InlineData("""{"kind":"start","message":"Synthetic"}""")]
     [InlineData("""{"kind":"dotnet","message":42}""")]
     public async Task MalformedReport_Returns400ProblemDetails(string body)
     {

@@ -14,13 +14,13 @@ namespace RSipe.App.ClientErrors;
 public sealed record ClientErrorReport(string? Kind, string? Message, string? Stack, string? Version, string? Path)
 {
     /// <summary>
-    /// <c>dotnet</c>: an unhandled .NET error, which shows the error bar. <c>start</c>: Blazor
-    /// failed to start. <c>error</c>: an uncaught JavaScript error. <c>rejection</c>: a promise
-    /// that was rejected and never handled.
+    /// <c>dotnet</c>: an unhandled .NET error, which shows the error bar. <c>error</c>: an uncaught
+    /// JavaScript error. <c>rejection</c>: a rejected promise nothing handled, such as a start where
+    /// .NET fails to load.
     /// </summary>
     public static readonly IReadOnlySet<string> Kinds = new HashSet<string>(StringComparer.Ordinal)
     {
-        "dotnet", "start", "error", "rejection",
+        "dotnet", "error", "rejection",
     };
 
     public bool IsValid => Kind is not null && Kinds.Contains(Kind) && !string.IsNullOrWhiteSpace(Message);
