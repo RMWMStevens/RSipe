@@ -38,7 +38,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             invite.Property(i => i.Name).HasMaxLength(SignInRules.NameMax);
             invite.Property(i => i.Email).HasMaxLength(EmailAddress.MaxLength);
             // One open invite per address.
-            invite.HasIndex(i => i.Email).IsUnique().HasFilter("\"UserId\" IS NULL AND \"WithdrawnAt\" IS NULL");
+            invite.HasIndex(i => i.Email).IsUnique().HasFilter("\"UserId\" IS NULL");
             invite.HasOne<User>().WithMany().HasForeignKey(i => i.InvitedById).OnDelete(DeleteBehavior.Restrict);
             invite.HasOne<User>().WithMany().HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.Restrict);
         });

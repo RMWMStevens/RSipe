@@ -7,7 +7,7 @@ using RSipe.Lib.Accounts;
 
 namespace RSipe.App.Tests;
 
-// R3 asking for a code, R4 signing in with it, R5 the limits.
+// Asking for a code, signing in with it, and the limits.
 public sealed class SignInTests : IAsyncLifetime
 {
     private const string Mia = "mia@example.com";
@@ -123,6 +123,30 @@ public sealed class SignInTests : IAsyncLifetime
         await AssertNewCodeNeededAsync(await client.VerifyAsync(Mia, code));
     }
 
+    // Each call uses up its try before the compare, so calls at the same time can't try more than 5 codes.
+    [Fact]
+    public async Task Verify_ManyWrongCodesAtOnce_StillLockAfterFiveTries()
+    {
+        var code = await _app.AskAndReadCodeAsync(Mia);
+        var wrongCodes = Enumerable.Range(0, 12).Select(i => (123450 + i).ToString(System.Globalization.CultureInfo.InvariantCulture)).Where(wrong => wrong != code);
+
+        var answers = await Task.WhenAll(wrongCodes.Select(wrong => _app.NewClient().VerifyAsync(Mia, wrong)));
+
+        Assert.All(answers, answer => Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode));
+        Assert.Equal(SignInRules.MaxTries, await _app.WithDatabaseAsync(database => database.SignInCodes.Select(row => row.Tries).SingleAsync(Token)));
+        await AssertNewCodeNeededAsync(await _app.NewClient().VerifyAsync(Mia, code));
+    }
+
+    [Theory]
+    [InlineData(AccountPaths.Code, """{"email":"mia@example.com","language":7}""")]
+    [InlineData(AccountPaths.Verify, """{"email":"mia@example.com","code":"123456","language":7}""")]
+    public async Task UnknownLanguage_Returns400(string path, string body)
+    {
+        var response = await _app.NewClient().PostAsync(path, new StringContent(body, System.Text.Encoding.UTF8, "application/json"), Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     // Every address gets a code row, so a stranger's wrong tries count exactly like a member's.
     [Fact]
     public async Task Verify_WrongCode_SameAnswerForStrangerAndMember()
@@ -183,7 +207,7 @@ public sealed class SignInTests : IAsyncLifetime
         Assert.Equal(MailLanguage.Nl, user.MailLanguage);
     }
 
-    // R11: the admin setting's address signs in without an invite, as admin.
+    // The admin setting's address signs in without an invite, as admin.
     [Fact]
     public async Task Verify_AdminSetting_CreatesTheAdmin()
     {
@@ -230,7 +254,7 @@ public sealed class SignInTests : IAsyncLifetime
     public async Task AskCode_ElevenFromOneClientAddressInAnHour_Returns429()
     {
         var client = _app.NewClient("198.51.100.7");
-        for (var i = 0; i < LoginEndpoints.CodeRequestsPerHour; i++)
+        for (var i = 0; i < SignInOrchestrator.CodeRequestsPerHour; i++)
             Assert.Equal(HttpStatusCode.Accepted, (await client.AskCodeAsync($"person{i}@example.com")).StatusCode);
 
         var eleventh = await client.AskCodeAsync("person-eleven@example.com");
@@ -240,11 +264,25 @@ public sealed class SignInTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Accepted, (await client.AskCodeAsync("person-eleven@example.com")).StatusCode);
     }
 
+    // One connection usually gets a whole IPv6 /64, so its addresses share the limit.
+    [Fact]
+    public async Task AskCode_IPv6AddressesOfOneNetwork_ShareTheLimit()
+    {
+        for (var i = 1; i <= SignInOrchestrator.CodeRequestsPerHour; i++)
+            Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient($"2001:db8:5:6::{i:x}").AskCodeAsync($"person{i}@example.com")).StatusCode);
+
+        var sameNetwork = await _app.NewClient("2001:db8:5:6:ffff::1").AskCodeAsync("person-eleven@example.com");
+        var otherNetwork = await _app.NewClient("2001:db8:5:7::1").AskCodeAsync("person-twelve@example.com");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, sameNetwork.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, otherNetwork.StatusCode);
+    }
+
     [Fact]
     public async Task Verify_ThirtyOneTriesFromOneClientAddressInAnHour_Returns429()
     {
         var client = _app.NewClient("198.51.100.8");
-        for (var i = 0; i < LoginEndpoints.SignInTriesPerHour; i++)
+        for (var i = 0; i < SignInOrchestrator.SignInTriesPerHour; i++)
             Assert.Equal(HttpStatusCode.BadRequest, (await client.VerifyAsync($"person{i}@example.com", "123456")).StatusCode);
 
         var answer = await client.VerifyAsync("person-last@example.com", "123456");

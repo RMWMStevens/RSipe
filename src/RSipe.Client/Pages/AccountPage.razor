@@ -69,13 +69,13 @@ else
     private Task SignOutEverywhereAsync() => EndAsync(Accounts.SignOutEverywhereAsync);
 
     // A 401 means the session ended already: signed out all the same.
-    private async Task EndAsync(Func<Task<AccountResult<bool>>> signOut)
+    private async Task EndAsync(Func<Task<ApiResult<bool>>> signOut)
     {
         _busy = true;
         _error = null;
         var result = await signOut();
         _busy = false;
-        if (result.Outcome is not (AccountOutcome.Ok or AccountOutcome.SignedOut))
+        if (result.Outcome is not (ApiOutcome.Ok or ApiOutcome.SignedOut))
         {
             _error = Text["AccountFailed"];
             return;

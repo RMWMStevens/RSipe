@@ -23,7 +23,7 @@ All palette colours are CSS variables in one `:root` block at the top of `css/ap
 | `--edge` | `#8a8a8a` | the edges of fields, round buttons, type buttons and the source badge | 5.2:1 on `--bg`, 4.6:1 on `--panel`, 4.9:1 on `--field` |
 | `--field` | `#1c1c1c` | fields inside a card, the open ingredient form | `--text` 14.4:1, `--muted` 6.8:1, `--accent` 6.3:1 on it |
 | `--selected` | `#1d2a40` | a picked type button, the active suggestion | `--text` 12.2:1 on it; its `--accent` edge 5.3:1 |
-| `--draft` | `#e8c37a` | the "Draft" badge, text and edge | 9.4:1 on `--panel`, 10.8:1 on `--bg` |
+| `--draft` | `#e8c37a` | the "Draft" badge, and the "Waiting" badge on the People page, text and edge | 9.4:1 on `--panel`, 10.8:1 on `--bg` |
 | `--danger`, `--on-danger` | `#ff8f80`, `#161616` | field errors (with an icon), "Delete" | 8.2:1 on `--bg`, 7.1:1 on `--panel`; `--on-danger` 8.2:1 on `--danger` |
 
 On cards (`--panel`) text is 13.3:1, muted text 6.2:1 and the accent 5.8:1; the suggestion list (`--border`) holds text at 10.7:1 and "+ New ingredient" in `--accent-hover` at 6.3:1. A picked type button also shows a check mark and bold text, and the "Draft" badge is text, so no meaning rests on colour alone.

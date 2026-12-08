@@ -3,8 +3,8 @@ using RSipe.Lib.Accounts;
 namespace RSipe.DAL.Entities;
 
 /// <summary>
-/// An admin's invite. It is open until someone signs in with its address (<see cref="UserId"/>) or
-/// the admin withdraws it (<see cref="WithdrawnAt"/>).
+/// An admin's invite. It is open until someone signs in with its address (<see cref="UserId"/>).
+/// Withdrawing an invite deletes its row, so the name and address of someone who never joined go too.
 /// </summary>
 public sealed class Invite
 {
@@ -27,6 +27,4 @@ public sealed class Invite
 
     /// <summary>The member the invite became.</summary>
     public int? UserId { get; set; }
-
-    public DateTime? WithdrawnAt { get; set; }
 }

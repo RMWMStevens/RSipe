@@ -8,7 +8,7 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
-// R9 invites, R10 leaving and removing a member.
+// Invites, leaving, and removing a member.
 public sealed class PeopleTests : IAsyncLifetime
 {
     private const string Mia = "mia@example.com";
@@ -99,14 +99,14 @@ public sealed class PeopleTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Withdraw_ClosesTheInvite_SoItsAddressGetsNoCode()
+    public async Task Withdraw_DeletesTheInvite_SoItsAddressGetsNoCode()
     {
         var invite = await ReadInviteAsync(await InviteAsync("Ans", Ans, MailLanguage.En));
 
         var response = await _admin.DeleteAsync(AccountPaths.Invite(invite.Id), Token);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Empty((await _admin.GetFromJsonAsync(AccountPaths.People, RSipeJsonContext.Default.PeopleList, Token))!.Invites);
+        Assert.Empty(await _app.WithDatabaseAsync(database => database.Invites.ToListAsync(Token)));
         await _app.NewClient().AskCodeAsync(Ans);
         await _app.NewClient().AskCodeAsync(Mia);
         await _app.Mail.WaitForAsync(Mia);
@@ -161,6 +161,19 @@ public sealed class PeopleTests : IAsyncLifetime
         var user = await _app.WithDatabaseAsync(database => database.Users.SingleAsync(row => row.Id == miaId, Token));
         Assert.Equal(("", null), (user.DisplayName, user.Email));
         Assert.Equal(HttpStatusCode.NotFound, (await _admin.DeleteAsync(AccountPaths.Member(miaId), Token)).StatusCode);
+    }
+
+    // The invite holds the name and address too, so it goes with the account.
+    [Fact]
+    public async Task Leave_DeletesTheInviteTheMemberJoinedWith()
+    {
+        await InviteAsync("Ans", Ans, MailLanguage.En);
+        var ans = _app.ClientWithSession(await _app.SignInAsync(Ans, mailNumber: 2));
+        Assert.Single(await _app.WithDatabaseAsync(database => database.Invites.Where(invite => invite.UserId != null).ToListAsync(Token)));
+
+        await ans.DeleteAsync(AccountPaths.Me, Token);
+
+        Assert.Empty(await _app.WithDatabaseAsync(database => database.Invites.ToListAsync(Token)));
     }
 
     [Fact]

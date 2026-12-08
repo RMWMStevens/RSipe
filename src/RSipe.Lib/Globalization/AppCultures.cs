@@ -17,8 +17,11 @@ namespace RSipe.Lib.Globalization;
 public static class AppCultures
 {
     /// <summary>Returns the Dutch culture for a language that starts with "nl", and English for any other.</summary>
-    public static CultureInfo For(string? language) =>
-        language is not null && language.StartsWith("nl", StringComparison.OrdinalIgnoreCase) ? Dutch() : English();
+    public static CultureInfo For(string? language) => IsDutch(language) ? Dutch() : English();
+
+    /// <summary>Returns <see langword="true"/> for a language tag that starts with "nl": the app's one rule for Dutch.</summary>
+    public static bool IsDutch(string? language) =>
+        language is not null && language.StartsWith("nl", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Dutch as written in the Netherlands: "1.234,5", "7-12-2026", "maandag 7 december 2026".</summary>
     public static CultureInfo Dutch()

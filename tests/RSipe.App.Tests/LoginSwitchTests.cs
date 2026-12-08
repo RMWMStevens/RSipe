@@ -8,7 +8,7 @@ using RSipe.Lib.Mail;
 
 namespace RSipe.App.Tests;
 
-// R1: Login:Enabled is off unless set, and off means no login at all. R2: the migration matches the model.
+// Login:Enabled is off unless set, and off means no login at all. Also: the migrations match the model.
 public sealed class LoginSwitchTests
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;

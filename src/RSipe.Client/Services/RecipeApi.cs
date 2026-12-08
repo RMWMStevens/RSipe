@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -36,41 +35,8 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
         SendAsync(() => http.GetAsync(RecipePaths.Ingredients), RSipeJsonContext.Default.IngredientNameArray);
 
     // typeInfo null: the answer has no body, and Ok carries true.
-    private async Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo)
-    {
-        try
-        {
-            using var response = await send();
-            switch (response.StatusCode)
-            {
-                case HttpStatusCode.OK or HttpStatusCode.Created or HttpStatusCode.NoContent:
-                    if (typeInfo is null)
-                        return new(ApiOutcome.Ok, (T)(object)true, []);
-                    var value = await response.Content.ReadFromJsonAsync(typeInfo);
-                    return value is null ? Failed<T>() : new(ApiOutcome.Ok, value, []);
-                case HttpStatusCode.BadRequest:
-                    return new(ApiOutcome.Invalid, default, await ReadErrorsAsync(response));
-                case HttpStatusCode.Unauthorized:
-                    return new(ApiOutcome.SignedOut, default, []);
-                case HttpStatusCode.Forbidden:
-                    return new(ApiOutcome.NotYours, default, []);
-                case HttpStatusCode.NotFound:
-                    return new(ApiOutcome.NotFound, default, []);
-                case HttpStatusCode.Conflict:
-                    return new(ApiOutcome.Stale, default, []);
-                default:
-                    logger.LogWarning("The recipe API answered {StatusCode}", (int)response.StatusCode);
-                    return Failed<T>();
-            }
-        }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or TaskCanceledException)
-        {
-            logger.LogWarning(exception, "The recipe API could not be reached");
-            return Failed<T>();
-        }
-    }
-
-    private static ApiResult<T> Failed<T>() => new(ApiOutcome.Failed, default, []);
+    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ReadErrorsAsync(response)), logger);
 
     private static async Task<IReadOnlyList<RuleError>> ReadErrorsAsync(HttpResponseMessage response)
     {

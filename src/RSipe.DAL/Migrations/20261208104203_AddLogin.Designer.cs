@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261208094142_AddLogin")]
+    [Migration("20261208104203_AddLogin")]
     partial class AddLogin
     {
         /// <inheritdoc />
@@ -113,14 +113,11 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("UserId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime?>("WithdrawnAt")
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique()
-                        .HasFilter("\"UserId\" IS NULL AND \"WithdrawnAt\" IS NULL");
+                        .HasFilter("\"UserId\" IS NULL");
 
                     b.HasIndex("InvitedById");
 
@@ -317,7 +314,7 @@ namespace RSipe.DAL.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("FailedTries")
+                    b.Property<int>("Tries")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime?>("UsedAt")

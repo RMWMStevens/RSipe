@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
+using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.Lib;
 using RSipe.Lib.Recipes;
@@ -100,20 +100,8 @@ public static class RecipeEndpoints
     }
 
     // Returns null for a body that is not JSON of a recipe.
-    private static async Task<RecipeSave?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
-    {
-        if (!request.HasJsonContentType())
-            return null;
-
-        try
-        {
-            return await JsonSerializer.DeserializeAsync(request.Body, RSipeJsonContext.Default.RecipeSave, cancellationToken);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    private static Task<RecipeSave?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken) =>
+        JsonBody.ReadAsync(request, RSipeJsonContext.Default.RecipeSave, cancellationToken);
 
     private static ProblemHttpResult BodyNotARecipe(ILoggerFactory loggers, int? id)
     {

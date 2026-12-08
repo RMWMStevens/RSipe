@@ -8,7 +8,7 @@ Invited people sign in with a 6-digit code from their mail, without a password, 
 
 | | Login off | Login on |
 |---|---|---|
-| Login API (`/api/v1/auth/*`, `/api/v1/me`, `/api/v1/people`) | Does not exist: 404 (405 for a POST, because the static files' catch-all route takes only GET) | Mapped |
+| Login API (`/api/v1/auth/*`, `/api/v1/me`, `/api/v1/people`) | Does not exist: 404 (405 for any method other than GET, because the static files' catch-all route takes only GET and HEAD) | Mapped |
 | Authentication | Production: no scheme, every member-only call answers 401. Development and Testing: only the [Development sign-in](recipes.md#development-sign-in) | The session scheme. In Development and Testing a call with the Development sign-in's cookie uses that scheme instead |
 | Mail sender | None | SMTP when `Mail:Host` is set. Without it, Development and Testing write each mail to the log, code included; any other environment stops at start with a message that names the missing `Mail:*` settings |
 | The app | "Sign-in is coming soon" on the start screen, no form | The sign-in form |
@@ -47,14 +47,15 @@ sequenceDiagram
 
 - **The answer is the same for every address.** Every request stores a code, for a member or not, and answers 202 with no body. Only the background runner looks the address up, after the answer, so the answer time doesn't depend on it either. Only a member, an open invite or the address in `Login:AdminEmail` gets the mail.
 - **A code** has 6 digits from `RandomNumberGenerator`, works for 10 minutes, once, and only as the newest code of its address: a new code replaces the older one. The table keeps a SHA-256 of the address and a SHA-256 of the code, never the address or the code. With a million possible codes the hash only keeps the code out of plain sight: the protection is the 10 minutes and the 5 tries.
-- **A wrong code** counts a try in one `UPDATE … WHERE FailedTries < 5`, and the answer is 400 `{"reason": "WrongCode", "triesLeft": 3}`. After 5 wrong tries, after 10 minutes, or after it signed someone in, the answer is 400 `{"reason": "NewCodeNeeded", "triesLeft": 0}`. A stranger's address has a code row too, so its tries count and answer exactly like a member's.
+- **Every sign-in call uses up a try before the compare**, in one `UPDATE … SET Tries = Tries + 1 WHERE Tries < 5 AND UsedAt IS NULL AND ExpiresAt > now`. So calls at the same time can't compare more than 5 codes. A wrong code answers 400 `{"reason": "WrongCode", "triesLeft": 3}`. After 5 tries, after 10 minutes, or after it signed someone in, the answer is 400 `{"reason": "NewCodeNeeded", "triesLeft": 0}`. A stranger's address has a code row too, so its tries count and answer exactly like a member's.
 - **A right code** is marked used in one `UPDATE … WHERE UsedAt IS NULL`, so of two calls with the same code only one signs in. A first sign-in through an invite creates the member with the invite's name and mail language, and closes the invite. The admin setting's address becomes a member with the role admin; the app never takes the role away.
 
 ## Sessions
 
 - A session is 32 random bytes in base64url (43 characters). The browser keeps it in the cookie `__Host-rsipe-session`: `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, `Max-Age` 180 days. The `__Host-` prefix makes the browser refuse the cookie from another subdomain. The table keeps only its SHA-256.
 - The same token works as `Authorization: Bearer`, for a future native app. The app hands out no token outside the cookie yet.
-- A session ends 180 days after its last use. `SessionAuthenticationHandler` writes the last use, and the member's "last active", at most once a day, and then sets the cookie again with 180 new days.
+- A session ends 180 days after its last use. `SessionAuthenticationHandler` writes the last use, and the member's "last active", at most once a day, and then sets the cookie again with 180 new days. Each sign-in also deletes the sessions of anyone that ended, so a device that never comes back leaves no row.
+- The browser sends the cookie with every file too (`Path=/`), but the handler looks the session up only for calls under `/api`.
 - "Sign out" deletes this session; "Sign out on all devices" deletes all of the member's sessions at once. Both clear the cookie.
 - The session holds a random token checked against the database, not a ticket the framework encrypts, so the app needs no Data Protection keys.
 
@@ -66,7 +67,7 @@ sequenceDiagram
 | Per client address: 10 code requests and 30 sign-in tries an hour | Memory (`RequestLimits`, a sliding window); a restart empties it | 429 with `Retry-After` |
 | The whole app: 10 mails in any 24 hours, codes and invites together | `SentMails`, without addresses | 429 with `Retry-After`, checked before the address is looked at |
 
-Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. The client address is what Apache passes on: behind Cloudflare that is Cloudflare's address until [go-live step 4](#go-live-steps), so until then everyone behind one Cloudflare server shares the hourly limits.
+Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. The client address is what Apache passes on: behind Cloudflare that is Cloudflare's address until [go-live step 4](#go-live-steps), so until then everyone behind one Cloudflare server shares the hourly limits. An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
 
 ## Deny by default
 
@@ -85,7 +86,7 @@ Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member)
 | `GET /api/v1/people` | Admin: the members, and the invites nobody signed in with yet |
 | `POST /api/v1/people/invites` `{name, email, language}` | Admin: 201 with the invite, after the mail went out. 409 for a member's address or an open invite's; 429 when the day's mails are used up; 503 when the mail failed (the invite stays) |
 | `POST /api/v1/people/invites/{id}/send` | Admin: mails the invite again |
-| `DELETE /api/v1/people/invites/{id}` | Admin: withdraws the invite, so its address gets no code from it |
+| `DELETE /api/v1/people/invites/{id}` | Admin: withdraws the invite by deleting it, so its address gets no code from it and the name and address of someone who never joined are gone |
 | `DELETE /api/v1/people/members/{id}` | Admin: removes a member, as [leaving](#leaving) does. 400 for the admin's own id |
 
 The bodies are JSON (`RSipeJsonContext`), with the languages as `"Nl"` and `"En"` and the roles as `"Member"` and `"Admin"`. Times are UTC.
@@ -120,7 +121,7 @@ stateDiagram-v2
 - **The code**, in the app's language at the time of the request: "482913 is your RSipe code" / "482913 is je RSipe-code". The code is in the subject, so a phone's notification shows it; it is then also readable on a locked screen, for 10 minutes and once.
 - **The invite**, in the language the admin picked, from the admin's name: it links to the site the admin used (on the server `https://rsipe.com`, because Apache keeps the host and sends `X-Forwarded-Proto`) and says to install the app first, then sign in. On an iPhone the installed app has its own cookies, apart from Safari.
 
-A failed mail is logged and does not stop the background runner. For an invite the admin gets 503 and can send it again.
+A failed mail is logged and does not stop the background runner. For an invite the admin gets 503 and can send it again. When the mail server refuses a mail, `SmtpMailSender` throws a `MailSendException` with only the error code and the SMTP status: the server's own reply often names the address, and would put it in the log.
 
 ## Data
 
@@ -147,7 +148,6 @@ erDiagram
         int Language
         datetime CreatedAt
         datetime LastSentAt
-        datetime WithdrawnAt
     }
     SignInCodes {
         int Id
@@ -155,7 +155,7 @@ erDiagram
         string CodeHash "SHA-256"
         datetime CreatedAt
         datetime ExpiresAt
-        int FailedTries
+        int Tries "the right one included"
         datetime UsedAt
     }
     Sessions {
@@ -171,7 +171,7 @@ erDiagram
     }
 ```
 
-The migration `AddLogin` only adds columns (each nullable or with a constant default) and tables, so the release before it runs on the new schema. A code request deletes code rows older than a day: they count for no limit and work no more.
+The migration `AddLogin` only adds columns (each nullable or with a constant default) and tables, so the release before it runs on the new schema. A code request deletes code rows older than a day: they count for no limit and work no more. A withdrawn invite is deleted, and so are a member's invites when they leave.
 
 ## Logging
 
@@ -204,9 +204,9 @@ The login stays off on rsipe.com until Roel does these, in this order:
 
 ## Files
 
-- `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`
+- `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Hosting/JsonBody.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`
 - `src/RSipe.Providers.Email/`
 - `src/RSipe.Lib/Accounts/`, `src/RSipe.Lib/Mail/`, `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.DAL/Entities/User.cs`, `Invite.cs`, `SignInCode.cs`, `Session.cs` and `SentMail.cs` in `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261208094142_AddLogin.cs`
-- `src/RSipe.Client/Services/AccountStore.cs`, `src/RSipe.Client/Services/AccountApi.cs`, `src/RSipe.Client/Components/SignInForm.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`, `src/RSipe.Client/Components/AccountText.cs`, `src/RSipe.Client/Layout/AccountButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Pages/DeleteAccount.razor`, `src/RSipe.Client/Pages/People.razor`
+- `src/RSipe.DAL/Entities/User.cs`, `Invite.cs`, `SignInCode.cs`, `Session.cs`, `SentMail.cs` and `SentMailKind.cs` in `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261208104203_AddLogin.cs`
+- `src/RSipe.Client/Services/AccountStore.cs`, `AccountState.cs`, `AccountApi.cs` and `ApiCall.cs` in `src/RSipe.Client/Services/`, `src/RSipe.Client/Components/SignInForm.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`, `src/RSipe.Client/Components/AccountText.cs`, `src/RSipe.Client/Layout/AccountButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Pages/DeleteAccount.razor`, `src/RSipe.Client/Pages/People.razor`
 - `tests/RSipe.App.Tests/SignInTests.cs`, `SessionTests.cs`, `PeopleTests.cs`, `LoginSwitchTests.cs`, `LoginLogTests.cs`, `LoginPartsTests.cs` and `Support/` in `tests/RSipe.App.Tests/`

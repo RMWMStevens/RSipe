@@ -1,19 +1,26 @@
 namespace RSipe.Client.Services;
 
-/// <summary>How a call to the recipe API ended.</summary>
+/// <summary>How a call to the API ended.</summary>
 public enum ApiOutcome
 {
     Ok,
     /// <summary>401: nobody is signed in.</summary>
     SignedOut,
-    /// <summary>403: the recipe is someone else's.</summary>
-    NotYours,
-    /// <summary>404: no such recipe, or someone else's draft.</summary>
+    /// <summary>403: someone else's recipe, or a call only an admin may make.</summary>
+    Forbidden,
+    /// <summary>404: no such recipe, invite or member, or someone else's draft. For <c>/api/v1/me</c>: the login is off.</summary>
     NotFound,
-    /// <summary>409: the recipe changed since the version the editor started from.</summary>
-    Stale,
-    /// <summary>400: the recipe breaks rules; <see cref="ApiResult{T}.Errors"/> says which.</summary>
+    /// <summary>409: the recipe changed since the version the editor started from, or the invited address is taken.</summary>
+    Conflict,
+    /// <summary>
+    /// 400: the input breaks rules; <see cref="ApiResult{T}.Errors"/> says which for a recipe, and
+    /// <see cref="ApiResult{T}.Failure"/> why a sign-in failed.
+    /// </summary>
     Invalid,
+    /// <summary>429: a limit is reached; <see cref="ApiResult{T}.RetryAfter"/> says for how long.</summary>
+    TooMany,
+    /// <summary>503: the mail could not be sent.</summary>
+    Unavailable,
     /// <summary>No answer, or an answer the app can't read.</summary>
     Failed,
 }

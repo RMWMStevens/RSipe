@@ -12,10 +12,3 @@ public sealed class SentMail
 
     public DateTime SentAt { get; set; }
 }
-
-/// <summary>Stored as its number, so keep the numbers.</summary>
-public enum SentMailKind
-{
-    SignInCode = 0,
-    Invite = 1,
-}

@@ -7,11 +7,12 @@ namespace RSipe.App.Login;
 /// </summary>
 public sealed class RequestLimits(TimeProvider clock)
 {
-    /// <summary>Above this many keys, a call first drops the keys with no call left in their window.</summary>
+    /// <summary>Above this many keys, the keys with no call left in their window are dropped, at most once a window.</summary>
     private const int PruneAbove = 10_000;
 
     private readonly Dictionary<string, Queue<DateTimeOffset>> _calls = new(StringComparer.Ordinal);
     private readonly Lock _lock = new();
+    private DateTimeOffset _lastPrune = DateTimeOffset.MinValue;
 
     /// <summary>
     /// Counts a call for <paramref name="key"/> and returns <see langword="null"/>, or, when the key
@@ -23,7 +24,7 @@ public sealed class RequestLimits(TimeProvider clock)
         var now = clock.GetUtcNow();
         lock (_lock)
         {
-            if (_calls.Count > PruneAbove)
+            if (_calls.Count > PruneAbove && now - _lastPrune >= window)
                 Prune(now, window);
 
             if (!_calls.TryGetValue(key, out var calls))
@@ -43,9 +44,10 @@ public sealed class RequestLimits(TimeProvider clock)
         }
     }
 
-    // Every limit here has a window of at most an hour, so a key with no call in the last window is idle.
+    // Every limit here has a window of an hour, so a key with no call in the last window is idle.
     private void Prune(DateTimeOffset now, TimeSpan window)
     {
+        _lastPrune = now;
         foreach (var (key, calls) in _calls)
         {
             if (calls.Count == 0 || calls.Last() <= now - window)

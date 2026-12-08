@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject ApiStatus Api
 @inject AccountStore Account
 @inject AccountApi Accounts
@@ -15,20 +16,28 @@
 </main>
 
 @code {
+    private bool _accountFailed;
+
     // Before the first render, so the page shows the health answer and the member cached on the device.
     protected override void OnInitialized()
     {
         Api.ReadCache();
         Account.ReadCache();
+        Api.Changed += OnApiChanged;
     }
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
             return;
 
-        _ = RefreshAccountAsync();
-        await Api.StartChecksAsync();
+        // Both start now; the account's task is awaited first, so an error in it is not lost while
+        // the health checks retry.
+        var checks = Api.StartChecksAsync();
+        await RefreshAccountAsync();
+        await checks;
     }
 
     // Asks who is signed in, after the first render: 404 means the login is off on the server.
@@ -36,17 +45,28 @@
     {
         await Task.Yield();
         var result = await Accounts.MeAsync();
+        _accountFailed = false;
         switch (result.Outcome)
         {
-            case AccountOutcome.Ok:
+            case ApiOutcome.Ok:
                 Account.SignedIn(result.Value!);
                 break;
-            case AccountOutcome.SignedOut:
+            case ApiOutcome.SignedOut:
                 Account.SignedOut();
                 break;
-            case AccountOutcome.NotFound:
+            case ApiOutcome.NotFound:
                 Account.LoginOff();
                 break;
+            default:
+                _accountFailed = true;
+                break;
         }
+    }
+
+    // Asks again when the API answers after it could not be reached, as the start screen does for the list.
+    private void OnApiChanged()
+    {
+        if (_accountFailed && !Api.IsUnreachable)
+            _ = InvokeAsync(RefreshAccountAsync);
     }
 }

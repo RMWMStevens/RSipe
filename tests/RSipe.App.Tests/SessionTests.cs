@@ -13,7 +13,7 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
-// R6 sessions, R7 deny by default, R8 calls from other sites.
+// Sessions, deny by default, and calls from other sites.
 public sealed class SessionTests : IAsyncLifetime
 {
     private const string Mia = "mia@example.com";
@@ -95,6 +95,33 @@ public sealed class SessionTests : IAsyncLifetime
         Assert.Equal(signedIn.AddHours(25), user.LastActiveAt);
     }
 
+    // The cookie goes with every file too (Path=/), but only an API call looks the session up.
+    [Fact]
+    public async Task Session_IsNotLookedUpForFiles()
+    {
+        var client = _app.ClientWithSession(await _app.SignInAsync(Mia));
+        var signedIn = _app.Clock.GetUtcNow().UtcDateTime;
+        _app.Clock.Advance(TimeSpan.FromDays(2));
+
+        var page = await client.GetAsync(new Uri("/app/", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.False(page.Headers.Contains(HeaderNames.SetCookie));
+        Assert.Equal(signedIn, await LastUsedAsync());
+    }
+
+    // A device that never comes back leaves no session row: the next sign-in deletes ended sessions.
+    [Fact]
+    public async Task SignIn_DeletesSessionsThatEnded()
+    {
+        await _app.SignInAsync(Mia);
+        _app.Clock.Advance(TimeSpan.FromDays(181));
+
+        await _app.SignInAsync(AppFactory.AdminEmail);
+
+        Assert.Equal(1, await _app.WithDatabaseAsync(database => database.Sessions.CountAsync(Token)));
+    }
+
     [Fact]
     public async Task Bearer_WorksLikeTheCookie()
     {
@@ -146,7 +173,7 @@ public sealed class SessionTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, (await phone.GetAsync(AccountPaths.Me, Token)).StatusCode);
     }
 
-    // R7: every mapped API endpoint needs a session, except the ones in Open.
+    // Every mapped API endpoint needs a session, except the ones in open.
     [Fact]
     public async Task EveryApiEndpoint_WithoutSession_Returns401_ExceptTheOpenOnes()
     {
@@ -191,7 +218,7 @@ public sealed class SessionTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
-    // R8: a form on another site can post without the browser asking first; JSON can't.
+    // A form on another site can post without the browser asking first; JSON can't.
     [Theory]
     [InlineData(AccountPaths.Code, false)]
     [InlineData(AccountPaths.Verify, false)]

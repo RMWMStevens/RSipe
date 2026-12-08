@@ -54,8 +54,6 @@ else
 }
 
 @code {
-    private static readonly TimeSpan CodeInterval = SignInRules.CodeInterval;
-
     private readonly CancellationTokenSource _disposed = new();
     private ElementReference _codeInput;
     private string _email = "";
@@ -100,17 +98,17 @@ else
         _busy = false;
         switch (result.Outcome)
         {
-            case AccountOutcome.Ok:
+            case ApiOutcome.Ok:
                 _sentTo = email;
                 _code = "";
                 _codeError = null;
                 _focusCode = true;
-                StartWait(CodeInterval);
+                StartWait(SignInRules.CodeInterval);
                 break;
-            case AccountOutcome.Invalid:
+            case ApiOutcome.Invalid:
                 _emailError = Text["EmailInvalid"];
                 break;
-            case AccountOutcome.TooMany:
+            case ApiOutcome.TooMany:
                 _emailError = $"{Text["TooManyTries"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
                 break;
             default:
@@ -127,13 +125,13 @@ else
         _busy = false;
         switch (result.Outcome)
         {
-            case AccountOutcome.Ok:
+            case ApiOutcome.Ok:
                 _newCodeSent = true;
                 _code = "";
                 _codeError = null;
-                StartWait(CodeInterval);
+                StartWait(SignInRules.CodeInterval);
                 break;
-            case AccountOutcome.TooMany:
+            case ApiOutcome.TooMany:
                 _codeError = $"{Text["TooManyTries"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
                 StartWait(result.RetryAfter is { } wait && wait < TimeSpan.FromMinutes(2) ? wait : TimeSpan.Zero);
                 break;
@@ -159,17 +157,17 @@ else
         _busy = false;
         switch (result.Outcome)
         {
-            case AccountOutcome.Ok:
+            case ApiOutcome.Ok:
                 Account.SignedIn(result.Value!);
                 Navigation.NavigateTo("");
                 break;
-            case AccountOutcome.Invalid when result.Failure is { Reason: SignInFailureReason.WrongCode, TriesLeft: var left }:
+            case ApiOutcome.Invalid when result.Failure is { Reason: SignInFailureReason.WrongCode, TriesLeft: var left }:
                 _codeError = left == 1 ? Text["CodeWrongOnce"] : Text["CodeWrong", left];
                 break;
-            case AccountOutcome.Invalid:
+            case ApiOutcome.Invalid:
                 _codeError = Text["CodeNewNeeded"];
                 break;
-            case AccountOutcome.TooMany:
+            case ApiOutcome.TooMany:
                 _codeError = $"{Text["TooManyTries"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
                 break;
             default:

@@ -1,27 +1,23 @@
 using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using System.Security.Claims;
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
+using RSipe.App.Hosting;
 using RSipe.App.Security;
-using RSipe.DAL;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
-using RSipe.Lib.Mail;
 
 namespace RSipe.App.Login;
 
 /// <summary>
 /// The login API: asking for a code and signing in with it (open to anyone), the signed-in member's
-/// account, and the admin's People page. Mapped only while <c>Login:Enabled</c> is on; otherwise
-/// every path here answers 404.
+/// account, and the admin's People page. Mapped only while <c>Login:Enabled</c> is on. The endpoints
+/// read the body, call <see cref="SignInOrchestrator"/> or <see cref="AccountOrchestrator"/>, and
+/// turn the outcome into a status code and the session cookie.
 /// </summary>
 public static class LoginEndpoints
 {
-    public const int CodeRequestsPerHour = 10;
-    public const int SignInTriesPerHour = 30;
-
     private const string LogCategory = "RSipe.App.Login";
-    private static readonly TimeSpan Hour = TimeSpan.FromHours(1);
 
     public static IEndpointRouteBuilder MapLoginEndpoints(this WebApplication app)
     {
@@ -53,48 +49,31 @@ public static class LoginEndpoints
 
     // The same answer for every address: 202 without a body. Over a limit: 429 with Retry-After.
     private static async Task<IResult> RequestCodeAsync(
-        HttpContext context, SignInOrchestrator signIn, MailBudget budget, RequestLimits limits,
-        BackgroundWork background, RSipeDbContext database, ILoggerFactory loggers, CancellationToken cancellationToken)
+        HttpContext context, SignInOrchestrator signIn, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var logger = loggers.CreateLogger(LogCategory);
-        var request = await ReadBodyAsync(context.Request, RSipeJsonContext.Default.CodeRequest, cancellationToken);
-        if (request is null || !EmailAddress.IsValid(request.Email?.Trim()))
-            return Invalid(logger, "code request");
+        var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.CodeRequest, cancellationToken);
+        if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !Enum.IsDefined(request.Language))
+            return Invalid(loggers, "code request");
 
-        if (limits.TryCount($"code:{ClientAddress(context)}", CodeRequestsPerHour, Hour) is { } clientWait)
-            return TooMany(context, logger, clientWait, "the client address asked for 10 codes in the last hour");
-        // Before the address is looked at, so this answer does not depend on who the address is.
-        if (await budget.WaitAsync(database, cancellationToken) is { } budgetWait)
-            return TooMany(context, logger, budgetWait, $"the day's {MailBudget.PerDay} mails are used up");
-
-        var email = EmailAddress.Normalize(request.Email!);
-        var code = await signIn.AddCodeAsync(email, cancellationToken);
-        if (code.RetryAfter is { } addressWait)
-            return TooMany(context, logger, addressWait, "the address asked for a code less than a minute ago, or 5 times today");
-
-        var language = request.Language;
-        background.Enqueue((services, stoppingToken) => services.GetRequiredService<SignInOrchestrator>().MailCodeAsync(
-            code.CodeId, email, code.Code, language,
-            services.GetRequiredService<MailBudget>(), services.GetRequiredService<IMailSender>(), stoppingToken));
-        logger.LogInformation("Sign-in code {CodeId} asked", code.CodeId);
-        return TypedResults.Accepted((string?)null);
+        var outcome = await signIn.RequestCodeAsync(EmailAddress.Normalize(request.Email!), request.Language, ClientKey(context), cancellationToken);
+        return outcome.RetryAfter is { } wait ? TooMany(context, wait) : TypedResults.Accepted((string?)null);
     }
 
     private static async Task<IResult> VerifyAsync(
-        HttpContext context, SignInOrchestrator signIn, RequestLimits limits, ILoggerFactory loggers, CancellationToken cancellationToken)
+        HttpContext context, SignInOrchestrator signIn, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var logger = loggers.CreateLogger(LogCategory);
-        var request = await ReadBodyAsync(context.Request, RSipeJsonContext.Default.VerifyRequest, cancellationToken);
-        if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !IsCode(request.Code))
-            return Invalid(logger, "sign-in");
+        var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.VerifyRequest, cancellationToken);
+        if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !IsCode(request.Code) || !Enum.IsDefined(request.Language))
+            return Invalid(loggers, "sign-in");
 
-        if (limits.TryCount($"verify:{ClientAddress(context)}", SignInTriesPerHour, Hour) is { } wait)
-            return TooMany(context, logger, wait, "the client address tried 30 sign-ins in the last hour");
+        var outcome = await signIn.VerifyAsync(EmailAddress.Normalize(request.Email!), request.Code, request.Language, ClientKey(context), cancellationToken);
+        if (outcome.RetryAfter is { } wait)
+            return TooMany(context, wait);
+        if (outcome.Me is not { } me)
+            return TypedResults.Json(outcome.Failure!, RSipeJsonContext.Default.SignInFailure, statusCode: StatusCodes.Status400BadRequest);
 
-        var outcome = await signIn.VerifyAsync(EmailAddress.Normalize(request.Email!), request.Code, request.Language, context.Response, cancellationToken);
-        return outcome.Me is { } me
-            ? TypedResults.Json(me, RSipeJsonContext.Default.Me)
-            : TypedResults.Json(outcome.Failure!, RSipeJsonContext.Default.SignInFailure, statusCode: StatusCodes.Status400BadRequest);
+        Sessions.SetCookie(context.Response, outcome.Token!);
+        return TypedResults.Json(me, RSipeJsonContext.Default.Me);
     }
 
     private static async Task<IResult> SignOutAsync(HttpContext context, Sessions sessions, ILoggerFactory loggers, CancellationToken cancellationToken)
@@ -136,21 +115,16 @@ public static class LoginEndpoints
     private static async Task<IResult> InviteAsync(
         HttpContext context, AccountOrchestrator accounts, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var logger = loggers.CreateLogger(LogCategory);
-        var request = await ReadBodyAsync(context.Request, RSipeJsonContext.Default.InviteRequest, cancellationToken);
+        var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.InviteRequest, cancellationToken);
         if (request is null || !SignInRules.IsValidName(request.Name?.Trim()) || !EmailAddress.IsValid(request.Email?.Trim()) || !Enum.IsDefined(request.Language))
-            return Invalid(logger, "invite");
+            return Invalid(loggers, "invite");
 
         var result = await accounts.InviteAsync(Members.Id(context.User), request, SiteUrl(context.Request), cancellationToken);
-        return Respond(context, logger, result, StatusCodes.Status201Created);
+        return Respond(context, result, StatusCodes.Status201Created);
     }
 
-    private static async Task<IResult> SendAgainAsync(
-        int id, HttpContext context, AccountOrchestrator accounts, ILoggerFactory loggers, CancellationToken cancellationToken)
-    {
-        var result = await accounts.SendAgainAsync(id, Members.Id(context.User), SiteUrl(context.Request), cancellationToken);
-        return Respond(context, loggers.CreateLogger(LogCategory), result, StatusCodes.Status200OK);
-    }
+    private static async Task<IResult> SendAgainAsync(int id, HttpContext context, AccountOrchestrator accounts, CancellationToken cancellationToken) =>
+        Respond(context, await accounts.SendAgainAsync(id, Members.Id(context.User), SiteUrl(context.Request), cancellationToken), StatusCodes.Status200OK);
 
     private static async Task<IResult> WithdrawAsync(int id, HttpContext context, AccountOrchestrator accounts, CancellationToken cancellationToken) =>
         await accounts.WithdrawAsync(id, Members.Id(context.User), cancellationToken) ? TypedResults.NoContent() : TypedResults.NotFound();
@@ -168,53 +142,50 @@ public static class LoginEndpoints
         return TypedResults.NoContent();
     }
 
-    private static IResult Respond(HttpContext context, ILogger logger, InviteResult result, int okStatus) => result.Outcome switch
+    private static IResult Respond(HttpContext context, InviteResult result, int okStatus) => result.Outcome switch
     {
         InviteOutcome.Sent => TypedResults.Json(result.Invite!, RSipeJsonContext.Default.InviteSummary, statusCode: okStatus),
         InviteOutcome.AlreadyMember => TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "This address is a member already."),
         InviteOutcome.AlreadyInvited => TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "This address has an open invite: send it again instead."),
         InviteOutcome.NotFound => TypedResults.NotFound(),
-        InviteOutcome.MailsUsedUp => TooMany(context, logger, result.RetryAfter!.Value, $"the day's {MailBudget.PerDay} mails are used up"),
+        InviteOutcome.MailsUsedUp => TooMany(context, result.RetryAfter!.Value),
         _ => TypedResults.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "The mail could not be sent. The invite is saved: send it again later."),
     };
 
-    private static IResult TooMany(HttpContext context, ILogger logger, TimeSpan wait, string reason)
+    private static IResult TooMany(HttpContext context, TimeSpan wait)
     {
-        var seconds = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds));
-        context.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
-        var route = (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText;
-        logger.LogWarning("{Route} refused for {Seconds} s: {Reason}", route, seconds, reason);
+        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
         return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
     }
 
-    private static IResult Invalid(ILogger logger, string what)
+    private static IResult Invalid(ILoggerFactory loggers, string what)
     {
-        logger.LogInformation("Body rejected: not a valid {What} in JSON", what);
+        loggers.CreateLogger(LogCategory).LogInformation("Body rejected: not a valid {What} in JSON", what);
         return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: $"The body is not a valid {what} in JSON.");
     }
 
     private static bool IsCode(string? code) => code is { Length: SignInRules.CodeLength } && code.All(char.IsAsciiDigit);
 
-    // After UseForwardedHeaders: the address Apache passes on. Behind Cloudflare that is
-    // Cloudflare's address until Apache takes the visitor's from CF-Connecting-IP.
-    private static string ClientAddress(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    /// <summary>
+    /// The key the per-client limits count by: the address Apache passes on (behind Cloudflare,
+    /// Cloudflare's own until Apache takes the visitor's from CF-Connecting-IP). An IPv6 address
+    /// counts by its /64 network, because one connection usually gets a whole /64.
+    /// </summary>
+    internal static string ClientKey(HttpContext context)
+    {
+        var address = context.Connection.RemoteIpAddress;
+        if (address is null)
+            return "unknown";
+        if (address.IsIPv4MappedToIPv6)
+            address = address.MapToIPv4();
+        if (address.AddressFamily != AddressFamily.InterNetworkV6)
+            return address.ToString();
+
+        var network = address.GetAddressBytes();
+        Array.Clear(network, 8, 8);
+        return $"{new IPAddress(network)}/64";
+    }
 
     // Apache keeps the Host and sends X-Forwarded-Proto, so on the server this is https://rsipe.com.
     private static string SiteUrl(HttpRequest request) => $"{request.Scheme}://{request.Host}";
-
-    // Returns null for a body that is not JSON of the type.
-    private static async Task<T?> ReadBodyAsync<T>(HttpRequest request, JsonTypeInfo<T> type, CancellationToken cancellationToken) where T : class
-    {
-        if (!request.HasJsonContentType())
-            return null;
-
-        try
-        {
-            return await JsonSerializer.DeserializeAsync(request.Body, type, cancellationToken);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
 }

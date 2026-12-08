@@ -26,9 +26,22 @@ public sealed class SmtpMailSender(IOptions<SmtpMailOptions> options) : IMailSen
         message.Body = new TextPart("plain") { Text = mail.Body };
 
         using var client = new SmtpClient { Timeout = (int)Timeout.TotalMilliseconds };
-        await client.ConnectAsync(settings.Host, settings.Port, SecureSocketOptions.SslOnConnect, cancellationToken);
-        await client.AuthenticateAsync(settings.User, settings.Password, cancellationToken);
-        await client.SendAsync(new SmtpSendRequest(message), cancellationToken);
-        await client.DisconnectAsync(quit: true, cancellationToken);
+        try
+        {
+            await client.ConnectAsync(settings.Host, settings.Port, SecureSocketOptions.SslOnConnect, cancellationToken);
+            await client.AuthenticateAsync(settings.User, settings.Password, cancellationToken);
+            await client.SendAsync(new SmtpSendRequest(message), cancellationToken);
+            await client.DisconnectAsync(quit: true, cancellationToken);
+        }
+        // The server's reply often names the address, so only the codes go on, without the
+        // original exception.
+        catch (SmtpCommandException exception)
+        {
+            throw new MailSendException($"The mail server refused the mail: {exception.ErrorCode}, SMTP status {(int)exception.StatusCode}.");
+        }
+        catch (SmtpProtocolException)
+        {
+            throw new MailSendException("The mail server broke off the SMTP conversation.");
+        }
     }
 }

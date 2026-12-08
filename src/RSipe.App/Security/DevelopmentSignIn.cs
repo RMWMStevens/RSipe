@@ -36,7 +36,7 @@ public static class DevelopmentSignIn
         app.MapGet(SignInPath, (HttpContext context, string? name) =>
         {
             var displayName = string.IsNullOrWhiteSpace(name) ? DefaultName : name.Trim();
-            if (!IsValidName(displayName))
+            if (!SignInRules.IsValidName(displayName))
                 return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The name must be 1 to 80 characters, on one line.");
 
             context.Response.Cookies.Append(CookieName, displayName, CookieOptions());
@@ -51,8 +51,6 @@ public static class DevelopmentSignIn
 
         return app;
     }
-
-    internal static bool IsValidName(string name) => SignInRules.IsValidName(name);
 
     // Only API calls carry it. Strict, so another site can't make the browser send it.
     private static CookieOptions CookieOptions() => new()

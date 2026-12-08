@@ -19,7 +19,11 @@ public sealed class SignInCode
 
     public DateTime ExpiresAt { get; set; }
 
-    public int FailedTries { get; set; }
+    /// <summary>
+    /// Sign-in calls that compared a code against this one, the right one included. Each call counts
+    /// its try before the compare, so calls at the same time can't try more than the limit.
+    /// </summary>
+    public int Tries { get; set; }
 
     /// <summary>When the code signed someone in; it works only once.</summary>
     public DateTime? UsedAt { get; set; }

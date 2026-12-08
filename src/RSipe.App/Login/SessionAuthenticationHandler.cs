@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using RSipe.App.Hosting;
 using RSipe.DAL;
 
 namespace RSipe.App.Login;
@@ -28,6 +29,11 @@ public sealed class SessionAuthenticationHandler(
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
+        // The cookie has Path=/ (the __Host- prefix demands it), so the browser sends it with every
+        // file too. Only the API needs a member, so only an API call looks the session up.
+        if (!ApiPaths.IsApi(Request.Path))
+            return AuthenticateResult.NoResult();
+
         var (token, fromCookie) = ReadToken();
         if (token is null)
             return AuthenticateResult.NoResult();

@@ -153,13 +153,13 @@ else
         _loadFailed = false;
         switch (result.Outcome)
         {
-            case AccountOutcome.Ok:
+            case ApiOutcome.Ok:
                 _people = result.Value;
                 break;
-            case AccountOutcome.NotAdmin:
+            case ApiOutcome.Forbidden:
                 _notAdmin = true;
                 break;
-            case AccountOutcome.SignedOut:
+            case ApiOutcome.SignedOut:
                 Account.SignedOut();
                 break;
             default:
@@ -195,7 +195,7 @@ else
             _error = ErrorFor(result.Outcome, result.RetryAfter);
         }
 
-        if (result.Outcome is AccountOutcome.Ok or AccountOutcome.MailFailed)
+        if (result.Outcome is ApiOutcome.Ok or ApiOutcome.Unavailable)
             await LoadAsync();
     }
 
@@ -219,7 +219,7 @@ else
         _busy = true;
         var result = await Accounts.WithdrawAsync(invite.Id);
         _busy = false;
-        if (result.Outcome is not (AccountOutcome.Ok or AccountOutcome.NotFound))
+        if (result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound))
             _error = ErrorFor(result.Outcome, null);
         await LoadAsync();
     }
@@ -232,17 +232,17 @@ else
         var result = await Accounts.RemoveAsync(member.Id);
         _busy = false;
         _removing = null;
-        if (result.Outcome is not (AccountOutcome.Ok or AccountOutcome.NotFound))
+        if (result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound))
             _error = ErrorFor(result.Outcome, null);
         await LoadAsync();
     }
 
-    private string ErrorFor(AccountOutcome outcome, TimeSpan? retryAfter) => outcome switch
+    private string ErrorFor(ApiOutcome outcome, TimeSpan? retryAfter) => outcome switch
     {
-        AccountOutcome.Conflict => Text["InviteConflict"],
-        AccountOutcome.TooMany => $"{Text["MailLimit"]} {AccountText.TryAgain(Text, retryAfter)}",
-        AccountOutcome.MailFailed => Text["MailFailed"],
-        AccountOutcome.Invalid => Text["EmailInvalid"],
+        ApiOutcome.Conflict => Text["InviteConflict"],
+        ApiOutcome.TooMany => $"{Text["MailLimit"]} {AccountText.TryAgain(Text, retryAfter)}",
+        ApiOutcome.Unavailable => Text["MailFailed"],
+        ApiOutcome.Invalid => Text["EmailInvalid"],
         _ => Text["AccountFailed"],
     };
 

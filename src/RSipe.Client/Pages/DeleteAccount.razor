@@ -55,12 +55,12 @@ else
         _busy = false;
         switch (result.Outcome)
         {
-            case AccountOutcome.Ok:
+            case ApiOutcome.Ok:
                 RecipeList.MarkSignedOut();
                 Account.SignedOut();
                 Navigation.NavigateTo("");
                 break;
-            case AccountOutcome.SignedOut:
+            case ApiOutcome.SignedOut:
                 // The session ended before the delete: the page now asks to sign in again.
                 Account.SignedOut();
                 break;

@@ -4,12 +4,13 @@ using RSipe.Lib.Accounts;
 
 namespace RSipe.App.Tests;
 
-// R15: the login logs its events with ids, never an address, a code or a token.
+// The login logs its events with ids, never an address, a code or a token.
 public sealed class LoginLogTests : IAsyncLifetime
 {
     private const string Mia = "mia@example.com";
     private const string Ans = "ans@example.com";
     private const string Stranger = "stranger@example.com";
+    private const string Sam = "sam@example.com";
 
     private readonly AppFactory _app = new() { LoginEnabled = true };
 
@@ -51,16 +52,21 @@ public sealed class LoginLogTests : IAsyncLifetime
         _app.Clock.Advance(TimeSpan.FromMinutes(2));
         var miaThird = _app.ClientWithSession(await _app.SignInAsync(Mia, mailNumber: 3));
         await miaThird.DeleteAsync(AccountPaths.Me, Token);
+        for (var i = 0; i < SignInRules.MaxTries; i++)
+            await client.VerifyAsync(Stranger, $"97000{i}");
+        _app.Mail.Fail = true;
+        await admin.PostAsync(AccountPaths.Invites, JsonContent.Create(new InviteRequest("Sam", Sam, MailLanguage.En), RSipeJsonContext.Default.InviteRequest), Token);
 
         var lines = _app.Logs.Lines;
         string[] events =
         [
             "Sign-in code", "asked", "mailed to user", "no member, open invite or admin", "wrong code", "signed in with code",
             "signed out", "signed out on all devices", "deleted their account", "left:", "Invite", "mailed by user", "joined as admin",
+            "locked after", "the mail failed",
         ];
         foreach (var text in events)
             Assert.Contains(lines, line => line.Contains(text, StringComparison.Ordinal));
-        foreach (var secret in secrets.Concat([Mia, Ans, Stranger, AppFactory.AdminEmail, "mia@", "stranger@"]))
+        foreach (var secret in secrets.Concat([Mia, Ans, Stranger, Sam, AppFactory.AdminEmail, "mia@", "stranger@"]))
             Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
     }
 }

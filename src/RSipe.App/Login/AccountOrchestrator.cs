@@ -65,7 +65,7 @@ public sealed class AccountOrchestrator(
             .Select(user => new PersonSummary(user.Id, user.DisplayName, user.Email, user.Role, user.LastActiveAt))
             .ToArrayAsync(cancellationToken);
         var invites = await database.Invites
-            .Where(invite => invite.UserId == null && invite.WithdrawnAt == null)
+            .Where(invite => invite.UserId == null)
             .OrderBy(invite => invite.CreatedAt)
             .ToArrayAsync(cancellationToken);
         return new PeopleList(
@@ -79,10 +79,13 @@ public sealed class AccountOrchestrator(
         var email = EmailAddress.Normalize(request.Email);
         if (await database.Users.AnyAsync(user => user.Email == email && user.LeftAt == null, cancellationToken))
             return InviteResult.Of(InviteOutcome.AlreadyMember);
-        if (await database.Invites.AnyAsync(invite => invite.Email == email && invite.UserId == null && invite.WithdrawnAt == null, cancellationToken))
+        if (await database.Invites.AnyAsync(invite => invite.Email == email && invite.UserId == null, cancellationToken))
             return InviteResult.Of(InviteOutcome.AlreadyInvited);
         if (await budget.WaitAsync(database, cancellationToken) is { } wait)
+        {
+            logger.LogWarning("Invite by user {UserId} refused: the day's {MailsPerDay} mails are used up", adminId, MailBudget.PerDay);
             return InviteResult.Wait(wait);
+        }
 
         var invite = new Invite
         {
@@ -101,17 +104,19 @@ public sealed class AccountOrchestrator(
     /// <summary>Mails an open invite again.</summary>
     public async Task<InviteResult> SendAgainAsync(int inviteId, int adminId, string siteUrl, CancellationToken cancellationToken)
     {
-        var invite = await database.Invites.FirstOrDefaultAsync(row => row.Id == inviteId && row.UserId == null && row.WithdrawnAt == null, cancellationToken);
+        var invite = await database.Invites.FirstOrDefaultAsync(row => row.Id == inviteId && row.UserId == null, cancellationToken);
         return invite is null ? InviteResult.Of(InviteOutcome.NotFound) : await MailInviteAsync(invite, adminId, siteUrl, cancellationToken);
     }
 
-    /// <summary>Withdraws an open invite, so its address gets no code from it.</summary>
+    /// <summary>
+    /// Withdraws an open invite by deleting it, so its address gets no code from it and the name and
+    /// address of someone who never joined are gone.
+    /// </summary>
     public async Task<bool> WithdrawAsync(int inviteId, int adminId, CancellationToken cancellationToken)
     {
-        var now = clock.GetUtcNow().UtcDateTime;
         var withdrawn = await database.Invites
-            .Where(row => row.Id == inviteId && row.UserId == null && row.WithdrawnAt == null)
-            .ExecuteUpdateAsync(set => set.SetProperty(row => row.WithdrawnAt, now), cancellationToken);
+            .Where(row => row.Id == inviteId && row.UserId == null)
+            .ExecuteDeleteAsync(cancellationToken);
         if (withdrawn > 0)
             logger.LogInformation("Invite {InviteId} withdrawn by user {UserId}", inviteId, adminId);
         return withdrawn > 0;
@@ -149,25 +154,4 @@ public sealed class AccountOrchestrator(
     private static DateTime Utc(DateTime time) => DateTime.SpecifyKind(time, DateTimeKind.Utc);
 
     private static DateTime? Utc(DateTime? time) => time is { } value ? Utc(value) : null;
-}
-
-public enum InviteOutcome
-{
-    Sent,
-    AlreadyMember,
-    AlreadyInvited,
-    NotFound,
-
-    /// <summary>The day's mails are used up; <see cref="InviteResult.RetryAfter"/> says for how long.</summary>
-    MailsUsedUp,
-
-    /// <summary>The mail server refused the mail or could not be reached. The invite stays.</summary>
-    MailFailed,
-}
-
-public sealed record InviteResult(InviteOutcome Outcome, InviteSummary? Invite, TimeSpan? RetryAfter)
-{
-    public static InviteResult Of(InviteOutcome outcome) => new(outcome, null, null);
-
-    public static InviteResult Wait(TimeSpan retryAfter) => new(InviteOutcome.MailsUsedUp, null, retryAfter);
 }

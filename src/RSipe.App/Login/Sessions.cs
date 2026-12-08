@@ -27,16 +27,20 @@ public sealed class Sessions(RSipeDbContext database, TimeProvider clock)
     /// <summary>A session's last use is written at most this often.</summary>
     public static readonly TimeSpan WriteInterval = TimeSpan.FromDays(1);
 
-    /// <summary>Starts a session for <paramref name="userId"/>, sets its cookie, and returns its row id.</summary>
-    public async Task<int> StartAsync(int userId, HttpResponse response, CancellationToken cancellationToken)
+    /// <summary>
+    /// Starts a session for <paramref name="userId"/> and returns its row id and token. Also deletes
+    /// the sessions of anyone that ended, so a device that never comes back leaves no row behind.
+    /// </summary>
+    public async Task<NewSession> StartAsync(int userId, CancellationToken cancellationToken)
     {
-        var token = Secrets.NewToken();
         var now = clock.GetUtcNow().UtcDateTime;
+        await database.Sessions.Where(session => session.LastUsedAt <= now - Lifetime).ExecuteDeleteAsync(cancellationToken);
+
+        var token = Secrets.NewToken();
         var session = new Session { UserId = userId, TokenHash = Secrets.Hash(token), CreatedAt = now, LastUsedAt = now };
         database.Sessions.Add(session);
         await database.SaveChangesAsync(cancellationToken);
-        SetCookie(response, token);
-        return session.Id;
+        return new NewSession(session.Id, token);
     }
 
     public Task<int> EndAsync(int sessionId, CancellationToken cancellationToken) =>

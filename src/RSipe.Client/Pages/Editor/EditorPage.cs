@@ -87,7 +87,7 @@ public abstract class EditorPage : ComponentBase
         var result = await Recipes.GetAsync(Id!.Value);
         LoadOutcome = result.Outcome;
         if (result.Value is { IsMine: false })
-            LoadOutcome = ApiOutcome.NotYours;
+            LoadOutcome = ApiOutcome.Forbidden;
         else if (result.Value is { } recipe)
             Editor.Load(recipe);
         StateHasChanged();
@@ -139,7 +139,7 @@ public abstract class EditorPage : ComponentBase
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     break;
-                case ApiOutcome.Stale:
+                case ApiOutcome.Conflict:
                     IsStale = true;
                     break;
                 case ApiOutcome.SignedOut:
@@ -147,7 +147,7 @@ public abstract class EditorPage : ComponentBase
                     if (Account.IsSignedIn)
                         Account.SignedOut();
                     break;
-                case ApiOutcome.NotYours or ApiOutcome.NotFound:
+                case ApiOutcome.Forbidden or ApiOutcome.NotFound:
                     Message = Text["NotYours"];
                     break;
                 default:
