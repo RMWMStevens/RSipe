@@ -1,8 +1,29 @@
+/*
+ * Every palette colour of the app, in one place: the rules below use these variables, not their own values.
+ * The contrast of each pair is in docs/features/theme.md: compute it again when you change a colour.
+ * The theme-color in index.html and the colours in manifest.webmanifest repeat --panel and --bg,
+ * and the page at / uses the same palette in its own css/landing.css.
+ */
 :root {
+    --bg: #161616;
+    --panel: #232323;
+    --border: #333333;
+    --text: #ececec;
+    --muted: #a3a3a3;
+    --accent: #5b9dff;
+    --accent-hover: #8ab8ff;
+    --on-accent: #161616;
+    --focus: #ececec;
+    --warning: #ffe8a3;
+    --warning-bg: #4a3b10;
+    --pan: #3d3d3d;
+    --pan-inside: #292929;
+    --shadow: rgba(0, 0, 0, 0.5);
+
     color-scheme: dark;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: #ede8e1;
-    background: #16181d;
+    color: var(--text);
+    background: var(--bg);
 }
 
 body {
@@ -13,10 +34,10 @@ body {
     padding: 0.75rem 1rem;
     font-size: 1.5rem;
     font-weight: 600;
-    color: #e8895c;
+    color: var(--accent);
     text-align: center;
-    background: #1f2228;
-    border-bottom: 1px solid #2b2f36;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
 }
 
 /* A column in the middle of the window; on a phone it is the full width. */
@@ -36,7 +57,17 @@ h1:focus {
 }
 
 a {
-    color: #e8895c;
+    color: var(--accent);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
 }
 
 .facts {
@@ -55,12 +86,13 @@ a {
 }
 
 .note {
-    color: #9aa5b1;
+    color: var(--muted);
 }
 
 .banner {
     display: block;
     width: 100%;
+    box-sizing: border-box;
     padding: 0.75rem 1rem;
     border: 0;
     font: inherit;
@@ -68,14 +100,20 @@ a {
 }
 
 .banner-update {
-    color: #ffffff;
-    background: #1f6f8b;
+    color: var(--on-accent);
+    background: var(--accent);
     cursor: pointer;
 }
 
+/* Inside the banner: it spans the full width, so a ring outside it would run off the window. */
+.banner-update:focus-visible {
+    outline-color: var(--on-accent);
+    outline-offset: -6px;
+}
+
 .banner-retry {
-    color: #ffe8a3;
-    background: #4a3b10;
+    color: var(--warning);
+    background: var(--warning-bg);
 }
 
 #blazor-error-ui {
@@ -86,9 +124,9 @@ a {
     width: 100%;
     box-sizing: border-box;
     padding: 0.75rem 1rem;
-    color: #ffe8a3;
-    background: #4a3b10;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.5);
+    color: var(--warning);
+    background: var(--warning-bg);
+    box-shadow: 0 -1px 2px var(--shadow);
 }
 
 /* The text colour, not the accent: the accent on this background stays under 4.5:1 contrast. */
@@ -132,6 +170,27 @@ a {
     height: 100%;
     /* Lets the sleeve run past the top right corner, where it fades out. */
     overflow: visible;
+}
+
+/*
+ * The drawing's colours that come from the palette. The sauce, the herbs, the spoon, the hand and
+ * the sleeve keep their own colours in the SVG.
+ */
+.start-pan {
+    fill: var(--pan);
+}
+
+.start-pan-inside {
+    fill: var(--pan-inside);
+}
+
+/* The hole in the handle shows the page behind it. */
+.start-hole {
+    fill: var(--bg);
+}
+
+.start-spiral {
+    stroke: var(--accent);
 }
 
 /* Turns around the centre of the pan, at (100, 125) in the 220 by 220 drawing. */
@@ -200,10 +259,10 @@ html:lang(en) .start-caption span:lang(en) {
     /*
      * The spoon stands still: "Preparing…" fades out and in instead, once every 1.6 s, to show the
      * app is working. Opacity runs apart from the main thread, as transform does. In the text
-     * colour, the caption keeps 5.2:1 contrast at its faintest; in the grey of .note it would not.
+     * colour, the caption keeps 5.4:1 contrast at its faintest; in the grey of .note it would not.
      */
     .start-caption {
-        color: #ede8e1;
+        color: var(--text);
         animation: start-pulse 0.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
     }
 }

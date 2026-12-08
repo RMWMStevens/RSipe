@@ -51,7 +51,7 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
         }
 
         Assert.Contains("<link rel=\"manifest\" href=\"/app/manifest.webmanifest\">", html, StringComparison.Ordinal);
-        Assert.Contains("<link rel=\"apple-touch-icon\" href=\"/app/icons/icon-192.png\">", html, StringComparison.Ordinal);
+        Assert.Contains("<link rel=\"apple-touch-icon\" href=\"/app/icons/rsipe-192.png\">", html, StringComparison.Ordinal);
         foreach (var label in appleLabels)
         {
             Assert.Contains($"<strong>{label}</strong>", html, StringComparison.Ordinal);

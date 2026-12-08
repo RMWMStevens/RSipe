@@ -5,22 +5,22 @@
   "start_url": "/app/",
   "scope": "/app/",
   "display": "standalone",
-  "background_color": "#16181d",
-  "theme_color": "#1f2228",
+  "background_color": "#161616",
+  "theme_color": "#232323",
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/rsipe-192.png",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/rsipe-512.png",
       "type": "image/png",
       "sizes": "512x512"
     },
     {
-      "src": "icons/icon-maskable-512.png",
+      "src": "icons/rsipe-maskable-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"
