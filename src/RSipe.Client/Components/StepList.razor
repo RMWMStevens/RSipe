@@ -17,14 +17,13 @@
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
                 @step.Text
-                @if (step.DurationMinutes is >= 1 and var minutes)
+                @if (step.DurationMinutes is { } minutes)
                 {
-                    @(" ")<StepTimerControl RecipeId="RecipeId" RecipeName="@RecipeName" Step="number" Minutes="minutes" />
-                    @(" ")<span class="note step-duration print-only">· @RecipeText.Minutes(Text, minutes)</span>
-                }
-                else if (step.DurationMinutes is { } none)
-                {
-                    @(" ")<span class="note step-duration">· @RecipeText.Minutes(Text, none)</span>
+                    @if (minutes >= 1)
+                    {
+                        @(" ")<StepTimerControl RecipeId="RecipeId" RecipeName="@RecipeName" Step="number" Minutes="minutes" />
+                    }
+                    @(" ")<span class="note step-duration @(minutes >= 1 ? "print-only" : null)">· @RecipeText.Minutes(Text, minutes)</span>
                 }
             </span>
         </li>

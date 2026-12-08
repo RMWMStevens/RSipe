@@ -8,8 +8,7 @@ namespace RSipe.Client.Services;
 /// </summary>
 /// <remarks>
 /// Through <c>[JSImport]</c>, as <see cref="BrowserStorage"/>. js/app.js is loaded already, so printing
-/// adds no script to the start (docs/fast-start.md, rule 7); nothing here runs before a tap or the
-/// recipe's load.
+/// adds no request to the start; nothing here runs before a tap or the recipe's load.
 /// </remarks>
 internal static partial class BrowserPrint
 {

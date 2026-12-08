@@ -85,7 +85,7 @@ sequenceDiagram
 - `tests/js/app-print.test.mjs` runs `print.start` and `print.setTitle` with a stubbed `window.print`, and the iOS rule (the notice only when `navigator.standalone` and no `beforeprint`).
 - `tests/RSipe.App.Tests/ThemeTests.Print.cs` checks the print palette and that `index.html` links `print.css` for print only.
 - `ResourceFileTests` checks that the four texts are in both languages.
-- The print check (outside this repo, with the feature's notes) prints four synthetic recipes from Edge and from Firefox's own print pipeline on A4 and Letter, reads the PDFs with pdf.js, and checks the page count, that every field and step is there once, that no step or line splits, that no page ends with a heading, and where each line starts.
+- The print check (outside this repo, with the feature's notes) prints six synthetic recipes (A to F) from Edge and from Firefox's own print pipeline on A4 and Letter, reads the PDFs with pdf.js, and checks the page count, that every field and step is there once, that no step or line splits, that no page ends with a heading, and where each line starts.
 
 ## Files
 
