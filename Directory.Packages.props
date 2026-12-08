@@ -10,6 +10,16 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.15" />
   </ItemGroup>
 
+  <!-- Telemetry: traces, logs and metrics over OTLP to OpenObserve (docs/features/logging.md). -->
+  <ItemGroup Label="Telemetry">
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
+    <!-- ASP.NET Core 10's own request spans have no status code, route or error status. -->
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <!-- EF Core has no tracing of its own. Never released as stable; pinned to this beta. -->
+    <PackageVersion Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.21.0-beta.2" />
+  </ItemGroup>
+
   <ItemGroup Label="Client">
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.15" />
@@ -22,6 +32,8 @@
 
   <ItemGroup Label="Tests">
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <!-- Collects the spans, logs and metrics of the real telemetry pipeline in a test. -->
+    <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.21.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
   </ItemGroup>
 

@@ -1,0 +1,246 @@
+using System.Diagnostics;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
+using RSipe.App.Telemetry;
+using RSipe.App.Tests.Support;
+using RSipe.DAL;
+using RSipe.Lib.Health;
+using RSipe.Lib.Versioning;
+
+namespace RSipe.App.Tests;
+
+public sealed class TelemetryTests
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task WithoutEndpoint_RegistersNoExport()
+    {
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+
+        var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Null(factory.Services.GetService<TracerProvider>());
+        Assert.Null(factory.Services.GetService<MeterProvider>());
+        Assert.DoesNotContain(
+            factory.Services.GetServices<ILoggerProvider>(),
+            provider => provider.GetType().Namespace?.StartsWith("OpenTelemetry", StringComparison.Ordinal) == true);
+    }
+
+    [Fact]
+    public void EndpointNotAUrl_StopsWithMessageThatNamesSetting()
+    {
+        using var factory = new AppFactory();
+        using var app = factory.WithWebHostBuilder(builder => builder.UseSetting(TelemetryExtensions.EndpointSetting, "not a url"));
+
+        var exception = Assert.ThrowsAny<Exception>(app.CreateClient);
+
+        Assert.Contains(TelemetryExtensions.EndpointSetting, exception.GetBaseException().Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Request_GivesSpanWithMethodRouteStatusAndDuration()
+    {
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+        var traceId = ActivityTraceId.CreateRandom();
+
+        var response = await app.CreateClient().SendAsync(TracedGet(HealthResponse.Path, traceId), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var span = await capture.WaitForSpanAsync(span => IsServerSpan(span, traceId), Token);
+        Assert.Equal("GET", span.GetTagItem("http.request.method"));
+        Assert.Equal(HealthResponse.Path, span.GetTagItem("http.route"));
+        Assert.Equal(200, span.GetTagItem("http.response.status_code"));
+        Assert.Equal(ActivityStatusCode.Unset, span.Status);
+        Assert.True(span.Duration > TimeSpan.Zero);
+    }
+
+    [Fact]
+    public async Task Request_GivesRequestDurationMetricPerRouteAndStatus()
+    {
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+
+        await app.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
+        await app.CreateClient().GetAsync(new Uri("/api/does-not-exist", UriKind.Relative), Token);
+        app.Services.GetRequiredService<MeterProvider>().ForceFlush();
+
+        var duration = capture.Metrics.Snapshot().Last(metric => metric.Name == "http.server.request.duration");
+        var points = duration.MetricPoints.Select(point => TagsOf(point.Tags)).ToList();
+        Assert.Contains(points, tags => Equals(tags.GetValueOrDefault("http.route"), HealthResponse.Path)
+            && Equals(tags.GetValueOrDefault("http.response.status_code"), 200));
+        Assert.Contains(points, tags => Equals(tags.GetValueOrDefault("http.response.status_code"), 404));
+    }
+
+    [Fact]
+    public async Task RuntimeMetrics_AreExported()
+    {
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+
+        _ = app.Services;
+        app.Services.GetRequiredService<MeterProvider>().ForceFlush();
+
+        var names = capture.Metrics.Snapshot().Select(metric => metric.Name).ToHashSet();
+        Assert.Contains("dotnet.process.memory.working_set", names);
+        Assert.Contains("dotnet.process.cpu.time", names);
+        Assert.Contains("dotnet.gc.collections", names);
+        Assert.Contains("dotnet.thread_pool.thread.count", names);
+    }
+
+    // The health call reads the migration history; the second query sends a value as a parameter.
+    [Fact]
+    public async Task DatabaseCommands_GiveSpansWithSqlTextButNoParameterValues()
+    {
+        const string ParameterValue = "parameter-value-7f3a91";
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+
+        await app.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
+            var echoed = await database.Database.SqlQuery<string>($"SELECT {ParameterValue} AS \"Value\"").SingleAsync(Token);
+            Assert.Equal(ParameterValue, echoed);
+        }
+
+        var historySpan = await capture.WaitForSpanAsync(
+            span => QueryTextOf(span)?.Contains("__EFMigrationsHistory", StringComparison.Ordinal) == true, Token);
+        Assert.Equal(ActivityKind.Client, historySpan.Kind);
+        Assert.True(historySpan.Duration > TimeSpan.Zero);
+        var parameterSpan = await capture.WaitForSpanAsync(
+            span => QueryTextOf(span)?.Contains("AS \"Value\"", StringComparison.Ordinal) == true, Token);
+        Assert.Contains("@p0", QueryTextOf(parameterSpan), StringComparison.Ordinal);
+        Assert.DoesNotContain(capture.Spans.Snapshot().SelectMany(TagValuesOf), value => value.Contains(ParameterValue, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task UnhandledException_LogsErrorWithTraceIdAndMarksSpanFailed()
+    {
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        using var app = factory.WithWebHostBuilder(builder =>
+        {
+            capture.Configure(builder);
+            // Synthetic failure: resolving the health endpoint's database throws.
+            builder.ConfigureTestServices(services =>
+                services.AddScoped<RSipeDbContext>(_ => throw new InvalidOperationException("Synthetic test failure")));
+        });
+        var traceId = ActivityTraceId.CreateRandom();
+
+        var response = await app.CreateClient().SendAsync(TracedGet(HealthResponse.Path, traceId), Token);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var span = await capture.WaitForSpanAsync(span => IsServerSpan(span, traceId), Token);
+        // The exception handler answers 500, so the span names the status; the log names the exception.
+        Assert.Equal(ActivityStatusCode.Error, span.Status);
+        Assert.Equal("500", span.GetTagItem("error.type"));
+        var log = await capture.WaitForLogAsync(log => log.Exception is InvalidOperationException, Token);
+        Assert.Equal(LogLevel.Error, log.LogLevel);
+        Assert.Equal(span.TraceId, log.TraceId);
+        Assert.NotNull(log.Exception?.StackTrace);
+    }
+
+    [Fact]
+    public async Task Startup_LogsVersionThatHealthReturns()
+    {
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+
+        _ = app.Services;
+
+        var log = await capture.WaitForLogAsync(log => log.CategoryName == typeof(StartLog).FullName, Token);
+        Assert.Equal(LogLevel.Information, log.LogLevel);
+        Assert.Equal(AppVersion.Of(typeof(Health.HealthEndpoints).Assembly), AttributeOf(log, "Version"));
+    }
+
+    [Fact]
+    public async Task Request_SendsNoQueryValuesCookiesAuthorizationOrClientAddress()
+    {
+        const string QueryValue = "query-value-5b2e";
+        const string CookieValue = "cookie-value-8c41";
+        const string AuthorizationValue = "authorization-value-0d97";
+        const string ClientAddress = "203.0.113.77";
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+        var traceId = ActivityTraceId.CreateRandom();
+
+        var context = await app.Server.SendAsync(context =>
+        {
+            context.Request.Headers.TraceParent = TraceParent(traceId);
+            context.Request.Method = HttpMethods.Get;
+            context.Request.Path = HealthResponse.Path;
+            context.Request.QueryString = new QueryString($"?token={QueryValue}");
+            context.Request.Headers.Cookie = $"session={CookieValue}";
+            context.Request.Headers.Authorization = $"Bearer {AuthorizationValue}";
+            context.Request.Headers.UserAgent = "RSipeTest/1.0";
+            context.Connection.RemoteIpAddress = IPAddress.Parse(ClientAddress);
+        }, Token);
+
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+        var span = await capture.WaitForSpanAsync(span => IsServerSpan(span, traceId), Token);
+        Assert.Equal(HealthResponse.Path, span.GetTagItem("url.path"));
+        Assert.Equal("?token=Redacted", span.GetTagItem("url.query"));
+        Assert.Equal("RSipeTest/1.0", span.GetTagItem("user_agent.original"));
+        var exported = capture.Spans.Snapshot().SelectMany(TagValuesOf)
+            .Concat(capture.Logs.Snapshot().SelectMany(log => log.Attributes ?? []).Select(attribute => $"{attribute.Value}"))
+            .Concat(capture.Logs.Snapshot().Select(log => log.FormattedMessage ?? string.Empty))
+            .ToList();
+        foreach (var secret in new[] { QueryValue, CookieValue, AuthorizationValue, ClientAddress })
+        {
+            Assert.DoesNotContain(exported, value => value.Contains(secret, StringComparison.Ordinal));
+        }
+    }
+
+    // The request carries its own trace id, so the test finds its span among those of other tests.
+    private static HttpRequestMessage TracedGet(string path, ActivityTraceId traceId)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        request.Headers.Add("traceparent", TraceParent(traceId));
+        return request;
+    }
+
+    private static string TraceParent(ActivityTraceId traceId) => $"00-{traceId}-{ActivitySpanId.CreateRandom()}-01";
+
+    private static bool IsServerSpan(Activity span, ActivityTraceId traceId) =>
+        span.Kind == ActivityKind.Server && span.TraceId == traceId;
+
+    private static string? QueryTextOf(Activity span) =>
+        (span.GetTagItem("db.query.text") ?? span.GetTagItem("db.statement")) as string;
+
+    private static IEnumerable<string> TagValuesOf(Activity span) =>
+        span.TagObjects.Select(tag => $"{tag.Value}").Append(span.DisplayName);
+
+    private static Dictionary<string, object?> TagsOf(ReadOnlyTagCollection tags)
+    {
+        var result = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var tag in tags)
+        {
+            result[tag.Key] = tag.Value;
+        }
+
+        return result;
+    }
+
+    private static object? AttributeOf(OpenTelemetry.Logs.LogRecord log, string name) =>
+        log.Attributes?.FirstOrDefault(attribute => attribute.Key == name).Value;
+}
