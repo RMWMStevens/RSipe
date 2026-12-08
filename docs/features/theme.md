@@ -98,6 +98,10 @@ block-beta
 - **The placeholder icons** in `icons/` are "RS" in `#161616` on `#5b9dff`, which reads on both palettes: `rsipe-192.png`, `rsipe-512.png` and `rsipe-maskable-512.png`. The manifest, the app's `index.html` and both pages of `/` link them. Chrome on Android doesn't download an icon again while its URL stays the same, so a new icon needs new file names; an installed app then offers it under **⋮ → Review app update** ([Chrome](https://developer.chrome.com/blog/improvements-to-web-app-updates)).
 - **The page at `/`** is dark only. It uses the dark palette, with fixed values in its own stylesheet, `src/RSipe.App/wwwroot/css/landing.css`. Change both together. See [Landing page](landing-page.md#colours-and-accessibility).
 
+## Printing
+
+On paper the theme does not apply. `css/print.css`, loaded with `media="print"`, sets every variable above to ink on white (text `#161616`, muted `#5c5c5c`, rules `#8a8a8a`), in the dark, the light and the device theme alike. It sits in its own file, so `ThemeTests` still reads only `app.css`; `ThemeTests.Print.cs` checks that it sets the same variables as the dark palette, and the contrast of its text on white. See [Printing](printing.md).
+
 ## How the CSS is built
 
 - **CSS rules** use `var(--…)`, never a colour of their own, so both palettes reach every rule. A new rule does the same, and a new variable gets a value in both blocks.
@@ -108,7 +112,7 @@ When you change a colour, run `ThemeTests`, and put the new contrast in the tabl
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/css/app.css`
+- `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/css/print.css`
 - `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/Layout/ThemeMenu.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
@@ -116,4 +120,4 @@ When you change a colour, run `ThemeTests`, and put the new contrast in the tabl
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`
 - `src/RSipe.Client/wwwroot/icons/`
-- `tests/RSipe.App.Tests/ThemeTests.cs`, `tests/js/app-theme.test.mjs`
+- `tests/RSipe.App.Tests/ThemeTests.cs`, `tests/RSipe.App.Tests/ThemeTests.Print.cs`, `tests/js/app-theme.test.mjs`
