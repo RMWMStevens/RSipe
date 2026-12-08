@@ -1,6 +1,6 @@
 // Browser features .NET can't reach by itself: the service worker, localStorage, when the app comes
-// back to the foreground, the language picked from the browser, and error reports. Loaded in the
-// head, before Blazor, so the worker registers while .NET starts.
+// back to the foreground, and the language picked from the browser. Loaded in the head, before
+// Blazor, so the worker registers while .NET starts.
 (() => {
     'use strict';
 
@@ -8,6 +8,15 @@
     let waitingWorker = null;
     let updateListener = null;
     let updateRequested = false;
+
+    // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
+    document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+
+    // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
+    // instead of as an unhandled rejection.
+    function callDotNet(listener, method) {
+        listener.invokeMethodAsync(method).catch(error => console.error(`RSipe: ${method} failed.`, error));
+    }
 
     // Error reports (docs/features/logging.md): each uncaught error, unhandled rejected promise and
     // unhandled .NET error goes to the API once per start, at most 10 per start. The API logs it, so
@@ -56,15 +65,6 @@
         reportThrown('error', event.error ?? event.message, `${event.filename}:${event.lineno}:${event.colno}`));
     // Also a start where .NET fails to load: Blazor 10 leaves "Failed to start platform" unhandled.
     window.addEventListener('unhandledrejection', event => reportThrown('rejection', event.reason));
-
-    // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
-    document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
-
-    // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
-    // instead of as an unhandled rejection.
-    function callDotNet(listener, method) {
-        listener.invokeMethodAsync(method).catch(error => console.error(`RSipe: ${method} failed.`, error));
-    }
 
     function announceUpdate(worker) {
         waitingWorker = worker;
