@@ -15,6 +15,8 @@ The build job has no access to any secret.
 
 Among its first checks, before .NET is set up, the build job runs the Node tests of the client's scripts in `tests/js/`. It uses the runner's own Node and Node's own test runner, so it installs nothing for them.
 
+Right after the tests of the deploy script, it runs the [tests of the backup scripts](backups.md#tests), with the runner's own `sqlite3`.
+
 ## On the server
 
 The deploy key can run one command: `deploy/rsipe-com-deploy.sh`, with a release id and the tarball on stdin.
@@ -78,6 +80,7 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 - The app runs as the systemd service `rsipe-com` on Ubuntu's ASP.NET Core 10 runtime, at `http://127.0.0.1:5082`. Its sandbox can write only to `~/app/data`.
 - Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare. When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
 - The DNS, Cloudflare and three redirects are set up outside this repo: rsepi.com (R9) and www.rsipe.com to rsipe.com, and app.rsipe.com to rsipe.com/app/. Each is a 301 that keeps the path and query.
+- Every night the home server fetches a checked copy of `rsipe.db` with its own key, which can only run `deploy/rsipe-com-backup-send.sh`; see [Backups](backups.md). The deploy doesn't touch it.
 
 ## Files
 

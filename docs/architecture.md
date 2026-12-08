@@ -95,6 +95,8 @@ The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits
 
 `RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). A migration only adds, because a rollback runs the release before it on the new schema.
 
+Every night the home server fetches a checked copy of `rsipe.db` and keeps 30 days of copies; see [Backups](features/backups.md).
+
 ## Build settings
 
 `Directory.Build.props` applies to every project: .NET 10, nullable reference types, warnings as errors, the latest analyzers with all security rules, code style checked in the build, lock files for every dependency (locked restore in CI), and NuGet audit at level low.
