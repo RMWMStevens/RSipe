@@ -12,6 +12,7 @@ public sealed class IngredientMatchTests
         new(4, "crème fraîche", null, null, null),
         new(5, null, null, "tomato", null),
         new(6, "tomaat", "tomaten", "tomato", "tomatoes"),
+        new(7, "soepkip", null, null, null),
     ];
 
     private static string Label(IngredientName ingredient) => ingredient.NameNl ?? ingredient.NameEn ?? "";
@@ -22,9 +23,10 @@ public sealed class IngredientMatchTests
     [Fact]
     public void Find_StartsWithComesBeforeContains()
     {
-        // "dij" is inside kippendij only; "kip" starts both kip names, the shorter label first.
+        // "dij" is inside kippendij only; "kip" starts both kip names, the shorter label first,
+        // and is inside soepkip, which comes last.
         Assert.Equal([2], Ids("dij"));
-        Assert.Equal([1, 2], Ids("kip"));
+        Assert.Equal([1, 2, 7], Ids("kip"));
         Assert.Equal([3], Ids("pign"));
     }
 

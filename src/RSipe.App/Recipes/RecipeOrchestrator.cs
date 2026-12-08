@@ -43,43 +43,27 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             }
         }
 
-        var newestFirst = found
+        var list = await found
             .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
-            .ThenByDescending(r => r.Id);
-
-        // No search text: the plain list, with only the columns the cards show.
-        if (words.Count == 0)
-        {
-            return await newestFirst
-                .Select(r => new RecipeSummary(
-                    r.Id,
-                    r.Name,
-                    r.Types,
-                    r.ReadyInMinutes,
-                    r.Author.DisplayName == "" ? null : r.Author.DisplayName,
-                    r.PublishedAt == null,
-                    r.AuthorId == me))
-                .ToArrayAsync(cancellationToken);
-        }
-
-        var rows = await newestFirst
-            .Select(r => new Row(
-                r.NameNormalized,
-                new RecipeSummary(
-                    r.Id,
-                    r.Name,
-                    r.Types,
-                    r.ReadyInMinutes,
-                    r.Author.DisplayName == "" ? null : r.Author.DisplayName,
-                    r.PublishedAt == null,
-                    r.AuthorId == me)))
+            .ThenByDescending(r => r.Id)
+            .Select(r => new RecipeSummary(
+                r.Id,
+                r.Name,
+                r.Types,
+                r.ReadyInMinutes,
+                r.Author.DisplayName == "" ? null : r.Author.DisplayName,
+                r.PublishedAt == null,
+                r.AuthorId == me))
             .ToArrayAsync(cancellationToken);
+        if (words.Count == 0)
+            return list;
 
-        // A stable sort, so each group keeps the newest-first order.
-        return rows
-            .OrderBy(row => words.All(word => row.NameNormalized.Contains(word, StringComparison.Ordinal)) ? 0 : 1)
-            .Select(row => row.Summary)
-            .ToArray();
+        // The recipes whose name holds every word come first. A stable sort keeps each group newest first.
+        var nameHolds = found;
+        foreach (var word in words)
+            nameHolds = nameHolds.Where(r => r.NameNormalized.Contains(word));
+        var named = (await nameHolds.Select(r => r.Id).ToArrayAsync(cancellationToken)).ToHashSet();
+        return list.OrderBy(recipe => named.Contains(recipe.Id) ? 0 : 1).ToArray();
     }
 
     /// <summary>
@@ -197,9 +181,6 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .OrderBy(i => i.Id)
             .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn))
             .ToArrayAsync(cancellationToken);
-
-    // A recipe with the normalized name the order needs, and the summary the list shows.
-    private sealed record Row(string NameNormalized, RecipeSummary Summary);
 
     // The visible recipes that keep to the filters of the query (not its search text): published
     // ones and the caller's drafts, or only the caller's, or only one cook's published ones.

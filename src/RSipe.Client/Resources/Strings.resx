@@ -403,7 +403,7 @@
     <value>At most {0} ingredients.</value>
   </data>
   <data name="FilterListsFailed" xml:space="preserve">
-    <value>Can't load the cooks and ingredients for the filters right now.</value>
+    <value>Some filter options could not be loaded right now.</value>
   </data>
   <data name="RemoveFilter" xml:space="preserve">
     <value>Remove filter: {0}</value>
@@ -416,6 +416,9 @@
   </data>
   <data name="FilterReady" xml:space="preserve">
     <value>{0} min or less</value>
+  </data>
+  <data name="FilterReadyHour" xml:space="preserve">
+    <value>1 hour or less</value>
   </data>
   <data name="FilterWith" xml:space="preserve">
     <value>With {0}</value>

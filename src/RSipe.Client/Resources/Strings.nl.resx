@@ -403,7 +403,7 @@
     <value>Maximaal {0} ingrediënten.</value>
   </data>
   <data name="FilterListsFailed" xml:space="preserve">
-    <value>Kan de koks en ingrediënten voor de filters nu niet laden.</value>
+    <value>Een deel van de filteropties kon nu niet worden geladen.</value>
   </data>
   <data name="RemoveFilter" xml:space="preserve">
     <value>Filter verwijderen: {0}</value>
@@ -416,6 +416,9 @@
   </data>
   <data name="FilterReady" xml:space="preserve">
     <value>{0} min of minder</value>
+  </data>
+  <data name="FilterReadyHour" xml:space="preserve">
+    <value>1 uur of minder</value>
   </data>
   <data name="FilterWith" xml:space="preserve">
     <value>Met {0}</value>

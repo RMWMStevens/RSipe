@@ -59,11 +59,7 @@ else
             @Cards(Store.Recipes!)
             <p class="note">@Text["ListNote"]</p>
         }
-        else if (Search.Results is { Count: 0 })
-        {
-            <button type="button" class="button button-outline" @onclick="ClearAll">@Text["ClearSearchAndFilters"]</button>
-        }
-        else if (Search.Results is { } found)
+        else if (Search.Results is { Count: > 0 } found)
         {
             @Cards(found)
         }

@@ -44,7 +44,7 @@ block-beta
 - The text is normalized as in [Recipes](recipes.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed) and split into words. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order.
 - A recipe holds a word through the name text `Recipes.NameNormalized` or through an ingredient. The plurals have no normalized column, so the server reads the catalogue once per call and matches the words against the names and plurals in memory.
 - The filters and the words all have to match. "Must have" needs every listed ingredient, "Leave out" none of them.
-- A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list.
+- A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list. The server finds the first group with a second query on the same filters, and sorts the list by it.
 - The list is always the recipes the member may see: published recipes and the member's own drafts. A draft of someone else never matches, whatever the search.
 
 ## API
@@ -83,7 +83,7 @@ sequenceDiagram
 
 ## Speed
 
-A search must answer in under 100 ms on 2000 recipes of 15 ingredient lines each. Measured on 8 Dec 2026 on a Release publish on the development PC, with 10 members and 2000 recipes (20 calls per shape, after a warm-up, timed by the caller): the slowest call was 62 ms (the whole list with no parameters, 267 KiB), the slowest search 23 ms, and the medians were 4 to 13 ms.
+A search must answer in under 100 ms on 2000 recipes of 15 ingredient lines each. Measured on 8 Dec 2026 on a Release publish on the development PC, with 10 members and 2000 recipes (20 calls per shape, after a warm-up, timed by the caller): the slowest call was 59 ms (the whole list with no parameters, 267 KiB), the slowest search 29 ms, and the medians were 4 to 15 ms.
 
 The plans (`EXPLAIN QUERY PLAN`) show what is and is not served by an index:
 
@@ -100,7 +100,7 @@ The start screen follows [Fast start](../fast-start.md). The search row is plain
 
 ## Failure
 
-A failed search keeps the typed text and shows the failure in the status line. When the [retry banner](retry-banner.md)'s health check reaches the API again, the page runs the search again. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Login](login.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so where the ingredient pickers would be.
+A failed search keeps the typed text and shows the failure in the status line. When the [retry banner](retry-banner.md)'s health check reaches the API again, the page runs the search again. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Login](login.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, and shows what did load.
 
 ## Files
 

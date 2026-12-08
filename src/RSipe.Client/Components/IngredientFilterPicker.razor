@@ -10,7 +10,7 @@
     <input id="@Id" class="input" role="combobox" autocomplete="off" aria-autocomplete="list"
            aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Id)-options"
            aria-activedescendant="@(Open ? $"{Id}-option-{_active}" : null)"
-           maxlength="@RecipeRules.IngredientNameMax" placeholder="@Text["AddIngredient"]" disabled="@Full"
+           maxlength="@RecipeRules.IngredientNameMax" placeholder="@Text["AddIngredient"]"
            value="@_query" @oninput="OnQuery" @onkeydown="OnKey" @ref="_input" />
     @if (Open)
     {
@@ -121,6 +121,10 @@
     // Catalogue ingredients that match the typed text and are in neither field yet.
     private IReadOnlyList<IngredientName> Suggest(string query)
     {
+        // The field stays enabled when the list is full, so the focus is not lost: it offers nothing.
+        if (Full)
+            return [];
+
         var free = Catalogue
             .Where(ingredient => !Picked.Any(picked => picked.Id == ingredient.Id) && !PickedElsewhere.Any(picked => picked.Id == ingredient.Id))
             .ToList();

@@ -53,7 +53,7 @@
             }
             @if (State.ReadyMax is { } minutes)
             {
-                <li>@Chip(Text["FilterReady", minutes], () => { State.ReadyMax = null; })</li>
+                <li>@Chip((minutes == 60 ? Text["FilterReadyHour"] : Text["FilterReady", minutes]), () => { State.ReadyMax = null; })</li>
             }
             @foreach (var ingredient in State.With)
             {
@@ -65,12 +65,17 @@
                 var picked = ingredient;
                 <li>@Chip(Text["FilterWithout", RecipeText.IngredientName(picked, null, Unit.None)], () => { State.Without.Remove(picked); })</li>
             }
-            <li><button type="button" class="link-button filter-clear" @onclick="OnClearAll">@Text["ClearAll"]</button></li>
+            <li><button type="button" class="link-button filter-clear" @onclick="ClearAllAsync">@Text["ClearAll"]</button></li>
         </ul>
     }
 
     @* Always in the page, so a screen reader announces a change of its text (WCAG 4.1.3). *@
     <p id="search-status" class="note search-status" role="status" tabindex="-1" @ref="_status">@StatusText(Query)</p>
+
+    @if (Query.IsActive && ResultCount == 0 && !State.Failed)
+    {
+        <button type="button" class="button button-outline" @onclick="ClearEverythingAsync">@Text["ClearSearchAndFilters"]</button>
+    }
 </div>
 
 @code {
@@ -143,6 +148,20 @@
     {
         State.Text = "";
         await OnChanged.InvokeAsync();
+        await _input.FocusAsync();
+    }
+
+    // The chip row goes away with the last filter, so the focus moves on before it does.
+    private async Task ClearAllAsync()
+    {
+        _focusStatus = true;
+        await OnClearAll.InvokeAsync();
+    }
+
+    // The no-match button goes away once the list is back: the focus goes to the search field.
+    private async Task ClearEverythingAsync()
+    {
+        await OnClearAll.InvokeAsync();
         await _input.FocusAsync();
     }
 
