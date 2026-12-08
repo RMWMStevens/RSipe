@@ -74,6 +74,7 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 ## Around the app
 
 - The app runs as the systemd service `rsipe-com` on Ubuntu's ASP.NET Core 10 runtime, at `http://127.0.0.1:5082`. Its sandbox can write only to `~/app/data`.
+- The unit reads `/etc/rsipe-com/app.env` (root only) when it exists: the place for settings that never go in git. The [login](login.md#settings) uses it for `Mail__Password` and the other `Mail__*` settings, `Login__AdminEmail` and `Login__AdminName`, once the login is switched on.
 - Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare. When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
 - The DNS, Cloudflare and three redirects are set up outside this repo: rsepi.com (R9) and www.rsipe.com to rsipe.com, and app.rsipe.com to rsipe.com/app/. Each is a 301 that keeps the path and query.
 
