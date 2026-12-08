@@ -71,7 +71,7 @@ Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps 
 
 ## Deny by default
 
-Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member), except health, `POST /api/v1/auth/code` and `POST /api/v1/auth/verify`, and the Development sign-in in Development and Testing. The People group also carries `RequireAdminFilter` (403 for a member). `SessionTests` calls every mapped `/api` endpoint without a session and expects 401 for all others, so a new endpoint without the filter fails the test. How calls from other sites are stopped (the cookie, JSON only, no CORS) is in [Security headers](security-headers.md#calls-from-other-sites).
+Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member), except health, `POST /api/v1/auth/code`, `POST /api/v1/auth/verify` and `POST /api/v1/client-errors` (see [Logging](logging.md#client-error-reports)), and the Development sign-in in Development and Testing. The People group also carries `RequireAdminFilter` (403 for a member). `SessionTests` calls every mapped `/api` endpoint without a session and expects 401 for all others, so a new endpoint without the filter fails the test. How calls from other sites are stopped (the cookie, JSON only, no CORS) is in [Security headers](security-headers.md#calls-from-other-sites).
 
 ## API
 
@@ -110,7 +110,7 @@ stateDiagram-v2
 - `AccountStore` keeps the state in `localStorage` as plain text (`rsipe.account`): `off`, `out`, or `in`, the role and the name on three lines. `MainLayout` reads it before the first render, so the header's account button and the start screen are right at once, and asks `GET /api/v1/me` after it ([Fast start](../fast-start.md), rules 3 to 6). The email address stays in memory.
 - Signed out, the start screen is the sign-in form: the address, then "Check your email" with the code field (`autocomplete="one-time-code"`, so a phone can offer the code from the mail), "Send a new code" with a countdown of a minute, and "Use another address". After a sign-in the app goes to the start screen. While the login is off it shows "Sign-in is coming soon".
 - Any 401 forgets the member on the device: the start screen, a recipe page and the editor then show the sign-in form, or "You are signed out".
-- The header shows an account button on the right while someone is signed in. `/app/account` shows the name, email address and role, "People and invites" for the admin, "Sign out", "Sign out on all devices" and "Delete my account…", which opens `/app/account/delete` to confirm.
+- The header shows an account button on the right while someone is signed in, opposite the [theme button](theme.md) on the left, with "RSipe" centred between them. `/app/account` shows the name, email address and role, "People and invites" for the admin, "Sign out", "Sign out on all devices" and "Delete my account…", which opens `/app/account/delete` to confirm.
 - `/app/people` (admin only): invite with a name, an email address and the mail's language; the open invites with "Waiting", "Send again" and "Withdraw"; the members with when they were last active, and "Remove…", which asks first.
 - Every text is in `Strings.resx` and `Strings.nl.resx`. Errors have an icon and `role="alert"`, so they don't rely on colour. The colours are the app's palette ([Theme](theme.md)).
 

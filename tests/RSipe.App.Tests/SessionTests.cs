@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Net.Http.Headers;
+using RSipe.App.ClientErrors;
 using RSipe.App.Login;
 using RSipe.App.Security;
 using RSipe.App.Tests.Support;
@@ -182,6 +183,7 @@ public sealed class SessionTests : IAsyncLifetime
             ("GET", HealthResponse.Path),
             ("POST", AccountPaths.Code),
             ("POST", AccountPaths.Verify),
+            ("POST", ClientErrorEndpoints.Path),
             ("GET", DevelopmentSignIn.SignInPath),
             ("GET", DevelopmentSignIn.SignOutPath),
         ];
