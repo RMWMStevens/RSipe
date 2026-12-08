@@ -23,8 +23,10 @@ on:
 permissions:
   contents: read
 
+# The label is in the group: concurrency applies before the job's if, so a run for another label
+# would otherwise cancel a start-time run.
 concurrency:
-  group: start-time-${{ github.ref }}
+  group: start-time-${{ github.ref }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 env:
