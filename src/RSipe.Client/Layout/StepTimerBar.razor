@@ -1,0 +1,78 @@
+@using RSipe.Lib.Timers
+@implements IDisposable
+@inject StepTimerService Timers
+@inject IStringLocalizer<Strings> Text
+
+@* The timers bar: at the bottom of every app page while a timer runs, is paused or is done. One row per
+   timer: the recipe, the step and the time left, as a link to that step, and Stop, so a ringing timer
+   can be stopped from any page. Nothing is drawn without a timer, and nothing runs before the first
+   render: the timers are read after it (docs/fast-start.md, rules 1 and 5). *@
+
+@if (Timers.Timers.Count > 0)
+{
+    var now = StepTimerService.Now;
+    <section class="timer-bar" aria-label="@Text["TimersTitle"]">
+        <ul class="timer-rows">
+            @foreach (var timer in Timers.Timers)
+            {
+                var key = timer.Key;
+                <li class="timer-row" @key="key">
+                    <a class="timer-row-link" href="recipes/@key.RecipeId#step-@key.Step">@Text["TimerBarRow", timer.RecipeName, key.Step, RowState(timer, now)]</a>
+                    @if (timer.State == TimerState.Done)
+                    {
+                        <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">@Text["TimerStop"]</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="round-button" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+                        </button>
+                    }
+                </li>
+            }
+        </ul>
+        @* One announcement when a timer ends. The countdown is not read out each second. *@
+        <div class="visually-hidden" role="status">@_announcement</div>
+    </section>
+}
+
+@code {
+    private string _announcement = "";
+
+    protected override void OnInitialized()
+    {
+        Timers.Changed += OnChanged;
+        Timers.Alerted += OnAlerted;
+    }
+
+    public void Dispose()
+    {
+        Timers.Changed -= OnChanged;
+        Timers.Alerted -= OnAlerted;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // Moves this out of the first render's task, so the browser can show the first render first.
+        await Task.Yield();
+        await Timers.StartupAsync();
+    }
+
+    private string RowState(StepTimer timer, DateTimeOffset now) => timer.State switch
+    {
+        TimerState.Done => TimerWords.Done(Text, timer.EndedAgo(now)),
+        TimerState.Paused => $"{TimerFormat.Countdown(timer.LeftAt(now))} · {Text["TimerPaused"]}",
+        _ => TimerFormat.Countdown(timer.LeftAt(now)),
+    };
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnAlerted(IReadOnlyList<StepTimer> alerts)
+    {
+        _announcement = string.Join(" ", alerts.Select(timer => (string)Text["TimerDoneAnnounce", timer.Key.Step, timer.RecipeName]));
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

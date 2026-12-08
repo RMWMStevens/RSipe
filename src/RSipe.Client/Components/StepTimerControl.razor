@@ -1,0 +1,102 @@
+@using RSipe.Lib.Timers
+@implements IDisposable
+@inject StepTimerService Timers
+@inject IStringLocalizer<Strings> Text
+
+@* The timer of one recipe step, in the step's card, after the text: the start button with the duration,
+   then, while a timer exists, the time left with Pause or Resume and Stop, or "Done" with Stop. The
+   first button is one element in every state, so the focus stays on it from Start to Pause.
+   It draws again only when its own text changes, not each second for every step of the page. *@
+
+@{
+    var now = StepTimerService.Now;
+    var timer = Timers.Find(Key);
+    _shown = Describe(timer, now);
+}
+
+<span class="step-timer">
+    @if (timer is null)
+    {
+        <button type="button" class="button button-outline timer-main" aria-label="@StartLabel" @onclick="StartAsync">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+            @RecipeText.Minutes(Text, Minutes)
+        </button>
+    }
+    else if (timer.State == TimerState.Done)
+    {
+        <span class="timer-done">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" /></svg>
+            @DoneText(timer, now)
+        </span>
+        <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerStopStep", Step]" @onclick="() => Timers.StopAsync(Key)">@Text["TimerStop"]</button>
+    }
+    else
+    {
+        var running = timer.State == TimerState.Running;
+        <button type="button" class="round-button timer-main" aria-label="@Text[running ? "TimerPause" : "TimerResume", Step]"
+                @onclick="() => running ? Timers.PauseAsync(Key) : Timers.ResumeAsync(Key)">
+            @if (running)
+            {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+            }
+            else
+            {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+            }
+        </button>
+        <span class="timer-time">@TimerFormat.Countdown(timer.LeftAt(now))</span>
+        @if (!running)
+        {
+            <span class="note">@Text["TimerPaused"]</span>
+        }
+        <button type="button" class="round-button" aria-label="@Text["TimerStopStep", Step]" @onclick="() => Timers.StopAsync(Key)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+        </button>
+    }
+</span>
+
+@code {
+    private string _shown = "";
+
+    [Parameter, EditorRequired]
+    public int RecipeId { get; set; }
+
+    [Parameter, EditorRequired]
+    public string RecipeName { get; set; } = "";
+
+    /// <summary>The step's number on the recipe page.</summary>
+    [Parameter, EditorRequired]
+    public int Step { get; set; }
+
+    /// <summary>The step's duration in minutes: at least 1.</summary>
+    [Parameter, EditorRequired]
+    public int Minutes { get; set; }
+
+    private TimerKey Key => new(RecipeId, Step);
+
+    // Ends with the same words as the button shows ("12 min"), so the name holds the visible text (WCAG 2.5.3).
+    private string StartLabel => Text["TimerStart", Step, RecipeText.Minutes(Text, Minutes)];
+
+    protected override void OnInitialized() => Timers.Changed += OnChanged;
+
+    public void Dispose() => Timers.Changed -= OnChanged;
+
+    private Task StartAsync() => Timers.StartAsync(Key, RecipeName, Minutes);
+
+    // Draws again only when what this step shows changed: for a step without a timer, never.
+    private void OnChanged()
+    {
+        if (Describe(Timers.Find(Key), StepTimerService.Now) != _shown)
+            _ = InvokeAsync(StateHasChanged);
+    }
+
+    // The text this control shows for a timer, to tell whether a draw would change anything.
+    private string Describe(StepTimer? timer, DateTimeOffset now) => timer switch
+    {
+        null => "",
+        { State: TimerState.Done } => $"D{DoneText(timer, now)}",
+        _ => $"{(timer.State == TimerState.Running ? 'R' : 'P')}{TimerFormat.Countdown(timer.LeftAt(now))}",
+    };
+
+    private string DoneText(StepTimer timer, DateTimeOffset now) => TimerWords.Done(Text, timer.EndedAgo(now));
+}
