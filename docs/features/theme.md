@@ -59,7 +59,7 @@ sequenceDiagram
 4. **A pick** in the menu calls `rsipe.theme.choose`: the theme changes at once, and the choice is stored. Same as device removes the key.
 5. **Without `localStorage`** (blocked, or private mode), each read gives nothing, so the app follows the device, and a pick lasts until the app closes. Each failed read or write logs a console warning.
 
-The choice is per device, not per person.
+The choice is per device, not per person. `tests/js/app-theme.test.mjs` runs `app.js` in a fake browser with Node (`node --test tests/js/*.test.mjs`) and checks these steps: the theme per stored choice and device, following the device, a pick, and a browser without `localStorage`.
 
 ## The theme menu
 
@@ -110,4 +110,4 @@ When you change a colour, run `ThemeTests`, and put the new contrast in the tabl
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`
 - `src/RSipe.Client/wwwroot/icons/`
-- `tests/RSipe.App.Tests/ThemeTests.cs`
+- `tests/RSipe.App.Tests/ThemeTests.cs`, `tests/js/app-theme.test.mjs`
