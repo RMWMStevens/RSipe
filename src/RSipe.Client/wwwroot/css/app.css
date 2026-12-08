@@ -665,14 +665,17 @@ html:has(.timer-bar) {
     margin: 0 0 1.25rem;
 }
 
+/* A sideways swipe changes the screen (CookingPage.razor): a desktop browser must not take it as its Back swipe. Panning a zoomed page still works. */
+html:has(.cook) {
+    overscroll-behavior-x: none;
+}
+
 .cook {
     display: flex;
     flex-direction: column;
     gap: 1rem;
     min-height: 70vh;
     min-height: 70dvh;
-    /* A sideways swipe changes the screen (CookingPage.razor), so the browser keeps only the vertical scroll and the pinch zoom. */
-    touch-action: pan-y pinch-zoom;
 }
 
 .cook-top {

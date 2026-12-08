@@ -205,11 +205,9 @@
             set: writeStorage,
         },
 
-        // One step back in the browser history, for Close in cooking mode (Services/BrowserHistory.cs).
-        history: {
-            back() {
-                window.history.back();
-            },
+        // True when the cook pinched the page larger: cooking mode then takes no swipe (Services/BrowserZoom.cs).
+        zoomedIn() {
+            return (window.visualViewport?.scale ?? 1) > 1.01;
         },
 
         // For the theme menu (Layout/ThemeMenu.razor, through Services/BrowserTheme.cs).

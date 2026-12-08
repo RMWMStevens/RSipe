@@ -103,6 +103,7 @@ else
     private ElementReference _heading;
     private bool _focusHeading;
     private (double X, double Y)? _swipeFrom;
+    private bool _closing;
     private bool _disposed;
     private int _loadedId;
 
@@ -170,7 +171,7 @@ else
         if (recipe.Steps.Count == 0)
         {
             // Nothing to cook: the recipe page.
-            Navigation.NavigateTo($"recipes/{Id}", replace: true);
+            Close();
             return;
         }
 
@@ -221,6 +222,11 @@ else
     // page before this one is not known to be the recipe page, so the address is replaced.
     private void Close()
     {
+        // A second tap before the first one has left the page would go back once more.
+        if (_closing)
+            return;
+
+        _closing = true;
         if (Navigation.HistoryEntryState == CookingStore.FromRecipePage)
             BrowserHistory.Back();
         else
@@ -240,6 +246,10 @@ else
         if (from is not { } start || _steps is not { } steps || e.Touches.Length != 0 || e.ChangedTouches.Length != 1)
             return;
 
+        // A zoomed page: a sideways drag moves the zoomed view, it is not a swipe.
+        if (BrowserZoom.IsZoomedIn())
+            return;
+
         var touch = e.ChangedTouches[0];
         var next = _screen.Swipe(CookingSwipe.Of(touch.ClientX - start.X, touch.ClientY - start.Y), steps.Count);
         if (next != _screen)
@@ -249,6 +259,9 @@ else
     // "Finish cooking": the recipe is done, so its place and ticks go.
     private void Finish()
     {
+        if (_closing)
+            return;
+
         Cooking.Remove(Id);
         Close();
     }
