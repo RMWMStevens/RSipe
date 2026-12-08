@@ -1,0 +1,276 @@
+/*
+ * The print layout of every page, loaded with media="print" (index.html): "Save as PDF" in the print
+ * dialog uses it too. Docs: docs/features/printing.md.
+ * Ink on white in every theme, and no chrome: the top bar, banners, timers bar and every button
+ * are hidden. Hiding is by element, so a button a later feature adds is hidden too.
+ * The recipe page is laid out as in the design: the ingredients as a column on the left, the steps
+ * beside it, and full width below where the column ends.
+ * tests/RSipe.App.Tests/ThemeTests.Print.cs checks that the palette sets the same variables as
+ * css/app.css and that its text colours have enough contrast on white.
+ */
+
+/*
+ * The print palette: the same variables as css/app.css, all ink on white. It beats both palettes there:
+ * the same specificity as :root[data-theme="light"], and this file comes after app.css. Browsers
+ * drop backgrounds when printing, so nothing here needs one to be read.
+ */
+:root,
+:root[data-theme] {
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --border: #8a8a8a;
+    --text: #161616;
+    --muted: #5c5c5c;
+    --accent: #161616;
+    --accent-hover: #161616;
+    --on-accent: #ffffff;
+    --focus: #161616;
+    --warning: #161616;
+    --warning-bg: #ffffff;
+    --pan: #ffffff;
+    --pan-inside: #ffffff;
+    --shadow: transparent;
+    --edge: #8a8a8a;
+    --field: #ffffff;
+    --selected: #ffffff;
+    --draft: #5c5c5c;
+    --danger: #161616;
+    --on-danger: #ffffff;
+    --hand-line: #5c5c5c;
+    --spiral: #161616;
+    --pulse-faintest: 1;
+
+    color-scheme: light;
+}
+
+/* 11 pt: every size in app.css is in rem, so the whole page scales with it. */
+html {
+    font-size: 11pt;
+}
+
+body {
+    color: var(--text);
+    background: var(--bg);
+}
+
+/* The chrome: nothing of the app's own controls belongs on paper. */
+.app-header,
+.banner,
+.timer-bar,
+#blazor-error-ui,
+button,
+input,
+select,
+textarea,
+.stepper,
+.step-timer,
+.no-print {
+    display: none !important;
+}
+
+/* No focus ring on a printed page. */
+:focus-visible {
+    outline: none !important;
+}
+
+.print-only {
+    display: revert;
+}
+
+/* With a timers bar, the page is a column as high as the window (app.css); on paper it is a plain page. */
+#app:has(.timer-bar) {
+    display: block;
+    min-height: 0;
+}
+
+.app-main {
+    display: flow-root;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+h1 {
+    break-after: avoid;
+}
+
+/* The list headings are the print-only copies inside the first item of each list (see .print-heading). */
+.print-ingredients h2,
+.print-ingredients h3,
+.print-steps h2 {
+    display: none;
+}
+
+/* Firefox ignores "keep with next" (break-after: avoid) in print, so a heading goes inside the first item of its
+   list, and an item never breaks. */
+.print-heading {
+    display: block;
+    flex: 0 0 100%;
+    font-weight: 600;
+}
+
+.print-title {
+    margin: 0 0 0.375rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.print-section {
+    margin: 0.625rem 0 0.125rem;
+    font-size: 1rem;
+    color: var(--muted);
+}
+
+.recipe-head {
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.recipe-head h1 {
+    font-size: 1.875rem;
+}
+
+.badge-draft {
+    margin-left: 0.5rem;
+}
+
+.recipe-description {
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* The source as text: the name, without the address. */
+.source {
+    font-size: 1rem;
+}
+
+.source-badge,
+a.source-badge:hover {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    text-decoration: none;
+}
+
+.source-badge svg {
+    display: none;
+}
+
+/* Type, ready in and servings in one row, with a rule under it. */
+.recipe-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.5rem;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.5rem;
+    margin: 0;
+}
+
+.tile {
+    display: flex;
+    gap: 0.375rem;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.tile dt {
+    font-size: 1rem;
+}
+
+.tile dt::after {
+    content: ":";
+}
+
+.tile dd {
+    margin: 0;
+}
+
+.print-servings {
+    margin: 0;
+}
+
+.recipe-section {
+    display: block;
+    margin-bottom: 0;
+}
+
+.recipe-section p {
+    margin: 0 0 0.5rem;
+    line-height: 1.4;
+}
+
+/* Layout B: the ingredients are a float on the left. A float breaks across pages, and each step is its own
+   block that doesn't wrap around it, so a step below the column's end gets the full width on its own. */
+.print-ingredients {
+    float: left;
+    width: 32%;
+    margin: 0 1.5rem 0.75rem 0;
+}
+
+.recipe-section h2 {
+    margin: 0 0 0.375rem;
+    font-size: 1.25rem;
+}
+
+.ingredient-section {
+    margin: 0.625rem 0 0.125rem;
+    font-size: 1rem;
+}
+
+.ingredient-lines {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.ingredient-lines li {
+    padding: 0.125rem 0;
+    border-bottom: 0;
+    break-inside: avoid;
+}
+
+.amount {
+    display: inline;
+    min-width: 0;
+}
+
+.step-list {
+    display: block;
+}
+
+/* A first step holds its list's heading on a row of its own, above the number and the text. */
+.step-card {
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    border-radius: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+    background: none;
+    break-inside: avoid;
+}
+
+/* The text takes the rest of the row beside the number, whatever its length. */
+.step-card > :last-child {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.step-number {
+    width: 24px;
+    height: 24px;
+    border-width: 1.5px;
+    font-size: 0.8125rem;
+}

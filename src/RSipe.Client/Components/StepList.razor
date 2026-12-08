@@ -1,7 +1,8 @@
 @inject IStringLocalizer<Strings> Text
 
 @* Steps as the recipe page shows them: a numbered card each. A step with a duration of 1 minute or more
-   has a timer after its text; a step with 0 minutes shows the duration only. *@
+   has a timer after its text; a step with 0 minutes shows the duration only. On paper (css/print.css)
+   every step shows its duration as text, and the timer is hidden. *@
 
 <ol class="step-list" start="@Start">
     @for (var index = 0; index < Steps.Count; index++)
@@ -9,12 +10,17 @@
         var step = Steps[index];
         var number = Start + index;
         <li class="step-card" id="step-@number">
+            @if (index == 0 && PrintHeading is not null)
+            {
+                <span class="print-only print-heading print-title">@PrintHeading</span>
+            }
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
                 @step.Text
                 @if (step.DurationMinutes is >= 1 and var minutes)
                 {
                     @(" ")<StepTimerControl RecipeId="RecipeId" RecipeName="@RecipeName" Step="number" Minutes="minutes" />
+                    @(" ")<span class="note step-duration print-only">· @RecipeText.Minutes(Text, minutes)</span>
                 }
                 else if (step.DurationMinutes is { } none)
                 {
@@ -38,4 +44,12 @@
 
     [Parameter, EditorRequired]
     public string RecipeName { get; set; } = "";
+
+    /// <summary>
+    /// The heading of this list ("Prep", "Cook" or "Steps"), which shows on paper only, above the first step.
+    /// Firefox ignores "keep a heading with the next line" in print, so the heading sits inside the first
+    /// step's item, which never breaks (css/print.css).
+    /// </summary>
+    [Parameter]
+    public string? PrintHeading { get; set; }
 }
