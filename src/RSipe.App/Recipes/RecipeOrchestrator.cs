@@ -130,9 +130,16 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         return RecipeOutcome.Ok;
     }
 
-    /// <summary>The catalogue for the ingredient picker: id and names.</summary>
-    public Task<IngredientName[]> ListIngredientsAsync(CancellationToken cancellationToken) =>
+    /// <summary>
+    /// The catalogue for the ingredient picker: id and names. An ingredient shows when the seed list
+    /// has it, a published recipe uses it, or a recipe of the caller uses it. So a new ingredient
+    /// typed in someone else's draft stays hidden until a published recipe uses it.
+    /// </summary>
+    public Task<IngredientName[]> ListIngredientsAsync(int me, CancellationToken cancellationToken) =>
         database.Ingredients.AsNoTracking()
+            .Where(i => i.LabelsVerified
+                || database.Recipes.Any(r => (r.PublishedAt != null || r.AuthorId == me)
+                    && r.Ingredients.Any(line => line.IngredientId == i.Id)))
             .OrderBy(i => i.Id)
             .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn))
             .ToArrayAsync(cancellationToken);
