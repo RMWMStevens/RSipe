@@ -91,6 +91,8 @@ The current screen, the ticked ingredients and the servings are kept on the devi
 
 The text starts with a version so a later version can add fields, such as ticked steps, and still read this one. The rules (24 hours, the version, 10 recipes) are in `CookingPlaces`.
 
+The places belong to one window, as the timers do: each window of the app keeps its own list and writes the whole list, so with the app open in two windows at once (the installed app and a browser tab), a window overwrites the places the other one kept at its next write. A place holds a recipe id and ticks, no names. Use one window while cooking.
+
 ## Fast start
 
 Cooking mode follows [Fast start](../fast-start.md):
@@ -101,7 +103,7 @@ Cooking mode follows [Fast start](../fast-start.md):
 
 ## Words and access
 
-All text is in both resource files. Real buttons, links and checkboxes. Targets are 48 to 56 px, with a visible keyboard focus. The labels hold the visible text: Back and Next are "Back" and "Step 3". The progress bar is a native `<progress>` with a label, with no inline style (the CSP allows none). Colours are palette variables, so contrast holds in both themes ([Theme](theme.md)). At 320 px wide and at 200% zoom nothing scrolls sideways.
+All text is in both resource files. Real buttons, links and checkboxes. Targets are 44 to 56 px (44 for Close and All steps), with a visible keyboard focus. The labels hold the visible text: Back and Next are "Back" and "Step 3". The progress bar is a native `<progress>` with a label, with no inline style (the CSP allows none). Colours are palette variables, so contrast holds in both themes ([Theme](theme.md)). At 320 px wide and at 200% zoom nothing scrolls sideways.
 
 ## Not here yet
 
