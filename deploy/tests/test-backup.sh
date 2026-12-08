@@ -29,6 +29,8 @@ vps_home=""
 vps_tmp=""
 send_script=""
 lserver_home=""
+# The pull script the test runs; a test can give it a smaller size limit.
+pull_script=""
 log=""
 live=""
 # Output and exit code of the last run.
@@ -43,6 +45,7 @@ new_server() {
     vps_tmp="${server}/vps-tmp"
     send_script="${server}/usr/local/bin/rsipe-com-backup-send"
     lserver_home="${server}/{home-server}-home"
+    pull_script="$PULL_SCRIPT"
     log="${server}/calls.log"
     live="${vps_home}/app/data/rsipe.db"
     mkdir -p "${vps_home}/app/data" "$vps_tmp" "${server}/usr/local/bin" "$lserver_home" "${server}/bin"
@@ -56,8 +59,11 @@ new_server() {
 
     # Plays the VPS behind the backup key: runs the send script with the command ssh got. Records
     # its arguments. A file in the server folder makes it fail as ssh does, or send something else.
+    # The send script runs without the pull script's file size limit, as on the real server; the
+    # cat at the end writes the output, as the real ssh does, under that limit.
     cat > "${server}/bin/ssh" << EOF
 #!${BASH}
+set -o pipefail
 echo "ssh \$*" >> "\$FAKE_LOG"
 fake="\${FAKE_LOG%/*}"
 if [[ -f "\${fake}/ssh-refused" ]]; then
@@ -66,10 +72,10 @@ if [[ -f "\${fake}/ssh-refused" ]]; then
 fi
 if [[ -f "\${fake}/ssh-sends" ]]; then
     cat "\$(cat "\${fake}/ssh-sends")"
-    exit 0
+    exit
 fi
-HOME=$(printf %q "$vps_home") TMPDIR=$(printf %q "$vps_tmp") SSH_ORIGINAL_COMMAND="\${*: -1}" \
-    exec $(printf %q "$send_script")
+(ulimit -S -f unlimited; HOME=$(printf %q "$vps_home") TMPDIR=$(printf %q "$vps_tmp") SSH_ORIGINAL_COMMAND="\${*: -1}" \
+    exec $(printf %q "$send_script")) | cat
 EOF
 
     # Records the URL it gets through "-K -", as the pull script sends it.
@@ -139,7 +145,7 @@ pull() {
         fi
     done
     set +e
-    out="$(HOME="$lserver_home" PATH="$path" FAKE_LOG="$log" FAKE_NOW="$1" "$BASH" "$PULL_SCRIPT" 2>&1)"
+    out="$(HOME="$lserver_home" PATH="$path" FAKE_LOG="$log" FAKE_NOW="$1" "$BASH" "$pull_script" 2>&1)"
     code=$?
     set -e
 }
@@ -373,6 +379,23 @@ test_fetch_without_migration_history_is_not_kept() {
     expect "no push" not_contains "$(calls)" "push"
 }
 
+test_fetch_past_the_size_limit_is_not_kept() {
+    make_old_copies 2026-11-20 3
+    # The pull script with a limit of 64 KiB, below the test database's size.
+    pull_script="${server}/small-pull.sh"
+    sed 's/^readonly MAX_COPY_KIB=.*/readonly MAX_COPY_KIB=64/' "$PULL_SCRIPT" > "$pull_script"
+    expect "the limit line was replaced" grep -qx 'readonly MAX_COPY_KIB=64' "$pull_script"
+    expect "the test database is larger than the limit" test "$(stat -c %s "$live")" -gt $((64 * 1024))
+    pull "2026-12-08 03:17"
+
+    expect "exit code 1" equals "$code" 1
+    expect "says the limit was reached" contains "$out" "the fetched copy reached the limit of 64 KiB, so it was not kept"
+    expect "no copy for today" test ! -e "${lserver_home}/copies/rsipe-2026-12-08.db"
+    expect "nothing half-done left" test ! -e "${lserver_home}/copies/.incoming.db"
+    expect "every older copy stays" equals "$(copies | wc -w)" 3
+    expect "no push" not_contains "$(calls)" "push"
+}
+
 test_keeps_30_days() {
     make_old_copies 2026-10-29 40
     touch "${lserver_home}/copies/rsipe-notes.db" "${lserver_home}/copies/notes.txt"
@@ -470,6 +493,7 @@ run_test test_pushes_only_while_copies_are_on_time
 run_test test_failed_fetch_keeps_every_copy
 run_test test_damaged_fetch_is_not_kept
 run_test test_fetch_without_migration_history_is_not_kept
+run_test test_fetch_past_the_size_limit_is_not_kept
 run_test test_keeps_30_days
 run_test test_only_today_stays_after_a_long_gap
 run_test test_failed_push_keeps_the_copy_and_tries_again

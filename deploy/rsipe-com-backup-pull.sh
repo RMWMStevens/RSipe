@@ -11,8 +11,8 @@
 #
 # From 03:00, when today's copy is missing, it fetches a copy over SSH with the user's key (the VPS
 # runs rsipe-com-backup-send for it), checks it, and saves it as ~/copies/rsipe-{yyyy-MM-dd}.db.
-# After a good copy it deletes the copies older than 30 days. A failed fetch or check keeps no file
-# and deletes nothing; the next hourly run tries again.
+# After a good copy it deletes the copies from 30 days ago or before. A failed fetch or check keeps
+# no file and deletes nothing; the next hourly run tries again.
 #
 # Each run that finds the copies on time (today's, or yesterday's before 03:00) calls Uptime Kuma's
 # push URL, which ~/kuma-push-url holds ("off" until Kuma has the monitor). Kuma alerts when the
@@ -27,6 +27,9 @@ readonly COPIES_DIR="${HOME}/copies"
 readonly PUSH_URL_FILE="${HOME}/kuma-push-url"
 readonly FIRST_HOUR=3
 readonly KEEP_DAYS=30
+# The largest copy it takes, in KiB: 1 GiB. The server could send without end, and the disk is
+# shared with everything else on {home-server}.
+readonly MAX_COPY_KIB=1048576
 
 fail() {
     echo "rsipe-com-backup-pull: $*" >&2
@@ -44,17 +47,26 @@ fetch() {
     rm -f -- "$incoming"
     trap 'rm -f -- "${COPIES_DIR}/.incoming.db"' EXIT
 
+    # Past the limit, ssh can't write on: it stops, and the fetch fails.
+    ulimit -S -f "$MAX_COPY_KIB"
     if ! error="$(ssh -C -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
         -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS" send 2>&1 > "$incoming")"; then
+        if (( $(stat -c %s -- "$incoming") >= MAX_COPY_KIB * 1024 )); then
+            fail "the fetched copy reached the limit of ${MAX_COPY_KIB} KiB, so it was not kept. When the" \
+                "database really is that large, raise MAX_COPY_KIB in /usr/local/bin/rsipe-com-backup-pull"
+        fi
         fail "the fetch failed, so there is no copy for ${today} yet; the next run tries again." \
             "ssh said: ${error:-nothing}"
     fi
 
-    # Kept only when SQLite finds no damage and it holds RSipe's migration history.
-    check="$(sqlite3 -readonly -bail "$incoming" 'PRAGMA quick_check;' 2>&1 || true)"
+    # Kept only when SQLite finds no damage and it holds RSipe's migration history. The file comes
+    # from another machine, so a function in its schema must not run here: -safe and
+    # trusted_schema=OFF, as the copy step reads the live database.
+    check="$(sqlite3 -safe -readonly -bail "$incoming" 'PRAGMA trusted_schema=OFF; PRAGMA quick_check;' 2>&1 || true)"
     [[ "$check" == "ok" ]] || fail "the fetched copy failed its check (quick_check: ${check:-no answer})," \
         "so it was not kept; the next run tries again"
-    migrations="$(sqlite3 -readonly -bail "$incoming" 'SELECT COUNT(*) FROM "__EFMigrationsHistory";' 2>&1 || true)"
+    migrations="$(sqlite3 -safe -readonly -bail "$incoming" \
+        'PRAGMA trusted_schema=OFF; SELECT COUNT(*) FROM "__EFMigrationsHistory";' 2>&1 || true)"
     if [[ ! "$migrations" =~ ^[0-9]+$ ]] || (( migrations == 0 )); then
         fail "the fetched copy has no migration history (${migrations:-no answer}), so it was not kept"
     fi
@@ -114,6 +126,6 @@ if [[ ! -e "$copy" ]]; then
     fi
 fi
 printf 'url = "%s"\n' "$push_url" \
-    | curl -fsS -o /dev/null --max-time 10 --retry 3 --retry-delay 5 --retry-connrefused -K - \
+    | curl -fsS -o /dev/null --max-time 10 -K - \
     || fail "telling Kuma failed; the next run tries again. Check that Kuma runs (pm2 list, as" \
         "{home-server}) and the URL in ${PUSH_URL_FILE}"
