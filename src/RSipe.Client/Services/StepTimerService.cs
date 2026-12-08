@@ -59,6 +59,19 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
     /// </summary>
     public Task PrepareAsync() => EnsureScriptAsync();
 
+    /// <summary>
+    /// Tells the script that cooking mode opened or closed, so it holds the screen lock for it, beside the
+    /// timers' own reason. Opening goes straight on when the script is loaded already, so a call from a tap
+    /// asks for the lock inside the tap. Closing does nothing when the script never loaded.
+    /// </summary>
+    public async Task CookingScreenAsync(bool open)
+    {
+        if (open)
+            await EnsureScriptAsync();
+        if (_scriptReady)
+            Call(() => StepTimerScript.Cooking(open));
+    }
+
     /// <summary>Scrolls a step of the recipe page into view, for a tap on a row of the timers bar.</summary>
     public async Task ScrollToAsync(string elementId)
     {

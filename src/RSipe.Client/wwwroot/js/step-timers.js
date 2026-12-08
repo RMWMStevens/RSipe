@@ -1,7 +1,8 @@
 // The browser side of the step timers: the chime and vibration at the end of a timer, and the screen
-// wake lock while a timer runs. .NET counts the time (Services/StepTimerService.cs); this file only
-// reaches what .NET can't. An ES module that .NET imports on first use with JSHost.ImportAsync
-// (Services/StepTimerScript.cs), so a start without timers loads nothing of it.
+// wake lock while a timer runs or cooking mode is open. .NET counts the time
+// (Services/StepTimerService.cs); this file only reaches what .NET can't. An ES module that .NET
+// imports on first use with JSHost.ImportAsync (Services/StepTimerScript.cs), so a start without
+// timers loads nothing of it.
 // tests/js/step-timers.test.mjs tests it, with fakes for the browser.
 
 // A chime sounds every 4 s until Stop is tapped, and goes quiet 1 minute after the timer ended.
@@ -9,6 +10,8 @@ const chimeEveryMs = 4000;
 const ringForMs = 60000;
 // Timers that end together share one chime: a chime within this time of the last one is skipped.
 const sameChimeMs = 500;
+// Cooking mode lets the screen lock go after this long without a touch or key press.
+const cookingIdleMs = 30 * 60000;
 
 /**
  * Makes the timer functions on top of an environment, so a test can pass a fake browser.
@@ -16,10 +19,17 @@ const sameChimeMs = 500;
  */
 export function create(env) {
     let audio = null;
-    // Screen lock: wanted by .NET, held by the browser (a WakeLockSentinel), or being requested.
-    let screenWanted = false;
+    // Screen lock: held by the browser (a WakeLockSentinel), or being requested. Two reasons want it,
+    // and either one is enough: a timer that ends within the hour (timersWantScreen), and cooking mode
+    // being open and not idle (cookingOpen, cookingIdle).
+    let timersWantScreen = false;
+    let cookingOpen = false;
+    let cookingIdle = false;
+    let lastTouchAt = 0;
+    let idleTimer = null;
     let sentinel = null;
     let requesting = false;
+    const screenWanted = () => timersWantScreen || (cookingOpen && !cookingIdle);
     // Timers that ring: key -> the time (ms) they stop ringing at.
     const ringing = new Map();
     let chimeTimer = null;
@@ -111,7 +121,7 @@ export function create(env) {
         if (!env.navigator.wakeLock) {
             return;
         }
-        if (!screenWanted) {
+        if (!screenWanted()) {
             const held = sentinel;
             sentinel = null;
             if (held) {
@@ -126,7 +136,7 @@ export function create(env) {
         requesting = true;
         try {
             const lock = await env.navigator.wakeLock.request('screen');
-            if (screenWanted) {
+            if (screenWanted()) {
                 sentinel = lock;
                 lock.addEventListener('release', () => {
                     if (sentinel === lock) {
@@ -144,16 +154,57 @@ export function create(env) {
         }
     }
 
+    // Cooking mode is idle when the last touch or key press is 30 minutes ago. The check runs at that
+    // time, and again for the rest when the last touch was later than the timer was set for.
+    function checkIdle() {
+        idleTimer = null;
+        if (!cookingOpen || cookingIdle) {
+            return;
+        }
+        const left = lastTouchAt + cookingIdleMs - env.now();
+        if (left > 0) {
+            idleTimer = env.setTimeout(checkIdle, left);
+            return;
+        }
+        cookingIdle = true;
+        syncScreenLock();
+    }
+
+    // A touch or key press in cooking mode. After the idle time it takes the lock again; with the lock
+    // refused earlier (Safari without a tap, a low battery) it asks again: this is inside a tap.
+    function onActivity() {
+        if (!cookingOpen) {
+            return;
+        }
+        lastTouchAt = env.now();
+        if (cookingIdle) {
+            cookingIdle = false;
+            if (idleTimer === null) {
+                idleTimer = env.setTimeout(checkIdle, cookingIdleMs);
+            }
+            syncScreenLock();
+        } else if (!sentinel && !requesting) {
+            syncScreenLock();
+        }
+    }
+
     return {
         // Called once when .NET loads this module. onVisible runs each time the app comes back to the
         // foreground: .NET looks at the clock then, and the lock is taken again.
         init(onVisible) {
             env.document.addEventListener('visibilitychange', () => {
                 if (env.document.visibilityState === 'visible') {
+                    // The page may have waited hidden for longer than the idle time.
+                    if (cookingOpen && env.now() - lastTouchAt >= cookingIdleMs) {
+                        cookingIdle = true;
+                    }
                     syncScreenLock();
                     onVisible();
                 }
             });
+            for (const type of ['pointerdown', 'pointerup', 'keydown']) {
+                env.document.addEventListener(type, onActivity, true);
+            }
         },
 
         // Called inside the tap that starts a timer: a browser only wakes the audio, and Safari only
@@ -172,7 +223,28 @@ export function create(env) {
 
         // .NET says whether a timer that ends within the hour is running: the screen stays on then.
         holdScreen(wanted) {
-            screenWanted = wanted;
+            timersWantScreen = wanted;
+            return syncScreenLock();
+        },
+
+        // Cooking mode opened (true) or closed (false). While it is open the screen stays on, until
+        // 30 minutes pass without a touch or key press. A running timer that ends within the hour keeps
+        // the lock through holdScreen, whatever cooking mode does. Call it inside the tap that opens
+        // cooking mode, so Safari gives the first lock.
+        cooking(open) {
+            if (open === cookingOpen) {
+                return syncScreenLock();
+            }
+            cookingOpen = open;
+            cookingIdle = false;
+            lastTouchAt = env.now();
+            if (idleTimer !== null) {
+                env.clearTimeout(idleTimer);
+                idleTimer = null;
+            }
+            if (open) {
+                idleTimer = env.setTimeout(checkIdle, cookingIdleMs);
+            }
             return syncScreenLock();
         },
 
@@ -222,7 +294,9 @@ export function create(env) {
                 audioState: audio?.state ?? null,
                 ringing: ringing.size,
                 screenHeld: sentinel !== null,
-                screenWanted,
+                screenWanted: screenWanted(),
+                cookingOpen,
+                cookingIdle,
                 ...counts,
             };
         },
@@ -239,4 +313,4 @@ const timers = create({
     warn: (...args) => console.warn(...args),
 });
 
-export const { init, arm, holdScreen, ring, scrollTo, silence, status } = timers;
+export const { init, arm, holdScreen, cooking, ring, scrollTo, silence, status } = timers;

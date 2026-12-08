@@ -2,6 +2,7 @@
 @inject RecipeApi Recipes
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
+@inject CookingStore Cooking
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
@@ -60,6 +61,14 @@ else
         </dl>
     }
 
+    @if (recipe.Steps.Count > 0)
+    {
+        <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+            @Text["StartCooking"]
+        </button>
+    }
+
     <section class="recipe-section" aria-labelledby="ingredients-title">
         <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
         <div class="stepper" role="group" aria-labelledby="servings-label">
@@ -79,7 +88,7 @@ else
             </p>
         }
 
-        @foreach (var group in Groups(recipe.Ingredients))
+        @foreach (var group in IngredientGroup.Of(recipe.Ingredients))
         {
             @if (group.Section is not null)
             {
@@ -184,9 +193,21 @@ else
         _scrollToStep = StepIdInAddress();
         StateHasChanged();
 
-        // A step with a timer: load the timer script now, so the tap on Start needs no wait.
-        if (_recipe is not null && _recipe.Steps.Any(step => step.DurationMinutes >= 1))
+        // A recipe with a step: load the script now, so the tap on a timer's Start, or on Start cooking,
+        // can wake the audio and take the screen lock inside the tap.
+        if (_recipe is { Steps.Count: > 0 })
             await Timers.PrepareAsync();
+    }
+
+    // Opens cooking mode at the servings picked here. The screen lock is asked for inside this tap
+    // (Safari only allows the first request after a tap), so the call goes before the navigation.
+    private async Task StartCookingAsync()
+    {
+        var recipe = _recipe!;
+        Cooking.Begin(recipe.Id, recipe.Version, _servings);
+        var screen = Timers.CookingScreenAsync(true);
+        Navigation.NavigateTo($"recipes/{recipe.Id}/cook");
+        await screen;
     }
 
     // "step-4" for an address ending in #step-4, else null.
@@ -213,21 +234,5 @@ else
         StateHasChanged();
         await Task.Yield();
         _servingsShown = null;
-    }
-
-    private sealed record LineGroup(string? Section, List<RecipeIngredientLine> Lines);
-
-    // Lines in the author's order, a heading where the section changes.
-    private static List<LineGroup> Groups(IReadOnlyList<RecipeIngredientLine> lines)
-    {
-        var groups = new List<LineGroup>();
-        foreach (var line in lines)
-        {
-            if (groups.Count == 0 || groups[^1].Section != line.Section)
-                groups.Add(new LineGroup(line.Section, []));
-            groups[^1].Lines.Add(line);
-        }
-
-        return groups;
     }
 }

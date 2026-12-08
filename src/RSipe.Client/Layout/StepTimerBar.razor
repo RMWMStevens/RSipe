@@ -1,6 +1,7 @@
 @using RSipe.Lib.Timers
 @implements IDisposable
 @inject StepTimerService Timers
+@inject CookingStore Cooking
 @inject IStringLocalizer<Strings> Text
 
 @* The timers bar: at the bottom of every app page while a timer runs, is paused or is done. One row per
@@ -17,7 +18,8 @@
             {
                 var key = timer.Key;
                 <li class="timer-row" @key="key">
-                    <a class="timer-row-link" href="recipes/@key.RecipeId#step-@key.Step">@Text["TimerBarRow", timer.RecipeName, key.Step, RowState(timer, now)]</a>
+                    @* While this recipe's cooking mode is open, the row opens that step's screen there. *@
+                    <a class="timer-row-link" href="@RowAddress(key)">@Text["TimerBarRow", timer.RecipeName, key.Step, RowState(timer, now)]</a>
                     @if (timer.State == TimerState.Done)
                     {
                         <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">@Text["TimerStop"]</button>
@@ -44,13 +46,21 @@
     {
         Timers.Changed += OnChanged;
         Timers.Alerted += OnAlerted;
+        Cooking.Changed += OnCookingChanged;
     }
 
     public void Dispose()
     {
         Timers.Changed -= OnChanged;
         Timers.Alerted -= OnAlerted;
+        Cooking.Changed -= OnCookingChanged;
     }
+
+    private string RowAddress(TimerKey key) =>
+        Cooking.OpenRecipeId == key.RecipeId ? $"recipes/{key.RecipeId}/cook/{key.Step}" : $"recipes/{key.RecipeId}#step-{key.Step}";
+
+    // The rows' addresses depend on which recipe's cooking mode is open.
+    private void OnCookingChanged() => _ = InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

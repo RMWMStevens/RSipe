@@ -4,6 +4,7 @@
 @inject AccountApi Accounts
 @inject RecipeListStore RecipeList
 @inject StepTimerService Timers
+@inject CookingStore Cooking
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -83,6 +84,7 @@ else
         }
 
         RecipeList.MarkSignedOut();
+        Cooking.Clear();
         await Timers.ClearAsync();
         Account.SignedOut();
         Navigation.NavigateTo("");

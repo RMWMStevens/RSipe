@@ -1,0 +1,104 @@
+@using RSipe.Lib.Cooking
+@using RSipe.Lib.Timers
+@implements IDisposable
+@inject StepTimerService Timers
+@inject IStringLocalizer<Strings> Text
+
+@* "All steps" in cooking mode: the ingredients with how many are ticked, then every step with its number,
+   its first line and its timer. The step the cook is on is marked by a filled number, bold text and
+   aria-current, not by colour alone. A tap on a row opens that screen. *@
+
+@{
+    var now = StepTimerService.Now;
+}
+
+<ul class="cook-rows">
+    <li>
+        <button type="button" class="cook-row" @onclick="() => OnGo.InvokeAsync(CookingScreen.Ingredients)">
+            <span class="cook-row-text">@Text["IngredientsTitle"]</span>
+            <span class="cook-row-state">@Text["CookingTicked", TickedCount, Recipe.Ingredients.Count]</span>
+        </button>
+    </li>
+</ul>
+
+@foreach (var (heading, from, to) in Sections())
+{
+    @if (heading is not null)
+    {
+        <h2>@heading</h2>
+    }
+    <ul class="cook-rows">
+        @for (var index = from; index <= to; index++)
+        {
+            var step = index;
+            var current = step == Current;
+            var state = TimerText(step, now);
+            <li @key="step">
+                <button type="button" class="@(current ? "cook-row cook-current" : "cook-row")" aria-current="@(current ? "step" : null)"
+                        @onclick="() => OnGo.InvokeAsync(CookingScreen.ForStep(step))">
+                    <span class="step-number">@step</span>
+                    <span class="cook-row-text">@FirstLine(Steps[step].Text)</span>
+                    @if (state is not null)
+                    {
+                        <span class="cook-row-state">@state</span>
+                    }
+                </button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public CookingSteps Steps { get; set; } = default!;
+
+    /// <summary>The step the cook is on, or 0 for none.</summary>
+    [Parameter]
+    public int Current { get; set; }
+
+    [Parameter]
+    public int TickedCount { get; set; }
+
+    [Parameter]
+    public EventCallback<CookingScreen> OnGo { get; set; }
+
+    protected override void OnInitialized() => Timers.Changed += OnChanged;
+
+    public void Dispose() => Timers.Changed -= OnChanged;
+
+    // The rows show the timers' time left: draw again at each tick.
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // The step numbers to list, under "Prep" and "Cook" for a prep-first recipe, else in one list.
+    private IEnumerable<(string? Heading, int From, int To)> Sections()
+    {
+        if (!Steps.Grouped)
+        {
+            yield return (null, 1, Steps.Count);
+            yield break;
+        }
+
+        if (Steps.PrepCount > 0)
+            yield return (Text["Prep"], 1, Steps.PrepCount);
+        if (Steps.Count > Steps.PrepCount)
+            yield return (Text["Cook"], Steps.PrepCount + 1, Steps.Count);
+    }
+
+    private static string FirstLine(string text)
+    {
+        var end = text.IndexOf('\n');
+        return (end < 0 ? text : text[..end]).Trim();
+    }
+
+    // The time left of the step's timer, "Paused" with it, or "Done"; null for a step without a timer.
+    private string? TimerText(int step, DateTimeOffset now) => Timers.Find(new TimerKey(Recipe.Id, step)) switch
+    {
+        null => null,
+        { State: TimerState.Done } timer => RecipeText.TimerDone(Text, timer.EndedAgo(now)),
+        { State: TimerState.Paused } timer => $"{TimerFormat.Countdown(timer.LeftAt(now))} · {Text["TimerPaused"]}",
+        var timer => TimerFormat.Countdown(timer.LeftAt(now)),
+    };
+}

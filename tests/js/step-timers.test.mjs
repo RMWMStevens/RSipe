@@ -14,7 +14,7 @@ function fakeBrowser({ visible = true, vibrate = true, wakeLock = true, audioSes
     let now = 1_000_000;
     let nextId = 1;
     const timeouts = new Map();
-    const listeners = { visibilitychange: [] };
+    const listeners = { visibilitychange: [], pointerdown: [], pointerup: [], keydown: [] };
     const log = { oscillators: 0, vibrations: [], lockRequests: 0, warnings: [], audioCreated: 0, resumed: 0 };
     const locks = [];
 
@@ -124,6 +124,14 @@ function fakeBrowser({ visible = true, vibrate = true, wakeLock = true, audioSes
         show(visibleNow) {
             document.visibilityState = visibleNow ? 'visible' : 'hidden';
             listeners.visibilitychange.forEach(listener => listener());
+        },
+        // A tap: what the page sees of one.
+        touch() {
+            listeners.pointerdown.forEach(listener => listener());
+            listeners.pointerup.forEach(listener => listener());
+        },
+        pressKey() {
+            listeners.keydown.forEach(listener => listener());
         },
     };
 }
@@ -399,4 +407,201 @@ test('holdScreen: a browser without wake lock does nothing', async () => {
 
     assert.equal(timers.status().screenHeld, false);
     assert.equal(browser.log.warnings.length, 0);
+});
+
+const thirtyMinutes = 30 * 60000;
+
+test('cooking: holds the lock while cooking mode is open and lets it go when it closes', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+
+    await timers.cooking(true);
+    assert.equal(timers.status().screenHeld, true);
+    assert.equal(timers.status().screenWanted, true);
+    assert.equal(browser.log.lockRequests, 1);
+
+    await timers.cooking(false);
+    assert.equal(browser.locks[0].released, true);
+    assert.equal(timers.status().screenHeld, false);
+    assert.equal(timers.status().screenWanted, false);
+    assert.equal(browser.pending(), 0, 'no idle timer is left behind');
+});
+
+test('cooking: a second open call keeps the one lock', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+
+    await timers.cooking(true);
+    await timers.cooking(true);
+
+    assert.equal(browser.log.lockRequests, 1);
+});
+
+test('cooking: a running timer that ends within the hour keeps the lock after cooking mode closes', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+
+    await timers.cooking(true);
+    await timers.holdScreen(true);
+    await timers.cooking(false);
+
+    assert.equal(timers.status().screenHeld, true, 'the timers still want it');
+    assert.equal(browser.locks[0].released, false);
+    assert.equal(browser.log.lockRequests, 1, 'the same lock, not a new one');
+
+    await timers.holdScreen(false);
+    assert.equal(timers.status().screenHeld, false, 'neither reason is left');
+});
+
+test('cooking: no timer left keeps the lock while cooking mode is open', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+
+    await timers.holdScreen(true);
+    await timers.cooking(true);
+    await timers.holdScreen(false);
+
+    assert.equal(timers.status().screenHeld, true, 'cooking mode still wants it');
+    assert.equal(browser.locks[0].released, false);
+});
+
+test('cooking: lets the lock go after 30 minutes without a touch, and takes it again at the next touch', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+    await timers.cooking(true);
+
+    browser.advance(thirtyMinutes - 1000);
+    await settle();
+    assert.equal(timers.status().screenHeld, true, 'still held just before 30 minutes');
+
+    browser.advance(1000);
+    await settle();
+    assert.equal(timers.status().screenHeld, false);
+    assert.equal(timers.status().screenWanted, false);
+    assert.equal(timers.status().cookingIdle, true);
+    assert.equal(browser.locks[0].released, true);
+
+    browser.touch();
+    await settle();
+    assert.equal(timers.status().screenHeld, true);
+    assert.equal(timers.status().cookingIdle, false);
+    assert.equal(browser.log.lockRequests, 2);
+});
+
+test('cooking: a touch or key press moves the 30 minutes on', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+    await timers.cooking(true);
+
+    browser.advance(20 * 60000);
+    browser.touch();
+    browser.advance(20 * 60000);
+    await settle();
+    assert.equal(timers.status().screenHeld, true, '40 minutes in, 20 after the touch');
+
+    browser.pressKey();
+    browser.advance(29 * 60000);
+    await settle();
+    assert.equal(timers.status().screenHeld, true, '29 minutes after the key press');
+
+    browser.advance(2 * 60000);
+    await settle();
+    assert.equal(timers.status().screenHeld, false, '31 minutes after the key press');
+});
+
+test('cooking: an idle cooking mode keeps the lock while a timer wants it', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+    await timers.cooking(true);
+    await timers.holdScreen(true);
+
+    browser.advance(thirtyMinutes);
+    await settle();
+
+    assert.equal(timers.status().cookingIdle, true);
+    assert.equal(timers.status().screenHeld, true);
+    assert.equal(browser.locks[0].released, false);
+});
+
+test('cooking: a touch outside cooking mode takes no lock', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+
+    browser.touch();
+    await settle();
+
+    assert.equal(browser.log.lockRequests, 0);
+});
+
+test('cooking: a touch asks again after a refused lock', async () => {
+    const browser = fakeBrowser();
+    const request = browser.navigator.wakeLock.request;
+    browser.navigator.wakeLock.request = async () => {
+        throw new Error('NotAllowedError: no tap');
+    };
+    const timers = create(browser.env);
+    timers.init(() => {});
+
+    await timers.cooking(true);
+    assert.equal(timers.status().screenHeld, false);
+
+    browser.navigator.wakeLock.request = request;
+    browser.touch();
+    await settle();
+    assert.equal(timers.status().screenHeld, true);
+});
+
+test('cooking: the app hidden for longer than the idle time comes back idle', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+    await timers.cooking(true);
+
+    browser.show(false);
+    browser.locks[0].drop();
+    browser.advance(thirtyMinutes + 60000);
+    browser.show(true);
+    await settle();
+
+    assert.equal(timers.status().cookingIdle, true);
+    assert.equal(timers.status().screenHeld, false);
+    browser.touch();
+    await settle();
+    assert.equal(timers.status().screenHeld, true);
+});
+
+test('cooking: the lock is taken again when the app becomes visible', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+    await timers.cooking(true);
+
+    browser.show(false);
+    browser.locks[0].drop();
+    assert.equal(timers.status().screenHeld, false);
+    browser.show(true);
+    await settle();
+
+    assert.equal(timers.status().screenHeld, true);
+    assert.equal(browser.log.lockRequests, 2);
+});
+
+test('cooking: closing it and opening it again starts the 30 minutes again', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+    await timers.cooking(true);
+    browser.advance(25 * 60000);
+    await timers.cooking(false);
+    await timers.cooking(true);
+
+    browser.advance(25 * 60000);
+    await settle();
+
+    assert.equal(timers.status().screenHeld, true, '25 minutes after the second open');
 });
