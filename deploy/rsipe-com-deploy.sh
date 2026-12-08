@@ -116,7 +116,7 @@ previous="$(readlink -e "$CURRENT_LINK" || true)"
 copy=""
 if [[ -f "$DATABASE" ]]; then
     [[ -x "$DB_COPY" ]] || fail "the copy step ${DB_COPY} is missing: install deploy/rsipe-com-db-copy.sh" \
-        "there, as docs/migrations.md says. The live release was not changed"
+        "there, as docs/migrations.md says; the live release was not changed"
     mkdir -p "$BACKUPS_DIR" || fail "could not make ${BACKUPS_DIR} (see above); the live release was not changed"
     copy="${BACKUPS_DIR}/$(date -u +%Y%m%d%H%M%S)-$(basename "${previous:-none}").db"
     echo "deploy: copying the database to ${copy}"
