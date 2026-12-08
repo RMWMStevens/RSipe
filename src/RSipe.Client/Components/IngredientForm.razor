@@ -210,40 +210,11 @@
     // with the text, then names that hold it. A new ingredient is offered unless one is the same.
     private List<Option> Suggest(string query)
     {
-        var wanted = TextNormalizer.Normalize(query);
-        if (wanted.Length == 0)
+        if (TextNormalizer.Normalize(query).Length == 0)
             return [];
 
-        var matches = new List<(int Score, Option Option)>();
-        var same = false;
-        foreach (var ingredient in Catalogue)
-        {
-            var score = int.MaxValue;
-            foreach (var name in new[] { ingredient.NameNl, ingredient.NameEn })
-            {
-                if (string.IsNullOrEmpty(name))
-                    continue;
-                var normalized = TextNormalizer.Normalize(name);
-                if (normalized == wanted)
-                    score = 0;
-                else if (normalized.StartsWith(wanted, StringComparison.Ordinal))
-                    score = Math.Min(score, 1);
-                else if (normalized.Contains(wanted, StringComparison.Ordinal))
-                    score = Math.Min(score, 2);
-            }
-
-            if (score == 0)
-                same = true;
-            if (score != int.MaxValue)
-                matches.Add((score, new Option(ingredient, Label(ingredient))));
-        }
-
-        var options = matches
-            .OrderBy(match => match.Score)
-            .ThenBy(match => match.Option.Label.Length)
-            .ThenBy(match => match.Option.Label, StringComparer.Ordinal)
-            .Take(MaxSuggestions)
-            .Select(match => match.Option)
+        var options = IngredientMatch.Find(Catalogue, query, Label, MaxSuggestions, out var same)
+            .Select(ingredient => new Option(ingredient, Label(ingredient)))
             .ToList();
         if (!same)
             options.Add(new Option(null, ""));

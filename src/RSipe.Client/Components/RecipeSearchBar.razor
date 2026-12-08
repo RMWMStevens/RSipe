@@ -1,0 +1,159 @@
+@inject RecipeSearchState State
+@inject IStringLocalizer<Strings> Text
+
+@* The search row of the start screen: the search field, the Filters button, the filters panel while
+   it is open, the filters that are on as chips while it is closed, and the status line. The page
+   searches after each change (a pause after the last key). *@
+
+@{
+    var filters = Query.FilterCount;
+}
+
+<div class="search">
+    <div class="search-row" role="search">
+        <div class="search-field">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+            <input id="recipe-search" class="input search-input" type="text" inputmode="search" enterkeyhint="search"
+                   autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="@RecipeQuery.TextMax"
+                   aria-label="@Text["SearchLabel"]" placeholder="@Text["SearchPlaceholder"]"
+                   value="@State.Text" @oninput="OnInput" @ref="_input" />
+            @if (State.Text.Length > 0)
+            {
+                <button type="button" class="search-clear" aria-label="@Text["SearchClear"]" @onclick="ClearTextAsync">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+            }
+        </div>
+        <button type="button" class="filters-button @(filters > 0 ? "filters-button-on" : "")" aria-expanded="@(State.PanelOpen ? "true" : "false")"
+                aria-controls="filters" @onclick="TogglePanel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            @(filters > 0 ? Text["FiltersCount", filters] : Text["Filters"])
+        </button>
+    </div>
+
+    @if (State.PanelOpen)
+    {
+        <RecipeFilterPanel ResultCount="ResultCount" OnChanged="OnChanged" OnShow="ShowResults" OnClearAll="OnClearAll" />
+    }
+    else if (filters > 0)
+    {
+        <ul class="filter-chips" aria-label="@Text["FiltersOn"]">
+            @if (State.Mine)
+            {
+                <li>@Chip(Text["FilterMine"], () => { State.Mine = false; })</li>
+            }
+            else if (State.Cook is { } cook)
+            {
+                <li>@Chip(Text["FilterBy", cook.Name], () => { State.Cook = null; })</li>
+            }
+            @foreach (var type in RecipeTypeOrder.Split(State.Types))
+            {
+                var picked = type;
+                <li>@Chip(RecipeText.Type(Text, picked), () => { State.Types &= ~picked; })</li>
+            }
+            @if (State.ReadyMax is { } minutes)
+            {
+                <li>@Chip(Text["FilterReady", minutes], () => { State.ReadyMax = null; })</li>
+            }
+            @foreach (var ingredient in State.With)
+            {
+                var picked = ingredient;
+                <li>@Chip(Text["FilterWith", RecipeText.IngredientName(picked, null, Unit.None)], () => { State.With.Remove(picked); })</li>
+            }
+            @foreach (var ingredient in State.Without)
+            {
+                var picked = ingredient;
+                <li>@Chip(Text["FilterWithout", RecipeText.IngredientName(picked, null, Unit.None)], () => { State.Without.Remove(picked); })</li>
+            }
+            <li><button type="button" class="link-button filter-clear" @onclick="OnClearAll">@Text["ClearAll"]</button></li>
+        </ul>
+    }
+
+    @* Always in the page, so a screen reader announces a change of its text (WCAG 4.1.3). *@
+    <p id="search-status" class="note search-status" role="status" tabindex="-1" @ref="_status">@StatusText(Query)</p>
+</div>
+
+@code {
+    private ElementReference _input;
+    private ElementReference _status;
+    private bool _focusStatus;
+
+    /// <summary>
+    /// The query now. The page passes a new object on each render, so this bar draws again when the
+    /// page changed (a failed search, a cleared filter): the other parameters can stay the same.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
+
+    /// <summary>The number of recipes the search found, or <see langword="null"/> before the first answer.</summary>
+    [Parameter]
+    public int? ResultCount { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnClearAll { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusStatus)
+            return;
+
+        _focusStatus = false;
+        await _status.FocusAsync();
+    }
+
+    private RenderFragment Chip(string label, Action remove) => __builder =>
+    {
+        <button type="button" class="filter-chip" aria-label="@Text["RemoveFilter", label]" @onclick="() => RemoveAsync(remove)">
+            @label
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+    };
+
+    private string StatusText(RecipeQuery query)
+    {
+        if (!query.IsActive)
+            return "";
+        if (State.Failed)
+            return Text["SearchFailed"];
+        return ResultCount switch
+        {
+            null => Text["Searching"],
+            0 => Text["NoRecipesMatch"],
+            1 => Text["RecipeCountOne"],
+            var count => Text["RecipeCount", count],
+        };
+    }
+
+    private async Task OnInput(ChangeEventArgs change)
+    {
+        State.Text = change.Value?.ToString() ?? "";
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task ClearTextAsync()
+    {
+        State.Text = "";
+        await OnChanged.InvokeAsync();
+        await _input.FocusAsync();
+    }
+
+    private async Task RemoveAsync(Action remove)
+    {
+        remove();
+        // The chip that had the focus is gone, so the focus moves to the count.
+        _focusStatus = true;
+        await OnChanged.InvokeAsync();
+    }
+
+    private void TogglePanel() => State.PanelOpen = !State.PanelOpen;
+
+    // "Show {n} recipes": the panel closes, and the count gets the focus.
+    private void ShowResults()
+    {
+        State.PanelOpen = false;
+        _focusStatus = true;
+    }
+}

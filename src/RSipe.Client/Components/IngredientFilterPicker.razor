@@ -1,0 +1,150 @@
+@using RSipe.Lib.Text
+@inject IStringLocalizer<Strings> Text
+
+@* Picks catalogue ingredients for a filter ("Must have" or "Leave out"), as the recipe editor's
+   ingredient field does, but without "new ingredient". A picked ingredient becomes a chip that
+   removes it. *@
+
+<div class="field">
+    <label id="@(Id)-label" class="field-label" for="@Id">@Label</label>
+    <input id="@Id" class="input" role="combobox" autocomplete="off" aria-autocomplete="list"
+           aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Id)-options"
+           aria-activedescendant="@(Open ? $"{Id}-option-{_active}" : null)"
+           maxlength="@RecipeRules.IngredientNameMax" placeholder="@Text["AddIngredient"]" disabled="@Full"
+           value="@_query" @oninput="OnQuery" @onkeydown="OnKey" @ref="_input" />
+    @if (Open)
+    {
+        <ul id="@(Id)-options" class="options" role="listbox" aria-label="@Label">
+            @for (var index = 0; index < _options.Count; index++)
+            {
+                var number = index;
+                <li id="@(Id)-option-@number" role="option" aria-selected="@(number == _active ? "true" : "false")"
+                    class="option" @onclick="() => PickAsync(number)">
+                    @RecipeText.IngredientName(_options[number], null, Unit.None)
+                </li>
+            }
+        </ul>
+    }
+    @if (Full)
+    {
+        <p class="note">@Text["IngredientsMax", RecipeQuery.IngredientsMax]</p>
+    }
+    @if (Picked.Count > 0)
+    {
+        <ul class="filter-chips" aria-label="@Label">
+            @foreach (var ingredient in Picked)
+            {
+                var name = RecipeText.IngredientName(ingredient, null, Unit.None);
+                <li @key="ingredient.Id">
+                    <button type="button" class="filter-chip" aria-label="@Text["RemoveFilter", name]" @onclick="() => RemoveAsync(ingredient)">
+                        @name
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private const int MaxSuggestions = 6;
+
+    private ElementReference _input;
+    private string _query = "";
+    private bool _open;
+    private bool _focusInput;
+    private int _active;
+    private IReadOnlyList<IngredientName> _options = [];
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IngredientName> Catalogue { get; set; } = default!;
+
+    /// <summary>The ingredients picked in this field; the picker adds to and removes from it.</summary>
+    [Parameter, EditorRequired]
+    public List<IngredientName> Picked { get; set; } = default!;
+
+    /// <summary>The ingredients picked in the other field: an ingredient can't be in both.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IngredientName> PickedElsewhere { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private bool Open => _open && _options.Count > 0;
+
+    private bool Full => Picked.Count >= RecipeQuery.IngredientsMax;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusInput)
+            return;
+
+        // The chip that had the focus is gone, so it moves to the field.
+        _focusInput = false;
+        await _input.FocusAsync();
+    }
+
+    private void OnQuery(ChangeEventArgs change)
+    {
+        _query = change.Value?.ToString() ?? "";
+        _options = Suggest(_query);
+        _active = 0;
+        _open = _query.Trim().Length > 0;
+    }
+
+    private async Task OnKey(KeyboardEventArgs key)
+    {
+        if (!Open)
+            return;
+
+        switch (key.Key)
+        {
+            case "ArrowDown":
+                _active = (_active + 1) % _options.Count;
+                break;
+            case "ArrowUp":
+                _active = (_active - 1 + _options.Count) % _options.Count;
+                break;
+            case "Enter":
+                await PickAsync(_active);
+                break;
+            case "Escape":
+                _open = false;
+                break;
+        }
+    }
+
+    // Catalogue ingredients that match the typed text and are in neither field yet.
+    private IReadOnlyList<IngredientName> Suggest(string query)
+    {
+        if (TextNormalizer.Normalize(query).Length == 0)
+            return [];
+
+        var free = Catalogue
+            .Where(ingredient => !Picked.Any(picked => picked.Id == ingredient.Id) && !PickedElsewhere.Any(picked => picked.Id == ingredient.Id))
+            .ToList();
+        return IngredientMatch.Find(free, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), MaxSuggestions, out _);
+    }
+
+    private async Task PickAsync(int index)
+    {
+        Picked.Add(_options[index]);
+        _query = "";
+        _options = [];
+        _open = false;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task RemoveAsync(IngredientName ingredient)
+    {
+        Picked.Remove(ingredient);
+        _focusInput = true;
+        await OnChanged.InvokeAsync();
+    }
+}

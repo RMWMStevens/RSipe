@@ -339,6 +339,120 @@
   <data name="ListNote" xml:space="preserve">
     <value>Newest first. Your drafts are listed too; nobody else sees them until you publish.</value>
   </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Search recipes</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Name or ingredient</value>
+  </data>
+  <data name="SearchClear" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="FiltersCount" xml:space="preserve">
+    <value>Filters ({0})</value>
+  </data>
+  <data name="FiltersPanel" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="FiltersOn" xml:space="preserve">
+    <value>Filters on</value>
+  </data>
+  <data name="WhoseRecipes" xml:space="preserve">
+    <value>Whose recipes</value>
+  </data>
+  <data name="WhoEveryone" xml:space="preserve">
+    <value>Everyone</value>
+  </data>
+  <data name="WhoMine" xml:space="preserve">
+    <value>Mine</value>
+  </data>
+  <data name="WhoCook" xml:space="preserve">
+    <value>One cook</value>
+  </data>
+  <data name="CookField" xml:space="preserve">
+    <value>Cook</value>
+  </data>
+  <data name="TypeFilterField" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="AnyOfThese" xml:space="preserve">
+    <value>(any of these)</value>
+  </data>
+  <data name="ReadyField" xml:space="preserve">
+    <value>Ready in at most</value>
+  </data>
+  <data name="ReadyAny" xml:space="preserve">
+    <value>Any time</value>
+  </data>
+  <data name="ReadyHour" xml:space="preserve">
+    <value>1 hour</value>
+  </data>
+  <data name="MustHave" xml:space="preserve">
+    <value>Must have</value>
+  </data>
+  <data name="LeaveOut" xml:space="preserve">
+    <value>Leave out</value>
+  </data>
+  <data name="AddIngredient" xml:space="preserve">
+    <value>Add an ingredient</value>
+  </data>
+  <data name="IngredientsMax" xml:space="preserve">
+    <value>At most {0} ingredients.</value>
+  </data>
+  <data name="FilterListsFailed" xml:space="preserve">
+    <value>Can't load the cooks and ingredients for the filters right now.</value>
+  </data>
+  <data name="RemoveFilter" xml:space="preserve">
+    <value>Remove filter: {0}</value>
+  </data>
+  <data name="FilterMine" xml:space="preserve">
+    <value>Mine</value>
+  </data>
+  <data name="FilterBy" xml:space="preserve">
+    <value>By {0}</value>
+  </data>
+  <data name="FilterReady" xml:space="preserve">
+    <value>{0} min or less</value>
+  </data>
+  <data name="FilterWith" xml:space="preserve">
+    <value>With {0}</value>
+  </data>
+  <data name="FilterWithout" xml:space="preserve">
+    <value>Without {0}</value>
+  </data>
+  <data name="ClearAll" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="ShowRecipes" xml:space="preserve">
+    <value>Show {0} recipes</value>
+  </data>
+  <data name="ShowRecipesOne" xml:space="preserve">
+    <value>Show 1 recipe</value>
+  </data>
+  <data name="ShowRecipesNoCount" xml:space="preserve">
+    <value>Show recipes</value>
+  </data>
+  <data name="RecipeCount" xml:space="preserve">
+    <value>{0} recipes</value>
+  </data>
+  <data name="RecipeCountOne" xml:space="preserve">
+    <value>1 recipe</value>
+  </data>
+  <data name="NoRecipesMatch" xml:space="preserve">
+    <value>No recipes match</value>
+  </data>
+  <data name="ClearSearchAndFilters" xml:space="preserve">
+    <value>Clear search and filters</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Searching…</value>
+  </data>
+  <data name="SearchFailed" xml:space="preserve">
+    <value>Can't search right now. RSipe searches again when it can be reached.</value>
+  </data>
   <data name="You" xml:space="preserve">
     <value>You</value>
   </data>
