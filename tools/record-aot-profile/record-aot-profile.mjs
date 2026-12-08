@@ -11,8 +11,10 @@
 // temporary folder and publishes a build with .NET's AOT profiler there (-p:RecordAotProfile=true):
 // in the repo's own obj folder, files left by an AOT publish break that build ("NIY encountered").
 // Then it starts the build and opens the app in Chrome with a Dutch browser language: once to fill
-// the cache, and again for the start the list is about, a start from the cache. It saves the list
-// once that start has drawn its first screen and handled the fresh health answer.
+// the cache, and again for the start the list is about, a start from the cache. It answers the health
+// check and the recipe list itself, with 30 synthetic recipes, so the start takes a signed-in member's
+// path. It saves the list once that start has drawn the cached recipes, shown the fresh ones and
+// handled the health answer.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -104,12 +106,24 @@ async function startOnce(page, problems, origin, how) {
     } else {
         await page.reload();
     }
-    await waitFor(page, problems, `the first screen (${how})`,
-        () => /\d+ ms/.test(document.querySelector('#start-time')?.textContent ?? ''));
-    // Home shows the fresh health answer without the "(from cache)" note.
-    await waitFor(page, problems, `the health answer (${how})`,
-        () => /\d/.test(document.querySelector('#api-version')?.textContent ?? '') && !document.querySelector('#api-version .note'));
+    await waitFor(page, problems, `the first screen (${how})`, () => document.documentElement.dataset.startTime);
+    // The start screen marks the list fresh once the API answered.
+    await waitFor(page, problems, `the fresh recipe list (${how})`,
+        () => document.querySelector('.recipes[data-list-state="fresh"] .recipe-card'));
+    // The app keeps the API version once the health check answered.
+    await waitFor(page, problems, `the health answer (${how})`, () => localStorage.getItem('rsipe.apiVersion') === '0.0.0');
 }
+
+// What a signed-in member's list could hold: 30 published recipes and drafts.
+const recipes = Array.from({ length: 30 }, (_, index) => ({
+    id: 30 - index,
+    name: `Recept ${30 - index}`,
+    types: index % 3 === 0 ? 'Dinner, Lunch' : 'Dinner',
+    readyInMinutes: 20 + index,
+    authorName: 'Test cook',
+    isDraft: index % 5 === 0,
+    isMine: index % 5 === 0,
+}));
 
 let app;
 let browser;
@@ -135,8 +149,10 @@ try {
     const problems = [];
     page.on('console', message => message.type() === 'error' && problems.push(message.text()));
     page.on('pageerror', error => problems.push(error.message));
-    // A healthy API, so each start takes the usual path: the answer shown and cached.
+    // A healthy API and a signed-in member, so each start takes the usual path: the answers shown
+    // and cached. The app runs as Production, which has no sign-in until login ships.
     await page.route('**/api/v1/health', route => route.fulfill({ json: { status: 'ok', version: '0.0.0' } }));
+    await page.route('**/api/v1/recipes', route => route.fulfill({ json: recipes }));
 
     await startOnce(page, problems, started.origin, 'first visit');
     // The worker takes over the page from the next load on.

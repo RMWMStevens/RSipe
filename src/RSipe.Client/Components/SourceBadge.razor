@@ -1,0 +1,43 @@
+@inject IStringLocalizer<Strings> Text
+
+@* Where a recipe comes from: a badge with a generic icon and the site's name or the brand, linking
+   back when there is a link, and "adapted by" the author in small text. An own recipe shows "By"
+   its author. No favicon and no stored logo. *@
+
+<p class="source">
+    @switch (Recipe.SourceKind)
+    {
+        case SourceKind.Website:
+        case SourceKind.Product:
+            @if (Recipe.SourceLink is { } link)
+            {
+                <a class="source-badge" href="@link" target="_blank" rel="noopener noreferrer">
+                    <SourceIcon Kind="Recipe.SourceKind" />
+                    @Label
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="@Text["OpensInNewTab"]"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
+                </a>
+            }
+            else
+            {
+                <span class="source-badge">
+                    <SourceIcon Kind="Recipe.SourceKind" />
+                    @Label
+                </span>
+            }
+            <span class="note">@Text["AdaptedBy", RecipeText.Author(Text, Recipe.AuthorName)]</span>
+            break;
+        default:
+            <span class="note">@Text["By", RecipeText.Author(Text, Recipe.AuthorName)]</span>
+            break;
+    }
+</p>
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    // The site's name, or the brand with the product's name when there is one.
+    private string Label => Recipe.SourceKind == SourceKind.Product && !string.IsNullOrEmpty(Recipe.SourceName)
+        ? $"{Recipe.SourceBrand} · {Recipe.SourceName}"
+        : (Recipe.SourceKind == SourceKind.Product ? Recipe.SourceBrand : Recipe.SourceName) ?? "";
+}

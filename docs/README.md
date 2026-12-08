@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-`main` holds the walking skeleton: the real projects, pipeline and server, without recipes yet. It has an install page at `/`, a health endpoint for the deploy and the app, and the app at `/app`. The app shows its own version, the API's version and its start time.
+RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, and has a three-page editor. The recipe API needs a signed-in member; until login ships, only local runs and tests can sign in, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time.
 
 ## Pages
 
@@ -17,7 +17,8 @@ These pages describe the code on `main`: what each feature does and how it works
 | [Landing page](features/landing-page.md) | `/`: the install page per platform in Dutch or English, and the pre-download of the app | R2, and the install page's R1 to R9 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
-| [App start](features/app-start.md) | The static shell, the service worker cache, the start time and the start-times page | R3, R6 |
+| [App start](features/app-start.md) | The static shell, the service worker cache, the start time, "About this version" and the start-times page | R3, R6 |
+| [Recipes](features/recipes.md) | The recipe list, a recipe with scaling and sources, the editor, the data, the API, the Development sign-in and the seed list | The recipes feature's R1 to R19 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |

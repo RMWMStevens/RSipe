@@ -102,6 +102,7 @@ sequenceDiagram
 - The path is `location.pathname`, without query string or hash.
 - Nothing runs for it at start unless an error happens: `js/app.js` only adds two listeners, and a filter keeps every log below `Critical` away from `ClientErrorLogger`. The version is asked for only when an error is reported.
 - An error in the client's `Program.cs` before the host is built shows the error bar, but is not reported: Blazor catches it itself.
+- `tests/js/app-errors.test.mjs` runs `js/app.js` in a fake browser in CI and checks the once-per-start rule, the limit of 10, the cuts and the version.
 
 ### What the endpoint answers
 
@@ -168,4 +169,4 @@ ssh -N -L 5090:127.0.0.1:5090 {user}@{server}
 - `src/RSipe.App/Program.cs`, `Directory.Packages.props`
 - `src/RSipe.Client/Services/ClientErrorLogger.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/wwwroot/js/app.js`
 - `deploy/rsipe-com.service`, `deploy/openobserve.service`, `deploy/openobserve/`, `deploy/tests/test-units.sh`
-- `tests/RSipe.App.Tests/TelemetryTests.cs`, `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/RSipe.App.Tests/Support/TelemetryCapture.cs`
+- `tests/RSipe.App.Tests/TelemetryTests.cs`, `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/RSipe.App.Tests/Support/TelemetryCapture.cs`, `tests/js/app-errors.test.mjs`

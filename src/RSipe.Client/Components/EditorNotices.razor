@@ -1,0 +1,42 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The editor's messages after a save: the recipe changed on another device, the save failed, or
+   errors on another page of the editor. What was typed stays in the editor. *@
+
+@if (IsStale)
+{
+    <div class="notice notice-warning" role="alert">
+        <p>@Text["StaleSave"]</p>
+        <button type="button" class="button button-outline" @onclick="OnReload">@Text["LoadNewest"]</button>
+    </div>
+}
+@if (Message is not null)
+{
+    <p class="notice notice-warning" role="alert">@Message</p>
+}
+@if (OtherErrors.Count > 0)
+{
+    <div class="notice notice-warning" role="alert">
+        <p>@Text["FixOtherPages"]</p>
+        <ul>
+            @foreach (var error in OtherErrors)
+            {
+                <li><a href="@error.Href">@error.Page</a>: @error.Text</li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsStale { get; set; }
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<(string Page, string Href, string Text)> OtherErrors { get; set; } = [];
+
+    [Parameter]
+    public EventCallback OnReload { get; set; }
+}

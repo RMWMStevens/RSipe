@@ -1,0 +1,123 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Http.HttpResults;
+using RSipe.App.Security;
+using RSipe.Lib;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.App.Recipes;
+
+/// <summary>
+/// The recipe API under <c>/api/v1/recipes</c> and the catalogue under <c>/api/v1/ingredients</c>.
+/// Every call needs a signed-in member. The endpoints read the body, call
+/// <see cref="RecipeOrchestrator"/>, and turn its outcome into a status code; a refused or rejected
+/// call is logged with the recipe id and the broken rules, never with who called.
+/// </summary>
+public static class RecipeEndpoints
+{
+    private const string LogCategory = "RSipe.App.Recipes";
+
+    public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        var recipes = endpoints.MapGroup(RecipePaths.Recipes).AddEndpointFilter<RequireMemberFilter>();
+        recipes.MapGet("", ListAsync);
+        recipes.MapGet("{id:int}", GetAsync);
+        recipes.MapPost("", CreateAsync);
+        recipes.MapPut("{id:int}", SaveAsync);
+        recipes.MapPost("{id:int}/publish", PublishAsync);
+        recipes.MapDelete("{id:int}", DeleteAsync);
+
+        endpoints.MapGroup(RecipePaths.Ingredients).AddEndpointFilter<RequireMemberFilter>()
+            .MapGet("", ListIngredientsAsync);
+
+        return endpoints;
+    }
+
+    private static async Task<JsonHttpResult<RecipeSummary[]>> ListAsync(
+        HttpContext context, RecipeOrchestrator recipes, CancellationToken cancellationToken) =>
+        TypedResults.Json(await recipes.ListAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.RecipeSummaryArray);
+
+    private static async Task<IResult> GetAsync(
+        int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        Respond(await recipes.GetAsync(id, Members.Id(context.User), cancellationToken), id, "read", loggers);
+
+    private static async Task<IResult> CreateAsync(
+        HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await ReadBodyAsync(context.Request, cancellationToken);
+        return save is null
+            ? BodyNotARecipe(loggers, null)
+            : Respond(await recipes.CreateAsync(save, Members.Id(context.User), cancellationToken), null, "create", loggers);
+    }
+
+    private static async Task<IResult> SaveAsync(
+        int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await ReadBodyAsync(context.Request, cancellationToken);
+        return save is null
+            ? BodyNotARecipe(loggers, id)
+            : Respond(await recipes.SaveAsync(id, save, Members.Id(context.User), cancellationToken), id, "save", loggers);
+    }
+
+    private static async Task<IResult> PublishAsync(
+        int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        Respond(await recipes.PublishAsync(id, Members.Id(context.User), cancellationToken), id, "publish", loggers);
+
+    private static async Task<IResult> DeleteAsync(
+        int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var outcome = await recipes.DeleteAsync(id, Members.Id(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Respond(RecipeResult.Of(outcome), id, "delete", loggers);
+    }
+
+    private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(RecipeOrchestrator recipes, CancellationToken cancellationToken) =>
+        TypedResults.Json(await recipes.ListIngredientsAsync(cancellationToken), RSipeJsonContext.Default.IngredientNameArray);
+
+    private static IResult Respond(RecipeResult result, int? id, string action, ILoggerFactory loggers)
+    {
+        var logger = loggers.CreateLogger(LogCategory);
+        switch (result.Outcome)
+        {
+            case RecipeOutcome.Ok:
+                return TypedResults.Json(result.Recipe, RSipeJsonContext.Default.RecipeDetails);
+            case RecipeOutcome.Created:
+                return TypedResults.Json(result.Recipe, RSipeJsonContext.Default.RecipeDetails, statusCode: StatusCodes.Status201Created);
+            case RecipeOutcome.NotFound:
+                logger.LogInformation("Recipe {RecipeId}: {Action} refused, no such recipe or someone else's draft", id, action);
+                return TypedResults.NotFound();
+            case RecipeOutcome.NotAuthor:
+                logger.LogWarning("Recipe {RecipeId}: {Action} refused, the caller is not the author", id, action);
+                return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden);
+            case RecipeOutcome.Stale:
+                logger.LogInformation("Recipe {RecipeId}: {Action} refused, based on an older version", id, action);
+                return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The recipe changed since this version.");
+            default:
+                var rules = string.Join(", ", result.Errors.Select(error => $"{error.Field} {error.Rule}"));
+                logger.LogWarning("Recipe {RecipeId}: {Action} rejected, it breaks rules: {Rules}", id, action, rules);
+                return TypedResults.ValidationProblem(result.Errors
+                    .GroupBy(error => error.Field, StringComparer.Ordinal)
+                    .ToDictionary(group => group.Key, group => group.Select(error => error.Rule.ToString()).Distinct().ToArray(), StringComparer.Ordinal));
+        }
+    }
+
+    // Returns null for a body that is not JSON of a recipe.
+    private static async Task<RecipeSave?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
+    {
+        if (!request.HasJsonContentType())
+            return null;
+
+        try
+        {
+            return await JsonSerializer.DeserializeAsync(request.Body, RSipeJsonContext.Default.RecipeSave, cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static ProblemHttpResult BodyNotARecipe(ILoggerFactory loggers, int? id)
+    {
+        loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: body rejected, it is not a recipe in JSON", id);
+        return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a recipe in JSON.");
+    }
+}

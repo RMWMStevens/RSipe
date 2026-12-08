@@ -49,6 +49,13 @@ jobs:
       - name: Check shell scripts
         run: shellcheck deploy/*.sh deploy/tests/*.sh .github/scripts/*.sh .github/scripts/tests/*.sh
 
+      # The Node tests of the client's scripts in tests/js/, with the runner's own Node and Node's
+      # own test runner, so nothing is installed.
+      - name: Test the client's scripts
+        run: |
+          node --version
+          node --test tests/js/*.test.mjs
+
       - name: Test the deploy script
         run: bash deploy/tests/test-deploy.sh
 

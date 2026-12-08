@@ -1,0 +1,204 @@
+@page "/recipes/{Id:int}/edit/steps"
+@inherits EditorPage
+
+<div class="page-top">
+    <a class="back-link" href="recipes/@Id/edit/ingredients">@Text["Back"]</a>
+    <span class="note">@Text["PageOf", 3, 3]</span>
+</div>
+
+@if (!Ready)
+{
+    <LoadState Outcome="LoadOutcome" OnRetry="LoadAsync" />
+}
+else
+{
+    <h1>@Text["StepsTitle"]</h1>
+    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync" />
+
+    <fieldset class="field">
+        <legend class="field-label">@Text["LayoutField"]</legend>
+        <label class="radio">
+            <input type="radio" name="layout" checked="@(Draft.Layout == StepLayout.PrepFirst)" @onchange="() => SetLayout(StepLayout.PrepFirst)" />
+            @Text["LayoutPrepFirst"]
+        </label>
+        <label class="radio">
+            <input type="radio" name="layout" checked="@(Draft.Layout == StepLayout.OneList)" @onchange="() => SetLayout(StepLayout.OneList)" />
+            @Text["LayoutOneList"]
+        </label>
+    </fieldset>
+    <FieldError Id="steps-error" Message="@ErrorFor("steps")" />
+
+    @if (Draft.Layout == StepLayout.PrepFirst)
+    {
+        var prepCount = Draft.Steps.Count(step => step.IsPrep);
+        <h2>@Text["Prep"]</h2>
+        @Steps(0, prepCount)
+        <button type="button" class="button button-outline" @onclick="() => AddStep(prep: true)">+ @Text["PrepStep"]</button>
+        <h2>@Text["Cook"]</h2>
+        @Steps(prepCount, Draft.Steps.Count)
+        <button type="button" class="button button-outline" @onclick="() => AddStep(prep: false)">+ @Text["CookStep"]</button>
+    }
+    else
+    {
+        @Steps(0, Draft.Steps.Count)
+        <button type="button" class="button button-outline" @onclick="() => AddStep(prep: false)">+ @Text["Step"]</button>
+    }
+
+    <div class="field">
+        <label class="field-label" for="ready-in">@Text["ReadyInField"]</label>
+        <input id="ready-in" class="input input-number" inputmode="numeric" autocomplete="off"
+               value="@(Draft.ReadyInText.Length > 0 ? Draft.ReadyInText : Draft.StepMinutes?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+               @onchange="OnReadyIn" aria-describedby="ready-in-help@(ErrorFor("readyInMinutes") is null ? "" : " readyInMinutes-error")"
+               aria-invalid="@(ErrorFor("readyInMinutes") is null ? null : "true")" />
+        <p id="ready-in-help" class="note">
+            @if (Draft.StepMinutes is { } minutes)
+            {
+                @Text["StepsAddUpTo", minutes]
+            }
+            else
+            {
+                @Text["ReadyInHelp"]
+            }
+        </p>
+        <FieldError Id="readyInMinutes-error" Message="@ErrorFor("readyInMinutes")" />
+    </div>
+
+    <div class="actions">
+        @if (Editor.IsPublished)
+        {
+            <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="SaveAndCloseAsync">@Text["Save"]</button>
+        }
+        else
+        {
+            <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="PublishAndCloseAsync">@Text["Publish"]</button>
+            <button type="button" class="button button-outline button-wide" disabled="@Busy" @onclick="SaveAndCloseAsync">@Text["SaveAsDraft"]</button>
+            <p class="note actions-note">@Text["PublishNote"]</p>
+        }
+    </div>
+}
+
+@code {
+    private readonly Dictionary<int, StepCard> _cards = [];
+    private (int Key, bool Up)? _focusMove;
+    private int? _focusText;
+
+    protected override bool ShowsField(string field) =>
+        field.StartsWith("steps", StringComparison.Ordinal) || field is "readyInMinutes" or "stepLayout";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (_focusMove is { } move && _cards.TryGetValue(move.Key, out var moved))
+        {
+            _focusMove = null;
+            await moved.FocusMoveAsync(move.Up);
+        }
+
+        if (_focusText is { } key && _cards.TryGetValue(key, out var added))
+        {
+            _focusText = null;
+            await added.FocusTextAsync();
+        }
+    }
+
+    private RenderFragment Steps(int start, int end) => __builder =>
+    {
+        if (start == end)
+            return;
+
+        <ol class="step-edit-list" start="@(start + 1)">
+            @for (var index = start; index < end; index++)
+            {
+                var number = index;
+                var step = Draft.Steps[number];
+                <StepCard @key="step.Key" @ref="_cards[step.Key]" Step="step" Number="number + 1"
+                          CanMoveUp="CanMoveUp(number)" CanMoveDown="CanMoveDown(number)"
+                          OnMoveUp="() => Move(number, up: true)" OnMoveDown="() => Move(number, up: false)" OnRemove="() => Remove(number)"
+                          OnMinutesChanged="StateHasChanged"
+                          TextError="@ErrorFor($"steps[{number}].text")" MinutesError="@ErrorFor($"steps[{number}].durationMinutes")" />
+            }
+        </ol>
+    };
+
+    private void SetLayout(StepLayout layout)
+    {
+        Draft.Layout = layout;
+        if (layout == StepLayout.PrepFirst)
+            Draft.OrderPrepFirst();
+    }
+
+    private bool PrepFirst => Draft.Layout == StepLayout.PrepFirst;
+
+    // In the prep-first layout the first cook step can move up into the prep list, and the last
+    // prep step down into the cook list.
+    private bool CanMoveUp(int index) => index > 0 || (PrepFirst && !Draft.Steps[index].IsPrep);
+
+    private bool CanMoveDown(int index) => index < Draft.Steps.Count - 1 || (PrepFirst && Draft.Steps[index].IsPrep);
+
+    private void Move(int index, bool up)
+    {
+        var steps = Draft.Steps;
+        var step = steps[index];
+        _focusMove = (step.Key, up);
+
+        if (PrepFirst && up && !step.IsPrep && (index == 0 || steps[index - 1].IsPrep))
+        {
+            step.IsPrep = true;
+            return;
+        }
+
+        if (PrepFirst && !up && step.IsPrep && (index == steps.Count - 1 || !steps[index + 1].IsPrep))
+        {
+            step.IsPrep = false;
+            return;
+        }
+
+        var target = up ? index - 1 : index + 1;
+        if (target < 0 || target >= steps.Count)
+            return;
+        (steps[index], steps[target]) = (steps[target], steps[index]);
+    }
+
+    private void Remove(int index)
+    {
+        _cards.Remove(Draft.Steps[index].Key);
+        Draft.Steps.RemoveAt(index);
+    }
+
+    private void AddStep(bool prep)
+    {
+        var step = new StepDraft { IsPrep = prep && PrepFirst };
+        if (step.IsPrep)
+            Draft.Steps.Insert(Draft.Steps.Count(existing => existing.IsPrep), step);
+        else
+            Draft.Steps.Add(step);
+        _focusText = step.Key;
+    }
+
+    private void OnReadyIn(ChangeEventArgs change)
+    {
+        var typed = change.Value?.ToString()?.Trim() ?? "";
+        // The sum of the steps, or nothing typed: "Ready in" follows the steps again.
+        Draft.ReadyInText = typed == Draft.StepMinutes?.ToString(System.Globalization.CultureInfo.InvariantCulture) ? "" : typed;
+    }
+
+    private async Task SaveAndCloseAsync()
+    {
+        if (await SaveAsync(toPublish: false))
+            Close();
+    }
+
+    private async Task PublishAndCloseAsync()
+    {
+        if (await SaveAsync(toPublish: true) && await PublishAsync())
+            Close();
+    }
+
+    private void Close()
+    {
+        var id = Editor.Id;
+        Editor.Close();
+        Navigation.NavigateTo($"recipes/{id}");
+    }
+}

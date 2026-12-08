@@ -81,8 +81,12 @@ public sealed class TelemetryTests
         await app.CreateClient().GetAsync(new Uri("/api/does-not-exist", UriKind.Relative), Token);
         app.Services.GetRequiredService<MeterProvider>().ForceFlush();
 
-        var duration = capture.Metrics.Snapshot().Last(metric => metric.Name == "http.server.request.duration");
-        var points = duration.MetricPoints.Select(point => TagsOf(point.Tags)).ToList();
+        // .NET's meter listeners are shared, so other tests' apps can add series of their own.
+        var points = capture.Metrics.Snapshot()
+            .Where(metric => metric.Name == "http.server.request.duration")
+            .SelectMany(metric => metric.MetricPoints)
+            .Select(point => TagsOf(point.Tags))
+            .ToList();
         Assert.Contains(points, tags => Equals(tags.GetValueOrDefault("http.route"), HealthResponse.Path)
             && Equals(tags.GetValueOrDefault("http.response.status_code"), 200));
         Assert.Contains(points, tags => Equals(tags.GetValueOrDefault("http.response.status_code"), 404));

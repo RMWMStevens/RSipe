@@ -12,7 +12,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="HomeTitle" xml:space="preserve">
+  <data name="AboutTitle" xml:space="preserve">
     <value>Over deze versie</value>
   </data>
   <data name="AppVersion" xml:space="preserve">
@@ -53,5 +53,512 @@
   </data>
   <data name="RetryBanner" xml:space="preserve">
     <value>Kan RSipe niet bereiken, opnieuw proberen…</value>
+  </data>
+  <data name="Recipes" xml:space="preserve">
+    <value>Recepten</value>
+  </data>
+  <data name="RecipesTitle" xml:space="preserve">
+    <value>Recepten</value>
+  </data>
+  <data name="NewRecipe" xml:space="preserve">
+    <value>Nieuw recept</value>
+  </data>
+  <data name="SignInComing" xml:space="preserve">
+    <value>Inloggen komt binnenkort. Tot dan blijven de recepten dicht.</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Laden…</value>
+  </data>
+  <data name="ListFailed" xml:space="preserve">
+    <value>Kan de recepten nu niet laden.</value>
+  </data>
+  <data name="NoRecipesYet" xml:space="preserve">
+    <value>Nog geen recepten. Voeg het eerste toe met "Nieuw recept".</value>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>Concept</value>
+  </data>
+  <data name="ListNote" xml:space="preserve">
+    <value>Nieuwste eerst. Je concepten staan er ook tussen; niemand anders ziet ze tot je ze publiceert.</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Jij</value>
+  </data>
+  <data name="OnlyYouSeeIt" xml:space="preserve">
+    <value>alleen jij ziet het</value>
+  </data>
+  <data name="TypeDinner" xml:space="preserve">
+    <value>Diner</value>
+  </data>
+  <data name="TypeLunch" xml:space="preserve">
+    <value>Lunch</value>
+  </data>
+  <data name="TypeBreakfast" xml:space="preserve">
+    <value>Ontbijt</value>
+  </data>
+  <data name="TypeDessert" xml:space="preserve">
+    <value>Dessert</value>
+  </data>
+  <data name="TypeBaking" xml:space="preserve">
+    <value>Bakken</value>
+  </data>
+  <data name="TypeSide" xml:space="preserve">
+    <value>Bijgerecht</value>
+  </data>
+  <data name="TypeSnack" xml:space="preserve">
+    <value>Snack</value>
+  </data>
+  <data name="TypeBasics" xml:space="preserve">
+    <value>Basis</value>
+  </data>
+  <data name="TypeDrink" xml:space="preserve">
+    <value>Drankje</value>
+  </data>
+  <data name="FormerMember" xml:space="preserve">
+    <value>oud-lid</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="YieldPeople" xml:space="preserve">
+    <value>personen</value>
+  </data>
+  <data name="YieldPeopleOne" xml:space="preserve">
+    <value>persoon</value>
+  </data>
+  <data name="YieldPieces" xml:space="preserve">
+    <value>stuks</value>
+  </data>
+  <data name="YieldPiecesOne" xml:space="preserve">
+    <value>stuk</value>
+  </data>
+  <data name="YieldTins" xml:space="preserve">
+    <value>vormen</value>
+  </data>
+  <data name="YieldTinsOne" xml:space="preserve">
+    <value>vorm</value>
+  </data>
+  <data name="UnitGram" xml:space="preserve">
+    <value>g</value>
+  </data>
+  <data name="UnitKilogram" xml:space="preserve">
+    <value>kg</value>
+  </data>
+  <data name="UnitMillilitre" xml:space="preserve">
+    <value>ml</value>
+  </data>
+  <data name="UnitLitre" xml:space="preserve">
+    <value>l</value>
+  </data>
+  <data name="UnitTablespoon" xml:space="preserve">
+    <value>el</value>
+  </data>
+  <data name="UnitTeaspoon" xml:space="preserve">
+    <value>tl</value>
+  </data>
+  <data name="UnitPinch" xml:space="preserve">
+    <value>snufje</value>
+  </data>
+  <data name="UnitPinches" xml:space="preserve">
+    <value>snufjes</value>
+  </data>
+  <data name="UnitChoiceGram" xml:space="preserve">
+    <value>g (gram)</value>
+  </data>
+  <data name="UnitChoiceKilogram" xml:space="preserve">
+    <value>kg</value>
+  </data>
+  <data name="UnitChoiceMillilitre" xml:space="preserve">
+    <value>ml</value>
+  </data>
+  <data name="UnitChoiceLitre" xml:space="preserve">
+    <value>l (liter)</value>
+  </data>
+  <data name="UnitChoiceTablespoon" xml:space="preserve">
+    <value>el (eetlepel)</value>
+  </data>
+  <data name="UnitChoiceTeaspoon" xml:space="preserve">
+    <value>tl (theelepel)</value>
+  </data>
+  <data name="UnitChoicePiece" xml:space="preserve">
+    <value>stuks</value>
+  </data>
+  <data name="UnitChoicePinch" xml:space="preserve">
+    <value>snufje</value>
+  </data>
+  <data name="UnitChoiceNone" xml:space="preserve">
+    <value>geen eenheid</value>
+  </data>
+  <data name="RuleRequired" xml:space="preserve">
+    <value>Vul dit in.</value>
+  </data>
+  <data name="RuleLinkRequired" xml:space="preserve">
+    <value>Vul de link naar het recept in.</value>
+  </data>
+  <data name="RuleIngredientRequired" xml:space="preserve">
+    <value>Kies of typ een ingrediënt.</value>
+  </data>
+  <data name="RuleTooLong" xml:space="preserve">
+    <value>Dit is te lang.</value>
+  </data>
+  <data name="RuleOneLine" xml:space="preserve">
+    <value>Houd dit op één regel.</value>
+  </data>
+  <data name="RuleLinkNotWeb" xml:space="preserve">
+    <value>Gebruik een weblink die begint met https://.</value>
+  </data>
+  <data name="RuleAmountNotANumber" xml:space="preserve">
+    <value>Typ een hoeveelheid, zoals 1,5 of ½.</value>
+  </data>
+  <data name="RuleWholeNumber" xml:space="preserve">
+    <value>Typ een heel getal.</value>
+  </data>
+  <data name="RuleAmountRange" xml:space="preserve">
+    <value>Gebruik een hoeveelheid boven 0, tot en met {0}.</value>
+  </data>
+  <data name="RuleRange" xml:space="preserve">
+    <value>Gebruik een getal van {0} tot en met {1}.</value>
+  </data>
+  <data name="RuleMinutesRange" xml:space="preserve">
+    <value>Gebruik 0 tot en met {0} minuten.</value>
+  </data>
+  <data name="RuleTooManyIngredients" xml:space="preserve">
+    <value>Een recept heeft hoogstens {0} ingrediënten.</value>
+  </data>
+  <data name="RuleTooManySteps" xml:space="preserve">
+    <value>Een recept heeft hoogstens {0} stappen.</value>
+  </data>
+  <data name="RuleNeedsType" xml:space="preserve">
+    <value>Kies minstens één soort om te publiceren.</value>
+  </data>
+  <data name="RuleNeedsIngredient" xml:space="preserve">
+    <value>Voeg minstens één ingrediënt toe om te publiceren.</value>
+  </data>
+  <data name="RuleNeedsStep" xml:space="preserve">
+    <value>Voeg minstens één stap toe om te publiceren.</value>
+  </data>
+  <data name="RuleUnknownValue" xml:space="preserve">
+    <value>Kies een van de opties.</value>
+  </data>
+  <data name="OpensInNewTab" xml:space="preserve">
+    <value>(opent in een nieuw tabblad)</value>
+  </data>
+  <data name="AdaptedBy" xml:space="preserve">
+    <value>aangepast door {0}</value>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>Door {0}</value>
+  </data>
+  <data name="SourceOwn" xml:space="preserve">
+    <value>Mijn eigen recept</value>
+  </data>
+  <data name="SourceWebsite" xml:space="preserve">
+    <value>Van een website</value>
+  </data>
+  <data name="SourceProduct" xml:space="preserve">
+    <value>Van een product (een doos of pak)</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Soort</value>
+  </data>
+  <data name="TypesLabel" xml:space="preserve">
+    <value>Soorten</value>
+  </data>
+  <data name="ReadyIn" xml:space="preserve">
+    <value>Klaar in</value>
+  </data>
+  <data name="IngredientsTitle" xml:space="preserve">
+    <value>Ingrediënten</value>
+  </data>
+  <data name="ServesPeople" xml:space="preserve">
+    <value>Voor</value>
+  </data>
+  <data name="ServesPieces" xml:space="preserve">
+    <value>Voor</value>
+  </data>
+  <data name="ServesTins" xml:space="preserve">
+    <value>Voor</value>
+  </data>
+  <data name="Fewer" xml:space="preserve">
+    <value>Minder</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Meer</value>
+  </data>
+  <data name="ServingsAmount" xml:space="preserve">
+    <value>Aantal {0}</value>
+  </data>
+  <data name="ScaledFrom" xml:space="preserve">
+    <value>Omgerekend van {0}.</value>
+  </data>
+  <data name="BackTo" xml:space="preserve">
+    <value>Terug naar {0}</value>
+  </data>
+  <data name="StepsWrittenFor" xml:space="preserve">
+    <value>De stappen zijn geschreven voor {0}.</value>
+  </data>
+  <data name="Prep" xml:space="preserve">
+    <value>Voorbereiden</value>
+  </data>
+  <data name="Cook" xml:space="preserve">
+    <value>Koken</value>
+  </data>
+  <data name="StepsTitle" xml:space="preserve">
+    <value>Stappen</value>
+  </data>
+  <data name="RecipeNotFound" xml:space="preserve">
+    <value>Dit recept bestaat niet, of het is een concept van iemand anders.</value>
+  </data>
+  <data name="NotYours" xml:space="preserve">
+    <value>Alleen de maker kan dit recept wijzigen.</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>Kan dit recept nu niet laden.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="PageBasics" xml:space="preserve">
+    <value>Pagina 1</value>
+  </data>
+  <data name="PageIngredients" xml:space="preserve">
+    <value>Pagina 2, ingrediënten</value>
+  </data>
+  <data name="PageSteps" xml:space="preserve">
+    <value>Pagina 3, stappen</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Opslaan lukte niet. Controleer de verbinding en probeer het opnieuw; wat je typte staat er nog.</value>
+  </data>
+  <data name="StaleSave" xml:space="preserve">
+    <value>Dit recept is op een ander apparaat gewijzigd. Wat je typte staat er nog: kopieer wat je nodig hebt en laad dan de nieuwste versie.</value>
+  </data>
+  <data name="LoadNewest" xml:space="preserve">
+    <value>Nieuwste versie laden</value>
+  </data>
+  <data name="FixOtherPages" xml:space="preserve">
+    <value>Los dit eerst op:</value>
+  </data>
+  <data name="TypesField" xml:space="preserve">
+    <value>Soort</value>
+  </data>
+  <data name="OneOrMore" xml:space="preserve">
+    <value>(een of meer)</value>
+  </data>
+  <data name="MoreTypes" xml:space="preserve">
+    <value>Meer soorten</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="PageOf" xml:space="preserve">
+    <value>Pagina {0} van {1}</value>
+  </data>
+  <data name="NewRecipeTitle" xml:space="preserve">
+    <value>Nieuw recept</value>
+  </data>
+  <data name="EditRecipeTitle" xml:space="preserve">
+    <value>Recept bewerken</value>
+  </data>
+  <data name="NameField" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="DescriptionField" xml:space="preserve">
+    <value>Beschrijving</value>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>(niet verplicht)</value>
+  </data>
+  <data name="YieldField" xml:space="preserve">
+    <value>Voor</value>
+  </data>
+  <data name="YieldAmount" xml:space="preserve">
+    <value>Aantal</value>
+  </data>
+  <data name="YieldUnitField" xml:space="preserve">
+    <value>Eenheid</value>
+  </data>
+  <data name="SourceField" xml:space="preserve">
+    <value>Bron</value>
+  </data>
+  <data name="WebsiteName" xml:space="preserve">
+    <value>Naam van de website</value>
+  </data>
+  <data name="WebsiteLink" xml:space="preserve">
+    <value>Link naar het recept</value>
+  </data>
+  <data name="ProductBrand" xml:space="preserve">
+    <value>Merk</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Productnaam</value>
+  </data>
+  <data name="ProductLink" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="NextIngredients" xml:space="preserve">
+    <value>Volgende: ingrediënten</value>
+  </data>
+  <data name="NextSavesDraft" xml:space="preserve">
+    <value>Volgende slaat het recept op als concept. Alleen jij ziet een concept.</value>
+  </data>
+  <data name="DeleteRecipe" xml:space="preserve">
+    <value>Recept verwijderen</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>"{0}" verwijderen? Dit kan niet ongedaan worden.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="KeepIt" xml:space="preserve">
+    <value>Bewaren</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>Verwijderen lukte niet. Probeer het opnieuw.</value>
+  </data>
+  <data name="AmountField" xml:space="preserve">
+    <value>Hoeveelheid</value>
+  </data>
+  <data name="UnitField" xml:space="preserve">
+    <value>Eenheid</value>
+  </data>
+  <data name="IngredientField" xml:space="preserve">
+    <value>Ingrediënt</value>
+  </data>
+  <data name="NewIngredient" xml:space="preserve">
+    <value>+ Nieuw ingrediënt "{0}"</value>
+  </data>
+  <data name="NoteField" xml:space="preserve">
+    <value>Opmerking</value>
+  </data>
+  <data name="NoteExample" xml:space="preserve">
+    <value>zoals: fijngesneden</value>
+  </data>
+  <data name="DontScale" xml:space="preserve">
+    <value>Niet omrekenen (een snufje, naar smaak)</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Toevoegen</value>
+  </data>
+  <data name="SaveLine" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="MoveLineUp" xml:space="preserve">
+    <value>Omhoog</value>
+  </data>
+  <data name="MoveLineDown" xml:space="preserve">
+    <value>Omlaag</value>
+  </data>
+  <data name="RemoveLine" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="CatalogueFailed" xml:space="preserve">
+    <value>De ingrediëntenlijst kon niet laden. Je kunt nog steeds een ingrediënt typen: het wordt als nieuw toegevoegd.</value>
+  </data>
+  <data name="SectionTitle" xml:space="preserve">
+    <value>Kopje</value>
+  </data>
+  <data name="SectionName" xml:space="preserve">
+    <value>Naam van het kopje</value>
+  </data>
+  <data name="RemoveSection" xml:space="preserve">
+    <value>Kopje verwijderen (de ingrediënten blijven)</value>
+  </data>
+  <data name="ChangeSection" xml:space="preserve">
+    <value>Kopje {0} wijzigen</value>
+  </data>
+  <data name="ChangeLine" xml:space="preserve">
+    <value>Ingrediënt wijzigen</value>
+  </data>
+  <data name="AddLineTo" xml:space="preserve">
+    <value>Ingrediënt toevoegen aan "{0}"</value>
+  </data>
+  <data name="AddLine" xml:space="preserve">
+    <value>Ingrediënt toevoegen</value>
+  </data>
+  <data name="NewSection" xml:space="preserve">
+    <value>Nieuw kopje</value>
+  </data>
+  <data name="SectionExample" xml:space="preserve">
+    <value>zoals: Voor de saus</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+  </data>
+  <data name="Ingredient" xml:space="preserve">
+    <value>Ingrediënt</value>
+  </data>
+  <data name="Section" xml:space="preserve">
+    <value>Kopje</value>
+  </data>
+  <data name="NextSteps" xml:space="preserve">
+    <value>Volgende: stappen</value>
+  </data>
+  <data name="IngredientsFor" xml:space="preserve">
+    <value>Voor {0}. Tik op een regel om hem te wijzigen, te verplaatsen of te verwijderen.</value>
+  </data>
+  <data name="IngredientsHelp" xml:space="preserve">
+    <value>Tik op een regel om hem te wijzigen, te verplaatsen of te verwijderen.</value>
+  </data>
+  <data name="FinishLineFirst" xml:space="preserve">
+    <value>Voeg het open ingrediënt eerst toe, of annuleer het.</value>
+  </data>
+  <data name="MoveStepUp" xml:space="preserve">
+    <value>Stap {0} omhoog</value>
+  </data>
+  <data name="MoveStepDown" xml:space="preserve">
+    <value>Stap {0} omlaag</value>
+  </data>
+  <data name="StepLabel" xml:space="preserve">
+    <value>Stap {0}</value>
+  </data>
+  <data name="MinutesField" xml:space="preserve">
+    <value>Minuten</value>
+  </data>
+  <data name="RemoveStep" xml:space="preserve">
+    <value>Stap {0} verwijderen</value>
+  </data>
+  <data name="LayoutField" xml:space="preserve">
+    <value>Indeling</value>
+  </data>
+  <data name="LayoutPrepFirst" xml:space="preserve">
+    <value>Eerst voorbereiden, dan koken (twee lijsten)</value>
+  </data>
+  <data name="LayoutOneList" xml:space="preserve">
+    <value>Voorbereiden tijdens het koken (één lijst)</value>
+  </data>
+  <data name="PrepStep" xml:space="preserve">
+    <value>Voorbereidingsstap</value>
+  </data>
+  <data name="CookStep" xml:space="preserve">
+    <value>Kookstap</value>
+  </data>
+  <data name="Step" xml:space="preserve">
+    <value>Stap</value>
+  </data>
+  <data name="ReadyInField" xml:space="preserve">
+    <value>Klaar in (minuten)</value>
+  </data>
+  <data name="StepsAddUpTo" xml:space="preserve">
+    <value>De stappen tellen op tot {0} minuten. Pas het aan als stappen tegelijk gaan.</value>
+  </data>
+  <data name="ReadyInHelp" xml:space="preserve">
+    <value>Hoe lang het recept in totaal duurt.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Publiceren</value>
+  </data>
+  <data name="SaveAsDraft" xml:space="preserve">
+    <value>Opslaan als concept</value>
+  </data>
+  <data name="PublishNote" xml:space="preserve">
+    <value>Publiceren laat het recept aan iedereen in RSipe zien.</value>
   </data>
 </root>
