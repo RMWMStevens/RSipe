@@ -454,7 +454,7 @@
     <value>Zoeken…</value>
   </data>
   <data name="SearchFailed" xml:space="preserve">
-    <value>Kan nu niet zoeken. RSipe zoekt opnieuw zodra het bereikbaar is.</value>
+    <value>Zoeken lukt nu niet. Probeer het zo nog eens.</value>
   </data>
   <data name="You" xml:space="preserve">
     <value>Jij</value>

@@ -36,7 +36,7 @@ block-beta
 - **Must have** and **Leave out** are pickers like the editor's ingredient field: they suggest catalogue names in either language that match the typed text, ignoring case and accents (the same name first, then names that start with it, then names that hold it), at most 6 at a time. A pick becomes a removable chip. Each list holds at most 10 ingredients, and an ingredient is never in both lists.
 - **Show n recipes** closes the panel and moves the focus to the count. While the panel is open, the results update under it. **Clear all** removes the search and every filter.
 - **With the panel closed**, each filter is a chip under the search row. A chip removes its filter, and "Clear all" removes everything.
-- **The status line** under the search says "Searching…", "{n} recipes" or "1 recipe", "No recipes match", or "Can't search right now. RSipe searches again when it can be reached.". It is a live region, so a screen reader reads each change. With no recipe left, a button "Clear search and filters" shows the normal list again.
+- **The status line** under the search says "Searching…", "{n} recipes" or "1 recipe", "No recipes match", or "Can't search right now. Try again in a moment.". It is a live region, so a screen reader reads each change. With no recipe left, a button "Clear search and filters" shows the normal list again.
 - **Back** from a recipe shows the same search and results. `RecipeSearchState` holds them for the app session. They are forgotten when the session ends (sign-out, leaving RSipe, any 401, or the login being switched off) and on a new start.
 
 ## How a search is matched
@@ -44,7 +44,7 @@ block-beta
 - The text is normalized as in [Recipes](recipes.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed) and split into words. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order.
 - A recipe holds a word through the name text `Recipes.NameNormalized` or through an ingredient. The plurals have no normalized column, so the server reads the catalogue once per call and matches the words against the names and plurals in memory.
 - The filters and the words all have to match. "Must have" needs every listed ingredient, "Leave out" none of them.
-- A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list. The server finds the first group with a second query on the same filters, and sorts the list by it.
+- A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list. The server sorts the list in memory by the normalized name, after the query.
 - The list is always the recipes the member may see: published recipes and the member's own drafts. A draft of someone else never matches, whatever the search.
 
 ## API
@@ -100,7 +100,7 @@ The start screen follows [Fast start](../fast-start.md). The search row is plain
 
 ## Failure
 
-A failed search keeps the typed text and shows the failure in the status line. When the [retry banner](retry-banner.md)'s health check reaches the API again, the page runs the search again. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Login](login.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, and shows what did load.
+A failed search keeps the typed text and shows the failure in the status line. When the [retry banner](retry-banner.md)'s health check reaches the API again (it runs at the start and when the app comes back to the foreground), the page runs the search again; otherwise a change of the query does. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Login](login.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, and shows what did load.
 
 ## Files
 

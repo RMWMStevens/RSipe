@@ -39,7 +39,7 @@
             @foreach (var minutes in RecipeQuery.ReadyChoices)
             {
                 var limit = minutes;
-                @Choice("ready", State.ReadyMax == limit, limit == 60 ? Text["ReadyHour"] : RecipeText.Minutes(Text, limit), () => PickReadyAsync(limit))
+                @Choice("ready", State.ReadyMax == limit, limit == RecipeQuery.OneHour ? Text["ReadyHour"] : RecipeText.Minutes(Text, limit), () => PickReadyAsync(limit))
             }
         </div>
     </fieldset>

@@ -31,8 +31,11 @@ public sealed record RecipeQuery(
 
     public const int IngredientsMax = 10;
 
+    /// <summary>The longest ready-in limit; the app shows it as "1 hour".</summary>
+    public const int OneHour = 60;
+
     /// <summary>The ready-in limits the filter offers, in minutes.</summary>
-    public static readonly IReadOnlyList<int> ReadyChoices = [15, 30, 45, 60];
+    public static readonly IReadOnlyList<int> ReadyChoices = [15, 30, 45, OneHour];
 
     /// <summary>No search and no filter: the whole list.</summary>
     public static RecipeQuery Empty { get; } = new("", false, null, RecipeTypes.None, null, [], []);

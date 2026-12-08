@@ -58,12 +58,15 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (words.Count == 0)
             return list;
 
-        // The recipes whose name holds every word come first. A stable sort keeps each group newest first.
-        var nameHolds = found;
-        foreach (var word in words)
-            nameHolds = nameHolds.Where(r => r.NameNormalized.Contains(word));
-        var named = (await nameHolds.Select(r => r.Id).ToArrayAsync(cancellationToken)).ToHashSet();
-        return list.OrderBy(recipe => named.Contains(recipe.Id) ? 0 : 1).ToArray();
+        // The recipes whose name holds every word come first. A stable sort keeps each group newest
+        // first. The stored name is the normalized name, so the list's own name gives the same.
+        return list
+            .OrderBy(recipe =>
+            {
+                var name = TextNormalizer.Normalize(recipe.Name);
+                return words.All(word => name.Contains(word, StringComparison.Ordinal)) ? 0 : 1;
+            })
+            .ToArray();
     }
 
     /// <summary>

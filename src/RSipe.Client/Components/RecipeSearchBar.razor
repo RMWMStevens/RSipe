@@ -53,7 +53,7 @@
             }
             @if (State.ReadyMax is { } minutes)
             {
-                <li>@Chip((minutes == 60 ? Text["FilterReadyHour"] : Text["FilterReady", minutes]), () => { State.ReadyMax = null; })</li>
+                <li>@Chip((minutes == RecipeQuery.OneHour ? Text["FilterReadyHour"] : Text["FilterReady", minutes]), () => { State.ReadyMax = null; })</li>
             }
             @foreach (var ingredient in State.With)
             {

@@ -454,7 +454,7 @@
     <value>Searching…</value>
   </data>
   <data name="SearchFailed" xml:space="preserve">
-    <value>Can't search right now. RSipe searches again when it can be reached.</value>
+    <value>Can't search right now. Try again in a moment.</value>
   </data>
   <data name="You" xml:space="preserve">
     <value>You</value>
