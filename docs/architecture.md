@@ -125,12 +125,13 @@ The version is `VersionPrefix` from that file plus the commit sha, which the .NE
 
 - **CI** installs that SDK with `global-json-file` and the `wasm-tools` workload set of the same version (`.github/scripts/install-wasm-tools.sh`; the workload decides the runtime packs the client uses). A new .NET release changes nothing in CI. The [start-time check](features/deployment.md#start-time-check) does the same, and publishes the base and the PR with the PR's SDK.
 - **A PC** without that SDK stops: `dotnet` says "A compatible .NET SDK was not found", instead of restoring with another SDK and rewriting the lock files. A restore on a PC is not locked (locked mode is on only in CI), so a lock file change that comes with other work is not a change to commit: restore again with the pinned SDK, or `git restore` the lock files.
-- **Moving to a new SDK.** Dependabot (`dotnet-sdk` in `.github/dependabot.yml`) opens a weekly PR that changes `global.json` only. Its build fails at "Restore (locked)" with a message that names the command. To finish it: install the new SDK (`winget install --id Microsoft.DotNet.SDK.10 --exact`), run `dotnet restore RSipe.slnx --force-evaluate`, commit the changed `packages.lock.json` files (`RSipe.Lib` and `RSipe.Client`) to the PR, and merge. Until it merges, a PC that updated its SDK cannot build RSipe.
+- **Moving to a new SDK.** Dependabot (`dotnet-sdk` in `.github/dependabot.yml`) checks weekly and opens a PR when a new .NET 10 SDK is out. The PR changes `global.json` only. Its build fails at "Restore (locked)" with a message that names the command. To finish it: install the SDK version in the PR's `global.json` (`winget install --id Microsoft.DotNet.SDK.10 --exact`; winget can lag behind a release, so check with `dotnet --list-sdks`), run `dotnet restore RSipe.slnx --force-evaluate`, commit the changed `packages.lock.json` files (`RSipe.Lib` and `RSipe.Client`) to the PR, and merge. Until it merges, a PC that updated its SDK cannot build RSipe.
 - **A restore for another runtime** adds sections to the lock files too: a `win-x64` publish for the start-time measurement adds `net10.0/win-x64`. CI's locked restore fails on such lock files with the same message; the measurement runs from a throwaway worktree, and its lock files are never committed.
 
 ## Files
 
-- `RSipe.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `.github/scripts/install-wasm-tools.sh`
+- `RSipe.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`
+- `.github/scripts/install-wasm-tools.sh`, `.github/dependabot.yml`
 - `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/ServiceCollectionExtensions.cs`, `src/RSipe.DAL/Migrations/`

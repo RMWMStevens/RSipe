@@ -70,14 +70,11 @@ jobs:
       - name: Check the systemd units
         run: bash deploy/tests/test-units.sh
 
-      # With a fake dotnet, so it needs no SDK.
-      - name: Test the locked restore script
-        run: bash .github/scripts/tests/test-restore-locked.sh
-
       # Exactly the SDK in global.json, not the newest 10.0 SDK: the SDK adds three packages to the
       # client's and the library's lock files (ILLink.Tasks and two more) at the version of its
       # runtime, so a new .NET release would fail the locked restore on every PR at once. A new
-      # SDK comes in a Dependabot PR that changes global.json and the lock files.
+      # SDK comes in a Dependabot PR that changes global.json; its lock files are regenerated and
+      # pushed to it (docs/architecture.md, "The .NET SDK").
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -88,14 +85,17 @@ jobs:
       # workload set of the SDK's version, for the same reason as the SDK above: the set decides
       # the runtime packs, and one of them is in the client's lock file.
       - name: Install the wasm-tools workload
-        run: bash .github/scripts/install-wasm-tools.sh .
+        run: bash .github/scripts/install-wasm-tools.sh
 
       - name: Restore tools
         run: dotnet tool restore
 
-      # Says what to run when a lock file is out of date.
+      # When it fails, one error line says how to fix the lock files.
       - name: Restore (locked)
-        run: bash .github/scripts/restore-locked.sh RSipe.slnx
+        run: |
+          dotnet restore RSipe.slnx --locked-mode && exit 0
+          echo "::error::Locked restore failed with .NET SDK $(dotnet --version). When the log shows NU1004 (a lock file is out of date): run 'dotnet restore RSipe.slnx --force-evaluate' with SDK $(dotnet --version), the one in global.json, and commit the changed packages.lock.json files."
+          exit 1
 
       - name: Check formatting
         run: dotnet format RSipe.slnx --verify-no-changes --no-restore
