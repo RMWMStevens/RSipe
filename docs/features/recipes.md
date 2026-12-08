@@ -206,8 +206,8 @@ The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `
 The start screen follows [Fast start](../fast-start.md):
 
 1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators). No JSON, HTTP or `IJSRuntime`.
-2. The first render shows that list, or "sign-in is coming" when the last answer was 401.
-3. After the first render, behind `Task.Yield()`, it fetches the list and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
+2. The first render shows the first 10 cards of that list, what a phone screen holds, or "sign-in is coming" when the last answer was 401. With all 30 cached recipes drawn at once, a cached start on a phone was 31 ms slower than the build before recipes; with 10 it was 5 ms slower, within the noise (median of 10 starts each, Zenfone 9, 8 Dec 2026).
+3. After the first render, behind `Task.Yield()`, it draws the other cards, then fetches the list and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
 4. It stores the fresh list for the next start. A 401 stores "signed out". When the fetch fails, the cached list stays, and the page tries again once the [retry banner](retry-banner.md)'s health check reaches the API.
 
 ## Files
