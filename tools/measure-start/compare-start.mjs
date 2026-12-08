@@ -185,6 +185,9 @@ async function measureRun(name, publishFolder, options, warmUpStarts) {
                 channel: 'chrome',
                 locale: 'nl-NL',
                 viewport: { width: 412, height: 915 },
+                // The app follows the device by default, and headless Chrome reports a light one. Dark
+                // draws both builds in the same palette, also a base from before light mode.
+                colorScheme: 'dark',
             });
         } catch (error) {
             fail(`could not start Google Chrome: install it, then run this again. (${error.message.split('\n')[0]})`);
