@@ -189,10 +189,10 @@ else
                 Search.Failed = false;
                 break;
             case ApiOutcome.SignedOut:
-                Store.MarkSignedOut();
-                // The session on the device ended, so the member cached there is out of date.
-                if (Account.IsSignedIn)
-                    Account.SignedOut();
+                // The session ended: the plain list call gets the same 401 and signs the page out.
+                await RefreshAsync();
+                // When that call is not a 401, the session is back: the search can try again.
+                Search.Failed = !Store.SignedOut;
                 break;
             default:
                 Search.Failed = true;
