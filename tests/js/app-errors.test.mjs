@@ -19,7 +19,12 @@ function runApp({ dotNet } = {}) {
         document: { documentElement: { lang: '', dataset: {} }, addEventListener: noop, querySelector: () => null },
         addEventListener: (type, listener) => (listeners[type] ??= []).push(listener),
         localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
-        location: { pathname: '/app/recipes' },
+        location: {
+            pathname: '/app/recipes',
+            search: '?q=synthetic-query',
+            hash: '#synthetic-hash',
+            href: 'https://rsipe.com/app/recipes?q=synthetic-query#synthetic-hash',
+        },
         fetch: (url, init) => {
             posts.push({ url, method: init.method, body: JSON.parse(init.body) });
             return Promise.resolve({ ok: true, status: 204 });
@@ -40,7 +45,7 @@ function runApp({ dotNet } = {}) {
 // Lets the report's promise chain run to its fetch.
 const settle = () => new Promise(resolve => setTimeout(resolve, 10));
 
-test('an uncaught error is posted once, without a query string', async () => {
+test('an uncaught error is posted once, without the query string or hash', async () => {
     const { posts, error, fire } = runApp();
     const thrown = error('Synthetic');
 

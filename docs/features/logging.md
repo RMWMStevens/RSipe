@@ -1,6 +1,6 @@
 # Logging
 
-RSipe tells Roel when it breaks. The server sends its requests, database queries, logs and metrics to OpenObserve on the same server, the app in the browser reports its errors to the server, and a check at home calls the health endpoint every minute. New errors, and "down" or "up again", reach Roel's phone as a push through ntfy. Requirements: R1 to R15 of the logging feature, in the project notes.
+RSipe tells Roel when it breaks. The server sends its requests, database queries, logs and metrics to OpenObserve on the same server, the app in the browser reports its errors to the server, and a check at home calls the health endpoint every minute. New errors, no data, and "down" or "up again" reach Roel's phone as a push through ntfy. Requirements: R1 to R15 of the logging feature, in the project notes.
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,7 @@ An unhandled server exception gives an `Error` log with its type and stack, from
 
 The exporter sends in batches on its own thread, so a slow or stopped OpenObserve never holds up a request: what it can't send, it drops.
 
-The OpenTelemetry packages stay on 1.20 (`Directory.Packages.props`, and an ignore rule in `.github/dependabot.yml`): from 1.21 on .NET 10 they need `System.Diagnostics.DiagnosticSource` 11, which the app would then load instead of the runtime's own copy, so Ubuntu's .NET patches would miss it. The move to .NET 12 lifts the hold.
+The OpenTelemetry packages stay on 1.20 (`Directory.Packages.props`, and an ignore rule in `.github/dependabot.yml`): from 1.21 on .NET 10 they need `System.Diagnostics.DiagnosticSource` 11, which the app would then load instead of the runtime's own copy, so Ubuntu's .NET patches would miss it. On .NET 11 and later the packages have no such need, so moving the app off .NET 10 lifts the hold.
 
 ### Settings on the server
 
