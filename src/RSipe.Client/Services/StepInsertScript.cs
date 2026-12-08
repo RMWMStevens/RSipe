@@ -31,8 +31,8 @@ internal static partial class StepInsertScript
 
     /// <summary>
     /// Puts <paramref name="name"/> into the step field that last had the focus, at its cursor; else at
-    /// the end of the field with the id <paramref name="fallbackId"/>. Returns "ok", "none" when there is
-    /// no field to put it in, or "full" when the field has no room for it.
+    /// the end of the field with the id <paramref name="fallbackId"/>. Returns "ok", or "none" when there
+    /// is no field to put it in.
     /// </summary>
     [JSImport("insertAtCursor", Module)]
     public static partial string Insert(string name, string fallbackId);

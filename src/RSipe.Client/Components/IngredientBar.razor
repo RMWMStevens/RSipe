@@ -11,7 +11,9 @@
     <div class="coverage-bar">
         @if (Blocked && missing.Count > 0)
         {
-            <p class="coverage-summary coverage-summary-missing" role="alert">@Text["CoverageBlocked", string.Join(", ", missing)]</p>
+            @* Three names at most, so the pinned bar stays low; the red chips show the rest. *@
+            var named = string.Join(", ", missing.Take(3)) + (missing.Count > 3 ? $" (+{missing.Count - 3})" : "");
+            <p class="coverage-summary coverage-summary-missing" role="alert">@Text["CoverageBlocked", named]</p>
         }
         else
         {

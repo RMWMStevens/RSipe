@@ -10,12 +10,11 @@ const source = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/step-i
 const { create, insertName } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
 // A step field: a textarea with the cursor and the calls the script makes on it.
-function field({ value = '', start = value.length, end = start, maxLength = -1, connected = true } = {}) {
+function field({ value = '', start = value.length, end = start, connected = true } = {}) {
     return {
         value,
         selectionStart: start,
         selectionEnd: end,
-        maxLength,
         isConnected: connected,
         events: [],
         focused: 0,
@@ -157,19 +156,6 @@ test('insert: no field at all gives none, and changes nothing', () => {
     script.init();
 
     assert.equal(script.insert('ui', 'step-9'), 'none');
-});
-
-test('insert: a field without room for the name stays as it is', () => {
-    const full = field({ value: 'abcdefghij', maxLength: 11 });
-    const browser = fakeBrowser();
-    const script = create(browser.env);
-    script.init();
-    browser.focus(full);
-
-    assert.equal(script.insert('ui', 'step-9'), 'full');
-
-    assert.equal(full.value, 'abcdefghij');
-    assert.deepEqual(full.events, []);
 });
 
 test('dispose: stops tracking the focus', () => {

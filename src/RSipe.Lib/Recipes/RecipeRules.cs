@@ -64,7 +64,7 @@ public static class RecipeRules
     }
 
     /// <summary>
-    /// Returns the error when a published recipe has an ingredient that no step names. It comes next
+    /// Returns the error when a recipe to publish has an ingredient that no step names. It comes next
     /// to <see cref="CheckPublish"/>: a save names a catalogue ingredient by id only, so the caller
     /// brings the names. With no step the result is empty, because <see cref="CheckPublish"/> already
     /// reports that.

@@ -113,7 +113,7 @@ public sealed class IngredientCoverageTests
     }
 
     [Fact]
-    public void Missing_AccentsAndSpellingOfCase_DoNotCount()
+    public void Missing_AccentsAndCase_DoNotCount()
     {
         var cream = CoverageIngredient.New("Crème fraîche");
 

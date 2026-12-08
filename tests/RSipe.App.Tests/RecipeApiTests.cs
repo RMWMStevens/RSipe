@@ -371,14 +371,14 @@ public sealed class RecipeApiTests : IAsyncLifetime
     public async Task Publish_PluralOfACatalogueIngredient_CountsAsNamed()
     {
         var cook = _factory.CreateClientFor(Cook);
-        var salt = await CreateAsync(cook, Draft("Soup") with
+        var soup = await CreateAsync(cook, Draft("Soup") with
         {
             Types = RecipeTypes.Dinner,
             Ingredients = [new RecipeIngredientSave(null, Unit.Piece, null, "onion", "en", null, null, false)],
             Steps = [new RecipeStep("Chop the onions.", null, false)],
         });
 
-        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(cook, salt.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(cook, soup.Id)).StatusCode);
     }
 
     [Fact]

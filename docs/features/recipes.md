@@ -88,7 +88,7 @@ block-beta
 - **The bar** has one chip per ingredient, once each: two lines of the same catalogue ingredient give one chip. The chips keep the order of the ingredient list and show the names the list shows (the app's language, the plural where the list shows one). A new ingredient shows its typed name. Without ingredients there is no bar. The summary line says "{n} ingredients not in a step yet", or "Every ingredient is in a step". A missing chip has a "!", a thicker edge and the danger colour, and its accessible name says it is not in a step yet, so colour is not the only sign. Every chip is a button of at least 44 px.
 - **It follows each key:** the step text binds to `oninput`, so a chip turns normal as soon as the author types its name, and red again when it is deleted.
 - **A tap** puts the chip's name, as the chip shows it, at the cursor of the step field that last had the focus, with a space before it when a character that is not a space or "(" stands there, and after it when a letter or digit follows. The cursor ends right after the name, in the same field. Before any step field had the focus, the name goes to the end of the last step; with no step, into a new step. The chip cancels `mousedown`, so the field keeps the focus and a phone keeps its keyboard. Nothing but the name is stored: a step's ingredients are found by matching names.
-- **Publishing is blocked** while one is missing: "Publish" on a draft and "Save" on a published recipe stop, send nothing, and the summary line says "Name every ingredient in a step before you publish: {names}." "Save as draft" and "Next" still save.
+- **Publishing is blocked** while one is missing: "Publish" on a draft and "Save" on a published recipe stop, send nothing, and the summary line of the pinned bar says "Name every ingredient in a step before you publish: {names}.", with the first three names and "(+n)" for the rest (the red chips show them all). "Save as draft" and "Next" still save.
 
 #### Matching
 
@@ -125,9 +125,9 @@ sequenceDiagram
     API->>API: CheckPublish and CheckCoverage
 ```
 
-#### Not built yet
+#### Scope
 
-The per-variation check (a tab per variation, replacements, added and removed ingredients) comes with the variations feature, on top of `IngredientCoverage`. Amounts inside steps and stored links between steps and ingredient lines are separate plan rows.
+The check covers the recipe as a whole: recipes have no variations yet. A step's ingredients are found by matching names, and nothing about it is stored.
 
 #### Fast start
 
@@ -281,7 +281,7 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`
 - `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
-- `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs` and `StepInsertScript.cs` in `src/RSipe.Client/Services/`
+- `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs`, `CoverageChip.cs` and `StepInsertScript.cs` in `src/RSipe.Client/Services/`
 - `src/RSipe.Client/Components/IngredientBar.razor`, `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)
 - `src/RSipe.Lib/Recipes/IngredientCoverage.cs`, `src/RSipe.Lib/Recipes/CoverageIngredient.cs`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`

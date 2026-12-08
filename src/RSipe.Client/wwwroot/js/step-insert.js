@@ -51,8 +51,9 @@ export function create(env) {
 
         // Puts the name into the step field that last had the focus, at its cursor or selection. Without
         // one (or when it left the page), it goes to the end of the field with the id fallbackId. The
-        // text goes in through an input event, so Blazor takes it as typed. Returns 'ok', 'none' when
-        // there is no field to put it in, or 'full' when the field has no room for it.
+        // text goes in through an input event, so Blazor takes it as typed. A text past the field's
+        // maxlength goes in too: the step's own too-long rule reports it on save. Returns 'ok', or
+        // 'none' when there is no field to put it in.
         insert(name, fallbackId) {
             let target = last?.isConnected ? last : null;
             const atEnd = target === null;
@@ -66,10 +67,6 @@ export function create(env) {
             const start = atEnd ? target.value.length : target.selectionStart;
             const end = atEnd ? target.value.length : target.selectionEnd;
             const result = insertName(target.value, start, end, name);
-            if (target.maxLength > 0 && result.value.length > target.maxLength) {
-                return 'full';
-            }
-
             target.value = result.value;
             target.dispatchEvent(new env.Event('input', { bubbles: true }));
             // The field keeps the focus, so the keyboard of a phone stays open.

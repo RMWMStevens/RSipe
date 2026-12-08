@@ -1008,16 +1008,19 @@ textarea.input {
 .coverage-bar {
     position: sticky;
     top: 0;
-    z-index: 1;
+    /* No z-index, as .timer-bar: the open theme menu's backdrop (z-index 1) must stay above the bar. */
     margin: 0 -1rem 0.75rem;
     padding: 0.375rem 1rem 0.5rem;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
 }
 
-/* A focused step field scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). */
+/*
+ * A focused step field scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). The
+ * value is the tallest bar at 390 px: a blocked-publish message of three lines and two rows of chips.
+ */
 html:has(.coverage-bar) {
-    scroll-padding-top: 160px;
+    scroll-padding-top: 200px;
 }
 
 .coverage-summary {
