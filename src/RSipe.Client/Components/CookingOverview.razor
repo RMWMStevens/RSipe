@@ -32,7 +32,7 @@
         {
             var step = index;
             var current = step == Current;
-            var state = TimerState(step, now);
+            var state = RowState(step, now);
             <li @key="step">
                 <button type="button" class="@(current ? "cook-row cook-current" : "cook-row")" aria-current="@(current ? "step" : null)"
                         @onclick="() => OnGo.InvokeAsync(CookingScreen.ForStep(step))">
@@ -94,6 +94,6 @@
     }
 
     // The step's timer state, or null for a step without a timer.
-    private string? TimerState(int step, DateTimeOffset now) =>
+    private string? RowState(int step, DateTimeOffset now) =>
         Timers.Find(new TimerKey(Recipe.Id, step)) is { } timer ? RecipeText.TimerRowState(Text, timer, now) : null;
 }

@@ -1,8 +1,8 @@
 // The browser side of the step timers: the chime and vibration at the end of a timer, and the screen
 // wake lock while a timer runs or cooking mode is open. .NET counts the time
 // (Services/StepTimerService.cs); this file only reaches what .NET can't. An ES module that .NET
-// imports on first use with JSHost.ImportAsync (Services/StepTimerScript.cs), so a start without
-// timers loads nothing of it.
+// imports on first use with JSHost.ImportAsync (Services/StepTimerScript.cs): when a timer exists, when a
+// recipe page shows a step, or when cooking mode opens.
 // tests/js/step-timers.test.mjs tests it, with fakes for the browser.
 
 // A chime sounds every 4 s until Stop is tapped, and goes quiet 1 minute after the timer ended.
