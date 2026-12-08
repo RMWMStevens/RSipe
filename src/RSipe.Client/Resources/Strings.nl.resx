@@ -534,6 +534,27 @@
   <data name="RuleNeedsStep" xml:space="preserve">
     <value>Voeg minstens één stap toe om te publiceren.</value>
   </data>
+  <data name="RuleNeedsIngredientsInSteps" xml:space="preserve">
+    <value>Noem elk ingrediënt in een stap voordat je publiceert.</value>
+  </data>
+  <data name="CoverageBlocked" xml:space="preserve">
+    <value>Noem elk ingrediënt in een stap voordat je publiceert: {0}.</value>
+  </data>
+  <data name="CoverageMissingOne" xml:space="preserve">
+    <value>1 ingrediënt nog niet in een stap</value>
+  </data>
+  <data name="CoverageMissingMany" xml:space="preserve">
+    <value>{0} ingrediënten nog niet in een stap</value>
+  </data>
+  <data name="CoverageAllIn" xml:space="preserve">
+    <value>Elk ingrediënt staat in een stap</value>
+  </data>
+  <data name="CoverageList" xml:space="preserve">
+    <value>Ingrediënten: tik op een ingrediënt om het aan de stap toe te voegen</value>
+  </data>
+  <data name="CoverageChipMissing" xml:space="preserve">
+    <value>{0}, nog niet in een stap</value>
+  </data>
   <data name="RuleUnknownValue" xml:space="preserve">
     <value>Kies een van de opties.</value>
   </data>
