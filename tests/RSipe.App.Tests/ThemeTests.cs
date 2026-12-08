@@ -39,13 +39,36 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
             pairs.Add(theme, "muted", "selected", 4.5);
             pairs.Add(theme, "on-accent", "accent", 4.5);
             pairs.Add(theme, "warning", "warning-bg", 4.5);
+
+            // Fields in a card and the open ingredient form.
+            pairs.Add(theme, "text", "field", 4.5);
+            pairs.Add(theme, "muted", "field", 4.5);
+            pairs.Add(theme, "accent", "field", 4.5);
+
+            // A recipe card under the mouse, and the suggestion list with its "+ New ingredient".
+            pairs.Add(theme, "text", "border", 4.5);
+            pairs.Add(theme, "muted", "border", 4.5);
+            pairs.Add(theme, "draft", "border", 4.5);
+            pairs.Add(theme, "accent-hover", "border", 4.5);
+            pairs.Add(theme, "accent-hover", "selected", 4.5);
+
+            // The "Draft" badge, field errors and "Delete".
+            pairs.Add(theme, "draft", "bg", 4.5);
+            pairs.Add(theme, "draft", "panel", 4.5);
+            pairs.Add(theme, "danger", "bg", 4.5);
+            pairs.Add(theme, "danger", "panel", 4.5);
+            pairs.Add(theme, "danger", "field", 4.5);
+            pairs.Add(theme, "on-danger", "danger", 4.5);
+
             pairs.Add(theme, "accent", "selected", 3);
             pairs.Add(theme, "focus", "bg", 3);
             pairs.Add(theme, "focus", "panel", 3);
+            pairs.Add(theme, "focus", "field", 3);
             pairs.Add(theme, "focus", "selected", 3);
             pairs.Add(theme, "focus", "warning-bg", 3);
             pairs.Add(theme, "edge", "bg", 3);
             pairs.Add(theme, "edge", "panel", 3);
+            pairs.Add(theme, "edge", "field", 3);
         }
 
         return pairs;
