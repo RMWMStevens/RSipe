@@ -1,5 +1,5 @@
 // Browser features .NET can't reach by itself: the service worker, localStorage, when the app comes
-// back to the foreground, the language picked from the browser, and the theme. Loaded in the head,
+// back to the foreground, the language picked from the browser, the theme, and printing. Loaded in the head,
 // before Blazor, so the worker registers while .NET starts, and the theme is set before the first paint.
 (() => {
     'use strict';
@@ -8,6 +8,8 @@
     let waitingWorker = null;
     let updateListener = null;
     let updateRequested = false;
+    // How long a print has to show a beforeprint event, in an iPhone or iPad Home Screen app.
+    const printNoticeDelayMs = 1000;
 
     // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
     // Same rule as the landing page on / (PrefersDutch in LandingPageExtensions.cs): the first language
@@ -223,6 +225,35 @@
                 } else {
                     removeStorage(themeKey);
                 }
+            },
+        },
+
+        // For the recipe page (Services/BrowserPrint.cs). docs/features/printing.md.
+        print: {
+            // The tab's title, which "Save as PDF" in the print dialog takes as the file's name.
+            setTitle(title) {
+                document.title = title;
+            },
+            // Opens the print dialog. Resolves to false when it is sure that no print started: in an
+            // iPhone or iPad Home Screen app (the only place with navigator.standalone), iOS 27 ignores
+            // window.print() without an error or a beforeprint event (WebKit bug 327504), so no event
+            // within a second means it failed. Everywhere else it resolves to true at once.
+            start() {
+                if (navigator.standalone !== true) {
+                    window.print();
+                    return Promise.resolve(true);
+                }
+
+                let started = false;
+                const onBeforePrint = () => {
+                    started = true;
+                };
+                window.addEventListener('beforeprint', onBeforePrint);
+                window.print();
+                return new Promise(resolve => setTimeout(() => {
+                    window.removeEventListener('beforeprint', onBeforePrint);
+                    resolve(started);
+                }, printNoticeDelayMs));
             },
         },
 
