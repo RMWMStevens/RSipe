@@ -36,6 +36,7 @@ node record-aot-profile.mjs
 It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It publishes a copy of the repo with .NET's AOT profiler (`-p:RecordAotProfile=true`), opens the app in Chrome with a Dutch browser language, and saves the list after a cached start.
 
 - A stale list makes the start slower, not wrong: a method that is not on it runs in the interpreter.
+- After a new list, publish locally from a clean `obj` folder (delete `src/RSipe.Client/obj` and `src/RSipe.App/obj`). A publish on top of an earlier AOT publish crashed at the first change of the recipe list ("NIY encountered" in `RenderTreeDiffBuilder`), and a clean publish of the same commit did not (local runs, 8 Dec 2026). CI always publishes from a clean checkout.
 - The list must hold `TimerQueue.TimerHandler` and `ThreadPool.BackgroundJobHandler`. Without them, the app crashes at its first timer or thread pool job. The recording checks that both are on it.
 - Only the recording build has the code in `AotProfile/AotProfileRecorder.cs` (behind `#if RECORD_AOT_PROFILE`) and ships `wwwroot/RSipe.Client.lib.module.js`. The module turns the profiler on, and `AotProfileRecorder` marks where the profiler hands over the list.
 - The recording uses .NET's AOT profiler, which Microsoft does not document for apps (an undocumented trick). If a .NET update breaks it, publish with AOT for all code or without AOT until the recording works again.
