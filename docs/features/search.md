@@ -53,7 +53,7 @@ block-beta
 
 | Parameter | Value | Meaning |
 |---|---|---|
-| `q` | text, at most 100 characters | The search text. Under two characters of words (punctuation does not count) it is ignored, and only the first 10 different words count |
+| `q` | text, at most 100 characters | The search text. Under two letters or digits (punctuation does not count) it is ignored, and only the first 10 different words count |
 | `by` | `mine`, or a member id | The member's own recipes, or that member's published recipes |
 | `types` | the type flags as one number | Any of these types. 0 or an unknown flag gives 400 |
 | `ready` | minutes, 1 to 10080 (the app sends 15, 30, 45 or 60) | Ready in at most this many minutes |
