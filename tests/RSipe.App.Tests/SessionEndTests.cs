@@ -67,17 +67,35 @@ public sealed class SessionEndTests
     }
 
     [Fact]
-    public async Task SessionEndedAsync_ForgetsWhenAMemberWasSignedIn_AndDoesNothingOtherwise()
+    public async Task SessionEndedAsync_WhenAMemberWasSignedIn_ForgetsAndReturnsTrue()
     {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
 
-        Assert.False(await _account.SessionEndedAsync());
-        Assert.NotNull(_list.Recipes);
-
-        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         Assert.True(await _account.SessionEndedAsync());
         Assert.Null(_list.Recipes);
         Assert.False(_account.IsSignedIn);
+    }
+
+    [Fact]
+    public async Task SessionEndedAsync_WhenNobodyWasSignedIn_ChangesNothing()
+    {
+        _account.LoginOff();
+        _list.Update([new RecipeSummary(3, "A published recipe", RecipeTypes.Dinner, 30, "Ann", false, false)]);
+        _editor.StartNew();
+        var timers = TimerText.Encode(
+            [StepTimer.Start(new TimerKey(3, 1), "A published recipe", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]);
+        _storage.Set(TimersKey, timers);
+        var changed = 0;
+        _account.Changed += () => changed++;
+
+        Assert.False(await _account.SessionEndedAsync());
+
+        Assert.True(_account.IsOff);
+        Assert.NotNull(_list.Recipes);
+        Assert.NotNull(_editor.Draft);
+        Assert.Equal(timers, _storage.Get(TimersKey));
+        Assert.Equal(0, changed);
     }
 
     [Fact]
