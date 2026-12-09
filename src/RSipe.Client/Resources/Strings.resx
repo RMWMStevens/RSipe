@@ -354,9 +354,6 @@
   <data name="FiltersCount" xml:space="preserve">
     <value>Filters ({0})</value>
   </data>
-  <data name="FiltersPanel" xml:space="preserve">
-    <value>Filters</value>
-  </data>
   <data name="FiltersOn" xml:space="preserve">
     <value>Filters on</value>
   </data>

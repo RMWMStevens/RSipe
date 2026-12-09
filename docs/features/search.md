@@ -44,7 +44,7 @@ block-beta
 - The text is normalized as in [Recipes](recipes.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed) and split into words. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order.
 - A recipe holds a word through the name text `Recipes.NameNormalized` or through an ingredient. The plurals have no normalized column, so the server reads the catalogue once per call and matches the words against the names and plurals in memory.
 - The filters and the words all have to match. "Must have" needs every listed ingredient, "Leave out" none of them.
-- A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list. The server sorts the list in memory by the normalized name, after the query.
+- A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list. After the query, the server moves the name matches to the front in memory; it checks the name after normalizing it.
 - The list is always the recipes the member may see: published recipes and the member's own drafts. A draft of someone else never matches, whatever the search.
 
 ## API
@@ -66,19 +66,19 @@ A value that is out of range, too long, too many or malformed answers 400 with P
 
 ```mermaid
 sequenceDiagram
-    actor Cook
+    actor Member
     participant Page as Recipe list (Blazor)
     participant API as GET /api/v1/recipes
     participant DB as SQLite
-    Cook->>Page: types "kip"
+    Member->>Page: types "kip"
     Page->>Page: waits 300 ms for the next key
-    Page->>API: ?q=kip&types=1
+    Page->>API: ?q=kip
     API->>API: RecipeQuery.TryParse
     API->>DB: the catalogue names and plurals
     API->>DB: recipes where name or ingredient holds the word
     API-->>Page: the summaries, name matches first
     Page->>Page: drops the answer when a newer search started
-    Page-->>Cook: "3 recipes" and the cards
+    Page-->>Member: "3 recipes" and the cards
 ```
 
 ## Speed

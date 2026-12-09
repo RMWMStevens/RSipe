@@ -13,8 +13,8 @@ namespace RSipe.App.Tests.Support;
 
 /// <summary>
 /// Runs the real app in memory, on its own temporary SQLite file, and deletes that file afterwards.
-/// With <see cref="LoginEnabled"/>, the login is on, with a test clock, a fake mail sender and a
-/// copy of every log line.
+/// Every factory keeps a copy of every log line (<c>Logs</c>). With <see cref="LoginEnabled"/>, the
+/// login is on, with a test clock and a fake mail sender.
 /// </summary>
 public sealed class AppFactory : WebApplicationFactory<Program>
 {

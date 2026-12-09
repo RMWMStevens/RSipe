@@ -44,7 +44,7 @@ public sealed class IngredientMatchTests
         var found = IngredientMatch.Find(Catalogue, "tomato", Label, out var same);
 
         Assert.True(same);
-        // Both have the same name; equal labels of the same length sort by their text.
+        // Both have the same name; labels of the same length sort by their text.
         Assert.Equal([6, 5], found.Select(i => i.Id));
     }
 
