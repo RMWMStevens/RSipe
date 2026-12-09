@@ -115,8 +115,6 @@ public sealed class AccountStore(
 
     public void LoginOff()
     {
-        // The login was switched off, so there is no member any more either.
-        search.Forget();
         Me = null;
         Name = null;
         Set(AccountState.Off, OffText);

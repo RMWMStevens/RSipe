@@ -37,7 +37,7 @@ block-beta
 - **Show n recipes** closes the panel and moves the focus to the count. While the panel is open, the results update under it. **Clear all** removes the search and every filter.
 - **With the panel closed**, each filter is a chip under the search row. A chip removes its filter, and "Clear all" removes everything.
 - **The status line** under the search says "Searching…", "{n} recipes" or "1 recipe", "No recipes match", or "Can't search right now. Try again in a moment.". It is a live region, so a screen reader reads each change. With no recipe left, a button "Clear search and filters" shows the normal list again.
-- **Back** from a recipe shows the same search and results. `RecipeSearchState` holds them for the app session. They are forgotten when the session ends (sign-out, leaving RSipe, any 401 while a member was signed in) through `AccountStore.SignedOutAsync` (see [Login](login.md#the-app)), when the login is switched off, and on a new start.
+- **Back** from a recipe shows the same search and results. `RecipeSearchState` holds them for the app session. They are forgotten when the session ends (sign-out, leaving RSipe, any 401 while a member was signed in) through `AccountStore.SignedOutAsync` (see [Login](login.md#the-app)), and on a new start.
 
 ## How a search is matched
 
@@ -107,6 +107,6 @@ A failed search keeps the typed text and the filters, shows no recipe cards and 
 - `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `Cook.cs`, `IngredientMatch.cs`, `RecipePaths.cs` and `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Components/RecipeSearchBar.razor`, `RecipeFilterPanel.razor`, `IngredientFilterPicker.razor`, `TypePicker.razor`, `IngredientForm.razor`
-- `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`
+- `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `AccountStore.cs` (it calls `RecipeSearchState.Forget`)
 - `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `IngredientMatchTests.cs`, `tests/RSipe.App.Tests/SearchApiTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `IngredientMatchTests.cs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `SessionEndTests.cs`

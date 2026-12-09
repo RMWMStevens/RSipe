@@ -57,54 +57,12 @@ public sealed class SessionEndTests
     }
 
     [Fact]
-    public async Task SignedOutAsync_ForgetsTheSearch()
-    {
-        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
-        FillSearch();
-
-        await _account.SignedOutAsync();
-
-        AssertSearchForgotten();
-    }
-
-    [Fact]
-    public async Task SessionEndedAsync_WhenAMemberWasSignedIn_ForgetsTheSearch()
-    {
-        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
-        FillSearch();
-
-        Assert.True(await _account.SessionEndedAsync());
-
-        AssertSearchForgotten();
-    }
-
-    [Fact]
-    public async Task SessionEndedAsync_WhenNobodyWasSignedIn_KeepsTheSearch()
-    {
-        FillSearch();
-
-        Assert.False(await _account.SessionEndedAsync());
-
-        Assert.Equal("kip", _search.Text);
-        Assert.NotNull(_search.Results);
-    }
-
-    [Fact]
-    public void LoginOff_ForgetsTheSearch()
-    {
-        FillSearch();
-
-        _account.LoginOff();
-
-        AssertSearchForgotten();
-    }
-
-    [Fact]
-    public async Task SignedOutAsync_ForgetsTheListTheEditorAndTheTimers()
+    public async Task SignedOutAsync_ForgetsTheListTheEditorTheTimersAndTheSearch()
     {
         var me = new Me(7, "Ann", "ann@example.com", UserRole.Member);
         _account.SignedIn(me);
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
+        FillSearch();
         _editor.StartNew();
         _editor.Draft!.Name = "Half typed";
         _storage.Set(TimersKey, TimerText.Encode(
@@ -121,6 +79,7 @@ public sealed class SessionEndTests
         Assert.Empty(_timers.Timers);
         Assert.DoesNotContain("secret", _storage.Get(TimersKey));
         Assert.Empty(TimerText.Decode(_storage.Get(TimersKey)));
+        AssertSearchForgotten();
     }
 
     [Fact]
@@ -141,10 +100,12 @@ public sealed class SessionEndTests
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
+        FillSearch();
 
         Assert.True(await _account.SessionEndedAsync());
         Assert.Null(_list.Recipes);
         Assert.False(_account.IsSignedIn);
+        AssertSearchForgotten();
     }
 
     [Theory]
@@ -159,6 +120,7 @@ public sealed class SessionEndTests
         _account.ReadCache();
         _list.Update([new RecipeSummary(3, "A published recipe", RecipeTypes.Dinner, 30, "Ann", false, false)]);
         _editor.StartNew();
+        FillSearch();
         var timers = TimerText.Encode(
             [StepTimer.Start(new TimerKey(3, 1), "A published recipe", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]);
         _storage.Set(TimersKey, timers);
@@ -171,6 +133,8 @@ public sealed class SessionEndTests
         Assert.NotNull(_list.Recipes);
         Assert.NotNull(_editor.Draft);
         Assert.Equal(timers, _storage.Get(TimersKey));
+        Assert.Equal("kip", _search.Text);
+        Assert.NotNull(_search.Results);
         Assert.Equal(0, changed);
     }
 
