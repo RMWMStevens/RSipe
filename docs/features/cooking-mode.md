@@ -102,7 +102,7 @@ An iPhone home-screen app gets the wake lock from iOS 18.4. On an older iOS the 
 
 ## A variation
 
-"Start cooking" opens cooking mode in the variation picked on the recipe page ([Variations](recipes.md#variations)): the address is `recipes/{id}/cook?variation=2`, and no query is the original. The ingredients, the steps (with their swapped and dropped names), the amounts and the overview are those of that variation (`RecipeVariations.Apply`), and the header shows its name after the recipe's. An ingredient says "(instead of {name})" or "(added)". A timer started here belongs to the variation. Close returns to the recipe page at the same variation. An address with a number no variation has opens the original.
+"Start cooking" opens cooking mode in the variation picked on the recipe page ([Variations](recipes.md#variations)): the address is `recipes/{id}/cook?variation=2`, and no query is the original. The ingredients, the steps (with their swapped and dropped names), the amounts and the overview are those of that variation (`RecipeVariations.Apply`), and the header shows its icon and name after the recipe's. An ingredient says "(instead of {name})" or "(added)". A timer started here belongs to the variation. Close returns to the recipe page at the same variation. An address with a number no variation has opens the original.
 
 ## The place is kept
 
