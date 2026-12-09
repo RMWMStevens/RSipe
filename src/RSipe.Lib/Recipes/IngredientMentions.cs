@@ -2,12 +2,6 @@ using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Recipes;
 
-/// <summary>Where a step text names an ingredient: the characters of the original text, and the ingredient's key.</summary>
-public readonly record struct IngredientMention(int Start, int Length, string Key)
-{
-    public int End => Start + Length;
-}
-
 /// <summary>
 /// Finds where a step text names the ingredients of a recipe. A step names an ingredient when one of the
 /// ingredient's names stands in the step as whole words: "uien" for "ui", "onions" for "onion".
@@ -19,13 +13,13 @@ public readonly record struct IngredientMention(int Start, int Length, string Ke
 /// A name with no letter or digit (an emoji) can't be matched. <see cref="IngredientCoverage"/> and the
 /// amounts shown in steps (<see cref="StepAmounts"/>) both use this, so they agree on what a step names.
 /// </remarks>
-public sealed class IngredientMatcher
+public sealed class IngredientMentions
 {
     private readonly List<string> _keys = [];
     private readonly List<bool> _matchable = [];
     private readonly List<(string[] Words, List<int> Owners)> _longestFirst;
 
-    private IngredientMatcher(IEnumerable<CoverageIngredient> ingredients)
+    private IngredientMentions(IEnumerable<CoverageIngredient> ingredients)
     {
         var phrases = new Dictionary<string, (string[] Words, List<int> Owners)>(StringComparer.Ordinal);
         var indexOfKey = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -61,7 +55,7 @@ public sealed class IngredientMatcher
     /// </summary>
     public IReadOnlyList<string> Matchable => [.. _keys.Where((_, index) => _matchable[index])];
 
-    public static IngredientMatcher Of(IEnumerable<CoverageIngredient> ingredients) => new(ingredients);
+    public static IngredientMentions Of(IEnumerable<CoverageIngredient> ingredients) => new(ingredients);
 
     /// <summary>
     /// Returns the mentions in <paramref name="text"/>, in the order they stand. A name that two

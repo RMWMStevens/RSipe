@@ -97,7 +97,7 @@ block-beta
 
 #### Matching
 
-`IngredientMatcher` in `RSipe.Lib` finds where a step names an ingredient. `IngredientCoverage.Missing` uses it to list the ingredients no step names, and the editor and the server both call that, so they agree. The [amounts in steps](#amounts-in-steps) use the same matcher, so the bar and the amounts never disagree about what a step names.
+`IngredientMentions` in `RSipe.Lib` finds where a step names an ingredient. `IngredientCoverage.Missing` uses it to list the ingredients no step names, and the editor and the server both call that, so they agree. The [amounts in steps](#amounts-in-steps) use the same matcher, so the bar and the amounts never disagree about what a step names.
 
 - A step names an ingredient when one of its names stands in the step text as whole words: the name or the plural, in Dutch or English, from the catalogue; or the typed name of a new ingredient.
 - Case and accents don't count (`TextNormalizer`), and `’` counts as `'`.
@@ -299,11 +299,11 @@ A cook who reads "Snijd de ui en de knoflook fijn" should not have to look back 
 sequenceDiagram
     participant Page as RecipePage or CookingPage
     participant Amounts as StepAmounts (RSipe.Lib)
-    participant Matcher as IngredientMatcher
+    participant Mentions as IngredientMentions
     participant Text as StepText
     Page->>Amounts: Of(step texts in numbered order, ingredient lines), once when the recipe loads
-    Amounts->>Matcher: Find(step text), for each step
-    Matcher-->>Amounts: mentions (start, length, ingredient key)
+    Amounts->>Mentions: Find(step text), for each step
+    Mentions-->>Amounts: mentions (start, length, ingredient key)
     Amounts-->>Page: pieces per step: text, then the lines whose amounts follow it
     Page->>Text: pieces, the recipe's yield, the servings
     Text->>Text: Scaling.Scale(line), RecipeText.Amount: "1½", "3 + 1½"
@@ -340,5 +340,5 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs`, `CoverageChip.cs` and `StepInsertScript.cs` in `src/RSipe.Client/Services/`
 - `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
-- `src/RSipe.Lib/Recipes/IngredientMatcher.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
-- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMatcherTests`, `StepAmountsTests`), `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
+- `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
+- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`), `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
