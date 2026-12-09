@@ -97,7 +97,7 @@ block-beta
 
 #### Matching
 
-`IngredientMentions` in `RSipe.Lib` finds where a step names an ingredient. `IngredientCoverage.Missing` uses it to list the ingredients no step names, and the editor and the server both call that, so they agree. The [amounts in steps](#amounts-in-steps) use the same matcher, so the bar and the amounts never disagree about what a step names.
+`IngredientMentions` in `RSipe.Lib` finds where a step names an ingredient. `IngredientCoverage.Missing` uses it to list the ingredients no step names, and the editor and the server both call that, so they agree. The [amounts in steps](#amounts-in-steps) use `IngredientMentions` too, so the bar and the amounts never disagree about what a step names.
 
 - A step names an ingredient when one of its names stands in the step text as whole words: the name or the plural, in Dutch or English, from the catalogue; or the typed name of a new ingredient.
 - Case and accents don't count (`TextNormalizer`), and `’` counts as `'`.
