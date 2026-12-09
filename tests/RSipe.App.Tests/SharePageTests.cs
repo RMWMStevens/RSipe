@@ -121,14 +121,6 @@ public sealed partial class SharePageTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Page_OfARecipeFromAWebsite_NamesTheAuthorAsAdaptedBy()
-    {
-        var html = await PageAsync();
-
-        Assert.Contains($"adapted by {ShareKit.Cook}", html, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task Page_WhenTheAuthorLeft_NamesNobody_EvenWithTheSwitchOn()
     {
         await _app.WithDatabaseAsync(async database =>

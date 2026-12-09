@@ -86,7 +86,7 @@ public sealed class ShareApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Make_ByTwoMembersAtOnce_EndsWithOneLink()
+    public async Task Make_ByTwoMembersAtOnce_EndsWithOneLink_AndLogsNoError()
     {
         var recipe = await ShareKit.CreatePublishedAsync(_author);
 
@@ -95,6 +95,7 @@ public sealed class ShareApiTests : IAsyncLifetime
         Assert.All(responses, response => Assert.True(response.IsSuccessStatusCode, $"{(int)response.StatusCode}"));
         var codes = (await Task.WhenAll(responses.Select(ShareKit.ReadLinkAsync))).Select(ShareKit.CodeOf).Distinct().ToList();
         Assert.Single(codes);
+        Assert.DoesNotContain(_app.Logs.Lines, line => line.StartsWith("Error Microsoft.EntityFrameworkCore", StringComparison.Ordinal));
         Assert.Equal(1, await _app.WithDatabaseAsync(database => database.ShareLinks.CountAsync(Token)));
     }
 
@@ -263,7 +264,7 @@ public sealed class ShareApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AuthorWhoLeft_KeepsTheLinkWorking()
+    public async Task Page_AuthorAndLinkMakerLeft_Returns200()
     {
         var recipe = await ShareKit.CreatePublishedAsync(_author);
         var link = await _other.MakeLinkAsync(recipe.Id);
@@ -285,7 +286,7 @@ public sealed class ShareApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Link_IsStoredWithWhoMadeItAndWhen()
+    public async Task Make_ByAnotherMember_StoresWhoAndWhen()
     {
         var recipe = await ShareKit.CreatePublishedAsync(_author);
         var before = DateTime.UtcNow.AddSeconds(-1);

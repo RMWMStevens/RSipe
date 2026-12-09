@@ -69,7 +69,7 @@ The preview fetch counts against the limits below, like any visit.
 A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`, `RecipeId`, `Code`, `ShowAuthor`, `CreatedAt` and `CreatedById`.
 
 - The code is 128 random bits from `RandomNumberGenerator`, written as 22 base64url characters. It is stored as it is; the code is the secret of the link, and the table sits behind the same backups and rules as the recipes.
-- A unique index on `Code`, and a unique index on `RecipeId`: a recipe has at most one link. Two members who make a link at once get the same one; the loser of the race catches the unique-index error and reads the first link.
+- A unique index on `Code`, and a unique index on `RecipeId`: a recipe has at most one link. Two members who make a link at once get the same one: `ShareOrchestrator` makes one link at a time in the process, so the second finds the first link. The unique index is the backstop for a second process: its loser catches the unique-index error and reads the first link (EF then logs that failed save as an error).
 - Deleting a recipe deletes its link (cascade). `CreatedById` restricts: a member with a link can't be deleted by accident.
 - A new link, or a renewed one, takes the new code, the time and the member who did it. Stopping deletes the row.
 
