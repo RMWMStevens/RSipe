@@ -143,14 +143,14 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void MoveAddedLines_SectionRemoved_AddedLinesTakeTheSectionBefore()
+    public void MoveAddedLines_SectionRemoved_AddedLinesTakeTheGivenSection()
     {
         var draft = DraftWithAddedLines();
         var sauce = draft.Variations[0].Changes[0].To!;
 
-        draft.MoveAddedLines("Sauce", null);
+        draft.MoveAddedLines("Sauce", "Main");
 
-        Assert.Null(sauce.Section);
+        Assert.Equal("Main", sauce.Section);
     }
 
     private static RecipeDraft DraftWithAddedLines() => Editor(Satay(

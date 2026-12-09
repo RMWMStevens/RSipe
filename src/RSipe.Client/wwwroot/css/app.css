@@ -1420,7 +1420,8 @@ textarea.input {
     background: var(--selected);
 }
 
-/* The thicker edge of a picked radio chip or Filters button does not make it wider. */
+/* The thicker edge of a picked tab, radio chip or Filters button does not make it wider. */
+.chip[role="tab"][aria-selected="true"],
 .choice-on,
 .filters-button-on,
 .filters-button[aria-expanded="true"] {
