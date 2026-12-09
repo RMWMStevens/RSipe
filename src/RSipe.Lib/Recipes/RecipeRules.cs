@@ -338,14 +338,7 @@ public static class RecipeRules
                 continue;
             }
 
-            var text = step.Text?.Trim() ?? "";
-            if (text.Length == 0)
-                errors.Add(new($"{field}.text", RecipeRule.Required));
-            else if (text.Length > StepTextMax)
-                errors.Add(new($"{field}.text", RecipeRule.TooLong));
-
-            if (step.DurationMinutes is < 0 or > StepMinutesMax)
-                errors.Add(new($"{field}.durationMinutes", RecipeRule.OutOfRange));
+            CheckStepFields(errors, field, step.Text, step.DurationMinutes);
 
             if (step.ReplacesStep is { } replaces)
             {
@@ -396,15 +389,21 @@ public static class RecipeRules
                 continue;
             }
 
-            var text = step.Text?.Trim() ?? "";
-            if (text.Length == 0)
-                errors.Add(new($"{field}.text", RecipeRule.Required));
-            else if (text.Length > StepTextMax)
-                errors.Add(new($"{field}.text", RecipeRule.TooLong));
-
-            if (step.DurationMinutes is < 0 or > StepMinutesMax)
-                errors.Add(new($"{field}.durationMinutes", RecipeRule.OutOfRange));
+            CheckStepFields(errors, field, step.Text, step.DurationMinutes);
         }
+    }
+
+    // The text and the minutes of a step, for a step of the recipe and for one of a variation.
+    private static void CheckStepFields(List<RuleError> errors, string field, string? text, int? minutes)
+    {
+        var trimmed = text?.Trim() ?? "";
+        if (trimmed.Length == 0)
+            errors.Add(new($"{field}.text", RecipeRule.Required));
+        else if (trimmed.Length > StepTextMax)
+            errors.Add(new($"{field}.text", RecipeRule.TooLong));
+
+        if (minutes is < 0 or > StepMinutesMax)
+            errors.Add(new($"{field}.durationMinutes", RecipeRule.OutOfRange));
     }
 
     // A one-line field: trimmed length, and no control characters (no line breaks, no tabs). A required

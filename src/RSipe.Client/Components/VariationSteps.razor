@@ -6,7 +6,7 @@
    follows. The ingredient bar above shows the ingredients this variation has and whether its steps name
    them. *@
 
-<IngredientBar Chips="Draft.CoverageChips(Variation, RecipeText.Language)" Blocked="Blocked" Variation="@Label" OnPick="Pick" />
+<IngredientBar Chips="Draft.CoverageChips(Variation, RecipeText.Language)" Blocked="Blocked" VariationName="@Label" OnPick="Pick" />
 
 <h2>@Text["VariationStepsTitle", Label]</h2>
 <p class="note">@Text["VariationStepsHelp", Label]</p>
@@ -199,8 +199,7 @@
             return;
 
         last ??= AddStep();
-        var step = last.Step;
-        step.Text = step.Text.Length == 0 || char.IsWhiteSpace(step.Text[^1]) || step.Text[^1] == '(' ? step.Text + name : $"{step.Text} {name}";
-        _focusText = step.Key;
+        last.Step.AppendName(name);
+        _focusText = last.Step.Key;
     }
 }

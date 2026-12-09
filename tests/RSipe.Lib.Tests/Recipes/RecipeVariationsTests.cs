@@ -35,7 +35,7 @@ public sealed class RecipeVariationsTests
         null,
         false,
         true,
-        "Roel",
+        "Ann",
         3,
         [
             Line(ChickenThigh, 600, Unit.Gram),

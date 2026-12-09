@@ -12,9 +12,9 @@
 
     @for (var position = 0; position < Draft.Variations.Count; position++)
     {
-        var number = position;
-        var variation = Draft.Variations[number];
-        var nameError = Error($"variations[{number}].name");
+        var index = position;
+        var variation = Draft.Variations[index];
+        var nameError = Error($"variations[{index}].name");
         <div class="variation" role="group" aria-labelledby="variation-@variation.Key-title" @key="variation">
             <h3 id="variation-@variation.Key-title" class="variation-name"><VariationCodeIcon Code="variation.Code" />@RecipeText.VariationName(Text, variation.Name)</h3>
             <div class="field">
@@ -37,16 +37,16 @@
                     }
                 </div>
             </fieldset>
-            <FieldError Id="@($"variation-{variation.Key}-error")" Message="@Error($"variations[{number}]")" />
-            <FieldError Id="@($"variation-{variation.Key}-changes-error")" Message="@Error($"variations[{number}].changes")" />
+            <FieldError Id="@($"variation-{variation.Key}-error")" Message="@Error($"variations[{index}]")" />
+            <FieldError Id="@($"variation-{variation.Key}-changes-error")" Message="@Error($"variations[{index}].changes")" />
 
             @if (variation.Changes.Count > 0)
             {
                 <ul class="editor-lines">
                     @for (var at = 0; at < variation.Changes.Count; at++)
                     {
-                        var changeNumber = at;
-                        var change = variation.Changes[changeNumber];
+                        var changeIndex = at;
+                        var change = variation.Changes[changeIndex];
                         <li @key="change">
                             @if (_editing == change && _form is not null)
                             {
@@ -74,7 +74,7 @@
                                     }
                                 </button>
                             }
-                            <FieldError Id="@($"variation-{variation.Key}-change-{changeNumber}-error")" Message="@ChangeError(number, changeNumber)" />
+                            <FieldError Id="@($"variation-{variation.Key}-change-{changeIndex}-error")" Message="@ChangeError(index, changeIndex)" />
                         </li>
                     }
                 </ul>
@@ -206,7 +206,7 @@
         Errors.FirstOrDefault(error => error.Field == field) is { } found ? RecipeText.Rule(Text, found) : null;
 
     private string? ChangeError(int variation, int change) =>
-        Errors.FirstOrDefault(error => error.Field.StartsWith($"variations[{variation}].changes[{change}]", StringComparison.Ordinal)) is { } found
+        Errors.FirstOrDefault(error => error.Field.StartsWith($"variations[{variation}].changes[{change}].", StringComparison.Ordinal) || error.Field == $"variations[{variation}].changes[{change}]") is { } found
             ? RecipeText.Rule(Text, found)
             : null;
 
