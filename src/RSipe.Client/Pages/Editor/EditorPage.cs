@@ -110,6 +110,13 @@ public abstract class EditorPage : ComponentBase, IDisposable
         StateHasChanged();
     }
 
+    /// <summary>True for a field of the variations that page 3 shows: <c>variations[0].steps[1].text</c>, <c>variations[0].steps.ingredients</c>.</summary>
+    protected static bool IsVariationStepField(string field) => field.StartsWith("variations[", StringComparison.Ordinal) && field.Contains("].steps", StringComparison.Ordinal);
+
+    /// <summary>True for a field of the variations that page 2 shows: the list, a name, a change.</summary>
+    protected static bool IsVariationIngredientField(string field) =>
+        field == "variations" || (field.StartsWith("variations[", StringComparison.Ordinal) && !IsVariationStepField(field));
+
     /// <summary>The text of the first error on <paramref name="field"/>, or <see langword="null"/>.</summary>
     protected string? ErrorFor(string field) =>
         Errors.FirstOrDefault(error => error.Field == field) is { } error ? RecipeText.Rule(Text, error) : null;
@@ -120,8 +127,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             var (page, path) = error.Field switch
             {
-                var field when field.StartsWith("ingredients", StringComparison.Ordinal) => (Text["PageIngredients"].Value, "/ingredients"),
-                var field when field.StartsWith("steps", StringComparison.Ordinal) || field is "readyInMinutes" or "stepLayout" => (Text["PageSteps"].Value, "/steps"),
+                var field when field.StartsWith("ingredients", StringComparison.Ordinal) || IsVariationIngredientField(field) => (Text["PageIngredients"].Value, "/ingredients"),
+                var field when field.StartsWith("steps", StringComparison.Ordinal) || IsVariationStepField(field) || field is "readyInMinutes" or "stepLayout" => (Text["PageSteps"].Value, "/steps"),
                 _ => (Text["PageBasics"].Value, ""),
             };
             return (page, $"recipes/{Editor.Id}/edit{path}", RecipeText.Rule(Text, error));
@@ -141,7 +148,13 @@ public abstract class EditorPage : ComponentBase, IDisposable
         var publishing = toPublish || Editor.IsPublished;
         var rules = publishing ? RecipeRules.CheckPublish(save) : RecipeRules.CheckSave(save);
         if (publishing)
-            rules = [.. rules, .. RecipeRules.CheckCoverage(Draft.CoverageEntries(RecipeText.Language).Select(entry => entry.Ingredient), save.Steps)];
+        {
+            rules = [
+                .. rules,
+                .. RecipeRules.CheckCoverage(Draft.CoverageEntries(RecipeText.Language).Select(entry => entry.Ingredient), save.Steps),
+                .. Draft.CheckVariationCoverage(save.Variations!, RecipeText.Language),
+            ];
+        }
         // A number that could not be read also breaks its range rule: show only "type a number".
         Errors = [.. unreadable, .. rules.Where(rule => unreadable.All(error => error.Field != rule.Field))];
         if (Errors.Count > 0)

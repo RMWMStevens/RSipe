@@ -1,0 +1,294 @@
+@using RSipe.Lib.Recipes
+@inject IStringLocalizer<Strings> Text
+
+@* The variations part of page 2 of the editor: each variation has a name and a list of changes to the
+   ingredients (replace one, leave one out, add one). The steps of a variation are on page 3. Only one
+   change form is open at a time, because the ingredient form uses fixed element ids. *@
+
+<section class="variations" aria-labelledby="variations-title">
+    <h2 id="variations-title">@Text["VariationsTitle"]</h2>
+    <p class="note">@Text["VariationsHelp"]</p>
+    <FieldError Id="variations-error" Message="@Error("variations")" />
+
+    @for (var position = 0; position < Draft.Variations.Count; position++)
+    {
+        var number = position;
+        var variation = Draft.Variations[number];
+        var nameError = Error($"variations[{number}].name");
+        <div class="variation" role="group" aria-labelledby="variation-@variation.Key-title" @key="variation">
+            <h3 id="variation-@variation.Key-title">@(variation.Name.Trim().Length > 0 ? variation.Name : Text["VariationUnnamed"])</h3>
+            <div class="field">
+                <label class="field-label" for="variation-name-@variation.Key">@Text["VariationName"]</label>
+                <input id="variation-name-@variation.Key" class="input" maxlength="@RecipeRules.VariationNameMax" placeholder="@Text["VariationNameExample"]"
+                       @bind="variation.Name" @bind:event="oninput" @ref="_names[variation.Key]"
+                       aria-invalid="@(nameError is null ? null : "true")" aria-describedby="@(nameError is null ? null : $"variation-name-{variation.Key}-error")" />
+                <FieldError Id="@($"variation-name-{variation.Key}-error")" Message="@nameError" />
+            </div>
+            <FieldError Id="@($"variation-{variation.Key}-error")" Message="@Error($"variations[{number}]")" />
+            <FieldError Id="@($"variation-{variation.Key}-changes-error")" Message="@Error($"variations[{number}].changes")" />
+
+            @if (variation.Changes.Count > 0)
+            {
+                <ul class="editor-lines">
+                    @for (var at = 0; at < variation.Changes.Count; at++)
+                    {
+                        var changeNumber = at;
+                        var change = variation.Changes[changeNumber];
+                        <li @key="change">
+                            @if (_editing == change && _form is not null)
+                            {
+                                <IngredientForm Line="_form" Catalogue="Catalogue" Movable="false" Title="@FormTitle(change.Kind, change.From)"
+                                                OnSave="SaveLine" OnCancel="Close" OnRemove="() => RemoveChange(variation, change)" />
+                            }
+                            else if (change.Kind == VariationChangeKind.LeaveOut)
+                            {
+                                <div class="change-row">
+                                    <span class="change-text"><strong>@Text["VariationLeaveOutMark"]</strong> @FromName(change)</span>
+                                    <button type="button" class="round-button" aria-label="@Text["VariationRemoveChange", FromName(change)]" @onclick="() => RemoveChange(variation, change)">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <button type="button" class="line-button" @onclick="() => StartEdit(variation, change)">
+                                    <strong class="change-mark">@Text[change.Kind == VariationChangeKind.Replace ? "VariationReplaceMark" : "VariationAddMark"]</strong>
+                                    <IngredientLineText Amount="change.To!.Amount" Unit="change.To.Unit" Ingredient="change.To.Name" Note="@change.To.Note" />
+                                    @if (change.Kind == VariationChangeKind.Replace)
+                                    {
+                                        <span class="note">(@Text["VariationInsteadOf", FromName(change)])</span>
+                                    }
+                                </button>
+                            }
+                            <FieldError Id="@($"variation-{variation.Key}-change-{changeNumber}-error")" Message="@ChangeError(number, changeNumber)" />
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (_active == variation && _picking)
+            {
+                var free = FreeLines(variation);
+                <div class="line-form" role="group" aria-labelledby="variation-pick-title">
+                    <h4 id="variation-pick-title">@Text[_kind == VariationChangeKind.Replace ? "VariationReplaceWhich" : "VariationLeaveOutWhich"]</h4>
+                    @if (free.Count == 0)
+                    {
+                        <p class="note">@Text["VariationNoLinesLeft"]</p>
+                    }
+                    else
+                    {
+                        <div class="field">
+                            <label class="field-label" for="variation-line">@Text["IngredientField"]</label>
+                            <select id="variation-line" class="input" value="@_pick" @onchange="PickLine">
+                                @foreach (var line in free)
+                                {
+                                    var at = Draft.Lines.IndexOf(line);
+                                    <option value="@at" selected="@(at == _pick)">@Label(line)</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    <div class="field-row">
+                        @if (free.Count > 0)
+                        {
+                            <button type="button" class="button button-primary field-grow" @onclick="() => ConfirmPick(variation)">@Text[_kind == VariationChangeKind.Replace ? "Next" : "VariationLeaveOutAction"]</button>
+                        }
+                        <button type="button" class="button button-outline" @onclick="Close">@Text["Cancel"]</button>
+                    </div>
+                </div>
+            }
+            else if (_active == variation && _form is not null && _editing is null)
+            {
+                <IngredientForm Line="_form" Catalogue="Catalogue" IsNew="true" Movable="false" Title="@FormTitle(_kind, _pending)" OnSave="SaveLine" OnCancel="Close" />
+            }
+            else if (!IsOpen)
+            {
+                <div class="field-row field-wrap">
+                    <button type="button" class="button button-outline" @onclick="() => StartPick(variation, VariationChangeKind.Replace)">+ @Text["VariationReplaceAction"]</button>
+                    <button type="button" class="button button-outline" @onclick="() => StartPick(variation, VariationChangeKind.LeaveOut)">+ @Text["VariationLeaveOutAction"]</button>
+                    <button type="button" class="button button-outline" @onclick="() => StartAdd(variation)">+ @Text["VariationAddAction"]</button>
+                </div>
+            }
+
+            @if (_removing == variation)
+            {
+                <div class="notice notice-warning" role="alertdialog" aria-labelledby="variation-remove-title">
+                    <p id="variation-remove-title">@Text["VariationRemoveAsk", variation.Name]</p>
+                    <div class="field-row">
+                        <button type="button" class="button button-danger-outline" @onclick="() => RemoveVariation(variation)">@Text["VariationRemove"]</button>
+                        <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["VariationKeep"]</button>
+                    </div>
+                </div>
+            }
+            else if (!IsOpen)
+            {
+                <button type="button" class="button button-danger-outline" @onclick="() => AskRemove(variation)">@Text["VariationRemove"]</button>
+            }
+        </div>
+    }
+
+    @if (!IsOpen)
+    {
+        @if (Draft.Variations.Count < RecipeRules.VariationsMax)
+        {
+            <button type="button" class="button button-outline" @onclick="AddVariation">+ @Text["Variation"]</button>
+        }
+        else
+        {
+            <p class="note">@Text["RuleTooManyVariations", RecipeRules.VariationsMax]</p>
+        }
+    }
+</section>
+
+@code {
+    private readonly Dictionary<int, ElementReference> _names = [];
+    private VariationDraft? _active;
+    private VariationChangeKind _kind;
+    private bool _picking;
+    private int _pick = -1;
+    private LineDraft? _pending;
+    private ChangeDraft? _editing;
+    private LineDraft? _form;
+    private VariationDraft? _removing;
+    private int? _focusName;
+
+    [Parameter, EditorRequired]
+    public RecipeDraft Draft { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IngredientName> Catalogue { get; set; } = default!;
+
+    [Parameter]
+    public IReadOnlyList<RuleError> Errors { get; set; } = [];
+
+    /// <summary>Called when a form opens, so the page can close its own: both use fixed element ids.</summary>
+    [Parameter]
+    public EventCallback OnOpen { get; set; }
+
+    /// <summary>True while a line picker or a change form is open: it holds typed text.</summary>
+    public bool IsOpen => _picking || _form is not null;
+
+    /// <summary>Closes the open picker or form, without keeping what was typed.</summary>
+    public void Close()
+    {
+        _active = null;
+        _picking = false;
+        _pending = null;
+        _editing = null;
+        _form = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusName is { } key && _names.TryGetValue(key, out var input))
+        {
+            _focusName = null;
+            await input.FocusAsync();
+        }
+    }
+
+    private string? Error(string field) =>
+        Errors.FirstOrDefault(error => error.Field == field) is { } found ? RecipeText.Rule(Text, found) : null;
+
+    private string? ChangeError(int variation, int change) =>
+        Errors.FirstOrDefault(error => error.Field.StartsWith($"variations[{variation}].changes[{change}]", StringComparison.Ordinal)) is { } found
+            ? RecipeText.Rule(Text, found)
+            : null;
+
+    private string Label(LineDraft line) => RecipeText.IngredientName(line.Name, line.Amount, line.Unit);
+
+    private string FromName(ChangeDraft change) => change.From is { } from ? Label(from) : "";
+
+    private string FormTitle(VariationChangeKind kind, LineDraft? from) =>
+        kind == VariationChangeKind.Replace && from is not null ? Text["VariationReplaceWith", Label(from)] : Text["VariationAddTitle"];
+
+    // The lines of the recipe that this variation does not change yet.
+    private List<LineDraft> FreeLines(VariationDraft variation) =>
+        [.. Draft.Lines.Where(line => variation.Changes.All(change => change.From != line))];
+
+    private async Task OpenAsync() => await OnOpen.InvokeAsync();
+
+    private void AddVariation()
+    {
+        var variation = new VariationDraft();
+        Draft.Variations.Add(variation);
+        _focusName = variation.Key;
+    }
+
+    private void AskRemove(VariationDraft variation) => _removing = variation;
+
+    private void RemoveVariation(VariationDraft variation)
+    {
+        _names.Remove(variation.Key);
+        Draft.Variations.Remove(variation);
+        _removing = null;
+    }
+
+    private async Task StartPick(VariationDraft variation, VariationChangeKind kind)
+    {
+        Close();
+        await OpenAsync();
+        _active = variation;
+        _kind = kind;
+        _picking = true;
+        _pick = FreeLines(variation) is [var first, ..] ? Draft.Lines.IndexOf(first) : -1;
+    }
+
+    private void PickLine(ChangeEventArgs change) =>
+        _pick = int.TryParse(change.Value?.ToString(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var at) ? at : _pick;
+
+    private void ConfirmPick(VariationDraft variation)
+    {
+        if (_pick < 0 || _pick >= Draft.Lines.Count)
+            return;
+
+        var from = Draft.Lines[_pick];
+        if (_kind == VariationChangeKind.LeaveOut)
+        {
+            variation.Changes.Add(new ChangeDraft(VariationChangeKind.LeaveOut, from, null));
+            Close();
+            return;
+        }
+
+        // The new line starts with the amount and unit of the line it replaces.
+        _picking = false;
+        _pending = from;
+        _form = new LineDraft { AmountText = from.AmountText, Unit = from.Unit, Section = from.Section };
+    }
+
+    private async Task StartAdd(VariationDraft variation)
+    {
+        Close();
+        await OpenAsync();
+        _active = variation;
+        _kind = VariationChangeKind.Add;
+        _pending = null;
+        _form = new LineDraft { Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null };
+    }
+
+    private async Task StartEdit(VariationDraft variation, ChangeDraft change)
+    {
+        Close();
+        await OpenAsync();
+        _active = variation;
+        _kind = change.Kind;
+        _pending = change.From;
+        _editing = change;
+        _form = change.To!.Copy();
+    }
+
+    private void SaveLine(LineDraft line)
+    {
+        if (_editing is { } change)
+            change.To = line;
+        else if (_active is { } variation)
+            variation.Changes.Add(new ChangeDraft(_kind, _kind == VariationChangeKind.Replace ? _pending : null, line));
+        Close();
+    }
+
+    private void RemoveChange(VariationDraft variation, ChangeDraft change)
+    {
+        variation.Changes.Remove(change);
+        Close();
+    }
+}

@@ -16,6 +16,36 @@ else
     <h1>@Text["StepsTitle"]</h1>
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync" />
 
+    @if (Draft.Variations.Count > 0)
+    {
+        <nav class="variation-tabs" aria-label="@Text["VariationTabs"]">
+            <ul>
+                <li>
+                    <button type="button" class="variation-tab" aria-pressed="@(_tab == 0 ? "true" : "false")" @onclick="() => _tab = 0">
+                        @Text["Original"]@Missing(Draft.CoverageChips(RecipeText.Language))
+                    </button>
+                </li>
+                @for (var position = 0; position < Draft.Variations.Count; position++)
+                {
+                    var tab = position + 1;
+                    var variation = Draft.Variations[position];
+                    <li @key="variation">
+                        <button type="button" class="variation-tab" aria-pressed="@(_tab == tab ? "true" : "false")" @onclick="() => _tab = tab">
+                            @(variation.Name.Trim().Length > 0 ? variation.Name : Text["VariationUnnamed"])@Missing(Draft.CoverageChips(variation, RecipeText.Language))
+                        </button>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+
+    @if (CurrentVariation is { } current)
+    {
+        <VariationSteps @key="current" Draft="Draft" Variation="current" Index="_tab - 1" Errors="Errors" ScriptReady="_scriptReady"
+                        Blocked="IsBlocked(VariationField(_tab - 1))" />
+    }
+    else
+    {
     <fieldset class="field">
         <legend class="field-label">@Text["LayoutField"]</legend>
         <label class="radio">
@@ -28,7 +58,7 @@ else
         </label>
     </fieldset>
     <FieldError Id="steps-error" Message="@ErrorFor("steps")" />
-    <IngredientBar Chips="Draft.CoverageChips(RecipeText.Language)" Blocked="Errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps)" OnPick="Pick" />
+    <IngredientBar Chips="Draft.CoverageChips(RecipeText.Language)" Blocked="BaseBlocked" OnPick="Pick" />
 
     @if (Draft.Layout == StepLayout.PrepFirst)
     {
@@ -64,6 +94,7 @@ else
         </p>
         <FieldError Id="readyInMinutes-error" Message="@ErrorFor("readyInMinutes")" />
     </div>
+    }
 
     <div class="actions">
         @if (Editor.IsPublished)
@@ -87,8 +118,44 @@ else
     private bool _scriptFailed;
     private bool _disposed;
 
+    // 0 is the original recipe, 1 and up are the variations in the author's order.
+    private int _tab;
+
+    private static string VariationField(int index) => $"variations[{index}].steps.ingredients";
+
+    // True after a publish was refused because this field's steps leave an ingredient out.
+    private bool IsBlocked(string field) => Errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == field);
+
+    private bool BaseBlocked => IsBlocked("steps.ingredients");
+
+    private VariationDraft? CurrentVariation => _tab >= 1 && _tab <= Draft.Variations.Count ? Draft.Variations[_tab - 1] : null;
+
     protected override bool ShowsField(string field) =>
-        field.StartsWith("steps", StringComparison.Ordinal) || field is "readyInMinutes" or "stepLayout";
+        field.StartsWith("steps", StringComparison.Ordinal) || IsVariationStepField(field) || IsVariationName(field) || field is "readyInMinutes" or "stepLayout";
+
+    // The error of a variation that has no change and no step: page 3 shows it on the variation's tab.
+    private static bool IsVariationName(string field) => field.StartsWith("variations[", StringComparison.Ordinal) && field.EndsWith(']');
+
+    // A "!" with a hidden text for a tab whose ingredients are not all named by its steps.
+    private RenderFragment Missing(IReadOnlyList<CoverageChip> chips) => __builder =>
+    {
+        if (chips.Any(chip => !chip.Named))
+        {
+            <span aria-hidden="true"> !</span>
+            <span class="visually-hidden"> @Text["VariationTabMissing"]</span>
+        }
+    };
+
+    // After a refused save, the tab with the first error: that is where the message is.
+    private void ShowErrorTab()
+    {
+        var field = Errors.Select(error => error.Field).FirstOrDefault(ShowsField);
+        if (field is null)
+            return;
+
+        var close = field.IndexOf(']', StringComparison.Ordinal);
+        _tab = field.StartsWith("variations[", StringComparison.Ordinal) && int.TryParse(field.AsSpan("variations[".Length, close - "variations[".Length), out var index) ? index + 1 : 0;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -218,7 +285,7 @@ else
     private void Remove(int index)
     {
         _cards.Remove(Draft.Steps[index].Key);
-        Draft.Steps.RemoveAt(index);
+        Draft.RemoveStep(Draft.Steps[index]);
     }
 
     private void AddStep(bool prep)
@@ -242,12 +309,16 @@ else
     {
         if (await SaveAsync(toPublish: false))
             Close();
+        else
+            ShowErrorTab();
     }
 
     private async Task PublishAndCloseAsync()
     {
         if (await SaveAsync(toPublish: true) && await PublishAsync())
             Close();
+        else
+            ShowErrorTab();
     }
 
     private void Close()

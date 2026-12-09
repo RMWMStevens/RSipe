@@ -32,6 +32,8 @@ public sealed class RecipeDraft
 
     public List<StepDraft> Steps { get; } = [];
 
+    public List<VariationDraft> Variations { get; } = [];
+
     /// <summary>The sum of the step durations, or <see langword="null"/> when no step has one.</summary>
     public int? StepMinutes => Steps.Any(step => step.Minutes is not null) ? Steps.Sum(step => step.Minutes ?? 0) : null;
 
@@ -47,19 +49,119 @@ public sealed class RecipeDraft
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var line in Lines)
         {
-            var typed = line.NewName.Trim();
-            if (line.Ingredient is null && typed.Length == 0)
-                continue;
-
-            var ingredient = line.Ingredient is { } known ? CoverageIngredient.Of(known) : CoverageIngredient.New(typed);
-            if (!seen.Add(ingredient.Key))
-                continue;
-
-            var amount = AmountText.TryParse(line.AmountText, out var parsed) ? parsed : (decimal?)null;
-            entries.Add((ingredient, line.Ingredient is { } catalogue ? IngredientText.Name(catalogue, amount, line.Unit, language) : typed));
+            if (Entry(line, language) is { } entry && seen.Add(entry.Ingredient.Key))
+                entries.Add(entry);
         }
 
         return entries;
+    }
+
+    /// <summary>
+    /// Returns the ingredient of a line for the coverage check, with the name the list shows for it, or
+    /// <see langword="null"/> for a line without an ingredient or a name.
+    /// </summary>
+    public static (CoverageIngredient Ingredient, string Name)? Entry(LineDraft line, string language)
+    {
+        var typed = line.NewName.Trim();
+        if (line.Ingredient is null && typed.Length == 0)
+            return null;
+
+        var ingredient = line.Ingredient is { } known ? CoverageIngredient.Of(known) : CoverageIngredient.New(typed);
+        var amount = AmountText.TryParse(line.AmountText, out var parsed) ? parsed : (decimal?)null;
+        return (ingredient, line.Ingredient is { } catalogue ? IngredientText.Name(catalogue, amount, line.Unit, language) : typed);
+    }
+
+    /// <summary>The ingredients of each line of the recipe, in order, <see langword="null"/> for a line without one.</summary>
+    public List<CoverageIngredient?> LineIngredients(string language) => [.. Lines.Select(line => Entry(line, language)?.Ingredient)];
+
+    /// <summary>
+    /// The coverage chips of a variation: its ingredients (the recipe's with its changes applied), and
+    /// whether a step of the variation names each. A replaced ingredient shows under the new name.
+    /// </summary>
+    public List<CoverageChip> CoverageChips(VariationDraft variation, string language)
+    {
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var line in Lines)
+        {
+            if (Entry(line, language) is { } entry)
+                names.TryAdd(entry.Ingredient.Key, entry.Name);
+        }
+
+        foreach (var change in variation.Changes)
+        {
+            if (change.To is { } to && Entry(to, language) is { } entry)
+                names[entry.Ingredient.Key] = entry.Name;
+        }
+
+        var ingredients = VariationCoverage.Ingredients(LineIngredients(language), ToCoverageChanges(variation, language));
+        var missing = IngredientCoverage.Missing(ingredients, VariationCoverage.StepTexts(ToRecipeSteps(), ToVariationSteps(variation))).ToHashSet(StringComparer.Ordinal);
+        return [.. ingredients.Select(ingredient => new CoverageChip(names.GetValueOrDefault(ingredient.Key, ingredient.Names[0]), !missing.Contains(ingredient.Key)))];
+    }
+
+    /// <summary>The changes of a variation for the coverage check.</summary>
+    public List<CoverageChange> ToCoverageChanges(VariationDraft variation, string language) =>
+        [.. variation.Changes.Select(change => new CoverageChange(
+            change.Kind,
+            change.From is null ? null : Lines.IndexOf(change.From),
+            change.To is null ? null : Entry(change.To, language)?.Ingredient))];
+
+    /// <summary>
+    /// The coverage check of every variation, for a publish: each variation with the ingredient of each
+    /// of its changes. <paramref name="saves"/> are the variations as <see cref="RecipeEditor.ToSave"/> made them.
+    /// </summary>
+    public IReadOnlyList<RuleError> CheckVariationCoverage(IReadOnlyList<RecipeVariationSave> saves, string language) =>
+        RecipeRules.CheckVariationCoverage(
+            LineIngredients(language),
+            ToRecipeSteps(),
+            [.. Variations.Select((variation, index) => (saves[index], (IReadOnlyList<CoverageIngredient?>)[.. ToCoverageChanges(variation, language).Select(change => change.To)]))]);
+
+    /// <summary>The recipe's own steps, as the save holds them.</summary>
+    public List<RecipeStep> ToRecipeSteps() => [.. Steps.Select(step => new RecipeStep(step.Text, step.Minutes, step.IsPrep))];
+
+    /// <summary>The steps of a variation, with the positions in the recipe's steps.</summary>
+    public List<RecipeVariationStep> ToVariationSteps(VariationDraft variation) =>
+        [.. variation.Steps.Select(step => new RecipeVariationStep(
+            step.Step.Text,
+            step.Step.Minutes,
+            step.Step.IsPrep,
+            step.Replaces is null ? null : Steps.IndexOf(step.Replaces),
+            step.Replaces is null ? (step.After is null ? -1 : Steps.IndexOf(step.After)) : null))];
+
+    /// <summary>The names of the variations with a change of <paramref name="line"/>.</summary>
+    public List<string> VariationsChanging(LineDraft line) =>
+        [.. Variations.Where(variation => variation.Changes.Any(change => change.From == line)).Select(variation => variation.Name)];
+
+    /// <summary>Removes a line, with the changes of the variations that point at it.</summary>
+    public void RemoveLine(LineDraft line)
+    {
+        Lines.Remove(line);
+        foreach (var variation in Variations)
+            variation.Changes.RemoveAll(change => change.From == line);
+    }
+
+    /// <summary>
+    /// Removes a step. A variation step that replaces it or comes after it goes after the step before
+    /// it, and keeps its own text.
+    /// </summary>
+    public void RemoveStep(StepDraft step)
+    {
+        var index = Steps.IndexOf(step);
+        if (index < 0)
+            return;
+
+        var before = index > 0 ? Steps[index - 1] : null;
+        Steps.RemoveAt(index);
+        foreach (var variation in Variations)
+        {
+            for (var position = 0; position < variation.Steps.Count; position++)
+            {
+                var own = variation.Steps[position];
+                if (own.Replaces == step)
+                    variation.Steps[position] = new VariationStepDraft(own.Step, null, before);
+                else if (own.After == step)
+                    own.After = before;
+            }
+        }
     }
 
     /// <summary>The coverage chips: each ingredient of the recipe, and whether a step names it.</summary>
