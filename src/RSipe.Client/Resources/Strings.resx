@@ -1020,4 +1020,67 @@
   <data name="PrintServesScaled" xml:space="preserve">
     <value>For {0}, scaled from {1}</value>
   </data>
+  <data name="ShareButton" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="ShareTitle" xml:space="preserve">
+    <value>Share this recipe</value>
+  </data>
+  <data name="ShareClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ShareIntroNew" xml:space="preserve">
+    <value>Anyone with the link can read this recipe, without an account. Search engines skip it. You can stop the link at any time.</value>
+  </data>
+  <data name="ShareIntroLink" xml:space="preserve">
+    <value>Anyone with this link can read the recipe, without an account. Search engines skip it.</value>
+  </data>
+  <data name="ShareMake" xml:space="preserve">
+    <value>Make a link</value>
+  </data>
+  <data name="ShareLinkLabel" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="ShareCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ShareSend" xml:space="preserve">
+    <value>Share…</value>
+  </data>
+  <data name="ShareCopied" xml:space="preserve">
+    <value>Link copied.</value>
+  </data>
+  <data name="ShareCopyFailed" xml:space="preserve">
+    <value>Couldn't copy. Select the link and copy it by hand.</value>
+  </data>
+  <data name="ShareSendFailed" xml:space="preserve">
+    <value>Couldn't open the share sheet. Use Copy instead.</value>
+  </data>
+  <data name="ShareAuthorSwitch" xml:space="preserve">
+    <value>Show the author's name</value>
+  </data>
+  <data name="ShareAuthorHint" xml:space="preserve">
+    <value>{0} is named on the shared page</value>
+  </data>
+  <data name="ShareNewLink" xml:space="preserve">
+    <value>New link</value>
+  </data>
+  <data name="ShareStop" xml:space="preserve">
+    <value>Stop sharing</value>
+  </data>
+  <data name="ShareNewConfirm" xml:space="preserve">
+    <value>Make a new link? The old link stops working.</value>
+  </data>
+  <data name="ShareStopConfirm" xml:space="preserve">
+    <value>Stop sharing? The link stops working for everyone who has it.</value>
+  </data>
+  <data name="ShareRenewed" xml:space="preserve">
+    <value>New link made. The old link no longer works.</value>
+  </data>
+  <data name="ShareStopped" xml:space="preserve">
+    <value>Sharing stopped. The link no longer works.</value>
+  </data>
+  <data name="ShareFailed" xml:space="preserve">
+    <value>Something went wrong. Try again.</value>
+  </data>
 </root>

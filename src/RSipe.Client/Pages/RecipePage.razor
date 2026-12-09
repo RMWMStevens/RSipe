@@ -10,6 +10,12 @@
 
 <div class="page-top no-print">
     <BackLink Href="" Text="@Text["Recipes"]" />
+    @if (_recipe is { IsDraft: false })
+    {
+        <button type="button" class="round-button print-button share-button" aria-label="@Text["ShareButton"]" title="@Text["ShareButton"]" aria-haspopup="dialog" @onclick="OpenShareAsync">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
+        </button>
+    }
     @if (_recipe is not null)
     {
         <button type="button" class="round-button print-button" aria-label="@Text["Print"]" title="@Text["Print"]" @onclick="PrintAsync">
@@ -180,6 +186,11 @@ else
             }
         </section>
     }
+
+    @if (!recipe.IsDraft)
+    {
+        <ShareDialog @ref="_share" RecipeId="recipe.Id" RecipeName="@recipe.Name" AuthorName="@recipe.AuthorName" />
+    }
 }
 
 @code {
@@ -191,6 +202,7 @@ else
     private string? _scrollToStep;
     private bool _printFailed;
     private bool _disposed;
+    private ShareDialog? _share;
 
     [Parameter]
     public int Id { get; set; }
@@ -200,6 +212,12 @@ else
     {
         _disposed = true;
         BrowserPrint.SetTitle(null);
+    }
+
+    private async Task OpenShareAsync()
+    {
+        if (_share is not null)
+            await _share.OpenAsync();
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen
