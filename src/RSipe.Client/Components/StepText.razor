@@ -9,7 +9,8 @@
     @piece.Text
     @if (piece.Lines.Count > 0)
     {
-        @(" (")<strong class="amount">@Amounts(piece)</strong>@(")")
+        @* Not the list's "amount" class: that one is a column of fixed width. *@
+        @(" (")<strong class="step-amount">@Amounts(piece)</strong>@(")")
     }
 }
 
@@ -25,7 +26,8 @@
     [Parameter, EditorRequired]
     public int Servings { get; set; }
 
-    // "3 + 1½": one amount for each line of the ingredient, in the list's order.
+    // "3 + 1½": one amount for each line of the ingredient, in the list's order. A no-break space keeps
+    // a number with its unit ("1 pinch") on one line.
     private string Amounts(StepPiece piece) =>
-        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, Servings), line.Unit)));
+        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, Servings), line.Unit).Replace(' ', ' ')));
 }
