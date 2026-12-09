@@ -51,7 +51,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, cancellationToken);
+        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
@@ -83,7 +83,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, cancellationToken);
+        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
@@ -137,13 +137,18 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     /// published recipe uses it.
     /// </summary>
     public Task<IngredientName[]> ListIngredientsAsync(int me, CancellationToken cancellationToken) =>
-        database.Ingredients.AsNoTracking()
-            .Where(i => i.LabelsVerified
-                || database.Recipes.Any(r => (r.PublishedAt != null || r.AuthorId == me)
-                    && r.Ingredients.Any(line => line.IngredientId == i.Id)))
+        VisibleIngredients(me)
+            .AsNoTracking()
             .OrderBy(i => i.Id)
             .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn))
             .ToArrayAsync(cancellationToken);
+
+    // The catalogue rule: the picker and the lookup by id share it, so a hidden ingredient's names
+    // can't be read by guessing its id.
+    private IQueryable<Ingredient> VisibleIngredients(int me) =>
+        database.Ingredients.Where(i => i.LabelsVerified
+            || database.Recipes.Any(r => (r.PublishedAt != null || r.AuthorId == me)
+                && r.Ingredients.Any(line => line.IngredientId == i.Id)));
 
     private static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
 
@@ -166,10 +171,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     // Finds each line's catalogue ingredient: by id, or by name for a new one. A new name reuses an
     // ingredient with the same normalized name in either language, else becomes a new ingredient.
     private async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors)> ResolveLinesAsync(
-        IReadOnlyList<RecipeIngredientSave> saves, CancellationToken cancellationToken)
+        IReadOnlyList<RecipeIngredientSave> saves, int me, CancellationToken cancellationToken)
     {
         var ids = saves.Where(s => s.IngredientId is not null).Select(s => s.IngredientId!.Value).Distinct().ToArray();
-        var byId = await database.Ingredients.Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, cancellationToken);
+        var byId = await VisibleIngredients(me).Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, cancellationToken);
 
         var newNames = saves.Where(s => s.IngredientId is null)
             .Select(s => TextNormalizer.Normalize(s.NewIngredientName!))

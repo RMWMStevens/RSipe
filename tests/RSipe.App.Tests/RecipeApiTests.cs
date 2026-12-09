@@ -417,6 +417,26 @@ public sealed class RecipeApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Create_HiddenIngredientId_Returns400ForOthersButNotForTheAuthor()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var other = _factory.CreateClientFor(OtherCook);
+        var draft = await CreateAsync(cook, Draft("Soup") with
+        {
+            Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "zwarte knoflook", "nl", null, null, false)],
+        });
+        var hiddenId = draft.Ingredients[0].Ingredient.Id;
+        var byId = Draft("Stew") with { Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, hiddenId, null, null, null, null, false)] };
+
+        var errors = await ErrorsAsync(await other.PostAsync(
+            RecipePaths.Recipes, JsonContent.Create(byId, RSipeJsonContext.Default.RecipeSave), Token));
+        var own = await CreateAsync(cook, byId);
+
+        Assert.Equal(["UnknownValue"], errors["ingredients[0].ingredient"]);
+        Assert.Equal(hiddenId, own.Ingredients[0].Ingredient.Id);
+    }
+
+    [Fact]
     public async Task Create_BodyNotJson_Returns400()
     {
         var content = new StringContent("{ not json", Encoding.UTF8, new MediaTypeHeaderValue("application/json"));

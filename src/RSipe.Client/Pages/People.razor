@@ -160,7 +160,7 @@ else
                 _notAdmin = true;
                 break;
             case ApiOutcome.SignedOut:
-                await Account.SignedOutAsync();
+                await Account.SessionEndedAsync();
                 break;
             default:
                 _loadFailed = true;

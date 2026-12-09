@@ -160,9 +160,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     IsStale = true;
                     break;
                 case ApiOutcome.SignedOut:
-                    // A member's session ended: the editor closes and the page shows the sign-in form.
-                    if (!await Account.SessionEndedAsync())
-                        Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
+                    await EndSessionAsync();
                     break;
                 case ApiOutcome.Forbidden or ApiOutcome.NotFound:
                     Message = Text["NotYours"];
@@ -196,8 +194,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     Errors = result.Errors;
                     break;
                 case ApiOutcome.SignedOut:
-                    if (!await Account.SessionEndedAsync())
-                        Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
+                    await EndSessionAsync();
                     break;
                 default:
                     Message = Text["SaveFailed"];
@@ -210,6 +207,14 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             Busy = false;
         }
+    }
+
+    // For a 401: a member's session ended, so the editor closes and the page shows the sign-in
+    // form. With no member signed in, the page shows a message instead.
+    private async Task EndSessionAsync()
+    {
+        if (!await Account.SessionEndedAsync())
+            Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
     }
 
     /// <summary>Goes to another page of the editor, or to the recipe once it is done.</summary>

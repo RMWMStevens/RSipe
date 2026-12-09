@@ -60,7 +60,7 @@ else
                 break;
             case ApiOutcome.SignedOut:
                 // The session ended before the delete: the page now asks to sign in again.
-                await Account.SignedOutAsync();
+                await Account.SessionEndedAsync();
                 break;
             default:
                 _error = Text["AccountFailed"];
