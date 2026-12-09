@@ -70,6 +70,8 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | `/api/v1/client-errors` | POST only: takes an error report from the app | [Logging](features/logging.md#client-error-reports) |
 | `/api/v1/health` | The health check | [Health](features/health.md) |
 | `/api/v1/recipes`, `/api/v1/ingredients` and below | The recipe API; 401 without a signed-in member | [Recipes](features/recipes.md#api) |
+| `/api/v1/recipes/{id}/share` and below | The recipe's share link; 401 without a signed-in member | [Share links](features/share-links.md#api) |
+| `/r/{code}` | A shared recipe as a light page, without an account; GET and HEAD | [Share links](features/share-links.md) |
 | `/api/v1/auth/code`, `/api/v1/auth/verify` | Login on only: ask for a code, and sign in with it | [Login](features/login.md#api) |
 | `/api/v1/auth/sign-out`, `/api/v1/auth/sign-out-everywhere`, `/api/v1/me` | Login on only: the signed-in member; 401 without one | [Login](features/login.md#api) |
 | `/api/v1/people` and below | Login on only: the admin's invites and members; 401 without a member, 403 for a member | [Login](features/login.md#api) |
@@ -88,7 +90,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.
 7. `UseAuthentication`: finds the signed-in member, from the session cookie or bearer token when the [login](features/login.md#the-switch) is on, or from the [Development sign-in](features/recipes.md#development-sign-in) in Development and Testing. Production with the login off has no scheme.
-8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
+8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapShareEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
 
 With the login on, a hosted service runs the app's one background runner (`BackgroundWork`), which mails sign-in codes after the answer.
 

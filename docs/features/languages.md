@@ -60,6 +60,7 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 - The caption under the start animation, in the client's `index.html`, holds "Wordt bereid…" and "Preparing…". `css/app.css` shows only the one that matches `<html lang>`.
 - The error bar in the client's `index.html` shows both languages: "Er ging iets mis. / Something went wrong."
 - The fallback page `deploy/rsipe-fallback.html`, which Apache serves when the app is down, shows both languages.
+- The shared recipe page at `/r/{code}` is built on the server, in the language `PrefersDutch` picks. Its words are in `SharePageText`, not in a resource file; `ShareStyleTests` checks that the keys match in both languages and that the words equal the app's, see [Share links](share-links.md#the-shared-page-rcode).
 
 ## Files
 
@@ -67,6 +68,7 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 - `src/RSipe.Client/Program.cs`, `src/RSipe.Client/AppCulture.cs`, `src/RSipe.Client/RSipe.Client.csproj`
 - `src/RSipe.Lib/Globalization/AppCultures.cs`, `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`
+- `src/RSipe.App/Sharing/SharePageText.cs`
 - `src/RSipe.App/Hosting/LandingPageExtensions.cs`
 - `tests/RSipe.App.Tests/ResourceFileTests.cs`, `tests/js/app-language.test.mjs`, `tests/RSipe.App.Tests/LandingPageTests.cs`
 - `deploy/rsipe-fallback.html`
