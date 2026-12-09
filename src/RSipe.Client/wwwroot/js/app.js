@@ -265,6 +265,51 @@
             },
         },
 
+        // For the share panel on the recipe page (Services/BrowserShare.cs). docs/features/share-links.md.
+        dialog: {
+            // A modal dialog: the browser makes the page behind it inert, keeps Tab inside, closes it on
+            // Escape and puts the focus back on the button that opened it.
+            show(id) {
+                const dialog = document.getElementById(id);
+                if (dialog && !dialog.open) {
+                    dialog.showModal();
+                }
+            },
+            close(id) {
+                document.getElementById(id)?.close();
+            },
+        },
+
+        share: {
+            canShare() {
+                return typeof navigator.share === 'function';
+            },
+            // The phone's share sheet. Closing it without a pick throws AbortError: that is no failure.
+            async send(title, url) {
+                try {
+                    await navigator.share({ title, url });
+                    return true;
+                } catch (error) {
+                    if (error?.name === 'AbortError') {
+                        return true;
+                    }
+                    console.warn('RSipe could not open the share sheet.', error);
+                    return false;
+                }
+            },
+            // Copies to the clipboard. When the browser refuses, the field is selected for a copy by hand.
+            async copy(text, selectId) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (error) {
+                    console.warn('RSipe could not copy to the clipboard.', error);
+                    document.getElementById(selectId)?.select();
+                    return false;
+                }
+            },
+        },
+
         visibility: {
             // Called by .NET once: the app checks the API again each time it comes back to the foreground.
             subscribe(listener) {

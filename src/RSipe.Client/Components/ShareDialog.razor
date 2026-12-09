@@ -1,0 +1,325 @@
+@using RSipe.Lib.Sharing
+@inject RecipeApi Recipes
+@inject IStringLocalizer<Strings> Text
+
+@* The share panel of a published recipe: a modal dialog (css/app.css .share-dialog) that makes, copies,
+   shares, renews and stops the recipe's one read-only link. The native <dialog> keeps the focus inside,
+   closes on Escape and returns the focus to the Share button. docs/features/share-links.md. *@
+
+<dialog id="@DialogId" class="share-dialog" aria-labelledby="share-title" @onclose="Closed">
+    <div class="share-head">
+        <h2 id="share-title">@Text["ShareTitle"]</h2>
+        <button type="button" class="round-button share-close" aria-label="@Text["ShareClose"]" @onclick="Close">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+    </div>
+
+    @switch (_state)
+    {
+        case ShareState.Loading:
+            @* The status line below says it. *@
+            break;
+        case ShareState.Failed:
+            <p class="notice notice-warning" role="alert">@Text["ShareFailed"]</p>
+            <button @ref="_retryButton" type="button" class="button button-outline" @onclick="RetryAsync">@Text["TryAgain"]</button>
+            break;
+        case ShareState.NoLink:
+            <p class="note">@Text["ShareIntroNew"]</p>
+            @AuthorSwitch
+            <button @ref="_makeButton" type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="MakeAsync">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+                @Text["ShareMake"]
+            </button>
+            break;
+        case ShareState.HasLink:
+            <p class="note">@Text["ShareIntroLink"]</p>
+            <div class="share-field">
+                <label for="share-link" class="note">@Text["ShareLinkLabel"]</label>
+                <input @ref="_linkField" id="share-link" class="share-link" type="text" readonly value="@_link!.Url" />
+            </div>
+            <div class="share-buttons">
+                @if (_canShare)
+                {
+                    <button type="button" class="button button-primary" disabled="@_busy" @onclick="SendAsync">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
+                        @Text["ShareSend"]
+                    </button>
+                }
+                <button type="button" class="button @(_canShare ? "button-outline" : "button-primary")" disabled="@_busy" @onclick="CopyAsync">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
+                    @Text["ShareCopy"]
+                </button>
+            </div>
+            @AuthorSwitch
+            @if (_confirm == Confirm.None)
+            {
+                <div class="share-actions">
+                    <button @ref="_newButton" type="button" class="button button-outline-edge" disabled="@_busy" @onclick="() => Ask(Confirm.NewLink)">@Text["ShareNewLink"]</button>
+                    <button @ref="_stopButton" type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => Ask(Confirm.Stop)">@Text["ShareStop"]</button>
+                </div>
+            }
+            else
+            {
+                <div class="share-confirm" role="group" aria-labelledby="share-confirm-text">
+                    <p @ref="_question" id="share-confirm-text" tabindex="-1">@Text[_confirm == Confirm.NewLink ? "ShareNewConfirm" : "ShareStopConfirm"]</p>
+                    <div class="share-actions">
+                        @if (_confirm == Confirm.NewLink)
+                        {
+                            <button type="button" class="button button-primary" disabled="@_busy" @onclick="RenewAsync">@Text["ShareNewLink"]</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="button button-danger" disabled="@_busy" @onclick="StopAsync">@Text["ShareStop"]</button>
+                        }
+                        <button type="button" class="button button-outline" @onclick="CancelAsk">@Text["Cancel"]</button>
+                    </div>
+                </div>
+            }
+            break;
+    }
+
+    @* Always in the dialog, so a screen reader announces the text when it appears. *@
+    <p class="note share-status" role="status">@_status</p>
+</dialog>
+
+@code {
+    private const string DialogId = "share-dialog";
+
+    private enum ShareState { Idle, Loading, Failed, NoLink, HasLink }
+
+    private enum Confirm { None, NewLink, Stop }
+
+    private enum FocusTarget { None, Link, Question, MakeButton, NewButton, StopButton, Switch, Retry }
+
+    private ShareState _state;
+    private Confirm _confirm;
+    private ShareLinkInfo? _link;
+    private bool _showAuthor = true;
+    private bool _busy;
+    private bool _canShare;
+    private string? _status;
+    private FocusTarget _focusNext;
+    private ElementReference _linkField;
+    private ElementReference _question;
+    private ElementReference _makeButton;
+    private ElementReference _newButton;
+    private ElementReference _stopButton;
+    private ElementReference _switch;
+    private ElementReference _retryButton;
+
+    [Parameter, EditorRequired]
+    public int RecipeId { get; set; }
+
+    [Parameter, EditorRequired]
+    public string RecipeName { get; set; } = "";
+
+    /// <summary>The author's name, or null for a member who left: then the page names nobody, and there is no switch.</summary>
+    [Parameter]
+    public string? AuthorName { get; set; }
+
+    /// <summary>Opens the panel and reads the recipe's link.</summary>
+    public async Task OpenAsync()
+    {
+        _confirm = Confirm.None;
+        _canShare = BrowserShare.CanShare();
+        BrowserShare.ShowDialog(DialogId);
+        await LoadAsync();
+    }
+
+    // Moves the focus once the new content is on the page: to a link just made, a question just asked,
+    // or the button that asked it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var target = _focusNext;
+        _focusNext = FocusTarget.None;
+        switch (target)
+        {
+            case FocusTarget.Link: await _linkField.FocusAsync(); break;
+            case FocusTarget.Question: await _question.FocusAsync(); break;
+            case FocusTarget.MakeButton: await _makeButton.FocusAsync(); break;
+            case FocusTarget.NewButton: await _newButton.FocusAsync(); break;
+            case FocusTarget.StopButton: await _stopButton.FocusAsync(); break;
+            case FocusTarget.Switch: await _switch.FocusAsync(); break;
+            case FocusTarget.Retry: await _retryButton.FocusAsync(); break;
+        }
+    }
+
+    private RenderFragment AuthorSwitch => @<text>
+        @if (AuthorName is not null)
+        {
+            <label class="share-switch">
+                <span class="share-switch-text">
+                    @Text["ShareAuthorSwitch"]
+                    <span class="note">@Text["ShareAuthorHint", AuthorName]</span>
+                </span>
+                <input @ref="_switch" type="checkbox" role="switch" checked="@_showAuthor" disabled="@_busy" @onchange="OnSwitchAsync" />
+            </label>
+        }
+    </text>;
+
+    // The button that asked is gone while the panel loads, so the focus goes to what the answer shows.
+    private async Task RetryAsync()
+    {
+        await LoadAsync();
+        _focusNext = _state switch
+        {
+            ShareState.HasLink => FocusTarget.Link,
+            ShareState.NoLink => FocusTarget.MakeButton,
+            _ => FocusTarget.Retry,
+        };
+    }
+
+    private async Task LoadAsync()
+    {
+        _state = ShareState.Loading;
+        _status = Text["Loading"];
+        StateHasChanged();
+        var result = await Recipes.GetShareAsync(RecipeId);
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                SetLink(result.Value!);
+                break;
+            case ApiOutcome.NotFound:
+                _link = null;
+                _showAuthor = true;
+                _state = ShareState.NoLink;
+                break;
+            default:
+                _state = ShareState.Failed;
+                break;
+        }
+
+        // OpenAsync is called by the page, not by an event of this component, so nothing else renders the answer.
+        _status = null;
+        StateHasChanged();
+    }
+
+    private void SetLink(ShareLinkInfo link)
+    {
+        _link = link;
+        _showAuthor = link.ShowAuthor;
+        _state = ShareState.HasLink;
+    }
+
+    private async Task MakeAsync()
+    {
+        _busy = true;
+        _status = null;
+        var result = await Recipes.MakeShareAsync(RecipeId, _showAuthor);
+        _busy = false;
+        if (result.IsOk)
+        {
+            SetLink(result.Value!);
+            _focusNext = FocusTarget.Link;
+        }
+        else
+        {
+            _status = Text["ShareFailed"];
+            _focusNext = FocusTarget.MakeButton;
+        }
+    }
+
+    private async Task OnSwitchAsync(ChangeEventArgs change)
+    {
+        var wanted = change.Value is true;
+        if (_state != ShareState.HasLink)
+        {
+            _showAuthor = wanted;
+            return;
+        }
+
+        // The value changes before the call and back after a failure, so the render always has a change
+        // to send and the box on the screen follows what the server holds.
+        _showAuthor = wanted;
+        _busy = true;
+        _status = null;
+        var result = await Recipes.SetShareAuthorAsync(RecipeId, wanted);
+        _busy = false;
+        // A disabled box loses the focus, so it gets it back, whatever the answer was.
+        _focusNext = FocusTarget.Switch;
+        if (result.IsOk)
+        {
+            SetLink(result.Value!);
+        }
+        else
+        {
+            _showAuthor = !wanted;
+            _status = Text["ShareFailed"];
+        }
+    }
+
+    private async Task CopyAsync()
+    {
+        _status = await BrowserShare.CopyAsync(_link!.Url, "share-link") ? Text["ShareCopied"] : Text["ShareCopyFailed"];
+    }
+
+    private async Task SendAsync()
+    {
+        var sent = await BrowserShare.SendAsync(RecipeName, _link!.Url);
+        _status = sent ? null : Text["ShareSendFailed"].Value;
+    }
+
+    private void Ask(Confirm what)
+    {
+        _status = null;
+        _confirm = what;
+        _focusNext = FocusTarget.Question;
+    }
+
+    private void CancelAsk()
+    {
+        _focusNext = _confirm == Confirm.NewLink ? FocusTarget.NewButton : FocusTarget.StopButton;
+        _confirm = Confirm.None;
+    }
+
+    private async Task RenewAsync()
+    {
+        _busy = true;
+        var result = await Recipes.RenewShareAsync(RecipeId);
+        _busy = false;
+        _confirm = Confirm.None;
+        if (result.IsOk)
+        {
+            SetLink(result.Value!);
+            _status = Text["ShareRenewed"];
+            _focusNext = FocusTarget.Link;
+        }
+        else
+        {
+            _status = Text["ShareFailed"];
+            _focusNext = FocusTarget.NewButton;
+        }
+    }
+
+    private async Task StopAsync()
+    {
+        _busy = true;
+        var result = await Recipes.StopShareAsync(RecipeId);
+        _busy = false;
+        _confirm = Confirm.None;
+        if (result.IsOk)
+        {
+            _link = null;
+            _showAuthor = true;
+            _state = ShareState.NoLink;
+            _status = Text["ShareStopped"];
+            _focusNext = FocusTarget.MakeButton;
+        }
+        else
+        {
+            _status = Text["ShareFailed"];
+            _focusNext = FocusTarget.StopButton;
+        }
+    }
+
+    private void Close() => BrowserShare.CloseDialog(DialogId);
+
+    // The dialog's close event: the Close button, Escape, or the browser.
+    private void Closed()
+    {
+        _state = ShareState.Idle;
+        _confirm = Confirm.None;
+        _status = null;
+    }
+}
