@@ -1,0 +1,95 @@
+using RSipe.Lib.Cooking;
+
+namespace RSipe.Client.Services;
+
+/// <summary>
+/// Cooking mode's kept places, one per recipe, on the device: where the cook is, the ingredients they
+/// ticked and the servings. A reload, a restart or a tab that the phone closed comes back to the same
+/// screen. Also says which recipe's cooking mode is open, for the timers bar.
+/// </summary>
+/// <remarks>
+/// The places are plain text in <c>localStorage</c> (<c>rsipe.cooking</c>, <see cref="CookingText"/>), read
+/// the first time a place is asked for, which is after the first render (docs/fast-start.md, rules 3 and 6).
+/// The rules (24 hours, the recipe's version, at most 10 recipes) are in <see cref="CookingPlaces"/>.
+/// </remarks>
+public sealed class CookingStore(BrowserStorage storage)
+{
+    private const string StorageKey = "rsipe.cooking";
+
+    /// <summary>
+    /// The history entry state of the cooking address that "Start cooking" opens. Cooking mode then
+    /// closes by going back to the recipe page, which is the entry before it.
+    /// </summary>
+    public const string FromRecipePage = "cooking-from-recipe";
+
+    private CookingPlaces? _places;
+
+    /// <summary>The recipe whose cooking mode is open, or <see langword="null"/>.</summary>
+    public int? OpenRecipeId { get; private set; }
+
+    /// <summary>Raised when cooking mode opens or closes.</summary>
+    public event Action? Changed;
+
+    /// <summary>Raised with a step's number when a tap on a timers bar row asks for that step's screen.</summary>
+    public event Action<int>? StepRequested;
+
+    private static DateTimeOffset Now => DateTimeOffset.UtcNow;
+
+    /// <summary>The kept place for this version of the recipe, or <see langword="null"/>.</summary>
+    public CookingPlace? Find(int recipeId, int version) => Load().Find(recipeId, version, Now);
+
+    /// <summary>Opens a recipe at the servings picked on the recipe page, at its kept place if it has one.</summary>
+    public void Begin(int recipeId, int version, int servings)
+    {
+        var places = Load();
+        places.Begin(recipeId, version, servings, Now);
+        Persist(places);
+    }
+
+    /// <summary>Keeps where the cook is in this recipe.</summary>
+    public void Save(int recipeId, int version, int servings, CookingScreen screen, IReadOnlyList<int> ticked)
+    {
+        var places = Load();
+        places.Save(new CookingPlace(recipeId, version, Now, servings, screen, ticked));
+        Persist(places);
+    }
+
+    /// <summary>Drops the kept place of one recipe, for "Finish cooking".</summary>
+    public void Remove(int recipeId)
+    {
+        var places = Load();
+        places.Remove(recipeId);
+        Persist(places);
+    }
+
+    /// <summary>
+    /// Forgets every kept place, for the end of a session (<c>AccountStore.SignedOutAsync</c>): a place says
+    /// which recipe the member cooked, and the next person on the device must not see it.
+    /// </summary>
+    public void Clear()
+    {
+        _places = new CookingPlaces([]);
+        storage.Set(StorageKey, CookingText.Encode([]));
+    }
+
+    /// <summary>Cooking mode of this recipe opened.</summary>
+    public void Open(int recipeId)
+    {
+        OpenRecipeId = recipeId;
+        Changed?.Invoke();
+    }
+
+    /// <summary>Cooking mode closed.</summary>
+    public void Close()
+    {
+        OpenRecipeId = null;
+        Changed?.Invoke();
+    }
+
+    /// <summary>Asks the open cooking mode to show a step.</summary>
+    public void ShowStep(int step) => StepRequested?.Invoke(step);
+
+    private void Persist(CookingPlaces places) => storage.Set(StorageKey, CookingText.Encode(places.Places));
+
+    private CookingPlaces Load() => _places ??= new CookingPlaces(CookingText.Decode(storage.Get(StorageKey), Now));
+}

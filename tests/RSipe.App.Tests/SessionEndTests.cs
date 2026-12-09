@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.Client.Services;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.Cooking;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Timers;
 
@@ -20,6 +21,7 @@ public sealed class SessionEndTests
     private readonly RecipeListStore _list;
     private readonly RecipeEditor _editor = new();
     private readonly StepTimerService _timers;
+    private readonly CookingStore _cooking;
     private readonly RecipeSearchState _search = new();
     private readonly AccountStore _account;
 
@@ -27,7 +29,8 @@ public sealed class SessionEndTests
     {
         _list = new RecipeListStore(_storage);
         _timers = new StepTimerService(_storage, NullLogger<StepTimerService>.Instance);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _search);
+        _cooking = new CookingStore(_storage);
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search);
     }
 
     private void FillSearch()
@@ -54,6 +57,19 @@ public sealed class SessionEndTests
         Assert.Empty(_search.Without);
         Assert.False(_search.PanelOpen);
         Assert.Null(_search.Results);
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_ForgetsTheKeptCookingPlaces()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _cooking.Begin(3, 1, 4);
+        Assert.NotNull(_cooking.Find(3, 1));
+
+        await _account.SignedOutAsync();
+
+        Assert.Null(_cooking.Find(3, 1));
+        Assert.Empty(CookingText.Decode(_storage.Get("rsipe.cooking"), DateTimeOffset.UtcNow));
     }
 
     [Fact]

@@ -1,0 +1,139 @@
+using System.Globalization;
+using System.Text;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Cooking;
+
+/// <summary>
+/// The kept places as plain text, for the copy the app keeps on the device. Reading it needs no JSON
+/// (docs/fast-start.md, rule 3).
+/// </summary>
+/// <remarks>
+/// The text starts with a version, then one record per recipe. Records are separated by the ASCII record
+/// separator (U+001E), fields by the unit separator (U+001F): recipe id, recipe version, saved at in
+/// milliseconds since 1 January 1970 UTC, servings, the screen (<c>I</c> for the ingredients, <c>O</c> for
+/// the overview, <c>S</c> and the step's number for a step; the overview also has the number of the step the
+/// cook was on, 0 for none) and the ticked ingredient positions, separated by commas. A later version of
+/// the text can add fields, such as ticked steps, and still read this one.
+/// </remarks>
+public static class CookingText
+{
+    private const char RecordSeparator = '\u001E';
+    private const char FieldSeparator = '\u001F';
+    private const string Version = "v1";
+
+    public static string Encode(IEnumerable<CookingPlace> places)
+    {
+        var text = new StringBuilder(Version);
+        foreach (var place in places)
+        {
+            text.Append(RecordSeparator)
+                .Append(Number(place.RecipeId)).Append(FieldSeparator)
+                .Append(Number(place.Version)).Append(FieldSeparator)
+                .Append(Number(place.SavedAt.ToUnixTimeMilliseconds())).Append(FieldSeparator)
+                .Append(Number(place.Servings)).Append(FieldSeparator)
+                .Append(place.Screen.Kind switch
+                {
+                    CookingScreenKind.Ingredients => "I",
+                    CookingScreenKind.Overview => $"O{Number(place.Screen.Step)}",
+                    _ => $"S{Number(place.Screen.Step)}",
+                }).Append(FieldSeparator)
+                .AppendJoin(',', place.Ticked.Select(position => Number(position)));
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>
+    /// Returns the places in <paramref name="text"/> that are not older than <see cref="CookingPlaces.KeepFor"/>
+    /// at <paramref name="now"/>. Missing text, text of another version and a damaged record give no place for
+    /// that record: one bad record never takes the others along.
+    /// </summary>
+    public static IReadOnlyList<CookingPlace> Decode(string? text, DateTimeOffset now)
+    {
+        if (string.IsNullOrEmpty(text))
+            return [];
+
+        var records = text.Split(RecordSeparator);
+        if (records[0] != Version)
+            return [];
+
+        var places = new List<CookingPlace>();
+        foreach (var record in records.AsSpan(1))
+        {
+            if (TryDecode(record, out var place) && CookingPlaces.IsFresh(place, now))
+            {
+                places.Add(place);
+            }
+        }
+
+        return places;
+    }
+
+    private static bool TryDecode(string record, out CookingPlace place)
+    {
+        place = null!;
+        var fields = record.Split(FieldSeparator);
+        if (fields.Length < 6
+            || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
+            || !TryNumber(fields[1], out var version) || version > int.MaxValue
+            || !TryNumber(fields[2], out var milliseconds) || milliseconds > DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()
+            || !TryNumber(fields[3], out var servings) || servings is < RecipeRules.YieldMin or > RecipeRules.YieldMax
+            || !TryScreen(fields[4], out var screen)
+            || !TryTicks(fields[5], out var ticked))
+        {
+            return false;
+        }
+
+        place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), (int)servings, screen, ticked);
+        return true;
+    }
+
+    private static bool TryScreen(string text, out CookingScreen screen)
+    {
+        screen = default;
+        switch (text)
+        {
+            case "I":
+                screen = CookingScreen.Ingredients;
+                return true;
+            case ['O', ..] when TryNumber(text[1..], out var current) && current <= RecipeRules.StepsMax:
+                screen = CookingScreen.Overview((int)current);
+                return true;
+            case ['S', ..] when TryNumber(text[1..], out var step) && step is >= 1 and <= RecipeRules.StepsMax:
+                screen = CookingScreen.ForStep((int)step);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // Ascending, no repeats, each a position in a list of at most IngredientsMax lines.
+    private static bool TryTicks(string text, out int[] ticked)
+    {
+        ticked = [];
+        if (text.Length == 0)
+            return true;
+
+        var parts = text.Split(',');
+        var list = new int[parts.Length];
+        for (var index = 0; index < parts.Length; index++)
+        {
+            if (!TryNumber(parts[index], out var position) || position >= RecipeRules.IngredientsMax
+                || (index > 0 && position <= list[index - 1]))
+            {
+                return false;
+            }
+
+            list[index] = (int)position;
+        }
+
+        ticked = list;
+        return true;
+    }
+
+    private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static bool TryNumber(string text, out long value) =>
+        long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+}

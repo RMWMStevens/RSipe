@@ -209,6 +209,11 @@
             set: writeStorage,
         },
 
+        // True when the cook pinched the page larger: cooking mode then takes no swipe (Services/BrowserZoom.cs).
+        zoomedIn() {
+            return (window.visualViewport?.scale ?? 1) > 1.01;
+        },
+
         // For the theme menu (Layout/ThemeMenu.razor, through Services/BrowserTheme.cs).
         theme: {
             // 'system' for Same as device, 'light' or 'dark'.
