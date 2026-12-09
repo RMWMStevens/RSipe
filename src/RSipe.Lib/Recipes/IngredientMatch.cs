@@ -11,18 +11,17 @@ public static class IngredientMatch
     /// <summary>How many suggestions the pickers show at most.</summary>
     public const int Suggestions = 6;
 
-    /// <summary>The ingredients that match, best first, at most <paramref name="max"/>.</summary>
+    /// <summary>The ingredients that match, best first, at most <see cref="Suggestions"/>.</summary>
     /// <param name="catalogue">The catalogue to search.</param>
     /// <param name="query">What the member typed.</param>
     /// <param name="label">The text the member sees for an ingredient; shorter labels come first among equal matches.</param>
-    /// <param name="max">The most ingredients to return.</param>
     /// <param name="sameName">True when an ingredient has the same name as the text, in either language.</param>
     /// <remarks>
     /// Names in either language match, ignoring case and accents: the same name first, then names that
     /// start with the text, then names that hold it.
     /// </remarks>
     public static IReadOnlyList<IngredientName> Find(
-        IReadOnlyList<IngredientName> catalogue, string query, Func<IngredientName, string> label, int max, out bool sameName)
+        IReadOnlyList<IngredientName> catalogue, string query, Func<IngredientName, string> label, out bool sameName)
     {
         sameName = false;
         var wanted = TextNormalizer.Normalize(query);
@@ -56,7 +55,7 @@ public static class IngredientMatch
             .OrderBy(match => match.Score)
             .ThenBy(match => match.Label.Length)
             .ThenBy(match => match.Label, StringComparer.Ordinal)
-            .Take(max)
+            .Take(Suggestions)
             .Select(match => match.Ingredient)
             .ToList();
     }

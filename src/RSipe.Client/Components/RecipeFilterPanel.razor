@@ -73,7 +73,6 @@
     private IReadOnlyList<IngredientName>? _catalogue;
     private IReadOnlyList<Cook> _cooks = [];
     private bool _failed;
-    private bool _cookMode;
 
     /// <summary>How many recipes match now, or <see langword="null"/> before the first answer.</summary>
     [Parameter]
@@ -93,7 +92,7 @@
     [Parameter]
     public EventCallback OnSignedOut { get; set; }
 
-    private WhoseKind Whose => State.Mine ? WhoseKind.Mine : State.Cook is not null || _cookMode ? WhoseKind.Cook : WhoseKind.Everyone;
+    private WhoseKind Whose => State.Mine ? WhoseKind.Mine : State.Cook is not null ? WhoseKind.Cook : WhoseKind.Everyone;
 
     // The cooks the API gave, and the cook picked before the panel was opened again, if that one is not in the list.
     private IReadOnlyList<Cook> CookChoices =>
@@ -116,7 +115,6 @@
             _cooks = cooks.Result.Value!;
         if (catalogue.Result.Outcome == ApiOutcome.Ok)
             _catalogue = catalogue.Result.Value!;
-        _cookMode = _cookMode || State.Cook is not null;
 
         _failed = _catalogue is null || cooks.Result.Outcome != ApiOutcome.Ok;
 
@@ -127,7 +125,7 @@
 
     private RenderFragment Choice(string group, bool on, string label, Func<Task> pick) => __builder =>
     {
-        <label class="choice @(on ? "choice-on" : "")">
+        <label class="chip choice @(on ? "choice-on" : "")">
             <input type="radio" name="@group" checked="@on" @onchange="pick" />
             @if (on)
             {
@@ -140,7 +138,6 @@
     private async Task PickWhoseAsync(WhoseKind kind)
     {
         State.Mine = kind == WhoseKind.Mine;
-        _cookMode = kind == WhoseKind.Cook;
         // "One cook" starts with the first cook, so the choice filters at once.
         State.Cook = kind == WhoseKind.Cook ? State.Cook ?? CookChoices.FirstOrDefault() : null;
         await OnChanged.InvokeAsync();
@@ -164,9 +161,5 @@
         await OnChanged.InvokeAsync();
     }
 
-    private async Task ClearAllAsync()
-    {
-        _cookMode = false;
-        await OnClearAll.InvokeAsync();
-    }
+    private async Task ClearAllAsync() => await OnClearAll.InvokeAsync();
 }

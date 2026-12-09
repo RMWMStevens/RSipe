@@ -451,18 +451,9 @@ h2 {
     margin: 0;
 }
 
-/* A radio button drawn as a chip: the real input stays in the label, out of sight but focusable. */
+/* A radio button drawn as a chip (class chip): the real input stays in the label, out of sight but focusable. */
 .choice {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    box-sizing: border-box;
-    min-height: 44px;
-    padding: 0 0.875rem;
-    border: 1px solid var(--edge);
-    border-radius: 22px;
-    cursor: pointer;
 }
 
 .choice input {
@@ -471,14 +462,6 @@ h2 {
     height: 1px;
     margin: 0;
     opacity: 0;
-}
-
-/* Picked: a check mark, bold text and a thicker edge, as on the type chips. */
-.choice-on {
-    padding: 0 calc(0.875rem - 1px);
-    border: 2px solid var(--accent);
-    font-weight: 600;
-    background: var(--selected);
 }
 
 .choice:has(input:focus-visible) {
@@ -1158,10 +1141,16 @@ textarea.input {
 }
 
 /* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. */
-.chip[aria-pressed="true"] {
+.chip[aria-pressed="true"],
+.choice-on {
     border: 2px solid var(--accent);
     font-weight: 600;
     background: var(--selected);
+}
+
+/* The thicker edge of a picked radio chip does not make it wider. */
+.choice-on {
+    padding: 0 calc(0.875rem - 1px);
 }
 
 .chip-more {

@@ -211,7 +211,7 @@
         if (TextNormalizer.Normalize(query).Length == 0)
             return [];
 
-        var options = IngredientMatch.Find(Catalogue, query, Label, IngredientMatch.Suggestions, out var same)
+        var options = IngredientMatch.Find(Catalogue, query, Label, out var same)
             .Select(ingredient => new Option(ingredient, Label(ingredient)))
             .ToList();
         if (!same)

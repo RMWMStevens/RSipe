@@ -49,7 +49,7 @@ block-beta
 
 ## API
 
-`GET /api/v1/recipes` answers as before without parameters. All parameters are optional and are combined with AND. The answer is the same list of summaries.
+`GET /api/v1/recipes` answers the whole list without parameters (see [Recipes](recipes.md)). All parameters are optional and are combined with AND. The answer is the same list of summaries.
 
 | Parameter | Value | Meaning |
 |---|---|---|
@@ -100,7 +100,7 @@ The start screen follows [Fast start](../fast-start.md). The search row is plain
 
 ## Failure
 
-A failed search keeps the typed text and shows the failure in the status line. When the [retry banner](retry-banner.md)'s health check reaches the API again (it runs at the start and when the app comes back to the foreground), the page runs the search again; otherwise a change of the query does. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Login](login.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, and shows what did load.
+A failed search keeps the typed text and the filters, shows no recipe cards and shows the failure in the status line. When the [retry banner](retry-banner.md)'s health check reaches the API again (it runs at the start and when the app comes back to the foreground), the page runs the search again; otherwise a change of the query does. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Login](login.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, and shows what did load.
 
 ## Files
 

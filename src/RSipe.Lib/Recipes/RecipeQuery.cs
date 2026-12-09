@@ -6,7 +6,7 @@ namespace RSipe.Lib.Recipes;
 /// <summary>
 /// What the start screen asks the recipe list for: a search text and filters. The client builds the
 /// query string with <see cref="ToQueryString"/>, and the server reads it with <see cref="TryParse"/>.
-/// A query with nothing set is the whole list, as before search existed.
+/// A query with nothing set is the whole list.
 /// </summary>
 /// <param name="Text">What the member typed. It is ignored under <see cref="TextMin"/> characters.</param>
 /// <param name="Mine">Only the caller's recipes, drafts included.</param>

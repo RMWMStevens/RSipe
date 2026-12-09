@@ -17,8 +17,8 @@ public sealed class IngredientMatchTests
 
     private static string Label(IngredientName ingredient) => ingredient.NameNl ?? ingredient.NameEn ?? "";
 
-    private static int[] Ids(string query, int max = 6) =>
-        IngredientMatch.Find(Catalogue, query, Label, max, out _).Select(i => i.Id).ToArray();
+    private static int[] Ids(string query) =>
+        IngredientMatch.Find(Catalogue, query, Label, out _).Select(i => i.Id).ToArray();
 
     [Fact]
     public void Find_StartsWithComesBeforeContains()
@@ -41,7 +41,7 @@ public sealed class IngredientMatchTests
     [Fact]
     public void Find_TheSameNameComesFirst_AndIsReported()
     {
-        var found = IngredientMatch.Find(Catalogue, "tomato", Label, 6, out var same);
+        var found = IngredientMatch.Find(Catalogue, "tomato", Label, out var same);
 
         Assert.True(same);
         // Both have the same name; equal labels of the same length sort by their text.
@@ -51,15 +51,17 @@ public sealed class IngredientMatchTests
     [Fact]
     public void Find_NoSameName_ReportsIt()
     {
-        IngredientMatch.Find(Catalogue, "toma", Label, 6, out var same);
+        IngredientMatch.Find(Catalogue, "toma", Label, out var same);
 
         Assert.False(same);
     }
 
     [Fact]
-    public void Find_StopsAtMax_AndEmptyTextFindsNothing()
+    public void Find_StopsAtTheSuggestionLimit_AndEmptyTextFindsNothing()
     {
-        Assert.Single(Ids("kip", max: 1));
+        IngredientName[] many = [.. Enumerable.Range(10, IngredientMatch.Suggestions + 2).Select(id => new IngredientName(id, $"kaas {id}", null, null, null))];
+
+        Assert.Equal(IngredientMatch.Suggestions, IngredientMatch.Find(many, "kaas", Label, out _).Count);
         Assert.Empty(Ids("   "));
         Assert.Empty(Ids("zzz"));
     }

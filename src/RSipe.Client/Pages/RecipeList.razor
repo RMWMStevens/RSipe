@@ -190,8 +190,11 @@ else
                 // When that call is not a 401, the session is back: the search shows its failure
                 // until the member changes the query.
                 Search.Failed = !Store.SignedOut;
+                Search.Results = null;
                 break;
             default:
+                // No cards of an older query under the new chips.
+                Search.Results = null;
                 Search.Failed = true;
                 break;
         }
