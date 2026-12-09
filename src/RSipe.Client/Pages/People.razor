@@ -160,7 +160,7 @@ else
                 _notAdmin = true;
                 break;
             case ApiOutcome.SignedOut:
-                Account.SignedOut();
+                await Account.SessionEndedAsync();
                 break;
             default:
                 _loadFailed = true;
@@ -197,6 +197,8 @@ else
 
         if (result.Outcome is ApiOutcome.Ok or ApiOutcome.Unavailable)
             await LoadAsync();
+        else if (result.Outcome == ApiOutcome.SignedOut)
+            await Account.SessionEndedAsync();
     }
 
     private async Task SendAgainAsync(InviteSummary invite)
@@ -210,6 +212,8 @@ else
             _status = Text["InviteSent", invite.Email];
         else
             _error = ErrorFor(result.Outcome, result.RetryAfter);
+        if (result.Outcome == ApiOutcome.SignedOut)
+            await Account.SessionEndedAsync();
     }
 
     private async Task WithdrawAsync(InviteSummary invite)

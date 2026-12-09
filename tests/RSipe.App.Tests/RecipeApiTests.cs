@@ -69,6 +69,12 @@ public sealed class RecipeApiTests : IAsyncLifetime
     private static async Task<RecipeSummary[]> ListAsync(HttpClient client) =>
         (await client.GetFromJsonAsync(RecipePaths.Recipes, RSipeJsonContext.Default.RecipeSummaryArray, Token))!;
 
+    private static async Task<IngredientName[]> IngredientsAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token))!;
+
+    private static Task<HttpResponseMessage> DeleteAsync(HttpClient client, int id) =>
+        client.DeleteAsync(new Uri(RecipePaths.Recipe(id), UriKind.Relative), Token);
+
     private static async Task<Dictionary<string, string[]>> ErrorsAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -182,6 +188,35 @@ public sealed class RecipeApiTests : IAsyncLifetime
         Assert.InRange(ingredients!.Length, 180, 230);
         Assert.Contains(ingredients, i => i is { NameEn: "onion", NameNl: "ui", PluralEn: "onions", PluralNl: "uien" });
         Assert.All(ingredients, i => Assert.False(string.IsNullOrEmpty(i.NameNl) || string.IsNullOrEmpty(i.NameEn)));
+    }
+
+    [Fact]
+    public async Task Ingredients_NewOneInADraft_IsHiddenFromOthersUntilAPublishedRecipeUsesIt()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var other = _factory.CreateClientFor(OtherCook);
+        var garlic = Satay() with
+        {
+            Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "zwarte knoflook", "nl", null, null, false)],
+            Steps = [new RecipeStep("Bak de zwarte knoflook.", null, false)],
+        };
+        var draft = await CreateAsync(cook, garlic);
+
+        Assert.Single(await IngredientsAsync(cook), i => i.NameNl == "zwarte knoflook");
+        Assert.DoesNotContain(await IngredientsAsync(other), i => i.NameNl == "zwarte knoflook");
+
+        // The same name typed by someone else reuses the hidden row: only the name is shared.
+        var second = await CreateAsync(other, garlic with { Ingredients = [garlic.Ingredients[0] with { NewIngredientName = "Zwarte  KNOFLOOK" }] });
+        Assert.Equal(draft.Ingredients[0].Ingredient.Id, second.Ingredients[0].Ingredient.Id);
+        Assert.Equal(HttpStatusCode.NoContent, (await DeleteAsync(other, second.Id)).StatusCode);
+        Assert.DoesNotContain(await IngredientsAsync(other), i => i.NameNl == "zwarte knoflook");
+
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(cook, draft.Id)).StatusCode);
+        Assert.Single(await IngredientsAsync(other), i => i.NameNl == "zwarte knoflook");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await DeleteAsync(cook, draft.Id)).StatusCode);
+        Assert.DoesNotContain(await IngredientsAsync(other), i => i.NameNl == "zwarte knoflook");
+        Assert.DoesNotContain(await IngredientsAsync(cook), i => i.NameNl == "zwarte knoflook");
     }
 
     [Fact]
@@ -499,6 +534,26 @@ public sealed class RecipeApiTests : IAsyncLifetime
             RecipePaths.Recipes, JsonContent.Create(save, RSipeJsonContext.Default.RecipeSave), Token));
 
         Assert.Equal(["UnknownValue"], errors["ingredients[0].ingredient"]);
+    }
+
+    [Fact]
+    public async Task Create_HiddenIngredientId_Returns400ForOthersButNotForTheAuthor()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var other = _factory.CreateClientFor(OtherCook);
+        var draft = await CreateAsync(cook, Draft("Soup") with
+        {
+            Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "zwarte knoflook", "nl", null, null, false)],
+        });
+        var hiddenId = draft.Ingredients[0].Ingredient.Id;
+        var byId = Draft("Stew") with { Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, hiddenId, null, null, null, null, false)] };
+
+        var errors = await ErrorsAsync(await other.PostAsync(
+            RecipePaths.Recipes, JsonContent.Create(byId, RSipeJsonContext.Default.RecipeSave), Token));
+        var own = await CreateAsync(cook, byId);
+
+        Assert.Equal(["UnknownValue"], errors["ingredients[0].ingredient"]);
+        Assert.Equal(hiddenId, own.Ingredients[0].Ingredient.Id);
     }
 
     [Fact]

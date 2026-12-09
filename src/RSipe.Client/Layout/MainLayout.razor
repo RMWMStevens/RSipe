@@ -54,7 +54,7 @@
                 Account.SignedIn(result.Value!);
                 break;
             case ApiOutcome.SignedOut:
-                Account.SignedOut();
+                await Account.SignedOutAsync();
                 break;
             case ApiOutcome.NotFound:
                 Account.LoginOff();

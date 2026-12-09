@@ -11,7 +11,7 @@ namespace RSipe.Client.Pages.Editor;
 /// What the editor's three pages share: loading the recipe into <see cref="RecipeEditor"/> when it
 /// does not hold it yet, saving, and the errors and messages that come back.
 /// </summary>
-public abstract class EditorPage : ComponentBase
+public abstract class EditorPage : ComponentBase, IDisposable
 {
     [Inject]
     protected RecipeEditor Editor { get; set; } = default!;
@@ -35,7 +35,11 @@ public abstract class EditorPage : ComponentBase
     [Parameter]
     public int? Id { get; set; }
 
-    /// <summary>How loading the recipe ended; empty while it loads or when nothing had to load.</summary>
+    /// <summary>
+    /// How loading the recipe ended; empty while it loads or when nothing had to load. Also
+    /// <c>SignedOut</c> after the session ends: the editor is closed then, and the page shows the
+    /// sign-in form.
+    /// </summary>
     protected ApiOutcome? LoadOutcome { get; private set; }
 
     protected bool Ready => Editor.Holds(Id);
@@ -54,6 +58,19 @@ public abstract class EditorPage : ComponentBase
 
     /// <summary>Returns true for the fields this page shows, such as <c>name</c> on page 1.</summary>
     protected abstract bool ShowsField(string field);
+
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+
+    public virtual void Dispose() => Account.Changed -= OnAccountChanged;
+
+    // The session can end under an open page: the editor closes then, and the page asks to sign in,
+    // also after a load that went well.
+    private void OnAccountChanged()
+    {
+        if (Account.State == AccountState.SignedOut)
+            LoadOutcome = ApiOutcome.SignedOut;
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     protected override void OnParametersSet()
     {
@@ -146,9 +163,7 @@ public abstract class EditorPage : ComponentBase
                     IsStale = true;
                     break;
                 case ApiOutcome.SignedOut:
-                    Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
-                    if (Account.IsSignedIn)
-                        Account.SignedOut();
+                    await EndSessionAsync();
                     break;
                 case ApiOutcome.Forbidden or ApiOutcome.NotFound:
                     Message = Text["NotYours"];
@@ -181,6 +196,9 @@ public abstract class EditorPage : ComponentBase
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     break;
+                case ApiOutcome.SignedOut:
+                    await EndSessionAsync();
+                    break;
                 default:
                     Message = Text["SaveFailed"];
                     break;
@@ -192,6 +210,14 @@ public abstract class EditorPage : ComponentBase
         {
             Busy = false;
         }
+    }
+
+    // For a 401: a member's session ended, so the editor closes and the page shows the sign-in
+    // form. With no member signed in, the page shows a message instead.
+    protected async Task EndSessionAsync()
+    {
+        if (!await Account.SessionEndedAsync())
+            Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
     }
 
     /// <summary>Goes to another page of the editor, or to the recipe once it is done.</summary>
