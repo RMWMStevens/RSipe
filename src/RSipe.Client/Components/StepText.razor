@@ -1,0 +1,31 @@
+@inject IStringLocalizer<Strings> Text
+
+@* A step's text with the amounts of the ingredients it names first, as "snijd de ui (1½)": the text is
+   encoded as it is, and the brackets are elements of their own, so nothing in the text becomes markup.
+   The amounts follow the servings. Docs: docs/features/recipes.md, "Amounts in steps". *@
+
+@foreach (var piece in Pieces)
+{
+    @piece.Text
+    @if (piece.Lines.Count > 0)
+    {
+        @(" (")<strong class="amount">@Amounts(piece)</strong>@(")")
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<StepPiece> Pieces { get; set; } = default!;
+
+    /// <summary>The recipe's own yield, which the step amounts are written for.</summary>
+    [Parameter, EditorRequired]
+    public int RecipeYield { get; set; }
+
+    /// <summary>The servings on screen: the amounts are scaled to them.</summary>
+    [Parameter, EditorRequired]
+    public int Servings { get; set; }
+
+    // "3 + 1½": one amount for each line of the ingredient, in the list's order.
+    private string Amounts(StepPiece piece) =>
+        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, Servings), line.Unit)));
+}

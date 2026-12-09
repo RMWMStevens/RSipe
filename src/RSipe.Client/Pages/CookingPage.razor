@@ -70,7 +70,7 @@ else
                     }
                     @Text["CookingStepOf", step, steps.Count]
                 </h1>
-                <p class="cook-step-text">@steps[step].Text</p>
+                <p class="cook-step-text"><StepText Pieces="_amounts![step]" RecipeYield="recipe.YieldAmount" Servings="_servings" /></p>
                 @if (steps[step].DurationMinutes is >= 1 and var minutes)
                 {
                     <div class="cook-timer">
@@ -107,6 +107,7 @@ else
 @code {
     private RecipeDetails? _recipe;
     private CookingSteps? _steps;
+    private StepAmounts? _amounts;
     private ApiOutcome? _outcome;
     private int _servings;
     private CookingScreen _screen;
@@ -139,6 +140,7 @@ else
         {
             _recipe = null;
             _steps = null;
+            _amounts = null;
             await LoadAsync();
         }
     }
@@ -199,6 +201,8 @@ else
 
         _recipe = recipe;
         _steps = steps;
+        // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
+        _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], recipe.Ingredients);
         Cooking.Open(recipe.Id);
         SavePlace();
         _focusHeading = true;

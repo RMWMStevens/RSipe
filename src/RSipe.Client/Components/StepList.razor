@@ -1,6 +1,7 @@
 @inject IStringLocalizer<Strings> Text
 
-@* Steps as the recipe page shows them: a numbered card each. A step with a duration of 1 minute or more
+@* Steps as the recipe page shows them: a numbered card each, with the amounts of the ingredients the
+   step names first (StepText). A step with a duration of 1 minute or more
    has a timer after its text; a step with 0 minutes shows the duration only. On paper (css/print.css)
    a step with a duration shows it as text, and the timer is hidden. *@
 
@@ -16,7 +17,7 @@
             }
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
-                @step.Text
+                <StepText Pieces="Amounts[number]" RecipeYield="RecipeYield" Servings="Servings" />
                 @if (step.DurationMinutes is { } minutes)
                 {
                     @if (minutes >= 1)
@@ -36,6 +37,20 @@
 
     [Parameter]
     public int Start { get; set; } = 1;
+
+    /// <summary>
+    /// The amounts of the whole recipe: the first mention of an ingredient counts across both lists of a
+    /// prep-first recipe, so the page builds it once. A step is looked up by its number.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public StepAmounts Amounts { get; set; } = default!;
+
+    /// <summary>The recipe's own yield and the servings on screen, for scaling the amounts.</summary>
+    [Parameter, EditorRequired]
+    public int RecipeYield { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Servings { get; set; }
 
     /// <summary>The recipe the steps belong to, for the timers.</summary>
     [Parameter, EditorRequired]

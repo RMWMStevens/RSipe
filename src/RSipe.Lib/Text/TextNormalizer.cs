@@ -17,32 +17,46 @@ public static class TextNormalizer
 {
     private static readonly Dictionary<char, string> Folds = BuildFolds();
 
-    public static string Normalize(string text)
+    public static string Normalize(string text) => Normalize(text, null);
+
+    /// <summary>
+    /// Same as <see cref="Normalize(string)"/>, and fills <paramref name="origins"/> with the index in
+    /// <paramref name="text"/> of the character each normalized character came from: a fold such as "ß"
+    /// to "ss" gives the same index twice, and a collapsed space gives the index of the first space.
+    /// </summary>
+    public static string Normalize(string text, List<int>? origins)
     {
+        origins?.Clear();
         var result = new StringBuilder(text.Length);
-        var pendingSpace = false;
-        foreach (var original in text)
+        var pendingSpace = -1;
+        for (var index = 0; index < text.Length; index++)
         {
+            var original = text[index];
             if (IsIgnored(original))
                 continue;
 
             if (char.IsWhiteSpace(original))
             {
-                pendingSpace = result.Length > 0;
+                if (result.Length > 0 && pendingSpace < 0)
+                    pendingSpace = index;
                 continue;
             }
 
-            if (pendingSpace)
+            if (pendingSpace >= 0)
             {
                 result.Append(' ');
-                pendingSpace = false;
+                origins?.Add(pendingSpace);
+                pendingSpace = -1;
             }
 
             var lower = char.ToLowerInvariant(original);
-            if (Folds.TryGetValue(lower, out var folded))
-                result.Append(folded);
-            else
-                result.Append(lower);
+            var folded = Folds.TryGetValue(lower, out var fold) ? fold : lower.ToString();
+            result.Append(folded);
+            if (origins is not null)
+            {
+                foreach (var _ in folded)
+                    origins.Add(index);
+            }
         }
 
         return result.ToString();
@@ -54,7 +68,7 @@ public static class TextNormalizer
     /// space and a byte order mark. Only the combining marks of the Latin accents (U+0300 to U+036F)
     /// count: the marks of other scripts are part of their letters.
     /// </summary>
-    private static bool IsIgnored(char character) =>
+    internal static bool IsIgnored(char character) =>
         character is >= '\u0300' and <= '\u036F' or '\u00AD' or '\u200B' or '\uFEFF';
 
     /// <summary>
