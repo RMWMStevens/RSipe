@@ -87,6 +87,16 @@
         await _input.FocusAsync();
     }
 
+    // The page draws the panel again after a change in the other field, so an open list leaves out what was picked there.
+    protected override void OnParametersSet()
+    {
+        if (!_open)
+            return;
+
+        _options = Suggest(_query);
+        _active = Math.Min(_active, Math.Max(_options.Count - 1, 0));
+    }
+
     private void OnQuery(ChangeEventArgs change)
     {
         _query = change.Value?.ToString() ?? "";
