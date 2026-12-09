@@ -25,16 +25,17 @@ All palette colours are CSS variables at the top of `css/app.css`: the dark pale
 | `--danger`, `--on-danger` | `#ff8f80`, `#161616` | `#b42318`, `#f8f8f8` | field errors (with an icon), "Delete" | 8.2 / 5.7 on `--bg`, 7.1 / 6.2 on `--panel`, 7.7 / 5.9 on `--field`; `--on-danger` 8.2 / 6.2 on `--danger` |
 | `--pan`, `--pan-inside` | `#3d3d3d`, `#292929` | `#bdbdbd`, `#cfcfcf` | the pan in the start animation | shapes only |
 | `--hand-line` | `#b9b2a8` | `#8c8478` | the outline of the hand in the start animation | shapes only |
-| `--spiral` | `#5b9dff` | the same | the spiral in the start animation | shapes only |
+| `--spiral` | `#f3d27a` | the same | the spiral in the start animation, at opacity 0.9 | 3.9 on the sauce, as drawn |
 | `--shadow` | `rgba(0, 0, 0, 0.5)` | `rgba(0, 0, 0, 0.15)` | the shadow above the error bar and under the theme menu | shapes only |
 | `--pulse-faintest` | `0.55` | `0.65` | how far "Preparing…" fades under "reduce motion" | see below |
 
 A recipe card under the mouse and the suggestion list have `--border` behind them: text 10.7 / 12.5, muted text 5.0 / 4.6, the "Draft" badge 7.5 / 4.7, and "+ New ingredient" in `--accent-hover` 6.2 / 5.8 (7.1 / 6.7 when it is the active suggestion). A picked type button also shows a check mark and bold text, and the "Draft" badge is text, so no meaning rests on colour alone.
 
-- `#5b9dff` as text is 2.4:1 on `#efefef`, so the light palette uses `#1b5cc8`: the same hue, darker. The spiral keeps `#5b9dff` in both palettes, because `--spiral` is set only in the dark block. On the sauce (`#9a4423`) the darker blue would be 1.06:1 and vanish.
+- `#5b9dff` as text is 2.4:1 on `#efefef`, so the light palette uses `#1b5cc8`: the same hue, darker.
+- The spiral is pasta yellow, a colour of its own and not the accent, so the pan still looks like food. It sits on the sauce (`#9a4423`), not on the page, so one value fits both palettes: `--spiral` is set only in the dark block. At opacity 0.9 it shows as `#eac471` on the sauce, 3.9:1. A spiral in the accent blue would be 1.7:1 at opacity 0.7 (dark accent) and 1.06:1 (light accent).
 - With "reduce motion", "Preparing…" pulses in `--text` down to `--pulse-faintest`. At its faintest that is 5.4:1 on `--bg` in dark and 5.3:1 in light. At 0.55, the light palette would give 3.8:1.
 
-`tests/RSipe.App.Tests/ThemeTests.cs` checks, on every build in CI, that the light block sets every variable of the dark one except `--spiral`, and that each text pair, focus ring and edge has its minimum contrast in both palettes. A new variable without a light value fails that test.
+`tests/RSipe.App.Tests/ThemeTests.cs` checks, on every build in CI, that the light block sets every variable of the dark one except `--spiral`, that each text pair, focus ring and edge has its minimum contrast in both palettes, and that the spiral, as drawn on the sauce, has 3:1. A new variable without a light value fails that test.
 
 ## Choosing the theme
 

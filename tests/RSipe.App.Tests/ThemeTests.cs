@@ -115,6 +115,23 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         Assert.True(ratio >= 4.5, Invariant($"\"Preparing…\" at its faintest in {theme}: {ratio:0.00}:1"));
     }
 
+    // The spiral in the start animation is drawn on the sauce in both palettes: --spiral at the path's
+    // opacity over the sauce's fill in index.html. A palette change once made it blue and faint.
+    [Fact]
+    public async Task Spiral_AsDrawnOnTheSauce_HasEnoughContrast()
+    {
+        var spiral = Rgb(Palette(await GetAsync("/app/css/app.css"), Dark)["spiral"]);
+        var html = await GetAsync("/app/index.html");
+        var sauce = Rgb(SauceFill().Match(html).Groups["colour"].Value);
+        var opacity = double.Parse(SpiralOpacity().Match(html).Groups["opacity"].Value, CultureInfo.InvariantCulture);
+
+        // As a browser draws it: the spiral at this opacity over the sauce, rounded.
+        var drawn = spiral.Zip(sauce, (colour, back) => Math.Round(colour * opacity + back * (1 - opacity))).ToArray();
+
+        var ratio = Contrast(drawn, sauce);
+        Assert.True(ratio >= 3, Invariant($"The spiral on the sauce: {ratio:0.00}:1, needs 3:1"));
+    }
+
     // The status bar takes theme-color: index.html holds the dark --panel, js/app.js sets either.
     // The manifest holds the dark --panel and --bg.
     [Fact]
@@ -184,6 +201,14 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
 
     [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
     private static partial Regex Variable();
+
+    // The sauce is the first circle with a fill of its own (the pan's circles take theirs from classes,
+    // the herbs come after it); the spiral is the path with class start-spiral.
+    [GeneratedRegex(@"<circle [^>]*\bfill=""(?<colour>#[0-9a-f]{6})""")]
+    private static partial Regex SauceFill();
+
+    [GeneratedRegex(@"class=""start-spiral""[^>]*\bopacity=""(?<opacity>[\d.]+)""")]
+    private static partial Regex SpiralOpacity();
 
     [GeneratedRegex(@"<meta name=""theme-color"" content=""(?<colour>#[0-9a-f]{6})"">")]
     private static partial Regex ThemeColorMeta();
