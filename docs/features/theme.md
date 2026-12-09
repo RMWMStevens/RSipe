@@ -4,7 +4,7 @@ The app has a dark and a light palette. Each device picks one of three choices w
 
 ## The palettes
 
-All palette colours are CSS variables at the top of `css/app.css`: the dark palette in the `:root` block, and the light palette in a `:root[data-theme="light"]` block that sets the same variables. Contrast is by the WCAG formula.
+All palette colours are CSS variables at the top of `css/app.css` (the print palette is in [Printing](#printing)): the dark palette in the `:root` block, and the light palette in a `:root[data-theme="light"]` block that sets the same variables. Contrast is by the WCAG formula.
 
 | Variable | Dark | Light | Used for | Contrast, dark / light |
 |---|---|---|---|---|

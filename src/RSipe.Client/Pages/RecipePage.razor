@@ -206,6 +206,7 @@ else
         if (_loadedId != 0 && _loadedId != Id)
         {
             _recipe = null;
+            _printFailed = false;
             await LoadAsync();
         }
     }

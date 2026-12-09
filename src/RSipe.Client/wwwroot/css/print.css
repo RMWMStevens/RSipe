@@ -43,7 +43,7 @@
     color-scheme: light;
 }
 
-/* 11 pt: every size in app.css is in rem, so the whole page scales with it. */
+/* 11 pt: every font size in app.css is in rem, so the text scales with it. */
 html {
     font-size: 11pt;
 }
@@ -59,6 +59,7 @@ body {
 .timer-bar,
 #blazor-error-ui,
 button,
+.button,
 input,
 select,
 textarea,
