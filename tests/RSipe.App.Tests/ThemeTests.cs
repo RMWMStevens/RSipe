@@ -108,27 +108,25 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         var opacity = double.Parse(palette["pulse-faintest"], CultureInfo.InvariantCulture);
         var background = Rgb(palette["bg"]);
 
-        // As a browser draws it: the text at this opacity over the background, rounded.
-        var drawn = Rgb(palette["text"]).Zip(background, (text, back) => Math.Round(text * opacity + back * (1 - opacity))).ToArray();
-
-        var ratio = Contrast(drawn, background);
+        var ratio = Contrast(Drawn(Rgb(palette["text"]), background, opacity), background);
         Assert.True(ratio >= 4.5, Invariant($"\"Preparing…\" at its faintest in {theme}: {ratio:0.00}:1"));
     }
 
     // The spiral in the start animation is drawn on the sauce in both palettes: --spiral at the path's
-    // opacity over the sauce's fill in index.html. A palette change once made it blue and faint.
+    // opacity over the sauce's fill in index.html. Without this check, a palette change can fade it into the sauce.
     [Fact]
     public async Task Spiral_AsDrawnOnTheSauce_HasEnoughContrast()
     {
         var spiral = Rgb(Palette(await GetAsync("/app/css/app.css"), Dark)["spiral"]);
         var html = await GetAsync("/app/index.html");
-        var sauce = Rgb(SauceFill().Match(html).Groups["colour"].Value);
-        var opacity = double.Parse(SpiralOpacity().Match(html).Groups["opacity"].Value, CultureInfo.InvariantCulture);
+        var sauceMatch = SauceFill().Match(html);
+        var opacityMatch = SpiralOpacity().Match(html);
+        Assert.True(sauceMatch.Success, "index.html has no circle with a fill of its own (the sauce)");
+        Assert.True(opacityMatch.Success, "index.html has no .start-spiral path with an opacity");
+        var sauce = Rgb(sauceMatch.Groups["colour"].Value);
+        var opacity = double.Parse(opacityMatch.Groups["opacity"].Value, CultureInfo.InvariantCulture);
 
-        // As a browser draws it: the spiral at this opacity over the sauce, rounded.
-        var drawn = spiral.Zip(sauce, (colour, back) => Math.Round(colour * opacity + back * (1 - opacity))).ToArray();
-
-        var ratio = Contrast(drawn, sauce);
+        var ratio = Contrast(Drawn(spiral, sauce, opacity), sauce);
         Assert.True(ratio >= 3, Invariant($"The spiral on the sauce: {ratio:0.00}:1, needs 3:1"));
     }
 
@@ -173,6 +171,10 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         return [.. Enumerable.Range(0, 3).Select(i => (double)Convert.ToInt32(hex.Substring(1 + 2 * i, 2), 16))];
     }
 
+    // As a browser draws it: a colour at this opacity over a background, rounded.
+    private static double[] Drawn(double[] colour, double[] background, double opacity) =>
+        [.. colour.Zip(background, (front, back) => Math.Round(front * opacity + back * (1 - opacity)))];
+
     // WCAG 2.x relative luminance and contrast ratio.
     private static double Contrast(double[] first, double[] second)
     {
@@ -207,7 +209,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
     [GeneratedRegex(@"<circle [^>]*\bfill=""(?<colour>#[0-9a-f]{6})""")]
     private static partial Regex SauceFill();
 
-    [GeneratedRegex(@"class=""start-spiral""[^>]*\bopacity=""(?<opacity>[\d.]+)""")]
+    [GeneratedRegex(@"class=""start-spiral""[^>]*\sopacity=""(?<opacity>[\d.]+)""")]
     private static partial Regex SpiralOpacity();
 
     [GeneratedRegex(@"<meta name=""theme-color"" content=""(?<colour>#[0-9a-f]{6})"">")]
