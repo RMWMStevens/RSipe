@@ -534,9 +534,6 @@
   <data name="RuleNeedsStep" xml:space="preserve">
     <value>Add at least one step to publish.</value>
   </data>
-  <data name="RuleNeedsIngredientsInSteps" xml:space="preserve">
-    <value>Name every ingredient in a step before you publish.</value>
-  </data>
   <data name="CoverageBlocked" xml:space="preserve">
     <value>Name every ingredient in a step before you publish: {0}.</value>
   </data>

@@ -534,9 +534,6 @@
   <data name="RuleNeedsStep" xml:space="preserve">
     <value>Voeg minstens één stap toe om te publiceren.</value>
   </data>
-  <data name="RuleNeedsIngredientsInSteps" xml:space="preserve">
-    <value>Noem elk ingrediënt in een stap voordat je publiceert.</value>
-  </data>
   <data name="CoverageBlocked" xml:space="preserve">
     <value>Noem elk ingrediënt in een stap voordat je publiceert: {0}.</value>
   </data>

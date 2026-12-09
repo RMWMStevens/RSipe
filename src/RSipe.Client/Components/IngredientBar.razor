@@ -11,8 +11,8 @@
     <div class="coverage-bar">
         @if (Blocked && missing.Count > 0)
         {
-            @* Three names at most, so the pinned bar stays low; the red chips show the rest. *@
-            var named = string.Join(", ", missing.Take(3)) + (missing.Count > 3 ? $" (+{missing.Count - 3})" : "");
+            @* Three names of 30 characters at most, so the pinned bar stays low; the red chips show the rest in full. *@
+            var named = string.Join(", ", missing.Take(3).Select(Short)) + (missing.Count > 3 ? $" (+{missing.Count - 3})" : "");
             <p class="coverage-summary coverage-summary-missing" role="alert">@Text["CoverageBlocked", named]</p>
         }
         else
@@ -53,4 +53,9 @@
     /// <summary>Called with the name of the tapped ingredient.</summary>
     [Parameter]
     public EventCallback<string> OnPick { get; set; }
+
+    private const int SummaryNameMax = 30;
+
+    private static string Short(string name) =>
+        name.Length <= SummaryNameMax ? name : $"{name[..(SummaryNameMax - 1)]}…";
 }

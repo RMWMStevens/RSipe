@@ -1018,10 +1018,11 @@ textarea.input {
 
 /*
  * A focused step field scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). The
- * value is the tallest bar at 390 px: a blocked-publish message of three lines and two rows of chips.
+ * value is the tallest bar measured at 320 px: a blocked-publish message with three 30-character
+ * names that have no space in them (225 px), over two rows of chips.
  */
 html:has(.coverage-bar) {
-    scroll-padding-top: 200px;
+    scroll-padding-top: 240px;
 }
 
 .coverage-summary {
@@ -1047,8 +1048,16 @@ html:has(.coverage-bar) {
     list-style: none;
 }
 
+/* A long name wraps inside its chip instead of making the page scroll sideways. */
+.coverage-chips .chip {
+    max-width: 100%;
+    padding-block: 0.25rem;
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+
 .coverage-chip-missing {
-    padding: 0 calc(0.875rem - 1px);
+    padding: 0.25rem calc(0.875rem - 1px);
     border: 2px solid var(--danger);
     font-weight: 600;
     color: var(--danger);

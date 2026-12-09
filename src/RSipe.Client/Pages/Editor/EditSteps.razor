@@ -86,6 +86,7 @@ else
     private int? _focusText;
     private bool _scriptReady;
     private bool _scriptFailed;
+    private bool _disposed;
 
     protected override bool ShowsField(string field) =>
         field.StartsWith("steps", StringComparison.Ordinal) || field is "readyInMinutes" or "stepLayout";
@@ -116,6 +117,10 @@ else
         try
         {
             await StepInsertScript.LoadAsync();
+            // The author left the page while the script loaded: Dispose has run, so nothing may start now.
+            if (_disposed)
+                return;
+
             StepInsertScript.Init();
             _scriptReady = true;
         }
@@ -129,6 +134,7 @@ else
 
     public void Dispose()
     {
+        _disposed = true;
         if (_scriptReady)
             StepInsertScript.Stop();
     }
