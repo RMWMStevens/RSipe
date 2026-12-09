@@ -78,7 +78,7 @@ A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`,
 | `GET /api/v1/recipes/{id}/share` | The link: 200 with `{url, showAuthor}`, or 404 when there is none, or no such recipe, or someone else's draft |
 | `POST /api/v1/recipes/{id}/share` | Makes the link from `{showAuthor}`: 201 when new, 200 with the existing one, 409 for the caller's own draft (404 for an invisible one) |
 | `PUT /api/v1/recipes/{id}/share` | Sets `{showAuthor}`: 200 with the link, 404 when there is none |
-| `POST /api/v1/recipes/{id}/share/renew` | A new code; the old link answers 404 at once: 200 with the link |
+| `POST /api/v1/recipes/{id}/share/renew` | A new code; the old link answers 404 at once: 200 with the link, or 404 when there is none |
 | `DELETE /api/v1/recipes/{id}/share` | Stops sharing: 204, also when there was no link |
 | `GET` or `HEAD /r/{code}` | The shared page: 200, 404 or 429 |
 

@@ -38,10 +38,10 @@ public static class SharePageRenderer
 
     /// <summary>The page of a stopped or unknown link: the same for both.</summary>
     public static string Gone(SharePageText text) =>
-        Notice(text, text["ShareGoneTitle"], text["ShareGoneText"], text["ShareGoneFooter"], gone: true);
+        Notice(text, text["ShareGoneTitle"], text["ShareGoneText"], text["ShareNoticeFooter"], gone: true);
 
     public static string TooMany(SharePageText text) =>
-        Notice(text, text["ShareTooManyTitle"], text["ShareTooManyText"], text["ShareGoneFooter"], gone: false);
+        Notice(text, text["ShareTooManyTitle"], text["ShareTooManyText"], text["ShareNoticeFooter"], gone: false);
 
     private static string Notice(SharePageText text, string title, string message, string footer, bool gone)
     {

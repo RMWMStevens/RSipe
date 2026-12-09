@@ -26,7 +26,7 @@
         case ShareState.NoLink:
             <p class="note">@Text["ShareIntroNew"]</p>
             @AuthorSwitch
-            <button type="button" id="share-make" class="button button-primary button-wide" disabled="@_busy" @onclick="MakeAsync">
+            <button @ref="_makeButton" type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="MakeAsync">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
                 @Text["ShareMake"]
             </button>
@@ -35,7 +35,7 @@
             <p class="note">@Text["ShareIntroLink"]</p>
             <div class="share-field">
                 <label for="share-link" class="note">@Text["ShareLinkLabel"]</label>
-                <input id="share-link" class="share-link" type="text" readonly value="@_link!.Url" />
+                <input @ref="_linkField" id="share-link" class="share-link" type="text" readonly value="@_link!.Url" />
             </div>
             <div class="share-buttons">
                 @if (_canShare)
@@ -54,14 +54,14 @@
             @if (_confirm == Confirm.None)
             {
                 <div class="share-actions">
-                    <button type="button" id="share-new" class="button button-outline-edge" disabled="@_busy" @onclick="() => Ask(Confirm.NewLink)">@Text["ShareNewLink"]</button>
-                    <button type="button" id="share-stop" class="button button-danger-outline" disabled="@_busy" @onclick="() => Ask(Confirm.Stop)">@Text["ShareStop"]</button>
+                    <button @ref="_newButton" type="button" class="button button-outline-edge" disabled="@_busy" @onclick="() => Ask(Confirm.NewLink)">@Text["ShareNewLink"]</button>
+                    <button @ref="_stopButton" type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => Ask(Confirm.Stop)">@Text["ShareStop"]</button>
                 </div>
             }
             else
             {
                 <div class="share-confirm" role="group" aria-labelledby="share-confirm-text">
-                    <p id="share-confirm-text" tabindex="-1">@Text[_confirm == Confirm.NewLink ? "ShareNewConfirm" : "ShareStopConfirm"]</p>
+                    <p @ref="_question" id="share-confirm-text" tabindex="-1">@Text[_confirm == Confirm.NewLink ? "ShareNewConfirm" : "ShareStopConfirm"]</p>
                     <div class="share-actions">
                         @if (_confirm == Confirm.NewLink)
                         {
@@ -89,6 +89,8 @@
 
     private enum Confirm { None, NewLink, Stop }
 
+    private enum FocusTarget { None, Link, Question, MakeButton, NewButton, StopButton }
+
     private ShareState _state;
     private Confirm _confirm;
     private ShareLinkInfo? _link;
@@ -96,7 +98,12 @@
     private bool _busy;
     private bool _canShare;
     private string? _status;
-    private string? _focusNext;
+    private FocusTarget _focusNext;
+    private ElementReference _linkField;
+    private ElementReference _question;
+    private ElementReference _makeButton;
+    private ElementReference _newButton;
+    private ElementReference _stopButton;
 
     [Parameter, EditorRequired]
     public int RecipeId { get; set; }
@@ -120,12 +127,17 @@
 
     // Moves the focus once the new content is on the page: to a link just made, a question just asked,
     // or the button that asked it.
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_focusNext is { } id)
+        var target = _focusNext;
+        _focusNext = FocusTarget.None;
+        switch (target)
         {
-            _focusNext = null;
-            BrowserShare.Focus(id);
+            case FocusTarget.Link: await _linkField.FocusAsync(); break;
+            case FocusTarget.Question: await _question.FocusAsync(); break;
+            case FocusTarget.MakeButton: await _makeButton.FocusAsync(); break;
+            case FocusTarget.NewButton: await _newButton.FocusAsync(); break;
+            case FocusTarget.StopButton: await _stopButton.FocusAsync(); break;
         }
     }
 
@@ -182,7 +194,7 @@
         if (result.IsOk)
         {
             SetLink(result.Value!);
-            _focusNext = "share-link";
+            _focusNext = FocusTarget.Link;
         }
         else
         {
@@ -232,14 +244,13 @@
     {
         _status = null;
         _confirm = what;
-        _focusNext = "share-confirm-text";
+        _focusNext = FocusTarget.Question;
     }
 
     private void CancelAsk()
     {
-        var back = _confirm == Confirm.NewLink ? "share-new" : "share-stop";
+        _focusNext = _confirm == Confirm.NewLink ? FocusTarget.NewButton : FocusTarget.StopButton;
         _confirm = Confirm.None;
-        _focusNext = back;
     }
 
     private async Task RenewAsync()
@@ -252,12 +263,12 @@
         {
             SetLink(result.Value!);
             _status = Text["ShareRenewed"];
-            _focusNext = "share-link";
+            _focusNext = FocusTarget.Link;
         }
         else
         {
             _status = Text["ShareFailed"];
-            _focusNext = "share-new";
+            _focusNext = FocusTarget.NewButton;
         }
     }
 
@@ -273,12 +284,12 @@
             _showAuthor = true;
             _state = ShareState.NoLink;
             _status = Text["ShareStopped"];
-            _focusNext = "share-make";
+            _focusNext = FocusTarget.MakeButton;
         }
         else
         {
             _status = Text["ShareFailed"];
-            _focusNext = "share-stop";
+            _focusNext = FocusTarget.StopButton;
         }
     }
 

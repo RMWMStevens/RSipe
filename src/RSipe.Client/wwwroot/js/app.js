@@ -280,10 +280,6 @@
             },
         },
 
-        focus(id) {
-            document.getElementById(id)?.focus();
-        },
-
         share: {
             canShare() {
                 return typeof navigator.share === 'function';

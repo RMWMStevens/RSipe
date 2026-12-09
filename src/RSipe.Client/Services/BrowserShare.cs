@@ -4,7 +4,7 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// What the share panel needs from the browser, through js/app.js: the modal dialog, the clipboard,
-/// the phone's share sheet and the focus.
+/// and the phone's share sheet.
 /// </summary>
 /// <remarks>
 /// Through <c>[JSImport]</c>, as <see cref="BrowserPrint"/>: js/app.js is loaded already, so the panel
@@ -19,10 +19,6 @@ internal static partial class BrowserShare
     /// <summary>Closes the dialog with this id; the browser puts the focus back on the button that opened it.</summary>
     [JSImport("globalThis.rsipe.dialog.close")]
     public static partial void CloseDialog(string id);
-
-    /// <summary>Moves the focus to the element with this id, when there is one.</summary>
-    [JSImport("globalThis.rsipe.focus")]
-    public static partial void Focus(string id);
 
     /// <summary>Returns <see langword="true"/> when the browser has the Web Share API (the phone's share sheet).</summary>
     [JSImport("globalThis.rsipe.share.canShare")]

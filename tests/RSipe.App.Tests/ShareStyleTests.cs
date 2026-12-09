@@ -18,7 +18,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
     [Fact]
     public async Task LightPalette_RepeatsTheAppsLightValues()
     {
-        var share = Variables(await GetAsync("/css/share.css"), ShareLight());
+        var share = Variables(await GetAsync("/css/share.css"), RootBlock());
         var app = Variables(await GetAsync("/app/css/app.css"), AppLight());
 
         Assert.NotEmpty(share);
@@ -29,7 +29,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
     public async Task DarkPalette_RepeatsTheAppsDarkValues()
     {
         var share = Variables(await GetAsync("/css/share.css"), ShareDark());
-        var app = Variables(await GetAsync("/app/css/app.css"), AppDark());
+        var app = Variables(await GetAsync("/app/css/app.css"), RootBlock());
 
         Assert.NotEmpty(share);
         Assert.All(share, pair => Assert.Equal(app[pair.Key], pair.Value));
@@ -41,7 +41,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
         var css = await GetAsync("/css/share.css");
 
         Assert.Equal(
-            Variables(css, ShareLight()).Keys.Order(StringComparer.Ordinal),
+            Variables(css, RootBlock()).Keys.Order(StringComparer.Ordinal),
             Variables(css, ShareDark()).Keys.Order(StringComparer.Ordinal));
     }
 
@@ -80,7 +80,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
     [InlineData("Strings.nl.resx", true)]
     public void Words_AreTheAppsWords_WhereTheAppHasThem(string file, bool dutch)
     {
-        var app = XDocument.Load(Path.Combine(RepositoryRoot(), "src", "RSipe.Client", "Resources", file)).Root!.Elements("data")
+        var app = XDocument.Load(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file)).Root!.Elements("data")
             .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
         var words = dutch ? SharePageText.DutchWords : SharePageText.EnglishWords;
 
@@ -104,32 +104,18 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
             .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value.Trim());
     }
 
-    private static string RepositoryRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "RSipe.slnx")))
-                return folder.FullName;
-        }
-
-        throw new InvalidOperationException($"No RSipe.slnx found above {AppContext.BaseDirectory}.");
-    }
-
     [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
     private static partial Regex Comment();
 
     [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
     private static partial Regex Variable();
 
-    // share.css: the light palette is the first :root block; the dark one sits in the media query.
+    // The first :root block: the light palette in share.css, the dark palette in app.css (its light one is in :root[data-theme="light"]).
     [GeneratedRegex(@"(?m)^:root\s*\{(?<body>[^}]*)\}")]
-    private static partial Regex ShareLight();
+    private static partial Regex RootBlock();
 
     [GeneratedRegex(@"prefers-color-scheme: dark\)\s*\{\s*:root\s*\{(?<body>[^}]*)\}")]
     private static partial Regex ShareDark();
-
-    [GeneratedRegex(@"(?m)^:root\s*\{(?<body>[^}]*)\}")]
-    private static partial Regex AppDark();
 
     [GeneratedRegex(@"(?m)^:root\[data-theme=""light""\]\s*\{(?<body>[^}]*)\}")]
     private static partial Regex AppLight();
