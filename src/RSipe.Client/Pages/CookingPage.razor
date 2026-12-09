@@ -212,6 +212,8 @@ else
         }
 
         var variation = RecipeVariations.Pick(variationNumber, recipe.Variations.Count);
+        // Before a possible Close: it goes back to the recipe page at this variation.
+        _variation = variation;
         var applied = RecipeVariations.Apply(recipe, variation, RecipeText.Language);
         var steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
         if (steps.Count == 0)

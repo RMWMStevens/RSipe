@@ -118,7 +118,7 @@ public sealed class VariationApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Details_CarryTheDietOfEachIngredient_NullForANewOne()
+    public async Task Create_ASeededAndANewIngredient_GiveTheirDietOrNull()
     {
         var withNew = Satay(0) with
         {
@@ -129,8 +129,14 @@ public sealed class VariationApiTests : IAsyncLifetime
         var created = await CreateAsync(_factory.CreateClientFor(Cook), withNew);
 
         Assert.Equal([RSipe.Lib.Ingredients.DietLevel.Vegan, null], created.Ingredients.Select(line => line.Ingredient.Diet));
-        Assert.Equal(RSipe.Lib.Ingredients.DietLevel.Vegan, (await _factory.CreateClientFor(Cook)
-            .GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token))!.Single(i => i.NameEn == "onion").Diet);
+    }
+
+    [Fact]
+    public async Task Ingredients_ASeededIngredient_CarriesItsDiet()
+    {
+        var catalogue = await _factory.CreateClientFor(Cook).GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token);
+
+        Assert.Equal(RSipe.Lib.Ingredients.DietLevel.Vegan, catalogue!.Single(i => i.NameEn == "onion").Diet);
     }
 
     [Fact]

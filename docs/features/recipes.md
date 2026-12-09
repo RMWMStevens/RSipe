@@ -244,7 +244,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |
 | `POST /api/v1/recipes/{id}/publish` | Publishes: 200 with the recipe; again on a published recipe changes nothing |
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
-| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names and diet (empty when not known), as [Who sees and changes what](#who-sees-and-changes-what) says |
+| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names and diet (`null` when not known), as [Who sees and changes what](#who-sees-and-changes-what) says |
 
 - **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it. `JsonOnlyFilter` answers 415 to a body that is not JSON (see [Security headers](security-headers.md#calls-from-other-sites)).
 - **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`.
@@ -364,7 +364,7 @@ erDiagram
 - A save re-creates a recipe's lines and steps with new ids, so a change points at the base line, and a variation step at the base step, by position (a number from 0 in the author's order), not by id. The editor keeps the positions right when lines or steps move or go.
 - A variation has a code (`VariationCode`; a number in the `Code` column, 0 for Other, so a code keeps its number: add new ones at the end). A catalogue ingredient (`IngredientName`) carries its `Diet`, which the recipe's own icon is computed from.
 - A change has a kind (Replace, LeaveOut, Add; stored as a number), the base line's position (Replace, LeaveOut) and the new line (Replace, Add). A variation step either replaces the base step at a position, or follows the base step at a position (-1 for before the first step).
-- **API:** `GET /api/v1/recipes/{id}` returns `variations` in the author's order, and a save carries them with the rest of the recipe. A save without the `variations` field for a recipe that has variations is refused with 400, so a client from before variations cannot drop them. A new ingredient typed in a variation follows the catalogue rule: hidden from others until a published recipe uses it.
+- **API:** `GET /api/v1/recipes/{id}` returns `variations` in the author's order (each with its `code`, written as its name, such as `"Vegan"`), and a save carries them with the rest of the recipe. A save without the `variations` field for a recipe that has variations is refused with 400, so a client from before variations cannot drop them. A new ingredient typed in a variation follows the catalogue rule: hidden from others until a published recipe uses it.
 - **After a revert** the release before ignores the three tables. A save in it re-creates the lines, so the changes that point at lines (Replace, LeaveOut) go with them.
 - **Not covered:** variations by other members, search and filters on a variation's ingredients (the list stays on the base recipe), and a ready-in time per variation.
 

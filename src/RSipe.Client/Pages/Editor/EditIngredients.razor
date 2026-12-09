@@ -62,7 +62,7 @@ else
                         @if (_askRemove == line)
                         {
                             <div class="notice notice-warning" role="alert">
-                                <p id="remove-line-title">@Text["RemoveLineChanges", string.Join(", ", Draft.VariationsChanging(line).Select(name => RecipeText.VariationName(Text, name)))]</p>
+                                <p>@Text["RemoveLineChanges", string.Join(", ", Draft.VariationsChanging(line).Select(name => RecipeText.VariationName(Text, name)))]</p>
                                 <div class="field-row">
                                     <button type="button" class="button button-danger-outline" @onclick="() => Remove(number)">@Text["RemoveLine"]</button>
                                     <button type="button" class="button button-outline" @onclick="() => _askRemove = null">@Text["VariationKeep"]</button>
