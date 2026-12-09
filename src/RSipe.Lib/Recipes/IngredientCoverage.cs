@@ -11,7 +11,8 @@ namespace RSipe.Lib.Recipes;
 /// Case and accents don't count, and a hyphen or apostrophe inside a word belongs to the word, so "ui"
 /// is not in "uit" or "lente-ui", and "paprika's" is one word. A name of several words matches as a
 /// phrase. Where names overlap, the longest wins: "rode ui" in a step is not also a mention of "ui".
-/// The client and the server both call this, so the editor and the API agree.
+/// A name with no letter or digit (an emoji) can't be matched, so that ingredient never counts as
+/// missing: otherwise its recipe could never be published. The client and the server both call this, so the editor and the API agree.
 /// </remarks>
 public static class IngredientCoverage
 {
@@ -22,6 +23,7 @@ public static class IngredientCoverage
     public static IReadOnlyList<string> Missing(IEnumerable<CoverageIngredient> ingredients, IEnumerable<string> stepTexts)
     {
         var keys = new List<string>();
+        var checkable = new List<bool>();
         var phrases = new Dictionary<string, (string[] Words, List<int> Ingredients)>(StringComparer.Ordinal);
         var indexOfKey = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var ingredient in ingredients)
@@ -30,12 +32,14 @@ public static class IngredientCoverage
                 continue;
 
             keys.Add(ingredient.Key);
+            checkable.Add(false);
             foreach (var name in ingredient.Names)
             {
                 var words = Words(name);
                 if (words.Count == 0)
                     continue;
 
+                checkable[^1] = true;
                 var phrase = string.Join(' ', words);
                 if (!phrases.TryGetValue(phrase, out var known))
                     phrases[phrase] = known = ([.. words], []);
@@ -65,7 +69,7 @@ public static class IngredientCoverage
             }
         }
 
-        return [.. keys.Where((_, index) => !named[index])];
+        return [.. keys.Where((_, index) => checkable[index] && !named[index])];
     }
 
     private static bool IsAt(List<string> words, bool[] used, int start, string[] phrase)

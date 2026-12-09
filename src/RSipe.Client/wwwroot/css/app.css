@@ -1019,7 +1019,7 @@ textarea.input {
 /*
  * A focused step field scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). The
  * value is the tallest bar measured at 320 px: a blocked-publish message with three
- * 16-character names of capital W, with no space, over two rows of chips (measure it again when the bar changes).
+ * 16-character names of capital W, with no space (225 px at 320 px, in English and Dutch), over two rows of chips. Measure it again when the bar changes.
  */
 html:has(.coverage-bar) {
     scroll-padding-top: 240px;

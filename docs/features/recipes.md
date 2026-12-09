@@ -100,6 +100,7 @@ block-beta
 - A name of several words matches as a phrase: "rode ui".
 - Where names overlap the longest wins: "rode ui" in a step is not also a mention of "ui".
 - Other words don't count: "de kip" does not name "kippendijen". Staples (salt, oil) need a step too.
+- A name with no letter or digit (an emoji) can't be matched, so that ingredient never counts as missing: otherwise its recipe could never be published.
 
 #### On the server
 

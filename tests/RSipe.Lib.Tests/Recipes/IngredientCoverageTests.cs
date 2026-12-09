@@ -164,11 +164,12 @@ public sealed class IngredientCoverageTests
     }
 
     [Fact]
-    public void Missing_IngredientWithoutAUsableName_IsMissing()
+    public void Missing_IngredientWithoutLettersOrDigits_NeverCountsAsMissing()
     {
+        var salt = CoverageIngredient.New("🧂");
         var nameless = CoverageIngredient.New("  ");
 
-        Assert.Equal([nameless.Key], Missing([nameless], "Alles in de pan."));
+        Assert.Empty(Missing([salt, nameless], "Alles in de pan."));
     }
 
     [Fact]
