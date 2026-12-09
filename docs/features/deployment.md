@@ -1,6 +1,6 @@
 # Deployment
 
-A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/` or Markdown files starts no CI run. The [start-time check](#start-time-check) runs only on demand. The server [answers only Cloudflare](#only-cloudflare), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
+A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/` or Markdown files starts no CI run. The [start-time check](#start-time-check) runs only on demand. rsipe.com [answers only Cloudflare](#only-cloudflare), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
 This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
@@ -128,7 +128,7 @@ rsipe.com is proxied by Cloudflare, so a visitor never connects to the server it
   ```
 
   Expected: `Syntax OK` and `installed and reloaded`. Then through Cloudflare `/`, `/app/` and `/api/v1/health` give 200, and a call straight at the server's IP gives 403.
-- Before the rsipe.com record at Cloudflare is set to "DNS only" (not proxied), remove the `<Location "/">` block, or every visitor gets 403.
+- Before the rsipe.com record at Cloudflare is set to "DNS only" (not proxied), remove the `<Location "/">` block, or every visitor gets 403, and disable the monthly check (`gh workflow disable cloudflare-ips.yml`), which fails without that block.
 
 ## Files
 

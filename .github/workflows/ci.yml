@@ -32,8 +32,9 @@ jobs:
   # Builds, checks and tests the commit, measures the download size of /app, and runs the
   # migration bundle once. Also runs shellcheck on every shell script, and tests the server files in
   # deploy/: the deploy script against fake releases, the Apache directives in a local Apache, the
-  # check of Cloudflare's IP ranges, and the systemd units. On main it also packs the release for the deploy job. Has no access to any
-  # secret. One job, because GitHub rounds each job up to a whole minute.
+  # check of Cloudflare's IP ranges, and the systemd units. On main it also packs the release for
+  # the deploy job. Has no access to any secret. One job, because GitHub rounds each job up to a
+  # whole minute.
   build:
     name: build
     runs-on: ubuntu-latest
