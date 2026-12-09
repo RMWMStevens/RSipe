@@ -100,7 +100,7 @@ block-beta
 
 ## Printing
 
-On paper the theme does not apply. `css/print.css`, loaded with `media="print"`, sets every variable above to ink on white (text `#161616`, muted `#5c5c5c`, rules `#8a8a8a`), in the dark, the light and the device theme alike. It sits in its own file, so the dark and light blocks stay the only palette blocks in `app.css` that `ThemeTests` matches; `ThemeTests` has its own tests that read `print.css` and check that it sets the same variables as the dark palette, and the contrast of its text on white. See [Printing](printing.md).
+On paper the theme does not apply. `css/print.css`, loaded with `media="print"`, sets every variable above to ink on white (text `#161616`, muted `#5c5c5c`, rules `#8a8a8a`), in the dark, the light and the device theme alike. It sits in its own file, loaded for print only, so the screen never waits for it. `ThemeTests` reads it too and checks that it sets the same variables as the dark palette, and the contrast of its text on white. See [Printing](printing.md).
 
 ## How the CSS is built
 
