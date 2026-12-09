@@ -425,7 +425,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .ToArray(),
         recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToArray());
 
-    private static RecipeDetails ToDetails(Recipe recipe, int me) => new(
+    // The recipe as the API sends it. The shared page reads it with a caller that is nobody (id 0).
+    internal static RecipeDetails ToDetails(Recipe recipe, int me) => new(
         recipe.Id,
         recipe.Name,
         recipe.Description,

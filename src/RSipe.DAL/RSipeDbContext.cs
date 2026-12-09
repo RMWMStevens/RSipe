@@ -13,6 +13,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<Recipe> Recipes => Set<Recipe>();
 
+    public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
+
     public DbSet<Invite> Invites => Set<Invite>();
 
     public DbSet<SignInCode> SignInCodes => Set<SignInCode>();
@@ -89,6 +91,16 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             recipe.HasOne(r => r.Author).WithMany().HasForeignKey(r => r.AuthorId).OnDelete(DeleteBehavior.Restrict);
             recipe.HasMany(r => r.Ingredients).WithOne().HasForeignKey(line => line.RecipeId).OnDelete(DeleteBehavior.Cascade);
             recipe.HasMany(r => r.Steps).WithOne().HasForeignKey(step => step.RecipeId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ShareLink>(link =>
+        {
+            link.Property(l => l.Code).HasMaxLength(ShareLink.CodeLength).IsFixedLength();
+            link.HasIndex(l => l.Code).IsUnique();
+            // The unique index gives a recipe one link at most.
+            link.HasIndex(l => l.RecipeId).IsUnique();
+            link.HasOne(l => l.Recipe).WithMany().HasForeignKey(l => l.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            link.HasOne<User>().WithMany().HasForeignKey(l => l.CreatedById).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<RecipeIngredient>(line =>

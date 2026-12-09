@@ -33,6 +33,9 @@ public static class LandingPageExtensions
             return next(context);
         });
 
+    /// <summary>The same rule for the request's <c>Accept-Language</c>: the landing page and the shared recipe page use it.</summary>
+    public static bool PrefersDutch(HttpRequest request) => PrefersDutch(request.GetTypedHeaders().AcceptLanguage);
+
     /// <summary>
     /// Returns true when Dutch has a higher quality than English, or the same quality and comes
     /// first. Regions count as their language (<c>nl-BE</c> is Dutch); a quality of 0 means "not

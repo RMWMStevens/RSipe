@@ -1,0 +1,113 @@
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using RSipe.App.Sharing;
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+/// <summary>
+/// The shared page's look and words. Its stylesheet repeats the app's palette values, so the contrast
+/// that <see cref="ThemeTests"/> calculates for the app holds on the shared page. Its words are the
+/// app's words where the app has them, in both languages.
+/// </summary>
+public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<AppFactory>
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task LightPalette_RepeatsTheAppsLightValues()
+    {
+        var share = Variables(await GetAsync("/css/share.css"), ShareLight());
+        var app = Variables(await GetAsync("/app/css/app.css"), AppLight());
+
+        Assert.NotEmpty(share);
+        Assert.All(share, pair => Assert.Equal(app[pair.Key], pair.Value));
+    }
+
+    [Fact]
+    public async Task DarkPalette_RepeatsTheAppsDarkValues()
+    {
+        var share = Variables(await GetAsync("/css/share.css"), ShareDark());
+        var app = Variables(await GetAsync("/app/css/app.css"), AppDark());
+
+        Assert.NotEmpty(share);
+        Assert.All(share, pair => Assert.Equal(app[pair.Key], pair.Value));
+    }
+
+    [Fact]
+    public async Task Stylesheet_SetsTheSameVariablesInBothPalettes()
+    {
+        var css = await GetAsync("/css/share.css");
+
+        Assert.Equal(
+            Variables(css, ShareLight()).Keys.Order(StringComparer.Ordinal),
+            Variables(css, ShareDark()).Keys.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Words_HaveTheSameKeysInBothLanguages()
+    {
+        Assert.Equal(
+            SharePageText.EnglishWords.Keys.Order(StringComparer.Ordinal),
+            SharePageText.DutchWords.Keys.Order(StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Strings.resx", false)]
+    [InlineData("Strings.nl.resx", true)]
+    public void Words_AreTheAppsWords_WhereTheAppHasThem(string file, bool dutch)
+    {
+        var app = XDocument.Load(Path.Combine(RepositoryRoot(), "src", "RSipe.Client", "Resources", file)).Root!.Elements("data")
+            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
+        var words = dutch ? SharePageText.DutchWords : SharePageText.EnglishWords;
+
+        var differing = words.Where(word => app.TryGetValue(word.Key, out var text) && text != word.Value)
+            .Select(word => $"{word.Key}: page \"{word.Value}\", app \"{app[word.Key]}\"")
+            .ToList();
+
+        Assert.True(differing.Count == 0, string.Join(Environment.NewLine, differing));
+        // The page-only keys are the ones the app lacks, and they all start with "Share".
+        Assert.All(words.Keys.Where(key => !app.ContainsKey(key)), key => Assert.StartsWith("Share", key, StringComparison.Ordinal));
+    }
+
+    private async Task<string> GetAsync(string path) =>
+        await factory.CreateClient().GetStringAsync(new Uri(path, UriKind.Relative), Token);
+
+    private static Dictionary<string, string> Variables(string css, Regex blockPattern)
+    {
+        var block = blockPattern.Match(Comment().Replace(css, ""));
+        Assert.True(block.Success, "The stylesheet has no such palette block");
+        return Variable().Matches(block.Groups["body"].Value)
+            .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value.Trim());
+    }
+
+    private static string RepositoryRoot()
+    {
+        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+        {
+            if (File.Exists(Path.Combine(folder.FullName, "RSipe.slnx")))
+                return folder.FullName;
+        }
+
+        throw new InvalidOperationException($"No RSipe.slnx found above {AppContext.BaseDirectory}.");
+    }
+
+    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
+    private static partial Regex Comment();
+
+    [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
+    private static partial Regex Variable();
+
+    // share.css: the light palette is the first :root block; the dark one sits in the media query.
+    [GeneratedRegex(@"(?m)^:root\s*\{(?<body>[^}]*)\}")]
+    private static partial Regex ShareLight();
+
+    [GeneratedRegex(@"prefers-color-scheme: dark\)\s*\{\s*:root\s*\{(?<body>[^}]*)\}")]
+    private static partial Regex ShareDark();
+
+    [GeneratedRegex(@"(?m)^:root\s*\{(?<body>[^}]*)\}")]
+    private static partial Regex AppDark();
+
+    [GeneratedRegex(@"(?m)^:root\[data-theme=""light""\]\s*\{(?<body>[^}]*)\}")]
+    private static partial Regex AppLight();
+}

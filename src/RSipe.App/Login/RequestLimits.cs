@@ -44,6 +44,24 @@ public sealed class RequestLimits(TimeProvider clock)
         }
     }
 
+    /// <summary>
+    /// Returns <see langword="null"/> when <paramref name="key"/> has fewer than <paramref name="limit"/>
+    /// calls in the last <paramref name="window"/>, else how long until the next call is allowed.
+    /// Counts nothing.
+    /// </summary>
+    public TimeSpan? WaitFor(string key, int limit, TimeSpan window)
+    {
+        var now = clock.GetUtcNow();
+        lock (_lock)
+        {
+            if (!_calls.TryGetValue(key, out var calls))
+                return null;
+
+            var inWindow = calls.Count(call => call > now - window);
+            return inWindow >= limit ? calls.First(call => call > now - window) + window - now : null;
+        }
+    }
+
     // Every limit here has a window of an hour, so a key with no call in the last window is idle.
     private void Prune(DateTimeOffset now, TimeSpan window)
     {
