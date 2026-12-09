@@ -63,7 +63,7 @@
 
     <div class="filter-actions">
         <button type="button" class="button button-primary button-wide" @onclick="OnShow">@ShowText</button>
-        <button type="button" class="button button-outline button-wide" @onclick="ClearAllAsync">@Text["ClearAll"]</button>
+        <button type="button" class="button button-outline button-wide" @onclick="OnClearAll">@Text["ClearAll"]</button>
     </div>
 </section>
 
@@ -160,6 +160,4 @@
         State.ReadyMax = minutes;
         await OnChanged.InvokeAsync();
     }
-
-    private async Task ClearAllAsync() => await OnClearAll.InvokeAsync();
 }

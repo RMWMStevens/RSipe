@@ -201,7 +201,7 @@ The login stays off on rsipe.com until Roel does these, in this order:
 ## Tests
 
 - `SignInTests` (codes, sign-in, limits), `SessionTests` (sessions, deny by default, calls from other sites), `PeopleTests` (invites, leaving, removing), `LoginSwitchTests` (the switch, the start check, the migration against the model), `LoginLogTests` (the log), `LoginPartsTests` (code and token, mail texts, `RequestLimits`, addresses).
-- `AppFactory { LoginEnabled = true }` switches the login on with a test clock (`TestClock`), a fake mail sender that keeps every mail (`FakeMailSender`), and a client address per test client (`TestClientAddress`).
+- Every `AppFactory` keeps a copy of every log line (`LogCapture`). `AppFactory { LoginEnabled = true }` also switches the login on with a test clock (`TestClock`), a fake mail sender that keeps every mail (`FakeMailSender`), and a client address per test client (`TestClientAddress`).
 
 ## Files
 

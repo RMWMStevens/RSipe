@@ -9,8 +9,8 @@ block-beta
     columns 3
     search["Search recipes: Name or ingredient (x clears)"]:2 filters["Filters (3)"]
     chips["(Dinner x) (30 min or less x) (With chicken thigh x) Clear all"]:3
-    status["3 recipes"]:3
-    card1["Kippensoep · Lunch · 30 min · Bas"]:3
+    status["2 recipes"]:3
+    card1["Kippensoep · Dinner · 30 min · Bas"]:3
     card2["Honey soy chicken · Dinner · 30 min · Cleo"]:3
 ```
 
