@@ -1,9 +1,9 @@
 name: CI
 
 # Runs on a push to main and when started by hand, never on a pull request: each run costs Actions
-# minutes on GitHub Free. Before a PR leaves draft, the chat that made it runs the same checks on
-# the PC (CLAUDE.md). A branch that changes deploy/ or .github/ also gets one run by hand, for the
-# checks that need Linux:
+# minutes on GitHub Free. Before a PR leaves draft, the chat that made it runs the checks in
+# docs/features/deployment.md, "Checks before a merge". Some of them need one run on the branch,
+# started by hand:
 #
 #   gh workflow run ci.yml --ref <branch>
 #
