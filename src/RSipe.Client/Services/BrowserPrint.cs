@@ -12,9 +12,6 @@ namespace RSipe.Client.Services;
 /// </remarks>
 internal static partial class BrowserPrint
 {
-    /// <summary>The tab's title when no recipe is open.</summary>
-    public const string AppTitle = "RSipe";
-
     /// <summary>
     /// Opens the print dialog. Returns <see langword="false"/> when the browser is an iPhone or iPad
     /// Home Screen app that ignores printing (iOS 27), so the page can say so; otherwise <see langword="true"/>.
@@ -22,7 +19,10 @@ internal static partial class BrowserPrint
     [JSImport("globalThis.rsipe.print.start")]
     public static partial Task<bool> StartAsync();
 
-    /// <summary>Sets the tab's title, which "Save as PDF" suggests as the file name.</summary>
+    /// <summary>
+    /// Sets the tab's title, which "Save as PDF" suggests as the file name. <see langword="null"/> puts the
+    /// title of index.html back.
+    /// </summary>
     [JSImport("globalThis.rsipe.print.setTitle")]
-    public static partial void SetTitle(string title);
+    public static partial void SetTitle(string? title);
 }

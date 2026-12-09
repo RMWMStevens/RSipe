@@ -46,7 +46,7 @@ test('the title is set from the recipe name', () => {
     app.page.rsipe.print.setTitle('Chicken satay');
     assert.equal(app.page.document.title, 'Chicken satay');
 
-    app.page.rsipe.print.setTitle('RSipe');
+    app.page.rsipe.print.setTitle(null);
     assert.equal(app.page.document.title, 'RSipe');
 });
 

@@ -10,7 +10,7 @@
         var step = Steps[index];
         var number = Start + index;
         <li class="step-card" id="step-@number">
-            @if (index == 0 && PrintHeading is not null)
+            @if (index == 0)
             {
                 <span class="print-only print-heading print-title">@PrintHeading</span>
             }
@@ -49,6 +49,6 @@
     /// Firefox ignores "keep a heading with the next line" in print, so the heading sits inside the first
     /// step's item, which never breaks (css/print.css).
     /// </summary>
-    [Parameter]
-    public string? PrintHeading { get; set; }
+    [Parameter, EditorRequired]
+    public string PrintHeading { get; set; } = "";
 }

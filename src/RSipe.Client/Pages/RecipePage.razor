@@ -1,9 +1,9 @@
 @page "/recipes/{Id:int}"
+@implements IDisposable
 @inject RecipeApi Recipes
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject NavigationManager Navigation
-@implements IDisposable
 @inject IStringLocalizer<Strings> Text
 
 <div class="page-top no-print">
@@ -187,7 +187,7 @@ else
     public void Dispose()
     {
         _disposed = true;
-        BrowserPrint.SetTitle(BrowserPrint.AppTitle);
+        BrowserPrint.SetTitle(null);
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen
@@ -241,7 +241,7 @@ else
 
         _outcome = result.Outcome;
         _recipe = result.Value;
-        BrowserPrint.SetTitle(_recipe?.Name ?? BrowserPrint.AppTitle);
+        BrowserPrint.SetTitle(_recipe?.Name);
         // The stepper starts at the recipe's own yield each time the page opens.
         _servings = _recipe?.YieldAmount ?? 1;
         _scrollToStep = StepIdInAddress();

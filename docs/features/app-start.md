@@ -76,7 +76,7 @@ sequenceDiagram
     User->>Page: Open the installed app
     Page->>SW: GET /app/ (navigation)
     SW-->>Page: index.html from the cache
-    Page->>SW: GET css/app.css and js/app.js, from the head
+    Page->>SW: GET css/app.css and js/app.js, from the head (css/print.css is linked too, for print only, so it does not hold up the paint)
     SW-->>Page: Files from the cache
     Page->>JS: Run app.js
     JS->>JS: Set html lang and the theme, listen for errors, register the service worker

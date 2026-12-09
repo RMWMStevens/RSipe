@@ -78,7 +78,7 @@ sequenceDiagram
 
 - **iPhone and iPad:** since iOS 27, `window.print()` does nothing in a Home Screen app and fires no `beforeprint` (WebKit bug 327504). Only when `navigator.standalone === true`, which only an iOS or iPadOS Home Screen app has, a tap that brings no `beforeprint` within 1 second shows "Printing doesn't work in the iPhone and iPad app yet. Open rsipe.com in Safari to print this recipe." It shows nothing when print starts and never in another browser or app, so it stops by itself once Apple fixes it. Print works from Safari. Server-side PDF is a later step.
 - **Android:** a tap opens Android's print dialog, also in the installed app. "Save as PDF" is one of its destinations.
-- **The title:** `BrowserPrint.SetTitle` sets `document.title` after `LoadAsync`, and `RecipePage.Dispose` puts "RSipe" back.
+- **The title:** `BrowserPrint.SetTitle` sets `document.title` after `LoadAsync`, and `RecipePage.Dispose` puts the title of `index.html` ("RSipe") back, with `SetTitle(null)`.
 
 ## Checks
 

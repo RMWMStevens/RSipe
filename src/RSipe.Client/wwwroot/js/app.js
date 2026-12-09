@@ -10,6 +10,8 @@
     let updateRequested = false;
     // How long a print has to show a beforeprint event, in an iPhone or iPad Home Screen app.
     const printNoticeDelayMs = 1000;
+    // The title of index.html: its <title> comes before this script.
+    const appTitle = document.title;
 
     // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
     // Same rule as the landing page on / (PrefersDutch in LandingPageExtensions.cs): the first language
@@ -230,9 +232,10 @@
 
         // For the recipe page (Services/BrowserPrint.cs). docs/features/printing.md.
         print: {
-            // The tab's title, which "Save as PDF" in the print dialog takes as the file's name.
+            // The tab's title, which "Save as PDF" in the print dialog takes as the file's name. No title
+            // (null) puts back the one index.html had when this script ran.
             setTitle(title) {
-                document.title = title;
+                document.title = title || appTitle;
             },
             // Opens the print dialog. Resolves to false when it is sure that no print started: in an
             // iPhone or iPad Home Screen app (the only place with navigator.standalone), iOS 27 ignores
