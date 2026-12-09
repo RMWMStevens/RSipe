@@ -10,7 +10,7 @@
            aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Id)-options"
            aria-activedescendant="@(Open ? $"{Id}-option-{_active}" : null)"
            maxlength="@RecipeRules.IngredientNameMax" placeholder="@Text["AddIngredient"]"
-           value="@_query" @oninput="OnQuery" @onkeydown="OnKey" @ref="_input" />
+           value="@_query" @oninput="OnQuery" @onkeydown="OnKey" @onfocusout="Close" @ref="_input" />
     @if (Open)
     {
         <ul id="@(Id)-options" class="options" role="listbox" aria-label="@Label">
@@ -18,7 +18,7 @@
             {
                 var number = index;
                 <li id="@(Id)-option-@number" role="option" aria-selected="@(number == _active ? "true" : "false")"
-                    class="option" @onclick="() => PickAsync(number)">
+                    class="option" @onmousedown:preventDefault @onclick="() => PickAsync(number)">
                     @RecipeText.IngredientName(_options[number], null, Unit.None)
                 </li>
             }
@@ -87,15 +87,9 @@
         await _input.FocusAsync();
     }
 
-    // The page draws the panel again after a change in the other field, so an open list leaves out what was picked there.
-    protected override void OnParametersSet()
-    {
-        if (!_open)
-            return;
-
-        _options = Suggest(_query);
-        _active = Math.Min(_active, Math.Max(_options.Count - 1, 0));
-    }
+    // The list closes when the focus leaves the field, so the two pickers never show a list at once, and a list
+    // never offers what was picked in the other field (a pick there needs the focus there). A press on an option does not move the focus (see `@onmousedown:preventDefault`), so the pick still lands.
+    private void Close() => _open = false;
 
     private void OnQuery(ChangeEventArgs change)
     {

@@ -397,7 +397,7 @@
     <value>Maximaal {0} ingrediënten.</value>
   </data>
   <data name="FilterListsFailed" xml:space="preserve">
-    <value>Een deel van de filteropties kon nu niet worden geladen.</value>
+    <value>Een deel van de filteropties kon nu niet worden geladen. Sluit Filters en open het opnieuw om het nog eens te proberen.</value>
   </data>
   <data name="RemoveFilter" xml:space="preserve">
     <value>Filter verwijderen: {0}</value>
