@@ -1409,7 +1409,7 @@ textarea.input {
     cursor: pointer;
 }
 
-/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. The Filters button, on or open, gets the thicker edge; its count shows it too. */
+/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. The Filters button, on or open, gets the thicker edge; its count shows it too. A picked tab has no check mark: its thicker edge and bold text show it. */
 .chip[aria-pressed="true"],
 .chip[role="tab"][aria-selected="true"],
 .choice-on,

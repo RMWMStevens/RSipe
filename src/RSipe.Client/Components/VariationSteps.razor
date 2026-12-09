@@ -159,7 +159,7 @@
     // A step text as one piece without an amount: StepText draws it with the swapped words marked.
     private static IReadOnlyList<StepPiece> One(string text) => [new StepPiece(text, [])];
 
-    // The name for texts: the variation's own, or "Unnamed variation" while it has none.
+    // The name for texts: the variation's own, or the VariationUnnamed text while it has none.
     private string Label => RecipeText.VariationName(Text, Variation.Name);
 
     // The new step starts with the text as the variation reads it.

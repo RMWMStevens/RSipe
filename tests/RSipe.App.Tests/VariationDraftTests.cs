@@ -130,25 +130,33 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void MoveAddedLines_SectionRenamedOrRemoved_AddedLinesFollow()
+    public void MoveAddedLines_SectionRenamed_AddedLinesFollowAndOthersStay()
     {
-        var added = Line(Tofu, section: "Sauce");
-        var other = Line(Rice, section: "Side");
-        var editor = Editor(Satay(
-            StepLayout.OneList,
-            [new("Cook.", null, false)],
-            new RecipeVariation("Vegan", [new(VariationChangeKind.Add, null, added), new(VariationChangeKind.Add, null, other)], [])));
-        var draft = editor.Draft!;
+        var draft = DraftWithAddedLines();
         var sauce = draft.Variations[0].Changes[0].To!;
         var side = draft.Variations[0].Changes[1].To!;
 
         draft.MoveAddedLines("Sauce", "Dressing");
+
         Assert.Equal("Dressing", sauce.Section);
         Assert.Equal("Side", side.Section);
+    }
 
-        draft.MoveAddedLines("Dressing", null);
+    [Fact]
+    public void MoveAddedLines_SectionRemoved_AddedLinesTakeTheSectionBefore()
+    {
+        var draft = DraftWithAddedLines();
+        var sauce = draft.Variations[0].Changes[0].To!;
+
+        draft.MoveAddedLines("Sauce", null);
+
         Assert.Null(sauce.Section);
     }
+
+    private static RecipeDraft DraftWithAddedLines() => Editor(Satay(
+        StepLayout.OneList,
+        [new("Cook.", null, false)],
+        new RecipeVariation("Vegan", [new(VariationChangeKind.Add, null, Line(Tofu, section: "Sauce")), new(VariationChangeKind.Add, null, Line(Rice, section: "Side"))], []))).Draft!;
 
     [Fact]
     public void VariationsChanging_NamesTheVariationsWithAChangeOfTheLine()
