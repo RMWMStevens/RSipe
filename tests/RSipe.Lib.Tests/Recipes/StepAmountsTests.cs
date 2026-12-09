@@ -134,4 +134,18 @@ public sealed class StepAmountsTests
         Assert.Equal([a, b], amounts[1][0].Lines);
         Assert.Equal("Snijd de ui.", Joined(amounts[1]));
     }
+
+    [Fact]
+    public void Of_ASharedNameAfterOneIngredientWasNamed_ShowsOnlyTheOtherIngredientsAmount()
+    {
+        var other = new IngredientName(9, "ui", null, null, null);
+        var a = Line(OnionName, 1);
+        var b = Line(other, 2);
+
+        var amounts = Of(["Chop the onion.", "Snijd de ui."], a, b);
+
+        Assert.Equal([a], amounts[1][0].Lines);
+        Assert.Equal("Snijd de ui", amounts[2][0].Text);
+        Assert.Equal([b], amounts[2][0].Lines);
+    }
 }

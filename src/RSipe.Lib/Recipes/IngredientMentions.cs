@@ -59,7 +59,7 @@ public sealed class IngredientMentions
 
     /// <summary>
     /// Returns the mentions in <paramref name="text"/>, in the order they stand. A name that two
-    /// ingredients share gives a mention for each, at the same place. No mention overlaps another.
+    /// ingredients share gives a mention for each, at the same place. Apart from those, no two mentions overlap.
     /// </summary>
     public IReadOnlyList<IngredientMention> Find(string text)
     {
