@@ -170,12 +170,12 @@ export function create(env) {
         syncScreenLock();
     }
 
-    // A touch or key press in cooking mode. After the idle time it takes the lock again; with the lock
-    // refused earlier (Safari without a tap, a low battery) it asks again, at a key press, a mouse press
-    // or the end of a touch (pointerup). The pointercancel of a scroll asks too, which Safari may refuse
-    // until the next tap.
-    // A touch's pointerdown is not yet a tap for Safari, so it only moves the idle time on: a request
-    // started there could still be pending at pointerup and make the request inside the tap skip.
+    // A touch or key press in cooking mode. It moves the idle time on. After the idle time it takes the
+    // lock again, and after a refusal (Safari without a tap, a low battery) it asks again.
+    // Every pointerup, pointercancel and key press asks, and a pointerdown asks only for a mouse. A
+    // pointercancel is a scroll, which Safari may refuse until the next tap. A touch's pointerdown is
+    // not yet a tap for Safari: a request started there could still be pending at pointerup and make
+    // the request inside the tap skip.
     function onActivity(event) {
         if (!cookingOpen) {
             return;
