@@ -16,7 +16,7 @@
     <li>
         <button type="button" class="cook-row" @onclick="() => OnGo.InvokeAsync(CookingScreen.Ingredients)">
             <span class="cook-row-text">@Text["IngredientsTitle"]</span>
-            <span class="cook-row-state">@Text["CookingTicked", TickedCount, Recipe.Ingredients.Count]</span>
+            <span class="cook-row-state">@Text["CookingTicked", TickedCount, IngredientCount]</span>
         </button>
     </li>
 </ul>
@@ -59,6 +59,14 @@
     [Parameter]
     public int Current { get; set; }
 
+    /// <summary>The variation the steps belong to: 0 for the original recipe.</summary>
+    [Parameter]
+    public int Variation { get; set; }
+
+    /// <summary>The number of ingredient lines the variation shows.</summary>
+    [Parameter, EditorRequired]
+    public int IngredientCount { get; set; }
+
     [Parameter]
     public int TickedCount { get; set; }
 
@@ -95,5 +103,5 @@
 
     // The step's timer state, or null for a step without a timer.
     private string? RowState(int step, DateTimeOffset now) =>
-        Timers.Find(new TimerKey(Recipe.Id, step)) is { } timer ? RecipeText.TimerRowState(Text, timer, now) : null;
+        Timers.Find(new TimerKey(Recipe.Id, step, Variation)) is { } timer ? RecipeText.TimerRowState(Text, timer, now) : null;
 }

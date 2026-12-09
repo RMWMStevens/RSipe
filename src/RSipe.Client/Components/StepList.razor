@@ -8,7 +8,8 @@
 <ol class="step-list" start="@Start">
     @for (var index = 0; index < Steps.Count; index++)
     {
-        var step = Steps[index];
+        var applied = Steps[index];
+        var step = applied.Step;
         var number = Start + index;
         <li class="step-card" id="step-@number">
             @if (index == 0)
@@ -17,12 +18,12 @@
             }
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
-                <StepText Pieces="Amounts[number]" RecipeYield="RecipeYield" Servings="Servings" />
+                <StepText Pieces="Amounts[number]" Swaps="applied.Swaps" RecipeYield="RecipeYield" Servings="Servings" />
                 @if (step.DurationMinutes is { } minutes)
                 {
                     @if (minutes >= 1)
                     {
-                        @(" ")<StepTimerControl RecipeId="RecipeId" RecipeName="@RecipeName" Step="number" Minutes="minutes" />
+                        @(" ")<StepTimerControl RecipeId="RecipeId" RecipeName="@RecipeName" Variation="Variation" Step="number" Minutes="minutes" />
                     }
                     @(" ")<span class="note step-duration @(minutes >= 1 ? "print-only" : null)">· @RecipeText.Minutes(Text, minutes)</span>
                 }
@@ -33,7 +34,7 @@
 
 @code {
     [Parameter, EditorRequired]
-    public IReadOnlyList<RecipeStep> Steps { get; set; } = default!;
+    public IReadOnlyList<AppliedStep> Steps { get; set; } = default!;
 
     [Parameter]
     public int Start { get; set; } = 1;
@@ -56,8 +57,13 @@
     [Parameter, EditorRequired]
     public int RecipeId { get; set; }
 
+    /// <summary>The name a timer of these steps shows: the recipe's, with the variation's after it.</summary>
     [Parameter, EditorRequired]
     public string RecipeName { get; set; } = "";
+
+    /// <summary>The variation the steps belong to: 0 for the original recipe.</summary>
+    [Parameter]
+    public int Variation { get; set; }
 
     /// <summary>
     /// The heading of this list ("Prep", "Cook" or "Steps"), which shows on paper only, above the first step.

@@ -55,6 +55,10 @@ else
         {
             <p class="recipe-description">@recipe.Description</p>
         }
+        @if (_applied?.VariationName is { } variationName)
+        {
+            <p class="print-only print-variation">@Text["VariationPrint", variationName]</p>
+        }
     </div>
 
     @* The tiles and the servings line sit in one row on paper (css/print.css). *@
@@ -90,6 +94,8 @@ else
         </p>
     </div>
 
+    <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" />
+
     @if (recipe.Steps.Count > 0)
     {
         <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
@@ -117,7 +123,7 @@ else
             </p>
         }
 
-        @{ var groups = IngredientGroup.Of(recipe.Ingredients); }
+        @{ var groups = IngredientGroup.Of(_applied!.PlainLines); }
         @foreach (var group in groups)
         {
             @if (group.Section is not null)
@@ -143,15 +149,17 @@ else
                             }
                         }
                         <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                        <LineMark Line="_applied.Lines[group.Start + index]" />
                     </li>
                 }
             </ul>
         }
     </section>
 
-    @if (recipe.Steps.Count > 0)
+    @if (_steps is { Count: > 0 } ordered)
     {
         var amounts = _amounts!;
+        var timerName = TimerName;
         <section class="recipe-section print-steps" aria-label="@Text["StepsTitle"]">
             @if (scaled)
             {
@@ -171,24 +179,23 @@ else
             @if (recipe.StepLayout == StepLayout.PrepFirst)
             {
                 // One source for the numbering, shared with cooking mode: the timers' keys use it.
-                var ordered = CookingSteps.Of(recipe.StepLayout, recipe.Steps);
-                var prep = ordered.Steps.Take(ordered.PrepCount).ToArray();
-                var cook = ordered.Steps.Skip(ordered.PrepCount).ToArray();
+                var prep = ordered.Applied.Take(ordered.PrepCount).ToArray();
+                var cook = ordered.Applied.Skip(ordered.PrepCount).ToArray();
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["Prep"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" PrintHeading="@Text["Prep"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["Cook"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" PrintHeading="@Text["Cook"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="recipe.Steps" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["StepsTitle"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                <StepList Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" PrintHeading="@Text["StepsTitle"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
             }
         </section>
     }
@@ -196,7 +203,11 @@ else
 
 @code {
     private RecipeDetails? _recipe;
+    private AppliedRecipe? _applied;
+    private CookingSteps? _steps;
     private StepAmounts? _amounts;
+    private int _variation;
+    private int? _appliedFor;
     private ApiOutcome? _outcome;
     private int _servings;
     private string? _servingsShown;
@@ -207,6 +218,13 @@ else
 
     [Parameter]
     public int Id { get; set; }
+
+    /// <summary>The variation the address names (<c>?variation=2</c>); none, or a number no variation has, is the original.</summary>
+    [SupplyParameterFromQuery(Name = "variation")]
+    public int? VariationNumber { get; set; }
+
+    // A timer's name: the recipe's, and the variation's after it, so the timers bar tells them apart.
+    private string TimerName => _applied?.VariationName is { } name ? $"{_recipe!.Name} ({name})" : _recipe!.Name;
 
     // The tab's title is the recipe's name while this page is open, so "Save as PDF" suggests it as the file name.
     public void Dispose()
@@ -234,7 +252,35 @@ else
             _printFailed = false;
             await LoadAsync();
         }
+        else if (_recipe is not null && _appliedFor != VariationNumber)
+        {
+            // The same recipe at another variation, for example after a tap on the timers bar.
+            ApplyVariation();
+            _scrollToStep = StepIdInAddress();
+        }
     }
+
+    // The recipe as the address's variation reads it: its lines, its steps in the numbered order, and the amounts in them.
+    private void ApplyVariation()
+    {
+        _appliedFor = VariationNumber;
+        if (_recipe is not { } recipe)
+        {
+            _applied = null;
+            _steps = null;
+            _amounts = null;
+            return;
+        }
+
+        _variation = VariationNumber is { } number && number >= 1 && number <= recipe.Variations.Count ? number : RecipeVariations.Original;
+        _applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
+        _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
+        // Matched once per pick: a change of servings only scales the amounts again.
+        _amounts = StepAmounts.Of([.. _steps.Steps.Select(step => step.Text)], _applied.PlainLines);
+    }
+
+    private void PickVariation(int number) =>
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("variation", number == RecipeVariations.Original ? (int?)null : number), new NavigationOptions { ReplaceHistoryEntry = true });
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -267,10 +313,7 @@ else
 
         _outcome = result.Outcome;
         _recipe = result.Value;
-        // Matched once per load: a change of servings only scales the amounts again.
-        _amounts = _recipe is { } loaded
-            ? StepAmounts.Of([.. CookingSteps.Of(loaded.StepLayout, loaded.Steps).Steps.Select(step => step.Text)], loaded.Ingredients)
-            : null;
+        ApplyVariation();
         BrowserPrint.SetTitle(_recipe?.Name);
         // The stepper starts at the recipe's own yield each time the page opens.
         _servings = _recipe?.YieldAmount ?? 1;
@@ -288,10 +331,10 @@ else
     private async Task StartCookingAsync()
     {
         var recipe = _recipe!;
-        Cooking.Begin(recipe.Id, recipe.Version, _servings);
+        Cooking.Begin(recipe.Id, recipe.Version, _servings, _variation);
         var screen = Timers.CookingOpenAsync(true);
         // A new history entry on top of this page: the phone's Back button and Close both come back here.
-        Navigation.NavigateTo($"recipes/{recipe.Id}/cook", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
+        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{(_variation == RecipeVariations.Original ? "" : $"?variation={_variation}")}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
         await screen;
     }
 

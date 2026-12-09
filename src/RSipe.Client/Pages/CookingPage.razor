@@ -41,7 +41,10 @@ else
             <button type="button" class="round-button" aria-label="@Text["CookingClose"]" @onclick="Close">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
-            <span class="cook-recipe">@recipe.Name</span>
+            <span class="cook-recipe">@recipe.Name@if (_applied?.VariationName is { } variationName)
+            {
+                <span class="cook-variation"> · @variationName</span>
+            }</span>
             @if (_screen.Kind != CookingScreenKind.Overview)
             {
                 <button type="button" class="button button-outline" @onclick="() => Go(CookingScreen.Overview(step))">@Text["CookingAllSteps"]</button>
@@ -52,7 +55,7 @@ else
         {
             case CookingScreenKind.Ingredients:
                 <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
-                <CookingIngredients Recipe="recipe" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
+                <CookingIngredients Recipe="recipe" Lines="_applied!.Lines" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
                 <div class="cook-nav">
                     <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
                         <span class="cook-dir">@Text["Next"]</span>
@@ -70,11 +73,11 @@ else
                     }
                     @Text["CookingStepOf", step, steps.Count]
                 </h1>
-                <p class="cook-step-text"><StepText Pieces="_amounts![step]" RecipeYield="recipe.YieldAmount" Servings="_servings" /></p>
+                <p class="cook-step-text"><StepText Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" RecipeYield="recipe.YieldAmount" Servings="_servings" /></p>
                 @if (steps[step].DurationMinutes is >= 1 and var minutes)
                 {
                     <div class="cook-timer">
-                        <StepTimerControl RecipeId="recipe.Id" RecipeName="@recipe.Name" Step="step" Minutes="minutes" />
+                        <StepTimerControl RecipeId="recipe.Id" RecipeName="@TimerName" Variation="_variation" Step="step" Minutes="minutes" />
                     </div>
                 }
                 else if (steps[step].DurationMinutes is { } none)
@@ -95,7 +98,7 @@ else
 
             default:
                 <h1 tabindex="-1" @ref="_heading">@Text["CookingAllSteps"]</h1>
-                <CookingOverview Recipe="recipe" Steps="steps" Current="step" TickedCount="_ticked.Count" OnGo="Go" />
+                <CookingOverview Recipe="recipe" Steps="steps" Current="step" Variation="_variation" IngredientCount="_applied!.Lines.Count" TickedCount="_ticked.Count" OnGo="Go" />
                 <div class="cook-nav">
                     <button type="button" class="button button-primary" @onclick="Finish">@Text["CookingFinish"]</button>
                 </div>
@@ -108,6 +111,9 @@ else
     private RecipeDetails? _recipe;
     private CookingSteps? _steps;
     private StepAmounts? _amounts;
+    private AppliedRecipe? _applied;
+    private int _variation;
+    private int? _loadedFor;
     private ApiOutcome? _outcome;
     private int _servings;
     private CookingScreen _screen;
@@ -121,6 +127,16 @@ else
 
     [Parameter]
     public int Id { get; set; }
+
+    /// <summary>The variation the address names (<c>?variation=2</c>); none, or a number no variation has, is the original.</summary>
+    [SupplyParameterFromQuery(Name = "variation")]
+    public int? VariationNumber { get; set; }
+
+    // A timer's name: the recipe's, and the variation's after it, so the timers bar tells them apart.
+    private string TimerName => _applied?.VariationName is { } name ? $"{_recipe!.Name} ({name})" : _recipe!.Name;
+
+    // "?variation=2" for the address of this recipe at the picked variation; empty for the original.
+    private string VariationQuery => _variation == RecipeVariations.Original ? "" : $"?variation={_variation}";
 
     protected override void OnInitialized() => Cooking.StepRequested += OnStepRequested;
 
@@ -136,11 +152,12 @@ else
     // the first load is still running or failed.
     protected override async Task OnParametersSetAsync()
     {
-        if (_loadedId != 0 && _loadedId != Id)
+        if (_loadedId != 0 && (_loadedId != Id || _loadedFor != VariationNumber))
         {
             _recipe = null;
             _steps = null;
             _amounts = null;
+            _applied = null;
             await LoadAsync();
         }
     }
@@ -168,10 +185,12 @@ else
     {
         _outcome = null;
         var id = Id;
+        var variationNumber = VariationNumber;
         _loadedId = id;
+        _loadedFor = variationNumber;
         var result = await Recipes.GetAsync(id);
-        // The page closed, or another recipe was asked for while this one loaded: that one wins.
-        if (_disposed || id != Id)
+        // The page closed, or another recipe or variation was asked for while this one loaded: that one wins.
+        if (_disposed || id != Id || variationNumber != VariationNumber)
             return;
 
         _outcome = result.Outcome;
@@ -188,22 +207,32 @@ else
             return;
         }
 
-        var steps = CookingSteps.Of(recipe.StepLayout, recipe.Steps);
-        var place = Cooking.Find(recipe.Id, recipe.Version);
+        var variation = variationNumber is { } number && number >= 1 && number <= recipe.Variations.Count ? number : RecipeVariations.Original;
+        var applied = RecipeVariations.Apply(recipe, variation, RecipeText.Language);
+        var steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
+        if (steps.Count == 0)
+        {
+            Close();
+            return;
+        }
+
+        var place = Cooking.Find(recipe.Id, recipe.Version, variation);
         _servings = place?.Servings ?? recipe.YieldAmount;
         _screen = place?.Screen.Valid(steps.Count) ?? CookingScreen.Ingredients;
         _ticked.Clear();
         foreach (var position in place?.Ticked ?? [])
         {
-            if (position < recipe.Ingredients.Count)
+            if (position < applied.Lines.Count)
                 _ticked.Add(position);
         }
 
         _recipe = recipe;
+        _applied = applied;
+        _variation = variation;
         _steps = steps;
         // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
-        _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], recipe.Ingredients);
-        Cooking.Open(recipe.Id);
+        _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], applied.PlainLines);
+        Cooking.Open(recipe.Id, variation);
         SavePlace();
         _focusHeading = true;
         StateHasChanged();
@@ -229,7 +258,7 @@ else
     private void SavePlace()
     {
         if (_recipe is { } recipe)
-            Cooking.Save(recipe.Id, recipe.Version, _servings, _screen, [.. _ticked]);
+            Cooking.Save(recipe.Id, recipe.Version, _servings, _screen, [.. _ticked], _variation);
     }
 
     // The X: keeps the place. After "Start cooking" the recipe page is the entry before this one, so Close is
@@ -245,7 +274,7 @@ else
         if (Navigation.HistoryEntryState == CookingStore.FromRecipePage)
             BrowserHistory.Back();
         else
-            Navigation.NavigateTo($"recipes/{Id}", replace: true);
+            Navigation.NavigateTo($"recipes/{Id}{VariationQuery}", replace: true);
     }
 
     // A swipe: where the finger went from the touch start. Only one finger counts, so a pinch is not a swipe.

@@ -19,7 +19,7 @@
                 var key = timer.Key;
                 <li class="timer-row" @key="key">
                     @* While this recipe's cooking mode is open, the row shows that step's screen there: no navigation, so no history entry. *@
-                    <a class="timer-row-link" href="recipes/@key.RecipeId#step-@key.Step" @onclick="() => ShowStep(key)" @onclick:preventDefault="@(Cooking.OpenRecipeId == key.RecipeId)">@Text["TimerBarRow", timer.RecipeName, key.Step, RecipeText.TimerRowState(Text, timer, now)]</a>
+                    <a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step, RecipeText.TimerRowState(Text, timer, now)]</a>
                     @if (timer.State == TimerState.Done)
                     {
                         <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">@Text["TimerStop"]</button>
@@ -58,9 +58,13 @@
 
     private void ShowStep(TimerKey key)
     {
-        if (Cooking.OpenRecipeId == key.RecipeId)
+        if (Cooking.IsOpen(key.RecipeId, key.Variation))
             Cooking.ShowStep(key.Step);
     }
+
+    // The recipe page at the variation the timer belongs to, at its step.
+    private static string RecipeAddress(TimerKey key) =>
+        $"recipes/{key.RecipeId}{(key.Variation == 0 ? "" : $"?variation={key.Variation}")}#step-{key.Step}";
 
     // A row's tap depends on which recipe's cooking mode is open.
     private void OnCookingChanged() => _ = InvokeAsync(StateHasChanged);

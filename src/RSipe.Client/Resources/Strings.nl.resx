@@ -1023,4 +1023,154 @@
   <data name="PrintServesScaled" xml:space="preserve">
     <value>Voor {0}, omgerekend van {1}</value>
   </data>
+  <data name="Original" xml:space="preserve">
+    <value>Origineel</value>
+  </data>
+  <data name="Variation" xml:space="preserve">
+    <value>Variant</value>
+  </data>
+  <data name="VariationsTitle" xml:space="preserve">
+    <value>Varianten</value>
+  </data>
+  <data name="VariationsHelp" xml:space="preserve">
+    <value>Een variant past een paar ingrediënten en stappen van het recept aan, zoals een vegetarische versie. De stappen van een variant staan op de volgende pagina.</value>
+  </data>
+  <data name="VariationUnnamed" xml:space="preserve">
+    <value>Variant zonder naam</value>
+  </data>
+  <data name="VariationName" xml:space="preserve">
+    <value>Naam van de variant</value>
+  </data>
+  <data name="VariationNameExample" xml:space="preserve">
+    <value>Bijvoorbeeld Vegetarisch</value>
+  </data>
+  <data name="VariationReplaceMark" xml:space="preserve">
+    <value>Vervang</value>
+  </data>
+  <data name="VariationLeaveOutMark" xml:space="preserve">
+    <value>Weglaten</value>
+  </data>
+  <data name="VariationAddMark" xml:space="preserve">
+    <value>Toevoegen</value>
+  </data>
+  <data name="VariationAddedMark" xml:space="preserve">
+    <value>toegevoegd</value>
+  </data>
+  <data name="VariationInsteadOf" xml:space="preserve">
+    <value>in plaats van {0}</value>
+  </data>
+  <data name="VariationRemoveChange" xml:space="preserve">
+    <value>Verwijder de wijziging voor {0}</value>
+  </data>
+  <data name="VariationReplaceAction" xml:space="preserve">
+    <value>Ingrediënt vervangen</value>
+  </data>
+  <data name="VariationLeaveOutAction" xml:space="preserve">
+    <value>Ingrediënt weglaten</value>
+  </data>
+  <data name="VariationLeaveOutConfirm" xml:space="preserve">
+    <value>Laat het weg</value>
+  </data>
+  <data name="VariationAddAction" xml:space="preserve">
+    <value>Ingrediënt toevoegen</value>
+  </data>
+  <data name="VariationReplaceWhich" xml:space="preserve">
+    <value>Welk ingrediënt vervang je?</value>
+  </data>
+  <data name="VariationLeaveOutWhich" xml:space="preserve">
+    <value>Welk ingrediënt laat je weg?</value>
+  </data>
+  <data name="VariationNoLinesLeft" xml:space="preserve">
+    <value>Elk ingrediënt heeft in deze variant al een wijziging.</value>
+  </data>
+  <data name="VariationReplaceWith" xml:space="preserve">
+    <value>Vervang {0} door</value>
+  </data>
+  <data name="VariationAddTitle" xml:space="preserve">
+    <value>Ingrediënt toevoegen</value>
+  </data>
+  <data name="VariationRemove" xml:space="preserve">
+    <value>Variant verwijderen</value>
+  </data>
+  <data name="VariationRemoveAsk" xml:space="preserve">
+    <value>De variant {0} verwijderen, met de wijzigingen en stappen?</value>
+  </data>
+  <data name="VariationKeep" xml:space="preserve">
+    <value>Bewaren</value>
+  </data>
+  <data name="RemoveLineChanges" xml:space="preserve">
+    <value>Dit ingrediënt wordt aangepast in: {0}. Als je het verwijdert, vervallen die wijzigingen ook.</value>
+  </data>
+  <data name="RuleTooManyVariations" xml:space="preserve">
+    <value>Een recept heeft hooguit {0} varianten.</value>
+  </data>
+  <data name="RuleTooManyChanges" xml:space="preserve">
+    <value>Een variant heeft hooguit {0} wijzigingen.</value>
+  </data>
+  <data name="RuleVariationNameTaken" xml:space="preserve">
+    <value>Een andere variant heeft deze naam.</value>
+  </data>
+  <data name="RuleVariationNeedsChange" xml:space="preserve">
+    <value>Geef de variant een wijziging of een stap.</value>
+  </data>
+  <data name="VariationTabs" xml:space="preserve">
+    <value>Origineel en varianten</value>
+  </data>
+  <data name="VariationTabMissing" xml:space="preserve">
+    <value>Een ingrediënt staat nog niet in een stap</value>
+  </data>
+  <data name="VariationStepsTitle" xml:space="preserve">
+    <value>Stappen van {0}</value>
+  </data>
+  <data name="VariationStepsHelp" xml:space="preserve">
+    <value>Hieronder staan de stappen van het recept. Vervang een stap, of voeg er een toe, voor {0}.</value>
+  </data>
+  <data name="VariationReplaceStep" xml:space="preserve">
+    <value>Vervang stap {0} in deze variant</value>
+  </data>
+  <data name="VariationStepFor" xml:space="preserve">
+    <value>Stap {0} voor {1}</value>
+  </data>
+  <data name="VariationStepFirst" xml:space="preserve">
+    <value>Extra stap voor stap 1</value>
+  </data>
+  <data name="VariationStepAfter" xml:space="preserve">
+    <value>Extra stap na stap {0}</value>
+  </data>
+  <data name="VariationAddStep" xml:space="preserve">
+    <value>Stap voor {0}</value>
+  </data>
+  <data name="VariationUseOriginal" xml:space="preserve">
+    <value>Origineel gebruiken</value>
+  </data>
+  <data name="VariationRemoveStep" xml:space="preserve">
+    <value>Verwijder deze stap</value>
+  </data>
+  <data name="VariationComesAfter" xml:space="preserve">
+    <value>Komt na</value>
+  </data>
+  <data name="VariationBeforeFirst" xml:space="preserve">
+    <value>Voor stap 1</value>
+  </data>
+  <data name="VariationAfterStep" xml:space="preserve">
+    <value>Na stap {0}</value>
+  </data>
+  <data name="VariationPick" xml:space="preserve">
+    <value>Variant</value>
+  </data>
+  <data name="VariationSwapped" xml:space="preserve">
+    <value>{0} in plaats van {1}</value>
+  </data>
+  <data name="VariationWithout" xml:space="preserve">
+    <value>zonder {0}</value>
+  </data>
+  <data name="VariationPlus" xml:space="preserve">
+    <value>plus {0}</value>
+  </data>
+  <data name="VariationStepsOnly" xml:space="preserve">
+    <value>Alleen de stappen verschillen.</value>
+  </data>
+  <data name="VariationPrint" xml:space="preserve">
+    <value>Variant: {0}</value>
+  </data>
 </root>

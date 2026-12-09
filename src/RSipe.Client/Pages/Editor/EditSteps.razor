@@ -21,7 +21,7 @@ else
         <nav class="variation-tabs" aria-label="@Text["VariationTabs"]">
             <ul>
                 <li>
-                    <button type="button" class="variation-tab" aria-pressed="@(_tab == 0 ? "true" : "false")" @onclick="() => _tab = 0">
+                    <button type="button" class="chip" aria-pressed="@(_tab == 0 ? "true" : "false")" @onclick="() => _tab = 0">
                         @Text["Original"]@Missing(Draft.CoverageChips(RecipeText.Language))
                     </button>
                 </li>
@@ -30,7 +30,7 @@ else
                     var tab = position + 1;
                     var variation = Draft.Variations[position];
                     <li @key="variation">
-                        <button type="button" class="variation-tab" aria-pressed="@(_tab == tab ? "true" : "false")" @onclick="() => _tab = tab">
+                        <button type="button" class="chip" aria-pressed="@(_tab == tab ? "true" : "false")" @onclick="() => _tab = tab">
                             @(variation.Name.Trim().Length > 0 ? variation.Name : Text["VariationUnnamed"])@Missing(Draft.CoverageChips(variation, RecipeText.Language))
                         </button>
                     </li>

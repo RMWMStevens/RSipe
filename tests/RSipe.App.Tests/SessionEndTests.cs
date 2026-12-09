@@ -63,12 +63,12 @@ public sealed class SessionEndTests
     public async Task SignedOutAsync_ForgetsTheKeptCookingPlaces()
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
-        _cooking.Begin(3, 1, 4);
-        Assert.NotNull(_cooking.Find(3, 1));
+        _cooking.Begin(3, 1, 4, 0);
+        Assert.NotNull(_cooking.Find(3, 1, 0));
 
         await _account.SignedOutAsync();
 
-        Assert.Null(_cooking.Find(3, 1));
+        Assert.Null(_cooking.Find(3, 1, 0));
         Assert.Empty(CookingText.Decode(_storage.Get("rsipe.cooking"), DateTimeOffset.UtcNow));
     }
 
