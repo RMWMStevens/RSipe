@@ -188,7 +188,7 @@ public sealed class VariationApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Save_BodyOfAnOlderClient_HasNoVariationsPropertyAtAll()
+    public async Task Save_BodyWithoutTheVariationsProperty_RefusesItAsRequired()
     {
         var cook = _factory.CreateClientFor(Cook);
         var recipe = await CreateAsync(cook, Satay(0, Vegan()));
@@ -202,7 +202,7 @@ public sealed class VariationApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task OtherMember_CantSaveTheVariationsOfAPublishedRecipe()
+    public async Task Save_OtherMemberOnAPublishedRecipe_LeavesTheVariationsAlone()
     {
         var cook = _factory.CreateClientFor(Cook);
         var recipe = await CreateAsync(cook, Satay(0, Vegan()));

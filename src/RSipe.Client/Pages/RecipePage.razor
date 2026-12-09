@@ -96,7 +96,7 @@ else
 
     <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" />
 
-    @if (recipe.Steps.Count > 0)
+    @if (_steps is { Count: > 0 })
     {
         <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
@@ -184,18 +184,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" PrintHeading="@Text["Prep"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" PrintHeading="@Text["Cook"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" PrintHeading="@Text["StepsTitle"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                <StepList Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
             }
         </section>
     }

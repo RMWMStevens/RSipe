@@ -30,7 +30,7 @@ public sealed record AppliedStep(RecipeStep Step, bool OwnStep, IReadOnlyList<St
 
 /// <summary>
 /// A recipe as a reader of one variation sees it: the ingredient lines and the steps, in order.
-/// <see cref="VariationName"/> is empty for the original.
+/// <see cref="VariationName"/> is <see langword="null"/> for the original.
 /// </summary>
 public sealed record AppliedRecipe(string? VariationName, IReadOnlyList<AppliedLine> Lines, IReadOnlyList<AppliedStep> Steps)
 {

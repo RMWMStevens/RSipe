@@ -61,7 +61,7 @@ else
                                         OnRemove="() => Remove(number)" />
                         @if (_askRemove == line)
                         {
-                            <div class="notice notice-warning" role="alertdialog" aria-labelledby="remove-line-title">
+                            <div class="notice notice-warning" role="alert">
                                 <p id="remove-line-title">@Text["RemoveLineChanges", string.Join(", ", Draft.VariationsChanging(line).Select(name => RecipeText.VariationName(Text, name)))]</p>
                                 <div class="field-row">
                                     <button type="button" class="button button-danger-outline" @onclick="() => Remove(number)">@Text["RemoveLine"]</button>

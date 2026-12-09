@@ -114,7 +114,7 @@
 
             @if (_removing == variation)
             {
-                <div class="notice notice-warning" role="alertdialog" aria-labelledby="variation-remove-title">
+                <div class="notice notice-warning" role="alert">
                     <p id="variation-remove-title">@Text["VariationRemoveAsk", RecipeText.VariationName(Text, variation.Name)]</p>
                     <div class="field-row">
                         <button type="button" class="button button-danger-outline" @onclick="() => RemoveVariation(variation)">@Text["VariationRemove"]</button>

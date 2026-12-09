@@ -73,7 +73,12 @@ else
                     }
                     @Text["CookingStepOf", step, steps.Count]
                 </h1>
-                <p class="cook-step-text"><StepText Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" RecipeYield="recipe.YieldAmount" Servings="_servings" /></p>
+                <p class="cook-step-text"><StepText Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    @if (steps.Applied[step - 1].OwnStep && _applied?.VariationName is { } ownerName)
+                    {
+                        @(" ")<span class="note step-own">@ownerName</span>
+                    }
+                </p>
                 @if (steps[step].DurationMinutes is >= 1 and var minutes)
                 {
                     <div class="cook-timer">

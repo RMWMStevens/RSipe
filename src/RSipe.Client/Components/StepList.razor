@@ -19,6 +19,10 @@
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
                 <StepText Pieces="Amounts[number]" Swaps="applied.Swaps" RecipeYield="RecipeYield" Servings="Servings" />
+                @if (applied.OwnStep && VariationName is { } variationName)
+                {
+                    @(" ")<span class="note step-own">@variationName</span>
+                }
                 @if (step.DurationMinutes is { } minutes)
                 {
                     @if (minutes >= 1)
@@ -64,6 +68,10 @@
     /// <summary>The variation the steps belong to: 0 for the original recipe.</summary>
     [Parameter]
     public int Variation { get; set; }
+
+    /// <summary>The variation's name, shown after a step of the variation itself; <see langword="null"/> for the original.</summary>
+    [Parameter]
+    public string? VariationName { get; set; }
 
     /// <summary>
     /// The heading of this list ("Prep", "Cook" or "Steps"), which shows on paper only, above the first step.

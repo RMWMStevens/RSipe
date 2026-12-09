@@ -671,6 +671,11 @@ a.source-badge:hover {
     color: var(--accent);
 }
 
+/* The variation's name after a step that only the variation has. */
+.step-own {
+    font-weight: 600;
+}
+
 .step-duration {
     white-space: nowrap;
 }
