@@ -48,7 +48,7 @@ public sealed class ShareLogTests
         var visitor = app.NewClient("198.51.100.77");
         var guess = "/r/" + new string('q', 22);
 
-        for (var i = 0; i <= RSipe.App.Sharing.ShareEndpoints.MissesPerHour; i++)
+        for (var i = 0; i <= RSipe.App.Sharing.ShareOrchestrator.MissesPerHour; i++)
             await visitor.GetAsync(guess, Token);
 
         var lines = app.Logs.Lines;

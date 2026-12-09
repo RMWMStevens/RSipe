@@ -24,15 +24,15 @@ public static class SharePageRenderer
 
         Head(html, text, $"{recipe.Name} · RSipe", description, preview: new Preview(recipe.Name, pageUrl, siteUrl));
         html.Append("<body>\n<header class=\"site-header\"><span class=\"brand\">RSipe</span></header>\n<main>\n<article>\n");
-        html.Append("<div class=\"recipe-head\">\n<h1>").Append(E(recipe.Name)).Append("</h1>\n");
+        html.Append("<div class=\"recipe-head\">\n<h1>").Append(Encode(recipe.Name)).Append("</h1>\n");
         Source(html, recipe, text);
         if (!string.IsNullOrEmpty(recipe.Description))
-            html.Append("<p class=\"description\">").Append(E(recipe.Description)).Append("</p>\n");
+            html.Append("<p class=\"description\">").Append(Encode(recipe.Description)).Append("</p>\n");
         html.Append("</div>\n");
         Tiles(html, recipe, text);
         Ingredients(html, recipe, text);
         Steps(html, recipe, text);
-        html.Append("</article>\n</main>\n<footer>").Append(E(text["ShareFooter"])).Append("</footer>\n</body>\n</html>\n");
+        html.Append("</article>\n</main>\n<footer>").Append(Encode(text["ShareFooter"])).Append("</footer>\n</body>\n</html>\n");
         return html.ToString();
     }
 
@@ -54,8 +54,8 @@ public static class SharePageRenderer
             html.Append("<svg width=\"56\" height=\"56\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1M4 4l16 16\"/></svg>\n");
         }
 
-        html.Append("<h1>").Append(E(title)).Append("</h1>\n<p>").Append(E(message)).Append("</p>\n</main>\n<footer>")
-            .Append(E(footer)).Append("</footer>\n</body>\n</html>\n");
+        html.Append("<h1>").Append(Encode(title)).Append("</h1>\n<p>").Append(Encode(message)).Append("</p>\n</main>\n<footer>")
+            .Append(Encode(footer)).Append("</footer>\n</body>\n</html>\n");
         return html.ToString();
     }
 
@@ -65,8 +65,8 @@ public static class SharePageRenderer
     {
         html.Append("<!doctype html>\n<html lang=\"").Append(text.Language).Append("\">\n<head>\n<meta charset=\"utf-8\">\n");
         html.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        html.Append("<title>").Append(E(title)).Append("</title>\n");
-        html.Append("<meta name=\"description\" content=\"").Append(E(description)).Append("\">\n");
+        html.Append("<title>").Append(Encode(title)).Append("</title>\n");
+        html.Append("<meta name=\"description\" content=\"").Append(Encode(description)).Append("\">\n");
         html.Append("<meta name=\"robots\" content=\"noindex\">\n");
         html.Append("<meta name=\"color-scheme\" content=\"light dark\">\n");
         if (preview is not null)
@@ -85,7 +85,7 @@ public static class SharePageRenderer
     }
 
     private static void Meta(StringBuilder html, string property, string content) =>
-        html.Append("<meta property=\"").Append(property).Append("\" content=\"").Append(E(content)).Append("\">\n");
+        html.Append("<meta property=\"").Append(property).Append("\" content=\"").Append(Encode(content)).Append("\">\n");
 
     // The description, else the facts of the recipe, else the line every shared page ends with.
     private static string Description(RecipeDetails recipe, SharePageText text)
@@ -119,31 +119,28 @@ public static class SharePageRenderer
             html.Append("<p class=\"source\">");
             if (label.Length > 0)
             {
-                var link = recipe.SourceLink is { } href && IsWebLink(href) ? href : null;
-                html.Append(link is null ? "<span class=\"source-badge\">" : $"<a class=\"source-badge\" href=\"{E(link)}\" target=\"_blank\" rel=\"noopener noreferrer\">");
-                html.Append(SourceIcon(recipe.SourceKind)).Append(E(label));
+                var link = recipe.SourceLink is { } href && RecipeRules.IsWebLink(href) ? href : null;
+                html.Append(link is null ? "<span class=\"source-badge\">" : $"<a class=\"source-badge\" href=\"{Encode(link)}\" target=\"_blank\" rel=\"noopener noreferrer\">");
+                html.Append(SourceIcon(recipe.SourceKind)).Append(Encode(label));
                 if (link is not null)
-                    html.Append(" <span class=\"visually-hidden\">").Append(E(text["OpensInNewTab"])).Append("</span>");
+                    html.Append(" <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span>");
                 html.Append(link is null ? "</span>" : "</a>");
             }
 
             if (author is not null)
-                html.Append(label.Length > 0 ? " " : "").Append("<span class=\"note\">").Append(E(text["AdaptedBy", author])).Append("</span>");
+                html.Append(label.Length > 0 ? " " : "").Append("<span class=\"note\">").Append(Encode(text["AdaptedBy", author])).Append("</span>");
             html.Append("</p>\n");
             return;
         }
 
         if (author is not null)
-            html.Append("<p class=\"source\"><span class=\"note\">").Append(E(text["By", author])).Append("</span></p>\n");
+            html.Append("<p class=\"source\"><span class=\"note\">").Append(Encode(text["By", author])).Append("</span></p>\n");
     }
 
     // The site's name, or the brand with the product's name when there is one.
     private static string SourceLabel(RecipeDetails recipe) => recipe.SourceKind == SourceKind.Product && !string.IsNullOrEmpty(recipe.SourceName)
         ? $"{recipe.SourceBrand} · {recipe.SourceName}"
         : (recipe.SourceKind == SourceKind.Product ? recipe.SourceBrand : recipe.SourceName) ?? "";
-
-    private static bool IsWebLink(string link) =>
-        link.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || link.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
     // A globe for a website, a box for a product, as the app's source badge draws them.
     private static string SourceIcon(SourceKind kind) => kind == SourceKind.Product
@@ -166,26 +163,26 @@ public static class SharePageRenderer
     }
 
     private static void Tile(StringBuilder html, string label, string value) =>
-        html.Append("<div class=\"tile\"><dt>").Append(E(label)).Append("</dt><dd>").Append(E(value)).Append("</dd></div>\n");
+        html.Append("<div class=\"tile\"><dt>").Append(Encode(label)).Append("</dt><dd>").Append(Encode(value)).Append("</dd></div>\n");
 
     private static void Ingredients(StringBuilder html, RecipeDetails recipe, SharePageText text)
     {
         html.Append("<section aria-labelledby=\"ingredients-title\">\n<h2 id=\"ingredients-title\">")
-            .Append(E(text["IngredientsTitle"])).Append("</h2>\n");
+            .Append(Encode(text["IngredientsTitle"])).Append("</h2>\n");
         foreach (var group in IngredientGroup.Of(recipe.Ingredients))
         {
             if (group.Section is not null)
-                html.Append("<h3>").Append(E(group.Section)).Append("</h3>\n");
+                html.Append("<h3>").Append(Encode(group.Section)).Append("</h3>\n");
 
             html.Append("<ul class=\"ingredient-lines\">\n");
             foreach (var line in group.Lines)
             {
                 html.Append("<li>");
                 if (text.Amount(line.Amount, line.Unit) is { Length: > 0 } amount)
-                    html.Append("<strong class=\"amount\">").Append(E(amount)).Append("</strong> ");
-                html.Append(E(IngredientText.Name(line.Ingredient, line.Amount, line.Unit, text.Language)));
+                    html.Append("<strong class=\"amount\">").Append(Encode(amount)).Append("</strong> ");
+                html.Append(Encode(IngredientText.Name(line.Ingredient, line.Amount, line.Unit, text.Language)));
                 if (!string.IsNullOrEmpty(line.Note))
-                    html.Append(", <span class=\"note\">").Append(E(line.Note)).Append("</span>");
+                    html.Append(", <span class=\"note\">").Append(Encode(line.Note)).Append("</span>");
                 html.Append("</li>\n");
             }
 
@@ -200,7 +197,7 @@ public static class SharePageRenderer
         if (recipe.Steps.Count == 0)
             return;
 
-        html.Append("<section aria-labelledby=\"steps-title\">\n<h2 id=\"steps-title\">").Append(E(text["StepsTitle"])).Append("</h2>\n");
+        html.Append("<section aria-labelledby=\"steps-title\">\n<h2 id=\"steps-title\">").Append(Encode(text["StepsTitle"])).Append("</h2>\n");
         var ordered = CookingSteps.Of(recipe.StepLayout, recipe.Steps);
         if (ordered.Grouped)
         {
@@ -222,14 +219,14 @@ public static class SharePageRenderer
     private static void StepList(StringBuilder html, SharePageText text, string? heading, IReadOnlyList<RecipeStep> steps, int start)
     {
         if (heading is not null)
-            html.Append("<h3>").Append(E(heading)).Append("</h3>\n");
+            html.Append("<h3>").Append(Encode(heading)).Append("</h3>\n");
 
         html.Append("<ol class=\"step-list\" start=\"").Append(start).Append("\">\n");
         foreach (var step in steps)
         {
-            html.Append("<li>").Append(E(step.Text));
+            html.Append("<li>").Append(Encode(step.Text));
             if (step.DurationMinutes is { } minutes)
-                html.Append(" <span class=\"note\">· ").Append(E(text.Minutes(minutes))).Append("</span>");
+                html.Append(" <span class=\"note\">· ").Append(Encode(text.Minutes(minutes))).Append("</span>");
             html.Append("</li>\n");
         }
 
@@ -238,7 +235,7 @@ public static class SharePageRenderer
 
     // Every attribute value here is in double quotes, so these five characters are all that need encoding.
     // Not WebUtility.HtmlEncode: it writes letters such as "ë" and "·" as numbers.
-    private static string E(string text) => text
+    private static string Encode(string text) => text
         .Replace("&", "&amp;", StringComparison.Ordinal)
         .Replace("<", "&lt;", StringComparison.Ordinal)
         .Replace(">", "&gt;", StringComparison.Ordinal)

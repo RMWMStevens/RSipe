@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using RSipe.App.Sharing;
 using RSipe.App.Tests.Support;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
@@ -50,6 +51,28 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
         Assert.Equal(
             SharePageText.EnglishWords.Keys.Order(StringComparer.Ordinal),
             SharePageText.DutchWords.Keys.Order(StringComparer.Ordinal));
+    }
+
+    // A new type, yield unit or unit without a word would make every shared page answer 500.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Words_CoverEveryTypeYieldUnitAndUnit(bool dutch)
+    {
+        var text = dutch ? SharePageText.Dutch : SharePageText.English;
+
+        Assert.NotEmpty(text.Types(RecipeTypeOrder.Defined));
+        foreach (var unit in Enum.GetValues<YieldUnit>())
+        {
+            Assert.NotEmpty(text.Yield(1, unit));
+            Assert.NotEmpty(text.Yield(4, unit));
+        }
+
+        foreach (var unit in Enum.GetValues<Unit>())
+        {
+            Assert.NotNull(text.Amount(1, unit));
+            Assert.NotNull(text.Amount(2.5m, unit));
+        }
     }
 
     [Theory]

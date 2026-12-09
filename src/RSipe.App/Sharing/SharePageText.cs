@@ -23,7 +23,7 @@ public sealed class SharePageText
     /// <summary>"nl" or "en": the language of the page and of <see cref="IngredientText"/>.</summary>
     public string Language { get; }
 
-    public CultureInfo Culture { get; }
+    private CultureInfo Culture { get; }
 
     public static IReadOnlyDictionary<string, string> EnglishWords { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -128,7 +128,7 @@ public sealed class SharePageText
 
     public string this[string key, object argument] => string.Format(Culture, _words[key], argument);
 
-    public string Type(RecipeTypes type) => this[$"Type{type}"];
+    private string Type(RecipeTypes type) => this[$"Type{type}"];
 
     /// <summary>"Dinner, Lunch", most common type first.</summary>
     public string Types(RecipeTypes types) => string.Join(", ", RecipeTypeOrder.Split(types).Select(Type));

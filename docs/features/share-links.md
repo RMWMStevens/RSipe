@@ -40,7 +40,7 @@ A light page of the recipe: the name, the source badge, the description, the typ
 
 ### What a chat app shows
 
-The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the app icon, `/app/icons/rsipe-512.png`), `og:url`, `og:type` and `twitter:card`. The preview shows RSipe's name and icon, with the recipe's name.
+The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the app icon, `/app/icons/rsipe-512.png`), `og:url`, `og:type`, `og:site_name` and `twitter:card`. The preview shows RSipe's name and icon, with the recipe's name.
 
 ```mermaid
 sequenceDiagram
@@ -82,7 +82,7 @@ A `ShareLinks` table (migration `20261209205523_AddShareLinks`, additive): `Id`,
 | `DELETE /api/v1/recipes/{id}/share` | Stops sharing: 204, also when there was no link |
 | `GET` or `HEAD /r/{code}` | The shared page: 200, 404 or 429 |
 
-`RequireMemberFilter` guards the member calls and `JsonOnlyFilter` the body (see [Security headers](security-headers.md#calls-from-other-sites)). `ShareEndpoints` reads the request and turns the outcome of `ShareOrchestrator` into a status code. The URL in an answer is built from the request's host and scheme, so it is `https://rsipe.com/r/{code}` on the server.
+`RequireMemberFilter` guards the member calls and `JsonOnlyFilter` the body (see [Security headers](security-headers.md#calls-from-other-sites)). `ShareEndpoints` reads the request and turns the outcome of `ShareOrchestrator` into a status code. The public page's limits are kept in `ShareOrchestrator` too. The URL in an answer is built from the request's host and scheme, so it is `https://rsipe.com/r/{code}` on the server.
 
 ### Limits
 
@@ -93,7 +93,7 @@ The public page needs no login, so it has limits of its own (`RequestLimits`, th
 
 A client over a limit gets 429 with `Retry-After` and a short page. Every public answer has `Cache-Control: no-store`, so a stopped link is gone from every cache at once, and `X-Robots-Tag: noindex` plus `<meta name="robots" content="noindex">` keep it out of search engines.
 
-⚠️ UNCERTAIN: the client key is the address that Apache forwards. Behind Cloudflare, until Apache sets `RemoteIPHeader CF-Connecting-IP`, everyone shares Cloudflare's addresses, so the limits count them together (requires human review).
+The client key is the address that Apache passes on. Behind Cloudflare that is Cloudflare's address until [go-live step 4](login.md#go-live-steps), so until then everyone behind one Cloudflare server shares the hourly limits.
 
 ### Logs and traces
 
@@ -111,4 +111,4 @@ The app's access log is not in this: Apache's own log holds the path of every re
 - `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `ShareCode`, `SharePageRenderer`, `SharePageText`), `src/RSipe.App/Login/RequestLimits.cs`, `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.Client/Components/ShareDialog.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Services/BrowserShare.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.dialog`, `rsipe.share`), `src/RSipe.Client/wwwroot/css/app.css` (the "share panel" block)
-- `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`
+- `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`, `tests/js/app-share.test.mjs`

@@ -290,14 +290,15 @@ h2 {
     opacity: 0.35;
 }
 
-/* The Print button next to Edit: the accent edge matches Edit's. */
-.print-button {
+/* The Share and Print buttons next to Edit: the accent edge matches Edit's. */
+.print-button,
+.share-button {
     margin-left: auto;
     border: 2px solid var(--accent);
     color: var(--accent);
 }
 
-/* The Share button sits before Print: it takes the free space, and Print follows it. */
+/* Share comes before Print: it takes the free space, and Print follows it. */
 .share-button + .print-button {
     margin-left: 0;
 }

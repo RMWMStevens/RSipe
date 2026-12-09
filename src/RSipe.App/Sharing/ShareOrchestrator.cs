@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Login;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -10,9 +11,18 @@ namespace RSipe.App.Sharing;
 /// The share link actions behind the share panel, and the lookup behind the public page. Any member
 /// who can see a published recipe makes, changes, renews and stops its one link. A recipe the caller
 /// can't see (someone else's draft) counts as not found, as in <see cref="RecipeOrchestrator"/>.
+/// The public page's limits per client are kept here too.
 /// </summary>
-public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider clock)
+public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider clock, RequestLimits limits)
 {
+    /// <summary>The most shared pages one client key gets in an hour.</summary>
+    public const int PagesPerHour = 120;
+
+    /// <summary>The most unknown or stopped codes one client key may try in an hour.</summary>
+    public const int MissesPerHour = 20;
+
+    private static readonly TimeSpan Window = TimeSpan.FromHours(1);
+
     /// <summary>The recipe's link, or not found when the recipe is not visible or has no link.</summary>
     public async Task<ShareResult> GetAsync(int recipeId, int me, CancellationToken cancellationToken)
     {
@@ -107,29 +117,46 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
     }
 
     /// <summary>
-    /// The recipe a code opens, for the public page: nobody is the caller, and the author's name is
-    /// kept only when the link's switch is on and the author has not left. Returns
-    /// <see langword="null"/> for an unknown or stopped code.
+    /// Opens a code for the public page. A client over a limit gets <see cref="ShareOpenOutcome.TooMany"/>
+    /// before any lookup, so a guesser learns nothing more. An unknown or stopped code counts as a miss.
     /// </summary>
-    public async Task<RecipeDetails?> FindSharedAsync(string code, CancellationToken cancellationToken)
+    public async Task<ShareOpenResult> OpenAsync(string code, string clientKey, CancellationToken cancellationToken)
     {
-        var link = await database.ShareLinks.AsNoTracking()
-            .Include(l => l.Recipe).ThenInclude(r => r.Author)
-            .Include(l => l.Recipe).ThenInclude(r => r.Ingredients).ThenInclude(line => line.Ingredient)
-            .Include(l => l.Recipe).ThenInclude(r => r.Steps)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(l => l.Code == code && l.Recipe.PublishedAt != null, cancellationToken);
+        var missKey = $"share-miss:{clientKey}";
+        var wait = limits.TryCount($"share:{clientKey}", PagesPerHour, Window) ?? limits.WaitFor(missKey, MissesPerHour, Window);
+        if (wait is not null)
+            return ShareOpenResult.TooMany(wait.Value);
+
+        var recipe = ShareCode.HasShape(code) ? await FindSharedAsync(code, cancellationToken) : null;
+        if (recipe is not null)
+            return ShareOpenResult.Found(recipe);
+
+        return limits.TryCount(missKey, MissesPerHour, Window) is { } missWait
+            ? ShareOpenResult.TooMany(missWait)
+            : ShareOpenResult.Gone;
+    }
+
+    // The recipe a code opens: nobody is the caller, and the author's name is kept only when the
+    // link's switch is on and the author has not left. Null for an unknown or stopped code.
+    private async Task<RecipeDetails?> FindSharedAsync(string code, CancellationToken cancellationToken)
+    {
+        var link = await database.ShareLinks.AsNoTracking().FirstOrDefaultAsync(l => l.Code == code, cancellationToken);
         if (link is null)
             return null;
 
-        var details = RecipeOrchestrator.ToDetails(link.Recipe, me: 0);
+        var recipe = await RecipeOrchestrator.WithDetails(RecipeOrchestrator.Visible(database.Recipes.AsNoTracking(), me: 0))
+            .FirstOrDefaultAsync(r => r.Id == link.RecipeId, cancellationToken);
+        if (recipe is null)
+            return null;
+
+        var details = RecipeOrchestrator.ToDetails(recipe, me: 0);
         return link.ShowAuthor ? details : details with { AuthorName = null };
     }
 
     // Returns null when the caller can't see the recipe, else whether it is published.
     private async Task<bool?> ReadStateAsync(int recipeId, int me, CancellationToken cancellationToken) =>
-        await database.Recipes.AsNoTracking()
-            .Where(r => r.Id == recipeId && (r.PublishedAt != null || r.AuthorId == me))
+        await RecipeOrchestrator.Visible(database.Recipes.AsNoTracking(), me)
+            .Where(r => r.Id == recipeId)
             .Select(r => (bool?)(r.PublishedAt != null))
             .FirstOrDefaultAsync(cancellationToken);
 }

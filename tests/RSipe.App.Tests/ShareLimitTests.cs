@@ -33,7 +33,7 @@ public sealed class ShareLimitTests : IAsyncLifetime
     public async Task Pages_AboveTheHourlyLimit_Get429WithRetryAfter_ThenWorkAgainAfterAnHour()
     {
         var busy = _app.NewClient(Busy);
-        for (var i = 0; i < ShareEndpoints.PagesPerHour; i++)
+        for (var i = 0; i < ShareOrchestrator.PagesPerHour; i++)
             Assert.Equal(HttpStatusCode.OK, (await GetAsync(busy, _path)).StatusCode);
 
         var refused = await GetAsync(busy, _path);
@@ -57,7 +57,7 @@ public sealed class ShareLimitTests : IAsyncLifetime
     public async Task UnknownCodes_AboveTheHourlyLimit_Get429_AlsoForARightCode()
     {
         var guesser = _app.NewClient(Busy);
-        for (var i = 0; i < ShareEndpoints.MissesPerHour; i++)
+        for (var i = 0; i < ShareOrchestrator.MissesPerHour; i++)
             Assert.Equal(HttpStatusCode.NotFound, (await GetAsync(guesser, Unknown(i))).StatusCode);
 
         var next = await GetAsync(guesser, Unknown(1000));
@@ -76,7 +76,7 @@ public sealed class ShareLimitTests : IAsyncLifetime
     public async Task RightCodes_DoNotCountAsUnknownCodes()
     {
         var reader = _app.NewClient(Busy);
-        for (var i = 0; i < ShareEndpoints.MissesPerHour; i++)
+        for (var i = 0; i < ShareOrchestrator.MissesPerHour; i++)
             Assert.Equal(HttpStatusCode.OK, (await GetAsync(reader, _path)).StatusCode);
 
         Assert.Equal(HttpStatusCode.NotFound, (await GetAsync(reader, Unknown(1))).StatusCode);
@@ -86,7 +86,7 @@ public sealed class ShareLimitTests : IAsyncLifetime
     public async Task OtherLimits_DoNotCountSharePages()
     {
         var reader = _app.NewClient(Busy);
-        for (var i = 0; i < ShareEndpoints.PagesPerHour; i++)
+        for (var i = 0; i < ShareOrchestrator.PagesPerHour; i++)
             await GetAsync(reader, _path);
 
         // The sign-in code request counts by the same client key, in its own limit.

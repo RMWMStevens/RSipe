@@ -1060,7 +1060,7 @@
     <value>Toon de naam van de maker</value>
   </data>
   <data name="ShareAuthorHint" xml:space="preserve">
-    <value>{0} staat op de gedeelde pagina</value>
+    <value>Toont {0} op de gedeelde pagina</value>
   </data>
   <data name="ShareNewLink" xml:space="preserve">
     <value>Nieuwe link</value>

@@ -187,5 +187,5 @@ public static class LoginEndpoints
     }
 
     // Apache keeps the Host and sends X-Forwarded-Proto, so on the server this is https://rsipe.com.
-    private static string SiteUrl(HttpRequest request) => $"{request.Scheme}://{request.Host}";
+    internal static string SiteUrl(HttpRequest request) => $"{request.Scheme}://{request.Host}";
 }

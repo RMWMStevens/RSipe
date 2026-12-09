@@ -199,14 +199,22 @@
             return;
         }
 
+        // The value changes before the call and back after a failure, so the render always has a change
+        // to send and the box on the screen follows what the server holds.
+        _showAuthor = wanted;
         _busy = true;
         _status = null;
         var result = await Recipes.SetShareAuthorAsync(RecipeId, wanted);
         _busy = false;
         if (result.IsOk)
+        {
             SetLink(result.Value!);
+        }
         else
+        {
+            _showAuthor = !wanted;
             _status = Text["ShareFailed"];
+        }
     }
 
     private async Task CopyAsync()

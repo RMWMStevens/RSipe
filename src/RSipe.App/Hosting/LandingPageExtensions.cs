@@ -24,7 +24,7 @@ public static class LandingPageExtensions
                     return Task.CompletedTask;
                 });
 
-                if (PrefersDutch(context.Request.GetTypedHeaders().AcceptLanguage))
+                if (PrefersDutch(context.Request))
                 {
                     context.Request.Path = DutchPage;
                 }

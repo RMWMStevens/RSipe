@@ -14,19 +14,13 @@ namespace RSipe.App.Sharing;
 /// <summary>
 /// The share link. The member API is under <c>/api/v1/recipes/{id}/share</c>, for the share panel.
 /// The public page is under <c>/r/</c> and needs no account. The code is the secret of a link, so
-/// no log line holds it: logs name the recipe, and the public page logs only that a code was unknown.
+/// no log line holds it: logs name the recipe, and the public page logs only that a code was unknown
+/// or a limit was reached.
 /// </summary>
 public static class ShareEndpoints
 {
-    /// <summary>The most shared pages one client key gets in an hour.</summary>
-    public const int PagesPerHour = 120;
-
-    /// <summary>The most unknown or stopped codes one client key may try in an hour.</summary>
-    public const int MissesPerHour = 20;
-
     private const string LogCategory = "RSipe.App.Sharing";
     private const string HtmlType = "text/html; charset=utf-8";
-    private static readonly TimeSpan Window = TimeSpan.FromHours(1);
 
     public static IEndpointRouteBuilder MapShareEndpoints(this IEndpointRouteBuilder endpoints)
     {
@@ -109,30 +103,27 @@ public static class ShareEndpoints
     }
 
     private static ShareLinkInfo Info(ShareLink link, HttpRequest request) =>
-        new($"{SiteUrl(request)}{SharePaths.Public}/{link.Code}", link.ShowAuthor);
+        new($"{LoginEndpoints.SiteUrl(request)}{SharePaths.Public}/{link.Code}", link.ShowAuthor);
 
     // The public page. Every answer says no-store, so a stopped link is gone from every cache at
     // once. A client over a limit gets 429 before any lookup.
     private static async Task<IResult> PageAsync(
-        string code, HttpContext context, ShareOrchestrator shares, RequestLimits limits, ILoggerFactory loggers, CancellationToken cancellationToken)
+        string code, HttpContext context, ShareOrchestrator shares, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         context.Response.Headers.CacheControl = SecurityHeadersMiddleware.NoStore;
         var text = LandingPageExtensions.PrefersDutch(context.Request) ? SharePageText.Dutch : SharePageText.English;
-        var client = LoginEndpoints.ClientKey(context);
-        var missKey = $"share-miss:{client}";
 
-        var wait = limits.TryCount($"share:{client}", PagesPerHour, Window) ?? limits.WaitFor(missKey, MissesPerHour, Window);
-        if (wait is not null)
-            return TooMany(context, loggers, wait.Value, text);
-
-        var recipe = ShareCode.HasShape(code) ? await shares.FindSharedAsync(code, cancellationToken) : null;
-        if (recipe is not null)
-            return Html(SharePageRenderer.Recipe(recipe, code, SiteUrl(context.Request), text), StatusCodes.Status200OK);
-
-        loggers.CreateLogger(LogCategory).LogInformation("Share page: unknown or stopped code");
-        return limits.TryCount(missKey, MissesPerHour, Window) is { } missWait
-            ? TooMany(context, loggers, missWait, text)
-            : Html(SharePageRenderer.Gone(text), StatusCodes.Status404NotFound);
+        var opened = await shares.OpenAsync(code, LoginEndpoints.ClientKey(context), cancellationToken);
+        switch (opened.Outcome)
+        {
+            case ShareOpenOutcome.Found:
+                return Html(SharePageRenderer.Recipe(opened.Recipe!, code, LoginEndpoints.SiteUrl(context.Request), text), StatusCodes.Status200OK);
+            case ShareOpenOutcome.TooMany:
+                return TooMany(context, loggers, opened.Wait, text);
+            default:
+                loggers.CreateLogger(LogCategory).LogInformation("Share page: unknown or stopped code");
+                return Html(SharePageRenderer.Gone(text), StatusCodes.Status404NotFound);
+        }
     }
 
     private static IResult TooMany(HttpContext context, ILoggerFactory loggers, TimeSpan wait, SharePageText text)
@@ -143,7 +134,4 @@ public static class ShareEndpoints
     }
 
     private static IResult Html(string html, int statusCode) => Results.Text(html, HtmlType, Encoding.UTF8, statusCode);
-
-    // Apache keeps the Host and sends X-Forwarded-Proto, so on the server this is https://rsipe.com.
-    private static string SiteUrl(HttpRequest request) => $"{request.Scheme}://{request.Host}";
 }

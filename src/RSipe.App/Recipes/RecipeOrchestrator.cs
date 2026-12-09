@@ -267,8 +267,18 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     }
 
     // Every published recipe and the caller's own drafts.
-    private IQueryable<Recipe> VisibleRecipes(int me) =>
-        database.Recipes.Where(r => r.PublishedAt != null || r.AuthorId == me);
+    private IQueryable<Recipe> VisibleRecipes(int me) => Visible(database.Recipes, me);
+
+    /// <summary>The recipes of <paramref name="recipes"/> that <paramref name="me"/> may see: published ones and their own drafts.</summary>
+    internal static IQueryable<Recipe> Visible(IQueryable<Recipe> recipes, int me) =>
+        recipes.Where(r => r.PublishedAt != null || r.AuthorId == me);
+
+    /// <summary>Loads what <see cref="ToDetails"/> reads: the author, the lines with their ingredients, and the steps.</summary>
+    internal static IQueryable<Recipe> WithDetails(IQueryable<Recipe> recipes) => recipes
+        .Include(r => r.Author)
+        .Include(r => r.Ingredients).ThenInclude(line => line.Ingredient)
+        .Include(r => r.Steps)
+        .AsSplitQuery();
 
     private static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
 
@@ -280,11 +290,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
     private async Task<Recipe?> LoadAsync(int id, CancellationToken cancellationToken, bool tracking)
     {
-        var query = database.Recipes
-            .Include(r => r.Author)
-            .Include(r => r.Ingredients).ThenInclude(line => line.Ingredient)
-            .Include(r => r.Steps)
-            .AsSplitQuery();
+        var query = WithDetails(database.Recipes);
         return await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 

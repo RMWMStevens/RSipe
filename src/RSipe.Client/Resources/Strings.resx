@@ -1060,7 +1060,7 @@
     <value>Show the author's name</value>
   </data>
   <data name="ShareAuthorHint" xml:space="preserve">
-    <value>{0} is named on the shared page</value>
+    <value>Shows {0} on the shared page</value>
   </data>
   <data name="ShareNewLink" xml:space="preserve">
     <value>New link</value>
