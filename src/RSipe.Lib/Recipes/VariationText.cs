@@ -8,7 +8,7 @@ namespace RSipe.Lib.Recipes;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Names are found by <see cref="IngredientMatcher"/>, the same as the coverage check and the amounts in
+/// Names are found by <see cref="IngredientMentions"/>, the same as the coverage check and the amounts in
 /// steps. A swap takes the name in the same form as the one in the step (the same language, singular or
 /// plural), a leading capital stays, and the step's own words around it stay. Where the new ingredient lacks
 /// that form, the same language comes first, then the other language.
@@ -28,11 +28,11 @@ public sealed class VariationText
     private static readonly string[] Articles = ["the", "a", "an", "de", "het", "een"];
     private static readonly string[] Joiners = ["and", "or", "en", "of"];
 
-    private readonly IngredientMatcher? _matcher;
+    private readonly IngredientMentions? _matcher;
     private readonly Dictionary<string, Replacement> _replacements;
     private readonly string _language;
 
-    private VariationText(IngredientMatcher? matcher, Dictionary<string, Replacement> replacements, string language)
+    private VariationText(IngredientMentions? matcher, Dictionary<string, Replacement> replacements, string language)
     {
         _matcher = matcher;
         _replacements = replacements;
@@ -77,7 +77,7 @@ public sealed class VariationText
         // Every ingredient of the recipe takes part, so a longer name ("rode ui") keeps its words from a shorter one ("ui").
         var matcher = replacements.Count == 0
             ? null
-            : IngredientMatcher.Of(baseLines.Select(line => CoverageIngredient.Of(line.Ingredient)));
+            : IngredientMentions.Of(baseLines.Select(line => CoverageIngredient.Of(line.Ingredient)));
         return new VariationText(matcher, replacements, language);
     }
 

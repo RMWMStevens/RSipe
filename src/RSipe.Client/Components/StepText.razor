@@ -19,6 +19,8 @@
 }
 
 @code {
+    private const char NoBreakSpace = (char)0x00A0;
+
     /// <summary>
     /// The words a variation swapped into the text, as places in the whole step text: each shows in its own
     /// colour with a dotted underline, and a screen reader hears what it replaces.
@@ -66,5 +68,5 @@
     // "3 + 1½": one amount for each line of the ingredient, in the list's order. A no-break space keeps
     // a number with its unit ("1 pinch") on one line.
     private string Amounts(StepPiece piece) =>
-        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, Servings), line.Unit).Replace(' ', ' ')));
+        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, Servings), line.Unit).Replace(' ', NoBreakSpace)));
 }

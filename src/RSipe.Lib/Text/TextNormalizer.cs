@@ -50,12 +50,19 @@ public static class TextNormalizer
             }
 
             var lower = char.ToLowerInvariant(original);
-            var folded = Folds.TryGetValue(lower, out var fold) ? fold : lower.ToString();
-            result.Append(folded);
-            if (origins is not null)
+            if (Folds.TryGetValue(lower, out var folded))
             {
-                foreach (var _ in folded)
-                    origins.Add(index);
+                result.Append(folded);
+                if (origins is not null)
+                {
+                    foreach (var _ in folded)
+                        origins.Add(index);
+                }
+            }
+            else
+            {
+                result.Append(lower);
+                origins?.Add(index);
             }
         }
 

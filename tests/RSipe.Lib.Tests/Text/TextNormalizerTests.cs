@@ -4,6 +4,9 @@ namespace RSipe.Lib.Tests.Text;
 
 public sealed class TextNormalizerTests
 {
+    // Named, so a reader sees which invisible character a test uses.
+    private const char ZeroWidthSpace = (char)0x200B;
+
     [Theory]
     [InlineData("  Crème   Fraîche ", "creme fraiche")]
     [InlineData("PAPRIKA", "paprika")]
@@ -47,7 +50,6 @@ public sealed class TextNormalizerTests
     [Theory]
     [InlineData("  Crème   Fraîche ", new[] { 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16 })]
     [InlineData("Straße", new[] { 0, 1, 2, 3, 4, 4, 5 })]
-    [InlineData("ki​p", new[] { 0, 1, 3 })]
     [InlineData("", new int[0])]
     public void Normalize_GivesTheOriginalIndexOfEachCharacter(string text, int[] expected)
     {
@@ -58,5 +60,17 @@ public sealed class TextNormalizerTests
         Assert.Equal(normalized.Length, origins.Count);
         Assert.Equal(expected, origins);
         Assert.Equal(TextNormalizer.Normalize(text), normalized);
+    }
+
+    [Fact]
+    public void Normalize_ADroppedCharacter_HasNoIndex()
+    {
+        var origins = new List<int> { 99 };
+
+        var normalized = TextNormalizer.Normalize("ki" + ZeroWidthSpace + "p", origins);
+
+        Assert.Equal("kip", normalized);
+        Assert.Equal([0, 1, 3], origins);
+        Assert.Equal(normalized.Length, origins.Count);
     }
 }

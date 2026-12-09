@@ -4,6 +4,8 @@ namespace RSipe.Lib.Tests.Recipes;
 
 public sealed class StepAmountsTests
 {
+    private const char SoftHyphen = (char)0x00AD;
+
     private static readonly IngredientName ChickenName = new(1, "kippendij", null, "chicken thigh", "chicken thighs");
     private static readonly IngredientName OnionName = new(2, "ui", "uien", "onion", "onions");
     private static readonly IngredientName GarlicName = new(3, "knoflook", null, "garlic", null);
@@ -28,7 +30,7 @@ public sealed class StepAmountsTests
         Assert.Equal([chicken], amounts[1][0].Lines);
         Assert.Equal([onion], amounts[1][1].Lines);
         Assert.Empty(amounts[1][2].Lines);
-        Assert.True(amounts.Any);
+        Assert.True(amounts.ShowsAmounts);
     }
 
     [Fact]
@@ -87,7 +89,7 @@ public sealed class StepAmountsTests
     {
         var amounts = Of(["Voeg zout toe.", "Meer zout."], Line(SaltName, null));
 
-        Assert.False(amounts.Any);
+        Assert.False(amounts.ShowsAmounts);
         Assert.Single(amounts[1]);
         Assert.Single(amounts[2]);
     }
@@ -99,7 +101,7 @@ public sealed class StepAmountsTests
         {
             "Snijd de ui en de knoflook.\nBak de <b>ui</b> kort.",
             "",
-            "  Dubbele   spaties,­zacht, ß en de kippendij ",
+            "  Dubbele   spaties," + SoftHyphen + "zacht, ß en de kippendij ",
             "Ui",
         };
 
@@ -115,9 +117,9 @@ public sealed class StepAmountsTests
         var plain = Of(["Snijd de ui."]);
         var none = Of([], Line(OnionName, 1));
 
-        Assert.False(plain.Any);
+        Assert.False(plain.ShowsAmounts);
         Assert.Equal("Snijd de ui.", Assert.Single(plain[1]).Text);
-        Assert.False(none.Any);
+        Assert.False(none.ShowsAmounts);
     }
 
     [Fact]
@@ -131,5 +133,19 @@ public sealed class StepAmountsTests
 
         Assert.Equal([a, b], amounts[1][0].Lines);
         Assert.Equal("Snijd de ui.", Joined(amounts[1]));
+    }
+
+    [Fact]
+    public void Of_ASharedNameAfterOneIngredientWasNamed_ShowsOnlyTheOtherIngredientsAmount()
+    {
+        var other = new IngredientName(9, "ui", null, null, null);
+        var a = Line(OnionName, 1);
+        var b = Line(other, 2);
+
+        var amounts = Of(["Chop the onion.", "Snijd de ui."], a, b);
+
+        Assert.Equal([a], amounts[1][0].Lines);
+        Assert.Equal("Snijd de ui", amounts[2][0].Text);
+        Assert.Equal([b], amounts[2][0].Lines);
     }
 }

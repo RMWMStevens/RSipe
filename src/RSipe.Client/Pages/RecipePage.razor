@@ -166,7 +166,7 @@ else
                 @* The amounts in brackets follow the servings; the rest of a step stays as the author wrote it. *@
                 var written = RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit);
                 <p class="note">
-                    @if (amounts.Any)
+                    @if (amounts.ShowsAmounts)
                     {
                         @Text["StepsAmountsScaled", RecipeText.Yield(Text, _servings, recipe.YieldUnit), written]
                     }

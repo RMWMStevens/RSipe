@@ -2,8 +2,13 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Tests.Recipes;
 
-public sealed class IngredientMatcherTests
+public sealed class IngredientMentionsTests
 {
+    // Invisible characters, named so a reader sees what a test covers.
+    private const char CombiningAcute = (char)0x0301;
+    private const char SoftHyphen = (char)0x00AD;
+    private const char ZeroWidthSpace = (char)0x200B;
+
     private static readonly CoverageIngredient Onion = CoverageIngredient.Of(new IngredientName(1, "ui", "uien", "onion", "onions"));
     private static readonly CoverageIngredient Garlic = CoverageIngredient.Of(new IngredientName(2, "knoflook", null, "garlic", null));
     private static readonly CoverageIngredient RedOnion = CoverageIngredient.Of(new IngredientName(3, "rode ui", "rode uien", "red onion", "red onions"));
@@ -11,7 +16,7 @@ public sealed class IngredientMatcherTests
     private static readonly CoverageIngredient Emoji = CoverageIngredient.Of(new IngredientName(5, "🧂", null, null, null));
 
     private static IReadOnlyList<IngredientMention> Find(string text, params CoverageIngredient[] ingredients) =>
-        IngredientMatcher.Of(ingredients).Find(text);
+        IngredientMentions.Of(ingredients).Find(text);
 
     // The text a mention covers, to compare with what the author wrote.
     private static string Covered(string text, IngredientMention mention) => text.Substring(mention.Start, mention.Length);
@@ -62,21 +67,23 @@ public sealed class IngredientMatcherTests
     public void Find_ADecomposedAccent_StaysInsideTheMention()
     {
         var cafe = CoverageIngredient.Of(new IngredientName(6, "café", null, null, null));
-        var text = "Een café en meer";
+        var written = "cafe" + CombiningAcute;
+        var text = $"Een {written} en meer";
 
         var mention = Assert.Single(Find(text, cafe));
 
-        Assert.Equal("café", Covered(text, mention));
+        Assert.Equal(written, Covered(text, mention));
     }
 
     [Fact]
     public void Find_ASoftHyphenAndAZeroWidthSpaceInsideAWord_AreInsideTheMention()
     {
-        var text = "Snijd de u­i​ en";
+        var written = $"u{SoftHyphen}i{ZeroWidthSpace}";
+        var text = $"Snijd de {written} en";
 
         var mention = Assert.Single(Find(text, Onion));
 
-        Assert.Equal("u­i​", Covered(text, mention));
+        Assert.Equal(written, Covered(text, mention));
     }
 
     [Fact]
@@ -148,8 +155,8 @@ public sealed class IngredientMatcherTests
     [Fact]
     public void Matchable_LeavesOutAnIngredientWithNoLetterOrDigit_AndCountsAKeyOnce()
     {
-        var matcher = IngredientMatcher.Of([Onion, Emoji, Garlic, Onion]);
+        var mentions = IngredientMentions.Of([Onion, Emoji, Garlic, Onion]);
 
-        Assert.Equal([Onion.Key, Garlic.Key], matcher.Matchable);
+        Assert.Equal([Onion.Key, Garlic.Key], mentions.Matchable);
     }
 }

@@ -2,7 +2,7 @@ namespace RSipe.Lib.Recipes;
 
 /// <summary>
 /// Finds the ingredients of a recipe that no step names. The matching rules are in
-/// <see cref="IngredientMatcher"/>.
+/// <see cref="IngredientMentions"/>.
 /// </summary>
 /// <remarks>
 /// An ingredient whose names have no letter or digit (an emoji) can't be matched, so it never counts as
@@ -17,14 +17,14 @@ public static class IngredientCoverage
     /// </summary>
     public static IReadOnlyList<string> Missing(IEnumerable<CoverageIngredient> ingredients, IEnumerable<string> stepTexts)
     {
-        var matcher = IngredientMatcher.Of(ingredients);
+        var mentions = IngredientMentions.Of(ingredients);
         var named = new HashSet<string>(StringComparer.Ordinal);
         foreach (var text in stepTexts)
         {
-            foreach (var mention in matcher.Find(text))
+            foreach (var mention in mentions.Find(text))
                 named.Add(mention.Key);
         }
 
-        return [.. matcher.Matchable.Where(key => !named.Contains(key))];
+        return [.. mentions.Matchable.Where(key => !named.Contains(key))];
     }
 }
