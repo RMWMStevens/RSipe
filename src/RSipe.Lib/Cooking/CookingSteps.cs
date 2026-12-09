@@ -33,9 +33,6 @@ public sealed class CookingSteps
     /// <summary>The step with this number, from 1 to <see cref="Count"/>.</summary>
     public RecipeStep this[int number] => Steps[number - 1];
 
-    public static CookingSteps Of(StepLayout layout, IReadOnlyList<RecipeStep> steps) =>
-        Of(layout, steps.Select(step => new AppliedStep(step, false, [])).ToArray());
-
     /// <summary>The steps of a recipe as one variation reads them (<see cref="RecipeVariations.Apply"/>), numbered the same way.</summary>
     public static CookingSteps Of(StepLayout layout, IReadOnlyList<AppliedStep> steps)
     {

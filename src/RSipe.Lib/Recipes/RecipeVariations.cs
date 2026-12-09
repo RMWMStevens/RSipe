@@ -39,6 +39,19 @@ public static class RecipeVariations
         return new AppliedRecipe(chosen.Name, lines, steps);
     }
 
+    /// <summary>
+    /// Returns the variation an address names: <paramref name="number"/> when a recipe with <paramref name="count"/>
+    /// variations has it, else the original.
+    /// </summary>
+    public static int Pick(int? number, int count) => number is { } picked && picked >= 1 && picked <= count ? picked : Original;
+
+    /// <summary>
+    /// Returns what rewrites a base step for a variation made of <paramref name="changes"/>, for a caller that
+    /// holds the lines and changes but no whole recipe, such as the editor.
+    /// </summary>
+    public static VariationText Rewriter(IReadOnlyList<RecipeIngredientLine> baseLines, IReadOnlyList<RecipeVariationChange> changes, string language) =>
+        VariationText.For(baseLines, ApplyLines(baseLines, changes), changes, language);
+
     private static List<AppliedLine> ApplyLines(IReadOnlyList<RecipeIngredientLine> baseLines, IReadOnlyList<RecipeVariationChange> changes)
     {
         var slots = baseLines.Select(line => (AppliedLine?)new AppliedLine(line, AppliedLineKind.Base, null)).ToList();

@@ -132,11 +132,7 @@ else
     [SupplyParameterFromQuery(Name = "variation")]
     public int? VariationNumber { get; set; }
 
-    // A timer's name: the recipe's, and the variation's after it, so the timers bar tells them apart.
-    private string TimerName => _applied?.VariationName is { } name ? $"{_recipe!.Name} ({name})" : _recipe!.Name;
-
-    // "?variation=2" for the address of this recipe at the picked variation; empty for the original.
-    private string VariationQuery => _variation == RecipeVariations.Original ? "" : $"?variation={_variation}";
+    private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
     protected override void OnInitialized() => Cooking.StepRequested += OnStepRequested;
 
@@ -207,7 +203,7 @@ else
             return;
         }
 
-        var variation = variationNumber is { } number && number >= 1 && number <= recipe.Variations.Count ? number : RecipeVariations.Original;
+        var variation = RecipeVariations.Pick(variationNumber, recipe.Variations.Count);
         var applied = RecipeVariations.Apply(recipe, variation, RecipeText.Language);
         var steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
         if (steps.Count == 0)
@@ -274,7 +270,7 @@ else
         if (Navigation.HistoryEntryState == CookingStore.FromRecipePage)
             BrowserHistory.Back();
         else
-            Navigation.NavigateTo($"recipes/{Id}{VariationQuery}", replace: true);
+            Navigation.NavigateTo($"recipes/{Id}{RecipeText.VariationQuery(_variation)}", replace: true);
     }
 
     // A swipe: where the finger went from the touch start. Only one finger counts, so a pinch is not a swipe.

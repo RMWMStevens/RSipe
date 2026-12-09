@@ -1,3 +1,4 @@
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Timers;
 
 namespace RSipe.Lib.Tests.Timers;
@@ -11,10 +12,10 @@ public sealed class TimerTextTests
     private static TimerSet SomeTimers()
     {
         var timers = new TimerSet();
-        timers.Start(new TimerKey(7, 3), "Chicken satay with rice", 12, Noon);
-        timers.Start(new TimerKey(7, 4), "Chicken satay with rice", 10, Noon);
-        timers.Start(new TimerKey(2, 1), "Lentil soup", 45, Noon);
-        timers.Pause(new TimerKey(7, 4), Noon.AddMinutes(4));
+        timers.Start(new TimerKey(7, 3, 0), "Chicken satay with rice", 12, Noon);
+        timers.Start(new TimerKey(7, 4, 0), "Chicken satay with rice", 10, Noon);
+        timers.Start(new TimerKey(2, 1, 0), "Lentil soup", 45, Noon);
+        timers.Pause(new TimerKey(7, 4, 0), Noon.AddMinutes(4));
         timers.Settle(Noon.AddMinutes(12));
         return timers;
     }
@@ -89,7 +90,7 @@ public sealed class TimerTextTests
     public void Encode_ControlCharactersInName_BecomeSpaces()
     {
         var timers = new TimerSet();
-        timers.Start(new TimerKey(1, 1), "a\u001Eb\u001Fc\nd", 5, Noon);
+        timers.Start(new TimerKey(1, 1, 0), "a\u001Eb\u001Fc\nd", 5, Noon);
 
         var decoded = TimerText.Decode(TimerText.Encode(timers.Timers));
 
@@ -97,18 +98,29 @@ public sealed class TimerTextTests
     }
 
     [Fact]
-    public void Decode_VeryLongName_IsCutToTheNameLimit()
+    public void Decode_VeryLongName_IsCutToTheLongestNameATimerHas()
     {
         var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", new string('x', 500));
 
-        Assert.Equal(120, Assert.Single(TimerText.Decode("v1" + Records + record)).RecipeName.Length);
+        // A recipe's name (120 at most), then the variation's in brackets.
+        Assert.Equal(RecipeRules.NameMax + RecipeRules.VariationNameMax + 3, Assert.Single(TimerText.Decode("v1" + Records + record)).RecipeName.Length);
+    }
+
+    [Fact]
+    public void Decode_TheLongestNameATimerHas_IsKeptWhole()
+    {
+        var name = $"{new string('r', RecipeRules.NameMax)} ({new string('v', RecipeRules.VariationNameMax)})";
+        var timers = new TimerSet();
+        timers.Start(new TimerKey(7, 3, 1), name, 12, Noon);
+
+        Assert.Equal(name, Assert.Single(TimerText.Decode(TimerText.Encode(timers.Timers))).RecipeName);
     }
 
     [Fact]
     public void EncodeDecode_KeepsTheVariationOfEachTimer()
     {
         var timers = new TimerSet();
-        timers.Start(new TimerKey(7, 3), "Chicken satay", 12, Noon);
+        timers.Start(new TimerKey(7, 3, 0), "Chicken satay", 12, Noon);
         timers.Start(new TimerKey(7, 3, 2), "Chicken satay (Vegan)", 12, Noon);
 
         var decoded = TimerText.Decode(TimerText.Encode(timers.Timers));
@@ -124,7 +136,7 @@ public sealed class TimerTextTests
 
         var timer = Assert.Single(TimerText.Decode("v1" + Records + record));
 
-        Assert.Equal(new TimerKey(7, 3), timer.Key);
+        Assert.Equal(new TimerKey(7, 3, 0), timer.Key);
         Assert.Equal(0, timer.Key.Variation);
     }
 

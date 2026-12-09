@@ -27,4 +27,16 @@ public sealed class LineDraft
     public IngredientName Name => Ingredient ?? new IngredientName(0, NewName, null, NewName, null);
 
     public LineDraft Copy() => (LineDraft)MemberwiseClone();
+
+    /// <summary>Takes the fields of <paramref name="other"/>, so a change that points at this line keeps pointing at it.</summary>
+    public void CopyFrom(LineDraft other)
+    {
+        AmountText = other.AmountText;
+        Unit = other.Unit;
+        Ingredient = other.Ingredient;
+        NewName = other.NewName;
+        Section = other.Section;
+        Note = other.Note;
+        DontScale = other.DontScale;
+    }
 }

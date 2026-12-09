@@ -69,6 +69,12 @@ public static class RecipeText
         return after.Length == 0 ? number : $"{number} {after}";
     }
 
+    /// <summary>The query of a recipe's address at a variation: <c>?variation=2</c>, and none for the original.</summary>
+    public static string VariationQuery(int variation) => variation == RecipeVariations.Original ? "" : $"?variation={variation}";
+
+    /// <summary>The name a timer shows: the recipe's, and the variation's after it, so the timers bar tells them apart.</summary>
+    public static string TimerName(string recipe, string? variation) => variation is null ? recipe : $"{recipe} ({variation})";
+
     public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit) =>
         IngredientText.Name(ingredient, amount, unit, Language);
 
@@ -92,6 +98,8 @@ public static class RecipeText
             (RecipeRule.OutOfRange, "readyInMinutes") => text["RuleMinutesRange", RecipeRules.ReadyInMax],
             (RecipeRule.TooMany, "variations") => text["RuleTooManyVariations", RecipeRules.VariationsMax],
             (RecipeRule.TooMany, "changes") => text["RuleTooManyChanges", RecipeRules.VariationChangesMax],
+            (RecipeRule.NotUnique, "fromLine") => text["RuleVariationLineTwice"],
+            (RecipeRule.NotUnique, "replacesStep") => text["RuleVariationStepTwice"],
             (RecipeRule.NotUnique, _) => text["RuleVariationNameTaken"],
             (RecipeRule.NeedsChange, _) => text["RuleVariationNeedsChange"],
             (RecipeRule.TooMany, "ingredients") => text["RuleTooManyIngredients", RecipeRules.IngredientsMax],

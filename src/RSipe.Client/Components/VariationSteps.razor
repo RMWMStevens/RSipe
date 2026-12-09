@@ -15,10 +15,14 @@
 
 @Own(null, Text["VariationStepFirst"])
 <ol class="variation-steps">
+    @{
+        _read = Draft.ReadBaseSteps(Variation, RecipeText.Language);
+    }
     @for (var position = 0; position < Draft.Steps.Count; position++)
     {
         var number = position + 1;
         var step = Draft.Steps[position];
+        var read = _read[position];
         var replacement = Variation.Steps.FirstOrDefault(own => own.Replaces == step);
         <li @key="step">
             @if (replacement is null)
@@ -26,8 +30,15 @@
                 <div class="base-step">
                     <span class="step-number" aria-hidden="true">@number</span>
                     <div class="base-step-body">
-                        <p class="base-step-text"><span class="visually-hidden">@Text["StepLabel", number]: </span>@step.Text</p>
-                        <button type="button" class="button button-outline" @onclick="() => Replace(step)">@Text["VariationReplaceStep", number]</button>
+                        <p class="base-step-text">
+                            <span class="visually-hidden">@Text["StepLabel", number]: </span>
+                            <StepText Pieces="One(read?.Step.Text ?? step.Text)" Swaps="read?.Swaps ?? NoSwaps" RecipeYield="1" Servings="1" />
+                        </p>
+                        @if (read is null)
+                        {
+                            <p class="note">@Text["VariationStepGone", Variation.Name]</p>
+                        }
+                        <button type="button" class="button button-outline" @onclick="() => Replace(step, read)">@Text["VariationReplaceStep", number, Variation.Name]</button>
                     </div>
                 </div>
             }
@@ -142,9 +153,18 @@
         </div>
     };
 
-    private void Replace(StepDraft step)
+    private static readonly IReadOnlyList<StepSwap> NoSwaps = [];
+
+    // A step text as one piece without an amount: StepText draws it with the swapped words marked.
+    private static IReadOnlyList<StepPiece> One(string text) => [new StepPiece(text, [])];
+
+    // The base steps as this variation reads them, made on each render: a name that changed shows at once.
+    private List<AppliedStep?> _read = [];
+
+    // The new step starts with the text as the variation reads it.
+    private void Replace(StepDraft step, AppliedStep? read)
     {
-        var copy = new StepDraft { Text = step.Text, MinutesText = step.MinutesText, IsPrep = step.IsPrep };
+        var copy = new StepDraft { Text = read?.Step.Text ?? step.Text, MinutesText = step.MinutesText, IsPrep = step.IsPrep };
         Variation.Steps.Add(new VariationStepDraft(copy, step, null));
         _focusText = copy.Key;
     }

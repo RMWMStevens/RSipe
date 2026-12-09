@@ -9,7 +9,7 @@ public sealed class CookingTextTests
     private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
 
     private static CookingPlace Place(int recipeId, CookingScreen screen, DateTimeOffset? savedAt = null, int version = 3, params int[] ticked) =>
-        new(recipeId, version, savedAt ?? Noon, 6, screen, ticked);
+        new(recipeId, version, savedAt ?? Noon, 6, screen, ticked, 0);
 
     private static void AssertSame(CookingPlace expected, CookingPlace actual)
     {

@@ -24,6 +24,9 @@ public static class TimerText
     private const string Version = "v2";
     private const string VersionWithoutVariation = "v1";
 
+    // The recipe's name, then the variation's in brackets (" (" and ")" are 3 characters).
+    private const int TimerNameMax = RecipeRules.NameMax + RecipeRules.VariationNameMax + 3;
+
     public static string Encode(IEnumerable<StepTimer> timers)
     {
         var text = new StringBuilder(Version);
@@ -84,7 +87,7 @@ public static class TimerText
         }
 
         var key = new TimerKey((int)recipeId, (int)step, (int)variation);
-        var name = fields[6].Length > RecipeRules.NameMax ? fields[6][..RecipeRules.NameMax] : fields[6];
+        var name = fields[6].Length > TimerNameMax ? fields[6][..TimerNameMax] : fields[6];
         var alerted = fields[5] == "1";
 
         switch (fields[2])

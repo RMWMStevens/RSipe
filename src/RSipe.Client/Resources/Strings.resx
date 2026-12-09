@@ -1023,6 +1023,9 @@
   <data name="PrintServesScaled" xml:space="preserve">
     <value>For {0}, scaled from {1}</value>
   </data>
+  <data name="VariationNoSection" xml:space="preserve">
+    <value>No section</value>
+  </data>
   <data name="CoverageBlockedVariation" xml:space="preserve">
     <value>Name every ingredient in a step of {0} before you publish: {1}.</value>
   </data>
@@ -1113,6 +1116,12 @@
   <data name="RuleVariationNameTaken" xml:space="preserve">
     <value>Another variation has this name.</value>
   </data>
+  <data name="RuleVariationLineTwice" xml:space="preserve">
+    <value>This ingredient is already changed in this variation.</value>
+  </data>
+  <data name="RuleVariationStepTwice" xml:space="preserve">
+    <value>This step is already replaced in this variation.</value>
+  </data>
   <data name="RuleVariationNeedsChange" xml:space="preserve">
     <value>Give the variation a change or a step.</value>
   </data>
@@ -1129,7 +1138,10 @@
     <value>The steps of the recipe are below. Replace a step, or add one, for {0}.</value>
   </data>
   <data name="VariationReplaceStep" xml:space="preserve">
-    <value>Replace step {0} for this variation</value>
+    <value>Replace step {0} for {1}</value>
+  </data>
+  <data name="VariationStepGone" xml:space="preserve">
+    <value>Nothing is left of this step in {0}.</value>
   </data>
   <data name="VariationStepFor" xml:space="preserve">
     <value>Step {0} for {1}</value>

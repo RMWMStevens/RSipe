@@ -64,7 +64,7 @@
 
     // The recipe page at the variation the timer belongs to, at its step.
     private static string RecipeAddress(TimerKey key) =>
-        $"recipes/{key.RecipeId}{(key.Variation == 0 ? "" : $"?variation={key.Variation}")}#step-{key.Step}";
+        $"recipes/{key.RecipeId}{RecipeText.VariationQuery(key.Variation)}#step-{key.Step}";
 
     // A row's tap depends on which recipe's cooking mode is open.
     private void OnCookingChanged() => _ = InvokeAsync(StateHasChanged);

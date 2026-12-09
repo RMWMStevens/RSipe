@@ -208,7 +208,7 @@ else
         if (_adding)
             Draft.Lines.Add(line);
         else if (_editing >= 0)
-            Draft.Lines[_editing] = line;
+            Draft.Lines[_editing].CopyFrom(line);
         CloseForm();
     }
 
@@ -270,15 +270,28 @@ else
     private void RenameSection(Group group)
     {
         var name = _sectionName.Trim();
+        var section = name.Length == 0 ? null : name;
+        MoveAddedLines(group.Section, section);
         for (var index = group.Start; index < group.End; index++)
-            Draft.Lines[index].Section = name.Length == 0 ? null : name;
+            Draft.Lines[index].Section = section;
         CloseForm();
+    }
+
+    // A line a variation adds names its section: it follows the section when that is renamed or removed.
+    private void MoveAddedLines(string? from, string? to)
+    {
+        foreach (var change in Draft.Variations.SelectMany(variation => variation.Changes))
+        {
+            if (change.Kind == VariationChangeKind.Add && change.To is { } line && line.Section == from)
+                line.Section = to;
+        }
     }
 
     // The lines stay, under the section before them.
     private void RemoveSection(Group group)
     {
         var previous = group.Start > 0 ? Draft.Lines[group.Start - 1].Section : null;
+        MoveAddedLines(group.Section, previous);
         for (var index = group.Start; index < group.End; index++)
             Draft.Lines[index].Section = previous;
         CloseForm();

@@ -223,8 +223,7 @@ else
     [SupplyParameterFromQuery(Name = "variation")]
     public int? VariationNumber { get; set; }
 
-    // A timer's name: the recipe's, and the variation's after it, so the timers bar tells them apart.
-    private string TimerName => _applied?.VariationName is { } name ? $"{_recipe!.Name} ({name})" : _recipe!.Name;
+    private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
     // The tab's title is the recipe's name while this page is open, so "Save as PDF" suggests it as the file name.
     public void Dispose()
@@ -272,7 +271,7 @@ else
             return;
         }
 
-        _variation = VariationNumber is { } number && number >= 1 && number <= recipe.Variations.Count ? number : RecipeVariations.Original;
+        _variation = RecipeVariations.Pick(VariationNumber, recipe.Variations.Count);
         _applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         // Matched once per pick: a change of servings only scales the amounts again.
@@ -334,7 +333,7 @@ else
         Cooking.Begin(recipe.Id, recipe.Version, _servings, _variation);
         var screen = Timers.CookingOpenAsync(true);
         // A new history entry on top of this page: the phone's Back button and Close both come back here.
-        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{(_variation == RecipeVariations.Original ? "" : $"?variation={_variation}")}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
+        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{RecipeText.VariationQuery(_variation)}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
         await screen;
     }
 

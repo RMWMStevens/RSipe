@@ -34,9 +34,6 @@ public sealed record AppliedStep(RecipeStep Step, bool OwnStep, IReadOnlyList<St
 /// </summary>
 public sealed record AppliedRecipe(string? VariationName, IReadOnlyList<AppliedLine> Lines, IReadOnlyList<AppliedStep> Steps)
 {
-    /// <summary>The steps without their marks, for code that works on <see cref="RecipeStep"/>.</summary>
-    public IReadOnlyList<RecipeStep> PlainSteps => [.. Steps.Select(step => step.Step)];
-
     /// <summary>The ingredient lines without their marks.</summary>
     public IReadOnlyList<RecipeIngredientLine> PlainLines => [.. Lines.Select(line => line.Line)];
 }

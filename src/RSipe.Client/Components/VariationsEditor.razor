@@ -37,6 +37,7 @@
                         <li @key="change">
                             @if (_editing == change && _form is not null)
                             {
+                                @SectionPick()
                                 <IngredientForm Line="_form" Catalogue="Catalogue" Movable="false" Title="@FormTitle(change.Kind, change.From)"
                                                 OnSave="SaveLine" OnCancel="Close" OnRemove="() => RemoveChange(variation, change)" />
                             }
@@ -99,6 +100,7 @@
             }
             else if (_active == variation && _form is not null && _editing is null)
             {
+                @SectionPick()
                 <IngredientForm Line="_form" Catalogue="Catalogue" IsNew="true" Movable="false" Title="@FormTitle(_kind, _pending)" OnSave="SaveLine" OnCancel="Close" />
             }
             else if (!IsOpen)
@@ -205,6 +207,33 @@
     // The lines of the recipe that this variation does not change yet.
     private List<LineDraft> FreeLines(VariationDraft variation) =>
         [.. Draft.Lines.Where(line => variation.Changes.All(change => change.From != line))];
+
+    // The sections of the recipe, in the list's order: an added line goes at the end of the one picked.
+    private List<string?> Sections() => [.. Draft.Lines.Select(line => line.Section).Distinct()];
+
+    private RenderFragment SectionPick() => __builder =>
+    {
+        var sections = Sections();
+        if (_kind != VariationChangeKind.Add || _form is null || sections.Count < 2)
+            return;
+
+        var picked = Math.Max(sections.IndexOf(_form.Section), 0);
+        <div class="field">
+            <label class="field-label" for="variation-section">@Text["Section"]</label>
+            <select id="variation-section" class="input" @onchange="change => PickSection(sections, change)">
+                @for (var at = 0; at < sections.Count; at++)
+                {
+                    <option value="@at" selected="@(at == picked)">@(sections[at] ?? Text["VariationNoSection"])</option>
+                }
+            </select>
+        </div>
+    };
+
+    private void PickSection(List<string?> sections, ChangeEventArgs change)
+    {
+        if (_form is not null && int.TryParse(change.Value?.ToString(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var at) && at < sections.Count)
+            _form.Section = sections[at];
+    }
 
     private async Task OpenAsync() => await OnOpen.InvokeAsync();
 

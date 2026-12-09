@@ -127,6 +127,33 @@ public sealed class RecipeDraft
             step.Replaces is null ? null : Steps.IndexOf(step.Replaces),
             step.Replaces is null ? (step.After is null ? -1 : Steps.IndexOf(step.After)) : null))];
 
+    /// <summary>
+    /// The base steps as <paramref name="variation"/> reads them (names swapped or cut), in the recipe's order:
+    /// <see langword="null"/> for a step with nothing left of it.
+    /// </summary>
+    public List<AppliedStep?> ReadBaseSteps(VariationDraft variation, string language)
+    {
+        var changes = variation.Changes
+            .Select(change => new RecipeVariationChange(change.Kind, change.From is null ? null : Lines.IndexOf(change.From), change.To is null ? null : Preview(change.To)))
+            .ToList();
+        var rewriter = RecipeVariations.Rewriter([.. Lines.Select(Preview)], changes, language);
+        return [.. Steps.Select(step => rewriter.Rewrite(new RecipeStep(step.Text, step.Minutes, step.IsPrep)))];
+    }
+
+    // A line as the page shows it. An ingredient typed new has no id yet: one from its name keeps two of them apart.
+    private static RecipeIngredientLine Preview(LineDraft line)
+    {
+        var ingredient = line.Ingredient;
+        if (ingredient is null)
+        {
+            var typed = line.NewName.Trim();
+            var id = -1 - (int)((uint)StringComparer.Ordinal.GetHashCode(RSipe.Lib.Text.TextNormalizer.Normalize(typed)) >> 2);
+            ingredient = new IngredientName(id, typed, null, typed, null);
+        }
+
+        return new RecipeIngredientLine(line.Amount, line.Unit, ingredient, line.Section, null, line.DontScale);
+    }
+
     /// <summary>The names of the variations with a change of <paramref name="line"/>.</summary>
     public List<string> VariationsChanging(LineDraft line) =>
         [.. Variations.Where(variation => variation.Changes.Any(change => change.From == line)).Select(variation => variation.Name)];

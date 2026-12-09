@@ -7,14 +7,14 @@ public sealed class CookingPlacesTests
     private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
 
     private static CookingPlace Place(int recipeId, int version = 1, DateTimeOffset? savedAt = null, CookingScreen? screen = null) =>
-        new(recipeId, version, savedAt ?? Noon, 4, screen ?? CookingScreen.Ingredients, []);
+        new(recipeId, version, savedAt ?? Noon, 4, screen ?? CookingScreen.Ingredients, [], 0);
 
     [Fact]
     public void Find_SameRecipeAndVersion_GivesThePlace()
     {
         var places = new CookingPlaces([Place(7, version: 3)]);
 
-        Assert.Equal(7, places.Find(7, 3, Noon)?.RecipeId);
+        Assert.Equal(7, places.Find(7, 3, Noon, 0)?.RecipeId);
     }
 
     [Fact]
@@ -22,8 +22,8 @@ public sealed class CookingPlacesTests
     {
         var places = new CookingPlaces([Place(7, version: 3)]);
 
-        Assert.Null(places.Find(8, 3, Noon));
-        Assert.Null(places.Find(7, 4, Noon));
+        Assert.Null(places.Find(8, 3, Noon, 0));
+        Assert.Null(places.Find(7, 4, Noon, 0));
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class CookingPlacesTests
     {
         var places = new CookingPlaces([Place(7, version: 3) with { Variation = 2 }]);
 
-        Assert.Null(places.Find(7, 3, Noon));
+        Assert.Null(places.Find(7, 3, Noon, 0));
         Assert.Null(places.Find(7, 3, Noon, variation: 1));
         Assert.Equal(2, places.Find(7, 3, Noon, variation: 2)?.Variation);
     }
@@ -56,8 +56,8 @@ public sealed class CookingPlacesTests
     {
         var places = new CookingPlaces([Place(7)]);
 
-        Assert.NotNull(places.Find(7, 1, Noon.AddHours(24)));
-        Assert.Null(places.Find(7, 1, Noon.AddHours(24).AddSeconds(1)));
+        Assert.NotNull(places.Find(7, 1, Noon.AddHours(24), 0));
+        Assert.Null(places.Find(7, 1, Noon.AddHours(24).AddSeconds(1), 0));
     }
 
     [Fact]
@@ -97,10 +97,10 @@ public sealed class CookingPlacesTests
     [Fact]
     public void Begin_WithAKeptPlace_KeepsTheScreenAndTicksAndTakesTheNewServings()
     {
-        var kept = new CookingPlace(7, 3, Noon.AddHours(-2), 4, CookingScreen.ForStep(2), [0, 3]);
+        var kept = new CookingPlace(7, 3, Noon.AddHours(-2), 4, CookingScreen.ForStep(2), [0, 3], 0);
         var places = new CookingPlaces([kept]);
 
-        var place = places.Begin(7, 3, 6, Noon);
+        var place = places.Begin(7, 3, 6, Noon, 0);
 
         Assert.Equal(6, place.Servings);
         Assert.Equal(Noon, place.SavedAt);
@@ -114,7 +114,7 @@ public sealed class CookingPlacesTests
     {
         var places = new CookingPlaces([Place(7, version: 2, screen: CookingScreen.ForStep(2))]);
 
-        var place = places.Begin(7, 3, 6, Noon);
+        var place = places.Begin(7, 3, 6, Noon, 0);
 
         Assert.Equal(3, place.Version);
         Assert.Equal(6, place.Servings);
@@ -126,9 +126,9 @@ public sealed class CookingPlacesTests
     [Fact]
     public void Begin_AKeptPlaceOver24HoursOld_StartsAgain()
     {
-        var places = new CookingPlaces([new CookingPlace(7, 3, Noon.AddHours(-25), 4, CookingScreen.ForStep(2), [1])]);
+        var places = new CookingPlaces([new CookingPlace(7, 3, Noon.AddHours(-25), 4, CookingScreen.ForStep(2), [1], 0)]);
 
-        var place = places.Begin(7, 3, 4, Noon);
+        var place = places.Begin(7, 3, 4, Noon, 0);
 
         Assert.Equal(CookingScreen.Ingredients, place.Screen);
         Assert.Empty(place.Ticked);

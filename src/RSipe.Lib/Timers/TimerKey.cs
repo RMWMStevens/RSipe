@@ -5,4 +5,4 @@ namespace RSipe.Lib.Timers;
 /// page. <paramref name="Variation"/> is the variation's number (<c>RecipeVariations.Original</c>, 0, for the
 /// recipe as written).
 /// </summary>
-public readonly record struct TimerKey(int RecipeId, int Step, int Variation = 0);
+public readonly record struct TimerKey(int RecipeId, int Step, int Variation);

@@ -6,8 +6,8 @@ namespace RSipe.Lib.Tests.Timers;
 public sealed class TimerSetTests
 {
     private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
-    private static readonly TimerKey Rice = new(7, 3);
-    private static readonly TimerKey Skewers = new(7, 4);
+    private static readonly TimerKey Rice = new(7, 3, 0);
+    private static readonly TimerKey Skewers = new(7, 4, 0);
 
     [Fact]
     public void Start_CountsDownFromTheDuration()
@@ -56,8 +56,8 @@ public sealed class TimerSetTests
     {
         var timers = new TimerSet();
 
-        timers.Start(new TimerKey(1, 2), "Soup", 10, Noon);
-        timers.Start(new TimerKey(2, 2), "Bread", 40, Noon);
+        timers.Start(new TimerKey(1, 2, 0), "Soup", 10, Noon);
+        timers.Start(new TimerKey(2, 2, 0), "Bread", 40, Noon);
 
         Assert.Equal(["Soup", "Bread"], timers.Timers.Select(timer => timer.RecipeName));
     }

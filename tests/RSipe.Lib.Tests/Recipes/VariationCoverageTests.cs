@@ -64,7 +64,7 @@ public sealed class VariationCoverageTests
     }
 
     [Fact]
-    public void Ingredients_ALineWithoutAnIngredient_Counts_ForNothing()
+    public void Ingredients_ALineWithoutAnIngredient_CountsForNothing()
     {
         var ingredients = VariationCoverage.Ingredients([null, Soy], [Replace(0, Tofu)]);
 

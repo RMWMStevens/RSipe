@@ -1023,6 +1023,9 @@
   <data name="PrintServesScaled" xml:space="preserve">
     <value>Voor {0}, omgerekend van {1}</value>
   </data>
+  <data name="VariationNoSection" xml:space="preserve">
+    <value>Geen kopje</value>
+  </data>
   <data name="CoverageBlockedVariation" xml:space="preserve">
     <value>Noem elk ingrediënt in een stap van {0} voordat je publiceert: {1}.</value>
   </data>
@@ -1113,6 +1116,12 @@
   <data name="RuleVariationNameTaken" xml:space="preserve">
     <value>Een andere variant heeft deze naam.</value>
   </data>
+  <data name="RuleVariationLineTwice" xml:space="preserve">
+    <value>Dit ingrediënt wordt in deze variant al gewijzigd.</value>
+  </data>
+  <data name="RuleVariationStepTwice" xml:space="preserve">
+    <value>Deze stap wordt in deze variant al vervangen.</value>
+  </data>
   <data name="RuleVariationNeedsChange" xml:space="preserve">
     <value>Geef de variant een wijziging of een stap.</value>
   </data>
@@ -1129,7 +1138,10 @@
     <value>Hieronder staan de stappen van het recept. Vervang een stap, of voeg er een toe, voor {0}.</value>
   </data>
   <data name="VariationReplaceStep" xml:space="preserve">
-    <value>Vervang stap {0} in deze variant</value>
+    <value>Vervang stap {0} voor {1}</value>
+  </data>
+  <data name="VariationStepGone" xml:space="preserve">
+    <value>Van deze stap blijft niets over in {0}.</value>
   </data>
   <data name="VariationStepFor" xml:space="preserve">
     <value>Stap {0} voor {1}</value>

@@ -11,8 +11,6 @@ namespace RSipe.App.Tests;
 /// </summary>
 public sealed class VariationMigrationTests : IAsyncLifetime
 {
-    private const string MigrationBefore = "20261208104203_AddLogin";
-
     private readonly AppFactory _factory = new();
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -26,11 +24,15 @@ public sealed class VariationMigrationTests : IAsyncLifetime
     {
         await _factory.WithDatabaseAsync(async database =>
         {
-            await database.GetService<IMigrator>().MigrateAsync(MigrationBefore, Token);
+            // From the migration right before ours to ours: a migration of another feature, before or after, is not part of it.
+            var migrations = database.Database.GetMigrations().ToList();
+            var target = migrations.Single(name => name.EndsWith("_AddVariations", StringComparison.Ordinal));
+            var migrator = database.GetService<IMigrator>();
+            await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
             var before = await SchemaAsync(database);
             Assert.DoesNotContain("Variations", before.Keys);
 
-            await database.Database.MigrateAsync(Token);
+            await migrator.MigrateAsync(target, Token);
             var after = await SchemaAsync(database);
 
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))

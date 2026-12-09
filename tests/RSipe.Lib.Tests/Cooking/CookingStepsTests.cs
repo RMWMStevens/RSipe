@@ -5,10 +5,10 @@ namespace RSipe.Lib.Tests.Cooking;
 
 public sealed class CookingStepsTests
 {
-    private static RecipeStep Step(string text, bool prep) => new(text, null, prep);
+    private static AppliedStep Step(string text, bool prep) => new(new RecipeStep(text, null, prep), false, []);
 
     // The author's order mixes prep and cook steps.
-    private static readonly RecipeStep[] Mixed = [Step("cook a", false), Step("prep a", true), Step("cook b", false), Step("prep b", true)];
+    private static readonly AppliedStep[] Mixed = [Step("cook a", false), Step("prep a", true), Step("cook b", false), Step("prep b", true)];
 
     [Fact]
     public void Of_PrepFirst_NumbersThePrepStepsFirst_LikeTheRecipePage()

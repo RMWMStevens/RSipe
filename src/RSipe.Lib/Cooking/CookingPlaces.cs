@@ -20,7 +20,7 @@ public sealed class CookingPlaces
     /// changed since (<paramref name="version"/> differs), when it was kept for another variation, or when it
     /// is older than <see cref="KeepFor"/>.
     /// </summary>
-    public CookingPlace? Find(int recipeId, int version, DateTimeOffset now, int variation = 0) =>
+    public CookingPlace? Find(int recipeId, int version, DateTimeOffset now, int variation) =>
         _places.Find(place => place.RecipeId == recipeId && place.Version == version && place.Variation == variation && IsFresh(place, now));
 
     /// <summary>Keeps a place as the newest one, in place of the recipe's earlier one.</summary>
@@ -37,7 +37,7 @@ public sealed class CookingPlaces
     /// this version of the recipe and this variation, the cook keeps the screen and the ticks; the servings
     /// are the new ones.
     /// </summary>
-    public CookingPlace Begin(int recipeId, int version, int servings, DateTimeOffset now, int variation = 0)
+    public CookingPlace Begin(int recipeId, int version, int servings, DateTimeOffset now, int variation)
     {
         var place = Find(recipeId, version, now, variation) is { } kept
             ? kept with { Servings = servings, SavedAt = now }
