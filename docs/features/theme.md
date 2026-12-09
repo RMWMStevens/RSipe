@@ -35,7 +35,7 @@ A recipe card under the mouse and the suggestion list have `--border` behind the
 - The spiral is pasta yellow, a colour of its own and not the accent, so the pan still looks like food. It sits on the sauce (`#9a4423`), not on the page, so one value fits both palettes: `--spiral` is set only in the dark block. At opacity 0.9 it shows as `#eac471` on the sauce, 3.9:1. The accent blue at the same opacity would be 2.1:1 (dark accent) and 1.0:1 (light accent), so the spiral does not use it.
 - With "reduce motion", "Preparing…" pulses in `--text` down to `--pulse-faintest`. At its faintest that is 5.4:1 on `--bg` in dark and 5.3:1 in light. At 0.55, the light palette would give 3.8:1.
 
-`tests/RSipe.App.Tests/ThemeTests.cs` checks, on every build in CI, that the light block sets every variable of the dark one except `--spiral`, that each text pair, focus ring and edge has its minimum contrast in both palettes, and that the spiral, as drawn on the sauce, has 3:1. A new variable without a light value fails that test.
+`tests/RSipe.App.Tests/ThemeTests.cs` checks, on every build in CI, that the light block sets every variable of the dark one except `--spiral`, that each text pair, focus ring and edge has its minimum contrast in both palettes, and that the spiral, as drawn on the sauce, has at least 3:1. A new variable without a light value fails that test.
 
 ## Choosing the theme
 
