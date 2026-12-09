@@ -290,6 +290,18 @@ h2 {
     opacity: 0.35;
 }
 
+/* The Print button next to Edit: the accent edge matches Edit's. */
+.print-button {
+    margin-left: auto;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+}
+
+/* Text that shows only on paper; css/print.css shows it. */
+.print-only {
+    display: none;
+}
+
 .recipes {
     display: flex;
     flex-direction: column;

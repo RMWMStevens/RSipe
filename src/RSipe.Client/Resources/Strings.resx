@@ -984,4 +984,16 @@
   <data name="PublishNote" xml:space="preserve">
     <value>Publish shows the recipe to everyone in RSipe.</value>
   </data>
+  <data name="Print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="PrintFailed" xml:space="preserve">
+    <value>Printing doesn't work in the iPhone and iPad app yet. Open rsipe.com in Safari to print this recipe.</value>
+  </data>
+  <data name="PrintServes" xml:space="preserve">
+    <value>For {0}</value>
+  </data>
+  <data name="PrintServesScaled" xml:space="preserve">
+    <value>For {0}, scaled from {1}</value>
+  </data>
 </root>

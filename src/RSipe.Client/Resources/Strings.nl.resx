@@ -984,4 +984,16 @@
   <data name="PublishNote" xml:space="preserve">
     <value>Publiceren laat het recept aan iedereen in RSipe zien.</value>
   </data>
+  <data name="Print" xml:space="preserve">
+    <value>Afdrukken</value>
+  </data>
+  <data name="PrintFailed" xml:space="preserve">
+    <value>Afdrukken werkt nog niet in de iPhone- en iPad-app. Open rsipe.com in Safari om dit recept af te drukken.</value>
+  </data>
+  <data name="PrintServes" xml:space="preserve">
+    <value>Voor {0}</value>
+  </data>
+  <data name="PrintServesScaled" xml:space="preserve">
+    <value>Voor {0}, omgerekend van {1}</value>
+  </data>
 </root>

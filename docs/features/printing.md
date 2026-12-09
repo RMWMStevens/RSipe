@@ -1,0 +1,95 @@
+# Printing
+
+A recipe prints as a clean page: dark text on white, in the ingredients-beside-the-steps layout, without the app's top bar, banners or buttons. A round Print button next to Edit opens the browser's print dialog, where "Save as PDF" makes the PDF. The PDF is named after the recipe.
+
+There is no API, no table and no migration. The print layout is a stylesheet, and the button calls the browser.
+
+## What the member sees
+
+```mermaid
+block-beta
+    columns 4
+    back["‹ Recipes"]:2 print["(printer)"] edit["Edit (author only)"]
+    notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:4
+```
+
+- **The Print button** is on the recipe page, in the top row, for every signed-in member, not only the author: printing reads the recipe, it does not change it. It is a round 44 px button with a printer icon, named "Print" or "Afdrukken" (`aria-label` and `title`). The top row fits on one line at 360 px in both languages.
+- **On paper:** the name (with "Draft" for a draft), the source as text without the address, the description, a row with the type, "Ready in" and the servings, the ingredient column, and the steps.
+- **The servings are the ones on screen.** A recipe scaled to 6 prints "For 6 people, scaled from 4 people", with the scaled amounts and "The steps are written for 4 people."
+- **A step with a duration** ends with "· 30 min" on paper, with or without a timer: the timer control is hidden.
+- **The page title** is the recipe's name while the recipe page is open, and "RSipe" on every other page. Chrome and Edge suggest it as the file name in "Save as PDF". A browser may keep the title in its history, which the app cannot clear when a session ends (not tested).
+- **The browser's own header and footer** (date, title, address, page number) stay. The print dialog has a switch for them. The paper size is the dialog's.
+
+## The layout
+
+```mermaid
+flowchart LR
+    subgraph p1["Page 1"]
+        head["Name, source, description, facts"]
+        col["Ingredients: a column on the left, 32% wide"]
+        s1["Steps beside the column"]
+    end
+    subgraph p2["Page 2"]
+        col2["The column carries on at the top left, while it lasts"]
+        s2["Steps beside it, then at full width below its end"]
+    end
+    head --> col
+    head --> s1
+    col --> col2
+    s1 --> s2
+```
+
+Each group of ingredient lines (the lines under one section heading, or all of them when there are no sections) is a float on the left, 32% wide, stacked under the group before it (`.ingredient-lines`; the section itself is `display: contents`). Each step is a flex block, so it does not wrap around the floats: a step that starts beside the column keeps that width to its end, and a step that starts below the column's end gets the full width, also on page 2 and later. Each group is a float of its own because Chrome moves a float that does not fit the rest of a page, but would fit a page of its own, to the next page whole: that is one group, not the whole column. A group longer than a page breaks across pages, so a column longer than a page carries on at the top of the next page and the steps stay beside it until it ends. The limit: a group that fits a page but not the rest of page 1 moves to page 2 whole in Chrome, which leaves the foot of the column on page 1 empty. The check kit's recipes B, D, E and F do not hit it.
+
+A step and an ingredient line never break over two pages (`break-inside: avoid`). Firefox and Safari ignore `break-after: avoid`, so a heading is kept with its first line another way: the print-only copy of each heading ("Ingredients", an ingredient section, "Prep", "Cook", "Steps") sits inside the first item of its list, and the on-screen headings are hidden in print. `RecipePage.razor` and `StepList.razor` write both, `.print-only` and `.print-heading` show the copy on paper only.
+
+## The print stylesheet
+
+`css/print.css` loads from `index.html` with `media="print"`, so the browser does not wait for it when it draws the screen, and the service worker caches it with the other `.css` files, so printing works offline. It does five things:
+
+1. **A print palette** sets every variable of `css/app.css` to ink on white: text `#161616`, muted text `#5c5c5c`, rules `#8a8a8a`. `:root, :root[data-theme]` are listed together, so it has the same specificity as both theme blocks and wins by coming later. Dark, Light and Same as device all print the same. Nothing needs a background colour, because browsers drop backgrounds when printing. `ThemeTests` checks that it sets the same variables as the dark palette and that each text colour has at least 4.5:1 on white.
+2. **The chrome is hidden:** `.app-header`, `.banner`, `.timer-bar`, `#blazor-error-ui`, `.stepper`, `.step-timer` and `.no-print`. Every `button`, `.button` (a link that looks like one), `input`, `select` and `textarea` is hidden by its element or class, so a button a later feature adds is hidden too. It holds on every app page, so a print from another page is not a screenshot of the app either.
+3. **No focus ring.**
+4. **The layout** above, at 11 pt (every font size in `app.css` is in `rem`).
+5. **The recipe's facts in one row,** with the "Scaled from" note and the Back link hidden.
+
+## The Print button
+
+`BrowserPrint.StartAsync()` calls `rsipe.print.start()` in `js/app.js`, which is loaded already, so printing adds no script to the start. Nothing print-related runs before the first render: the call runs on a tap, and the title is set after the recipe loads.
+
+```mermaid
+sequenceDiagram
+    participant M as Member
+    participant P as RecipePage
+    participant J as js/app.js
+    participant B as Browser
+    M->>P: Tap Print
+    P->>J: print.start()
+    alt not an iPhone or iPad Home Screen app
+        J->>B: window.print()
+        J-->>P: true
+    else Home Screen app (navigator.standalone)
+        J->>B: window.print()
+        J->>J: wait 1 s for beforeprint
+        J-->>P: whether it fired
+        P->>M: false: a notice under the top row
+    end
+```
+
+- **iPhone and iPad:** since iOS 27, `window.print()` does nothing in a Home Screen app and fires no `beforeprint` (WebKit bug 327504). Only when `navigator.standalone === true`, which only an iOS or iPadOS Home Screen app has, a tap that brings no `beforeprint` within 1 second shows "Printing doesn't work in the iPhone and iPad app yet. Open rsipe.com in Safari to print this recipe." It shows nothing when print starts and never in another browser or app, so it stops by itself once Apple fixes it. Print works from Safari. Server-side PDF is a later step.
+- **Android:** a tap opens Android's print dialog, also in the installed app. "Save as PDF" is one of its destinations.
+- **The title:** `BrowserPrint.SetTitle` sets `document.title` after `LoadAsync`, and `RecipePage.Dispose` puts the title of `index.html` ("RSipe") back, with `SetTitle(null)`.
+
+## Checks
+
+- `tests/js/app-print.test.mjs` runs `print.start` and `print.setTitle` with a stubbed `window.print`, and the iOS rule (the notice only when `navigator.standalone` and no `beforeprint`).
+- `tests/RSipe.App.Tests/ThemeTests.cs` checks the print palette and that `index.html` links `print.css` for print only.
+- `ResourceFileTests` checks that the four texts are in both languages.
+- The print check (outside this repo, with the feature's notes) prints six synthetic recipes (A to F) from Edge and from Firefox's own print pipeline on A4 and Letter, reads the PDFs with pdf.js, and checks the page count, that every field and step is there once, that no step or line splits, that no page ends with a heading, and where each line starts.
+
+## Files
+
+- `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/app.css` (`.print-button`, `.print-only`), `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
+- `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/StepList.razor`, `src/RSipe.Client/Services/BrowserPrint.cs`
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`Print`, `PrintFailed`, `PrintServes`, `PrintServesScaled`)
+- `tests/js/app-print.test.mjs`, `tests/RSipe.App.Tests/ThemeTests.cs`
