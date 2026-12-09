@@ -188,8 +188,8 @@ else
                 await RefreshAsync();
                 if (request != Search.Request)
                     return;
-                // When that call is not a 401, the session is back: the search shows its failure
-                // until the member changes the query.
+                // When that call is not a 401, the session is back: the search shows its failure until the
+                // member changes the query or the health check answers again (`OnApiChanged`).
                 Search.Failed = !Store.SignedOut;
                 Search.Results = null;
                 break;
