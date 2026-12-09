@@ -10,9 +10,9 @@ All palette colours are CSS variables at the top of `css/app.css`: the dark pale
 |---|---|---|---|---|
 | `--bg` | `#161616` | `#efefef` | the page background, and the hole in the pan's handle | |
 | `--panel` | `#232323` | `#f8f8f8` | the top bar, recipe cards, tiles, steps, fields, the theme menu, the timers bar, the filter chips, and the account facts and the account, People and invite cards | |
-| `--border` | `#333333` | `#d6d6d6` | the line under the top bar, the line above the timers bar, the lines between ingredients, a recipe card under the mouse, the suggestion list | |
+| `--border` | `#333333` | `#d6d6d6` | the line under the top bar, the line above the timers bar, the lines between ingredients, a recipe card under the mouse, the suggestion list, the lines above and below the filters panel | |
 | `--text` | `#ececec` | `#161616` | text, and the icons of the theme button and the account button | 15.3 / 15.7 on `--bg`, 13.3 / 17.0 on `--panel` |
-| `--muted` | `#a3a3a3` | `#5c5c5c` | "(from cache)", "Preparing…", notes, a card's details, field hints, placeholders, the menu's title and "Now light" | 7.2 / 5.8 on `--bg`, 6.2 / 6.3 on `--panel`, 5.7 / 5.4 on `--selected` |
+| `--muted` | `#a3a3a3` | `#5c5c5c` | "(from cache)", "Preparing…", notes, a card's details, field hints, placeholders, the search icon, the menu's title and "Now light" | 7.2 / 5.8 on `--bg`, 6.2 / 6.3 on `--panel`, 5.7 / 5.4 on `--selected` |
 | `--accent` | `#5b9dff` | `#1b5cc8` | "RSipe" in the top bar, links, buttons, step numbers, the update banner, the edge of the open ingredient form, the bar on the active suggestion, the checked radio button, the edge of a picked filter choice and of the Filters button when a filter is on or the panel is open | 6.6 / 5.4 on `--bg`, 5.8 / 5.8 on `--panel` |
 | `--accent-hover` | `#8ab8ff` | `#154a9e` | a link under the mouse | 8.9 / 7.3 on `--bg` |
 | `--on-accent` | `#161616` | `#f8f8f8` | text and the focus ring on the update banner | 6.6 / 5.8 on `--accent` |

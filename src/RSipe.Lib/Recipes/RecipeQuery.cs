@@ -26,6 +26,9 @@ public sealed record RecipeQuery(
 {
     public const int TextMax = 100;
 
+    /// <summary>The most words of a search text that count; each word adds a condition to the query.</summary>
+    public const int WordsMax = 10;
+
     /// <summary>The fewest normalized characters a search text needs to count.</summary>
     public const int TextMin = 2;
 
@@ -40,7 +43,7 @@ public sealed record RecipeQuery(
     /// <summary>No search and no filter: the whole list.</summary>
     public static RecipeQuery Empty { get; } = new("", false, null, RecipeTypes.None, null, [], []);
 
-    /// <summary>The words of the search text, normalized and without repeats; none when the text is too short.</summary>
+    /// <summary>The words of the search text, normalized and without repeats, at most <see cref="WordsMax"/>; none when the text is too short.</summary>
     public IReadOnlyList<string> Words
     {
         get
@@ -48,7 +51,7 @@ public sealed record RecipeQuery(
             var normalized = TextNormalizer.Normalize(Text);
             return normalized.Length < TextMin
                 ? []
-                : normalized.Split(' ').Distinct(StringComparer.Ordinal).ToArray();
+                : normalized.Split(' ').Distinct(StringComparer.Ordinal).Take(WordsMax).ToArray();
         }
     }
 

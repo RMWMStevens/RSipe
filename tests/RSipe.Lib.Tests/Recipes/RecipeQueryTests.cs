@@ -45,6 +45,14 @@ public sealed class RecipeQueryTests
         Assert.Equal(["creme", "brulee"], query.Words);
     }
 
+    [Fact]
+    public void Words_StopAtTheLimit()
+    {
+        var query = RecipeQuery.Empty with { Text = "aa bb cc dd ee ff gg hh ii jj kk ll" };
+
+        Assert.Equal(["aa", "bb", "cc", "dd", "ee", "ff", "gg", "hh", "ii", "jj"], query.Words);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("k")]
