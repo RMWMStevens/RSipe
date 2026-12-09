@@ -29,7 +29,7 @@ public sealed class CookingStore(BrowserStorage storage)
     public int? OpenRecipeId { get; private set; }
 
     /// <summary>The variation the open cooking mode shows: 0 for the original recipe.</summary>
-    public int OpenVariation { get; private set; }
+    private int OpenVariation { get; set; }
 
     /// <summary>Raised when cooking mode opens or closes.</summary>
     public event Action? Changed;

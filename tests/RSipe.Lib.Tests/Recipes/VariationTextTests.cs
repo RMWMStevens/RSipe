@@ -31,7 +31,7 @@ public sealed class VariationTextTests
         [.. ingredients.Select(ingredient => Line(ingredient))], steps, variations);
 
     [Fact]
-    public void Swap_PluralName_TakesTheSingularWhenTheNewOneHasNoPlural()
+    public void Apply_SwappedPluralName_TakesTheSingularWhenTheNewOneHasNoPlural()
     {
         var step = Read("Cut the chicken thighs.", [Thigh], [Replace(0, Tofu)]);
 
@@ -43,7 +43,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void Swap_DutchPluralName_TakesTheDutchPluralOfTheNewOne()
+    public void Apply_SwappedDutchPluralName_TakesTheDutchPluralOfTheNewOne()
     {
         var step = Read("Snijd de uien fijn.", [Onion], [Replace(0, Lime)], "nl");
 
@@ -52,7 +52,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void Swap_NameInTheOtherLanguage_StaysInThatLanguage()
+    public void Apply_SwappedNameInTheOtherLanguage_StaysInThatLanguage()
     {
         var step = Read("Cut the onions.", [Onion], [Replace(0, Lime)], "nl");
 
@@ -62,7 +62,7 @@ public sealed class VariationTextTests
     [Theory]
     [InlineData("nl", "Pak de limoen.")]
     [InlineData("en", "Pak de lime.")]
-    public void Swap_NameThatIsTheSameInBothLanguages_FollowsTheAppLanguage(string language, string expected)
+    public void Apply_SwappedNameThatIsTheSameInBothLanguages_FollowsTheAppLanguage(string language, string expected)
     {
         var step = Read("Pak de tofu.", [Tofu], [Replace(0, Lime)], language);
 
@@ -70,7 +70,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void Swap_NameAtTheStartOfASentence_KeepsItsCapital()
+    public void Apply_SwappedNameAtTheStartOfASentence_KeepsItsCapital()
     {
         var step = Read("Onions go in last.", [Onion], [Replace(0, Lime)]);
 
@@ -78,7 +78,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void Swap_NameInsideALongerName_LeavesTheLongerNameAlone()
+    public void Apply_SwappedNameInsideALongerName_LeavesTheLongerNameAlone()
     {
         var step = Read("Cut the red onion and the onion.", [RedOnion, Onion], [Replace(1, Lime)]);
 
@@ -86,7 +86,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void Swap_TwoMentions_GiveTwoSwapsAtTheirPlaces()
+    public void Apply_SwappedTwoMentions_GiveTwoSwapsAtTheirPlaces()
     {
         var step = Read("Fry the onion, then add the onion again.", [Onion], [Replace(0, Lime)]);
 
@@ -96,7 +96,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void Swap_IngredientThatAnotherLineStillHas_StaysAsWritten()
+    public void Apply_SwappedIngredientThatAnotherLineStillHas_StaysAsWritten()
     {
         var recipe = Recipe(
             [Onion, Onion, Salt],
@@ -116,7 +116,7 @@ public sealed class VariationTextTests
     [InlineData("Fry the chicken and the onion.", "Fry the chicken.")]
     [InlineData("Add salt and onion to the rice.", "Add salt to the rice.")]
     [InlineData("Fry the chicken, the rice and the onion.", "Fry the chicken, the rice.")]
-    public void LeaveOut_NameInAList_GoesWithItsArticleAndOneSeparator(string text, string expected)
+    public void Apply_LeftOutNameInAList_GoesWithItsArticleAndOneSeparator(string text, string expected)
     {
         var step = Read(text, [Rice, Onion, Salt, Chicken], [LeaveOut(1)]);
 
@@ -125,7 +125,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void LeaveOut_TwoNamesInOneList_GoTogether()
+    public void Apply_LeftOutTwoNamesInOneList_GoTogether()
     {
         var step = Read("Fry the chicken, the onion and the salt.", [Chicken, Onion, Salt], [LeaveOut(1), LeaveOut(2)]);
 
@@ -133,7 +133,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void LeaveOut_TheFirstTwoNamesOfAList_LeaveTheLast()
+    public void Apply_LeftOutTheFirstTwoNamesOfAList_LeaveTheLast()
     {
         var step = Read("Fry the onion, the salt and the chicken.", [Chicken, Onion, Salt], [LeaveOut(1), LeaveOut(2)]);
 
@@ -141,7 +141,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void LeaveOut_DutchList_UsesDutchArticlesAndJoiners()
+    public void Apply_LeftOutDutchList_UsesDutchArticlesAndJoiners()
     {
         var step = Read("Bak de ui en het zout met de kip.", [Onion, Salt, Chicken], [LeaveOut(0)], "nl");
 
@@ -149,7 +149,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void LeaveOut_NameAtTheStartOfTheStep_CapitalisesTheNextWord()
+    public void Apply_LeftOutNameAtTheStartOfTheStep_CapitalisesTheNextWord()
     {
         var step = Read("The onion is cut finely.", [Onion], [LeaveOut(0)]);
 
@@ -157,7 +157,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void LeaveOut_NameNextToPunctuation_LeavesNoSpaceBeforeIt()
+    public void Apply_LeftOutNameNextToPunctuation_LeavesNoSpaceBeforeIt()
     {
         var step = Read("Peel and cut the onion, then rest.", [Onion], [LeaveOut(0)]);
 
@@ -165,7 +165,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void LeaveOut_ACommaBetweenClauses_IsNotASeparator()
+    public void Apply_LeftOutACommaBetweenClauses_IsNotASeparator()
     {
         var step = Read("Boil the water, add the onion.", [Onion], [LeaveOut(0)]);
 
@@ -176,7 +176,7 @@ public sealed class VariationTextTests
     [InlineData("The onion.")]
     [InlineData("Onions")]
     [InlineData("an onion!")]
-    public void LeaveOut_NothingLeft_OmitsTheStep(string text)
+    public void Apply_LeftOutAllOfAStep_OmitsTheStep(string text)
     {
         var recipe = Recipe(
             [Onion],
@@ -189,7 +189,7 @@ public sealed class VariationTextTests
     }
 
     [Fact]
-    public void LeaveOut_KeepsTheMinutesAndThePrepFlagOfTheStep()
+    public void Apply_LeftOutNameOfAStep_KeepsTheMinutesAndThePrepFlag()
     {
         var recipe = Recipe(
             [Onion, Salt],

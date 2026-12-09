@@ -210,13 +210,19 @@ public sealed class VariationRulesTests
     }
 
     [Fact]
-    public void CheckSave_AReaderSeesAtMost50Steps()
+    public void CheckSave_VariationThatMakesThe50thStep_IsAccepted()
     {
         // 2 base steps: 48 added steps make 50.
         var fortyEight = Enumerable.Range(0, 48).Select(_ => After(1)).ToArray();
-        Assert.Empty(RecipeRules.CheckSave(Recipe(Variation("A", null, fortyEight))));
 
+        Assert.Empty(RecipeRules.CheckSave(Recipe(Variation("A", null, fortyEight))));
+    }
+
+    [Fact]
+    public void CheckSave_VariationThatMakesThe51stStep_IsTooMany()
+    {
         var fortyNine = Enumerable.Range(0, 49).Select(_ => After(1)).ToArray();
+
         Assert.Equal(new RuleError("variations[0].steps", RecipeRule.TooMany), Assert.Single(RecipeRules.CheckSave(Recipe(Variation("A", null, fortyNine)))));
     }
 

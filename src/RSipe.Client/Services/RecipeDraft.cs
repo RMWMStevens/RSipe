@@ -60,7 +60,7 @@ public sealed class RecipeDraft
     /// Returns the ingredient of a line for the coverage check, with the name the list shows for it, or
     /// <see langword="null"/> for a line without an ingredient or a name.
     /// </summary>
-    public static (CoverageIngredient Ingredient, string Name)? Entry(LineDraft line, string language)
+    private static (CoverageIngredient Ingredient, string Name)? Entry(LineDraft line, string language)
     {
         var typed = line.NewName.Trim();
         if (line.Ingredient is null && typed.Length == 0)
@@ -71,7 +71,7 @@ public sealed class RecipeDraft
     }
 
     /// <summary>The ingredients of each line of the recipe, in order, <see langword="null"/> for a line without one.</summary>
-    public List<CoverageIngredient?> LineIngredients(string language) => [.. Lines.Select(line => Entry(line, language)?.Ingredient)];
+    private List<CoverageIngredient?> LineIngredients(string language) => [.. Lines.Select(line => Entry(line, language)?.Ingredient)];
 
     /// <summary>
     /// The coverage chips of a variation: its ingredients (the recipe's with its changes applied), and
@@ -98,7 +98,7 @@ public sealed class RecipeDraft
     }
 
     /// <summary>The changes of a variation for the coverage check.</summary>
-    public List<CoverageChange> ToCoverageChanges(VariationDraft variation, string language) =>
+    private List<CoverageChange> ToCoverageChanges(VariationDraft variation, string language) =>
         [.. variation.Changes.Select(change => new CoverageChange(
             change.Kind,
             change.From is null ? null : Lines.IndexOf(change.From),

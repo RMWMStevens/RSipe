@@ -325,9 +325,9 @@ else
         _scrollToStep = StepIdInAddress();
         StateHasChanged();
 
-        // A recipe with a step: load the script now, so the tap on a timer's Start, or on Start cooking,
-        // can wake the audio and take the screen lock inside the tap.
-        if (_recipe is { Steps.Count: > 0 })
+        // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
+        // Start, or on Start cooking, can wake the audio and take the screen lock inside the tap.
+        if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0)))
             await Timers.PrepareAsync();
     }
 

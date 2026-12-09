@@ -16,7 +16,7 @@
 @if (_recipe is null || _steps is null)
 {
     <div class="page-top">
-        <BackLink Href="@($"recipes/{Id}")" Text="@Text["Back"]" />
+        <BackLink Href="@($"recipes/{Id}{RecipeText.VariationQuery(VariationNumber ?? RecipeVariations.Original)}")" Text="@Text["Back"]" />
     </div>
     <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
 }

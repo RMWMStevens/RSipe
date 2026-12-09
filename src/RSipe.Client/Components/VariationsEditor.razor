@@ -137,7 +137,7 @@
             }
             else if (!IsOpen)
             {
-                <button type="button" class="button button-danger-outline" @onclick="() => AskRemove(variation)">@Text["VariationRemove"]</button>
+                <button type="button" class="button button-danger-outline" @onclick="() => _removing = variation">@Text["VariationRemove"]</button>
             }
         </div>
     }
@@ -248,16 +248,12 @@
             _form.Section = sections[at];
     }
 
-    private async Task OpenAsync() => await OnOpen.InvokeAsync();
-
     private void AddVariation()
     {
         var variation = new VariationDraft();
         Draft.Variations.Add(variation);
         _focusName = variation.Key;
     }
-
-    private void AskRemove(VariationDraft variation) => _removing = variation;
 
     private void RemoveVariation(VariationDraft variation)
     {
@@ -269,7 +265,7 @@
     private async Task StartPick(VariationDraft variation, VariationChangeKind kind)
     {
         Close();
-        await OpenAsync();
+        await OnOpen.InvokeAsync();
         _active = variation;
         _kind = kind;
         _picking = true;
@@ -301,7 +297,7 @@
     private async Task StartAdd(VariationDraft variation)
     {
         Close();
-        await OpenAsync();
+        await OnOpen.InvokeAsync();
         _active = variation;
         _kind = VariationChangeKind.Add;
         _pending = null;
@@ -311,7 +307,7 @@
     private async Task StartEdit(VariationDraft variation, ChangeDraft change)
     {
         Close();
-        await OpenAsync();
+        await OnOpen.InvokeAsync();
         _active = variation;
         _kind = change.Kind;
         _pending = change.From;
