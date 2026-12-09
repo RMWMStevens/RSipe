@@ -100,13 +100,13 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, me, cancellationToken);
+        var (lines, targets, lineErrors) = await ResolveAsync(save, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
         var now = DateTime.UtcNow;
         var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1 };
-        Apply(recipe, save, lines);
+        Apply(recipe, save, lines, targets);
         database.Recipes.Add(recipe);
         await database.SaveChangesAsync(cancellationToken);
 
@@ -126,25 +126,29 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (save.Version != recipe!.Version)
             return RecipeResult.Of(RecipeOutcome.Stale);
 
+        // A save from before variations existed has no list: it would drop the variations the recipe has.
+        if (save.Variations is null && recipe.Variations.Count > 0)
+            return RecipeResult.Broken([new RuleError("variations", RecipeRule.Required)]);
+
         // A published recipe keeps to the publish rules, so it never ends up without a type, an
         // ingredient or a step.
         var errors = recipe.PublishedAt is null ? RecipeRules.CheckSave(save) : RecipeRules.CheckPublish(save);
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, me, cancellationToken);
+        var (lines, targets, lineErrors) = await ResolveAsync(save, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
         // Only now are the names of the ingredients known, also for a line that came by id.
         if (recipe.PublishedAt is not null)
         {
-            var uncovered = RecipeRules.CheckCoverage(lines.Select(line => CoverageOf(line.Ingredient)), save.Steps);
+            var uncovered = CheckCoverage(save, [.. lines.Select(line => line.Ingredient)], [.. targets.Select(row => (IReadOnlyList<Ingredient?>)[.. row.Select(target => target?.Ingredient)])]);
             if (uncovered.Count > 0)
                 return RecipeResult.Broken(uncovered);
         }
 
-        Apply(recipe, save, lines);
+        Apply(recipe, save, lines, targets);
         recipe.Version++;
         recipe.UpdatedAt = DateTime.UtcNow;
         return await TrySaveAsync(cancellationToken)
@@ -162,8 +166,12 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (recipe!.PublishedAt is null)
         {
             var save = ToSave(recipe);
+            var orderedVariations = recipe.Variations.OrderBy(variation => variation.Position);
             var errors = RecipeRules.CheckPublish(save)
-                .Concat(RecipeRules.CheckCoverage(recipe.Ingredients.Select(line => CoverageOf(line.Ingredient)), save.Steps))
+                .Concat(CheckCoverage(
+                    save,
+                    [.. recipe.Ingredients.OrderBy(line => line.Position).Select(line => line.Ingredient)],
+                    [.. orderedVariations.Select(variation => (IReadOnlyList<Ingredient?>)[.. variation.Changes.OrderBy(change => change.Position).Select(change => change.Ingredient)])]))
                 .ToList();
             if (errors.Count > 0)
                 return RecipeResult.Broken(errors);
@@ -263,7 +271,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     {
         var recipes = VisibleRecipes(me);
         return database.Ingredients.Where(i => i.LabelsVerified
-            || recipes.Any(r => r.Ingredients.Any(line => line.IngredientId == i.Id)));
+            || recipes.Any(r => r.Ingredients.Any(line => line.IngredientId == i.Id)
+                || r.Variations.Any(variation => variation.Changes.Any(change => change.IngredientId == i.Id))));
     }
 
     // Every published recipe and the caller's own drafts.
@@ -284,14 +293,48 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .Include(r => r.Author)
             .Include(r => r.Ingredients).ThenInclude(line => line.Ingredient)
             .Include(r => r.Steps)
+            .Include(r => r.Variations).ThenInclude(variation => variation.Changes).ThenInclude(change => change.Ingredient)
+            .Include(r => r.Variations).ThenInclude(variation => variation.Steps)
             .AsSplitQuery();
         return await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+    }
+
+    // Finds the catalogue ingredient of every line of the save: the recipe's own lines, and the new line of
+    // each variation's change. Targets holds, for each variation and each of its changes, the resolved line
+    // (null for a leave-out). A new ingredient typed in two places is one ingredient.
+    private async Task<(List<RecipeIngredient> Lines, List<List<RecipeIngredient?>> Targets, List<RuleError> Errors)> ResolveAsync(
+        RecipeSave save, int me, CancellationToken cancellationToken)
+    {
+        var saves = new List<RecipeIngredientSave>(save.Ingredients);
+        var fields = Enumerable.Range(0, save.Ingredients.Count).Select(index => $"ingredients[{index}]").ToList();
+        var variations = save.Variations ?? [];
+        for (var v = 0; v < variations.Count; v++)
+        {
+            for (var c = 0; c < variations[v].Changes.Count; c++)
+            {
+                if (variations[v].Changes[c].To is { } to)
+                {
+                    saves.Add(to);
+                    fields.Add($"variations[{v}].changes[{c}].to");
+                }
+            }
+        }
+
+        var (resolved, errors) = await ResolveLinesAsync(saves, fields, me, cancellationToken);
+        if (errors.Count > 0)
+            return ([], [], errors);
+
+        var next = save.Ingredients.Count;
+        var targets = variations
+            .Select(variation => variation.Changes.Select(change => change.To is null ? null : resolved[next++]).ToList())
+            .ToList();
+        return (resolved[..save.Ingredients.Count], targets, errors);
     }
 
     // Finds each line's catalogue ingredient: by id, or by name for a new one. A new name reuses an
     // ingredient with the same normalized name in either language, else becomes a new ingredient.
     private async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors)> ResolveLinesAsync(
-        IReadOnlyList<RecipeIngredientSave> saves, int me, CancellationToken cancellationToken)
+        IReadOnlyList<RecipeIngredientSave> saves, IReadOnlyList<string> fields, int me, CancellationToken cancellationToken)
     {
         var ids = saves.Where(s => s.IngredientId is not null).Select(s => s.IngredientId!.Value).Distinct().ToArray();
         var byId = await VisibleIngredients(me).Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, cancellationToken);
@@ -323,7 +366,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             {
                 if (!byId.TryGetValue(ingredientId, out ingredient!))
                 {
-                    errors.Add(new RuleError($"ingredients[{index}].ingredient", RecipeRule.UnknownValue));
+                    errors.Add(new RuleError($"{fields[index]}.ingredient", RecipeRule.UnknownValue));
                     continue;
                 }
             }
@@ -355,7 +398,24 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         return (lines, errors);
     }
 
-    private static void Apply(Recipe recipe, RecipeSave save, List<RecipeIngredient> lines)
+    // The coverage errors of a recipe to publish: the recipe's own, then one per variation that has an
+    // ingredient none of its steps names. The lines are in the save's order, and so are the targets of
+    // each variation's changes.
+    private static IReadOnlyList<RuleError> CheckCoverage(
+        RecipeSave save, IReadOnlyList<Ingredient> lines, IReadOnlyList<IReadOnlyList<Ingredient?>> targets)
+    {
+        var baseLines = lines.Select(CoverageOf).ToList();
+        var variations = (save.Variations ?? [])
+            .Select((variation, index) => (variation, (IReadOnlyList<CoverageIngredient?>)[.. targets[index].Select(target => target is null ? null : CoverageOf(target))]))
+            .ToList();
+        return
+        [
+            .. RecipeRules.CheckCoverage(baseLines, save.Steps),
+            .. RecipeRules.CheckVariationCoverage(baseLines, save.Steps, variations),
+        ];
+    }
+
+    private static void Apply(Recipe recipe, RecipeSave save, List<RecipeIngredient> lines, List<List<RecipeIngredient?>> targets)
     {
         recipe.Name = save.Name.Trim();
         recipe.NameNormalized = TextNormalizer.Normalize(recipe.Name);
@@ -380,7 +440,38 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             DurationMinutes = step.DurationMinutes,
             IsPrep = step.IsPrep,
         }));
+
+        // The variations are re-created with the lines and steps, as they point at lines and steps by position.
+        recipe.Variations.Clear();
+        recipe.Variations.AddRange((save.Variations ?? []).Select((variation, v) => new Variation
+        {
+            Position = v,
+            Name = variation.Name.Trim(),
+            Changes = [.. variation.Changes.Select((change, c) => ToChange(change, c, targets[v][c]))],
+            Steps = [.. variation.Steps.Select((step, s) => new VariationStep
+            {
+                Position = s,
+                Text = step.Text.Trim(),
+                DurationMinutes = step.DurationMinutes,
+                IsPrep = step.IsPrep,
+                ReplacesStep = step.ReplacesStep,
+                AfterStep = step.ReplacesStep is null ? step.AfterStep : null,
+            })],
+        }));
     }
+
+    private static VariationChange ToChange(RecipeVariationChangeSave change, int position, RecipeIngredient? target) => new()
+    {
+        Position = position,
+        Kind = change.Kind,
+        FromLine = change.Kind == VariationChangeKind.Add ? null : change.FromLine,
+        Amount = target?.Amount,
+        Unit = target?.Unit ?? Unit.None,
+        Ingredient = target?.Ingredient,
+        Section = target?.Section,
+        Note = target?.Note,
+        DontScale = target?.DontScale ?? false,
+    };
 
     // Two saves at the same time: the version check in the UPDATE lets only the first through.
     private async Task<bool> TrySaveAsync(CancellationToken cancellationToken)
@@ -423,7 +514,22 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         recipe.Ingredients.OrderBy(line => line.Position)
             .Select(line => new RecipeIngredientSave(line.Amount, line.Unit, line.IngredientId, null, null, line.Section, line.Note, line.DontScale))
             .ToArray(),
-        recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToArray());
+        recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToArray(),
+        recipe.Variations.OrderBy(variation => variation.Position)
+            .Select(variation => new RecipeVariationSave(
+                variation.Name,
+                [.. variation.Changes.OrderBy(change => change.Position).Select(change => new RecipeVariationChangeSave(
+                    change.Kind,
+                    change.FromLine,
+                    change.Ingredient is null
+                        ? null
+                        : new RecipeIngredientSave(change.Amount, change.Unit, change.IngredientId, null, null, change.Section, change.Note, change.DontScale)))],
+                StepsOf(variation)))
+            .ToArray());
+
+    private static RecipeVariationStep[] StepsOf(Variation variation) =>
+        [.. variation.Steps.OrderBy(step => step.Position)
+            .Select(step => new RecipeVariationStep(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep))];
 
     private static RecipeDetails ToDetails(Recipe recipe, int me) => new(
         recipe.Id,
@@ -451,5 +557,16 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 line.Note,
                 line.DontScale))
             .ToArray(),
-        recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToArray());
+        recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToArray(),
+        recipe.Variations.OrderBy(variation => variation.Position)
+            .Select(variation => new RecipeVariation(
+                variation.Name,
+                [.. variation.Changes.OrderBy(change => change.Position).Select(change => new RecipeVariationChange(
+                    change.Kind,
+                    change.FromLine,
+                    change.Ingredient is null
+                        ? null
+                        : new RecipeIngredientLine(change.Amount, change.Unit, NameOf(change.Ingredient), change.Section, change.Note, change.DontScale)))],
+                StepsOf(variation)))
+            .ToArray());
 }

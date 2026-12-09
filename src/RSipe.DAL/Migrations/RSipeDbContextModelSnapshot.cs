@@ -395,6 +395,113 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.Variation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("Variations", (string)null);
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.VariationChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("DontScale")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("FromLine")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("IngredientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Section")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Unit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VariationId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IngredientId");
+
+                    b.HasIndex("VariationId");
+
+                    b.ToTable("VariationChanges", (string)null);
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.VariationStep", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AfterStep")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsPrep")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ReplacesStep")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VariationId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VariationId");
+
+                    b.ToTable("VariationSteps", (string)null);
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Invite", b =>
                 {
                     b.HasOne("RSipe.DAL.Entities.User", null)
@@ -455,9 +562,52 @@ namespace RSipe.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.Variation", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
+                        .WithMany("Variations")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.VariationChange", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", "Ingredient")
+                        .WithMany()
+                        .HasForeignKey("IngredientId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RSipe.DAL.Entities.Variation", null)
+                        .WithMany("Changes")
+                        .HasForeignKey("VariationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ingredient");
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.VariationStep", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Variation", null)
+                        .WithMany("Steps")
+                        .HasForeignKey("VariationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
                 {
                     b.Navigation("Ingredients");
+
+                    b.Navigation("Steps");
+
+                    b.Navigation("Variations");
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.Variation", b =>
+                {
+                    b.Navigation("Changes");
 
                     b.Navigation("Steps");
                 });

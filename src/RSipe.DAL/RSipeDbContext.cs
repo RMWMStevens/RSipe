@@ -104,5 +104,28 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             step.ToTable("Steps");
             step.Property(s => s.Text).HasMaxLength(RecipeRules.StepTextMax);
         });
+
+        modelBuilder.Entity<Variation>(variation =>
+        {
+            variation.ToTable("Variations");
+            variation.Property(v => v.Name).HasMaxLength(RecipeRules.VariationNameMax);
+            variation.HasOne<Recipe>().WithMany(r => r.Variations).HasForeignKey(v => v.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            variation.HasMany(v => v.Changes).WithOne().HasForeignKey(change => change.VariationId).OnDelete(DeleteBehavior.Cascade);
+            variation.HasMany(v => v.Steps).WithOne().HasForeignKey(step => step.VariationId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<VariationChange>(change =>
+        {
+            change.ToTable("VariationChanges");
+            change.Property(c => c.Section).HasMaxLength(RecipeRules.SectionMax);
+            change.Property(c => c.Note).HasMaxLength(RecipeRules.NoteMax);
+            change.HasOne(c => c.Ingredient).WithMany().HasForeignKey(c => c.IngredientId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<VariationStep>(step =>
+        {
+            step.ToTable("VariationSteps");
+            step.Property(s => s.Text).HasMaxLength(RecipeRules.StepTextMax);
+        });
     }
 }

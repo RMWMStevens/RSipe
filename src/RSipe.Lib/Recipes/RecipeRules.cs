@@ -22,6 +22,9 @@ public static class RecipeRules
     public const int SectionMax = 60;
     public const int NoteMax = 200;
     public const int IngredientNameMax = 80;
+    public const int VariationsMax = 10;
+    public const int VariationNameMax = 60;
+    public const int VariationChangesMax = 30;
 
     /// <summary>Returns every rule the save breaks, or none.</summary>
     public static IReadOnlyList<RuleError> CheckSave(RecipeSave recipe)
@@ -45,6 +48,7 @@ public static class RecipeRules
         CheckSource(errors, recipe);
         CheckIngredients(errors, recipe.Ingredients);
         CheckSteps(errors, recipe.Steps);
+        CheckVariations(errors, recipe);
 
         return errors;
     }
@@ -62,6 +66,12 @@ public static class RecipeRules
             errors.Add(new("ingredients", RecipeRule.NeedsIngredient));
         if (recipe.Steps is not { Count: > 0 })
             errors.Add(new("steps", RecipeRule.NeedsStep));
+        for (var index = 0; index < (recipe.Variations?.Count ?? 0); index++)
+        {
+            if (recipe.Variations![index] is { Changes.Count: 0, Steps.Count: 0 })
+                errors.Add(new($"variations[{index}]", RecipeRule.NeedsChange));
+        }
+
         return errors;
     }
 
@@ -75,6 +85,30 @@ public static class RecipeRules
         steps.Count > 0 && IngredientCoverage.Missing(ingredients, steps.Select(step => step.Text ?? "")).Count > 0
             ? [new RuleError("steps.ingredients", RecipeRule.NeedsIngredientsInSteps)]
             : [];
+
+    /// <summary>
+    /// Returns an error for each variation of a recipe to publish whose ingredients are not all named by
+    /// the steps it shows (<see cref="VariationCoverage"/>). <paramref name="baseLines"/> are the
+    /// ingredients of the recipe's lines, in order (null for a line without one), and
+    /// <paramref name="variations"/> brings each variation's changes with the ingredient of each change's
+    /// new line. The field is <c>variations[i].steps.ingredients</c>, so the error names the variation.
+    /// </summary>
+    public static IReadOnlyList<RuleError> CheckVariationCoverage(
+        IReadOnlyList<CoverageIngredient?> baseLines,
+        IReadOnlyList<RecipeStep> baseSteps,
+        IReadOnlyList<(RecipeVariationSave Variation, IReadOnlyList<CoverageIngredient?> Targets)> variations)
+    {
+        var errors = new List<RuleError>();
+        for (var index = 0; index < variations.Count; index++)
+        {
+            var (variation, targets) = variations[index];
+            var changes = variation.Changes.Select((change, position) => new CoverageChange(change.Kind, change.FromLine, targets[position])).ToList();
+            if (baseSteps.Count > 0 && VariationCoverage.Missing(baseLines, baseSteps, changes, variation.Steps).Count > 0)
+                errors.Add(new($"variations[{index}].steps.ingredients", RecipeRule.NeedsIngredientsInSteps));
+        }
+
+        return errors;
+    }
 
     /// <summary>
     /// Returns <see langword="true"/> for an absolute http or https link with a host, such as
@@ -148,21 +182,191 @@ public static class RecipeRules
                 continue;
             }
 
-            if (line.Amount is { } amount && (amount <= 0 || amount > AmountMax))
-                errors.Add(new($"{field}.amount", RecipeRule.OutOfRange));
-            if (!Enum.IsDefined(line.Unit))
-                errors.Add(new($"{field}.unit", RecipeRule.UnknownValue));
+            CheckIngredientLine(errors, field, line);
+        }
+    }
 
-            if (line.IngredientId is null)
+    // The rules of one ingredient line, also for the line a variation's change brings in.
+    private static void CheckIngredientLine(List<RuleError> errors, string field, RecipeIngredientSave line)
+    {
+        if (line.Amount is { } amount && (amount <= 0 || amount > AmountMax))
+            errors.Add(new($"{field}.amount", RecipeRule.OutOfRange));
+        if (!Enum.IsDefined(line.Unit))
+            errors.Add(new($"{field}.unit", RecipeRule.UnknownValue));
+
+        if (line.IngredientId is null)
+        {
+            CheckLine(errors, $"{field}.ingredient", line.NewIngredientName, IngredientNameMax, required: true);
+            if (line.NewIngredientLanguage is not ("nl" or "en"))
+                errors.Add(new($"{field}.newIngredientLanguage", RecipeRule.UnknownValue));
+        }
+
+        CheckLine(errors, $"{field}.section", line.Section, SectionMax, required: false);
+        CheckLine(errors, $"{field}.note", line.Note, NoteMax, required: false);
+    }
+
+    // The variations: a name that is one line and unique, at most 30 changes that point at lines of this
+    // recipe, and steps that replace or follow a base step. A missing list counts as none.
+    private static void CheckVariations(List<RuleError> errors, RecipeSave recipe)
+    {
+        var variations = recipe.Variations;
+        if (variations is null)
+            return;
+
+        if (variations.Count > VariationsMax)
+        {
+            errors.Add(new("variations", RecipeRule.TooMany));
+            return;
+        }
+
+        var lineCount = recipe.Ingredients?.Count ?? 0;
+        var stepCount = recipe.Steps?.Count ?? 0;
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < variations.Count; index++)
+        {
+            var variation = variations[index];
+            var field = $"variations[{index}]";
+            if (variation is null)
             {
-                CheckLine(errors, $"{field}.ingredient", line.NewIngredientName, IngredientNameMax, required: true);
-                if (line.NewIngredientLanguage is not ("nl" or "en"))
-                    errors.Add(new($"{field}.newIngredientLanguage", RecipeRule.UnknownValue));
+                errors.Add(new(field, RecipeRule.Required));
+                continue;
             }
 
-            CheckLine(errors, $"{field}.section", line.Section, SectionMax, required: false);
-            CheckLine(errors, $"{field}.note", line.Note, NoteMax, required: false);
+            CheckLine(errors, $"{field}.name", variation.Name, VariationNameMax, required: true);
+            var normalized = TextNormalizer.Normalize(variation.Name?.Trim() ?? "");
+            if (normalized.Length > 0 && !names.Add(normalized))
+                errors.Add(new($"{field}.name", RecipeRule.NotUnique));
+
+            CheckVariationChanges(errors, field, variation.Changes, lineCount);
+            CheckVariationSteps(errors, field, variation.Steps, stepCount);
         }
+    }
+
+    private static void CheckVariationChanges(List<RuleError> errors, string variation, IReadOnlyList<RecipeVariationChangeSave>? changes, int lineCount)
+    {
+        if (changes is null)
+        {
+            errors.Add(new($"{variation}.changes", RecipeRule.Required));
+            return;
+        }
+
+        if (changes.Count > VariationChangesMax)
+        {
+            errors.Add(new($"{variation}.changes", RecipeRule.TooMany));
+            return;
+        }
+
+        var changed = new HashSet<int>();
+        for (var index = 0; index < changes.Count; index++)
+        {
+            var change = changes[index];
+            var field = $"{variation}.changes[{index}]";
+            if (change is null)
+            {
+                errors.Add(new(field, RecipeRule.Required));
+                continue;
+            }
+
+            if (!Enum.IsDefined(change.Kind))
+            {
+                errors.Add(new($"{field}.kind", RecipeRule.UnknownValue));
+                continue;
+            }
+
+            if (change.Kind == VariationChangeKind.Add)
+            {
+                if (change.FromLine is not null)
+                    errors.Add(new($"{field}.fromLine", RecipeRule.UnknownValue));
+            }
+            else if (change.FromLine is not { } from)
+            {
+                errors.Add(new($"{field}.fromLine", RecipeRule.Required));
+            }
+            else if (from < 0 || from >= lineCount)
+            {
+                errors.Add(new($"{field}.fromLine", RecipeRule.OutOfRange));
+            }
+            else if (!changed.Add(from))
+            {
+                errors.Add(new($"{field}.fromLine", RecipeRule.NotUnique));
+            }
+
+            if (change.Kind == VariationChangeKind.LeaveOut)
+            {
+                if (change.To is not null)
+                    errors.Add(new($"{field}.to", RecipeRule.UnknownValue));
+            }
+            else if (change.To is null)
+            {
+                errors.Add(new($"{field}.to", RecipeRule.Required));
+            }
+            else
+            {
+                CheckIngredientLine(errors, $"{field}.to", change.To);
+            }
+        }
+    }
+
+    // A step replaces a base step, or follows one (-1 for before the first). A reader of the variation
+    // sees the base steps and the added ones: at most StepsMax. So the list holds at most StepsMax steps.
+    private static void CheckVariationSteps(List<RuleError> errors, string variation, IReadOnlyList<RecipeVariationStep>? steps, int baseStepCount)
+    {
+        if (steps is null)
+        {
+            errors.Add(new($"{variation}.steps", RecipeRule.Required));
+            return;
+        }
+
+        if (steps.Count > StepsMax)
+        {
+            errors.Add(new($"{variation}.steps", RecipeRule.TooMany));
+            return;
+        }
+
+        var replaced = new HashSet<int>();
+        var added = 0;
+        for (var index = 0; index < steps.Count; index++)
+        {
+            var step = steps[index];
+            var field = $"{variation}.steps[{index}]";
+            if (step is null)
+            {
+                errors.Add(new(field, RecipeRule.Required));
+                continue;
+            }
+
+            var text = step.Text?.Trim() ?? "";
+            if (text.Length == 0)
+                errors.Add(new($"{field}.text", RecipeRule.Required));
+            else if (text.Length > StepTextMax)
+                errors.Add(new($"{field}.text", RecipeRule.TooLong));
+
+            if (step.DurationMinutes is < 0 or > StepMinutesMax)
+                errors.Add(new($"{field}.durationMinutes", RecipeRule.OutOfRange));
+
+            if (step.ReplacesStep is { } replaces)
+            {
+                if (step.AfterStep is not null)
+                    errors.Add(new($"{field}.afterStep", RecipeRule.UnknownValue));
+                if (replaces < 0 || replaces >= baseStepCount)
+                    errors.Add(new($"{field}.replacesStep", RecipeRule.OutOfRange));
+                else if (!replaced.Add(replaces))
+                    errors.Add(new($"{field}.replacesStep", RecipeRule.NotUnique));
+            }
+            else if (step.AfterStep is { } after)
+            {
+                added++;
+                if (after < -1 || after >= baseStepCount)
+                    errors.Add(new($"{field}.afterStep", RecipeRule.OutOfRange));
+            }
+            else
+            {
+                errors.Add(new($"{field}.replacesStep", RecipeRule.UnknownValue));
+            }
+        }
+
+        if (baseStepCount + added > StepsMax)
+            errors.Add(new($"{variation}.steps", RecipeRule.TooMany));
     }
 
     private static void CheckSteps(List<RuleError> errors, IReadOnlyList<RecipeStep>? steps)

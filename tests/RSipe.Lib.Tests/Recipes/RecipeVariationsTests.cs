@@ -1,0 +1,167 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Tests.Recipes;
+
+public sealed class RecipeVariationsTests
+{
+    private static readonly IngredientName ChickenThigh = new(10, "kippendij", null, "chicken thigh", null);
+    private static readonly IngredientName Soy = new(11, "sojasaus", null, "soy sauce", null);
+    private static readonly IngredientName FishSauce = new(12, "vissaus", null, "fish sauce", null);
+    private static readonly IngredientName CoconutMilk = new(13, "kokosmelk", null, "coconut milk", null);
+    private static readonly IngredientName Peanut = new(14, "pindakaas", null, "peanut butter", null);
+    private static readonly IngredientName Tofu = new(20, "tofu", null, "tofu", null);
+    private static readonly IngredientName Lime = new(21, "limoen", "limoenen", "lime", "limes");
+
+    private static RecipeIngredientLine Line(IngredientName ingredient, decimal amount, Unit unit, string? section = null) =>
+        new(amount, unit, ingredient, section, null, false);
+
+    private static RecipeStep Step(string text, bool prep = false) => new(text, null, prep);
+
+    private static RecipeVariation Variation(string name, RecipeVariationChange[] changes, params RecipeVariationStep[] steps) =>
+        new(name, changes, steps);
+
+    private static RecipeDetails Recipe(params RecipeVariation[] variations) => new(
+        1,
+        "Chicken satay",
+        null,
+        RecipeTypes.Dinner,
+        4,
+        YieldUnit.People,
+        45,
+        StepLayout.OneList,
+        SourceKind.Own,
+        null,
+        null,
+        null,
+        false,
+        true,
+        "Roel",
+        3,
+        [
+            Line(ChickenThigh, 600, Unit.Gram),
+            Line(Soy, 2, Unit.Tablespoon),
+            Line(FishSauce, 1, Unit.Tablespoon),
+            Line(CoconutMilk, 400, Unit.Millilitre, "For the sauce"),
+            Line(Peanut, 150, Unit.Gram, "For the sauce"),
+        ],
+        [Step("Cut the meat.", prep: true), Step("Fry it."), Step("Serve.")],
+        variations);
+
+    private static RecipeVariationChange Replace(int from, RecipeIngredientLine to) => new(VariationChangeKind.Replace, from, to);
+
+    private static RecipeVariationChange LeaveOut(int from) => new(VariationChangeKind.LeaveOut, from, null);
+
+    private static RecipeVariationChange Add(RecipeIngredientLine to) => new(VariationChangeKind.Add, null, to);
+
+    private static string[] Names(AppliedRecipe applied) => [.. applied.Lines.Select(line => line.Line.Ingredient.NameEn!)];
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void Apply_NoSuchVariation_GivesTheRecipeAsWritten(int number)
+    {
+        var applied = RecipeVariations.Apply(Recipe(), number, "en");
+
+        Assert.Null(applied.VariationName);
+        Assert.Equal(["chicken thigh", "soy sauce", "fish sauce", "coconut milk", "peanut butter"], Names(applied));
+        Assert.All(applied.Lines, line => Assert.Equal(AppliedLineKind.Base, line.Kind));
+        Assert.Equal(["Cut the meat.", "Fry it.", "Serve."], applied.Steps.Select(step => step.Step.Text));
+        Assert.All(applied.Steps, step => Assert.False(step.OwnStep));
+    }
+
+    [Fact]
+    public void Apply_Replace_TakesThePlaceAndTheSectionOfTheLine()
+    {
+        var tofu = Line(Tofu, 400, Unit.Gram, "Ignored section");
+        var recipe = Recipe(Variation("Vegan", [Replace(3, tofu)]));
+
+        var applied = RecipeVariations.Apply(recipe, 1, "en");
+
+        Assert.Equal("Vegan", applied.VariationName);
+        Assert.Equal(["chicken thigh", "soy sauce", "fish sauce", "tofu", "peanut butter"], Names(applied));
+        var replaced = applied.Lines[3];
+        Assert.Equal(AppliedLineKind.Replaced, replaced.Kind);
+        Assert.Equal(CoconutMilk, replaced.InsteadOf);
+        Assert.Equal("For the sauce", replaced.Line.Section);
+        Assert.Equal(400m, replaced.Line.Amount);
+    }
+
+    [Fact]
+    public void Apply_LeaveOut_RemovesTheLine()
+    {
+        var applied = RecipeVariations.Apply(Recipe(Variation("Plain", [LeaveOut(2), LeaveOut(0)])), 1, "en");
+
+        Assert.Equal(["soy sauce", "coconut milk", "peanut butter"], Names(applied));
+    }
+
+    [Fact]
+    public void Apply_Add_GoesAtTheEndOfItsSection()
+    {
+        var recipe = Recipe(Variation("Fresh", [
+            Add(Line(Lime, 1, Unit.Piece, "For the sauce")),
+            Add(Line(Tofu, 200, Unit.Gram)),
+            Add(Line(Soy, 1, Unit.Teaspoon, "Garnish"))]));
+
+        var applied = RecipeVariations.Apply(recipe, 1, "en");
+
+        // "For the sauce" ends after peanut butter; no section is the first group; "Garnish" has no lines yet.
+        Assert.Equal(["chicken thigh", "soy sauce", "fish sauce", "tofu", "coconut milk", "peanut butter", "lime", "soy sauce"], Names(applied));
+        Assert.Equal(AppliedLineKind.Added, applied.Lines[6].Kind);
+        Assert.Null(applied.Lines[6].InsteadOf);
+    }
+
+    [Fact]
+    public void Apply_AddToAnEmptiedSection_GoesAtTheEnd()
+    {
+        var recipe = Recipe(Variation("Fresh", [LeaveOut(3), LeaveOut(4), Add(Line(Lime, 1, Unit.Piece, "For the sauce"))]));
+
+        var applied = RecipeVariations.Apply(recipe, 1, "en");
+
+        Assert.Equal(["chicken thigh", "soy sauce", "fish sauce", "lime"], Names(applied));
+    }
+
+    [Fact]
+    public void Apply_Steps_ReplaceOneAndPlaceTheOwnOnesWhereTheAuthorPutThem()
+    {
+        var recipe = Recipe(Variation(
+            "Vegan",
+            [],
+            new RecipeVariationStep("Press the tofu.", 15, true, null, -1),
+            new RecipeVariationStep("Fry the tofu.", 8, false, 1, null),
+            new RecipeVariationStep("Squeeze the lime.", null, false, null, 1),
+            new RecipeVariationStep("Garnish.", null, false, null, 1)));
+
+        var applied = RecipeVariations.Apply(recipe, 1, "en");
+
+        Assert.Equal(["Press the tofu.", "Cut the meat.", "Fry the tofu.", "Squeeze the lime.", "Garnish.", "Serve."], applied.Steps.Select(step => step.Step.Text));
+        Assert.Equal([true, false, true, true, true, false], applied.Steps.Select(step => step.OwnStep));
+        Assert.Equal(15, applied.Steps[0].Step.DurationMinutes);
+        Assert.True(applied.Steps[0].Step.IsPrep);
+        Assert.Equal(8, applied.Steps[2].Step.DurationMinutes);
+    }
+
+    [Fact]
+    public void Apply_TwoVariations_ReadSeparately()
+    {
+        var recipe = Recipe(
+            Variation("Vegan", [Replace(0, Line(Tofu, 400, Unit.Gram))]),
+            Variation("Spicy", [Add(Line(Lime, 1, Unit.Piece, "For the sauce"))]));
+
+        var vegan = RecipeVariations.Apply(recipe, 1, "en");
+        var spicy = RecipeVariations.Apply(recipe, 2, "en");
+
+        Assert.Equal("tofu", vegan.Lines[0].Line.Ingredient.NameEn);
+        Assert.DoesNotContain("lime", Names(vegan));
+        Assert.Equal("chicken thigh", spicy.Lines[0].Line.Ingredient.NameEn);
+        Assert.Equal("lime", spicy.Lines[^1].Line.Ingredient.NameEn);
+    }
+
+    [Fact]
+    public void Apply_ChangeThatPointsAtNoLine_IsIgnored()
+    {
+        var applied = RecipeVariations.Apply(Recipe(Variation("Odd", [LeaveOut(9), Replace(-1, Line(Tofu, 1, Unit.Piece))])), 1, "en");
+
+        Assert.Equal(5, applied.Lines.Count);
+    }
+}

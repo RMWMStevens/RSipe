@@ -15,4 +15,10 @@ public enum RecipeRule
     NeedsIngredient,
     NeedsStep,
     NeedsIngredientsInSteps,
+
+    /// <summary>A name that another variation of the recipe has, or a line that the variation already changes.</summary>
+    NotUnique,
+
+    /// <summary>A variation to publish with no change and no step.</summary>
+    NeedsChange,
 }

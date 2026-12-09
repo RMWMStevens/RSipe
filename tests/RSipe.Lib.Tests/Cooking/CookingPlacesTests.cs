@@ -27,6 +27,31 @@ public sealed class CookingPlacesTests
     }
 
     [Fact]
+    public void Find_PlaceOfAnotherVariation_GivesNothing()
+    {
+        var places = new CookingPlaces([Place(7, version: 3) with { Variation = 2 }]);
+
+        Assert.Null(places.Find(7, 3, Noon));
+        Assert.Null(places.Find(7, 3, Noon, variation: 1));
+        Assert.Equal(2, places.Find(7, 3, Noon, variation: 2)?.Variation);
+    }
+
+    [Fact]
+    public void Begin_InAnotherVariation_StartsAtTheIngredientsAndReplacesTheRecipesPlace()
+    {
+        var kept = Place(7, version: 3, screen: CookingScreen.ForStep(4)) with { Ticked = [1, 2] };
+        var places = new CookingPlaces([kept]);
+
+        var vegan = places.Begin(7, 3, 6, Noon, variation: 1);
+        var again = places.Begin(7, 3, 8, Noon, variation: 1);
+
+        Assert.Equal(CookingScreen.Ingredients, vegan.Screen);
+        Assert.Empty(vegan.Ticked);
+        Assert.Equal(1, Assert.Single(places.Places).Variation);
+        Assert.Equal(8, again.Servings);
+    }
+
+    [Fact]
     public void Find_After24HoursWithoutAChange_GivesNothing()
     {
         var places = new CookingPlaces([Place(7)]);

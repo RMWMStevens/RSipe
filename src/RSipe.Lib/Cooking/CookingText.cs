@@ -13,7 +13,8 @@ namespace RSipe.Lib.Cooking;
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, recipe version, saved at in
 /// milliseconds since 1 January 1970 UTC, servings, the screen (<c>I</c> for the ingredients, <c>O</c> for
 /// the overview, <c>S</c> and the step's number for a step; the overview also has the number of the step the
-/// cook was on, 0 for none) and the ticked ingredient positions, separated by commas. A later version of
+/// cook was on, 0 for none), the ticked ingredient positions, separated by commas, and the variation's
+/// number (0 for the recipe as written; a record without it reads as 0). A later version of
 /// the text can add fields, such as ticked steps, and still read this one.
 /// </remarks>
 public static class CookingText
@@ -38,7 +39,8 @@ public static class CookingText
                     CookingScreenKind.Overview => $"O{Number(place.Screen.Step)}",
                     _ => $"S{Number(place.Screen.Step)}",
                 }).Append(FieldSeparator)
-                .AppendJoin(',', place.Ticked.Select(position => Number(position)));
+                .AppendJoin(',', place.Ticked.Select(position => Number(position))).Append(FieldSeparator)
+                .Append(Number(place.Variation));
         }
 
         return text.ToString();
@@ -85,7 +87,12 @@ public static class CookingText
             return false;
         }
 
-        place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), (int)servings, screen, ticked);
+        // The field is missing in the text of before variations: the recipe as written.
+        var variation = 0L;
+        if (fields.Length >= 7 && (!TryNumber(fields[6], out variation) || variation > RecipeRules.VariationsMax))
+            return false;
+
+        place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), (int)servings, screen, ticked, (int)variation);
         return true;
     }
 

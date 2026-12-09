@@ -56,7 +56,7 @@ public sealed class CookingTextTests
     public void Decode_ReadsAVersionOneTextWithMoreFields()
     {
         // A later version of the text may add fields at the end: this version still reads the place.
-        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "future");
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "0", "future");
 
         var decoded = CookingText.Decode($"v1{Records}{record}", Noon);
 
@@ -108,6 +108,38 @@ public sealed class CookingTextTests
         var decoded = CookingText.Decode(text, Noon);
 
         Assert.Equal(1, Assert.Single(decoded).RecipeId);
+    }
+
+    [Fact]
+    public void EncodeDecode_KeepsTheVariation()
+    {
+        var place = Place(7, CookingScreen.ForStep(2)) with { Variation = 3 };
+
+        var decoded = Assert.Single(CookingText.Decode(CookingText.Encode([place]), Noon));
+
+        Assert.Equal(3, decoded.Variation);
+    }
+
+    [Fact]
+    public void Decode_RecordOfBeforeVariations_ReadsAsTheOriginal()
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1");
+
+        var place = Assert.Single(CookingText.Decode($"v1{Records}{record}", Noon));
+
+        Assert.Equal(0, place.Variation);
+    }
+
+    [Theory]
+    [InlineData("11")] // past the limit of variations
+    [InlineData("-1")]
+    [InlineData("x")]
+    [InlineData("")]
+    public void Decode_ImpossibleVariation_DropsTheRecord(string variation)
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", variation);
+
+        Assert.Empty(CookingText.Decode($"v1{Records}{record}", Noon));
     }
 
     [Fact]

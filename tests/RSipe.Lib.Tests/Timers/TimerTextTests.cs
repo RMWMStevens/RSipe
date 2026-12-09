@@ -38,7 +38,7 @@ public sealed class TimerTextTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("garbage")]
-    [InlineData("v2\u001E1\u001F2\u001FR\u001F1\u001F\u001F0\u001Fx")]
+    [InlineData("v3\u001E1\u001F2\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0")]
     public void Decode_MissingOrOfAnotherVersion_GivesNoTimers(string? text) =>
         Assert.Empty(TimerText.Decode(text));
 
@@ -102,5 +102,49 @@ public sealed class TimerTextTests
         var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", new string('x', 500));
 
         Assert.Equal(120, Assert.Single(TimerText.Decode("v1" + Records + record)).RecipeName.Length);
+    }
+
+    [Fact]
+    public void EncodeDecode_KeepsTheVariationOfEachTimer()
+    {
+        var timers = new TimerSet();
+        timers.Start(new TimerKey(7, 3), "Chicken satay", 12, Noon);
+        timers.Start(new TimerKey(7, 3, 2), "Chicken satay (Vegan)", 12, Noon);
+
+        var decoded = TimerText.Decode(TimerText.Encode(timers.Timers));
+
+        Assert.Equal([0, 2], decoded.Select(timer => timer.Key.Variation));
+        Assert.Equal(timers.Timers, decoded);
+    }
+
+    [Fact]
+    public void Decode_TextOfBeforeVariations_ReadsAsTheOriginal()
+    {
+        var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", "Name");
+
+        var timer = Assert.Single(TimerText.Decode("v1" + Records + record));
+
+        Assert.Equal(new TimerKey(7, 3), timer.Key);
+        Assert.Equal(0, timer.Key.Variation);
+    }
+
+    [Theory]
+    [InlineData("11")] // past the limit of variations
+    [InlineData("-1")]
+    [InlineData("x")]
+    [InlineData("")]
+    public void Decode_ImpossibleVariation_DropsTheRecord(string variation)
+    {
+        var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", "Name", variation);
+
+        Assert.Empty(TimerText.Decode("v2" + Records + record));
+    }
+
+    [Fact]
+    public void Decode_VersionOneRecordInVersionTwoText_IsDropped()
+    {
+        var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", "Name");
+
+        Assert.Empty(TimerText.Decode("v2" + Records + record));
     }
 }
