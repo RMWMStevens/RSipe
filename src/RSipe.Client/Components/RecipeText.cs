@@ -72,6 +72,9 @@ public static class RecipeText
     /// <summary>The query of a recipe's address at a variation: <c>?variation=2</c>, and none for the original.</summary>
     public static string VariationQuery(int variation) => variation == RecipeVariations.Original ? "" : $"?variation={variation}";
 
+    /// <summary>The number in the <c>variation</c> value of a recipe's address, or <see langword="null"/> when there is none or it is not a number.</summary>
+    public static int? VariationNumber(string? text) => int.TryParse(text, out var number) ? number : null;
+
     /// <summary>The name a variation shows in the editor: its own, or the <c>VariationUnnamed</c> text while it has none.</summary>
     public static string VariationName(IStringLocalizer<Strings> text, string name) => name.Trim().Length > 0 ? name : text["VariationUnnamed"];
 

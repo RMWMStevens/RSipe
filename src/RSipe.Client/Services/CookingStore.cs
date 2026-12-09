@@ -29,7 +29,7 @@ public sealed class CookingStore(BrowserStorage storage)
     public int? OpenRecipeId { get; private set; }
 
     /// <summary>The variation the open cooking mode shows: 0 for the original recipe.</summary>
-    private int OpenVariation { get; set; }
+    private int _openVariation;
 
     /// <summary>Raised when cooking mode opens or closes.</summary>
     public event Action? Changed;
@@ -80,7 +80,7 @@ public sealed class CookingStore(BrowserStorage storage)
     public void Open(int recipeId, int variation)
     {
         OpenRecipeId = recipeId;
-        OpenVariation = variation;
+        _openVariation = variation;
         Changed?.Invoke();
     }
 
@@ -88,12 +88,12 @@ public sealed class CookingStore(BrowserStorage storage)
     public void Close()
     {
         OpenRecipeId = null;
-        OpenVariation = RecipeVariations.Original;
+        _openVariation = RecipeVariations.Original;
         Changed?.Invoke();
     }
 
     /// <summary>True when cooking mode is open for this recipe and variation: its steps are the ones the timers key.</summary>
-    public bool IsOpen(int recipeId, int variation) => OpenRecipeId == recipeId && OpenVariation == variation;
+    public bool IsOpen(int recipeId, int variation) => OpenRecipeId == recipeId && _openVariation == variation;
 
     /// <summary>Asks the open cooking mode to show a step.</summary>
     public void ShowStep(int step) => StepRequested?.Invoke(step);

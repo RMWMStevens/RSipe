@@ -226,11 +226,11 @@ else
     public int Id { get; set; }
 
     /// <summary>The variation the address names (<c>?variation=2</c>); none, or a number no variation has, is the original.</summary>
-    public int? VariationNumber => int.TryParse(VariationQuery, out var number) ? number : null;
+    private int? VariationNumber => RecipeText.VariationNumber(VariationInAddress);
 
     // Read as text: the binder throws for a value that is not a number, such as a damaged link.
     [SupplyParameterFromQuery(Name = "variation")]
-    public string? VariationQuery { get; set; }
+    public string? VariationInAddress { get; set; }
 
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
