@@ -1,0 +1,203 @@
+@page "/recipes/import"
+@using RSipe.Lib.Import
+@inject RecipeEditor Editor
+@inject RecipeApi Recipes
+@inject ImportApi Import
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<ImportStrings> Words
+
+@* Import a recipe from a link or from pasted text. The link goes to the server, which reads the
+   page's recipe data; the text is read here in the browser. Either way the result opens in the
+   editor as a draft the author finishes. Docs: docs/features/import.md. *@
+
+<div class="page-top">
+    <a class="back-link" href="">@Text["Back"]</a>
+</div>
+
+@if (_signedOut)
+{
+    <SignedOutNotice />
+}
+else
+{
+    <h1>@Words["ImportTitle"]</h1>
+
+    <div class="import-tabs" role="tablist" aria-label="@Words["TabsLabel"]">
+        <button type="button" role="tab" id="tab-link" class="import-tab" aria-selected="@(_tab == Way.Link ? "true" : "false")"
+                aria-controls="panel-link" tabindex="@(_tab == Way.Link ? 0 : -1)" @ref="_linkTab"
+                @onclick="() => Select(Way.Link)" @onkeydown="OnTabKeyAsync">@Words["TabLink"]</button>
+        <button type="button" role="tab" id="tab-text" class="import-tab" aria-selected="@(_tab == Way.Text ? "true" : "false")"
+                aria-controls="panel-text" tabindex="@(_tab == Way.Text ? 0 : -1)" @ref="_textTab"
+                @onclick="() => Select(Way.Text)" @onkeydown="OnTabKeyAsync">@Words["TabText"]</button>
+    </div>
+
+    <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
+        <form @onsubmit="ImportAsync">
+            <div class="field">
+                <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
+                <input id="import-link" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://"
+                       maxlength="@RecipeRules.SourceLinkMax" @bind="_link" aria-describedby="@Described("link-hint")" aria-invalid="@Invalid" />
+                <p class="field-hint" id="link-hint">@Words["LinkHint"]</p>
+            </div>
+            <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Label</button>
+        </form>
+    </div>
+
+    <div role="tabpanel" id="panel-text" aria-labelledby="tab-text" hidden="@(_tab != Way.Text)">
+        <div class="field">
+            <label class="field-label" for="import-text">@Words["TextLabel"]</label>
+            <textarea id="import-text" class="input" rows="12" @bind="_text" aria-describedby="@Described("text-hint")" aria-invalid="@Invalid"></textarea>
+            <p class="field-hint" id="text-hint">@Words["TextHint"]</p>
+        </div>
+        <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="ImportAsync">@Label</button>
+    </div>
+
+    <div class="import-error">
+        <FieldError Id="import-error" Message="@_error" Announce="true" />
+    </div>
+}
+
+@code {
+    private enum Way
+    {
+        Link,
+        Text,
+    }
+
+    private Way _tab = Way.Link;
+    private string _link = "";
+    private string _text = "";
+    private string? _error;
+    private bool _busy;
+    private bool _signedOut;
+    private ElementReference _linkTab;
+    private ElementReference _textTab;
+
+    private string Label => _busy ? Words["Importing"] : Words["ImportAction"];
+
+    private string? Invalid => _error is null ? null : "true";
+
+    private string Described(string hint) => _error is null ? hint : $"{hint} import-error";
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // The app can start on this page: then this is Blazor's first render.
+        if (firstRender)
+            StartTimes.RecordOnce();
+    }
+
+    private void Select(Way way)
+    {
+        _tab = way;
+        _error = null;
+    }
+
+    // Left and right arrows move between the tabs, as the tab pattern asks.
+    private async Task OnTabKeyAsync(KeyboardEventArgs key)
+    {
+        if (key.Key is not ("ArrowLeft" or "ArrowRight"))
+            return;
+
+        var next = _tab == Way.Link ? Way.Text : Way.Link;
+        Select(next);
+        await (next == Way.Link ? _linkTab : _textTab).FocusAsync();
+    }
+
+    private async Task ImportAsync()
+    {
+        if (_busy)
+            return;
+
+        _error = null;
+        var link = _link.Trim();
+        var text = _text.Trim();
+        if (_tab == Way.Link && link.Length == 0)
+        {
+            _error = Words["ErrNoLink"];
+            return;
+        }
+
+        if (_tab == Way.Text && text.Length == 0)
+        {
+            _error = Words["ErrNoText"];
+            return;
+        }
+
+        if (_tab == Way.Text && text.Length > RecipeTextParser.TextMax)
+        {
+            _error = Words["ErrTextTooLong", RecipeTextParser.TextMax.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)];
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            // The catalogue and the grams per cup are asked together with the link, so the import waits once.
+            var catalogueCall = Recipes.IngredientsAsync();
+            var gramsCall = Import.GramsPerCupAsync();
+            var linkCall = _tab == Way.Link ? Import.LinkAsync(link) : null;
+            var catalogue = await catalogueCall;
+            var grams = await gramsCall;
+            var linked = linkCall is null ? null : await linkCall;
+
+            if (catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut || linked?.Outcome == ApiOutcome.SignedOut)
+            {
+                _signedOut = true;
+                return;
+            }
+
+            if (!catalogue.IsOk || !grams.IsOk)
+            {
+                _error = Words["ErrCatalogue"];
+                return;
+            }
+
+            var recipe = linked is null ? ReadText(text) : ReadLink(linked);
+            if (recipe is null)
+                return;
+
+            var draft = ImportDraftBuilder.Build(recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams));
+            Editor.StartImported(draft);
+            Navigation.NavigateTo("recipes/new");
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // The text is read here. Returns null, with the error set, when it holds no ingredient and no step.
+    private ImportedRecipe? ReadText(string text)
+    {
+        var recipe = RecipeTextParser.Parse(text).Recipe;
+        if (recipe.Ingredients.Count == 0 && recipe.Steps.Count == 0)
+            _error = Words["ErrNoRecipeInText"];
+        return _error is null ? recipe : null;
+    }
+
+    // Returns null, with the error set, when the server gave no recipe.
+    private ImportedRecipe? ReadLink(LinkImportResult result)
+    {
+        if (result.Outcome == ApiOutcome.Ok && result.Recipe is { } recipe)
+            return recipe;
+
+        _error = result.Outcome switch
+        {
+            ApiOutcome.Invalid => result.Reason switch
+            {
+                LinkImportReason.BadLink => Words["ErrBadLink"],
+                LinkImportReason.NotAllowed => Words["ErrNotAllowed"],
+                LinkImportReason.Refused => Words["ErrRefused"],
+                LinkImportReason.Unreachable => Words["ErrUnreachable"],
+                LinkImportReason.TooBig => Words["ErrTooBig"],
+                LinkImportReason.NoRecipe => Words["ErrNoRecipe"],
+                _ => Words["ErrFailed"],
+            },
+            ApiOutcome.TooMany => Words["ErrTooMany", Math.Max(1, (int)Math.Ceiling((result.RetryAfter ?? TimeSpan.FromMinutes(1)).TotalMinutes))],
+            _ => Words["ErrFailed"],
+        };
+        return null;
+    }
+}

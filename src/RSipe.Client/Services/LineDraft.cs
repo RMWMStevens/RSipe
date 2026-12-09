@@ -20,5 +20,8 @@ public sealed class LineDraft
 
     public bool DontScale { get; set; }
 
+    /// <summary>True for an imported line that could not be read whole, until the author saves it in the line form.</summary>
+    public bool ToCheck { get; set; }
+
     public LineDraft Copy() => (LineDraft)MemberwiseClone();
 }

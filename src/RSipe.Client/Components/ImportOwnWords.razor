@@ -1,0 +1,16 @@
+@inject IStringLocalizer<ImportStrings> Words
+
+@* Page 3 of the editor after an import: the steps come from another person's text, so the author
+   puts them in their own words. It blocks nothing, and it goes away when the editor closes. *@
+
+@if (Draft.Import is not null)
+{
+    <div class="notice notice-info">
+        <p>@Words["OwnWords"]</p>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDraft Draft { get; set; } = default!;
+}
