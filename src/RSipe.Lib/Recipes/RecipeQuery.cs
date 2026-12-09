@@ -46,17 +46,18 @@ public sealed record RecipeQuery(
 
     /// <summary>
     /// The words of the search text, normalized and without repeats, at most <see cref="WordsMax"/>; none
-    /// when the words have fewer than <see cref="TextMin"/> letters and digits. A word is a run of letters and
-    /// digits (with the combining marks of other scripts): any other character, an emoji too, (a space, a comma, a hyphen, a quote) ends it, so "kip, curry",
-    /// "kip,curry" and "(kip) curry" give the words of "kip curry". Each word is part of the text the
-    /// member typed, so a recipe that holds the typed text holds its words.
+    /// when the words have fewer than <see cref="TextMin"/> letters and digits. A word is a run of letters
+    /// and digits, with the combining marks of other scripts. Any other character ends it, such as a space,
+    /// a comma, a hyphen, a quote or an emoji, so "kip, curry", "kip,curry" and "(kip) curry" give the
+    /// words of "kip curry". Each word is part of the text the member typed, so a recipe that holds the
+    /// typed text holds its words.
     /// </summary>
     public IReadOnlyList<string> Words
     {
         get
         {
             var all = SplitWords(TextNormalizer.Normalize(Text));
-            return all.Sum(word => word.Length) < TextMin
+            return all.Sum(word => word.EnumerateRunes().Count(Rune.IsLetterOrDigit)) < TextMin
                 ? []
                 : all.Distinct(StringComparer.Ordinal).Take(WordsMax).ToArray();
         }
@@ -193,8 +194,11 @@ public sealed record RecipeQuery(
         return words;
     }
 
+    // The vowel signs and accents of a script. Not the variation selectors (U+FE00 to U+FE0F) that make a
+    // letter or digit into an emoji, nor the keycap mark: they end a word like any other emoji part.
     private static bool IsMark(Rune rune) =>
-        Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark;
+        Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
+        && rune.Value is not (>= 0xFE00 and <= 0xFE0F);
 
     private static string Ids(IReadOnlyList<int> ids) =>
         string.Join(',', ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));

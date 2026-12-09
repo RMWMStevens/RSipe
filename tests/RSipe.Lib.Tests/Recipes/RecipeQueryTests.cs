@@ -108,10 +108,10 @@ public sealed class RecipeQueryTests
     }
 
     [Theory]
-    [InlineData("किताब", "किताब")]
-    [InlineData("किताब, कि", "किताब कि")]
-    [InlineData("𠀀𠀁", "𠀀𠀁")]
-    [InlineData("pizza 🍕 kip", "pizza kip")]
+    [InlineData("\u0915\u093F\u0924\u093E\u092C", "\u0915\u093F\u0924\u093E\u092C")]
+    [InlineData("\u0915\u093F\u0924\u093E\u092C, \u0915\u093F", "\u0915\u093F\u0924\u093E\u092C \u0915\u093F")]
+    [InlineData("\U00020000\U00020001", "\U00020000\U00020001")]
+    [InlineData("pizza \U0001F355 kip", "pizza kip")]
     public void Words_LettersOfOtherScripts_StayWhole(string text, string expected)
     {
         var query = RecipeQuery.Empty with { Text = text };
@@ -120,9 +120,17 @@ public sealed class RecipeQueryTests
     }
 
     [Fact]
+    public void Words_AKeycapEmoji_EndsTheWord()
+    {
+        // "1" + variation selector + keycap mark: the digit is a word, the emoji parts are not part of it.
+        Assert.Equal(["1", "eieren"], (RecipeQuery.Empty with { Text = "1\uFE0F\u20E3 eieren" }).Words);
+        Assert.Equal(["cafe"], (RecipeQuery.Empty with { Text = "café\uFE0F" }).Words);
+    }
+
+    [Fact]
     public void Words_OnlyAnEmoji_IsNoSearch()
     {
-        Assert.Empty((RecipeQuery.Empty with { Text = "🍕" }).Words);
+        Assert.Empty((RecipeQuery.Empty with { Text = "\U0001F355" }).Words);
     }
 
     [Fact]
@@ -156,6 +164,8 @@ public sealed class RecipeQueryTests
     [InlineData("k.")]
     [InlineData("(k)")]
     [InlineData("%%")]
+    [InlineData("\U00020000")]
+    [InlineData("\u0915\u093F")]
     [InlineData("...")]
     [InlineData("- , ;")]
     [InlineData("\u200B\u200B")]

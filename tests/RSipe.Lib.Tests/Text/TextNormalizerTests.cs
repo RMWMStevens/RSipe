@@ -35,7 +35,7 @@ public sealed class TextNormalizerTests
     public void Normalize_KeepsTheMarksOfOtherScripts()
     {
         // Hindi "ki": the vowel sign U+093F is part of the letter, not an accent.
-        Assert.Equal("कि", TextNormalizer.Normalize("कि"));
+        Assert.Equal("\u0915\u093F", TextNormalizer.Normalize("\u0915\u093F"));
     }
 
     [Fact]
