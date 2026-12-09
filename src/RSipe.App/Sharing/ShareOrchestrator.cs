@@ -23,6 +23,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
 
     private static readonly TimeSpan Window = TimeSpan.FromHours(1);
 
+    // One process writes the database, so a lock in memory makes look-then-add safe.
     private static readonly SemaphoreSlim MakeLock = new(1, 1);
 
     /// <summary>The recipe's link, or not found when the recipe is not visible or has no link.</summary>
@@ -47,46 +48,28 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (state is false)
             return ShareResult.Of(ShareOutcome.Draft);
 
-        // One make at a time in this process, so two members at the same moment don't make EF log a failed save.
         await MakeLock.WaitAsync(cancellationToken);
         try
         {
-            return await MakeUnlockedAsync(recipeId, me, showAuthor, cancellationToken);
+            var existing = await database.ShareLinks.AsNoTracking().FirstOrDefaultAsync(l => l.RecipeId == recipeId, cancellationToken);
+            if (existing is not null)
+                return new ShareResult(ShareOutcome.Ok, existing);
+
+            var link = new ShareLink
+            {
+                RecipeId = recipeId,
+                Code = ShareCode.New(),
+                ShowAuthor = showAuthor,
+                CreatedAt = clock.GetUtcNow().UtcDateTime,
+                CreatedById = me,
+            };
+            database.ShareLinks.Add(link);
+            await database.SaveChangesAsync(cancellationToken);
+            return new ShareResult(ShareOutcome.Created, link);
         }
         finally
         {
             MakeLock.Release();
-        }
-    }
-
-    private async Task<ShareResult> MakeUnlockedAsync(int recipeId, int me, bool showAuthor, CancellationToken cancellationToken)
-    {
-        var existing = await database.ShareLinks.AsNoTracking().FirstOrDefaultAsync(l => l.RecipeId == recipeId, cancellationToken);
-        if (existing is not null)
-            return new ShareResult(ShareOutcome.Ok, existing);
-
-        var link = new ShareLink
-        {
-            RecipeId = recipeId,
-            Code = ShareCode.New(),
-            ShowAuthor = showAuthor,
-            CreatedAt = clock.GetUtcNow().UtcDateTime,
-            CreatedById = me,
-        };
-        database.ShareLinks.Add(link);
-        try
-        {
-            await database.SaveChangesAsync(cancellationToken);
-            return new ShareResult(ShareOutcome.Created, link);
-        }
-        catch (DbUpdateException)
-        {
-            // Another process made the link at the same moment: the unique index let only that one in.
-            database.Entry(link).State = EntityState.Detached;
-            var first = await database.ShareLinks.AsNoTracking().FirstOrDefaultAsync(l => l.RecipeId == recipeId, cancellationToken);
-            if (first is null)
-                throw;
-            return new ShareResult(ShareOutcome.Ok, first);
         }
     }
 
