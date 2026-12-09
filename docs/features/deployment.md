@@ -33,7 +33,7 @@ Then, for what the PR changes:
 - the client's scripts: `node --test tests/js/*.test.mjs`;
 - a shell script: the `shellcheck` line of `ci.yml`;
 - the client or its build: the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"`, then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
-- `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists;
+- `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists (the build job runs `deploy/tests/test-check-cloudflare-ips.sh`, the script's own test);
 - `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and the migration bundle's run: `gh workflow run ci.yml --ref <branch>`.
 
 A Dependabot PR is never a draft and no chat made it: it gets one CI run on its branch, started by hand, before the merge.
@@ -116,14 +116,25 @@ rsipe.com is proxied by Cloudflare, so a visitor never connects to the server it
 - The http website only redirects to https and serves `/.well-known/acme-challenge/`, so certificate renewals don't change.
 - `deploy/tests/test-apache.sh` checks that a request from `127.0.0.2` gets 403 on six paths, among them the ACME and fallback paths, with the app up.
 - `.github/workflows/cloudflare-ips.yml` runs `deploy/tests/check-cloudflare-ips.sh` at 06:17 UTC on the 1st of each month, and by hand. It fails when the ranges in `deploy/rsipe-com-ssl.conf` differ from [Cloudflare's lists](https://www.cloudflare.com/ips/), and says which to add or remove. Cloudflare adds a range to its lists before it uses it, but gives no lead time ([Cloudflare](https://developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/)), so a new range can give 403 until the check fails and the file is installed again.
-- After a change to `deploy/rsipe-com-ssl.conf`, a PR updates the file, and after the merge it is installed on the server by hand, as root, from a copy of `deploy/`. Keep the file that runs now, install the new one, and run `apache2ctl configtest`: reload Apache when it passes, otherwise put the kept file back, because a broken file in `/etc/apache2/` stops Apache at its next start. For example: `cp -p /etc/apache2/rsipe-com-ssl.conf /root/rsipe-com-ssl.conf.before && install -o root -g root -m 0644 rsipe-com-ssl.conf /etc/apache2/rsipe-com-ssl.conf && if apache2ctl configtest; then systemctl reload apache2; else install -o root -g root -m 0644 /root/rsipe-com-ssl.conf.before /etc/apache2/rsipe-com-ssl.conf; fi`. A deploy doesn't install it.
+- After a change to `deploy/rsipe-com-ssl.conf`, a PR updates the file, and after the merge it is installed on the server by hand, as root, from a copy of `deploy/`. A deploy doesn't install it. The block keeps the file that runs now and puts it back when `apache2ctl configtest` fails, because a broken file in `/etc/apache2/` stops Apache at its next start. Run it as root in the folder that holds the copy:
+
+  ```bash
+  if [ "$(hostname)" = "{server}" ]; then
+    cp -p /etc/apache2/rsipe-com-ssl.conf /root/rsipe-com-ssl.conf.before &&
+    install -o root -g root -m 0644 rsipe-com-ssl.conf /etc/apache2/rsipe-com-ssl.conf &&
+    if apache2ctl configtest; then systemctl reload apache2 && echo "installed and reloaded"
+    else install -o root -g root -m 0644 /root/rsipe-com-ssl.conf.before /etc/apache2/rsipe-com-ssl.conf; echo "FAILED: configtest, the old file is back"; fi
+  else echo "STOP: not {server}"; fi; echo "--- end"
+  ```
+
+  Expected: `Syntax OK` and `installed and reloaded`. Then through Cloudflare `/`, `/app/` and `/api/v1/health` give 200, and a call straight at the server's IP gives 403.
 - Before the rsipe.com record at Cloudflare is set to "DNS only" (not proxied), remove the `<Location "/">` block, or every visitor gets 403.
 
 ## Files
 
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh), [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/dependabot.yml`](../../.github/dependabot.yml)
 - [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs)
-- [`.github/workflows/cloudflare-ips.yml`](../../.github/workflows/cloudflare-ips.yml), [`deploy/tests/check-cloudflare-ips.sh`](../../deploy/tests/check-cloudflare-ips.sh)
+- [`.github/workflows/cloudflare-ips.yml`](../../.github/workflows/cloudflare-ips.yml), [`deploy/tests/check-cloudflare-ips.sh`](../../deploy/tests/check-cloudflare-ips.sh), [`deploy/tests/test-check-cloudflare-ips.sh`](../../deploy/tests/test-check-cloudflare-ips.sh)
 - [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com-db-copy.sh`](../../deploy/rsipe-com-db-copy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
 - [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
 - [`deploy/openobserve.service`](../../deploy/openobserve.service), [`deploy/openobserve/`](../../deploy/openobserve)

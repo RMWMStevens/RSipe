@@ -150,8 +150,8 @@ check "with the app: the app's own 503 passes through" equals "$status" 503
 check "with the app: the app's own body passes through" body_equals '{"status":"unavailable"}'
 
 # 3. With the app up, a client that is not Cloudflare or the machine itself gets 403 on every path,
-#    with a plain text body that names no server. Linux answers every 127.x address on its loopback, and
-#    the directives let in only 127.0.0.1 of those.
+#    with a plain text body that names no server. Linux answers every 127.x address on its
+#    loopback, and the directives let in only 127.0.0.1 of those.
 for path in / /app/ /api/v1/health /echo /rsipe-fallback.html /.well-known/acme-challenge/rsipe-test; do
     request "$path" --interface 127.0.0.2
     check "from another address: ${path} gives 403" equals "$status" 403

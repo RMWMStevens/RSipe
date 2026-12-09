@@ -67,6 +67,9 @@ jobs:
       - name: Test the Apache directives
         run: bash deploy/tests/test-apache.sh
 
+      - name: Test the Cloudflare range check
+        run: bash deploy/tests/test-check-cloudflare-ips.sh
+
       - name: Check the systemd units
         run: bash deploy/tests/test-units.sh
 
