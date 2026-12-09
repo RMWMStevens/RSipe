@@ -20,8 +20,8 @@
             <p class="note">@Text["Loading"]</p>
             break;
         case ShareState.Failed:
-            <p class="notice notice-warning">@Text["ShareFailed"]</p>
-            <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+            <p class="notice notice-warning" role="alert">@Text["ShareFailed"]</p>
+            <button @ref="_retryButton" type="button" class="button button-outline" @onclick="RetryAsync">@Text["TryAgain"]</button>
             break;
         case ShareState.NoLink:
             <p class="note">@Text["ShareIntroNew"]</p>
@@ -89,7 +89,7 @@
 
     private enum Confirm { None, NewLink, Stop }
 
-    private enum FocusTarget { None, Link, Question, MakeButton, NewButton, StopButton, Switch }
+    private enum FocusTarget { None, Link, Question, MakeButton, NewButton, StopButton, Switch, Retry }
 
     private ShareState _state;
     private Confirm _confirm;
@@ -105,6 +105,7 @@
     private ElementReference _newButton;
     private ElementReference _stopButton;
     private ElementReference _switch;
+    private ElementReference _retryButton;
 
     [Parameter, EditorRequired]
     public int RecipeId { get; set; }
@@ -140,6 +141,7 @@
             case FocusTarget.NewButton: await _newButton.FocusAsync(); break;
             case FocusTarget.StopButton: await _stopButton.FocusAsync(); break;
             case FocusTarget.Switch: await _switch.FocusAsync(); break;
+            case FocusTarget.Retry: await _retryButton.FocusAsync(); break;
         }
     }
 
@@ -155,6 +157,18 @@
             </label>
         }
     </text>;
+
+    // The button that asked is gone while the panel loads, so the focus goes to what the answer shows.
+    private async Task RetryAsync()
+    {
+        await LoadAsync();
+        _focusNext = _state switch
+        {
+            ShareState.HasLink => FocusTarget.Link,
+            ShareState.NoLink => FocusTarget.MakeButton,
+            _ => FocusTarget.Retry,
+        };
+    }
 
     private async Task LoadAsync()
     {
