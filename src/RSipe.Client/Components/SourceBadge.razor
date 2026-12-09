@@ -36,8 +36,5 @@
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
 
-    // The site's name, or the brand with the product's name when there is one.
-    private string Label => Recipe.SourceKind == SourceKind.Product && !string.IsNullOrEmpty(Recipe.SourceName)
-        ? $"{Recipe.SourceBrand} · {Recipe.SourceName}"
-        : (Recipe.SourceKind == SourceKind.Product ? Recipe.SourceBrand : Recipe.SourceName) ?? "";
+    private string Label => SourceLabel.Of(Recipe);
 }

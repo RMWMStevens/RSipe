@@ -93,7 +93,12 @@ public static class SharePageRenderer
         if (!string.IsNullOrWhiteSpace(recipe.Description))
         {
             var oneLine = string.Join(' ', recipe.Description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-            return oneLine.Length <= DescriptionMax ? oneLine : oneLine[..(DescriptionMax - 1)].TrimEnd() + "…";
+            if (oneLine.Length <= DescriptionMax)
+                return oneLine;
+
+            // Not between the two units of an emoji.
+            var cut = char.IsHighSurrogate(oneLine[DescriptionMax - 2]) ? DescriptionMax - 2 : DescriptionMax - 1;
+            return oneLine[..cut].TrimEnd() + "…";
         }
 
         var facts = new List<string>();
@@ -112,7 +117,7 @@ public static class SharePageRenderer
         var author = string.IsNullOrEmpty(recipe.AuthorName) ? null : recipe.AuthorName;
         if (recipe.SourceKind is SourceKind.Website or SourceKind.Product)
         {
-            var label = SourceLabel(recipe);
+            var label = SourceLabel.Of(recipe);
             if (label.Length == 0 && author is null)
                 return;
 
@@ -136,11 +141,6 @@ public static class SharePageRenderer
         if (author is not null)
             html.Append("<p class=\"source\"><span class=\"note\">").Append(Encode(text["By", author])).Append("</span></p>\n");
     }
-
-    // The site's name, or the brand with the product's name when there is one.
-    private static string SourceLabel(RecipeDetails recipe) => recipe.SourceKind == SourceKind.Product && !string.IsNullOrEmpty(recipe.SourceName)
-        ? $"{recipe.SourceBrand} · {recipe.SourceName}"
-        : (recipe.SourceKind == SourceKind.Product ? recipe.SourceBrand : recipe.SourceName) ?? "";
 
     // A globe for a website, a box for a product, as the app's source badge draws them.
     private static string SourceIcon(SourceKind kind) => kind == SourceKind.Product

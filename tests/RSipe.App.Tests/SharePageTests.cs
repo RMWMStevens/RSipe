@@ -230,6 +230,22 @@ public sealed partial class SharePageTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Page_WithAnEmojiAtTheCut_DoesNotSplitIt()
+    {
+        // The emoji is two UTF-16 units, at positions 198 and 199: a cut after 199 units would keep half of it.
+        var description = new string('a', 198) + "😀" + new string('b', 50);
+        var recipe = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Emoji", description: description));
+        var link = await _author.MakeLinkAsync(recipe.Id);
+
+        var html = await _app.Visitor().GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        var preview = ShareKit.Meta(html, "og:description")!;
+        Assert.DoesNotContain('�', preview);
+        Assert.All(preview, character => Assert.False(char.IsSurrogate(character)));
+        Assert.EndsWith("…", preview, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Page_IsNotForSearchEngines()
     {
         var response = await _app.Visitor().GetAsync(ShareKit.PathOf(_link), Token);
