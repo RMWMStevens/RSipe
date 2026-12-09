@@ -11,7 +11,7 @@
     <div class="coverage-bar">
         @if (Blocked && missing.Count > 0)
         {
-            @* Three names of 30 characters at most, so the pinned bar stays low; the red chips show the rest in full. *@
+            @* Three names of 16 characters at most, so the pinned bar stays low; the red chips show the rest in full. *@
             var named = string.Join(", ", missing.Take(3).Select(Short)) + (missing.Count > 3 ? $" (+{missing.Count - 3})" : "");
             <p class="coverage-summary coverage-summary-missing" role="alert">@Text["CoverageBlocked", named]</p>
         }
@@ -54,8 +54,18 @@
     [Parameter]
     public EventCallback<string> OnPick { get; set; }
 
-    private const int SummaryNameMax = 30;
+    private const int SummaryNameMax = 16;
 
-    private static string Short(string name) =>
-        name.Length <= SummaryNameMax ? name : $"{name[..(SummaryNameMax - 1)]}…";
+    // Cuts at a whole character: a pair of surrogate chars (an emoji) is not split.
+    private static string Short(string name)
+    {
+        if (name.Length <= SummaryNameMax)
+            return name;
+
+        var cut = SummaryNameMax - 1;
+        if (char.IsHighSurrogate(name[cut - 1]))
+            cut--;
+
+        return $"{name[..cut]}…";
+    }
 }
