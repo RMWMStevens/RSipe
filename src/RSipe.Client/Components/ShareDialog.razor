@@ -17,7 +17,7 @@
     @switch (_state)
     {
         case ShareState.Loading:
-            <p class="note">@Text["Loading"]</p>
+            <p class="note" role="status">@Text["Loading"]</p>
             break;
         case ShareState.Failed:
             <p class="notice notice-warning" role="alert">@Text["ShareFailed"]</p>

@@ -2,6 +2,7 @@ using System.Text;
 using RSipe.Lib.Cooking;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
+using RSipe.Lib.Text;
 
 namespace RSipe.App.Sharing;
 
@@ -93,12 +94,7 @@ public static class SharePageRenderer
         if (!string.IsNullOrWhiteSpace(recipe.Description))
         {
             var oneLine = string.Join(' ', recipe.Description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-            if (oneLine.Length <= DescriptionMax)
-                return oneLine;
-
-            // Not between the two units of an emoji.
-            var cut = char.IsHighSurrogate(oneLine[DescriptionMax - 2]) ? DescriptionMax - 2 : DescriptionMax - 1;
-            return oneLine[..cut].TrimEnd() + "…";
+            return TextCut.Shorten(oneLine, DescriptionMax);
         }
 
         var facts = new List<string>();

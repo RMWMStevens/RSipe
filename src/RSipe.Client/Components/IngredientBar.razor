@@ -56,16 +56,5 @@
 
     private const int SummaryNameMax = 16;
 
-    // Cuts at a whole character: a pair of surrogate chars (an emoji) is not split.
-    private static string Short(string name)
-    {
-        if (name.Length <= SummaryNameMax)
-            return name;
-
-        var cut = SummaryNameMax - 1;
-        if (char.IsHighSurrogate(name[cut - 1]))
-            cut--;
-
-        return $"{name[..cut]}…";
-    }
+    private static string Short(string name) => RSipe.Lib.Text.TextCut.Shorten(name, SummaryNameMax);
 }

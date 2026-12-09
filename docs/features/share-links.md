@@ -20,6 +20,8 @@ block-beta
     status["Link copied."]:2
 ```
 
+- **Loading:** a status line, announced to a screen reader.
+- **Load failed:** a warning, announced as an alert, and "Try again". After the retry the focus goes to the link, to "Make a link", or back to "Try again" when the load fails again.
 - **No link yet:** the intro, the author switch (on) and "Make a link".
 - **A link:** the link in a read-only field, "Share…" and "Copy", the switch, "New link" and "Stop sharing".
 - **Share…** shows only where the browser has the Web Share API (`navigator.share`). It opens the system share sheet. Cancelling the sheet is not an error. **Copy** uses the clipboard; where the browser refuses, the panel selects the link so the user can copy it, and says it couldn't copy.
@@ -108,7 +110,7 @@ The app's access log is not in this: Apache's own log holds the path of every re
 ## Files
 
 - `src/RSipe.DAL/Entities/ShareLink.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261209214042_AddShareLinks.cs`
-- `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/Text/TextCut.cs` (the preview cut, also used by the ingredient bar), `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `ShareCode`, `SharePageRenderer`, `SharePageText`), `src/RSipe.App/Login/RequestLimits.cs`, `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.Client/Components/ShareDialog.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Services/BrowserShare.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.dialog`, `rsipe.share`), `src/RSipe.Client/wwwroot/css/app.css` (the "share panel" block)
 - `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`, `tests/js/app-share.test.mjs`
