@@ -8,3 +8,7 @@
 - Before you open a PR or push to one, find the pages to check: `git diff --name-only origin/main...HEAD`, then search `docs/` for each changed path. Each page ends with the files it describes. Read each page you find against the new code.
 - Check that every Mermaid block still renders and every relative link still works.
 - When no page needs a change, say so in the PR description.
+
+## CI
+
+CI runs only on `main` and when started by hand, because GitHub Free's Actions minutes are limited. Before a PR leaves draft, run the checks in `docs/features/deployment.md`, "Checks before a merge", and name the results in the PR's Verification.
