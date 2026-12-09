@@ -41,7 +41,9 @@ public sealed class IngredientMentions
                 var phrase = string.Join(' ', words);
                 if (!phrases.TryGetValue(phrase, out var known))
                     phrases[phrase] = known = (words, []);
-                known.Owners.Add(owner);
+                // An ingredient with the same name in both languages (broccoli) names the phrase twice.
+                if (!known.Owners.Contains(owner))
+                    known.Owners.Add(owner);
             }
         }
 

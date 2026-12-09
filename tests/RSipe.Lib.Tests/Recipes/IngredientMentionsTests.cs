@@ -146,6 +146,16 @@ public sealed class IngredientMentionsTests
     }
 
     [Fact]
+    public void Find_AnIngredientWithTheSameNameInBothLanguages_GivesOneMention()
+    {
+        var broccoli = CoverageIngredient.Of(new IngredientName(10, "broccoli", null, "broccoli", null));
+
+        var mention = Assert.Single(Find("Kook de broccoli.", broccoli));
+
+        Assert.Equal(broccoli.Key, mention.Key);
+    }
+
+    [Fact]
     public void Find_NoText_OrNoIngredients_FindsNothing()
     {
         Assert.Empty(Find("", Onion));
