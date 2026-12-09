@@ -448,7 +448,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             Position = v,
             Name = variation.Name.Trim(),
             Code = variation.Code,
-            Changes =[.. variation.Changes.Select((change, c) => ToChange(change, c, targets[v][c]))],
+            Changes = [.. variation.Changes.Select((change, c) => ToChange(change, c, targets[v][c]))],
             Steps = [.. variation.Steps.Select((step, s) => new VariationStep
             {
                 Position = s,
