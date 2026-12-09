@@ -128,6 +128,12 @@ public sealed class RecipeQueryTests
     }
 
     [Fact]
+    public void Words_AKeycapMarkWithoutAVariationSelector_EndsTheWord()
+    {
+        Assert.Equal(["1", "eieren"], (RecipeQuery.Empty with { Text = "1\u20E3 eieren" }).Words);
+    }
+
+    [Fact]
     public void Words_OnlyAnEmoji_IsNoSearch()
     {
         Assert.Empty((RecipeQuery.Empty with { Text = "\U0001F355" }).Words);
@@ -169,7 +175,7 @@ public sealed class RecipeQueryTests
     [InlineData("...")]
     [InlineData("- , ;")]
     [InlineData("\u200B\u200B")]
-    public void Words_UnderTwoCharacters_AreNone(string text)
+    public void Words_UnderTwoLettersOrDigits_AreNone(string text)
     {
         var query = RecipeQuery.Empty with { Text = text };
 

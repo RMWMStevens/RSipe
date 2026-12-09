@@ -195,7 +195,8 @@ public sealed record RecipeQuery(
     }
 
     // The vowel signs and accents of a script. Not the variation selectors (U+FE00 to U+FE0F) that make a
-    // letter or digit into an emoji, nor the keycap mark: they end a word like any other emoji part.
+    // letter or digit into an emoji, nor an enclosing mark such as the keycap: they end a word like any
+    // other emoji part.
     private static bool IsMark(Rune rune) =>
         Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
         && rune.Value is not (>= 0xFE00 and <= 0xFE0F);
