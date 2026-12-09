@@ -1,5 +1,6 @@
 @page "/recipes/{Id:int}"
 @using RSipe.Lib.Cooking
+@implements IDisposable
 @inject RecipeApi Recipes
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
@@ -7,14 +8,28 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-<div class="page-top">
+<div class="page-top no-print">
     <BackLink Href="" Text="@Text["Recipes"]" />
+    @if (_recipe is not null)
+    {
+        <button type="button" class="round-button print-button" aria-label="@Text["Print"]" title="@Text["Print"]" @onclick="PrintAsync">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z" /></svg>
+        </button>
+    }
     @if (_recipe is { IsMine: true })
     {
         <a class="button button-outline" href="recipes/@Id/edit">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
             @Text["Edit"]
         </a>
+    }
+</div>
+
+@* Always in the page, so a screen reader announces the text when it appears. *@
+<div class="no-print" role="status">
+    @if (_printFailed)
+    {
+        <p class="notice notice-warning">@Text["PrintFailed"]</p>
     }
 </div>
 
@@ -42,25 +57,38 @@ else
         }
     </div>
 
-    @if (recipe.Types != RecipeTypes.None || recipe.ReadyInMinutes is not null)
-    {
-        <dl class="tiles">
-            @if (recipe.Types != RecipeTypes.None)
+    @* The tiles and the servings line sit in one row on paper (css/print.css). *@
+    <div class="recipe-facts">
+        @if (recipe.Types != RecipeTypes.None || recipe.ReadyInMinutes is not null)
+        {
+            <dl class="tiles">
+                @if (recipe.Types != RecipeTypes.None)
+                {
+                    <div class="tile">
+                        <dt>@Text[RecipeTypeOrder.Split(recipe.Types).Count() == 1 ? "TypeLabel" : "TypesLabel"]</dt>
+                        <dd>@RecipeText.Types(Text, recipe.Types)</dd>
+                    </div>
+                }
+                @if (recipe.ReadyInMinutes is { } readyIn)
+                {
+                    <div class="tile">
+                        <dt>@Text["ReadyIn"]</dt>
+                        <dd>@RecipeText.Minutes(Text, readyIn)</dd>
+                    </div>
+                }
+            </dl>
+        }
+        <p class="print-only print-servings">
+            @if (scaled)
             {
-                <div class="tile">
-                    <dt>@Text[RecipeTypeOrder.Split(recipe.Types).Count() == 1 ? "TypeLabel" : "TypesLabel"]</dt>
-                    <dd>@RecipeText.Types(Text, recipe.Types)</dd>
-                </div>
+                @Text["PrintServesScaled", RecipeText.Yield(Text, _servings, recipe.YieldUnit), RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit)]
             }
-            @if (recipe.ReadyInMinutes is { } readyIn)
+            else
             {
-                <div class="tile">
-                    <dt>@Text["ReadyIn"]</dt>
-                    <dd>@RecipeText.Minutes(Text, readyIn)</dd>
-                </div>
+                @Text["PrintServes", RecipeText.Yield(Text, _servings, recipe.YieldUnit)]
             }
-        </dl>
-    }
+        </p>
+    </div>
 
     @if (recipe.Steps.Count > 0)
     {
@@ -70,7 +98,7 @@ else
         </button>
     }
 
-    <section class="recipe-section" aria-labelledby="ingredients-title">
+    <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
         <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
         <div class="stepper" role="group" aria-labelledby="servings-label">
             <span id="servings-label" class="stepper-label">@Text[$"Serves{recipe.YieldUnit}"]</span>
@@ -83,22 +111,37 @@ else
         </div>
         @if (scaled)
         {
-            <p class="note" role="status">
+            <p class="note no-print" role="status">
                 @Text["ScaledFrom", RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit)]
                 <button type="button" class="link-button" @onclick="() => SetServings(recipe.YieldAmount)">@Text["BackTo", recipe.YieldAmount]</button>
             </p>
         }
 
-        @foreach (var group in IngredientGroup.Of(recipe.Ingredients))
+        @{ var groups = IngredientGroup.Of(recipe.Ingredients); }
+        @foreach (var group in groups)
         {
             @if (group.Section is not null)
             {
                 <h3 class="ingredient-section">@group.Section</h3>
             }
             <ul class="ingredient-lines">
-                @foreach (var line in group.Lines)
+                @for (var index = 0; index < group.Lines.Count; index++)
                 {
+                    var line = group.Lines[index];
                     <li>
+                        @* Firefox ignores "keep a heading with the next line" in print, so on paper the headings sit
+                           inside the first line's item, which never breaks (css/print.css). *@
+                        @if (index == 0)
+                        {
+                            @if (ReferenceEquals(group, groups[0]))
+                            {
+                                <span class="print-only print-heading print-title">@Text["IngredientsTitle"]</span>
+                            }
+                            @if (group.Section is not null)
+                            {
+                                <span class="print-only print-heading print-section">@group.Section</span>
+                            }
+                        }
                         <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
                     </li>
                 }
@@ -108,7 +151,7 @@ else
 
     @if (recipe.Steps.Count > 0)
     {
-        <section class="recipe-section" aria-label="@Text["StepsTitle"]">
+        <section class="recipe-section print-steps" aria-label="@Text["StepsTitle"]">
             @if (scaled)
             {
                 <p class="note">@Text["StepsWrittenFor", RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit)]</p>
@@ -122,18 +165,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
+                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["Prep"]" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
+                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["Cook"]" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="recipe.Steps" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" />
+                <StepList Steps="recipe.Steps" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["StepsTitle"]" />
             }
         </section>
     }
@@ -146,9 +189,27 @@ else
     private string? _servingsShown;
     private int _loadedId;
     private string? _scrollToStep;
+    private bool _printFailed;
+    private bool _disposed;
 
     [Parameter]
     public int Id { get; set; }
+
+    // The tab's title is the recipe's name while this page is open, so "Save as PDF" suggests it as the file name.
+    public void Dispose()
+    {
+        _disposed = true;
+        BrowserPrint.SetTitle(null);
+    }
+
+    // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen
+    // app that ignores printing, a message says so.
+    private async Task PrintAsync()
+    {
+        // The first line clears an earlier message while this print waits.
+        _printFailed = false;
+        _printFailed = !await BrowserPrint.StartAsync();
+    }
 
     // The router keeps this page when only the recipe changes, for example after a tap on the timers
     // bar for another recipe: load that recipe.
@@ -157,6 +218,7 @@ else
         if (_loadedId != 0 && _loadedId != Id)
         {
             _recipe = null;
+            _printFailed = false;
             await LoadAsync();
         }
     }
@@ -185,12 +247,14 @@ else
         var id = Id;
         _loadedId = id;
         var result = await Recipes.GetAsync(id);
-        // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins.
-        if (id != Id)
+        // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins. A page that
+        // was closed meanwhile must not set the title of the page that replaced it.
+        if (id != Id || _disposed)
             return;
 
         _outcome = result.Outcome;
         _recipe = result.Value;
+        BrowserPrint.SetTitle(_recipe?.Name);
         // The stepper starts at the recipe's own yield each time the page opens.
         _servings = _recipe?.YieldAmount ?? 1;
         _scrollToStep = StepIdInAddress();

@@ -19,7 +19,7 @@ block-beta
     bar2["Chicken satay · step 5 · (bell) Done"]:3 barstop2["Stop"]
 ```
 
-- **A step with a timer:** the start button takes the place of " · 12 min" and shows the duration. A step with no duration, or with 0 minutes, has no button.
+- **A step with a timer:** the start button takes the place of " · 12 min" and shows the duration. A step with no duration, or with 0 minutes, has no button. On paper the button is hidden and the step ends with " · 12 min" as text (see [Printing](printing.md)).
 - **A running timer:** the time left (`m:ss`, `h:mm:ss` from an hour), a Pause button that becomes Resume, and Stop. Start, Pause and Resume are one `<button>` that changes its look, label and action by state, so the keyboard focus stays on it from Start to Pause. After Stop the Stop button is gone, so the focus goes to the start button.
 - **A done timer:** a bell icon and "Done", with Stop. After a restart, or when the app was hidden, "Done, 5 min ago".
 - **The timers bar:** at the bottom of the window on every app page while a timer runs, is paused or is done. One row per timer: the recipe's name, the step number and the time left or "Done". A tap on a row opens that recipe at that step: for the open recipe Blazor's link handling scrolls the step to the top of the window, for another recipe the page loads it and scrolls the step to the middle. While that recipe's [cooking mode](cooking-mode.md) is open, the row shows that step's screen there instead. Stop is on each row, so a ringing timer can be stopped from any page. Above three rows the bar scrolls inside itself. A focused button or link scrolls clear of the bar (`scroll-padding-bottom` on `html`).

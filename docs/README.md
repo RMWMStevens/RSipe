@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, with a timer on each step that has a duration, cooks it one step per screen in cooking mode, and has a three-page editor. The recipe API needs a signed-in member. Invited people sign in with a code from their mail, and the admin invites people; the login stays off until `Login:Enabled` is set, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one.
+RSipe has an install page at `/`, a health endpoint for the deploy and the app, the recipe API, and the app at `/app`. The app opens on the recipe list, shows a recipe scaled to another yield, with a timer on each step that has a duration, cooks it one step per screen in cooking mode, and has a three-page editor. The recipe API needs a signed-in member. Invited people sign in with a code from their mail, and the admin invites people; the login stays off until `Login:Enabled` is set, so on rsipe.com the app says that sign-in is coming. "About this version" shows the app's version, the API's version and the start time. The app has a dark and a light theme: it follows the device unless the user picks one. A recipe prints as a clean page, from a Print button next to Edit, and "Save as PDF" names the file after the recipe.
 
 ## Pages
 
@@ -23,6 +23,7 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Login](features/login.md) | Sign-in with a mailed code, sessions, limits, invites and the People page, leaving, the switch that keeps it off, the mail, and the go-live steps | The login feature's R1 to R18 |
 | [Step timers](features/step-timers.md) | A timer on each step with a duration, several at once, the timers bar, the chime and vibration at the end, the screen kept on, and what happens when the app is in the background | The step timers feature's R1 to R11 |
 | [Cooking mode](features/cooking-mode.md) | "Start cooking": the ingredients to tick off, one large step per screen with its timer, swipe between screens with a hint that fades out, the overview, the screen kept on, and the place kept on the device | The cooking mode feature's R1 to R15 |
+| [Printing](features/printing.md) | The Print button, the print layout with the ingredients beside the steps, the print palette, the PDF's file name, and the iPhone and iPad limit | The print layout's R1 to R12 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Backups](features/backups.md) | The nightly copy of the database to the home server, the 30 days, the alert when copies stop, and how to put a copy back | The nightly backups' R1 to R9 |
