@@ -105,7 +105,7 @@ On paper the theme does not apply. `css/print.css`, loaded with `media="print"`,
 
 ## How the CSS is built
 
-- **CSS rules** use `var(--…)`, never a colour of their own, so both palettes reach every rule. A new rule does the same, and a new variable gets a value in both blocks and in the print palette in `css/print.css`.
+- **CSS rules** use `var(--…)`, never a colour of their own, so both palettes reach every rule. A new rule does the same, and a new variable gets a value in both blocks (except a dark-only one such as `--spiral`) and in the print palette in `css/print.css`.
 - **The focus ring** is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a field or a radio button, and 1 px outside the theme button and the account button, which sit 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
 - **`color-scheme`** is `dark` in the dark block and `light` in the light block, so the browser draws its own parts, such as radio buttons and scroll bars, to match.
 

@@ -9,7 +9,7 @@ const appScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/app
 
 // Runs app.js once in a fake page. standalone: the value of navigator.standalone (only an iPhone or
 // iPad Home Screen app has it, as true). beforePrint: whether the fake window.print() fires the
-// beforeprint event, as a working print does. Timers are fake: runTimers() runs what is due.
+// beforeprint event, as a working print does. Timers are fake: a test runs one with `app.timers[0].callback()`.
 function runApp({ standalone, beforePrint }) {
     const noop = () => {};
     const listeners = new Map();
