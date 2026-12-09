@@ -66,11 +66,6 @@ textarea,
     display: none !important;
 }
 
-/* The current step's number in cooking mode is --on-accent on --accent, and paper drops the background: ink instead. */
-.cook-current .step-number {
-    color: var(--text);
-}
-
 /* No focus ring on a printed page. */
 :focus-visible {
     outline: none !important;
