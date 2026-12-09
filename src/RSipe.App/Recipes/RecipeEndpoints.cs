@@ -85,8 +85,9 @@ public static class RecipeEndpoints
         return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Respond(RecipeResult.Of(outcome), id, "delete", loggers);
     }
 
-    private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(RecipeOrchestrator recipes, CancellationToken cancellationToken) =>
-        TypedResults.Json(await recipes.ListIngredientsAsync(cancellationToken), RSipeJsonContext.Default.IngredientNameArray);
+    private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(
+        HttpContext context, RecipeOrchestrator recipes, CancellationToken cancellationToken) =>
+        TypedResults.Json(await recipes.ListIngredientsAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.IngredientNameArray);
 
     private static IResult Respond(RecipeResult result, int? id, string action, ILoggerFactory loggers)
     {

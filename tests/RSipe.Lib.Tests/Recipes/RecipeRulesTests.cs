@@ -215,4 +215,38 @@ public sealed class RecipeRulesTests
             [new RuleError("types", RecipeRule.NeedsType), new RuleError("ingredients", RecipeRule.NeedsIngredient), new RuleError("steps", RecipeRule.NeedsStep)],
             errors);
     }
+
+    private static readonly CoverageIngredient Onion = CoverageIngredient.Of(new IngredientName(1, "ui", "uien", "onion", "onions"));
+    private static readonly CoverageIngredient Garlic = CoverageIngredient.Of(new IngredientName(2, "knoflook", null, "garlic", null));
+
+    [Fact]
+    public void CheckCoverage_EveryIngredientNamed_HasNoErrors()
+    {
+        var steps = new[] { new RecipeStep("Snijd de uien.", null, true), new RecipeStep("Bak de knoflook.", 3, false) };
+
+        Assert.Empty(RecipeRules.CheckCoverage([Onion, Garlic], steps));
+    }
+
+    [Fact]
+    public void CheckCoverage_IngredientNamedInNoStep_ReportsTheRule()
+    {
+        var steps = new[] { new RecipeStep("Snijd de uien.", null, true) };
+
+        var errors = RecipeRules.CheckCoverage([Onion, Garlic], steps);
+
+        Assert.Equal(new RuleError("steps.ingredients", RecipeRule.NeedsIngredientsInSteps), Assert.Single(errors));
+    }
+
+    [Fact]
+    public void CheckCoverage_NoSteps_LeavesItToNeedsStep()
+    {
+        Assert.Empty(RecipeRules.CheckCoverage([Onion], []));
+        Assert.Contains(new RuleError("steps", RecipeRule.NeedsStep), RecipeRules.CheckPublish(Valid() with { Steps = [] }));
+    }
+
+    [Fact]
+    public void CheckCoverage_NoIngredients_HasNoErrors()
+    {
+        Assert.Empty(RecipeRules.CheckCoverage([], [new RecipeStep("Roer.", null, false)]));
+    }
 }

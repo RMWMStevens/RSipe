@@ -8,19 +8,11 @@ namespace RSipe.Client.Services;
 /// forgets it, because the next member on the device must not see it.
 /// </summary>
 /// <remarks>
-/// It forgets through <see cref="AccountStore.Changed"/>, which every end of a session goes through,
-/// so no page has to remember to clear it.
+/// <see cref="AccountStore.SignedOutAsync"/> calls <see cref="Forget"/>, as it does for the other data
+/// of a member, so no page has to remember to clear it.
 /// </remarks>
-public sealed class RecipeSearchState : IDisposable
+public sealed class RecipeSearchState
 {
-    private readonly AccountStore _account;
-
-    public RecipeSearchState(AccountStore account)
-    {
-        _account = account;
-        _account.Changed += OnAccountChanged;
-    }
-
     public string Text { get; set; } = "";
 
     public bool Mine { get; set; }
@@ -74,14 +66,5 @@ public sealed class RecipeSearchState : IDisposable
     {
         Clear();
         PanelOpen = false;
-    }
-
-    public void Dispose() => _account.Changed -= OnAccountChanged;
-
-    private void OnAccountChanged()
-    {
-        // Off: the login was switched off, so there is no member any more either.
-        if (_account.State is AccountState.SignedOut or AccountState.Off)
-            Forget();
     }
 }

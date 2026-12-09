@@ -126,10 +126,9 @@ else
                 Store.Update(result.Value!);
                 break;
             case ApiOutcome.SignedOut:
-                Store.MarkSignedOut();
                 // The session on the device ended, so the member cached there is out of date.
-                if (Account.IsSignedIn)
-                    Account.SignedOut();
+                if (!await Account.SessionEndedAsync())
+                    Store.MarkSignedOut();
                 break;
             default:
                 _failed = true;

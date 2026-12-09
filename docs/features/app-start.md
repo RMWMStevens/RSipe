@@ -6,7 +6,7 @@ The target (R6): the median of 5 cached starts is under 0.5 s on a Pixel 9 Pro, 
 
 ## What the user sees
 
-While .NET starts, the static shell shows the header and a start animation: a pan seen from above, with a hand stirring a spoon round and round, clockwise, and "Preparing…" ("Wordt bereid…") under it. The animation is centred across the window, with its middle at a third of the window height. It shows in the theme the device uses or the user picked: see [Theme](theme.md).
+While .NET starts, the static shell shows the header and a start animation: a pan of sauce with a yellow pasta spiral and a few herbs, seen from above, with a hand stirring a spoon round and round, clockwise, and "Preparing…" ("Wordt bereid…") under it. The animation is centred across the window, with its middle at a third of the window height. It shows in the theme the device uses or the user picked: see [Theme](theme.md).
 
 ```mermaid
 block-beta

@@ -105,6 +105,9 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
     [InlineData("/css/landing.css")]
     [InlineData("/js/landing.js")]
     [InlineData("/api/v1/health")]
+    [InlineData("/api/v1/recipes")]
+    [InlineData("/app/")]
+    [InlineData("/app/recipes/1")]
     [InlineData("/does-not-exist")]
     public async Task OtherPath_HasNoIndex(string path)
     {

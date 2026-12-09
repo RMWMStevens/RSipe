@@ -196,7 +196,7 @@ public sealed class PeopleTests : IAsyncLifetime
     {
         var save = new RecipeSave(name, null, RecipeTypes.Dinner, 2, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 0,
             [new RecipeIngredientSave(null, Unit.None, null, "salt", "en", null, "to taste", false)],
-            [new RecipeStep("Mix.", null, false)]);
+            [new RecipeStep("Mix the salt.", null, false)]);
         var response = await client.PostAsync(RecipePaths.Recipes, JsonContent.Create(save, RSipeJsonContext.Default.RecipeSave), Token);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!;

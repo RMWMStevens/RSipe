@@ -89,13 +89,13 @@ The wake lock needs no header change: `Permissions-Policy` does not name `screen
 
 ## Keeping timers across a restart
 
-The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, and the recipe's name. A damaged record is dropped and the others stay.
+The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, and the recipe's name. A damaged record is dropped and the others stay, until the end of a session replaces the whole text (below).
 
 The timers belong to one window. Each window of the app keeps its own list and writes the whole list, so with the app open in two windows at once (the installed app and a browser tab), a timer stopped in one comes back at the next write of the other, and rings there. Use one window while a timer runs.
 
 When the app opens again, a timer that ended while it was closed shows "Done, 5 min ago" and sounds once, because its alert was not marked as sounded. A timer that was already done, and had sounded, does not sound again.
 
-Signing out, or leaving RSipe, removes every timer and silences it, as it forgets the recipe list kept on the device: a timer holds its recipe's name, and that recipe may be a draft that only its author sees.
+Every end of a session removes every timer and silences it, as it forgets the recipe list kept on the device: signing out, signing out on all devices, leaving RSipe, and a 401 on any page ([Login](login.md#the-app)). A timer holds its recipe's name, and that recipe may be a draft that only its author sees. The stored text is replaced also when no timer was readable, so a damaged record's name goes too. This holds per window: another window of the app keeps its own timers in memory and writes them back at its next change (see above), so end a session in the window that runs the timers.
 
 A timer belongs to a recipe id and a step number. When the author reorders the steps after a timer started, the timer keeps its number.
 
@@ -119,8 +119,8 @@ Cooking mode (one step per screen, screen kept on for the whole session), a free
 ## Files
 
 - `src/RSipe.Lib/Timers/` (`StepTimer`, `TimerState`, `TimerKey`, `TimerSet`, `TimerText`, `TimerFormat`, `AgoUnit`)
-- `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`
+- `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Services/AccountStore.cs` (clears the timers at a session end)
 - `src/RSipe.Client/Components/StepTimerControl.razor`, `src/RSipe.Client/Components/RecipeText.cs`, `src/RSipe.Client/Components/StepList.razor`
 - `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Step timers" block)
-- `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`
+- `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`, `tests/RSipe.App.Tests/SessionEndTests.cs` (`ClearAsync`)
