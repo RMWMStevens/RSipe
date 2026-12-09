@@ -1,6 +1,5 @@
 @page "/recipes/{Id:int}/edit/steps"
 @inherits EditorPage
-@implements IDisposable
 @inject ILogger<EditSteps> Logger
 
 <div class="page-top">
@@ -132,8 +131,9 @@ else
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
+        base.Dispose();
         _disposed = true;
         if (_scriptReady)
             StepInsertScript.Stop();

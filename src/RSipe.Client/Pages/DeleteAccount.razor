@@ -2,8 +2,6 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject AccountApi Accounts
-@inject RecipeListStore RecipeList
-@inject StepTimerService Timers
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -57,14 +55,12 @@ else
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                RecipeList.MarkSignedOut();
-                await Timers.ClearAsync();
-                Account.SignedOut();
+                await Account.SignedOutAsync();
                 Navigation.NavigateTo("");
                 break;
             case ApiOutcome.SignedOut:
                 // The session ended before the delete: the page now asks to sign in again.
-                Account.SignedOut();
+                await Account.SessionEndedAsync();
                 break;
             default:
                 _error = Text["AccountFailed"];

@@ -10,8 +10,14 @@ namespace RSipe.Client.Services;
 /// The copy is plain text in <c>localStorage</c> (<c>rsipe.account</c>): <c>off</c>, <c>out</c>, or
 /// <c>in</c>, the role and the name on three lines. So the first render can read it without JSON
 /// (docs/fast-start.md, rules 3 and 6). The email address stays in memory only.
+/// <para>
+/// <see cref="SignedOutAsync"/> is the one place where the app forgets a member's data on the device,
+/// so the next member on it sees nothing of the last one's: the recipe list (it holds drafts), the
+/// editor's working copy and the step timers (they hold recipe names).
+/// </para>
 /// </remarks>
-public sealed class AccountStore(BrowserStorage storage)
+public sealed class AccountStore(
+    BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -76,13 +82,34 @@ public sealed class AccountStore(BrowserStorage storage)
         Set(AccountState.SignedIn, $"{SignedInText}\n{me.Role}\n{me.Name}");
     }
 
-    /// <summary>Forgets the member: after a sign-out, or when the API answers 401.</summary>
-    public void SignedOut()
+    /// <summary>
+    /// Forgets the member and the data on the device: after a sign-out, or when the API answers 401.
+    /// <see cref="Changed"/> comes last, so the sign-in form shows after the device forgot.
+    /// </summary>
+    public async Task SignedOutAsync()
     {
+        recipeList.MarkSignedOut();
+        editor.Close();
+        await timers.ClearAsync();
+
         Me = null;
         Name = null;
         Role = UserRole.Member;
         Set(AccountState.SignedOut, SignedOutText);
+    }
+
+    /// <summary>
+    /// For a 401 on a page. When a member was signed in, the session ended: runs
+    /// <see cref="SignedOutAsync"/> and returns true. Returns false, and changes nothing, when no
+    /// member was signed in.
+    /// </summary>
+    public async Task<bool> SessionEndedAsync()
+    {
+        if (!IsSignedIn)
+            return false;
+
+        await SignedOutAsync();
+        return true;
     }
 
     public void LoginOff()

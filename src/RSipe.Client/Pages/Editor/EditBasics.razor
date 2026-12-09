@@ -163,6 +163,12 @@ else
         }
 
         _confirmDelete = false;
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await EndSessionAsync();
+            return;
+        }
+
         Message = Text["DeleteFailed"];
     }
 }
