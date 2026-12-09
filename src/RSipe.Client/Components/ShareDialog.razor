@@ -120,7 +120,6 @@
     /// <summary>Opens the panel and reads the recipe's link.</summary>
     public async Task OpenAsync()
     {
-        _status = null;
         _confirm = Confirm.None;
         _canShare = BrowserShare.CanShare();
         BrowserShare.ShowDialog(DialogId);
