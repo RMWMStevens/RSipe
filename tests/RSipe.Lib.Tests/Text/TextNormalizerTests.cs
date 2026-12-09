@@ -19,6 +19,25 @@ public sealed class TextNormalizerTests
         Assert.Equal(expected, TextNormalizer.Normalize(text));
     }
 
+    [Theory]
+    [InlineData("Crème brûlée", "creme brulee")]
+    [InlineData("jalapeño", "jalapeno")]
+    [InlineData("ki​p", "kip")]
+    [InlineData("cu­rry", "curry")]
+    [InlineData("﻿kip", "kip")]
+    [InlineData("kip  curry", "kip curry")]
+    public void Normalize_DropsCombiningAccentsAndInvisibleCharacters(string text, string expected)
+    {
+        Assert.Equal(expected, TextNormalizer.Normalize(text));
+    }
+
+    [Fact]
+    public void Normalize_KeepsTheMarksOfOtherScripts()
+    {
+        // Hindi "ki": the vowel sign U+093F is part of the letter, not an accent.
+        Assert.Equal("कि", TextNormalizer.Normalize("कि"));
+    }
+
     [Fact]
     public void Normalize_SameNameTypedTwoWays_GivesSameResult()
     {

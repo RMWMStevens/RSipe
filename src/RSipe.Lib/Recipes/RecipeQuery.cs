@@ -43,15 +43,21 @@ public sealed record RecipeQuery(
     /// <summary>No search and no filter: the whole list.</summary>
     public static RecipeQuery Empty { get; } = new("", false, null, RecipeTypes.None, null, [], []);
 
-    /// <summary>The words of the search text, normalized and without repeats, at most <see cref="WordsMax"/>; none when the text is too short.</summary>
+    /// <summary>
+    /// The words of the search text, normalized and without repeats, at most <see cref="WordsMax"/>; none
+    /// when the words have fewer than <see cref="TextMin"/> characters. A word is a run of letters and
+    /// digits: any other character (a space, a comma, a hyphen, a quote) ends it, so "kip, curry",
+    /// "kip,curry" and "(kip) curry" give the words of "kip curry". Each word is part of the text the
+    /// member typed, so a recipe that holds the typed text holds its words.
+    /// </summary>
     public IReadOnlyList<string> Words
     {
         get
         {
-            var normalized = TextNormalizer.Normalize(Text);
-            return normalized.Length < TextMin
+            var all = SplitWords(TextNormalizer.Normalize(Text));
+            return string.Join(' ', all).Length < TextMin
                 ? []
-                : normalized.Split(' ').Distinct(StringComparer.Ordinal).Take(WordsMax).ToArray();
+                : all.Distinct(StringComparer.Ordinal).Take(WordsMax).ToArray();
         }
     }
 
@@ -156,6 +162,27 @@ public sealed record RecipeQuery(
         if (Without.Count > 0)
             parts.Add("without=" + Ids(Without));
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
+    }
+
+    private static List<string> SplitWords(string text)
+    {
+        var words = new List<string>();
+        var start = -1;
+        for (var index = 0; index <= text.Length; index++)
+        {
+            if (index < text.Length && char.IsLetterOrDigit(text[index]))
+            {
+                if (start < 0)
+                    start = index;
+            }
+            else if (start >= 0)
+            {
+                words.Add(text[start..index]);
+                start = -1;
+            }
+        }
+
+        return words;
     }
 
     private static string Ids(IReadOnlyList<int> ids) =>

@@ -45,6 +45,76 @@ public sealed class RecipeQueryTests
         Assert.Equal(["creme", "brulee"], query.Words);
     }
 
+    [Theory]
+    [InlineData("kip, curry")]
+    [InlineData("kip,curry")]
+    [InlineData("kip ,curry")]
+    [InlineData("kip; curry")]
+    [InlineData("kip-curry")]
+    [InlineData("kip/curry")]
+    [InlineData("kip & curry")]
+    [InlineData("(kip) curry!")]
+    [InlineData("\"kip\" 'curry'")]
+    [InlineData("“kip” ‘curry’")]
+    [InlineData("...kip curry?")]
+    [InlineData("kip.curry")]
+    public void Words_PunctuationDoesNotBelongToAWord(string text)
+    {
+        var query = RecipeQuery.Empty with { Text = text };
+
+        Assert.Equal(["kip", "curry"], query.Words);
+    }
+
+    [Theory]
+    [InlineData("KIP   curry")]
+    [InlineData("kip\tcurry")]
+    [InlineData("kip\r\ncurry")]
+    [InlineData("kip curry")]
+    [InlineData("kip　curry")]
+    [InlineData("  kip curry \t")]
+    [InlineData("ki​p curry")]
+    [InlineData("kip cu­rry")]
+    [InlineData("kip ﻿curry")]
+    public void Words_OtherSpacingAndInvisibleCharacters_AreIgnored(string text)
+    {
+        var query = RecipeQuery.Empty with { Text = text };
+
+        Assert.Equal(["kip", "curry"], query.Words);
+    }
+
+    [Theory]
+    [InlineData("Crème", "creme")]
+    [InlineData("Crème", "creme")]
+    [InlineData("CRÉME", "creme")]
+    [InlineData("jalapeño", "jalapeno")]
+    [InlineData("crème, BRÛLÉE!", "creme brulee")]
+    public void Words_AccentsInEitherForm_AreFolded(string text, string expected)
+    {
+        var query = RecipeQuery.Empty with { Text = text };
+
+        Assert.Equal(expected.Split(' '), query.Words);
+    }
+
+    [Theory]
+    [InlineData("100%", "100")]
+    [InlineData("o'neill", "o neill")]
+    [InlineData("1.5 kip", "1 5 kip")]
+    [InlineData("über_kip", "uber kip")]
+    public void Words_InsideAWord_PunctuationEndsTheWord(string text, string expected)
+    {
+        var query = RecipeQuery.Empty with { Text = text };
+
+        Assert.Equal(expected.Split(' '), query.Words);
+    }
+
+    [Fact]
+    public void Words_RepeatsAfterCleaningAreOne()
+    {
+        var query = RecipeQuery.Empty with { Text = "Kip, kip; KIP-kip" };
+
+        Assert.Equal(["kip"], query.Words);
+    }
+
     [Fact]
     public void Words_StopAtTheLimit()
     {
@@ -53,10 +123,24 @@ public sealed class RecipeQueryTests
         Assert.Equal(["aa", "bb", "cc", "dd", "ee", "ff", "gg", "hh", "ii", "jj"], query.Words);
     }
 
+    [Fact]
+    public void Words_StopAtTheLimit_AlsoWhenPunctuationSeparatesThem()
+    {
+        var query = RecipeQuery.Empty with { Text = "aa,bb,cc,dd,ee,ff,gg,hh,ii,jj,kk,ll" };
+
+        Assert.Equal(["aa", "bb", "cc", "dd", "ee", "ff", "gg", "hh", "ii", "jj"], query.Words);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("k")]
     [InlineData("  k  ")]
+    [InlineData("k.")]
+    [InlineData("(k)")]
+    [InlineData("%%")]
+    [InlineData("...")]
+    [InlineData("- , ;")]
+    [InlineData("​​")]
     public void Words_UnderTwoCharacters_AreNone(string text)
     {
         var query = RecipeQuery.Empty with { Text = text };

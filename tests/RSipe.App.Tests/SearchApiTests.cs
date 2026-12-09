@@ -96,6 +96,62 @@ public sealed class SearchApiTests : IAsyncLifetime
         Assert.Equal([expected], await NamesAsync(query));
     }
 
+    [Theory]
+    [InlineData("kip, curry")]
+    [InlineData("kip,curry")]
+    [InlineData("kip ,  curry.")]
+    [InlineData("  KIP;  Curry!! ")]
+    [InlineData("kip-curry")]
+    [InlineData("\"kip\" (curry)")]
+    [InlineData("kip\tcurry")]
+    [InlineData("kip curry")]
+    [InlineData("ki​p curry")]
+    public async Task Search_PunctuationAndOtherSlips_GiveTheResultOfTheCleanText(string typed)
+    {
+        // "Kip curry" holds both words in its name; "Curry met rijst" holds "kip" only through its
+        // ingredient; the others miss a word.
+        await AddRecipeAsync(_basId, "Pannenkoeken");
+        await AddRecipeAsync(_basId, "Kippenpasta", ingredients: ["kipfilet"]);
+        await AddRecipeAsync(_basId, "Curry met rijst", ingredients: ["kipfilet", "rijst"]);
+        await AddRecipeAsync(_basId, "Kip curry", ingredients: ["rijst"]);
+
+        var clean = await NamesAsync("?q=kip%20curry");
+        var slipped = await NamesAsync("?q=" + Uri.EscapeDataString(typed));
+
+        Assert.Equal(["Kip curry", "Curry met rijst"], clean);
+        Assert.Equal(clean, slipped);
+    }
+
+    [Theory]
+    [InlineData("créme")]
+    [InlineData("CRÈME BRÛLÉE")]
+    [InlineData("Crème, Brûlée.")]
+    public async Task Search_AccentsInEitherForm_FindAnAccentedName(string typed)
+    {
+        await AddRecipeAsync(_basId, "Crème brûlée", RecipeTypes.Dessert);
+        await AddRecipeAsync(_basId, "Pannenkoeken", RecipeTypes.Breakfast);
+
+        Assert.Equal(["Crème brûlée"], await NamesAsync("?q=" + Uri.EscapeDataString(typed)));
+    }
+
+    [Fact]
+    public async Task Search_ANameSavedWithDecomposedAccents_IsFoundWithoutThem()
+    {
+        await AddRecipeAsync(_basId, "Crème brûlée", RecipeTypes.Dessert);
+
+        Assert.Equal(["Crème brûlée"], await NamesAsync("?q=creme"));
+    }
+
+    [Fact]
+    public async Task Search_OnlyPunctuation_IsNoSearch_SoTheWholeListShows()
+    {
+        await AddRecipeAsync(_basId, "Kippensoep");
+        await AddRecipeAsync(_basId, "Pannenkoeken");
+
+        Assert.Equal(2, (await SearchAsync("?q=" + Uri.EscapeDataString(", ."))).Length);
+        Assert.Equal(2, (await SearchAsync("?q=" + Uri.EscapeDataString("-- ?!"))).Length);
+    }
+
     [Fact]
     public async Task Search_PluralOfAnIngredient_FindsTheRecipe()
     {
@@ -329,8 +385,10 @@ public sealed class SearchApiTests : IAsyncLifetime
         await AddRecipeAsync(_basId, "Soep 100% kip");
         await AddRecipeAsync(_basId, "Soep van '; DROP TABLE Recipes;--");
 
+        // Only letters and digits reach the query: "%" and quotes end a word, so they are never a wildcard
+        // or SQL. A text of only such characters is no search, so it lists everything.
         Assert.Equal(["Soep 100% kip"], await NamesAsync("?q=100%25"));
-        Assert.Empty(await SearchAsync("?q=%25%25"));
+        Assert.Equal(2, (await SearchAsync("?q=%25%25")).Length);
         Assert.Equal(["Soep van '; DROP TABLE Recipes;--"], await NamesAsync("?q=%27%3B%20drop"));
         Assert.Equal(2, (await SearchAsync("")).Length);
     }
