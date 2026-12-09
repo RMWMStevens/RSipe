@@ -65,10 +65,78 @@ block-beta
 - **Types** are toggle buttons, most common first: Dinner, Lunch and Breakfast on the first line with a "…" button; Dessert, Baking, Side, Snack, Basics and Drink on a second line that shows after "…", or at once when the recipe has one of them.
 - **Next** saves a new recipe or a draft, so nothing typed is lost. After the first save of a new recipe, page 1's address becomes `/app/recipes/{id}/edit`, so the browser's Back from page 2 returns to it with what was typed. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
 - **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. Page 2 loads the catalogue each time it opens, so ingredients that other members' published recipes use show up (what the catalogue holds for a member: [Who sees and changes what](#who-sees-and-changes-what)). "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
-- **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number.
+- **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number. The [ingredient bar](#ingredient-coverage) sits above the steps.
 - **Delete** on page 1, after a confirmation.
 - **Errors** show under their field, with an icon, before anything is sent: the editor runs the same rules as the server (`RecipeRules`). An error on another page shows at the top with a link to that page.
 - **A save from an older version** gets 409: the editor says the recipe changed on another device, keeps what was typed, and offers to load the newest version.
+
+### Ingredient coverage
+
+A published recipe names every ingredient in at least one step. Page 3 of the editor shows which ones the steps still miss, so the author can fix it while writing.
+
+```mermaid
+block-beta
+    columns 1
+    top["‹ Ingredients · Steps 3 / 3"]
+    layout["Layout: (•) Prep first ( ) One list"]
+    bar["Ingredient bar, pinned to the top while the steps scroll:<br/>2 ingredients not in a step yet<br/>[kippendij] [! ui] [knoflook]<br/>[! gember] [sojasaus] [rijst]<br/>(a '!' chip: danger colour and a thick edge; two rows at most, more scroll inside the bar)"]
+    prep["Prep"]
+    step1["① Snijd de kippendij en de knoflook fijn. (a tap on a chip puts its name at the cursor)"]
+    actions["[Publish] [Save as draft]"]
+```
+
+- **The bar** has one chip per ingredient, once each: two lines of the same catalogue ingredient give one chip. The chips keep the order of the ingredient list and show the names the list shows (the app's language, the plural where the list shows one). A new ingredient shows its typed name. Without ingredients there is no bar. The summary line says "{n} ingredients not in a step yet", or "Every ingredient is in a step". A missing chip has a "!", a thicker edge and the danger colour, and its accessible name says it is not in a step yet, so colour is not the only sign. Every chip is a button of at least 44 px.
+- **It follows each key:** the step text binds to `oninput`, so a chip turns normal as soon as the author types its name, and red again when it is deleted.
+- **A tap** puts the chip's name, as the chip shows it, at the cursor of the step field that last had the focus, with a space before it when a character that is not a space or "(" stands there, and after it when a letter or digit follows. The cursor ends right after the name, in the same field. Before any step field had the focus, the name goes to the end of the last step; with no step, into a new step. The chip cancels `mousedown`, so the field keeps the focus and a phone keeps its keyboard. Nothing but the name is stored: a step's ingredients are found by matching names.
+- **Publishing is blocked** while one is missing: "Publish" on a draft and "Save" on a published recipe stop, send nothing, and the summary line of the pinned bar says "Name every ingredient in a step before you publish: {names}.", with the first three names, each cut to 16 characters, and "(+n)" for the rest (the red chips show them all, and a long name wraps inside its chip). "Save as draft" and "Next" still save.
+
+#### Matching
+
+`IngredientCoverage.Missing` in `RSipe.Lib` finds the ingredients no step names. The editor and the server both call it, so they agree.
+
+- A step names an ingredient when one of its names stands in the step text as whole words: the name or the plural, in Dutch or English, from the catalogue; or the typed name of a new ingredient.
+- Case and accents don't count (`TextNormalizer`), and `’` counts as `'`.
+- A word is letters and digits. A hyphen or an apostrophe between two of them belongs to the word: "ui" is not in "uit" or "lente-ui", and "paprika's" is one word.
+- A name of several words matches as a phrase: "rode ui".
+- Where names overlap the longest wins: "rode ui" in a step is not also a mention of "ui".
+- Other words don't count: "de kip" does not name "kippendijen". Staples (salt, oil) need a step too.
+- A name with no letter or digit (an emoji) can't be matched, so that ingredient never counts as missing: otherwise its recipe could never be published.
+
+#### On the server
+
+`RecipeRules.CheckCoverage` returns `steps.ingredients: NeedsIngredientsInSteps` when there is a step and an ingredient is named in none. It comes next to `CheckPublish`, because a save names a catalogue ingredient by id only: the caller brings the names. `RecipeOrchestrator` runs it for a publish (on the stored recipe) and for a save of a published recipe (after it resolves the lines, so a line that came by id has its catalogue names). A draft saves anyway. With no step, `NeedsStep` says it and this rule stays quiet.
+
+```mermaid
+sequenceDiagram
+    actor Cook
+    participant Page as Page 3
+    participant Bar as Ingredient bar
+    participant Step as Step field
+    participant Script as step-insert.js
+    participant API as /api/v1/recipes
+    Cook->>Step: types "snijd de ui"
+    Step->>Page: oninput
+    Page->>Bar: chips from Missing(ingredients, steps)
+    Bar-->>Cook: the chip "ui" turns normal
+    Cook->>Bar: taps the chip "knoflook"
+    Bar->>Page: OnPick("knoflook")
+    Page->>Script: insert("knoflook")
+    Script->>Step: text with the name, then an input event
+    Cook->>Page: Publish while a chip is red
+    Page-->>Bar: blocked
+    Bar-->>Cook: "Name every ingredient in a step before you publish: gember."
+    Cook->>Page: Publish with every chip normal
+    Page->>API: PUT, then POST /publish
+    API->>API: CheckPublish and CheckCoverage
+```
+
+#### Scope
+
+The check covers the recipe as a whole: recipes have no variations yet. A step's ingredients are found by matching names, and nothing about it is stored.
+
+#### Fast start
+
+`js/step-insert.js` loads with `JSHost.ImportAsync` when page 3 shows the recipe, not at the start of the app (see [Fast start](../fast-start.md), rule 7). If it does not load, a tap appends the name to the end of the last step, and the warning "Step insert script did not load" is logged.
 
 ## Who sees and changes what
 
@@ -175,7 +243,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 - **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because while the login is off every call on rsipe.com is one.
 - **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once are caught by the version check in the database update. A line names a catalogue ingredient by id, or a new one by name and language: the server reuses an ingredient with the same normalized name in either language.
 - **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line; description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
-- **Publishing** also needs at least one type, one ingredient and one step. A published recipe keeps to that on every save.
+- **Publishing** also needs at least one type, one ingredient and one step, and every ingredient named in a step (`steps.ingredients`, `NeedsIngredientsInSteps`: see [Ingredient coverage](#ingredient-coverage)). A published recipe keeps to that on every save.
 
 ```mermaid
 sequenceDiagram
@@ -189,7 +257,7 @@ sequenceDiagram
     API->>DB: Insert, version 1
     API-->>Editor: 201, id and version
     Cook->>Editor: Publish on page 3
-    Editor->>Editor: RecipeRules.CheckPublish
+    Editor->>Editor: RecipeRules.CheckPublish and CheckCoverage
     Editor->>API: PUT the recipe, version 1
     API->>DB: Update where version = 1
     API-->>Editor: 200, version 2
@@ -234,6 +302,7 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`
 - `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
-- `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs` and `StepDraft.cs` in `src/RSipe.Client/Services/`
+- `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs`, `CoverageChip.cs` and `StepInsertScript.cs` in `src/RSipe.Client/Services/`
+- `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
-- `tests/RSipe.Lib.Tests/Recipes/`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`

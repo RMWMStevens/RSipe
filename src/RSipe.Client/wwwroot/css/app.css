@@ -29,8 +29,8 @@
     --danger: #ff8f80;
     --on-danger: #161616;
     --hand-line: #b9b2a8;
-    /* Only here: the light palette keeps this blue, as its darker accent would vanish on the sauce. */
-    --spiral: #5b9dff;
+    /* Only here: the spiral is pasta yellow on the sauce in both palettes, not the accent (3.9:1 on the sauce at opacity 0.9). */
+    --spiral: #f3d27a;
     /* The opacity "Preparing…" pulses down to under "reduce motion". */
     --pulse-faintest: 0.55;
 
@@ -1000,6 +1000,70 @@ textarea.input {
     background: var(--panel);
 }
 
+/*
+ * The ingredient bar on page 3 of the editor, pinned to the top of the window while the steps scroll.
+ * Docs: docs/features/recipes.md, "Ingredient coverage". Palette variables only, so both themes work.
+ * An ingredient no step names shows a "!", a thicker edge and --danger, so it does not rely on colour.
+ */
+.coverage-bar {
+    position: sticky;
+    top: 0;
+    /* A layer of its own: a disabled button (opacity makes it a stacking context) would paint over the bar and take the taps. The theme backdrop (2) and menu (3) stay above it. */
+    z-index: 1;
+    margin: 0 -1rem 0.75rem;
+    padding: 0.375rem 1rem 0.5rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+/*
+ * A focused step field scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). The
+ * value is the tallest bar measured at 320 px: a blocked-publish message with three
+ * 16-character names of capital W, with no space (225 px at 320 px, in English and Dutch), over two rows of chips. Measure it again when the bar changes.
+ */
+html:has(.coverage-bar) {
+    scroll-padding-top: 240px;
+}
+
+.coverage-summary {
+    margin: 0 0 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.coverage-summary-missing {
+    font-weight: 600;
+    color: var(--danger);
+}
+
+/* Two rows of chips, then they scroll inside the bar, so the steps keep most of a phone screen. The padding leaves room for the focus ring. */
+.coverage-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-height: calc(2 * 44px + 0.5rem + 8px);
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+/* A long name wraps inside its chip instead of making the page scroll sideways. */
+.coverage-chips .chip {
+    max-width: 100%;
+    padding-block: 0.25rem;
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+
+.coverage-chip-missing {
+    padding-inline: calc(0.875rem - 1px);
+    border: 2px solid var(--danger);
+    font-weight: 600;
+    color: var(--danger);
+}
+
 .actions {
     display: flex;
     flex-direction: column;
@@ -1196,6 +1260,8 @@ main > .button-outline {
     display: none;
     position: fixed;
     bottom: 0;
+    /* Above every bar and the theme menu, so its Reload link stays in reach. */
+    z-index: 4;
     left: 0;
     width: 100%;
     box-sizing: border-box;
@@ -1250,7 +1316,7 @@ main > .button-outline {
 .theme-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 1;
+    z-index: 2;
 }
 
 /* Safari on an iPhone sends a tap's click only to an element that looks clickable. */
@@ -1264,7 +1330,7 @@ main > .button-outline {
     position: absolute;
     top: calc(100% + 0.5rem);
     left: 0;
-    z-index: 2;
+    z-index: 3;
     width: 17rem;
     max-width: calc(100vw - 1rem);
     box-sizing: border-box;
