@@ -29,8 +29,8 @@
     --danger: #ff8f80;
     --on-danger: #161616;
     --hand-line: #b9b2a8;
-    /* Only here: the light palette keeps this blue, as its darker accent would vanish on the sauce. */
-    --spiral: #5b9dff;
+    /* Only here: the spiral is pasta yellow on the sauce in both palettes, not the accent (3.9:1 on the sauce at opacity 0.9). */
+    --spiral: #f3d27a;
     /* The opacity "Preparing…" pulses down to under "reduce motion". */
     --pulse-faintest: 0.55;
 
