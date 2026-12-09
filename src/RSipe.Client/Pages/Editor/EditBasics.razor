@@ -162,11 +162,13 @@ else
             return;
         }
 
-        // A member's session ended: the editor closes and the page shows the sign-in form.
-        if (result.Outcome == ApiOutcome.SignedOut && await Account.SessionEndedAsync())
-            return;
-
         _confirmDelete = false;
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await EndSessionAsync();
+            return;
+        }
+
         Message = Text["DeleteFailed"];
     }
 }

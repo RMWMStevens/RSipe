@@ -211,7 +211,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     // For a 401: a member's session ended, so the editor closes and the page shows the sign-in
     // form. With no member signed in, the page shows a message instead.
-    private async Task EndSessionAsync()
+    protected async Task EndSessionAsync()
     {
         if (!await Account.SessionEndedAsync())
             Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
