@@ -74,6 +74,13 @@
     private IReadOnlyList<Cook> _cooks = [];
     private bool _failed;
 
+    /// <summary>
+    /// The query now. The bar passes a new object on each render, so this panel draws again when the
+    /// page changed (Clear all while no answer is in): the other parameters can stay the same.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
+
     /// <summary>How many recipes match now, or <see langword="null"/> before the first answer.</summary>
     [Parameter]
     public int? ResultCount { get; set; }

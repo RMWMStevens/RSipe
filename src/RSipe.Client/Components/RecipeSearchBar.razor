@@ -33,7 +33,7 @@
 
     @if (State.PanelOpen)
     {
-        <RecipeFilterPanel ResultCount="ResultCount" OnChanged="OnChanged" OnShow="ShowResults" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
+        <RecipeFilterPanel Query="Query" ResultCount="ResultCount" OnChanged="OnChanged" OnShow="ShowResults" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
     }
     else if (filters > 0)
     {
