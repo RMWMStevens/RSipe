@@ -2109,6 +2109,17 @@ html:lang(en) .start-caption span:lang(en) {
     gap: 0.375rem;
 }
 
+/* In the cooking header the name is cut with an ellipsis, which needs inline content: an inline-flex box would be hidden whole. */
+.cook-variation .variation-name,
+.cook-variation .code-icon {
+    display: inline;
+}
+
+.cook-variation .code-icon svg {
+    margin-right: 0.375rem;
+    vertical-align: -0.25em;
+}
+
 .step-swap {
     color: var(--swap);
     text-decoration: underline dotted;
