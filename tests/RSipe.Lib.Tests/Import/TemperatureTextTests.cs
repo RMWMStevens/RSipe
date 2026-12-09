@@ -1,0 +1,32 @@
+using RSipe.Lib.Import;
+
+namespace RSipe.Lib.Tests.Import;
+
+public sealed class TemperatureTextTests
+{
+    [Theory]
+    [InlineData("Bake at 350°F for 20 minutes.", "Bake at 175 °C for 20 minutes.", 1)]
+    [InlineData("Preheat the oven to 400 °F.", "Preheat the oven to 205 °C.", 1)]
+    [InlineData("Heat to 375 degrees F.", "Heat to 190 °C.", 1)]
+    [InlineData("Heat to 425 degrees Fahrenheit.", "Heat to 220 °C.", 1)]
+    [InlineData("From 325°F to 350° F.", "From 165 °C to 175 °C.", 2)]
+    [InlineData("Verwarm op 180 °C voor.", "Verwarm op 180 °C voor.", 0)]
+    [InlineData("Add 2 cups of flour.", "Add 2 cups of flour.", 0)]
+    [InlineData("Use 100°Fresh herbs", "Use 100°Fresh herbs", 0)]
+    public void ToCelsius_TurnsFahrenheitIntoCelsius(string text, string expected, int count)
+    {
+        Assert.Equal(expected, TemperatureText.ToCelsius(text, out var converted));
+        Assert.Equal(count, converted);
+    }
+
+    [Theory]
+    [InlineData(350, 175)]
+    [InlineData(325, 165)]
+    [InlineData(450, 230)]
+    [InlineData(212, 100)]
+    [InlineData(32, 0)]
+    public void Celsius_RoundsToTheNearestFive(int fahrenheit, int celsius)
+    {
+        Assert.Equal(celsius, TemperatureText.Celsius(fahrenheit));
+    }
+}

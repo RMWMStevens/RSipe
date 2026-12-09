@@ -1,0 +1,45 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Import;
+
+/// <summary>
+/// What a unit word means: the metric unit and a factor for the amount (1 dl is 100 ml), or a US unit
+/// that <see cref="UsUnits"/> converts.
+/// </summary>
+internal readonly record struct UnitWord(Unit Unit, decimal Factor, UsUnit Us);
+
+/// <summary>The unit words of an ingredient line, in Dutch and English.</summary>
+internal static class UnitWords
+{
+    private static readonly Dictionary<string, UnitWord> Words = Build();
+
+    /// <summary>Looks up a unit word, ignoring case and a final point ("tsp.").</summary>
+    public static bool TryGet(string word, out UnitWord unit) =>
+        Words.TryGetValue(word.TrimEnd('.').ToLowerInvariant(), out unit);
+
+    private static Dictionary<string, UnitWord> Build()
+    {
+        var words = new Dictionary<string, UnitWord>(StringComparer.Ordinal);
+        void Add(string names, Unit unit, decimal factor = 1m, UsUnit us = UsUnit.None)
+        {
+            foreach (var name in names.Split(' '))
+                words[name] = new UnitWord(unit, factor, us);
+        }
+
+        Add("g gr gram grams gramme grammen", Unit.Gram);
+        Add("kg kilo kilogram kilograms kilogrammen", Unit.Kilogram);
+        Add("ml milliliter milliliters millilitre millilitres", Unit.Millilitre);
+        Add("cl centiliter centiliters centilitre centilitres", Unit.Millilitre, 10m);
+        Add("dl deciliter deciliters decilitre decilitres", Unit.Millilitre, 100m);
+        Add("l liter liters litre litres", Unit.Litre);
+        Add("el eetlepel eetlepels tbsp tbs tablespoon tablespoons", Unit.Tablespoon);
+        Add("tl theelepel theelepels tsp teaspoon teaspoons", Unit.Teaspoon);
+        Add("stuk stuks stuk(s) stukje stukjes piece pieces pcs", Unit.Piece);
+        Add("snufje snufjes pinch pinches", Unit.Pinch);
+        Add("cup cups", Unit.Millilitre, 1m, UsUnit.Cup);
+        Add("oz ounce ounces", Unit.Gram, 1m, UsUnit.Ounce);
+        Add("lb lbs pound pounds", Unit.Gram, 1m, UsUnit.Pound);
+        Add("stick sticks", Unit.Gram, 1m, UsUnit.StickOfButter);
+        return words;
+    }
+}
