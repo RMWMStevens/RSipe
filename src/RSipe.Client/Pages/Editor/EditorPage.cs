@@ -121,7 +121,10 @@ public abstract class EditorPage : ComponentBase
         IsStale = false;
 
         var (save, unreadable) = Editor.ToSave(RecipeText.Language);
-        var rules = toPublish || Editor.IsPublished ? RecipeRules.CheckPublish(save) : RecipeRules.CheckSave(save);
+        var publishing = toPublish || Editor.IsPublished;
+        var rules = publishing ? RecipeRules.CheckPublish(save) : RecipeRules.CheckSave(save);
+        if (publishing)
+            rules = [.. rules, .. RecipeRules.CheckCoverage(Draft.CoverageEntries(RecipeText.Language).Select(entry => entry.Ingredient), save.Steps)];
         // A number that could not be read also breaks its range rule: show only "type a number".
         Errors = [.. unreadable, .. rules.Where(rule => unreadable.All(error => error.Field != rule.Field))];
         if (Errors.Count > 0)

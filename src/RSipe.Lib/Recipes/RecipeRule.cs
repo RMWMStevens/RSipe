@@ -14,4 +14,5 @@ public enum RecipeRule
     NeedsType,
     NeedsIngredient,
     NeedsStep,
+    NeedsIngredientsInSteps,
 }

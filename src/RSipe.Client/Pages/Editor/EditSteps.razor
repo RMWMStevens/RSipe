@@ -1,5 +1,7 @@
 @page "/recipes/{Id:int}/edit/steps"
 @inherits EditorPage
+@implements IDisposable
+@inject ILogger<EditSteps> Logger
 
 <div class="page-top">
     <a class="back-link" href="recipes/@Id/edit/ingredients">@Text["Back"]</a>
@@ -27,6 +29,7 @@ else
         </label>
     </fieldset>
     <FieldError Id="steps-error" Message="@ErrorFor("steps")" />
+    <IngredientBar Chips="Draft.CoverageChips(RecipeText.Language)" Blocked="Errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps)" OnPick="Pick" />
 
     @if (Draft.Layout == StepLayout.PrepFirst)
     {
@@ -81,6 +84,9 @@ else
     private readonly Dictionary<int, StepCard> _cards = [];
     private (int Key, bool Up)? _focusMove;
     private int? _focusText;
+    private bool _scriptReady;
+    private bool _scriptFailed;
+    private bool _disposed;
 
     protected override bool ShowsField(string field) =>
         field.StartsWith("steps", StringComparison.Ordinal) || field is "readyInMinutes" or "stepLayout";
@@ -88,6 +94,9 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+
+        if (Ready && !_scriptReady && !_scriptFailed)
+            await StartScriptAsync();
 
         if (_focusMove is { } move && _cards.TryGetValue(move.Key, out var moved))
         {
@@ -100,6 +109,52 @@ else
             _focusText = null;
             await added.FocusTextAsync();
         }
+    }
+
+    // The script loads when page 3 shows the recipe, so a start on another page loads nothing of it.
+    private async Task StartScriptAsync()
+    {
+        try
+        {
+            await StepInsertScript.LoadAsync();
+            // The author left the page while the script loaded: Dispose has run, so nothing may start now.
+            if (_disposed)
+                return;
+
+            StepInsertScript.Init();
+            _scriptReady = true;
+        }
+        catch (Exception exception)
+        {
+            // Offline before the first load, or blocked: a tapped ingredient goes to the end of the last step.
+            _scriptFailed = true;
+            Logger.LogWarning(exception, "Step insert script did not load, so a tapped ingredient goes to the end of the last step");
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        if (_scriptReady)
+            StepInsertScript.Stop();
+    }
+
+    // A tap on an ingredient of the bar: its name goes in at the cursor of the step field that last had
+    // the focus. Else, or without the script, at the end of the last step, or into a new step.
+    private void Pick(string name)
+    {
+        var last = Draft.Steps.LastOrDefault();
+        if (_scriptReady && StepInsertScript.Insert(name, last is null ? "" : $"step-{last.Key}"))
+            return;
+
+        if (last is null)
+        {
+            AddStep(prep: false);
+            last = Draft.Steps[^1];
+        }
+
+        last.Text = last.Text.Length == 0 || char.IsWhiteSpace(last.Text[^1]) || last.Text[^1] == '(' ? last.Text + name : $"{last.Text} {name}";
+        _focusText = last.Key;
     }
 
     private RenderFragment Steps(int start, int end) => __builder =>
@@ -115,7 +170,7 @@ else
                 <StepCard @key="step.Key" @ref="_cards[step.Key]" Step="step" Number="number + 1"
                           CanMoveUp="CanMoveUp(number)" CanMoveDown="CanMoveDown(number)"
                           OnMoveUp="() => Move(number, up: true)" OnMoveDown="() => Move(number, up: false)" OnRemove="() => Remove(number)"
-                          OnMinutesChanged="StateHasChanged"
+                          OnMinutesChanged="StateHasChanged" OnTextChanged="StateHasChanged"
                           TextError="@ErrorFor($"steps[{number}].text")" MinutesError="@ErrorFor($"steps[{number}].durationMinutes")" />
             }
         </ol>
