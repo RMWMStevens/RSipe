@@ -13,8 +13,6 @@ public sealed class ShareLink
 
     public int RecipeId { get; set; }
 
-    public Recipe Recipe { get; set; } = null!;
-
     /// <summary>
     /// The secret in the link. Stored as it is, not as a hash: the share panel shows the link again,
     /// and the code only opens what the recipe page shows any member.

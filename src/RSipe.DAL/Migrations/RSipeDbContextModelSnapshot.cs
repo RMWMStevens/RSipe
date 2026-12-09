@@ -491,13 +491,11 @@ namespace RSipe.DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RSipe.DAL.Entities.Recipe", "Recipe")
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
                         .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Recipe");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Step", b =>

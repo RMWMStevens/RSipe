@@ -35,7 +35,7 @@ A light page of the recipe: the name, the source badge, the description, the typ
 
 - **Language:** Dutch for a browser that prefers Dutch, else English, as on the [landing page](languages.md#on-the-landing-page). The words come from `SharePageText`, which has the same text as the app's resource files; `ShareStyleTests` checks that.
 - **Colours:** `css/share.css` has the app's light palette and, under `prefers-color-scheme: dark`, the dark one. The values are the app's own; `ShareStyleTests` checks they match [the theme](theme.md#the-palettes).
-- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-192.png` and nothing else. The source link opens a website source and shows only for an `http` or `https` link.
+- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-192.png` and nothing else. The source badge links to the website or product page, and only for an `http` or `https` link.
 - **A stopped, renewed or unknown code** shows the same short page, with status 404: nobody can tell a stopped link from a wrong one.
 
 ### What a chat app shows
@@ -64,7 +64,7 @@ The preview fetch counts against the limits below, like any visit.
 
 ### Data
 
-A `ShareLinks` table (migration `20261209205523_AddShareLinks`, additive): `Id`, `RecipeId`, `Code`, `ShowAuthor`, `CreatedAt` and `CreatedById`.
+A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`, `RecipeId`, `Code`, `ShowAuthor`, `CreatedAt` and `CreatedById`.
 
 - The code is 128 random bits from `RandomNumberGenerator`, written as 22 base64url characters. It is stored as it is; the code is the secret of the link, and the table sits behind the same backups and rules as the recipes.
 - A unique index on `Code`, and a unique index on `RecipeId`: a recipe has at most one link. Two members who make a link at once get the same one; the loser of the race catches the unique-index error and reads the first link.
@@ -107,7 +107,7 @@ The app's access log is not in this: Apache's own log holds the path of every re
 
 ## Files
 
-- `src/RSipe.DAL/Entities/ShareLink.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261209205523_AddShareLinks.cs`
+- `src/RSipe.DAL/Entities/ShareLink.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261209214042_AddShareLinks.cs`
 - `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `ShareCode`, `SharePageRenderer`, `SharePageText`), `src/RSipe.App/Login/RequestLimits.cs`, `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.Client/Components/ShareDialog.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Services/BrowserShare.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.dialog`, `rsipe.share`), `src/RSipe.Client/wwwroot/css/app.css` (the "share panel" block)

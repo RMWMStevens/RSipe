@@ -99,7 +99,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             link.HasIndex(l => l.Code).IsUnique();
             // The unique index gives a recipe one link at most.
             link.HasIndex(l => l.RecipeId).IsUnique();
-            link.HasOne(l => l.Recipe).WithMany().HasForeignKey(l => l.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            link.HasOne<Recipe>().WithMany().HasForeignKey(l => l.RecipeId).OnDelete(DeleteBehavior.Cascade);
             link.HasOne<User>().WithMany().HasForeignKey(l => l.CreatedById).OnDelete(DeleteBehavior.Restrict);
         });
 

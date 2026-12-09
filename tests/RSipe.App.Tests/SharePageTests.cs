@@ -296,7 +296,7 @@ public sealed partial class SharePageTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Page_OnlyAnswersGet()
+    public async Task Page_Post_Returns405()
     {
         var response = await _app.Visitor().PostAsync(ShareKit.PathOf(_link), content: null, Token);
 

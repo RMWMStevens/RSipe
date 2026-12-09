@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261209205523_AddShareLinks")]
+    [Migration("20261209214042_AddShareLinks")]
     partial class AddShareLinks
     {
         /// <inheritdoc />
@@ -494,13 +494,11 @@ namespace RSipe.DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RSipe.DAL.Entities.Recipe", "Recipe")
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
                         .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Recipe");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Step", b =>
