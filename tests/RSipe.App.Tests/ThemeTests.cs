@@ -204,9 +204,9 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
     [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
     private static partial Regex Variable();
 
-    // The sauce is the first circle with a fill of its own (the pan's circles take theirs from classes,
-    // the herbs come after it); the spiral is the path with class start-spiral.
-    [GeneratedRegex(@"<circle [^>]*\bfill=""(?<colour>#[0-9a-f]{6})""")]
+    // The sauce is the circle with its own fill right after the pan's inside; the spiral is the path with
+    // class start-spiral.
+    [GeneratedRegex(@"class=""start-pan-inside""/>\s*<circle [^>]*\bfill=""(?<colour>#[0-9a-f]{6})""")]
     private static partial Regex SauceFill();
 
     [GeneratedRegex(@"class=""start-spiral""[^>]*\sopacity=""(?<opacity>[\d.]+)""")]
