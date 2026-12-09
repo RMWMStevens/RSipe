@@ -22,8 +22,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     /// creation time for a draft.
     /// </summary>
     public Task<RecipeSummary[]> ListAsync(int me, CancellationToken cancellationToken) =>
-        database.Recipes.AsNoTracking()
-            .Where(r => r.PublishedAt != null || r.AuthorId == me)
+        VisibleRecipes(me)
+            .AsNoTracking()
             .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
             .ThenByDescending(r => r.Id)
             .Select(r => new RecipeSummary(
@@ -145,10 +145,16 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
     // The catalogue rule: the picker and the lookup by id share it, so a hidden ingredient's names
     // can't be read by guessing its id.
-    private IQueryable<Ingredient> VisibleIngredients(int me) =>
-        database.Ingredients.Where(i => i.LabelsVerified
-            || database.Recipes.Any(r => (r.PublishedAt != null || r.AuthorId == me)
-                && r.Ingredients.Any(line => line.IngredientId == i.Id)));
+    private IQueryable<Ingredient> VisibleIngredients(int me)
+    {
+        var recipes = VisibleRecipes(me);
+        return database.Ingredients.Where(i => i.LabelsVerified
+            || recipes.Any(r => r.Ingredients.Any(line => line.IngredientId == i.Id)));
+    }
+
+    // Every published recipe and the caller's own drafts.
+    private IQueryable<Recipe> VisibleRecipes(int me) =>
+        database.Recipes.Where(r => r.PublishedAt != null || r.AuthorId == me);
 
     private static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
 
