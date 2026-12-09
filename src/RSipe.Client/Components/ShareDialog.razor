@@ -17,7 +17,7 @@
     @switch (_state)
     {
         case ShareState.Loading:
-            <p class="note" role="status">@Text["Loading"]</p>
+            @* The status line below says it. *@
             break;
         case ShareState.Failed:
             <p class="notice notice-warning" role="alert">@Text["ShareFailed"]</p>
@@ -173,6 +173,7 @@
     private async Task LoadAsync()
     {
         _state = ShareState.Loading;
+        _status = Text["Loading"];
         StateHasChanged();
         var result = await Recipes.GetShareAsync(RecipeId);
         switch (result.Outcome)
@@ -191,6 +192,7 @@
         }
 
         // OpenAsync is called by the page, not by an event of this component, so nothing else renders the answer.
+        _status = null;
         StateHasChanged();
     }
 

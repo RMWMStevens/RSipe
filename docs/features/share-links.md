@@ -20,7 +20,7 @@ block-beta
     status["Link copied."]:2
 ```
 
-- **Loading:** a status line, announced to a screen reader.
+- **Loading:** "Loading…" in the status line below, which is always in the panel, so a screen reader announces it.
 - **Load failed:** a warning, announced as an alert, and "Try again". After the retry the focus goes to the link, to "Make a link", or back to "Try again" when the load fails again.
 - **No link yet:** the intro, the author switch (on) and "Make a link".
 - **A link:** the link in a read-only field, "Share…" and "Copy", the switch, "New link" and "Stop sharing".
