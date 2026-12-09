@@ -1,14 +1,14 @@
 # Deployment
 
-A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. Pull requests run the same checks without the deploy. A push to `main` or a pull request that changes only files in `docs/` or Markdown files starts no CI run. A pull request that changes the app or its build also gets a [start-time check](#start-time-check) once it leaves draft. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
+A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/` or Markdown files starts no CI run. The [start-time check](#start-time-check) runs only on demand. rsipe.com [answers only Cloudflare](#only-cloudflare), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
 This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
 ## On GitHub Actions
 
-`ci.yml` has two jobs. A change to only `docs/` or Markdown files starts neither: no Markdown file is a build input. For a pull request, GitHub checks all the files the PR changes, not only its last commit.
+`ci.yml` has two jobs. It runs on a push to `main`, and on any branch when started by hand (`gh workflow run ci.yml --ref <branch>`). It never runs on a pull request, because each run costs Actions minutes on GitHub Free. A push that changes only `docs/` or Markdown files starts no run: no Markdown file is a build input.
 
-1. **build**, on every PR and on `main`. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, a test of the Apache directives in a local Apache, and `systemd-analyze verify` on every unit in `deploy/` (`deploy/tests/test-units.sh`). Then a locked restore, `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload, which the job installs; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
+1. **build**, on `main` and on a branch it is started on. First `shellcheck` on every shell script, the tests of the deploy script against fake releases, a test of the Apache directives in a local Apache, a test of the Cloudflare range check (`deploy/tests/test-check-cloudflare-ips.sh`), and `systemd-analyze verify` on every unit in `deploy/` (`deploy/tests/test-units.sh`). Then it sets up the .NET SDK named in `global.json`, installs the `wasm-tools` workload set of the same version, and restores locked (when the restore fails, one error line names the SDK and the command that regenerates the lock files; see [The .NET SDK](../architecture.md#the-net-sdk)). Then `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
 2. **deploy**, only on `main` and only when the repository variable `DEPLOY_ENABLED` is `true`: sends the tarball to the server over SSH, then checks `https://rsipe.com/api/v1/health` for this commit's version.
 
 The build job has no access to any secret.
@@ -16,6 +16,29 @@ The build job has no access to any secret.
 Among its first checks, before .NET is set up, the build job runs the Node tests of the client's scripts in `tests/js/`. It uses the runner's own Node and Node's own test runner, so it installs nothing for them.
 
 Right after the tests of the deploy script, it runs the [tests of the backup scripts](backups.md#tests), with the runner's own `sqlite3`.
+
+## Checks before a merge
+
+Before a pull request leaves draft, the chat that made it runs the build job's checks on the PC, in Git Bash from the repo folder:
+
+```bash
+dotnet restore RSipe.slnx --locked-mode
+dotnet format RSipe.slnx --verify-no-changes --no-restore
+dotnet build RSipe.slnx -c Release --no-restore
+dotnet test RSipe.slnx -c Release --no-build
+```
+
+Then, for what the PR changes:
+
+- the client's scripts: `node --test tests/js/*.test.mjs`;
+- a shell script: the `shellcheck` line of `ci.yml`;
+- the client or its build: the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"`, then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
+- `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists (the build job runs `deploy/tests/test-check-cloudflare-ips.sh`, the script's own test);
+- `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and the migration bundle's run: `gh workflow run ci.yml --ref <branch>`.
+
+A Dependabot PR is never a draft and no chat made it: it gets one CI run on its branch, started by hand, before the merge.
+
+The build on `main` runs every check again. When one fails there, the deploy job does not run, so the server keeps the release it has.
 
 ## On the server
 
@@ -65,10 +88,10 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 
 ## Start-time check
 
-`.github/workflows/start-time.yml` checks that a pull request does not make a start from the cache slower. It runs when a pull request that changes `src/`, `tools/`, the build files or the check's own files leaves draft, and on every push to it after that. A draft gets no run, because each run costs 7 to 8 Actions minutes (measured 7 Dec 2026).
+`.github/workflows/start-time.yml` checks that a pull request does not make a start from the cache slower. It runs only on demand: when a pull request that changes `src/`, `tools/`, the build files or the check's own files gets the label `start-time` (`gh pr edit <number> --add-label start-time`). For another run, remove the label and add it again. Each run costs 7 to 8 Actions minutes (measured 7 Dec 2026), and the comparison on a phone (see [Checks before a merge](#checks-before-a-merge)) measures the start before a PR leaves draft.
 
 1. It checks out the PR's merge commit, and the base (the merge commit's first parent) in a second folder.
-2. It publishes both with `.github/scripts/publish-app.sh`, the script the build job uses for the release. Both use the PR's copy of the script, so a change to the script itself is not measured.
+2. It publishes both with `.github/scripts/publish-app.sh`, the script the build job uses for the release. Both use the PR's copy of the script, so a change to the script itself is not measured. The job sets up the SDK and the `wasm-tools` workload set of the PR's `global.json`, as the build job does, and publishes both trees from the repo root, so that `global.json` picks the SDK for both.
 3. It builds the PR's migration bundle and runs it once on a new SQLite file. Both builds use that file.
 4. `tools/measure-start/compare-start.mjs` runs the builds in the order base, PR, PR, base. Each run starts the build and opens it in Google Chrome with a new profile, a Dutch browser language, a 412 x 915 window and a dark colour scheme, so the base and the PR draw the same palette. One visit installs the app, then warm-up starts follow: three in the first run, one in the others. Then it counts 5 starts from the cache, each in a new tab with a 4x CPU slowdown. The number is the app's own start time, from `<html data-start-time>`; a base build from before that attribute shows it in `#start-time` on its home page, which the script also reads. The app runs as Production, so the start screen of a PR build says that sign-in is coming: the check measures a start without a signed-in member.
 5. The check fails when the PR's median of 10 starts is more than 10% above the base's. The job summary shows both medians, the change, the largest contentful paint and each run's median.
@@ -79,16 +102,39 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 
 - The app runs as the systemd service `rsipe-com` on Ubuntu's ASP.NET Core 10 runtime, at `http://127.0.0.1:5082`. Its sandbox can write only to `~/app/data`.
 - The unit reads `/etc/rsipe-com/app.env` (root only) when it exists: the place for settings that never go in git. [Logging](logging.md#settings-on-the-server) uses it for OpenObserve's ingestion token (`OTEL_EXPORTER_OTLP_HEADERS`). The [login](login.md#settings) uses it for `Mail__Password` and the other `Mail__*` settings, `Login__AdminEmail` and `Login__AdminName`, once the login is switched on.
-- Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare. When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
+- Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare, and answers [only Cloudflare](#only-cloudflare). When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
 - OpenObserve runs next to it as the systemd service `openobserve` (`deploy/openobserve.service`), on `127.0.0.1:5090`, and keeps the app's telemetry. The deploy doesn't touch it; see [Logging](logging.md#openobserve-on-the-server).
 - The unit files in `deploy/` are installed by hand, once and after each change to them. A deploy changes only the release.
 - The DNS, Cloudflare and three redirects are set up outside this repo: rsepi.com (R9) and www.rsipe.com to rsipe.com, and app.rsipe.com to rsipe.com/app/. Each is a 301 that keeps the path and query.
 - Every night the home server fetches a checked copy of `rsipe.db` with its own key, which can only run `deploy/rsipe-com-backup-send.sh`; see [Backups](backups.md). The deploy doesn't touch it.
 
+## Only Cloudflare
+
+rsipe.com is proxied by Cloudflare, so a visitor never connects to the server itself. The SSL website lets in only Cloudflare's IP ranges and the machine's own `127.0.0.1` and `::1`: any other client gets 403 with the plain text "Forbidden". So nobody can reach the app by calling the server's IP. Apache checks the address of the connection (`CONN_REMOTE_ADDR`), not the visitor's, so the rule keeps working once [login](login.md#go-live-steps) step 4 has Apache take the visitor's address from `CF-Connecting-IP`.
+
+- All Cloudflare customers share these ranges. The rule stops a call straight at the server, not a request sent through another Cloudflare account ([Cloudflare](https://developers.cloudflare.com/fundamentals/security/protect-your-origin-server/)).
+- The http website only redirects to https and serves `/.well-known/acme-challenge/`, so certificate renewals don't change.
+- `deploy/tests/test-apache.sh` checks that a request from `127.0.0.2` gets 403 on six paths, among them the ACME and fallback paths, with the app up.
+- `.github/workflows/cloudflare-ips.yml` runs `deploy/tests/check-cloudflare-ips.sh` at 06:17 UTC on the 1st of each month, and by hand. It fails when the ranges in `deploy/rsipe-com-ssl.conf` differ from [Cloudflare's lists](https://www.cloudflare.com/ips/), and says which to add or remove. Cloudflare adds a range to its lists before it uses it, but gives no lead time ([Cloudflare](https://developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/)), so a new range can give 403 until the check fails and the file is installed again.
+- After a change to `deploy/rsipe-com-ssl.conf`, a PR updates the file, and after the merge it is installed on the server by hand, as root, from a copy of `deploy/`. A deploy doesn't install it. The block keeps the file that runs now and puts it back when `apache2ctl configtest` fails, because a broken file in `/etc/apache2/` stops Apache at its next start. Run it as root in the folder that holds the copy:
+
+  ```bash
+  if [ "$(hostname)" = "{server}" ]; then
+    cp -p /etc/apache2/rsipe-com-ssl.conf /root/rsipe-com-ssl.conf.before &&
+    install -o root -g root -m 0644 rsipe-com-ssl.conf /etc/apache2/rsipe-com-ssl.conf &&
+    if apache2ctl configtest; then systemctl reload apache2 && echo "installed and reloaded" || echo "FAILED: reload, the new file is in place"
+    else install -o root -g root -m 0644 /root/rsipe-com-ssl.conf.before /etc/apache2/rsipe-com-ssl.conf && echo "FAILED: configtest, the old file is back" || echo "FAILED: configtest, and the old file could not be put back from /root/rsipe-com-ssl.conf.before"; fi
+  else echo "STOP: not {server}"; fi; echo "--- end"
+  ```
+
+  Expected: `Syntax OK` and `installed and reloaded`. Then through Cloudflare `/`, `/app/` and `/api/v1/health` give 200, and `curl --resolve rsipe.com:443:<server IP> https://rsipe.com/api/v1/health` gives 403 and `Forbidden`.
+- Before the rsipe.com record at Cloudflare is set to "DNS only" (not proxied), remove the `<Location "/">` block, or every visitor gets 403, and disable the monthly check (`gh workflow disable cloudflare-ips.yml`), which fails without that block.
+
 ## Files
 
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh), [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/dependabot.yml`](../../.github/dependabot.yml)
 - [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs)
+- [`.github/workflows/cloudflare-ips.yml`](../../.github/workflows/cloudflare-ips.yml), [`deploy/tests/check-cloudflare-ips.sh`](../../deploy/tests/check-cloudflare-ips.sh), [`deploy/tests/test-check-cloudflare-ips.sh`](../../deploy/tests/test-check-cloudflare-ips.sh)
 - [`deploy/rsipe-com-deploy.sh`](../../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com-db-copy.sh`](../../deploy/rsipe-com-db-copy.sh), [`deploy/rsipe-com.service`](../../deploy/rsipe-com.service), [`deploy/rsipe-com-migrate.service`](../../deploy/rsipe-com-migrate.service), [`deploy/sudoers.rsipe-com`](../../deploy/sudoers.rsipe-com)
 - [`deploy/rsipe-com-ssl.conf`](../../deploy/rsipe-com-ssl.conf), [`deploy/rsipe-fallback.html`](../../deploy/rsipe-fallback.html)
 - [`deploy/openobserve.service`](../../deploy/openobserve.service), [`deploy/openobserve/`](../../deploy/openobserve)

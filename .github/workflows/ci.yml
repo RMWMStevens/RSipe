@@ -1,13 +1,15 @@
 name: CI
 
-# A push or PR that changes only files in docs/ or Markdown files starts no run: no Markdown file
-# is a build input, so it builds and deploys nothing new, and each run costs Actions minutes. One
-# that also changes other files still starts a run.
+# Runs on a push to main and when started by hand, never on a pull request: each run costs Actions
+# minutes on GitHub Free. Before a PR leaves draft, the chat that made it runs the checks in
+# docs/features/deployment.md, "Checks before a merge". Some of them need one run on the branch,
+# started by hand:
+#
+#   gh workflow run ci.yml --ref <branch>
+#
+# A push that changes only files in docs/ or Markdown files starts no run: no Markdown file is a
+# build input, so it builds and deploys nothing new. One that also changes other files still runs.
 on:
-  pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
   push:
     branches: [main]
     paths-ignore:
@@ -20,7 +22,6 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   DOTNET_NOLOGO: "true"
@@ -28,12 +29,12 @@ env:
   RUNTIME_ID: linux-x64
 
 jobs:
-  # Builds, checks and tests every change outside docs/ and Markdown files, measures the download
-  # size of /app, and runs the migration bundle once. Also runs shellcheck on every shell script,
-  # and tests the server files in deploy/: the deploy script against fake releases, the Apache
-  # directives in a local Apache, and the systemd units. On main it also packs the release for the
-  # deploy job. Has no access to any secret. One job, because GitHub rounds each job up to a whole
-  # minute.
+  # Builds, checks and tests the commit, measures the download size of /app, and runs the
+  # migration bundle once. Also runs shellcheck on every shell script, and tests the server files in
+  # deploy/: the deploy script against fake releases, the Apache directives in a local Apache, the
+  # check of Cloudflare's IP ranges, and the systemd units. On main it also packs the release for
+  # the deploy job. Has no access to any secret. One job, because GitHub rounds each job up to a
+  # whole minute.
   build:
     name: build
     runs-on: ubuntu-latest
@@ -67,25 +68,41 @@ jobs:
       - name: Test the Apache directives
         run: bash deploy/tests/test-apache.sh
 
+      - name: Test the Cloudflare range check
+        run: bash deploy/tests/test-check-cloudflare-ips.sh
+
       - name: Check the systemd units
         run: bash deploy/tests/test-units.sh
 
-      # The newest 10.0 SDK, so the client includes the newest WebAssembly runtime patch.
+      # Exactly the SDK in global.json, not the newest 10.0 SDK: the SDK adds three packages to the
+      # client's and the library's lock files (ILLink.Tasks and two more) at the version of its
+      # runtime, so a new .NET release would fail the locked restore on every run at once. A new
+      # SDK comes in a Dependabot PR that changes global.json; its lock files are regenerated and
+      # pushed to it (docs/architecture.md, "The .NET SDK").
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       # The client's build and publish need it. The publish compiles the client's start methods ahead
-      # of time (partial AOT), and relinks the WebAssembly runtime, which makes it smaller.
+      # of time (partial AOT), and relinks the WebAssembly runtime, which makes it smaller. The
+      # workload set of the SDK's version, for the same reason as the SDK above: the set decides
+      # the version of the client's Microsoft.NET.Sdk.WebAssembly.Pack entry in its lock file.
+      # Without --version, .NET 10 installs the newest workload set of the SDK's feature band. The
+      # SDK is the one global.json names (rollForward is disable), so "dotnet --version" is that
+      # version.
       - name: Install the wasm-tools workload
-        run: dotnet workload install wasm-tools
+        run: dotnet workload install wasm-tools --version "$(dotnet --version)"
 
       - name: Restore tools
         run: dotnet tool restore
 
+      # When it fails, one error line says how to fix the lock files.
       - name: Restore (locked)
-        run: dotnet restore RSipe.slnx --locked-mode
+        run: |
+          dotnet restore RSipe.slnx --locked-mode && exit 0
+          echo "::error::Locked restore failed with .NET SDK $(dotnet --version). When the log shows NU1004 (a lock file is out of date): run 'dotnet restore RSipe.slnx --force-evaluate' with SDK $(dotnet --version), the one in global.json, and commit the changed packages.lock.json files."
+          exit 1
 
       - name: Check formatting
         run: dotnet format RSipe.slnx --verify-no-changes --no-restore
@@ -140,13 +157,13 @@ jobs:
 
       # A tarball keeps the executable bits, which an artifact zip loses.
       - name: Pack the release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         run: |
           tar -czf app.tar.gz -C out .
           echo "Release tarball: $(( $(stat -c %s app.tar.gz) / 1024 / 1024 )) MiB" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app
@@ -165,7 +182,7 @@ jobs:
   deploy:
     name: deploy
     needs: [build]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
