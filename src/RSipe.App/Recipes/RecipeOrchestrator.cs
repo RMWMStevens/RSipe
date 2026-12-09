@@ -31,7 +31,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
     {
         var words = query.Words;
-        var found = Filter(VisibleRecipes(me).AsNoTracking(), me, query);
+        var found = Filter(Visible(database.Recipes, me).AsNoTracking(), me, query);
         if (words.Count > 0)
         {
             var matching = await IngredientIdsPerWordAsync(words, cancellationToken);
@@ -261,13 +261,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     // can't be read by guessing its id.
     private IQueryable<Ingredient> VisibleIngredients(int me)
     {
-        var recipes = VisibleRecipes(me);
+        var recipes = Visible(database.Recipes, me);
         return database.Ingredients.Where(i => i.LabelsVerified
             || recipes.Any(r => r.Ingredients.Any(line => line.IngredientId == i.Id)));
     }
-
-    // Every published recipe and the caller's own drafts.
-    private IQueryable<Recipe> VisibleRecipes(int me) => Visible(database.Recipes, me);
 
     /// <summary>The recipes of <paramref name="recipes"/> that <paramref name="me"/> may see: published ones and their own drafts.</summary>
     internal static IQueryable<Recipe> Visible(IQueryable<Recipe> recipes, int me) =>

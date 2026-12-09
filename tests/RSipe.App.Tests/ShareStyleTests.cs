@@ -53,7 +53,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
             SharePageText.DutchWords.Keys.Order(StringComparer.Ordinal));
     }
 
-    // A new type, yield unit or unit without a word would make every shared page answer 500.
+    // A new type, yield unit or unit without a word would make the shared page of a recipe that uses it answer 500.
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
