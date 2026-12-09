@@ -88,7 +88,7 @@ The current screen, the ticked ingredients and the servings are kept on the devi
 - Close keeps the place. "Finish cooking" removes it.
 - A place is dropped when the recipe's `Version` changed (the steps may have moved), after 24 hours without a change, and when the text is damaged (a damaged record never takes the others along). At most 10 recipes keep a place.
 - Signing out, or leaving RSipe, removes every place (`CookingStore.Clear`, next to `StepTimerService.ClearAsync`): a place says which recipe the member cooked.
-- A tap on Start cooking opens the kept place of that recipe, with the servings picked now. An address typed or restored by the browser (`recipes/{id}/cook`) opens the kept place with its own servings.
+- A tap on Start cooking opens the kept place of that recipe, with the servings picked now. The recipe page's servings start at the recipe's yield each time it opens, so after Close a new tap on Start cooking shows the amounts for the yield, with the kept screen and ticks. An address typed or restored by the browser (`recipes/{id}/cook`) opens the kept place with its own servings.
 
 The text starts with a version so a later version can add fields, such as ticked steps, and still read this one. The rules (24 hours, the version, 10 recipes) are in `CookingPlaces`.
 

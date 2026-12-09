@@ -111,14 +111,6 @@ public sealed class CookingTextTests
     }
 
     [Fact]
-    public void Decode_TheSameRecipeTwice_KeepsTheFirst()
-    {
-        var text = CookingText.Encode([Place(7, CookingScreen.ForStep(1)), Place(7, CookingScreen.ForStep(2))]);
-
-        Assert.Equal(CookingScreen.ForStep(1), Assert.Single(CookingText.Decode(text, Noon)).Screen);
-    }
-
-    [Fact]
     public void Encode_StartsWithTheVersion() =>
         Assert.StartsWith("v1", CookingText.Encode([Place(7, CookingScreen.Ingredients)]), StringComparison.Ordinal);
 }

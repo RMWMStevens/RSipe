@@ -46,7 +46,7 @@ public static class CookingText
     /// <summary>
     /// Returns the places in <paramref name="text"/> that are not older than <see cref="CookingPlaces.KeepFor"/>
     /// at <paramref name="now"/>. Missing text, text of another version and a damaged record give no place for
-    /// that record: one bad record never takes the others along. A second record for the same recipe is dropped.
+    /// that record: one bad record never takes the others along.
     /// </summary>
     public static IReadOnlyList<CookingPlace> Decode(string? text, DateTimeOffset now)
     {
@@ -60,8 +60,7 @@ public static class CookingText
         var places = new List<CookingPlace>();
         foreach (var record in records.AsSpan(1))
         {
-            if (TryDecode(record, out var place) && CookingPlaces.IsFresh(place, now)
-                && !places.Exists(other => other.RecipeId == place.RecipeId))
+            if (TryDecode(record, out var place) && CookingPlaces.IsFresh(place, now))
             {
                 places.Add(place);
             }

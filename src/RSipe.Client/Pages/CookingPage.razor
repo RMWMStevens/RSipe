@@ -131,8 +131,7 @@ else
         _ = Timers.CookingOpenAsync(false);
     }
 
-    // The router keeps this page when only the recipe changes, for example on Back between two cooking
-    // addresses: load that recipe, also when the first load is still running or failed.
+    // A guard for when the router keeps this page and only the recipe changes: load that recipe, also when the first load is still running or failed.
     protected override async Task OnParametersSetAsync()
     {
         if (_loadedId != 0 && _loadedId != Id)
