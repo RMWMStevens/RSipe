@@ -17,6 +17,7 @@ block-beta
 - **On paper:** the name (with "Draft" for a draft), the source as text without the address, the description, a row with the type, "Ready in" and the servings, the ingredient column, and the steps.
 - **The servings are the ones on screen.** A recipe scaled to 6 prints "For 6 people, scaled from 4 people", with the scaled amounts and the note above the steps: "The amounts in brackets are for 6 people. The rest is written for 4 people."
 - **The amounts in steps** print too: `StepList` is the same component, so the bold amount in brackets after a step's first mention of an ingredient is on paper at the servings on screen ([Amounts in steps](recipes.md#amounts-in-steps)). A step with no amount prints as written.
+- **A variation prints as picked.** With a variation picked ([Variations](recipes.md#variations)), the name shows under the title ("Variation: Vegan"), and the ingredients and steps are the variation's, with the swapped names underlined and "(instead of …)" after a replacement. The picker is not printed.
 - **A step with a duration** ends with "· 30 min" on paper, with or without a timer: the timer control is hidden.
 - **The page title** is the recipe's name while the recipe page is open, and "RSipe" on every other page. Chrome and Edge suggest it as the file name in "Save as PDF". A browser may keep the title in its history, which the app cannot clear when a session ends (not tested).
 - **The browser's own header and footer** (date, title, address, page number) stay. The print dialog has a switch for them. The paper size is the dialog's.
@@ -92,5 +93,5 @@ sequenceDiagram
 
 - `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/app.css` (`.print-button`, `.print-only`), `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/StepList.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Client/Services/BrowserPrint.cs`
-- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`Print`, `PrintFailed`, `PrintServes`, `PrintServesScaled`)
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`Print`, `PrintFailed`, `PrintServes`, `PrintServesScaled`, `VariationPrint`)
 - `tests/js/app-print.test.mjs`, `tests/RSipe.App.Tests/ThemeTests.cs`

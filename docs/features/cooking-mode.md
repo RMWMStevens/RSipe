@@ -100,9 +100,13 @@ The first request comes inside the tap on "Start cooking", because Safari only g
 
 An iPhone home-screen app gets the wake lock from iOS 18.4. On an older iOS the screen dims as usual.
 
+## A variation
+
+"Start cooking" opens cooking mode in the variation picked on the recipe page ([Variations](recipes.md#variations)): the address is `recipes/{id}/cook?variation=2`, and no query is the original. The ingredients, the steps (with their swapped and dropped names), the amounts and the overview are those of that variation (`RecipeVariations.Apply`), and the header shows its name after the recipe's. An ingredient says "(instead of {name})" or "(added)". A timer started here belongs to the variation. Close returns to the recipe page at the same variation. An address with a number no variation has opens the original.
+
 ## The place is kept
 
-The current screen, the ticked ingredients and the servings are kept on the device per recipe, as plain text in `localStorage` (`rsipe.cooking`, `CookingText`): a version, then one record per recipe with the recipe id, the recipe's `Version`, the time of the last change, the servings, the screen and the ticked ingredient positions. So a reload, a restart or a tab that the phone closed comes back to the same screen.
+The current screen, the ticked ingredients and the servings are kept on the device per recipe, as plain text in `localStorage` (`rsipe.cooking`, `CookingText`): a version, then one record per recipe with the recipe id, the recipe's `Version`, the time of the last change, the servings, the screen, the ticked ingredient positions and the variation (0 for the original). A place belongs to the recipe, its version and the variation; a recipe keeps one place, so cooking another variation of it replaces the place. A record without the variation field, from before variations, reads as the original. The ticked positions count the picked variation's ingredient lines. So a reload, a restart or a tab that the phone closed comes back to the same screen.
 
 - Close keeps the place. "Finish cooking" removes it.
 - A place is dropped when the recipe's `Version` changed (the steps may have moved), after 24 hours without a change, and when the text is damaged (a damaged record never takes the others along). At most 10 recipes keep a place.
@@ -131,6 +135,7 @@ Ticks on steps (the kept text and the overview's number circles leave room for t
 
 ## Files
 
+- Variations: `src/RSipe.Client/Components/LineMark.razor`, `src/RSipe.Lib/Recipes/RecipeVariations.cs`; the places and the stored text in `src/RSipe.Lib/Cooking/` carry the variation
 - `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingSwipe`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`
 - `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`, `src/RSipe.Client/Components/CookingOverview.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Lib/Recipes/StepAmounts.cs`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Components/RecipeText.cs` (`TimerRowState`)

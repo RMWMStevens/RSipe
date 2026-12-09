@@ -139,7 +139,7 @@ sequenceDiagram
 
 #### Scope
 
-The check covers the recipe as a whole: recipes have no variations yet. A step's ingredients are found by matching names, and nothing about it is stored.
+The check covers the recipe as a whole, and each variation as the cook reads it ([Variations](#variations)). A step's ingredients are found by matching names, and nothing about it is stored.
 
 #### Fast start
 
@@ -321,6 +321,50 @@ sequenceDiagram
 
 The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `src/RSipe.DAL/Seed/20261208-ingredients.csv`, which GitHub shows as a table: names and plurals in Dutch and English, diet (vegan, vegetarian, fish, meat), the 14 allergens of Regulation (EU) No 1169/2011 Annex II, the supermarket section and staple. Days fresh stays empty. The migration reads the file from the DAL assembly (`IngredientSeed`), so the bundle needs no extra file, and marks the labels as verified. The file never changes once it ships, because a new database runs the same migration: a later change comes as a new file and a new migration that never overwrites a label someone changed. `IngredientSeedTests` checks every value, both names on every row, no name twice after normalizing (across both columns, since the server matches a new name against both), and plurals in pairs. It also pins the file's SHA-256, so an edit fails with a message to add a new file instead. The file holds no commas or quotes inside a field: the reader splits on commas only and refuses a quote.
 
+## Variations
+
+An author adds named variations to a recipe, such as "Vegan": a set of changes to the ingredients, and steps of its own. A cook picks one at a time. The recipe page, cooking mode, print and the step timers follow the pick. A variation belongs to the author's recipe and has the recipe's rights: only the author changes it, and a draft's variations stay private.
+
+### What the cook and the author see
+
+- **The picker** is on the recipe page under the tiles when the recipe has variations: a radio group with the legend "Variation", "Original" and one choice per variation. It starts at Original each time the page opens, unless the address names one (`/app/recipes/{id}?variation=2`; a number no variation has is Original). A line under it sums up the changes: "tofu instead of chicken thighs, without fish sauce, plus lime". A pick replaces the history entry instead of adding one.
+- **Ingredients and steps** follow the pick. A replacement stands where the line it replaces stood, with "instead of {name}" after it. A left-out line is gone. An added line goes at the end of the section its own section names, and says "added". In a step, a replaced ingredient's name is swapped for the new one, in the same language and number. It has the swap colour and a dotted underline, and a hidden "(instead of {name})" for a screen reader. A left-out ingredient's name is dropped, with the article before it and the "and" or comma that the gap leaves dangling: "Add the fish sauce and the lime." becomes "Add the lime." A step with no word left is not shown. The author can replace a step that reads badly after a swap. [Amounts in steps](#amounts-in-steps) follow the variation's lines.
+- **The editor, page 2:** a "Variations" part under the ingredients. A variation has a name and a list of changes: Replace (pick the base line, then fill in the new line with the line form and the catalogue picker), Leave out, Add. Removing a variation asks first. Removing a base line that a variation changes asks first too, names the variations, and removes those changes with it.
+- **The editor, page 3:** with a variation, tabs "Original" and one per variation. A variation's tab has its own ingredient bar, the base steps as that variation reads them with "Replace for {name}", its own steps (with "Comes after" and a prep switch) and "Use the original" on a replacing step. A tab whose variation misses an ingredient shows "!" with a hidden text. A blocked publish names the variation.
+
+```mermaid
+flowchart LR
+    Pick["Cook picks a variation"] --> Apply["RecipeVariations.Apply: lines, steps, swaps"]
+    Apply --> Page["Recipe page"]
+    Apply --> Cook["Cooking mode"]
+    Apply --> Print["Print"]
+    Pick --> Timers["Step timers: recipe, variation, step"]
+```
+
+### Rules
+
+`RecipeRules` checks them, in the editor and on the server: a name of 1 to 60 characters on one line, unique in the recipe ignoring case and accents; at most 10 variations; at most 30 changes in one; a replace or leave-out names a line of this recipe, and a line has at most one change per variation; a new line follows the line rules; a variation's step follows the step rules, and a cook sees at most 50 steps in any variation. To publish, each variation has at least one change or one step. A 400 names the field, such as `variations[0].name`.
+
+**Coverage per variation** (`VariationCoverage`): publishing, and a save of a published recipe, are refused while a variation has an ingredient that none of the steps it shows names. A replacement counts as named where the original or the new ingredient is named, an added one needs a step that names it, a left-out one needs none, and the other base lines still need a step in the variation. The 400 names the variation (`variations[0].steps.ingredients`).
+
+### Data
+
+One migration, `AddVariations`, adds three tables and changes no existing one, so the release before it keeps working on the new schema.
+
+```mermaid
+erDiagram
+    Recipes ||--o{ Variations : has
+    Variations ||--o{ VariationChanges : has
+    Variations ||--o{ VariationSteps : has
+    Ingredients ||--o{ VariationChanges : "is brought in by"
+```
+
+- A save re-creates a recipe's lines and steps with new ids, so a change points at the base line, and a variation step at the base step, by position (a number from 0 in the author's order), not by id. The editor keeps the positions right when lines or steps move or go.
+- A change has a kind (Replace, LeaveOut, Add; stored as a number), the base line's position (Replace, LeaveOut) and the new line (Replace, Add). A variation step either replaces the base step at a position, or follows the base step at a position (-1 for before the first step).
+- **API:** `GET /api/v1/recipes/{id}` returns `variations` in the author's order, and a save carries them with the rest of the recipe. A save without the `variations` field for a recipe that has variations is refused with 400, so a client from before variations cannot drop them. A new ingredient typed in a variation follows the catalogue rule: hidden from others until a published recipe uses it.
+- **After a revert** the release before ignores the three tables. A save in it re-creates the lines, so the changes that point at lines (Replace, LeaveOut) go with them.
+- **Not covered:** variations by other members, search and filters on a variation's ingredients (the list stays on the base recipe), and a ready-in time per variation.
+
 ## The start screen and fast start
 
 The start screen follows [Fast start](../fast-start.md):
@@ -342,3 +386,5 @@ The start screen follows [Fast start](../fast-start.md):
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
 - `src/RSipe.Lib/Recipes/IngredientMatcher.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
 - `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMatcherTests`, `StepAmountsTests`), `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
+- Variations: `src/RSipe.Lib/Recipes/` (`RecipeVariation*.cs`, `RecipeVariations.cs`, `VariationText.cs`, `VariationCoverage.cs`, `VariationChangeKind.cs`), `src/RSipe.DAL/Entities/Variation*.cs`, `src/RSipe.DAL/Migrations/20261209210224_AddVariations.cs`; `src/RSipe.Client/Components/VariationPicker.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `LineMark.razor`; `src/RSipe.Client/Services/VariationDraft.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Recipe variations" block, `--swap`)
+- `tests/RSipe.Lib.Tests/Recipes/` (`RecipeVariationsTests`, `VariationTextTests`, `VariationCoverageTests`, `VariationRulesTests`), `tests/RSipe.App.Tests/VariationApiTests.cs`, `VariationMigrationTests.cs`, `ThemeTests.cs`

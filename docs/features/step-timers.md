@@ -97,7 +97,7 @@ When the app opens again, a timer that ended while it was closed shows "Done, 5 
 
 Every end of a session removes every timer and silences it, as it forgets the recipe list kept on the device: signing out, signing out on all devices, leaving RSipe, and a 401 on any page ([Login](login.md#the-app)). A timer holds its recipe's name, and that recipe may be a draft that only its author sees. The stored text is replaced also when no timer was readable, so a damaged record's name goes too. This holds per window: another window of the app keeps its own timers in memory and writes them back at its next change (see above), so end a session in the window that runs the timers. Cooking mode's kept places go at the same moments (`AccountStore.SignedOutAsync`).
 
-A timer belongs to a recipe id and a step number. When the author reorders the steps after a timer started, the timer keeps its number.
+A timer belongs to a recipe id, a variation (0 for the original recipe) and a step number: step 2 of the vegan version is not step 2 of the original. A timer started in a variation shows the recipe's name and the variation's in the bar, and its row opens the recipe at that variation (`recipes/{id}?variation=2`; while cooking mode is open on it, the row jumps to the step there). The stored text is `v2`, which has the variation as an eighth field; the reader still reads `v1`, which has none, as the original. When the author reorders the steps after a timer started, the timer keeps its number.
 
 ## Fast start
 
@@ -120,7 +120,7 @@ A free kitchen timer, a change of a running timer's length, a choice of sound, t
 
 - `src/RSipe.Lib/Timers/` (`StepTimer`, `TimerState`, `TimerKey`, `TimerSet`, `TimerText`, `TimerFormat`, `AgoUnit`)
 - `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Services/AccountStore.cs` (clears the timers at a session end)
-- `src/RSipe.Client/Components/StepTimerControl.razor`, `src/RSipe.Client/Components/RecipeText.cs`, `src/RSipe.Client/Components/StepList.razor`
+- `src/RSipe.Client/Components/StepTimerControl.razor` (the `Variation` parameter), `src/RSipe.Client/Components/RecipeText.cs`, `src/RSipe.Client/Components/StepList.razor`
 - `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Step timers" block)
 - `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`, `tests/RSipe.App.Tests/SessionEndTests.cs` (`ClearAsync`)

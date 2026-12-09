@@ -23,6 +23,7 @@ All palette colours are CSS variables at the top of `css/app.css` (the print pal
 | `--selected` | `#1d2a40` | `#dbe7fb` | a picked type button or filter choice, the Filters button when a filter is on or the panel is open, the active suggestion, the checked choice in the theme menu, the theme button while the menu is open, and the account button on the account pages | `--text` 12.2 / 14.5 on it; its `--accent` edge 5.3 / 4.9 |
 | `--draft` | `#e8c37a` | `#7a5400` | the "Draft" badge, and the "Waiting" badge on the People page, text and edge | 9.4 / 6.4 on `--panel`, 10.8 / 5.9 on `--bg` |
 | `--danger`, `--on-danger` | `#ff8f80`, `#161616` | `#b42318`, `#f8f8f8` | field errors (with an icon), "Delete" | 8.2 / 5.7 on `--bg`, 7.1 / 6.2 on `--panel`, 7.7 / 5.9 on `--field`; `--on-danger` 8.2 / 6.2 on `--danger` |
+| `--swap` | `#5fd4b4` | `#0b6655` | a name a variation swapped into a step, with a dotted underline, and the edge of a variation's own step in the editor | 9.96 / 6.00 on `--bg`, 8.65 / 6.49 on `--panel`, 9.38 / 6.21 on `--field`, 7.93 / 5.53 on `--selected` (computed 9 Dec 2026) |
 | `--pan`, `--pan-inside` | `#3d3d3d`, `#292929` | `#bdbdbd`, `#cfcfcf` | the pan in the start animation | shapes only |
 | `--hand-line` | `#b9b2a8` | `#8c8478` | the outline of the hand in the start animation | shapes only |
 | `--spiral` | `#f3d27a` | the same | the spiral in the start animation, at opacity 0.9 | 3.9 on the sauce, as drawn |
