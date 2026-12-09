@@ -1,0 +1,170 @@
+@inject RecipeSearchState State
+@inject RecipeApi Recipes
+@inject IStringLocalizer<Strings> Text
+
+@* The filters under the search row: whose recipes, type, ready-in time, and the ingredients a recipe
+   must have or leave out. It exists only while it is open, and loads the cooks and the catalogue
+   then, so a start that never opens it runs none of that (docs/fast-start.md). A change applies at
+   once: the page searches after a short pause. *@
+
+<section id="filters" class="filter-panel" aria-label="@Text["Filters"]">
+    <fieldset class="field">
+        <legend class="field-label">@Text["WhoseRecipes"]</legend>
+        <div class="chips">
+            @Choice("whose", Whose == WhoseKind.Everyone, Text["WhoEveryone"], () => PickWhoseAsync(WhoseKind.Everyone))
+            @Choice("whose", Whose == WhoseKind.Mine, Text["WhoMine"], () => PickWhoseAsync(WhoseKind.Mine))
+            @if (CookChoices.Count > 0)
+            {
+                @Choice("whose", Whose == WhoseKind.Cook, Text["WhoCook"], () => PickWhoseAsync(WhoseKind.Cook))
+            }
+        </div>
+        @if (Whose == WhoseKind.Cook)
+        {
+            <label class="field-hint" for="cook">@Text["CookField"]</label>
+            <select id="cook" class="input" value="@State.Cook?.Id" @onchange="PickCookAsync">
+                @foreach (var cook in CookChoices)
+                {
+                    <option value="@cook.Id" selected="@(cook.Id == State.Cook?.Id)">@cook.Name</option>
+                }
+            </select>
+        }
+    </fieldset>
+
+    <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
+
+    <fieldset class="field">
+        <legend class="field-label">@Text["ReadyField"]</legend>
+        <div class="chips">
+            @Choice("ready", State.ReadyMax is null, Text["ReadyAny"], () => PickReadyAsync(null))
+            @foreach (var minutes in RecipeQuery.ReadyChoices)
+            {
+                var limit = minutes;
+                @Choice("ready", State.ReadyMax == limit, limit == RecipeQuery.OneHour ? Text["ReadyHour"] : RecipeText.Minutes(Text, limit), () => PickReadyAsync(limit))
+            }
+        </div>
+    </fieldset>
+
+    @if (_catalogue is not null)
+    {
+        <IngredientFilterPicker Id="with" Label="@Text["MustHave"]" Catalogue="_catalogue" Picked="State.With"
+                                PickedElsewhere="State.Without" OnChanged="OnChanged" />
+        <IngredientFilterPicker Id="without" Label="@Text["LeaveOut"]" Catalogue="_catalogue" Picked="State.Without"
+                                PickedElsewhere="State.With" OnChanged="OnChanged" />
+    }
+
+    @if (_failed)
+    {
+        <p class="notice notice-warning" role="status">@Text["FilterListsFailed"]</p>
+    }
+    else if (_catalogue is null)
+    {
+        <p class="note" role="status">@Text["Loading"]</p>
+    }
+
+    <div class="filter-actions">
+        <button type="button" class="button button-primary button-wide" @onclick="OnShow">@ShowText</button>
+        <button type="button" class="button button-outline button-wide" @onclick="OnClearAll">@Text["ClearAll"]</button>
+    </div>
+</section>
+
+@code {
+    private enum WhoseKind { Everyone, Mine, Cook }
+
+    private IReadOnlyList<IngredientName>? _catalogue;
+    private IReadOnlyList<Cook> _cooks = [];
+    private bool _failed;
+
+    /// <summary>
+    /// The query now. The bar passes a new object on each render, so this panel draws again when the
+    /// page changed (Clear all while no answer is in): the other parameters can stay the same.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
+
+    /// <summary>How many recipes match now, or <see langword="null"/> before the first answer.</summary>
+    [Parameter]
+    public int? ResultCount { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    /// <summary>"Show {n} recipes": the panel closes and the count gets the focus.</summary>
+    [Parameter]
+    public EventCallback OnShow { get; set; }
+
+    [Parameter]
+    public EventCallback OnClearAll { get; set; }
+
+    /// <summary>The cooks or the catalogue call got a 401.</summary>
+    [Parameter]
+    public EventCallback OnSignedOut { get; set; }
+
+    private WhoseKind Whose => State.Mine ? WhoseKind.Mine : State.Cook is not null ? WhoseKind.Cook : WhoseKind.Everyone;
+
+    // The cooks the API gave, and the cook picked before the panel was opened again, if that one is not in the list.
+    private IReadOnlyList<Cook> CookChoices =>
+        State.Cook is { } picked && !_cooks.Any(cook => cook.Id == picked.Id) ? [.. _cooks, picked] : _cooks;
+
+    private string ShowText => ResultCount switch
+    {
+        null => Text["ShowRecipesNoCount"],
+        1 => Text["ShowRecipesOne"],
+        var count => Text["ShowRecipes", count],
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cooks = Recipes.CooksAsync();
+        var catalogue = Recipes.IngredientsAsync();
+        await Task.WhenAll(cooks, catalogue);
+
+        if (cooks.Result.Outcome == ApiOutcome.Ok)
+            _cooks = cooks.Result.Value!;
+        if (catalogue.Result.Outcome == ApiOutcome.Ok)
+            _catalogue = catalogue.Result.Value!;
+
+        _failed = _catalogue is null || cooks.Result.Outcome != ApiOutcome.Ok;
+
+        // A 401 means the session ended: the page signs out, and takes this panel away.
+        if (cooks.Result.Outcome == ApiOutcome.SignedOut || catalogue.Result.Outcome == ApiOutcome.SignedOut)
+            await OnSignedOut.InvokeAsync();
+    }
+
+    private RenderFragment Choice(string group, bool on, string label, Func<Task> pick) => __builder =>
+    {
+        <label class="chip choice @(on ? "choice-on" : "")">
+            <input type="radio" name="@group" checked="@on" @onchange="pick" />
+            @if (on)
+            {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            }
+            @label
+        </label>
+    };
+
+    private async Task PickWhoseAsync(WhoseKind kind)
+    {
+        State.Mine = kind == WhoseKind.Mine;
+        // "One cook" starts with the first cook, so the choice filters at once.
+        State.Cook = kind == WhoseKind.Cook ? State.Cook ?? CookChoices.FirstOrDefault() : null;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickCookAsync(ChangeEventArgs change)
+    {
+        State.Cook = int.TryParse(change.Value?.ToString(), out var id) ? CookChoices.FirstOrDefault(cook => cook.Id == id) : null;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickTypesAsync(RecipeTypes types)
+    {
+        State.Types = types;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickReadyAsync(int? minutes)
+    {
+        State.ReadyMax = minutes;
+        await OnChanged.InvokeAsync();
+    }
+}

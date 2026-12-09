@@ -11,6 +11,7 @@ block-beta
     columns 3
     theme["Theme button"] header["RSipe"] account["Account button"]
     title["Recipes"]:2 new["+ New recipe (button)"]
+    search["Search recipes"]:2 filters["Filters"]
     card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:3
     card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:3
     note["Newest first. Your drafts are listed too…"]:3
@@ -18,6 +19,7 @@ block-beta
 ```
 
 - Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". An author who left shows as "former member".
+- Under the title, a search box and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
 - With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 - "About this version" opens `/app/about`: the app's and the API's version and the start time, see [App start](app-start.md).
 
@@ -223,7 +225,7 @@ erDiagram
     }
 ```
 
-- **Normalized names:** lower case, accents removed, spaces trimmed and collapsed, by `TextNormalizer` in `RSipe.Lib`: "Crème fraîche" becomes "creme fraiche". It uses a table of its own, not Unicode normalization, so the server and the browser (which has no culture data) give the same result. An ingredient's normalized names are unique per language.
+- **Normalized names:** lower case, accents removed, spaces trimmed and collapsed, by `TextNormalizer` in `RSipe.Lib`: "Crème fraîche" becomes "creme fraiche". Combining accents (an "e" plus a separate accent mark, as some pasted text has) and invisible characters (a zero-width space, a soft hyphen) are dropped. It uses a table of its own, not Unicode normalization, so the server and the browser (which has no culture data) give the same result. An ingredient's normalized names are unique per language.
 - **Enums** are stored as numbers: a value keeps its number for good. The API writes them as names.
 - **Units:** g, kg, ml, l, tablespoon, teaspoon, pieces, pinch, and no unit.
 
@@ -233,7 +235,8 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 
 | Call | Answer |
 |---|---|
-| `GET /api/v1/recipes` | The list: every published recipe and the caller's drafts, newest first, with only what the list shows |
+| `GET /api/v1/recipes` | The list: every published recipe and the caller's drafts, newest first, with only what the list shows. Optional parameters `q`, `by`, `types`, `ready`, `with` and `without` search and filter it, see [Search and filters](search.md#api); a bad one gives 400 |
+| `GET /api/v1/recipes/cooks` | The members the "whose recipes" filter offers: id and name |
 | `GET /api/v1/recipes/{id}` | The whole recipe, or 404 for someone else's draft |
 | `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe |
 | `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |
@@ -245,7 +248,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 - **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`.
 - **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because while the login is off every call on rsipe.com is one.
 - **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once are caught by the version check in the database update. A line names a catalogue ingredient by id, or a new one by name and language: the server reuses an ingredient with the same normalized name in either language.
-- **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line; description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
+- **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line (a required name, source name, brand or new ingredient name that is empty after normalizing, such as one of only zero-width spaces, soft hyphens or loose accent marks, counts as empty); description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
 - **Publishing** also needs at least one type, one ingredient and one step, and every ingredient named in a step (`steps.ingredients`, `NeedsIngredientsInSteps`: see [Ingredient coverage](#ingredient-coverage)). A published recipe keeps to that on every save.
 
 ```mermaid
@@ -304,6 +307,7 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`
 - `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
+- The search and filters have their own files, listed in [Search and filters](search.md#files).
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs`, `CoverageChip.cs` and `StepInsertScript.cs` in `src/RSipe.Client/Services/`
 - `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)

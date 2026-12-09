@@ -22,6 +22,7 @@ public sealed class SessionEndTests
     private readonly RecipeEditor _editor = new();
     private readonly StepTimerService _timers;
     private readonly CookingStore _cooking;
+    private readonly RecipeSearchState _search = new();
     private readonly AccountStore _account;
 
     public SessionEndTests()
@@ -29,7 +30,33 @@ public sealed class SessionEndTests
         _list = new RecipeListStore(_storage);
         _timers = new StepTimerService(_storage, NullLogger<StepTimerService>.Instance);
         _cooking = new CookingStore(_storage);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking);
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search);
+    }
+
+    private void FillSearch()
+    {
+        _search.Text = "kip";
+        _search.Mine = true;
+        _search.Cook = new Cook(4, "Bas");
+        _search.Types = RecipeTypes.Dinner;
+        _search.ReadyMax = 30;
+        _search.With.Add(new IngredientName(1, "kipfilet", null, null, null));
+        _search.Without.Add(new IngredientName(2, "champignons", null, null, null));
+        _search.PanelOpen = true;
+        _search.Results = [new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)];
+    }
+
+    private void AssertSearchForgotten()
+    {
+        Assert.Equal("", _search.Text);
+        Assert.False(_search.Mine);
+        Assert.Null(_search.Cook);
+        Assert.Equal(RecipeTypes.None, _search.Types);
+        Assert.Null(_search.ReadyMax);
+        Assert.Empty(_search.With);
+        Assert.Empty(_search.Without);
+        Assert.False(_search.PanelOpen);
+        Assert.Null(_search.Results);
     }
 
     [Fact]
@@ -46,11 +73,12 @@ public sealed class SessionEndTests
     }
 
     [Fact]
-    public async Task SignedOutAsync_ForgetsTheListTheEditorAndTheTimers()
+    public async Task SignedOutAsync_ForgetsTheListTheEditorTheTimersAndTheSearch()
     {
         var me = new Me(7, "Ann", "ann@example.com", UserRole.Member);
         _account.SignedIn(me);
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
+        FillSearch();
         _editor.StartNew();
         _editor.Draft!.Name = "Half typed";
         _storage.Set(TimersKey, TimerText.Encode(
@@ -67,6 +95,7 @@ public sealed class SessionEndTests
         Assert.Empty(_timers.Timers);
         Assert.DoesNotContain("secret", _storage.Get(TimersKey));
         Assert.Empty(TimerText.Decode(_storage.Get(TimersKey)));
+        AssertSearchForgotten();
     }
 
     [Fact]
@@ -87,10 +116,12 @@ public sealed class SessionEndTests
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
+        FillSearch();
 
         Assert.True(await _account.SessionEndedAsync());
         Assert.Null(_list.Recipes);
         Assert.False(_account.IsSignedIn);
+        AssertSearchForgotten();
     }
 
     [Theory]
@@ -105,6 +136,7 @@ public sealed class SessionEndTests
         _account.ReadCache();
         _list.Update([new RecipeSummary(3, "A published recipe", RecipeTypes.Dinner, 30, "Ann", false, false)]);
         _editor.StartNew();
+        FillSearch();
         var timers = TimerText.Encode(
             [StepTimer.Start(new TimerKey(3, 1), "A published recipe", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]);
         _storage.Set(TimersKey, timers);
@@ -117,6 +149,8 @@ public sealed class SessionEndTests
         Assert.NotNull(_list.Recipes);
         Assert.NotNull(_editor.Draft);
         Assert.Equal(timers, _storage.Get(TimersKey));
+        Assert.Equal("kip", _search.Text);
+        Assert.NotNull(_search.Results);
         Assert.Equal(0, changed);
     }
 

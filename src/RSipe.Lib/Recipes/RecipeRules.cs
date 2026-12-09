@@ -1,3 +1,5 @@
+using RSipe.Lib.Text;
+
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
@@ -198,11 +200,13 @@ public static class RecipeRules
         }
     }
 
-    // A one-line field: trimmed length, and no control characters (no line breaks, no tabs).
+    // A one-line field: trimmed length, and no control characters (no line breaks, no tabs). A required
+    // field of only characters that the normalized name drops (a zero-width space, a soft hyphen, a loose
+    // accent mark) is empty too, because its normalized name would be empty.
     private static void CheckLine(List<RuleError> errors, string field, string? value, int max, bool required)
     {
         var text = value?.Trim() ?? "";
-        if (text.Length == 0)
+        if (text.Length == 0 || (required && TextNormalizer.Normalize(text).Length == 0))
         {
             if (required)
                 errors.Add(new(field, RecipeRule.Required));

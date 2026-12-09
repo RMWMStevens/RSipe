@@ -13,8 +13,8 @@ namespace RSipe.App.Tests.Support;
 
 /// <summary>
 /// Runs the real app in memory, on its own temporary SQLite file, and deletes that file afterwards.
-/// With <see cref="LoginEnabled"/>, the login is on, with a test clock, a fake mail sender and a
-/// copy of every log line.
+/// Every factory keeps a copy of every log line (<c>Logs</c>). With <see cref="LoginEnabled"/>, the
+/// login is on, with a test clock and a fake mail sender.
 /// </summary>
 public sealed class AppFactory : WebApplicationFactory<Program>
 {
@@ -95,6 +95,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         // Outside Development the host only sees its own wwwroot. This adds the client's files
         // from its build output, as a publish puts them under wwwroot/app.
         builder.UseStaticWebAssets();
+        builder.ConfigureTestServices(services => services.AddSingleton<ILoggerProvider>(Logs));
 
         if (!LoginEnabled)
             return;
@@ -108,7 +109,6 @@ public sealed class AppFactory : WebApplicationFactory<Program>
             services.AddSingleton<TimeProvider>(Clock);
             services.RemoveAll<IMailSender>();
             services.AddSingleton<IMailSender>(Mail);
-            services.AddSingleton<ILoggerProvider>(Logs);
             services.AddSingleton<IStartupFilter, TestClientAddress>();
         });
     }

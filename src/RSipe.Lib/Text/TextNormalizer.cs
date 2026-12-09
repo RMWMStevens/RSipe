@@ -4,7 +4,8 @@ namespace RSipe.Lib.Text;
 
 /// <summary>
 /// Turns a name into the form RSipe compares and stores for search: lower case, accents removed,
-/// spaces trimmed and collapsed. "  Crème   Fraîche " becomes "creme fraiche".
+/// spaces trimmed and collapsed. "  Crème   Fraîche " becomes "creme fraiche". Combining accents and
+/// invisible characters (a zero-width space, a soft hyphen) are dropped.
 /// </summary>
 /// <remarks>
 /// It folds accents with a table of its own instead of Unicode normalization: the Blazor client has no
@@ -22,6 +23,9 @@ public static class TextNormalizer
         var pendingSpace = false;
         foreach (var original in text)
         {
+            if (IsIgnored(original))
+                continue;
+
             if (char.IsWhiteSpace(original))
             {
                 pendingSpace = result.Length > 0;
@@ -43,6 +47,15 @@ public static class TextNormalizer
 
         return result.ToString();
     }
+
+    /// <summary>
+    /// True for a character that has no place in a name: a combining accent (so "e" and U+0301 from a
+    /// pasted or decomposed "é" give "e", as the precomposed letter does), a soft hyphen, a zero-width
+    /// space and a byte order mark. Only the combining marks of the Latin accents (U+0300 to U+036F)
+    /// count: the marks of other scripts are part of their letters.
+    /// </summary>
+    private static bool IsIgnored(char character) =>
+        character is >= '\u0300' and <= '\u036F' or '\u00AD' or '\u200B' or '\uFEFF';
 
     /// <summary>
     /// Returns <paramref name="text"/> with every control character (a line break, a tab, a separator)

@@ -373,6 +373,111 @@ h2 {
     vertical-align: middle;
 }
 
+/* Search and filters on the start screen. */
+.search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Wraps under 330 px wide, so the field keeps room for its text at 320 px and at 200% zoom. */
+.search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.search-field {
+    position: relative;
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.search-icon {
+    position: absolute;
+    top: 14px;
+    left: 13px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+/* Two classes: `.input` comes later in this file and would reset the padding. */
+.input.search-input {
+    padding-left: 42px;
+    padding-right: 48px;
+}
+
+.search-clear {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.filter-panel .field {
+    margin: 0;
+}
+
+/* A radio button drawn as a chip (class chip): the real input stays in the label, out of sight but focusable. */
+.choice {
+    position: relative;
+}
+
+.choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.choice:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.filter-clear {
+    padding: 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.filter-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
 .recipes p,
 .recipe-description {
     margin: 0;
@@ -600,7 +705,9 @@ a.source-badge:hover {
     min-width: 44px;
 }
 
-.visually-hidden {
+/* The search status stays in the page when empty, so a screen reader announces the text that comes into it. */
+.visually-hidden,
+.search-status:empty {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1299,11 +1406,37 @@ textarea.input {
     cursor: pointer;
 }
 
-/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. */
-.chip[aria-pressed="true"] {
+/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. The Filters button, on or open, gets the thicker edge; its count shows it too. */
+.chip[aria-pressed="true"],
+.choice-on,
+.filters-button-on,
+.filters-button[aria-expanded="true"] {
     border: 2px solid var(--accent);
     font-weight: 600;
     background: var(--selected);
+}
+
+/* The thicker edge of a picked radio chip or Filters button does not make it wider. */
+.choice-on,
+.filters-button-on,
+.filters-button[aria-expanded="true"] {
+    padding: 0 calc(0.875rem - 1px);
+}
+
+/* The Filters button next to the search field is a chip as tall and round as the field. */
+.filters-button {
+    min-height: 48px;
+    border-radius: 24px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* A filter that is on: pressing it removes it. */
+.filter-chip {
+    gap: 0.5rem;
+    padding: 0 0.625rem 0 0.875rem;
+    font-size: 0.9375rem;
+    background: var(--panel);
 }
 
 .chip-more {

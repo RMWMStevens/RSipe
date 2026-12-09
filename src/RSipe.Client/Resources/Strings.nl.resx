@@ -339,6 +339,114 @@
   <data name="ListNote" xml:space="preserve">
     <value>Nieuwste eerst. Je concepten staan er ook tussen; niemand anders ziet ze tot je ze publiceert.</value>
   </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Recepten zoeken</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Naam of ingrediënt</value>
+  </data>
+  <data name="SearchClear" xml:space="preserve">
+    <value>Zoekopdracht wissen</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="FiltersCount" xml:space="preserve">
+    <value>Filters ({0})</value>
+  </data>
+  <data name="FiltersOn" xml:space="preserve">
+    <value>Filters aan</value>
+  </data>
+  <data name="WhoseRecipes" xml:space="preserve">
+    <value>Van wie</value>
+  </data>
+  <data name="WhoEveryone" xml:space="preserve">
+    <value>Iedereen</value>
+  </data>
+  <data name="WhoMine" xml:space="preserve">
+    <value>Van mij</value>
+  </data>
+  <data name="WhoCook" xml:space="preserve">
+    <value>Eén kok</value>
+  </data>
+  <data name="CookField" xml:space="preserve">
+    <value>Kok</value>
+  </data>
+  <data name="AnyOfThese" xml:space="preserve">
+    <value>(een van deze)</value>
+  </data>
+  <data name="ReadyField" xml:space="preserve">
+    <value>Klaar in maximaal</value>
+  </data>
+  <data name="ReadyAny" xml:space="preserve">
+    <value>Elke tijd</value>
+  </data>
+  <data name="ReadyHour" xml:space="preserve">
+    <value>1 uur</value>
+  </data>
+  <data name="MustHave" xml:space="preserve">
+    <value>Moet bevatten</value>
+  </data>
+  <data name="LeaveOut" xml:space="preserve">
+    <value>Laat weg</value>
+  </data>
+  <data name="AddIngredient" xml:space="preserve">
+    <value>Voeg een ingrediënt toe</value>
+  </data>
+  <data name="IngredientsMax" xml:space="preserve">
+    <value>Maximaal {0} ingrediënten.</value>
+  </data>
+  <data name="FilterListsFailed" xml:space="preserve">
+    <value>Een deel van de filteropties kon nu niet worden geladen. Sluit Filters en open het opnieuw om het nog eens te proberen.</value>
+  </data>
+  <data name="RemoveFilter" xml:space="preserve">
+    <value>Filter verwijderen: {0}</value>
+  </data>
+  <data name="FilterBy" xml:space="preserve">
+    <value>Van {0}</value>
+  </data>
+  <data name="FilterReady" xml:space="preserve">
+    <value>{0} min of minder</value>
+  </data>
+  <data name="FilterReadyHour" xml:space="preserve">
+    <value>1 uur of minder</value>
+  </data>
+  <data name="FilterWith" xml:space="preserve">
+    <value>Met {0}</value>
+  </data>
+  <data name="FilterWithout" xml:space="preserve">
+    <value>Zonder {0}</value>
+  </data>
+  <data name="ClearAll" xml:space="preserve">
+    <value>Alles wissen</value>
+  </data>
+  <data name="ShowRecipes" xml:space="preserve">
+    <value>Toon {0} recepten</value>
+  </data>
+  <data name="ShowRecipesOne" xml:space="preserve">
+    <value>Toon 1 recept</value>
+  </data>
+  <data name="ShowRecipesNoCount" xml:space="preserve">
+    <value>Toon recepten</value>
+  </data>
+  <data name="RecipeCount" xml:space="preserve">
+    <value>{0} recepten</value>
+  </data>
+  <data name="RecipeCountOne" xml:space="preserve">
+    <value>1 recept</value>
+  </data>
+  <data name="NoRecipesMatch" xml:space="preserve">
+    <value>Geen recepten gevonden</value>
+  </data>
+  <data name="ClearSearchAndFilters" xml:space="preserve">
+    <value>Wis zoekopdracht en filters</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Zoeken…</value>
+  </data>
+  <data name="SearchFailed" xml:space="preserve">
+    <value>Zoeken lukt nu niet. Probeer het zo nog eens.</value>
+  </data>
   <data name="You" xml:space="preserve">
     <value>Jij</value>
   </data>

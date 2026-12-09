@@ -18,12 +18,32 @@ namespace RSipe.App.Recipes;
 public sealed class RecipeOrchestrator(RSipeDbContext database)
 {
     /// <summary>
-    /// Every published recipe and the caller's own drafts, newest first: by publish time, and by
-    /// creation time for a draft.
+    /// The recipes <paramref name="query"/> asks for, from the published recipes and the caller's own
+    /// drafts: all of them for an empty query. Newest first: by publish time, and by creation time for
+    /// a draft. With a search text, the recipes whose name holds every word come first.
     /// </summary>
-    public Task<RecipeSummary[]> ListAsync(int me, CancellationToken cancellationToken) =>
-        VisibleRecipes(me)
-            .AsNoTracking()
+    /// <remarks>
+    /// A word matches as part of a word of the recipe's name, or of a name or plural of one of its
+    /// ingredients, ignoring case and accents. No index serves a match inside a word, so it scans
+    /// the visible recipes; the catalogue is read once per call and its names are matched in memory,
+    /// because the plurals have no normalized column.
+    /// </remarks>
+    public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
+    {
+        var words = query.Words;
+        var found = Filter(VisibleRecipes(me).AsNoTracking(), me, query);
+        if (words.Count > 0)
+        {
+            var matching = await IngredientIdsPerWordAsync(words, cancellationToken);
+            for (var index = 0; index < words.Count; index++)
+            {
+                var word = words[index];
+                var ids = matching[index];
+                found = found.Where(r => r.NameNormalized.Contains(word) || r.Ingredients.Any(line => ids.Contains(line.IngredientId)));
+            }
+        }
+
+        var list = await found
             .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
             .ThenByDescending(r => r.Id)
             .Select(r => new RecipeSummary(
@@ -35,6 +55,35 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 r.PublishedAt == null,
                 r.AuthorId == me))
             .ToArrayAsync(cancellationToken);
+        if (words.Count == 0)
+            return list;
+
+        // The recipes whose name holds every word come first. A stable sort keeps each group newest
+        // first. `NameNormalized` is the normalized name, so this check gives the same answer as the
+        // name match in the query.
+        return list
+            .OrderBy(recipe =>
+            {
+                var name = TextNormalizer.Normalize(recipe.Name);
+                return words.All(word => name.Contains(word, StringComparison.Ordinal)) ? 0 : 1;
+            })
+            .ToArray();
+    }
+
+    /// <summary>
+    /// The members the "whose recipes" filter offers: with at least one published recipe, without the
+    /// caller and without members who left, by name.
+    /// </summary>
+    public async Task<Cook[]> CooksAsync(int me, CancellationToken cancellationToken)
+    {
+        var cooks = await database.Users.AsNoTracking()
+            .Where(u => u.Id != me && u.LeftAt == null && u.DisplayName != ""
+                && database.Recipes.Any(r => r.AuthorId == u.Id && r.PublishedAt != null))
+            .Select(u => new Cook(u.Id, u.DisplayName))
+            .ToArrayAsync(cancellationToken);
+        // By the normalized name, so "Émile" sorts with the E names.
+        return cooks.OrderBy(cook => TextNormalizer.Normalize(cook.Name), StringComparer.Ordinal).ThenBy(cook => cook.Id).ToArray();
+    }
 
     public async Task<RecipeResult> GetAsync(int id, int me, CancellationToken cancellationToken)
     {
@@ -153,6 +202,60 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .OrderBy(i => i.Id)
             .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn))
             .ToArrayAsync(cancellationToken);
+
+    // The visible recipes that keep to the filters of the query (not its search text): all of them,
+    // or only the caller's, or only one cook's published ones.
+    private static IQueryable<Recipe> Filter(IQueryable<Recipe> visible, int me, RecipeQuery query)
+    {
+        var found = query.Mine ? visible.Where(r => r.AuthorId == me)
+            : query.CookId is { } cook ? visible.Where(r => r.AuthorId == cook && r.PublishedAt != null)
+            : visible;
+
+        if (query.Types != RecipeTypes.None)
+        {
+            var types = query.Types;
+            found = found.Where(r => (r.Types & types) != RecipeTypes.None);
+        }
+
+        if (query.ReadyMax is { } minutes)
+            found = found.Where(r => r.ReadyInMinutes != null && r.ReadyInMinutes <= minutes);
+
+        foreach (var ingredientId in query.With)
+            found = found.Where(r => r.Ingredients.Any(line => line.IngredientId == ingredientId));
+
+        if (query.Without.Count > 0)
+        {
+            var without = query.Without;
+            found = found.Where(r => !r.Ingredients.Any(line => without.Contains(line.IngredientId)));
+        }
+
+        return found;
+    }
+
+    // For each word, the ids of the catalogue ingredients with that word inside a name or a plural,
+    // in either language.
+    private async Task<List<int>[]> IngredientIdsPerWordAsync(IReadOnlyList<string> words, CancellationToken cancellationToken)
+    {
+        var catalogue = await database.Ingredients.AsNoTracking()
+            .Select(i => new { i.Id, i.NameNlNormalized, i.NameEnNormalized, i.PluralNl, i.PluralEn })
+            .ToArrayAsync(cancellationToken);
+        var names = catalogue.Select(i => (
+            i.Id,
+            Names: new[]
+            {
+                i.NameNlNormalized,
+                i.NameEnNormalized,
+                i.PluralNl is { Length: > 0 } pluralNl ? TextNormalizer.Normalize(pluralNl) : null,
+                i.PluralEn is { Length: > 0 } pluralEn ? TextNormalizer.Normalize(pluralEn) : null,
+            })).ToArray();
+
+        return words
+            .Select(word => names
+                .Where(ingredient => ingredient.Names.Any(name => name is not null && name.Contains(word, StringComparison.Ordinal)))
+                .Select(ingredient => ingredient.Id)
+                .ToList())
+            .ToArray();
+    }
 
     // The catalogue rule: the picker and the lookup by id share it, so a hidden ingredient's names
     // can't be read by guessing its id.

@@ -5,11 +5,13 @@
 @inject ApiStatus Api
 @inject StartTimeStore StartTimes
 @inject AccountStore Account
+@inject RecipeSearchState Search
 @inject IStringLocalizer<Strings> Text
 
 @* The start screen. Its first render shows the list kept on the device, read as plain text
    (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
-   it is the sign-in form, or "sign-in is coming" while the login is off. *@
+   it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
+   on, it shows what the API found for them instead of the list. *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {
@@ -40,34 +42,27 @@ else
             <p class="note" role="status">@Text["Loading"]</p>
         }
     }
-    else if (Store.Recipes is null)
+    else if (Store.Recipes is null && !Searching)
     {
         <p class="note" role="status">@(_failed ? Text["ListFailed"] : Text["Loading"])</p>
     }
-    else if (Store.Recipes.Count == 0)
+    else if (Store.Recipes is { Count: 0 } && !Searching)
     {
         <p>@Text["NoRecipesYet"]</p>
     }
     else
     {
-        <ul class="recipe-list">
-            @foreach (var recipe in _started ? Store.Recipes : Store.Recipes.Take(FirstRenderCards))
-            {
-                <li @key="recipe.Id">
-                    <a class="recipe-card" href="recipes/@recipe.Id">
-                        <span class="recipe-card-title">
-                            <span class="recipe-card-name">@recipe.Name</span>
-                            @if (recipe.IsDraft)
-                            {
-                                <span class="badge-draft">@Text["Draft"]</span>
-                            }
-                        </span>
-                        <span class="recipe-card-meta">@Meta(recipe)</span>
-                    </a>
-                </li>
-            }
-        </ul>
-        <p class="note">@Text["ListNote"]</p>
+        <RecipeSearchBar Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" OnClearAll="ClearAll" OnSignedOut="RefreshAsync" />
+
+        @if (!Searching)
+        {
+            @Cards(Store.Recipes!)
+            <p class="note">@Text["ListNote"]</p>
+        }
+        else if (Search.Results is { Count: > 0 } found)
+        {
+            @Cards(found)
+        }
     }
 </div>
 }
@@ -79,8 +74,16 @@ else
     // start (docs/fast-start.md, rule 1); the rest follow right after it.
     private const int FirstRenderCards = 10;
 
+    // The pause after the last key or filter change before the search call goes out.
+    private static readonly TimeSpan SearchPause = TimeSpan.FromMilliseconds(300);
+
     private bool _failed;
     private bool _started;
+    private bool _disposed;
+    private CancellationTokenSource? _pause;
+
+    // True while a search text or a filter is on: the page then shows the search results.
+    private bool Searching => Search.Query.IsActive;
 
     // Plain text from localStorage, so no JSON and no HTTP before the first render.
     protected override void OnInitialized()
@@ -92,6 +95,8 @@ else
 
     public void Dispose()
     {
+        _disposed = true;
+        CancelPause();
         Api.Changed -= OnApiChanged;
         Account.Changed -= OnAccountChanged;
     }
@@ -107,7 +112,8 @@ else
         await Task.Yield();
         _started = true;
         StateHasChanged();
-        await RefreshAsync();
+        // A search kept from before (Back from a recipe) is asked again, so it is fresh.
+        await Task.WhenAll(RefreshAsync(), Searching ? SearchAsync() : Task.CompletedTask);
     }
 
     private async Task RefreshAsync()
@@ -132,12 +138,117 @@ else
         StateHasChanged();
     }
 
-    // Loads the list again when the API answers after it could not be reached.
+    // A search text or a filter changed: the search call goes out after a pause with no further change.
+    private void OnQueryChanged()
+    {
+        CancelPause();
+        // Drops an answer that is still on its way for the older query.
+        Search.NextRequest();
+        Search.Failed = false;
+        if (!Searching)
+        {
+            Search.Results = null;
+            return;
+        }
+
+        var pause = _pause = new CancellationTokenSource();
+        _ = SearchAfterPauseAsync(pause.Token);
+    }
+
+    private async Task SearchAfterPauseAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(SearchPause, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        await SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        var request = Search.NextRequest();
+        var result = await Recipes.ListAsync(Search.Query);
+        // A newer search or a clear came after this one: its answer is the one that counts.
+        if (request != Search.Request)
+            return;
+
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                Search.Results = result.Value;
+                Search.Failed = false;
+                break;
+            case ApiOutcome.SignedOut:
+                // The session ended: the plain list call gets the same 401 and signs the page out.
+                await RefreshAsync();
+                if (request != Search.Request)
+                    return;
+                // When that call is not a 401, the session is back: the search shows its failure until the
+                // member changes the query or the health check answers again (`OnApiChanged`).
+                Search.Failed = !Store.SignedOut;
+                Search.Results = null;
+                break;
+            default:
+                // No cards of an older query under the new chips.
+                Search.Results = null;
+                Search.Failed = true;
+                break;
+        }
+
+        if (!_disposed)
+            StateHasChanged();
+    }
+
+    private void ClearAll()
+    {
+        CancelPause();
+        Search.Clear();
+    }
+
+    private void CancelPause()
+    {
+        _pause?.Cancel();
+        _pause?.Dispose();
+        _pause = null;
+    }
+
+    // Loads the list again, and the search, when the API answers after it could not be reached.
     private void OnApiChanged()
     {
-        if (_failed && !Api.IsUnreachable)
+        if (Api.IsUnreachable)
+            return;
+
+        if (_failed)
             _ = InvokeAsync(RefreshAsync);
+        if (Search.Failed && Searching)
+            _ = InvokeAsync(SearchAsync);
     }
+
+    private RenderFragment Cards(IReadOnlyList<RecipeSummary> recipes) => __builder =>
+    {
+        <ul class="recipe-list">
+            @foreach (var recipe in _started ? recipes : recipes.Take(FirstRenderCards))
+            {
+                <li @key="recipe.Id">
+                    <a class="recipe-card" href="recipes/@recipe.Id">
+                        <span class="recipe-card-title">
+                            <span class="recipe-card-name">@recipe.Name</span>
+                            @if (recipe.IsDraft)
+                            {
+                                <span class="badge-draft">@Text["Draft"]</span>
+                            }
+                        </span>
+                        <span class="recipe-card-meta">@Meta(recipe)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    };
 
     // Loads the list after a sign-in, and shows the sign-in form or "sign-in is coming" once known.
     private void OnAccountChanged()
