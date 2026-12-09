@@ -747,6 +747,9 @@
   <data name="StepsWrittenFor" xml:space="preserve">
     <value>De stappen zijn geschreven voor {0}.</value>
   </data>
+  <data name="StepsAmountsScaled" xml:space="preserve">
+    <value>De hoeveelheden tussen haakjes zijn voor {0}. De rest is geschreven voor {1}.</value>
+  </data>
   <data name="Prep" xml:space="preserve">
     <value>Voorbereiden</value>
   </data>
