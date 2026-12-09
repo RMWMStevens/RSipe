@@ -9,7 +9,8 @@ namespace RSipe.App.Tests;
 /// <summary>
 /// The two palettes in the client's css/app.css: the light block sets every variable the dark one
 /// does, every pair the app draws has enough contrast (WCAG 2.2 AA), and the colours the browser
-/// reads outside CSS repeat the palette.
+/// reads outside CSS repeat the palette. Also the print palette in css/print.css: it sets the same
+/// variables, so it wins in every theme, and its text colours have enough contrast on white paper.
 /// </summary>
 public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFactory>
 {
@@ -149,14 +150,72 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         Assert.Equal(dark["bg"], manifest.RootElement.GetProperty("background_color").GetString());
     }
 
+    // Print: foreground, background, minimum. 4.5 for text; 3 for the rules and the edges. No pair with
+    // --on-accent or --on-danger: they are text on a background, and paper prints none.
+    public static TheoryData<string, string, double> PrintPairs() => new()
+    {
+        { "text", "bg", 4.5 },
+        { "muted", "bg", 4.5 },
+        { "draft", "bg", 4.5 },
+        { "accent", "bg", 4.5 },
+        { "danger", "bg", 4.5 },
+        { "warning", "bg", 4.5 },
+        { "border", "bg", 3 },
+        { "edge", "bg", 3 },
+    };
+
+    [Fact]
+    public async Task PrintPalette_SetsEveryVariableOfTheDarkPalette()
+    {
+        var dark = Palette(await GetAsync("/app/css/app.css"), Dark).Keys.ToList();
+        var print = await PrintPaletteAsync();
+
+        var missing = string.Join(", ", dark.Except(print.Keys));
+        var extra = string.Join(", ", print.Keys.Except(dark));
+        Assert.True(missing.Length == 0 && extra.Length == 0, $"Print palette lacks: {missing}. Only in the print palette: {extra}.");
+    }
+
+    // Paper is white whatever the variable says, so the contrast pairs hold only if --bg is white.
+    [Fact]
+    public async Task PrintPalette_BackgroundIsPaperWhite()
+    {
+        Assert.Equal("#ffffff", (await PrintPaletteAsync())["bg"]);
+    }
+
+    [Theory]
+    [MemberData(nameof(PrintPairs))]
+    public async Task PrintPair_HasEnoughContrastOnPaper(string foreground, string background, double minimum)
+    {
+        var palette = await PrintPaletteAsync();
+
+        var ratio = Contrast(Rgb(palette[foreground]), Rgb(palette[background]));
+
+        Assert.True(ratio >= minimum, Invariant($"--{foreground} on --{background} in print: {ratio:0.00}:1, needs {minimum}:1"));
+    }
+
+    // Loaded for print only, so it is not on the screen's render path.
+    [Fact]
+    public async Task PrintStylesheet_IsLinkedForPrintOnly()
+    {
+        var html = await GetAsync("/app/index.html");
+
+        Assert.Matches(@"<link rel=""stylesheet"" href=""css/print\.css"" media=""print"">", html);
+    }
+
     private async Task<string> GetAsync(string path) =>
         await factory.CreateClient().GetStringAsync(new Uri(path, UriKind.Relative), Token);
 
     // The variables of one palette's block, without comments: name without "--", value as written.
-    private static Dictionary<string, string> Palette(string css, string theme)
+    private static Dictionary<string, string> Palette(string css, string theme) =>
+        Variables(css, theme == Dark ? DarkBlock() : LightBlock(), $"css/app.css has no {theme} palette block");
+
+    private async Task<Dictionary<string, string>> PrintPaletteAsync() =>
+        Variables(await GetAsync("/app/css/print.css"), PrintBlock(), "css/print.css has no print palette block");
+
+    private static Dictionary<string, string> Variables(string css, Regex blockPattern, string missingMessage)
     {
-        var block = (theme == Dark ? DarkBlock() : LightBlock()).Match(Comment().Replace(css, ""));
-        Assert.True(block.Success, $"css/app.css has no {theme} palette block");
+        var block = blockPattern.Match(Comment().Replace(css, ""));
+        Assert.True(block.Success, missingMessage);
 
         return Variable().Matches(block.Groups["body"].Value)
             .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value.Trim());
@@ -200,6 +259,9 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
 
     [GeneratedRegex(@"(?m)^:root\[data-theme=""light""\]\s*\{(?<body>[^}]*)\}")]
     private static partial Regex LightBlock();
+
+    [GeneratedRegex(@"(?m)^:root,\s*:root\[data-theme\]\s*\{(?<body>[^}]*)\}")]
+    private static partial Regex PrintBlock();
 
     [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
     private static partial Regex Variable();

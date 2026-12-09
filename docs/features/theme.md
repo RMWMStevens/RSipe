@@ -4,7 +4,7 @@ The app has a dark and a light palette. Each device picks one of three choices w
 
 ## The palettes
 
-All palette colours are CSS variables at the top of `css/app.css`: the dark palette in the `:root` block, and the light palette in a `:root[data-theme="light"]` block that sets the same variables. Contrast is by the WCAG formula.
+All palette colours are CSS variables at the top of `css/app.css` (the print palette is in [Printing](#printing)): the dark palette in the `:root` block, and the light palette in a `:root[data-theme="light"]` block that sets the same variables. Contrast is by the WCAG formula.
 
 | Variable | Dark | Light | Used for | Contrast, dark / light |
 |---|---|---|---|---|
@@ -99,9 +99,13 @@ block-beta
 - **The placeholder icons** in `icons/` are "RS" in `#161616` on `#5b9dff`, which reads on both palettes: `rsipe-192.png`, `rsipe-512.png` and `rsipe-maskable-512.png`. The manifest, the app's `index.html` and both pages of `/` link them. Chrome on Android doesn't download an icon again while its URL stays the same, so a new icon needs new file names; an installed app then offers it under **⋮ → Review app update** ([Chrome](https://developer.chrome.com/blog/improvements-to-web-app-updates)).
 - **The page at `/`** is dark only. It uses the dark palette, with fixed values in its own stylesheet, `src/RSipe.App/wwwroot/css/landing.css`. Change both together. See [Landing page](landing-page.md#colours-and-accessibility).
 
+## Printing
+
+On paper the theme does not apply. `css/print.css`, loaded with `media="print"`, sets every variable above to ink on white (text `#161616`, muted `#5c5c5c`, rules `#8a8a8a`), in the dark, the light and the device theme alike. It sits in its own file, loaded for print only, so the screen never waits for it. `ThemeTests` reads it too and checks that it sets the same variables as the dark palette, and the contrast of its text on white. See [Printing](printing.md).
+
 ## How the CSS is built
 
-- **CSS rules** use `var(--…)`, never a colour of their own, so both palettes reach every rule. A new rule does the same, and a new variable gets a value in both blocks.
+- **CSS rules** use `var(--…)`, never a colour of their own, so both palettes reach every rule. A new rule does the same, and a new variable gets a value in both blocks (except a dark-only one such as `--spiral`) and in the print palette in `css/print.css`.
 - **The focus ring** is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a field or a radio button, and 1 px outside the theme button and the account button, which sit 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window.
 - **`color-scheme`** is `dark` in the dark block and `light` in the light block, so the browser draws its own parts, such as radio buttons and scroll bars, to match.
 
@@ -109,7 +113,7 @@ When you change a colour, run `ThemeTests`, and put the new contrast in the tabl
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/css/app.css`
+- `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/css/print.css`
 - `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/Layout/ThemeMenu.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
