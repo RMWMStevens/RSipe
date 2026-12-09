@@ -1,6 +1,6 @@
 # Deployment
 
-A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/` or Markdown files starts no CI run. The [start-time check](#start-time-check) runs only on demand. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
+A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/` or Markdown files starts no CI run. The [start-time check](#start-time-check) runs only on demand. The server [answers only Cloudflare](#only-cloudflare), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
 This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
@@ -33,6 +33,7 @@ Then, for what the PR changes:
 - the client's scripts: `node --test tests/js/*.test.mjs`;
 - a shell script: the `shellcheck` line of `ci.yml`;
 - the client or its build: the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"`, then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
+- `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists;
 - `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and the migration bundle's run: `gh workflow run ci.yml --ref <branch>`.
 
 A Dependabot PR is never a draft and no chat made it: it gets one CI run on its branch, started by hand, before the merge.
@@ -115,7 +116,7 @@ rsipe.com is proxied by Cloudflare, so a visitor never connects to the server it
 - The http website only redirects to https and serves `/.well-known/acme-challenge/`, so certificate renewals don't change.
 - `deploy/tests/test-apache.sh` checks that a request from `127.0.0.2` gets 403 on six paths, among them the ACME and fallback paths, with the app up.
 - `.github/workflows/cloudflare-ips.yml` runs `deploy/tests/check-cloudflare-ips.sh` at 06:17 UTC on the 1st of each month, and by hand. It fails when the ranges in `deploy/rsipe-com-ssl.conf` differ from [Cloudflare's lists](https://www.cloudflare.com/ips/), and says which to add or remove. Cloudflare adds a range to its lists before it uses it, but gives no lead time ([Cloudflare](https://developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/)), so a new range can give 403 until the check fails and the file is installed again.
-- After a change to `deploy/rsipe-com-ssl.conf`, a PR updates the file, and after the merge it is installed on the server by hand, as root, from a copy of `deploy/`: `install -o root -g root -m 0644 rsipe-com-ssl.conf /etc/apache2/rsipe-com-ssl.conf && apache2ctl configtest && systemctl reload apache2`. A deploy doesn't install it.
+- After a change to `deploy/rsipe-com-ssl.conf`, a PR updates the file, and after the merge it is installed on the server by hand, as root, from a copy of `deploy/`. Keep the file that runs now, install the new one, and run `apache2ctl configtest`: reload Apache when it passes, otherwise put the kept file back, because a broken file in `/etc/apache2/` stops Apache at its next start. For example: `cp -p /etc/apache2/rsipe-com-ssl.conf /root/rsipe-com-ssl.conf.before && install -o root -g root -m 0644 rsipe-com-ssl.conf /etc/apache2/rsipe-com-ssl.conf && if apache2ctl configtest; then systemctl reload apache2; else install -o root -g root -m 0644 /root/rsipe-com-ssl.conf.before /etc/apache2/rsipe-com-ssl.conf; fi`. A deploy doesn't install it.
 - Before the rsipe.com record at Cloudflare is set to "DNS only" (not proxied), remove the `<Location "/">` block, or every visitor gets 403.
 
 ## Files

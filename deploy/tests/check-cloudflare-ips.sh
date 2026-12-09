@@ -31,8 +31,9 @@ for v in 4 6; do
     curl -fsS --retry 3 --retry-all-errors --max-time 20 -o "${work}/v${v}" "https://www.cloudflare.com/ips-v${v}" ||
         fail "could not read https://www.cloudflare.com/ips-v${v}: run the check again later"
     echo >> "${work}/v${v}"
+    grep -q . "${work}/v${v}" || fail "https://www.cloudflare.com/ips-v${v} is empty: run the check again later"
 done
-grep -hv '^$' "${work}/v4" "${work}/v6" | sort -u > "${work}/cloudflare" || fail "Cloudflare's lists are empty"
+grep -hv '^$' "${work}/v4" "${work}/v6" | sort -u > "${work}/cloudflare"
 if grep -qvxE '[0-9a-fA-F.:]+/[0-9]{1,3}' "${work}/cloudflare"; then
     fail "Cloudflare's lists hold a line that is not an IP range: run the check again later"
 fi
