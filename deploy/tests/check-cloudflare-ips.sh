@@ -26,11 +26,10 @@ grep -E "^[[:space:]]*Require expr" "$CONF" | grep -oE "ipmatch '[^']+'" | cut -
     grep -vxF -e 127.0.0.1/32 -e ::1/128 | sort -u > "${work}/conf" ||
     fail "no Cloudflare range found in ${CONF}"
 
-# Each list to its own file, so one failed download stops the check. They end without a newline.
+# Each list to its own file, so one failed download stops the check.
 for v in 4 6; do
     curl -fsS --retry 3 --retry-all-errors --max-time 20 -o "${work}/v${v}" "https://www.cloudflare.com/ips-v${v}" ||
         fail "could not read https://www.cloudflare.com/ips-v${v}: run the check again later"
-    echo >> "${work}/v${v}"
     grep -q . "${work}/v${v}" || fail "https://www.cloudflare.com/ips-v${v} is empty: run the check again later"
 done
 grep -hv '^$' "${work}/v4" "${work}/v6" | sort -u > "${work}/cloudflare"
