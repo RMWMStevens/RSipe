@@ -143,7 +143,7 @@ function fakeBrowser({ visible = true, vibrate = true, wakeLock = true, audioSes
             listeners.pointerdown.forEach(listener => listener({ type: 'pointerdown', pointerType: 'mouse' }));
         },
         pressKey() {
-            listeners.keydown.forEach(listener => listener());
+            listeners.keydown.forEach(listener => listener({ type: 'keydown' }));
         },
     };
 }
