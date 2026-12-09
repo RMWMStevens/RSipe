@@ -158,6 +158,8 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         { "muted", "bg", 4.5 },
         { "draft", "bg", 4.5 },
         { "accent", "bg", 4.5 },
+        { "danger", "bg", 4.5 },
+        { "warning", "bg", 4.5 },
         { "border", "bg", 3 },
         { "edge", "bg", 3 },
     };
