@@ -77,10 +77,16 @@ public sealed class SessionEndTests
         Assert.False(_account.IsSignedIn);
     }
 
-    [Fact]
-    public async Task SessionEndedAsync_WhenNobodyWasSignedIn_ChangesNothing()
+    [Theory]
+    [InlineData(null, AccountState.Unknown)]
+    [InlineData("off", AccountState.Off)]
+    [InlineData("out", AccountState.SignedOut)]
+    public async Task SessionEndedAsync_WhenNobodyWasSignedIn_ChangesNothing(string? stored, AccountState state)
     {
-        _account.LoginOff();
+        if (stored is not null)
+            _storage.Set("rsipe.account", stored);
+
+        _account.ReadCache();
         _list.Update([new RecipeSummary(3, "A published recipe", RecipeTypes.Dinner, 30, "Ann", false, false)]);
         _editor.StartNew();
         var timers = TimerText.Encode(
@@ -91,7 +97,7 @@ public sealed class SessionEndTests
 
         Assert.False(await _account.SessionEndedAsync());
 
-        Assert.True(_account.IsOff);
+        Assert.Equal(state, _account.State);
         Assert.NotNull(_list.Recipes);
         Assert.NotNull(_editor.Draft);
         Assert.Equal(timers, _storage.Get(TimersKey));
