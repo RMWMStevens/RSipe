@@ -61,7 +61,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     protected override void OnInitialized() => Account.Changed += OnAccountChanged;
 
-    public void Dispose() => Account.Changed -= OnAccountChanged;
+    public virtual void Dispose() => Account.Changed -= OnAccountChanged;
 
     // The session can end under an open page: the editor closes then, and the page asks to sign in,
     // also after a load that went well.

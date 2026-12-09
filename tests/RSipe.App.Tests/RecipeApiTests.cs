@@ -195,7 +195,11 @@ public sealed class RecipeApiTests : IAsyncLifetime
     {
         var cook = _factory.CreateClientFor(Cook);
         var other = _factory.CreateClientFor(OtherCook);
-        var garlic = Satay() with { Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "zwarte knoflook", "nl", null, null, false)] };
+        var garlic = Satay() with
+        {
+            Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "zwarte knoflook", "nl", null, null, false)],
+            Steps = [new RecipeStep("Bak de zwarte knoflook.", null, false)],
+        };
         var draft = await CreateAsync(cook, garlic);
 
         Assert.Single(await IngredientsAsync(cook), i => i.NameNl == "zwarte knoflook");
