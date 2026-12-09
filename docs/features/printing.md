@@ -47,8 +47,8 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 
 `css/print.css` loads from `index.html` with `media="print"`, so the browser does not wait for it when it draws the screen, and the service worker caches it with the other `.css` files, so printing works offline. It does five things:
 
-1. **A print palette** sets every variable of `css/app.css` to ink on white: text `#161616`, muted text `#5c5c5c`, rules `#8a8a8a`. `:root, :root[data-theme]` are listed together, so it has the same specificity as both theme blocks and wins by coming later. Dark, Light and Same as device all print the same. Nothing needs a background colour, because browsers drop backgrounds when printing. `ThemeTests.Print.cs` checks that it sets the same variables as the dark palette and that each text colour has at least 4.5:1 on white.
-2. **The chrome is hidden by element,** not by class: `.app-header`, `.banner`, `.timer-bar`, `#blazor-error-ui`, every `button` and `.button` (a link that looks like one), `input`, `select` and `textarea`, `.stepper`, `.step-timer` and `.no-print`. A button a later feature adds is hidden too. It holds on every app page, so a print from another page is not a screenshot of the app either.
+1. **A print palette** sets every variable of `css/app.css` to ink on white: text `#161616`, muted text `#5c5c5c`, rules `#8a8a8a`. `:root, :root[data-theme]` are listed together, so it has the same specificity as both theme blocks and wins by coming later. Dark, Light and Same as device all print the same. Nothing needs a background colour, because browsers drop backgrounds when printing. `ThemeTests` checks that it sets the same variables as the dark palette and that each text colour has at least 4.5:1 on white.
+2. **The chrome is hidden:** `.app-header`, `.banner`, `.timer-bar`, `#blazor-error-ui`, `.stepper`, `.step-timer` and `.no-print`. Every `button`, `.button` (a link that looks like one), `input`, `select` and `textarea` is hidden by its element or class, so a button a later feature adds is hidden too. It holds on every app page, so a print from another page is not a screenshot of the app either.
 3. **No focus ring.**
 4. **The layout** above, at 11 pt (every font size in `app.css` is in `rem`).
 5. **The recipe's facts in one row,** with the "Scaled from" note and the Back link hidden.
@@ -83,7 +83,7 @@ sequenceDiagram
 ## Checks
 
 - `tests/js/app-print.test.mjs` runs `print.start` and `print.setTitle` with a stubbed `window.print`, and the iOS rule (the notice only when `navigator.standalone` and no `beforeprint`).
-- `tests/RSipe.App.Tests/ThemeTests.Print.cs` checks the print palette and that `index.html` links `print.css` for print only.
+- `tests/RSipe.App.Tests/ThemeTests.cs` checks the print palette and that `index.html` links `print.css` for print only.
 - `ResourceFileTests` checks that the four texts are in both languages.
 - The print check (outside this repo, with the feature's notes) prints six synthetic recipes (A to F) from Edge and from Firefox's own print pipeline on A4 and Letter, reads the PDFs with pdf.js, and checks the page count, that every field and step is there once, that no step or line splits, that no page ends with a heading, and where each line starts.
 
@@ -92,4 +92,4 @@ sequenceDiagram
 - `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/app.css` (`.print-button`, `.print-only`), `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/StepList.razor`, `src/RSipe.Client/Services/BrowserPrint.cs`
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`Print`, `PrintFailed`, `PrintServes`, `PrintServesScaled`)
-- `tests/js/app-print.test.mjs`, `tests/RSipe.App.Tests/ThemeTests.Print.cs`
+- `tests/js/app-print.test.mjs`, `tests/RSipe.App.Tests/ThemeTests.cs`
