@@ -13,7 +13,8 @@ namespace RSipe.Lib.Cooking;
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, recipe version, saved at in
 /// milliseconds since 1 January 1970 UTC, servings, the screen (<c>I</c> for the ingredients, <c>O</c> for
 /// the overview, <c>S</c> and the step's number for a step; the overview also has the number of the step the
-/// cook was on, 0 for none) and the ticked ingredient positions, separated by commas. A later version of the text can add fields, such as ticked steps, and still read this one.
+/// cook was on, 0 for none) and the ticked ingredient positions, separated by commas. A later version of
+/// the text can add fields, such as ticked steps, and still read this one.
 /// </remarks>
 public static class CookingText
 {
