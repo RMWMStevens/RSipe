@@ -59,7 +59,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             return list;
 
         // The recipes whose name holds every word come first. A stable sort keeps each group newest
-        // first. `NameNormalized` is the normalized name, so this check gives the same answer as the name match in the query.
+        // first. `NameNormalized` is the normalized name, so this check gives the same answer as the
+        // name match in the query.
         return list
             .OrderBy(recipe =>
             {

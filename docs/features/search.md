@@ -41,7 +41,7 @@ block-beta
 
 ## How a search is matched
 
-- The text is normalized as in [Recipes](recipes.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed) and split into words. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order. Only the first 10 different words count, because each word adds a condition to the query: a text of 41 one- and two-letter words took 87 ms at most, against 100 ms for the budget (same method as in [Speed](#speed), 9 Dec 2026, no word cap yet).
+- The text is normalized as in [Recipes](recipes.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed) and split into words. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order. Only the first 10 different words count, which keeps the query small: without that limit, a text of 41 one- and two-letter words took 87 ms at most (same method as in [Speed](#speed), 9 Dec 2026).
 - A recipe holds a word through the name text `Recipes.NameNormalized` or through an ingredient. The plurals have no normalized column, so the server reads the catalogue once per call and matches the words against the names and plurals in memory.
 - The filters and the words all have to match. "Must have" needs every listed ingredient, "Leave out" none of them.
 - A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list. After the query, the server moves the name matches to the front in memory; it checks the name after normalizing it.
@@ -53,7 +53,7 @@ block-beta
 
 | Parameter | Value | Meaning |
 |---|---|---|
-| `q` | text, at most 100 characters | The search text. Under two normalized characters it is ignored |
+| `q` | text, at most 100 characters | The search text. Under two normalized characters it is ignored, and only the first 10 different words count |
 | `by` | `mine`, or a member id | The member's own recipes, or that member's published recipes |
 | `types` | the type flags as one number | Any of these types. 0 or an unknown flag gives 400 |
 | `ready` | minutes, 1 to 10080 (the app sends 15, 30, 45 or 60) | Ready in at most this many minutes |

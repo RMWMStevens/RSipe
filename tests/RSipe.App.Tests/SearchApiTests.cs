@@ -110,11 +110,12 @@ public sealed class SearchApiTests : IAsyncLifetime
     [Fact]
     public async Task Search_TwoWords_NeedsBothSomewhere_AndNameMatchesComeFirst()
     {
-        // "kip" is in the ingredient (kipfilet) and "curry" in the name; the third has both in its name.
-        // The ingredient match is the newest recipe, so only the name-first sort can put it last.
+        // "Kip curry" and "Curry met rijst zonder kip" hold both words in their name. "Curry met rijst"
+        // holds "kip" only through kipfilet, and "Kippenpasta" has no "curry". The ingredient match is the
+        // newest recipe, so only the name-first sort can put it last.
         await AddRecipeAsync(_basId, "Curry met rijst zonder kip", ingredients: ["rijst"]);
         await AddRecipeAsync(_basId, "Kip curry", ingredients: ["rijst"]);
-        var newest = await AddRecipeAsync(_basId, "Kippenpasta", ingredients: ["kipfilet"]);
+        var noCurry = await AddRecipeAsync(_basId, "Kippenpasta", ingredients: ["kipfilet"]);
         var inIngredient = await AddRecipeAsync(_basId, "Curry met rijst", ingredients: ["kipfilet", "rijst"]);
 
         var found = await SearchAsync("?q=kip%20curry");
@@ -123,7 +124,7 @@ public sealed class SearchApiTests : IAsyncLifetime
         // match comes after them. Newest first within each group.
         Assert.Equal(["Kip curry", "Curry met rijst zonder kip", "Curry met rijst"], found.Select(recipe => recipe.Name));
         Assert.Equal(inIngredient, found[^1].Id);
-        Assert.DoesNotContain(found, recipe => recipe.Id == newest);
+        Assert.DoesNotContain(found, recipe => recipe.Id == noCurry);
     }
 
     [Fact]
