@@ -24,6 +24,14 @@ public static class RecipeText
 
     public static string Minutes(IStringLocalizer<Strings> text, int minutes) => text["Minutes", minutes];
 
+    /// <summary>A timer's state in a row: the time left, "5:00 · Paused", or "Done".</summary>
+    public static string TimerRowState(IStringLocalizer<Strings> text, StepTimer timer, DateTimeOffset now) => timer.State switch
+    {
+        TimerState.Done => TimerDone(text, timer.EndedAgo(now)),
+        TimerState.Paused => $"{TimerFormat.Countdown(timer.LeftAt(now))} · {text["TimerPaused"]}",
+        _ => TimerFormat.Countdown(timer.LeftAt(now)),
+    };
+
     /// <summary>A step timer that ended: "Done", or "Done, 5 min ago" when it ended a minute or more ago.</summary>
     public static string TimerDone(IStringLocalizer<Strings> text, TimeSpan endedAgo) => TimerFormat.Ago(endedAgo) switch
     {

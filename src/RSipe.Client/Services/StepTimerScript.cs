@@ -32,6 +32,10 @@ internal static partial class StepTimerScript
     [JSImport("holdScreen", Module)]
     public static partial void HoldScreen(bool wanted);
 
+    /// <summary>Tells the script that cooking mode is open or closed: it keeps the screen on while open, until 30 minutes pass without a touch.</summary>
+    [JSImport("cooking", Module)]
+    public static partial void Cooking(bool open);
+
     /// <summary>Chimes and vibrates for a timer that ended at <paramref name="endedAtMilliseconds"/> (Unix time), until <see cref="Silence"/> or 1 minute after the end.</summary>
     [JSImport("ring", Module)]
     public static partial void Ring(string key, double endedAtMilliseconds);

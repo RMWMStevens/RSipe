@@ -667,6 +667,309 @@ html:has(.timer-bar) {
     overflow-wrap: anywhere;
 }
 
+/*
+ * Cooking mode: one screen at a time, in large text. Docs: docs/features/cooking-mode.md.
+ * Palette variables only, so both themes work. Targets are 44px (Close and All steps) and 48px (the
+ * ingredient lines) to 56px (the overview rows, Back, Next and the timer buttons).
+ */
+
+.cook-start {
+    margin: 0 0 1.25rem;
+}
+
+/* A sideways swipe changes the screen (CookingPage.razor): a desktop browser must not take it as its Back swipe. Panning a zoomed page still works. */
+html:has(.cook) {
+    overscroll-behavior-x: none;
+}
+
+.cook {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 70vh;
+    min-height: 70dvh;
+}
+
+.cook-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.cook-recipe {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cook h1 {
+    margin: 0;
+}
+
+.cook h2 {
+    margin: 0.5rem 0 0;
+    font-size: 1.125rem;
+}
+
+.cook-servings {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.cook-step-title {
+    font-size: 1.125rem;
+}
+
+.cook-kicker {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+/* A native progress element: the fill is set by its value, with no inline style (the CSP has none). */
+.cook-progress {
+    width: 100%;
+    height: 10px;
+    box-sizing: border-box;
+    border: 1px solid var(--edge);
+    border-radius: 5px;
+    overflow: hidden;
+    appearance: none;
+    color: var(--accent);
+    background: var(--border);
+}
+
+.cook-progress::-webkit-progress-bar {
+    background: var(--border);
+}
+
+.cook-progress::-webkit-progress-value {
+    background: var(--accent);
+}
+
+.cook-progress::-moz-progress-bar {
+    background: var(--accent);
+}
+
+.cook-step-text {
+    margin: 0;
+    font-size: 1.625rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.cook-timer .step-timer {
+    gap: 0.75rem;
+    margin-left: 0;
+}
+
+.cook-timer .timer-time {
+    min-width: 5rem;
+    font-size: 2rem;
+}
+
+.cook-timer .button {
+    min-height: 56px;
+}
+
+.cook-timer .round-button {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+}
+
+.cook-nav {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1rem;
+}
+
+.cook-nav .button {
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    min-height: 56px;
+    border-radius: 28px;
+}
+
+.cook-dir {
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+.cook-lines,
+.cook-rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cook-lines {
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+.cook-lines li {
+    border-bottom: 1px solid var(--border);
+}
+
+.cook-lines li:last-child {
+    border-bottom: 0;
+}
+
+.cook-line {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 48px;
+    padding: 0.5rem 0;
+    cursor: pointer;
+}
+
+.cook-line input {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+/* The amount is inline-block, so the strike-through must be set on it too. */
+.cook-ticked,
+.cook-ticked .amount {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.cook-rows {
+    gap: 0.5rem;
+}
+
+.cook-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.5rem 0.875rem;
+    border: 0;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 1.0625rem;
+    text-align: left;
+    color: var(--text);
+    background: var(--panel);
+    cursor: pointer;
+}
+
+.cook-row-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cook-row-state {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+
+.cook-current {
+    font-weight: 700;
+}
+
+.cook-current .step-number {
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+/*
+ * The swipe hint: an arrow on each side of the screen on entering cooking mode. It pulses sideways
+ * three times and fades out at about 4 s (CookingPage.razor). It takes no touch (pointer-events), so a
+ * tap or a swipe that starts under it reaches the page. --text on --panel has at least 4.5:1 and the
+ * --edge ring at least 3:1 on --bg and --panel (ThemeTests), at full opacity: the fade starts at 3 s.
+ * The arrows are not the only cue: the Back and Next buttons stay, and a screen reader gets the text
+ * of the hint. A mouse cannot swipe, so a device with a mouse shows no arrows.
+ * A screen with no swipe hides an arrow with visibility, not display: display: none would start
+ * the animation again on the next screen.
+ */
+.cook-hints {
+    display: contents;
+}
+
+.cook-hints-off,
+.cook-hint-off {
+    visibility: hidden;
+}
+
+.cook-hint {
+    position: fixed;
+    top: calc(50% - 24px);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--edge);
+    border-radius: 50%;
+    color: var(--text);
+    background: var(--panel);
+    pointer-events: none;
+    animation:
+        cook-hint-fade 4s linear forwards,
+        cook-hint-nudge 1s ease-in-out 3;
+}
+
+.cook-hint-back {
+    left: 0.5rem;
+    --cook-hint-move: -10px;
+}
+
+.cook-hint-next {
+    right: 0.5rem;
+    --cook-hint-move: 10px;
+}
+
+@keyframes cook-hint-fade {
+    0%,
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes cook-hint-nudge {
+    50% {
+        transform: translateX(var(--cook-hint-move));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* A static arrow that still fades. */
+    .cook-hint {
+        animation: cook-hint-fade 4s linear forwards;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cook-hint {
+        display: none;
+    }
+}
+
 .sign-in-coming {
     padding: 0.875rem 1rem;
     border-radius: 14px;

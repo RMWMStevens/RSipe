@@ -417,6 +417,30 @@
   <data name="TimerDoneAnnounce" xml:space="preserve">
     <value>De timer van stap {0} van {1} is klaar.</value>
   </data>
+  <data name="StartCooking" xml:space="preserve">
+    <value>Begin met koken</value>
+  </data>
+  <data name="CookingClose" xml:space="preserve">
+    <value>Kookmodus sluiten</value>
+  </data>
+  <data name="CookingAllSteps" xml:space="preserve">
+    <value>Alle stappen</value>
+  </data>
+  <data name="CookingStepOf" xml:space="preserve">
+    <value>Stap {0} van {1}</value>
+  </data>
+  <data name="CookingProgress" xml:space="preserve">
+    <value>Voortgang</value>
+  </data>
+  <data name="CookingTicked" xml:space="preserve">
+    <value>{0} van {1} afgevinkt</value>
+  </data>
+  <data name="CookingSwipeHint" xml:space="preserve">
+    <value>Gebruik de knoppen Terug en Volgende om tussen de schermen te gaan. Zonder schermlezer kun je ook naar links vegen voor het volgende scherm en naar rechts voor het vorige.</value>
+  </data>
+  <data name="CookingFinish" xml:space="preserve">
+    <value>Klaar met koken</value>
+  </data>
   <data name="YieldPeople" xml:space="preserve">
     <value>personen</value>
   </data>

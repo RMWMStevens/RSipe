@@ -1,0 +1,289 @@
+@page "/recipes/{Id:int}/cook"
+@using RSipe.Lib.Cooking
+@implements IDisposable
+@inject RecipeApi Recipes
+@inject StartTimeStore StartTimes
+@inject StepTimerService Timers
+@inject CookingStore Cooking
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* Cooking mode: one screen at a time, in large text. The ingredients to tick off, then one screen per
+   step with its timer, then "All steps". Docs: docs/features/cooking-mode.md. A move between screens
+   changes this page's state only: the address stays, so the phone's Back leaves cooking mode. A swipe to
+   the left or right does the same as Next and Back. *@
+
+@if (_recipe is null || _steps is null)
+{
+    <div class="page-top">
+        <BackLink Href="@($"recipes/{Id}")" Text="@Text["Back"]" />
+    </div>
+    <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
+}
+else
+{
+    var recipe = _recipe;
+    var steps = _steps;
+    var step = _screen.Step;
+    <div class="cook" @ontouchstart="SwipeStart" @ontouchend="SwipeEnd" @ontouchcancel="SwipeCancel">
+        @* The swipe hint: its CSS animation runs once, when the recipe has loaded, and fades it out after about 4 s.
+           It stays in the markup on every screen, so a new screen does not start it again. *@
+        <div class="@(_screen.Kind == CookingScreenKind.Overview ? "cook-hints cook-hints-off" : "cook-hints")">
+            <span class="cook-hint cook-hint-back@(_screen.Kind == CookingScreenKind.Ingredients ? " cook-hint-off" : "")" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            </span>
+            <span class="cook-hint cook-hint-next" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+            </span>
+            <p class="visually-hidden">@Text["CookingSwipeHint"]</p>
+        </div>
+        <div class="cook-top">
+            <button type="button" class="round-button" aria-label="@Text["CookingClose"]" @onclick="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+            <span class="cook-recipe">@recipe.Name</span>
+            @if (_screen.Kind != CookingScreenKind.Overview)
+            {
+                <button type="button" class="button button-outline" @onclick="() => Go(CookingScreen.Overview(step))">@Text["CookingAllSteps"]</button>
+            }
+        </div>
+
+        @switch (_screen.Kind)
+        {
+            case CookingScreenKind.Ingredients:
+                <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
+                <CookingIngredients Recipe="recipe" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
+                <div class="cook-nav">
+                    <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
+                        <span class="cook-dir">@Text["Next"]</span>
+                        <span>@Text["StepLabel", 1]</span>
+                    </button>
+                </div>
+                break;
+
+            case CookingScreenKind.Step:
+                <progress class="cook-progress" max="@steps.Count" value="@step" aria-label="@Text["CookingProgress"]"></progress>
+                <h1 class="cook-step-title" tabindex="-1" @ref="_heading">
+                    @if (steps.Grouped)
+                    {
+                        <span class="cook-kicker">@Text[steps[step].IsPrep ? "Prep" : "Cook"]</span>
+                    }
+                    @Text["CookingStepOf", step, steps.Count]
+                </h1>
+                <p class="cook-step-text">@steps[step].Text</p>
+                @if (steps[step].DurationMinutes is >= 1 and var minutes)
+                {
+                    <div class="cook-timer">
+                        <StepTimerControl RecipeId="recipe.Id" RecipeName="@recipe.Name" Step="step" Minutes="minutes" />
+                    </div>
+                }
+                else if (steps[step].DurationMinutes is { } none)
+                {
+                    <p class="note">@RecipeText.Minutes(Text, none)</p>
+                }
+                <div class="cook-nav">
+                    <button type="button" class="button button-outline" @onclick="() => Go(_screen.Previous())">
+                        <span class="cook-dir">@Text["Back"]</span>
+                        <span>@(step == 1 ? Text["IngredientsTitle"] : Text["StepLabel", step - 1])</span>
+                    </button>
+                    <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
+                        <span class="cook-dir">@Text["Next"]</span>
+                        <span>@(step == steps.Count ? Text["CookingAllSteps"] : Text["StepLabel", step + 1])</span>
+                    </button>
+                </div>
+                break;
+
+            default:
+                <h1 tabindex="-1" @ref="_heading">@Text["CookingAllSteps"]</h1>
+                <CookingOverview Recipe="recipe" Steps="steps" Current="step" TickedCount="_ticked.Count" OnGo="Go" />
+                <div class="cook-nav">
+                    <button type="button" class="button button-primary" @onclick="Finish">@Text["CookingFinish"]</button>
+                </div>
+                break;
+        }
+    </div>
+}
+
+@code {
+    private RecipeDetails? _recipe;
+    private CookingSteps? _steps;
+    private ApiOutcome? _outcome;
+    private int _servings;
+    private CookingScreen _screen;
+    private readonly SortedSet<int> _ticked = [];
+    private ElementReference _heading;
+    private bool _focusHeading;
+    private (double X, double Y)? _swipeFrom;
+    private bool _closing;
+    private bool _disposed;
+    private int _loadedId;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnInitialized() => Cooking.StepRequested += OnStepRequested;
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Cooking.StepRequested -= OnStepRequested;
+        Cooking.Close();
+        _ = Timers.CookingOpenAsync(false);
+    }
+
+    // A guard for when the router keeps this page and only the recipe changes: load that recipe, also when
+    // the first load is still running or failed.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId != 0 && _loadedId != Id)
+        {
+            _recipe = null;
+            _steps = null;
+            await LoadAsync();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // The app can start on this page: then this is Blazor's first render.
+            StartTimes.RecordOnce();
+            await Task.Yield();
+            await LoadAsync();
+            return;
+        }
+
+        // A new screen: the focus goes to its heading, so a screen reader reads it.
+        if (_focusHeading && _recipe is not null)
+        {
+            _focusHeading = false;
+            await _heading.FocusAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        var id = Id;
+        _loadedId = id;
+        var result = await Recipes.GetAsync(id);
+        // The page closed, or another recipe was asked for while this one loaded: that one wins.
+        if (_disposed || id != Id)
+            return;
+
+        _outcome = result.Outcome;
+        if (result.Value is not { } recipe)
+        {
+            StateHasChanged();
+            return;
+        }
+
+        if (recipe.Steps.Count == 0)
+        {
+            // Nothing to cook: the recipe page.
+            Close();
+            return;
+        }
+
+        var steps = CookingSteps.Of(recipe.StepLayout, recipe.Steps);
+        var place = Cooking.Find(recipe.Id, recipe.Version);
+        _servings = place?.Servings ?? recipe.YieldAmount;
+        _screen = place?.Screen.Valid(steps.Count) ?? CookingScreen.Ingredients;
+        _ticked.Clear();
+        foreach (var position in place?.Ticked ?? [])
+        {
+            if (position < recipe.Ingredients.Count)
+                _ticked.Add(position);
+        }
+
+        _recipe = recipe;
+        _steps = steps;
+        Cooking.Open(recipe.Id);
+        SavePlace();
+        _focusHeading = true;
+        StateHasChanged();
+
+        // Also when the app starts here and no tap came before: the script loads, and the lock is asked for.
+        await Timers.CookingOpenAsync(true);
+    }
+
+    private void Go(CookingScreen screen)
+    {
+        _screen = screen;
+        _focusHeading = true;
+        SavePlace();
+    }
+
+    private void Toggle(int position)
+    {
+        if (!_ticked.Remove(position))
+            _ticked.Add(position);
+        SavePlace();
+    }
+
+    private void SavePlace()
+    {
+        if (_recipe is { } recipe)
+            Cooking.Save(recipe.Id, recipe.Version, _servings, _screen, [.. _ticked]);
+    }
+
+    // The X: keeps the place. After "Start cooking" the recipe page is the entry before this one, so Close is
+    // the phone's Back: the recipe page stays in the history once. Else (a restored or typed address) the
+    // page before this one is not known to be the recipe page, so the address is replaced.
+    private void Close()
+    {
+        // A second tap before the first one has left the page would go back once more.
+        if (_closing)
+            return;
+
+        _closing = true;
+        if (Navigation.HistoryEntryState == CookingStore.FromRecipePage)
+            BrowserHistory.Back();
+        else
+            Navigation.NavigateTo($"recipes/{Id}", replace: true);
+    }
+
+    // A swipe: where the finger went from the touch start. Only one finger counts, so a pinch is not a swipe.
+    private void SwipeStart(TouchEventArgs e) =>
+        _swipeFrom = e.Touches.Length == 1 && e.ChangedTouches.Length == 1 ? (e.ChangedTouches[0].ClientX, e.ChangedTouches[0].ClientY) : null;
+
+    private void SwipeCancel() => _swipeFrom = null;
+
+    private void SwipeEnd(TouchEventArgs e)
+    {
+        var from = _swipeFrom;
+        _swipeFrom = null;
+        if (from is not { } start || _steps is not { } steps || e.Touches.Length != 0 || e.ChangedTouches.Length != 1)
+            return;
+
+        // A zoomed page: a sideways drag moves the zoomed view, it is not a swipe.
+        if (BrowserZoom.IsZoomedIn())
+            return;
+
+        var touch = e.ChangedTouches[0];
+        var next = _screen.Swipe(CookingSwipe.Of(touch.ClientX - start.X, touch.ClientY - start.Y), steps.Count);
+        if (next != _screen)
+            Go(next);
+    }
+
+    // "Finish cooking": the recipe is done, so its place and ticks go.
+    private void Finish()
+    {
+        if (_closing)
+            return;
+
+        Cooking.Remove(Id);
+        Close();
+    }
+
+    // A tap on a timers bar row of this recipe: show that step's screen.
+    private void OnStepRequested(int step) => _ = InvokeAsync(() =>
+    {
+        if (_steps is { } steps && step >= 1 && step <= steps.Count)
+        {
+            Go(CookingScreen.ForStep(step));
+            StateHasChanged();
+        }
+    });
+}

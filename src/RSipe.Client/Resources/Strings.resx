@@ -417,6 +417,30 @@
   <data name="TimerDoneAnnounce" xml:space="preserve">
     <value>Timer for step {0} of {1} is done.</value>
   </data>
+  <data name="StartCooking" xml:space="preserve">
+    <value>Start cooking</value>
+  </data>
+  <data name="CookingClose" xml:space="preserve">
+    <value>Close cooking mode</value>
+  </data>
+  <data name="CookingAllSteps" xml:space="preserve">
+    <value>All steps</value>
+  </data>
+  <data name="CookingStepOf" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="CookingProgress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="CookingTicked" xml:space="preserve">
+    <value>{0} of {1} ticked</value>
+  </data>
+  <data name="CookingSwipeHint" xml:space="preserve">
+    <value>Use the Back and Next buttons to move between screens. Without a screen reader you can also swipe left for the next screen and right for the one before.</value>
+  </data>
+  <data name="CookingFinish" xml:space="preserve">
+    <value>Finish cooking</value>
+  </data>
   <data name="YieldPeople" xml:space="preserve">
     <value>people</value>
   </data>
