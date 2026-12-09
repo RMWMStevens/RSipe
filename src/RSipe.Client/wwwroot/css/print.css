@@ -62,6 +62,7 @@ textarea,
 .stepper,
 .step-timer,
 .cook-hints,
+.cook-progress,
 .no-print {
     display: none !important;
 }
