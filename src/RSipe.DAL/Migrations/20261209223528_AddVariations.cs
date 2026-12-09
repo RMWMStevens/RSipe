@@ -18,7 +18,8 @@ namespace RSipe.DAL.Migrations
                         .Annotation("Sqlite:Autoincrement", true),
                     RecipeId = table.Column<int>(type: "INTEGER", nullable: false),
                     Position = table.Column<int>(type: "INTEGER", nullable: false),
-                    Name = table.Column<string>(type: "TEXT", maxLength: 60, nullable: false)
+                    Name = table.Column<string>(type: "TEXT", maxLength: 60, nullable: false),
+                    Code = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {

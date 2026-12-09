@@ -36,7 +36,7 @@ public static class RecipeVariations
 
         var lines = ApplyLines(recipe.Ingredients, chosen.Changes);
         var steps = ApplySteps(recipe, chosen, lines, language);
-        return new AppliedRecipe(chosen.Name, lines, steps);
+        return new AppliedRecipe(chosen.Name, lines, steps, chosen.Code);
     }
 
     /// <summary>

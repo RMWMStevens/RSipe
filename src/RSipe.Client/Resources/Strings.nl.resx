@@ -1044,6 +1044,27 @@
   <data name="VariationUnnamed" xml:space="preserve">
     <value>Variant zonder naam</value>
   </data>
+  <data name="VariationCode" xml:space="preserve">
+    <value>Waarvoor het is</value>
+  </data>
+  <data name="CodeOther" xml:space="preserve">
+    <value>Overig</value>
+  </data>
+  <data name="CodeVegan" xml:space="preserve">
+    <value>Vegan</value>
+  </data>
+  <data name="CodeVegetarian" xml:space="preserve">
+    <value>Vegetarisch</value>
+  </data>
+  <data name="CodeSpicy" xml:space="preserve">
+    <value>Pittig</value>
+  </data>
+  <data name="CodeGlutenFree" xml:space="preserve">
+    <value>Glutenvrij</value>
+  </data>
+  <data name="CodeDairyFree" xml:space="preserve">
+    <value>Zuivelvrij</value>
+  </data>
   <data name="VariationName" xml:space="preserve">
     <value>Naam van de variant</value>
   </data>

@@ -22,7 +22,13 @@ else
         <div class="variation-tabs" role="tablist" aria-label="@Text["VariationTabs"]">
             <button type="button" id="steps-tab-0" class="chip" role="tab" aria-selected="@(_tab == 0 ? "true" : "false")" aria-controls="steps-panel"
                     tabindex="@(_tab == 0 ? 0 : -1)" @ref="_tabs[0]" @onclick="() => _tab = 0" @onkeydown="key => TabKeyAsync(key, 0)">
-                @Text["Original"]@Missing(Draft.CoverageChips(RecipeText.Language))
+                <span class="variation-name">
+                    @if (RecipeDiet.Of(Draft.Lines.Select(line => line.Name)) is { } diet)
+                    {
+                        <VariationCodeIcon Code="diet" />
+                    }
+                    @Text["Original"]
+                </span>@Missing(Draft.CoverageChips(RecipeText.Language))
             </button>
             @for (var position = 0; position < Draft.Variations.Count; position++)
             {
@@ -30,7 +36,7 @@ else
                 var variation = Draft.Variations[position];
                 <button type="button" id="steps-tab-@tab" class="chip" role="tab" aria-selected="@(_tab == tab ? "true" : "false")" aria-controls="steps-panel"
                         tabindex="@(_tab == tab ? 0 : -1)" @key="variation" @ref="_tabs[tab]" @onclick="() => _tab = tab" @onkeydown="key => TabKeyAsync(key, tab)">
-                    @RecipeText.VariationName(Text, variation.Name)@Missing(Draft.CoverageChips(variation, RecipeText.Language))
+                    <span class="variation-name"><VariationCodeIcon Code="variation.Code" />@RecipeText.VariationName(Text, variation.Name)</span>@Missing(Draft.CoverageChips(variation, RecipeText.Language))
                 </button>
             }
         </div>

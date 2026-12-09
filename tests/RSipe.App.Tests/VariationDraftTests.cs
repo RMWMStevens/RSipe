@@ -57,6 +57,18 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
+    public void ToSave_KeepsTheCodeOfTheVariationAndWhatTheAuthorPicks()
+    {
+        var editor = Editor(Satay(StepLayout.OneList, [new("Cook.", null, false)], new RecipeVariation("Hot", [new(VariationChangeKind.LeaveOut, 1, null)], [], VariationCode.Spicy)));
+        Assert.Equal(VariationCode.Spicy, editor.Draft!.Variations[0].Code);
+
+        Assert.Equal(VariationCode.Spicy, Assert.Single(Variations(editor)).Code);
+
+        editor.Draft.Variations[0].Code = VariationCode.GlutenFree;
+        Assert.Equal(VariationCode.GlutenFree, Assert.Single(Variations(editor)).Code);
+    }
+
+    [Fact]
     public void ToSave_VariationStepBeforeTheFirstStep_GivesMinusOne()
     {
         var editor = Editor(Satay(StepLayout.OneList, [new("Cook.", null, false)], new RecipeVariation("Vegan", [new(VariationChangeKind.LeaveOut, 1, null)], [new("Start.", null, false, null, -1)])));

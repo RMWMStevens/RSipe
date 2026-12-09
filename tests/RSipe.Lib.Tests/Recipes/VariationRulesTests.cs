@@ -230,6 +230,24 @@ public sealed class VariationRulesTests
     }
 
     [Fact]
+    public void CheckSave_EveryCodeOfTheList_IsAccepted()
+    {
+        var variations = Enum.GetValues<VariationCode>()
+            .Select(code => Variation($"Variation {code}") with { Code = code })
+            .ToArray();
+
+        Assert.Empty(RecipeRules.CheckSave(Recipe(variations)));
+    }
+
+    [Fact]
+    public void CheckSave_ACodeNotInTheList_IsAnUnknownValue()
+    {
+        var recipe = Recipe(Variation("Vegan") with { Code = (VariationCode)99 });
+
+        Assert.Equal(new RuleError("variations[0].code", RecipeRule.UnknownValue), Assert.Single(RecipeRules.CheckSave(recipe)));
+    }
+
+    [Fact]
     public void CheckSave_MissingChangesOrSteps_AreRequired()
     {
         var errors = Fields(RecipeRules.CheckSave(Recipe(new RecipeVariationSave("A", null!, null!))));

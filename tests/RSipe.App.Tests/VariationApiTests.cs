@@ -33,7 +33,8 @@ public sealed class VariationApiTests : IAsyncLifetime
         [
             new("Mix the tofu with the ketjap manis.", 5, true, 0, null),
             new(step, null, false, null, 1),
-        ]);
+        ],
+        VariationCode.Vegan);
 
     private static RecipeSave Satay(int version = 0, params RecipeVariationSave[] variations) => new(
         "Chicken satay with rice",
@@ -87,11 +88,12 @@ public sealed class VariationApiTests : IAsyncLifetime
     [Fact]
     public async Task Create_ReturnsTheVariationsInOrderWithChangesAndSteps()
     {
-        var spicy = new RecipeVariationSave("Spicy", [new(VariationChangeKind.Add, null, Typed("lime", 2m, Unit.Piece))], []);
+        var spicy = new RecipeVariationSave("Spicy", [new(VariationChangeKind.Add, null, Typed("lime", 2m, Unit.Piece))], [], VariationCode.Spicy);
 
         var created = await CreateAsync(_factory.CreateClientFor(Cook), Satay(0, Vegan(), spicy));
 
         Assert.Equal(["Vegan", "Spicy"], created.Variations.Select(variation => variation.Name));
+        Assert.Equal([VariationCode.Vegan, VariationCode.Spicy], created.Variations.Select(variation => variation.Code));
         var vegan = created.Variations[0];
         Assert.Equal([VariationChangeKind.Replace, VariationChangeKind.LeaveOut, VariationChangeKind.Add], vegan.Changes.Select(change => change.Kind));
         Assert.Equal([0, 3, null], vegan.Changes.Select(change => change.FromLine));
@@ -102,6 +104,33 @@ public sealed class VariationApiTests : IAsyncLifetime
         Assert.Equal(new RecipeVariationStep("Mix the tofu with the ketjap manis.", 5, true, 0, null), vegan.Steps[0]);
         Assert.Equal(new RecipeVariationStep("Squeeze the lime over the dish.", null, false, null, 1), vegan.Steps[1]);
         Assert.Equal(2m, created.Variations[1].Changes[0].To!.Amount);
+    }
+
+    [Fact]
+    public async Task Create_ACodeNotInTheList_IsRefusedWithTheField()
+    {
+        var json = JsonSerializer.Serialize(Satay(0, Vegan()), RSipeJsonContext.Default.RecipeSave).Replace("\"code\":\"Vegan\"", "\"code\":99", StringComparison.Ordinal);
+        Assert.Contains("\"code\":99", json, StringComparison.Ordinal);
+
+        var response = await _factory.CreateClientFor(Cook).PostAsync(RecipePaths.Recipes, new StringContent(json, System.Text.Encoding.UTF8, "application/json"), Token);
+
+        Assert.Contains("variations[0].code", (await ErrorsAsync(response)).Keys);
+    }
+
+    [Fact]
+    public async Task Details_CarryTheDietOfEachIngredient_NullForANewOne()
+    {
+        var withNew = Satay(0) with
+        {
+            Ingredients = [Typed("onion", 1m, Unit.Piece), Typed("zwarte knoflook", 1m, Unit.Piece)],
+            Steps = [new RecipeStep("Fry the onion and the zwarte knoflook.", null, false)],
+        };
+
+        var created = await CreateAsync(_factory.CreateClientFor(Cook), withNew);
+
+        Assert.Equal([RSipe.Lib.Ingredients.DietLevel.Vegan, null], created.Ingredients.Select(line => line.Ingredient.Diet));
+        Assert.Equal(RSipe.Lib.Ingredients.DietLevel.Vegan, (await _factory.CreateClientFor(Cook)
+            .GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token))!.Single(i => i.NameEn == "onion").Diet);
     }
 
     [Fact]

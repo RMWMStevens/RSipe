@@ -1044,6 +1044,27 @@
   <data name="VariationUnnamed" xml:space="preserve">
     <value>Variation without a name</value>
   </data>
+  <data name="VariationCode" xml:space="preserve">
+    <value>What it is for</value>
+  </data>
+  <data name="CodeOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="CodeVegan" xml:space="preserve">
+    <value>Vegan</value>
+  </data>
+  <data name="CodeVegetarian" xml:space="preserve">
+    <value>Vegetarian</value>
+  </data>
+  <data name="CodeSpicy" xml:space="preserve">
+    <value>Spicy</value>
+  </data>
+  <data name="CodeGlutenFree" xml:space="preserve">
+    <value>Gluten free</value>
+  </data>
+  <data name="CodeDairyFree" xml:space="preserve">
+    <value>Dairy free</value>
+  </data>
   <data name="VariationName" xml:space="preserve">
     <value>Name of the variation</value>
   </data>

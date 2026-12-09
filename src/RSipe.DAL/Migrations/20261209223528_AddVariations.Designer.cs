@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261209210224_AddVariations")]
+    [Migration("20261209223528_AddVariations")]
     partial class AddVariations
     {
         /// <inheritdoc />
@@ -402,6 +402,9 @@ namespace RSipe.DAL.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Code")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")

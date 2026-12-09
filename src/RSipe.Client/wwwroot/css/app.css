@@ -29,6 +29,11 @@
     --danger: #ff8f80;
     /* A word a variation swapped into a step: not the accent, so it is not read as a link. */
     --swap: #5fd4b4;
+    /* The icon of a variation's code, next to its name: green for vegan and vegetarian, orange for spicy, yellow for gluten free, purple for dairy free. */
+    --code-green: #6fd68a;
+    --code-orange: #ffa45c;
+    --code-yellow: #f2cc4a;
+    --code-purple: #c9a8ff;
     --on-danger: #161616;
     --hand-line: #b9b2a8;
     /* Only here: the spiral is pasta yellow on the sauce in both palettes, not the accent (3.9:1 on the sauce at opacity 0.9). */
@@ -63,6 +68,10 @@
     --draft: #7a5400;
     --danger: #b42318;
     --swap: #0b6655;
+    --code-green: #17692f;
+    --code-orange: #a04200;
+    --code-yellow: #755000;
+    --code-purple: #6a3fb5;
     --on-danger: #f8f8f8;
     --hand-line: #8c8478;
     --pulse-faintest: 0.65;
@@ -2010,7 +2019,15 @@ html:lang(en) .start-caption span:lang(en) {
     border: 0;
 }
 
-.variation-picker legend {
+.variation-code {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.variation-picker legend,
+.variation-code legend {
     padding: 0;
 }
 
@@ -2057,6 +2074,39 @@ html:lang(en) .start-caption span:lang(en) {
 
 .variation-summary {
     margin: 0.5rem 0 0;
+}
+
+/* The icon of a variation's code: its colour is only a help, the shape and the name say it too. */
+.code-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+}
+
+.code-green {
+    color: var(--code-green);
+}
+
+.code-orange {
+    color: var(--code-orange);
+}
+
+.code-yellow {
+    color: var(--code-yellow);
+}
+
+.code-purple {
+    color: var(--code-purple);
+}
+
+.code-neutral {
+    color: var(--muted);
+}
+
+.variation-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
 }
 
 .step-swap {

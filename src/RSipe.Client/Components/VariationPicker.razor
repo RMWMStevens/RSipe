@@ -1,8 +1,10 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The variation picker of the recipe page: "Original" and one choice per variation, as radio buttons in
-   a group with a legend, and a line that says what the picked variation changes. The pick is the page's:
-   cooking mode, print and the timers follow it. Docs: docs/features/recipes.md, "Variations". *@
+   a group with a legend, and a line that says what the picked variation changes. Each choice has the icon
+   of its code; "Original" has the vegan or vegetarian icon when all the recipe's ingredients are. A
+   recipe with no variations shows nothing of it. The pick is the page's: cooking mode, print and the
+   timers follow it. Docs: docs/features/recipes.md, "Variations". *@
 
 @if (Recipe.Variations.Count > 0)
 {
@@ -11,14 +13,23 @@
         <div class="variation-options">
             <label class="variation-option">
                 <input type="radio" name="variation" checked="@(Selected == 0)" @onchange="() => OnPick.InvokeAsync(0)" />
-                <span>@Text["Original"]</span>
+                <span class="variation-name">
+                    @if (RecipeDiet.Of(Recipe.Ingredients.Select(line => line.Ingredient)) is { } diet)
+                    {
+                        <VariationCodeIcon Code="diet" />
+                    }
+                    @Text["Original"]
+                </span>
             </label>
             @for (var position = 0; position < Recipe.Variations.Count; position++)
             {
                 var number = position + 1;
                 <label class="variation-option">
                     <input type="radio" name="variation" checked="@(Selected == number)" @onchange="() => OnPick.InvokeAsync(number)" />
-                    <span>@Recipe.Variations[position].Name</span>
+                    <span class="variation-name">
+                        <VariationCodeIcon Code="Recipe.Variations[position].Code" />
+                        @Recipe.Variations[position].Name
+                    </span>
                 </label>
             }
         </div>

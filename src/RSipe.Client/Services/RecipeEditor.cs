@@ -87,7 +87,7 @@ public sealed class RecipeEditor
     // that holds no step puts the variation's step before the first step.
     private static VariationDraft VariationOf(RecipeVariation variation, RecipeDraft draft)
     {
-        var result = new VariationDraft { Name = variation.Name };
+        var result = new VariationDraft { Name = variation.Name, Code = variation.Code };
         foreach (var change in variation.Changes)
         {
             var from = change.FromLine is { } line && line >= 0 && line < draft.Lines.Count ? draft.Lines[line] : null;
@@ -194,7 +194,7 @@ public sealed class RecipeEditor
 
             for (var position = 0; position < variation.Steps.Count; position++)
                 CheckMinutes(variation.Steps[position].Step, $"variations[{index}].steps[{position}]");
-            variations.Add(new RecipeVariationSave(variation.Name, changes, draft.ToVariationSteps(variation)));
+            variations.Add(new RecipeVariationSave(variation.Name, changes, draft.ToVariationSteps(variation), variation.Code));
         }
 
         var save = new RecipeSave(

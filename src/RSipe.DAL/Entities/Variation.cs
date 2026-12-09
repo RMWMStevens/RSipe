@@ -1,3 +1,5 @@
+using RSipe.Lib.Recipes;
+
 namespace RSipe.DAL.Entities;
 
 /// <summary>
@@ -13,6 +15,9 @@ public sealed class Variation
     public int Position { get; set; }
 
     public string Name { get; set; } = "";
+
+    /// <summary>What the variation is for; a number in the database, so a code keeps its number.</summary>
+    public VariationCode Code { get; set; }
 
     public List<VariationChange> Changes { get; set; } = [];
 

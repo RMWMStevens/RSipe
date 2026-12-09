@@ -43,7 +43,10 @@ else
             </button>
             <span class="cook-recipe">@recipe.Name@if (_applied?.VariationName is { } variationName)
             {
-                <span class="cook-variation"> · @variationName</span>
+                <span class="cook-variation"> · <span class="variation-name">@if (_applied.Code is { } code)
+                {
+                    <VariationCodeIcon Code="code" />
+                }@variationName</span></span>
             }</span>
             @if (_screen.Kind != CookingScreenKind.Overview)
             {

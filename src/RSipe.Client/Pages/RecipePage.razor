@@ -57,7 +57,13 @@ else
         }
         @if (_applied?.VariationName is { } variationName)
         {
-            <p class="print-only print-variation">@Text["VariationPrint", variationName]</p>
+            <p class="print-only print-variation">
+                @if (_applied.Code is { } code)
+                {
+                    <VariationCodeIcon Code="code" />
+                }
+                @Text["VariationPrint", variationName]
+            </p>
         }
     </div>
 

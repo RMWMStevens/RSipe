@@ -16,7 +16,7 @@
         var variation = Draft.Variations[number];
         var nameError = Error($"variations[{number}].name");
         <div class="variation" role="group" aria-labelledby="variation-@variation.Key-title" @key="variation">
-            <h3 id="variation-@variation.Key-title">@RecipeText.VariationName(Text, variation.Name)</h3>
+            <h3 id="variation-@variation.Key-title" class="variation-name"><VariationCodeIcon Code="variation.Code" />@RecipeText.VariationName(Text, variation.Name)</h3>
             <div class="field">
                 <label class="field-label" for="variation-name-@variation.Key">@Text["VariationName"]</label>
                 <input id="variation-name-@variation.Key" class="input" maxlength="@RecipeRules.VariationNameMax" placeholder="@Text["VariationNameExample"]"
@@ -24,6 +24,19 @@
                        aria-invalid="@(nameError is null ? null : "true")" aria-describedby="@(nameError is null ? null : $"variation-name-{variation.Key}-error")" />
                 <FieldError Id="@($"variation-name-{variation.Key}-error")" Message="@nameError" />
             </div>
+            <fieldset class="variation-code">
+                <legend class="field-label">@Text["VariationCode"]</legend>
+                <div class="variation-options">
+                    @foreach (var code in Enum.GetValues<VariationCode>())
+                    {
+                        var option = code;
+                        <label class="variation-option">
+                            <input type="radio" name="variation-code-@variation.Key" checked="@(variation.Code == option)" @onchange="() => variation.Code = option" />
+                            <span class="variation-name"><VariationCodeIcon Code="option" Labelled="false" />@RecipeText.CodeName(Text, option)</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
             <FieldError Id="@($"variation-{variation.Key}-error")" Message="@Error($"variations[{number}]")" />
             <FieldError Id="@($"variation-{variation.Key}-changes-error")" Message="@Error($"variations[{number}].changes")" />
 

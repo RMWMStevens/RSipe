@@ -208,7 +208,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         VisibleIngredients(me)
             .AsNoTracking()
             .OrderBy(i => i.Id)
-            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn))
+            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet))
             .ToArrayAsync(cancellationToken);
 
     // The visible recipes that keep to the filters of the query (not its search text): all of them,
@@ -447,7 +447,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         {
             Position = v,
             Name = variation.Name.Trim(),
-            Changes = [.. variation.Changes.Select((change, c) => ToChange(change, c, targets[v][c]))],
+            Code = variation.Code,
+            Changes =[.. variation.Changes.Select((change, c) => ToChange(change, c, targets[v][c]))],
             Steps = [.. variation.Steps.Select((step, s) => new VariationStep
             {
                 Position = s,
@@ -494,7 +495,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             : CoverageIngredient.Of(NameOf(ingredient));
 
     private static IngredientName NameOf(Ingredient ingredient) =>
-        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn);
+        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet);
 
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
@@ -524,7 +525,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                     change.Ingredient is null
                         ? null
                         : new RecipeIngredientSave(change.Amount, change.Unit, change.IngredientId, null, null, change.Section, change.Note, change.DontScale)))],
-                StepsOf(variation)))
+                StepsOf(variation),
+                variation.Code))
             .ToArray());
 
     private static RecipeVariationStep[] StepsOf(Variation variation) =>
@@ -567,6 +569,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                     change.Ingredient is null
                         ? null
                         : new RecipeIngredientLine(change.Amount, change.Unit, NameOf(change.Ingredient), change.Section, change.Note, change.DontScale)))],
-                StepsOf(variation)))
+                StepsOf(variation),
+                variation.Code))
             .ToArray());
 }

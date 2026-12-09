@@ -237,6 +237,9 @@ public static class RecipeRules
             if (normalized.Length > 0 && !names.Add(normalized))
                 errors.Add(new($"{field}.name", RecipeRule.NotUnique));
 
+            if (!Enum.IsDefined(variation.Code))
+                errors.Add(new($"{field}.code", RecipeRule.UnknownValue));
+
             CheckVariationChanges(errors, field, variation.Changes, lineCount);
             CheckVariationSteps(errors, field, variation.Steps, stepCount);
         }

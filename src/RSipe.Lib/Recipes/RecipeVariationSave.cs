@@ -4,7 +4,8 @@ namespace RSipe.Lib.Recipes;
 public sealed record RecipeVariationSave(
     string Name,
     IReadOnlyList<RecipeVariationChangeSave> Changes,
-    IReadOnlyList<RecipeVariationStep> Steps);
+    IReadOnlyList<RecipeVariationStep> Steps,
+    VariationCode Code = VariationCode.Other);
 
 /// <summary>A change in a save: see <see cref="RecipeVariationChange"/>.</summary>
 public sealed record RecipeVariationChangeSave(VariationChangeKind Kind, int? FromLine, RecipeIngredientSave? To);

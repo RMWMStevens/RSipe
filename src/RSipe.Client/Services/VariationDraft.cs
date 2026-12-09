@@ -16,6 +16,8 @@ public sealed class VariationDraft
 
     public string Name { get; set; } = "";
 
+    public VariationCode Code { get; set; }
+
     public List<ChangeDraft> Changes { get; } = [];
 
     public List<VariationStepDraft> Steps { get; } = [];

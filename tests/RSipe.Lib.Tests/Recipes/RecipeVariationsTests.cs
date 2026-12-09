@@ -71,6 +71,15 @@ public sealed class RecipeVariationsTests
     }
 
     [Fact]
+    public void Apply_GivesTheCodeOfTheVariation_AndNoneForTheOriginal()
+    {
+        var recipe = Recipe(Variation("Hot", [LeaveOut(0)]) with { Code = VariationCode.Spicy });
+
+        Assert.Equal(VariationCode.Spicy, RecipeVariations.Apply(recipe, 1, "en").Code);
+        Assert.Null(RecipeVariations.Apply(recipe, 0, "en").Code);
+    }
+
+    [Fact]
     public void Apply_Replace_TakesThePlaceAndTheSectionOfTheLine()
     {
         var tofu = Line(Tofu, 400, Unit.Gram, "Ignored section");
