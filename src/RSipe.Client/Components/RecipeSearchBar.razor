@@ -40,7 +40,7 @@
         <ul class="filter-chips" aria-label="@Text["FiltersOn"]">
             @if (State.Mine)
             {
-                <li>@Chip(Text["FilterMine"], () => { State.Mine = false; })</li>
+                <li>@Chip(Text["WhoMine"], () => { State.Mine = false; })</li>
             }
             else if (State.Cook is { } cook)
             {

@@ -120,8 +120,7 @@ public sealed class SearchApiTests : IAsyncLifetime
 
         var found = await SearchAsync("?q=kip%20curry");
 
-        // "Kip curry" and "Curry met rijst zonder kip" hold both words in their name; the ingredient
-        // match comes after them. Newest first within each group.
+        // Newest first within each group.
         Assert.Equal(["Kip curry", "Curry met rijst zonder kip", "Curry met rijst"], found.Select(recipe => recipe.Name));
         Assert.Equal(inIngredient, found[^1].Id);
         Assert.DoesNotContain(found, recipe => recipe.Id == noCurry);

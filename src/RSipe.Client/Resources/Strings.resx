@@ -372,9 +372,6 @@
   <data name="CookField" xml:space="preserve">
     <value>Cook</value>
   </data>
-  <data name="TypeFilterField" xml:space="preserve">
-    <value>Type</value>
-  </data>
   <data name="AnyOfThese" xml:space="preserve">
     <value>(any of these)</value>
   </data>
@@ -404,9 +401,6 @@
   </data>
   <data name="RemoveFilter" xml:space="preserve">
     <value>Remove filter: {0}</value>
-  </data>
-  <data name="FilterMine" xml:space="preserve">
-    <value>Mine</value>
   </data>
   <data name="FilterBy" xml:space="preserve">
     <value>By {0}</value>

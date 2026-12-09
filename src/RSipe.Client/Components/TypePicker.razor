@@ -5,7 +5,7 @@
    already has one of those types shows the second line at once. *@
 
 <div class="field" role="group" aria-labelledby="types-label" aria-describedby="@(Error is null ? null : "types-error")">
-    <span id="types-label" class="field-label">@Text[LabelKey] <span class="field-hint">@Text[HintKey]</span></span>
+    <span id="types-label" class="field-label">@Text["TypesField"] <span class="field-hint">@Text[HintKey]</span></span>
     <div class="chips">
         @foreach (var type in RecipeTypeOrder.All.Take(FirstLine))
         {
@@ -37,10 +37,7 @@
     [Parameter]
     public string? Error { get; set; }
 
-    /// <summary>The resource keys of the label and of the hint next to it; the filters panel sets its own.</summary>
-    [Parameter]
-    public string LabelKey { get; set; } = "TypesField";
-
+    /// <summary>The resource key of the hint next to the label; the filters panel sets its own.</summary>
     [Parameter]
     public string HintKey { get; set; } = "OneOrMore";
 
