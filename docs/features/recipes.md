@@ -39,16 +39,16 @@ block-beta
     line1["900 g"] name1["chicken thighs, in cubes"]:3
     section["For the sauce"]:4
     line2["1½"] name2["onions, finely chopped"]:3
-    written["The steps are written for 4 people."]:4
+    written["The amounts in brackets are for 6 people. The rest is written for 4 people."]:4
     prep["Prep"]:4
-    step1["① Mix the chicken… (play) 15 min"]:4
+    step1["① Mix the chicken thighs (900 g)… (play) 15 min"]:4
     cook["Cook"]:4
     step3["③ Cook the rice. (play) 12 min"]:4
 ```
 
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Ingredients** in the author's order, with a heading where the section changes.
-- **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min".
+- **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](#amounts-in-steps).
 - **Print** is a round printer button next to Edit, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
 - **Start cooking:** a wide button under the tiles, for a recipe with at least one step. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
 - **Scaling** (below): the stepper starts at the recipe's yield each time the page opens.
@@ -97,7 +97,7 @@ block-beta
 
 #### Matching
 
-`IngredientCoverage.Missing` in `RSipe.Lib` finds the ingredients no step names. The editor and the server both call it, so they agree.
+`IngredientMentions` in `RSipe.Lib` finds where a step names an ingredient. `IngredientCoverage.Missing` uses it to list the ingredients no step names, and the editor and the server both call that, so they agree. The [amounts in steps](#amounts-in-steps) use `IngredientMentions` too, so the bar and the amounts never disagree about what a step names.
 
 - A step names an ingredient when one of its names stands in the step text as whole words: the name or the plural, in Dutch or English, from the catalogue; or the typed name of a new ingredient.
 - Case and accents don't count (`TextNormalizer`), and `’` counts as `'`.
@@ -106,6 +106,8 @@ block-beta
 - Where names overlap the longest wins: "rode ui" in a step is not also a mention of "ui".
 - Other words don't count: "de kip" does not name "kippendijen". Staples (salt, oil) need a step too.
 - A name with no letter or digit (an emoji) can't be matched, so that ingredient never counts as missing: otherwise its recipe could never be published.
+- A mention has the start and length of its words in the step text as the author wrote it. `TextNormalizer` folds and drops characters ("ß" becomes "ss", a soft hyphen goes), so it hands back the original index of each normalized character, and a combining accent right after a word stays inside the mention.
+- A name that two ingredients share gives a mention for each, at the same place.
 
 #### On the server
 
@@ -285,9 +287,35 @@ The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000. Ea
 | kg, l | 0.05 |
 | tablespoon, teaspoon, pinch, pieces, no unit | a quarter, shown as ¼ ½ ¾ (3 tbsp × 1.5 = 4½ tbsp) |
 
-An amount above zero never rounds to zero: it shows the smallest step of its unit. Lines marked "don't scale" and lines without an amount stay as written. At the recipe's own yield the page shows the author's amounts. The steps keep their own text, with "The steps are written for 4 people." above them while scaled. The ready-in time doesn't change.
+An amount above zero never rounds to zero: it shows the smallest step of its unit. Lines marked "don't scale" and lines without an amount stay as written. At the recipe's own yield the page shows the author's amounts. The steps keep their own text, except for the [amounts in brackets](#amounts-in-steps), which follow the servings. While scaled, a note above the steps says so. The ready-in time doesn't change.
 
 Amounts use the app's number format: "1,5" in Dutch, "1.5" in English (`AmountText`). The editor reads "1,5", "1.5", "½", "1½" and "1 1/2". Units show in the app's language (el and tl in Dutch, tbsp and tsp in English). An ingredient shows its name in the app's language, else the other one; with a plural in the catalogue it shows the plural for a counted amount other than 1 and for any weight or volume: "1 onion", "1½ onions", "500 g potatoes" (`IngredientText`).
+
+## Amounts in steps
+
+A cook who reads "Snijd de ui en de knoflook fijn" should not have to look back at the ingredient list. Where a step names an ingredient for the first time in the recipe, the step shows its amount right after the name: "snijd de ui (**1½**) en de knoflook (**3 + 1½**) fijn". Nothing is stored: the step text stays as the author wrote it, and the brackets are computed when a step shows. There is no migration and no API change.
+
+```mermaid
+sequenceDiagram
+    participant Page as RecipePage or CookingPage
+    participant Amounts as StepAmounts (RSipe.Lib)
+    participant Mentions as IngredientMentions
+    participant Text as StepText
+    Page->>Amounts: Of(step texts in numbered order, ingredient lines), once when the recipe loads
+    Amounts->>Mentions: Find(step text), for each step
+    Mentions-->>Amounts: mentions (start, length, ingredient key)
+    Amounts-->>Page: pieces per step: text, then the lines whose amounts follow it
+    Page->>Text: pieces, the recipe's yield, the servings
+    Text->>Text: Scaling.Scale(line), RecipeText.Amount: "1½", "3 + 1½"
+    Text-->>Page: text, " (", bold amount, ")"
+```
+
+- **First mention only.** The steps are read in the order the page numbers them (prep steps first in the prep-first layout, as `CookingSteps` orders them). The first step that names an ingredient shows its amount; later mentions, in the same step or a later one, show the text as written. So "the rest of the butter" is never read as a second full amount. An ingredient first named in a cook step shows its amount there.
+- **Several lines.** An ingredient on several lines (one catalogue ingredient, such as garlic in two sections) shows the amount of each line in the ingredient list's order, joined by " + ": "(3 + 1½)", "(50 g + 1 el)". It is not added up: a total is wrong when the step uses one portion. A line without an amount adds nothing. An ingredient with no amount at all shows no brackets, and its first mention is used up.
+- **Look.** The amount and unit are those of the ingredient list (`RecipeText.Amount`: the app's number format and units, also inside a step written in the other language), in bold (`strong.step-amount`, not the list's `amount` class, which is a column of fixed width), with the step's own colour for the brackets. The brackets are elements of their own: the step text is still encoded text with its line breaks (`white-space: pre-line`), and nothing in it becomes markup. Removing the brackets gives the stored text back exactly (`StepAmountsTests`). A screen reader reads the amount in place.
+- **Scaling.** The amounts follow the servings stepper on the recipe page, and the servings picked for cooking mode, through `Scaling.Scale(line, …)`: a "don't scale" line stays as written. A change of servings scales the lines again; the matching ran once when the recipe loaded. While scaled, the note above the steps says "The amounts in brackets are for 6 people. The rest is written for 4 people.", or, when no step shows an amount, "The steps are written for 4 people."
+- **Where.** The recipe page, the printed page (the same `StepList`) and the step screen of [cooking mode](cooking-mode.md). Not in the editor, which shows the raw text, and not in cooking mode's "All steps" rows, which are a label.
+- **Where it can be wrong.** Names of both languages count, so a Dutch "room" (cream) in an English step "bring to room temperature" shows the amount of the cream there, at its first mention. The author can reword the step. A number the author wrote before the name ("2 uien") is followed by the amount as well: "2 uien (2)".
 
 ## Seed list
 
@@ -311,5 +339,6 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs`, `CoverageChip.cs` and `StepInsertScript.cs` in `src/RSipe.Client/Services/`
 - `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)
+- The matching and the amounts in steps: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
-- `tests/RSipe.Lib.Tests/Recipes/`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
+- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`), `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`

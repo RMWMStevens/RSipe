@@ -747,6 +747,9 @@
   <data name="StepsWrittenFor" xml:space="preserve">
     <value>The steps are written for {0}.</value>
   </data>
+  <data name="StepsAmountsScaled" xml:space="preserve">
+    <value>The amounts in brackets are for {0}. The rest is written for {1}.</value>
+  </data>
   <data name="Prep" xml:space="preserve">
     <value>Prep</value>
   </data>

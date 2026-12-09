@@ -151,10 +151,22 @@ else
 
     @if (recipe.Steps.Count > 0)
     {
+        var amounts = _amounts!;
         <section class="recipe-section print-steps" aria-label="@Text["StepsTitle"]">
             @if (scaled)
             {
-                <p class="note">@Text["StepsWrittenFor", RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit)]</p>
+                @* The amounts in brackets follow the servings; the rest of a step stays as the author wrote it. *@
+                var written = RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit);
+                <p class="note">
+                    @if (amounts.ShowsAmounts)
+                    {
+                        @Text["StepsAmountsScaled", RecipeText.Yield(Text, _servings, recipe.YieldUnit), written]
+                    }
+                    else
+                    {
+                        @Text["StepsWrittenFor", written]
+                    }
+                </p>
             }
             @if (recipe.StepLayout == StepLayout.PrepFirst)
             {
@@ -165,18 +177,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["Prep"]" />
+                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["Prep"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["Cook"]" />
+                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["Cook"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="recipe.Steps" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["StepsTitle"]" />
+                <StepList Steps="recipe.Steps" Start="1" RecipeId="recipe.Id" RecipeName="@recipe.Name" PrintHeading="@Text["StepsTitle"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
             }
         </section>
     }
@@ -184,6 +196,7 @@ else
 
 @code {
     private RecipeDetails? _recipe;
+    private StepAmounts? _amounts;
     private ApiOutcome? _outcome;
     private int _servings;
     private string? _servingsShown;
@@ -254,6 +267,10 @@ else
 
         _outcome = result.Outcome;
         _recipe = result.Value;
+        // Matched once per load: a change of servings only scales the amounts again.
+        _amounts = _recipe is { } loaded
+            ? StepAmounts.Of([.. CookingSteps.Of(loaded.StepLayout, loaded.Steps).Steps.Select(step => step.Text)], loaded.Ingredients)
+            : null;
         BrowserPrint.SetTitle(_recipe?.Name);
         // The stepper starts at the recipe's own yield each time the page opens.
         _servings = _recipe?.YieldAmount ?? 1;
