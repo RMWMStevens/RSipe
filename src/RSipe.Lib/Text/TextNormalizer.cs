@@ -55,7 +55,7 @@ public static class TextNormalizer
     /// count: the marks of other scripts are part of their letters.
     /// </summary>
     private static bool IsIgnored(char character) =>
-        character is >= '̀' and <= 'ͯ' or '­' or '​' or '﻿';
+        character is >= '\u0300' and <= '\u036F' or '\u00AD' or '\u200B' or '\uFEFF';
 
     /// <summary>
     /// Returns <paramref name="text"/> with every control character (a line break, a tab, a separator)

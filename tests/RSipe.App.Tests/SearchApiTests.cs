@@ -104,8 +104,8 @@ public sealed class SearchApiTests : IAsyncLifetime
     [InlineData("kip-curry")]
     [InlineData("\"kip\" (curry)")]
     [InlineData("kip\tcurry")]
-    [InlineData("kip curry")]
-    [InlineData("ki​p curry")]
+    [InlineData("kip\u00A0curry")]
+    [InlineData("ki\u200Bp curry")]
     public async Task Search_PunctuationAndOtherSlips_GiveTheResultOfTheCleanText(string typed)
     {
         // "Kip curry" holds both words in its name; "Curry met rijst" holds "kip" only through its
@@ -123,8 +123,8 @@ public sealed class SearchApiTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("créme")]
-    [InlineData("CRÈME BRÛLÉE")]
+    [InlineData("cre\u0301me")]
+    [InlineData("CRE\u0300ME BRU\u0302LE\u0301E")]
     [InlineData("Crème, Brûlée.")]
     public async Task Search_AccentsInEitherForm_FindAnAccentedName(string typed)
     {
@@ -137,9 +137,9 @@ public sealed class SearchApiTests : IAsyncLifetime
     [Fact]
     public async Task Search_ANameSavedWithDecomposedAccents_IsFoundWithoutThem()
     {
-        await AddRecipeAsync(_basId, "Crème brûlée", RecipeTypes.Dessert);
+        await AddRecipeAsync(_basId, "Cre\u0300me bru\u0302le\u0301e", RecipeTypes.Dessert);
 
-        Assert.Equal(["Crème brûlée"], await NamesAsync("?q=creme"));
+        Assert.Equal(["Cre\u0300me bru\u0302le\u0301e"], await NamesAsync("?q=creme"));
     }
 
     [Fact]

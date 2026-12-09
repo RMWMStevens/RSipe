@@ -20,12 +20,12 @@ public sealed class TextNormalizerTests
     }
 
     [Theory]
-    [InlineData("Crème brûlée", "creme brulee")]
-    [InlineData("jalapeño", "jalapeno")]
-    [InlineData("ki​p", "kip")]
-    [InlineData("cu­rry", "curry")]
-    [InlineData("﻿kip", "kip")]
-    [InlineData("kip  curry", "kip curry")]
+    [InlineData("Cre\u0300me bru\u0302le\u0301e", "creme brulee")]
+    [InlineData("jalapen\u0303o", "jalapeno")]
+    [InlineData("ki\u200Bp", "kip")]
+    [InlineData("cu\u00ADrry", "curry")]
+    [InlineData("\uFEFFkip", "kip")]
+    [InlineData("kip\u00A0 curry", "kip curry")]
     public void Normalize_DropsCombiningAccentsAndInvisibleCharacters(string text, string expected)
     {
         Assert.Equal(expected, TextNormalizer.Normalize(text));

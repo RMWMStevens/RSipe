@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Recipes;
@@ -8,7 +9,7 @@ namespace RSipe.Lib.Recipes;
 /// query string with <see cref="ToQueryString"/>, and the server reads it with <see cref="TryParse"/>.
 /// A query with nothing set is the whole list.
 /// </summary>
-/// <param name="Text">What the member typed. It is ignored under <see cref="TextMin"/> characters.</param>
+/// <param name="Text">What the member typed. It is ignored under <see cref="TextMin"/> letters and digits.</param>
 /// <param name="Mine">Only the caller's recipes, drafts included.</param>
 /// <param name="CookId">Only the published recipes of this member.</param>
 /// <param name="Types">A recipe matches when it has any of these types; none means every type.</param>
@@ -29,7 +30,7 @@ public sealed record RecipeQuery(
     /// <summary>The most words of a search text that count; each word adds a condition to the query.</summary>
     public const int WordsMax = 10;
 
-    /// <summary>The fewest normalized characters a search text needs to count.</summary>
+    /// <summary>The fewest letters and digits a search text needs to count.</summary>
     public const int TextMin = 2;
 
     public const int IngredientsMax = 10;
@@ -45,8 +46,8 @@ public sealed record RecipeQuery(
 
     /// <summary>
     /// The words of the search text, normalized and without repeats, at most <see cref="WordsMax"/>; none
-    /// when the words have fewer than <see cref="TextMin"/> characters. A word is a run of letters and
-    /// digits: any other character (a space, a comma, a hyphen, a quote) ends it, so "kip, curry",
+    /// when the words have fewer than <see cref="TextMin"/> letters and digits. A word is a run of letters and
+    /// digits (with the combining marks of other scripts): any other character, an emoji too, (a space, a comma, a hyphen, a quote) ends it, so "kip, curry",
     /// "kip,curry" and "(kip) curry" give the words of "kip curry". Each word is part of the text the
     /// member typed, so a recipe that holds the typed text holds its words.
     /// </summary>
@@ -55,7 +56,7 @@ public sealed record RecipeQuery(
         get
         {
             var all = SplitWords(TextNormalizer.Normalize(Text));
-            return string.Join(' ', all).Length < TextMin
+            return all.Sum(word => word.Length) < TextMin
                 ? []
                 : all.Distinct(StringComparer.Ordinal).Take(WordsMax).ToArray();
         }
@@ -164,13 +165,16 @@ public sealed record RecipeQuery(
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }
 
+    // A word starts at a letter or digit and goes on through letters, digits and combining marks (the
+    // vowel signs of other scripts). It works on runes, so a letter outside the basic range is one letter.
     private static List<string> SplitWords(string text)
     {
         var words = new List<string>();
         var start = -1;
-        for (var index = 0; index <= text.Length; index++)
+        var index = 0;
+        foreach (var rune in text.EnumerateRunes())
         {
-            if (index < text.Length && char.IsLetterOrDigit(text[index]))
+            if (Rune.IsLetterOrDigit(rune) || (start >= 0 && IsMark(rune)))
             {
                 if (start < 0)
                     start = index;
@@ -180,10 +184,17 @@ public sealed record RecipeQuery(
                 words.Add(text[start..index]);
                 start = -1;
             }
+
+            index += rune.Utf16SequenceLength;
         }
 
+        if (start >= 0)
+            words.Add(text[start..]);
         return words;
     }
+
+    private static bool IsMark(Rune rune) =>
+        Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark;
 
     private static string Ids(IReadOnlyList<int> ids) =>
         string.Join(',', ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));

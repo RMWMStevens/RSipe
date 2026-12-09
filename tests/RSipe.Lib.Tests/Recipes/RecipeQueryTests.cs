@@ -55,7 +55,7 @@ public sealed class RecipeQueryTests
     [InlineData("kip & curry")]
     [InlineData("(kip) curry!")]
     [InlineData("\"kip\" 'curry'")]
-    [InlineData("“kip” ‘curry’")]
+    [InlineData("\u201Ckip\u201D \u2018curry\u2019")]
     [InlineData("...kip curry?")]
     [InlineData("kip.curry")]
     public void Words_PunctuationDoesNotBelongToAWord(string text)
@@ -69,12 +69,12 @@ public sealed class RecipeQueryTests
     [InlineData("KIP   curry")]
     [InlineData("kip\tcurry")]
     [InlineData("kip\r\ncurry")]
-    [InlineData("kip curry")]
-    [InlineData("kip　curry")]
-    [InlineData("  kip curry \t")]
-    [InlineData("ki​p curry")]
-    [InlineData("kip cu­rry")]
-    [InlineData("kip ﻿curry")]
+    [InlineData("kip\u00A0curry")]
+    [InlineData("kip\u3000curry")]
+    [InlineData("\u00A0 kip curry \t")]
+    [InlineData("ki\u200Bp curry")]
+    [InlineData("kip cu\u00ADrry")]
+    [InlineData("kip \uFEFFcurry")]
     public void Words_OtherSpacingAndInvisibleCharacters_AreIgnored(string text)
     {
         var query = RecipeQuery.Empty with { Text = text };
@@ -84,10 +84,10 @@ public sealed class RecipeQueryTests
 
     [Theory]
     [InlineData("Crème", "creme")]
-    [InlineData("Crème", "creme")]
-    [InlineData("CRÉME", "creme")]
-    [InlineData("jalapeño", "jalapeno")]
-    [InlineData("crème, BRÛLÉE!", "creme brulee")]
+    [InlineData("Cre\u0300me", "creme")]
+    [InlineData("CRE\u0301ME", "creme")]
+    [InlineData("jalapen\u0303o", "jalapeno")]
+    [InlineData("crème, BRU\u0302LÉE!", "creme brulee")]
     public void Words_AccentsInEitherForm_AreFolded(string text, string expected)
     {
         var query = RecipeQuery.Empty with { Text = text };
@@ -105,6 +105,24 @@ public sealed class RecipeQueryTests
         var query = RecipeQuery.Empty with { Text = text };
 
         Assert.Equal(expected.Split(' '), query.Words);
+    }
+
+    [Theory]
+    [InlineData("किताब", "किताब")]
+    [InlineData("किताब, कि", "किताब कि")]
+    [InlineData("𠀀𠀁", "𠀀𠀁")]
+    [InlineData("pizza 🍕 kip", "pizza kip")]
+    public void Words_LettersOfOtherScripts_StayWhole(string text, string expected)
+    {
+        var query = RecipeQuery.Empty with { Text = text };
+
+        Assert.Equal(expected.Split(' '), query.Words);
+    }
+
+    [Fact]
+    public void Words_OnlyAnEmoji_IsNoSearch()
+    {
+        Assert.Empty((RecipeQuery.Empty with { Text = "🍕" }).Words);
     }
 
     [Fact]
@@ -140,7 +158,7 @@ public sealed class RecipeQueryTests
     [InlineData("%%")]
     [InlineData("...")]
     [InlineData("- , ;")]
-    [InlineData("​​")]
+    [InlineData("\u200B\u200B")]
     public void Words_UnderTwoCharacters_AreNone(string text)
     {
         var query = RecipeQuery.Empty with { Text = text };

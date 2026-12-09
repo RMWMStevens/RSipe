@@ -14,7 +14,7 @@ block-beta
     card2["Honey soy chicken · Dinner · 30 min · Cleo"]:3
 ```
 
-- **Search box:** under the page title. The search runs 300 ms after the last key, so fast typing sends one call. Under two characters (after the text is normalized) it is not a search and the normal list shows. The clear button empties the box and puts the focus back in it.
+- **Search box:** under the page title. The search runs 300 ms after the last key, so fast typing sends one call. Under two letters or digits (punctuation does not count) it is not a search and the normal list shows. The clear button empties the box and puts the focus back in it.
 - **Filters button:** opens the panel and shows how many filters are on, such as "Filters (3)". Each type, each ingredient and each of the other filters counts as one. `aria-expanded` follows the panel.
 - **The panel** has five filters and two buttons:
 
@@ -41,7 +41,7 @@ block-beta
 
 ## How a search is matched
 
-- The text is normalized as in [Recipes](recipes.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed; an accent typed as a letter plus a combining mark, a zero-width space and a soft hyphen are dropped) and split into words. A word is a run of letters and digits; any other character ends it. So "kip, curry", "kip,curry", "(Kip) curry!" and "kip-curry" all search for the words `kip` and `curry`, and "100%" for `100`. A text that has no words, such as "%%", is no search and lists every recipe. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order. Only the first 10 different words count, which keeps the query small: without that limit, a text of 41 one- and two-letter words took 87 ms at most (same method as in [Speed](#speed), 9 Dec 2026).
+- The text is normalized as in [Recipes](recipes.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed; an accent typed as a letter plus a combining mark, a zero-width space and a soft hyphen are dropped) and split into words. A word is a run of letters and digits of any script; any other character, an emoji too, ends it. So "kip, curry", "kip,curry", "(Kip) curry!" and "kip-curry" all search for the words `kip` and `curry`, and "100%" for `100`. A text that has no words, such as "%%", is no search and lists every recipe. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order. Only the first 10 different words count, which keeps the query small: without that limit, a text of 41 one- and two-letter words took 87 ms at most (same method as in [Speed](#speed), 9 Dec 2026).
 - A recipe holds a word through the name text `Recipes.NameNormalized` or through an ingredient. The plurals have no normalized column, so the server reads the catalogue once per call and matches the words against the names and plurals in memory.
 - The filters and the words all have to match. "Must have" needs every listed ingredient, "Leave out" none of them.
 - A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list. After the query, the server moves the name matches to the front in memory; it checks the name after normalizing it.

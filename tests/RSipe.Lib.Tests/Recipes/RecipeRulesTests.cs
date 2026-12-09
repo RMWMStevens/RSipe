@@ -29,6 +29,8 @@ public sealed class RecipeRulesTests
     [Theory]
     [InlineData("", RecipeRule.Required)]
     [InlineData("   ", RecipeRule.Required)]
+    [InlineData("\u200B\u200B", RecipeRule.Required)]
+    [InlineData("\u00AD\u0301", RecipeRule.Required)]
     [InlineData("Line\nbreak", RecipeRule.ControlCharacters)]
     public void CheckSave_BadName_ReportsName(string name, RecipeRule rule)
     {
