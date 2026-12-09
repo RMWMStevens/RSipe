@@ -21,7 +21,7 @@ public static class SharePageRenderer
     {
         var html = new StringBuilder();
         var description = Description(recipe, text);
-        var pageUrl = $"{siteUrl}{SharePaths.Public}/{code}";
+        var pageUrl = $"{siteUrl}{SharePaths.Page(code)}";
 
         Head(html, text, $"{recipe.Name} · RSipe", description, preview: new Preview(recipe.Name, pageUrl, siteUrl));
         html.Append("<body>\n<header class=\"site-header\"><span class=\"brand\">RSipe</span></header>\n<main>\n<article>\n");

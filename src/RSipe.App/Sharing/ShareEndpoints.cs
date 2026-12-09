@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Http.HttpResults;
 using RSipe.App.Hosting;
@@ -103,7 +102,7 @@ public static class ShareEndpoints
     }
 
     private static ShareLinkInfo Info(ShareLink link, HttpRequest request) =>
-        new($"{LoginEndpoints.SiteUrl(request)}{SharePaths.Public}/{link.Code}", link.ShowAuthor);
+        new($"{LoginEndpoints.SiteUrl(request)}{SharePaths.Page(link.Code)}", link.ShowAuthor);
 
     // The public page. Every answer says no-store, so a stopped link is gone from every cache at
     // once. A client over a limit gets 429 before any lookup.
@@ -129,7 +128,7 @@ public static class ShareEndpoints
     private static IResult TooMany(HttpContext context, ILoggerFactory loggers, TimeSpan wait, SharePageText text)
     {
         loggers.CreateLogger(LogCategory).LogInformation("Share page: limit reached");
-        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+        LoginEndpoints.SetRetryAfter(context, wait);
         return Html(SharePageRenderer.TooMany(text), StatusCodes.Status429TooManyRequests);
     }
 

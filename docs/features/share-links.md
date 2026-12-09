@@ -95,6 +95,8 @@ The public page needs no login, so it has limits of its own (`RequestLimits`, th
 
 A client over a limit gets 429 with `Retry-After` and a short page. Every public answer has `Cache-Control: no-store`, so a stopped link is gone from every cache at once, and `X-Robots-Tag: noindex` plus `<meta name="robots" content="noindex">` keep it out of search engines.
 
+`LoginSetup` registers `RequestLimits` also when the login is off, because the public page needs it in Production before the login goes live.
+
 The client key is the address that Apache passes on. Behind Cloudflare that is Cloudflare's address until [go-live step 4](login.md#go-live-steps), so until then everyone behind one Cloudflare server shares the hourly limits.
 
 ### Logs and traces
@@ -111,6 +113,6 @@ The app's access log is not in this: Apache's own log holds the path of every re
 
 - `src/RSipe.DAL/Entities/ShareLink.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261209214042_AddShareLinks.cs`
 - `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/Text/TextCut.cs` (the preview cut, also used by the ingredient bar), `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `ShareCode`, `SharePageRenderer`, `SharePageText`), `src/RSipe.App/Login/RequestLimits.cs`, `src/RSipe.App/Login/LoginEndpoints.cs` (`SiteUrl`, `ClientKey`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`Visible`, `WithDetails`, `ToDetails`: who sees which recipe), `src/RSipe.Lib/Recipes/SourceLabel.cs` (the badge text), `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
+- `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `ShareCode`, `SharePageRenderer`, `SharePageText`), `src/RSipe.App/Login/RequestLimits.cs`, `src/RSipe.App/Login/LoginSetup.cs` (`RequestLimits` with the login off), `src/RSipe.App/Login/LoginEndpoints.cs` (`SiteUrl`, `ClientKey`, `SetRetryAfter`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`Visible`, `WithDetails`, `ToDetails`: who sees which recipe), `src/RSipe.Lib/Recipes/SourceLabel.cs` (the badge text), `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.Client/Components/ShareDialog.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Services/BrowserShare.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.dialog`, `rsipe.share`), `src/RSipe.Client/wwwroot/css/app.css` (the "share panel" block)
-- `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`, `tests/js/app-share.test.mjs`
+- `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`, `Support/CompetingLinkInterceptor.cs`, `Support/Repository.cs`, `tests/RSipe.Lib.Tests/Text/TextCutTests.cs`, `tests/RSipe.Lib.Tests/Recipes/SourceLabelTests.cs`, `tests/js/app-share.test.mjs`

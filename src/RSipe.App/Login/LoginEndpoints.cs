@@ -154,9 +154,13 @@ public static class LoginEndpoints
 
     private static IResult TooMany(HttpContext context, TimeSpan wait)
     {
-        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+        SetRetryAfter(context, wait);
         return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
     }
+
+    // Whole seconds, rounded up, at least 1.
+    internal static void SetRetryAfter(HttpContext context, TimeSpan wait) =>
+        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
 
     private static IResult Invalid(ILoggerFactory loggers, string what)
     {
