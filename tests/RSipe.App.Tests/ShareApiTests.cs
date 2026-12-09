@@ -1,6 +1,9 @@
 using System.Buffers.Text;
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Login;
+using RSipe.App.Sharing;
 using RSipe.App.Tests.Support;
+using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Recipes;
@@ -93,6 +96,25 @@ public sealed class ShareApiTests : IAsyncLifetime
         var codes = (await Task.WhenAll(responses.Select(ShareKit.ReadLinkAsync))).Select(ShareKit.CodeOf).Distinct().ToList();
         Assert.Single(codes);
         Assert.Equal(1, await _app.WithDatabaseAsync(database => database.ShareLinks.CountAsync(Token)));
+    }
+
+    [Fact]
+    public async Task Make_WhenAnotherLinkIsSavedJustBefore_ReturnsThatLink()
+    {
+        // The competing link is saved after the orchestrator looked and found none, so only the unique index stops the insert.
+        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var authorId = await _app.WithDatabaseAsync(database => database.Recipes.Where(r => r.Id == recipe.Id).Select(r => r.AuthorId).SingleAsync(Token));
+        var interceptor = new CompetingLinkInterceptor(_app, recipe.Id, authorId);
+        var options = new DbContextOptionsBuilder<RSipeDbContext>().UseSqlite(_app.ConnectionString).AddInterceptors(interceptor).Options;
+        await using var database = new RSipeDbContext(options);
+        var shares = new ShareOrchestrator(database, TimeProvider.System, new RequestLimits(TimeProvider.System));
+
+        var result = await shares.MakeAsync(recipe.Id, authorId, showAuthor: true, Token);
+
+        Assert.True(interceptor.Fired);
+        Assert.Equal(ShareOutcome.Ok, result.Outcome);
+        Assert.Equal(interceptor.Code, result.Link!.Code);
+        Assert.Equal(1, await _app.WithDatabaseAsync(db => db.ShareLinks.CountAsync(Token)));
     }
 
     [Fact]

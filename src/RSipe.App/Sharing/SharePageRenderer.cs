@@ -88,7 +88,7 @@ public static class SharePageRenderer
     private static void Meta(StringBuilder html, string property, string content) =>
         html.Append("<meta property=\"").Append(property).Append("\" content=\"").Append(Encode(content)).Append("\">\n");
 
-    // The description, else the facts of the recipe, else the line every shared page ends with.
+    // The description on one line, cut to DescriptionMax; without one, the types, ready-in time and yield.
     private static string Description(RecipeDetails recipe, SharePageText text)
     {
         if (!string.IsNullOrWhiteSpace(recipe.Description))
