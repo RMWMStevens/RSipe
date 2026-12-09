@@ -1,6 +1,6 @@
 # Search and filters
 
-The start screen has a search box and a Filters button. Typing two or more characters narrows the [recipe list](recipes.md) to the recipes that hold the words, in the name or in an ingredient. Filters narrow it by whose recipes, type, ready-in time and ingredients that must be in or out. The server does the matching: `GET /api/v1/recipes` takes the search and the filters as query parameters. Nothing is stored on the device: a new start begins with no search.
+The start screen has a search box and a Filters button. Typing two or more letters or digits narrows the [recipe list](recipes.md) to the recipes that hold the words, in the name or in an ingredient. Filters narrow it by whose recipes, type, ready-in time and ingredients that must be in or out. The server does the matching: `GET /api/v1/recipes` takes the search and the filters as query parameters. Nothing is stored on the device: a new start begins with no search.
 
 ## What the user sees
 

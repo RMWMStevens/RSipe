@@ -71,7 +71,7 @@ public sealed record RecipeQuery(
         + With.Count
         + Without.Count;
 
-    /// <summary>True when the query changes the list: a search text of enough characters, or any filter.</summary>
+    /// <summary>True when the query changes the list: a search text with at least <see cref="TextMin"/> letters and digits, or any filter.</summary>
     public bool IsActive => Words.Count > 0 || FilterCount > 0;
 
     /// <summary>

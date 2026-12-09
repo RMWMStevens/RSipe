@@ -425,31 +425,6 @@ h2 {
     cursor: pointer;
 }
 
-.filters-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    box-sizing: border-box;
-    min-height: 48px;
-    padding: 0 0.875rem;
-    border: 1px solid var(--edge);
-    border-radius: 24px;
-    font: inherit;
-    font-weight: 600;
-    color: var(--text);
-    background: transparent;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-/* On, or open: a thicker accent edge and a tint, so it does not rely on colour alone (the count shows it too). */
-.filters-button-on,
-.filters-button[aria-expanded="true"] {
-    padding: 0 calc(0.875rem - 1px);
-    border: 2px solid var(--accent);
-    background: var(--selected);
-}
-
 .filter-panel {
     display: flex;
     flex-direction: column;
@@ -1128,17 +1103,29 @@ textarea.input {
     cursor: pointer;
 }
 
-/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. */
+/* Picked (the Filters button: on, or open; the count shows it too): a check mark, bold text and a thicker edge, so it does not rely on colour alone. */
 .chip[aria-pressed="true"],
-.choice-on {
+.choice-on,
+.filters-button-on,
+.filters-button[aria-expanded="true"] {
     border: 2px solid var(--accent);
     font-weight: 600;
     background: var(--selected);
 }
 
-/* The thicker edge of a picked radio chip does not make it wider. */
-.choice-on {
+/* The thicker edge of a picked radio chip or Filters button does not make it wider. */
+.choice-on,
+.filters-button-on,
+.filters-button[aria-expanded="true"] {
     padding: 0 calc(0.875rem - 1px);
+}
+
+/* The Filters button next to the search field is a chip as tall and round as the field. Two classes, because `.chip` is defined later. */
+.chip.filters-button {
+    min-height: 48px;
+    border-radius: 24px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 /* A filter that is on: pressing it removes it. */
