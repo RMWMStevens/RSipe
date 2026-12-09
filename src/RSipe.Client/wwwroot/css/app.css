@@ -1103,7 +1103,7 @@ textarea.input {
     cursor: pointer;
 }
 
-/* Picked (the Filters button: on, or open; the count shows it too): a check mark, bold text and a thicker edge, so it does not rely on colour alone. */
+/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. The Filters button, on or open, gets the thicker edge; its count shows it too. */
 .chip[aria-pressed="true"],
 .choice-on,
 .filters-button-on,
@@ -1120,8 +1120,8 @@ textarea.input {
     padding: 0 calc(0.875rem - 1px);
 }
 
-/* The Filters button next to the search field is a chip as tall and round as the field. Two classes, because `.chip` is defined later. */
-.chip.filters-button {
+/* The Filters button next to the search field is a chip as tall and round as the field. */
+.filters-button {
     min-height: 48px;
     border-radius: 24px;
     font-weight: 600;
