@@ -6,7 +6,7 @@
    follows. The ingredient bar above shows the ingredients this variation has and whether its steps name
    them. *@
 
-<IngredientBar Chips="Draft.CoverageChips(Variation, RecipeText.Language)" Blocked="Blocked" OnPick="Pick" />
+<IngredientBar Chips="Draft.CoverageChips(Variation, RecipeText.Language)" Blocked="Blocked" Variation="@Variation.Name" OnPick="Pick" />
 
 <h2>@Text["VariationStepsTitle", Variation.Name]</h2>
 <p class="note">@Text["VariationStepsHelp", Variation.Name]</p>

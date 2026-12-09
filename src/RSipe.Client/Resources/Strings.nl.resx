@@ -1023,6 +1023,9 @@
   <data name="PrintServesScaled" xml:space="preserve">
     <value>Voor {0}, omgerekend van {1}</value>
   </data>
+  <data name="CoverageBlockedVariation" xml:space="preserve">
+    <value>Noem elk ingrediënt in een stap van {0} voordat je publiceert: {1}.</value>
+  </data>
   <data name="Original" xml:space="preserve">
     <value>Origineel</value>
   </data>

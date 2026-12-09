@@ -1023,6 +1023,9 @@
   <data name="PrintServesScaled" xml:space="preserve">
     <value>For {0}, scaled from {1}</value>
   </data>
+  <data name="CoverageBlockedVariation" xml:space="preserve">
+    <value>Name every ingredient in a step of {0} before you publish: {1}.</value>
+  </data>
   <data name="Original" xml:space="preserve">
     <value>Original</value>
   </data>
