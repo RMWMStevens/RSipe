@@ -1,3 +1,4 @@
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Timers;
 
 namespace RSipe.Client.Services;
@@ -293,5 +294,5 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
 
     // The script only needs a text that is the same for the same timer: the original recipe keeps "5:2".
     private static string KeyText(TimerKey key) =>
-        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{key.RecipeId}:{key.Step}{(key.Variation == 0 ? "" : $":{key.Variation}")}");
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{key.RecipeId}:{key.Step}{(key.Variation == RecipeVariations.Original ? "" : $":{key.Variation}")}");
 }

@@ -6,23 +6,24 @@
    follows. The ingredient bar above shows the ingredients this variation has and whether its steps name
    them. *@
 
-<IngredientBar Chips="Draft.CoverageChips(Variation, RecipeText.Language)" Blocked="Blocked" Variation="@Variation.Name" OnPick="Pick" />
+<IngredientBar Chips="Draft.CoverageChips(Variation, RecipeText.Language)" Blocked="Blocked" Variation="@Label" OnPick="Pick" />
 
-<h2>@Text["VariationStepsTitle", Variation.Name]</h2>
-<p class="note">@Text["VariationStepsHelp", Variation.Name]</p>
+<h2>@Text["VariationStepsTitle", Label]</h2>
+<p class="note">@Text["VariationStepsHelp", Label]</p>
 <FieldError Id="variation-steps-error" Message="@Error($"variations[{Index}].steps")" />
 <FieldError Id="variation-needs-error" Message="@Error($"variations[{Index}]")" />
 
 @Own(null, Text["VariationStepFirst"])
 <ol class="variation-steps">
     @{
-        _read = Draft.ReadBaseSteps(Variation, RecipeText.Language);
+        // The base steps as this variation reads them, made on each render: a name that changed shows at once.
+        var readSteps = Draft.ReadBaseSteps(Variation, RecipeText.Language);
     }
     @for (var position = 0; position < Draft.Steps.Count; position++)
     {
         var number = position + 1;
         var step = Draft.Steps[position];
-        var read = _read[position];
+        var read = readSteps[position];
         var replacement = Variation.Steps.FirstOrDefault(own => own.Replaces == step);
         <li @key="step">
             @if (replacement is null)
@@ -36,21 +37,21 @@
                         </p>
                         @if (read is null)
                         {
-                            <p class="note">@Text["VariationStepGone", Variation.Name]</p>
+                            <p class="note">@Text["VariationStepGone", Label]</p>
                         }
-                        <button type="button" class="button button-outline" @onclick="() => Replace(step, read)">@Text["VariationReplaceStep", number, Variation.Name]</button>
+                        <button type="button" class="button button-outline" @onclick="() => Replace(step, read)">@Text["VariationReplaceStep", number, Label]</button>
                     </div>
                 </div>
             }
             else
             {
-                @Card(replacement, Text["VariationStepFor", number, Variation.Name], replaced: true)
+                @Card(replacement, Text["VariationStepFor", number, Label], replaced: true)
             }
             @Own(step, Text["VariationStepAfter", number])
         </li>
     }
 </ol>
-<button type="button" class="button button-outline" @onclick="() => AddStep()">+ @Text["VariationAddStep", Variation.Name]</button>
+<button type="button" class="button button-outline" @onclick="() => AddStep()">+ @Text["VariationAddStep", Label]</button>
 
 @code {
     private readonly Dictionary<int, ElementReference> _texts = [];
@@ -158,8 +159,8 @@
     // A step text as one piece without an amount: StepText draws it with the swapped words marked.
     private static IReadOnlyList<StepPiece> One(string text) => [new StepPiece(text, [])];
 
-    // The base steps as this variation reads them, made on each render: a name that changed shows at once.
-    private List<AppliedStep?> _read = [];
+    // The name for texts: the variation's own, or "Unnamed variation" while it has none.
+    private string Label => RecipeText.VariationName(Text, Variation.Name);
 
     // The new step starts with the text as the variation reads it.
     private void Replace(StepDraft step, AppliedStep? read)

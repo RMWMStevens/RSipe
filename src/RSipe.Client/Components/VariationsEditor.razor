@@ -16,7 +16,7 @@
         var variation = Draft.Variations[number];
         var nameError = Error($"variations[{number}].name");
         <div class="variation" role="group" aria-labelledby="variation-@variation.Key-title" @key="variation">
-            <h3 id="variation-@variation.Key-title">@(variation.Name.Trim().Length > 0 ? variation.Name : Text["VariationUnnamed"])</h3>
+            <h3 id="variation-@variation.Key-title">@RecipeText.VariationName(Text, variation.Name)</h3>
             <div class="field">
                 <label class="field-label" for="variation-name-@variation.Key">@Text["VariationName"]</label>
                 <input id="variation-name-@variation.Key" class="input" maxlength="@RecipeRules.VariationNameMax" placeholder="@Text["VariationNameExample"]"
@@ -304,6 +304,9 @@
         _pending = change.From;
         _editing = change;
         _form = change.To!.Copy();
+        // An added line whose section is gone from the recipe goes in the last one, as a new added line does.
+        if (change.Kind == VariationChangeKind.Add && !Sections().Contains(_form.Section))
+            _form.Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null;
     }
 
     private void SaveLine(LineDraft line)

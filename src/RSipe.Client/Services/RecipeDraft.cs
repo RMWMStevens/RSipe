@@ -154,6 +154,19 @@ public sealed class RecipeDraft
         return new RecipeIngredientLine(line.Amount, line.Unit, ingredient, line.Section, null, line.DontScale);
     }
 
+    /// <summary>
+    /// A line a variation adds names its section: the lines of section <paramref name="from"/> take the
+    /// section <paramref name="to"/> when the section gets another name or is removed.
+    /// </summary>
+    public void MoveAddedLines(string? from, string? to)
+    {
+        foreach (var change in Variations.SelectMany(variation => variation.Changes))
+        {
+            if (change.Kind == VariationChangeKind.Add && change.To is { } line && line.Section == from)
+                line.Section = to;
+        }
+    }
+
     /// <summary>The names of the variations with a change of <paramref name="line"/>.</summary>
     public List<string> VariationsChanging(LineDraft line) =>
         [.. Variations.Where(variation => variation.Changes.Any(change => change.From == line)).Select(variation => variation.Name)];

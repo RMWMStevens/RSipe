@@ -1411,6 +1411,7 @@ textarea.input {
 
 /* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. The Filters button, on or open, gets the thicker edge; its count shows it too. */
 .chip[aria-pressed="true"],
+.chip[role="tab"][aria-selected="true"],
 .choice-on,
 .filters-button-on,
 .filters-button[aria-expanded="true"] {
@@ -2018,13 +2019,6 @@ html:lang(en) .start-caption span:lang(en) {
 
 .variation-tabs {
     margin-bottom: 1rem;
-}
-
-/* A tab is a chip: the picked one has the thicker edge and bold text, as a pressed chip does. */
-.chip[role="tab"][aria-selected="true"] {
-    border: 2px solid var(--accent);
-    font-weight: 600;
-    background: var(--selected);
 }
 
 .variation-option {

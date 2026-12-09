@@ -34,7 +34,7 @@ public sealed class VariationDraftTests
     private static IReadOnlyList<RecipeVariationSave> Variations(RecipeEditor editor) => Save(editor).Save.Variations ?? throw new InvalidOperationException("The save has no variations.");
 
     [Fact]
-    public void LoadThenSave_PrepFirst_KeepsEveryPositionAfterThePrepStepsMoveForward()
+    public void ToSave_PrepFirstLayout_KeepsEveryPositionAfterThePrepStepsMoveForward()
     {
         // Stored order: cook, prep, cook. The editor lists the prep step first; the positions of the variation follow the steps.
         RecipeStep[] steps = [new("Cook the chicken.", null, false), new("Cut the chicken.", null, true), new("Serve.", null, false)];
@@ -57,7 +57,7 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void Save_VariationStepBeforeTheFirstStep_GivesMinusOne()
+    public void ToSave_VariationStepBeforeTheFirstStep_GivesMinusOne()
     {
         var editor = Editor(Satay(StepLayout.OneList, [new("Cook.", null, false)], new RecipeVariation("Vegan", [new(VariationChangeKind.LeaveOut, 1, null)], [new("Start.", null, false, null, -1)])));
 
@@ -68,7 +68,7 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void MovingALine_MovesThePositionOfItsChange()
+    public void ToSave_LineMoved_ChangeFollowsTheLine()
     {
         var editor = Editor(Satay(StepLayout.OneList, [new("Cook.", null, false)], new RecipeVariation("Vegan", [new(VariationChangeKind.LeaveOut, 1, null)], [])));
         var draft = editor.Draft!;
@@ -81,7 +81,7 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void MovingAStep_MovesThePositionsOfTheVariationStepsThatPointAtIt()
+    public void ToSave_StepMoved_VariationStepsFollowTheStep()
     {
         var editor = Editor(Satay(
             StepLayout.OneList,
@@ -99,7 +99,7 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void EditingALineThatAVariationChanges_KeepsTheChange()
+    public void CopyFrom_LineThatAVariationChanges_KeepsTheChange()
     {
         var editor = Editor(Satay(StepLayout.OneList, [new("Cook.", null, false)], new RecipeVariation("Vegan", [new(VariationChangeKind.Replace, 1, Line(Tofu))], [])));
         var draft = editor.Draft!;
@@ -127,6 +127,27 @@ public sealed class VariationDraftTests
         var changes = Variations(editor)[0].Changes;
         Assert.Equal(1, Assert.Single(changes).FromLine);
         Assert.Equal(["sojasaus", "rijst"], draft.Lines.Select(line => line.Ingredient!.NameNl));
+    }
+
+    [Fact]
+    public void MoveAddedLines_SectionRenamedOrRemoved_AddedLinesFollow()
+    {
+        var added = Line(Tofu, section: "Sauce");
+        var other = Line(Rice, section: "Side");
+        var editor = Editor(Satay(
+            StepLayout.OneList,
+            [new("Cook.", null, false)],
+            new RecipeVariation("Vegan", [new(VariationChangeKind.Add, null, added), new(VariationChangeKind.Add, null, other)], [])));
+        var draft = editor.Draft!;
+        var sauce = draft.Variations[0].Changes[0].To!;
+        var side = draft.Variations[0].Changes[1].To!;
+
+        draft.MoveAddedLines("Sauce", "Dressing");
+        Assert.Equal("Dressing", sauce.Section);
+        Assert.Equal("Side", side.Section);
+
+        draft.MoveAddedLines("Dressing", null);
+        Assert.Null(sauce.Section);
     }
 
     [Fact]

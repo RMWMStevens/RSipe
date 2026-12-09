@@ -93,9 +93,9 @@ public sealed class VariationText
         foreach (var group in mentions.GroupBy(mention => mention.Start))
         {
             // Two ingredients that share a name can't be told apart: the text stays.
-            var keys = group.Select(mention => mention.Key).Distinct(StringComparer.Ordinal).ToList();
-            if (keys.Count == 1 && _replacements.TryGetValue(keys[0], out var replacement))
-                hits.Add(new Hit(group.First().Start, group.First().End, replacement));
+            var first = group.First();
+            if (group.Count() == 1 && _replacements.TryGetValue(first.Key, out var replacement))
+                hits.Add(new Hit(first.Start, first.End, replacement));
         }
 
         if (hits.Count == 0)

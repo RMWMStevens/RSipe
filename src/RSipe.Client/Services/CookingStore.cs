@@ -1,4 +1,5 @@
 using RSipe.Lib.Cooking;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
 
@@ -87,7 +88,7 @@ public sealed class CookingStore(BrowserStorage storage)
     public void Close()
     {
         OpenRecipeId = null;
-        OpenVariation = 0;
+        OpenVariation = RecipeVariations.Original;
         Changed?.Invoke();
     }
 
