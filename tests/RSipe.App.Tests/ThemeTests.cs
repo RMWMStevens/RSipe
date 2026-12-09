@@ -121,7 +121,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         var html = await GetAsync("/app/index.html");
         var sauceMatch = SauceFill().Match(html);
         var opacityMatch = SpiralOpacity().Match(html);
-        Assert.True(sauceMatch.Success, "index.html has no circle with a fill of its own (the sauce)");
+        Assert.True(sauceMatch.Success, "index.html has no circle with a fill right after the pan's inside (the sauce)");
         Assert.True(opacityMatch.Success, "index.html has no .start-spiral path with an opacity");
         var sauce = Rgb(sauceMatch.Groups["colour"].Value);
         var opacity = double.Parse(opacityMatch.Groups["opacity"].Value, CultureInfo.InvariantCulture);
