@@ -46,8 +46,8 @@ public sealed class RecipeApiTests : IAsyncLifetime
             new RecipeIngredientSave(null, Unit.None, null, "salt", "en", "For the sauce", "to taste", false),
         ],
         [
-            new RecipeStep("Mix the chicken with the sweet soy sauce.", 15, true),
-            new RecipeStep("Cook the rice.", 12, false),
+            new RecipeStep("Mix the chicken thigh with the ketjap manis.", 15, true),
+            new RecipeStep("Cook the rice with the onion and the salt.", 12, false),
         ]);
 
     private static RecipeSave Draft(string name) => new(
@@ -68,6 +68,12 @@ public sealed class RecipeApiTests : IAsyncLifetime
 
     private static async Task<RecipeSummary[]> ListAsync(HttpClient client) =>
         (await client.GetFromJsonAsync(RecipePaths.Recipes, RSipeJsonContext.Default.RecipeSummaryArray, Token))!;
+
+    private static async Task<IngredientName[]> IngredientsAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token))!;
+
+    private static Task<HttpResponseMessage> DeleteAsync(HttpClient client, int id) =>
+        client.DeleteAsync(new Uri(RecipePaths.Recipe(id), UriKind.Relative), Token);
 
     private static async Task<Dictionary<string, string[]>> ErrorsAsync(HttpResponseMessage response)
     {
@@ -150,7 +156,7 @@ public sealed class RecipeApiTests : IAsyncLifetime
         Assert.Equal("salt", created.Ingredients[3].Ingredient.NameEn, ignoreCase: true);
         Assert.Equal([null, null, "For the sauce", "For the sauce"], created.Ingredients.Select(line => line.Section));
         Assert.Null(created.Ingredients[3].Amount);
-        Assert.Equal(["Mix the chicken with the sweet soy sauce.", "Cook the rice."], created.Steps.Select(step => step.Text));
+        Assert.Equal(["Mix the chicken thigh with the ketjap manis.", "Cook the rice with the onion and the salt."], created.Steps.Select(step => step.Text));
         Assert.True(created.Steps[0].IsPrep);
     }
 
@@ -182,6 +188,35 @@ public sealed class RecipeApiTests : IAsyncLifetime
         Assert.InRange(ingredients!.Length, 180, 230);
         Assert.Contains(ingredients, i => i is { NameEn: "onion", NameNl: "ui", PluralEn: "onions", PluralNl: "uien" });
         Assert.All(ingredients, i => Assert.False(string.IsNullOrEmpty(i.NameNl) || string.IsNullOrEmpty(i.NameEn)));
+    }
+
+    [Fact]
+    public async Task Ingredients_NewOneInADraft_IsHiddenFromOthersUntilAPublishedRecipeUsesIt()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var other = _factory.CreateClientFor(OtherCook);
+        var garlic = Satay() with
+        {
+            Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "zwarte knoflook", "nl", null, null, false)],
+            Steps = [new RecipeStep("Bak de zwarte knoflook.", null, false)],
+        };
+        var draft = await CreateAsync(cook, garlic);
+
+        Assert.Single(await IngredientsAsync(cook), i => i.NameNl == "zwarte knoflook");
+        Assert.DoesNotContain(await IngredientsAsync(other), i => i.NameNl == "zwarte knoflook");
+
+        // The same name typed by someone else reuses the hidden row: only the name is shared.
+        var second = await CreateAsync(other, garlic with { Ingredients = [garlic.Ingredients[0] with { NewIngredientName = "Zwarte  KNOFLOOK" }] });
+        Assert.Equal(draft.Ingredients[0].Ingredient.Id, second.Ingredients[0].Ingredient.Id);
+        Assert.Equal(HttpStatusCode.NoContent, (await DeleteAsync(other, second.Id)).StatusCode);
+        Assert.DoesNotContain(await IngredientsAsync(other), i => i.NameNl == "zwarte knoflook");
+
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(cook, draft.Id)).StatusCode);
+        Assert.Single(await IngredientsAsync(other), i => i.NameNl == "zwarte knoflook");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await DeleteAsync(cook, draft.Id)).StatusCode);
+        Assert.DoesNotContain(await IngredientsAsync(other), i => i.NameNl == "zwarte knoflook");
+        Assert.DoesNotContain(await IngredientsAsync(cook), i => i.NameNl == "zwarte knoflook");
     }
 
     [Fact]
@@ -344,6 +379,122 @@ public sealed class RecipeApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Publish_IngredientNamedInNoStep_Returns400AndStaysADraft()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var draft = await CreateAsync(cook, Satay() with { Steps = [new RecipeStep("Mix the chicken thigh with the ketjap manis.", null, false)] });
+
+        var errors = await ErrorsAsync(await PublishAsync(cook, draft.Id));
+
+        Assert.Equal(["NeedsIngredientsInSteps"], errors["steps.ingredients"]);
+        Assert.True((await cook.GetFromJsonAsync(RecipePaths.Recipe(draft.Id), RSipeJsonContext.Default.RecipeDetails, Token))!.IsDraft);
+    }
+
+    [Theory]
+    [InlineData("Bak de kippendijen, de ketjap manis, de uien en het zout.")]
+    [InlineData("Fry the CHICKEN THIGHS, the Kecap Manis, the onion and the salt.")]
+    [InlineData("Fry the chicken thigh, the ketjap manis, the ui and the zout.")]
+    public async Task Publish_EveryIngredientNamedInAStep_Publishes(string step)
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var draft = await CreateAsync(cook, Satay() with { Steps = [new RecipeStep(step, null, false)] });
+
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(cook, draft.Id)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Publish_PluralOfACatalogueIngredient_CountsAsNamed()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var soup = await CreateAsync(cook, Draft("Soup") with
+        {
+            Types = RecipeTypes.Dinner,
+            Ingredients = [new RecipeIngredientSave(null, Unit.Piece, null, "onion", "en", null, null, false)],
+            Steps = [new RecipeStep("Chop the onions.", null, false)],
+        });
+
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(cook, soup.Id)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Save_PublishedRecipeLosesANamedIngredient_Returns400AndKeepsTheRecipe()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var recipe = await CreateAsync(cook, Satay());
+        await PublishAsync(cook, recipe.Id);
+
+        var errors = await ErrorsAsync(await PutAsync(cook, recipe.Id, Satay(version: 2) with { Steps = [new RecipeStep("Cook the rice with the onion.", null, false)] }));
+
+        Assert.Equal(["NeedsIngredientsInSteps"], errors["steps.ingredients"]);
+        var stored = (await cook.GetFromJsonAsync(RecipePaths.Recipe(recipe.Id), RSipeJsonContext.Default.RecipeDetails, Token))!;
+        Assert.Equal(2, stored.Version);
+        Assert.Equal(2, stored.Steps.Count);
+    }
+
+    [Fact]
+    public async Task Save_PublishedRecipeWithAllIngredientsNamed_Saves()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var recipe = await CreateAsync(cook, Satay());
+        await PublishAsync(cook, recipe.Id);
+
+        var response = await PutAsync(cook, recipe.Id, Satay(version: 2) with { Steps = [new RecipeStep("Fry the chicken thigh, ketjap manis, onion and salt.", null, false)] });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Save_PublishedRecipeByIngredientId_UsesTheCatalogueNames()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var recipe = await CreateAsync(cook, Satay());
+        await PublishAsync(cook, recipe.Id);
+        var onion = recipe.Ingredients[2].Ingredient;
+        var line = new RecipeIngredientSave(2m, Unit.Piece, onion.Id, null, null, null, null, false);
+
+        // The save carries the id only: the server finds the name in the catalogue.
+        var named = await PutAsync(cook, recipe.Id, Satay(version: 2) with { Ingredients = [line], Steps = [new RecipeStep($"Chop the {onion.NameEn}.", null, false)] });
+        var unnamed = await PutAsync(cook, recipe.Id, Satay(version: 3) with { Ingredients = [line], Steps = [new RecipeStep("Chop something.", null, false)] });
+
+        Assert.Equal(HttpStatusCode.OK, named.StatusCode);
+        Assert.Equal(["NeedsIngredientsInSteps"], (await ErrorsAsync(unnamed))["steps.ingredients"]);
+    }
+
+    [Theory]
+    [InlineData("Fry the chicken thigh, ketjap manis, onion, salt and the Dragon Fruit.", HttpStatusCode.OK)]
+    [InlineData("Fry the chicken thigh, ketjap manis, onion and salt.", HttpStatusCode.BadRequest)]
+    public async Task Save_PublishedRecipeWithANewIngredient_NeedsItsTypedNameInAStep(string step, HttpStatusCode expected)
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var recipe = await CreateAsync(cook, Satay());
+        await PublishAsync(cook, recipe.Id);
+        var withNew = Satay(version: 2) with
+        {
+            Ingredients = [.. Satay().Ingredients, new RecipeIngredientSave(1m, Unit.Piece, null, "dragon fruit", "en", null, null, false)],
+            Steps = [new RecipeStep(step, null, false)],
+        };
+
+        var response = await PutAsync(cook, recipe.Id, withNew);
+
+        Assert.Equal(expected, response.StatusCode);
+        if (expected == HttpStatusCode.BadRequest)
+        {
+            Assert.Equal(["NeedsIngredientsInSteps"], (await ErrorsAsync(response))["steps.ingredients"]);
+        }
+    }
+
+    [Fact]
+    public async Task Save_DraftWithAnIngredientNamedInNoStep_Saves()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var draft = await CreateAsync(cook, Satay());
+
+        var response = await PutAsync(cook, draft.Id, Satay(version: 1) with { Steps = [new RecipeStep("Cook the rice.", null, false)] });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Create_BreaksRules_Returns400WithFieldsAndRules()
     {
         var save = Satay() with
@@ -383,6 +534,26 @@ public sealed class RecipeApiTests : IAsyncLifetime
             RecipePaths.Recipes, JsonContent.Create(save, RSipeJsonContext.Default.RecipeSave), Token));
 
         Assert.Equal(["UnknownValue"], errors["ingredients[0].ingredient"]);
+    }
+
+    [Fact]
+    public async Task Create_HiddenIngredientId_Returns400ForOthersButNotForTheAuthor()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var other = _factory.CreateClientFor(OtherCook);
+        var draft = await CreateAsync(cook, Draft("Soup") with
+        {
+            Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "zwarte knoflook", "nl", null, null, false)],
+        });
+        var hiddenId = draft.Ingredients[0].Ingredient.Id;
+        var byId = Draft("Stew") with { Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, hiddenId, null, null, null, null, false)] };
+
+        var errors = await ErrorsAsync(await other.PostAsync(
+            RecipePaths.Recipes, JsonContent.Create(byId, RSipeJsonContext.Default.RecipeSave), Token));
+        var own = await CreateAsync(cook, byId);
+
+        Assert.Equal(["UnknownValue"], errors["ingredients[0].ingredient"]);
+        Assert.Equal(hiddenId, own.Ingredients[0].Ingredient.Id);
     }
 
     [Fact]

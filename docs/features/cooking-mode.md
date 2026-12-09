@@ -106,7 +106,7 @@ The current screen, the ticked ingredients and the servings are kept on the devi
 
 - Close keeps the place. "Finish cooking" removes it.
 - A place is dropped when the recipe's `Version` changed (the steps may have moved), after 24 hours without a change, and when the text is damaged (a damaged record never takes the others along). At most 10 recipes keep a place.
-- Signing out, or leaving RSipe, removes every place (`CookingStore.Clear`, next to `StepTimerService.ClearAsync`): a place says which recipe the member cooked.
+- Every end of a session removes every place (`CookingStore.Clear`, called by `AccountStore.SignedOutAsync` with the step timers' `ClearAsync`): signing out, leaving RSipe, and a 401 on any page. A place says which recipe the member cooked, and that recipe may be a draft.
 - A tap on Start cooking opens the kept place of that recipe, with the servings picked now. The recipe page's servings start at the recipe's yield each time it opens, so after Close a new tap on Start cooking shows the amounts for the yield, with the kept screen and ticks. An address typed or restored by the browser (`recipes/{id}/cook`) opens the kept place with its own servings.
 
 The text starts with a version so a later version can add fields, such as ticked steps, and still read this one. The rules (24 hours, the version, 10 recipes) are in `CookingPlaces`.
@@ -117,7 +117,7 @@ The places belong to one window, as the timers do: each window of the app keeps 
 
 Cooking mode follows [Fast start](../fast-start.md):
 
-1. Before the first render, only the timers bar resolves `CookingStore` (an empty constructor) and subscribes to its `Changed` event; nothing is read from storage. The cooking page loads its recipe, reads its kept place and loads the timer script after its first render, behind `Task.Yield()`, as `RecipePage` does. The app can start on `recipes/{id}/cook`, for a tab the browser restored.
+1. Before the first render, `CookingStore` is only resolved and subscribed to (by `AccountStore`, the timers bar and the page that injects it, with an empty constructor); nothing is read from storage. The cooking page loads its recipe, reads its kept place and loads the timer script after its first render, behind `Task.Yield()`, as `RecipePage` does. The app can start on `recipes/{id}/cook`, for a tab the browser restored.
 2. The kept places are read the first time a place is asked for, plain text with no JSON.
 3. The timer script also loads on a recipe page with a step, so the tap on Start cooking needs no wait, and on the cooking page itself.
 
@@ -134,6 +134,6 @@ Ticks on steps (the kept text and the overview's number circles leave room for t
 - `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingSwipe`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`
 - `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`, `src/RSipe.Client/Components/CookingOverview.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Components/RecipeText.cs` (`TimerRowState`)
-- `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Pages/DeleteAccount.razor` (they clear the places)
+- `src/RSipe.Client/Services/AccountStore.cs` (clears the places at a session end), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Cooking mode" block), `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `tests/RSipe.Lib.Tests/Cooking/` (also `CookingSwipeTests`), `tests/RSipe.Lib.Tests/Recipes/IngredientGroupTests.cs`, `tests/js/step-timers.test.mjs`

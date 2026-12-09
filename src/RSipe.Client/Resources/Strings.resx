@@ -558,6 +558,24 @@
   <data name="RuleNeedsStep" xml:space="preserve">
     <value>Add at least one step to publish.</value>
   </data>
+  <data name="CoverageBlocked" xml:space="preserve">
+    <value>Name every ingredient in a step before you publish: {0}.</value>
+  </data>
+  <data name="CoverageMissingOne" xml:space="preserve">
+    <value>1 ingredient not in a step yet</value>
+  </data>
+  <data name="CoverageMissingMany" xml:space="preserve">
+    <value>{0} ingredients not in a step yet</value>
+  </data>
+  <data name="CoverageAllIn" xml:space="preserve">
+    <value>Every ingredient is in a step</value>
+  </data>
+  <data name="CoverageList" xml:space="preserve">
+    <value>Ingredients: tap one to add it to the step</value>
+  </data>
+  <data name="CoverageChipMissing" xml:space="preserve">
+    <value>{0}, not in a step yet</value>
+  </data>
   <data name="RuleUnknownValue" xml:space="preserve">
     <value>Pick one of the options.</value>
   </data>

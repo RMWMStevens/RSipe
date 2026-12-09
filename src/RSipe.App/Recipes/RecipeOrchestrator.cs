@@ -22,8 +22,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     /// creation time for a draft.
     /// </summary>
     public Task<RecipeSummary[]> ListAsync(int me, CancellationToken cancellationToken) =>
-        database.Recipes.AsNoTracking()
-            .Where(r => r.PublishedAt != null || r.AuthorId == me)
+        VisibleRecipes(me)
+            .AsNoTracking()
             .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
             .ThenByDescending(r => r.Id)
             .Select(r => new RecipeSummary(
@@ -51,7 +51,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, cancellationToken);
+        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
@@ -83,9 +83,17 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, cancellationToken);
+        var (lines, lineErrors) = await ResolveLinesAsync(save.Ingredients, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
+
+        // Only now are the names of the ingredients known, also for a line that came by id.
+        if (recipe.PublishedAt is not null)
+        {
+            var uncovered = RecipeRules.CheckCoverage(lines.Select(line => CoverageOf(line.Ingredient)), save.Steps);
+            if (uncovered.Count > 0)
+                return RecipeResult.Broken(uncovered);
+        }
 
         Apply(recipe, save, lines);
         recipe.Version++;
@@ -104,7 +112,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
         if (recipe!.PublishedAt is null)
         {
-            var errors = RecipeRules.CheckPublish(ToSave(recipe));
+            var save = ToSave(recipe);
+            var errors = RecipeRules.CheckPublish(save)
+                .Concat(RecipeRules.CheckCoverage(recipe.Ingredients.Select(line => CoverageOf(line.Ingredient)), save.Steps))
+                .ToList();
             if (errors.Count > 0)
                 return RecipeResult.Broken(errors);
 
@@ -130,12 +141,31 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         return RecipeOutcome.Ok;
     }
 
-    /// <summary>The catalogue for the ingredient picker: id and names.</summary>
-    public Task<IngredientName[]> ListIngredientsAsync(CancellationToken cancellationToken) =>
-        database.Ingredients.AsNoTracking()
+    /// <summary>
+    /// The catalogue for the ingredient picker: id and names. An ingredient shows when its labels
+    /// are checked (the seed list counts as checked), a published recipe uses it, or a recipe of
+    /// the caller uses it. So a new ingredient typed in someone else's draft stays hidden until a
+    /// published recipe uses it.
+    /// </summary>
+    public Task<IngredientName[]> ListIngredientsAsync(int me, CancellationToken cancellationToken) =>
+        VisibleIngredients(me)
+            .AsNoTracking()
             .OrderBy(i => i.Id)
             .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn))
             .ToArrayAsync(cancellationToken);
+
+    // The catalogue rule: the picker and the lookup by id share it, so a hidden ingredient's names
+    // can't be read by guessing its id.
+    private IQueryable<Ingredient> VisibleIngredients(int me)
+    {
+        var recipes = VisibleRecipes(me);
+        return database.Ingredients.Where(i => i.LabelsVerified
+            || recipes.Any(r => r.Ingredients.Any(line => line.IngredientId == i.Id)));
+    }
+
+    // Every published recipe and the caller's own drafts.
+    private IQueryable<Recipe> VisibleRecipes(int me) =>
+        database.Recipes.Where(r => r.PublishedAt != null || r.AuthorId == me);
 
     private static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
 
@@ -158,10 +188,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     // Finds each line's catalogue ingredient: by id, or by name for a new one. A new name reuses an
     // ingredient with the same normalized name in either language, else becomes a new ingredient.
     private async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors)> ResolveLinesAsync(
-        IReadOnlyList<RecipeIngredientSave> saves, CancellationToken cancellationToken)
+        IReadOnlyList<RecipeIngredientSave> saves, int me, CancellationToken cancellationToken)
     {
         var ids = saves.Where(s => s.IngredientId is not null).Select(s => s.IngredientId!.Value).Distinct().ToArray();
-        var byId = await database.Ingredients.Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, cancellationToken);
+        var byId = await VisibleIngredients(me).Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, cancellationToken);
 
         var newNames = saves.Where(s => s.IngredientId is null)
             .Select(s => TextNormalizer.Normalize(s.NewIngredientName!))
@@ -263,6 +293,15 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         }
     }
 
+    // An ingredient that is not saved yet has no id: key it by its name, as the editor does.
+    private static CoverageIngredient CoverageOf(Ingredient ingredient) =>
+        ingredient.Id == 0
+            ? CoverageIngredient.New(ingredient.NameNl ?? ingredient.NameEn ?? "")
+            : CoverageIngredient.Of(NameOf(ingredient));
+
+    private static IngredientName NameOf(Ingredient ingredient) =>
+        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn);
+
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private static RecipeSave ToSave(Recipe recipe) => new(
@@ -304,7 +343,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .Select(line => new RecipeIngredientLine(
                 line.Amount,
                 line.Unit,
-                new IngredientName(line.Ingredient.Id, line.Ingredient.NameNl, line.Ingredient.PluralNl, line.Ingredient.NameEn, line.Ingredient.PluralEn),
+                NameOf(line.Ingredient),
                 line.Section,
                 line.Note,
                 line.DontScale))

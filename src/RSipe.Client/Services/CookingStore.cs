@@ -63,8 +63,8 @@ public sealed class CookingStore(BrowserStorage storage)
     }
 
     /// <summary>
-    /// Forgets every kept place, for sign-out and leaving: a place says which recipe the member cooked, and
-    /// the next person on the device must not see it.
+    /// Forgets every kept place, for the end of a session (<c>AccountStore.SignedOutAsync</c>): a place says
+    /// which recipe the member cooked, and the next person on the device must not see it.
     /// </summary>
     public void Clear()
     {

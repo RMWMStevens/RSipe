@@ -12,11 +12,12 @@ namespace RSipe.Client.Services;
 /// first call with an argument type it has not seen builds the JSON metadata for that type first,
 /// which takes tens of milliseconds on a phone. These calls run before the first render.
 /// </remarks>
-public sealed partial class BrowserStorage
+public partial class BrowserStorage
 {
-    public string? Get(string key) => GetItem(key);
+    // Virtual only so a test can replace the browser.
+    public virtual string? Get(string key) => GetItem(key);
 
-    public void Set(string key, string value) => SetItem(key, value);
+    public virtual void Set(string key, string value) => SetItem(key, value);
 
     [JSImport("globalThis.rsipe.storage.get")]
     private static partial string? GetItem(string key);
