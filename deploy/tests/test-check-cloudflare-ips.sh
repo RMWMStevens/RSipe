@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Tests deploy/tests/check-cloudflare-ips.sh with a stand-in curl that serves two small lists, so it
+# Tests deploy/tests/check-cloudflare-ips.sh with a fake curl that serves two small lists, so it
 # needs no network:
 #
 #   bash deploy/tests/test-check-cloudflare-ips.sh
@@ -17,7 +17,7 @@ mkdir -p "${work}/deploy/tests" "${work}/bin"
 cp "${script_dir}/check-cloudflare-ips.sh" "${work}/deploy/tests/"
 check="${work}/deploy/tests/check-cloudflare-ips.sh"
 
-# The stand-in curl writes $FAKE_V4 or $FAKE_V6 to the -o file; FAKE_FAIL=4 or 6 fails that list.
+# The fake curl writes $FAKE_V4 or $FAKE_V6 to the -o file; FAKE_FAIL=4 or 6 fails that list.
 # The lists end without a newline, as Cloudflare's do.
 cat > "${work}/bin/curl" <<'EOF'
 #!/usr/bin/env bash
@@ -86,6 +86,13 @@ run_check "a range only the conf holds is named to remove" 1 "Remove the Require
 
 write_conf "    # Require expr \"%{CONN_REMOTE_ADDR} -ipmatch '203.0.113.0/24'\""
 run_check "a commented-out Require line does not count" 0 "all 2 of Cloudflare's ranges"
+
+cat > "${work}/deploy/rsipe-com-ssl.conf" <<'EOF'
+<Location "/">
+    Require expr "%{CONN_REMOTE_ADDR} -ipmatch '127.0.0.1/32'"
+</Location>
+EOF
+run_check "a conf without a Cloudflare range stops the check" 1 "no Cloudflare range found"
 
 write_conf ""
 export FAKE_FAIL=6

@@ -123,11 +123,11 @@ rsipe.com is proxied by Cloudflare, so a visitor never connects to the server it
     cp -p /etc/apache2/rsipe-com-ssl.conf /root/rsipe-com-ssl.conf.before &&
     install -o root -g root -m 0644 rsipe-com-ssl.conf /etc/apache2/rsipe-com-ssl.conf &&
     if apache2ctl configtest; then systemctl reload apache2 && echo "installed and reloaded" || echo "FAILED: reload, the new file is in place"
-    else install -o root -g root -m 0644 /root/rsipe-com-ssl.conf.before /etc/apache2/rsipe-com-ssl.conf; echo "FAILED: configtest, the old file is back"; fi
+    else install -o root -g root -m 0644 /root/rsipe-com-ssl.conf.before /etc/apache2/rsipe-com-ssl.conf && echo "FAILED: configtest, the old file is back" || echo "FAILED: configtest, and the old file could not be put back from /root/rsipe-com-ssl.conf.before"; fi
   else echo "STOP: not {server}"; fi; echo "--- end"
   ```
 
-  Expected: `Syntax OK` and `installed and reloaded`. Then through Cloudflare `/`, `/app/` and `/api/v1/health` give 200, and a call straight at the server's IP gives 403.
+  Expected: `Syntax OK` and `installed and reloaded`. Then through Cloudflare `/`, `/app/` and `/api/v1/health` give 200, and `curl --resolve rsipe.com:443:<server IP> https://rsipe.com/api/v1/health` gives 403 and `Forbidden`.
 - Before the rsipe.com record at Cloudflare is set to "DNS only" (not proxied), remove the `<Location "/">` block, or every visitor gets 403, and disable the monthly check (`gh workflow disable cloudflare-ips.yml`), which fails without that block.
 
 ## Files
