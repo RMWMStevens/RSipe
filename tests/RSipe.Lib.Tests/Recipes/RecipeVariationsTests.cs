@@ -71,12 +71,24 @@ public sealed class RecipeVariationsTests
     }
 
     [Fact]
-    public void Apply_AVariation_GivesItsCode() =>
-        Assert.Equal(VariationCode.Spicy, RecipeVariations.Apply(Recipe(Variation("Hot", [LeaveOut(0)]) with { Code = VariationCode.Spicy }), 1, "en").Code);
+    public void Apply_AVariation_GivesItsCode()
+    {
+        var recipe = Recipe(Variation("Hot", [LeaveOut(0)]) with { Code = VariationCode.Spicy });
+
+        var applied = RecipeVariations.Apply(recipe, 1, "en");
+
+        Assert.Equal(VariationCode.Spicy, applied.Code);
+    }
 
     [Fact]
-    public void Apply_TheOriginal_GivesNoCode() =>
-        Assert.Null(RecipeVariations.Apply(Recipe(Variation("Hot", [LeaveOut(0)]) with { Code = VariationCode.Spicy }), 0, "en").Code);
+    public void Apply_TheOriginal_GivesNoCode()
+    {
+        var recipe = Recipe(Variation("Hot", [LeaveOut(0)]) with { Code = VariationCode.Spicy });
+
+        var applied = RecipeVariations.Apply(recipe, 0, "en");
+
+        Assert.Null(applied.Code);
+    }
 
     [Fact]
     public void Apply_Replace_TakesThePlaceAndTheSectionOfTheLine()
