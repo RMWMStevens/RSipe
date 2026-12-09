@@ -121,6 +121,6 @@ A free kitchen timer, a change of a running timer's length, a choice of sound, t
 - `src/RSipe.Lib/Timers/` (`StepTimer`, `TimerState`, `TimerKey`, `TimerSet`, `TimerText`, `TimerFormat`, `AgoUnit`)
 - `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`
 - `src/RSipe.Client/Components/StepTimerControl.razor`, `src/RSipe.Client/Components/RecipeText.cs`, `src/RSipe.Client/Components/StepList.razor`
-- `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
+- `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Pages/DeleteAccount.razor`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Step timers" block)
 - `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`

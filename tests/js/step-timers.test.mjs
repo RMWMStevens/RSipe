@@ -14,7 +14,7 @@ function fakeBrowser({ visible = true, vibrate = true, wakeLock = true, audioSes
     let now = 1_000_000;
     let nextId = 1;
     const timeouts = new Map();
-    const listeners = { visibilitychange: [], pointerdown: [], pointerup: [], keydown: [] };
+    const listeners = { visibilitychange: [], pointerdown: [], pointerup: [], pointercancel: [], keydown: [] };
     const log = { oscillators: 0, vibrations: [], lockRequests: 0, warnings: [], audioCreated: 0, resumed: 0 };
     const locks = [];
 
@@ -127,8 +127,20 @@ function fakeBrowser({ visible = true, vibrate = true, wakeLock = true, audioSes
         },
         // A tap: what the page sees of one.
         touch() {
-            listeners.pointerdown.forEach(listener => listener());
-            listeners.pointerup.forEach(listener => listener());
+            this.touchDown();
+            this.touchUp();
+        },
+        touchDown() {
+            listeners.pointerdown.forEach(listener => listener({ type: 'pointerdown', pointerType: 'touch' }));
+        },
+        touchUp() {
+            listeners.pointerup.forEach(listener => listener({ type: 'pointerup', pointerType: 'touch' }));
+        },
+        touchCancel() {
+            listeners.pointercancel.forEach(listener => listener({ type: 'pointercancel', pointerType: 'touch' }));
+        },
+        mouseDown() {
+            listeners.pointerdown.forEach(listener => listener({ type: 'pointerdown', pointerType: 'mouse' }));
         },
         pressKey() {
             listeners.keydown.forEach(listener => listener());
@@ -552,6 +564,52 @@ test('cooking: a touch asks again after a refused lock', async () => {
 
     browser.navigator.wakeLock.request = request;
     browser.touch();
+    await settle();
+    assert.equal(timers.status().screenHeld, true);
+});
+
+test('cooking: a touch asks for the lock at pointerup (the tap), not at pointerdown; a mouse press asks at once', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+    await timers.cooking(true);
+    browser.advance(thirtyMinutes + 1000);
+    await settle();
+    assert.equal(timers.status().screenHeld, false);
+    const requests = browser.log.lockRequests;
+
+    browser.touchDown();
+    await settle();
+    assert.equal(browser.log.lockRequests, requests, 'no request at the touch start');
+    browser.touchUp();
+    await settle();
+    assert.equal(browser.log.lockRequests, requests + 1, 'one request at the tap');
+    assert.equal(timers.status().screenHeld, true);
+
+    browser.advance(thirtyMinutes + 1000);
+    await settle();
+    assert.equal(timers.status().screenHeld, false);
+    browser.mouseDown();
+    await settle();
+    assert.equal(timers.status().screenHeld, true, 'a mouse press is a tap at pointerdown');
+});
+
+test('cooking: a touch that becomes a scroll (pointercancel) takes the lock again, and its start moves the idle time on', async () => {
+    const browser = fakeBrowser();
+    const timers = create(browser.env);
+    timers.init(() => {});
+    await timers.cooking(true);
+    browser.advance(thirtyMinutes - 1000);
+    browser.touchDown();
+    browser.advance(thirtyMinutes - 1000);
+    await settle();
+    assert.equal(timers.status().screenHeld, true, 'the touch start moved the 30 minutes on');
+
+    browser.advance(2000);
+    await settle();
+    assert.equal(timers.status().screenHeld, false);
+    browser.touchDown();
+    browser.touchCancel();
     await settle();
     assert.equal(timers.status().screenHeld, true);
 });

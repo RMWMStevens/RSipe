@@ -172,20 +172,23 @@ export function create(env) {
 
     // A touch or key press in cooking mode. After the idle time it takes the lock again; with the lock
     // refused earlier (Safari without a tap, a low battery) it asks again: this is inside a tap.
-    function onActivity() {
+    // A touch's pointerdown is not yet a tap for Safari, so it only moves the idle time on: a request
+    // started there could still be pending at pointerup and make the request inside the tap skip.
+    function onActivity(event) {
         if (!cookingOpen) {
             return;
         }
         lastTouchAt = env.now();
+        if (event && event.type === 'pointerdown' && event.pointerType !== 'mouse') {
+            return;
+        }
         if (cookingIdle) {
             cookingIdle = false;
             if (idleTimer === null) {
                 idleTimer = env.setTimeout(checkIdle, cookingIdleMs);
             }
-            syncScreenLock();
-        } else if (!sentinel && !requesting) {
-            syncScreenLock();
         }
+        syncScreenLock();
     }
 
     return {
@@ -202,7 +205,8 @@ export function create(env) {
                     onVisible();
                 }
             });
-            for (const type of ['pointerdown', 'pointerup', 'keydown']) {
+            // pointercancel ends a touch that became a scroll or a pinch: no tap, so no pointerup.
+            for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'keydown']) {
                 env.document.addEventListener(type, onActivity, true);
             }
         },

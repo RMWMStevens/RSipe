@@ -93,7 +93,7 @@ sequenceDiagram
 
 The screen wake lock is shared with the step timers, which hold it while a running timer ends within the hour. The script has two reasons and keeps the lock while either one wants it:
 
-- **Cooking mode is open and not idle.** The script sees touches and key presses on the whole page (`pointerdown`, `pointerup`, `keydown`). After 30 minutes without one it lets the lock go, so a phone left on the counter after dinner locks again. The next touch takes the lock again.
+- **Cooking mode is open and not idle.** The script sees touches and key presses on the whole page (`pointerdown`, `pointerup`, `pointercancel`, `keydown`). After 30 minutes without one it lets the lock go, so a phone left on the counter after dinner locks again. The next touch takes the lock again. The start of a touch only moves the 30 minutes on; the request waits for its end (`pointerup`, or `pointercancel` when the touch became a scroll), because Safari counts a tap only then and a request still pending from the touch start would make the one inside the tap skip.
 - **A timer that ends within the hour is running** (the timers' reason, `holdScreen`). A running timer keeps the lock after cooking mode closes or goes idle, and cooking mode keeps it after the last timer is gone.
 
 The first request comes inside the tap on "Start cooking", because Safari only grants the first wake lock after a tap. So a recipe page loads the script for every recipe with a step, not only one with a timer. The script asks again when the app is visible again (the browser drops the lock when the page is hidden), and at the next touch when a request was refused. When cooking mode is closed, by the X or the phone's Back button, it lets the lock go.
@@ -133,6 +133,7 @@ Ticks on steps (the kept text and the overview's number circles leave room for t
 
 - `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingSwipe`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`
 - `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`, `src/RSipe.Client/Components/CookingOverview.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
-- `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`
-- `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Cooking mode" block)
+- `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Components/RecipeText.cs` (`TimerRowState`)
+- `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Pages/DeleteAccount.razor` (they clear the places)
+- `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Cooking mode" block), `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `tests/RSipe.Lib.Tests/Cooking/` (also `CookingSwipeTests`), `tests/RSipe.Lib.Tests/Recipes/IngredientGroupTests.cs`, `tests/js/step-timers.test.mjs`
