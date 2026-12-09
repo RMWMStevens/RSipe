@@ -6,6 +6,3 @@ public sealed record RecipeVariationSave(
     IReadOnlyList<RecipeVariationChangeSave> Changes,
     IReadOnlyList<RecipeVariationStep> Steps,
     VariationCode Code = VariationCode.Other);
-
-/// <summary>A change in a save: see <see cref="RecipeVariationChange"/>.</summary>
-public sealed record RecipeVariationChangeSave(VariationChangeKind Kind, int? FromLine, RecipeIngredientSave? To);

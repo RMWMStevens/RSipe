@@ -1,12 +1,6 @@
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
-/// A change of a variation for the coverage check: <paramref name="To"/> is the ingredient the change
-/// brings in (null for a leave-out).
-/// </summary>
-public readonly record struct CoverageChange(VariationChangeKind Kind, int? FromLine, CoverageIngredient? To);
-
-/// <summary>
 /// The coverage check for one variation: the ingredients a reader of the variation has, and the steps
 /// they read, go through <see cref="IngredientCoverage"/>. The client and the server both call this,
 /// so the editor and the API agree.

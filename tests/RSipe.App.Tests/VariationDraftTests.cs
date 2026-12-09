@@ -133,7 +133,7 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void RemoveLine_DropsTheChangesThatPointAtIt_AndMovesTheOthers()
+    public void RemoveLine_LineThatVariationsChange_DropsTheirChangesAndMovesTheOthers()
     {
         var editor = Editor(Satay(
             StepLayout.OneList,
@@ -192,7 +192,7 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void RemoveStep_ReplacingStepGoesAfterTheStepBefore_AndKeepsItsText()
+    public void RemoveStep_StepThatAVariationReplaces_ReplacingStepGoesAfterTheStepBefore()
     {
         var editor = Editor(Satay(
             StepLayout.OneList,

@@ -67,8 +67,7 @@ public sealed class RecipeDraft
             return null;
 
         var ingredient = line.Ingredient is { } known ? CoverageIngredient.Of(known) : CoverageIngredient.New(typed);
-        var amount = AmountText.TryParse(line.AmountText, out var parsed) ? parsed : (decimal?)null;
-        return (ingredient, line.Ingredient is { } catalogue ? IngredientText.Name(catalogue, amount, line.Unit, language) : typed);
+        return (ingredient, line.Ingredient is { } catalogue ? IngredientText.Name(catalogue, line.Amount, line.Unit, language) : typed);
     }
 
     /// <summary>The ingredients of each line of the recipe, in order, <see langword="null"/> for a line without one.</summary>

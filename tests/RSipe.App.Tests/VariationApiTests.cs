@@ -187,7 +187,7 @@ public sealed class VariationApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Save_WithoutTheVariationsField_ForARecipeThatHasVariations_IsRefusedAndKeepsThem()
+    public async Task Save_NoVariationsFieldForARecipeWithVariations_IsRefusedAndKeepsThem()
     {
         var cook = _factory.CreateClientFor(Cook);
         var recipe = await CreateAsync(cook, Satay(0, Vegan()));
@@ -212,7 +212,7 @@ public sealed class VariationApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Save_WithoutTheVariationsField_ForARecipeWithNone_Saves()
+    public async Task Save_NoVariationsFieldForARecipeWithNone_Saves()
     {
         var cook = _factory.CreateClientFor(Cook);
         var recipe = await CreateAsync(cook, Satay());

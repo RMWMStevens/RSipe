@@ -34,7 +34,7 @@ block-beta
     back["Back · Step 3"]:2 next["Next · Step 5"]:2
 ```
 
-- **Start cooking:** a wide button on the recipe page, under the tiles, for a recipe with at least one step. The recipe page's servings carry over: cooking mode shows the amounts for them. To cook for another number of people, go back, change the servings and tap Start cooking again.
+- **Start cooking:** a wide button on the recipe page, under the tiles, for a recipe with at least one step in the picked variation. The recipe page's servings carry over: cooking mode shows the amounts for them. To cook for another number of people, go back, change the servings and tap Start cooking again.
 - **Ingredients:** the lines as on the recipe page (same order, same section headings), scaled to the servings, with "Scaled from" when they differ. Each line is a checkbox of at least 48 px. A ticked line is struck through and muted, so its state shows by the box and the line, not by colour alone.
 - **A step:** "Prep" or "Cook" (for a prep-first recipe) and "Step 4 of 7" above the text, a progress bar, and the text at 1.625 rem (26 px at 100%), with its line breaks. Where the step names an ingredient for the first time in the recipe, its amount follows the name in brackets and bold, scaled to the servings ([Amounts in steps](recipes.md#amounts-in-steps)); "first" is the recipe's first, not the first on the open screen, so a step looks the same here as on the recipe page. The numbers are those of the recipe page, where the prep steps come first. A step of 1 minute or more shows its [step timer](step-timers.md), larger. Back and Next are buttons of 56 px that name the step they go to. Back on step 1 goes to the ingredients, and Next on the last step opens the overview.
 - **Swipe:** a swipe moves between screens. The buttons stay: they are the way without a gesture.
@@ -66,7 +66,7 @@ block-beta
 
 ## The timers are the same timers
 
-`StepTimerControl` takes the recipe and the step's number on the recipe page, and the timer's key is `TimerKey(RecipeId, step number)`. Cooking mode uses the same control and the same numbers, so a timer started in cooking mode runs on after the cook leaves it and shows on the recipe page and in the bar, and the other way round.
+`StepTimerControl` takes the recipe and the step's number on the recipe page, and the timer's key is `TimerKey(RecipeId, step number, variation)`, so the step numbers are per variation. Cooking mode uses the same control and the same numbers, so a timer started in cooking mode runs on after the cook leaves it and shows on the recipe page and in the bar, and the other way round.
 
 ## The screen stays on
 

@@ -204,13 +204,6 @@ else
             return;
         }
 
-        if (recipe.Steps.Count == 0)
-        {
-            // Nothing to cook: the recipe page.
-            Close();
-            return;
-        }
-
         var variation = RecipeVariations.Pick(variationNumber, recipe.Variations.Count);
         // Before a possible Close: it goes back to the recipe page at this variation.
         _variation = variation;
@@ -218,6 +211,7 @@ else
         var steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
         if (steps.Count == 0)
         {
+            // Nothing to cook in this variation: the recipe page.
             Close();
             return;
         }
@@ -234,7 +228,6 @@ else
 
         _recipe = recipe;
         _applied = applied;
-        _variation = variation;
         _steps = steps;
         // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
         _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], applied.PlainLines);
