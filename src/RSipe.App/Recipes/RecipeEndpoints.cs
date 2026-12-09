@@ -41,7 +41,7 @@ public static class RecipeEndpoints
     {
         if (!RecipeQuery.TryParse(q, by, types, ready, with, without, out var query, out var error))
         {
-            loggers.CreateLogger(LogCategory).LogInformation("Recipe list: search rejected, {Reason}", error);
+            loggers.CreateLogger(LogCategory).LogWarning("Recipe list: search rejected, {Reason}", error);
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The search is not valid: " + error + ".");
         }
 
