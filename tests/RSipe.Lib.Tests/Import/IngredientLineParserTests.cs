@@ -50,6 +50,8 @@ public sealed class IngredientLineParserTests
     [InlineData("3 eggs", 3, Unit.None, Egg)]
     [InlineData("4 eieren", 4, Unit.None, Egg)]
     [InlineData("2 stuk(s) ui", 2, Unit.Piece, Onion)]
+    [InlineData("2 eetlepel(s) olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("1 theelepel(s) zout", 1, Unit.Teaspoon, Salt)]
     [InlineData("- 200 g bloem", 200, Unit.Gram, Flour)]
     [InlineData("• 200 g bloem", 200, Unit.Gram, Flour)]
     public void Parse_ReadsAmountUnitAndCatalogueIngredient(string line, double amount, Unit unit, int ingredientId)
@@ -66,7 +68,7 @@ public sealed class IngredientLineParserTests
     [Theory]
     [InlineData("een snufje zout", Salt)]
     [InlineData("pinch of salt", Salt)]
-    public void Parse_APinchWithoutAmountIsOne(string line, int ingredientId)
+    public void Parse_PinchWithoutAmount_IsOne(string line, int ingredientId)
     {
         var parsed = Parse(line);
 
@@ -134,7 +136,7 @@ public sealed class IngredientLineParserTests
     }
 
     [Fact]
-    public void Parse_ACupOfAnIngredientWithoutGramsPerCupIsMillilitres()
+    public void Parse_CupOfAnIngredientWithoutGramsPerCup_IsMillilitres()
     {
         // Butter has a value here; salt has none.
         var butter = Parse("1 cup butter");
@@ -145,7 +147,7 @@ public sealed class IngredientLineParserTests
     }
 
     [Fact]
-    public void Parse_AStickOfSomethingElseIsACount()
+    public void Parse_StickOfSomethingElse_IsACount()
     {
         var parsed = Parse("1 stick cinnamon");
 
@@ -161,7 +163,9 @@ public sealed class IngredientLineParserTests
     [InlineData("1/0 el zout")]
     [InlineData("1,2,3 el zout")]
     [InlineData("")]
-    public void Parse_ALineItCannotReadWholeKeepsItsTextAndIsMarkedToCheck(string line)
+    [InlineData("2000 dl melk")]
+    [InlineData("9000 cups milk")]
+    public void Parse_LineItCannotReadWhole_KeepsItsTextAndIsMarkedToCheck(string line)
     {
         var parsed = Parse(line);
 

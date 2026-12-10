@@ -42,6 +42,8 @@ public sealed class LinkImporter : IDisposable
             AllowAutoRedirect = false,
             UseCookies = false,
             UseProxy = false,
+            // No traceparent header: a recipe site gets no trace id of the app.
+            ActivityHeadersPropagator = null,
             AutomaticDecompression = DecompressionMethods.All,
             PooledConnectionLifetime = TimeSpan.FromMinutes(2),
             ConnectCallback = (context, cancellationToken) => ConnectAsync(context, allowed, cancellationToken),
@@ -108,7 +110,10 @@ public sealed class LinkImporter : IDisposable
             using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             if ((int)response.StatusCode is >= 300 and < 400 && response.Headers.Location is { } location)
             {
-                var next = location.IsAbsoluteUri ? location : new Uri(current, location);
+                // The original string, not the parsed Uri: on Linux "/recipe" parses as the file path file:///recipe.
+                Uri.TryCreate(current, location.OriginalString, out var next);
+                if (next is null)
+                    return (null, LinkImportReason.BadLink);
                 if (!RecipeRules.IsWebLink(next.AbsoluteUri))
                     return (null, LinkImportReason.BadLink);
                 current = next;

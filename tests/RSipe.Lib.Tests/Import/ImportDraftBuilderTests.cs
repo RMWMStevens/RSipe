@@ -39,7 +39,7 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
-    public void Build_ALinkWithASourceNameBecomesAWebsiteSource()
+    public void Build_LinkWithASourceName_BecomesAWebsiteSource()
     {
         var draft = Build(Recipe(link: "https://example.com/cake", sourceName: "Example"));
 
@@ -75,7 +75,7 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
-    public void Build_ALongIngredientNameIsCutAndMarkedToCheck()
+    public void Build_LongIngredientName_IsCutAndMarkedToCheck()
     {
         var draft = Build(Recipe([new ImportedLine("2 " + new string('z', RecipeRules.IngredientNameMax + 20), null)]));
 

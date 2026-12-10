@@ -54,7 +54,19 @@ public sealed class RecipeJsonLdTests
     }
 
     [Fact]
-    public void TryRead_RecipeInATopLevelArray()
+    public void TryRead_LongRunOfOpeningAngleBrackets_FinishesFastAndFindsNoRecipe()
+    {
+        var page = "<html><body>" + new string('<', 400_000) + "</body></html>";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        var found = RecipeJsonLd.TryRead(page, Link, out _);
+
+        Assert.False(found);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), $"took {watch.Elapsed}");
+    }
+
+    [Fact]
+    public void TryRead_RecipeInATopLevelArray_ReadsIt()
     {
         var recipe = Read("""[{"@type":"BreadcrumbList"},{"@type":"Recipe","name":"Brood","recipeIngredient":"500 g bloem\n10 g zout"}]""");
 

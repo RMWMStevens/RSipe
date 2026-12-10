@@ -28,7 +28,7 @@ block-beta
   - On page 2 a line the import could not read whole shows "Check this line" under it (an icon and words, not colour alone). Saving the line in its form clears the mark.
   - On page 3 a note says "Imported steps: put them in your own words before you publish". It blocks nothing, and it is gone when the editor closes.
 - **Errors of the link tab**, each with its own text: not a web link; an address RSipe may not open; a site that refuses (any answer that is not a page, such as 403 or 500); a site that did not answer in time, could not be reached, or sent too many redirects; a page over 2 MB; a page with no recipe data; and "try again in n minutes" after the limit. Most of them end with "copy the recipe text and paste it", so the Text tab is always the way out.
-- **Signed out:** the page shows the sign-in form, or "sign-in is coming" while the login is off, like the other pages.
+- **Signed out:** the page shows the sign-in form, or "sign-in is coming" while the login is off, like the other pages. It shows as soon as the account is known to be signed out or off, and when a call answers 401.
 
 ## How a link import works
 
@@ -61,9 +61,9 @@ The server only fetches and reads the JSON-LD. Everything else is in `RSipe.Lib.
 A member's link makes the server call another address, so the fetch is built not to be turned against the server or its network (SSRF).
 
 - Only `http` and `https`, and a link of at most 500 characters (the save limit for a source link).
-- `SocketsHttpHandler.ConnectCallback` resolves the host itself. It refuses the whole request when any resolved address is not public, and it connects only to the addresses it checked, so a name that answers differently a second time (DNS rebinding) gains nothing. The check refuses the IPv4 ranges for loopback, private networks (10/8, 172.16/12, 192.168/16), link-local (the cloud metadata address 169.254.169.254 is in it), carrier-grade NAT, documentation, benchmarking, multicast and reserved space, and the IPv6 loopback, unspecified, link-local, unique-local, multicast and documentation ranges. An IPv6 address that embeds an IPv4 one (mapped, NAT64, 6to4, Teredo) is checked as that IPv4 address. A link with an address in it (`http://2130706433/`, `http://[::1]/`) is refused the same way.
+- `SocketsHttpHandler.ConnectCallback` resolves the host itself. It refuses the whole request when any resolved address is not public, and it connects only to the addresses it checked, so a name that answers differently a second time (DNS rebinding) gains nothing. The check refuses the IPv4 ranges for loopback, private networks (10/8, 172.16/12, 192.168/16), link-local (the cloud metadata address 169.254.169.254 is in it), carrier-grade NAT, documentation, benchmarking, multicast and reserved space, and the IPv6 loopback, unspecified, link-local, unique-local, multicast and documentation ranges. An IPv6 address that embeds an IPv4 one (mapped, NAT64, 6to4) is checked as that IPv4 address. IPv4-compatible (`::/96`) and Teredo (`2001::/32`) addresses are refused outright. A link with an address in it (`http://2130706433/`, `http://[::1]/`) is refused the same way.
 - No automatic redirects. The importer follows at most 5 itself and checks each target like the first link: scheme, then the address at connect time.
-- No cookies, no proxy, no credentials. HTTP/2 or HTTP/1.1 only: the version is pinned to 2.0 with `RequestVersionOrLower`, so HTTP/3 is never requested.
+- No cookies, no proxy, no credentials, and no `traceparent` header (`ActivityHeadersPropagator` is off), so a site gets no trace id of the app. HTTP/2 or HTTP/1.1 only: the version is pinned to 2.0 with `RequestVersionOrLower`, so HTTP/3 is never requested.
 - At most 2 MB of body, read in pieces, and 10 s for the whole import, redirects included.
 - The user agent is `RSipe/1.0 (+https://rsipe.com)`, so a site owner can see who asked and decide.
 - Failures answer 400 with `{"recipe": null, "reason": "..."}`. The reasons are `BadLink`, `NotAllowed`, `Refused`, `Unreachable`, `TooBig` and `NoRecipe`. A caller that cancels is not an error.
@@ -76,15 +76,15 @@ A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `R
 
 ### What the JSON-LD reader accepts
 
-`RecipeJsonLd` reads every `<script type="application/ld+json">` block and takes the first recipe it finds: a single object, an `@graph`, a top-level list, or a publisher given as a reference. It reads the name, description, yield (text, number or list), total time (ISO 8601, such as `PT1H30M`), the author or publisher as the source name, ingredients, and steps (plain strings, `HowToStep`, or `HowToSection` with the section name put in front of its first step). HTML entities and tags in the text are cleaned. A block that is not valid JSON is skipped. A recipe with no ingredient and no step is not a recipe.
+`RecipeJsonLd` reads every `<script type="application/ld+json">` block and takes the first recipe it finds: a single object, an `@graph`, a top-level list, or a publisher given as a reference. It reads the name, description, yield (text, number or list), time (`totalTime`, else `prepTime` plus `cookTime`; ISO 8601, such as `PT1H30M`), the `publisher` as the source name (the author is not read), ingredients, and steps (plain strings, `HowToStep`, or `HowToSection` with the section name put in front of its first step). HTML entities and tags in the text are cleaned. A block that is not valid JSON is skipped. A recipe with no ingredient and no step is not a recipe.
 
 The description of the page is put in the draft's description (at most 2,000 characters). The source of the draft is "Website", with the page's address as the link and the site's name, or the host when the page gives no name.
 
 ## How the text import reads text
 
-`RecipeTextParser` looks for headings in Dutch and English: ingredients (`Ingrediënten`, `Ingredients`, `Benodigdheden`) and steps (`Bereiding`, `Bereidingswijze`, `Werkwijze`, `Instructies`, `Method`, `Directions`, `Steps`, `Stappen`). Markdown marks (`#`, `**`) and a closing colon are ignored. In the ingredients, a line that ends in a colon or starts with `#` is a section ("Voor de saus:"). With headings, the first line before them is the name, and the other lines before them are the description. A line such as "4 personen" or "Serves 4" sets the yield. Step numbers ("1.", "Stap 2:", "Step 3") are removed.
+`RecipeTextParser` looks for headings in Dutch and English: ingredients (`Ingrediënten`, `Ingredients`, `Benodigdheden`) and steps (`Bereiding`, `Bereidingswijze`, `Werkwijze`, `Instructies`, `Instructions`, `Method`, `Directions`, `Steps`, `Stappen`). Markdown marks (`#`, `**`) and a closing colon are ignored. In the ingredients, a line that ends in a colon or starts with `#` is a section ("Voor de saus:"). With headings, the first line before them is the name, and the other lines before them are the description. A short line (at most five words) with a number right next to a word such as "personen", "porties" or "serves" sets the yield ("4 personen", "Serves 4"); a longer line such as "500 g pasta (voor 4 personen)" stays an ingredient. Step numbers ("1.", "Stap 2:", "Step 3") are removed.
 
-Without headings the split is a guess: the first line that does not start with an amount is the name, then a line that starts with a digit or a fraction is an ingredient and any other line is a step. A text with no ingredient and no step gives an error and nothing opens.
+Without headings the split is a guess: the first line is the name when it does not start with an amount (otherwise the text has no name), then a line that starts with a digit or a fraction is an ingredient and any other line is a step. A text with no ingredient and no step gives an error and nothing opens.
 
 ### One ingredient line
 
@@ -132,7 +132,7 @@ None. The limits are constants (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, `Tim
 
 ## Files
 
-- `src/RSipe.Lib/Import/` (`ImportedRecipe`, `IngredientLineParser`, `UnitWords`, `UsUnits`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `LinkImport`), `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `IngredientLineParser`, `ParsedLine`, `LineScan`, `UnitWords`, `UsUnits`, `UsUnit`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `ImportDraft`, `DraftLine`, `ImportReport`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`, `GramsPerCup`), `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Import/` (`PublicAddress`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Migrations/20261210000729_AddGramsPerCup.cs`
 - `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/` (the summary, the line mark and the notice)

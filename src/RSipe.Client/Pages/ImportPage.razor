@@ -1,5 +1,7 @@
 @page "/recipes/import"
 @using RSipe.Lib.Import
+@implements IDisposable
+@inject AccountStore Account
 @inject RecipeEditor Editor
 @inject RecipeApi Recipes
 @inject ImportApi Import
@@ -16,7 +18,7 @@
     <a class="back-link" href="">@Text["Back"]</a>
 </div>
 
-@if (_signedOut)
+@if (SignedOut)
 {
     <SignedOutNotice />
 }
@@ -75,7 +77,16 @@ else
     private ElementReference _linkTab;
     private ElementReference _textTab;
 
+    // Also true when the account is known to be signed out or off, before any call answers 401.
+    private bool SignedOut => _signedOut || Account.State is AccountState.SignedOut or AccountState.Off;
+
     private string Label => _busy ? Words["Importing"] : Words["ImportAction"];
+
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+
+    public void Dispose() => Account.Changed -= OnAccountChanged;
+
+    private void OnAccountChanged() => _ = InvokeAsync(StateHasChanged);
 
     private string? Invalid => _error is null ? null : "true";
 
@@ -171,10 +182,16 @@ else
     // The text is read here. Returns null, with the error set, when it holds no ingredient and no step.
     private ImportedRecipe? ReadText(string text)
     {
-        var recipe = RecipeTextParser.Parse(text).Recipe;
+        var recipe = RecipeTextParser.Parse(text);
         if (recipe.Ingredients.Count == 0 && recipe.Steps.Count == 0)
             _error = Words["ErrNoRecipeInText"];
         return _error is null ? recipe : null;
+    }
+
+    private string TooManyText(TimeSpan? retryAfter)
+    {
+        var minutes = Math.Max(1, (int)Math.Ceiling((retryAfter ?? TimeSpan.FromMinutes(1)).TotalMinutes));
+        return minutes == 1 ? Words["ErrTooManyOne"] : Words["ErrTooMany", minutes];
     }
 
     // Returns null, with the error set, when the server gave no recipe.
@@ -195,7 +212,7 @@ else
                 LinkImportReason.NoRecipe => Words["ErrNoRecipe"],
                 _ => Words["ErrFailed"],
             },
-            ApiOutcome.TooMany => Words["ErrTooMany", Math.Max(1, (int)Math.Ceiling((result.RetryAfter ?? TimeSpan.FromMinutes(1)).TotalMinutes))],
+            ApiOutcome.TooMany => TooManyText(result.RetryAfter),
             _ => Words["ErrFailed"],
         };
         return null;

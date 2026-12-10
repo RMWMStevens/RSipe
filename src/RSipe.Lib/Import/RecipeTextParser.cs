@@ -2,11 +2,6 @@ using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Import;
 
-/// <summary>What <see cref="RecipeTextParser"/> found.</summary>
-/// <param name="Recipe">The recipe as far as the text gave it.</param>
-/// <param name="HasHeadings">True when the text has an ingredients or a steps heading. Without one, the split into ingredients and steps is a guess.</param>
-public sealed record ParsedText(ImportedRecipe Recipe, bool HasHeadings);
-
 /// <summary>
 /// Splits pasted text, such as a note from Google Keep, into a recipe: the name, how many it serves,
 /// the ingredient lines and the steps. It looks for headings in Dutch and English ("Ingrediënten",
@@ -28,7 +23,6 @@ public static class RecipeTextParser
     private static readonly string[] YieldWords =
         ["personen", "persoon", "pers.", "porties", "portie", "people", "persons", "servings", "serving", "serves", "portions"];
 
-    private static readonly string[] Bullets = ["-", "*", "•", "▢", "☐", "□", "▪", "●", "·"];
 
     private enum Part
     {
@@ -38,7 +32,7 @@ public static class RecipeTextParser
     }
 
     /// <summary>Reads the text. Empty text gives an empty recipe.</summary>
-    public static ParsedText Parse(string text)
+    public static ImportedRecipe Parse(string text)
     {
         var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n')
             .Select(line => line.Replace(' ', ' ').Trim())
@@ -78,7 +72,7 @@ public static class RecipeTextParser
                 if (yield is null && TryYield(line, out var served))
                     yield = served;
                 else if (StartsWithAmount(line))
-                    ingredients.Add(new ImportedLine(StripBullet(line), null));
+                    ingredients.Add(new ImportedLine(LineScan.StripBullets(line), null));
                 else
                     steps.Add(StripStepNumber(line));
                 continue;
@@ -100,7 +94,7 @@ public static class RecipeTextParser
                     else if (IsSectionLine(line))
                         section = StripMarkup(line).TrimEnd(':').Trim();
                     else
-                        ingredients.Add(new ImportedLine(StripBullet(line), section));
+                        ingredients.Add(new ImportedLine(LineScan.StripBullets(line), section));
                     break;
                 default:
                     steps.Add(StripStepNumber(line));
@@ -108,10 +102,9 @@ public static class RecipeTextParser
             }
         }
 
-        var recipe = new ImportedRecipe(
+        return new ImportedRecipe(
             name, description.Count > 0 ? string.Join(' ', description) : null, yield, ReadyInMinutes: null,
             SourceName: null, SourceLink: null, ingredients, steps);
-        return new ParsedText(recipe, hasHeadings);
     }
 
     // "Ingrediënten", "## Ingredients", "**Bereiding:**": the part a heading starts, or null.
@@ -129,28 +122,16 @@ public static class RecipeTextParser
 
     private static string StripMarkup(string line) => line.Trim().Trim('#', '*', '_', ' ').Trim();
 
-    private static string StripBullet(string line)
-    {
-        var text = line.Trim();
-        foreach (var bullet in Bullets)
-        {
-            if (text.StartsWith(bullet, StringComparison.Ordinal) && (bullet != "-" || text.Length > 1 && !char.IsAsciiDigit(text[1])))
-                return text[bullet.Length..].TrimStart();
-        }
-
-        return text;
-    }
-
     private static bool StartsWithAmount(string line)
     {
-        var text = StripBullet(line);
+        var text = LineScan.StripBullets(line);
         return text.Length > 0 && (char.IsAsciiDigit(text[0]) || "¼½¾⅓⅔⅛⅜⅝⅞".Contains(text[0], StringComparison.Ordinal));
     }
 
     // Removes a number at the start of a step: "1.", "2)", "3:", "Stap 4:" and "Step 5".
     private static string StripStepNumber(string line)
     {
-        var text = StripBullet(line);
+        var text = LineScan.StripBullets(line);
         var index = 0;
         foreach (var word in new[] { "stap ", "step " })
         {
@@ -173,33 +154,27 @@ public static class RecipeTextParser
         return rest.Length > 0 ? rest : text;
     }
 
-    // "4 personen", "serves 4", "Voor 6 porties": a short line with a number and a word for people.
+    // "4 personen", "serves 4", "Voor 6 porties", "Aantal personen: 4": a line of at most five words
+    // with a number right next to a word for people. "500 g pasta (voor 4 personen)" is an ingredient.
     private static bool TryYield(string line, out int amount)
     {
         amount = 0;
-        var text = StripMarkup(line).ToLowerInvariant();
-        if (text.Length > 50 || !YieldWords.Any(word => text.Contains(word, StringComparison.Ordinal)))
+        var words = StripMarkup(line).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length > 5)
             return false;
 
-        var index = 0;
-        while (index < text.Length)
+        for (var index = 0; index < words.Length; index++)
         {
-            if (char.IsAsciiDigit(text[index]))
-            {
-                var end = index;
-                while (end < text.Length && char.IsAsciiDigit(text[end]))
-                    end++;
-                if (end - index <= 4 && int.TryParse(text.AsSpan(index, end - index), out amount) && amount is >= 1 and <= 1000)
-                    return true;
-                index = end;
-            }
-            else
-            {
-                index++;
-            }
+            if (!YieldWords.Contains(words[index].Trim(':', ',', '(', ')')))
+                continue;
+            if (index > 0 && TryNumber(words[index - 1], out amount) || index + 1 < words.Length && TryNumber(words[index + 1], out amount))
+                return true;
         }
 
         amount = 0;
         return false;
     }
+
+    private static bool TryNumber(string word, out int number) =>
+        int.TryParse(word.Trim(':', ',', '(', ')'), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out number) && number is >= 1 and <= 1000;
 }

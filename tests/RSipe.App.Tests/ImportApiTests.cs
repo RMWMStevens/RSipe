@@ -48,13 +48,6 @@ public sealed class ImportApiTests : IAsyncLifetime
     private static StringContent Link(string url) =>
         new(JsonSerializer.Serialize(new LinkImportRequest(url), RSipeJsonContext.Default.LinkImportRequest), Encoding.UTF8, "application/json");
 
-    private HttpClient Cook_(WebApplicationFactory<Program> factory)
-    {
-        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
-        client.DefaultRequestHeaders.Add("Cookie", $"{RSipe.App.Security.DevelopmentSignIn.CookieName}={Uri.EscapeDataString(Cook)}");
-        return client;
-    }
-
     [Fact]
     public async Task Link_WithoutASignedInMember_Gives401()
     {
@@ -70,7 +63,7 @@ public sealed class ImportApiTests : IAsyncLifetime
     public async Task Link_ReadsTheRecipeOfAPage()
     {
         await using var factory = WithLoopback();
-        using var client = Cook_(factory);
+        using var client = factory.CreateClientFor(Cook);
 
         var response = await client.PostAsync(ImportPaths.Link, Link(_server.BaseAddress + "/recipe"), Token);
 
@@ -152,7 +145,7 @@ public sealed class ImportApiTests : IAsyncLifetime
     {
         var capture = new TelemetryCapture();
         await using var factory = WithLoopback(capture);
-        using var client = Cook_(factory);
+        using var client = factory.CreateClientFor(Cook);
 
         var response = await client.PostAsync(ImportPaths.Link, Link(_server.BaseAddress + "/recipe?token=secret"), Token);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

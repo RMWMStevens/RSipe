@@ -5,7 +5,7 @@ namespace RSipe.Lib.Tests.Import;
 public sealed class RecipeTextParserTests
 {
     [Fact]
-    public void Parse_DutchTextWithHeadings()
+    public void Parse_DutchTextWithHeadings_SplitsNameYieldIngredientsAndSteps()
     {
         const string Text = """
             Pannenkoeken
@@ -21,17 +21,16 @@ public sealed class RecipeTextParserTests
             2. Voeg de melk toe en bak de pannenkoeken.
             """;
 
-        var parsed = RecipeTextParser.Parse(Text);
+        var recipe = RecipeTextParser.Parse(Text);
 
-        Assert.True(parsed.HasHeadings);
-        Assert.Equal("Pannenkoeken", parsed.Recipe.Name);
-        Assert.Equal(4, parsed.Recipe.YieldAmount);
-        Assert.Equal(["250 g bloem", "2 eieren", "5 dl melk"], parsed.Recipe.Ingredients.Select(line => line.Text));
-        Assert.Equal(["Meng de bloem met de eieren.", "Voeg de melk toe en bak de pannenkoeken."], parsed.Recipe.Steps);
+        Assert.Equal("Pannenkoeken", recipe.Name);
+        Assert.Equal(4, recipe.YieldAmount);
+        Assert.Equal(["250 g bloem", "2 eieren", "5 dl melk"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Meng de bloem met de eieren.", "Voeg de melk toe en bak de pannenkoeken."], recipe.Steps);
     }
 
     [Fact]
-    public void Parse_EnglishTextWithMarkdownHeadingsAndSections()
+    public void Parse_EnglishTextWithMarkdownHeadingsAndSections_KeepsTheSectionOfEachLine()
     {
         const string Text = """
             # Banana bread
@@ -50,14 +49,14 @@ public sealed class RecipeTextParserTests
             Step 2: Bake at 350°F for 60 minutes.
             """;
 
-        var parsed = RecipeTextParser.Parse(Text);
+        var recipe = RecipeTextParser.Parse(Text);
 
-        Assert.Equal("Banana bread", parsed.Recipe.Name);
-        Assert.Equal(6, parsed.Recipe.YieldAmount);
+        Assert.Equal("Banana bread", recipe.Name);
+        Assert.Equal(6, recipe.YieldAmount);
         Assert.Equal(
             [("2 cups flour", "Dry"), ("1 tsp baking soda", "Dry"), ("3 ripe bananas", "Wet"), ("1/2 cup butter", "Wet")],
-            parsed.Recipe.Ingredients.Select(line => (line.Text, line.Section)));
-        Assert.Equal(["Mash the bananas.", "Bake at 350°F for 60 minutes."], parsed.Recipe.Steps);
+            recipe.Ingredients.Select(line => (line.Text, line.Section)));
+        Assert.Equal(["Mash the bananas.", "Bake at 350°F for 60 minutes."], recipe.Steps);
     }
 
     [Theory]
@@ -65,13 +64,12 @@ public sealed class RecipeTextParserTests
     [InlineData("INGREDIENTEN")]
     [InlineData("**Ingredients**")]
     [InlineData("Benodigdheden")]
-    public void Parse_AcceptsTheIngredientHeadingsInSeveralWritings(string heading)
+    public void Parse_IngredientHeadingInSeveralWritings_IsRecognised(string heading)
     {
-        var parsed = RecipeTextParser.Parse($"Soep\n{heading}\n1 ui\nWerkwijze\nKook de ui.");
+        var recipe = RecipeTextParser.Parse($"Soep\n{heading}\n1 ui\nWerkwijze\nKook de ui.");
 
-        Assert.True(parsed.HasHeadings);
-        Assert.Equal(["1 ui"], parsed.Recipe.Ingredients.Select(line => line.Text));
-        Assert.Equal(["Kook de ui."], parsed.Recipe.Steps);
+        Assert.Equal(["1 ui"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Kook de ui."], recipe.Steps);
     }
 
     [Fact]
@@ -87,51 +85,77 @@ public sealed class RecipeTextParserTests
             Voeg de linzen en 1 liter water toe en kook 20 minuten.
             """;
 
-        var parsed = RecipeTextParser.Parse(Text);
+        var recipe = RecipeTextParser.Parse(Text);
 
-        Assert.False(parsed.HasHeadings);
-        Assert.Equal("Linzensoep", parsed.Recipe.Name);
-        Assert.Equal(2, parsed.Recipe.YieldAmount);
-        Assert.Equal(["200 g rode linzen", "1 ui", "½ tl kurkuma"], parsed.Recipe.Ingredients.Select(line => line.Text));
-        Assert.Equal(2, parsed.Recipe.Steps.Count);
+        Assert.Equal("Linzensoep", recipe.Name);
+        Assert.Equal(2, recipe.YieldAmount);
+        Assert.Equal(["200 g rode linzen", "1 ui", "½ tl kurkuma"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(2, recipe.Steps.Count);
     }
 
     [Fact]
-    public void Parse_TextAfterTheNameBeforeAHeadingIsTheDescription()
+    public void Parse_TextAfterTheNameBeforeAHeading_IsTheDescription()
     {
-        var parsed = RecipeTextParser.Parse("Stoofpot\nSlow and cosy.\nIngredients\n1 onion\nMethod\nCook.");
+        var recipe = RecipeTextParser.Parse("Stoofpot\nSlow and cosy.\nIngredients\n1 onion\nMethod\nCook.");
 
-        Assert.Equal("Slow and cosy.", parsed.Recipe.Description);
+        Assert.Equal("Slow and cosy.", recipe.Description);
     }
 
     [Fact]
-    public void Parse_ARecipeWithOnlyAStepsHeadingStillSplits()
+    public void Parse_OnlyAStepsHeading_StillSplits()
     {
-        var parsed = RecipeTextParser.Parse("Toast\nBereiding\nRoosteren.");
+        var recipe = RecipeTextParser.Parse("Toast\nBereiding\nRoosteren.");
 
-        Assert.True(parsed.HasHeadings);
-        Assert.Equal("Toast", parsed.Recipe.Name);
-        Assert.Empty(parsed.Recipe.Ingredients);
-        Assert.Equal(["Roosteren."], parsed.Recipe.Steps);
+        Assert.Equal("Toast", recipe.Name);
+        Assert.Empty(recipe.Ingredients);
+        Assert.Equal(["Roosteren."], recipe.Steps);
     }
 
     [Theory]
     [InlineData("")]
     [InlineData("   \n \n")]
-    public void Parse_EmptyTextGivesAnEmptyRecipe(string text)
+    public void Parse_EmptyText_GivesAnEmptyRecipe(string text)
     {
-        var parsed = RecipeTextParser.Parse(text);
+        var recipe = RecipeTextParser.Parse(text);
 
-        Assert.Equal("", parsed.Recipe.Name);
-        Assert.Empty(parsed.Recipe.Ingredients);
-        Assert.Empty(parsed.Recipe.Steps);
+        Assert.Equal("", recipe.Name);
+        Assert.Empty(recipe.Ingredients);
+        Assert.Empty(recipe.Steps);
     }
 
     [Fact]
-    public void Parse_AStepThatStartsWithANumberWithoutAMarkIsKept()
+    public void Parse_AStepThatStartsWithANumberWithoutAMark_IsKept()
     {
-        var parsed = RecipeTextParser.Parse("Rijst\nBereiding\n10 minuten koken.\n2) Laat rusten.");
+        var recipe = RecipeTextParser.Parse("Rijst\nBereiding\n10 minuten koken.\n2) Laat rusten.");
 
-        Assert.Equal(["10 minuten koken.", "Laat rusten."], parsed.Recipe.Steps);
+        Assert.Equal(["10 minuten koken.", "Laat rusten."], recipe.Steps);
+    }
+
+    [Theory]
+    [InlineData("Aantal personen: 4", 4)]
+    [InlineData("Voor 6 porties", 6)]
+    [InlineData("Serves 8", 8)]
+    public void Parse_ShortLineWithANumberNextToAYieldWord_IsTheYield(string line, int expected)
+    {
+        var recipe = RecipeTextParser.Parse($"Soep\n{line}\nIngrediënten\n1 ui");
+
+        Assert.Equal(expected, recipe.YieldAmount);
+    }
+
+    [Fact]
+    public void Parse_IngredientLineThatMentionsPeople_StaysAnIngredientAndIsNotTheYield()
+    {
+        var recipe = RecipeTextParser.Parse("Pasta\nIngrediënten\n500 g pasta (voor 4 personen)\n1 ui");
+
+        Assert.Null(recipe.YieldAmount);
+        Assert.Equal(["500 g pasta (voor 4 personen)", "1 ui"], recipe.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
+    public void Parse_NestedBullets_AreAllRemoved()
+    {
+        var recipe = RecipeTextParser.Parse("Soep\nIngrediënten\n- • 1 ui");
+
+        Assert.Equal(["1 ui"], recipe.Ingredients.Select(line => line.Text));
     }
 }

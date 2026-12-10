@@ -1,19 +1,9 @@
 using System.Text;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
+using static RSipe.Lib.Import.LineScan;
 
 namespace RSipe.Lib.Import;
-
-/// <summary>An ingredient line after reading, as the editor takes it.</summary>
-/// <param name="Amount">The amount, or <see langword="null"/> when the line has none.</param>
-/// <param name="Unit">The unit, always one of the metric units.</param>
-/// <param name="Ingredient">The catalogue ingredient with exactly this name, or <see langword="null"/>.</param>
-/// <param name="NewName">The name for a new ingredient when <paramref name="Ingredient"/> is <see langword="null"/>.</param>
-/// <param name="Note">Text after a comma or in brackets.</param>
-/// <param name="ToCheck">True when the line could not be read whole, so the author must look at it.</param>
-/// <param name="UsConverted">True when a US unit was turned into a metric one.</param>
-public sealed record ParsedLine(
-    decimal? Amount, Unit Unit, IngredientName? Ingredient, string NewName, string Note, bool ToCheck, bool UsConverted);
 
 /// <summary>
 /// Reads one ingredient line such as "1 1/2 cups plain flour, sifted": amount, unit, ingredient and
@@ -23,8 +13,6 @@ public sealed record ParsedLine(
 /// </summary>
 public sealed class IngredientLineParser
 {
-    private static readonly string[] Bullets = ["-", "*", "•", "▢", "☐", "□", "▪", "●", "·"];
-
     private static readonly (char Glyph, string Text)[] Fractions =
     [
         ('¼', "1/4"), ('½', "1/2"), ('¾', "3/4"), ('⅓', "1/3"), ('⅔', "2/3"),
@@ -95,6 +83,10 @@ public sealed class IngredientLineParser
             amount *= factor;
         }
 
+        // A conversion can lift an amount over the save limit: "2000 dl" is 200,000 ml.
+        if (amount > RecipeRules.AmountMax)
+            return Unread(text);
+
         return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "", note, ToCheck: false, converted);
     }
 
@@ -116,22 +108,7 @@ public sealed class IngredientLineParser
             collapsed.Append(character);
         }
 
-        var cleaned = collapsed.ToString();
-        var stripped = true;
-        while (stripped)
-        {
-            stripped = false;
-            foreach (var bullet in Bullets)
-            {
-                if (cleaned.StartsWith(bullet, StringComparison.Ordinal) && (bullet != "-" || cleaned.Length > 1 && !char.IsAsciiDigit(cleaned[1])))
-                {
-                    cleaned = cleaned[bullet.Length..].TrimStart();
-                    stripped = true;
-                }
-            }
-        }
-
-        return cleaned;
+        return LineScan.StripBullets(collapsed.ToString());
     }
 
     // Reads "200", "1,5", "3/4", "1 1/2" and a range such as "2-3" (the lower number counts).
@@ -273,13 +250,6 @@ public sealed class IngredientLineParser
         word = text[start..end];
         index = end;
         return true;
-    }
-
-    private static int SkipSpaces(string text, int index)
-    {
-        while (index < text.Length && text[index] == ' ')
-            index++;
-        return index;
     }
 
     // "2 cups of flour" and "2 el van de saus": the filler word after a unit is not part of the name.

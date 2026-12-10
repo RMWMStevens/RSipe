@@ -1,7 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using RSipe.App.Hosting;
 using RSipe.App.Login;
 using RSipe.App.Security;
@@ -25,10 +24,9 @@ public static class ImportEndpoints
 
     private const string LogCategory = "RSipe.App.Import";
 
-    /// <summary>Registers what the import needs: the fetcher and the limits.</summary>
+    /// <summary>Registers what the import needs: the fetcher and the address check. The limits are <c>AddRSipeLogin</c>'s.</summary>
     public static WebApplicationBuilder AddRSipeImport(this WebApplicationBuilder builder)
     {
-        builder.Services.TryAddSingleton<RequestLimits>();
         builder.Services.AddSingleton<AddressCheck>(PublicAddress.IsPublic);
         builder.Services.AddSingleton<LinkImporter>();
         return builder;
@@ -56,7 +54,7 @@ public static class ImportEndpoints
         if (limits.TryCount(key, LinksPerHour, LimitWindow) is { } wait)
         {
             loggers.CreateLogger(LogCategory).LogInformation("Import link: over the hourly limit");
-            context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+            LoginEndpoints.SetRetryAfter(context, wait);
             return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
         }
 

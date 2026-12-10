@@ -1,0 +1,14 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Import;
+
+/// <summary>An ingredient line after reading, as the editor takes it.</summary>
+/// <param name="Amount">The amount, or <see langword="null"/> when the line has none.</param>
+/// <param name="Unit">The unit, always one of the metric units.</param>
+/// <param name="Ingredient">The catalogue ingredient with exactly this name, or <see langword="null"/>.</param>
+/// <param name="NewName">The name for a new ingredient when <paramref name="Ingredient"/> is <see langword="null"/>.</param>
+/// <param name="Note">Text after a comma or in brackets.</param>
+/// <param name="ToCheck">True when the line could not be read whole, so the author must look at it.</param>
+/// <param name="UsConverted">True when a US unit was turned into a metric one.</param>
+public sealed record ParsedLine(
+    decimal? Amount, Unit Unit, IngredientName? Ingredient, string NewName, string Note, bool ToCheck, bool UsConverted);

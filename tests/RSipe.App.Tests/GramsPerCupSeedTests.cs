@@ -40,7 +40,7 @@ public sealed class GramsPerCupSeedTests
     }
 
     [Fact]
-    public async Task TheMigratedDatabase_HoldsTheValues_AndNoValueElsewhere()
+    public async Task MigratedDatabase_HoldsTheValues_AndNoValueElsewhere()
     {
         await using var factory = new AppFactory();
         await factory.MigrateDatabaseAsync(TestContext.Current.CancellationToken);

@@ -2,17 +2,6 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Import;
 
-/// <summary>A US unit that an import turns into a metric one.</summary>
-public enum UsUnit
-{
-    None = 0,
-    Cup,
-    FluidOunce,
-    Ounce,
-    Pound,
-    StickOfButter,
-}
-
 /// <summary>
 /// Turns US units into metric ones, as the metric-only rule says. The factors are the US customary
 /// ones by definition: NIST Handbook 44, Appendix C (1 lb = 453.59237 g, 1 US fl oz = 29.5735295625 ml,

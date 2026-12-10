@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Import;
 
@@ -58,8 +59,8 @@ public static class RecipeJsonLd
         return false;
     }
 
-    /// <summary>Returns the text of each JSON-LD script element, with control characters turned into spaces.</summary>
-    public static IEnumerable<string> ScriptBlocks(string html)
+    // The text of each JSON-LD script element, with control characters turned into spaces.
+    private static IEnumerable<string> ScriptBlocks(string html)
     {
         var index = 0;
         while (true)
@@ -78,18 +79,10 @@ public static class RecipeJsonLd
 
             var tag = html.AsSpan(open, tagEnd - open);
             if (tag.Contains("ld+json", StringComparison.OrdinalIgnoreCase))
-                yield return NoControls(html.AsSpan(tagEnd + 1, close - tagEnd - 1));
+                yield return TextNormalizer.ReplaceControls(html[(tagEnd + 1)..close]);
 
             index = close;
         }
-    }
-
-    private static string NoControls(ReadOnlySpan<char> text)
-    {
-        var builder = new StringBuilder(text.Length);
-        foreach (var character in text)
-            builder.Append(char.IsControl(character) ? ' ' : character);
-        return builder.ToString();
     }
 
     private static void CollectNodes(JsonElement element, Dictionary<string, JsonElement> nodes, int depth)
@@ -382,6 +375,13 @@ public static class RecipeJsonLd
             if (html[index] == '<')
             {
                 var end = html.IndexOf('>', index);
+                if (end < 0)
+                {
+                    // No tag ends after this point: the rest is text. One search, so a text of "<" stays linear.
+                    builder.Append(html, index, html.Length - index);
+                    break;
+                }
+
                 if (end > index)
                 {
                     var tag = html.AsSpan(index + 1, end - index - 1).TrimStart('/').ToString();

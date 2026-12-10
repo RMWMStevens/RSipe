@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using static RSipe.Lib.Import.LineScan;
 
 namespace RSipe.Lib.Import;
 
@@ -80,12 +81,5 @@ public static class TemperatureText
 
         end = index + 1;
         return true;
-    }
-
-    private static int SkipSpaces(string text, int index)
-    {
-        while (index < text.Length && text[index] == ' ')
-            index++;
-        return index;
     }
 }

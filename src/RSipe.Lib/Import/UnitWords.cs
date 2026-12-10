@@ -13,9 +13,14 @@ internal static class UnitWords
 {
     private static readonly Dictionary<string, UnitWord> Words = Build();
 
-    /// <summary>Looks up a unit word, ignoring case and a final point ("tsp.").</summary>
-    public static bool TryGet(string word, out UnitWord unit) =>
-        Words.TryGetValue(word.TrimEnd('.').ToLowerInvariant(), out unit);
+    /// <summary>Looks up a unit word, ignoring case, a final point ("tsp.") and a final "(s)" ("eetlepel(s)").</summary>
+    public static bool TryGet(string word, out UnitWord unit)
+    {
+        var key = word.TrimEnd('.').ToLowerInvariant();
+        if (key.EndsWith("(s)", StringComparison.Ordinal))
+            key = key[..^3];
+        return Words.TryGetValue(key, out unit);
+    }
 
     private static Dictionary<string, UnitWord> Build()
     {
@@ -34,7 +39,7 @@ internal static class UnitWords
         Add("l liter liters litre litres", Unit.Litre);
         Add("el eetlepel eetlepels tbsp tbs tablespoon tablespoons", Unit.Tablespoon);
         Add("tl theelepel theelepels tsp teaspoon teaspoons", Unit.Teaspoon);
-        Add("stuk stuks stuk(s) stukje stukjes piece pieces pcs", Unit.Piece);
+        Add("stuk stuks stukje stukjes piece pieces pcs", Unit.Piece);
         Add("snufje snufjes pinch pinches", Unit.Pinch);
         Add("cup cups", Unit.Millilitre, 1m, UsUnit.Cup);
         Add("oz ounce ounces", Unit.Gram, 1m, UsUnit.Ounce);

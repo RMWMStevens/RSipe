@@ -3,30 +3,6 @@ using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Import;
 
-/// <summary>An ingredient line of a draft, with the amount as a number.</summary>
-public sealed record DraftLine(
-    decimal? Amount, Unit Unit, IngredientName? Ingredient, string NewName, string? Section, string Note, bool ToCheck);
-
-/// <summary>What came in, for the summary line on page 1 of the editor.</summary>
-/// <param name="Ingredients">How many ingredient lines the draft holds.</param>
-/// <param name="Steps">How many steps the draft holds.</param>
-/// <param name="UsConverted">How many US amounts and °F temperatures were turned into metric ones.</param>
-/// <param name="Cut">How many lines, steps or texts were dropped or shortened to fit the save limits.</param>
-public sealed record ImportReport(int Ingredients, int Steps, int UsConverted, int Cut);
-
-/// <summary>A recipe ready to put in the editor: every value inside the save limits.</summary>
-public sealed record ImportDraft(
-    string Name,
-    string Description,
-    int YieldAmount,
-    int? ReadyInMinutes,
-    SourceKind SourceKind,
-    string SourceName,
-    string SourceLink,
-    IReadOnlyList<DraftLine> Lines,
-    IReadOnlyList<string> Steps,
-    ImportReport Report);
-
 /// <summary>
 /// Turns an <see cref="ImportedRecipe"/> into an <see cref="ImportDraft"/>: reads each ingredient
 /// line, turns °F in the steps into °C, and keeps within the limits of <see cref="RecipeRules"/>. What
