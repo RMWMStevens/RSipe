@@ -1,4 +1,5 @@
 using System.Globalization;
+using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 
@@ -38,6 +39,13 @@ public sealed class RecipeEditor
         IsPublished = false;
         Dish.Reset(null);
         Box.Reset(null);
+    }
+
+    /// <summary>Starts a new recipe that holds what an import found, dropping anything typed before.</summary>
+    public void StartImported(ImportDraft imported)
+    {
+        StartNew();
+        ImportDraftMapper.Fill(Draft!, imported);
     }
 
     /// <summary>Starts editing <paramref name="recipe"/>, dropping anything typed before.</summary>

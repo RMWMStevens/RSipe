@@ -1,3 +1,4 @@
+using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
@@ -27,6 +28,9 @@ public sealed class RecipeDraft
     public string SourceBrand { get; set; } = "";
 
     public string SourceLink { get; set; } = "";
+
+    /// <summary>What an import put in the draft, or <see langword="null"/> for a recipe typed by hand.</summary>
+    public ImportReport? Import { get; set; }
 
     public List<LineDraft> Lines { get; } = [];
 

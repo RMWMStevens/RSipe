@@ -1,0 +1,103 @@
+using System.Globalization;
+using Microsoft.Extensions.Localization;
+using RSipe.Client.Components;
+using RSipe.Client.Resources;
+using RSipe.Client.Services;
+using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.App.Tests;
+
+/// <summary>The editor's side of an import: the draft the editor holds, and the summary sentence.</summary>
+public sealed class ImportClientTests
+{
+    private static readonly IngredientName Flour = new(1, "bloem", null, "flour", null);
+
+    private static ImportDraft Imported(int? readyIn = null, ImportReport? report = null) => new(
+        "Pannenkoeken", "Lekker", 4, readyIn, SourceKind.Website, "example.com", "https://example.com/p",
+        [
+            new ImportDraftLine(1.5m, Unit.Gram, Flour, "", "Beslag", "gezeefd", false),
+            new ImportDraftLine(null, Unit.None, null, "een snufje iets", null, "", true),
+        ],
+        ["Meng alles.", "Bak."],
+        report ?? new ImportReport(2, 2, 0, 0));
+
+    [Fact]
+    public void StartImported_Draft_HoldsTheValuesAndTheMarks()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("nl-NL");
+        try
+        {
+            var editor = new RecipeEditor();
+
+            editor.StartImported(Imported(readyIn: 30));
+
+            var draft = editor.Draft!;
+            Assert.Equal("Pannenkoeken", draft.Name);
+            Assert.Equal("4", draft.YieldText);
+            Assert.Equal("30", draft.ReadyInText);
+            Assert.Equal(SourceKind.Website, draft.Source);
+            Assert.Equal("example.com", draft.SourceName);
+            Assert.Equal("https://example.com/p", draft.SourceLink);
+            Assert.Equal("1,5", draft.Lines[0].AmountText);
+            Assert.Equal("gezeefd", draft.Lines[0].Note);
+            Assert.False(draft.Lines[0].ToCheck);
+            Assert.Equal("", draft.Lines[1].AmountText);
+            Assert.Equal("een snufje iets", draft.Lines[1].NewName);
+            Assert.True(draft.Lines[1].ToCheck);
+            Assert.Equal(["Meng alles.", "Bak."], draft.Steps.Select(step => step.Text));
+            Assert.NotNull(draft.Import);
+            Assert.Null(editor.Id);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    [Fact]
+    public void StartImported_NoTime_LeavesReadyInToFollowTheSteps()
+    {
+        var editor = new RecipeEditor();
+
+        editor.StartImported(Imported(readyIn: null));
+
+        Assert.Equal("", editor.Draft!.ReadyInText);
+    }
+
+    [Fact]
+    public void Summary_OneOfEach_UsesTheSingularTexts()
+    {
+        var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(1, 1, 1, 0), toCheck: 1);
+
+        Assert.Equal("SummaryStart(IngredientsCountOne, StepsCountOne; ConvertedOne; CheckOne) CheckHint", text);
+    }
+
+    [Fact]
+    public void Summary_SeveralWithACut_UsesCountsAndTheCutNote()
+    {
+        var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(12, 6, 3, 2), toCheck: 2);
+
+        Assert.Equal("SummaryStart(IngredientsCountMany(12), StepsCountMany(6); ConvertedMany(3); CheckMany(2)) CutNote CheckHint", text);
+    }
+
+    [Fact]
+    public void Summary_NothingToCheckOrConvert_HoldsOnlyTheCounts()
+    {
+        var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(2, 3, 0, 0), toCheck: 0);
+
+        Assert.Equal("SummaryStart(IngredientsCountMany(2), StepsCountMany(3))", text);
+    }
+
+    /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>
+    private sealed class KeyLocalizer : IStringLocalizer<ImportStrings>
+    {
+        public LocalizedString this[string name] => new(name, name);
+
+        public LocalizedString this[string name, params object[] arguments] =>
+            new(name, $"{name}({string.Join(", ", arguments)})");
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
+    }
+}

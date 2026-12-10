@@ -1,0 +1,113 @@
+using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Tests.Import;
+
+public sealed class ImportDraftBuilderTests
+{
+    private static readonly IngredientName[] Catalogue =
+    [
+        new(1, "bloem", null, "plain flour", null),
+        new(2, "ei", "eieren", "egg", "eggs"),
+    ];
+
+    private static ImportedRecipe Recipe(
+        IReadOnlyList<ImportedLine>? ingredients = null, IReadOnlyList<string>? steps = null, string? link = null, string? sourceName = null) =>
+        new("Cake", "Nice.", 6, 45, sourceName, link, ingredients ?? [new ImportedLine("200 g bloem", null)], steps ?? ["Bake."]);
+
+    private static ImportDraft Build(ImportedRecipe recipe) =>
+        ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120 });
+
+    [Fact]
+    public void Build_RecipeWithinTheLimits_FillsTheDraftAndTheReport()
+    {
+        var draft = Build(Recipe(
+            [new ImportedLine("1 1/2 cups plain flour", "Dough"), new ImportedLine("2 eieren (groot)", "Dough"), new ImportedLine("bosjes onbekend", null)],
+            ["Bake at 350°F.", "Serve."]));
+
+        Assert.Equal("Cake", draft.Name);
+        Assert.Equal("Nice.", draft.Description);
+        Assert.Equal(6, draft.YieldAmount);
+        Assert.Equal(45, draft.ReadyInMinutes);
+        Assert.Equal(SourceKind.Own, draft.SourceKind);
+        Assert.Equal(["Bake at 175 °C.", "Serve."], draft.Steps);
+        Assert.Equal(new ImportDraftLine(180, Unit.Gram, Catalogue[0], "", "Dough", "", false), draft.Lines[0]);
+        Assert.Equal(new ImportDraftLine(2, Unit.None, Catalogue[1], "", "Dough", "groot", false), draft.Lines[1]);
+        Assert.Equal(new ImportDraftLine(null, Unit.None, null, "bosjes onbekend", null, "", false), draft.Lines[2]);
+        // The cup line and the °F step are the two US conversions.
+        Assert.Equal(new ImportReport(Ingredients: 3, Steps: 2, UsConverted: 2, Cut: 0), draft.Report);
+    }
+
+    [Fact]
+    public void Build_LinkWithASourceName_BecomesAWebsiteSource()
+    {
+        var draft = Build(Recipe(link: "https://example.com/cake", sourceName: "Example"));
+
+        Assert.Equal(SourceKind.Website, draft.SourceKind);
+        Assert.Equal("Example", draft.SourceName);
+        Assert.Equal("https://example.com/cake", draft.SourceLink);
+    }
+
+    [Fact]
+    public void Build_NoSourceName_FallsBackToTheHost_AndAnUnusableLinkMeansOwn()
+    {
+        Assert.Equal("example.com", Build(Recipe(link: "https://www.example.com/cake")).SourceName);
+        Assert.Equal(SourceKind.Own, Build(Recipe(link: "javascript:alert(1)", sourceName: "Evil")).SourceKind);
+        Assert.Equal(SourceKind.Own, Build(Recipe(link: "https://example.com/" + new string('a', 500), sourceName: "Long")).SourceKind);
+    }
+
+    [Fact]
+    public void Build_OverTheLimits_CutsAndSaysSo()
+    {
+        var ingredients = Enumerable.Range(0, RecipeRules.IngredientsMax + 3).Select(i => new ImportedLine($"{i + 1} g bloem", null)).ToList();
+        var steps = Enumerable.Range(0, RecipeRules.StepsMax + 2).Select(i => $"Step {i}").ToList();
+        steps[0] = new string('x', RecipeRules.StepTextMax + 10);
+        var recipe = Recipe(ingredients, steps) with { Name = new string('n', RecipeRules.NameMax + 5) };
+
+        var draft = Build(recipe);
+
+        Assert.Equal(RecipeRules.IngredientsMax, draft.Lines.Count);
+        Assert.Equal(RecipeRules.StepsMax, draft.Steps.Count);
+        Assert.Equal(RecipeRules.StepTextMax, draft.Steps[0].Length);
+        Assert.Equal(RecipeRules.NameMax, draft.Name.Length);
+        // 3 lines + 2 steps dropped, one step and the name shortened.
+        Assert.Equal(7, draft.Report.Cut);
+    }
+
+    [Fact]
+    public void Build_LongIngredientName_IsCutAndMarkedToCheck()
+    {
+        var draft = Build(Recipe([new ImportedLine("2 " + new string('z', RecipeRules.IngredientNameMax + 20), null)]));
+
+        Assert.Equal(RecipeRules.IngredientNameMax, draft.Lines[0].NewName.Length);
+        Assert.True(draft.Lines[0].ToCheck);
+        Assert.Equal(1, draft.Report.Cut);
+    }
+
+    [Fact]
+    public void Build_BlankLinesAndSteps_AreLeftOut_AndBadNumbersFallBack()
+    {
+        var recipe = Recipe([new ImportedLine("  ", null), new ImportedLine("-", null), new ImportedLine("1 ei", null)], ["", "-", "Cook."]) with { YieldAmount = 5000, ReadyInMinutes = 0 };
+
+        var draft = Build(recipe);
+
+        Assert.Single(draft.Lines);
+        Assert.Equal(["Cook."], draft.Steps);
+        Assert.Equal(ImportDraftBuilder.DefaultYield, draft.YieldAmount);
+        Assert.Null(draft.ReadyInMinutes);
+    }
+
+    [Fact]
+    public void Build_RecipeWithALink_GivesADraftThatPassesTheSaveRulesTheEditorChecks()
+    {
+        var draft = Build(Recipe(link: "https://example.com/cake", sourceName: "Example"));
+
+        var save = new RecipeSave(
+            draft.Name, draft.Description, RecipeTypes.Dinner, draft.YieldAmount, YieldUnit.People, draft.ReadyInMinutes, StepLayout.OneList,
+            draft.SourceKind, draft.SourceName, null, draft.SourceLink, 0,
+            [.. draft.Lines.Select(line => new RecipeIngredientSave(line.Amount, line.Unit, line.Ingredient?.Id, line.Ingredient is null ? line.NewName : null, "en", line.Section, line.Note, false))],
+            [.. draft.Steps.Select(step => new RecipeStep(step, null, false))]);
+
+        Assert.Empty(RecipeRules.CheckPublish(save));
+    }
+}

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Recept importeren</value>
+  </data>
+  <data name="TabsLabel" xml:space="preserve">
+    <value>Waar komt het recept vandaan</value>
+  </data>
+  <data name="TabLink" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="TabText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="LinkLabel" xml:space="preserve">
+    <value>Link naar het recept</value>
+  </data>
+  <data name="LinkHint" xml:space="preserve">
+    <value>Werkt met de meeste receptensites.</value>
+  </data>
+  <data name="TextLabel" xml:space="preserve">
+    <value>Recepttekst</value>
+  </data>
+  <data name="TextHint" xml:space="preserve">
+    <value>Gebruik kopjes zoals Ingrediënten en Bereiding. De tekst blijft op je apparaat.</value>
+  </data>
+  <data name="ImportAction" xml:space="preserve">
+    <value>Importeren</value>
+  </data>
+  <data name="Importing" xml:space="preserve">
+    <value>Bezig met importeren…</value>
+  </data>
+  <data name="ErrNoText" xml:space="preserve">
+    <value>Plak eerst een recept.</value>
+  </data>
+  <data name="ErrNoLink" xml:space="preserve">
+    <value>Typ eerst de link van een recept.</value>
+  </data>
+  <data name="ErrTextTooLong" xml:space="preserve">
+    <value>Deze tekst is te lang. Gebruik hoogstens {0} tekens.</value>
+  </data>
+  <data name="ErrNoRecipeInText" xml:space="preserve">
+    <value>Geen ingrediënten of stappen gevonden in deze tekst. Gebruik kopjes zoals Ingrediënten en Bereiding, of zet een hoeveelheid aan het begin van elke ingrediëntregel.</value>
+  </data>
+  <data name="ErrBadLink" xml:space="preserve">
+    <value>Dit is geen weblink. Een weblink begint met https://.</value>
+  </data>
+  <data name="ErrNotAllowed" xml:space="preserve">
+    <value>RSipe kan dat adres niet openen. Kopieer de recepttekst en plak die.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>Deze site staat het niet toe: kopieer de recepttekst en plak die.</value>
+  </data>
+  <data name="ErrUnreachable" xml:space="preserve">
+    <value>De site antwoordde niet. Controleer de link, of kopieer de recepttekst en plak die.</value>
+  </data>
+  <data name="ErrTooBig" xml:space="preserve">
+    <value>Die pagina is te groot. Kopieer de recepttekst en plak die.</value>
+  </data>
+  <data name="ErrNoRecipe" xml:space="preserve">
+    <value>Op deze pagina staan geen receptgegevens. Kopieer de recepttekst en plak die.</value>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>Je hebt het laatste uur veel links geïmporteerd. Je kunt de tekst ook plakken.</value>
+  </data>
+  <data name="ErrFailed" xml:space="preserve">
+    <value>Het importeren is niet gelukt. Probeer het opnieuw.</value>
+  </data>
+  <data name="ErrCatalogue" xml:space="preserve">
+    <value>De ingrediëntenlijst is niet geladen. Probeer het opnieuw.</value>
+  </data>
+  <data name="IngredientsCountOne" xml:space="preserve">
+    <value>1 ingrediënt</value>
+  </data>
+  <data name="IngredientsCountMany" xml:space="preserve">
+    <value>{0} ingrediënten</value>
+  </data>
+  <data name="StepsCountOne" xml:space="preserve">
+    <value>1 stap</value>
+  </data>
+  <data name="StepsCountMany" xml:space="preserve">
+    <value>{0} stappen</value>
+  </data>
+  <data name="ConvertedOne" xml:space="preserve">
+    <value>1 Amerikaanse maat omgerekend</value>
+  </data>
+  <data name="ConvertedMany" xml:space="preserve">
+    <value>{0} Amerikaanse maten omgerekend</value>
+  </data>
+  <data name="CheckOne" xml:space="preserve">
+    <value>1 regel om te controleren</value>
+  </data>
+  <data name="CheckMany" xml:space="preserve">
+    <value>{0} regels om te controleren</value>
+  </data>
+  <data name="SummaryStart" xml:space="preserve">
+    <value>Geïmporteerd: {0}.</value>
+  </data>
+  <data name="CutNote" xml:space="preserve">
+    <value>Een deel van de tekst is ingekort om te passen.</value>
+  </data>
+  <data name="CheckHint" xml:space="preserve">
+    <value>Regels om te controleren zijn gemarkeerd op de ingrediëntenpagina.</value>
+  </data>
+  <data name="LineCheck" xml:space="preserve">
+    <value>Controleer deze regel</value>
+  </data>
+  <data name="OwnWords" xml:space="preserve">
+    <value>Geïmporteerde stappen: zet ze in je eigen woorden voordat je publiceert.</value>
+  </data>
+</root>

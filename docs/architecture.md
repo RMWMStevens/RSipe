@@ -33,7 +33,7 @@ flowchart LR
 
 `tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's own test runner, without installing anything. See [Languages](features/languages.md#tests).
 
-`RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser. A provider project per outside system (`RSipe.Providers.*`) holds the code that talks to it; its interface is in `RSipe.Lib`.
+`RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser. A provider project per outside system (`RSipe.Providers.*`) holds the code that talks to it; its interface is in `RSipe.Lib`. The link import (`RSipe.App/Import`) is the exception: it reaches any recipe site, not one outside system.
 
 ## What calls what
 
@@ -55,9 +55,10 @@ flowchart LR
     Cloudflare --> Apache --> App --> DB
     App -->|"SMTP, login on only"| Migadu
     App -->|"traces, logs, metrics"| OO
+    App -->|"recipe import: one page of a link a member gave"| Sites[Recipe sites]
 ```
 
-The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
+The only call from the server to a site a member names is the [recipe import](features/import.md#the-safe-fetch), which refuses non-public addresses. The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
 
 ## Paths
 
@@ -72,6 +73,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | `/api/v1/recipes`, `/api/v1/ingredients` and below | The recipe API; 401 without a signed-in member | [Recipes](features/recipes.md#api) |
 | `/api/v1/recipes/{id}/share` and below | The recipe's share link; 401 without a signed-in member | [Share links](features/share-links.md#api) |
 | `/r/{code}` | A shared recipe as a light page, without an account; GET and HEAD | [Share links](features/share-links.md) |
+| `/api/v1/import/link`, `/api/v1/ingredients/grams-per-cup` | The recipe import: read the recipe of a link, and the grams in a cup of an ingredient; 401 without a signed-in member | [Recipe import](features/import.md) |
 | `/api/v1/auth/code`, `/api/v1/auth/verify` | Login on only: ask for a code, and sign in with it | [Login](features/login.md#api) |
 | `/api/v1/auth/sign-out`, `/api/v1/auth/sign-out-everywhere`, `/api/v1/me` | Login on only: the signed-in member; 401 without one | [Login](features/login.md#api) |
 | `/api/v1/people` and below | Login on only: the admin's invites and members; 401 without a member, 403 for a member | [Login](features/login.md#api) |
@@ -90,7 +92,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.
 7. `UseAuthentication`: finds the signed-in member, from the session cookie or bearer token when the [login](features/login.md#the-switch) is on, or from the [Development sign-in](features/recipes.md#development-sign-in) in Development and Testing. Production with the login off has no scheme.
-8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapShareEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
+8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapShareEndpoints`, `MapImportEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
 
 With the login on, a hosted service runs the app's one background runner (`BackgroundWork`), which mails sign-in codes after the answer.
 
@@ -111,7 +113,7 @@ The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits
 
 ## Database
 
-`RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). The third, `AddLogin`, adds the account columns of `Users` and the tables `Invites`, `SignInCodes`, `Sessions` and `SentMails`; see [Login](features/login.md#data). `AddShareLinks` adds the table `ShareLinks`; see [Share links](features/share-links.md#data). `AddVariations` adds the tables `Variations`, `VariationChanges` and `VariationSteps`; see [Recipes](features/recipes.md#variations). A migration only adds, because a rollback runs the release before it on the new schema.
+`RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). The third, `AddLogin`, adds the account columns of `Users` and the tables `Invites`, `SignInCodes`, `Sessions` and `SentMails`; see [Login](features/login.md#data). `AddShareLinks` adds the table `ShareLinks`; see [Share links](features/share-links.md#data). `AddVariations` adds the tables `Variations`, `VariationChanges` and `VariationSteps`; see [Recipes](features/recipes.md#variations). `AddGramsPerCup` adds the nullable column `Ingredients.GramsPerCup` and fills it from a seed file; see [Recipe import](features/import.md#grams-per-cup). A migration only adds, because a rollback runs the release before it on the new schema.
 
 Every night the home server fetches a checked copy of `rsipe.db` and keeps 30 days of copies; see [Backups](features/backups.md).
 

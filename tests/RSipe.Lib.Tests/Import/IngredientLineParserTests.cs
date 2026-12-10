@@ -1,0 +1,321 @@
+using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Tests.Import;
+
+public sealed class IngredientLineParserTests
+{
+    private const int Flour = 1;
+    private const int Egg = 2;
+    private const int Butter = 3;
+    private const int OliveOil = 4;
+    private const int Salt = 5;
+    private const int Onion = 7;
+    private const int Milk = 8;
+
+    // Synthetic catalogue: names in both languages, some with a plural.
+    private static readonly IngredientName[] Catalogue =
+    [
+        new(Flour, "bloem", null, "plain flour", null),
+        new(Egg, "ei", "eieren", "egg", "eggs"),
+        new(Butter, "roomboter", null, "butter", null),
+        new(OliveOil, "olijfolie", null, "olive oil", null),
+        new(Salt, "zout", null, "salt", null),
+        new(Onion, "ui", "uien", "onion", "onions"),
+        new(Milk, "melk", null, "milk", null),
+        new(9, "kaneel", null, "cinnamon", null),
+    ];
+
+    private static readonly Dictionary<int, int> GramsPerCup = new() { [Flour] = 120, [Butter] = 227 };
+
+    private static ParsedLine Parse(string line) => new IngredientLineParser(Catalogue, GramsPerCup).Parse(line);
+
+    [Theory]
+    [InlineData("200 g bloem", 200, Unit.Gram, Flour)]
+    [InlineData("200g plain flour", 200, Unit.Gram, Flour)]
+    [InlineData("200 gr Bloem", 200, Unit.Gram, Flour)]
+    [InlineData("1,5 l melk", 1.5, Unit.Litre, Milk)]
+    [InlineData("1.5 liter milk", 1.5, Unit.Litre, Milk)]
+    [InlineData("2 eetlepels olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("1 Tbsp Olive Oil", 1, Unit.Tablespoon, OliveOil)]
+    [InlineData("2 tbsp. olive oil", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("1/2 tl zout", 0.5, Unit.Teaspoon, Salt)]
+    [InlineData("½ tsp salt", 0.5, Unit.Teaspoon, Salt)]
+    [InlineData("1½ el olijfolie", 1.5, Unit.Tablespoon, OliveOil)]
+    [InlineData("1 1/2 theelepels zout", 1.5, Unit.Teaspoon, Salt)]
+    [InlineData("3 dl melk", 300, Unit.Millilitre, Milk)]
+    [InlineData("5 cl melk", 50, Unit.Millilitre, Milk)]
+    [InlineData("2-3 el olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("2 – 3 el olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("3 eggs", 3, Unit.None, Egg)]
+    [InlineData("4 eieren", 4, Unit.None, Egg)]
+    [InlineData("2 stuk(s) ui", 2, Unit.Piece, Onion)]
+    [InlineData("2 eetlepel(s) olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("1 theelepel(s) zout", 1, Unit.Teaspoon, Salt)]
+    [InlineData("- 200 g bloem", 200, Unit.Gram, Flour)]
+    [InlineData("• 200 g bloem", 200, Unit.Gram, Flour)]
+    [InlineData("– 200 g bloem", 200, Unit.Gram, Flour)]
+    [InlineData("☑ 200 g bloem", 200, Unit.Gram, Flour)]
+    [InlineData("-200 g bloem", 200, Unit.Gram, Flour)]
+    public void Parse_LineWithAUnitAndAKnownName_ReadsAmountUnitAndIngredient(string line, double amount, Unit unit, int ingredientId)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(unit, parsed.Unit);
+        Assert.Equal(ingredientId, parsed.Ingredient?.Id);
+        Assert.False(parsed.ToCheck);
+        Assert.False(parsed.UsConverted);
+    }
+
+    [Theory]
+    [InlineData("een snufje zout", Salt)]
+    [InlineData("pinch of salt", Salt)]
+    public void Parse_PinchWithoutAmount_IsOne(string line, int ingredientId)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal(1m, parsed.Amount);
+        Assert.Equal(Unit.Pinch, parsed.Unit);
+        Assert.Equal(ingredientId, parsed.Ingredient?.Id);
+    }
+
+    [Theory]
+    [InlineData("een ui", Onion)]
+    [InlineData("an egg", Egg)]
+    [InlineData("A Egg", Egg)]
+    public void Parse_ArticleBeforeAName_IsTheAmountOne(string line, int ingredientId)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal(1m, parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+        Assert.Equal(ingredientId, parsed.Ingredient?.Id);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
+    [InlineData("1 to 2 tbsp olive oil", 1, Unit.Tablespoon, OliveOil)]
+    [InlineData("2 tot 3 el olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("2 of 3 uien", 2, Unit.None, Onion)]
+    [InlineData("2 à 3 eieren", 2, Unit.None, Egg)]
+    [InlineData("1 or 2 eggs", 1, Unit.None, Egg)]
+    [InlineData("2 a 3 eieren", 2, Unit.None, Egg)]
+    [InlineData("2 á 3 eieren", 2, Unit.None, Egg)]
+    public void Parse_RangeWrittenWithAWord_TakesTheLowerNumber(string line, double amount, Unit unit, int ingredientId)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(unit, parsed.Unit);
+        Assert.Equal(ingredientId, parsed.Ingredient?.Id);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
+    [InlineData("250g/9oz plain flour", 250, Unit.Gram, Flour)]
+    [InlineData("125g/4½oz butter", 125, Unit.Gram, Butter)]
+    [InlineData("100ml/3½fl oz milk", 100, Unit.Millilitre, Milk)]
+    public void Parse_SecondAmountAfterASlash_IsSkipped(string line, double amount, Unit unit, int ingredientId)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(unit, parsed.Unit);
+        Assert.Equal(ingredientId, parsed.Ingredient?.Id);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
+    [InlineData("een halve ui")]
+    [InlineData("een beetje zout")]
+    [InlineData("a few sprigs of thyme")]
+    [InlineData("a little olive oil")]
+    public void Parse_ArticleThatStartsAQuantityWord_IsNoAmount(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.Null(parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+    }
+
+    [Fact]
+    public void Parse_NameThatStartsWith00_IsRead()
+    {
+        var parsed = Parse("500 g 00 flour");
+
+        Assert.False(parsed.ToCheck);
+        Assert.Equal(500m, parsed.Amount);
+        Assert.Equal("00 flour", parsed.NewName);
+    }
+
+    [Theory]
+    [InlineData("2 x 400 g tomaten")]
+    [InlineData("2x400 g tomaten")]
+    [InlineData("3-Ingredient Pancakes")]
+    [InlineData("100 g – suiker")]
+    [InlineData("1 kg/2lb 4oz potatoes")]
+    [InlineData("1. 200 g bloem")]
+    [InlineData("2) 3 eieren")]
+    [InlineData("1 c. sugar")]
+    [InlineData("2 T butter")]
+    [InlineData("½ cup + 2 tbsp sugar")]
+    [InlineData("1 cup 2 tbsp sugar")]
+    public void Parse_NameThatStartsWithMoreOfAnAmount_IsLeftToTheAuthor(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.True(parsed.ToCheck);
+        Assert.Null(parsed.Amount);
+    }
+
+    [Fact]
+    public void Parse_NameThatStartsWithADigit_ButIsAName_IsRead()
+    {
+        var parsed = Parse("1 tsp 5-spice powder");
+
+        Assert.False(parsed.ToCheck);
+        Assert.Equal("5-spice powder", parsed.NewName);
+    }
+
+    [Theory]
+    [InlineData("1,000 g bloem")]
+    [InlineData("2,500 ml melk")]
+    [InlineData("1.000 g bloem")]
+    [InlineData("1.500 ml melk")]
+    public void Parse_SeparatorWithThreeDigits_IsLeftToTheAuthor(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.True(parsed.ToCheck);
+        Assert.Null(parsed.Amount);
+    }
+
+    [Fact]
+    public void Parse_ZeroWithThreeDecimals_IsADecimal()
+    {
+        var parsed = Parse("0,125 l melk");
+
+        Assert.Equal(0.125m, parsed.Amount);
+        Assert.Equal(Milk, parsed.Ingredient?.Id);
+    }
+
+    [Fact]
+    public void Parse_NoAmount_KeepsTheNameAndTheNoteAfterTheComma()
+    {
+        var parsed = Parse("zout, naar smaak");
+
+        Assert.Null(parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+        Assert.Equal(Salt, parsed.Ingredient?.Id);
+        Assert.Equal("naar smaak", parsed.Note);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
+    [InlineData("2 eieren (groot)", "groot")]
+    [InlineData("2 eieren, groot", "groot")]
+    [InlineData("2 eieren (groot), losgeklopt", "groot, losgeklopt")]
+    public void Parse_TextInBracketsOrAfterAComma_IsTheNote(string line, string note)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal(Egg, parsed.Ingredient?.Id);
+        Assert.Equal(note, parsed.Note);
+    }
+
+    [Theory]
+    [InlineData("250 ml cream", "cream")]
+    [InlineData("3 bosjes peterselie", "bosjes peterselie")]
+    [InlineData("2 Jalapeños, in ringen", "Jalapeños")]
+    public void Parse_UnknownIngredient_KeepsItsNameAsANewName(string line, string name)
+    {
+        var parsed = Parse(line);
+
+        Assert.Null(parsed.Ingredient);
+        Assert.Equal(name, parsed.NewName);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
+    [InlineData("1 1/2 cups plain flour", 180, Unit.Gram)]
+    [InlineData("1-1/2 cups plain flour", 180, Unit.Gram)]
+    [InlineData("1 cup of milk", 235, Unit.Millilitre)]
+    [InlineData("2 cups milk", 475, Unit.Millilitre)]
+    [InlineData("8 oz butter", 225, Unit.Gram)]
+    [InlineData("1 lb flour", 455, Unit.Gram)]
+    [InlineData("1 lbs plain flour", 455, Unit.Gram)]
+    [InlineData("4 fl oz milk", 120, Unit.Millilitre)]
+    [InlineData("4 fluid ounces milk", 120, Unit.Millilitre)]
+    [InlineData("1 stick butter", 115, Unit.Gram)]
+    [InlineData("2 sticks of butter", 225, Unit.Gram)]
+    public void Parse_UsUnit_BecomesMetric(string line, double amount, Unit unit)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(unit, parsed.Unit);
+        Assert.True(parsed.UsConverted);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Fact]
+    public void Parse_CupOfAnIngredientWithoutGramsPerCup_IsMillilitres()
+    {
+        // Butter has a value here; salt has none.
+        var butter = Parse("1 cup butter");
+        var salt = Parse("1 cup salt");
+
+        Assert.Equal((Unit.Gram, 225m), (butter.Unit, butter.Amount));
+        Assert.Equal((Unit.Millilitre, 235m), (salt.Unit, salt.Amount));
+    }
+
+    [Fact]
+    public void Parse_StickOfSomethingElse_IsACount()
+    {
+        var parsed = Parse("1 stick cinnamon");
+
+        Assert.Equal(1m, parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+        Assert.Equal("stick cinnamon", parsed.NewName);
+        Assert.False(parsed.UsConverted);
+    }
+
+    [Theory]
+    [InlineData("200 g")]
+    [InlineData("0 g bloem")]
+    [InlineData("1/0 el zout")]
+    [InlineData("1,2,3 el zout")]
+    [InlineData("")]
+    [InlineData("2000 dl melk")]
+    [InlineData("9000 cups milk")]
+    public void Parse_LineItCannotReadWhole_KeepsItsTextAndIsMarkedToCheck(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.True(parsed.ToCheck);
+        Assert.Null(parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+        Assert.Null(parsed.Ingredient);
+        Assert.Equal(line.Trim(), parsed.NewName);
+    }
+
+    [Fact]
+    public void Parse_NeverGivesAnImperialUnit()
+    {
+        foreach (var line in new[] { "1 cup milk", "2 oz butter", "1 lb flour", "3 fl oz milk", "1 stick butter" })
+        {
+            var unit = Parse(line).Unit;
+            Assert.Contains(unit, new[] { Unit.Gram, Unit.Millilitre });
+        }
+    }
+
+    [Fact]
+    public void Parse_NameInEitherLanguage_MatchesTheIngredient()
+    {
+        Assert.Equal(Flour, Parse("200 g bloem").Ingredient?.Id);
+        Assert.Equal(Flour, Parse("200 g PLAIN  flour").Ingredient?.Id);
+        Assert.Equal(Onion, Parse("2 uien").Ingredient?.Id);
+        Assert.Equal(Onion, Parse("1 onion").Ingredient?.Id);
+    }
+}

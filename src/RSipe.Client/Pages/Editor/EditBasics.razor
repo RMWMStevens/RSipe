@@ -16,6 +16,7 @@ else
     <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"
                    PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
+    <ImportSummary Draft="Draft" />
 
     <div class="field">
         <label class="field-label" for="name">@Text["NameField"]</label>
