@@ -94,7 +94,9 @@ public sealed class IngredientLineParserTests
     [Theory]
     [InlineData("1,000 g bloem")]
     [InlineData("2,500 ml melk")]
-    public void Parse_CommaWithThreeDigits_IsLeftToTheAuthor(string line)
+    [InlineData("1.000 g bloem")]
+    [InlineData("1.500 ml melk")]
+    public void Parse_SeparatorWithThreeDigits_IsLeftToTheAuthor(string line)
     {
         var parsed = Parse(line);
 

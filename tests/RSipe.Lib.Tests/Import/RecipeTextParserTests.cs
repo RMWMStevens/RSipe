@@ -54,6 +54,24 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
+    public void Parse_NumberedStepsWithoutHeadings_AreSteps_AndADecimalAmountIsNot()
+    {
+        var recipe = RecipeTextParser.Parse("Pannenkoeken\n250 g bloem\n1.5 dl melk\n1. Meng alles.\n2) Bak in een hete pan.\nStap 3: Serveer.");
+
+        Assert.Equal(["250 g bloem", "1.5 dl melk"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Meng alles.", "Bak in een hete pan.", "Serveer."], recipe.Steps);
+    }
+
+    [Fact]
+    public void Parse_StepNumberOnItsOwnLineAmongTheIngredients_IsLeftOut()
+    {
+        var recipe = RecipeTextParser.Parse("Soep\nIngredients\n1.\n200 g lentils\nStap 3:\nMethod\nCook.");
+
+        Assert.Equal(["200 g lentils"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Cook."], recipe.Steps);
+    }
+
+    [Fact]
     public void Parse_StepNumberOnItsOwnLine_IsLeftOut()
     {
         var withHeadings = RecipeTextParser.Parse("Soep\nBereiding\n1.\nMeng alles\n2)\nBak\nStap 3:\nServeer");

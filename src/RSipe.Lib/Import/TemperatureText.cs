@@ -32,6 +32,13 @@ public static class TemperatureText
                 if (digitsEnd - index <= 4 && TryReadMarker(text, digitsEnd, out var markerEnd))
                 {
                     var fahrenheit = int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture);
+                    // "-4°F": a minus right before the number, after a space or a bracket, is its sign.
+                    if (index > 0 && text[index - 1] == '-' && (index == 1 || text[index - 2] is ' ' or '('))
+                    {
+                        result.Length--;
+                        fahrenheit = -fahrenheit;
+                    }
+
                     result.Append(Celsius(fahrenheit).ToString(CultureInfo.InvariantCulture)).Append(" °C");
                     converted++;
                     index = markerEnd;
@@ -40,13 +47,13 @@ public static class TemperatureText
 
                 // A range with one marker, "350-375°F" or "350 to 375 degrees F": both numbers are °F.
                 // "Step 2 - 350°F" is no range: the first number must be a temperature of its own.
-                if (digitsEnd - index <= 4 && TryReadRange(text, digitsEnd, out var secondStart, out var secondEnd, out var rangeEnd)
+                if (digitsEnd - index <= 4 && TryReadRange(text, digitsEnd, out var separatorStart, out var secondStart, out var secondEnd, out var rangeEnd)
                     && IsRange(text.AsSpan(index, digitsEnd - index), text.AsSpan(secondStart, secondEnd - secondStart)))
                 {
                     var low = int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture);
                     var high = int.Parse(text.AsSpan(secondStart, secondEnd - secondStart), NumberStyles.None, CultureInfo.InvariantCulture);
                     result.Append(Celsius(low).ToString(CultureInfo.InvariantCulture))
-                        .Append(text, digitsEnd, secondStart - digitsEnd)
+                        .Append(text, separatorStart, secondStart - separatorStart)
                         .Append(Celsius(high).ToString(CultureInfo.InvariantCulture)).Append(" °C");
                     converted++;
                     index = rangeEnd;
@@ -78,10 +85,15 @@ public static class TemperatureText
 
     // After the first number: spaces, "-", "–", "—", "to", "tot", "and" or "en", spaces, a second number
     // of at most four digits and then the marker.
-    private static bool TryReadRange(string text, int start, out int secondStart, out int secondEnd, out int end)
+    // The first number may have a degree sign of its own ("350° to 375°F"); the separator starts after it.
+    private static bool TryReadRange(string text, int start, out int separatorStart, out int secondStart, out int secondEnd, out int end)
     {
         secondStart = secondEnd = end = start;
-        var index = SkipSpaces(text, start);
+        separatorStart = start;
+        if (separatorStart < text.Length && Degrees.Contains(text[separatorStart], StringComparison.Ordinal))
+            separatorStart++;
+
+        var index = SkipSpaces(text, separatorStart);
         if (index < text.Length && text[index] is '-' or '–' or '—')
             index++;
         else if (RangeWords.FirstOrDefault(word => string.Compare(text, index, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0) is { } rangeWord)

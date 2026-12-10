@@ -72,14 +72,17 @@ public static class RecipeTextParser
                 }
 
                 first = false;
-                if (StripStepNumber(line).Length == 0)
+                var stripped = StripStepNumber(line);
+                if (stripped.Length == 0)
                     continue;
                 if (yield is null && TryYield(line, onlyYield: true, out var served))
                     yield = served;
+                else if (stripped != LineScan.StripBullets(line))
+                    steps.Add(stripped);
                 else if (StartsWithAmount(line))
                     ingredients.Add(new ImportedLine(LineScan.StripBullets(line), null));
                 else
-                    steps.Add(StripStepNumber(line));
+                    steps.Add(stripped);
                 continue;
             }
 
@@ -95,7 +98,7 @@ public static class RecipeTextParser
                     break;
                 case Part.Ingredients:
                     var item = LineScan.StripBullets(line);
-                    if (item.Length == 0)
+                    if (StripStepNumber(item).Length == 0)
                         break;
                     if (yield is null && TryYield(line, onlyYield: true, out var servedInList))
                         yield = servedInList;
@@ -156,9 +159,16 @@ public static class RecipeTextParser
             return text;
 
         if (index < text.Length && text[index] is '.' or ')' or ':')
+        {
+            // "1.5 kg" and "3:30" hold a number, not a step number.
+            if (index + 1 < text.Length && char.IsAsciiDigit(text[index + 1]))
+                return text;
             index++;
+        }
         else if (digitsStart == 0 && index < text.Length)
+        {
             return text;
+        }
 
         // A line that is only a number ("1.", "Stap 3:", "2") gives an empty text.
         return text[index..].TrimStart();

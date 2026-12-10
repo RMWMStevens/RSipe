@@ -132,7 +132,7 @@ public sealed class IngredientLineParser
             }
         }
 
-        if (IsAmbiguousComma(token) || !AmountText.TryParse(token, out amount) || amount <= 0 || amount > RecipeRules.AmountMax)
+        if (IsAmbiguousSeparator(token) || !AmountText.TryParse(token, out amount) || amount <= 0 || amount > RecipeRules.AmountMax)
         {
             unreadable = true;
             return true;
@@ -169,12 +169,13 @@ public sealed class IngredientLineParser
         return true;
     }
 
-    // "1,000": English pages write a thousand so, Dutch text writes one with three decimals. The line
-    // can't tell which, so it is left to the author.
-    private static bool IsAmbiguousComma(string token)
+    // "1,000" and "1.000": English pages write a thousand with a comma and Dutch pages with a point,
+    // and either can be three decimals. The line can't tell which, so it is left to the author.
+    private static bool IsAmbiguousSeparator(string token)
     {
-        var comma = token.LastIndexOf(',');
-        return comma > 0 && token[0] != '0' && token.Length - comma - 1 == 3 && token.All(character => char.IsAsciiDigit(character) || character == ',');
+        var separator = token.LastIndexOfAny([',', '.']);
+        return separator > 0 && token[0] != '0' && token.Length - separator - 1 == 3
+            && token.All(character => char.IsAsciiDigit(character) || character is ',' or '.');
     }
 
     // A run of digits, points, commas and slashes, without a separator at its end ("200." is 200).

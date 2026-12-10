@@ -98,7 +98,7 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
-    public void Build_AnyRecipe_GivesADraftThatPassesTheSaveRulesTheEditorChecks()
+    public void Build_RecipeWithALink_GivesADraftThatPassesTheSaveRulesTheEditorChecks()
     {
         var draft = Build(Recipe(link: "https://example.com/cake", sourceName: "Example"));
 
