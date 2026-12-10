@@ -140,7 +140,7 @@
                             }
                         </select>
                     </div>
-                    @if (Draft.Layout == StepLayout.PrepFirst)
+                    @if (Draft.Layout == StepLayout.PrepFirst && RecipeVariations.AddedStepPicksGroup(Draft.ToRecipeSteps(), own.After is null ? -1 : Draft.Steps.IndexOf(own.After)))
                     {
                         <label class="check">
                             <input type="checkbox" @bind="step.IsPrep" />

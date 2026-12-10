@@ -96,7 +96,7 @@ public static class RecipeVariations
         void AddAfter(int position)
         {
             foreach (var step in own.Where(step => (step.AfterStep ?? -1) == position))
-                result.Add(Own(step, step.IsPrep));
+                result.Add(Own(step, AddedStepIsPrep(baseSteps, recipe.StepLayout, position, step.IsPrep)));
         }
 
         AddAfter(-1);
@@ -112,6 +112,24 @@ public static class RecipeVariations
 
         return result;
     }
+
+    /// <summary>
+    /// Returns <see langword="true"/> when the author's own prep switch decides the group of a variation step added
+    /// after base step <paramref name="after"/> (-1 for before the first step) in the prep-first layout. That is
+    /// only where Prep meets Cook: after the last prep step, or before the first step when it is a cook step.
+    /// Everywhere else the step takes the group of the place it stands in, so the editor and the reader show it
+    /// in the same place.
+    /// </summary>
+    public static bool AddedStepPicksGroup(IReadOnlyList<RecipeStep> baseSteps, int after)
+    {
+        if (after < 0)
+            return baseSteps.Count == 0 || !baseSteps[0].IsPrep;
+
+        return after >= baseSteps.Count || (baseSteps[after].IsPrep && (after + 1 >= baseSteps.Count || !baseSteps[after + 1].IsPrep));
+    }
+
+    private static bool AddedStepIsPrep(IReadOnlyList<RecipeStep> baseSteps, StepLayout layout, int after, bool own) =>
+        (layout != StepLayout.PrepFirst || AddedStepPicksGroup(baseSteps, after)) ? own : (after < 0 || baseSteps[after].IsPrep);
 
     // A replacing step stands in the group of the base step it replaces, whatever flag it was saved with.
     private static AppliedStep Own(RecipeVariationStep step, bool isPrep) =>

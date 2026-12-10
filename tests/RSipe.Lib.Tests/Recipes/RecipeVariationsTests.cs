@@ -1,3 +1,4 @@
+using RSipe.Lib.Cooking;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Tests.Recipes;
@@ -54,6 +55,62 @@ public sealed class RecipeVariationsTests
     private static RecipeVariationChange Add(RecipeIngredientLine to) => new(VariationChangeKind.Add, null, to);
 
     private static string[] Names(AppliedRecipe applied) => [.. applied.Lines.Select(line => line.Line.Ingredient.NameEn!)];
+
+    // Prep, prep, cook, cook: Prep meets Cook after step 2 (position 1).
+    private static RecipeDetails PrepFirstRecipe(params RecipeVariationStep[] added) => Recipe(Variation("Vegan", [], added)) with
+    {
+        StepLayout = StepLayout.PrepFirst,
+        Steps = [Step("Cut the tofu.", prep: true), Step("Soak the rice.", prep: true), Step("Fry.", prep: false), Step("Serve.", prep: false)],
+    };
+
+    private static string[] PrepFirstOrder(RecipeVariationStep added)
+    {
+        var applied = RecipeVariations.Apply(PrepFirstRecipe(added), 1, "en");
+        var steps = CookingSteps.Of(StepLayout.PrepFirst, applied.Steps);
+        return [.. steps.Steps.Select(step => step.Text)];
+    }
+
+    [Fact]
+    public void Apply_PrepFirst_AStepAddedInsidePrep_StaysInPrepWhateverItsSwitch()
+    {
+        var order = PrepFirstOrder(new RecipeVariationStep("Press the tofu.", null, false, null, 0));
+
+        Assert.Equal(["Cut the tofu.", "Press the tofu.", "Soak the rice.", "Fry.", "Serve."], order);
+    }
+
+    [Fact]
+    public void Apply_PrepFirst_AStepAddedInsideCook_StaysInCookWhateverItsSwitch()
+    {
+        var order = PrepFirstOrder(new RecipeVariationStep("Taste it.", null, true, null, 2));
+
+        Assert.Equal(["Cut the tofu.", "Soak the rice.", "Fry.", "Taste it.", "Serve."], order);
+    }
+
+    [Theory]
+    [InlineData(true, 3)]
+    [InlineData(false, 2)]
+    public void Apply_PrepFirst_AStepAddedWherePrepMeetsCook_FollowsItsSwitch(bool prep, int prepSteps)
+    {
+        var applied = RecipeVariations.Apply(PrepFirstRecipe(new RecipeVariationStep("Drain the rice.", null, prep, null, 1)), 1, "en");
+
+        var steps = CookingSteps.Of(StepLayout.PrepFirst, applied.Steps);
+
+        Assert.Equal(["Cut the tofu.", "Soak the rice.", "Drain the rice.", "Fry.", "Serve."], steps.Steps.Select(step => step.Text));
+        Assert.Equal(prepSteps, steps.PrepCount);
+    }
+
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    [InlineData(3, false)]
+    public void AddedStepPicksGroup_OnlyAfterTheLastPrepStep(int after, bool expected) =>
+        Assert.Equal(expected, RecipeVariations.AddedStepPicksGroup(PrepFirstRecipe().Steps, after));
+
+    [Fact]
+    public void AddedStepPicksGroup_WithNoPrepStep_PicksBeforeTheFirstStep() =>
+        Assert.True(RecipeVariations.AddedStepPicksGroup([Step("Fry."), Step("Serve.")], -1));
 
     [Theory]
     [InlineData(0)]
