@@ -1,6 +1,6 @@
 # Contributed variations
 
-A member who is not a recipe's author can add a variation to it, such as "Vegan" or "Dairy free". Everyone who opens the recipe sees it in the picker, after the author's own, with "by {name}". Its creator changes or removes it, and so does the admin. When the author edits the recipe in a way that breaks a variation, it is hidden from others until its creator fixes it.
+A member who is not a recipe's author can add a variation to it, such as "Vegan" or "Dairy free". Everyone who opens the recipe sees it in the picker, after the author's own, with "by {name}". Its creator changes or removes it, and so does the admin. When the author edits the recipe in a way that breaks a variation, it is hidden from others until its creator (or the admin) saves it again.
 
 A contributed variation is the same thing as an author's [variation](recipes.md#variations): a name, a code, changes to the ingredient lines and steps of its own. It follows the same rules, and the recipe page, cooking mode, print and the step timers treat it alike. These parts differ:
 
@@ -87,7 +87,7 @@ sequenceDiagram
     API-->>Creator: 200, the mark is cleared
 ```
 
-A marked variation is in the list only for its creator and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator that passes the rules on the current recipe clears the mark and takes new copies. Nothing else clears it: when the author puts a line back, the variation stays hidden from others until its creator saves it. Readers and the editor leave out the changes and steps named in `problems` (`ContributedVariation.Fitting`), because each would stand on whatever line or step holds its old position.
+A marked variation is in the list only for its creator and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator or the admin that passes the rules on the current recipe clears the mark and takes new copies. Nothing else clears it: when the author puts a line back, the variation stays hidden from others until it is saved. Readers and the editor leave out the changes and steps named in `problems` (`ContributedVariation.Fitting`), because each would stand on whatever line or step holds its old position.
 
 A contributed variation's edit does not change the recipe's version. So a cook's kept place (version, step) can be one line off after an edit of a variation the cook was in. It is not handled.
 

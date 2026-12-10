@@ -211,7 +211,13 @@
     }
 
     private string? Error(string field) =>
-        Errors.FirstOrDefault(error => error.Field == field) is { } found ? RecipeText.Rule(Text, found) : null;
+        Errors.FirstOrDefault(error => error.Field == field) is { } found ? RuleText(found) : null;
+
+    // On the contributed page "too many" is the limit of added variations, not the author's.
+    private string RuleText(RuleError error) =>
+        Single && error is { Field: "variations", Rule: RecipeRule.TooMany }
+            ? Text["RuleTooManyContributed", RecipeRules.ContributedPerRecipeMax]
+            : RecipeText.Rule(Text, error);
 
     private string? ChangeError(int variation, int change) =>
         Errors.FirstOrDefault(error => error.Field.StartsWith($"variations[{variation}].changes[{change}].", StringComparison.Ordinal) || error.Field == $"variations[{variation}].changes[{change}]") is { } found

@@ -28,7 +28,10 @@ public sealed class Contribution
     /// <summary>What the variation is for; a number in the database, so a code keeps its number.</summary>
     public VariationCode Code { get; set; }
 
-    /// <summary>Set while a line or a step it points at is gone or different; empty while it fits the recipe.</summary>
+    /// <summary>
+    /// Set when the author's save left a line or step it points at gone or different, or left an ingredient unnamed.
+    /// Only a save of the variation clears it, also once the recipe fits it again.
+    /// </summary>
     public DateTime? NeedsUpdateSince { get; set; }
 
     public List<ContributionChange> Changes { get; set; } = [];

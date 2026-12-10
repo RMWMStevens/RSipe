@@ -9,8 +9,9 @@ namespace RSipe.Lib.Recipes;
 /// <param name="IsMine">True for the caller's own variation.</param>
 /// <param name="CanManage">True for its creator and for the admin: they edit and remove it.</param>
 /// <param name="NeedsUpdate">
-/// True when a line or a step it points at is gone or different (<see cref="ContributedFit"/>). Only its creator and
-/// the admin get such a variation, with <paramref name="Problems"/> naming what does not fit.
+/// True after the author's save left a line or step it points at gone or different (<see cref="ContributedFit"/>), or an
+/// ingredient unnamed. It stays until the variation is saved, also when it fits again. Only its creator and the admin
+/// get such a variation, with <paramref name="Problems"/> naming what does not fit now (empty once it fits).
 /// </param>
 public sealed record ContributedVariation(
     int Id,
