@@ -54,6 +54,8 @@ public sealed class IngredientLineParserTests
     [InlineData("1 theelepel(s) zout", 1, Unit.Teaspoon, Salt)]
     [InlineData("- 200 g bloem", 200, Unit.Gram, Flour)]
     [InlineData("• 200 g bloem", 200, Unit.Gram, Flour)]
+    [InlineData("– 200 g bloem", 200, Unit.Gram, Flour)]
+    [InlineData("☑ 200 g bloem", 200, Unit.Gram, Flour)]
     [InlineData("-200 g bloem", 200, Unit.Gram, Flour)]
     public void Parse_LineWithAUnitAndAKnownName_ReadsAmountUnitAndIngredient(string line, double amount, Unit unit, int ingredientId)
     {
@@ -152,7 +154,6 @@ public sealed class IngredientLineParserTests
     [InlineData("2x400 g tomaten")]
     [InlineData("3-Ingredient Pancakes")]
     [InlineData("100 g – suiker")]
-    [InlineData("– 200 g bloem")]
     [InlineData("1 kg/2lb 4oz potatoes")]
     [InlineData("1. 200 g bloem")]
     [InlineData("2) 3 eieren")]

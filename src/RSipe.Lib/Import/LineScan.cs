@@ -3,7 +3,7 @@ namespace RSipe.Lib.Import;
 /// <summary>What the line parsers of the import share: the bullets of a list and skipping spaces.</summary>
 internal static class LineScan
 {
-    private static readonly string[] Bullets = ["-", "*", "•", "▢", "☐", "□", "▪", "●", "·"];
+    private static readonly string[] Bullets = ["-", "–", "—", "*", "•", "▢", "☐", "☑", "☒", "□", "▪", "●", "·"];
 
     /// <summary>The fraction glyphs a line may start an amount with, with their text.</summary>
     public static readonly (char Glyph, string Text)[] Fractions =

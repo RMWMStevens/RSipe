@@ -239,15 +239,36 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
-    public void Parse_NoHeadings_NameWithAColonAndYieldAsTheFirstLine()
+    public void Parse_NoHeadingsAndANameWithAColon_DropsTheColon()
     {
-        var withColon = RecipeTextParser.Parse("Pannenkoeken:\n250 g bloem\n2 eieren\nMeng alles en bak.");
-        var withYield = RecipeTextParser.Parse("Serves 4\n2 eggs\n100 g flour\nMix it all together.");
+        var recipe = RecipeTextParser.Parse("Pannenkoeken:\n250 g bloem\n2 eieren\nMeng alles en bak.");
 
-        Assert.Equal("Pannenkoeken", withColon.Name);
-        Assert.Equal("", withYield.Name);
-        Assert.Equal(4, withYield.YieldAmount);
-        Assert.Equal(["2 eggs", "100 g flour"], withYield.Ingredients.Select(line => line.Text));
+        Assert.Equal("Pannenkoeken", recipe.Name);
+    }
+
+    [Fact]
+    public void Parse_NoHeadingsAndAYieldAsTheFirstLine_SetsTheYieldAndTheNextLineIsTheName()
+    {
+        var recipe = RecipeTextParser.Parse("4 personen\nPannenkoeken\n250 g bloem\nMeng alles.");
+
+        Assert.Equal(4, recipe.YieldAmount);
+        Assert.Equal("Pannenkoeken", recipe.Name);
+        Assert.Equal(["250 g bloem"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Meng alles."], recipe.Steps);
+    }
+
+    [Theory]
+    [InlineData("Lasagne voor 6 personen:\n500 g gehakt\n1 ui\nBereiding:\nBak het gehakt.")]
+    [InlineData("Lasagne voor 6 personen\n500 g gehakt\n1 ui\nBereiding:\nBak het gehakt.")]
+    [InlineData("Lasagne voor 6 personen\n500 g gehakt\n1 ui\nBak het gehakt in de pan.")]
+    [InlineData("Lasagne voor 6 personen\nIngrediënten\n500 g gehakt\n1 ui\nBereiding\nBak het gehakt.")]
+    public void Parse_TitleThatHoldsAYield_KeepsTheNameAndSetsTheYield(string text)
+    {
+        var recipe = RecipeTextParser.Parse(text);
+
+        Assert.StartsWith("Lasagne voor 6 personen", recipe.Name, StringComparison.Ordinal);
+        Assert.Equal(6, recipe.YieldAmount);
+        Assert.Equal(["500 g gehakt", "1 ui"], recipe.Ingredients.Select(line => line.Text));
     }
 
     [Fact]

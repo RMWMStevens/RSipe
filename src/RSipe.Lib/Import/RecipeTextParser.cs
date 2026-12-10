@@ -76,10 +76,19 @@ public static class RecipeTextParser
 
             if (!hasHeadings)
             {
-                if (first && !StartsWithAmount(line) && !TryYield(line, onlyYield: true, out _))
+                // A yield line as the first line leaves the name to the line after it.
+                if (first && yield is null && TryYield(line, onlyYield: true, out var firstYield))
+                {
+                    yield = firstYield;
+                    continue;
+                }
+
+                if (first && !StartsWithAmount(line))
                 {
                     name = StripMarkup(line).TrimEnd(':').Trim();
                     first = false;
+                    if (yield is null && TryYield(line, onlyYield: false, out var yieldInName))
+                        yield = yieldInName;
                     continue;
                 }
 
@@ -107,10 +116,13 @@ public static class RecipeTextParser
                     var fromAmountLine = !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line));
                     var startsIngredients = fromAmountLine
                         || !hasIngredientsHeading && StripStepNumber(startItem).Length > 0 && IsSectionLine(startItem) && number + 1 < lines.Count && StartsWithAmount(lines[number + 1]);
-                    // The name is the first line, unless it is an amount line or the yield line.
-                    if (name.Length == 0 && !fromAmountLine && !TryYield(line, onlyYield: !startsIngredients, out _))
+                    // The name is the first line, unless it is an amount line or holds only the yield
+                    // ("Ingrediënten voor 4 personen:"). A name that holds a yield ("Lasagne voor 6 personen") sets it too.
+                    if (name.Length == 0 && !fromAmountLine && !TryYield(line, onlyYield: true, out _))
                     {
                         name = StripMarkup(line).TrimEnd(':').Trim();
+                        if (yield is null && TryYield(line, onlyYield: false, out var yieldInName))
+                            yield = yieldInName;
                     }
                     else if (yield is null && TryYield(line, onlyYield: fromAmountLine, out var servedAtStart))
                     {
@@ -272,7 +284,8 @@ public static class RecipeTextParser
     }
 
     private static bool IsYieldPart(string word) =>
-        word is "-" or "–" or "—" || TryNumber(word, out _) || YieldFiller.Contains(word.Trim(Marks)) || YieldWords.Contains(word.Trim(Marks));
+        word is "-" or "–" or "—" || TryNumber(word, out _) || YieldFiller.Contains(word.Trim(Marks)) || YieldWords.Contains(word.Trim(Marks))
+        || IngredientHeadings.Contains(TextNormalizer.Normalize(word.Trim(Marks)));
 
     // A number or a range such as "4-6", which reads as its lower number, like a range in an ingredient line.
     private static bool TryNumber(string word, out int number)
