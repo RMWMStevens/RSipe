@@ -138,6 +138,8 @@ public sealed class RecipeTextParserTests
     [InlineData("4-6 personen", 4)]
     [InlineData("Serves 4–6", 4)]
     [InlineData("4 personen.", 4)]
+    [InlineData("4 - 6 personen", 4)]
+    [InlineData("4—6 personen", 4)]
     [InlineData("6 pers.", 6)]
     public void Parse_ShortLineWithANumberNextToAYieldWord_IsTheYield(string line, int expected)
     {

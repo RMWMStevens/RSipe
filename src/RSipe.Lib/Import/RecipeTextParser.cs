@@ -161,7 +161,9 @@ public static class RecipeTextParser
     private static bool TryYield(string line, out int amount)
     {
         amount = 0;
-        var words = StripMarkup(line).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        // "4 - 6" is one word, "4-6".
+        var joined = StripMarkup(line).ToLowerInvariant().Replace(" - ", "-").Replace(" – ", "–").Replace(" — ", "—");
+        var words = joined.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length > 5)
             return false;
 
@@ -181,7 +183,7 @@ public static class RecipeTextParser
     private static bool TryNumber(string word, out int number)
     {
         var text = word.Trim(Marks);
-        var dash = text.IndexOfAny(['-', '–']);
+        var dash = text.IndexOfAny(['-', '–', '—']);
         if (dash > 0)
             text = text[..dash];
         return int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out number) && number is >= 1 and <= 1000;
