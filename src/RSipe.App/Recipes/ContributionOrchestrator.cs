@@ -27,6 +27,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
 
     public async Task<RecipeOutcome> RemoveAsync(int recipeId, int variationId, int me, bool admin, CancellationToken cancellationToken)
     {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         if (!await RecipeOrchestrator.Visible(database.Recipes, me).AnyAsync(r => r.Id == recipeId, cancellationToken))
             return RecipeOutcome.NotFound;
 
@@ -37,16 +38,8 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
             return RecipeOutcome.NotAllowed;
 
         database.Contributions.Remove(contribution);
-        try
-        {
-            await database.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // A parallel request took the row away first: for this caller it does not exist.
-            return RecipeOutcome.NotFound;
-        }
-
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return RecipeOutcome.Ok;
     }
 
@@ -67,6 +60,9 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
     private async Task<ContributionResult> WriteAsync(
         int recipeId, int? variationId, ContributedVariationSave save, int me, bool admin, CancellationToken cancellationToken)
     {
+        // SQLite starts it with BEGIN IMMEDIATE, so an author's save waits until this write ends, and the other way round:
+        // the author's check of the contributed variations never misses one that is half written.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var recipe = await database.Recipes
             .Include(r => r.Ingredients).ThenInclude(line => line.Ingredient)
             .Include(r => r.Steps)
@@ -130,18 +126,8 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
         existing.Changes.AddRange(save.Changes.Select((change, position) => ToChange(change, position, targets[position], change.FromLine is { } from ? lines[from] : null)));
         existing.Steps.Clear();
         existing.Steps.AddRange(save.Steps.Select((step, position) => ToStep(step, position, steps)));
-
-        // The rows written here do not touch the recipe's row. Marking its version makes the UPDATE check it, so an author's save
-        // that committed since the load (and ran its check without these rows) makes this save stale.
-        database.Entry(recipe).Property(r => r.Version).IsModified = true;
-        try
-        {
-            await database.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return ContributionResult.Of(RecipeOutcome.Stale);
-        }
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         var wire = ContributionMapper.ToWire(existing, me, admin, ContributionMapper.LinesOf(lines), [.. steps.Select(step => step.Text)]);
         return new ContributionResult(variationId is null ? RecipeOutcome.Created : RecipeOutcome.Ok, wire, []);

@@ -1225,10 +1225,13 @@
     <value>De maker heeft het recept gewijzigd. Anderen zien deze variant pas weer als je hem bijwerkt. Controleer of de stappen nog elk ingrediënt noemen.</value>
   </data>
   <data name="ContributedProblemLine" xml:space="preserve">
-    <value>De wijziging voor {0} past niet meer bij het recept.</value>
+    <value>De wijziging voor {0} past niet bij het recept, dus je ziet haar hier niet.</value>
+  </data>
+  <data name="ContributedProblemReplace" xml:space="preserve">
+    <value>De wijziging voor {0} past niet bij het recept, dus je ziet haar hier niet. Ze zette {1} in de plaats.</value>
   </data>
   <data name="ContributedProblemStep" xml:space="preserve">
-    <value>De stap "{0}" staat niet meer in het recept.</value>
+    <value>De stap "{0}" staat niet in het recept, dus je stap "{1}" zie je hier niet.</value>
   </data>
   <data name="ContributedProblemOther" xml:space="preserve">
     <value>Een deel van deze variant past niet bij het recept.</value>

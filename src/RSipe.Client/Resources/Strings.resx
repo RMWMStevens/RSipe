@@ -1225,10 +1225,13 @@
     <value>The author changed the recipe. Others cannot see this variation until you update it. Check that the steps still name every ingredient.</value>
   </data>
   <data name="ContributedProblemLine" xml:space="preserve">
-    <value>The change for {0} does not match the recipe.</value>
+    <value>The change for {0} does not match the recipe, so it is not shown here.</value>
+  </data>
+  <data name="ContributedProblemReplace" xml:space="preserve">
+    <value>The change for {0} does not match the recipe, so it is not shown here. It put {1} in its place.</value>
   </data>
   <data name="ContributedProblemStep" xml:space="preserve">
-    <value>The step "{0}" is not in the recipe any more.</value>
+    <value>The step "{0}" is not in the recipe, so your step "{1}" is not shown here.</value>
   </data>
   <data name="ContributedProblemOther" xml:space="preserve">
     <value>Part of this variation does not match the recipe.</value>

@@ -137,13 +137,23 @@ else
         StateHasChanged();
     }
 
-    private string ProblemText(ContributedProblem problem) =>
-        problem switch
+    // The editor leaves out what does not match, so the text says what it was: the line or step it was made for, and what it put there.
+    private string ProblemText(ContributedProblem problem)
+    {
+        var variation = _existing?.Variation;
+        if (problem is { WasLine: { } line, Change: { } change })
         {
-            { WasLine: { } line } => Text["ContributedProblemLine", RecipeText.IngredientName(line.Ingredient, line.Amount, line.Unit)],
-            { WasStep: { } step } => Text["ContributedProblemStep", step],
-            _ => Text["ContributedProblemOther"],
-        };
+            var made = RecipeText.IngredientName(line.Ingredient, line.Amount, line.Unit);
+            return variation?.Changes[change].To is { } to
+                ? Text["ContributedProblemReplace", made, RecipeText.IngredientName(to.Ingredient, to.Amount, to.Unit)]
+                : Text["ContributedProblemLine", made];
+        }
+
+        if (problem is { WasStep: { } was, Step: { } step } && variation is not null)
+            return Text["ContributedProblemStep", was, variation.Steps[step].Text];
+
+        return Text["ContributedProblemOther"];
+    }
 
     private async Task SaveAsync()
     {

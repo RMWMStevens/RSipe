@@ -435,6 +435,39 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SaveRecipe_AtTheSameTimeAsAnAdd_NeverLeavesAVariationOnTheWrongLines()
+    {
+        for (var round = 0; round < 6; round++)
+        {
+            var recipe = await PublishedSatayAsync();
+            var author = _ann.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(Satay(recipe.Version, swapFirstTwo: true), RSipeJsonContext.Default.RecipeSave), Token);
+            var contributor = AddAsync(_bo, recipe.Id, Vegan(recipe.Version, $"Vegan {round}"));
+
+            var responses = await Task.WhenAll(author, contributor);
+
+            Assert.Equal(HttpStatusCode.OK, responses[0].StatusCode);
+            if (responses[1].StatusCode == HttpStatusCode.Created)
+            {
+                // The add came first, so the author's save followed its lines to their new places.
+                var seen = Assert.Single((await GetAsync(_bo, recipe.Id)).ContributedVariations);
+                Assert.False(seen.NeedsUpdate);
+                Assert.Equal([1, 3, null], seen.Variation.Changes.Select(change => change.FromLine));
+            }
+            else
+            {
+                Assert.Equal(HttpStatusCode.Conflict, responses[1].StatusCode);
+            }
+
+            await _app.WithDatabaseAsync(async database =>
+            {
+                database.Recipes.RemoveRange(database.Recipes);
+                await database.SaveChangesAsync(Token);
+                return 0;
+            });
+        }
+    }
+
+    [Fact]
     public async Task SaveRecipe_TheAuthorChangesALineTheVariationTouches_HidesItFromOthersUntilItsCreatorFixesIt()
     {
         var recipe = await PublishedSatayAsync();

@@ -121,6 +121,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     /// </summary>
     public async Task<RecipeResult> SaveAsync(int id, RecipeSave save, int me, bool admin, CancellationToken cancellationToken)
     {
+        // SQLite starts it with BEGIN IMMEDIATE, so a contributor's add, save or remove waits until this save ends,
+        // and the check of the contributed variations below sees what that write left.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var recipe = await LoadAsync(id, cancellationToken, tracking: true);
         if (Refuse(recipe, me) is { } refused)
             return refused;
@@ -153,9 +156,11 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         recipe.Version++;
         recipe.UpdatedAt = DateTime.UtcNow;
         ContributionRefresh.Run(recipe.Contributions, lines, save.Steps, recipe.UpdatedAt);
-        return await TrySaveAsync(cancellationToken)
-            ? new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), [])
-            : RecipeResult.Of(RecipeOutcome.Stale);
+        if (!await TrySaveAsync(cancellationToken))
+            return RecipeResult.Of(RecipeOutcome.Stale);
+
+        await transaction.CommitAsync(cancellationToken);
+        return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), []);
     }
 
     /// <summary>Publishes a draft that keeps to the publish rules; a published recipe stays as it is.</summary>

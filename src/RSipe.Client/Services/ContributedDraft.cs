@@ -49,12 +49,13 @@ public sealed class ContributedDraft
         return new ContributedDraft(draft, variation, recipe.Id, recipe.Version, existing?.Id, [.. taken]);
     }
 
-    // A change that does not match the recipe would show on whatever line holds its old position, so the draft leaves it out.
-    // The page lists it with the line it was made for, so its creator can make it again.
+    // A change or a step that does not match the recipe would stand on whatever line or step holds its old position,
+    // so the draft leaves it out. The page lists it, with what it said, so its creator can make it again.
     private static RecipeVariation Fitting(ContributedVariation existing) =>
         existing.Variation with
         {
             Changes = [.. existing.Variation.Changes.Where((_, index) => existing.Problems.All(problem => problem.Change != index))],
+            Steps = [.. existing.Variation.Steps.Where((_, index) => existing.Problems.All(problem => problem.Step != index))],
         };
 
     /// <summary>

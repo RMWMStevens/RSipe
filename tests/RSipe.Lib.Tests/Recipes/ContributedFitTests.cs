@@ -66,7 +66,7 @@ public sealed class ContributedFitTests
     }
 
     [Fact]
-    public void Check_TwoEqualLinesAtOtherPositions_CannotBeTold_ApartSoItNeedsAnUpdate()
+    public void Check_TwoEqualLinesAtOtherPositions_NeedsAnUpdate()
     {
         var fit = ContributedFit.Check([Replace(0, Salt)], [], [Chicken, Salt, Salt], []);
 
@@ -82,6 +82,16 @@ public sealed class ContributedFitTests
         Assert.False(fit.Fits);
         Assert.Equal([1], fit.BadChanges);
         Assert.Equal([1, 2], fit.FromLines);
+    }
+
+    [Fact]
+    public void Check_AChangeThatMatchesWhereItIs_KeepsItsLineAgainstAMovedOne()
+    {
+        // The first of two equal lines got another amount: the change at 1 matches where it is, and the one at 0 can only go there too.
+        var fit = ContributedFit.Check([Replace(0, Salt), Replace(1, Salt)], [], [Onion, Salt], []);
+
+        Assert.Equal([0], fit.BadChanges);
+        Assert.Equal([0, 1], fit.FromLines);
     }
 
     [Fact]
