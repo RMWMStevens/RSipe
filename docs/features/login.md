@@ -138,6 +138,7 @@ erDiagram
         string Email "normalized, unique where set"
         int Role "Member 0, Admin 1"
         int MailLanguage "En 0, Nl 1"
+        int Diet "Vegan 1, Vegetarian 2; empty: none"
         datetime CreatedAt "empty for older users"
         datetime LastActiveAt
         datetime LeftAt

@@ -94,16 +94,17 @@ The plans (`EXPLAIN QUERY PLAN`) show what is and is not served by an index:
 - One cook and Mine use `IX_Recipes_AuthorId`. Must have and Leave out look up the lines through `IX_RecipeIngredients_RecipeId`, one lookup per recipe.
 - Types and ready-in are plain checks on the scanned rows.
 - The cook list reads `Users`, with one lookup through `IX_Recipes_AuthorId` per member.
+- Every list call reads the caller's [food rules](food-rules.md) (one small query) and marks each recipe with one `EXISTS` over its lines and their ingredients. Measured on 10 Dec 2026 on the same kind of data (2000 recipes, 10 members, 50 calls, medians): the whole list took 10.4 to 11.9 ms on `main`, 12.3 to 13.3 ms for a member without rules and 18.2 to 20.2 ms for a member with rules (slowest call 72.8 ms); `fits=1` took 14 ms (294 recipes back).
 
 When a library of tens of thousands of recipes makes the scan slow, the next step is a full-text index (FTS5).
 
 ## Fast start
 
-The start screen follows [Fast start](../fast-start.md). The search row is plain markup in the first render, and nothing is read or sent before it: no HTTP, no JSON, no `IJSRuntime`. The cooks and the catalogue load when the panel opens, not before. A search runs after the first render, only when the member typed one.
+The start screen follows [Fast start](../fast-start.md). The search row is plain markup in the first render, and nothing is read or sent before it: no HTTP, no JSON, no `IJSRuntime`. The cooks, the catalogue and the food rules load when the panel opens, not before. A search runs after the first render, only when the member typed one.
 
 ## Failure
 
-A failed search keeps the typed text and the filters, shows no recipe cards and shows the failure in the status line. When the [retry banner](retry-banner.md)'s health check reaches the API again (it runs at the start and when the app comes back to the foreground), the page runs the search again; otherwise a change of the query does. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Login](login.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, shows what did load, and tells the member to close and open Filters to try again: the panel loads its lists each time it opens.
+A failed search keeps the typed text and the filters, shows no recipe cards and shows the failure in the status line. When the [retry banner](retry-banner.md)'s health check reaches the API again (it runs at the start and when the app comes back to the foreground), the page runs the search again; otherwise a change of the query does. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Login](login.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, shows what did load, and tells the member to close and open Filters to try again: the panel loads its lists each time it opens. When the food rules can't be loaded, the "Fits my food rules" switch is not shown, without a message.
 
 ## Files
 

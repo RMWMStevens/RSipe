@@ -8,9 +8,10 @@
 
 @if (!Report.IsEmpty)
 {
-    var avoided = Report.With(FoodRuleStatus.Avoid).ToList();
-    var check = Report.With(FoodRuleStatus.Check).ToList();
-    var disliked = Report.With(FoodRuleStatus.Dislike).ToList();
+    // One entry per ingredient: a recipe may use it on two lines.
+    var avoided = Report.With(FoodRuleStatus.Avoid).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
+    var check = Report.With(FoodRuleStatus.Check).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
+    var disliked = Report.With(FoodRuleStatus.Dislike).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     <details class="food-block no-print" open="@Report.HasAvoid">
         <summary>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
@@ -19,7 +20,7 @@
         <ul class="food-block-lines">
             @if (avoided.Count > 0)
             {
-                <li class="food-block-avoid">@Food["BlockLeaveOut", string.Join(", ", avoided.Select(pair => $"{Name(pair.Line)} ({FoodText.Reason(Food, pair.Check)})"))]</li>
+                <li>@Food["BlockLeaveOut", string.Join(", ", avoided.Select(pair => $"{Name(pair.Line)} ({FoodText.Reason(Food, pair.Check)})"))]</li>
             }
             @if (check.Count > 0)
             {

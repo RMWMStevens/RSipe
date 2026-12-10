@@ -30,6 +30,9 @@
   <data name="FoodRulesInvalid" xml:space="preserve">
     <value>These food rules could not be saved. Check them and try again.</value>
   </data>
+  <data name="FoodRulesIngredientsFailed" xml:space="preserve">
+    <value>The ingredient list could not be loaded right now. Open this page again to try again.</value>
+  </data>
   <data name="FoodRulesLimit" xml:space="preserve">
     <value>At most {0} ingredient rules in total.</value>
   </data>

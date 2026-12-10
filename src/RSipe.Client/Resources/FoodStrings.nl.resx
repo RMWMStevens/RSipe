@@ -30,6 +30,9 @@
   <data name="FoodRulesInvalid" xml:space="preserve">
     <value>Deze voedselregels konden niet worden opgeslagen. Controleer ze en probeer het opnieuw.</value>
   </data>
+  <data name="FoodRulesIngredientsFailed" xml:space="preserve">
+    <value>De ingrediëntenlijst kon nu niet worden geladen. Open deze pagina opnieuw om het nog eens te proberen.</value>
+  </data>
   <data name="FoodRulesLimit" xml:space="preserve">
     <value>Hooguit {0} ingrediëntregels in totaal.</value>
   </data>

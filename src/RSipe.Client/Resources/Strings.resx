@@ -405,6 +405,9 @@
   <data name="RemoveFilter" xml:space="preserve">
     <value>Remove filter: {0}</value>
   </data>
+  <data name="RemoveIngredient" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
   <data name="FilterBy" xml:space="preserve">
     <value>By {0}</value>
   </data>
