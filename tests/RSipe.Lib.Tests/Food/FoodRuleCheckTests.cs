@@ -42,7 +42,7 @@ public sealed class FoodRuleCheckTests
     [InlineData(DietLevel.Vegetarian, 1, FoodRuleStatus.Fits)]
     [InlineData(DietLevel.Vegan, 2, FoodRuleStatus.Avoid)]
     [InlineData(DietLevel.Vegan, 1, FoodRuleStatus.Fits)]
-    public void Of_Diet_AvoidsWhatIsStricterThanIt(DietLevel diet, int ingredientDiet, FoodRuleStatus expected)
+    public void Of_Diet_AvoidsWhatTheDietDoesNotAllow(DietLevel diet, int ingredientDiet, FoodRuleStatus expected)
     {
         var ingredient = new RSipe.Lib.Recipes.IngredientName(50, "x", null, "x", null, (DietLevel)ingredientDiet, Allergens.None);
 

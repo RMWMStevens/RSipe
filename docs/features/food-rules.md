@@ -32,7 +32,7 @@ block-beta
 
 | Status | When | Shown |
 |---|---|---|
-| Avoid | The ingredient is on the avoid list, or has an avoided allergen, or its diet is stricter than the member's | "avoid" word, strike-through, "Leave out" line in the block, with the reasons |
+| Avoid | The ingredient is on the avoid list, or has an avoided allergen, or its diet is one the member's diet does not allow (meat for a vegetarian) | "avoid" word, strike-through, "Leave out" line in the block, with the reasons |
 | Check | The member has an allergen rule and the ingredient's allergens are not known, or has a diet and its diet is not known | "check" word, "Check" line in the block |
 | Dislike | The ingredient is on the don't-like list | "don't like" word, quiet line in the block |
 | (none) | Anything else | Nothing |
@@ -68,7 +68,7 @@ Both calls need a signed-in member (401 without) and always act on the caller: n
 
 A save answers 400 with ProblemDetails for: a body sent as JSON that does not read as food rules (such as text that is not JSON), or a body without a content type; a diet other than none, Vegetarian or Vegan; an allergen flag that is not one of the 14; a missing or `null` ingredient list; more than 50 ingredient rules; a repeated ingredient; an ingredient in both lists; an id that is not in the catalogue the member can see (an id the member already has in their rules is allowed, so a rule on an ingredient that became hidden can still be saved). Nothing is saved on a 400. The server logs only the name of the broken rule (`Food rules: save rejected, InBothLists`). `JsonOnlyFilter` answers 415 to a body with another content type, such as a form (see [Security headers](security-headers.md#calls-from-other-sites)).
 
-`GET /api/v1/recipes` marks each summary with `breaksRules`, and `fits=1` leaves the marked ones out, see [Search and filters](search.md#api). `breaksRules` looks at the lines of the recipe as written (not at the lines a variation adds), and is `true` when a line has an avoided ingredient, an avoided allergen the ingredient is known to have, or a diet stricter than the member's. An ingredient with no labels breaks nothing, so the filter keeps its recipe. `IngredientName` carries `allergens` (`null` when not known) in the recipe details, in the variation changes and in `GET /api/v1/ingredients`.
+`GET /api/v1/recipes` marks each summary with `breaksRules`, and `fits=1` leaves the marked ones out, see [Search and filters](search.md#api). `breaksRules` looks at the lines of the recipe as written (not at the lines a variation adds), and is `true` when a line has an avoided ingredient, an avoided allergen the ingredient is known to have, or a diet the member's diet does not allow. An ingredient with no labels breaks nothing, so the filter keeps its recipe. `IngredientName` carries `allergens` (`null` when not known) in the recipe details, in the variation changes and in `GET /api/v1/ingredients`.
 
 ## Privacy
 

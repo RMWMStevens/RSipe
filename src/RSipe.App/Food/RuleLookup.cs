@@ -38,7 +38,7 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
 
     /// <summary>
     /// Returns what makes an ingredient line break the rules: an avoided ingredient, a known avoided
-    /// allergen, or a known diet stricter than the caller's. An ingredient with no labels breaks nothing,
+    /// allergen, or a known diet that the caller's diet does not allow (meat for a vegetarian). An ingredient with no labels breaks nothing,
     /// so the filter keeps its recipe.
     /// </summary>
     public Expression<Func<RecipeIngredient, bool>> Breaks()

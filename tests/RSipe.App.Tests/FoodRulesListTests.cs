@@ -72,7 +72,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ListAsync_Diet_MarksTheRecipesWithAKnownStricterIngredient()
+    public async Task ListAsync_Diet_MarksTheRecipesWithAKnownIngredientTheDietDoesNotAllow()
     {
         await _mia.SetRulesAsync(diet: DietLevel.Vegetarian);
         Assert.Equal(["Chicken rice"], await BreakingAsync());
