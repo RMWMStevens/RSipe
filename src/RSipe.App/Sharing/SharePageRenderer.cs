@@ -30,15 +30,16 @@ public static class SharePageRenderer
         Head(html, text, $"{recipe.Name} · RSipe", description, preview: new Preview(recipe.Name, pageUrl, topUrl, top is not null));
         html.Append("<body>\n<header class=\"site-header\"><span class=\"brand\">RSipe</span></header>\n<main>\n<article>\n");
         html.Append("<div class=\"recipe-head\">\n<h1>").Append(Encode(recipe.Name)).Append("</h1>\n");
-        Source(html, recipe, text, code, withBoxPhoto: recipe.DishPhoto is not null);
-        if (!string.IsNullOrEmpty(recipe.Description))
-            html.Append("<p class=\"description\">").Append(Encode(recipe.Description)).Append("</p>\n");
-        html.Append("</div>\n");
         if (top is not null)
         {
             html.Append("<img class=\"share-photo\" src=\"").Append(Encode(PhotoPaths.Shared(code, top.Name))).Append("\" width=\"")
                 .Append(top.Width).Append("\" height=\"").Append(top.Height).Append("\" alt=\"\">\n");
         }
+
+        Source(html, recipe, text, code, withBoxPhoto: recipe.DishPhoto is not null);
+        if (!string.IsNullOrEmpty(recipe.Description))
+            html.Append("<p class=\"description\">").Append(Encode(recipe.Description)).Append("</p>\n");
+        html.Append("</div>\n");
 
         Tiles(html, recipe, text);
         Ingredients(html, recipe, text);
@@ -129,12 +130,6 @@ public static class SharePageRenderer
                 return;
 
             html.Append("<p class=\"source\">");
-            if (withBoxPhoto && recipe.BoxPhoto is { } box)
-            {
-                html.Append("<img class=\"source-photo\" src=\"").Append(Encode(PhotoPaths.Shared(code, box.Name, small: true))).Append("\" width=\"")
-                    .Append(box.SmallWidth).Append("\" height=\"").Append(box.SmallHeight).Append("\" alt=\"\"> ");
-            }
-
             if (label.Length > 0)
             {
                 var link = recipe.SourceLink is { } href && RecipeRules.IsWebLink(href) ? href : null;
@@ -143,6 +138,12 @@ public static class SharePageRenderer
                 if (link is not null)
                     html.Append(" <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span>");
                 html.Append(link is null ? "</span>" : "</a>");
+            }
+
+            if (withBoxPhoto && recipe.BoxPhoto is { } box)
+            {
+                html.Append(label.Length > 0 ? " " : "").Append("<img class=\"source-photo\" src=\"").Append(Encode(PhotoPaths.Shared(code, box.Name, small: true))).Append("\" width=\"")
+                    .Append(box.SmallWidth).Append("\" height=\"").Append(box.SmallHeight).Append("\" alt=\"\">");
             }
 
             if (author is not null)

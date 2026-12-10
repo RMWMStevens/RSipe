@@ -15,7 +15,7 @@ public static class JpegCheck
 
     /// <summary>
     /// The first rule the bytes break, or <see langword="null"/> when they pass; then the size of the frame.
-    /// Passing needs start and end markers, a baseline or progressive Huffman frame of at most
+    /// Passing needs start and end markers, a baseline, extended sequential or progressive Huffman frame of at most
     /// <paramref name="maxEdge"/> pixels on each edge, at most <paramref name="maxBytes"/> bytes, and no
     /// segment but the quantization and Huffman tables, a restart interval, the scan header and an APP0 segment
     /// that is JFIF: no APP1 to APP15, no comment and no unknown marker.

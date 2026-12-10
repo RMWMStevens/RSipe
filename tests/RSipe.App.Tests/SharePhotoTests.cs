@@ -80,8 +80,14 @@ public sealed class SharePhotoTests : IAsyncLifetime
         var html = await (await GetAsync(ShareKit.PathOf(link))).Content.ReadAsStringAsync(Token);
 
         Assert.Contains($"<img class=\"share-photo\" src=\"/r/{code}/photo/{dish.Name}\"", html, StringComparison.Ordinal);
-        Assert.Contains($"<p class=\"source\"><img class=\"source-photo\" src=\"/r/{code}/photo/{box.Name}/small\" width=\"320\" height=\"240\" alt=\"\"> ", html, StringComparison.Ordinal);
+        Assert.Contains($"<img class=\"source-photo\" src=\"/r/{code}/photo/{box.Name}/small\" width=\"320\" height=\"240\" alt=\"\">", html, StringComparison.Ordinal);
         Assert.Equal(Absolute($"/r/{code}/photo/{dish.Name}"), ShareKit.Meta(html, "og:image"));
+
+        // As on the recipe page: the title, the dish photo, the badge, the box photo.
+        var order = new[] { "<h1>", "class=\"share-photo\"", "class=\"source-badge\"", "class=\"source-photo\"" }
+            .Select(marker => html.IndexOf(marker, StringComparison.Ordinal)).ToArray();
+        Assert.All(order, index => Assert.True(index >= 0));
+        Assert.Equal(order.Order(), order);
     }
 
     [Fact]

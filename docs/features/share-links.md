@@ -33,7 +33,7 @@ Any member can make, change, renew or stop the link of any published recipe, as 
 
 ### The shared page, `/r/{code}`
 
-A light page of the recipe: the name, the dish photo (else the box photo) under it, the source badge with the box photo beside it, the description, the type, time and yield tiles, the ingredients with their sections, and the steps in the recipe's layout. The author's name shows when the switch is on. It has no scaling, no timers and no cooking mode. It shows the recipe as written: a recipe's [variations](recipes.md#variations) are not loaded for it and the page has no variation pick, so a reader sees the original ingredients and steps.
+A light page of the recipe: the name, the dish photo (else the box photo) under it, the source badge with the box photo after it (only when the dish photo is on top), the description, the type, time and yield tiles, the ingredients with their sections, and the steps in the recipe's layout. The author's name shows when the switch is on. It has no scaling, no timers and no cooking mode. It shows the recipe as written: a recipe's [variations](recipes.md#variations) are not loaded for it and the page has no variation pick, so a reader sees the original ingredients and steps.
 
 - **Language:** Dutch for a browser that prefers Dutch, else English, as on the [landing page](languages.md#on-the-landing-page). The words come from `SharePageText`, which has the same text as the app's resource files; `ShareStyleTests` checks that.
 - **Colours:** `css/share.css` has the app's light palette and, under `prefers-color-scheme: dark`, the dark one. The values are the app's own; `ShareStyleTests` checks they match [the theme](theme.md#the-palettes).
@@ -54,9 +54,9 @@ sequenceDiagram
     Chat->>Bot: Asks for a preview
     Bot->>App: HEAD or GET /r/{code}
     App-->>Bot: HTML with og: tags, Cache-Control no-store
-    Bot->>App: GET /app/icons/rsipe-512.png
-    App-->>Bot: The icon
-    Bot-->>Chat: Title, description, icon
+    Bot->>App: GET the og:image: the photo, else /app/icons/rsipe-512.png
+    App-->>Bot: The image
+    Bot-->>Chat: Title, description, image
     Chat-->>Cook: Preview card
 ```
 
