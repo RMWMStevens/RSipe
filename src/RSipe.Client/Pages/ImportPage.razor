@@ -36,7 +36,7 @@ else
     </div>
 
     <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
-        <form @onsubmit="ImportAsync">
+        <form @onsubmit="ImportAsync" novalidate>
             <div class="field">
                 <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
                 <input id="import-link" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://"

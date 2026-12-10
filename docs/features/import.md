@@ -106,7 +106,7 @@ Without headings the split is a guess: the first line is the name when it does n
 - The ingredient is matched to the catalogue by its exact normalized name in either language, singular or plural. No match gives a new ingredient with the typed name (the editor's "+ New ingredient"). Fuzzy matching is not done: a wrong silent match is worse than a new name the author can see.
 - A line the parser cannot read stays whole as the name, and is marked "to check".
 - A US amount becomes metric with the NIST Handbook 44 factors (1 lb = 453.59237 g, 1 fl oz = 29.5735295625 ml, 1 cup = 8 fl oz), rounded as the editor scales amounts. A cup of a dry ingredient needs its weight, so it uses the catalogue's grams per cup and falls back to ml for an ingredient without one. A stick of butter counts only when the line is about butter.
-- A temperature in a step ("350°F", "350 °F", "350 degrees F") becomes °C rounded to the nearest 5, so "Bake at 350°F" reads "Bake at 175 °C".
+- A temperature in a step ("350°F", "350 °F", "350 degrees F") becomes °C rounded to the nearest 5, so "Bake at 350°F" reads "Bake at 175 °C". A range with one marker ("350-375°F", "350 to 375 degrees F") converts both numbers ("175-190 °C"). A line that holds only a bullet, such as `-` or `•`, is left out of the ingredients and the steps.
 
 ### Save limits
 
@@ -132,7 +132,7 @@ None. The limits are constants (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, `Tim
 
 ## Files
 
-- `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `IngredientLineParser`, `ParsedLine`, `LineScan`, `UnitWords`, `UsUnits`, `UsUnit`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `ImportDraft`, `DraftLine`, `ImportReport`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`, `GramsPerCup`), `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `IngredientLineParser`, `ParsedLine`, `LineScan`, `UnitWords`, `UsUnits`, `UsUnit`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `ImportDraft`, `ImportDraftLine`, `ImportReport`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`, `GramsPerCup`), `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Seed/GramsPerCupSeedRow.cs`, `src/RSipe.DAL/Migrations/20261210000729_AddGramsPerCup.cs`
 - `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/` (the summary, the line mark and the notice)

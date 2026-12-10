@@ -30,9 +30,9 @@ public static class ImportDraftBuilder
         }
 
         var parser = new IngredientLineParser(catalogue, gramsPerCup);
-        var lines = new List<DraftLine>();
+        var lines = new List<ImportDraftLine>();
         var converted = 0;
-        foreach (var imported in recipe.Ingredients.Where(line => !string.IsNullOrWhiteSpace(line.Text)))
+        foreach (var imported in recipe.Ingredients.Where(line => LineScan.StripBullets(line.Text).Length > 0))
         {
             if (lines.Count == RecipeRules.IngredientsMax)
             {
@@ -45,7 +45,7 @@ public static class ImportDraftBuilder
             var name = parsed.Ingredient is null ? Fit(parsed.NewName, RecipeRules.IngredientNameMax, oneLine: true) : "";
             var shortened = parsed.Ingredient is null && name.Length < TextNormalizer.ReplaceControls(parsed.NewName).Trim().Length;
             var section = Fit(imported.Section, RecipeRules.SectionMax, oneLine: true);
-            lines.Add(new DraftLine(
+            lines.Add(new ImportDraftLine(
                 parsed.Amount,
                 parsed.Unit,
                 parsed.Ingredient,
@@ -56,7 +56,7 @@ public static class ImportDraftBuilder
         }
 
         var steps = new List<string>();
-        foreach (var step in recipe.Steps.Where(step => !string.IsNullOrWhiteSpace(step)))
+        foreach (var step in recipe.Steps.Where(step => LineScan.StripBullets(step).Length > 0))
         {
             if (steps.Count == RecipeRules.StepsMax)
             {

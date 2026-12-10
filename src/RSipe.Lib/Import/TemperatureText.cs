@@ -35,6 +35,19 @@ public static class TemperatureText
                     continue;
                 }
 
+                // A range with one marker, "350-375°F" or "350 to 375 degrees F": both numbers are °F.
+                if (digitsEnd - index <= 4 && TryReadRange(text, digitsEnd, out var secondStart, out var secondEnd, out var rangeEnd))
+                {
+                    var low = int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture);
+                    var high = int.Parse(text.AsSpan(secondStart, secondEnd - secondStart), NumberStyles.None, CultureInfo.InvariantCulture);
+                    result.Append(Celsius(low).ToString(CultureInfo.InvariantCulture))
+                        .Append(text, digitsEnd, secondStart - digitsEnd)
+                        .Append(Celsius(high).ToString(CultureInfo.InvariantCulture)).Append(" °C");
+                    converted++;
+                    index = rangeEnd;
+                    continue;
+                }
+
                 result.Append(text, index, digitsEnd - index);
                 index = digitsEnd;
                 continue;
@@ -52,6 +65,29 @@ public static class TemperatureText
         (int)(Math.Round((fahrenheit - 32) * 5m / 9m / 5m, MidpointRounding.AwayFromZero) * 5);
 
     private static bool IsPartOfWord(char character) => char.IsLetterOrDigit(character) || character is '.' or ',';
+
+    // After the first number: spaces, "-", "–", "—", "to" or "tot", spaces, a second number of at most
+    // four digits and then the marker.
+    private static bool TryReadRange(string text, int start, out int secondStart, out int secondEnd, out int end)
+    {
+        secondStart = secondEnd = end = start;
+        var index = SkipSpaces(text, start);
+        if (index < text.Length && text[index] is '-' or '–' or '—')
+            index++;
+        else if (string.Compare(text, index, "tot ", 0, 4, StringComparison.OrdinalIgnoreCase) == 0)
+            index += 3;
+        else if (string.Compare(text, index, "to ", 0, 3, StringComparison.OrdinalIgnoreCase) == 0)
+            index += 2;
+        else
+            return false;
+
+        index = SkipSpaces(text, index);
+        secondStart = index;
+        while (index < text.Length && char.IsAsciiDigit(text[index]))
+            index++;
+        secondEnd = index;
+        return secondEnd - secondStart is >= 1 and <= 4 && TryReadMarker(text, secondEnd, out end);
+    }
 
     // After the digits: spaces, a degree sign or "degrees", spaces, then F or Fahrenheit.
     private static bool TryReadMarker(string text, int start, out int end)

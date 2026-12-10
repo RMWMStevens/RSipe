@@ -49,6 +49,21 @@ public sealed class PageServer : IAsyncDisposable
         });
         app.MapGet("/recipe", () => Results.Content(Recipe, "text/html; charset=utf-8"));
         app.MapGet("/latin1", () => Results.Bytes(Encoding.Latin1.GetBytes(Recipe.Replace("Synthetic soup", "Crème brûlée", StringComparison.Ordinal)), "text/html; charset=iso-8859-1"));
+        app.MapGet("/utf7", () => Results.Bytes(Encoding.ASCII.GetBytes(Recipe), "text/html; charset=utf-7"));
+        app.MapGet("/badgzip", async (HttpContext context) =>
+        {
+            context.Response.Headers.ContentEncoding = "gzip";
+            await context.Response.Body.WriteAsync("this is not gzip"u8.ToArray());
+        });
+        app.MapGet("/chunked", async (HttpContext context) =>
+        {
+            // More than the size limit and no Content-Length, so only the limit while reading stops it.
+            context.Response.ContentType = "text/html";
+            var chunk = new byte[64 * 1024];
+            Array.Fill(chunk, (byte)'a');
+            for (var index = 0; index < 40; index++)
+                await context.Response.Body.WriteAsync(chunk);
+        });
         app.MapGet("/plain", () => Results.Content("<html><body>no recipe</body></html>", "text/html"));
         app.MapGet("/forbidden", () => Results.StatusCode(StatusCodes.Status403Forbidden));
         app.MapGet("/error", () => Results.StatusCode(StatusCodes.Status500InternalServerError));

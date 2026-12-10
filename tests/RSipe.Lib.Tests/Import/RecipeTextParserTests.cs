@@ -45,6 +45,7 @@ public sealed class RecipeTextParserTests
     [InlineData("▢")]
     [InlineData("*")]
     [InlineData("☐")]
+    [InlineData("-")]
     public void Parse_LineWithOnlyABulletAmongTheIngredients_IsLeftOut(string bullet)
     {
         var recipe = RecipeTextParser.Parse($"Soep\nIngredients\n{bullet}\n200 g bloem\nMethod\nStir.");

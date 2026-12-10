@@ -121,8 +121,16 @@ public sealed class LinkImporter : IDisposable
             if (response.Content.Headers.ContentLength > MaxBytes)
                 return (null, LinkImportReason.TooBig);
 
-            var html = await ReadLimitedAsync(response.Content, cancellationToken);
-            return html is null ? (null, LinkImportReason.TooBig) : (html, null);
+            try
+            {
+                var html = await ReadLimitedAsync(response.Content, cancellationToken);
+                return html is null ? (null, LinkImportReason.TooBig) : (html, null);
+            }
+            catch (Exception exception) when (exception is InvalidDataException or InvalidOperationException)
+            {
+                // A body that does not match its Content-Encoding (gzip or Brotli).
+                return (null, LinkImportReason.Unreachable);
+            }
         }
 
         return (null, LinkImportReason.Unreachable);
@@ -155,7 +163,7 @@ public sealed class LinkImporter : IDisposable
                 return Encoding.Latin1.GetString(bytes);
             return (string.IsNullOrEmpty(charset) ? Encoding.UTF8 : Encoding.GetEncoding(charset)).GetString(bytes);
         }
-        catch (ArgumentException)
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
         {
             return Encoding.UTF8.GetString(bytes);
         }

@@ -31,9 +31,9 @@ public sealed class ImportDraftBuilderTests
         Assert.Equal(45, draft.ReadyInMinutes);
         Assert.Equal(SourceKind.Own, draft.SourceKind);
         Assert.Equal(["Bake at 175 °C.", "Serve."], draft.Steps);
-        Assert.Equal(new DraftLine(180, Unit.Gram, Catalogue[0], "", "Dough", "", false), draft.Lines[0]);
-        Assert.Equal(new DraftLine(2, Unit.None, Catalogue[1], "", "Dough", "groot", false), draft.Lines[1]);
-        Assert.Equal(new DraftLine(null, Unit.None, null, "bosjes onbekend", null, "", false), draft.Lines[2]);
+        Assert.Equal(new ImportDraftLine(180, Unit.Gram, Catalogue[0], "", "Dough", "", false), draft.Lines[0]);
+        Assert.Equal(new ImportDraftLine(2, Unit.None, Catalogue[1], "", "Dough", "groot", false), draft.Lines[1]);
+        Assert.Equal(new ImportDraftLine(null, Unit.None, null, "bosjes onbekend", null, "", false), draft.Lines[2]);
         // The cup line and the °F step are the two US conversions.
         Assert.Equal(new ImportReport(Ingredients: 3, Steps: 2, UsConverted: 2, Cut: 0), draft.Report);
     }
@@ -87,7 +87,7 @@ public sealed class ImportDraftBuilderTests
     [Fact]
     public void Build_BlankLinesAndSteps_AreLeftOut_AndBadNumbersFallBack()
     {
-        var recipe = Recipe([new ImportedLine("  ", null), new ImportedLine("1 ei", null)], ["", "Cook."]) with { YieldAmount = 5000, ReadyInMinutes = 0 };
+        var recipe = Recipe([new ImportedLine("  ", null), new ImportedLine("-", null), new ImportedLine("1 ei", null)], ["", "-", "Cook."]) with { YieldAmount = 5000, ReadyInMinutes = 0 };
 
         var draft = Build(recipe);
 

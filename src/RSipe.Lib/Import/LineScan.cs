@@ -25,7 +25,7 @@ internal static class LineScan
             stripped = false;
             foreach (var bullet in Bullets)
             {
-                if (text.StartsWith(bullet, StringComparison.Ordinal) && (bullet != "-" || text.Length > 1 && !char.IsAsciiDigit(text[1])))
+                if (text.StartsWith(bullet, StringComparison.Ordinal) && (bullet != "-" || text.Length == 1 || !char.IsAsciiDigit(text[1])))
                 {
                     text = text[bullet.Length..].TrimStart();
                     stripped = true;

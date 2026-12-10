@@ -59,6 +59,16 @@ public sealed class LinkImporterTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ImportAsync_PageWithACharsetNetCannotRead_IsReadAsUtf8()
+    {
+        using var importer = Importer();
+
+        var answer = await importer.ImportAsync(_server.BaseAddress + "/utf7", Token);
+
+        Assert.Equal("Synthetic soup", answer.Recipe!.Name);
+    }
+
+    [Fact]
     public async Task ImportAsync_ARedirect_IsFollowed()
     {
         using var importer = Importer();
@@ -104,6 +114,8 @@ public sealed class LinkImporterTests : IAsyncLifetime
     [InlineData("/error", LinkImportReason.Refused)]
     [InlineData("/plain", LinkImportReason.NoRecipe)]
     [InlineData("/big", LinkImportReason.TooBig)]
+    [InlineData("/chunked", LinkImportReason.TooBig)]
+    [InlineData("/badgzip", LinkImportReason.Unreachable)]
     public async Task ImportAsync_EachProblemHasItsOwnReason(string path, LinkImportReason reason)
     {
         using var importer = Importer();

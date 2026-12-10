@@ -11,6 +11,6 @@ public sealed record ImportDraft(
     SourceKind SourceKind,
     string SourceName,
     string SourceLink,
-    IReadOnlyList<DraftLine> Lines,
+    IReadOnlyList<ImportDraftLine> Lines,
     IReadOnlyList<string> Steps,
     ImportReport Report);
