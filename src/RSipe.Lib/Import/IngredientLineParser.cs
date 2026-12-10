@@ -220,8 +220,8 @@ public sealed class IngredientLineParser
         return TryReadUnitWord(name, ref index, out _);
     }
 
-    // Where a range separator at start ends: a dash, or "to", "tot", "or", "of" or "à" with a space
-    // after it ("2 to 3 cups"). Returns -1 when there is none.
+    // Where a range separator at start ends: a dash, or one of RangeWords ("2 to 3 cups", "2 a 3").
+    // Returns -1 when there is none.
     private static int RangeSeparatorEnd(string text, int start)
     {
         if (start < text.Length && text[start] is '-' or '–' or '—')

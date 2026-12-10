@@ -53,9 +53,14 @@ public static class TemperatureText
                 {
                     var low = int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture);
                     var high = int.Parse(text.AsSpan(secondStart, secondEnd - secondStart), NumberStyles.None, CultureInfo.InvariantCulture);
-                    result.Append(Celsius(low).ToString(CultureInfo.InvariantCulture))
-                        .Append(text, separatorStart, secondStart - separatorStart)
-                        .Append(Celsius(high).ToString(CultureInfo.InvariantCulture)).Append(" °C");
+                    // Both ends can round to the same value ("75-80°F" is "25 °C"): write it once.
+                    if (Celsius(low) != Celsius(high))
+                    {
+                        result.Append(Celsius(low).ToString(CultureInfo.InvariantCulture))
+                            .Append(text, separatorStart, secondStart - separatorStart);
+                    }
+
+                    result.Append(Celsius(high).ToString(CultureInfo.InvariantCulture)).Append(" °C");
                     converted++;
                     index = rangeEnd;
                     continue;

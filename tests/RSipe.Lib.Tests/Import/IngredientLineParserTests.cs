@@ -100,10 +100,21 @@ public sealed class IngredientLineParserTests
     [InlineData("1 or 2 eggs", 1, Unit.None, Egg)]
     [InlineData("2 a 3 eieren", 2, Unit.None, Egg)]
     [InlineData("2 á 3 eieren", 2, Unit.None, Egg)]
+    public void Parse_RangeWrittenWithAWord_TakesTheLowerNumber(string line, double amount, Unit unit, int ingredientId)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(unit, parsed.Unit);
+        Assert.Equal(ingredientId, parsed.Ingredient?.Id);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
     [InlineData("250g/9oz plain flour", 250, Unit.Gram, Flour)]
     [InlineData("125g/4½oz butter", 125, Unit.Gram, Butter)]
     [InlineData("100ml/3½fl oz milk", 100, Unit.Millilitre, Milk)]
-    public void Parse_RangeWrittenWithAWord_TakesTheLowerNumber(string line, double amount, Unit unit, int ingredientId)
+    public void Parse_SecondAmountAfterASlash_IsSkipped(string line, double amount, Unit unit, int ingredientId)
     {
         var parsed = Parse(line);
 

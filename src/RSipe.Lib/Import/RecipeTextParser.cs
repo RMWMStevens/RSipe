@@ -98,7 +98,7 @@ public static class RecipeTextParser
                 case Part.Start:
                     if (name.Length == 0)
                         name = StripMarkup(line);
-                    else if (yield is null && TryYield(line, onlyYield: false, out var servedAtStart))
+                    else if (yield is null && TryYield(line, onlyYield: !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line)), out var servedAtStart))
                         yield = servedAtStart;
                     else if (!hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line)))
                         ingredients.Add(new ImportedLine(LineScan.StripBullets(line), null));
@@ -149,7 +149,7 @@ public static class RecipeTextParser
 
     // A heading inside the ingredients: "Voor de saus:" or "## Sauce".
     private static bool IsSectionLine(string line) =>
-        line.Length <= 60 && !char.IsAsciiDigit(line[0]) && (line.EndsWith(':') || line.StartsWith('#'));
+        StripMarkup(line) is { Length: > 0 and <= 60 } bare && !char.IsAsciiDigit(bare[0]) && (bare.EndsWith(':') || line.StartsWith('#'));
 
     private static string StripMarkup(string line) => line.Trim().Trim('#', '*', '_', ' ').Trim();
 

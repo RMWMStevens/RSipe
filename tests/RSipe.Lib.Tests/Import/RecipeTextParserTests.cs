@@ -33,6 +33,8 @@ public sealed class RecipeTextParserTests
     [InlineData("- Voor de saus:")]
     [InlineData("☐ Voor de saus:")]
     [InlineData("• Voor de saus:")]
+    [InlineData("**Voor de saus:**")]
+    [InlineData("*Voor de saus:*")]
     public void Parse_SectionLineWithABullet_KeepsTheSectionWithoutIt(string sectionLine)
     {
         var recipe = RecipeTextParser.Parse($"Pasta\n\nIngrediënten\n- 200 g pasta\n{sectionLine}\n- 2 tomaten\n\nBereiding\n1. Kook.");
@@ -81,6 +83,15 @@ public sealed class RecipeTextParserTests
         Assert.Equal(["1 ui", "2 wortels", "zout en peper", "1 l bouillon"], recipe.Ingredients.Select(line => line.Text));
         Assert.Null(recipe.Description);
         Assert.Equal(["Snijd de ui."], recipe.Steps);
+    }
+
+    [Fact]
+    public void Parse_OnlyAStepsHeading_KeepsAnIngredientWithAYieldWord()
+    {
+        var recipe = RecipeTextParser.Parse("Rijstschotel\n200 g kip\n1 portie rijst\n2 eieren\nBereiding\nKook alles.");
+
+        Assert.Equal(["200 g kip", "1 portie rijst", "2 eieren"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Null(recipe.YieldAmount);
     }
 
     [Fact]
