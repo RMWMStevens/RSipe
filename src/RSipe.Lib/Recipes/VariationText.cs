@@ -104,6 +104,7 @@ public sealed class VariationText
         var cuts = CutRanges(text, hits.Where(hit => hit.Replacement.With is null), mentions);
         var swaps = hits.Where(hit => hit.Replacement.With is not null).OrderBy(hit => hit.Start).ToList();
         var marks = Build(text, cuts, swaps, out var gaps);
+        gaps = DropLeftoverPunctuation(marks, gaps);
         CapitaliseSentenceStarts(marks, gaps);
         gaps = DropEmptyLines(marks, gaps);
         Tidy(marks, gaps);
@@ -305,28 +306,61 @@ public sealed class VariationText
             else if (spaceLeft && (gap == marks.Count || ".,;:!?)".Contains(marks[gap].Character)))
             {
                 marks.RemoveAt(gap - 1);
-
-                // A sentence cut whole leaves its full stop next to the one before it.
-                if (gap >= 2 && gap - 1 < marks.Count && ".!?".Contains(marks[gap - 2].Character) && ".!?".Contains(marks[gap - 1].Character))
-                    marks.RemoveAt(gap - 1);
             }
         }
 
         while (marks.Count > 0 && char.IsWhiteSpace(marks[^1].Character))
             marks.RemoveAt(marks.Count - 1);
+        while (marks.Count > 0 && char.IsWhiteSpace(marks[0].Character))
+            marks.RemoveAt(0);
     }
 
     private static bool IsLineBreak(Mark mark) => mark.Character is '\n' or '\r';
+
+    // True when the gap is at the start of the step, of a line or of a sentence.
+    private static bool StartsSentence(List<Mark> marks, int gap)
+    {
+        var left = gap - 1;
+        while (left >= 0 && marks[left].Character is ' ' or '\t')
+            left--;
+        return left < 0 || marks[left].Character is '.' or '!' or '?' or '\n' or '\r';
+    }
+
+    // A sentence that was only the name leaves its punctuation: ". Add the rice." and ", then stir." lose it.
+    // Returns the gaps in the new marks.
+    private static List<int> DropLeftoverPunctuation(List<Mark> marks, List<int> gaps)
+    {
+        var result = new List<int>(gaps.Count);
+        var shift = 0;
+        foreach (var original in gaps)
+        {
+            var gap = original - shift;
+            result.Add(gap);
+            if (!StartsSentence(marks, gap))
+                continue;
+
+            var next = gap;
+            while (next < marks.Count && marks[next].Character is ' ' or '\t')
+                next++;
+            if (next >= marks.Count || !".!?,;:".Contains(marks[next].Character))
+                continue;
+
+            var end = next + 1;
+            while (end < marks.Count && marks[end].Character is ' ' or '\t')
+                end++;
+            marks.RemoveRange(next, end - next);
+            shift += end - next;
+        }
+
+        return result;
+    }
 
     // A cut at the start of the step, of a sentence or of a line leaves a word that now starts it: it gets a capital.
     private static void CapitaliseSentenceStarts(List<Mark> marks, List<int> gaps)
     {
         foreach (var gap in gaps)
         {
-            var left = gap - 1;
-            while (left >= 0 && marks[left].Character is ' ' or '\t')
-                left--;
-            if (left >= 0 && marks[left].Character is not ('.' or '!' or '?' or '\n' or '\r'))
+            if (!StartsSentence(marks, gap))
                 continue;
 
             var next = gap;
@@ -363,11 +397,13 @@ public sealed class VariationText
                 continue;
             }
 
-            // The line and the line break before it; the one after it for the first line.
+            // The line and the line break before it; the one after it for the first line. A line with an empty line on both sides takes one of them too.
             var from = start > 0 ? start - 1 : start;
+            if (start >= 2 && marks[start - 2].Character == '\n' && end + 1 < marks.Count && marks[end + 1].Character == '\n')
+                from = start - 2;
             var to = start > 0 ? end : end + 1;
             marks.RemoveRange(from, to - from);
-            removedFrom = from;
+            removedFrom = start;
             for (var index = 0; index < kept.Count; index++)
                 kept[index] -= to - from;
         }

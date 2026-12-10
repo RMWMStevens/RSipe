@@ -265,12 +265,32 @@ public sealed class VariationTextTests
         Assert.Equal("Mix:\n- the rice", step!.Step.Text);
     }
 
-    [Fact]
-    public void Apply_LeftOutNameThatIsTheFirstBullet_RemovesTheBullet()
+    [Theory]
+    [InlineData("- the onion\n- the rice", "- the rice")]
+    [InlineData("Mix:\n- the onion\n- the onion\n- the rice", "Mix:\n- the rice")]
+    [InlineData("- the rice\n- the onion\n- the onion", "- the rice")]
+    [InlineData("- the onion\n- the onion\n- the rice", "- the rice")]
+    [InlineData("- the onion\n\n- the rice", "- the rice")]
+    [InlineData("Add rice.\n\n- the onion\n\nServe.", "Add rice.\n\nServe.")]
+    [InlineData("Stir the rice with the onion\n- the onion\nServe.", "Stir the rice with\nServe.")]
+    public void Apply_LeftOutNameThatIsAWholeBullet_RemovesTheBulletInEveryPlace(string text, string expected)
     {
-        var step = Read("- the onion\n- the rice", [Onion], [LeaveOut(0)]);
+        var step = Read(text, [Onion], [LeaveOut(0)]);
 
-        Assert.Equal("- the rice", step!.Step.Text);
+        Assert.Equal(expected, step!.Step.Text);
+    }
+
+    [Theory]
+    [InlineData("The onion. Add the rice.", "Add the rice.")]
+    [InlineData("The onion, then stir.", "Then stir.")]
+    [InlineData("Add the rice. The onion, then stir.", "Add the rice. Then stir.")]
+    [InlineData("Add the rice.\nThe onion. Stir.", "Add the rice.\nStir.")]
+    [InlineData("Fry the rice.\n\nThe onion. Stir.", "Fry the rice.\n\nStir.")]
+    public void Apply_LeftOutSentenceThatIsOnlyTheName_TakesItsPunctuationAnywhere(string text, string expected)
+    {
+        var step = Read(text, [Onion], [LeaveOut(0)]);
+
+        Assert.Equal(expected, step!.Step.Text);
     }
 
     [Fact]
