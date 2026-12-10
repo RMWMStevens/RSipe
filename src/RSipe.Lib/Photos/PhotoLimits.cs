@@ -18,9 +18,6 @@ public static class PhotoLimits
     /// <summary>The length of a photo's random name: 128 random bits as base64url.</summary>
     public const int NameLength = Text.RandomName.Length;
 
-    /// <summary>The most photo uploads one member makes in an hour.</summary>
-    public const int UploadsPerHour = 30;
-
     /// <summary>The content type of an upload: a <see cref="PhotoBundle"/>.</summary>
     public const string BundleType = "application/vnd.rsipe.photo";
 }

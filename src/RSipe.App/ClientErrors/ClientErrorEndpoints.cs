@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Threading.RateLimiting;
+using RSipe.App.Hosting;
 
 namespace RSipe.App.ClientErrors;
 
@@ -58,7 +59,7 @@ public static class ClientErrorEndpoints
             return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
 
         // A body without Content-Length is read up to one byte past the limit.
-        var body = await ReadAtMostAsync(request.Body, MaxBodyBytes + 1, request.HttpContext.RequestAborted);
+        var body = await BodyReader.ReadAtMostAsync(request.Body, MaxBodyBytes + 1, request.HttpContext.RequestAborted);
         if (body.Length > MaxBodyBytes)
             return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
 
@@ -88,19 +89,6 @@ public static class ClientErrorEndpoints
             Cut(report.Stack, MaxStackLength));
 
         return TypedResults.NoContent();
-    }
-
-    private static async Task<ReadOnlyMemory<byte>> ReadAtMostAsync(Stream stream, int maxBytes, CancellationToken cancellationToken)
-    {
-        var buffer = new byte[maxBytes];
-        var length = 0;
-        int read;
-        while (length < maxBytes && (read = await stream.ReadAsync(buffer.AsMemory(length), cancellationToken)) > 0)
-        {
-            length += read;
-        }
-
-        return buffer.AsMemory(0, length);
     }
 
     private static string? Cut(string? value, int maxLength) =>

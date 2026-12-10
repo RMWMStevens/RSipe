@@ -7,7 +7,7 @@ namespace RSipe.Lib.Photos;
 public static class PhotoPaths
 {
     /// <summary>The route segment of a kind: <c>dish</c> or <c>box</c>.</summary>
-    public static string Segment(PhotoKind kind) => kind == PhotoKind.Box ? "box" : "dish";
+    private static string Segment(PhotoKind kind) => kind == PhotoKind.Box ? "box" : "dish";
 
     /// <summary>Returns the kind a route segment names, or <see langword="false"/>.</summary>
     public static bool TryParseSegment(string? segment, out PhotoKind kind)

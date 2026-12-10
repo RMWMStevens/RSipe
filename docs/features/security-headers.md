@@ -44,7 +44,7 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 A page on another site can make the browser send a form post to RSipe, with RSipe's cookies. Three things stop such a call from acting as a member:
 
 - The session cookie `__Host-rsipe-session` is `SameSite=Strict`: the browser sends it only with calls that RSipe's own pages start. The Development sign-in's cookie is `Strict` too.
-- `JsonOnlyFilter` answers 415 to a call that changes data with a body that is not JSON. A form can only post form or text bodies; a JSON body from another site needs the browser to ask RSipe first (a CORS preflight).
+- `JsonOnlyFilter` answers 415 to a call that changes data with a body that is not JSON. A form can only post form or text bodies; a JSON body from another site needs the browser to ask RSipe first (a CORS preflight). The one other body is the photo upload: its `PUT` takes only `application/vnd.rsipe.photo` and answers 415 to any other type, a type that a form can't send either ([Photos](photos.md#on-the-server)).
 - The app allows no CORS: it sends no `Access-Control-Allow-Origin`, so the browser never lets another site read an answer or send JSON.
 
 So the app needs no antiforgery token. The limits on asking for codes and on sign-in tries are in [Login](login.md#limits).

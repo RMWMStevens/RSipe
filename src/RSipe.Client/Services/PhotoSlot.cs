@@ -77,10 +77,10 @@ public sealed class PhotoSlot(PhotoKind kind)
         DeletePending = false;
     }
 
-    /// <summary>The address of the photo to show: the picked one, else the one the server holds, else none.</summary>
+    /// <summary>The address of the photo to show: the picked one, else the small version of the one the server holds, else none.</summary>
     public string? PreviewUrl(int? recipeId) =>
-        PickedPreview ?? (Current is not null && !DeletePending && recipeId is { } id ? PhotoPaths.Image(id, Current.Name) : null);
+        PickedPreview ?? (Current is not null && !DeletePending && recipeId is { } id ? PhotoPaths.Image(id, Current.Name, small: true) : null);
 
     /// <summary>The size of the photo <see cref="PreviewUrl"/> shows.</summary>
-    public (int Width, int Height) PreviewSize => PickedPreview is not null ? (PickedWidth, PickedHeight) : (Current?.Width ?? 0, Current?.Height ?? 0);
+    public (int Width, int Height) PreviewSize => PickedPreview is not null ? (PickedWidth, PickedHeight) : (Current?.SmallWidth ?? 0, Current?.SmallHeight ?? 0);
 }

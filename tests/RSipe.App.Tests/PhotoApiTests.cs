@@ -294,7 +294,7 @@ public sealed class PhotoApiTests : IAsyncLifetime
     public async Task Put_AboveTheHourlyLimit_Gets429WithRetryAfter_ThenWorksAfterAnHour()
     {
         var recipe = await ShareKit.CreateDraftAsync(_author);
-        for (var i = 0; i < PhotoLimits.UploadsPerHour; i++)
+        for (var i = 0; i < PhotoOrchestrator.UploadsPerHour; i++)
             Assert.Equal(HttpStatusCode.OK, (await _author.PutPhotoAsync(recipe.Id, PhotoKind.Dish)).StatusCode);
 
         var refused = await _author.PutPhotoAsync(recipe.Id, PhotoKind.Dish);

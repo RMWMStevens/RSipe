@@ -14,7 +14,7 @@ namespace RSipe.App.Photos;
 public sealed class PhotoFiles(string folder)
 {
     /// <summary>How long a file that no row names stays: the time the database copies go back.</summary>
-    public static readonly TimeSpan KeepOrphans = TimeSpan.FromDays(30);
+    private static readonly TimeSpan KeepOrphans = TimeSpan.FromDays(30);
 
     private const string LargeSuffix = ".jpg";
     private const string SmallSuffix = "-small.jpg";
@@ -53,6 +53,9 @@ public sealed class PhotoFiles(string folder)
         File.Delete(PathOf(name, small: false) + TempSuffix);
         File.Delete(PathOf(name, small: true) + TempSuffix);
     }
+
+    /// <summary>Returns <see langword="true"/> when the folder holds a photo file.</summary>
+    public bool HoldsPhotos() => Directory.Exists(folder) && Directory.EnumerateFiles(folder, "*" + LargeSuffix).Any();
 
     /// <summary>
     /// Deletes what is left over: a photo that no name in <paramref name="referenced"/> points at, 30

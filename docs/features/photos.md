@@ -4,7 +4,7 @@ A recipe can have one photo of the dish, and a recipe from a product can also ha
 
 ## What the user sees
 
-- **In the editor** (page 1): a "Dish photo" field with "Add photo", or the preview with "Change photo" and "Remove photo". With the source set to Product, a "Box photo" field of the same kind shows under the product fields. A photo can be added to a recipe that was not saved yet.
+- **In the editor** (page 1): a "Dish photo" field with "Add photo", or the preview (the small 320 px version of a saved photo) with "Change photo" and "Remove photo". With the source set to Product, a "Box photo" field of the same kind shows under the product fields. A photo can be added to a recipe that was not saved yet.
 - **On the recipe page:** the dish photo under the title at the full width of the column, at its own aspect ratio and at most 60% of the screen height. The box photo shows at most 64 px wide next to the source badge. A recipe without photos shows no image. Neither prints: `css/print.css` hides both.
 - **On the list:** a card shows a 72 px square: the box photo for a product recipe that has one, else the dish photo. A card without a photo has no image.
 - **On the shared page** (`/r/{code}`): the dish photo under the title (else the box photo), and the box photo next to the source badge when the dish photo is on top. The link preview uses the dish photo, else the box photo, else the app icon. See [Share links](share-links.md).
@@ -84,7 +84,7 @@ flowchart LR
 - **Where:** the `Photos:Folder` setting, else a `photos` folder next to the SQLite file (`PhotoSetup`). On the server that is `~/app/data/photos`, inside the folder the unit may write to (`ReadWritePaths`), so the unit needs no change.
 - **Names:** 22 random base64url characters (128 bits) per photo, so a name can't be guessed. The files are `{name}.jpg` and `{name}-small.jpg`, written to a `.tmp` file and moved into place, so a `.jpg` is never half written.
 - **The table:** `RecipePhotos` has one row per recipe and kind (a unique index on `(RecipeId, Kind)`), cascades when the recipe is deleted, and has a unique index on `FileName`. The migration `AddRecipePhotos` only adds the table.
-- **The sweep:** `PhotoSweepService` runs 5 minutes after the app starts and then every day. A `.jpg` that no row names gets an empty `{name}.orphan` marker at first sight; 30 days after the marker the files and the marker are deleted. Temporary files older than a day are deleted too. The 30 days match the nightly copies of the database: a copy from 30 days ago finds its photos, on the server or in [the backup](backups.md#the-photos).
+- **The sweep:** `PhotoSweepService` runs 5 minutes after the app starts and then every day. A `.jpg` that no row names gets an empty `{name}.orphan` marker at first sight; 30 days after the marker the files and the marker are deleted. Temporary files older than a day are deleted too. The sweep does nothing, and logs a warning, when no row names a photo while the folder holds some: a lost or emptied table must not take the files along, so after every photo was removed on purpose the files stay until a new photo arrives. The 30 days match the nightly copies of the database: a copy from 30 days ago finds its photos, on the server or in [the backup](backups.md#the-photos).
 
 ## The list on the device
 
@@ -103,7 +103,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 ## Tests
 
 - `tests/RSipe.Lib.Tests/Photos/`: `JpegCheck` with synthetic JPEGs (each rule, each marker), the bundle and the paths. `tests/RSipe.Lib.Tests/Text/RandomNameTests.cs`: the random name and its shape check. `RecipeListTextTests` covers the `v2` list. Segments that are not allowed (an unknown marker, an APP0 that is not JFIF) break the `Metadata` rule.
-- `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times; the sweep service itself (the rows it reads) is tested in `PhotoApiTests.cs`. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy.
+- `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times; the sweep service itself (the rows it reads) is tested in `PhotoApiTests.cs`. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy. `PhotoSlotTests.cs`: the editor's state of a photo (pick, remove, what waits for the save).
 - `tests/js/photo.test.mjs`: the scaling, the quality steps, the metadata strip, the bundle and the upload call, with fakes for the browser. The canvas and the orientation tag are checked in the browser (Playwright, in the PR's verification).
 - `deploy/tests/test-backup.sh`: the photo backup.
 
@@ -113,7 +113,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 - `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `RecipeSummary.cs`, `RecipeListText.cs`
 - `src/RSipe.DAL/Entities/RecipePhoto.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210092219_AddRecipePhotos.cs`
-- `src/RSipe.App/Photos/` (`PhotoEndpoints.cs`, `PhotoOrchestrator.cs`, `PhotoFiles.cs`, `PhotoSweepService.cs`, `PhotoSetup.cs`, `PhotoOutcome.cs`, `PhotoResult.cs`)
+- `src/RSipe.App/Photos/` (`PhotoEndpoints.cs`, `PhotoOrchestrator.cs`, `PhotoFiles.cs`, `PhotoSweepService.cs`, `PhotoSetup.cs`, `PhotoOutcome.cs`, `PhotoResult.cs`), `src/RSipe.App/Hosting/BodyReader.cs` (reads an upload up to its limit)
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `SharePageRenderer.cs`, `ShareOpenResult.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`
 - `src/RSipe.Client/wwwroot/js/photo.js`, `src/RSipe.Client/Services/PhotoScript.cs`, `PhotoSlot.cs`, `RecipeEditor.cs`, `RecipeApi.cs`

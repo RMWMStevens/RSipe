@@ -17,6 +17,9 @@ namespace RSipe.App.Photos;
 /// </summary>
 public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files, TimeProvider clock, RequestLimits limits)
 {
+    /// <summary>The most photo uploads one member makes in an hour.</summary>
+    public const int UploadsPerHour = 30;
+
     private static readonly TimeSpan Window = TimeSpan.FromHours(1);
 
     /// <summary>
@@ -30,7 +33,7 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
         if (state.Refused is { } refused)
             return PhotoResult.Of(refused);
 
-        if (limits.TryCount($"photo:{me}", PhotoLimits.UploadsPerHour, Window) is { } wait)
+        if (limits.TryCount($"photo:{me}", UploadsPerHour, Window) is { } wait)
             return new PhotoResult(PhotoOutcome.TooMany, Wait: wait);
 
         if (PhotoBundle.TryRead(body, out var upload) is { } broken)

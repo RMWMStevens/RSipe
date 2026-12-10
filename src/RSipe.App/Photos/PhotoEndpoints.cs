@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Net.Http.Headers;
+using RSipe.App.Hosting;
 using RSipe.App.Login;
 using RSipe.App.Security;
 using RSipe.App.Sharing;
@@ -56,9 +57,9 @@ public static class PhotoEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType);
 
         var body = await ReadBodyAsync(context.Request, cancellationToken);
-        var result = body is null
-            ? new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.Bytes)
-            : await photos.PutAsync(id, photoKind, body, Members.Id(context.User), cancellationToken);
+        var result = body is { } bytes
+            ? await photos.PutAsync(id, photoKind, bytes, Members.Id(context.User), cancellationToken)
+            : new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.Bytes);
         return Respond(result, id, "save", context, loggers);
     }
 
@@ -139,21 +140,12 @@ public static class PhotoEndpoints
     }
 
     // Returns null when the body holds more than an upload can.
-    private static async Task<byte[]?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
+    private static async Task<ReadOnlyMemory<byte>?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
     {
         if (request.ContentLength > MaxBody)
             return null;
 
-        using var body = new MemoryStream();
-        var buffer = new byte[16 * 1024];
-        int read;
-        while ((read = await request.Body.ReadAsync(buffer, cancellationToken)) > 0)
-        {
-            if (body.Length + read > MaxBody)
-                return null;
-            await body.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-        }
-
-        return body.ToArray();
+        var body = await BodyReader.ReadAtMostAsync(request.Body, MaxBody + 1, cancellationToken);
+        return body.Length > MaxBody ? null : body;
     }
 }
