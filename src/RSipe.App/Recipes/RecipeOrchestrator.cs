@@ -302,7 +302,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
     /// <summary>
     /// Loads what <see cref="ToDetails"/> reads, except the variations: the author, the lines with their
-    /// ingredients, and the steps. The shared page uses it as it is, so it shows the recipe as written;
+    /// ingredients, the steps and the photos. The shared page uses it as it is, so it shows the recipe as written;
     /// <see cref="LoadAsync"/> adds the variations.
     /// </summary>
     internal static IQueryable<Recipe> WithDetails(IQueryable<Recipe> recipes) => recipes

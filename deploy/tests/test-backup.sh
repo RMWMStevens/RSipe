@@ -596,6 +596,17 @@ test_pull_without_photos_on_the_server_still_stamps() {
     expect "a push" contains "$(calls)" "push ${PUSH_URL}"
 }
 
+test_pull_deletes_nothing_when_the_server_sends_no_photos_but_copies_exist() {
+    local folder="${lserver_home}/copies/photos"
+    make_photos "$folder" oldoldoldoldoldoldold.jpg
+    touch -d "40 days ago" "${folder}/oldoldoldoldoldoldold.jpg"
+    pull "2026-12-08 03:17"
+
+    expect "exit code 0" equals "$code" 0
+    expect "warns and deletes nothing" contains "$out" "the server holds no photos but"
+    expect "the old photo stays" equals "$(photos)" "oldoldoldoldoldoldold.jpg"
+}
+
 test_pull_keeps_photos_the_server_deleted_for_30_days() {
     local folder="${lserver_home}/copies/photos"
     make_photos "$folder" oldoldoldoldoldoldold.jpg seenseenseenseenseensee.jpg staystaystaystaystaysta.jpg newnewnewnewnewnewnewne.jpg
@@ -741,6 +752,7 @@ run_test test_send_photos_works_without_a_database
 run_test test_pull_merges_the_photos
 run_test test_pull_keeps_a_new_photo_that_is_old_on_the_server
 run_test test_pull_without_photos_on_the_server_still_stamps
+run_test test_pull_deletes_nothing_when_the_server_sends_no_photos_but_copies_exist
 run_test test_pull_keeps_photos_the_server_deleted_for_30_days
 run_test test_pull_fetches_photos_once_a_day_and_retries_after_a_failure
 run_test test_pull_names_an_old_send_script

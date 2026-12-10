@@ -117,7 +117,8 @@ public static class SharePageRenderer
     }
 
     // The source badge with its link, and who made the recipe when the link allows a name. Without a
-    // name, the line holds the badge alone, or nothing for a recipe of the author's own.
+    // name, the line holds the badge alone (with the small box photo when the dish photo is on top),
+    // or nothing for a recipe of the author's own.
     private static void Source(StringBuilder html, RecipeDetails recipe, SharePageText text, string code, bool withBoxPhoto)
     {
         var author = string.IsNullOrEmpty(recipe.AuthorName) ? null : recipe.AuthorName;

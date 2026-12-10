@@ -153,7 +153,14 @@ fetch_photos() {
         fi
         touch -- "${PHOTOS_DIR}/${name}"
     done
-    deleted="$(find "$PHOTOS_DIR" -maxdepth 1 -type f -name '*.jpg' -mtime +"$KEEP_PHOTO_DAYS" -print -delete | wc -l)"
+    # An empty archive while photos are kept here may mean a lost photo folder on the server: keep
+    # every photo then, so the copy that could put them back stays.
+    deleted=0
+    if (( seen > 0 )) || [[ -z "$(find "$PHOTOS_DIR" -maxdepth 1 -type f -name '*.jpg' -print -quit)" ]]; then
+        deleted="$(find "$PHOTOS_DIR" -maxdepth 1 -type f -name '*.jpg' -mtime +"$KEEP_PHOTO_DAYS" -print -delete | wc -l)"
+    else
+        say "warning: the server holds no photos but ${PHOTOS_DIR} does, so none were deleted"
+    fi
     rm -rf -- "$incoming" "$staging"
 
     touch -- "$stamp"
