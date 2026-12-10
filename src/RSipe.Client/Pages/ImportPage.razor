@@ -26,11 +26,11 @@ else
 {
     <h1>@Words["ImportTitle"]</h1>
 
-    <div class="import-tabs" role="tablist" aria-label="@Words["TabsLabel"]">
-        <button type="button" role="tab" id="tab-link" class="import-tab" aria-selected="@(_tab == Way.Link ? "true" : "false")"
+    <div class="chips import-tabs" role="tablist" aria-label="@Words["TabsLabel"]">
+        <button type="button" role="tab" id="tab-link" class="chip" aria-selected="@(_tab == Way.Link ? "true" : "false")"
                 aria-controls="panel-link" tabindex="@(_tab == Way.Link ? 0 : -1)" @ref="_linkTab"
                 @onclick="() => Select(Way.Link)" @onkeydown="OnTabKeyAsync">@Words["TabLink"]</button>
-        <button type="button" role="tab" id="tab-text" class="import-tab" aria-selected="@(_tab == Way.Text ? "true" : "false")"
+        <button type="button" role="tab" id="tab-text" class="chip" aria-selected="@(_tab == Way.Text ? "true" : "false")"
                 aria-controls="panel-text" tabindex="@(_tab == Way.Text ? 0 : -1)" @ref="_textTab"
                 @onclick="() => Select(Way.Text)" @onkeydown="OnTabKeyAsync">@Words["TabText"]</button>
     </div>
