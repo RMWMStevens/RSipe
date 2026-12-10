@@ -12,7 +12,7 @@
    longer fits. Docs: docs/features/contributed-variations.md. *@
 
 <div class="page-top">
-    <BackLink Href="@($"recipes/{Id}")" Text="@Text["Back"]" />
+    <BackLink Href="@RecipeAddress" Text="@Text["Back"]" />
 </div>
 
 @if (_draft is null)
@@ -61,7 +61,7 @@ else
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
-        <a class="button button-outline button-wide" href="recipes/@Id">@Text["Cancel"]</a>
+        <a class="button button-outline button-wide" href="@RecipeAddress">@Text["Cancel"]</a>
     </div>
 }
 
@@ -85,6 +85,9 @@ else
     /// <summary>The variation to change; empty when adding a new one.</summary>
     [Parameter]
     public int? VariationId { get; set; }
+
+    // Back and Cancel return to the recipe, on the variation that is being changed (an add has none).
+    private string RecipeAddress => VariationId is { } id ? $"recipes/{Id}{RecipeText.VariationQuery(ContributedVariation.NumberOf(id))}" : $"recipes/{Id}";
 
     private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
 
