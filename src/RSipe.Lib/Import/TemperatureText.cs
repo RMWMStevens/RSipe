@@ -9,6 +9,9 @@ public static class TemperatureText
 {
     private const string Degrees = "°º˚";
 
+    // Words between the two numbers of a range, each with the space that follows it.
+    private static readonly string[] RangeWords = ["tot ", "to ", "and ", "en "];
+
     /// <summary>
     /// Returns <paramref name="text"/> with each number followed by "°F", "° F", "degrees F" or
     /// "degrees Fahrenheit" turned into °C, rounded to the nearest 5, and how many it turned.
@@ -36,7 +39,9 @@ public static class TemperatureText
                 }
 
                 // A range with one marker, "350-375°F" or "350 to 375 degrees F": both numbers are °F.
-                if (digitsEnd - index <= 4 && TryReadRange(text, digitsEnd, out var secondStart, out var secondEnd, out var rangeEnd))
+                // "Step 2 - 350°F" is no range: the first number must be a temperature of its own.
+                if (digitsEnd - index <= 4 && TryReadRange(text, digitsEnd, out var secondStart, out var secondEnd, out var rangeEnd)
+                    && IsRange(text.AsSpan(index, digitsEnd - index), text.AsSpan(secondStart, secondEnd - secondStart)))
                 {
                     var low = int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture);
                     var high = int.Parse(text.AsSpan(secondStart, secondEnd - secondStart), NumberStyles.None, CultureInfo.InvariantCulture);
@@ -66,18 +71,21 @@ public static class TemperatureText
 
     private static bool IsPartOfWord(char character) => char.IsLetterOrDigit(character) || character is '.' or ',';
 
-    // After the first number: spaces, "-", "–", "—", "to" or "tot", spaces, a second number of at most
-    // four digits and then the marker.
+    // A range runs from at least 100 up: a lower number is a step number or an amount.
+    private static bool IsRange(ReadOnlySpan<char> low, ReadOnlySpan<char> high) =>
+        int.Parse(low, NumberStyles.None, CultureInfo.InvariantCulture) is var first and >= 100
+        && first <= int.Parse(high, NumberStyles.None, CultureInfo.InvariantCulture);
+
+    // After the first number: spaces, "-", "–", "—", "to", "tot", "and" or "en", spaces, a second number
+    // of at most four digits and then the marker.
     private static bool TryReadRange(string text, int start, out int secondStart, out int secondEnd, out int end)
     {
         secondStart = secondEnd = end = start;
         var index = SkipSpaces(text, start);
         if (index < text.Length && text[index] is '-' or '–' or '—')
             index++;
-        else if (string.Compare(text, index, "tot ", 0, 4, StringComparison.OrdinalIgnoreCase) == 0)
-            index += 3;
-        else if (string.Compare(text, index, "to ", 0, 3, StringComparison.OrdinalIgnoreCase) == 0)
-            index += 2;
+        else if (RangeWords.FirstOrDefault(word => string.Compare(text, index, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0) is { } rangeWord)
+            index += rangeWord.Length - 1;
         else
             return false;
 

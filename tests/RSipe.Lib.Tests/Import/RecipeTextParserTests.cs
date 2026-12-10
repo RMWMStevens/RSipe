@@ -54,6 +54,17 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
+    public void Parse_StepNumberOnItsOwnLine_IsLeftOut()
+    {
+        var withHeadings = RecipeTextParser.Parse("Soep\nBereiding\n1.\nMeng alles\n2)\nBak\nStap 3:\nServeer");
+        var withoutHeadings = RecipeTextParser.Parse("Soep\n200 g bloem\n1\nMeng alles\n2\nBak");
+
+        Assert.Equal(["Meng alles", "Bak", "Serveer"], withHeadings.Steps);
+        Assert.Equal(["200 g bloem"], withoutHeadings.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Meng alles", "Bak"], withoutHeadings.Steps);
+    }
+
+    [Fact]
     public void Parse_EnglishTextWithMarkdownHeadingsAndSections_KeepsTheSectionOfEachLine()
     {
         const string Text = """

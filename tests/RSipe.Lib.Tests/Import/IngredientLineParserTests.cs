@@ -77,6 +77,40 @@ public sealed class IngredientLineParserTests
         Assert.Equal(ingredientId, parsed.Ingredient?.Id);
     }
 
+    [Theory]
+    [InlineData("een ui", Onion)]
+    [InlineData("an egg", Egg)]
+    [InlineData("A Egg", Egg)]
+    public void Parse_ArticleBeforeAName_IsTheAmountOne(string line, int ingredientId)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal(1m, parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+        Assert.Equal(ingredientId, parsed.Ingredient?.Id);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
+    [InlineData("1,000 g bloem")]
+    [InlineData("2,500 ml melk")]
+    public void Parse_CommaWithThreeDigits_IsLeftToTheAuthor(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.True(parsed.ToCheck);
+        Assert.Null(parsed.Amount);
+    }
+
+    [Fact]
+    public void Parse_ZeroWithThreeDecimals_IsADecimal()
+    {
+        var parsed = Parse("0,125 l melk");
+
+        Assert.Equal(0.125m, parsed.Amount);
+        Assert.Equal(Milk, parsed.Ingredient?.Id);
+    }
+
     [Fact]
     public void Parse_NoAmount_KeepsTheNameAndTheNoteAfterTheComma()
     {

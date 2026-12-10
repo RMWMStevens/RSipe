@@ -59,7 +59,6 @@ public static class RecipeTextParser
             {
                 part = heading;
                 section = null;
-                first = false;
                 continue;
             }
 
@@ -73,6 +72,8 @@ public static class RecipeTextParser
                 }
 
                 first = false;
+                if (StripStepNumber(line).Length == 0)
+                    continue;
                 if (yield is null && TryYield(line, onlyYield: true, out var served))
                     yield = served;
                 else if (StartsWithAmount(line))
@@ -104,7 +105,9 @@ public static class RecipeTextParser
                         ingredients.Add(new ImportedLine(item, section));
                     break;
                 default:
-                    steps.Add(StripStepNumber(line));
+                    var step = StripStepNumber(line);
+                    if (step.Length > 0)
+                        steps.Add(step);
                     break;
             }
         }
@@ -154,11 +157,11 @@ public static class RecipeTextParser
 
         if (index < text.Length && text[index] is '.' or ')' or ':')
             index++;
-        else if (digitsStart == 0)
+        else if (digitsStart == 0 && index < text.Length)
             return text;
 
-        var rest = text[index..].TrimStart();
-        return rest.Length > 0 ? rest : text;
+        // A line that is only a number ("1.", "Stap 3:", "2") gives an empty text.
+        return text[index..].TrimStart();
     }
 
     // "4 personen", "serves 4", "Voor 6 porties", "Aantal personen: 4": a line of at most five words

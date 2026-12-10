@@ -24,7 +24,7 @@ block-beta
 - **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. Both tabs need a value first: an empty field shows an error and sends nothing.
 - **While it works** the button says "Importing…" and is off, so a second press does nothing.
 - **Then** the editor opens on page 1 (`/app/recipes/new`) with the recipe filled in:
-  - A summary above the name: "Imported: 12 ingredients, 6 steps; 3 US amounts converted; 2 lines to check." The count of lines to check falls as the author checks them. A line that was cut to fit the save limits adds "Some text was cut to fit."
+  - A summary above the name: "Imported: 12 ingredients, 6 steps; 3 US amounts converted; 2 lines to check." The count of lines to check falls as the author checks them. The summary and the marks last while the editor holds the draft: a recipe opened again later through its edit page has none. A line that was cut to fit the save limits adds "Some text was cut to fit."
   - On page 2 a line the import could not read whole shows "Check this line" under it (an icon and words, not colour alone). Saving the line in its form clears the mark.
   - On page 3 a note says "Imported steps: put them in your own words before you publish". It blocks nothing, and it is gone when the editor closes.
 - **Errors of the link tab**, each with its own text: not a web link; an address RSipe may not open; a site that refuses (any answer that is not a page, such as 403 or 500); a site that did not answer in time, could not be reached, or sent too many redirects; a page over 2 MB; a page with no recipe data; and "try again in n minutes" after the limit. Most of them end with "copy the recipe text and paste it", so the Text tab is always the way out.
@@ -101,12 +101,12 @@ Without headings the split is a guess: the first line is the name when it does n
 | `een snufje zout` | a pinch of salt |
 | `200 g`, `0 g bloem` | no ingredient or no valid amount: kept whole as the name and marked "to check" |
 
-- Amounts: a whole number, a decimal with a point or a comma, a fraction (`1/2`, `1 1/2`, `½`), or a range (the lower number is used).
+- Amounts: a whole number, a decimal with a point or a comma, a fraction (`1/2`, `1 1/2`, `½`), or a range (the lower number is used). A comma followed by exactly three digits (`1,000 g`, `2,500 ml`) is read as neither a thousand nor a decimal: the line is kept whole and marked "to check". `0,125` is a decimal. Without an amount, "een", "a" and "an" before a name are the amount 1 (`een ui`, `an egg`).
 - Units, in Dutch and English: g, kg, ml, cl, dl, l, el/tbsp, tl/tsp, stuk(s)/piece, snufje/pinch, and the US units cup, oz, fl oz, lb and stick. cl and dl become millilitres; kg and l keep their unit.
 - The ingredient is matched to the catalogue by its exact normalized name in either language, singular or plural. No match gives a new ingredient with the typed name (the editor's "+ New ingredient"). Fuzzy matching is not done: a wrong silent match is worse than a new name the author can see.
 - A line the parser cannot read stays whole as the name, and is marked "to check".
 - A US amount becomes metric with the NIST Handbook 44 factors (1 lb = 453.59237 g, 1 fl oz = 29.5735295625 ml, 1 cup = 8 fl oz), rounded as the editor scales amounts. A cup of a dry ingredient needs its weight, so it uses the catalogue's grams per cup and falls back to ml for an ingredient without one. A stick of butter counts only when the line is about butter.
-- A temperature in a step ("350°F", "350 °F", "350 degrees F") becomes °C rounded to the nearest 5, so "Bake at 350°F" reads "Bake at 175 °C". A range with one marker ("350-375°F", "350 to 375 degrees F") converts both numbers ("175-190 °C"). A line that holds only a bullet, such as `-` or `•`, is left out of the ingredients and the steps.
+- A temperature in a step ("350°F", "350 °F", "350 degrees F") becomes °C rounded to the nearest 5, so "Bake at 350°F" reads "Bake at 175 °C". A range with one marker ("350-375°F", "350 to 375 degrees F") converts both numbers ("175-190 °C"). A line that holds only a bullet, such as `-` or `•`, or only a step number, such as `1.` or `Stap 3:`, is left out of the ingredients and the steps. A range runs from at least 100 up, and also reads "and", "en", "to" and "tot" between its numbers ("350 and 375°F"), so "Step 2 - 350°F" converts only the 350.
 
 ### Save limits
 

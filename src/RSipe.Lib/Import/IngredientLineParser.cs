@@ -58,6 +58,12 @@ public sealed class IngredientLineParser
             amount ??= 1m;
             index = SkipOf(text, SkipSpaces(text, unitEnd));
         }
+        else if (amount is null && TryReadArticle(text, index, out var afterArticle))
+        {
+            // "een ui", "an egg": the article is the amount 1.
+            amount = 1m;
+            index = afterArticle;
+        }
 
         var (name, note) = SplitNote(text[index..]);
         if (name.Length == 0)
@@ -126,7 +132,7 @@ public sealed class IngredientLineParser
             }
         }
 
-        if (!AmountText.TryParse(token, out amount) || amount <= 0 || amount > RecipeRules.AmountMax)
+        if (IsAmbiguousComma(token) || !AmountText.TryParse(token, out amount) || amount <= 0 || amount > RecipeRules.AmountMax)
         {
             unreadable = true;
             return true;
@@ -163,6 +169,14 @@ public sealed class IngredientLineParser
         return true;
     }
 
+    // "1,000": English pages write a thousand so, Dutch text writes one with three decimals. The line
+    // can't tell which, so it is left to the author.
+    private static bool IsAmbiguousComma(string token)
+    {
+        var comma = token.LastIndexOf(',');
+        return comma > 0 && token[0] != '0' && token.Length - comma - 1 == 3 && token.All(character => char.IsAsciiDigit(character) || character == ',');
+    }
+
     // A run of digits, points, commas and slashes, without a separator at its end ("200." is 200).
     private static string ReadNumber(string text, ref int index)
     {
@@ -178,6 +192,22 @@ public sealed class IngredientLineParser
     {
         var slash = token.IndexOf('/', StringComparison.Ordinal);
         return slash > 0 && slash < token.Length - 1 && token[..slash].All(char.IsAsciiDigit) && token[(slash + 1)..].All(char.IsAsciiDigit);
+    }
+
+    // "een" or "a" or "an" with something after it: returns where that something starts.
+    private static bool TryReadArticle(string text, int start, out int end)
+    {
+        end = start;
+        var index = start;
+        if (!TryReadWord(text, ref index, out var article) || article.ToLowerInvariant() is not ("een" or "a" or "an"))
+            return false;
+
+        index = SkipSpaces(text, index);
+        if (index >= text.Length)
+            return false;
+
+        end = index;
+        return true;
     }
 
     // Reads a unit word at start. Without an amount only a pinch counts ("pinch of salt"), and a
