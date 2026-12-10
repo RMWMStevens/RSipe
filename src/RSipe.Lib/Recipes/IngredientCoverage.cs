@@ -13,11 +13,15 @@ public static class IngredientCoverage
 {
     /// <summary>
     /// Returns the keys of the ingredients no step names, in the order the ingredients are given. An
-    /// ingredient listed twice with the same key counts once.
+    /// ingredient listed twice with the same key counts once. The names of <paramref name="alsoMatch"/>
+    /// take part in the matching, so a longer name keeps its words from a shorter one, but they are never
+    /// reported.
     /// </summary>
-    public static IReadOnlyList<string> Missing(IEnumerable<CoverageIngredient> ingredients, IEnumerable<string> stepTexts)
+    public static IReadOnlyList<string> Missing(IEnumerable<CoverageIngredient> ingredients, IEnumerable<string> stepTexts, IEnumerable<CoverageIngredient>? alsoMatch = null)
     {
-        var mentions = IngredientMentions.Of(ingredients);
+        var required = ingredients.ToList();
+        var mentions = IngredientMentions.Of(alsoMatch is null ? required : required.Concat(alsoMatch));
+        var requiredKeys = required.Select(ingredient => ingredient.Key).ToHashSet(StringComparer.Ordinal);
         var named = new HashSet<string>(StringComparer.Ordinal);
         foreach (var text in stepTexts)
         {
@@ -25,6 +29,6 @@ public static class IngredientCoverage
                 named.Add(mention.Key);
         }
 
-        return [.. mentions.Matchable.Where(key => !named.Contains(key))];
+        return [.. mentions.Matchable.Where(key => requiredKeys.Contains(key) && !named.Contains(key))];
     }
 }

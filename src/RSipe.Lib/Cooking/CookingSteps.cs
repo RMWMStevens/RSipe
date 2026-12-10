@@ -9,14 +9,18 @@ namespace RSipe.Lib.Cooking;
 /// </summary>
 public sealed class CookingSteps
 {
-    private CookingSteps(IReadOnlyList<RecipeStep> steps, int prepCount, bool grouped)
+    private CookingSteps(IReadOnlyList<AppliedStep> applied, int prepCount, bool grouped)
     {
-        Steps = steps;
+        Applied = applied;
+        Steps = [.. applied.Select(step => step.Step)];
         PrepCount = prepCount;
         Grouped = grouped;
     }
 
     public IReadOnlyList<RecipeStep> Steps { get; }
+
+    /// <summary>The same steps with the marks of a variation (own step, swapped words), in the same order.</summary>
+    public IReadOnlyList<AppliedStep> Applied { get; }
 
     public int Count => Steps.Count;
 
@@ -29,12 +33,13 @@ public sealed class CookingSteps
     /// <summary>The step with this number, from 1 to <see cref="Count"/>.</summary>
     public RecipeStep this[int number] => Steps[number - 1];
 
-    public static CookingSteps Of(StepLayout layout, IReadOnlyList<RecipeStep> steps)
+    /// <summary>The steps of a recipe as one variation reads them (<see cref="RecipeVariations.Apply"/>), numbered the same way.</summary>
+    public static CookingSteps Of(StepLayout layout, IReadOnlyList<AppliedStep> steps)
     {
         if (layout != StepLayout.PrepFirst)
             return new CookingSteps(steps, 0, grouped: false);
 
-        var prep = steps.Where(step => step.IsPrep).ToArray();
-        return new CookingSteps([.. prep, .. steps.Where(step => !step.IsPrep)], prep.Length, grouped: true);
+        var prep = steps.Where(step => step.Step.IsPrep).ToArray();
+        return new CookingSteps([.. prep, .. steps.Where(step => !step.Step.IsPrep)], prep.Length, grouped: true);
     }
 }

@@ -291,6 +291,7 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
         }
     }
 
+    // The script only needs a text that is the same for the same timer.
     private static string KeyText(TimerKey key) =>
-        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{key.RecipeId}:{key.Step}");
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{key.RecipeId}:{key.Step}:{key.Variation}");
 }

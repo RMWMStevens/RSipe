@@ -11,7 +11,7 @@
     }
 </p>
 
-@foreach (var group in IngredientGroup.Of(Recipe.Ingredients))
+@foreach (var group in IngredientGroup.Of([.. Lines.Select(applied => applied.Line)]))
 {
     @if (group.Section is not null)
     {
@@ -28,6 +28,7 @@
                     <input type="checkbox" checked="@ticked" @onchange="() => OnToggle.InvokeAsync(position)" />
                     <span>
                         <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                        <LineMark Line="Lines[position]" />
                     </span>
                 </label>
             </li>
@@ -39,11 +40,15 @@
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
 
+    /// <summary>The ingredient lines as the variation shows them (the recipe's own for the original), in order.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<AppliedLine> Lines { get; set; } = default!;
+
     /// <summary>The servings the amounts are scaled to.</summary>
     [Parameter]
     public int Servings { get; set; }
 
-    /// <summary>The positions of the ticked lines in the recipe's ingredient list.</summary>
+    /// <summary>The positions of the ticked lines in <see cref="Lines"/>.</summary>
     [Parameter, EditorRequired]
     public ISet<int> Ticked { get; set; } = default!;
 

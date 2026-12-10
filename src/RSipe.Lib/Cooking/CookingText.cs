@@ -13,14 +13,16 @@ namespace RSipe.Lib.Cooking;
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, recipe version, saved at in
 /// milliseconds since 1 January 1970 UTC, servings, the screen (<c>I</c> for the ingredients, <c>O</c> for
 /// the overview, <c>S</c> and the step's number for a step; the overview also has the number of the step the
-/// cook was on, 0 for none) and the ticked ingredient positions, separated by commas. A later version of
-/// the text can add fields, such as ticked steps, and still read this one.
+/// cook was on, 0 for none), the ticked ingredient positions, separated by commas, and the variation's
+/// number (0 for the recipe as written). Version <c>v1</c> has no variation field and reads as variation 0.
+/// A later version of the text can add fields, such as ticked steps, and still read this one.
 /// </remarks>
 public static class CookingText
 {
     private const char RecordSeparator = '\u001E';
     private const char FieldSeparator = '\u001F';
-    private const string Version = "v1";
+    private const string Version = "v2";
+    private const string VersionWithoutVariation = "v1";
 
     public static string Encode(IEnumerable<CookingPlace> places)
     {
@@ -38,7 +40,8 @@ public static class CookingText
                     CookingScreenKind.Overview => $"O{Number(place.Screen.Step)}",
                     _ => $"S{Number(place.Screen.Step)}",
                 }).Append(FieldSeparator)
-                .AppendJoin(',', place.Ticked.Select(position => Number(position)));
+                .AppendJoin(',', place.Ticked.Select(position => Number(position))).Append(FieldSeparator)
+                .Append(Number(place.Variation));
         }
 
         return text.ToString();
@@ -55,13 +58,14 @@ public static class CookingText
             return [];
 
         var records = text.Split(RecordSeparator);
-        if (records[0] != Version)
+        if (records[0] != Version && records[0] != VersionWithoutVariation)
             return [];
 
+        var hasVariation = records[0] == Version;
         var places = new List<CookingPlace>();
         foreach (var record in records.AsSpan(1))
         {
-            if (TryDecode(record, out var place) && CookingPlaces.IsFresh(place, now))
+            if (TryDecode(record, hasVariation, out var place) && CookingPlaces.IsFresh(place, now))
             {
                 places.Add(place);
             }
@@ -70,11 +74,11 @@ public static class CookingText
         return places;
     }
 
-    private static bool TryDecode(string record, out CookingPlace place)
+    private static bool TryDecode(string record, bool hasVariation, out CookingPlace place)
     {
         place = null!;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length < 6
+        if (fields.Length < (hasVariation ? 7 : 6)
             || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
             || !TryNumber(fields[1], out var version) || version > int.MaxValue
             || !TryNumber(fields[2], out var milliseconds) || milliseconds > DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()
@@ -85,7 +89,11 @@ public static class CookingText
             return false;
         }
 
-        place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), (int)servings, screen, ticked);
+        var variation = 0L;
+        if (hasVariation && (!TryNumber(fields[6], out variation) || variation > RecipeRules.VariationsMax))
+            return false;
+
+        place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), (int)servings, screen, ticked, (int)variation);
         return true;
     }
 
@@ -108,7 +116,10 @@ public static class CookingText
         }
     }
 
-    // Ascending, no repeats, each a position in a list of at most IngredientsMax lines.
+    // The most lines a cook sees: the recipe's, plus the most a variation adds.
+    private const int LinesMax = RecipeRules.IngredientsMax + RecipeRules.VariationChangesMax;
+
+    // Ascending, no repeats, each a position in a list of at most LinesMax lines.
     private static bool TryTicks(string text, out int[] ticked)
     {
         ticked = [];
@@ -119,7 +130,7 @@ public static class CookingText
         var list = new int[parts.Length];
         for (var index = 0; index < parts.Length; index++)
         {
-            if (!TryNumber(parts[index], out var position) || position >= RecipeRules.IngredientsMax
+            if (!TryNumber(parts[index], out var position) || position >= LinesMax
                 || (index > 0 && position <= list[index - 1]))
             {
                 return false;

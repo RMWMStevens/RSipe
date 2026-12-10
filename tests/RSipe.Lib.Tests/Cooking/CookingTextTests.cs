@@ -9,7 +9,7 @@ public sealed class CookingTextTests
     private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
 
     private static CookingPlace Place(int recipeId, CookingScreen screen, DateTimeOffset? savedAt = null, int version = 3, params int[] ticked) =>
-        new(recipeId, version, savedAt ?? Noon, 6, screen, ticked);
+        new(recipeId, version, savedAt ?? Noon, 6, screen, ticked, 0);
 
     private static void AssertSame(CookingPlace expected, CookingPlace actual)
     {
@@ -40,6 +40,16 @@ public sealed class CookingTextTests
     }
 
     [Fact]
+    public void EncodeDecode_ATickOnTheLastLineOfAVariationThatAddsLines_IsKept()
+    {
+        var places = new[] { Place(7, CookingScreen.Ingredients, ticked: [3, 129]) };
+
+        var decoded = CookingText.Decode(CookingText.Encode(places), Noon);
+
+        Assert.Equal([3, 129], Assert.Single(decoded).Ticked);
+    }
+
+    [Fact]
     public void EncodeDecode_NoPlaces_StaysEmpty() =>
         Assert.Empty(CookingText.Decode(CookingText.Encode([]), Noon));
 
@@ -47,20 +57,21 @@ public sealed class CookingTextTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("garbage")]
-    [InlineData("v2")]
+    [InlineData("v3")]
     [InlineData("v0")]
     public void Decode_MissingOrOtherVersion_GivesNoPlaces(string? text) =>
         Assert.Empty(CookingText.Decode(text, Noon));
 
     [Fact]
-    public void Decode_ReadsAVersionOneTextWithMoreFields()
+    public void Decode_ReadsAVersionTwoTextWithMoreFields()
     {
         // A later version of the text may add fields at the end: this version still reads the place.
-        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "future");
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "2", "future");
 
-        var decoded = CookingText.Decode($"v1{Records}{record}", Noon);
+        var place = Assert.Single(CookingText.Decode($"v2{Records}{record}", Noon));
 
-        Assert.Equal(CookingScreen.ForStep(2), Assert.Single(decoded).Screen);
+        Assert.Equal(CookingScreen.ForStep(2), place.Screen);
+        Assert.Equal(2, place.Variation);
     }
 
     [Fact]
@@ -86,7 +97,7 @@ public sealed class CookingTextTests
     [InlineData("7", "3", "4", "X", "")]          // unknown screen
     [InlineData("7", "3", "4", "I", "2,1")]       // ticks not ascending
     [InlineData("7", "3", "4", "I", "1,1")]       // a tick twice
-    [InlineData("7", "3", "4", "I", "100")]       // past the ingredient limit
+    [InlineData("7", "3", "4", "I", "130")]       // past the most lines a variation shows (100 and 30 added)
     [InlineData("7", "3", "4", "I", "a")]         // not a number
     [InlineData("7", "3", "4", "I", "1,")]        // empty tick
     public void Decode_OutOfRangeField_DropsTheRecord(string recipeId, string version, string servings, string screen, string ticks)
@@ -111,6 +122,54 @@ public sealed class CookingTextTests
     }
 
     [Fact]
+    public void EncodeDecode_KeepsTheVariation()
+    {
+        var place = Place(7, CookingScreen.ForStep(2)) with { Variation = 3 };
+
+        var decoded = Assert.Single(CookingText.Decode(CookingText.Encode([place]), Noon));
+
+        Assert.Equal(3, decoded.Variation);
+    }
+
+    [Fact]
+    public void Decode_RecordOfBeforeVariations_ReadsAsTheOriginal()
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1");
+
+        var place = Assert.Single(CookingText.Decode($"v1{Records}{record}", Noon));
+
+        Assert.Equal(0, place.Variation);
+    }
+
+    [Theory]
+    [InlineData("11")] // past the limit of variations
+    [InlineData("-1")]
+    [InlineData("x")]
+    [InlineData("")]
+    public void Decode_ImpossibleVariation_DropsTheRecord(string variation)
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", variation);
+
+        Assert.Empty(CookingText.Decode($"v2{Records}{record}", Noon));
+    }
+
+    [Fact]
+    public void Decode_VersionTwoRecordWithoutTheVariation_IsDropped()
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1");
+
+        Assert.Empty(CookingText.Decode($"v2{Records}{record}", Noon));
+    }
+
+    [Fact]
+    public void Decode_VersionOneRecordWithAnExtraField_ReadsAsTheOriginal()
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "5");
+
+        Assert.Equal(0, Assert.Single(CookingText.Decode($"v1{Records}{record}", Noon)).Variation);
+    }
+
+    [Fact]
     public void Encode_StartsWithTheVersion() =>
-        Assert.StartsWith("v1", CookingText.Encode([Place(7, CookingScreen.Ingredients)]), StringComparison.Ordinal);
+        Assert.StartsWith("v2", CookingText.Encode([Place(7, CookingScreen.Ingredients)]), StringComparison.Ordinal);
 }

@@ -12,9 +12,9 @@
     <div class="coverage-bar">
         @if (Blocked && missing.Count > 0)
         {
-            @* Three names of 16 characters at most, so the pinned bar stays low; the red chips show the rest in full. *@
+            @* Three names of 16 characters at most, and a variation's name cut the same way, so the pinned bar stays low; the red chips and the tab show them in full. *@
             var named = string.Join(", ", missing.Take(3).Select(Short)) + (missing.Count > 3 ? $" (+{missing.Count - 3})" : "");
-            <p class="coverage-summary coverage-summary-missing" role="alert">@Text["CoverageBlocked", named]</p>
+            <p class="coverage-summary coverage-summary-missing" role="alert">@(string.IsNullOrWhiteSpace(VariationName) ? Text["CoverageBlocked", named] : Text["CoverageBlockedVariation", Short(VariationName), named])</p>
         }
         else
         {
@@ -50,6 +50,10 @@
     /// <summary>True after a publish was refused for missing ingredients: the summary names them.</summary>
     [Parameter]
     public bool Blocked { get; set; }
+
+    /// <summary>The name of the variation the bar belongs to, so a blocked publish names it; none for the recipe itself.</summary>
+    [Parameter]
+    public string? VariationName { get; set; }
 
     /// <summary>Called with the name of the tapped ingredient.</summary>
     [Parameter]

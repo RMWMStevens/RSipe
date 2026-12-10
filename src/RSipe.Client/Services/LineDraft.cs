@@ -23,5 +23,23 @@ public sealed class LineDraft
     /// <summary>True for an imported line that could not be read whole, until the author saves it in the line form.</summary>
     public bool ToCheck { get; set; }
 
+    /// <summary>The amount as a number, or <see langword="null"/> when empty or not a number.</summary>
+    public decimal? Amount => RSipe.Lib.Recipes.AmountText.TryParse(AmountText, out var amount) ? amount : null;
+
+    /// <summary>The ingredient to show: the catalogue one, or one made from the typed name.</summary>
+    public IngredientName Name => Ingredient ?? new IngredientName(0, NewName, null, NewName, null);
+
     public LineDraft Copy() => (LineDraft)MemberwiseClone();
+
+    /// <summary>Takes the fields of <paramref name="other"/>, so a change that points at this line keeps pointing at it.</summary>
+    public void CopyFrom(LineDraft other)
+    {
+        AmountText = other.AmountText;
+        Unit = other.Unit;
+        Ingredient = other.Ingredient;
+        NewName = other.NewName;
+        Section = other.Section;
+        Note = other.Note;
+        DontScale = other.DontScale;
+    }
 }

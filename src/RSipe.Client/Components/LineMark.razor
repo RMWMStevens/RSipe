@@ -1,0 +1,19 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The mark after an ingredient line of a variation: "(instead of chicken thigh)" for a replacement and
+   "(added)" for a line the variation brings in. A line of the recipe has none. The mark is text, so it
+   does not depend on colour. *@
+
+@if (Line.Kind == AppliedLineKind.Replaced && Line.InsteadOf is { } original)
+{
+    @(" ")<span class="note line-mark">(@Text["VariationInsteadOf", RecipeText.IngredientName(original, null, Unit.None)])</span>
+}
+else if (Line.Kind == AppliedLineKind.Added)
+{
+    @(" ")<span class="note line-mark">(@Text["VariationAddedMark"])</span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public AppliedLine Line { get; set; } = default!;
+}

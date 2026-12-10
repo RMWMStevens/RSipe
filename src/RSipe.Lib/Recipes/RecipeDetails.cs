@@ -19,4 +19,5 @@ public sealed record RecipeDetails(
     string? AuthorName,
     int Version,
     IReadOnlyList<RecipeIngredientLine> Ingredients,
-    IReadOnlyList<RecipeStep> Steps);
+    IReadOnlyList<RecipeStep> Steps,
+    IReadOnlyList<RecipeVariation> Variations);

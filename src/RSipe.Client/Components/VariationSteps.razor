@@ -1,0 +1,208 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The steps of one variation on page 3 of the editor: the steps of the recipe, each with a button that
+   replaces it for this variation, and the steps that only this variation has, each after the step it
+   follows. The ingredient bar above shows the ingredients this variation has and whether its steps name
+   them. *@
+
+<IngredientBar Chips="Draft.CoverageChips(Variation, RecipeText.Language)" Blocked="Blocked" VariationName="@Label" OnPick="Pick" />
+
+<h2>@Text["VariationStepsTitle", Label]</h2>
+<p class="note">@Text["VariationStepsHelp", Label]</p>
+<FieldError Id="variation-steps-error" Message="@Error($"variations[{Index}].steps")" />
+<FieldError Id="variation-needs-error" Message="@Error($"variations[{Index}]")" />
+
+@Own(null, Text["VariationStepFirst"])
+<ol class="variation-steps">
+    @{
+        // The base steps as this variation reads them, made on each render: a name that changed shows at once.
+        var readSteps = Draft.ReadBaseSteps(Variation, RecipeText.Language);
+    }
+    @for (var position = 0; position < Draft.Steps.Count; position++)
+    {
+        var number = position + 1;
+        var step = Draft.Steps[position];
+        var read = readSteps[position];
+        var replacement = Variation.Steps.FirstOrDefault(own => own.Replaces == step);
+        <li @key="step">
+            @if (replacement is null)
+            {
+                <div class="base-step">
+                    <span class="step-number" aria-hidden="true">@number</span>
+                    <div class="base-step-body">
+                        <p class="base-step-text">
+                            <span class="visually-hidden">@Text["StepLabel", number]: </span><StepText Pieces="One(read?.Step.Text ?? step.Text)" Swaps="read?.Swaps ?? NoSwaps" RecipeYield="1" Servings="1" />
+                        </p>
+                        @if (read is null)
+                        {
+                            <p class="note">@Text["VariationStepGone", Label]</p>
+                        }
+                        <button type="button" class="button button-outline" @onclick="() => Replace(step, read)">@Text["VariationReplaceStep", number, Label]</button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @Card(replacement, Text["VariationStepFor", number, Label], replaced: true)
+            }
+            @Own(step, Text["VariationStepAfter", number])
+        </li>
+    }
+</ol>
+<button type="button" class="button button-outline" @onclick="() => AddStep()">+ @Text["VariationAddStep", Label]</button>
+
+@code {
+    private readonly Dictionary<int, ElementReference> _texts = [];
+    private int? _focusText;
+
+    [Parameter, EditorRequired]
+    public RecipeDraft Draft { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public VariationDraft Variation { get; set; } = default!;
+
+    /// <summary>The variation's position in the recipe's list: the errors name it.</summary>
+    [Parameter]
+    public int Index { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<RuleError> Errors { get; set; } = [];
+
+    /// <summary>True after a publish was refused for missing ingredients.</summary>
+    [Parameter]
+    public bool Blocked { get; set; }
+
+    /// <summary>True once the step insert script runs: a tapped ingredient goes in at the cursor.</summary>
+    [Parameter]
+    public bool ScriptReady { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusText is { } key && _texts.TryGetValue(key, out var input))
+        {
+            _focusText = null;
+            await input.FocusAsync();
+        }
+    }
+
+    private string? Error(string field) =>
+        Errors.FirstOrDefault(error => error.Field == field) is { } found ? RecipeText.Rule(Text, found) : null;
+
+    // The steps that follow the step "after", or that come before the first step when it is null. Where Prep
+    // meets Cook in the prep-first layout, prep steps come first, as the reader lists them.
+    private RenderFragment Own(StepDraft? after, string label) => __builder =>
+    {
+        var here = Variation.Steps.Where(own => own.Replaces is null && own.After == after);
+        if (Draft.Layout == StepLayout.PrepFirst && RecipeVariations.AddedStepPicksGroup(Draft.ToRecipeSteps(), after is null ? -1 : Draft.Steps.IndexOf(after)))
+            here = here.OrderBy(own => !own.Step.IsPrep);
+
+        foreach (var own in here.ToList())
+        {
+            <div @key="own">@Card(own, label, replaced: false)</div>
+        }
+    };
+
+    private RenderFragment Card(VariationStepDraft own, string label, bool replaced) => __builder =>
+    {
+        var step = own.Step;
+        var at = Variation.Steps.IndexOf(own);
+        var textError = Error($"variations[{Index}].steps[{at}].text");
+        var minutesError = Error($"variations[{Index}].steps[{at}].durationMinutes");
+        <div class="step-edit variation-step-edit">
+            <div class="step-fields">
+                <label class="field-label" for="vstep-@step.Key">@label</label>
+                <textarea id="vstep-@step.Key" class="input" rows="2" maxlength="@RecipeRules.StepTextMax" data-step-text
+                          @bind="step.Text" @bind:event="oninput" @ref="_texts[step.Key]"
+                          aria-invalid="@(textError is null ? null : "true")" aria-describedby="@(textError is null ? null : $"vstep-{step.Key}-text-error")"></textarea>
+                <FieldError Id="@($"vstep-{step.Key}-text-error")" Message="@textError" />
+                <div class="field-row">
+                    <label class="minutes-label" for="vminutes-@step.Key">@Text["MinutesField"]</label>
+                    <input id="vminutes-@step.Key" class="input input-minutes" inputmode="numeric" autocomplete="off" @bind="step.MinutesText"
+                           aria-invalid="@(minutesError is null ? null : "true")" aria-describedby="@(minutesError is null ? null : $"vminutes-{step.Key}-error")" />
+                    <span class="field-grow"></span>
+                    @if (replaced)
+                    {
+                        <button type="button" class="button button-outline" @onclick="() => Remove(own)">@Text["VariationUseOriginal"]</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="round-button" aria-label="@Text["VariationRemoveStep"]" @onclick="() => Remove(own)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>
+                        </button>
+                    }
+                </div>
+                <FieldError Id="@($"vminutes-{step.Key}-error")" Message="@minutesError" />
+                @if (!replaced)
+                {
+                    <div class="field">
+                        <label class="field-label" for="vafter-@step.Key">@Text["VariationComesAfter"]</label>
+                        <select id="vafter-@step.Key" class="input" @onchange="change => MoveAfter(own, change.Value?.ToString())">
+                            <option value="0" selected="@(own.After is null)">@Text["VariationBeforeFirst"]</option>
+                            @for (var position = 0; position < Draft.Steps.Count; position++)
+                            {
+                                var number = position + 1;
+                                <option value="@number" selected="@(own.After == Draft.Steps[position])">@Text["VariationAfterStep", number]</option>
+                            }
+                        </select>
+                    </div>
+                    @if (Draft.Layout == StepLayout.PrepFirst && RecipeVariations.AddedStepPicksGroup(Draft.ToRecipeSteps(), own.After is null ? -1 : Draft.Steps.IndexOf(own.After)))
+                    {
+                        <label class="check">
+                            <input type="checkbox" @bind="step.IsPrep" />
+                            @Text["PrepStep"]
+                        </label>
+                    }
+                }
+            </div>
+        </div>
+    };
+
+    private static readonly IReadOnlyList<StepSwap> NoSwaps = [];
+
+    // A step text as one piece without an amount: StepText draws it with the swapped words marked.
+    private static IReadOnlyList<StepPiece> One(string text) => [new StepPiece(text, [])];
+
+    // The name for texts: the variation's own, or the VariationUnnamed text while it has none.
+    private string Label => RecipeText.VariationName(Text, Variation.Name);
+
+    // The new step starts with the text as the variation reads it.
+    private void Replace(StepDraft step, AppliedStep? read)
+    {
+        var copy = new StepDraft { Text = read?.Step.Text ?? step.Text, MinutesText = step.MinutesText, IsPrep = step.IsPrep };
+        Variation.Steps.Add(new VariationStepDraft(copy, step, null));
+        _focusText = copy.Key;
+    }
+
+    private void Remove(VariationStepDraft own)
+    {
+        _texts.Remove(own.Step.Key);
+        Variation.Steps.Remove(own);
+    }
+
+    private VariationStepDraft AddStep()
+    {
+        var own = new VariationStepDraft(new StepDraft(), null, Draft.Steps.LastOrDefault());
+        Variation.Steps.Add(own);
+        _focusText = own.Step.Key;
+        return own;
+    }
+
+    private void MoveAfter(VariationStepDraft own, string? value)
+    {
+        var number = int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
+        own.After = number >= 1 && number <= Draft.Steps.Count ? Draft.Steps[number - 1] : null;
+    }
+
+    // A tap on an ingredient of the bar: its name goes in at the cursor of the step field that last had
+    // the focus; else at the end of the last step of the variation, or into a new step.
+    private void Pick(string name)
+    {
+        var last = Variation.Steps.LastOrDefault();
+        if (ScriptReady && StepInsertScript.Insert(name, last is null ? "" : $"vstep-{last.Step.Key}"))
+            return;
+
+        last ??= AddStep();
+        last.Step.AppendName(name);
+        _focusText = last.Step.Key;
+    }
+}

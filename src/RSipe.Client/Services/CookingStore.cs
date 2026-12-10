@@ -1,4 +1,5 @@
 using RSipe.Lib.Cooking;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
 
@@ -24,8 +25,9 @@ public sealed class CookingStore(BrowserStorage storage)
 
     private CookingPlaces? _places;
 
-    /// <summary>The recipe whose cooking mode is open, or <see langword="null"/>.</summary>
-    public int? OpenRecipeId { get; private set; }
+    // The recipe whose cooking mode is open, or null, and the variation it shows (0 is the original).
+    private int? _openRecipeId;
+    private int _openVariation;
 
     /// <summary>Raised when cooking mode opens or closes.</summary>
     public event Action? Changed;
@@ -35,22 +37,22 @@ public sealed class CookingStore(BrowserStorage storage)
 
     private static DateTimeOffset Now => DateTimeOffset.UtcNow;
 
-    /// <summary>The kept place for this version of the recipe, or <see langword="null"/>.</summary>
-    public CookingPlace? Find(int recipeId, int version) => Load().Find(recipeId, version, Now);
+    /// <summary>The kept place for this version of the recipe and this variation (0 is the original), or <see langword="null"/>.</summary>
+    public CookingPlace? Find(int recipeId, int version, int variation) => Load().Find(recipeId, version, Now, variation);
 
     /// <summary>Opens a recipe at the servings picked on the recipe page, at its kept place if it has one.</summary>
-    public void Begin(int recipeId, int version, int servings)
+    public void Begin(int recipeId, int version, int servings, int variation)
     {
         var places = Load();
-        places.Begin(recipeId, version, servings, Now);
+        places.Begin(recipeId, version, servings, Now, variation);
         Persist(places);
     }
 
     /// <summary>Keeps where the cook is in this recipe.</summary>
-    public void Save(int recipeId, int version, int servings, CookingScreen screen, IReadOnlyList<int> ticked)
+    public void Save(int recipeId, int version, int servings, CookingScreen screen, IReadOnlyList<int> ticked, int variation)
     {
         var places = Load();
-        places.Save(new CookingPlace(recipeId, version, Now, servings, screen, ticked));
+        places.Save(new CookingPlace(recipeId, version, Now, servings, screen, ticked, variation));
         Persist(places);
     }
 
@@ -72,19 +74,24 @@ public sealed class CookingStore(BrowserStorage storage)
         storage.Set(StorageKey, CookingText.Encode([]));
     }
 
-    /// <summary>Cooking mode of this recipe opened.</summary>
-    public void Open(int recipeId)
+    /// <summary>Cooking mode of this recipe, as this variation (0 is the original), opened.</summary>
+    public void Open(int recipeId, int variation)
     {
-        OpenRecipeId = recipeId;
+        _openRecipeId = recipeId;
+        _openVariation = variation;
         Changed?.Invoke();
     }
 
     /// <summary>Cooking mode closed.</summary>
     public void Close()
     {
-        OpenRecipeId = null;
+        _openRecipeId = null;
+        _openVariation = RecipeVariations.Original;
         Changed?.Invoke();
     }
+
+    /// <summary>True when cooking mode is open for this recipe and variation: its steps are the ones the timers key.</summary>
+    public bool IsOpen(int recipeId, int variation) => _openRecipeId == recipeId && _openVariation == variation;
 
     /// <summary>Asks the open cooking mode to show a step.</summary>
     public void ShowStep(int step) => StepRequested?.Invoke(step);
