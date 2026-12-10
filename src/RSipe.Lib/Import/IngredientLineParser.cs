@@ -14,7 +14,7 @@ namespace RSipe.Lib.Import;
 public sealed class IngredientLineParser
 {
     // Words between the two numbers of a range, each with the space that follows it.
-    private static readonly string[] RangeWords = ["to ", "tot ", "or ", "of ", "à "];
+    private static readonly string[] RangeWords = ["to ", "tot ", "or ", "of ", "à ", "á ", "a "];
 
     private readonly Dictionary<string, IngredientName> _byName = new(StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<int, int> _gramsPerCup;
@@ -59,7 +59,7 @@ public sealed class IngredientLineParser
         {
             (unit, factor, us) = (word.Unit, word.Factor, word.Us);
             amount ??= 1m;
-            index = SkipOf(text, SkipSpaces(text, unitEnd));
+            index = SkipOf(text, SkipSpaces(text, SkipAlternativeAmount(text, unitEnd)));
         }
         else if (amount is null && TryReadArticle(text, index, out var afterArticle) && IsKnownName(text[afterArticle..]))
         {
@@ -181,13 +181,44 @@ public sealed class IngredientLineParser
         return _byName.ContainsKey(TextNormalizer.Normalize(name));
     }
 
+    // UK lines give a second amount in another unit: "250g/9oz plain flour". Returns where the line goes
+    // on after "/9oz", or end when there is no such part.
+    private static int SkipAlternativeAmount(string text, int end)
+    {
+        if (end >= text.Length || text[end] != '/')
+            return end;
+
+        var index = end + 1;
+        if (!TryReadAmount(text, ref index, out _, out var unreadable) || unreadable)
+            return end;
+
+        index = SkipSpaces(text, index);
+        return TryReadUnitWord(text, ref index, out _) ? index : end;
+    }
+
     // A name that starts with more of an amount: "+ 2 tbsp sugar", "x 400 g tomaten", "400 g tomaten".
     // The line is left to the author. "5-spice powder" and "7up" are names.
-    private static bool LooksLikeLeftoverAmount(string name) =>
-        name[0] is '+' or '×'
-        || name.Length > 1 && name[0] is 'x' or 'X' && (char.IsAsciiDigit(name[1]) || name.Length > 2 && name[1] == ' ' && char.IsAsciiDigit(name[2]))
-        || name.Length > 1 && char.IsAsciiDigit(name[0]) && !name.StartsWith("00 ", StringComparison.Ordinal)
-            && (name[1] is ' ' or '/' or ',' or '.' || char.IsAsciiDigit(name[1]));
+    // So does a name that starts with a stray mark ("/9oz", ". 200 g", ") 3 eieren") or a one-letter
+    // word ("c. sugar", "T butter": a unit this parser does not know).
+    private static bool LooksLikeLeftoverAmount(string name)
+    {
+        if (name[0] is '+' or '×' or '/' or '.' or ')')
+            return true;
+        if (name.Length > 1 && name[0] is 'x' or 'X' && (char.IsAsciiDigit(name[1]) || name.Length > 2 && name[1] == ' ' && char.IsAsciiDigit(name[2])))
+            return true;
+        if (name.Length > 1 && char.IsLetter(name[0]) && (name[1] == ' ' || name[1] == '.' && (name.Length == 2 || name[2] == ' ')))
+            return true;
+        if (name.Length > 1 && char.IsAsciiDigit(name[0]) && !name.StartsWith("00 ", StringComparison.Ordinal) && (name[1] is ' ' or '/' or ',' or '.' || char.IsAsciiDigit(name[1])))
+            return true;
+
+        // "4oz potatoes": an amount with a unit word.
+        var index = 0;
+        if (!TryReadAmount(name, ref index, out _, out var unreadable) || unreadable)
+            return false;
+
+        index = SkipSpaces(name, index);
+        return TryReadUnitWord(name, ref index, out _);
+    }
 
     // Where a range separator at start ends: a dash, or "to", "tot", "or", "of" or "à" with a space
     // after it ("2 to 3 cups"). Returns -1 when there is none.

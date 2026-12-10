@@ -100,7 +100,7 @@ public static class RecipeTextParser
                         name = StripMarkup(line);
                     else if (yield is null && TryYield(line, onlyYield: false, out var servedAtStart))
                         yield = servedAtStart;
-                    else if (!hasIngredientsHeading && StartsWithAmount(line))
+                    else if (!hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line)))
                         ingredients.Add(new ImportedLine(LineScan.StripBullets(line), null));
                     else
                         description.Add(line);

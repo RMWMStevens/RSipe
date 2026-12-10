@@ -74,6 +74,16 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
+    public void Parse_OnlyAStepsHeading_ReadsLinesWithoutAnAmountAfterAnIngredientAsIngredients()
+    {
+        var recipe = RecipeTextParser.Parse("Soep\n1 ui\n2 wortels\nzout en peper\n1 l bouillon\nBereiding\nSnijd de ui.");
+
+        Assert.Equal(["1 ui", "2 wortels", "zout en peper", "1 l bouillon"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Null(recipe.Description);
+        Assert.Equal(["Snijd de ui."], recipe.Steps);
+    }
+
+    [Fact]
     public void Parse_OnlyAnIngredientsHeading_ReadsNumberedLinesAfterTheListAsSteps()
     {
         var recipe = RecipeTextParser.Parse("Pasta\nIngrediënten\n200 g pasta\n2 el olie\n1. Kook de pasta.\n2. Bak de ui in de olie.");

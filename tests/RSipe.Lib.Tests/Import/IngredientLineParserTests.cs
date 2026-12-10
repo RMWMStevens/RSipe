@@ -98,6 +98,11 @@ public sealed class IngredientLineParserTests
     [InlineData("2 of 3 uien", 2, Unit.None, Onion)]
     [InlineData("2 à 3 eieren", 2, Unit.None, Egg)]
     [InlineData("1 or 2 eggs", 1, Unit.None, Egg)]
+    [InlineData("2 a 3 eieren", 2, Unit.None, Egg)]
+    [InlineData("2 á 3 eieren", 2, Unit.None, Egg)]
+    [InlineData("250g/9oz plain flour", 250, Unit.Gram, Flour)]
+    [InlineData("125g/4½oz butter", 125, Unit.Gram, Butter)]
+    [InlineData("100ml/3½fl oz milk", 100, Unit.Millilitre, Milk)]
     public void Parse_RangeWrittenWithAWord_TakesTheLowerNumber(string line, double amount, Unit unit, int ingredientId)
     {
         var parsed = Parse(line);
@@ -134,6 +139,11 @@ public sealed class IngredientLineParserTests
     [Theory]
     [InlineData("2 x 400 g tomaten")]
     [InlineData("2x400 g tomaten")]
+    [InlineData("1 kg/2lb 4oz potatoes")]
+    [InlineData("1. 200 g bloem")]
+    [InlineData("2) 3 eieren")]
+    [InlineData("1 c. sugar")]
+    [InlineData("2 T butter")]
     [InlineData("½ cup + 2 tbsp sugar")]
     [InlineData("1 cup 2 tbsp sugar")]
     public void Parse_NameThatStartsWithMoreOfAnAmount_IsLeftToTheAuthor(string line)
