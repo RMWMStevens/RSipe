@@ -175,6 +175,7 @@ erDiagram
     Users ||--o{ Recipes : "is the author of"
     Recipes ||--o{ RecipeIngredients : has
     Recipes ||--o{ Steps : has
+    Recipes ||--o{ RecipePhotos : "has at most two"
     Ingredients ||--o{ RecipeIngredients : "is used in"
     Users {
         int Id
