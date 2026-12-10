@@ -104,9 +104,9 @@ public sealed class VariationText
         var cuts = CutRanges(text, hits.Where(hit => hit.Replacement.With is null), mentions);
         var swaps = hits.Where(hit => hit.Replacement.With is not null).OrderBy(hit => hit.Start).ToList();
         var marks = Build(text, cuts, swaps, out var gaps);
+        CapitaliseSentenceStarts(marks, gaps);
+        gaps = DropEmptyLines(marks, gaps);
         Tidy(marks, gaps);
-        if (cuts.Any(cut => cut.Start == 0))
-            CapitaliseFirst(marks);
 
         var result = string.Concat(marks.Select(mark => mark.Character));
         return result.Any(char.IsLetterOrDigit)
@@ -305,6 +305,10 @@ public sealed class VariationText
             else if (spaceLeft && (gap == marks.Count || ".,;:!?)".Contains(marks[gap].Character)))
             {
                 marks.RemoveAt(gap - 1);
+
+                // A sentence cut whole leaves its full stop next to the one before it.
+                if (gap >= 2 && gap - 1 < marks.Count && ".!?".Contains(marks[gap - 2].Character) && ".!?".Contains(marks[gap - 1].Character))
+                    marks.RemoveAt(gap - 1);
             }
         }
 
@@ -314,11 +318,61 @@ public sealed class VariationText
 
     private static bool IsLineBreak(Mark mark) => mark.Character is '\n' or '\r';
 
-    private static void CapitaliseFirst(List<Mark> marks)
+    // A cut at the start of the step, of a sentence or of a line leaves a word that now starts it: it gets a capital.
+    private static void CapitaliseSentenceStarts(List<Mark> marks, List<int> gaps)
     {
-        var first = marks.FindIndex(mark => char.IsLetterOrDigit(mark.Character));
-        if (first >= 0 && char.IsLower(marks[first].Character))
-            marks[first] = marks[first] with { Character = char.ToUpperInvariant(marks[first].Character) };
+        foreach (var gap in gaps)
+        {
+            var left = gap - 1;
+            while (left >= 0 && marks[left].Character is ' ' or '\t')
+                left--;
+            if (left >= 0 && marks[left].Character is not ('.' or '!' or '?' or '\n' or '\r'))
+                continue;
+
+            var next = gap;
+            while (next < marks.Count && marks[next].Character is ' ' or '\t')
+                next++;
+            if (next < marks.Count && char.IsLower(marks[next].Character))
+                marks[next] = marks[next] with { Character = char.ToUpperInvariant(marks[next].Character) };
+        }
+    }
+
+    // A line that a cut leaves with no letter or digit goes, with a line break next to it: "- the fish sauce" is a bullet with nothing after it.
+    // Returns the gaps in the new marks.
+    private static List<int> DropEmptyLines(List<Mark> marks, List<int> gaps)
+    {
+        var kept = new List<int>();
+        var removedFrom = int.MaxValue;
+        for (var at = gaps.Count - 1; at >= 0; at--)
+        {
+            var gap = gaps[at];
+            if (gap >= removedFrom)
+                continue;
+
+            var start = gap;
+            while (start > 0 && marks[start - 1].Character != '\n')
+                start--;
+            var end = gap;
+            while (end < marks.Count && marks[end].Character != '\n')
+                end++;
+
+            var alone = start == 0 && end == marks.Count;
+            if (alone || marks.Skip(start).Take(end - start).Any(mark => char.IsLetterOrDigit(mark.Character)))
+            {
+                kept.Insert(0, gap);
+                continue;
+            }
+
+            // The line and the line break before it; the one after it for the first line.
+            var from = start > 0 ? start - 1 : start;
+            var to = start > 0 ? end : end + 1;
+            marks.RemoveRange(from, to - from);
+            removedFrom = from;
+            for (var index = 0; index < kept.Count; index++)
+                kept[index] -= to - from;
+        }
+
+        return kept;
     }
 
     // Each swap as a place in the new text: the characters that belong to it stand side by side.

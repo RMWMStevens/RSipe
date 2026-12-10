@@ -238,6 +238,41 @@ public sealed class VariationTextTests
         Assert.Equal("Cut the onion anyway.", step.Step.Text);
     }
 
+    [Theory]
+    [InlineData("Fry the rice. The onion and the lime go in last.", "Fry the rice. The lime go in last.")]
+    [InlineData("Fry the rice.\nThe onion and the lime go in last.", "Fry the rice.\nThe lime go in last.")]
+    [InlineData("Fry the rice, then add the onion and the lime.", "Fry the rice, then add the lime.")]
+    public void Apply_LeftOutNameAtTheStartOfASentence_CapitalisesTheNextWord(string text, string expected)
+    {
+        var step = Read(text, [Onion, Lime], [LeaveOut(0)]);
+
+        Assert.Equal(expected, step!.Step.Text);
+    }
+
+    [Fact]
+    public void Apply_LeftOutSentenceThatIsOnlyTheName_TakesItsFullStopToo()
+    {
+        var step = Read("Cook the rice. The onion.", [Onion], [LeaveOut(0)]);
+
+        Assert.Equal("Cook the rice.", step!.Step.Text);
+    }
+
+    [Fact]
+    public void Apply_LeftOutNameThatIsAWholeBullet_RemovesTheBullet()
+    {
+        var step = Read("Mix:\n- the onion\n- the rice", [Onion], [LeaveOut(0)]);
+
+        Assert.Equal("Mix:\n- the rice", step!.Step.Text);
+    }
+
+    [Fact]
+    public void Apply_LeftOutNameThatIsTheFirstBullet_RemovesTheBullet()
+    {
+        var step = Read("- the onion\n- the rice", [Onion], [LeaveOut(0)]);
+
+        Assert.Equal("- the rice", step!.Step.Text);
+    }
+
     [Fact]
     public void Apply_LeftOutNameAtTheEndOfALine_KeepsTheLineBreak()
     {

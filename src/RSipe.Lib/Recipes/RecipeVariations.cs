@@ -96,7 +96,7 @@ public static class RecipeVariations
         void AddAfter(int position)
         {
             foreach (var step in own.Where(step => (step.AfterStep ?? -1) == position))
-                result.Add(Own(step));
+                result.Add(Own(step, step.IsPrep));
         }
 
         AddAfter(-1);
@@ -114,6 +114,6 @@ public static class RecipeVariations
     }
 
     // A replacing step stands in the group of the base step it replaces, whatever flag it was saved with.
-    private static AppliedStep Own(RecipeVariationStep step, bool? isPrep = null) =>
-        new(new RecipeStep(step.Text, step.DurationMinutes, isPrep ?? step.IsPrep), true, []);
+    private static AppliedStep Own(RecipeVariationStep step, bool isPrep) =>
+        new(new RecipeStep(step.Text, step.DurationMinutes, isPrep), true, []);
 }
