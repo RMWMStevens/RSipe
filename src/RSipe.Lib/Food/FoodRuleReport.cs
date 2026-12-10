@@ -25,8 +25,9 @@ public sealed class FoodRuleReport
                 _avoided.TryAdd(CoverageIngredient.Of(line.Line.Ingredient).Key, line.Line.Ingredient);
         }
 
+        // Every shown ingredient takes part, so "coconut milk" wins over "milk" and is not struck for it.
         if (_avoided.Count > 0)
-            _mentions = IngredientMentions.Of(_avoided.Values.Select(CoverageIngredient.Of));
+            _mentions = IngredientMentions.Of(lines.Select(line => CoverageIngredient.Of(line.Line.Ingredient)));
     }
 
     /// <summary>The ingredient lines the check was made for.</summary>
@@ -57,7 +58,9 @@ public sealed class FoodRuleReport
     public IReadOnlyList<StepStrike> StrikesIn(string text) =>
         _mentions is null
             ? []
-            : [.. _mentions.Find(text).Select(mention => new StepStrike(mention.Start, mention.Length, _avoided[mention.Key]))];
+            : [.. _mentions.Find(text)
+                .Where(mention => _avoided.ContainsKey(mention.Key))
+                .Select(mention => new StepStrike(mention.Start, mention.Length, _avoided[mention.Key]))];
 
     /// <summary>Returns the report for <paramref name="rules"/> and the lines of one variation.</summary>
     public static FoodRuleReport Of(FoodRules rules, IReadOnlyList<AppliedLine> lines) =>

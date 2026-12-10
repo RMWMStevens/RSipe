@@ -1,4 +1,5 @@
 @using RSipe.Lib.Food
+@inject IStringLocalizer<FoodStrings> Food
 
 @* One ingredient line under the member's food rules. A line that fits shows as it is. An avoided line is
    struck through and has the word "avoid" before it, so the strike-through never stands alone (WCAG 1.4.1);
@@ -15,9 +16,6 @@ else
 }
 
 @code {
-    [Inject]
-    private IStringLocalizer<FoodStrings> Food { get; set; } = default!;
-
     [Parameter, EditorRequired]
     public LineCheck Check { get; set; } = default!;
 

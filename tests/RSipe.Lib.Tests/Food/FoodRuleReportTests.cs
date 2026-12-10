@@ -1,5 +1,6 @@
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 using static RSipe.Lib.Tests.Food.FoodKit;
 
 namespace RSipe.Lib.Tests.Food;
@@ -61,6 +62,20 @@ public sealed class FoodRuleReportTests
         var strikes = report.StrikesIn("Melt the butter, add oil.");
 
         Assert.Equal([Butter], strikes.Select(strike => strike.Ingredient));
+    }
+
+    [Fact]
+    public void StrikesIn_ANameThatContainsAnAvoidedName_IsNotStruckForIt()
+    {
+        var milk = new IngredientName(10, "melk", null, "milk", null, DietLevel.Vegetarian, Allergens.Milk);
+        var coconutMilk = new IngredientName(11, "kokosmelk", null, "coconut milk", null, DietLevel.Vegan, Allergens.None);
+        var report = FoodRuleReport.Of(Rules(allergens: Allergens.Milk), [Applied(coconutMilk), Applied(milk)]);
+
+        var strikes = report.StrikesIn("Stir in the coconut milk, then the milk.");
+
+        var strike = Assert.Single(strikes);
+        Assert.Equal(milk, strike.Ingredient);
+        Assert.Equal("Stir in the coconut milk, then the ".Length, strike.Start);
     }
 
     [Fact]

@@ -147,7 +147,7 @@ public sealed record RecipeQuery(
 
         if (!string.IsNullOrEmpty(fits) && fits is not ("0" or "1"))
         {
-            error = "fits is not 1";
+            error = "fits is not 0 or 1";
             return false;
         }
 
