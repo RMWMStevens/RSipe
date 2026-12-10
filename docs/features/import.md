@@ -20,11 +20,11 @@ block-beta
     error["Error line, with an icon, read out when it appears"]
 ```
 
-- **Tabs:** Link and Text, with the tab pattern: left and right arrows move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes.
+- **Tabs:** Link and Text, with the tab pattern: the arrow keys, Home and End move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes.
 - **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. Both tabs need a value first: an empty field shows an error and sends nothing.
 - **While it works** the button says "Importing…" and is off, so a second press does nothing.
 - **Then** the editor opens on page 1 (`/app/recipes/new`) with the recipe filled in:
-  - A summary above the name: "Imported: 12 ingredients, 6 steps; 3 US amounts converted; 2 lines to check." The count of lines to check falls as the author checks them. The summary and the marks last while the editor holds the draft: a recipe opened again later through its edit page has none. A line that was cut to fit the save limits adds "Some text was cut to fit."
+  - A summary above the name: "Imported: 12 ingredients, 6 steps; 3 US amounts converted; 2 lines to check." The count of lines to check falls as the author checks them. The summary and the marks last while the editor holds the draft: a recipe opened again later through its edit page has none. Anything cut to fit the save limits (lines, steps or text) adds "Some text was cut to fit."
   - On page 2 a line the import could not read whole shows "Check this line" under it (an icon and words, not colour alone). Saving the line in its form clears the mark.
   - On page 3 a note says "Imported steps: put them in your own words before you publish". It blocks nothing, and it is gone when the editor closes.
 - **Errors of the link tab**, each with its own text: not a web link; an address RSipe may not open; a site that refuses (any answer that is not a page, such as 403 or 500); a site that did not answer in time, could not be reached, or sent too many redirects; a page over 2 MB; a page with no recipe data; and "try again in n minutes" after the limit. Most of them end with "copy the recipe text and paste it", so the Text tab is always the way out.
@@ -117,7 +117,7 @@ Without headings the split is a guess: the first line is the name when it does n
 
 `Ingredient.GramsPerCup` is a nullable `int` on the catalogue. The migration `AddGramsPerCup` adds the column (additive, nullable) and fills it from `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv` through `GramsPerCupSeed`: one row per ingredient with its English name, the grams, and the source. The values come from King Arthur Baking's [Ingredient Weight Chart](https://www.kingarthurbaking.com/learn/ingredient-weight-chart); a value that the chart gives per half cup, tablespoon or quarter cup is scaled to a cup. Ingredients that the chart does not hold, or holds twice with different values, are left out and keep no value. The file never changes once the migration uses it: `GramsPerCupSeedTests` pins its SHA-256, checks that it parses, that every name is in the seed list and that each row has a source, and that the migrated database holds exactly these values.
 
-`GET /api/v1/ingredients/grams-per-cup` returns `[{"ingredientId": 7, "grams": 120}]` for the catalogue ingredients that have a value. It is a call of its own, so the import does not change `GET /api/v1/ingredients` or its `IngredientName` shape.
+`GET /api/v1/ingredients/grams-per-cup` returns `[{"ingredientId": 7, "grams": 120}]` for the catalogue ingredients that have a value (`RecipeOrchestrator.ListGramsPerCupAsync`). It is a call of its own, so the import does not change `GET /api/v1/ingredients` or its `IngredientName` shape.
 
 The editor shows no grams-per-cup field. The value is a catalogue fact that only the import uses.
 
@@ -134,7 +134,7 @@ None. The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, 
 ## Files
 
 - `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `IngredientLineParser`, `ParsedLine`, `LineScan`, `UnitWords`, `UsUnits`, `UsUnit`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `ImportDraft`, `ImportDraftLine`, `ImportReport`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`, `GramsPerCup`), `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
+- `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Seed/GramsPerCupSeedRow.cs`, `src/RSipe.DAL/Migrations/20261210081304_AddGramsPerCup.cs`
 - `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/` (the summary, the line mark and the notice)
 - `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportOwnWords.razor`, `ImportText.cs`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)

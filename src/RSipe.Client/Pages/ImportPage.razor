@@ -105,13 +105,19 @@ else
         _error = null;
     }
 
-    // Left and right arrows move between the tabs, as the tab pattern asks.
+    // The arrow keys, Home and End move between the tabs, as the tab pattern asks and the variation tabs do.
     private async Task OnTabKeyAsync(KeyboardEventArgs key)
     {
-        if (key.Key is not ("ArrowLeft" or "ArrowRight"))
+        Way? target = key.Key switch
+        {
+            "ArrowLeft" or "ArrowRight" => _tab == Way.Link ? Way.Text : Way.Link,
+            "Home" => Way.Link,
+            "End" => Way.Text,
+            _ => null,
+        };
+        if (target is not { } next)
             return;
 
-        var next = _tab == Way.Link ? Way.Text : Way.Link;
         Select(next);
         await (next == Way.Link ? _linkTab : _textTab).FocusAsync();
     }

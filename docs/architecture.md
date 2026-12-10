@@ -33,7 +33,7 @@ flowchart LR
 
 `tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's own test runner, without installing anything. See [Languages](features/languages.md#tests).
 
-`RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser. A provider project per outside system (`RSipe.Providers.*`) holds the code that talks to it; its interface is in `RSipe.Lib`.
+`RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser. A provider project per outside system (`RSipe.Providers.*`) holds the code that talks to it; its interface is in `RSipe.Lib`. The link import (`RSipe.App/Import`) is the exception: it reaches any recipe site, not one outside system.
 
 ## What calls what
 

@@ -1,10 +1,9 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
 using RSipe.App.Hosting;
 using RSipe.App.Login;
+using RSipe.App.Recipes;
 using RSipe.App.Security;
-using RSipe.DAL;
 using RSipe.Lib;
 using RSipe.Lib.Import;
 
@@ -63,13 +62,6 @@ public static class ImportEndpoints
             answer, RSipeJsonContext.Default.LinkImportAnswer, statusCode: answer.Reason is null ? StatusCodes.Status200OK : StatusCodes.Status400BadRequest);
     }
 
-    private static async Task<JsonHttpResult<GramsPerCup[]>> GramsPerCupAsync(RSipeDbContext database, CancellationToken cancellationToken) =>
-        TypedResults.Json(
-            await database.Ingredients
-                .AsNoTracking()
-                .Where(ingredient => ingredient.GramsPerCup != null && ingredient.LabelsVerified)
-                .OrderBy(ingredient => ingredient.Id)
-                .Select(ingredient => new GramsPerCup(ingredient.Id, ingredient.GramsPerCup!.Value))
-                .ToArrayAsync(cancellationToken),
-            RSipeJsonContext.Default.GramsPerCupArray);
+    private static async Task<JsonHttpResult<GramsPerCup[]>> GramsPerCupAsync(RecipeOrchestrator recipes, CancellationToken cancellationToken) =>
+        TypedResults.Json(await recipes.ListGramsPerCupAsync(cancellationToken), RSipeJsonContext.Default.GramsPerCupArray);
 }
