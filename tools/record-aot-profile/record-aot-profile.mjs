@@ -73,6 +73,9 @@ async function startApp() {
             ...process.env,
             ASPNETCORE_URLS: origin,
             ASPNETCORE_ENVIRONMENT: 'Production',
+            // Production switches the login on, which needs mail settings. These runs have none,
+            // so they switch it off.
+            Login__Enabled: 'false',
             // The app needs a database setting to start. The page answers the health check itself,
             // so the database is never opened.
             ConnectionStrings__RSipe: `Data Source=${path.join(work, 'unused.db')}`,

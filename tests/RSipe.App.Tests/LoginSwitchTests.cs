@@ -8,7 +8,7 @@ using RSipe.Lib.Mail;
 
 namespace RSipe.App.Tests;
 
-// Login:Enabled is off unless set, and off means no login at all. Also: the migrations match the model.
+// Login:Enabled is off unless set, and off means no login at all. Production sets it. Also: the migrations match the model.
 public sealed class LoginSwitchTests
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -55,14 +55,24 @@ public sealed class LoginSwitchTests
         Assert.Null(app.Services.GetService<IMailSender>());
     }
 
-    // The real appsettings.json and appsettings.Production.json, as the server loads them.
+    // The real appsettings.json and appsettings.Production.json, as the server loads them: they switch
+    // the login on, so without the mail settings of app.env the app stops at start.
     [Fact]
-    public async Task Production_RealSettings_LoginIsOff()
+    public async Task Production_RealSettings_LoginIsOn()
     {
         await using var production = new AppFactory { EnvironmentName = "Production" };
 
-        Assert.False(LoginSetup.IsEnabled(production.Services.GetRequiredService<IConfiguration>()));
-        Assert.Null(production.Services.GetService<IMailSender>());
+        var error = Assert.Throws<InvalidOperationException>(() => production.CreateClient());
+
+        Assert.Contains("Mail:Host", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Production_RealSettingsAndMailSettings_LoginIsOn()
+    {
+        await using var production = new AppFactory { EnvironmentName = "Production", Settings = AppFactory.ProductionMailSettings };
+
+        Assert.True(LoginSetup.IsEnabled(production.Services.GetRequiredService<IConfiguration>()));
     }
 
     [Fact]
@@ -88,14 +98,7 @@ public sealed class LoginSwitchTests
         await using var production = new AppFactory
         {
             EnvironmentName = "Production",
-            Settings = new Dictionary<string, string?>
-            {
-                ["Login:Enabled"] = "true",
-                ["Mail:Host"] = "smtp.example.com",
-                ["Mail:User"] = "rsipe@example.com",
-                ["Mail:Password"] = "not-a-real-password",
-                ["Mail:From"] = "rsipe@example.com",
-            },
+            Settings = new Dictionary<string, string?>(AppFactory.ProductionMailSettings) { ["Login:Enabled"] = "true" },
         };
 
         Assert.IsType<RSipe.Providers.Email.SmtpMailSender>(production.Services.GetRequiredService<IMailSender>());
