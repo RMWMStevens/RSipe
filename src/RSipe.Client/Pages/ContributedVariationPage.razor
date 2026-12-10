@@ -23,6 +23,10 @@
         <p>@Text["ContributedAuthorNote"]</p>
         <p><a class="button button-outline" href="recipes/@Id/edit">@Text["Edit"]</a></p>
     }
+    else if (_gone)
+    {
+        <h1>@Text["ContributedNotAllowed"]</h1>
+    }
     else
     {
         <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
@@ -76,6 +80,9 @@ else
     private string? _message;
     private bool _catalogueFailed;
     private bool _isAuthor;
+
+    // The address names a variation that is gone, or that this member cannot change: the recipe exists, so no "recipe not found".
+    private bool _gone;
     private bool _stale;
     private bool _busy;
 
@@ -110,6 +117,7 @@ else
         _draft = null;
         _existing = null;
         _isAuthor = false;
+        _gone = false;
         _errors = [];
         _message = null;
         _stale = false;
@@ -127,7 +135,7 @@ else
             _existing = VariationId is { } id ? recipe.ContributedVariations.FirstOrDefault(variation => variation.Id == id && variation.CanManage) : null;
             if (!_isAuthor && VariationId is not null && _existing is null)
             {
-                _outcome = ApiOutcome.NotFound;
+                _gone = true;
             }
             else if (!_isAuthor)
             {
