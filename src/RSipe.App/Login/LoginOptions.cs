@@ -4,7 +4,7 @@ namespace RSipe.App.Login;
 
 /// <summary>
 /// The settings under <c>Login</c>. <see cref="Enabled"/> is off unless set: only
-/// <c>appsettings.Development.json</c> and the tests set it. On the server
+/// <c>appsettings.Development.json</c>, <c>appsettings.Production.json</c> and the tests set it. On the server
 /// <see cref="AdminEmail"/> and <see cref="AdminName"/> come from <c>/etc/rsipe-com/app.env</c>,
 /// never from the repo.
 /// </summary>

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,7 +9,7 @@ using RSipe.Lib.Mail;
 
 namespace RSipe.App.Tests;
 
-// Login:Enabled is off unless set, and off means no login at all. Also: the migrations match the model.
+// Login:Enabled is off unless set, and off means no login at all. Production sets it. Also: the migrations match the model.
 public sealed class LoginSwitchTests
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -55,14 +56,28 @@ public sealed class LoginSwitchTests
         Assert.Null(app.Services.GetService<IMailSender>());
     }
 
-    // The real appsettings.json and appsettings.Production.json, as the server loads them.
+    // The real appsettings.json and appsettings.Production.json, as the server loads them: they switch
+    // the login on, so without the mail settings of app.env the app stops at start.
     [Fact]
-    public async Task Production_RealSettings_LoginIsOff()
+    public async Task Production_RealSettingsWithoutMailSettings_StopsAtStart()
     {
         await using var production = new AppFactory { EnvironmentName = "Production" };
 
-        Assert.False(LoginSetup.IsEnabled(production.Services.GetRequiredService<IConfiguration>()));
-        Assert.Null(production.Services.GetService<IMailSender>());
+        var error = Assert.Throws<InvalidOperationException>(() => production.CreateClient());
+
+        Assert.Contains("Mail:Host", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Production_RealSettingsWithMailSettings_LoginEndpointsExist()
+    {
+        await using var production = new AppFactory { EnvironmentName = "Production", Settings = AppFactory.ProductionMailSettings };
+        // Production only accepts its own host names, and 127.0.0.1 for Apache.
+        var client = production.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("http://127.0.0.1") });
+
+        var response = await client.GetAsync(AccountPaths.Me, Token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -71,7 +86,7 @@ public sealed class LoginSwitchTests
         await using var production = new AppFactory
         {
             EnvironmentName = "Production",
-            Settings = new Dictionary<string, string?> { ["Login:Enabled"] = "true", ["Mail:Host"] = "smtp.example.com" },
+            Settings = new Dictionary<string, string?> { ["Mail:Host"] = "smtp.example.com" },
         };
 
         var error = Assert.Throws<InvalidOperationException>(() => production.CreateClient());
@@ -88,14 +103,7 @@ public sealed class LoginSwitchTests
         await using var production = new AppFactory
         {
             EnvironmentName = "Production",
-            Settings = new Dictionary<string, string?>
-            {
-                ["Login:Enabled"] = "true",
-                ["Mail:Host"] = "smtp.example.com",
-                ["Mail:User"] = "rsipe@example.com",
-                ["Mail:Password"] = "not-a-real-password",
-                ["Mail:From"] = "rsipe@example.com",
-            },
+            Settings = AppFactory.ProductionMailSettings,
         };
 
         Assert.IsType<RSipe.Providers.Email.SmtpMailSender>(production.Services.GetRequiredService<IMailSender>());

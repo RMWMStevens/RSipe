@@ -95,9 +95,9 @@ The public page needs no login, so it has limits of its own (`RequestLimits`, th
 
 A client over a limit gets 429 with `Retry-After` and a short page. Every public answer has `Cache-Control: no-store`, so a stopped link is gone from every cache at once, and `X-Robots-Tag: noindex` plus `<meta name="robots" content="noindex">` keep it out of search engines.
 
-`LoginSetup` registers `RequestLimits` also when the login is off, because the public page needs it in Production before the login goes live.
+`LoginSetup` registers `RequestLimits` also when the login is off, because the public page needs it whatever the login switch says.
 
-The client key is the address that Apache passes on. Behind Cloudflare that is Cloudflare's address until [go-live step 4](login.md#go-live-steps), so until then everyone behind one Cloudflare server shares the hourly limits.
+The client key is the address that Apache passes on. Apache takes the visitor's address from `CF-Connecting-IP` ([go-live step 4](login.md#go-live-steps)), so each visitor has their own hourly limits.
 
 ### Logs and traces
 
