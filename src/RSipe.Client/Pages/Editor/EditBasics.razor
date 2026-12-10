@@ -14,7 +14,8 @@
 else
 {
     <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
-    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync" />
+    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"
+                   PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
 
     <div class="field">
         <label class="field-label" for="name">@Text["NameField"]</label>
@@ -29,6 +30,8 @@ else
                   aria-invalid="@Invalid("description")" aria-describedby="@Described("description")"></textarea>
         <FieldError Id="description-error" Message="@ErrorFor("description")" />
     </div>
+
+    <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="Busy" />
 
     <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
 
@@ -95,6 +98,12 @@ else
                    aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
             <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
         </div>
+        <PhotoField Slot="Editor.Box" RecipeId="Editor.Id" Title="@Text["BoxPhoto"]" InputId="box-photo" Disabled="Busy" />
+    }
+
+    @if (Draft.Source != SourceKind.Product && Editor.Box.Current is not null)
+    {
+        <p class="note">@Text["BoxPhotoGoes"]</p>
     }
 
     <div class="actions">
@@ -143,7 +152,12 @@ else
     {
         var isNew = Id is null;
         if (!Editor.IsPublished && !await SaveAsync(toPublish: false))
+        {
+            // A photo can fail after the recipe saved: the page stays, at the saved recipe's address.
+            if (isNew && Editor.Id is not null)
+                Navigation.NavigateTo($"recipes/{Editor.Id}/edit", replace: true);
             return;
+        }
 
         // The new recipe has an id now: Back from page 2 must reach its page 1, which keeps what
         // was typed, not /recipes/new, which starts over.

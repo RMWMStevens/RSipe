@@ -1,4 +1,5 @@
 @page "/"
+@using RSipe.Lib.Photos
 @implements IDisposable
 @inject RecipeListStore Store
 @inject RecipeApi Recipes
@@ -235,7 +236,11 @@ else
             @foreach (var recipe in _started ? recipes : recipes.Take(FirstRenderCards))
             {
                 <li @key="recipe.Id">
-                    <a class="recipe-card" href="recipes/@recipe.Id">
+                    <a class="@(recipe.PhotoName is null ? "recipe-card" : "recipe-card has-photo")" href="recipes/@recipe.Id">
+                        @if (recipe.PhotoName is { } photo)
+                        {
+                            <img class="recipe-card-photo" src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="72" height="72" alt="" loading="lazy" decoding="async" />
+                        }
                         <span class="recipe-card-title">
                             <span class="recipe-card-name">@recipe.Name</span>
                             @if (recipe.IsDraft)

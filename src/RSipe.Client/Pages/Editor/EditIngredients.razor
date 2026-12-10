@@ -13,7 +13,8 @@
 else
 {
     <h1>@Text["IngredientsTitle"]</h1>
-    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync" />
+    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
+                   PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
     <p class="note">@YieldNote</p>
     @if (_catalogueFailed)
     {

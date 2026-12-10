@@ -54,6 +54,12 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     protected bool Busy { get; private set; }
 
+    /// <summary>The text of a message about a photo that was not sent after the recipe saved.</summary>
+    protected string? PhotoMessage { get; private set; }
+
+    /// <summary>True when "Try again" can help: a photo change still waits.</summary>
+    protected bool PhotoCanRetry => PhotoMessage is not null && (Editor.Dish.HasPending || Editor.Box.HasPending);
+
     protected RecipeDraft Draft => Editor.Draft!;
 
     /// <summary>Returns true for the fields this page shows, such as <c>name</c> on page 1.</summary>
@@ -142,6 +148,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
     protected async Task<bool> SaveAsync(bool toPublish)
     {
         Message = null;
+        PhotoMessage = null;
         IsStale = false;
 
         var (save, unreadable) = Editor.ToSave(RecipeText.Language);
@@ -168,7 +175,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
             {
                 case ApiOutcome.Ok:
                     Editor.Saved(result.Value!);
-                    return true;
+                    // The recipe is saved either way; a photo that failed keeps the page, with "Try again".
+                    return await ApplyPhotosAsync();
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     break;
@@ -191,6 +199,82 @@ public abstract class EditorPage : ComponentBase, IDisposable
         finally
         {
             Busy = false;
+        }
+    }
+
+    /// <summary>Sends the photo changes that wait again, after one failed.</summary>
+    protected async Task RetryPhotosAsync()
+    {
+        Busy = true;
+        try
+        {
+            await ApplyPhotosAsync();
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    // Sends the photo changes of the saved recipe: the dish's, then the box's. Returns true when none
+    // waits any more. A recipe that is not a product has no box photo: a picked one is dropped.
+    private async Task<bool> ApplyPhotosAsync()
+    {
+        PhotoMessage = null;
+        if (Draft.Source != SourceKind.Product)
+            Editor.Box.Drop();
+
+        foreach (var slot in new[] { Editor.Dish, Editor.Box })
+        {
+            if (!slot.HasPending)
+                continue;
+
+            var message = await SendPhotoAsync(slot);
+            if (message is not null)
+            {
+                PhotoMessage = message;
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Returns null when the change is done, else the message to show.
+    private async Task<string?> SendPhotoAsync(PhotoSlot slot)
+    {
+        var id = Editor.Id!.Value;
+        if (slot.PickedHandle is { } handle)
+        {
+            var sent = await Recipes.PutPhotoAsync(id, slot.Kind, handle);
+            if (sent.IsOk)
+                slot.Done(sent.Value);
+            return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot);
+        }
+
+        var deleted = await Recipes.DeletePhotoAsync(id, slot.Kind);
+        if (deleted.IsOk)
+            slot.Done(null);
+        return deleted.IsOk ? null : await PhotoMessageForAsync(deleted.Outcome, slot);
+    }
+
+    private async Task<string> PhotoMessageForAsync(ApiOutcome outcome, PhotoSlot slot)
+    {
+        switch (outcome)
+        {
+            case ApiOutcome.Invalid:
+                // The server will not take this photo whatever is tried again.
+                slot.Drop();
+                return Text["PhotoCantRead"];
+            case ApiOutcome.TooMany:
+                return Text["PhotoTooMany"];
+            case ApiOutcome.SignedOut:
+                await EndSessionAsync();
+                return Text["SessionEnded"];
+            case ApiOutcome.Forbidden or ApiOutcome.NotFound:
+                return Text["NotYours"];
+            default:
+                return Text["PhotoNotSent"];
         }
     }
 

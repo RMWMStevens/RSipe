@@ -1,4 +1,5 @@
 using System.Globalization;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
@@ -20,6 +21,12 @@ public sealed class RecipeEditor
 
     public bool IsPublished { get; private set; }
 
+    /// <summary>The dish photo, and the change to it that waits for the save.</summary>
+    public PhotoSlot Dish { get; } = new(PhotoKind.Dish);
+
+    /// <summary>The box photo of a product recipe, and the change to it that waits for the save.</summary>
+    public PhotoSlot Box { get; } = new(PhotoKind.Box);
+
     /// <summary>True when the editor holds the recipe <paramref name="id"/>, or a new one for <see langword="null"/>.</summary>
     public bool Holds(int? id) => Draft is not null && Id == id;
 
@@ -29,6 +36,8 @@ public sealed class RecipeEditor
         Id = null;
         Version = 0;
         IsPublished = false;
+        Dish.Reset(null);
+        Box.Reset(null);
     }
 
     /// <summary>Starts editing <paramref name="recipe"/>, dropping anything typed before.</summary>
@@ -64,6 +73,8 @@ public sealed class RecipeEditor
         Id = recipe.Id;
         Version = recipe.Version;
         IsPublished = !recipe.IsDraft;
+        Dish.Reset(recipe.DishPhoto);
+        Box.Reset(recipe.BoxPhoto);
     }
 
     private static LineDraft LineOf(RecipeIngredientLine line) => new()
@@ -113,12 +124,16 @@ public sealed class RecipeEditor
         Id = recipe.Id;
         Version = recipe.Version;
         IsPublished = !recipe.IsDraft;
+        Dish.SetCurrent(recipe.DishPhoto);
+        Box.SetCurrent(recipe.BoxPhoto);
     }
 
     public void Close()
     {
         Draft = null;
         Id = null;
+        Dish.Reset(null);
+        Box.Reset(null);
     }
 
     /// <summary>

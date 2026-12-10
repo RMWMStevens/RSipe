@@ -1263,4 +1263,37 @@
   <data name="ShareFailed" xml:space="preserve">
     <value>Something went wrong. Try again.</value>
   </data>
+  <data name="DishPhoto" xml:space="preserve">
+    <value>Dish photo</value>
+  </data>
+  <data name="BoxPhoto" xml:space="preserve">
+    <value>Box photo</value>
+  </data>
+  <data name="AddPhoto" xml:space="preserve">
+    <value>Add photo</value>
+  </data>
+  <data name="ChangePhoto" xml:space="preserve">
+    <value>Change photo</value>
+  </data>
+  <data name="RemovePhoto" xml:space="preserve">
+    <value>Remove photo</value>
+  </data>
+  <data name="PhotoWaits" xml:space="preserve">
+    <value>The photo is saved with the recipe.</value>
+  </data>
+  <data name="BoxPhotoGoes" xml:space="preserve">
+    <value>The box photo is removed when you save.</value>
+  </data>
+  <data name="PhotoCantRead" xml:space="preserve">
+    <value>This photo can't be read. Pick a JPEG, PNG or WebP photo.</value>
+  </data>
+  <data name="PhotoUnavailable" xml:space="preserve">
+    <value>Photos don't work right now. Reload the page and try again.</value>
+  </data>
+  <data name="PhotoNotSent" xml:space="preserve">
+    <value>The recipe is saved, but its photo was not sent.</value>
+  </data>
+  <data name="PhotoTooMany" xml:space="preserve">
+    <value>The recipe is saved. You sent many photos in the last hour: try again later.</value>
+  </data>
 </root>

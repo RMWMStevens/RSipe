@@ -1,3 +1,4 @@
+@using RSipe.Lib.Photos
 @inject IStringLocalizer<Strings> Text
 
 @* Where a recipe comes from: a badge with a generic icon and the site's name or the brand, linking
@@ -23,6 +24,10 @@
                     <SourceIcon Kind="Recipe.SourceKind" />
                     @Label
                 </span>
+            }
+            @if (Recipe.BoxPhoto is { } box)
+            {
+                <img class="source-photo" src="@PhotoPaths.Image(Recipe.Id, box.Name, small: true)" width="@box.SmallWidth" height="@box.SmallHeight" alt="" decoding="async" />
             }
             <span class="note">@Text["AdaptedBy", RecipeText.Author(Text, Recipe.AuthorName)]</span>
             break;

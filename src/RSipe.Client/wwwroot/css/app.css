@@ -518,6 +518,81 @@ h2 {
     font-size: 0.9375rem;
 }
 
+/*
+ * Photos (docs/features/photos.md). All of them are decorative next to the name, except the editor's
+ * preview. Not printed (css/print.css).
+ */
+.recipe-card.has-photo {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+.recipe-card-photo {
+    grid-row: 1 / span 2;
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--border);
+}
+
+.recipe-photo {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    border-radius: 14px;
+    object-fit: contain;
+    background: var(--panel);
+}
+
+.source-photo {
+    width: auto;
+    height: auto;
+    max-width: 64px;
+    max-height: 64px;
+    border-radius: 8px;
+}
+
+.photo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.photo-preview {
+    width: auto;
+    height: auto;
+    max-width: 120px;
+    max-height: 120px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.photo-pick {
+    position: relative;
+}
+
+.photo-pick:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.photo-pick:has(input:disabled) {
+    cursor: default;
+    opacity: 0.6;
+}
+
 /* Text and an edge in the same colour, so the badge does not rely on colour alone. */
 .badge-draft {
     padding: 0.125rem 0.5rem;

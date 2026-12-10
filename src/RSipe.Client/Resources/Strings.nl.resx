@@ -1263,4 +1263,37 @@
   <data name="ShareFailed" xml:space="preserve">
     <value>Er ging iets mis. Probeer het opnieuw.</value>
   </data>
+  <data name="DishPhoto" xml:space="preserve">
+    <value>Foto van het gerecht</value>
+  </data>
+  <data name="BoxPhoto" xml:space="preserve">
+    <value>Foto van de verpakking</value>
+  </data>
+  <data name="AddPhoto" xml:space="preserve">
+    <value>Foto toevoegen</value>
+  </data>
+  <data name="ChangePhoto" xml:space="preserve">
+    <value>Foto wijzigen</value>
+  </data>
+  <data name="RemovePhoto" xml:space="preserve">
+    <value>Foto verwijderen</value>
+  </data>
+  <data name="PhotoWaits" xml:space="preserve">
+    <value>De foto wordt bewaard met het recept.</value>
+  </data>
+  <data name="BoxPhotoGoes" xml:space="preserve">
+    <value>De foto van de verpakking wordt verwijderd als je opslaat.</value>
+  </data>
+  <data name="PhotoCantRead" xml:space="preserve">
+    <value>Deze foto kan niet worden gelezen. Kies een JPEG-, PNG- of WebP-foto.</value>
+  </data>
+  <data name="PhotoUnavailable" xml:space="preserve">
+    <value>Foto's werken nu niet. Laad de pagina opnieuw en probeer het nog eens.</value>
+  </data>
+  <data name="PhotoNotSent" xml:space="preserve">
+    <value>Het recept is opgeslagen, maar de foto is niet verstuurd.</value>
+  </data>
+  <data name="PhotoTooMany" xml:space="preserve">
+    <value>Het recept is opgeslagen. Je hebt het afgelopen uur veel foto's verstuurd: probeer het later opnieuw.</value>
+  </data>
 </root>

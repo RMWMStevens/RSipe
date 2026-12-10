@@ -68,6 +68,8 @@ textarea,
 .step-timer,
 .cook-hints,
 .cook-progress,
+.recipe-photo,
+.source-photo,
 .no-print {
     display: none !important;
 }
