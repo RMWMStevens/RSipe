@@ -1,10 +1,12 @@
 @page "/recipes/{Id:int}"
 @using RSipe.Lib.Cooking
+@using RSipe.Lib.Shopping
 @implements IDisposable
 @inject RecipeApi Recipes
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
+@inject ShoppingStore Shopping
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
@@ -135,6 +137,23 @@ else
             </p>
         }
 
+        @if (!recipe.IsDraft)
+        {
+            @* The status line is always in the page, so a screen reader announces the text when it appears. *@
+            <div class="shopping-add no-print">
+                <button type="button" class="button button-outline" @onclick="AddToShopping">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" /><circle cx="9.5" cy="20" r="1.2" /><circle cx="17" cy="20" r="1.2" /></svg>
+                    @Text["ShoppingAdd"]
+                </button>
+                <p class="note" role="status">
+                    @if (_shoppingStatus is not null)
+                    {
+                        @_shoppingStatus@(" ")<a href="shopping">@Text["ShoppingOpen"]</a>
+                    }
+                </p>
+            </div>
+        }
+
         @{ var groups = IngredientGroup.Of(_applied!.PlainLines); }
         @foreach (var group in groups)
         {
@@ -233,6 +252,7 @@ else
     private bool _printFailed;
     private bool _disposed;
     private ShareDialog? _share;
+    private string? _shoppingStatus;
 
     [Parameter]
     public int Id { get; set; }
@@ -276,6 +296,7 @@ else
         {
             _recipe = null;
             _printFailed = false;
+            _shoppingStatus = null;
             await LoadAsync();
         }
         else if (_recipe is not null && _appliedFor != VariationNumber)
@@ -378,6 +399,26 @@ else
     }
 
     private void SetServings(int servings) => _servings = Math.Clamp(servings, RecipeRules.YieldMin, RecipeRules.YieldMax);
+
+    // Puts the recipe on the shopping list at the servings shown. The list sums the recipe as written: a
+    // picked variation is not on it yet, and the message says so.
+    private void AddToShopping()
+    {
+        var recipe = _recipe!;
+        var servings = RecipeText.Yield(Text, _servings, recipe.YieldUnit);
+        var set = Shopping.Set(recipe.Id, _servings);
+        _shoppingStatus = set switch
+        {
+            ShoppingSet.Added => Text["ShoppingAdded", servings].Value,
+            ShoppingSet.Changed => Text["ShoppingChanged", servings].Value,
+            ShoppingSet.Same => Text["ShoppingSame", servings].Value,
+            _ => Text["ShoppingFull", ShoppingList.Max].Value,
+        };
+        if (set != ShoppingSet.Full && _variation != RecipeVariations.Original)
+        {
+            _shoppingStatus += " " + Text["ShoppingOriginalOnly"];
+        }
+    }
 
     private async Task OnServingsTyped(ChangeEventArgs change)
     {
