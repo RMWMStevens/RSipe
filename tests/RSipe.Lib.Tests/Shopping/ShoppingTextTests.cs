@@ -8,7 +8,7 @@ public sealed class ShoppingTextTests
     private const char FieldSeparator = '\u001F';
 
     [Fact]
-    public void DecodeOfEncode_GivesTheSameList()
+    public void EncodeDecode_AList_GivesTheSameList()
     {
         var list = new ShoppingList([new ShoppingPick(3, 4), new ShoppingPick(12, 6)], [7, 9]);
 
@@ -19,7 +19,7 @@ public sealed class ShoppingTextTests
     }
 
     [Fact]
-    public void DecodeOfEncode_AnEmptyListStaysEmpty()
+    public void EncodeDecode_AnEmptyList_StaysEmpty()
     {
         var back = ShoppingText.Decode(ShoppingText.Encode(new ShoppingList()));
 
@@ -50,7 +50,7 @@ public sealed class ShoppingTextTests
     }
 
     [Fact]
-    public void Decode_ADamagedRecordTakesNoOtherAlong()
+    public void Decode_ADamagedRecord_TakesNoOtherAlong()
     {
         var text = string.Join(RecordSeparator, "v1", "7,x,9", $"3{FieldSeparator}4", "broken", $"5{FieldSeparator}-1", $"8{FieldSeparator}2");
 

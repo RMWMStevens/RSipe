@@ -1263,9 +1263,6 @@
   <data name="ShareFailed" xml:space="preserve">
     <value>Something went wrong. Try again.</value>
   </data>
-  <data name="ShoppingButton" xml:space="preserve">
-    <value>Shopping list</value>
-  </data>
   <data name="ShoppingButtonOne" xml:space="preserve">
     <value>Shopping list, 1 recipe</value>
   </data>

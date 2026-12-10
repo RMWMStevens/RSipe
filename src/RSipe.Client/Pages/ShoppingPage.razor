@@ -1,5 +1,4 @@
 @page "/shopping"
-@using System.Globalization
 @using RSipe.Lib.Shopping
 @inject RecipeApi Recipes
 @inject ShoppingStore Shopping
@@ -92,7 +91,7 @@ else
         {
             <div class="share-field">
                 <label for="shopping-text" class="note">@Text["ShoppingTextLabel"]</label>
-                <textarea id="shopping-text" class="shopping-text" readonly rows="@Math.Min(_result.Lines.Count + 1, 12)">@ExportText()</textarea>
+                <textarea id="shopping-text" class="shopping-text" readonly @ref="_textField" rows="@Math.Min(_result.Lines.Count + 1, 12)">@ExportText()</textarea>
             </div>
         }
 
@@ -157,7 +156,7 @@ else
 }
 
 @code {
-    private enum FocusTarget { None, Title, Recipes, ToBuy, Staples, Clear, Confirm }
+    private enum FocusTarget { None, Title, Recipes, ToBuy, Staples, Clear, Confirm, Text }
 
     // The loaded recipes by id; null until the first load has finished.
     private Dictionary<int, RecipeDetails>? _recipes;
@@ -175,6 +174,7 @@ else
     private ElementReference _staplesHeading;
     private ElementReference _clearButton;
     private ElementReference _confirmText;
+    private ElementReference _textField;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -198,6 +198,7 @@ else
             FocusTarget.Staples => _staplesHeading,
             FocusTarget.Clear => _clearButton,
             FocusTarget.Confirm => _confirmText,
+            FocusTarget.Text => _textField,
             _ => null,
         };
         if (element is { } focus)
@@ -221,7 +222,7 @@ else
             return;
         }
 
-        var failed = results.FirstOrDefault(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound or ApiOutcome.Forbidden));
+        var failed = results.FirstOrDefault(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound));
         if (failed is not null)
         {
             _outcome = failed.Outcome;
@@ -307,15 +308,15 @@ else
         var copied = await BrowserShare.CopyAsync(ExportText(), "shopping-text");
         _status = copied ? Text["ShoppingCopied"] : Text["ShoppingCopyFailed"];
         _showText = !copied;
+        _focusNext = copied ? FocusTarget.None : FocusTarget.Text;
     }
 
-    private string ExportText() =>
-        ShoppingLineText.Export(_result!.Lines, RecipeText.Language, CultureInfo.CurrentCulture, UnitAfter);
+    private string ExportText() => ShoppingLineText.Export(_result!.Lines, RecipeText.Language, AmountOf);
 
     private string LineText(IngredientName ingredient, IReadOnlyList<ShoppingAmount> amounts) =>
-        ShoppingLineText.Of(ingredient, amounts, RecipeText.Language, CultureInfo.CurrentCulture, UnitAfter);
+        ShoppingLineText.Of(ingredient, amounts, RecipeText.Language, AmountOf);
 
     private static string StapleName(ShoppingLine staple) => RecipeText.IngredientName(staple.Ingredient, null, Unit.None);
 
-    private string UnitAfter(Unit unit, decimal amount) => RecipeText.UnitAfter(Text, unit, amount);
+    private string AmountOf(decimal value, Unit unit) => RecipeText.Amount(Text, value, unit);
 }

@@ -1263,9 +1263,6 @@
   <data name="ShareFailed" xml:space="preserve">
     <value>Er ging iets mis. Probeer het opnieuw.</value>
   </data>
-  <data name="ShoppingButton" xml:space="preserve">
-    <value>Boodschappenlijst</value>
-  </data>
   <data name="ShoppingButtonOne" xml:space="preserve">
     <value>Boodschappenlijst, 1 recept</value>
   </data>

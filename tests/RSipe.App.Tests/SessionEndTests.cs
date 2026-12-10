@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Cooking;
@@ -189,14 +190,5 @@ public sealed class SessionEndTests
         await _account.SignedOutAsync();
 
         Assert.Equal(["SignedOut, list empty, editor closed"], seen);
-    }
-
-    private sealed class FakeStorage : BrowserStorage
-    {
-        private readonly Dictionary<string, string> _items = [];
-
-        public override string? Get(string key) => _items.GetValueOrDefault(key);
-
-        public override void Set(string key, string value) => _items[key] = value;
     }
 }

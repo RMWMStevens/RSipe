@@ -27,7 +27,7 @@ block-beta
 - **The lines** are in sections in the order of the supermarket (`SupermarketSection`), with "Other" last for an ingredient without a section. Inside a section they sort by the name shown. The section headings exist in the app only. A tap on a line opens a list of the recipes behind it: "Pasta carbonara (6 people): 1½ onions".
 - **"You'll also need…"** holds the staples (salt, oil and the like: `IsStaple` in the catalogue). They are not on the list or in the exported text, as a cook has them. A tap on one moves it onto the list, in its section with its amount.
 - **Share list** opens the share sheet where the browser has one. **Copy list** puts the text on the clipboard. When the clipboard refuses, the text shows in a read-only field to copy by hand.
-- **Clear list** asks "Clear the whole list?" first, then empties the list and puts the staples back below it.
+- **Clear list** asks "Clear the whole list?" first, then empties the list, and the staples that were moved onto it are forgotten.
 - An empty list says how to add a recipe.
 
 ## How the amounts are added
@@ -72,20 +72,20 @@ The list sums the recipe as written. On a variation's page the button adds the o
 
 The list follows [Fast start](../fast-start.md):
 
-1. Before the first render `ShoppingStore` is only resolved (by `AccountStore`, the cart button and the pages that inject it, with an empty constructor). Nothing is read from storage.
-2. The cart button reads the count after its first render. The first read of the stored text is plain text with no JSON.
+1. Before the first render `ShoppingStore` is only resolved (by `AccountStore`, the cart button and the pages that inject it). Its constructor reads nothing from storage.
+2. The cart button reads the count after its first render, behind `Task.Yield()`. The first read of the stored text is plain text with no JSON.
 3. The shopping page loads its recipes after its first render, behind `Task.Yield()`, in parallel with one call each.
 4. The sums need each line's section and staple flag, so `RecipeIngredientLine` carries `ShopSection` and `IsStaple`. They come with the existing `GET` call and add no request.
 
 ## Words and access
 
-All text is in both resource files (`Shopping…` keys, and `ShopSection{Name}` for each `SupermarketSection`; a test checks each section has its key in both languages). The buttons and the stepper are real buttons with a visible keyboard focus and 44 px targets. The cart count is not read twice: the button's label holds the number and the badge is hidden from a screen reader. The status lines on the recipe page and the notices on the shopping page are `role="status"`. A line's recipes open as a native `<details>`, so the keyboard and a screen reader work without script. The focus moves to a heading when the thing it was on leaves (the last staple, a removed recipe, the cleared list).
+All text is in both resource files (`Shopping…` keys, and `ShopSection{Name}` for each `SupermarketSection`; a test checks each section has its key in both languages). The buttons and the stepper are real buttons with a visible keyboard focus and 44 px targets. The cart count is not read twice: the button's label holds the number and the badge is hidden from a screen reader. The status lines on the recipe page and the notices on the shopping page are `role="status"`, and they stay in the page, visually hidden, while empty, so a screen reader announces the text that comes into them. A line's recipes open as a native `<details>`, so the keyboard and a screen reader work without script. The focus moves when the thing it was on leaves: after a moved staple to the staples heading (to "To buy" after the last one), after a removed recipe to the recipes heading, after Clear list to the title, and when the clipboard refuses to the text field.
 
 Colours are palette variables ([Theme](theme.md)), so contrast holds in both themes. The count badge uses `--accent` with `--on-accent`. An axe-core run on the page passed in dark and light at 390 and 1280 px.
 
 ## Files
 
-- `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`)
+- `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum` with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingLine` and `ShoppingResult`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`)
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`ToDetails` sends the section and staple flag)
 - `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`), `src/RSipe.Client/Services/BrowserShare.cs` (`SendTextAsync`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.sendText`)
 - `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/RecipePage.razor` (the add button), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`

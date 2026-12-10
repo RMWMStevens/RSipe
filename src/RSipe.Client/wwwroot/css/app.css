@@ -871,9 +871,11 @@ a.source-badge:hover {
     min-width: 44px;
 }
 
-/* The search status stays in the page when empty, so a screen reader announces the text that comes into it. */
+/* The search status and the shopping list's status lines stay in the page when empty, so a screen reader announces the text that comes into them. */
 .visually-hidden,
-.search-status:empty {
+.search-status:empty,
+.shopping-add .note:empty,
+.shopping-export-status:empty {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1335,10 +1337,6 @@ html:has(.cook) {
     margin: 0.5rem 0 0;
 }
 
-.shopping-add .note:empty {
-    display: none;
-}
-
 /* The shopping list page (Pages/ShoppingPage.razor). */
 .shopping-recipes,
 .shopping-lines,
@@ -1395,10 +1393,6 @@ html:has(.cook) {
 
 .shopping-export-status {
     margin: 0.5rem 0 0;
-}
-
-.shopping-export-status:empty {
-    display: none;
 }
 
 .shopping-export-status + .share-field {

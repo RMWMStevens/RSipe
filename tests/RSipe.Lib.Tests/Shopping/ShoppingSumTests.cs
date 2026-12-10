@@ -76,7 +76,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_TheCountComesFirstWhateverTheOrderOfTheRecipes()
+    public void Of_RecipesInAnyOrder_PutTheCountFirst()
     {
         var result = Sum([
             Recipe(1, "A", 4, 4, Line(Onion, 100, Unit.Gram), Line(Onion, 2, Unit.Teaspoon)),
@@ -107,7 +107,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_ScalesEachLineToThePickedServingsWithTheRecipesRounding()
+    public void Of_PickedServings_ScaleEachLineWithTheRecipesRounding()
     {
         // 150 g for 4 people is 225 g for 6 (Scaling), and 2 onions for 4 are 3 for 6.
         var result = Sum([Recipe(1, "A", 4, 6, Line(Chicken, 150, Unit.Gram), Line(Onion, 2, Unit.Piece))]);
@@ -117,7 +117,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_ALineThatDoesNotScaleKeepsItsWrittenAmount()
+    public void Of_DontScaleLine_KeepsItsWrittenAmount()
     {
         var result = Sum([Recipe(1, "A", 4, 12, Line(Salt, 1, Unit.Pinch, staple: false, dontScale: true), Line(Onion, 1, Unit.Piece))]);
 
@@ -126,7 +126,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_KeepsWhatEachRecipeNeedsWithItsServings()
+    public void Of_TwoRecipes_KeepWhatEachNeedsWithItsServings()
     {
         var result = Sum([
             Recipe(1, "Pasta carbonara", 4, 4, Line(Onion, 1, Unit.Piece)),
@@ -149,7 +149,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_ARecipeWithoutAnAmountOfAnIngredientStillHasAPart()
+    public void Of_RecipeWithoutAnAmount_StillHasAPart()
     {
         var result = Sum([
             Recipe(1, "A", 4, 4, Line(Onion, null, Unit.None)),
@@ -161,7 +161,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_AStapleIsNotALineUntilItIsMoved()
+    public void Of_Staple_IsNotALineUntilItIsMoved()
     {
         var recipes = new[]
         {
@@ -181,7 +181,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_AMovedStapleNoRecipeNeedsIsIgnored()
+    public void Of_MovedStapleNoRecipeNeeds_IsIgnored()
     {
         var result = Sum([Recipe(1, "A", 4, 4, Line(Onion, 1, Unit.Piece))], Salt.Id);
 
@@ -189,7 +189,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_SortsBySectionInTheDefaultOrderThenByNameAndPutsNoSectionLast()
+    public void Of_ManyLines_SortBySectionThenByNameWithNoSectionLast()
     {
         var result = Sum([Recipe(1, "A", 4, 4,
             Line(Milk, 1, Unit.Litre, SupermarketSection.DairyEggs),
@@ -206,7 +206,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_SortsByTheNameInTheAppsLanguage()
+    public void Of_AppLanguage_SortsByTheNameInThatLanguage()
     {
         // In Dutch the onion is "ui" and the apple "appel": the order follows the Dutch names.
         var recipes = new[] { Recipe(1, "A", 4, 4, Line(Onion, 1, Unit.Piece), Line(Apple, 1, Unit.Piece), Line(Banana, 1, Unit.Piece)) };
@@ -219,7 +219,7 @@ public sealed class ShoppingSumTests
     }
 
     [Fact]
-    public void Of_TheStaplesBelowAreInAlphabeticalOrder()
+    public void Of_Staples_ComeBackInAlphabeticalOrder()
     {
         var oil = new IngredientName(8, "olijfolie", null, "olive oil", null);
         var result = Sum([Recipe(1, "A", 4, 4,

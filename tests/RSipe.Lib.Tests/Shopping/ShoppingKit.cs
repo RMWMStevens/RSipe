@@ -17,7 +17,7 @@ internal static class ShoppingKit
     public static readonly IngredientName Mystery = new(7, "zeewier", null, "seaweed", null);
 
     /// <summary>The words after a number, as the app's resource file has them (English).</summary>
-    public static string UnitAfter(Unit unit, decimal amount) => unit switch
+    private static string UnitAfter(Unit unit, decimal amount) => unit switch
     {
         Unit.Gram => "g",
         Unit.Kilogram => "kg",
@@ -27,6 +27,14 @@ internal static class ShoppingKit
         Unit.Teaspoon => "tsp",
         Unit.Pinch => amount == 1 ? "pinch" : "pinches",
         _ => "",
+    };
+
+    /// <summary>An amount and its unit in the numbers of <paramref name="culture"/>, as the app's <c>RecipeText.Amount</c> writes it.</summary>
+    public static Func<decimal, Unit, string> AmountIn(CultureInfo culture) => (value, unit) =>
+    {
+        var number = AmountText.Format(value, unit, culture);
+        var after = UnitAfter(unit, value);
+        return after.Length == 0 ? number : $"{number} {after}";
     };
 
     public static RecipeIngredientLine Line(
@@ -44,5 +52,5 @@ internal static class ShoppingKit
         ShoppingSum.Of(recipes, new HashSet<int>(movedStaples), "en");
 
     public static string LineOf(ShoppingLine line, string language = "en", CultureInfo? culture = null) =>
-        ShoppingLineText.Of(line.Ingredient, line.Amounts, language, culture ?? CultureInfo.InvariantCulture, UnitAfter);
+        ShoppingLineText.Of(line.Ingredient, line.Amounts, language, AmountIn(culture ?? CultureInfo.InvariantCulture));
 }

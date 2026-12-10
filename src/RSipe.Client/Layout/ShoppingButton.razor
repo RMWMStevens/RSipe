@@ -14,7 +14,7 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" /><circle cx="9.5" cy="20" r="1.2" /><circle cx="17" cy="20" r="1.2" /></svg>
         @if (_count > 0)
         {
-            @* Digits in a ring with the page's own colours, so the number never relies on colour alone. *@
+            @* A filled badge in the primary button's colours. The link's label holds the number for a screen reader. *@
             <span class="shopping-count" aria-hidden="true">@_count</span>
         }
     </a>
@@ -26,7 +26,7 @@
     private bool OnShoppingPage => Navigation.ToBaseRelativePath(Navigation.Uri) == "shopping";
 
     private string Label => _count == 0
-        ? Text["ShoppingButton"]
+        ? Text["ShoppingTitle"]
         : Text[_count == 1 ? "ShoppingButtonOne" : "ShoppingButtonMany", _count];
 
     protected override void OnInitialized()
@@ -43,10 +43,14 @@
         Navigation.LocationChanged -= OnLocationChanged;
     }
 
-    // After the first render: the first render shows the button without a number.
-    protected override void OnAfterRender(bool firstRender)
+    // After the first render, behind Task.Yield (docs/fast-start.md, rule 5): the first render shows the button without a number.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && _count != Shopping.Count)
+        if (!firstRender)
+            return;
+
+        await Task.Yield();
+        if (_count != Shopping.Count)
         {
             _count = Shopping.Count;
             StateHasChanged();

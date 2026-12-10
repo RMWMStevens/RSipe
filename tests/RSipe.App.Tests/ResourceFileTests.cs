@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using RSipe.App.Tests.Support;
+using RSipe.Lib.Ingredients;
 
 namespace RSipe.App.Tests;
 
@@ -22,6 +23,20 @@ public sealed class ResourceFileTests
 
         Assert.NotEmpty(files);
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    [Fact]
+    public void ShopSectionKeys_EverySupermarketSection_HasAHeadingInBothLanguages()
+    {
+        var folder = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources");
+        var english = Keys(Path.Combine(folder, "Strings.resx"));
+        var dutch = Keys(Path.Combine(folder, "Strings.nl.resx"));
+
+        foreach (var section in Enum.GetValues<SupermarketSection>())
+        {
+            Assert.Contains($"ShopSection{section}", english);
+            Assert.Contains($"ShopSection{section}", dutch);
+        }
     }
 
     // Each file reports the keys its partner lacks, so a key missing from either side shows once.

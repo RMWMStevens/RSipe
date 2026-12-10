@@ -1,12 +1,10 @@
-using System.Xml.Linq;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
-using RSipe.Lib.Ingredients;
 using RSipe.Lib.Shopping;
 
 namespace RSipe.App.Tests;
 
-/// <summary>The shopping list on the device (R6) and the words its page needs in both languages (R8).</summary>
+/// <summary>The shopping list on the device.</summary>
 public sealed class ShoppingStoreTests
 {
     private readonly FakeStorage _storage = new();
@@ -28,7 +26,7 @@ public sealed class ShoppingStoreTests
     }
 
     [Fact]
-    public void Set_ReadsStorageOnlyWhenAskedNotAtConstruction()
+    public void Count_FirstRead_ReadsStorageOnceAndNotAtConstruction()
     {
         var reads = 0;
         var storage = new FakeStorage { OnGet = _ => reads++ };
@@ -99,42 +97,11 @@ public sealed class ShoppingStoreTests
     }
 
     [Fact]
-    public void ADamagedStoredCopy_GivesAnEmptyList()
+    public void Count_DamagedStoredCopy_IsZero()
     {
         _storage.Set("rsipe.shopping", "v1\u001Egarbage\u001Enot a pick");
 
         Assert.Equal(0, new ShoppingStore(_storage).Count);
     }
 
-    [Fact]
-    public void EverySupermarketSection_HasAHeadingInBothLanguages()
-    {
-        var root = Repository.Root();
-        var english = Keys(Path.Combine(root, "src", "RSipe.Client", "Resources", "Strings.resx"));
-        var dutch = Keys(Path.Combine(root, "src", "RSipe.Client", "Resources", "Strings.nl.resx"));
-
-        foreach (var section in Enum.GetValues<SupermarketSection>())
-        {
-            Assert.Contains($"ShopSection{section}", english);
-            Assert.Contains($"ShopSection{section}", dutch);
-        }
-    }
-
-    private static HashSet<string> Keys(string file) =>
-        XDocument.Load(file).Root!.Elements("data").Select(data => (string)data.Attribute("name")!).ToHashSet(StringComparer.Ordinal);
-
-    private sealed class FakeStorage : BrowserStorage
-    {
-        private readonly Dictionary<string, string> _items = [];
-
-        public Action<string>? OnGet { get; init; }
-
-        public override string? Get(string key)
-        {
-            OnGet?.Invoke(key);
-            return _items.GetValueOrDefault(key);
-        }
-
-        public override void Set(string key, string value) => _items[key] = value;
-    }
 }

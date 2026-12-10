@@ -3,29 +3,6 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Shopping;
 
-/// <summary>A loaded recipe on the shopping list, at the servings the cook picked.</summary>
-public sealed record ShoppingRecipe(RecipeDetails Recipe, int Servings);
-
-/// <summary>
-/// An amount in the unit a total uses: <see cref="Unit.Piece"/> (also for no unit), <see cref="Unit.Gram"/>,
-/// <see cref="Unit.Millilitre"/>, <see cref="Unit.Tablespoon"/>, <see cref="Unit.Teaspoon"/> or <see cref="Unit.Pinch"/>.
-/// </summary>
-public sealed record ShoppingAmount(decimal Value, Unit Unit);
-
-/// <summary>What one recipe needs of an ingredient, at its servings.</summary>
-public sealed record ShoppingPart(int RecipeId, string RecipeName, int Servings, YieldUnit YieldUnit, IReadOnlyList<ShoppingAmount> Amounts);
-
-/// <summary>One ingredient on the list: its total, and what each recipe needs of it.</summary>
-public sealed record ShoppingLine(
-    IngredientName Ingredient,
-    SupermarketSection Section,
-    bool IsStaple,
-    IReadOnlyList<ShoppingAmount> Amounts,
-    IReadOnlyList<ShoppingPart> Parts);
-
-/// <summary>The lines of the list in the order of the screen, and the staples the cook has not moved onto it.</summary>
-public sealed record ShoppingResult(IReadOnlyList<ShoppingLine> Lines, IReadOnlyList<ShoppingLine> Staples);
-
 /// <summary>
 /// Adds up the ingredient lines of the recipes on the shopping list. Lines of the same catalogue
 /// ingredient add up, across recipes and within one. Each line is scaled to the picked servings first

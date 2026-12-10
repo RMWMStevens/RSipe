@@ -5,7 +5,7 @@ namespace RSipe.Lib.Tests.Shopping;
 public sealed class ShoppingListTests
 {
     [Fact]
-    public void Set_ANewRecipeIsAddedAtTheEnd()
+    public void Set_NewRecipe_IsAddedAtTheEnd()
     {
         var list = new ShoppingList();
 
@@ -16,7 +16,7 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
-    public void Set_ARecipeOnTheListTakesTheNewServingsAndKeepsItsPlace()
+    public void Set_RecipeOnTheList_TakesTheNewServingsAndKeepsItsPlace()
     {
         var list = new ShoppingList([new ShoppingPick(3, 4), new ShoppingPick(5, 2)], []);
 
@@ -67,7 +67,7 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
-    public void Remove_TheLastRecipeTakesTheMovedStaplesWithIt()
+    public void Remove_TheLastRecipe_TakesTheMovedStaplesWithIt()
     {
         var list = new ShoppingList([new ShoppingPick(3, 4)], [7]);
 
@@ -78,7 +78,7 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
-    public void MoveStaple_IsKeptOnceAndClearResetsIt()
+    public void MoveStaple_Twice_IsKeptOnceAndClearResetsIt()
     {
         var list = new ShoppingList([new ShoppingPick(3, 4)], []);
 
