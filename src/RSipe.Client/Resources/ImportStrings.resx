@@ -55,7 +55,7 @@
     <value>No ingredients or steps found in this text. Use headings such as Ingredients and Method, or put an amount at the start of each ingredient line.</value>
   </data>
   <data name="ErrBadLink" xml:space="preserve">
-    <value>That is not a web link. It starts with https://.</value>
+    <value>That is not a web link. A web link starts with https://.</value>
   </data>
   <data name="ErrNotAllowed" xml:space="preserve">
     <value>RSipe can't open that address. Copy the recipe text and paste it instead.</value>

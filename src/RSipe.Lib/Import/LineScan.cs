@@ -5,6 +5,13 @@ internal static class LineScan
 {
     private static readonly string[] Bullets = ["-", "*", "•", "▢", "☐", "□", "▪", "●", "·"];
 
+    /// <summary>The fraction glyphs a line may start an amount with, with their text.</summary>
+    public static readonly (char Glyph, string Text)[] Fractions =
+    [
+        ('¼', "1/4"), ('½', "1/2"), ('¾', "3/4"), ('⅓', "1/3"), ('⅔', "2/3"),
+        ('⅛', "1/8"), ('⅜', "3/8"), ('⅝', "5/8"), ('⅞', "7/8"),
+    ];
+
     /// <summary>
     /// Returns <paramref name="line"/> without its bullets and the spaces after them. A minus before a
     /// digit is a sign, not a bullet.

@@ -3,9 +3,6 @@ using System.Net.Sockets;
 
 namespace RSipe.App.Import;
 
-/// <summary>Decides whether the import may connect to an address.</summary>
-public delegate bool AddressCheck(IPAddress address);
-
 /// <summary>
 /// Tells public internet addresses from the rest. A link import fetches a page for a member, so it
 /// must never reach a machine inside a network: the server itself (loopback), the local network

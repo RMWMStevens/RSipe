@@ -49,7 +49,7 @@ public sealed class LinkImporterTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ImportAsync_FollowsARedirect()
+    public async Task ImportAsync_ARedirect_IsFollowed()
     {
         using var importer = Importer();
 
@@ -79,7 +79,7 @@ public sealed class LinkImporterTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ImportAsync_StopsAfterFiveRedirects()
+    public async Task ImportAsync_MoreThanFiveRedirects_IsUnreachable()
     {
         using var importer = Importer();
 

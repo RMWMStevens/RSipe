@@ -95,8 +95,8 @@ public static class RecipeTextParser
                 case Part.Ingredients:
                     if (yield is null && TryYield(line, onlyYield: true, out var servedInList))
                         yield = servedInList;
-                    else if (IsSectionLine(line))
-                        section = StripMarkup(line).TrimEnd(':').Trim();
+                    else if (IsSectionLine(LineScan.StripBullets(line)))
+                        section = StripMarkup(LineScan.StripBullets(line)).TrimEnd(':').Trim();
                     else
                         ingredients.Add(new ImportedLine(LineScan.StripBullets(line), section));
                     break;
@@ -129,7 +129,7 @@ public static class RecipeTextParser
     private static bool StartsWithAmount(string line)
     {
         var text = LineScan.StripBullets(line);
-        return text.Length > 0 && (char.IsAsciiDigit(text[0]) || "¼½¾⅓⅔⅛⅜⅝⅞".Contains(text[0], StringComparison.Ordinal));
+        return text.Length > 0 && (char.IsAsciiDigit(text[0]) || LineScan.Fractions.Any(fraction => fraction.Glyph == text[0]));
     }
 
     // Removes a number at the start of a step: "1.", "2)", "3:", "Stap 4:" and "Step 5".

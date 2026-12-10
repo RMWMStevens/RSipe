@@ -109,7 +109,7 @@ public sealed class RecipeJsonLdTests
     [InlineData("P0DT2H", 120)]
     [InlineData("PT90M", 90)]
     [InlineData("P1DT1H", 1500)]
-    public void TryDuration_ReadsIsoDurations(string text, int minutes)
+    public void TryDuration_IsoDuration_ReturnsMinutes(string text, int minutes)
     {
         Assert.True(RecipeJsonLd.TryDuration(text, out var read));
         Assert.Equal(minutes, read);

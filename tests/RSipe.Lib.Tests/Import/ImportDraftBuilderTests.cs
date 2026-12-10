@@ -19,7 +19,7 @@ public sealed class ImportDraftBuilderTests
         ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120 });
 
     [Fact]
-    public void Build_FillsTheDraftAndTheReport()
+    public void Build_RecipeWithinTheLimits_FillsTheDraftAndTheReport()
     {
         var draft = Build(Recipe(
             [new ImportedLine("1 1/2 cups plain flour", "Dough"), new ImportedLine("2 eieren (groot)", "Dough"), new ImportedLine("bosjes onbekend", null)],

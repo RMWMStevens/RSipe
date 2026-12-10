@@ -54,7 +54,7 @@ public sealed class IngredientLineParserTests
     [InlineData("1 theelepel(s) zout", 1, Unit.Teaspoon, Salt)]
     [InlineData("- 200 g bloem", 200, Unit.Gram, Flour)]
     [InlineData("• 200 g bloem", 200, Unit.Gram, Flour)]
-    public void Parse_ReadsAmountUnitAndCatalogueIngredient(string line, double amount, Unit unit, int ingredientId)
+    public void Parse_LineWithAUnitAndAKnownName_ReadsAmountUnitAndIngredient(string line, double amount, Unit unit, int ingredientId)
     {
         var parsed = Parse(line);
 
@@ -126,7 +126,7 @@ public sealed class IngredientLineParserTests
     [InlineData("4 fluid ounces milk", 120, Unit.Millilitre)]
     [InlineData("1 stick butter", 115, Unit.Gram)]
     [InlineData("2 sticks of butter", 225, Unit.Gram)]
-    public void Parse_UsUnitsBecomeMetric(string line, double amount, Unit unit)
+    public void Parse_UsUnit_BecomesMetric(string line, double amount, Unit unit)
     {
         var parsed = Parse(line);
 

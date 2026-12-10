@@ -60,7 +60,7 @@ public sealed class ImportApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Link_ReadsTheRecipeOfAPage()
+    public async Task Link_PageWithARecipe_ReturnsTheRecipe()
     {
         await using var factory = WithLoopback();
         using var client = factory.CreateClientFor(Cook);
