@@ -54,10 +54,13 @@ public sealed class FoodRulesStore
     /// </summary>
     public void Set(FoodRules rules)
     {
-        _generation++;
-        if (Loaded)
-            _originalPicked.Clear();
+        _originalPicked.Clear();
+        Apply(rules);
+    }
 
+    private void Apply(FoodRules rules)
+    {
+        _generation++;
         Rules = rules;
         Loaded = true;
         Changed?.Invoke();
@@ -84,7 +87,8 @@ public sealed class FoodRulesStore
 
         // Any other answer leaves the rules empty and tries again at the next call. A 401 is not handled here: the page's
         // own call next to this one (the recipe, the list, the catalogue) gets the same 401 and ends the session.
+        // The first load keeps a pick of the original made before the rules arrived.
         if (result.IsOk)
-            Set(result.Value!);
+            Apply(result.Value!);
     }
 }

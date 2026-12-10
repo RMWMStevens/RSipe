@@ -72,7 +72,7 @@ A save answers 400 with ProblemDetails for: a diet other than none, Vegetarian o
 ## Privacy
 
 - **Logs, spans, metrics:** none holds a rule, an allergen, the diet or the value of `fits`. The SQL text of a span (parameter values are not exported) does show the shape of a query, and that shape follows the rules: whether the caller has a diet, avoids an allergen or avoids ingredients (and how many), whether a list call used `fits`, and how many rows a save writes. Only the operator reads spans. Making the text the same for every member was left out: a save writes one row per rule, so a count would show anyway. The span of a list call shows its query string as `Redacted` ([Logging](logging.md#what-is-never-sent)). `FoodRulesPrivacyTests` checks the logs, spans and metrics of a save, a read, a list with `fits=1` and a rejected save. Apache's own access log for rsipe.com may hold the query string of a list call, so `fits=1`: its `CustomLog` line on the server is not checked yet (see [Search](search.md#api)).
-- **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Login](login.md#leaving).
+- **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Login](login.md#leaving). The "Delete your account?" page lists it ("Your food rules and diet are deleted.").
 - **Backups:** the nightly copies of the database hold the rules for up to 30 days ([Backups](backups.md)).
 
 ## Data

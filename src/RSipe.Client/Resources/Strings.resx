@@ -222,6 +222,9 @@
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Your drafts are deleted.</value>
   </data>
+  <data name="DeleteFactFoodRules" xml:space="preserve">
+    <value>Your food rules and diet are deleted.</value>
+  </data>
   <data name="DeleteFactSignOut" xml:space="preserve">
     <value>You are signed out on all your devices.</value>
   </data>

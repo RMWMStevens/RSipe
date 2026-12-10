@@ -144,14 +144,25 @@ public sealed class FoodRulesStoreTests
     }
 
     [Fact]
-    public void Set_TheFirstLoad_KeepsAPickMadeBeforeTheRulesArrived()
+    public async Task EnsureLoadedAsync_TheFirstLoad_KeepsAPickMadeBeforeTheRulesArrived()
+    {
+        var store = new FoodRulesStore();
+        store.PickOriginal(7);
+
+        await store.EnsureLoadedAsync(Api(new Handler(HttpStatusCode.OK)));
+
+        Assert.True(store.PickedOriginal(7));
+    }
+
+    [Fact]
+    public void Set_BeforeTheFirstLoad_DropsAPickOfTheOriginal()
     {
         var store = new FoodRulesStore();
         store.PickOriginal(7);
 
         store.Set(Rules);
 
-        Assert.True(store.PickedOriginal(7));
+        Assert.False(store.PickedOriginal(7));
     }
 
     private static AccountApi Api(Handler handler) =>
