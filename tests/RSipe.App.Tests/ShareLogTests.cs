@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc.Testing;
 using RSipe.App.Tests.Support;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Sharing;
 
 namespace RSipe.App.Tests;
@@ -57,18 +58,25 @@ public sealed class ShareLogTests
     }
 
     [Fact]
-    public async Task Trace_OfAShareRequest_NamesTheRouteNotTheCode()
+    public Task Trace_OfAShareRequest_NamesTheRouteNotTheCode() => AssertTraceNamesTheRouteAsync(withPhoto: false);
+
+    [Fact]
+    public Task Trace_OfAPhotoRequest_NamesTheRouteNotTheCodeNorThePhoto() => AssertTraceNamesTheRouteAsync(withPhoto: true);
+
+    private static async Task AssertTraceNamesTheRouteAsync(bool withPhoto)
     {
         var capture = new TelemetryCapture();
         await using var factory = new AppFactory();
         await factory.MigrateDatabaseAsync(Token);
         var author = factory.CreateClientFor(ShareKit.Cook);
         var recipe = await ShareKit.CreatePublishedAsync(author);
+        var photo = withPhoto ? await author.AddPhotoAsync(recipe.Id) : null;
         var link = await author.MakeLinkAsync(recipe.Id);
         var code = ShareKit.CodeOf(link);
+        var path = photo is null ? ShareKit.PathOf(link) : PhotoPaths.Shared(code, photo.Name);
         using var app = factory.WithWebHostBuilder(capture.Configure);
         var traceId = ActivityTraceId.CreateRandom();
-        var request = new HttpRequestMessage(HttpMethod.Get, ShareKit.PathOf(link));
+        var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Add("traceparent", $"00-{traceId}-{ActivitySpanId.CreateRandom()}-01");
 
         var response = await app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false }).SendAsync(request, Token);
@@ -76,11 +84,16 @@ public sealed class ShareLogTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var span = await capture.WaitForSpanAsync(span => span.TraceId == traceId && span.Kind == ActivityKind.Server, Token);
         Assert.Equal(SharePaths.PublicRoute, span.GetTagItem("url.path"));
-        Assert.Equal(SharePaths.PublicRoute, span.GetTagItem("http.route"));
-        Assert.DoesNotContain(code, span.DisplayName, StringComparison.Ordinal);
-        foreach (var tag in span.TagObjects)
-            Assert.DoesNotContain(code, tag.Value?.ToString() ?? "", StringComparison.Ordinal);
-        foreach (var log in capture.Logs.Snapshot())
-            Assert.DoesNotContain(code, $"{log.FormattedMessage} {string.Join(" ", log.Attributes?.Select(a => a.Value) ?? [])}", StringComparison.Ordinal);
+        // The route is the template of the endpoint, so it holds no secret either.
+        Assert.Equal(photo is null ? SharePaths.PublicRoute : SharePaths.PublicRoute + "/photo/{name}", span.GetTagItem("http.route"));
+        string[] secrets = photo is null ? [code] : [code, photo.Name];
+        foreach (var secret in secrets)
+        {
+            Assert.DoesNotContain(secret, span.DisplayName, StringComparison.Ordinal);
+            foreach (var tag in span.TagObjects)
+                Assert.DoesNotContain(secret, tag.Value?.ToString() ?? "", StringComparison.Ordinal);
+            foreach (var log in capture.Logs.Snapshot())
+                Assert.DoesNotContain(secret, $"{log.FormattedMessage} {string.Join(" ", log.Attributes?.Select(a => a.Value) ?? [])}", StringComparison.Ordinal);
+        }
     }
 }

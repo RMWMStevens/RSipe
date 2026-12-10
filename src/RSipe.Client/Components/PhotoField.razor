@@ -29,9 +29,13 @@
         </div>
     </div>
     <FieldError Id="@($"{InputId}-error")" Message="@_error" Announce="true" />
-    @if (Slot.HasPending)
+    @if (Slot.PickedHandle is not null)
     {
         <p class="note">@Text["PhotoWaits"]</p>
+    }
+    else if (Slot.DeletePending)
+    {
+        <p class="note">@Text["PhotoGoes"]</p>
     }
 </div>
 

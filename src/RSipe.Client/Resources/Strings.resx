@@ -1284,6 +1284,9 @@
   <data name="PhotoWaits" xml:space="preserve">
     <value>The photo is saved with the recipe.</value>
   </data>
+  <data name="PhotoGoes" xml:space="preserve">
+    <value>The photo is removed when you save.</value>
+  </data>
   <data name="BoxPhotoGoes" xml:space="preserve">
     <value>The box photo is removed when you save.</value>
   </data>

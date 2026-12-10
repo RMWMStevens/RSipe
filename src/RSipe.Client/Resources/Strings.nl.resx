@@ -1284,6 +1284,9 @@
   <data name="PhotoWaits" xml:space="preserve">
     <value>De foto wordt bewaard met het recept.</value>
   </data>
+  <data name="PhotoGoes" xml:space="preserve">
+    <value>De foto wordt verwijderd als je opslaat.</value>
+  </data>
   <data name="BoxPhotoGoes" xml:space="preserve">
     <value>De foto van de verpakking wordt verwijderd als je opslaat.</value>
   </data>
