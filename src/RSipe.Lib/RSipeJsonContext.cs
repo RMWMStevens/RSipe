@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Health;
+using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 
@@ -20,6 +21,9 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(Cook[]))]
 [JsonSerializable(typeof(RecipeSave))]
 [JsonSerializable(typeof(IngredientName[]))]
+[JsonSerializable(typeof(LinkImportRequest))]
+[JsonSerializable(typeof(LinkImportAnswer))]
+[JsonSerializable(typeof(GramsPerCup[]))]
 [JsonSerializable(typeof(ValidationProblemBody))]
 [JsonSerializable(typeof(CodeRequest))]
 [JsonSerializable(typeof(VerifyRequest))]

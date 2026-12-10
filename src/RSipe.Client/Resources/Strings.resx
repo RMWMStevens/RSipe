@@ -84,6 +84,9 @@
   <data name="NewRecipe" xml:space="preserve">
     <value>New recipe</value>
   </data>
+  <data name="ImportRecipe" xml:space="preserve">
+    <value>Import</value>
+  </data>
   <data name="SignInComing" xml:space="preserve">
     <value>Sign-in is coming soon. Until then, recipes stay closed.</value>
   </data>

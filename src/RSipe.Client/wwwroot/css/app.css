@@ -1740,6 +1740,35 @@ html:has(.coverage-bar) {
     background: var(--panel);
 }
 
+/* Import. Docs: docs/features/import.md. Palette variables only, so both themes work. */
+.notice-info {
+    border: 1px solid var(--edge);
+    background: var(--panel);
+}
+
+.notice-info p:last-child {
+    margin-bottom: 0;
+}
+
+/* The Link and Text tabs are chips, as the variation tabs are. */
+.import-tabs {
+    margin-bottom: 1rem;
+}
+
+.import-error {
+    margin-top: 0.75rem;
+}
+
+/* Under an imported line that was not read whole: an icon and words, so it does not rely on colour. */
+.line-check {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--draft);
+}
+
 .line-form {
     display: flex;
     flex-direction: column;

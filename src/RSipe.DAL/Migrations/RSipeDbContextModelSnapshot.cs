@@ -32,6 +32,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("Diet")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("GramsPerCup")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("IsStaple")
                         .HasColumnType("INTEGER");
 
