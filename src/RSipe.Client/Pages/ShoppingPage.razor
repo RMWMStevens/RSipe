@@ -217,7 +217,8 @@ else
     }
 
     // Loads each picked recipe fresh, so the list sums the current version of each. A recipe that is gone
-    // (deleted, or back to draft) comes off the list. Any other failure keeps the list as it is.
+    // (deleted, or back to draft) comes off the list. A 401 ends the session, which forgets the list; any
+    // other failure keeps it.
     private async Task LoadAsync()
     {
         _outcome = null;
@@ -225,21 +226,17 @@ else
         var picks = Shopping.Picks.ToArray();
         var results = await Task.WhenAll(picks.Select(pick => Recipes.GetAsync(pick.RecipeId)));
 
-        if (results.Any(result => result.Outcome == ApiOutcome.SignedOut))
+        if (results.Any(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound)))
         {
-            // The session ended: the device forgets the member and the list, and the page then shows the sign-in
-            // notice. Should the account say signed in again (the API disagrees with itself), Try again shows.
-            await Account.SessionEndedAsync();
-            _outcome = ApiOutcome.Failed;
-            StateHasChanged();
-            return;
-        }
+            // After a 401 the page shows the sign-in notice. Every other failure, also a 403 from in front of
+            // the app (the recipe call never answers one), shows Try again, and so does a 401 when the account
+            // says signed in again.
+            if (results.Any(result => result.Outcome == ApiOutcome.SignedOut))
+            {
+                await Account.SessionEndedAsync();
+            }
 
-        var failed = results.FirstOrDefault(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound));
-        if (failed is not null)
-        {
-            // The recipe call never answers 403, so one comes from in front of the app: show the failure with Try again.
-            _outcome = failed.Outcome is ApiOutcome.Forbidden ? ApiOutcome.Failed : failed.Outcome;
+            _outcome = ApiOutcome.Failed;
             StateHasChanged();
             return;
         }
