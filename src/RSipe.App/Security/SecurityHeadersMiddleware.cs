@@ -25,10 +25,11 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 
     /// <summary>
     /// Microsoft's starting policy for client-side Blazor: the runtime needs
-    /// <c>'wasm-unsafe-eval'</c>. <c>connect-src 'self'</c> lets the app call <c>/api</c>.
+    /// <c>'wasm-unsafe-eval'</c>. <c>connect-src 'self'</c> lets the app call <c>/api</c>. <c>img-src 'self' blob:</c>
+    /// lets the editor show a picked photo before it is uploaded.
     /// </summary>
     public const string AppContentSecurityPolicy =
-        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; " +
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; " +
         "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
     public const string PermissionsPolicy =

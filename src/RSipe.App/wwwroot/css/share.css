@@ -142,6 +142,26 @@ span.source-badge {
     color: var(--text);
 }
 
+/* Decorative: the name stands next to them. */
+.share-photo {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    border-radius: 14px;
+    object-fit: contain;
+    background: var(--panel);
+}
+
+.source-photo {
+    width: auto;
+    height: auto;
+    max-width: 64px;
+    max-height: 64px;
+    border-radius: 8px;
+}
+
 .tiles {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));

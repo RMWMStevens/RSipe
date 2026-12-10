@@ -3,6 +3,7 @@ using RSipe.App.ClientErrors;
 using RSipe.App.Health;
 using RSipe.App.Hosting;
 using RSipe.App.Login;
+using RSipe.App.Photos;
 using RSipe.App.Recipes;
 using RSipe.App.Security;
 using RSipe.App.Sharing;
@@ -39,6 +40,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddRSipeDatabase(connectionString);
 builder.AddRSipeLogin();
+builder.AddRSipePhotos(connectionString);
 builder.Services.AddScoped<RecipeOrchestrator>();
 builder.Services.AddScoped<ShareOrchestrator>();
 
@@ -62,6 +64,7 @@ app.MapClientErrorEndpoint();
 app.MapHealthEndpoint();
 app.MapRecipeEndpoints();
 app.MapShareEndpoints();
+app.MapPhotoEndpoints();
 app.MapLoginEndpoints();
 app.MapDevelopmentSignIn();
 app.MapClientFallback();

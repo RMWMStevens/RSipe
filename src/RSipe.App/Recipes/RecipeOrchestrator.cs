@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 
@@ -53,7 +54,11 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 r.ReadyInMinutes,
                 r.Author.DisplayName == "" ? null : r.Author.DisplayName,
                 r.PublishedAt == null,
-                r.AuthorId == me))
+                r.AuthorId == me,
+                // The card shows the box photo of a product recipe that has one, else the dish photo.
+                r.SourceKind == SourceKind.Product && r.Photos.Any(p => p.Kind == PhotoKind.Box)
+                    ? r.Photos.First(p => p.Kind == PhotoKind.Box).FileName
+                    : r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault()))
             .ToArrayAsync(cancellationToken);
         if (words.Count == 0)
             return list;
@@ -149,6 +154,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         }
 
         Apply(recipe, save, lines, targets);
+        // A box photo belongs to a product recipe: with another source it goes (its files wait for the sweep).
+        if (save.SourceKind != SourceKind.Product && recipe.Photos.Find(p => p.Kind == PhotoKind.Box) is { } boxPhoto)
+            database.RecipePhotos.Remove(boxPhoto);
         recipe.Version++;
         recipe.UpdatedAt = DateTime.UtcNow;
         return await TrySaveAsync(cancellationToken)
@@ -288,6 +296,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         .Include(r => r.Author)
         .Include(r => r.Ingredients).ThenInclude(line => line.Ingredient)
         .Include(r => r.Steps)
+        .Include(r => r.Photos)
         .AsSplitQuery();
 
     private static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
@@ -582,5 +591,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                         : new RecipeIngredientLine(change.Amount, change.Unit, NameOf(change.Ingredient), change.Section, change.Note, change.DontScale)))],
                 StepsOf(variation),
                 variation.Code))
-            .ToArray());
+            .ToArray(),
+        PhotoOf(recipe, PhotoKind.Dish),
+        recipe.SourceKind == SourceKind.Product ? PhotoOf(recipe, PhotoKind.Box) : null);
+
+    private static PhotoInfo? PhotoOf(Recipe recipe, PhotoKind kind) =>
+        recipe.Photos.Find(p => p.Kind == kind) is { } photo ? new PhotoInfo(photo.FileName, photo.Width, photo.Height, photo.SmallWidth, photo.SmallHeight) : null;
 }
