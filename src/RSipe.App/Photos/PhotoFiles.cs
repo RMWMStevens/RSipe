@@ -1,6 +1,3 @@
-using System.Buffers.Text;
-using System.Security.Cryptography;
-
 namespace RSipe.App.Photos;
 
 /// <summary>
@@ -24,11 +21,6 @@ public sealed class PhotoFiles(string folder)
     private const string OrphanSuffix = ".orphan";
     private const string TempSuffix = ".tmp";
     private static readonly TimeSpan KeepTemporary = TimeSpan.FromDays(1);
-
-    public string Folder => folder;
-
-    /// <summary>Returns a new random name: 128 random bits as base64url.</summary>
-    public static string NewName() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16));
 
     /// <summary>Writes both versions. When a write fails, no file of this name is left.</summary>
     public async Task WriteAsync(string name, ReadOnlyMemory<byte> large, ReadOnlyMemory<byte> small, CancellationToken cancellationToken)

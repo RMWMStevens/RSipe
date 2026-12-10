@@ -6,6 +6,7 @@ using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
 
 namespace RSipe.App.Sharing;
 
@@ -139,7 +140,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (TooManyFor(clientKey) is { } tooMany)
             return tooMany;
 
-        if (ShareCode.HasShape(code) && PhotoPaths.HasNameShape(name))
+        if (ShareCode.HasShape(code) && RandomName.HasShape(name))
         {
             var found = await database.ShareLinks.AsNoTracking()
                 .Where(l => l.Code == code)

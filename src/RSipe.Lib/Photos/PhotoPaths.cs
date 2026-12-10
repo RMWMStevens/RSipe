@@ -35,8 +35,4 @@ public static class PhotoPaths
     /// <summary>The path of a photo on the shared page of the link with this code.</summary>
     public static string Shared(string code, string name, bool small = false) =>
         $"{SharePaths.Page(code)}/photo/{name}{(small ? "/small" : "")}";
-
-    /// <summary>Returns <see langword="true"/> for text that has the shape of a photo's name.</summary>
-    public static bool HasNameShape(string? name) =>
-        name is { Length: PhotoLimits.NameLength } && name.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
 }

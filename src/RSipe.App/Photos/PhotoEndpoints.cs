@@ -7,6 +7,7 @@ using RSipe.Lib;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
+using RSipe.Lib.Text;
 
 namespace RSipe.App.Photos;
 
@@ -76,7 +77,7 @@ public static class PhotoEndpoints
     private static async Task<IResult> GetAsync(
         int id, string name, bool small, HttpContext context, PhotoOrchestrator photos, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var stream = PhotoPaths.HasNameShape(name) ? await photos.OpenAsync(id, name, small, Members.Id(context.User), cancellationToken) : null;
+        var stream = RandomName.HasShape(name) ? await photos.OpenAsync(id, name, small, Members.Id(context.User), cancellationToken) : null;
         if (stream is null)
         {
             loggers.CreateLogger(LogCategory).LogInformation("Recipe {RecipeId}: photo read refused, no such photo or recipe, or someone else's draft", id);

@@ -1,17 +1,13 @@
-using System.Buffers.Text;
-using System.Security.Cryptography;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Text;
 
 namespace RSipe.App.Sharing;
 
-/// <summary>The secret code in a share link: 128 random bits from the system's cryptographic generator, as 22 base64url characters.</summary>
+/// <summary>The secret code in a share link: a <see cref="RandomName"/>, <see cref="ShareLink.CodeLength"/> characters.</summary>
 public static class ShareCode
 {
-    private const int Bytes = 16;
-
-    public static string New() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(Bytes));
+    public static string New() => RandomName.New();
 
     /// <summary>Returns <see langword="true"/> for text that has the shape of a code, so a lookup is worth making.</summary>
-    public static bool HasShape(string? code) =>
-        code is { Length: ShareLink.CodeLength } && code.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
+    public static bool HasShape(string? code) => RandomName.HasShape(code);
 }

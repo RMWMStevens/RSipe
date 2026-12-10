@@ -41,7 +41,7 @@ public static class JpegCheck
 
             var marker = bytes[position++];
             if (marker == EndOfImage)
-                return Finish(position == bytes.Length && width > 0 && scans > 0, width, height, maxEdge);
+                return Finish(position == bytes.Length && width > 0 && height > 0 && scans > 0, width, height, maxEdge);
 
             // Only a marker with a length may stand here: not a stuffed zero, TEM or a restart marker.
             if (marker is 0x00 or 0x01 or StartOfImage or (>= 0xD0 and <= 0xD7))

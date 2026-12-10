@@ -5,6 +5,7 @@ using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
 
 namespace RSipe.App.Photos;
 
@@ -37,7 +38,7 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
         if (kind == PhotoKind.Box && state.Source != SourceKind.Product)
             return new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.NeedsProduct);
 
-        var name = PhotoFiles.NewName();
+        var name = RandomName.New();
         await files.WriteAsync(name, upload!.Large, upload.Small, cancellationToken);
         try
         {

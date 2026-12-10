@@ -126,13 +126,4 @@ public sealed class PhotoFilesTests : IDisposable
     {
         Assert.Equal(0, _files.Sweep(None, Now));
     }
-
-    [Fact]
-    public void NewName_IsA22CharacterBase64UrlName_NotRepeated()
-    {
-        var names = Enumerable.Range(0, 50).Select(_ => PhotoFiles.NewName()).ToArray();
-
-        Assert.All(names, name => Assert.True(RSipe.Lib.Photos.PhotoPaths.HasNameShape(name)));
-        Assert.Equal(50, names.Distinct().Count());
-    }
 }

@@ -27,10 +27,13 @@ public sealed class JpegCheckTests
         Assert.Equal(PhotoRule.Dimensions, broken);
     }
 
-    [Fact]
-    public void Check_FrameWithNoSize_Breaks_NotJpeg()
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(100, 0)]
+    [InlineData(0, 100)]
+    public void Check_FrameWithNoSize_Breaks_NotJpeg(int width, int height)
     {
-        Assert.Equal(PhotoRule.NotJpeg, JpegCheck.Check(JpegKit.Make(0, 0), Edge, Bytes).Broken);
+        Assert.Equal(PhotoRule.NotJpeg, JpegCheck.Check(JpegKit.Make(width, height), Edge, Bytes).Broken);
     }
 
     [Fact]

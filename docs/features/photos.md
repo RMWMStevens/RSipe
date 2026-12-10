@@ -5,8 +5,8 @@ A recipe can have one photo of the dish, and a recipe from a product can also ha
 ## What the user sees
 
 - **In the editor** (page 1): a "Dish photo" field with "Add photo", or the preview with "Change photo" and "Remove photo". With the source set to Product, a "Box photo" field of the same kind shows under the product fields. A photo can be added to a recipe that was not saved yet.
-- **On the recipe page:** the dish photo under the title at the full width of the column, at its own aspect ratio and at most 60% of the screen height. The box photo shows at most 64 px wide next to the source badge. A recipe without photos looks as before. Neither prints: `css/print.css` hides both.
-- **On the list:** a card shows a 72 px square: the box photo for a product recipe that has one, else the dish photo. A card without a photo has its old layout.
+- **On the recipe page:** the dish photo under the title at the full width of the column, at its own aspect ratio and at most 60% of the screen height. The box photo shows at most 64 px wide next to the source badge. A recipe without photos shows no image. Neither prints: `css/print.css` hides both.
+- **On the list:** a card shows a 72 px square: the box photo for a product recipe that has one, else the dish photo. A card without a photo has no image.
 - **On the shared page** (`/r/{code}`): the dish photo under the title (else the box photo), and the box photo next to the source badge when the dish photo is on top. The link preview uses the dish photo, else the box photo, else the app icon. See [Share links](share-links.md).
 - **Decorative:** the photos on the recipe page, the cards and the shared page have `alt=""`, because the name stands next to them. The editor's preview has the alt text "Dish photo" or "Box photo".
 
@@ -94,9 +94,10 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 
 - **Rights:** a draft's photo is the author's, a published recipe's photo is every member's, and only the author changes one. A shared page serves a photo only for a published recipe with a running link, under `/r/{code}/photo/{name}[/small]`.
 - **The shared photos have no cache:** `Cache-Control: no-store`, so a stopped link stops serving at once. They count against the same per-client hourly limit as the page (120 page views an hour, and 20 unknown codes an hour): a page with 2 photos uses 3 of the 120.
+- **How long a removed photo stays:** its files stay on the server about 30 days (the sweep marks them within a day, then deletes them 30 days later), and then up to about 30 more days in {home-server}'s `copies/photos` ([Backups](backups.md#the-photos)). The same holds for the photos of a draft that a deleted account took with it.
 - **Metadata:** the browser strips it before sending, and the server refuses a JPEG that still has any. A photo's Exif and GPS never reach the disk.
 - **A member's photos stay in the browser's cache after sign-out:** their answer has `Cache-Control: private, max-age=31536000, immutable` (every other API answer is `no-store`), so the list's cards load from the device. [Signing out](login.md#the-app) forgets the member's data kept by the app, but not this cache. A draft's photo is there too, under its random 22-character name, so another person on the same browser profile can't find it without the name.
-- **The content security policy** of `/app` allows `img-src 'self' blob:`, for the editor's preview. No other policy allows more than before. See [Security headers](security-headers.md).
+- **The content security policy** of `/app` allows `img-src 'self' blob:`, for the editor's preview. No other policy allows `blob:`. See [Security headers](security-headers.md).
 - **Logging:** a log line names the recipe's id and the action, and the broken rule. It never has a photo's name, bytes or a share code ([Logging](logging.md)).
 
 ## Tests
@@ -108,6 +109,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 
 ## Files
 
+- `src/RSipe.Lib/Text/RandomName.cs` (a photo's name, and the share code)
 - `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `RecipeSummary.cs`, `RecipeListText.cs`
 - `src/RSipe.DAL/Entities/RecipePhoto.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210092219_AddRecipePhotos.cs`
