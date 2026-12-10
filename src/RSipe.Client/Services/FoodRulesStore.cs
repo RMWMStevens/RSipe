@@ -47,9 +47,14 @@ public sealed class FoodRulesStore
     /// <summary>Drops the pick of the original of a recipe: the member picked a variation instead.</summary>
     public void UnpickOriginal(int recipeId) => _originalPicked.Remove(recipeId);
 
-    /// <summary>The rules as the server saved them. They replace loaded rules when the member opens or saves the food rules page: the picks of the original are dropped then, because new rules may fit another variation.</summary>
+    /// <summary>
+    /// The rules as the server saved them. They replace loaded rules when the member opens or saves the food rules page:
+    /// the picks of the original are dropped then, because new rules may fit another variation. A load still on its way
+    /// is older than these rules, so its answer is dropped.
+    /// </summary>
     public void Set(FoodRules rules)
     {
+        _generation++;
         if (Loaded)
             _originalPicked.Clear();
 
@@ -73,7 +78,7 @@ public sealed class FoodRulesStore
     {
         var generation = _generation;
         var result = await api.FoodRulesAsync();
-        // Forgotten while the call was on its way: the next member's load has its own task.
+        // Forgotten, or set by the rules page, while the call was on its way: the next member's load has its own task.
         if (generation != _generation)
             return;
 

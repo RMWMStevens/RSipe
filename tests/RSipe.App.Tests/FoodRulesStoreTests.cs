@@ -81,6 +81,24 @@ public sealed class FoodRulesStoreTests
     }
 
     [Fact]
+    public async Task Set_WhileTheLoadIsOnItsWay_KeepsTheNewRules()
+    {
+        var gate = new TaskCompletionSource();
+        var handler = new Handler(HttpStatusCode.OK) { Gate = gate.Task };
+        var store = new FoodRulesStore();
+        var newRules = new FoodRules(null, Allergens.Eggs, [], []);
+
+        var loading = store.EnsureLoadedAsync(Api(handler));
+        store.Set(newRules);
+        gate.SetResult();
+        await loading;
+
+        Assert.True(store.Loaded);
+        Assert.Equal(Allergens.Eggs, store.Rules.AvoidAllergens);
+        Assert.Empty(store.Rules.AvoidIngredients);
+    }
+
+    [Fact]
     public async Task Forget_ThenEnsureLoaded_LoadsForTheNextMember()
     {
         var handler = new Handler(HttpStatusCode.OK);
