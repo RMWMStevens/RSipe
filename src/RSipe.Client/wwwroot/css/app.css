@@ -2454,13 +2454,18 @@ html:lang(en) .start-caption span:lang(en) {
     font-size: 0.875rem;
 }
 
-.variation-picker .field-row {
-    margin-top: 0.75rem;
+/* The button row sits 0.75rem under the summary; the fieldset's own margin is the space after it. */
+.variation-picker > .field-row {
+    margin: 0.75rem 0 0;
 }
 
-/* A live region that is empty most of the time: it must not add height. */
+/* A live region that is empty most of the time: it adds height only while it holds a text. */
 .variation-picker .variation-status {
     margin: 0;
+}
+
+.variation-picker .variation-status:not(:empty) {
+    margin-top: 0.75rem;
 }
 
 .code-check {
