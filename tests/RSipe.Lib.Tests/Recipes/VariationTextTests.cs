@@ -140,12 +140,53 @@ public sealed class VariationTextTests
         Assert.Equal("Fry the chicken.", step!.Step.Text);
     }
 
+    [Theory]
+    [InlineData("Add the rice, the onion, and the salt.", "Add the rice, the onion.")]
+    [InlineData("Add the onion, and the salt.", "Add the onion.")]
+    public void Apply_LeftOutLastNameAfterACommaAndAJoiner_TakesTheCommaToo(string text, string expected)
+    {
+        var step = Read(text, [Rice, Onion, Salt, Chicken], [LeaveOut(2)]);
+
+        Assert.Equal(expected, step!.Step.Text);
+    }
+
+    [Theory]
+    [InlineData("Fry the rice with the onion\nThe salt goes in last.", "Fry the rice with\nGoes in last.")]
+    [InlineData("Fry the onion\nand the rice go in after.", "Fry\nand the rice go in after.")]
+    [InlineData("Fry the rice,\nthe onion goes in after.", "Fry the rice,\nGoes in after.")]
+    public void Apply_LeftOutNamesOnNeighbouringLines_KeepEachLineBreak(string text, string expected)
+    {
+        var step = Read(text, [Rice, Onion, Salt, Chicken], [LeaveOut(1), LeaveOut(2)]);
+
+        Assert.Equal(expected, step!.Step.Text);
+    }
+
     [Fact]
     public void Apply_LeftOutDutchList_UsesDutchArticlesAndJoiners()
     {
         var step = Read("Bak de ui en het zout met de kip.", [Onion, Salt, Chicken], [LeaveOut(0)], "nl");
 
         Assert.Equal("Bak het zout met de kip.", step!.Step.Text);
+    }
+
+    [Theory]
+    [InlineData("De ui is fijngesneden.", "Is fijngesneden.")]
+    [InlineData("Snijd de rijst en de ui.", "Snijd de rijst.")]
+    [InlineData("Voeg de rijst, de ui en de limoen toe.", "Voeg de rijst en de limoen toe.")]
+    [InlineData("Snijd de rijst. De ui.", "Snijd de rijst.")]
+    public void Apply_LeftOutDutchName_ReadsLikeTheEnglishCases(string text, string expected)
+    {
+        var step = Read(text, [Onion, Rice, Lime], [LeaveOut(0)], "nl");
+
+        Assert.Equal(expected, step!.Step.Text);
+    }
+
+    [Fact]
+    public void Apply_DutchStepThatIsOnlyTheLeftOutName_IsOmitted()
+    {
+        var step = Read("De ui.", [Onion], [LeaveOut(0)], "nl");
+
+        Assert.Null(step);
     }
 
     [Fact]

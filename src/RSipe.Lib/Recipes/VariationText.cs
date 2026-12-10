@@ -176,13 +176,16 @@ public sealed class VariationText
         return word < space && Articles.Any(article => text.AsSpan(word, space - word).Equals(article, StringComparison.OrdinalIgnoreCase)) ? word : start;
     }
 
-    // True when only whitespace, commas and joiner words stand in text[from..to].
+    // A space or a tab: a line break ends a list.
+    private static bool IsBlank(char character) => character is ' ' or '\t';
+
+    // True when only spaces, commas and joiner words stand in text[from..to].
     private static bool OnlySeparators(string text, int from, int to)
     {
         if (to < from)
             return false;
 
-        foreach (var token in text[from..to].Split([' ', '\t', '\n', '\r', ','], StringSplitOptions.RemoveEmptyEntries))
+        foreach (var token in text[from..to].Split([' ', '\t', ','], StringSplitOptions.RemoveEmptyEntries))
         {
             if (!Joiners.Contains(token, StringComparer.OrdinalIgnoreCase))
                 return false;
@@ -195,12 +198,13 @@ public sealed class VariationText
     private static int? SeparatorBefore(string text, int start, HashSet<int> mentionEnds)
     {
         var end = start;
-        while (end > 0 && char.IsWhiteSpace(text[end - 1]))
+        while (end > 0 && IsBlank(text[end - 1]))
             end--;
         if (end == 0)
             return null;
 
         int separatorStart;
+        var viaJoiner = false;
         if (text[end - 1] == ',')
         {
             separatorStart = end - 1;
@@ -213,19 +217,31 @@ public sealed class VariationText
             if (word == end || !Joiners.Any(joiner => text.AsSpan(word, end - word).Equals(joiner, StringComparison.OrdinalIgnoreCase)))
                 return null;
             separatorStart = word;
+            viaJoiner = true;
         }
 
         var before = separatorStart;
-        while (before > 0 && char.IsWhiteSpace(text[before - 1]))
+        while (before > 0 && IsBlank(text[before - 1]))
             before--;
-        return mentionEnds.Contains(before) ? separatorStart : null;
+        if (mentionEnds.Contains(before))
+            return separatorStart;
+
+        // A comma before the joiner ("the rice, the onion, and the lime") goes with it.
+        if (!viaJoiner || before == 0 || text[before - 1] != ',')
+            return null;
+
+        var comma = before - 1;
+        var beforeComma = comma;
+        while (beforeComma > 0 && IsBlank(text[beforeComma - 1]))
+            beforeComma--;
+        return mentionEnds.Contains(beforeComma) ? comma : null;
     }
 
     // The end of the separator right after a name, when an ingredient name (with its article) follows it.
     private static int? SeparatorAfter(string text, int end, HashSet<int> mentionStarts)
     {
         var at = end;
-        while (at < text.Length && char.IsWhiteSpace(text[at]))
+        while (at < text.Length && IsBlank(text[at]))
             at++;
         if (at >= text.Length)
             return null;
@@ -246,7 +262,7 @@ public sealed class VariationText
         }
 
         var next = separatorEnd;
-        while (next < text.Length && char.IsWhiteSpace(text[next]))
+        while (next < text.Length && IsBlank(text[next]))
             next++;
         return mentionStarts.Contains(next) ? separatorEnd : null;
     }
