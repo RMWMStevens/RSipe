@@ -176,20 +176,6 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void CopyFrom_ImportedLineMarkedToCheck_TakesTheMarkOfTheEditedCopy()
-    {
-        var editor = Editor(Satay(StepLayout.OneList, [new("Cook.", null, false)]));
-        var draft = editor.Draft!;
-        draft.Lines[1].ToCheck = true;
-        var edited = draft.Lines[1].Copy();
-        edited.ToCheck = false;
-
-        draft.Lines[1].CopyFrom(edited);
-
-        Assert.False(draft.Lines[1].ToCheck);
-    }
-
-    [Fact]
     public void RemoveLine_LineThatVariationsChange_DropsTheirChangesAndMovesTheOthers()
     {
         var editor = Editor(Satay(

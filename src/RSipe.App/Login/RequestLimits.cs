@@ -1,9 +1,9 @@
 namespace RSipe.App.Login;
 
 /// <summary>
-/// Counts calls per key (a client address, or a member for the link import) in memory, over a sliding window: at most <c>limit</c> calls in
-/// any <c>window</c>. A restart empties it, which is fine for hourly limits. On <see cref="TimeProvider"/>,
-/// so a test can move the clock.
+/// Counts calls per key (a client address, or a member for the link import) in memory, over a sliding
+/// window: at most <c>limit</c> calls in any <c>window</c>. A restart empties it, which is fine for hourly
+/// limits. On <see cref="TimeProvider"/>, so a test can move the clock.
 /// </summary>
 public sealed class RequestLimits(TimeProvider clock)
 {

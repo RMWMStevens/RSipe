@@ -117,7 +117,7 @@ Without headings the split is a guess: the first line is the name when it does n
 
 `Ingredient.GramsPerCup` is a nullable `int` on the catalogue. The migration `AddGramsPerCup` adds the column (additive, nullable) and fills it from `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv` through `GramsPerCupSeed`: one row per ingredient with its English name, the grams, and the source. The values come from King Arthur Baking's [Ingredient Weight Chart](https://www.kingarthurbaking.com/learn/ingredient-weight-chart); a value that the chart gives per half cup, tablespoon or quarter cup is scaled to a cup. Ingredients that the chart does not hold, or holds twice with different values, are left out and keep no value. The file never changes once the migration uses it: `GramsPerCupSeedTests` pins its SHA-256, checks that it parses, that every name is in the seed list and that each row has a source, and that the migrated database holds exactly these values.
 
-`GET /api/v1/ingredients/grams-per-cup` returns `[{"ingredientId": 7, "grams": 120}]` for the catalogue ingredients that have a value. It is a call of its own, so `GET /api/v1/ingredients` and its `IngredientName` shape do not change.
+`GET /api/v1/ingredients/grams-per-cup` returns `[{"ingredientId": 7, "grams": 120}]` for the catalogue ingredients that have a value. It is a call of its own, so the import does not change `GET /api/v1/ingredients` or its `IngredientName` shape.
 
 The editor shows no grams-per-cup field. The value is a catalogue fact that only the import uses.
 
@@ -139,4 +139,4 @@ None. The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, 
 - `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/` (the summary, the line mark and the notice)
 - `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportOwnWords.razor`, `ImportText.cs`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
 - `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Import" block)
-- `tests/RSipe.Lib.Tests/Import/`, `tests/RSipe.App.Tests/` (`LinkImporterTests`, `ImportApiTests`, `PublicAddressTests`, `GramsPerCupSeedTests`, `Support/PageServer.cs`)
+- `tests/RSipe.Lib.Tests/Import/`, `tests/RSipe.App.Tests/` (`LinkImporterTests`, `ImportApiTests`, `PublicAddressTests`, `GramsPerCupSeedTests`, `LineDraftTests`, `Support/PageServer.cs`)
