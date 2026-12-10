@@ -3,12 +3,12 @@ using System.Runtime.InteropServices.JavaScript;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// What the share panel needs from the browser, through js/app.js: the modal dialog, the clipboard,
-/// and the phone's share sheet.
+/// What the share panel and the shopping list need from the browser, through js/app.js: the modal dialog,
+/// the clipboard, and the phone's share sheet.
 /// </summary>
 /// <remarks>
 /// Through <c>[JSImport]</c>, as <see cref="BrowserPrint"/>: js/app.js is loaded already, so the panel
-/// adds nothing to the start. Nothing here runs before a tap.
+/// adds nothing to the start. Nothing here runs before the first render.
 /// </remarks>
 internal static partial class BrowserShare
 {
@@ -36,8 +36,8 @@ internal static partial class BrowserShare
     public static partial Task<bool> SendTextAsync(string title, string text);
 
     /// <summary>
-    /// Copies text to the clipboard. Returns <see langword="false"/> when the browser refuses; the link
-    /// field is then selected, so the person can copy by hand.
+    /// Copies text to the clipboard. Returns <see langword="false"/> when the browser refuses; the field
+    /// with id <paramref name="selectId"/> is then selected, when it is in the page, so the person can copy by hand.
     /// </summary>
     [JSImport("globalThis.rsipe.share.copy")]
     public static partial Task<bool> CopyAsync(string text, string selectId);

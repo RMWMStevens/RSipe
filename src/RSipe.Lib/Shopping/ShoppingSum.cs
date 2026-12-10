@@ -88,7 +88,9 @@ public static class ShoppingSum
             foreach (var part in _parts)
             {
                 foreach (var (unit, value) in part.Totals)
+                {
                     sum[unit] = sum.GetValueOrDefault(unit) + value;
+                }
             }
 
             return new ShoppingLine(

@@ -1254,7 +1254,8 @@ html:has(.cook) {
 
 /* Sign-in, the account pages and People. */
 
-.account-button {
+.account-button,
+.shopping-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1264,16 +1265,19 @@ html:has(.cook) {
     color: var(--text);
 }
 
-.account-button:hover {
+.account-button:hover,
+.shopping-button:hover {
     color: var(--text);
 }
 
-.account-button[aria-current="page"] {
+.account-button[aria-current="page"],
+.shopping-button[aria-current="page"] {
     background: var(--selected);
 }
 
 /* 1px, not 3px: the button sits 4px under the top of the window, so a ring further out is cut off. */
-.account-button:focus-visible {
+.account-button:focus-visible,
+.shopping-button:focus-visible {
     outline-offset: 1px;
 }
 
@@ -1289,25 +1293,6 @@ html:has(.cook) {
 /* The shopping list button (Layout/ShoppingButton.razor) looks like the account button, with the number of recipes on it. */
 .shopping-button {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 22px;
-    color: var(--text);
-}
-
-.shopping-button:hover {
-    color: var(--text);
-}
-
-.shopping-button[aria-current="page"] {
-    background: var(--selected);
-}
-
-.shopping-button:focus-visible {
-    outline-offset: 1px;
 }
 
 /* The same colours as a primary button, so the contrast is the buttons'. */

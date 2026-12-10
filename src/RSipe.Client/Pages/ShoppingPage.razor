@@ -1,5 +1,7 @@
 @page "/shopping"
 @using RSipe.Lib.Shopping
+@implements IDisposable
+@inject AccountStore Account
 @inject RecipeApi Recipes
 @inject ShoppingStore Shopping
 @inject StartTimeStore StartTimes
@@ -23,16 +25,13 @@
     }
 </div>
 
-@if (_recipes is null)
+@if (!Account.IsSignedIn)
 {
-    @if (_outcome is null)
-    {
-        <p class="note" role="status">@Text["Loading"]</p>
-    }
-    else
-    {
-        <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
-    }
+    <SignedOutNotice />
+}
+else if (_recipes is null)
+{
+    <LoadState Outcome="_outcome" OnRetry="LoadAsync" FailedText="@Text["ShoppingLoadFailed"]" />
 }
 else
 {
@@ -173,6 +172,13 @@ else
     private ElementReference _clearButton;
     private ElementReference _confirmText;
     private ElementReference _textField;
+
+    // The page follows the account: a session that ends while it is open shows the sign-in notice.
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+
+    public void Dispose() => Account.Changed -= OnAccountChanged;
+
+    private void OnAccountChanged() => InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

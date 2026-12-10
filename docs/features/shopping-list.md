@@ -60,11 +60,11 @@ The list is plain text in `localStorage` (`rsipe.shopping`, `ShoppingText`): a v
 - Adding a recipe that is on the list sets its servings. Removing the last recipe also puts the moved staples back.
 - A moved staple stays on the list until "Clear list" or until the last recipe leaves it.
 - Every end of a session forgets the list (`ShoppingStore.Clear`, called by `AccountStore.SignedOutAsync`, see [Login](login.md#the-app)): the list names recipes, and a recipe may be a draft.
-- The list does not follow a recipe's changes. The page loads each recipe fresh when it opens, so it always sums what the recipe says now. A recipe that is gone, or is a draft again, drops off the list with the notice "A recipe on your list was deleted or is a draft again, so it was taken off the list.". Any other failure keeps the list and shows a message with "Try again". A 401 ends the session as on every page.
+- The list does not follow a recipe's changes. The page loads each recipe fresh when it opens, so it always sums what the recipe says now. A recipe that is gone, or is a draft again, drops off the list with the notice "A recipe on your list was deleted or is a draft again, so it was taken off the list.". Any other failure keeps the list and shows "Can't load your shopping list right now." with "Try again". A 401 ends the session as on every page. The page follows the account: while nobody is signed in, also when the session ends with the page open, it shows the sign-in notice (or "Sign-in is coming soon" where the login is off) instead of the list.
 
 The list belongs to one window, as the [cooking places](cooking-mode.md#the-place-is-kept) do: a window writes the whole list at its next change.
 
-### Variations
+## Variations
 
 The list sums the recipe as written. On a variation's page the button adds the original and the line under it says "The list uses the recipe as written, not the variation." The list holds no variation, so a recipe that has one is not summed in its changed form.
 
@@ -88,6 +88,6 @@ Colours are palette variables ([Theme](theme.md)), so contrast holds in both the
 - `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum` with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingLine` and `ShoppingResult`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`)
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`ToDetails` sends the section and staple flag)
 - `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`), `src/RSipe.Client/Services/BrowserShare.cs` (`SendTextAsync`, `Select`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.sendText`)
-- `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/RecipePage.razor` (the add button), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
+- `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/RecipePage.razor` (the add button), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Components/LoadState.razor` (`FailedText`)
 - `src/RSipe.Client/wwwroot/css/app.css` (the `shopping-` classes and the three-column top bar), `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx`, `src/RSipe.Client/Program.cs`
 - `tests/RSipe.Lib.Tests/Shopping/`, `tests/RSipe.App.Tests/ShoppingStoreTests.cs`, `tests/RSipe.App.Tests/ResourceFileTests.cs` (the section keys), `tests/RSipe.App.Tests/Support/FakeStorage.cs`, `tests/RSipe.App.Tests/SessionEndTests.cs`, `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/js/app-share.test.mjs`

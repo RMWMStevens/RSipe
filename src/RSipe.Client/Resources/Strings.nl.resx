@@ -1293,6 +1293,9 @@
   <data name="ShoppingTitle" xml:space="preserve">
     <value>Boodschappenlijst</value>
   </data>
+  <data name="ShoppingLoadFailed" xml:space="preserve">
+    <value>Kan je boodschappenlijst nu niet laden.</value>
+  </data>
   <data name="ShoppingEmpty" xml:space="preserve">
     <value>Je boodschappenlijst is leeg. Open een recept en kies "Zet op boodschappenlijst".</value>
   </data>

@@ -1293,6 +1293,9 @@
   <data name="ShoppingTitle" xml:space="preserve">
     <value>Shopping list</value>
   </data>
+  <data name="ShoppingLoadFailed" xml:space="preserve">
+    <value>Can't load your shopping list right now.</value>
+  </data>
   <data name="ShoppingEmpty" xml:space="preserve">
     <value>Your shopping list is empty. Open a recipe and choose "Add to shopping list".</value>
   </data>

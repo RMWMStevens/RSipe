@@ -58,7 +58,9 @@ public sealed class ShoppingStoreTests
     {
         var store = new ShoppingStore(_storage);
         for (var id = 1; id <= ShoppingList.Max; id++)
+        {
             store.Set(id, 4);
+        }
         var stored = _storage.Get("rsipe.shopping");
         var changed = 0;
         store.Changed += () => changed++;
