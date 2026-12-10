@@ -89,7 +89,7 @@ The wake lock needs no header change: `Permissions-Policy` does not name `screen
 
 ## Keeping timers across a restart
 
-The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, the recipe's name and, in `v2`, the variation's number. A damaged record is dropped and the others stay, until the end of a session replaces the whole text (below).
+The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, the recipe's name and, in `v2`, the variation's number. The release before variations drops a `v2` text, so after a revert the running timers are lost, not misread. A damaged record is dropped and the others stay, until the end of a session replaces the whole text (below).
 
 The timers belong to one window. Each window of the app keeps its own list and writes the whole list, so with the app open in two windows at once (the installed app and a browser tab), a timer stopped in one comes back at the next write of the other, and rings there. Use one window while a timer runs.
 
