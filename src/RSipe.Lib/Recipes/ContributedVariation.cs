@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
@@ -35,7 +37,8 @@ public sealed record ContributedVariation(
                 Steps = [.. Variation.Steps.Where((_, index) => Problems.All(problem => problem.Step != index))],
             };
 
-    /// <summary>The number that picks this variation: <c>-Id</c>.</summary>
+    /// <summary>The number that picks this variation: <c>-Id</c>. Not sent: the client works it out from <see cref="Id"/>.</summary>
+    [JsonIgnore]
     public int Number => NumberOf(Id);
 
     /// <summary>The number that picks the contributed variation with this id.</summary>

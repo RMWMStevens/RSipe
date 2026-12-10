@@ -337,11 +337,13 @@ else
         Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
     }
 
-    // A removed contributed variation is gone: the recipe loads again, on the original.
+    // A removed contributed variation is gone: the recipe loads again, on the original, at the servings the cook had set.
     private async Task VariationRemovedAsync()
     {
+        var servings = _servings;
         PickVariation(RecipeVariations.Original);
         await LoadAsync();
+        SetServings(servings);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
