@@ -152,7 +152,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
             rules = [
                 .. rules,
                 .. RecipeRules.CheckCoverage(Draft.CoverageEntries(RecipeText.Language).Select(entry => entry.Ingredient), save.Steps),
-                .. Draft.CheckVariationCoverage(save.Variations!, RecipeText.Language),
+                .. Draft.CheckVariationCoverage(RecipeText.Language),
             ];
         }
         // A number that could not be read also breaks its range rule: show only "type a number".

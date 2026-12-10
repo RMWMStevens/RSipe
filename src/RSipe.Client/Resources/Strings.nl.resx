@@ -1039,7 +1039,7 @@
     <value>Varianten</value>
   </data>
   <data name="VariationsHelp" xml:space="preserve">
-    <value>Een variant past een paar ingrediënten en stappen van het recept aan, zoals een vegetarische versie. De stappen van een variant staan op de volgende pagina.</value>
+    <value>Een variant past een paar ingrediënten en stappen van het recept aan, zoals een veganistische versie. De stappen van een variant staan op de volgende pagina.</value>
   </data>
   <data name="VariationUnnamed" xml:space="preserve">
     <value>Variant zonder naam</value>
@@ -1069,10 +1069,10 @@
     <value>Naam van de variant</value>
   </data>
   <data name="VariationNameExample" xml:space="preserve">
-    <value>Bijvoorbeeld Vegetarisch</value>
+    <value>Bijvoorbeeld Vegan</value>
   </data>
   <data name="VariationReplaceMark" xml:space="preserve">
-    <value>Vervang</value>
+    <value>Vervangen</value>
   </data>
   <data name="VariationLeaveOutMark" xml:space="preserve">
     <value>Weglaten</value>

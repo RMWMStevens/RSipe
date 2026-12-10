@@ -106,14 +106,13 @@ public sealed class RecipeDraft
             change.To is null ? null : Entry(change.To, language)?.Ingredient))];
 
     /// <summary>
-    /// The coverage check of every variation, for a publish: each variation with the ingredient of each
-    /// of its changes. <paramref name="saves"/> are the variations as <see cref="RecipeEditor.ToSave"/> made them.
+    /// The coverage check of every variation, for a publish: each variation with its changes and its steps.
     /// </summary>
-    public IReadOnlyList<RuleError> CheckVariationCoverage(IReadOnlyList<RecipeVariationSave> saves, string language) =>
+    public IReadOnlyList<RuleError> CheckVariationCoverage(string language) =>
         RecipeRules.CheckVariationCoverage(
             LineIngredients(language),
             ToRecipeSteps(),
-            [.. Variations.Select((variation, index) => (saves[index], (IReadOnlyList<CoverageIngredient?>)[.. ToCoverageChanges(variation, language).Select(change => change.To)]))]);
+            [.. Variations.Select(variation => (ToCoverageChanges(variation, language), ToVariationSteps(variation)))]);
 
     /// <summary>The recipe's own steps, as the save holds them.</summary>
     public List<RecipeStep> ToRecipeSteps() => [.. Steps.Select(step => new RecipeStep(step.Text, step.Minutes, step.IsPrep))];

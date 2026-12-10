@@ -143,7 +143,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         // Only now are the names of the ingredients known, also for a line that came by id.
         if (recipe.PublishedAt is not null)
         {
-            var uncovered = CheckCoverage(save, [.. lines.Select(line => line.Ingredient)], [.. targets.Select(row => (IReadOnlyList<Ingredient?>)[.. row.Select(target => target?.Ingredient)])]);
+            var uncovered = CheckCoverage(save, lines.Select(line => line.Ingredient), targets.Select(row => row.Select(target => target?.Ingredient)));
             if (uncovered.Count > 0)
                 return RecipeResult.Broken(uncovered);
         }
@@ -166,12 +166,12 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (recipe!.PublishedAt is null)
         {
             var save = ToSave(recipe);
-            var orderedVariations = recipe.Variations.OrderBy(variation => variation.Position);
             var errors = RecipeRules.CheckPublish(save)
                 .Concat(CheckCoverage(
                     save,
-                    [.. recipe.Ingredients.OrderBy(line => line.Position).Select(line => line.Ingredient)],
-                    [.. orderedVariations.Select(variation => (IReadOnlyList<Ingredient?>)[.. variation.Changes.OrderBy(change => change.Position).Select(change => change.Ingredient)])]))
+                    recipe.Ingredients.OrderBy(line => line.Position).Select(line => line.Ingredient),
+                    recipe.Variations.OrderBy(variation => variation.Position)
+                        .Select(variation => variation.Changes.OrderBy(change => change.Position).Select(change => change.Ingredient))))
                 .ToList();
             if (errors.Count > 0)
                 return RecipeResult.Broken(errors);
@@ -409,18 +409,21 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     // ingredient none of its steps names. The lines are in the save's order, and so are the targets of
     // each variation's changes.
     private static IReadOnlyList<RuleError> CheckCoverage(
-        RecipeSave save, IReadOnlyList<Ingredient> lines, IReadOnlyList<IReadOnlyList<Ingredient?>> targets)
+        RecipeSave save, IEnumerable<Ingredient> lines, IEnumerable<IEnumerable<Ingredient?>> targets)
     {
         var baseLines = lines.Select(CoverageOf).ToList();
-        var variations = (save.Variations ?? [])
-            .Select((variation, index) => (variation, (IReadOnlyList<CoverageIngredient?>)[.. targets[index].Select(target => target is null ? null : CoverageOf(target))]))
-            .ToList();
         return
         [
             .. RecipeRules.CheckCoverage(baseLines, save.Steps),
-            .. RecipeRules.CheckVariationCoverage(baseLines, save.Steps, variations),
+            .. RecipeRules.CheckVariationCoverage(
+                baseLines,
+                save.Steps,
+                [.. (save.Variations ?? []).Zip(targets, (variation, row) => (CoverageChangesOf(variation, row), variation.Steps))]),
         ];
     }
+
+    private static List<CoverageChange> CoverageChangesOf(RecipeVariationSave variation, IEnumerable<Ingredient?> targets) =>
+        [.. variation.Changes.Zip(targets, (change, target) => new CoverageChange(change.Kind, change.FromLine, target is null ? null : CoverageOf(target)))];
 
     private static void Apply(Recipe recipe, RecipeSave save, List<RecipeIngredient> lines, List<List<RecipeIngredient?>> targets)
     {

@@ -127,10 +127,10 @@ public sealed class VariationCoverageTests
     [Fact]
     public void CheckVariationCoverage_NamesTheVariationThatMissesAnIngredient()
     {
-        var variations = new List<(RecipeVariationSave, IReadOnlyList<CoverageIngredient?>)>
+        var variations = new List<(IReadOnlyList<CoverageChange>, IReadOnlyList<RecipeVariationStep>)>
         {
-            (new RecipeVariationSave("Vegan", [new(VariationChangeKind.Add, null, null)], []), [Lime]),
-            (new RecipeVariationSave("Fresh", [new(VariationChangeKind.Add, null, null)], [Own("Squeeze the lime.", after: 0)]), [Lime]),
+            ([new(VariationChangeKind.Add, null, Lime)], []),
+            ([new(VariationChangeKind.Add, null, Lime)], [Own("Squeeze the lime.", after: 0)]),
         };
 
         var errors = RecipeRules.CheckVariationCoverage([Soy], Steps("Add the soy sauce."), variations);
@@ -141,9 +141,9 @@ public sealed class VariationCoverageTests
     [Fact]
     public void CheckVariationCoverage_NoBaseSteps_ReportsNothing()
     {
-        var variations = new List<(RecipeVariationSave, IReadOnlyList<CoverageIngredient?>)>
+        var variations = new List<(IReadOnlyList<CoverageChange>, IReadOnlyList<RecipeVariationStep>)>
         {
-            (new RecipeVariationSave("Vegan", [new(VariationChangeKind.Add, null, null)], []), [Lime]),
+            ([new(VariationChangeKind.Add, null, Lime)], []),
         };
 
         Assert.Empty(RecipeRules.CheckVariationCoverage([Soy], [], variations));

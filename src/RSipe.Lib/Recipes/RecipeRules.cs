@@ -90,20 +90,19 @@ public static class RecipeRules
     /// Returns an error for each variation of a recipe to publish whose ingredients are not all named by
     /// the steps it shows (<see cref="VariationCoverage"/>). <paramref name="baseLines"/> are the
     /// ingredients of the recipe's lines, in order (null for a line without one), and
-    /// <paramref name="variations"/> brings each variation's changes with the ingredient of each change's
-    /// new line. The field is <c>variations[i].steps.ingredients</c>, so the error names the variation.
+    /// <paramref name="variations"/> brings each variation's changes (with the ingredient of each new
+    /// line) and its own steps. The field is <c>variations[i].steps.ingredients</c>, so the error names the variation.
     /// </summary>
     public static IReadOnlyList<RuleError> CheckVariationCoverage(
         IReadOnlyList<CoverageIngredient?> baseLines,
         IReadOnlyList<RecipeStep> baseSteps,
-        IReadOnlyList<(RecipeVariationSave Variation, IReadOnlyList<CoverageIngredient?> Targets)> variations)
+        IReadOnlyList<(IReadOnlyList<CoverageChange> Changes, IReadOnlyList<RecipeVariationStep> Steps)> variations)
     {
         var errors = new List<RuleError>();
         for (var index = 0; index < variations.Count; index++)
         {
-            var (variation, targets) = variations[index];
-            var changes = variation.Changes.Select((change, position) => new CoverageChange(change.Kind, change.FromLine, targets[position])).ToList();
-            if (baseSteps.Count > 0 && VariationCoverage.Missing(baseLines, baseSteps, changes, variation.Steps).Count > 0)
+            var (changes, steps) = variations[index];
+            if (baseSteps.Count > 0 && VariationCoverage.Missing(baseLines, baseSteps, changes, steps).Count > 0)
                 errors.Add(new($"variations[{index}].steps.ingredients", RecipeRule.NeedsIngredientsInSteps));
         }
 
