@@ -1132,7 +1132,7 @@
     <value>A recipe has at most {0} variations.</value>
   </data>
   <data name="RuleTooManyContributed" xml:space="preserve">
-    <value>This recipe has the most added variations it takes ({0}).</value>
+    <value>This recipe already has {0} added variations, the most it can have.</value>
   </data>
   <data name="RuleTooManyChanges" xml:space="preserve">
     <value>A variation has at most {0} changes.</value>
