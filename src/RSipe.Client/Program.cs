@@ -15,6 +15,7 @@ builder.Services.AddSingleton<BrowserStorage>();
 builder.Services.AddSingleton<StartTimeStore>();
 builder.Services.AddSingleton<StepTimerService>();
 builder.Services.AddSingleton<CookingStore>();
+builder.Services.AddSingleton<ShoppingStore>();
 builder.Services.AddSingleton<RecipeListStore>();
 builder.Services.AddSingleton<RecipeSearchState>();
 builder.Services.AddSingleton<FoodRulesStore>();

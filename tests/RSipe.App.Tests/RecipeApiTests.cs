@@ -8,6 +8,7 @@ using RSipe.App.Security;
 using RSipe.App.Tests.Support;
 using RSipe.DAL;
 using RSipe.Lib;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
@@ -158,6 +159,36 @@ public sealed class RecipeApiTests : IAsyncLifetime
         Assert.Null(created.Ingredients[3].Amount);
         Assert.Equal(["Mix the chicken thigh with the ketjap manis.", "Cook the rice with the onion and the salt."], created.Steps.Select(step => step.Text));
         Assert.True(created.Steps[0].IsPrep);
+    }
+
+    [Fact]
+    public async Task Get_SendsTheCataloguesSupermarketSectionAndStapleFlagWithEachLine()
+    {
+        var client = _factory.CreateClientFor(Cook);
+        var created = await CreateAsync(client, Satay());
+
+        var recipe = (await client.GetFromJsonAsync(RecipePaths.Recipe(created.Id), RSipeJsonContext.Default.RecipeDetails, Token))!;
+
+        // Chicken thigh, ketjap manis, onion, salt: the seed list's sections, and salt is its only staple here.
+        Assert.Equal(
+            [SupermarketSection.MeatFishVegetarian, SupermarketSection.PastaRiceWorld, SupermarketSection.VegetablesFruit, SupermarketSection.SoupsSaucesHerbsOil],
+            recipe.Ingredients.Select(line => line.ShopSection));
+        Assert.Equal([false, false, false, true], recipe.Ingredients.Select(line => line.IsStaple));
+    }
+
+    [Fact]
+    public async Task Get_AnIngredientTypedInTheRecipe_HasNoSectionAndIsNoStaple()
+    {
+        var client = _factory.CreateClientFor(Cook);
+        var created = await CreateAsync(client, Draft("New") with
+        {
+            Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "Zwarte knoflook", "nl", null, null, false)],
+        });
+
+        var line = Assert.Single(created.Ingredients);
+
+        Assert.Null(line.ShopSection);
+        Assert.False(line.IsStaple);
     }
 
     [Fact]

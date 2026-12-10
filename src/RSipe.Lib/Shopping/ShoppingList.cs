@@ -1,0 +1,103 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Shopping;
+
+/// <summary>
+/// The recipes the cook picked for one shopping trip, oldest first, and the staples the cook moved onto
+/// the list. Kept on the device (<see cref="ShoppingText"/>).
+/// </summary>
+public sealed class ShoppingList
+{
+    /// <summary>At most this many recipes are on the list.</summary>
+    public const int Max = 20;
+
+    private readonly List<ShoppingPick> _picks;
+    private readonly SortedSet<int> _staples;
+
+    /// <summary>
+    /// Makes a list of <paramref name="picks"/> and <paramref name="movedStaples"/> (catalogue ingredient
+    /// ids). A pick with servings outside the recipe rules, a repeated recipe and any pick past
+    /// <see cref="Max"/> are left out, so a damaged copy never gives a list the rules forbid.
+    /// </summary>
+    public ShoppingList(IEnumerable<ShoppingPick> picks, IEnumerable<int> movedStaples)
+    {
+        _picks = [];
+        foreach (var pick in picks)
+        {
+            if (_picks.Count < Max && IsValid(pick) && !_picks.Exists(other => other.RecipeId == pick.RecipeId))
+            {
+                _picks.Add(pick);
+            }
+        }
+
+        _staples = [.. movedStaples.Where(id => id >= 1)];
+        if (_picks.Count == 0)
+        {
+            _staples.Clear();
+        }
+    }
+
+    public ShoppingList() : this([], [])
+    {
+    }
+
+    public IReadOnlyList<ShoppingPick> Picks => _picks;
+
+    /// <summary>The catalogue ids of the staples the cook moved onto the list.</summary>
+    public IReadOnlySet<int> MovedStaples => _staples;
+
+    /// <summary>
+    /// Puts a recipe on the list at <paramref name="servings"/>, as the newest one; a recipe that is on the
+    /// list keeps its place and takes the new servings.
+    /// </summary>
+    public ShoppingSet Set(int recipeId, int servings)
+    {
+        var pick = new ShoppingPick(recipeId, servings);
+        if (!IsValid(pick))
+            throw new ArgumentOutOfRangeException(nameof(servings), servings, "Not a valid number of servings.");
+
+        var index = _picks.FindIndex(other => other.RecipeId == recipeId);
+        if (index >= 0)
+        {
+            if (_picks[index].Servings == servings)
+                return ShoppingSet.Same;
+
+            _picks[index] = pick;
+            return ShoppingSet.Changed;
+        }
+
+        if (_picks.Count >= Max)
+            return ShoppingSet.Full;
+
+        _picks.Add(pick);
+        return ShoppingSet.Added;
+    }
+
+    /// <summary>Takes a recipe off the list. The last one going takes the moved staples with it.</summary>
+    public void Remove(int recipeId)
+    {
+        _picks.RemoveAll(pick => pick.RecipeId == recipeId);
+        if (_picks.Count == 0)
+        {
+            _staples.Clear();
+        }
+    }
+
+    /// <summary>Moves a staple onto the list, so its amount is on the list and in the export.</summary>
+    public void MoveStaple(int ingredientId)
+    {
+        if (ingredientId >= 1)
+        {
+            _staples.Add(ingredientId);
+        }
+    }
+
+    public void Clear()
+    {
+        _picks.Clear();
+        _staples.Clear();
+    }
+
+    private static bool IsValid(ShoppingPick pick) =>
+        pick.RecipeId >= 1 && pick.Servings is >= RecipeRules.YieldMin and <= RecipeRules.YieldMax;
+}

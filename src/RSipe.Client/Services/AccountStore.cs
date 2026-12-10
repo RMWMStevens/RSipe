@@ -14,12 +14,13 @@ namespace RSipe.Client.Services;
 /// <see cref="SignedOutAsync"/> is the one place where the app forgets a member's data on the device,
 /// so the next member on it sees nothing of the last one's: the recipe list (it holds drafts), the
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
-/// (they hold recipe ids), the search text and filters, and the food rules (they can hold health data).
+/// (they hold recipe ids), the search text and filters, the food rules (they can hold health data) and
+/// the shopping list (it holds recipe ids).
 /// </para>
 /// </remarks>
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
-    CookingStore cooking, RecipeSearchState search, FoodRulesStore foodRules)
+    CookingStore cooking, RecipeSearchState search, FoodRulesStore foodRules, ShoppingStore shopping)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -95,6 +96,7 @@ public sealed class AccountStore(
         search.Forget();
         foodRules.Forget();
         cooking.Clear();
+        shopping.Clear();
         await timers.ClearAsync();
 
         Me = null;
