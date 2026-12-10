@@ -273,7 +273,7 @@ test_send_refuses_other_commands() {
     for command in "ls" "send now" "sendx" "rm -rf /" "deploy 20261207100001-aaaaaaa" "photos now" "photosx" "send photos"; do
         send "$command"
         expect "'${command}' is refused" equals "$code" 1
-        expect "'${command}' gets a refusal" contains "$out" "rsipe-com-backup-send: only 'send' is allowed"
+        expect "'${command}' gets a refusal" contains "$out" "rsipe-com-backup-send: only 'send' or 'photos' is allowed"
         expect "'${command}' writes nothing" test ! -s "${server}/sent.db"
     done
     expect "no temporary file left" empty_dir "$vps_tmp"

@@ -116,6 +116,7 @@ fetch_photos() {
             fail "the fetched photos reached the limit of ${MAX_PHOTOS_KIB} KiB, so none were kept. When the" \
                 "photos really are that large, raise MAX_PHOTOS_KIB in /usr/local/bin/rsipe-com-backup-pull"
         fi
+        # The refusal of a send script that has no 'photos' command yet.
         if [[ "$error" == *"only 'send' is allowed"* ]]; then
             fail "the server's rsipe-com-backup-send does not know 'photos' yet: install deploy/rsipe-com-backup-send.sh" \
                 "there as /usr/local/bin/rsipe-com-backup-send (docs/features/backups.md)"

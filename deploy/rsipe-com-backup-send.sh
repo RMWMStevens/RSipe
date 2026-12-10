@@ -35,7 +35,7 @@ mode=send
 case "${SSH_ORIGINAL_COMMAND:-}" in
     "" | send) ;;
     photos) mode=photos ;;
-    *) fail "only 'send' is allowed" ;;
+    *) fail "only 'send' or 'photos' is allowed" ;;
 esac
 
 # 2. Work in a folder only this user can read. A dropped connection ends the script with a signal;

@@ -49,7 +49,7 @@ function skipScanData(bytes, position) {
 }
 
 // The segments the server accepts (JpegCheck): the quantization and Huffman tables, the restart interval,
-// the scan header, the baseline and progressive frame headers, and an APP0 segment that is JFIF.
+// the scan header, the baseline, extended sequential and progressive frame headers, and an APP0 segment that is JFIF.
 function isKept(marker, bytes, position, length) {
     if (marker === 0xE0) {
         return length >= 7 && bytes[position + 2] === 0x4A && bytes[position + 3] === 0x46
