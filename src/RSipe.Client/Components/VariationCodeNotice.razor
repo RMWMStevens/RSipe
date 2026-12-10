@@ -1,0 +1,46 @@
+@inject IStringLocalizer<Strings> Text
+
+@* A warning under the code choice of a variation: the ingredients of its result that the catalogue says do not
+   fit the code (a vegan variation with chicken), and the ones with no label for it (an ingredient typed new).
+   It never blocks a save. The element is always in the page, so a screen reader announces the text when it
+   appears. Docs: docs/features/contributed-variations.md, "Code check". *@
+
+<div role="status">
+    @if (_misfits.Count > 0)
+    {
+        <div class="notice notice-warning code-check">
+            @if (_no.Length > 0)
+            {
+                <p>@Text["CodeCheckNo", RecipeText.CodeName(Text, Variation.Code), _no]</p>
+            }
+            @if (_unknown.Length > 0)
+            {
+                <p>@Text["CodeCheckUnknown", RecipeText.CodeName(Text, Variation.Code), _unknown]</p>
+            }
+            <p class="note">@Text["CodeCheckHelp"]</p>
+        </div>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<CodeMisfit> _misfits = [];
+    private string _no = "";
+    private string _unknown = "";
+
+    [Parameter, EditorRequired]
+    public RecipeDraft Draft { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public VariationDraft Variation { get; set; } = default!;
+
+    // Made on each render: a change to the lines or the code shows at once.
+    protected override void OnParametersSet()
+    {
+        _misfits = VariationCodeCheck.Misfits(Variation.Code, Draft.ResultIngredients(Variation));
+        _no = Join(_misfits.Where(misfit => !misfit.NoLabel));
+        _unknown = Join(_misfits.Where(misfit => misfit.NoLabel));
+    }
+
+    private static string Join(IEnumerable<CodeMisfit> misfits) =>
+        string.Join(", ", misfits.Select(misfit => RecipeText.IngredientName(misfit.Ingredient, null, Unit.None)));
+}

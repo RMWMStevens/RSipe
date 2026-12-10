@@ -1200,6 +1200,63 @@
   <data name="VariationPrint" xml:space="preserve">
     <value>Variant: {0}</value>
   </data>
+  <data name="ContributedTitle" xml:space="preserve">
+    <value>Jouw variant</value>
+  </data>
+  <data name="ContributedHelp" xml:space="preserve">
+    <value>Pas een paar ingrediënten van dit recept aan en voeg stappen toe of vervang ze. Iedereen die het recept opent, kan jouw variant kiezen.</value>
+  </data>
+  <data name="ContributedAddTitle" xml:space="preserve">
+    <value>Voeg je variant toe</value>
+  </data>
+  <data name="ContributedChangeTitle" xml:space="preserve">
+    <value>Wijzig je variant</value>
+  </data>
+  <data name="ContributedFor" xml:space="preserve">
+    <value>Voor het recept {0}.</value>
+  </data>
+  <data name="ContributedNeedsUpdate" xml:space="preserve">
+    <value>De maker heeft het recept gewijzigd. Anderen zien deze variant pas weer als je hem bijwerkt. Controleer of de stappen nog elk ingrediënt noemen.</value>
+  </data>
+  <data name="ContributedProblemLine" xml:space="preserve">
+    <value>De wijziging voor {0} past niet meer bij het recept.</value>
+  </data>
+  <data name="ContributedProblemStep" xml:space="preserve">
+    <value>De stap "{0}" staat niet meer in het recept.</value>
+  </data>
+  <data name="ContributedProblemOther" xml:space="preserve">
+    <value>Een deel van deze variant past niet bij het recept.</value>
+  </data>
+  <data name="ContributedAuthorNote" xml:space="preserve">
+    <value>Je hebt dit recept zelf gemaakt, dus je wijzigt de varianten in de editor.</value>
+  </data>
+  <data name="ContributedNotAllowed" xml:space="preserve">
+    <value>Je kunt deze variant niet wijzigen.</value>
+  </data>
+  <data name="VariationBy" xml:space="preserve">
+    <value>door {0}</value>
+  </data>
+  <data name="VariationNeedsUpdate" xml:space="preserve">
+    <value>Moet worden bijgewerkt</value>
+  </data>
+  <data name="VariationChangeMine" xml:space="preserve">
+    <value>Wijzig deze variant</value>
+  </data>
+  <data name="VariationAddMine" xml:space="preserve">
+    <value>Voeg je variant toe</value>
+  </data>
+  <data name="CodeCheckNo" xml:space="preserve">
+    <value>Volgens de ingrediëntenlijst passen deze niet bij {0}: {1}.</value>
+  </data>
+  <data name="CodeCheckUnknown" xml:space="preserve">
+    <value>De ingrediëntenlijst heeft geen label voor {0} bij: {1}.</value>
+  </data>
+  <data name="CodeCheckHelp" xml:space="preserve">
+    <value>Je kunt toch opslaan. Controleer de ingrediënten of kies een ander label.</value>
+  </data>
+  <data name="AccountVariationsTitle" xml:space="preserve">
+    <value>Jouw varianten</value>
+  </data>
   <data name="ShareButton" xml:space="preserve">
     <value>Delen</value>
   </data>

@@ -1358,6 +1358,31 @@ html:has(.cook) {
     line-height: 1.5;
 }
 
+/* The member's contributed variations: each a link of at least 44 px high, with the recipe's name after it. */
+.account-variations {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.account-variations li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+}
+
+.account-variations a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+}
+
 .delete-facts {
     display: flex;
     flex-direction: column;
@@ -2241,6 +2266,29 @@ html:lang(en) .start-caption span:lang(en) {
 
 .variation-summary {
     margin: 0.5rem 0 0;
+}
+
+/* The credit and the mark after a contributed variation's name: the text keeps the app's note colour, so it passes AA in both themes. */
+.variation-by {
+    margin: 0;
+    font-weight: 400;
+    font-size: 0.875rem;
+}
+
+.variation-picker .field-row {
+    margin-top: 0.75rem;
+}
+
+.code-check {
+    margin: 0.75rem 0 0;
+}
+
+.code-check p {
+    margin: 0;
+}
+
+.code-check p + p {
+    margin-top: 0.5rem;
 }
 
 /* The icon of a variation's code: its colour is only a help, the shape and the name say it too. */

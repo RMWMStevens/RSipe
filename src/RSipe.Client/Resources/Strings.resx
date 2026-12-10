@@ -1200,6 +1200,63 @@
   <data name="VariationPrint" xml:space="preserve">
     <value>Variation: {0}</value>
   </data>
+  <data name="ContributedTitle" xml:space="preserve">
+    <value>Your variation</value>
+  </data>
+  <data name="ContributedHelp" xml:space="preserve">
+    <value>Change some ingredients of this recipe and add or replace steps. Everyone who opens the recipe can pick your variation.</value>
+  </data>
+  <data name="ContributedAddTitle" xml:space="preserve">
+    <value>Add your variation</value>
+  </data>
+  <data name="ContributedChangeTitle" xml:space="preserve">
+    <value>Change your variation</value>
+  </data>
+  <data name="ContributedFor" xml:space="preserve">
+    <value>For the recipe {0}.</value>
+  </data>
+  <data name="ContributedNeedsUpdate" xml:space="preserve">
+    <value>The author changed the recipe. Others cannot see this variation until you update it. Check that the steps still name every ingredient.</value>
+  </data>
+  <data name="ContributedProblemLine" xml:space="preserve">
+    <value>The change for {0} does not match the recipe.</value>
+  </data>
+  <data name="ContributedProblemStep" xml:space="preserve">
+    <value>The step "{0}" is not in the recipe any more.</value>
+  </data>
+  <data name="ContributedProblemOther" xml:space="preserve">
+    <value>Part of this variation does not match the recipe.</value>
+  </data>
+  <data name="ContributedAuthorNote" xml:space="preserve">
+    <value>You wrote this recipe, so you change its variations in the editor.</value>
+  </data>
+  <data name="ContributedNotAllowed" xml:space="preserve">
+    <value>You cannot change this variation.</value>
+  </data>
+  <data name="VariationBy" xml:space="preserve">
+    <value>by {0}</value>
+  </data>
+  <data name="VariationNeedsUpdate" xml:space="preserve">
+    <value>Needs an update</value>
+  </data>
+  <data name="VariationChangeMine" xml:space="preserve">
+    <value>Change this variation</value>
+  </data>
+  <data name="VariationAddMine" xml:space="preserve">
+    <value>Add your variation</value>
+  </data>
+  <data name="CodeCheckNo" xml:space="preserve">
+    <value>The ingredient list says these do not fit {0}: {1}.</value>
+  </data>
+  <data name="CodeCheckUnknown" xml:space="preserve">
+    <value>The ingredient list has no label for {0} on: {1}.</value>
+  </data>
+  <data name="CodeCheckHelp" xml:space="preserve">
+    <value>You can still save. Check the ingredients or pick another label.</value>
+  </data>
+  <data name="AccountVariationsTitle" xml:space="preserve">
+    <value>Your variations</value>
+  </data>
   <data name="ShareButton" xml:space="preserve">
     <value>Share</value>
   </data>

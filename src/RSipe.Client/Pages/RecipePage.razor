@@ -354,7 +354,7 @@ else
 
         // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
         // Start, or on Start cooking, can wake the audio and take the screen lock inside the tap.
-        if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0)))
+        if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0) || recipe.ContributedVariations.Any(contributed => contributed.Variation.Steps.Count > 0)))
             await Timers.PrepareAsync();
     }
 

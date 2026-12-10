@@ -132,12 +132,19 @@ public sealed class RecipeDraft
     /// </summary>
     public List<AppliedStep?> ReadBaseSteps(VariationDraft variation, string language)
     {
-        var changes = variation.Changes
-            .Select(change => new RecipeVariationChange(change.Kind, change.From is null ? null : Lines.IndexOf(change.From), change.To is null ? null : Preview(change.To)))
-            .ToList();
-        var rewriter = RecipeVariations.Rewriter([.. Lines.Select(Preview)], changes, language);
+        var rewriter = RecipeVariations.Rewriter([.. Lines.Select(Preview)], PreviewChanges(variation), language);
         return [.. Steps.Select(step => rewriter.Rewrite(new RecipeStep(step.Text, step.Minutes, step.IsPrep)))];
     }
+
+    /// <summary>
+    /// The ingredients <paramref name="variation"/> ends up with (the recipe's lines with its changes applied), for the
+    /// diet and allergen check. An ingredient typed new has no diet or allergens.
+    /// </summary>
+    public List<IngredientName> ResultIngredients(VariationDraft variation) =>
+        [.. RecipeVariations.ResultLines([.. Lines.Select(Preview)], PreviewChanges(variation)).Select(line => line.Ingredient)];
+
+    private List<RecipeVariationChange> PreviewChanges(VariationDraft variation) =>
+        [.. variation.Changes.Select(change => new RecipeVariationChange(change.Kind, change.From is null ? null : Lines.IndexOf(change.From), change.To is null ? null : Preview(change.To)))];
 
     // A line as the page shows it. An ingredient typed new has no id yet: one from its name keeps two of them apart.
     private static RecipeIngredientLine Preview(LineDraft line)

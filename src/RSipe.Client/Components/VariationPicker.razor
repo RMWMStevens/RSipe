@@ -1,39 +1,73 @@
 @inject IStringLocalizer<Strings> Text
 
-@* The variation picker of the recipe page: "Original" and one choice per variation, as radio buttons in
-   a group with a legend, and a line that says what the picked variation changes. Each choice has the icon
-   of its code; "Original" has the vegan or vegetarian icon when all the recipe's ingredients are. A
-   recipe with no variations shows nothing of it. The pick is the page's: cooking mode, print and the
-   timers follow it. Docs: docs/features/recipes.md, "Variations". *@
+@* The variation picker of the recipe page: "Original", one choice per variation of the author, then one per
+   variation another member contributed ("by Bo"), as radio buttons in a group with a legend, and a line that
+   says what the picked variation changes. Each choice has the icon of its code; "Original" has the vegan or
+   vegetarian icon when all the recipe's ingredients are. A member who is not the author sees a link to add
+   a variation, and one who made the picked variation (or the admin) a link to change it. A recipe with no
+   variations and nothing to add shows nothing of it. The pick is the page's: cooking mode, print and the
+   timers follow it. Docs: docs/features/recipes.md, "Variations", and docs/features/contributed-variations.md. *@
 
-@if (Recipe.Variations.Count > 0)
+@if (Recipe.Variations.Count > 0 || Recipe.ContributedVariations.Count > 0 || CanAdd)
 {
     <fieldset class="variation-picker no-print">
         <legend class="field-label">@Text["Variation"]</legend>
-        <div class="variation-options">
-            <label class="variation-option">
-                <input type="radio" name="variation" checked="@(Selected == 0)" @onchange="() => OnPick.InvokeAsync(0)" />
-                <span class="variation-name">
-                    @if (RecipeDiet.Of(Recipe.Ingredients.Select(line => line.Ingredient)) is { } diet)
-                    {
-                        <VariationCodeIcon Code="diet" />
-                    }
-                    @Text["Original"]
-                </span>
-            </label>
-            @for (var position = 0; position < Recipe.Variations.Count; position++)
-            {
-                var number = position + 1;
+        @if (Recipe.Variations.Count > 0 || Recipe.ContributedVariations.Count > 0)
+        {
+            <div class="variation-options">
                 <label class="variation-option">
-                    <input type="radio" name="variation" checked="@(Selected == number)" @onchange="() => OnPick.InvokeAsync(number)" />
+                    <input type="radio" name="variation" checked="@(Selected == 0)" @onchange="() => OnPick.InvokeAsync(0)" />
                     <span class="variation-name">
-                        <VariationCodeIcon Code="Recipe.Variations[position].Code" />
-                        @Recipe.Variations[position].Name
+                        @if (RecipeDiet.Of(Recipe.Ingredients.Select(line => line.Ingredient)) is { } diet)
+                        {
+                            <VariationCodeIcon Code="diet" />
+                        }
+                        @Text["Original"]
                     </span>
                 </label>
+                @for (var position = 0; position < Recipe.Variations.Count; position++)
+                {
+                    var number = position + 1;
+                    <label class="variation-option">
+                        <input type="radio" name="variation" checked="@(Selected == number)" @onchange="() => OnPick.InvokeAsync(number)" />
+                        <span class="variation-name">
+                            <VariationCodeIcon Code="Recipe.Variations[position].Code" />
+                            @Recipe.Variations[position].Name
+                        </span>
+                    </label>
+                }
+                @foreach (var contributed in Recipe.ContributedVariations)
+                {
+                    var number = contributed.Number;
+                    <label class="variation-option">
+                        <input type="radio" name="variation" checked="@(Selected == number)" @onchange="() => OnPick.InvokeAsync(number)" />
+                        <span class="variation-name">
+                            <VariationCodeIcon Code="contributed.Variation.Code" />
+                            @contributed.Variation.Name
+                            @if (contributed.CreatorName is { } creator)
+                            {
+                                <span class="note variation-by">@Text["VariationBy", creator]</span>
+                            }
+                            @if (contributed.NeedsUpdate)
+                            {
+                                <span class="note variation-by">· @Text["VariationNeedsUpdate"]</span>
+                            }
+                        </span>
+                    </label>
+                }
+            </div>
+            <p class="note variation-summary" role="status">@Summary()</p>
+        }
+        <div class="field-row field-wrap">
+            @if (Chosen is { } picked && picked.CanManage)
+            {
+                <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit">@Text["VariationChangeMine"]</a>
+            }
+            @if (CanAdd)
+            {
+                <a class="button button-outline" href="recipes/@Recipe.Id/variations/new">+ @Text["VariationAddMine"]</a>
             }
         </div>
-        <p class="note variation-summary" role="status">@Summary()</p>
     </fieldset>
 }
 
@@ -41,20 +75,25 @@
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
 
-    /// <summary>The picked variation: 0 for the original recipe.</summary>
+    /// <summary>The picked variation: 0 for the original recipe, 1 and up for the author's, a negative number for a contributed one.</summary>
     [Parameter]
     public int Selected { get; set; }
 
     [Parameter]
     public EventCallback<int> OnPick { get; set; }
 
+    // Anyone but the author adds a variation to a published recipe.
+    private bool CanAdd => !Recipe.IsMine && !Recipe.IsDraft;
+
+    // The contributed variation that is picked.
+    private ContributedVariation? Chosen => Selected < 0 ? Recipe.ContributedVariations.FirstOrDefault(variation => variation.Number == Selected) : null;
+
     // What the picked variation changes in the ingredients: "tofu instead of chicken thigh, without salt, plus lime".
     private string Summary()
     {
-        if (Selected < 1 || Selected > Recipe.Variations.Count)
+        if (RecipeVariations.Chosen(Recipe, Selected) is not { } variation)
             return "";
 
-        var variation = Recipe.Variations[Selected - 1];
         var parts = new List<string>();
         foreach (var change in variation.Changes)
         {

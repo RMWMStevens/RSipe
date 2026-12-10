@@ -5,8 +5,8 @@
    change form is open at a time, because the ingredient form uses fixed element ids. *@
 
 <section class="variations" aria-labelledby="variations-title">
-    <h2 id="variations-title">@Text["VariationsTitle"]</h2>
-    <p class="note">@Text["VariationsHelp"]</p>
+    <h2 id="variations-title">@Text[Single ? "ContributedTitle" : "VariationsTitle"]</h2>
+    <p class="note">@Text[Single ? "ContributedHelp" : "VariationsHelp"]</p>
     <FieldError Id="variations-error" Message="@Error("variations")" />
 
     @for (var position = 0; position < Draft.Variations.Count; position++)
@@ -36,6 +36,7 @@
                     }
                 </div>
             </fieldset>
+            <VariationCodeNotice Draft="Draft" Variation="variation" />
             <FieldError Id="@($"variation-{variation.Key}-error")" Message="@Error($"variations[{index}]")" />
             <FieldError Id="@($"variation-{variation.Key}-changes-error")" Message="@Error($"variations[{index}].changes")" />
 
@@ -124,7 +125,7 @@
                 </div>
             }
 
-            @if (_removing == variation)
+            @if (!Single && _removing == variation)
             {
                 <div class="notice notice-warning" role="alert">
                     <p>@Text["VariationRemoveAsk", RecipeText.VariationName(Text, variation.Name)]</p>
@@ -134,14 +135,14 @@
                     </div>
                 </div>
             }
-            else if (!IsOpen)
+            else if (!Single && !IsOpen)
             {
                 <button type="button" class="button button-danger-outline" @onclick="() => _removing = variation">@Text["VariationRemove"]</button>
             }
         </div>
     }
 
-    @if (!IsOpen)
+    @if (!IsOpen && !Single)
     {
         @if (Draft.Variations.Count < RecipeRules.VariationsMax)
         {
@@ -174,6 +175,13 @@
 
     [Parameter]
     public IReadOnlyList<RuleError> Errors { get; set; } = [];
+
+    /// <summary>
+    /// True when the draft holds one variation that the page owns, as in the contributed variation's page: the editor
+    /// adds and removes none.
+    /// </summary>
+    [Parameter]
+    public bool Single { get; set; }
 
     /// <summary>Called when a form opens, so the page can close its own: both use fixed element ids.</summary>
     [Parameter]

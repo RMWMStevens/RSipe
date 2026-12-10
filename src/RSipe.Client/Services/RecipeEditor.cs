@@ -66,7 +66,7 @@ public sealed class RecipeEditor
         IsPublished = !recipe.IsDraft;
     }
 
-    private static LineDraft LineOf(RecipeIngredientLine line) => new()
+    internal static LineDraft LineOf(RecipeIngredientLine line) => new()
     {
         AmountText = line.Amount is { } amount ? AmountText.Format(amount, line.Unit, CultureInfo.CurrentCulture) : "",
         Unit = line.Unit,
@@ -76,7 +76,7 @@ public sealed class RecipeEditor
         DontScale = line.DontScale,
     };
 
-    private static StepDraft StepOf(string text, int? minutes, bool isPrep) => new()
+    internal static StepDraft StepOf(string text, int? minutes, bool isPrep) => new()
     {
         Text = text,
         MinutesText = minutes?.ToString(CultureInfo.InvariantCulture) ?? "",
@@ -85,7 +85,7 @@ public sealed class RecipeEditor
 
     // A position that holds no line has no change to point at, so that change is left out. A position
     // that holds no step puts the variation's step before the first step.
-    private static VariationDraft VariationOf(RecipeVariation variation, RecipeDraft draft)
+    internal static VariationDraft VariationOf(RecipeVariation variation, RecipeDraft draft)
     {
         var result = new VariationDraft { Name = variation.Name, Code = variation.Code };
         foreach (var change in variation.Changes)
