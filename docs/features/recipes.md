@@ -160,7 +160,7 @@ Every member sees every published recipe, and only its author changes it. The ru
 
 These hold with the Development sign-in and with login sessions alike (`SessionTests`). A member who leaves keeps their published recipes as "former member" and loses their drafts ([Login](login.md)).
 
-On a shared device the app also keeps nothing of the last member when the next one signs in: at every end of a session it forgets the recipe list (it holds drafts), drops the editor's working copy and removes the step timers and the places kept by cooking mode ([Login](login.md#the-app)). Text typed in the editor and not saved is lost then; a session ends mid-edit only when it ends in another tab or window of the same browser ("Sign out" clears the one session cookie), on another device ("Sign out on all devices"), by a removal by the admin, or after 180 days without use.
+On a shared device the app also keeps nothing of the last member when the next one signs in: at every end of a session it forgets the recipe list (it holds drafts), drops the editor's working copy and removes the step timers, the places kept by cooking mode and the shopping list ([Login](login.md#the-app)). Text typed in the editor and not saved is lost then; a session ends mid-edit only when it ends in another tab or window of the same browser ("Sign out" clears the one session cookie), on another device ("Sign out on all devices"), by a removal by the admin, or after 180 days without use.
 
 ## Data
 
@@ -364,7 +364,7 @@ erDiagram
 ```
 
 - A save re-creates a recipe's lines and steps with new ids, so a change points at the base line, and a variation step at the base step, by position (a number from 0 in the author's order), not by id. The editor keeps the positions right when lines or steps move or go.
-- A variation has a code (`VariationCode`; a number in the `Code` column, 0 for Other, so a code keeps its number: add new ones at the end). A catalogue ingredient (`IngredientName`) carries its `Diet`, which the recipe's own icon is computed from.
+- A variation has a code (`VariationCode`; a number in the `Code` column, 0 for Other, so a code keeps its number: add new ones at the end). A catalogue ingredient (`IngredientName`) carries its `Diet`, which the recipe's own icon is computed from. Each ingredient line of a recipe sends the catalogue ingredient's supermarket section (`ShopSection`, none for a typed ingredient) and staple flag (`IsStaple`), which the [shopping list](shopping-list.md) sorts and sums by.
 - A change has a kind (Replace, LeaveOut, Add; stored as a number), the base line's position (Replace, LeaveOut) and the new line (Replace, Add). A variation step either replaces the base step at a position, or follows the base step at a position (-1 for before the first step).
 - **API:** `GET /api/v1/recipes/{id}` returns `variations` in the author's order (each with its `code`, written as its name, such as `"Vegan"`), and a save carries them with the rest of the recipe. A save without the `variations` field for a recipe that has variations is refused with 400, so a client from before variations cannot drop them. A new ingredient typed in a variation follows the catalogue rule: hidden from others until a published recipe uses it.
 - **After a revert** the release before ignores the three tables. A save in it re-creates the lines and leaves the variations as they are, so a Replace or LeaveOut keeps its line position, which may then point at another line, or at none (then it is ignored).

@@ -61,4 +61,5 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 - `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`, `src/RSipe.Client/Layout/ThemeMenu.razor`, `src/RSipe.Client/Layout/StepTimerBar.razor`
 - `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/wwwroot/js/step-timers.js`
 - `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Pages/CookingPage.razor`
+- `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Layout/ShoppingButton.razor`
 - `src/RSipe.Client/Services/StepInsertScript.cs`, `src/RSipe.Client/wwwroot/js/step-insert.js`

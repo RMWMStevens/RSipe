@@ -37,7 +37,7 @@ block-beta
     space link["Start times (link)"]:2 space
 ```
 
-Every app page sits in a column of at most 40rem (640 px) in the middle of the window, with its text left-aligned; on a phone the column is the full width. The top bar has three columns: the theme button (see [Theme](theme.md)) on the left, "RSipe" centred in the middle, and on the right the [account button](login.md#the-app) while someone is signed in, else a free spot of the button's width. The static shell's top bar has the same columns without the buttons, so "RSipe" stays in place when Blazor takes over. The banners span the full width.
+Every app page sits in a column of at most 40rem (640 px) in the middle of the window, with its text left-aligned; on a phone the column is the full width. The top bar has three columns: the theme button (see [Theme](theme.md)) on the left, "RSipe" centred in the middle, and on the right the [shopping list](shopping-list.md) cart button and the [account button](login.md#the-app) while someone is signed in, else a free spot of the same width. The static shell's top bar has the same columns without the buttons, so "RSipe" stays in place when Blazor takes over. The banners span the full width.
 
 - **App version:** the client's own build version.
 - **API version:** from the [health check](health.md). Until the API answers, it shows the answer cached on the device with "(from cache)", or "unknown" when there is none.
