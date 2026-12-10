@@ -5,7 +5,7 @@ A member can start a recipe from a link or from pasted text. "Import" on the rec
 - **Link:** the server fetches the page and reads the recipe data in it (the `Recipe` JSON-LD that most recipe sites publish).
 - **Text:** the browser reads the pasted text. The text never leaves the device. The page only asks the server for the ingredient catalogue and the grams per cup, as it does for a link too.
 
-The import is metric. A US amount in the source (cups, ounces, pounds, a stick of butter, °F) becomes grams, millilitres or °C while importing. The unit list gets no new unit.
+The import is metric. A US amount in the source (cups, ounces, pounds, a stick of butter, °F) becomes grams, millilitres or °C while importing; a US amount in a note, such as `1 (14 oz) can tomatoes`, stays as written. The unit list gets no new unit.
 
 ## What the user sees
 

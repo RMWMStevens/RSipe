@@ -116,8 +116,9 @@ public static class RecipeTextParser
                     var fromAmountLine = !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line));
                     var startsIngredients = fromAmountLine
                         || !hasIngredientsHeading && StripStepNumber(startItem).Length > 0 && IsSectionLine(startItem) && number + 1 < lines.Count && StartsWithAmount(lines[number + 1]);
-                    // The name is the first line, unless it is an amount line or holds only the yield
-                    // ("Ingrediënten voor 4 personen:"). A name that holds a yield ("Lasagne voor 6 personen") sets it too.
+                    // The name is the first line, unless it holds only the yield ("Ingrediënten voor 4 personen:") or,
+                    // without an ingredients heading, it is an amount line. A name that holds a yield
+                    // ("Lasagne voor 6 personen") sets it too.
                     if (name.Length == 0 && !fromAmountLine && !TryYield(line, onlyYield: true, out _))
                     {
                         name = StripMarkup(line).TrimEnd(':').Trim();
