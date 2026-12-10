@@ -96,7 +96,7 @@ public sealed class RecipeJsonLdTests
     [InlineData("\"recipeYield\":[\"Makes about 12 cookies\"]", 12)]
     [InlineData("\"recipeYield\":\"many\"", null)]
     [InlineData("\"recipeYield\":0", null)]
-    public void TryRead_YieldInTheShapesSitesUse(string yield, int? expected)
+    public void TryRead_YieldAsTextNumberOrList_ReadsTheNumber(string yield, int? expected)
     {
         var recipe = Read("{\"@type\":\"Recipe\",\"name\":\"X\"," + yield + ",\"recipeIngredient\":[\"1 ui\"]}");
 
@@ -127,7 +127,7 @@ public sealed class RecipeJsonLdTests
     }
 
     [Fact]
-    public void TryRead_TimeFromPrepAndCookWhenThereIsNoTotal()
+    public void TryRead_NoTotalTime_AddsPrepAndCook()
     {
         var recipe = Read("""{"@type":"Recipe","name":"X","prepTime":"PT15M","cookTime":"PT30M","recipeIngredient":["1 ui"]}""");
 
@@ -171,7 +171,7 @@ public sealed class RecipeJsonLdTests
     }
 
     [Fact]
-    public void TryRead_ControlCharactersInsideAStringDoNotBreakTheRead()
+    public void TryRead_ControlCharactersInAString_StillReadsTheRecipe()
     {
         var recipe = Read("{\"@type\":\"Recipe\",\"name\":\"Line\nbreak\",\"recipeIngredient\":[\"1 ui\"]}");
 

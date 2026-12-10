@@ -6,7 +6,7 @@ RSipe shows its text in Dutch or English. The landing page and the app pick it w
 
 1. `js/app.js` picks the language, in the head before the first paint. It goes through `navigator.languages` in order, and the first entry that is Dutch or English decides: `nl`, `en`, or one of them with a region (`nl-BE`, `en-US`), in any case. A list with neither gives `en`. When the browser has no list, it uses `navigator.language`. It sets `<html lang>` to `nl` or `en`.
 2. `Program.cs` calls `AppCulture.Apply()` before anything else. It reads that language through `[JSImport]` (`rsipe.language()`), and sets the .NET culture, for the UI text and the formats, to the culture `AppCultures.For` returns.
-3. All UI text comes from two resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers.
+3. All UI text comes from two resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers. A feature may have a pair of its own, read with `IStringLocalizer<{Name}>`: the [import](import.md) has `ImportStrings.resx` and `ImportStrings.nl.resx`.
 
 To add text, add the key to both `.resx` files. `ResourceFileTests` fails when a key is in one file but not the other, or when a `.resx` file under `src/` has no Dutch or English partner. Without that test, a key missing from `Strings.nl.resx` would quietly show the English text.
 
@@ -64,7 +64,7 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 
 ## Files
 
-- `src/RSipe.Client/Resources/Strings.cs`, `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
+- `src/RSipe.Client/Resources/Strings.cs`, `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`, `src/RSipe.Client/Resources/ImportStrings.cs`, `src/RSipe.Client/Resources/ImportStrings.resx`, `src/RSipe.Client/Resources/ImportStrings.nl.resx`
 - `src/RSipe.Client/Program.cs`, `src/RSipe.Client/AppCulture.cs`, `src/RSipe.Client/RSipe.Client.csproj`
 - `src/RSipe.Lib/Globalization/AppCultures.cs`, `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`

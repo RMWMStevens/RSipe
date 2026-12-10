@@ -3,7 +3,7 @@
 A member can start a recipe from a link or from pasted text. "Import" on the recipe list opens `/app/recipes/import`, which has two tabs: Link and Text. The result opens in the [editor](recipes.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
 
 - **Link:** the server fetches the page and reads the recipe data in it (the `Recipe` JSON-LD that most recipe sites publish).
-- **Text:** the browser reads the pasted text. It never leaves the device, so the text import has no server call and no server log line.
+- **Text:** the browser reads the pasted text. The text never leaves the device. The page only asks the server for the ingredient catalogue and the grams per cup, as it does for a link too.
 
 The import is metric. A US amount in the source (cups, ounces, pounds, a stick of butter, °F) becomes grams, millilitres or °C while importing. The unit list gets no new unit.
 
@@ -12,7 +12,7 @@ The import is metric. A US amount in the source (cups, ounces, pounds, a stick o
 ```mermaid
 block-beta
     columns 1
-    top["Back"]
+    top["← Recipes"]
     title["Import a recipe"]
     tabs["[ Link ] [ Text ]"]
     field["Link to the recipe: https://…  (Works with most recipe sites.)"]
@@ -64,7 +64,7 @@ A member's link makes the server call another address, so the fetch is built not
 - `SocketsHttpHandler.ConnectCallback` resolves the host itself. It refuses the whole request when any resolved address is not public, and it connects only to the addresses it checked, so a name that answers differently a second time (DNS rebinding) gains nothing. The check refuses the IPv4 ranges for loopback, private networks (10/8, 172.16/12, 192.168/16), link-local (the cloud metadata address 169.254.169.254 is in it), carrier-grade NAT, documentation, benchmarking, multicast and reserved space, and the IPv6 loopback, unspecified, link-local, unique-local, multicast and documentation ranges. An IPv6 address that embeds an IPv4 one (mapped, NAT64, 6to4) is checked as that IPv4 address. IPv4-compatible (`::/96`) and Teredo (`2001::/32`) addresses are refused outright. A link with an address in it (`http://2130706433/`, `http://[::1]/`) is refused the same way.
 - No automatic redirects. The importer follows at most 5 itself and checks each target like the first link: scheme, then the address at connect time.
 - No cookies, no proxy, no credentials, and no `traceparent` header (`ActivityHeadersPropagator` is off), so a site gets no trace id of the app. HTTP/2 or HTTP/1.1 only: the version is pinned to 2.0 with `RequestVersionOrLower`, so HTTP/3 is never requested.
-- At most 2 MB of body, read in pieces, and 10 s for the whole import, redirects included.
+- At most 2 MB of body, read in pieces, and 10 s for the whole import, redirects included. The body is read in the page's charset; `windows-1252` and `iso-8859-1` are read as Latin 1, and an unknown charset as UTF-8.
 - The user agent is `RSipe/1.0 (+https://rsipe.com)`, so a site owner can see who asked and decide.
 - Failures answer 400 with `{"recipe": null, "reason": "..."}`. The reasons are `BadLink`, `NotAllowed`, `Refused`, `Unreachable`, `TooBig` and `NoRecipe`. A caller that cancels is not an error.
 
@@ -133,8 +133,8 @@ None. The limits are constants (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, `Tim
 ## Files
 
 - `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `IngredientLineParser`, `ParsedLine`, `LineScan`, `UnitWords`, `UsUnits`, `UsUnit`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `ImportDraft`, `DraftLine`, `ImportReport`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`, `GramsPerCup`), `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.App/Import/` (`PublicAddress`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
-- `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Migrations/20261210000729_AddGramsPerCup.cs`
+- `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
+- `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Seed/GramsPerCupSeedRow.cs`, `src/RSipe.DAL/Migrations/20261210000729_AddGramsPerCup.cs`
 - `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/` (the summary, the line mark and the notice)
 - `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportOwnWords.razor`, `ImportText.cs`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
 - `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Import" block)

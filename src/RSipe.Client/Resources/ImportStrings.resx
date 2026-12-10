@@ -73,10 +73,7 @@
     <value>This page has no recipe data. Copy the recipe text and paste it.</value>
   </data>
   <data name="ErrTooMany" xml:space="preserve">
-    <value>You imported many links in the last hour. Try again in {0} minutes, or paste the text.</value>
-  </data>
-  <data name="ErrTooManyOne" xml:space="preserve">
-    <value>You imported many links in the last hour. Try again in a minute, or paste the text.</value>
+    <value>You imported many links in the last hour. You can paste the text instead.</value>
   </data>
   <data name="ErrFailed" xml:space="preserve">
     <value>The import didn't work. Try again.</value>

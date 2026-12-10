@@ -40,6 +40,18 @@ public sealed class RecipeTextParserTests
         Assert.Equal([("200 g pasta", (string?)null), ("2 tomaten", "Voor de saus")], recipe.Ingredients.Select(line => (line.Text, line.Section)));
     }
 
+    [Theory]
+    [InlineData("•")]
+    [InlineData("▢")]
+    [InlineData("*")]
+    [InlineData("☐")]
+    public void Parse_LineWithOnlyABulletAmongTheIngredients_IsLeftOut(string bullet)
+    {
+        var recipe = RecipeTextParser.Parse($"Soep\nIngredients\n{bullet}\n200 g bloem\nMethod\nStir.");
+
+        Assert.Equal(["200 g bloem"], recipe.Ingredients.Select(line => line.Text));
+    }
+
     [Fact]
     public void Parse_EnglishTextWithMarkdownHeadingsAndSections_KeepsTheSectionOfEachLine()
     {

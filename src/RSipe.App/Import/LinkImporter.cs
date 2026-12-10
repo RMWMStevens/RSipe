@@ -150,6 +150,9 @@ public sealed class LinkImporter : IDisposable
         try
         {
             var charset = contentType?.CharSet?.Trim('"');
+            // .NET has no windows-1252 without an extra package; Latin 1 reads the letters recipes use.
+            if (charset is not null && (charset.Equals("windows-1252", StringComparison.OrdinalIgnoreCase) || charset.Equals("iso-8859-1", StringComparison.OrdinalIgnoreCase)))
+                return Encoding.Latin1.GetString(bytes);
             return (string.IsNullOrEmpty(charset) ? Encoding.UTF8 : Encoding.GetEncoding(charset)).GetString(bytes);
         }
         catch (ArgumentException)

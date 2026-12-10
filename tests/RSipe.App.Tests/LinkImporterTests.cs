@@ -49,6 +49,16 @@ public sealed class LinkImporterTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ImportAsync_PageInLatin1_KeepsItsAccents()
+    {
+        using var importer = Importer();
+
+        var answer = await importer.ImportAsync(_server.BaseAddress + "/latin1", Token);
+
+        Assert.Equal("Crème brûlée", answer.Recipe!.Name);
+    }
+
+    [Fact]
     public async Task ImportAsync_ARedirect_IsFollowed()
     {
         using var importer = Importer();

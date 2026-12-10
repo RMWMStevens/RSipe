@@ -49,7 +49,7 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
-    public void Build_NoSourceNameFallsBackToTheHost_AndAnUnusableLinkMeansOwn()
+    public void Build_NoSourceName_FallsBackToTheHost_AndAnUnusableLinkMeansOwn()
     {
         Assert.Equal("example.com", Build(Recipe(link: "https://www.example.com/cake")).SourceName);
         Assert.Equal(SourceKind.Own, Build(Recipe(link: "javascript:alert(1)", sourceName: "Evil")).SourceKind);
@@ -85,7 +85,7 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
-    public void Build_BlankLinesAndStepsAreLeftOut_AndBadNumbersFallBack()
+    public void Build_BlankLinesAndSteps_AreLeftOut_AndBadNumbersFallBack()
     {
         var recipe = Recipe([new ImportedLine("  ", null), new ImportedLine("1 ei", null)], ["", "Cook."]) with { YieldAmount = 5000, ReadyInMinutes = 0 };
 
@@ -98,7 +98,7 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
-    public void Build_TheDraftPassesTheSaveRulesAsFarAsTheEditorChecks()
+    public void Build_AnyRecipe_GivesADraftThatPassesTheSaveRulesTheEditorChecks()
     {
         var draft = Build(Recipe(link: "https://example.com/cake", sourceName: "Example"));
 

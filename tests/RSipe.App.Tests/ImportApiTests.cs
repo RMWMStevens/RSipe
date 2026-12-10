@@ -199,8 +199,11 @@ public sealed class ImportApiTests : IAsyncLifetime
              "steps":[]}
             """;
 
+        // The same body with a metric unit is saved, so only the unit makes the 400.
+        var metric = await client.PostAsync(RecipePaths.Recipes, new StringContent(Body.Replace("\"Cup\"", "\"Gram\"", StringComparison.Ordinal), Encoding.UTF8, "application/json"), Token);
         var response = await client.PostAsync(RecipePaths.Recipes, new StringContent(Body, Encoding.UTF8, "application/json"), Token);
 
+        Assert.Equal(HttpStatusCode.Created, metric.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.DoesNotContain(Enum.GetNames<Unit>(), name => name is "Cup" or "Ounce" or "Pound" or "FluidOunce");
     }

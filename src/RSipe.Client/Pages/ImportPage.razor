@@ -188,12 +188,6 @@ else
         return _error is null ? recipe : null;
     }
 
-    private string TooManyText(TimeSpan? retryAfter)
-    {
-        var minutes = Math.Max(1, (int)Math.Ceiling((retryAfter ?? TimeSpan.FromMinutes(1)).TotalMinutes));
-        return minutes == 1 ? Words["ErrTooManyOne"] : Words["ErrTooMany", minutes];
-    }
-
     // Returns null, with the error set, when the server gave no recipe.
     private ImportedRecipe? ReadLink(ApiResult<LinkImportAnswer> result)
     {
@@ -212,7 +206,7 @@ else
                 LinkImportReason.NoRecipe => Words["ErrNoRecipe"],
                 _ => Words["ErrFailed"],
             },
-            ApiOutcome.TooMany => TooManyText(result.RetryAfter),
+            ApiOutcome.TooMany => $"{Words["ErrTooMany"]} {AccountText.TryAgain(Text, result.RetryAfter)}",
             _ => Words["ErrFailed"],
         };
         return null;

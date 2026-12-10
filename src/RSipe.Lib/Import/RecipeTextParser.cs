@@ -93,12 +93,15 @@ public static class RecipeTextParser
                         description.Add(line);
                     break;
                 case Part.Ingredients:
+                    var item = LineScan.StripBullets(line);
+                    if (item.Length == 0)
+                        break;
                     if (yield is null && TryYield(line, onlyYield: true, out var servedInList))
                         yield = servedInList;
-                    else if (IsSectionLine(LineScan.StripBullets(line)))
-                        section = StripMarkup(LineScan.StripBullets(line)).TrimEnd(':').Trim();
+                    else if (IsSectionLine(item))
+                        section = StripMarkup(item).TrimEnd(':').Trim();
                     else
-                        ingredients.Add(new ImportedLine(LineScan.StripBullets(line), section));
+                        ingredients.Add(new ImportedLine(item, section));
                     break;
                 default:
                     steps.Add(StripStepNumber(line));

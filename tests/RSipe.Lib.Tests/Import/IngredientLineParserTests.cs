@@ -93,7 +93,7 @@ public sealed class IngredientLineParserTests
     [InlineData("2 eieren (groot)", "groot")]
     [InlineData("2 eieren, groot", "groot")]
     [InlineData("2 eieren (groot), losgeklopt", "groot, losgeklopt")]
-    public void Parse_TextInBracketsOrAfterACommaIsTheNote(string line, string note)
+    public void Parse_TextInBracketsOrAfterAComma_IsTheNote(string line, string note)
     {
         var parsed = Parse(line);
 
@@ -105,7 +105,7 @@ public sealed class IngredientLineParserTests
     [InlineData("250 ml cream", "cream")]
     [InlineData("3 bosjes peterselie", "bosjes peterselie")]
     [InlineData("2 Jalapeños, in ringen", "Jalapeños")]
-    public void Parse_UnknownIngredientKeepsItsNameForANewIngredient(string line, string name)
+    public void Parse_UnknownIngredient_KeepsItsNameAsANewName(string line, string name)
     {
         var parsed = Parse(line);
 
@@ -188,7 +188,7 @@ public sealed class IngredientLineParserTests
     }
 
     [Fact]
-    public void Parse_AnIngredientInBothLanguagesMatchesInEither()
+    public void Parse_NameInEitherLanguage_MatchesTheIngredient()
     {
         Assert.Equal(Flour, Parse("200 g bloem").Ingredient?.Id);
         Assert.Equal(Flour, Parse("200 g PLAIN  flour").Ingredient?.Id);

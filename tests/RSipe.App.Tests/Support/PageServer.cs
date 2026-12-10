@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
@@ -47,6 +48,7 @@ public sealed class PageServer : IAsyncDisposable
             await next(context);
         });
         app.MapGet("/recipe", () => Results.Content(Recipe, "text/html; charset=utf-8"));
+        app.MapGet("/latin1", () => Results.Bytes(Encoding.Latin1.GetBytes(Recipe.Replace("Synthetic soup", "Crème brûlée", StringComparison.Ordinal)), "text/html; charset=iso-8859-1"));
         app.MapGet("/plain", () => Results.Content("<html><body>no recipe</body></html>", "text/html"));
         app.MapGet("/forbidden", () => Results.StatusCode(StatusCodes.Status403Forbidden));
         app.MapGet("/error", () => Results.StatusCode(StatusCodes.Status500InternalServerError));

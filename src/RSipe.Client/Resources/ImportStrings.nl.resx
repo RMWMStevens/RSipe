@@ -73,10 +73,7 @@
     <value>Op deze pagina staan geen receptgegevens. Kopieer de recepttekst en plak die.</value>
   </data>
   <data name="ErrTooMany" xml:space="preserve">
-    <value>Je hebt het laatste uur veel links geïmporteerd. Probeer het over {0} minuten opnieuw, of plak de tekst.</value>
-  </data>
-  <data name="ErrTooManyOne" xml:space="preserve">
-    <value>Je hebt het laatste uur veel links geïmporteerd. Probeer het over een minuut opnieuw, of plak de tekst.</value>
+    <value>Je hebt het laatste uur veel links geïmporteerd. Je kunt de tekst ook plakken.</value>
   </data>
   <data name="ErrFailed" xml:space="preserve">
     <value>Het importeren is niet gelukt. Probeer het opnieuw.</value>
