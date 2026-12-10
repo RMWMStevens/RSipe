@@ -40,6 +40,16 @@ public sealed class CookingTextTests
     }
 
     [Fact]
+    public void EncodeDecode_ATickOnTheLastLineOfAVariationThatAddsLines_IsKept()
+    {
+        var places = new[] { Place(7, CookingScreen.Ingredients, ticked: [3, 129]) };
+
+        var decoded = CookingText.Decode(CookingText.Encode(places), Noon);
+
+        Assert.Equal([3, 129], Assert.Single(decoded).Ticked);
+    }
+
+    [Fact]
     public void EncodeDecode_NoPlaces_StaysEmpty() =>
         Assert.Empty(CookingText.Decode(CookingText.Encode([]), Noon));
 
@@ -86,7 +96,7 @@ public sealed class CookingTextTests
     [InlineData("7", "3", "4", "X", "")]          // unknown screen
     [InlineData("7", "3", "4", "I", "2,1")]       // ticks not ascending
     [InlineData("7", "3", "4", "I", "1,1")]       // a tick twice
-    [InlineData("7", "3", "4", "I", "100")]       // past the ingredient limit
+    [InlineData("7", "3", "4", "I", "130")]       // past the most lines a variation shows (100 and 30 added)
     [InlineData("7", "3", "4", "I", "a")]         // not a number
     [InlineData("7", "3", "4", "I", "1,")]        // empty tick
     public void Decode_OutOfRangeField_DropsTheRecord(string recipeId, string version, string servings, string screen, string ticks)

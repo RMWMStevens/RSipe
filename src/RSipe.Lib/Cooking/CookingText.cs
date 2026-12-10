@@ -115,7 +115,10 @@ public static class CookingText
         }
     }
 
-    // Ascending, no repeats, each a position in a list of at most IngredientsMax lines.
+    // The most lines a cook sees: the recipe's, plus the most a variation adds.
+    private const int LinesMax = RecipeRules.IngredientsMax + RecipeRules.VariationChangesMax;
+
+    // Ascending, no repeats, each a position in a list of at most LinesMax lines.
     private static bool TryTicks(string text, out int[] ticked)
     {
         ticked = [];
@@ -126,7 +129,7 @@ public static class CookingText
         var list = new int[parts.Length];
         for (var index = 0; index < parts.Length; index++)
         {
-            if (!TryNumber(parts[index], out var position) || position >= RecipeRules.IngredientsMax
+            if (!TryNumber(parts[index], out var position) || position >= LinesMax
                 || (index > 0 && position <= list[index - 1]))
             {
                 return false;

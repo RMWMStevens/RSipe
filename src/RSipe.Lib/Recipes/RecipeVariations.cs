@@ -103,7 +103,7 @@ public static class RecipeVariations
         for (var index = 0; index < baseSteps.Count; index++)
         {
             if (replaced.TryGetValue(index, out var replacing))
-                result.Add(Own(replacing));
+                result.Add(Own(replacing, baseSteps[index].IsPrep));
             else if (rewriter.Rewrite(baseSteps[index]) is { } step)
                 result.Add(step);
 
@@ -113,6 +113,7 @@ public static class RecipeVariations
         return result;
     }
 
-    private static AppliedStep Own(RecipeVariationStep step) =>
-        new(new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep), true, []);
+    // A replacing step stands in the group of the base step it replaces, whatever flag it was saved with.
+    private static AppliedStep Own(RecipeVariationStep step, bool? isPrep = null) =>
+        new(new RecipeStep(step.Text, step.DurationMinutes, isPrep ?? step.IsPrep), true, []);
 }

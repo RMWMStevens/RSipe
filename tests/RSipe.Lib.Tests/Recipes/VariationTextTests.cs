@@ -237,4 +237,12 @@ public sealed class VariationTextTests
         Assert.True(step.OwnStep);
         Assert.Equal("Cut the onion anyway.", step.Step.Text);
     }
+
+    [Fact]
+    public void Apply_LeftOutNameAtTheEndOfALine_KeepsTheLineBreak()
+    {
+        var step = Read("Fry the onion\nThen add the rice.", [Onion], [LeaveOut(0)]);
+
+        Assert.Equal("Fry\nThen add the rice.", step!.Step.Text);
+    }
 }

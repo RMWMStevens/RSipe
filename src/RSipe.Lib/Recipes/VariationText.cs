@@ -299,7 +299,8 @@ public sealed class VariationText
             }
             else if (spaceLeft && spaceRight)
             {
-                marks.RemoveAt(gap);
+                // Keep a line break: the step shows its line breaks.
+                marks.RemoveAt(IsLineBreak(marks[gap]) && !IsLineBreak(marks[gap - 1]) ? gap - 1 : gap);
             }
             else if (spaceLeft && (gap == marks.Count || ".,;:!?)".Contains(marks[gap].Character)))
             {
@@ -310,6 +311,8 @@ public sealed class VariationText
         while (marks.Count > 0 && char.IsWhiteSpace(marks[^1].Character))
             marks.RemoveAt(marks.Count - 1);
     }
+
+    private static bool IsLineBreak(Mark mark) => mark.Character is '\n' or '\r';
 
     private static void CapitaliseFirst(List<Mark> marks)
     {

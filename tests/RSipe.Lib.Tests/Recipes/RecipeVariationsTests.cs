@@ -178,6 +178,21 @@ public sealed class RecipeVariationsTests
     }
 
     [Fact]
+    public void Apply_ReplacingStep_StaysInTheGroupOfTheStepItReplaces()
+    {
+        // The base steps are "Cut the meat." (prep), "Fry it." and "Serve."; the replacing steps were saved with the other flag.
+        var recipe = Recipe(Variation(
+            "Vegan",
+            [],
+            new RecipeVariationStep("Cut the tofu.", null, false, 0, null),
+            new RecipeVariationStep("Fry the tofu.", null, true, 1, null)));
+
+        var applied = RecipeVariations.Apply(recipe, 1, "en");
+
+        Assert.Equal([true, false, false], applied.Steps.Select(step => step.Step.IsPrep));
+    }
+
+    [Fact]
     public void Apply_ChangeThatPointsAtNoLine_IsIgnored()
     {
         var applied = RecipeVariations.Apply(Recipe(Variation("Odd", [LeaveOut(9), Replace(-1, Line(Tofu, 1, Unit.Piece))])), 1, "en");
