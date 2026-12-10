@@ -108,7 +108,7 @@ A contributed variation's edit does not change the recipe's version. So a cook's
 ## Files
 
 - `src/RSipe.Lib/Recipes/` (`ContributedVariation.cs`, `ContributedVariationSave.cs`, `ContributedFit.cs`, `CodeMisfit.cs`, `VariationCodeCheck.cs`, `RecipeRules.cs`, `RecipeVariations.cs`, `RecipePaths.cs`, `RecipeDetails.cs`, `IngredientName.cs`), `src/RSipe.Lib/Cooking/CookingText.cs`, `src/RSipe.Lib/Timers/TimerText.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.DAL/Entities/Contribution.cs`, `ContributionChange.cs`, `ContributionStep.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210091559_AddContributedVariations.cs`
+- `src/RSipe.DAL/Entities/Contribution.cs`, `ContributionChange.cs`, `ContributionStep.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210094352_AddContributedVariations.cs`
 - `src/RSipe.App/Recipes/` (`ContributionOrchestrator.cs`, `ContributionMapper.cs`, `ContributionRefresh.cs`, `ContributionResult.cs`, `RecipeEndpoints.cs`, `RecipeOrchestrator.cs`, `RecipeOutcome.cs`), `src/RSipe.App/Security/Members.cs`
 - `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `AccountPage.razor`, `RecipePage.razor`, `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeNotice.razor`, `VariationsEditor.razor`, `src/RSipe.Client/Services/ContributedDraft.cs`, `RecipeApi.cs`, `RecipeDraft.cs`, `RecipeEditor.cs`
 - `tests/RSipe.Lib.Tests/Recipes/` (`ContributedFitTests`, `ContributedRulesTests`, `VariationCodeCheckTests`, `RecipeVariationsTests`), `tests/RSipe.App.Tests/` (`ContributedVariationApiTests`, `ContributedVariationMigrationTests`, `ContributedDraftTests`)
