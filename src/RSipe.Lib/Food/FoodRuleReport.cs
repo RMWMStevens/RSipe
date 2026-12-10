@@ -1,0 +1,64 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Food;
+
+/// <summary>
+/// What a member's food rules say about the lines of a recipe as one variation shows them, and about its
+/// steps: which lines to leave out, which to check, which are disliked, and where a step names an avoided
+/// ingredient. The recipe page and cooking mode both show it. Made once per variation and per change of rules.
+/// </summary>
+public sealed class FoodRuleReport
+{
+    private static readonly FoodRuleReport Nothing = new([], []);
+
+    private readonly IngredientMentions? _mentions;
+    private readonly Dictionary<string, IngredientName> _avoided = new(StringComparer.Ordinal);
+
+    private FoodRuleReport(IReadOnlyList<AppliedLine> lines, IReadOnlyList<LineCheck> checks)
+    {
+        Lines = [.. lines];
+        Checks = checks;
+        foreach (var (line, check) in lines.Zip(checks))
+        {
+            if (check.Status == FoodRuleStatus.Avoid)
+                _avoided.TryAdd(CoverageIngredient.Of(line.Line.Ingredient).Key, line.Line.Ingredient);
+        }
+
+        if (_avoided.Count > 0)
+            _mentions = IngredientMentions.Of(_avoided.Values.Select(CoverageIngredient.Of));
+    }
+
+    /// <summary>The ingredient lines the check was made for.</summary>
+    public IReadOnlyList<AppliedLine> Lines { get; }
+
+    /// <summary>The check of each line, in the order of <see cref="Lines"/>.</summary>
+    public IReadOnlyList<LineCheck> Checks { get; }
+
+    /// <summary>True when no line is an Avoid, a Check or a Dislike: the page shows nothing new.</summary>
+    public bool IsEmpty => Checks.All(check => check.Status == FoodRuleStatus.Fits);
+
+    /// <summary>The number of lines to leave out.</summary>
+    public int AvoidCount => Checks.Count(check => check.Status == FoodRuleStatus.Avoid);
+
+    public bool HasAvoid => AvoidCount > 0;
+
+    /// <summary>Returns the lines with this status, with the check of each, in the order of the list.</summary>
+    public IEnumerable<(AppliedLine Line, LineCheck Check)> With(FoodRuleStatus status) =>
+        Lines.Zip(Checks).Where(pair => pair.Second.Status == status);
+
+    /// <summary>The check of line number <paramref name="position"/> of <see cref="Lines"/>.</summary>
+    public LineCheck Check(int position) => position >= 0 && position < Checks.Count ? Checks[position] : LineCheck.Fits;
+
+    /// <summary>
+    /// Returns where <paramref name="text"/> (the text of a step as shown) names an ingredient to leave out, in
+    /// the order they stand. The same words as the amounts in steps use (<see cref="IngredientMentions"/>).
+    /// </summary>
+    public IReadOnlyList<StepStrike> StrikesIn(string text) =>
+        _mentions is null
+            ? []
+            : [.. _mentions.Find(text).Select(mention => new StepStrike(mention.Start, mention.Length, _avoided[mention.Key]))];
+
+    /// <summary>Returns the report for <paramref name="rules"/> and the lines of one variation.</summary>
+    public static FoodRuleReport Of(FoodRules rules, IReadOnlyList<AppliedLine> lines) =>
+        rules.HasRules ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) : Nothing;
+}

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Food;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Recipes;
@@ -26,12 +27,19 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     /// A word matches as part of a word of the recipe's name, or of a name or plural of one of its
     /// ingredients, ignoring case and accents. No index serves a match inside a word, so it scans
     /// the visible recipes; the catalogue is read once per call and its names are matched in memory,
-    /// because the plurals have no normalized column.
+    /// because the plurals have no normalized column. A caller with food rules gets <see cref="RecipeSummary.BreaksRules"/>
+    /// from the lines of the recipe as written (a variation's lines don't count), and <see cref="RecipeQuery.Fits"/> leaves
+    /// those recipes out. Both are done in SQL, with the one query that reads the rules.
     /// </remarks>
     public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
     {
         var words = query.Words;
+        var rules = await FoodRulesOrchestrator.LookupAsync(database, me, cancellationToken);
+        var breaks = rules.Breaks();
+        var marked = !rules.IsEmpty;
         var found = Filter(Visible(database.Recipes, me).AsNoTracking(), me, query);
+        if (query.Fits && marked)
+            found = found.Where(r => !r.Ingredients.AsQueryable().Any(breaks));
         if (words.Count > 0)
         {
             var matching = await IngredientIdsPerWordAsync(words, cancellationToken);
@@ -53,7 +61,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 r.ReadyInMinutes,
                 r.Author.DisplayName == "" ? null : r.Author.DisplayName,
                 r.PublishedAt == null,
-                r.AuthorId == me))
+                r.AuthorId == me,
+                marked && r.Ingredients.AsQueryable().Any(breaks)))
             .ToArrayAsync(cancellationToken);
         if (words.Count == 0)
             return list;
@@ -199,7 +208,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     }
 
     /// <summary>
-    /// The catalogue for the ingredient picker: id, names and diet. An ingredient shows when its labels
+    /// The catalogue for the ingredient picker: id, names, diet and allergens. An ingredient shows when its labels
     /// are checked (the seed list counts as checked), a published recipe uses it, or a recipe of
     /// the caller uses it. So a new ingredient typed in someone else's draft stays hidden until a
     /// published recipe uses it.
@@ -208,7 +217,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         VisibleIngredients(me)
             .AsNoTracking()
             .OrderBy(i => i.Id)
-            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet))
+            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet, i.Allergens))
             .ToArrayAsync(cancellationToken);
 
     // The visible recipes that keep to the filters of the query (not its search text): all of them,
@@ -267,7 +276,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
     // The catalogue rule: the picker and the lookup by id share it, so a hidden ingredient's names
     // can't be read by guessing its id.
-    private IQueryable<Ingredient> VisibleIngredients(int me)
+    internal IQueryable<Ingredient> VisibleIngredients(int me)
     {
         var recipes = Visible(database.Recipes, me);
         return database.Ingredients.Where(i => i.LabelsVerified
@@ -504,8 +513,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             ? CoverageIngredient.New(ingredient.NameNl ?? ingredient.NameEn ?? "")
             : CoverageIngredient.Of(NameOf(ingredient));
 
-    private static IngredientName NameOf(Ingredient ingredient) =>
-        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet);
+    internal static IngredientName NameOf(Ingredient ingredient) =>
+        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens);
 
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
