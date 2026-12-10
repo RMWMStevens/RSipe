@@ -92,6 +92,43 @@ public sealed class IngredientLineParserTests
     }
 
     [Theory]
+    [InlineData("1 to 2 tbsp olive oil", 1, Unit.Tablespoon, OliveOil)]
+    [InlineData("2 tot 3 el olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("2 of 3 uien", 2, Unit.None, Onion)]
+    [InlineData("2 à 3 eieren", 2, Unit.None, Egg)]
+    [InlineData("1 or 2 eggs", 1, Unit.None, Egg)]
+    public void Parse_RangeWrittenWithAWord_TakesTheLowerNumber(string line, double amount, Unit unit, int ingredientId)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(unit, parsed.Unit);
+        Assert.Equal(ingredientId, parsed.Ingredient?.Id);
+        Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
+    [InlineData("2 x 400 g tomaten")]
+    [InlineData("½ cup + 2 tbsp sugar")]
+    [InlineData("1 cup 2 tbsp sugar")]
+    public void Parse_NameThatStartsWithMoreOfAnAmount_IsLeftToTheAuthor(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.True(parsed.ToCheck);
+        Assert.Null(parsed.Amount);
+    }
+
+    [Fact]
+    public void Parse_NameThatStartsWithADigit_ButIsAName_IsRead()
+    {
+        var parsed = Parse("1 tsp 5-spice powder");
+
+        Assert.False(parsed.ToCheck);
+        Assert.Equal("5-spice powder", parsed.NewName);
+    }
+
+    [Theory]
     [InlineData("1,000 g bloem")]
     [InlineData("2,500 ml melk")]
     [InlineData("1.000 g bloem")]

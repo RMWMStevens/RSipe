@@ -13,6 +13,9 @@ namespace RSipe.Lib.Import;
 /// </summary>
 public sealed class IngredientLineParser
 {
+    // Words between the two numbers of a range, each with the space that follows it.
+    private static readonly string[] RangeWords = ["to ", "tot ", "or ", "of ", "à "];
+
     private readonly Dictionary<string, IngredientName> _byName = new(StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<int, int> _gramsPerCup;
 
@@ -66,7 +69,7 @@ public sealed class IngredientLineParser
         }
 
         var (name, note) = SplitNote(text[index..]);
-        if (name.Length == 0)
+        if (name.Length == 0 || LooksLikeLeftoverAmount(name))
             return Unread(text);
 
         _byName.TryGetValue(TextNormalizer.Normalize(name), out var ingredient);
@@ -139,9 +142,10 @@ public sealed class IngredientLineParser
         }
 
         var rangeStart = SkipSpaces(text, index);
-        if (rangeStart < text.Length && text[rangeStart] is '-' or '–' or '—')
+        var separatorEnd = RangeSeparatorEnd(text, rangeStart);
+        if (separatorEnd > 0)
         {
-            var upper = SkipSpaces(text, rangeStart + 1);
+            var upper = SkipSpaces(text, separatorEnd);
             if (upper < text.Length && char.IsAsciiDigit(text[upper]))
             {
                 var upperText = ReadNumber(text, ref upper);
@@ -167,6 +171,29 @@ public sealed class IngredientLineParser
         }
 
         return true;
+    }
+
+    // A name that starts with more of an amount: "+ 2 tbsp sugar", "x 400 g tomaten", "400 g tomaten".
+    // The line is left to the author. "5-spice powder" and "7up" are names.
+    private static bool LooksLikeLeftoverAmount(string name) =>
+        name[0] is '+' or '×'
+        || name.Length > 2 && name[0] is 'x' or 'X' && name[1] == ' ' && char.IsAsciiDigit(name[2])
+        || name.Length > 1 && char.IsAsciiDigit(name[0]) && (name[1] is ' ' or '/' or ',' or '.' || char.IsAsciiDigit(name[1]));
+
+    // Where a range separator at start ends: a dash, or "to", "tot", "or", "of" or "à" with a space
+    // after it ("2 to 3 cups"). Returns -1 when there is none.
+    private static int RangeSeparatorEnd(string text, int start)
+    {
+        if (start < text.Length && text[start] is '-' or '–' or '—')
+            return start + 1;
+
+        foreach (var word in RangeWords)
+        {
+            if (string.Compare(text, start, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0)
+                return start + word.Length - 1;
+        }
+
+        return -1;
     }
 
     // "1,000" and "1.000": English pages write a thousand with a comma and Dutch pages with a point,

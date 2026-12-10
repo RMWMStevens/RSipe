@@ -42,7 +42,9 @@ public static class RecipeTextParser
             .Select(line => line.Replace(' ', ' ').Trim())
             .Where(line => line.Length > 0)
             .ToList();
-        var hasHeadings = lines.Any(line => HeadingOf(line) is not null);
+        var hasIngredientsHeading = lines.Any(line => HeadingOf(line) == Part.Ingredients);
+        var hasStepsHeading = lines.Any(line => HeadingOf(line) == Part.Steps);
+        var hasHeadings = hasIngredientsHeading || hasStepsHeading;
 
         var name = "";
         int? yield = null;
@@ -93,6 +95,8 @@ public static class RecipeTextParser
                         name = StripMarkup(line);
                     else if (yield is null && TryYield(line, onlyYield: false, out var servedAtStart))
                         yield = servedAtStart;
+                    else if (!hasIngredientsHeading && StartsWithAmount(line))
+                        ingredients.Add(new ImportedLine(LineScan.StripBullets(line), null));
                     else
                         description.Add(line);
                     break;
@@ -102,6 +106,8 @@ public static class RecipeTextParser
                         break;
                     if (yield is null && TryYield(line, onlyYield: true, out var servedInList))
                         yield = servedInList;
+                    else if (!hasStepsHeading && StripStepNumber(item) != item)
+                        steps.Add(StripStepNumber(item));
                     else if (IsSectionLine(item))
                         section = StripMarkup(item).TrimEnd(':').Trim();
                     else

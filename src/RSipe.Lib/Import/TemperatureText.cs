@@ -29,7 +29,8 @@ public static class TemperatureText
                 while (digitsEnd < text.Length && char.IsAsciiDigit(text[digitsEnd]))
                     digitsEnd++;
 
-                if (digitsEnd - index <= 4 && TryReadMarker(text, digitsEnd, out var markerEnd))
+                if (digitsEnd - index <= 4
+                    && TryReadMarker(text, digitsEnd, int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture), out var markerEnd))
                 {
                     var fahrenheit = int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture);
                     // "-4°F": a minus right before the number, after a space or a bracket, is its sign.
@@ -106,19 +107,22 @@ public static class TemperatureText
         while (index < text.Length && char.IsAsciiDigit(text[index]))
             index++;
         secondEnd = index;
-        return secondEnd - secondStart is >= 1 and <= 4 && TryReadMarker(text, secondEnd, out end);
+        return secondEnd - secondStart is >= 1 and <= 4
+            && TryReadMarker(text, secondEnd, int.Parse(text.AsSpan(secondStart, secondEnd - secondStart), NumberStyles.None, CultureInfo.InvariantCulture), out end);
     }
 
-    // After the digits: spaces, a degree sign or "degrees", spaces, then F or Fahrenheit.
-    private static bool TryReadMarker(string text, int start, out int end)
+    // After the digits: spaces, a degree sign or "degrees", spaces, then F or Fahrenheit. A number from
+    // 200 up may have only a capital F: "350F" (a smaller number with a lone F is not a temperature).
+    private static bool TryReadMarker(string text, int start, int number, out int end)
     {
         end = start;
         var index = SkipSpaces(text, start);
+        var bareF = number >= 200 && index < text.Length && text[index] == 'F';
         if (index < text.Length && Degrees.Contains(text[index], StringComparison.Ordinal))
             index++;
         else if (string.Compare(text, index, "degrees", 0, 7, StringComparison.OrdinalIgnoreCase) == 0)
             index += 7;
-        else
+        else if (!bareF)
             return false;
 
         index = SkipSpaces(text, index);
