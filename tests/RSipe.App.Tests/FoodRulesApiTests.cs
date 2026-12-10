@@ -155,6 +155,16 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Put_AFormBody_Answers415()
+    {
+        var form = new StringContent("diet=Vegan", Encoding.UTF8, "application/x-www-form-urlencoded");
+
+        var response = await _mia.PutAsync(FoodRulePaths.FoodRules, form, Token);
+
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
+    }
+
     [Theory]
     [InlineData("{}")]
     [InlineData("""{"diet":null,"avoidAllergens":"None","avoidIngredients":null,"dislikeIngredients":[]}""")]

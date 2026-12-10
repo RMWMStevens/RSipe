@@ -57,7 +57,7 @@ public sealed class RecipeQueryTests
     [InlineData("2")]
     [InlineData("true")]
     [InlineData("-1")]
-    public void TryParse_FitsThatIsNotOne_FailsWithAReasonThatHasNoValue(string fits)
+    public void TryParse_FitsThatIsNot0Or1_FailsWithAReasonThatHasNoValue(string fits)
     {
         Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, fits, out _, out var error));
         Assert.DoesNotContain(fits, error, StringComparison.Ordinal);
