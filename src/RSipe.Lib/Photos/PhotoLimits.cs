@@ -6,7 +6,7 @@ public static class PhotoLimits
     /// <summary>The longest edge of the large version, in pixels.</summary>
     public const int LargeEdge = 1600;
 
-    /// <summary>The longest edge of the small version, which the list cards show, in pixels.</summary>
+    /// <summary>The longest edge of the small version, which the cards, the box badge and the editor preview show, in pixels.</summary>
     public const int SmallEdge = 320;
 
     /// <summary>The most bytes of the large version: 800 KiB.</summary>

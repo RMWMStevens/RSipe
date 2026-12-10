@@ -38,6 +38,12 @@ public sealed class PhotoSweepService(IServiceScopeFactory scopes, PhotoFiles fi
             await using var scope = scopes.CreateAsyncScope();
             var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
             var referenced = await database.RecipePhotos.AsNoTracking().Select(p => p.FileName).ToHashSetAsync(StringComparer.Ordinal, cancellationToken);
+            if (referenced.Count == 0 && files.HoldsPhotos())
+            {
+                logger.LogWarning("Photo sweep skipped: no photo row exists while the photo folder holds photos");
+                return;
+            }
+
             var deleted = files.Sweep(referenced, clock.GetUtcNow());
             if (deleted > 0)
                 logger.LogInformation("Photo sweep deleted {Photos} photos nobody names for 30 days", deleted);

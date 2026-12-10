@@ -58,6 +58,7 @@ When the app is down, Apache serves `deploy/rsipe-fallback.html` and sets its he
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`, `src/RSipe.App/Security/SecurityExtensions.cs`
 - `src/RSipe.App/Hosting/ApiPaths.cs`, `src/RSipe.App/Hosting/ErrorHandlingExtensions.cs`
 - `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Login/Sessions.cs` (the session cookie)
+- `src/RSipe.App/Photos/PhotoEndpoints.cs` (the photo upload's content type)
 - `src/RSipe.App/Program.cs` (forwarded headers, Kestrel limits)
 - `src/RSipe.App/appsettings.Production.json` (`AllowedHosts`)
 - `deploy/rsipe-com-ssl.conf` (the fallback page's headers)

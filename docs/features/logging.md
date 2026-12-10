@@ -170,7 +170,7 @@ ssh -N -L 5090:127.0.0.1:5090 {user}@{server}
 ## Files
 
 - `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/Telemetry/StartLog.cs`
-- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/BodyReader.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`
+- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`
 - `src/RSipe.App/Program.cs`, `Directory.Packages.props`
 - `src/RSipe.Client/Services/ClientErrorLogger.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/wwwroot/js/app.js`
 - `deploy/rsipe-com.service`, `deploy/openobserve.service`, `deploy/openobserve/`, `deploy/tests/test-units.sh`

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RSipe.App.Photos;
 using RSipe.App.Tests.Support;
+using RSipe.DAL;
 using RSipe.Lib;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
@@ -68,6 +69,25 @@ public sealed class PhotoApiTests : IAsyncLifetime
         Assert.DoesNotContain($"{replaced.Name}-small.jpg", Files());
         Assert.Contains($"{current.Name}.jpg", Files());
         Assert.Contains($"{current.Name}-small.jpg", Files());
+    }
+
+    [Fact]
+    public async Task Sweep_WhenNoRowExistsButFilesDo_KeepsTheFiles()
+    {
+        var recipe = await ShareKit.CreateDraftAsync(_author);
+        var photo = await _author.AddPhotoAsync(recipe.Id);
+        await using (var scope = _app.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
+            await database.RecipePhotos.ExecuteDeleteAsync(Token);
+        }
+
+        var sweep = _app.Services.GetRequiredService<PhotoSweepService>();
+        await sweep.SweepOnceAsync(Token);
+        _app.Clock.Advance(TimeSpan.FromDays(31));
+        await sweep.SweepOnceAsync(Token);
+
+        Assert.Equal([$"{photo.Name}-small.jpg", $"{photo.Name}.jpg"], Files());
     }
 
     [Fact]

@@ -145,7 +145,7 @@ public static class PhotoEndpoints
         if (request.ContentLength > MaxBody)
             return null;
 
-        var body = await BodyReader.ReadAtMostAsync(request.Body, MaxBody + 1, cancellationToken);
+        var body = await RequestBody.ReadAtMostAsync(request.Body, MaxBody + 1, cancellationToken);
         return body.Length > MaxBody ? null : body;
     }
 }

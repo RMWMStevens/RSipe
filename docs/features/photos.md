@@ -94,7 +94,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 
 - **Rights:** a draft's photo is the author's, a published recipe's photo is every member's, and only the author changes one. A shared page serves a photo only for a published recipe with a running link, under `/r/{code}/photo/{name}[/small]`.
 - **The shared photos have no cache:** `Cache-Control: no-store`, so a stopped link stops serving at once. They count against the same per-client hourly limit as the page (120 page views an hour, and 20 unknown codes an hour): a page with 2 photos uses 3 of the 120.
-- **How long a removed photo stays:** its files stay on the server about 30 days (the sweep marks them within a day, then deletes them 30 days later), and then up to about 30 more days in {home-server}'s `copies/photos`, or longer when the server has no photo left at all ([Backups](backups.md#the-photos)). The same holds for the photos of a draft that a deleted account took with it.
+- **How long a removed photo stays:** its files stay on the server about 30 days (the sweep marks them within a day, then deletes them 30 days later; longer when no row names any photo, see the sweep above), and then up to about 30 more days in {home-server}'s `copies/photos`, or longer when the server has no photo left at all ([Backups](backups.md#the-photos)). The same holds for the photos of a draft that a deleted account took with it.
 - **Metadata:** the browser strips it before sending, and the server refuses a JPEG that still has any. A photo's Exif and GPS never reach the disk.
 - **A member's photos stay in the browser's cache after sign-out:** their answer has `Cache-Control: private, max-age=31536000, immutable` (every other API answer is `no-store`), so the list's cards load from the device. [Signing out](login.md#the-app) forgets the member's data kept by the app, but not this cache. A draft's photo is there too, under its random 22-character name, so another person on the same browser profile can't find it without the name.
 - **The content security policy** of `/app` allows `img-src 'self' blob:`, for the editor's preview. No other policy allows `blob:`. See [Security headers](security-headers.md).
@@ -113,7 +113,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 - `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `RecipeSummary.cs`, `RecipeListText.cs`
 - `src/RSipe.DAL/Entities/RecipePhoto.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210092219_AddRecipePhotos.cs`
-- `src/RSipe.App/Photos/` (`PhotoEndpoints.cs`, `PhotoOrchestrator.cs`, `PhotoFiles.cs`, `PhotoSweepService.cs`, `PhotoSetup.cs`, `PhotoOutcome.cs`, `PhotoResult.cs`), `src/RSipe.App/Hosting/BodyReader.cs` (reads an upload up to its limit)
+- `src/RSipe.App/Photos/` (`PhotoEndpoints.cs`, `PhotoOrchestrator.cs`, `PhotoFiles.cs`, `PhotoSweepService.cs`, `PhotoSetup.cs`, `PhotoOutcome.cs`, `PhotoResult.cs`), `src/RSipe.App/Hosting/RequestBody.cs` (reads an upload up to its limit)
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `SharePageRenderer.cs`, `ShareOpenResult.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`
 - `src/RSipe.Client/wwwroot/js/photo.js`, `src/RSipe.Client/Services/PhotoScript.cs`, `PhotoSlot.cs`, `RecipeEditor.cs`, `RecipeApi.cs`

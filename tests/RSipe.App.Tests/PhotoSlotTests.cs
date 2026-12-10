@@ -16,7 +16,7 @@ public sealed class PhotoSlotTests
     }
 
     [Fact]
-    public void NewSlot_HasNoPhotoAndNothingPending()
+    public void Reset_NoSavedPhoto_HasNoPhotoAndNothingPending()
     {
         var slot = Slot();
 
@@ -77,7 +77,7 @@ public sealed class PhotoSlotTests
     }
 
     [Fact]
-    public void SavedPhoto_ShowsTheSmallVersion_AtItsSize()
+    public void PreviewUrl_SavedPhoto_ShowsTheSmallVersionAtItsSize()
     {
         var slot = Slot(Held);
 

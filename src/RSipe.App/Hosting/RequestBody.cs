@@ -1,7 +1,7 @@
 namespace RSipe.App.Hosting;
 
 /// <summary>Reads a request body up to a byte limit.</summary>
-public static class BodyReader
+public static class RequestBody
 {
     /// <summary>
     /// Returns at most <paramref name="maxBytes"/> bytes of <paramref name="stream"/>. A caller that must

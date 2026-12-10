@@ -59,7 +59,7 @@ public static class ClientErrorEndpoints
             return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
 
         // A body without Content-Length is read up to one byte past the limit.
-        var body = await BodyReader.ReadAtMostAsync(request.Body, MaxBodyBytes + 1, request.HttpContext.RequestAborted);
+        var body = await RequestBody.ReadAtMostAsync(request.Body, MaxBodyBytes + 1, request.HttpContext.RequestAborted);
         if (body.Length > MaxBodyBytes)
             return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
 
