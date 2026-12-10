@@ -11,7 +11,8 @@ public static class FitVariation
     /// or <see cref="RecipeVariations.Original"/>. Only when the original has a line to leave out. A variation
     /// fits when its code matches the rules (Vegan for a vegan diet; Vegetarian or Vegan for a vegetarian
     /// diet; Gluten free for an avoided gluten; Dairy free for an avoided milk) and shows fewer lines to leave
-    /// out than the original. The first that fits, in the author's order, wins.
+    /// out than the original. The first that fits, in the author's order, wins. Contributed variations are never
+    /// picked: the author did not make them.
     /// </summary>
     public static int Pick(FoodRules rules, RecipeDetails recipe, string language)
     {

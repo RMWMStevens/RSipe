@@ -359,8 +359,8 @@ else
         }
 
         // A variation that fits the food rules opens on its own, only when the address names none and the member
-        // did not pick Original for this recipe (the store keeps that pick until the member opens or saves the food rules, or the session ends,
-        // so coming back from cooking mode or a timer keeps it).
+        // did not pick Original for this recipe (the store keeps that pick, also after removing a contributed variation, until the
+        // member picks a variation, opens or saves the food rules, or the session ends, so coming back from cooking mode or a timer keeps it).
         var number = VariationNumber;
         _shownForRules = false;
         if (number is null && !FoodStore.PickedOriginal(recipe.Id) && FoodStore.Loaded)

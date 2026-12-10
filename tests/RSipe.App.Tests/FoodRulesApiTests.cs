@@ -284,7 +284,7 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Catalogue_CarriesTheAllergens_EmptyWhileUnknown()
+    public async Task Catalogue_CarriesTheAllergens_NullWhileUnknown()
     {
         await _app.LabelAsync("melk", DietLevel.Vegetarian, Allergens.Milk);
         await _app.LabelAsync("rijst", DietLevel.Vegan, Allergens.None);
