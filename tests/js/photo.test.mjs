@@ -57,6 +57,13 @@ test('stripMetadata drops Exif, profile and comment segments and keeps the rest'
     assert.equal(hasMarker(clean, 0xE0), true);
 });
 
+test('stripMetadata also drops an APP0 that is not JFIF and a marker the server does not know', () => {
+    const notJfif = [0xFF, 0xE0, 0x00, 0x08, 0x4A, 0x46, 0x58, 0x58, 0x00, 0x10];
+    const unknown = [0xFF, 0xF0, 0x00, 0x04, 1, 2];
+
+    assert.deepEqual(stripMetadata(jpeg({ extra: [...notJfif, ...unknown] })), jpeg());
+});
+
 test('stripMetadata leaves a JPEG without metadata as it is', () => {
     assert.deepEqual(stripMetadata(jpeg({ scanBytes: 500 })), jpeg({ scanBytes: 500 }));
 });

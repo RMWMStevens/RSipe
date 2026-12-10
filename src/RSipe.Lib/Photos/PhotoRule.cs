@@ -9,7 +9,7 @@ public enum PhotoRule
     /// <summary>A version is not a well-formed JPEG.</summary>
     NotJpeg,
 
-    /// <summary>A version holds a metadata segment (Exif, XMP, a comment).</summary>
+    /// <summary>A version holds a segment other than the JPEG tables, the scan header and a JFIF header (Exif, XMP, a comment, an unknown marker).</summary>
     Metadata,
 
     /// <summary>A version is wider or taller than its limit.</summary>

@@ -48,8 +48,20 @@ function skipScanData(bytes, position) {
     return position;
 }
 
+// The segments the server accepts (JpegCheck): the quantization and Huffman tables, the restart interval,
+// the scan header, the baseline and progressive frame headers, and an APP0 segment that is JFIF.
+function isKept(marker, bytes, position, length) {
+    if (marker === 0xE0) {
+        return length >= 7 && bytes[position + 2] === 0x4A && bytes[position + 3] === 0x46
+            && bytes[position + 4] === 0x49 && bytes[position + 5] === 0x46 && bytes[position + 6] === 0x00;
+    }
+
+    return marker === 0xDB || marker === 0xC4 || marker === 0xDD || marker === 0xDA || (marker >= 0xC0 && marker <= 0xC2);
+}
+
 /**
- * Copies a JPEG without its metadata: no APP1 to APP15 (Exif, XMP, a colour profile) and no comment.
+ * Copies a JPEG with only the segments the server accepts: it drops APP1 to APP15 (Exif, XMP, a colour
+ * profile), comments, an APP0 that is not JFIF and any marker it does not know.
  * The browser's own encoder writes none or little of it, but the server refuses any, so this makes sure.
  * Throws when the bytes are not a well-formed JPEG.
  * @param {Uint8Array} bytes
@@ -85,8 +97,7 @@ export function stripMetadata(bytes) {
             }
 
             const next = marker === 0xDA ? skipScanData(bytes, position + length) : position + length;
-            const isMetadata = marker === 0xFE || (marker > 0xE0 && marker <= 0xEF);
-            if (!isMetadata) {
+            if (isKept(marker, bytes, position, length)) {
                 parts.push(Uint8Array.of(0xFF, marker), bytes.subarray(position, next));
             }
 
