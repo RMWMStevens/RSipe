@@ -2458,6 +2458,11 @@ html:lang(en) .start-caption span:lang(en) {
     margin-top: 0.75rem;
 }
 
+/* A live region that is empty most of the time: it must not add height. */
+.variation-picker .variation-status {
+    margin: 0;
+}
+
 .code-check {
     margin: 0.75rem 0 0;
 }

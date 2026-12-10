@@ -57,17 +57,20 @@
             </div>
             <p class="note variation-summary" role="status">@Summary()</p>
         }
-        <div class="field-row field-wrap">
-            @if (Chosen is { CanManage: true } picked)
-            {
-                <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit">@Text["Edit"]</a>
-                <button type="button" class="button button-danger-outline" @onclick="() => _askRemove = true">@Text["VariationRemove"]</button>
-            }
-            @if (CanAdd)
-            {
-                <a class="button button-outline" href="recipes/@Recipe.Id/variations/new">+ @Text["VariationAddMine"]</a>
-            }
-        </div>
+        @if (Chosen is { CanManage: true } || CanAdd)
+        {
+            <div class="field-row field-wrap">
+                @if (Chosen is { CanManage: true } picked)
+                {
+                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit">@Text["Edit"]</a>
+                    <button type="button" class="button button-danger-outline" @onclick="() => _askRemove = true">@Text["VariationRemove"]</button>
+                }
+                @if (CanAdd)
+                {
+                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/new">+ @Text["VariationAddMine"]</a>
+                }
+            </div>
+        }
         @if (_askRemove && Chosen is { CanManage: true } asked)
         {
             <div class="notice notice-warning" role="alert">
@@ -78,7 +81,7 @@
                 </div>
             </div>
         }
-        <p class="note" role="status">@(_failed ? Text["VariationRemoveFailed"] : "")</p>
+        <p class="note variation-status" role="status">@(_failed ? Text["VariationRemoveFailed"] : "")</p>
     </fieldset>
 }
 
