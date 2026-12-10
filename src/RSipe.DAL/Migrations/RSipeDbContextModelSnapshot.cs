@@ -17,6 +17,42 @@ namespace RSipe.DAL.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("RSipe.DAL.Entities.FoodRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Allergen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("IngredientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IngredientId");
+
+                    b.HasIndex("UserId", "Allergen")
+                        .IsUnique()
+                        .HasFilter("\"Allergen\" IS NOT NULL");
+
+                    b.HasIndex("UserId", "IngredientId")
+                        .IsUnique()
+                        .HasFilter("\"IngredientId\" IS NOT NULL");
+
+                    b.ToTable("FoodRules", t =>
+                        {
+                            t.HasCheckConstraint("CK_FoodRules_Kind", "(\"Kind\" = 3 AND \"Allergen\" IS NOT NULL AND \"IngredientId\" IS NULL) OR (\"Kind\" IN (1, 2) AND \"IngredientId\" IS NOT NULL AND \"Allergen\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Ingredient", b =>
                 {
                     b.Property<int>("Id")
@@ -405,6 +441,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Diet")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -543,6 +582,20 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("VariationId");
 
                     b.ToTable("VariationSteps", (string)null);
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.FoodRule", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
+                        .WithMany()
+                        .HasForeignKey("IngredientId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RSipe.DAL.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Invite", b =>
