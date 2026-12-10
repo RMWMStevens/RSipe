@@ -227,8 +227,10 @@ else
 
         if (results.Any(result => result.Outcome == ApiOutcome.SignedOut))
         {
-            // The sign-in notice ends the session on the device, which forgets the list.
-            _outcome = ApiOutcome.SignedOut;
+            // The session ended: the device forgets the member and the list, and the page then shows the sign-in
+            // notice. Should the account say signed in again (the API disagrees with itself), Try again shows.
+            await Account.SessionEndedAsync();
+            _outcome = ApiOutcome.Failed;
             StateHasChanged();
             return;
         }
