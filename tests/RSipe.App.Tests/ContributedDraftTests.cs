@@ -36,7 +36,7 @@ public sealed class ContributedDraftTests
         []);
 
     [Fact]
-    public void Save_OfAnExistingVariation_GivesTheSamePositionsAndTheRecipesVersion()
+    public void ToSave_OfAnExistingVariation_GivesTheSamePositionsAndTheRecipesVersion()
     {
         var draft = ContributedDraft.Of(Satay(contributed: [Existing()]), Existing());
 
