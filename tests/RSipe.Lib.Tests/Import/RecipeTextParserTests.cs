@@ -218,6 +218,26 @@ public sealed class RecipeTextParserTests
     }
 
     [Theory]
+    [InlineData("# Pasta carbonara\n200 g spaghetti\n2 eieren\n## Bereiding\nKook de pasta.")]
+    [InlineData("Pasta carbonara:\n200 g spaghetti\n2 eieren\nBereiding:\nKook de pasta.")]
+    public void Parse_OnlyAStepsHeading_TitleWithAMarkOrColonIsTheName(string text)
+    {
+        var recipe = RecipeTextParser.Parse(text);
+
+        Assert.Equal("Pasta carbonara", recipe.Name);
+        Assert.Equal([("200 g spaghetti", (string?)null), ("2 eieren", null)], recipe.Ingredients.Select(line => (line.Text, line.Section)));
+    }
+
+    [Fact]
+    public void Parse_YieldLineAsTheFirstLine_IsTheYieldAndNotTheName()
+    {
+        var recipe = RecipeTextParser.Parse("6 personen\nIngrediënten\n200 g spaghetti\nBereiding\nKook.");
+
+        Assert.Equal("", recipe.Name);
+        Assert.Equal(6, recipe.YieldAmount);
+    }
+
+    [Theory]
     [InlineData("Bereiden")]
     [InlineData("Preparation")]
     public void Parse_StepHeadingInSeveralWritings_IsRecognised(string heading)

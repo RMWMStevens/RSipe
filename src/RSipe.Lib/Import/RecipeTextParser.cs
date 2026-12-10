@@ -107,9 +107,9 @@ public static class RecipeTextParser
                     var fromAmountLine = !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line));
                     var startsIngredients = fromAmountLine
                         || !hasIngredientsHeading && StripStepNumber(startItem).Length > 0 && IsSectionLine(startItem) && number + 1 < lines.Count && StartsWithAmount(lines[number + 1]);
-                    if (name.Length == 0 && !startsIngredients)
+                    if (name.Length == 0 && !fromAmountLine && !TryYield(line, onlyYield: true, out _))
                     {
-                        name = StripMarkup(line);
+                        name = StripMarkup(line).TrimEnd(':').Trim();
                     }
                     else if (yield is null && TryYield(line, onlyYield: fromAmountLine, out var servedAtStart))
                     {

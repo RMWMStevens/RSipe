@@ -370,7 +370,7 @@ public static class RecipeJsonLd
         return uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
     }
 
-    // Decodes HTML entities and removes tags; a line break, a paragraph or a list item ends a line.
+    // Decodes HTML entities and removes tags; a line break, a paragraph or a list item ends a line (or is a space).
     private static string Clean(string html, bool keepLines)
     {
         var builder = new StringBuilder(html.Length);
@@ -390,10 +390,11 @@ public static class RecipeJsonLd
                 if (end > index)
                 {
                     var tag = html.AsSpan(index + 1, end - index - 1).TrimStart('/').ToString();
-                    if (keepLines && (tag.StartsWith("br", StringComparison.OrdinalIgnoreCase) || tag.StartsWith("p", StringComparison.OrdinalIgnoreCase)
-                        || tag.StartsWith("li", StringComparison.OrdinalIgnoreCase)))
+                    if (tag.StartsWith("br", StringComparison.OrdinalIgnoreCase) || tag.StartsWith("p", StringComparison.OrdinalIgnoreCase)
+                        || tag.StartsWith("li", StringComparison.OrdinalIgnoreCase))
                     {
-                        builder.Append('\n');
+                        // Without lines, a space keeps "Add flour.<br>Stir." from becoming "Add flour.Stir."
+                        builder.Append(keepLines ? '\n' : ' ');
                     }
 
                     index = end + 1;

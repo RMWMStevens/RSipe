@@ -198,11 +198,11 @@ public sealed class IngredientLineParser
 
     // A name that starts with more of an amount: "+ 2 tbsp sugar", "x 400 g tomaten", "400 g tomaten".
     // The line is left to the author. "5-spice powder" and "7up" are names.
-    // So does a name that starts with a stray mark ("/9oz", ". 200 g", ") 3 eieren") or a one-letter
+    // So does a name that starts with a stray mark ("/9oz", ". 200 g", ") 3 eieren", "-Ingredient") or a one-letter
     // word ("c. sugar", "T butter": a unit this parser does not know).
     private static bool LooksLikeLeftoverAmount(string name)
     {
-        if (name[0] is '+' or '×' or '/' or '.' or ')')
+        if (name[0] is '+' or '×' or '/' or '.' or ')' or '-')
             return true;
         if (name.Length > 1 && name[0] is 'x' or 'X' && (char.IsAsciiDigit(name[1]) || name.Length > 2 && name[1] == ' ' && char.IsAsciiDigit(name[2])))
             return true;
