@@ -1,0 +1,16 @@
+@inject IStringLocalizer<ImportStrings> Words
+
+@* Page 1 of the editor after an import: what came in. The count of lines to check follows the
+   lines, so it falls as the author checks them. Nothing shows for a recipe typed by hand. *@
+
+@if (Draft.Import is { } report)
+{
+    <div class="notice notice-info" role="status">
+        <p>@ImportText.Summary(Words, report, Draft.Lines.Count(line => line.ToCheck))</p>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDraft Draft { get; set; } = default!;
+}

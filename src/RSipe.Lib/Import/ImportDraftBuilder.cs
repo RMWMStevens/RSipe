@@ -1,0 +1,89 @@
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
+
+namespace RSipe.Lib.Import;
+
+/// <summary>
+/// Turns an <see cref="ImportedRecipe"/> into an <see cref="ImportDraft"/>: reads each ingredient
+/// line, turns °F in the steps into °C, and keeps within the limits of <see cref="RecipeRules"/>. What
+/// does not fit is cut, and the report says so.
+/// </summary>
+public static class ImportDraftBuilder
+{
+    /// <summary>The yield of a draft whose source gave none, as in a new recipe.</summary>
+    public const int DefaultYield = 4;
+
+    /// <param name="recipe">What the page or the text gave.</param>
+    /// <param name="catalogue">The catalogue the ingredient names match.</param>
+    /// <param name="gramsPerCup">Grams in a cup per ingredient id; may be empty.</param>
+    public static ImportDraft Build(
+        ImportedRecipe recipe, IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int> gramsPerCup)
+    {
+        var cut = 0;
+        string Fit(string? text, int max, bool oneLine)
+        {
+            var value = oneLine ? TextNormalizer.ReplaceControls(text).Trim() : (text ?? "").Trim();
+            if (value.Length <= max)
+                return value;
+            cut++;
+            return value[..max].TrimEnd();
+        }
+
+        var parser = new IngredientLineParser(catalogue, gramsPerCup);
+        var lines = new List<ImportDraftLine>();
+        var converted = 0;
+        foreach (var imported in recipe.Ingredients.Where(line => LineScan.StripBullets(line.Text).Length > 0))
+        {
+            if (lines.Count == RecipeRules.IngredientsMax)
+            {
+                cut++;
+                continue;
+            }
+
+            var parsed = parser.Parse(imported.Text);
+            converted += parsed.UsConverted ? 1 : 0;
+            var name = parsed.Ingredient is null ? Fit(parsed.NewName, RecipeRules.IngredientNameMax, oneLine: true) : "";
+            var shortened = parsed.Ingredient is null && name.Length < TextNormalizer.ReplaceControls(parsed.NewName).Trim().Length;
+            var section = Fit(imported.Section, RecipeRules.SectionMax, oneLine: true);
+            lines.Add(new ImportDraftLine(
+                parsed.Amount,
+                parsed.Unit,
+                parsed.Ingredient,
+                name,
+                section.Length > 0 ? section : null,
+                Fit(parsed.Note, RecipeRules.NoteMax, oneLine: true),
+                parsed.ToCheck || shortened));
+        }
+
+        var steps = new List<string>();
+        foreach (var step in recipe.Steps.Where(step => LineScan.StripBullets(step).Length > 0))
+        {
+            if (steps.Count == RecipeRules.StepsMax)
+            {
+                cut++;
+                continue;
+            }
+
+            var celsius = TemperatureText.ToCelsius(step, out var turned);
+            converted += turned;
+            steps.Add(Fit(celsius, RecipeRules.StepTextMax, oneLine: false));
+        }
+
+        var link = recipe.SourceLink?.Trim() ?? "";
+        // A page's answer carries the host already; this covers a name that came back blank.
+        var sourceName = Fit(string.IsNullOrWhiteSpace(recipe.SourceName) ? RecipeJsonLd.HostOf(link) : recipe.SourceName, RecipeRules.SourceNameMax, oneLine: true);
+        var isWebsite = link.Length > 0 && link.Length <= RecipeRules.SourceLinkMax && RecipeRules.IsWebLink(link) && sourceName.Length > 0;
+
+        return new ImportDraft(
+            Fit(recipe.Name, RecipeRules.NameMax, oneLine: true),
+            Fit(recipe.Description, RecipeRules.DescriptionMax, oneLine: false),
+            recipe.YieldAmount is >= RecipeRules.YieldMin and <= RecipeRules.YieldMax ? recipe.YieldAmount.Value : DefaultYield,
+            recipe.ReadyInMinutes is > 0 and <= RecipeRules.ReadyInMax ? recipe.ReadyInMinutes : null,
+            isWebsite ? SourceKind.Website : SourceKind.Own,
+            isWebsite ? sourceName : "",
+            isWebsite ? link : "",
+            lines,
+            steps,
+            new ImportReport(lines.Count, steps.Count, converted, cut));
+    }
+}

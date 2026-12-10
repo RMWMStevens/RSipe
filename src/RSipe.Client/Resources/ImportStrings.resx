@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Import a recipe</value>
+  </data>
+  <data name="TabsLabel" xml:space="preserve">
+    <value>Where the recipe comes from</value>
+  </data>
+  <data name="TabLink" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="TabText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="LinkLabel" xml:space="preserve">
+    <value>Link to the recipe</value>
+  </data>
+  <data name="LinkHint" xml:space="preserve">
+    <value>Works with most recipe sites.</value>
+  </data>
+  <data name="TextLabel" xml:space="preserve">
+    <value>Recipe text</value>
+  </data>
+  <data name="TextHint" xml:space="preserve">
+    <value>Use headings such as Ingredients and Method. The text stays on your device.</value>
+  </data>
+  <data name="ImportAction" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Importing" xml:space="preserve">
+    <value>Importing…</value>
+  </data>
+  <data name="ErrNoText" xml:space="preserve">
+    <value>Paste a recipe first.</value>
+  </data>
+  <data name="ErrNoLink" xml:space="preserve">
+    <value>Type the link of a recipe first.</value>
+  </data>
+  <data name="ErrTextTooLong" xml:space="preserve">
+    <value>This text is too long. Use at most {0} characters.</value>
+  </data>
+  <data name="ErrNoRecipeInText" xml:space="preserve">
+    <value>No ingredients or steps found in this text. Use headings such as Ingredients and Method, or put an amount at the start of each ingredient line.</value>
+  </data>
+  <data name="ErrBadLink" xml:space="preserve">
+    <value>That is not a web link. A web link starts with https://.</value>
+  </data>
+  <data name="ErrNotAllowed" xml:space="preserve">
+    <value>RSipe can't open that address. Copy the recipe text and paste it instead.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>This site doesn't allow it: copy the recipe text and paste it.</value>
+  </data>
+  <data name="ErrUnreachable" xml:space="preserve">
+    <value>The site didn't answer. Check the link, or copy the recipe text and paste it.</value>
+  </data>
+  <data name="ErrTooBig" xml:space="preserve">
+    <value>That page is too large. Copy the recipe text and paste it.</value>
+  </data>
+  <data name="ErrNoRecipe" xml:space="preserve">
+    <value>This page has no recipe data. Copy the recipe text and paste it.</value>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>You imported many links in the last hour. You can paste the text instead.</value>
+  </data>
+  <data name="ErrFailed" xml:space="preserve">
+    <value>The import didn't work. Try again.</value>
+  </data>
+  <data name="ErrCatalogue" xml:space="preserve">
+    <value>The ingredient list didn't load. Try again.</value>
+  </data>
+  <data name="IngredientsCountOne" xml:space="preserve">
+    <value>1 ingredient</value>
+  </data>
+  <data name="IngredientsCountMany" xml:space="preserve">
+    <value>{0} ingredients</value>
+  </data>
+  <data name="StepsCountOne" xml:space="preserve">
+    <value>1 step</value>
+  </data>
+  <data name="StepsCountMany" xml:space="preserve">
+    <value>{0} steps</value>
+  </data>
+  <data name="ConvertedOne" xml:space="preserve">
+    <value>1 US amount converted</value>
+  </data>
+  <data name="ConvertedMany" xml:space="preserve">
+    <value>{0} US amounts converted</value>
+  </data>
+  <data name="CheckOne" xml:space="preserve">
+    <value>1 line to check</value>
+  </data>
+  <data name="CheckMany" xml:space="preserve">
+    <value>{0} lines to check</value>
+  </data>
+  <data name="SummaryStart" xml:space="preserve">
+    <value>Imported: {0}.</value>
+  </data>
+  <data name="CutNote" xml:space="preserve">
+    <value>Some text was cut to fit.</value>
+  </data>
+  <data name="CheckHint" xml:space="preserve">
+    <value>Lines to check are marked on the ingredients page.</value>
+  </data>
+  <data name="LineCheck" xml:space="preserve">
+    <value>Check this line</value>
+  </data>
+  <data name="OwnWords" xml:space="preserve">
+    <value>Imported steps: put them in your own words before you publish.</value>
+  </data>
+</root>
