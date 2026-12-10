@@ -287,8 +287,14 @@ else
         _amounts = StepAmounts.Of([.. _steps.Steps.Select(step => step.Text)], _applied.PlainLines);
     }
 
-    private void PickVariation(int number) =>
-        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("variation", number == RecipeVariations.Original ? (int?)null : number), new NavigationOptions { ReplaceHistoryEntry = true });
+    // A pick drops the address's #step-N: that is where a timers bar row sent the cook, not where the pick should scroll.
+    private void PickVariation(int number)
+    {
+        var uri = Navigation.Uri;
+        var fragment = uri.IndexOf('#');
+        var address = Navigation.GetUriWithQueryParameters(fragment < 0 ? uri : uri[..fragment], new Dictionary<string, object?> { ["variation"] = number == RecipeVariations.Original ? null : number });
+        Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
