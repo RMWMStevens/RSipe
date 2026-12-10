@@ -385,9 +385,12 @@ public static class RecipeRules
             }
         }
 
-        if (baseStepCount + added > StepsMax)
+        if (!StepsFit(baseStepCount, added))
             errors.Add(new($"{variation}.steps", RecipeRule.TooMany));
     }
+
+    /// <summary>Returns true when the recipe's steps plus the steps a variation adds are at most <see cref="StepsMax"/>.</summary>
+    public static bool StepsFit(int baseStepCount, int added) => baseStepCount + added <= StepsMax;
 
     private static void CheckSteps(List<RuleError> errors, IReadOnlyList<RecipeStep>? steps)
     {

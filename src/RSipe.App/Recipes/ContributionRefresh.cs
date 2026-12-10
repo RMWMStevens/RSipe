@@ -56,7 +56,7 @@ internal static class ContributionRefresh
 
     // True when the recipe's steps and the steps the variation adds are more than a variation may show (RecipeRules.StepsMax): its creator's next save would fail.
     private static bool TooManySteps(int baseStepCount, List<ContributionStep> steps) =>
-        baseStepCount + steps.Count(step => step.ReplacesStep is null) > RecipeRules.StepsMax;
+        !RecipeRules.StepsFit(baseStepCount, steps.Count(step => step.ReplacesStep is null));
 
     // True when an ingredient of the variation's result is named by none of the steps a reader of it has.
     private static bool LeavesIngredientOut(
