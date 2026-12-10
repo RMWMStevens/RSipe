@@ -2454,8 +2454,9 @@ html:lang(en) .start-caption span:lang(en) {
     font-size: 0.875rem;
 }
 
-/* The button row sits 0.75rem under the summary; the fieldset's own margin is the space after it. */
-.variation-picker > .field-row {
+/* The button row and the remove question sit 0.75rem under what comes before them; the fieldset's own margin is the space after the picker. */
+.variation-picker > .field-row,
+.variation-picker > .notice {
     margin: 0.75rem 0 0;
 }
 
