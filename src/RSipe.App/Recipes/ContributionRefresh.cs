@@ -34,7 +34,7 @@ internal static class ContributionRefresh
             }
 
             // A pointer without a place makes the coverage check meaningless: the variation needs an update anyway.
-            var needsUpdate = !fit.Fits || LeavesIngredientOut(coverageLines, steps, changes, own);
+            var needsUpdate = !fit.Fits || TooManySteps(steps.Count, own) || LeavesIngredientOut(coverageLines, steps, changes, own);
             // Only a save of the variation (by its creator or the admin) clears the mark, also when the author's change made it fit again.
             if (needsUpdate)
             {
@@ -53,6 +53,10 @@ internal static class ContributionRefresh
             [.. steps.Select(step => new FitStep(step.ReplacesStep, step.AfterStep, step.WasText))],
             lines,
             texts);
+
+    // True when the recipe's steps and the steps the variation adds are more than a variation may show (RecipeRules.StepsMax): its creator's next save would fail.
+    private static bool TooManySteps(int baseStepCount, List<ContributionStep> steps) =>
+        baseStepCount + steps.Count(step => step.ReplacesStep is null) > RecipeRules.StepsMax;
 
     // True when an ingredient of the variation's result is named by none of the steps a reader of it has.
     private static bool LeavesIngredientOut(

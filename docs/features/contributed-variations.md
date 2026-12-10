@@ -34,7 +34,7 @@ Errors name their field under `variations[0]`, such as `variations[0].name` or `
 
 ## Rules
 
-`RecipeRules.CheckContributed` applies the rules of an author's variation (a name of 1 to 60 characters on one line, a code of the list, at most 30 changes, each change names a line of the recipe and a line has at most one change, new lines and steps follow the line and step rules), and at least one change or one step. The name must differ from every other variation of the recipe, the author's and the contributed ones, ignoring case and accents. The coverage check of the author's variations applies too: a save is refused while a step the variation shows leaves an ingredient unnamed (`variations[0].steps.ingredients`).
+`RecipeRules.CheckContributed` applies the rules of an author's variation (a name of 1 to 60 characters on one line, a code of the list, at most 30 changes, each change names a line of the recipe and a line has at most one change, new lines and steps follow the line and step rules), and at least one change or one step. The name must differ from every other variation of the recipe, the author's and the contributed ones, ignoring case and accents. Marked variations of other members count too, though their creator and the admin are the only ones who see them. The coverage check of the author's variations applies too: a save is refused while a step the variation shows leaves an ingredient unnamed (`variations[0].steps.ingredients`).
 
 A new ingredient typed in a contributed variation follows the catalogue rule: others see it once the variation is saved, as for a published recipe's lines (`RecipeOrchestrator.VisibleIngredients`).
 
@@ -63,7 +63,7 @@ The author's save re-creates the recipe's lines and steps, so a position can poi
 - A change whose copy is now at one other position, the only line with that ingredient, amount and unit, follows it: its position is updated.
 - Else the change is bad, and keeps its position. So is a change that lands on a line another change of the variation already holds.
 - A step is the same, by its text without outer spaces. Two steps that replace the same base step are checked as two changes are. "Before the first step" always fits.
-- A variation with a bad change or step needs an update. So does one that now leaves an ingredient unnamed by the steps it shows (`VariationCoverage`).
+- A variation with a bad change or step needs an update. So does one that now leaves an ingredient unnamed by the steps it shows (`VariationCoverage`), or whose added steps together with the recipe's now pass the limit of 50 steps.
 
 The author's save never fails because of a contributed variation.
 

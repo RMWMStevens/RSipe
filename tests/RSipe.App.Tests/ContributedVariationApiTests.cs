@@ -254,6 +254,18 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Add_AnAddedIngredientNoStepNames_Returns400AndSavesNothing()
+    {
+        var recipe = await PublishedSatayAsync();
+        var save = Vegan(recipe.Version) with { Steps = [] };
+
+        var errors = await ErrorsAsync(await AddAsync(_bo, recipe.Id, save));
+
+        Assert.Equal(["NeedsIngredientsInSteps"], errors["variations[0].steps.ingredients"]);
+        Assert.Empty((await GetAsync(_bo, recipe.Id)).ContributedVariations);
+    }
+
+    [Fact]
     public async Task Add_AnEmptyVariation_NeedsAChange()
     {
         var recipe = await PublishedSatayAsync();
@@ -432,6 +444,24 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
         var seen = Assert.Single((await GetAsync(_cy, recipe.Id)).ContributedVariations);
         Assert.False(seen.NeedsUpdate);
         Assert.Equal([1, 3, null], seen.Variation.Changes.Select(change => change.FromLine));
+    }
+
+    [Fact]
+    public async Task SaveRecipe_TheAuthorAddsStepsUpToTheLimit_HidesAVariationThatWouldGoOverIt()
+    {
+        var recipe = await PublishedSatayAsync();
+        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
+        var original = Satay(recipe.Version);
+        var manySteps = original with
+        {
+            Steps = [.. original.Steps, .. Enumerable.Range(1, RecipeRules.StepsMax - original.Steps.Count).Select(number => new RecipeStep($"Wait {number}.", null, false))],
+        };
+
+        var saved = await _ann.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(manySteps, RSipeJsonContext.Default.RecipeSave), Token);
+
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Empty((await GetAsync(_cy, recipe.Id)).ContributedVariations);
+        Assert.True(Assert.Single((await GetAsync(_bo, recipe.Id)).ContributedVariations).NeedsUpdate);
     }
 
     [Fact]

@@ -114,6 +114,17 @@ public sealed class ContributedDraftTests
     }
 
     [Fact]
+    public void Check_AnAddedIngredientNoStepNames_NeedsItInTheSteps()
+    {
+        var draft = ContributedDraft.Of(Satay(contributed: [Existing()]), Existing());
+        Assert.DoesNotContain(draft.Check("en", out _), error => error.Rule == RecipeRule.NeedsIngredientsInSteps);
+
+        draft.Variation.Changes.Add(new ChangeDraft(VariationChangeKind.Add, null, new LineDraft { NewName = "black garlic", AmountText = "1", Unit = Unit.Piece }));
+
+        Assert.Contains(draft.Check("en", out _), error => error is { Field: "variations[0].steps.ingredients", Rule: RecipeRule.NeedsIngredientsInSteps });
+    }
+
+    [Fact]
     public void ResultIngredients_AreTheLinesWithTheChangesApplied_AndATypedOneHasNoLabel()
     {
         var draft = ContributedDraft.Of(Satay(contributed: [Existing()]), Existing());
