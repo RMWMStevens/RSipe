@@ -64,7 +64,15 @@ public static class VariationCoverage
         IReadOnlyList<RecipeStep> baseSteps,
         IReadOnlyList<CoverageChange> changes,
         IReadOnlyList<RecipeVariationStep> steps) =>
-        IngredientCoverage.Missing(Ingredients(baseLines, changes), StepTexts(baseSteps, steps));
+        Missing(Ingredients(baseLines, changes), baseLines, StepTexts(baseSteps, steps));
+
+    /// <summary>
+    /// Returns the keys of the given ingredients of the variation that none of the step texts names. The
+    /// base lines take part in the matching like in <see cref="VariationText"/>: a left-out "red onion"
+    /// keeps its words from "onion", so "onion" does not count as named by "the red onion".
+    /// </summary>
+    public static IReadOnlyList<string> Missing(IEnumerable<CoverageIngredient> ingredients, IReadOnlyList<CoverageIngredient?> baseLines, IEnumerable<string> stepTexts) =>
+        IngredientCoverage.Missing(ingredients, stepTexts, baseLines.OfType<CoverageIngredient>());
 
     // One ingredient per key, with the names of every line of it.
     private static IReadOnlyList<CoverageIngredient> Merge(IEnumerable<CoverageIngredient> ingredients) =>

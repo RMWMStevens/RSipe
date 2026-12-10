@@ -2207,6 +2207,7 @@ html:lang(en) .start-caption span:lang(en) {
 
 .base-step-text {
     margin: 0;
+    white-space: pre-line;
 }
 
 .variation-step-edit {

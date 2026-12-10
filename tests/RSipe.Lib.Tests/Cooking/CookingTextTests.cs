@@ -57,7 +57,7 @@ public sealed class CookingTextTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("garbage")]
-    [InlineData("v2")]
+    [InlineData("v3")]
     [InlineData("v0")]
     public void Decode_MissingOrOtherVersion_GivesNoPlaces(string? text) =>
         Assert.Empty(CookingText.Decode(text, Noon));
@@ -149,10 +149,26 @@ public sealed class CookingTextTests
     {
         var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", variation);
 
-        Assert.Empty(CookingText.Decode($"v1{Records}{record}", Noon));
+        Assert.Empty(CookingText.Decode($"v2{Records}{record}", Noon));
+    }
+
+    [Fact]
+    public void Decode_VersionTwoRecordWithoutTheVariation_IsDropped()
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1");
+
+        Assert.Empty(CookingText.Decode($"v2{Records}{record}", Noon));
+    }
+
+    [Fact]
+    public void Decode_VersionOneRecordWithAnExtraField_ReadsAsTheOriginal()
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "5");
+
+        Assert.Equal(0, Assert.Single(CookingText.Decode($"v1{Records}{record}", Noon)).Variation);
     }
 
     [Fact]
     public void Encode_StartsWithTheVersion() =>
-        Assert.StartsWith("v1", CookingText.Encode([Place(7, CookingScreen.Ingredients)]), StringComparison.Ordinal);
+        Assert.StartsWith("v2", CookingText.Encode([Place(7, CookingScreen.Ingredients)]), StringComparison.Ordinal);
 }

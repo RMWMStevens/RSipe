@@ -14,14 +14,15 @@ namespace RSipe.Lib.Cooking;
 /// milliseconds since 1 January 1970 UTC, servings, the screen (<c>I</c> for the ingredients, <c>O</c> for
 /// the overview, <c>S</c> and the step's number for a step; the overview also has the number of the step the
 /// cook was on, 0 for none), the ticked ingredient positions, separated by commas, and the variation's
-/// number (0 for the recipe as written; a record without it reads as 0). A later version of
-/// the text can add fields, such as ticked steps, and still read this one.
+/// number (0 for the recipe as written). Version <c>v1</c> has no variation field and reads as variation 0.
+/// A later version of the text can add fields, such as ticked steps, and still read this one.
 /// </remarks>
 public static class CookingText
 {
     private const char RecordSeparator = '\u001E';
     private const char FieldSeparator = '\u001F';
-    private const string Version = "v1";
+    private const string Version = "v2";
+    private const string VersionWithoutVariation = "v1";
 
     public static string Encode(IEnumerable<CookingPlace> places)
     {
@@ -57,13 +58,14 @@ public static class CookingText
             return [];
 
         var records = text.Split(RecordSeparator);
-        if (records[0] != Version)
+        if (records[0] != Version && records[0] != VersionWithoutVariation)
             return [];
 
+        var hasVariation = records[0] == Version;
         var places = new List<CookingPlace>();
         foreach (var record in records.AsSpan(1))
         {
-            if (TryDecode(record, out var place) && CookingPlaces.IsFresh(place, now))
+            if (TryDecode(record, hasVariation, out var place) && CookingPlaces.IsFresh(place, now))
             {
                 places.Add(place);
             }
@@ -72,11 +74,11 @@ public static class CookingText
         return places;
     }
 
-    private static bool TryDecode(string record, out CookingPlace place)
+    private static bool TryDecode(string record, bool hasVariation, out CookingPlace place)
     {
         place = null!;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length < 6
+        if (fields.Length < (hasVariation ? 7 : 6)
             || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
             || !TryNumber(fields[1], out var version) || version > int.MaxValue
             || !TryNumber(fields[2], out var milliseconds) || milliseconds > DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()
@@ -87,9 +89,8 @@ public static class CookingText
             return false;
         }
 
-        // The field is missing in the text of before variations: the recipe as written.
         var variation = 0L;
-        if (fields.Length >= 7 && (!TryNumber(fields[6], out variation) || variation > RecipeRules.VariationsMax))
+        if (hasVariation && (!TryNumber(fields[6], out variation) || variation > RecipeRules.VariationsMax))
             return false;
 
         place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), (int)servings, screen, ticked, (int)variation);

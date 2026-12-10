@@ -82,6 +82,16 @@ public sealed class VariationCoverageTests
     }
 
     [Fact]
+    public void Missing_ShorterNameInsideALeftOutLongerName_IsNotNamedByIt()
+    {
+        var redOnion = CoverageIngredient.Of(new IngredientName(6, "rode ui", null, "red onion", null));
+        var onion = CoverageIngredient.Of(new IngredientName(7, "ui", null, "onion", null));
+
+        Assert.Equal([onion.Key], VariationCoverage.Missing([redOnion, onion], Steps("Fry the red onion.", "Chop the rice."), [LeaveOut(0)], []));
+        Assert.Empty(VariationCoverage.Missing([redOnion, onion], Steps("Fry the red onion.", "Chop the onion."), [LeaveOut(0)], []));
+    }
+
+    [Fact]
     public void Missing_AddedIngredient_NeedsAStepThatNamesIt()
     {
         var changes = new[] { Add(Lime) };

@@ -92,8 +92,9 @@ public sealed class RecipeDraft
                 names[entry.Ingredient.Key] = entry.Name;
         }
 
-        var ingredients = VariationCoverage.Ingredients(LineIngredients(language), ToCoverageChanges(variation, language));
-        var missing = IngredientCoverage.Missing(ingredients, VariationCoverage.StepTexts(ToRecipeSteps(), ToVariationSteps(variation))).ToHashSet(StringComparer.Ordinal);
+        var baseLines = LineIngredients(language);
+        var ingredients = VariationCoverage.Ingredients(baseLines, ToCoverageChanges(variation, language));
+        var missing = VariationCoverage.Missing(ingredients, baseLines, VariationCoverage.StepTexts(ToRecipeSteps(), ToVariationSteps(variation))).ToHashSet(StringComparer.Ordinal);
         return [.. ingredients.Select(ingredient => new CoverageChip(names.GetValueOrDefault(ingredient.Key, ingredient.Names[0]), !missing.Contains(ingredient.Key)))];
     }
 
