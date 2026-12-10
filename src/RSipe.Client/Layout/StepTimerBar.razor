@@ -18,7 +18,7 @@
             {
                 var key = timer.Key;
                 <li class="timer-row" @key="key">
-                    @* While this recipe's cooking mode is open, the row shows that step's screen there: no navigation, so no history entry. *@
+                    @* While cooking mode is open for this recipe and variation, the row shows that step's screen there: no navigation, so no history entry. *@
                     <a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step, RecipeText.TimerRowState(Text, timer, now)]</a>
                     @if (timer.State == TimerState.Done)
                     {
@@ -66,7 +66,7 @@
     private static string RecipeAddress(TimerKey key) =>
         $"recipes/{key.RecipeId}{RecipeText.VariationQuery(key.Variation)}#step-{key.Step}";
 
-    // A row's tap depends on which recipe's cooking mode is open.
+    // A row's tap depends on which recipe and variation cooking mode is open for.
     private void OnCookingChanged() => _ = InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

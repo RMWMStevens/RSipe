@@ -1,5 +1,8 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using RSipe.App.Tests.Support;
 using RSipe.Lib;
 using RSipe.Lib.Recipes;
@@ -423,5 +426,23 @@ public sealed class VariationApiTests : IAsyncLifetime
 
         var saved = await GetAsync(cook, recipe.Id);
         Assert.Equal([0, 3, null], saved.Variations[0].Changes.Select(change => change.FromLine));
+    }
+
+    [Fact]
+    public void SaveEndpoints_AllowTheLargestRecipeTheRulesAllow()
+    {
+        // The test server does not enforce Kestrel's limit, so this checks the limit the save endpoints declare.
+        // Base steps and the steps of every variation, at the most characters, and a character is at most 6 bytes of JSON (\uXXXX).
+        const long Largest = (RecipeRules.StepsMax + (RecipeRules.VariationsMax * RecipeRules.StepsMax)) * RecipeRules.StepTextMax * 6;
+        _ = _factory.CreateClientFor(Cook);
+
+        var saves = _factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.Metadata.GetMetadata<IHttpMethodMetadata>() is { HttpMethods: var methods }
+                && (methods.Contains("POST") || methods.Contains("PUT"))
+                && endpoint.RoutePattern.RawText!.TrimEnd('/') is RecipePaths.Recipes or $"{RecipePaths.Recipes}/{{id:int}}")
+            .ToList();
+
+        Assert.Equal(2, saves.Count);
+        Assert.All(saves, endpoint => Assert.True(endpoint.Metadata.GetMetadata<IRequestSizeLimitMetadata>()!.MaxRequestBodySize >= Largest));
     }
 }

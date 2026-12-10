@@ -1129,10 +1129,10 @@
     <value>Dit ingrediënt wordt aangepast in: {0}. Als je het verwijdert, vervallen die wijzigingen ook.</value>
   </data>
   <data name="RuleTooManyVariations" xml:space="preserve">
-    <value>Een recept heeft hooguit {0} varianten.</value>
+    <value>Een recept heeft hoogstens {0} varianten.</value>
   </data>
   <data name="RuleTooManyChanges" xml:space="preserve">
-    <value>Een variant heeft hooguit {0} wijzigingen.</value>
+    <value>Een variant heeft hoogstens {0} wijzigingen.</value>
   </data>
   <data name="RuleVariationNameTaken" xml:space="preserve">
     <value>Een andere variant heeft deze naam.</value>

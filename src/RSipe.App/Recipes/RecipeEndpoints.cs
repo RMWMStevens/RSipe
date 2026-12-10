@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.Lib;
@@ -16,14 +17,22 @@ public static class RecipeEndpoints
 {
     private const string LogCategory = "RSipe.App.Recipes";
 
+    /// <summary>
+    /// The body limit of a recipe save, in bytes. The rules allow 50 steps and 10 variations that each
+    /// read 50 steps, so 550 steps of 2000 characters; a character in JSON is at most 6 bytes (<c>\uXXXX</c>),
+    /// which makes 6.6 MB. Other calls keep the server's smaller limit (<c>Program.cs</c>).
+    /// </summary>
+    public const long SaveBodyLimit = 8 * 1024 * 1024;
+
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder endpoints)
     {
+        var saveLimit = new RequestSizeLimitAttribute(SaveBodyLimit);
         var recipes = endpoints.MapGroup(RecipePaths.Recipes).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         recipes.MapGet("", ListAsync);
         recipes.MapGet("cooks", CooksAsync);
         recipes.MapGet("{id:int}", GetAsync);
-        recipes.MapPost("", CreateAsync);
-        recipes.MapPut("{id:int}", SaveAsync);
+        recipes.MapPost("", CreateAsync).WithMetadata(saveLimit);
+        recipes.MapPut("{id:int}", SaveAsync).WithMetadata(saveLimit);
         recipes.MapPost("{id:int}/publish", PublishAsync);
         recipes.MapDelete("{id:int}", DeleteAsync);
 
