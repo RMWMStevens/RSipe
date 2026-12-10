@@ -24,8 +24,8 @@ public static class LoginSetup
 
     /// <summary>
     /// Registers authentication, and with the login on: its services, the background runner and a
-    /// mail sender. Throws when the login is on outside Development and Testing without the mail
-    /// settings, so the app does not start without a way to send codes.
+    /// mail sender. When the login is on outside Development and Testing without the mail settings,
+    /// the host refuses to start, so the app does not run without a way to send codes.
     /// </summary>
     public static WebApplicationBuilder AddRSipeLogin(this WebApplicationBuilder builder)
     {
@@ -66,7 +66,9 @@ public static class LoginSetup
     }
 
     // SMTP when Mail:Host is set. Without it, Development and Testing write mails to the log, and
-    // any other environment stops here with the settings it misses.
+    // any other environment stops at start with the settings it misses. The check runs when the host
+    // starts, not while it is built: the migration bundle builds the app without starting it, and
+    // runs without the mail settings.
     private static void AddMailSender(WebApplicationBuilder builder, bool local)
     {
         var settings = builder.Configuration.GetSection(SmtpMailOptions.Section).Get<SmtpMailOptions>() ?? new SmtpMailOptions();
@@ -79,11 +81,20 @@ public static class LoginSetup
         var missing = settings.Missing().ToList();
         if (missing.Count > 0)
         {
-            throw new InvalidOperationException(
-                $"Login:Enabled is on, but the mail setting {string.Join(", ", missing)} is missing. Set it, for " +
-                "example as Mail__Password in /etc/rsipe-com/app.env, or switch Login:Enabled off.");
+            var message = $"Login:Enabled is on, but the mail setting {string.Join(", ", missing)} is missing. Set it, for " +
+                "example as Mail__Password in /etc/rsipe-com/app.env, or switch Login:Enabled off.";
+            builder.Services.AddHostedService(_ => new MissingMailSettings(message));
+            return;
         }
 
         builder.Services.AddSmtpMail(builder.Configuration);
+    }
+
+    /// <summary>Stops the host at start with the message about the missing mail settings.</summary>
+    private sealed class MissingMailSettings(string message) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken) => throw new InvalidOperationException(message);
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

@@ -1,10 +1,10 @@
 # Login
 
-Invited people sign in with a 6-digit code from their mail, without a password, and stay signed in on that device for months. The admin invites people on the People page, and anyone can delete their own account. The login is off unless the setting `Login:Enabled` is on: on rsipe.com it stays off until the [go-live steps](#go-live-steps) are done. Requirements: the login feature's R1 to R18.
+Invited people sign in with a 6-digit code from their mail, without a password, and stay signed in on that device for months. The admin invites people on the People page, and anyone can delete their own account. The login is off unless the setting `Login:Enabled` is on. `appsettings.Production.json` sets it, so it is on for rsipe.com, after the [go-live steps](#go-live-steps). Requirements: the login feature's R1 to R18.
 
 ## The switch
 
-`Login:Enabled` is off unless set. Only `appsettings.Development.json` and the tests set it.
+`Login:Enabled` is off unless set. `appsettings.Development.json`, `appsettings.Production.json` and the tests set it.
 
 | | Login off | Login on |
 |---|---|---|
@@ -67,7 +67,7 @@ sequenceDiagram
 | Per client address: 10 code requests and 30 sign-in tries an hour | Memory (`RequestLimits`, a sliding window); a restart empties it | 429 with `Retry-After` |
 | The whole app: 10 mails in any 24 hours, codes and invites together | `SentMails`, without addresses | 429 with `Retry-After`, checked before the address is looked at |
 
-Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. The client address is what Apache passes on: behind Cloudflare that is Cloudflare's address until [go-live step 4](#go-live-steps), so until then everyone behind one Cloudflare server shares the hourly limits. An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
+Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. The client address is what Apache passes on: the server-wide `cloudflare-remoteip` setting makes Apache take the visitor's address from `CF-Connecting-IP`, Apache adds it to `X-Forwarded-For`, and the app uses the last entry ([go-live step 4](#go-live-steps)). An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
 
 ## Deny by default
 
@@ -117,7 +117,7 @@ stateDiagram-v2
 
 ## Mail
 
-`IMailSender` is in `RSipe.Lib`. `RSipe.Providers.Email` sends with MailKit (Microsoft advises it over `SmtpClient` for new code): one connection per mail, TLS from the first byte (`SslOnConnect`, port 465 by default), a 30 s timeout, and the certificate checked as .NET does. `LoginMails` holds the two plain-text mails in Dutch and English:
+`IMailSender` is in `RSipe.Lib`. `RSipe.Providers.Email` sends with MailKit (Microsoft advises it over `SmtpClient` for new code): one connection per mail, TLS from the first byte (`SslOnConnect`, port 465 by default), a 30 s timeout, and the certificate checked as .NET does. Every mail goes out from `noreply | RSipe <Mail:From>`. `LoginMails` holds the two plain-text mails in Dutch and English:
 
 - **The code**, in the app's language at the time of the request: "482913 is your RSipe code" / "482913 is je RSipe-code". The code is in the subject, so a phone's notification shows it; it is then also readable on a locked screen, for 10 minutes and once.
 - **The invite**, in the language the admin picked, from the admin's name: it links to the site the admin used (on the server `https://rsipe.com`, because Apache keeps the host and sends `X-Forwarded-Proto`) and says to install the app first, then sign in. On an iPhone the installed app has its own cookies, apart from Safari.
@@ -182,20 +182,20 @@ Through `ILogger`, with ids only: a code asked, mailed (to a user id, an invite 
 
 | Setting | Where | What it does |
 |---|---|---|
-| `Login:Enabled` | `appsettings.Development.json`, the tests; on the server a PR that sets it in `appsettings.Production.json` | The [switch](#the-switch); off unless set |
+| `Login:Enabled` | `appsettings.Development.json`, `appsettings.Production.json`, the tests | The [switch](#the-switch); off unless set |
 | `Login:AdminEmail`, `Login:AdminName` | Development: `admin@example.com`, `Admin`. Server: `/etc/rsipe-com/app.env` as `Login__AdminEmail` and `Login__AdminName`, never in git | This address signs in without an invite and is the admin |
 | `Mail:Host`, `Mail:Port` (465), `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env` as `Mail__Host` and so on | SMTP; with the login on outside Development and Testing, a missing one stops the app at start |
 
 ## Go-live steps
 
-The login stays off on rsipe.com until Roel does these, in this order:
+rsipe.com went live with these steps, in this order. Step 7 is the check after the deploy:
 
 1. The [nightly backups](backups.md) run first: from then on `rsipe.db` holds real people's data.
 2. Migadu: a sender address on rsipe.com, and its SMTP password in `/etc/rsipe-com/app.env`.
-3. Cloudflare DNS: Migadu's MX, SPF, DKIM and DMARC replace the temporary records that make every mail from rsipe.com fail.
-4. Apache: `RemoteIPHeader CF-Connecting-IP` with Cloudflare's ranges as trusted proxies, so the per-client limits see the visitor. Apache already answers [only Cloudflare](deployment.md#only-cloudflare), but that alone leaves Cloudflare's address as the client's. The monthly range check, `deploy/tests/check-cloudflare-ips.sh`, reads only the `Require expr` lines, so extend it to compare the trusted ranges too.
+3. Cloudflare DNS: Migadu's verification TXT, MX, SPF, DKIM and DMARC records for rsipe.com.
+4. Apache: `RemoteIPHeader CF-Connecting-IP` with Cloudflare's ranges as trusted proxies, so the per-client limits see the visitor. It is server-wide, in `/etc/apache2/conf-available/cloudflare-remoteip.conf`, and not in this repo. The monthly range check, `deploy/tests/check-cloudflare-ips.sh`, reads only the `Require expr` lines of the website file, so it does not compare these trusted ranges.
 5. `app.env`: `Login__AdminEmail`, `Login__AdminName`, and the `Mail__*` settings.
-6. A PR that sets `Login:Enabled` in `appsettings.Production.json`.
+6. `Login:Enabled` set in `appsettings.Production.json`.
 7. Check: a code mail reaches a Gmail and an Outlook address and passes SPF, DKIM and DMARC.
 
 ## Tests
@@ -205,7 +205,7 @@ The login stays off on rsipe.com until Roel does these, in this order:
 
 ## Files
 
-- `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Hosting/JsonBody.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`
+- `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Hosting/JsonBody.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.Providers.Email/`
 - `src/RSipe.Lib/Accounts/`, `src/RSipe.Lib/Mail/`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.DAL/Entities/User.cs`, `Invite.cs`, `SignInCode.cs`, `Session.cs`, `SentMail.cs` and `SentMailKind.cs` in `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261208104203_AddLogin.cs`

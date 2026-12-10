@@ -106,7 +106,7 @@ With the login on, a hosted service runs the app's one background runner (`Backg
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
 | `ASPNETCORE_URLS` | Server: `http://127.0.0.1:5082` | Where the app listens |
 | `ASPNETCORE_ENVIRONMENT` | Server: `Production` (systemd unit). Local runs: `Development`; tests: `Testing` | Development and Testing add the Development sign-in |
-| `Login:Enabled`, `Login:AdminEmail`, `Login:AdminName` | Off unless set. Development: on, with `admin@example.com` | The login; see [Login](features/login.md#settings) |
+| `Login:Enabled`, `Login:AdminEmail`, `Login:AdminName` | Off unless set. Development and Production: on. Development: `admin@example.com` | The login; see [Login](features/login.md#settings) |
 | `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env`, never in git | SMTP for the login's mails. With the login on outside Development and Testing, the app stops at start when one is missing |
 
 The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits on requests are in [Security headers](features/security-headers.md#other-protections-in-the-app).
