@@ -108,6 +108,29 @@ public sealed class IngredientLineParserTests
     }
 
     [Theory]
+    [InlineData("een halve ui")]
+    [InlineData("een beetje zout")]
+    [InlineData("a few sprigs of thyme")]
+    [InlineData("a little olive oil")]
+    public void Parse_ArticleThatStartsAQuantityWord_IsNoAmount(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.Null(parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+    }
+
+    [Fact]
+    public void Parse_NameThatStartsWith00_IsRead()
+    {
+        var parsed = Parse("500 g 00 flour");
+
+        Assert.False(parsed.ToCheck);
+        Assert.Equal(500m, parsed.Amount);
+        Assert.Equal("00 flour", parsed.NewName);
+    }
+
+    [Theory]
     [InlineData("2 x 400 g tomaten")]
     [InlineData("½ cup + 2 tbsp sugar")]
     [InlineData("1 cup 2 tbsp sugar")]

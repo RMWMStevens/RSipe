@@ -61,9 +61,10 @@ public sealed class IngredientLineParser
             amount ??= 1m;
             index = SkipOf(text, SkipSpaces(text, unitEnd));
         }
-        else if (amount is null && TryReadArticle(text, index, out var afterArticle))
+        else if (amount is null && TryReadArticle(text, index, out var afterArticle) && IsKnownName(text[afterArticle..]))
         {
-            // "een ui", "an egg": the article is the amount 1.
+            // "een ui", "an egg": the article is the amount 1. "een beetje zout" and "a few sprigs of
+            // thyme" are no amount: the article starts a word for a quantity.
             amount = 1m;
             index = afterArticle;
         }
@@ -173,12 +174,20 @@ public sealed class IngredientLineParser
         return true;
     }
 
+    // Whether the text, without its note, is exactly the name of a catalogue ingredient.
+    private bool IsKnownName(string text)
+    {
+        var (name, _) = SplitNote(text);
+        return _byName.ContainsKey(TextNormalizer.Normalize(name));
+    }
+
     // A name that starts with more of an amount: "+ 2 tbsp sugar", "x 400 g tomaten", "400 g tomaten".
     // The line is left to the author. "5-spice powder" and "7up" are names.
     private static bool LooksLikeLeftoverAmount(string name) =>
         name[0] is '+' or '×'
         || name.Length > 2 && name[0] is 'x' or 'X' && name[1] == ' ' && char.IsAsciiDigit(name[2])
-        || name.Length > 1 && char.IsAsciiDigit(name[0]) && (name[1] is ' ' or '/' or ',' or '.' || char.IsAsciiDigit(name[1]));
+        || name.Length > 1 && char.IsAsciiDigit(name[0]) && !name.StartsWith("00 ", StringComparison.Ordinal)
+            && (name[1] is ' ' or '/' or ',' or '.' || char.IsAsciiDigit(name[1]));
 
     // Where a range separator at start ends: a dash, or "to", "tot", "or", "of" or "à" with a space
     // after it ("2 to 3 cups"). Returns -1 when there is none.

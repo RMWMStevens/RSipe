@@ -53,6 +53,7 @@ public static class RecipeTextParser
         var steps = new List<string>();
         string? section = null;
         var part = Part.Start;
+        var stepsStarted = false;
         var first = true;
 
         foreach (var line in lines)
@@ -104,10 +105,13 @@ public static class RecipeTextParser
                     var item = LineScan.StripBullets(line);
                     if (StripStepNumber(item).Length == 0)
                         break;
-                    if (yield is null && TryYield(line, onlyYield: true, out var servedInList))
-                        yield = servedInList;
-                    else if (!hasStepsHeading && StripStepNumber(item) != item)
+                    // Without a steps heading, a numbered line or a sentence ends the list: it and the rest are steps.
+                    if (!hasStepsHeading && !stepsStarted && (StripStepNumber(item) != item || IsSentence(item)))
+                        stepsStarted = true;
+                    if (stepsStarted)
                         steps.Add(StripStepNumber(item));
+                    else if (yield is null && TryYield(line, onlyYield: true, out var servedInList))
+                        yield = servedInList;
                     else if (IsSectionLine(item))
                         section = StripMarkup(item).TrimEnd(':').Trim();
                     else
@@ -134,6 +138,10 @@ public static class RecipeTextParser
             return Part.Ingredients;
         return StepHeadings.Contains(word) ? Part.Steps : null;
     }
+
+    // A line of at least three words, with no amount at its start, that ends in "." or "!": a step, not an ingredient.
+    private static bool IsSentence(string line) =>
+        !StartsWithAmount(line) && (line.EndsWith('.') || line.EndsWith('!')) && line.Count(character => character == ' ') >= 2;
 
     // A heading inside the ingredients: "Voor de saus:" or "## Sauce".
     private static bool IsSectionLine(string line) =>

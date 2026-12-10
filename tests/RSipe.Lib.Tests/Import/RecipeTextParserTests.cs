@@ -83,6 +83,15 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
+    public void Parse_OnlyAnIngredientsHeading_ReadsSentencesAfterTheListAsSteps()
+    {
+        var recipe = RecipeTextParser.Parse("Pannenkoeken\nIngrediënten:\n- 250 g bloem\n- 3 eieren\n- zout en peper\n\nMeng de bloem met de eieren tot een glad beslag.\nBak de pannenkoeken in een hete pan.\nTip");
+
+        Assert.Equal(["250 g bloem", "3 eieren", "zout en peper"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Meng de bloem met de eieren tot een glad beslag.", "Bak de pannenkoeken in een hete pan.", "Tip"], recipe.Steps);
+    }
+
+    [Fact]
     public void Parse_StepNumberOnItsOwnLineAmongTheIngredients_IsLeftOut()
     {
         var recipe = RecipeTextParser.Parse("Soep\nIngredients\n1.\n200 g lentils\nStap 3:\nMethod\nCook.");
