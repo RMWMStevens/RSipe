@@ -33,16 +33,16 @@ Any member can make, change, renew or stop the link of any published recipe, as 
 
 ### The shared page, `/r/{code}`
 
-A light page of the recipe: the name, the source badge, the description, the type, time and yield tiles, the ingredients with their sections, and the steps in the recipe's layout. The author's name shows when the switch is on. It has no scaling, no timers and no cooking mode. It shows the recipe as written: a recipe's [variations](recipes.md#variations) are not loaded for it and the page has no variation pick, so a reader sees the original ingredients and steps.
+A light page of the recipe: the name, the dish photo (else the box photo) under it, the source badge with the box photo beside it, the description, the type, time and yield tiles, the ingredients with their sections, and the steps in the recipe's layout. The author's name shows when the switch is on. It has no scaling, no timers and no cooking mode. It shows the recipe as written: a recipe's [variations](recipes.md#variations) are not loaded for it and the page has no variation pick, so a reader sees the original ingredients and steps.
 
 - **Language:** Dutch for a browser that prefers Dutch, else English, as on the [landing page](languages.md#on-the-landing-page). The words come from `SharePageText`, which has the same text as the app's resource files; `ShareStyleTests` checks that.
 - **Colours:** `css/share.css` has the app's light palette and, under `prefers-color-scheme: dark`, the dark one. The values are the app's own; `ShareStyleTests` checks they match [the theme](theme.md#the-palettes).
-- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-192.png` and nothing else. The source badge links to the website or product page, and only for an `http` or `https` link.
+- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-192.png` and the recipe's photos from `/r/{code}/photo/…`, and nothing else. The source badge links to the website or product page, and only for an `http` or `https` link.
 - **A stopped, renewed or unknown code** shows the same short page, with status 404: nobody can tell a stopped link from a wrong one.
 
 ### What a chat app shows
 
-The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the app icon, `/app/icons/rsipe-512.png`), `og:url`, `og:type`, `og:site_name` and `twitter:card`. The preview shows RSipe's name and icon, with the recipe's name.
+The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the dish photo, else the box photo, else the app icon, `/app/icons/rsipe-512.png`), `og:url`, `og:type`, `og:site_name` and `twitter:card` (`summary_large_image` when the recipe has a photo, else `summary`). Without a photo the preview shows RSipe's name and icon, with the recipe's name.
 
 ```mermaid
 sequenceDiagram
@@ -83,6 +83,7 @@ A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`,
 | `POST /api/v1/recipes/{id}/share/renew` | A new code; the old link answers 404 at once: 200 with the link, or 404 when there is none |
 | `DELETE /api/v1/recipes/{id}/share` | Stops sharing: 204, also when there was no link |
 | `GET` or `HEAD /r/{code}` | The shared page: 200, 404 or 429 |
+| `GET` or `HEAD /r/{code}/photo/{name}` and `…/small` | A photo of the shared recipe: 200 with the JPEG, 404 or 429. Only for a published recipe with a running link, and only the recipe's current photo names. See [Photos](photos.md#security-and-privacy) |
 
 `RequireMemberFilter` guards the member calls and `JsonOnlyFilter` the body (see [Security headers](security-headers.md#calls-from-other-sites)). `ShareEndpoints` reads the request and turns the outcome of `ShareOrchestrator` into a status code. The public page's limits are kept in `ShareOrchestrator` too. The URL in an answer is built from the request's host and scheme, so it is `https://rsipe.com/r/{code}` on the server.
 
@@ -90,10 +91,10 @@ A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`,
 
 The public page needs no login, so it has limits of its own (`RequestLimits`, the same in-memory counter [Login](login.md#limits) uses, per client key):
 
-- 120 pages an hour per client key.
+- 120 pages an hour per client key. A photo of the page counts as a page too, so a page with two photos costs 3 of the 120: about 40 views an hour.
 - 20 unknown or stopped codes an hour per client key. A guess costs one try; the count is checked before the lookup, so a client over it learns nothing more.
 
-A client over a limit gets 429 with `Retry-After` and a short page. Every public answer has `Cache-Control: no-store`, so a stopped link is gone from every cache at once, and `X-Robots-Tag: noindex` plus `<meta name="robots" content="noindex">` keep it out of search engines.
+A client over a limit gets 429 with `Retry-After` and a short page (a photo request gets the status and the header only). Every public answer has `Cache-Control: no-store`, so a stopped link is gone from every cache at once, and `X-Robots-Tag: noindex` plus `<meta name="robots" content="noindex">` keep it out of search engines.
 
 `LoginSetup` registers `RequestLimits` also when the login is off, because the public page needs it in Production before the login goes live.
 
@@ -113,6 +114,7 @@ The app's access log is not in this: Apache's own log holds the path of every re
 
 - `src/RSipe.DAL/Entities/ShareLink.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261209214042_AddShareLinks.cs`
 - `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/Text/TextCut.cs` (the preview cut, also used by the ingredient bar), `src/RSipe.Lib/RSipeJsonContext.cs`
+- The photos on the page have their own files, listed in [Photos](photos.md#files).
 - `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `ShareCode`, `SharePageRenderer`, `SharePageText`), `src/RSipe.App/Login/RequestLimits.cs`, `src/RSipe.App/Login/LoginSetup.cs` (`RequestLimits` with the login off), `src/RSipe.App/Login/LoginEndpoints.cs` (`SiteUrl`, `ClientKey`, `SetRetryAfter`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`Visible`, `WithDetails`, `ToDetails`: who sees which recipe), `src/RSipe.Lib/Recipes/SourceLabel.cs` (the badge text), `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.Client/Components/ShareDialog.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Services/BrowserShare.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.dialog`, `rsipe.share`), `src/RSipe.Client/wwwroot/css/app.css` (the "share panel" block)
 - `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`, `Support/Repository.cs`, `tests/RSipe.Lib.Tests/Text/TextCutTests.cs`, `tests/RSipe.Lib.Tests/Recipes/SourceLabelTests.cs`, `tests/js/app-share.test.mjs`
