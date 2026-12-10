@@ -13,14 +13,19 @@ namespace RSipe.Lib.Timers;
 /// The text starts with a version, then one record per timer. Records are separated by the ASCII record
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, step number, state (R, P or D),
 /// the end time in milliseconds since 1 January 1970 UTC (running and done timers, else empty), the time
-/// left in milliseconds (paused timers, else empty), alerted (1 or 0) and the recipe's name. Names never
-/// hold control characters: <see cref="Encode"/> turns any into a space.
+/// left in milliseconds (paused timers, else empty), alerted (1 or 0), the recipe's name and the variation's
+/// number (0 for the recipe as written). Names never hold control characters: <see cref="Encode"/> turns
+/// any into a space. Version <c>v1</c> has no variation field and reads as variation 0.
 /// </remarks>
 public static class TimerText
 {
     private const char RecordSeparator = '\u001E';
     private const char FieldSeparator = '\u001F';
-    private const string Version = "v1";
+    private const string Version = "v2";
+    private const string VersionWithoutVariation = "v1";
+
+    // The recipe's name, then the variation's in brackets (" (" and ")" are 3 characters).
+    private const int TimerNameMax = RecipeRules.NameMax + RecipeRules.VariationNameMax + 3;
 
     public static string Encode(IEnumerable<StepTimer> timers)
     {
@@ -35,7 +40,8 @@ public static class TimerText
                 .Append(running ? timer.EndsAt.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture) : "").Append(FieldSeparator)
                 .Append(running ? "" : ((long)timer.Left.TotalMilliseconds).ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
                 .Append(timer.Alerted ? '1' : '0').Append(FieldSeparator)
-                .Append(TextNormalizer.ReplaceControls(timer.RecipeName));
+                .Append(TextNormalizer.ReplaceControls(timer.RecipeName)).Append(FieldSeparator)
+                .Append(timer.Key.Variation.ToString(CultureInfo.InvariantCulture));
         }
 
         return text.ToString();
@@ -52,33 +58,36 @@ public static class TimerText
             return [];
 
         var records = text.Split(RecordSeparator);
-        if (records[0] != Version)
+        if (records[0] != Version && records[0] != VersionWithoutVariation)
             return [];
 
+        var fieldCount = records[0] == Version ? 8 : 7;
         var timers = new List<StepTimer>(records.Length - 1);
         foreach (var record in records.AsSpan(1))
         {
-            if (TryDecode(record, out var timer) && !timers.Exists(other => other.Key == timer.Key))
+            if (TryDecode(record, fieldCount, out var timer) && !timers.Exists(other => other.Key == timer.Key))
                 timers.Add(timer);
         }
 
         return timers;
     }
 
-    private static bool TryDecode(string record, out StepTimer timer)
+    private static bool TryDecode(string record, int fieldCount, out StepTimer timer)
     {
         timer = null!;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length != 7
+        var variation = 0L;
+        if (fields.Length != fieldCount
             || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
             || !TryNumber(fields[1], out var step) || step < 1 || step > RecipeRules.StepsMax
-            || fields[5] is not ("0" or "1"))
+            || fields[5] is not ("0" or "1")
+            || (fieldCount == 8 && (!TryNumber(fields[7], out variation) || variation > RecipeRules.VariationsMax)))
         {
             return false;
         }
 
-        var key = new TimerKey((int)recipeId, (int)step);
-        var name = fields[6].Length > RecipeRules.NameMax ? fields[6][..RecipeRules.NameMax] : fields[6];
+        var key = new TimerKey((int)recipeId, (int)step, (int)variation);
+        var name = fields[6].Length > TimerNameMax ? fields[6][..TimerNameMax] : fields[6];
         var alerted = fields[5] == "1";
 
         switch (fields[2])

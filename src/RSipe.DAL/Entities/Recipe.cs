@@ -53,4 +53,6 @@ public sealed class Recipe
     public List<RecipeIngredient> Ingredients { get; set; } = [];
 
     public List<Step> Steps { get; set; } = [];
+
+    public List<Variation> Variations { get; set; } = [];
 }

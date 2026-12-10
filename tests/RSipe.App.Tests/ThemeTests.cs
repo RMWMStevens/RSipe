@@ -61,6 +61,21 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
             pairs.Add(theme, "danger", "field", 4.5);
             pairs.Add(theme, "on-danger", "danger", 4.5);
 
+            // A word a variation swapped into a step, in a step card (--panel), on the page (--bg), and in the editor's cards (--field).
+            pairs.Add(theme, "swap", "bg", 4.5);
+            pairs.Add(theme, "swap", "panel", 4.5);
+            pairs.Add(theme, "swap", "field", 4.5);
+            pairs.Add(theme, "swap", "selected", 4.5);
+
+            // The icon of a variation's code: on the page, in the editor's variation card (--panel) and its change rows (--field), and in a picked chip (--selected).
+            foreach (var code in new[] { "code-green", "code-orange", "code-yellow", "code-purple" })
+            {
+                pairs.Add(theme, code, "bg", 4.5);
+                pairs.Add(theme, code, "panel", 4.5);
+                pairs.Add(theme, code, "field", 4.5);
+                pairs.Add(theme, code, "selected", 4.5);
+            }
+
             pairs.Add(theme, "accent", "selected", 3);
             pairs.Add(theme, "focus", "bg", 3);
             pairs.Add(theme, "focus", "panel", 3);

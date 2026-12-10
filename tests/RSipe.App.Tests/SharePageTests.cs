@@ -58,6 +58,26 @@ public sealed partial class SharePageTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Page_OfARecipeWithVariations_ShowsTheStepsAsWritten_AndNoVariation()
+    {
+        var vegan = new RecipeVariationSave(
+            "Vegan",
+            [new RecipeVariationChangeSave(VariationChangeKind.Replace, 0, new RecipeIngredientSave(600m, Unit.Gram, null, "tofu", "en", null, null, false))],
+            [new RecipeVariationStep("Marinate the tofu with the ketjap manis.", 15, true, 0, null)],
+            VariationCode.Vegan);
+        var recipe = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Satay with variations") with { Variations = [vegan] });
+        Assert.Single(recipe.Variations);
+        var link = await _author.MakeLinkAsync(recipe.Id);
+
+        var html = await _app.Visitor().GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        Assert.Contains("Mix the chicken thigh with the ketjap manis. <span class=\"note\">· 15 min</span>", html, StringComparison.Ordinal);
+        Assert.Contains("Cook the rice with the onion and the salt.", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("tofu", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Vegan", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Page_WithLoginOff_Works()
     {
         // _app has no login setting: the page and its limits need none.

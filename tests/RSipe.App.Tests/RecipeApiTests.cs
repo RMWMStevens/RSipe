@@ -318,9 +318,11 @@ public sealed class RecipeApiTests : IAsyncLifetime
         Assert.Equal("Fry everything.", Assert.Single(saved.Steps).Text);
         var again = await cook.GetFromJsonAsync(RecipePaths.Recipe(recipe.Id), RSipeJsonContext.Default.RecipeDetails, Token);
         // The records hold lists, which compare by reference: compare the lists apart.
-        Assert.Equal(saved with { Ingredients = [], Steps = [] }, again! with { Ingredients = [], Steps = [] });
+        Assert.Equal(saved with { Ingredients = [], Steps = [], Variations = [] }, again! with { Ingredients = [], Steps = [], Variations = [] });
         Assert.Equal(saved.Ingredients, again.Ingredients);
         Assert.Equal(saved.Steps, again.Steps);
+        Assert.Empty(saved.Variations);
+        Assert.Empty(again.Variations);
     }
 
     [Fact]

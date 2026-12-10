@@ -1,0 +1,75 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The variation picker of the recipe page: "Original" and one choice per variation, as radio buttons in
+   a group with a legend, and a line that says what the picked variation changes. Each choice has the icon
+   of its code; "Original" has the vegan or vegetarian icon when all the recipe's ingredients are. A
+   recipe with no variations shows nothing of it. The pick is the page's: cooking mode, print and the
+   timers follow it. Docs: docs/features/recipes.md, "Variations". *@
+
+@if (Recipe.Variations.Count > 0)
+{
+    <fieldset class="variation-picker no-print">
+        <legend class="field-label">@Text["Variation"]</legend>
+        <div class="variation-options">
+            <label class="variation-option">
+                <input type="radio" name="variation" checked="@(Selected == 0)" @onchange="() => OnPick.InvokeAsync(0)" />
+                <span class="variation-name">
+                    @if (RecipeDiet.Of(Recipe.Ingredients.Select(line => line.Ingredient)) is { } diet)
+                    {
+                        <VariationCodeIcon Code="diet" />
+                    }
+                    @Text["Original"]
+                </span>
+            </label>
+            @for (var position = 0; position < Recipe.Variations.Count; position++)
+            {
+                var number = position + 1;
+                <label class="variation-option">
+                    <input type="radio" name="variation" checked="@(Selected == number)" @onchange="() => OnPick.InvokeAsync(number)" />
+                    <span class="variation-name">
+                        <VariationCodeIcon Code="Recipe.Variations[position].Code" />
+                        @Recipe.Variations[position].Name
+                    </span>
+                </label>
+            }
+        </div>
+        <p class="note variation-summary" role="status">@Summary()</p>
+    </fieldset>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    /// <summary>The picked variation: 0 for the original recipe.</summary>
+    [Parameter]
+    public int Selected { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPick { get; set; }
+
+    // What the picked variation changes in the ingredients: "tofu instead of chicken thigh, without salt, plus lime".
+    private string Summary()
+    {
+        if (Selected < 1 || Selected > Recipe.Variations.Count)
+            return "";
+
+        var variation = Recipe.Variations[Selected - 1];
+        var parts = new List<string>();
+        foreach (var change in variation.Changes)
+        {
+            var from = change.FromLine is { } line && line >= 0 && line < Recipe.Ingredients.Count ? Name(Recipe.Ingredients[line]) : null;
+            var to = change.To is { } added ? Name(added) : null;
+            if (change.Kind == VariationChangeKind.Replace && from is not null && to is not null)
+                parts.Add(Text["VariationSwapped", to, from]);
+            else if (change.Kind == VariationChangeKind.LeaveOut && from is not null)
+                parts.Add(Text["VariationWithout", from]);
+            else if (change.Kind == VariationChangeKind.Add && to is not null)
+                parts.Add(Text["VariationPlus", to]);
+        }
+
+        return parts.Count > 0 ? string.Join(", ", parts) : Text["VariationStepsOnly"];
+    }
+
+    private static string Name(RecipeIngredientLine line) => RecipeText.IngredientName(line.Ingredient, line.Amount, line.Unit);
+}

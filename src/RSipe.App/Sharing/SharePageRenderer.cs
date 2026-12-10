@@ -194,7 +194,8 @@ public static class SharePageRenderer
             return;
 
         html.Append("<section aria-labelledby=\"steps-title\">\n<h2 id=\"steps-title\">").Append(Encode(text["StepsTitle"])).Append("</h2>\n");
-        var ordered = CookingSteps.Of(recipe.StepLayout, recipe.Steps);
+        // The shared page shows the recipe as written: the original's steps, with no variation loaded.
+        var ordered = CookingSteps.Of(recipe.StepLayout, RecipeVariations.Apply(recipe, RecipeVariations.Original, text.Language).Steps);
         if (ordered.Grouped)
         {
             var prep = ordered.Steps.Take(ordered.PrepCount).ToArray();

@@ -86,7 +86,11 @@
     [Parameter, EditorRequired]
     public int Minutes { get; set; }
 
-    private TimerKey Key => new(RecipeId, Step);
+    /// <summary>The variation the step belongs to: 0 for the original recipe.</summary>
+    [Parameter]
+    public int Variation { get; set; }
+
+    private TimerKey Key => new(RecipeId, Step, Variation);
 
     // Ends with the same words as the button shows ("12 min"), so the name holds the visible text (WCAG 2.5.3).
     private string StartLabel => Text["TimerStart", Step, RecipeText.Minutes(Text, Minutes)];

@@ -34,7 +34,7 @@ block-beta
     back["Back · Step 3"]:2 next["Next · Step 5"]:2
 ```
 
-- **Start cooking:** a wide button on the recipe page, under the tiles, for a recipe with at least one step. The recipe page's servings carry over: cooking mode shows the amounts for them. To cook for another number of people, go back, change the servings and tap Start cooking again.
+- **Start cooking:** a wide button on the recipe page, under the tiles, for a recipe with at least one step in the picked variation. The recipe page's servings carry over: cooking mode shows the amounts for them. To cook for another number of people, go back, change the servings and tap Start cooking again.
 - **Ingredients:** the lines as on the recipe page (same order, same section headings), scaled to the servings, with "Scaled from" when they differ. Each line is a checkbox of at least 48 px. A ticked line is struck through and muted, so its state shows by the box and the line, not by colour alone.
 - **A step:** "Prep" or "Cook" (for a prep-first recipe) and "Step 4 of 7" above the text, a progress bar, and the text at 1.625 rem (26 px at 100%), with its line breaks. Where the step names an ingredient for the first time in the recipe, its amount follows the name in brackets and bold, scaled to the servings ([Amounts in steps](recipes.md#amounts-in-steps)); "first" is the recipe's first, not the first on the open screen, so a step looks the same here as on the recipe page. The numbers are those of the recipe page, where the prep steps come first. A step of 1 minute or more shows its [step timer](step-timers.md), larger. Back and Next are buttons of 56 px that name the step they go to. Back on step 1 goes to the ingredients, and Next on the last step opens the overview.
 - **Swipe:** a swipe moves between screens. The buttons stay: they are the way without a gesture.
@@ -54,10 +54,10 @@ block-beta
     - Each arrow is a 48 px disc in `--panel` with an `--edge` ring and a `--text` chevron. The contrast of these pairs is in [Theme](theme.md), and `ThemeTests` hold the pairs the arrow uses (`text` on `panel`, `edge` on `bg` and `panel`). The fade starts at 3 s, so the arrows keep their full contrast while they show.
 - **All steps:** reached from a button on every screen and after the last step. It lists the ingredients with how many are ticked, then every step (under "Prep" and "Cook" when the recipe has them) with its number, its first line (plain, with no amounts), and its timer's time left, "Paused" or "Done". The step the cook is on has a filled number, bold text and `aria-current="step"`. A tap on a row opens that screen. "Finish cooking" removes the kept place and returns to the recipe.
 - **Close (the X):** returns to the recipe page and keeps the place. After "Start cooking" it does the same as the phone's Back button (below). A second tap before the page has gone does nothing, so it cannot go back twice.
-- **The timers bar** stays at the bottom. While cooking mode is open (`CookingStore.OpenRecipeId`), a tap on a bar row of the same recipe does not navigate: `CookingStore.ShowStep` tells the page, which shows that step's screen. So the tap adds no history entry. A row of another recipe opens its recipe page, as everywhere else.
+- **The timers bar** stays at the bottom. While cooking mode is open (`CookingStore.IsOpen`), a tap on a bar row of the same recipe and the same variation does not navigate: `CookingStore.ShowStep` tells the page, which shows that step's screen. So the tap adds no history entry. A row of another recipe, or of another variation of it, opens its recipe page, as everywhere else.
 - **The phone's Back button** leaves cooking mode and returns to the recipe page.
     - A move between screens (a button, a swipe, a row of the overview) changes the page's state only and adds no history entry: with one entry per step, leaving a 20-step recipe would take 20 presses.
-    - "Start cooking" opens `recipes/{id}/cook` as a new history entry on top of the recipe page, with the history state `CookingStore.FromRecipePage`. So Back lands on the recipe page.
+    - "Start cooking" opens `recipes/{id}/cook` (with `?variation=N` for a variation) as a new history entry on top of the recipe page, with the history state `CookingStore.FromRecipePage`. So Back lands on the recipe page.
     - Close then goes one step back too (`BrowserHistory.Back`, the browser's `history.back`), so the recipe page is in the history once, and Back from it leaves for the page before it, not for cooking mode. The same goes for a recipe without steps, which sends the cook back to the recipe page.
     - When the page does not know it was opened from the recipe page, Close replaces the address with the recipe page instead. That is the case for a tab the browser restored (the page starts again and the history state is not read) and for a typed address.
     - For a restored tab the browser still has the recipe page's entry before it, so the phone's Back works, and the recipe page is in the history twice after Close. For a typed address, Back goes to the page that was open before it was typed.
@@ -66,7 +66,7 @@ block-beta
 
 ## The timers are the same timers
 
-`StepTimerControl` takes the recipe and the step's number on the recipe page, and the timer's key is `TimerKey(RecipeId, step number)`. Cooking mode uses the same control and the same numbers, so a timer started in cooking mode runs on after the cook leaves it and shows on the recipe page and in the bar, and the other way round.
+`StepTimerControl` takes the recipe and the step's number on the recipe page, and the timer's key is `TimerKey(RecipeId, step number, variation)`, so the step numbers are per variation. Cooking mode uses the same control and the same numbers, so a timer started in cooking mode runs on after the cook leaves it and shows on the recipe page and in the bar, and the other way round.
 
 ## The screen stays on
 
@@ -100,9 +100,13 @@ The first request comes inside the tap on "Start cooking", because Safari only g
 
 An iPhone home-screen app gets the wake lock from iOS 18.4. On an older iOS the screen dims as usual.
 
+## A variation
+
+"Start cooking" opens cooking mode in the variation picked on the recipe page ([Variations](recipes.md#variations)): the address is `recipes/{id}/cook?variation=2`, and no query is the original. The ingredients, the steps (with their swapped and dropped names), the amounts and the overview are those of that variation (`RecipeVariations.Apply`), and the header shows its icon and name after the recipe's. An ingredient says "(instead of {name})" or "(added)". A timer started here belongs to the variation. Close returns to the recipe page at the same variation. An address with a number no variation has opens the original.
+
 ## The place is kept
 
-The current screen, the ticked ingredients and the servings are kept on the device per recipe, as plain text in `localStorage` (`rsipe.cooking`, `CookingText`): a version, then one record per recipe with the recipe id, the recipe's `Version`, the time of the last change, the servings, the screen and the ticked ingredient positions. So a reload, a restart or a tab that the phone closed comes back to the same screen.
+The current screen, the ticked ingredients and the servings are kept on the device per recipe, as plain text in `localStorage` (`rsipe.cooking`, `CookingText`): a version, then one record per recipe with the recipe id, the recipe's `Version`, the time of the last change, the servings, the screen, the ticked ingredient positions and, in `v2`, the variation (0 for the original). A place belongs to the recipe, its version and the variation; a recipe keeps one place, so cooking another variation of it replaces the place. A `v1` text, from before variations, reads as the original. The release before variations drops a `v2` text, so after a revert the kept places are lost, not misread. The ticked positions count the picked variation's ingredient lines. So a reload, a restart or a tab that the phone closed comes back to the same screen.
 
 - Close keeps the place. "Finish cooking" removes it.
 - A place is dropped when the recipe's `Version` changed (the steps may have moved), after 24 hours without a change, and when the text is damaged (a damaged record never takes the others along). At most 10 recipes keep a place.
@@ -131,6 +135,7 @@ Ticks on steps (the kept text and the overview's number circles leave room for t
 
 ## Files
 
+- Variations: `src/RSipe.Client/Components/LineMark.razor`, `src/RSipe.Client/Components/VariationCodeIcon.razor` (the code's icon in the header), `src/RSipe.Lib/Recipes/RecipeVariations.cs`; the places and the stored text in `src/RSipe.Lib/Cooking/` carry the variation
 - `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingSwipe`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`
 - `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`, `src/RSipe.Client/Components/CookingOverview.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Lib/Recipes/StepAmounts.cs`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Components/RecipeText.cs` (`TimerRowState`)

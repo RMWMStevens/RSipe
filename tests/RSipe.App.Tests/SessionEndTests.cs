@@ -63,12 +63,12 @@ public sealed class SessionEndTests
     public async Task SignedOutAsync_ForgetsTheKeptCookingPlaces()
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
-        _cooking.Begin(3, 1, 4);
-        Assert.NotNull(_cooking.Find(3, 1));
+        _cooking.Begin(3, 1, 4, 0);
+        Assert.NotNull(_cooking.Find(3, 1, 0));
 
         await _account.SignedOutAsync();
 
-        Assert.Null(_cooking.Find(3, 1));
+        Assert.Null(_cooking.Find(3, 1, 0));
         Assert.Empty(CookingText.Decode(_storage.Get("rsipe.cooking"), DateTimeOffset.UtcNow));
     }
 
@@ -82,7 +82,7 @@ public sealed class SessionEndTests
         _editor.StartNew();
         _editor.Draft!.Name = "Half typed";
         _storage.Set(TimersKey, TimerText.Encode(
-            [StepTimer.Start(new TimerKey(3, 1), "Ann's secret draft", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]));
+            [StepTimer.Start(new TimerKey(3, 1, 0), "Ann's secret draft", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]));
 
         await _account.SignedOutAsync();
 
@@ -102,7 +102,7 @@ public sealed class SessionEndTests
     public async Task SignedOutAsync_AlsoRemovesADamagedTimerRecord()
     {
         // Step 0 is not a step, so the record is damaged: the app reads no timer, but the text still holds the name.
-        var damaged = TimerText.Encode([StepTimer.Start(new TimerKey(3, 0), "Ann's secret draft", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]);
+        var damaged = TimerText.Encode([StepTimer.Start(new TimerKey(3, 0, 0), "Ann's secret draft", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]);
         _storage.Set(TimersKey, damaged);
         Assert.Empty(TimerText.Decode(damaged));
 
@@ -138,7 +138,7 @@ public sealed class SessionEndTests
         _editor.StartNew();
         FillSearch();
         var timers = TimerText.Encode(
-            [StepTimer.Start(new TimerKey(3, 1), "A published recipe", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]);
+            [StepTimer.Start(new TimerKey(3, 1, 0), "A published recipe", TimeSpan.FromMinutes(10), DateTimeOffset.UtcNow)]);
         _storage.Set(TimersKey, timers);
         var changed = 0;
         _account.Changed += () => changed++;

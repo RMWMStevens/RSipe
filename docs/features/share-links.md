@@ -33,7 +33,7 @@ Any member can make, change, renew or stop the link of any published recipe, as 
 
 ### The shared page, `/r/{code}`
 
-A light page of the recipe: the name, the source badge, the description, the type, time and yield tiles, the ingredients with their sections, and the steps in the recipe's layout. The author's name shows when the switch is on. It has no scaling, no timers and no cooking mode.
+A light page of the recipe: the name, the source badge, the description, the type, time and yield tiles, the ingredients with their sections, and the steps in the recipe's layout. The author's name shows when the switch is on. It has no scaling, no timers and no cooking mode. It shows the recipe as written: a recipe's [variations](recipes.md#variations) are not loaded for it and the page has no variation pick, so a reader sees the original ingredients and steps.
 
 - **Language:** Dutch for a browser that prefers Dutch, else English, as on the [landing page](languages.md#on-the-landing-page). The words come from `SharePageText`, which has the same text as the app's resource files; `ShareStyleTests` checks that.
 - **Colours:** `css/share.css` has the app's light palette and, under `prefers-color-scheme: dark`, the dark one. The values are the app's own; `ShareStyleTests` checks they match [the theme](theme.md#the-palettes).

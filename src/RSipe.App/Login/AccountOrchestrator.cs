@@ -42,7 +42,7 @@ public sealed class AccountOrchestrator(
         await database.SaveChangesAsync(cancellationToken);
 
         var sessions = await database.Sessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
-        // The database deletes a draft's ingredient lines and steps with it.
+        // The database deletes a draft's ingredient lines, steps and variations with it.
         var drafts = await database.Recipes.Where(row => row.AuthorId == userId && row.PublishedAt == null).ExecuteDeleteAsync(cancellationToken);
         await database.Invites.Where(row => row.UserId == userId || (email != null && row.Email == email)).ExecuteDeleteAsync(cancellationToken);
         if (email is not null)

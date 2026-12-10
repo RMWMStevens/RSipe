@@ -47,21 +47,11 @@ public sealed class RecipeEditor
             SourceBrand = recipe.SourceBrand ?? "",
             SourceLink = recipe.SourceLink ?? "",
         };
-        draft.Lines.AddRange(recipe.Ingredients.Select(line => new LineDraft
-        {
-            AmountText = line.Amount is { } amount ? AmountText.Format(amount, line.Unit, CultureInfo.CurrentCulture) : "",
-            Unit = line.Unit,
-            Ingredient = line.Ingredient,
-            Section = line.Section,
-            Note = line.Note ?? "",
-            DontScale = line.DontScale,
-        }));
-        draft.Steps.AddRange(recipe.Steps.Select(step => new StepDraft
-        {
-            Text = step.Text,
-            MinutesText = step.DurationMinutes?.ToString(CultureInfo.InvariantCulture) ?? "",
-            IsPrep = step.IsPrep,
-        }));
+        draft.Lines.AddRange(recipe.Ingredients.Select(LineOf));
+        draft.Steps.AddRange(recipe.Steps.Select(step => StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
+        // The variations point at the recipe's lines and steps by position, so they are read before the prep steps move.
+        foreach (var variation in recipe.Variations)
+            draft.Variations.Add(VariationOf(variation, draft));
         // The editor keeps prep steps first in the prep-first layout; a recipe saved in the other
         // layout may hold them anywhere.
         if (draft.Layout == StepLayout.PrepFirst)
@@ -74,6 +64,47 @@ public sealed class RecipeEditor
         Id = recipe.Id;
         Version = recipe.Version;
         IsPublished = !recipe.IsDraft;
+    }
+
+    private static LineDraft LineOf(RecipeIngredientLine line) => new()
+    {
+        AmountText = line.Amount is { } amount ? AmountText.Format(amount, line.Unit, CultureInfo.CurrentCulture) : "",
+        Unit = line.Unit,
+        Ingredient = line.Ingredient,
+        Section = line.Section,
+        Note = line.Note ?? "",
+        DontScale = line.DontScale,
+    };
+
+    private static StepDraft StepOf(string text, int? minutes, bool isPrep) => new()
+    {
+        Text = text,
+        MinutesText = minutes?.ToString(CultureInfo.InvariantCulture) ?? "",
+        IsPrep = isPrep,
+    };
+
+    // A position that holds no line has no change to point at, so that change is left out. A position
+    // that holds no step puts the variation's step before the first step.
+    private static VariationDraft VariationOf(RecipeVariation variation, RecipeDraft draft)
+    {
+        var result = new VariationDraft { Name = variation.Name, Code = variation.Code };
+        foreach (var change in variation.Changes)
+        {
+            var from = change.FromLine is { } line && line >= 0 && line < draft.Lines.Count ? draft.Lines[line] : null;
+            if (change.Kind != VariationChangeKind.Add && from is null)
+                continue;
+
+            result.Changes.Add(new ChangeDraft(change.Kind, from, change.To is null ? null : LineOf(change.To)));
+        }
+
+        foreach (var step in variation.Steps)
+        {
+            var replaces = step.ReplacesStep is { } replaced && replaced >= 0 && replaced < draft.Steps.Count ? draft.Steps[replaced] : null;
+            var after = step.AfterStep is { } previous && previous >= 0 && previous < draft.Steps.Count ? draft.Steps[previous] : null;
+            result.Steps.Add(new VariationStepDraft(StepOf(step.Text, step.DurationMinutes, step.IsPrep), replaces, after));
+        }
+
+        return result;
     }
 
     /// <summary>Keeps what was typed, and takes the id and version of the saved recipe.</summary>
@@ -111,20 +142,18 @@ public sealed class RecipeEditor
                 errors.Add(new RuleError("readyInMinutes", RecipeRule.NotANumber));
         }
 
-        var lines = new List<RecipeIngredientSave>(draft.Lines.Count);
-        for (var index = 0; index < draft.Lines.Count; index++)
+        RecipeIngredientSave ToLine(LineDraft line, string field)
         {
-            var line = draft.Lines[index];
             decimal? amount = null;
             if (line.AmountText.Trim().Length > 0)
             {
                 if (AmountText.TryParse(line.AmountText, out var parsed))
                     amount = parsed;
                 else
-                    errors.Add(new RuleError($"ingredients[{index}].amount", RecipeRule.NotANumber));
+                    errors.Add(new RuleError($"{field}.amount", RecipeRule.NotANumber));
             }
 
-            lines.Add(new RecipeIngredientSave(
+            return new RecipeIngredientSave(
                 amount,
                 line.Unit,
                 line.Ingredient?.Id,
@@ -132,16 +161,40 @@ public sealed class RecipeEditor
                 line.Ingredient is null ? language : null,
                 line.Section,
                 line.Note,
-                line.DontScale));
+                line.DontScale);
         }
 
-        var steps = new List<RecipeStep>(draft.Steps.Count);
-        for (var index = 0; index < draft.Steps.Count; index++)
+        void CheckMinutes(StepDraft step, string field)
         {
-            var step = draft.Steps[index];
             if (step.MinutesText.Trim().Length > 0 && step.Minutes is null)
-                errors.Add(new RuleError($"steps[{index}].durationMinutes", RecipeRule.NotANumber));
-            steps.Add(new RecipeStep(step.Text, step.Minutes, step.IsPrep));
+                errors.Add(new RuleError($"{field}.durationMinutes", RecipeRule.NotANumber));
+        }
+
+        var lines = new List<RecipeIngredientSave>(draft.Lines.Count);
+        for (var index = 0; index < draft.Lines.Count; index++)
+            lines.Add(ToLine(draft.Lines[index], $"ingredients[{index}]"));
+
+        for (var index = 0; index < draft.Steps.Count; index++)
+            CheckMinutes(draft.Steps[index], $"steps[{index}]");
+        var steps = draft.ToRecipeSteps();
+
+        var variations = new List<RecipeVariationSave>(draft.Variations.Count);
+        for (var index = 0; index < draft.Variations.Count; index++)
+        {
+            var variation = draft.Variations[index];
+            var changes = new List<RecipeVariationChangeSave>(variation.Changes.Count);
+            for (var position = 0; position < variation.Changes.Count; position++)
+            {
+                var change = variation.Changes[position];
+                changes.Add(new RecipeVariationChangeSave(
+                    change.Kind,
+                    change.From is null ? null : draft.Lines.IndexOf(change.From),
+                    change.To is null ? null : ToLine(change.To, $"variations[{index}].changes[{position}].to")));
+            }
+
+            for (var position = 0; position < variation.Steps.Count; position++)
+                CheckMinutes(variation.Steps[position].Step, $"variations[{index}].steps[{position}]");
+            variations.Add(new RecipeVariationSave(variation.Name, changes, draft.ToVariationSteps(variation), variation.Code));
         }
 
         var save = new RecipeSave(
@@ -158,7 +211,8 @@ public sealed class RecipeEditor
             draft.SourceLink,
             Version,
             lines,
-            steps);
+            steps,
+            variations);
         return (save, errors);
     }
 }

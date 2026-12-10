@@ -59,11 +59,21 @@ else
                                         CanMoveUp="number > 0" CanMoveDown="number < Draft.Lines.Count - 1"
                                         OnSave="SaveLine" OnCancel="CloseForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
                                         OnRemove="() => Remove(number)" />
+                        @if (_askRemove == line)
+                        {
+                            <div class="notice notice-warning" role="alert">
+                                <p>@Text["RemoveLineChanges", string.Join(", ", Draft.VariationsChanging(line).Select(name => RecipeText.VariationName(Text, name)))]</p>
+                                <div class="field-row">
+                                    <button type="button" class="button button-danger-outline" @onclick="() => Remove(number)">@Text["RemoveLine"]</button>
+                                    <button type="button" class="button button-outline" @onclick="() => _askRemove = null">@Text["KeepIt"]</button>
+                                </div>
+                            </div>
+                        }
                     }
                     else
                     {
                         <button type="button" class="line-button" @onclick="() => StartEdit(number)">
-                            <IngredientLineText Amount="Amount(line)" Unit="line.Unit" Ingredient="Name(line)" Note="@line.Note" />
+                            <IngredientLineText Amount="line.Amount" Unit="line.Unit" Ingredient="line.Name" Note="@line.Note" />
                         </button>
                         <FieldError Id="@($"line-{number}-error")" Message="@LineError(number)" />
                     }
@@ -96,9 +106,11 @@ else
     {
         <div class="field-row field-wrap">
             <button type="button" class="button button-outline" @onclick="StartAdd">+ @Text["Ingredient"]</button>
-            <button type="button" class="button button-outline" @onclick="() => { _newSection = true; _sectionName = string.Empty; }">+ @Text["Section"]</button>
+            <button type="button" class="button button-outline" @onclick="() => { _variations?.Close(); _newSection = true; _sectionName = string.Empty; }">+ @Text["Section"]</button>
         </div>
     }
+
+    <VariationsEditor @ref="_variations" Draft="Draft" Catalogue="_catalogue" Errors="Errors" OnOpen="CloseForm" />
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="NextAsync">@Text["NextSteps"]</button>
@@ -114,10 +126,13 @@ else
     private bool _newSection;
     private int _renaming = -1;
     private string _sectionName = "";
+    private LineDraft? _askRemove;
+    private VariationsEditor? _variations;
 
     private sealed record Group(string? Section, int Start, int End);
 
-    protected override bool ShowsField(string field) => field.StartsWith("ingredients", StringComparison.Ordinal);
+    protected override bool ShowsField(string field) =>
+        field.StartsWith("ingredients", StringComparison.Ordinal) || IsVariationIngredientField(field);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -155,10 +170,6 @@ else
         return groups;
     }
 
-    private static decimal? Amount(LineDraft line) => AmountText.TryParse(line.AmountText, out var amount) ? amount : null;
-
-    private static IngredientName Name(LineDraft line) => line.Ingredient ?? new IngredientName(0, line.NewName, null, line.NewName, null);
-
     private string? LineError(int index) =>
         Errors.FirstOrDefault(error => error.Field.StartsWith($"ingredients[{index}].", StringComparison.Ordinal)) is { } error
             ? RecipeText.Rule(Text, error)
@@ -167,6 +178,7 @@ else
     private void StartEdit(int index)
     {
         CloseForm();
+        _variations?.Close();
         _editing = index;
         _form = Draft.Lines[index].Copy();
     }
@@ -174,6 +186,7 @@ else
     private void StartAdd()
     {
         CloseForm();
+        _variations?.Close();
         _adding = true;
         _form = new LineDraft { Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null };
     }
@@ -185,6 +198,7 @@ else
             return;
 
         CloseForm();
+        _variations?.Close();
         _adding = true;
         _form = new LineDraft { Section = name };
     }
@@ -194,12 +208,13 @@ else
         if (_adding)
             Draft.Lines.Add(line);
         else if (_editing >= 0)
-            Draft.Lines[_editing] = line;
+            Draft.Lines[_editing].CopyFrom(line);
         CloseForm();
     }
 
     private void CloseForm()
     {
+        _askRemove = null;
         _form = null;
         _editing = -1;
         _adding = false;
@@ -230,15 +245,24 @@ else
         _form!.Section = line.Section;
     }
 
+    // A line that variations change asks first: those changes go with it.
     private void Remove(int index)
     {
-        Draft.Lines.RemoveAt(index);
+        var line = Draft.Lines[index];
+        if (_askRemove != line && Draft.VariationsChanging(line).Count > 0)
+        {
+            _askRemove = line;
+            return;
+        }
+
+        Draft.RemoveLine(line);
         CloseForm();
     }
 
     private void StartRename(Group group)
     {
         CloseForm();
+        _variations?.Close();
         _renaming = group.Start;
         _sectionName = group.Section ?? "";
     }
@@ -246,8 +270,10 @@ else
     private void RenameSection(Group group)
     {
         var name = _sectionName.Trim();
+        var section = name.Length == 0 ? null : name;
+        Draft.MoveAddedLines(group.Section, section);
         for (var index = group.Start; index < group.End; index++)
-            Draft.Lines[index].Section = name.Length == 0 ? null : name;
+            Draft.Lines[index].Section = section;
         CloseForm();
     }
 
@@ -255,6 +281,7 @@ else
     private void RemoveSection(Group group)
     {
         var previous = group.Start > 0 ? Draft.Lines[group.Start - 1].Section : null;
+        Draft.MoveAddedLines(group.Section, previous);
         for (var index = group.Start; index < group.End; index++)
             Draft.Lines[index].Section = previous;
         CloseForm();
@@ -263,13 +290,14 @@ else
     private async Task ReloadAsync()
     {
         CloseForm();
+        _variations?.Close();
         await LoadAsync();
     }
 
     private async Task NextAsync()
     {
         // An open line could hold typed text: it must be added or cancelled first.
-        if (_form is not null || _newSection || _renaming >= 0)
+        if (_form is not null || _newSection || _renaming >= 0 || _variations is { IsOpen: true })
         {
             Message = Text["FinishLineFirst"];
             return;

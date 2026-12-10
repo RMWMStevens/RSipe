@@ -51,7 +51,7 @@ block-beta
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](#amounts-in-steps).
 - **Print** is a round printer button next to Edit, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
 - **Share** is a round button before Print, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
-- **Start cooking:** a wide button under the tiles, for a recipe with at least one step. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
+- **Start cooking:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
 - **Scaling** (below): the stepper starts at the recipe's yield each time the page opens.
 
 ### The editor
@@ -140,7 +140,7 @@ sequenceDiagram
 
 #### Scope
 
-The check covers the recipe as a whole: recipes have no variations yet. A step's ingredients are found by matching names, and nothing about it is stored.
+The check covers the recipe as a whole, and each variation as the cook reads it ([Variations](#variations)). A step's ingredients are found by matching names, and nothing about it is stored.
 
 #### Fast start
 
@@ -245,11 +245,11 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |
 | `POST /api/v1/recipes/{id}/publish` | Publishes: 200 with the recipe; again on a published recipe changes nothing |
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
-| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id and names, as [Who sees and changes what](#who-sees-and-changes-what) says |
+| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names and diet (`null` when not known), as [Who sees and changes what](#who-sees-and-changes-what) says |
 | `/api/v1/recipes/{id}/share` | The recipe's share link, see [Share links](share-links.md#api) |
 
 - **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it. `JsonOnlyFilter` answers 415 to a body that is not JSON (see [Security headers](security-headers.md#calls-from-other-sites)).
-- **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`.
+- **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`. The body of a create or a save is limited to 1 MiB, by the app (`Program.cs`) and by Apache. The rules for the text of a recipe do not add up to that limit: a recipe with 10 variations that each hold 50 steps of 2000 characters is over it, and a save of it is refused with 413 before the rules run. Real recipes are a few KB, so the limit and the rules are left as they are.
 - **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because while the login is off every call on rsipe.com is one.
 - **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once are caught by the version check in the database update. A line names a catalogue ingredient by id, or a new one by name and language: the server reuses an ingredient with the same normalized name in either language.
 - **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line (a required name, source name, brand or new ingredient name that is empty after normalizing, such as one of only zero-width spaces, soft hyphens or loose accent marks, counts as empty); description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
@@ -303,7 +303,7 @@ sequenceDiagram
     participant Amounts as StepAmounts (RSipe.Lib)
     participant Mentions as IngredientMentions
     participant Text as StepText
-    Page->>Amounts: Of(step texts in numbered order, ingredient lines), once when the recipe loads
+    Page->>Amounts: Of(step texts in numbered order, ingredient lines), once per load and per pick of a variation
     Amounts->>Mentions: Find(step text), for each step
     Mentions-->>Amounts: mentions (start, length, ingredient key)
     Amounts-->>Page: pieces per step: text, then the lines whose amounts follow it
@@ -314,14 +314,61 @@ sequenceDiagram
 
 - **First mention only.** The steps are read in the order the page numbers them (prep steps first in the prep-first layout, as `CookingSteps` orders them). The first step that names an ingredient shows its amount; later mentions, in the same step or a later one, show the text as written. So "the rest of the butter" is never read as a second full amount. An ingredient first named in a cook step shows its amount there.
 - **Several lines.** An ingredient on several lines (one catalogue ingredient, such as garlic in two sections) shows the amount of each line in the ingredient list's order, joined by " + ": "(3 + 1½)", "(50 g + 1 el)". It is not added up: a total is wrong when the step uses one portion. A line without an amount adds nothing. An ingredient with no amount at all shows no brackets, and its first mention is used up.
-- **Look.** The amount and unit are those of the ingredient list (`RecipeText.Amount`: the app's number format and units, also inside a step written in the other language), in bold (`strong.step-amount`, not the list's `amount` class, which is a column of fixed width), with the step's own colour for the brackets. The brackets are elements of their own: the step text is still encoded text with its line breaks (`white-space: pre-line`), and nothing in it becomes markup. Removing the brackets gives the stored text back exactly (`StepAmountsTests`). A screen reader reads the amount in place.
-- **Scaling.** The amounts follow the servings stepper on the recipe page, and the servings picked for cooking mode, through `Scaling.Scale(line, …)`: a "don't scale" line stays as written. A change of servings scales the lines again; the matching ran once when the recipe loaded. While scaled, the note above the steps says "The amounts in brackets are for 6 people. The rest is written for 4 people.", or, when no step shows an amount, "The steps are written for 4 people."
+- **Look.** The amount and unit are those of the ingredient list (`RecipeText.Amount`: the app's number format and units, also inside a step written in the other language), in bold (`strong.step-amount`, not the list's `amount` class, which is a column of fixed width), with the step's own colour for the brackets. The brackets are elements of their own: the step text is still encoded text with its line breaks (`white-space: pre-line`), and nothing in it becomes markup. Removing the brackets gives the step's text back exactly (`StepAmountsTests`): the stored text, or in a variation its swapped and cut text. A screen reader reads the amount in place.
+- **Scaling.** The amounts follow the servings stepper on the recipe page, and the servings picked for cooking mode, through `Scaling.Scale(line, …)`: a "don't scale" line stays as written. A change of servings scales the lines again; the matching runs once per load and per pick of a variation. While scaled, the note above the steps says "The amounts in brackets are for 6 people. The rest is written for 4 people.", or, when no step shows an amount, "The steps are written for 4 people."
 - **Where.** The recipe page, the printed page (the same `StepList`) and the step screen of [cooking mode](cooking-mode.md). Not in the editor, which shows the raw text, and not in cooking mode's "All steps" rows, which are a label.
 - **Where it can be wrong.** Names of both languages count, so a Dutch "room" (cream) in an English step "bring to room temperature" shows the amount of the cream there, at its first mention. The author can reword the step. A number the author wrote before the name ("2 uien") is followed by the amount as well: "2 uien (2)".
 
 ## Seed list
 
 The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `src/RSipe.DAL/Seed/20261208-ingredients.csv`, which GitHub shows as a table: names and plurals in Dutch and English, diet (vegan, vegetarian, fish, meat), the 14 allergens of Regulation (EU) No 1169/2011 Annex II, the supermarket section and staple. Days fresh stays empty. The migration reads the file from the DAL assembly (`IngredientSeed`), so the bundle needs no extra file, and marks the labels as verified. The file never changes once it ships, because a new database runs the same migration: a later change comes as a new file and a new migration that never overwrites a label someone changed. `IngredientSeedTests` checks every value, both names on every row, no name twice after normalizing (across both columns, since the server matches a new name against both), and plurals in pairs. It also pins the file's SHA-256, so an edit fails with a message to add a new file instead. The file holds no commas or quotes inside a field: the reader splits on commas only and refuses a quote.
+
+## Variations
+
+An author adds named variations to a recipe, such as "Vegan": a set of changes to the ingredients, and steps of its own. A cook picks one at a time. The recipe page, cooking mode, print and the step timers follow the pick. A variation belongs to the author's recipe and has the recipe's rights: only the author changes it, and a draft's variations stay private.
+
+### What the cook and the author see
+
+- **A code, an icon and a colour:** a variation has a code from a fixed list besides its name: Other (the default), Vegan, Vegetarian, Spicy, Gluten free, Dairy free. Each code has an icon and a colour, drawn before the name by `VariationCodeIcon`: a leaf for Vegan and Vegetarian (both green), a pepper for Spicy (orange), a crossed ear of wheat for Gluten free (yellow), a crossed drop for Dairy free (purple), two arrows for Other (the muted text colour). The colour never carries the meaning alone: the icon's shape and the name are beside it, and a screen reader gets the code's word as hidden text (not for Other). The four colours are the palette tokens `--code-green`, `--code-orange`, `--code-yellow` and `--code-purple`, at least 4.5:1 on `--bg`, `--panel`, `--field` and `--selected` in both themes (`ThemeTests`; values and ratios in [theme](theme.md)). In print the icons are black, and dark grey for Other.
+- **The original's icon:** when every ingredient of the recipe is vegan, "Original" has the Vegan icon too; when every one is vegan or vegetarian, the Vegetarian icon (`RecipeDiet.Of`, from the diet of each catalogue ingredient). An ingredient with no known diet (a new one) or a fish or meat ingredient gives no icon.
+- **The picker** is on the recipe page under the tiles when the recipe has variations: a radio group with the legend "Variation", "Original" and one choice per variation, each with the icon of its code. A recipe with no variations shows none of it, whatever its diet: no group, no button, no icon. It starts at Original each time the page opens, unless the address names one (`/app/recipes/{id}?variation=2`; a number no variation has is Original). A line under it sums up the changes: "tofu instead of chicken thighs, without fish sauce, plus lime". A pick replaces the history entry instead of adding one.
+- **Ingredients and steps** follow the pick. A replacement stands where the line it replaces stood, with "instead of {name}" after it. A left-out line is gone. An added line goes at the end of the section its own section names (at the end of the list when no line left in the variation has that section), and says "added". In a step, a replaced ingredient's name is swapped for the new one, in the same language and number. It has the swap colour and a dotted underline, and a hidden "(instead of {name})" for a screen reader. A left-out ingredient's name is dropped, with the article before it and, when the name stands next to another ingredient name, the "and" or comma between them: "Add the fish sauce and the lime." becomes "Add the lime." A word that starts a sentence or a line after a cut gets a capital, a sentence that was only the name goes with the punctuation mark after it (a full stop, comma, colon and so on), and a line that has nothing left (such as a bullet) goes, as do blank lines at the start of the step. A comma before the "and" goes too ("the rice, the onion, and the lime" without the lime is "the rice, the onion"), and a line break ends a list, so a cut never joins two lines. A joining word stays when anything else stands between it and the other name: "Add the lime (or the fish sauce)." becomes "Add the lime (or)." A step with no word left is not shown. A step that only the variation has (its own or a replacement) shows the variation's name after it, on the recipe page, in print and in cooking mode. The words around a swapped name stay as written, so "an onion" can become "an lime". The author can replace a step that reads badly after a swap. [Amounts in steps](#amounts-in-steps) follow the variation's lines.
+- **The editor, page 2:** a "Variations" part under the ingredients. A variation has a name, a code (a radio group of the six codes, each with its icon) and a list of changes: Replace (pick the base line, then fill in the new line with the line form and the catalogue picker), Leave out, Add. An added line takes the section picked above its form (a recipe with two or more sections). Renaming or removing a section moves the added lines in it too. Removing a variation asks first. Removing a base line that a variation changes asks first too, names the variations, and removes those changes with it.
+- **The editor, page 3:** with a variation, tabs "Original" and one per variation, each with its icon (`role="tablist"`: one tab in the tab order, the arrow keys, Home and End move between them). A variation's tab has its own ingredient bar, the base steps as that variation reads them (swapped names marked, and a note on a step with nothing left) with "Replace step {n} for {name}", its own steps (an added step has "Comes after", which places it after a base step; in the prep-first layout the step takes the Prep or Cook group of the place it stands in, and a prep switch shows only where Prep meets Cook (after the last prep step, or before step 1 when no step is a prep step), where it decides the group and a prep step is listed before a cook step; steps after the same base step keep the order they were added in, and "Comes after" puts a step where it is chosen but does not reorder two steps after the same base step) and "Use the original" on a replacing step, which stands in the Prep or Cook group of the step it replaces. A tab whose variation misses an ingredient shows "!" with a hidden text. A blocked publish names the variation: the tab's bar says "Name every ingredient in a step of {name} before you publish: …", with the name cut to 16 characters like the ingredient names (the tab shows it in full). The author's variation name wraps on the recipe page and in the editor, and the cooking header cuts it with an ellipsis, so a long word never makes the page scroll sideways at 320 px. The "+ Step for {name} only" button adds a step that stays out of the original and the other variations.
+
+```mermaid
+flowchart LR
+    Pick["Cook picks a variation"] --> Apply["RecipeVariations.Apply: lines, steps, swaps"]
+    Apply --> Page["Recipe page"]
+    Apply --> Cook["Cooking mode"]
+    Apply --> Print["Print"]
+    Pick --> Timers["Step timers: recipe, variation, step"]
+```
+
+### Rules
+
+`RecipeRules` checks them, in the editor and on the server: a name of 1 to 60 characters on one line, unique in the recipe ignoring case and accents; a code that is in the list (`variations[0].code`); at most 10 variations; at most 30 changes in one; a replace or leave-out names a line of this recipe, and a line has at most one change per variation; a new line follows the line rules; a variation's step follows the step rules, and a cook sees at most 50 steps in any variation. To publish, each variation has at least one change or one step. A 400 names the field, such as `variations[0].name`.
+
+**Coverage per variation** (`VariationCoverage`): publishing, and a save of a published recipe, are refused while a variation has an ingredient that none of the steps it shows names. A replacement counts as named where the original or the new ingredient is named, an added one needs a step that names it, a left-out one needs none, and the other base lines still need a step in the variation. The 400 names the variation (`variations[0].steps.ingredients`).
+
+### Data
+
+One migration, `AddVariations`, adds three tables and changes no existing one, so the release before it keeps working on the new schema.
+
+```mermaid
+erDiagram
+    Recipes ||--o{ Variations : has
+    Variations ||--o{ VariationChanges : has
+    Variations ||--o{ VariationSteps : has
+    Ingredients ||--o{ VariationChanges : "is brought in by"
+```
+
+- A save re-creates a recipe's lines and steps with new ids, so a change points at the base line, and a variation step at the base step, by position (a number from 0 in the author's order), not by id. The editor keeps the positions right when lines or steps move or go.
+- A variation has a code (`VariationCode`; a number in the `Code` column, 0 for Other, so a code keeps its number: add new ones at the end). A catalogue ingredient (`IngredientName`) carries its `Diet`, which the recipe's own icon is computed from.
+- A change has a kind (Replace, LeaveOut, Add; stored as a number), the base line's position (Replace, LeaveOut) and the new line (Replace, Add). A variation step either replaces the base step at a position, or follows the base step at a position (-1 for before the first step).
+- **API:** `GET /api/v1/recipes/{id}` returns `variations` in the author's order (each with its `code`, written as its name, such as `"Vegan"`), and a save carries them with the rest of the recipe. A save without the `variations` field for a recipe that has variations is refused with 400, so a client from before variations cannot drop them. A new ingredient typed in a variation follows the catalogue rule: hidden from others until a published recipe uses it.
+- **After a revert** the release before ignores the three tables. A save in it re-creates the lines and leaves the variations as they are, so a Replace or LeaveOut keeps its line position, which may then point at another line, or at none (then it is ignored).
+- **Not covered:** variations by other members, search and filters on a variation's ingredients (the list stays on the base recipe), and a ready-in time per variation.
 
 ## The start screen and fast start
 
@@ -345,3 +392,5 @@ The start screen follows [Fast start](../fast-start.md):
 - The matching and the amounts in steps: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
 - `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`), `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
+- Variations: `src/RSipe.Lib/Recipes/` (`RecipeVariation*.cs`, `RecipeVariations.cs`, `Applied*.cs`, `StepSwap.cs`, `VariationText.cs`, `VariationCoverage.cs`, `CoverageChange.cs`, `VariationChangeKind.cs`, `VariationCode.cs`, `RecipeDiet.cs`), `src/RSipe.DAL/Entities/Variation*.cs`, `src/RSipe.DAL/Migrations/20261210052650_AddVariations.cs`; `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeIcon.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `LineMark.razor`; `src/RSipe.Client/Services/VariationDraft.cs`, `ChangeDraft.cs`, `VariationStepDraft.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Recipe variations" block, `--swap`, `--code-*`)
+- `tests/RSipe.Lib.Tests/Recipes/` (`RecipeVariationsTests`, `VariationTextTests`, `VariationCoverageTests`, `VariationRulesTests`, `RecipeDietTests`), `tests/RSipe.App.Tests/VariationApiTests.cs`, `VariationDraftTests.cs`, `VariationMigrationTests.cs`, `ThemeTests.cs`

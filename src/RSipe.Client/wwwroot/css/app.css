@@ -27,6 +27,13 @@
     --selected: #1d2a40;
     --draft: #e8c37a;
     --danger: #ff8f80;
+    /* A word a variation swapped into a step: not the accent, so it is not read as a link. */
+    --swap: #5fd4b4;
+    /* The icon of a variation's code, next to its name: green for vegan and vegetarian, orange for spicy, yellow for gluten free, purple for dairy free. */
+    --code-green: #6fd68a;
+    --code-orange: #ffa45c;
+    --code-yellow: #f2cc4a;
+    --code-purple: #c9a8ff;
     --on-danger: #161616;
     --hand-line: #b9b2a8;
     /* Only here: the spiral is pasta yellow on the sauce in both palettes, not the accent (3.9:1 on the sauce at opacity 0.9). */
@@ -60,6 +67,11 @@
     --selected: #dbe7fb;
     --draft: #7a5400;
     --danger: #b42318;
+    --swap: #0b6655;
+    --code-green: #17692f;
+    --code-orange: #a04200;
+    --code-yellow: #755000;
+    --code-purple: #6a3fb5;
     --on-danger: #f8f8f8;
     --hand-line: #8c8478;
     --pulse-faintest: 0.65;
@@ -795,6 +807,7 @@ a.source-badge:hover {
     line-height: 1.45;
     background: var(--panel);
     white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 .step-number {
@@ -810,6 +823,11 @@ a.source-badge:hover {
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--accent);
+}
+
+/* The variation's name after a step that only the variation has. */
+.step-own {
+    font-weight: 600;
 }
 
 .step-duration {
@@ -1550,8 +1568,9 @@ textarea.input {
     cursor: pointer;
 }
 
-/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. The Filters button, on or open, gets the thicker edge; its count shows it too. */
+/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. The Filters button, on or open, gets the thicker edge; its count shows it too. A picked tab has no check mark: its thicker edge and bold text show it. */
 .chip[aria-pressed="true"],
+.chip[role="tab"][aria-selected="true"],
 .choice-on,
 .filters-button-on,
 .filters-button[aria-expanded="true"] {
@@ -1560,7 +1579,8 @@ textarea.input {
     background: var(--selected);
 }
 
-/* The thicker edge of a picked radio chip or Filters button does not make it wider. */
+/* The thicker edge of a picked tab, radio chip or Filters button does not make it wider. */
+.chip[role="tab"][aria-selected="true"],
 .choice-on,
 .filters-button-on,
 .filters-button[aria-expanded="true"] {
@@ -1641,12 +1661,18 @@ html:has(.coverage-bar) {
     list-style: none;
 }
 
-/* A long name wraps inside its chip instead of making the page scroll sideways. */
-.coverage-chips .chip {
+/* A long name wraps inside its chip or tab instead of making the page scroll sideways. */
+.coverage-chips .chip,
+.variation-tabs .chip {
     max-width: 100%;
     padding-block: 0.25rem;
     overflow-wrap: anywhere;
     text-align: start;
+}
+
+/* The picked tab's 2 px edge (rule above) takes 1 px of the block padding, so a wrapped name keeps the same space above and below. */
+.variation-tabs .chip[role="tab"][aria-selected="true"] {
+    padding-block: calc(0.25rem - 1px);
 }
 
 .coverage-chip-missing {
@@ -1683,6 +1709,7 @@ html:has(.coverage-bar) {
     padding: 0.75rem 1rem;
     border-radius: 12px;
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .notice p {
@@ -2130,4 +2157,226 @@ html:lang(en) .start-caption span:lang(en) {
     to {
         opacity: var(--pulse-faintest);
     }
+}
+
+/*
+ * Recipe variations. The picker on the recipe page and the tabs on page 3 of the editor are chips
+ * (a picked one has a thicker edge and bold text). A name a variation swapped into a step takes
+ * --swap with a dotted underline, and a hidden text says what it replaces. Docs: docs/features/recipes.md.
+ */
+.variation-picker {
+    min-width: 0;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+}
+
+.variation-code {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.variation-picker legend,
+.variation-code legend {
+    padding: 0;
+}
+
+.variation-options,
+.variation-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+}
+
+.variation-tabs {
+    margin-bottom: 1rem;
+}
+
+/* A variation's name is the author's text: in the editor's variations part and steps panel, a long word wraps instead of making the page scroll sideways. */
+.variations,
+#steps-panel {
+    overflow-wrap: anywhere;
+}
+
+/* With "anywhere" a flex item may shrink to one letter: the app's own words in a row keep their width, and only the name wraps. */
+.variations .field-row,
+#steps-panel .field-row,
+.notice .field-row {
+    overflow-wrap: normal;
+}
+
+.variation-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    min-height: 44px;
+    min-width: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 0 0.875rem;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    cursor: pointer;
+}
+
+.variation-option input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.variation-option:has(input:checked) {
+    padding: 0 calc(0.875rem - 1px);
+    border: 2px solid var(--accent);
+    font-weight: 600;
+    background: var(--selected);
+}
+
+.variation-summary {
+    margin: 0.5rem 0 0;
+}
+
+/* The icon of a variation's code: its colour is only a help, the shape and the name say it too. */
+.code-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+}
+
+.code-green {
+    color: var(--code-green);
+}
+
+.code-orange {
+    color: var(--code-orange);
+}
+
+.code-yellow {
+    color: var(--code-yellow);
+}
+
+.code-purple {
+    color: var(--code-purple);
+}
+
+.code-neutral {
+    color: var(--muted);
+}
+
+.variation-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* In the cooking header the name is cut with an ellipsis, which needs inline content: an inline-flex box would be hidden whole. */
+.cook-variation .variation-name,
+.cook-variation .code-icon {
+    display: inline;
+}
+
+.cook-variation .code-icon svg {
+    margin-right: 0.375rem;
+    vertical-align: -0.25em;
+}
+
+.step-swap {
+    color: var(--swap);
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+}
+
+.cook-variation {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.variations {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.variation {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.variation h3,
+.variations h2,
+.variations p {
+    margin: 0;
+}
+
+.variation .line-button,
+.change-row {
+    background: var(--field);
+}
+
+.change-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.375rem 0.875rem;
+    border-radius: 12px;
+    font-size: 1.0625rem;
+}
+
+.change-mark {
+    margin-right: 0.5rem;
+}
+
+.variation-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.variation-steps > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.base-step {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.base-step-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.base-step-text {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.variation-step-edit {
+    border-left: 4px solid var(--swap);
 }

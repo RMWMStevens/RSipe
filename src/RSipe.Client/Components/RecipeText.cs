@@ -69,6 +69,21 @@ public static class RecipeText
         return after.Length == 0 ? number : $"{number} {after}";
     }
 
+    /// <summary>The query of a recipe's address at a variation: <c>?variation=2</c>, and none for the original.</summary>
+    public static string VariationQuery(int variation) => variation == RecipeVariations.Original ? "" : $"?variation={variation}";
+
+    /// <summary>The number in the <c>variation</c> value of a recipe's address, or <see langword="null"/> when there is none or it is not a number.</summary>
+    public static int? VariationNumber(string? text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+    /// <summary>The name a variation shows in the editor: its own, or the <c>VariationUnnamed</c> text while it has none.</summary>
+    public static string VariationName(IStringLocalizer<Strings> text, string name) => name.Trim().Length > 0 ? name : text["VariationUnnamed"];
+
+    /// <summary>The word for a variation's code: "Vegan", "Spicy", "Other".</summary>
+    public static string CodeName(IStringLocalizer<Strings> text, VariationCode code) => text[$"Code{code}"];
+
+    /// <summary>The name a timer shows: the recipe's, and the variation's after it, so the timers bar tells them apart.</summary>
+    public static string TimerName(string recipe, string? variation) => variation is null ? recipe : $"{recipe} ({variation})";
+
     public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit) =>
         IngredientText.Name(ingredient, amount, unit, Language);
 
@@ -90,6 +105,12 @@ public static class RecipeText
             (RecipeRule.OutOfRange, "yieldAmount") => text["RuleRange", RecipeRules.YieldMin, RecipeRules.YieldMax],
             (RecipeRule.OutOfRange, "durationMinutes") => text["RuleMinutesRange", RecipeRules.StepMinutesMax],
             (RecipeRule.OutOfRange, "readyInMinutes") => text["RuleMinutesRange", RecipeRules.ReadyInMax],
+            (RecipeRule.TooMany, "variations") => text["RuleTooManyVariations", RecipeRules.VariationsMax],
+            (RecipeRule.TooMany, "changes") => text["RuleTooManyChanges", RecipeRules.VariationChangesMax],
+            (RecipeRule.NotUnique, "fromLine") => text["RuleVariationLineTwice"],
+            (RecipeRule.NotUnique, "replacesStep") => text["RuleVariationStepTwice"],
+            (RecipeRule.NotUnique, _) => text["RuleVariationNameTaken"],
+            (RecipeRule.NeedsChange, _) => text["RuleVariationNeedsChange"],
             (RecipeRule.TooMany, "ingredients") => text["RuleTooManyIngredients", RecipeRules.IngredientsMax],
             (RecipeRule.TooMany, _) => text["RuleTooManySteps", RecipeRules.StepsMax],
             (RecipeRule.NeedsType, _) => text["RuleNeedsType"],
