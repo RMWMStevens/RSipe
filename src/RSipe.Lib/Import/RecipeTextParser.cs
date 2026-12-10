@@ -76,9 +76,9 @@ public static class RecipeTextParser
 
             if (!hasHeadings)
             {
-                if (first && !StartsWithAmount(line))
+                if (first && !StartsWithAmount(line) && !TryYield(line, onlyYield: true, out _))
                 {
-                    name = StripMarkup(line);
+                    name = StripMarkup(line).TrimEnd(':').Trim();
                     first = false;
                     continue;
                 }
@@ -102,12 +102,13 @@ public static class RecipeTextParser
             {
                 case Part.Start:
                     // Without an ingredients heading, the lines from the first amount line on are ingredients.
-                    // A section line ("Saus:") before the first amount line starts them too.
+                    // After the name, a section line ("Saus:") before the first amount line starts them too.
                     var startItem = LineScan.StripBullets(line);
                     var fromAmountLine = !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line));
                     var startsIngredients = fromAmountLine
                         || !hasIngredientsHeading && StripStepNumber(startItem).Length > 0 && IsSectionLine(startItem) && number + 1 < lines.Count && StartsWithAmount(lines[number + 1]);
-                    if (name.Length == 0 && !fromAmountLine && !TryYield(line, onlyYield: true, out _))
+                    // The name is the first line, unless it is an amount line or the yield line.
+                    if (name.Length == 0 && !fromAmountLine && !TryYield(line, onlyYield: !startsIngredients, out _))
                     {
                         name = StripMarkup(line).TrimEnd(':').Trim();
                     }

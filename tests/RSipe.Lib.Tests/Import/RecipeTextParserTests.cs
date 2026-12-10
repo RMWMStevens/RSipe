@@ -229,6 +229,28 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
+    public void Parse_OnlyAStepsHeading_YieldHeadingAsTheFirstLineIsTheYield()
+    {
+        var recipe = RecipeTextParser.Parse("Ingrediënten voor 4 personen:\n200 g pasta\nBereiding\nKook.");
+
+        Assert.Equal("", recipe.Name);
+        Assert.Equal(4, recipe.YieldAmount);
+        Assert.Equal([("200 g pasta", (string?)null)], recipe.Ingredients.Select(line => (line.Text, line.Section)));
+    }
+
+    [Fact]
+    public void Parse_NoHeadings_NameWithAColonAndYieldAsTheFirstLine()
+    {
+        var withColon = RecipeTextParser.Parse("Pannenkoeken:\n250 g bloem\n2 eieren\nMeng alles en bak.");
+        var withYield = RecipeTextParser.Parse("Serves 4\n2 eggs\n100 g flour\nMix it all together.");
+
+        Assert.Equal("Pannenkoeken", withColon.Name);
+        Assert.Equal("", withYield.Name);
+        Assert.Equal(4, withYield.YieldAmount);
+        Assert.Equal(["2 eggs", "100 g flour"], withYield.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
     public void Parse_YieldLineAsTheFirstLine_IsTheYieldAndNotTheName()
     {
         var recipe = RecipeTextParser.Parse("6 personen\nIngrediënten\n200 g spaghetti\nBereiding\nKook.");

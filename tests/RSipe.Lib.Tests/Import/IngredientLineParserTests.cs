@@ -151,6 +151,8 @@ public sealed class IngredientLineParserTests
     [InlineData("2 x 400 g tomaten")]
     [InlineData("2x400 g tomaten")]
     [InlineData("3-Ingredient Pancakes")]
+    [InlineData("100 g – suiker")]
+    [InlineData("– 200 g bloem")]
     [InlineData("1 kg/2lb 4oz potatoes")]
     [InlineData("1. 200 g bloem")]
     [InlineData("2) 3 eieren")]
