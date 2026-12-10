@@ -8,14 +8,14 @@ namespace RSipe.Lib.Tests.Food;
 public sealed class FoodRuleCheckTests
 {
     [Fact]
-    public void NoRules_EveryIngredientFits()
+    public void Of_NoRules_EveryIngredientFits()
     {
         Assert.Equal(FoodRuleStatus.Fits, FoodRuleCheck.Of(FoodRules.None, Chicken).Status);
         Assert.Equal(FoodRuleStatus.Fits, FoodRuleCheck.Of(FoodRules.None, Pesto).Status);
     }
 
     [Fact]
-    public void AvoidedIngredient_IsAvoid_ByName()
+    public void Of_AvoidedIngredient_IsAvoid_ByName()
     {
         var check = FoodRuleCheck.Of(Rules(avoid: [Cumin]), Cumin);
 
@@ -27,7 +27,7 @@ public sealed class FoodRuleCheckTests
     }
 
     [Fact]
-    public void AvoidedAllergen_IsAvoid_WithTheAllergensItHas()
+    public void Of_AvoidedAllergen_IsAvoid_WithTheAllergensItHas()
     {
         var check = FoodRuleCheck.Of(Rules(allergens: Allergens.Milk | Allergens.Gluten), Butter);
 
@@ -42,7 +42,7 @@ public sealed class FoodRuleCheckTests
     [InlineData(DietLevel.Vegetarian, 1, FoodRuleStatus.Fits)]
     [InlineData(DietLevel.Vegan, 2, FoodRuleStatus.Avoid)]
     [InlineData(DietLevel.Vegan, 1, FoodRuleStatus.Fits)]
-    public void Diet_AvoidsWhatIsStricterThanIt(DietLevel diet, int ingredientDiet, FoodRuleStatus expected)
+    public void Of_Diet_AvoidsWhatIsStricterThanIt(DietLevel diet, int ingredientDiet, FoodRuleStatus expected)
     {
         var ingredient = new RSipe.Lib.Recipes.IngredientName(50, "x", null, "x", null, (DietLevel)ingredientDiet, Allergens.None);
 
@@ -53,7 +53,7 @@ public sealed class FoodRuleCheckTests
     }
 
     [Fact]
-    public void VegetarianDiet_AvoidsFishAndMeat()
+    public void Of_VegetarianDiet_AvoidsFishAndMeat()
     {
         var fish = new RSipe.Lib.Recipes.IngredientName(51, "zalm", null, "salmon", null, DietLevel.Fish, Allergens.Fish);
 
@@ -62,26 +62,26 @@ public sealed class FoodRuleCheckTests
     }
 
     [Fact]
-    public void UnknownAllergens_WithAnAllergenRule_IsCheck()
+    public void Of_UnknownAllergens_WithAnAllergenRule_IsCheck()
     {
         Assert.Equal(FoodRuleStatus.Check, FoodRuleCheck.Of(Rules(allergens: Allergens.Milk), Pesto).Status);
     }
 
     [Fact]
-    public void UnknownDiet_WithADiet_IsCheck()
+    public void Of_UnknownDiet_WithADiet_IsCheck()
     {
         Assert.Equal(FoodRuleStatus.Check, FoodRuleCheck.Of(Rules(diet: DietLevel.Vegan), Pesto).Status);
     }
 
     [Fact]
-    public void UnknownLabels_WithOnlyAnIngredientRule_Fit()
+    public void Of_UnknownLabels_WithOnlyAnIngredientRule_Fit()
     {
         // Nothing in the rules needs the labels of pesto.
         Assert.Equal(FoodRuleStatus.Fits, FoodRuleCheck.Of(Rules(avoid: [Cumin]), Pesto).Status);
     }
 
     [Fact]
-    public void UnknownAllergens_ButABrokenDiet_IsAvoid()
+    public void Of_UnknownAllergens_ButABrokenDiet_IsAvoid()
     {
         var unknownAllergens = new RSipe.Lib.Recipes.IngredientName(52, "worst", null, "sausage", null, DietLevel.Meat);
 
@@ -92,13 +92,13 @@ public sealed class FoodRuleCheckTests
     }
 
     [Fact]
-    public void DislikedIngredient_IsDislike()
+    public void Of_DislikedIngredient_IsDislike()
     {
         Assert.Equal(FoodRuleStatus.Dislike, FoodRuleCheck.Of(Rules(dislike: [Mushroom]), Mushroom).Status);
     }
 
     [Fact]
-    public void AvoidWinsOverDislike()
+    public void Of_AvoidAndDislike_AvoidWins()
     {
         // An ingredient the member both avoids by an allergen and dislikes by name: only through the data, the API refuses it in both lists.
         var check = FoodRuleCheck.Of(Rules(allergens: Allergens.Gluten, dislike: [Bread]), Bread);
@@ -107,7 +107,7 @@ public sealed class FoodRuleCheckTests
     }
 
     [Fact]
-    public void CheckWinsOverDislike()
+    public void Of_CheckAndDislike_CheckWins()
     {
         var check = FoodRuleCheck.Of(Rules(allergens: Allergens.Milk, dislike: [Pesto]), Pesto);
 
@@ -115,7 +115,7 @@ public sealed class FoodRuleCheckTests
     }
 
     [Fact]
-    public void NoneAllergens_AreKnown_SoNoCheck()
+    public void Of_NoneAllergens_AreKnown_SoNoCheck()
     {
         Assert.Equal(FoodRuleStatus.Fits, FoodRuleCheck.Of(Rules(allergens: Allergens.Milk), Rice).Status);
     }

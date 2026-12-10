@@ -1,5 +1,8 @@
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using RSipe.DAL;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
 
 namespace RSipe.App.Food;
@@ -10,6 +13,26 @@ namespace RSipe.App.Food;
 /// </summary>
 internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients)
 {
+    /// <summary>
+    /// Reads what the recipe list needs of the caller's rules, in one query. A caller with no diet and
+    /// no avoid rule gives an empty lookup.
+    /// </summary>
+    public static async Task<RuleLookup> ReadAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
+    {
+        // A left join: the caller's row comes back once, or once per rule.
+        var rows = await (
+            from user in database.Users.AsNoTracking()
+            where user.Id == me
+            from rule in database.FoodRules.Where(rule => rule.UserId == user.Id && rule.Kind != FoodRuleKind.DislikeIngredient).DefaultIfEmpty()
+            select new { user.Diet, Kind = rule == null ? null : (FoodRuleKind?)rule.Kind, IngredientId = rule == null ? null : rule.IngredientId, Allergen = rule == null ? null : rule.Allergen })
+            .ToListAsync(cancellationToken);
+
+        return new RuleLookup(
+            rows.FirstOrDefault()?.Diet,
+            rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, row) => all | row.Allergen!.Value),
+            [.. rows.Where(row => row.Kind == FoodRuleKind.AvoidIngredient).Select(row => row.IngredientId!.Value)]);
+    }
+
     /// <summary>The caller has no diet and no avoid rule: no recipe breaks anything.</summary>
     public bool IsEmpty => diet is null && allergens == Allergens.None && avoidedIngredients.Length == 0;
 

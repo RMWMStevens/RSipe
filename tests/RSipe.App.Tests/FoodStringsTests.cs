@@ -13,7 +13,7 @@ public sealed class FoodStringsTests
     [Theory]
     [InlineData("FoodStrings.resx")]
     [InlineData("FoodStrings.nl.resx")]
-    public void EveryAllergen_HasAName_InBothLanguages(string file)
+    public void Allergen_EveryFlag_HasAName_InBothLanguages(string file)
     {
         var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
         var texts = XDocument.Load(path).Root!.Elements("data")

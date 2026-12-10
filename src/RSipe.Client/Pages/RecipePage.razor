@@ -245,9 +245,6 @@ else
     // The member's food rules checked against the lines shown; empty until the rules have arrived.
     private FoodRuleReport _report = FoodRuleReport.Of(RSipe.Lib.Food.FoodRules.None, []);
 
-    // True once the member picked a variation here: then the page keeps that pick, also Original.
-    private bool _userPicked;
-
     // True when the page opened a variation on its own for the food rules.
     private bool _shownForRules;
     private ApiOutcome? _outcome;
@@ -339,10 +336,11 @@ else
         }
 
         // A variation that fits the food rules opens on its own, only when the address names none and the member
-        // has not picked one here yet (Original included).
+        // did not pick Original for this recipe (the store keeps that pick until the rules change or the session ends,
+        // so coming back from cooking mode or a timer keeps it).
         var number = VariationNumber;
         _shownForRules = false;
-        if (number is null && !_userPicked && FoodStore.Loaded)
+        if (number is null && !FoodStore.PickedOriginal(recipe.Id) && FoodStore.Loaded)
         {
             var fitting = FitVariation.Pick(FoodStore.Rules, recipe, RecipeText.Language);
             if (fitting != RecipeVariations.Original)
@@ -363,7 +361,8 @@ else
     // A pick drops the address's #step-N: that is where a timers bar row sent the cook, not where the pick should scroll.
     private void PickVariation(int number)
     {
-        _userPicked = true;
+        if (_recipe is { } picked && number == RecipeVariations.Original)
+            FoodStore.PickOriginal(picked.Id);
         // The address does not change when the pick is the one it names already (Original, with no variation in it, after
         // the page opened a variation for the food rules): nothing would apply the pick, so it is applied here.
         if ((number == RecipeVariations.Original ? null : number) == VariationNumber)
@@ -401,7 +400,6 @@ else
         _outcome = null;
         var id = Id;
         _loadedId = id;
-        _userPicked = false;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
         var result = await Recipes.GetAsync(id);

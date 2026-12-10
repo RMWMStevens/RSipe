@@ -9,14 +9,11 @@ namespace RSipe.Client.Components;
 /// <summary>The words of the food rules: allergen names, and why a line is avoided.</summary>
 public static class FoodText
 {
-    /// <summary>The 14 allergens, one flag each, in the catalogue's order.</summary>
-    public static IReadOnlyList<Allergens> AllAllergens { get; } = [.. Enum.GetValues<Allergens>().Where(allergen => allergen != Allergens.None)];
-
     public static string Allergen(IStringLocalizer<FoodStrings> text, Allergens allergen) => text[$"Allergen{allergen}"];
 
     /// <summary>The names of the allergens in <paramref name="allergens"/>, in the middle of a sentence: "milk, gluten".</summary>
     public static string AllergenNames(IStringLocalizer<FoodStrings> text, Allergens allergens) =>
-        string.Join(", ", AllAllergens.Where(allergen => allergens.HasFlag(allergen)).Select(allergen => Allergen(text, allergen).ToLower(CultureInfo.CurrentUICulture)));
+        string.Join(", ", FoodRulesRules.SingleAllergens.Where(allergen => allergens.HasFlag(allergen)).Select(allergen => Allergen(text, allergen).ToLower(CultureInfo.CurrentUICulture)));
 
     /// <summary>Why a line is avoided, for the block: "your rule", "milk", "your diet", joined by commas.</summary>
     public static string Reason(IStringLocalizer<FoodStrings> text, LineCheck check)

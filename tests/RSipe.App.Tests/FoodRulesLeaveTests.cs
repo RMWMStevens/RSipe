@@ -59,7 +59,7 @@ public sealed class FoodRulesLeaveTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task RemoveByTheAdmin_DeletesTheRulesAndClearsTheDiet()
+    public async Task Remove_ByTheAdmin_DeletesTheRulesAndClearsTheDiet()
     {
         var miaId = await IdOfAsync(_mia);
 

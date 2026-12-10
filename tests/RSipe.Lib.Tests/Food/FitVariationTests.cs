@@ -17,45 +17,45 @@ public sealed class FitVariationTests
     private static readonly RecipeVariation Spicy = Variation("Spicy", VariationCode.Spicy, [LeaveOut(1)]);
 
     [Fact]
-    public void NoLineToLeaveOut_StaysOnTheOriginal()
+    public void Pick_NoLineToLeaveOut_StaysOnTheOriginal()
     {
         Assert.Equal(0, FitVariation.Pick(Rules(allergens: Allergens.Gluten), Recipe(Vegan, DairyFree), "en"));
     }
 
     [Fact]
-    public void ANoRulesMember_StaysOnTheOriginal()
+    public void Pick_ANoRulesMember_StaysOnTheOriginal()
     {
         Assert.Equal(0, FitVariation.Pick(FoodRules.None, Recipe(Vegan), "en"));
     }
 
     [Fact]
-    public void VeganDiet_PicksTheVeganVariation()
+    public void Pick_VeganDiet_PicksTheVeganVariation()
     {
         Assert.Equal(2, FitVariation.Pick(Rules(diet: DietLevel.Vegan), Recipe(Vegetarian, Vegan), "en"));
     }
 
     [Fact]
-    public void VegetarianDiet_PicksTheFirstOfVegetarianAndVegan_InTheAuthorsOrder()
+    public void Pick_VegetarianDiet_PicksTheFirstOfVegetarianAndVegan_InTheAuthorsOrder()
     {
         Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegetarian), Recipe(Vegetarian, Vegan), "en"));
         Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegetarian), Recipe(Vegan, Vegetarian), "en"));
     }
 
     [Fact]
-    public void AvoidedMilk_PicksDairyFree()
+    public void Pick_AvoidedMilk_PicksDairyFree()
     {
         // The original has butter (milk). The dairy free variation leaves it out.
         Assert.Equal(1, FitVariation.Pick(Rules(allergens: Allergens.Milk), Recipe(DairyFree), "en"));
     }
 
     [Fact]
-    public void AVariationWithAnotherCode_IsNotPicked_EvenWhenItFixesTheLine()
+    public void Pick_AVariationWithAnotherCode_IsNotPicked_EvenWhenItFixesTheLine()
     {
         Assert.Equal(0, FitVariation.Pick(Rules(allergens: Allergens.Milk), Recipe(Spicy), "en"));
     }
 
     [Fact]
-    public void AVariationThatDoesNotLeaveFewerLines_IsNotPicked()
+    public void Pick_AVariationThatDoesNotLeaveFewerLines_IsNotPicked()
     {
         // It has the right code, but it only swaps the rice, so the butter and the chicken stay.
         var nothing = Variation("Vegan", VariationCode.Vegan, [Replace(0, Rice)]);
@@ -64,7 +64,7 @@ public sealed class FitVariationTests
     }
 
     [Fact]
-    public void AVariationThatFixesNothing_IsSkipped_ForTheNextOneThatFits()
+    public void Pick_AVariationThatFixesNothing_IsSkipped_ForTheNextOneThatFits()
     {
         var nothing = Variation("Vegetarian", VariationCode.Vegetarian, [Replace(0, Rice)]);
 

@@ -94,6 +94,35 @@ public sealed class FoodRulesStoreTests
         Assert.Equal(2, handler.Calls);
     }
 
+    [Fact]
+    public void PickOriginal_IsKept_UntilTheLoadedRulesChange_OrTheMemberIsForgotten()
+    {
+        var store = new FoodRulesStore();
+        store.Set(Rules);
+
+        store.PickOriginal(7);
+        Assert.True(store.PickedOriginal(7));
+        Assert.False(store.PickedOriginal(8));
+
+        store.Set(Rules);
+        Assert.False(store.PickedOriginal(7));
+
+        store.PickOriginal(7);
+        store.Forget();
+        Assert.False(store.PickedOriginal(7));
+    }
+
+    [Fact]
+    public void Set_TheFirstLoad_KeepsAPickMadeBeforeTheRulesArrived()
+    {
+        var store = new FoodRulesStore();
+        store.PickOriginal(7);
+
+        store.Set(Rules);
+
+        Assert.True(store.PickedOriginal(7));
+    }
+
     private static AccountApi Api(Handler handler) =>
         new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<AccountApi>.Instance);
 

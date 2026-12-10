@@ -49,14 +49,14 @@ public sealed class FoodRulesListTests : IAsyncLifetime
         [.. (await _mia.ListAsync(query)).Select(recipe => recipe.Name).Order(StringComparer.Ordinal)];
 
     [Fact]
-    public async Task ANoRulesMember_GetsNoMark_AndFitsChangesNothing()
+    public async Task ListAsync_ANoRulesMember_GetsNoMark_AndFitsChangesNothing()
     {
         Assert.Empty(await BreakingAsync());
         Assert.Equal(5, (await NamesAsync("?fits=1")).Length);
     }
 
     [Fact]
-    public async Task AvoidedIngredient_MarksTheRecipesThatUseIt()
+    public async Task ListAsync_AvoidedIngredient_MarksTheRecipesThatUseIt()
     {
         await _mia.SetRulesAsync(avoid: [await _app.IngredientIdAsync("champignons")]);
 
@@ -64,7 +64,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AvoidedAllergen_MarksTheRecipesWithAKnownLabelOfIt()
+    public async Task ListAsync_AvoidedAllergen_MarksTheRecipesWithAKnownLabelOfIt()
     {
         await _mia.SetRulesAsync(allergens: Allergens.Milk | Allergens.Eggs);
 
@@ -72,7 +72,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Diet_MarksTheRecipesWithAKnownStricterIngredient()
+    public async Task ListAsync_Diet_MarksTheRecipesWithAKnownStricterIngredient()
     {
         await _mia.SetRulesAsync(diet: DietLevel.Vegetarian);
         Assert.Equal(["Chicken rice"], await BreakingAsync());
@@ -82,7 +82,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AnIngredientWithoutLabels_MarksNothing_AndTheFilterKeepsItsRecipe()
+    public async Task ListAsync_AnIngredientWithoutLabels_MarksNothing_AndTheFilterKeepsItsRecipe()
     {
         await _mia.SetRulesAsync(diet: DietLevel.Vegan, allergens: Allergens.Milk);
 
@@ -91,7 +91,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task DislikedIngredient_IsNoMarkAndNoFilter()
+    public async Task ListAsync_DislikedIngredient_IsNoMarkAndNoFilter()
     {
         await _mia.SetRulesAsync(dislike: [await _app.IngredientIdAsync("champignons")]);
 
@@ -100,7 +100,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Fits_LeavesOutTheRecipesThatBreakTheRules()
+    public async Task ListAsync_Fits_LeavesOutTheRecipesThatBreakTheRules()
     {
         await _mia.SetRulesAsync(diet: DietLevel.Vegan);
 
@@ -110,7 +110,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Fits_WorksWithTheOtherFilters()
+    public async Task ListAsync_Fits_WorksWithTheOtherFilters()
     {
         await _mia.SetRulesAsync(allergens: Allergens.Milk);
         var rice = await _app.IngredientIdAsync("rijst");
@@ -120,7 +120,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TheRulesAreTheCallersOwn()
+    public async Task ListAsync_TheRulesAreTheCallersOwn()
     {
         await _mia.SetRulesAsync(diet: DietLevel.Vegan);
         var bas = _app.CreateClientFor("Bas");
@@ -130,7 +130,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TheMarkLooksAtTheRecipeAsWritten_NotAtItsVariations()
+    public async Task ListAsync_TheMarkLooksAtTheRecipeAsWritten_NotAtItsVariations()
     {
         // The chicken recipe has a vegan variation that leaves the chicken out, and still shows the mark.
         var chicken = (await _mia.ListAsync()).Single(recipe => recipe.Name == "Chicken rice").Id;
@@ -149,7 +149,7 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AnOwnDraft_GetsTheMarkToo()
+    public async Task ListAsync_AnOwnDraft_GetsTheMarkToo()
     {
         var chickenId = await _app.IngredientIdAsync("kipfilet");
         await _app.WithDatabaseAsync(async database =>

@@ -8,8 +8,8 @@ using RSipe.Lib.Ingredients;
 namespace RSipe.App.Food;
 
 /// <summary>
-/// A member's food rules: their diet and their avoid and dislike rules. Every call is about the caller's
-/// own rules: no call takes a user id. Nothing here logs a rule, an allergen or the diet.
+/// A member's food rules: their diet and their avoid and dislike rules. Every call works on the caller's own
+/// rules (<c>me</c> comes from the session); no route takes a user id. Nothing here logs a rule, an allergen or the diet.
 /// </summary>
 public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes)
 {
@@ -55,31 +55,11 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
         await database.FoodRules.Where(rule => rule.UserId == me).ExecuteDeleteAsync(cancellationToken);
         database.FoodRules.AddRange(save.AvoidIngredients.Select(id => new FoodRule { UserId = me, Kind = FoodRuleKind.AvoidIngredient, IngredientId = id }));
         database.FoodRules.AddRange(save.DislikeIngredients.Select(id => new FoodRule { UserId = me, Kind = FoodRuleKind.DislikeIngredient, IngredientId = id }));
-        database.FoodRules.AddRange(Enum.GetValues<Allergens>()
-            .Where(allergen => allergen != Allergens.None && save.AvoidAllergens.HasFlag(allergen))
+        database.FoodRules.AddRange(FoodRulesRules.SingleAllergens
+            .Where(allergen => save.AvoidAllergens.HasFlag(allergen))
             .Select(allergen => new FoodRule { UserId = me, Kind = FoodRuleKind.AvoidAllergen, Allergen = allergen }));
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return null;
-    }
-
-    /// <summary>
-    /// Reads what the recipe list needs of the caller's rules, in one query. A caller with no diet and
-    /// no avoid rule gives an empty lookup.
-    /// </summary>
-    internal static async Task<RuleLookup> LookupAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
-    {
-        // A left join: the caller's row comes back once, or once per rule.
-        var rows = await (
-            from user in database.Users.AsNoTracking()
-            where user.Id == me
-            from rule in database.FoodRules.Where(rule => rule.UserId == user.Id && rule.Kind != FoodRuleKind.DislikeIngredient).DefaultIfEmpty()
-            select new { user.Diet, Kind = rule == null ? null : (FoodRuleKind?)rule.Kind, IngredientId = rule == null ? null : rule.IngredientId, Allergen = rule == null ? null : rule.Allergen })
-            .ToListAsync(cancellationToken);
-
-        return new RuleLookup(
-            rows.FirstOrDefault()?.Diet,
-            rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, row) => all | row.Allergen!.Value),
-            [.. rows.Where(row => row.Kind == FoodRuleKind.AvoidIngredient).Select(row => row.IngredientId!.Value)]);
     }
 }

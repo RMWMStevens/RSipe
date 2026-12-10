@@ -7,7 +7,7 @@ namespace RSipe.Lib.Tests.Food;
 public sealed class FoodRuleReportTests
 {
     [Fact]
-    public void NoRules_GiveAnEmptyReport()
+    public void Of_NoRules_GivesAnEmptyReport()
     {
         var report = FoodRuleReport.Of(FoodRules.None, [Applied(Rice), Applied(Butter)]);
 
@@ -18,7 +18,7 @@ public sealed class FoodRuleReportTests
     }
 
     [Fact]
-    public void EachLine_GetsItsOwnCheck_InTheOrderOfTheLines()
+    public void Of_EachLine_GetsItsOwnCheck_InTheOrderOfTheLines()
     {
         var rules = Rules(allergens: Allergens.Milk, avoid: [Cumin], dislike: [Mushroom]);
 
@@ -33,7 +33,7 @@ public sealed class FoodRuleReportTests
     }
 
     [Fact]
-    public void AStepThatNamesAnAvoidedIngredient_GetsAStrikeWhereItStands()
+    public void StrikesIn_AStepThatNamesAnAvoidedIngredient_GetsAStrikeWhereItStands()
     {
         var report = FoodRuleReport.Of(Rules(avoid: [Cumin]), [Applied(Rice), Applied(Cumin)]);
 
@@ -46,7 +46,7 @@ public sealed class FoodRuleReportTests
     }
 
     [Fact]
-    public void AnIngredientThatFits_GetsNoStrike()
+    public void StrikesIn_AnIngredientThatFits_GetsNoStrike()
     {
         var report = FoodRuleReport.Of(Rules(avoid: [Cumin]), [Applied(Rice), Applied(Cumin)]);
 
@@ -54,7 +54,7 @@ public sealed class FoodRuleReportTests
     }
 
     [Fact]
-    public void AnAvoidedAllergen_StrikesTheIngredientsThatHaveIt_AndNotTheOthers()
+    public void StrikesIn_AnAvoidedAllergen_StrikesTheIngredientsThatHaveIt_AndNotTheOthers()
     {
         var report = FoodRuleReport.Of(Rules(allergens: Allergens.Milk), [Applied(Butter), Applied(Oil)]);
 
@@ -64,7 +64,7 @@ public sealed class FoodRuleReportTests
     }
 
     [Fact]
-    public void AnIngredientThatIsNotOnTheLines_IsNeverStruck()
+    public void StrikesIn_AnIngredientThatIsNotOnTheLines_IsNeverStruck()
     {
         // A variation that left the butter out has no butter line: its steps are not struck for it.
         var report = FoodRuleReport.Of(Rules(allergens: Allergens.Milk), [Applied(Oil)]);

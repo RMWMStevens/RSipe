@@ -15,6 +15,7 @@ public sealed class FoodRulesStore
 {
     private int _generation;
     private Task? _loading;
+    private readonly HashSet<int> _originalPicked = [];
 
     /// <summary>Raised when the rules arrive, are saved, or are forgotten.</summary>
     public event Action? Changed;
@@ -34,9 +35,21 @@ public sealed class FoodRulesStore
         return _loading is { IsCompleted: false } running ? running : _loading = LoadAsync(api);
     }
 
-    /// <summary>The rules as the server saved them.</summary>
+    /// <summary>
+    /// Returns whether the member picked the original of this recipe since the rules last changed, so the page
+    /// does not open a fitting variation on its own again.
+    /// </summary>
+    public bool PickedOriginal(int recipeId) => _originalPicked.Contains(recipeId);
+
+    /// <summary>Keeps the member's pick of the original of a recipe.</summary>
+    public void PickOriginal(int recipeId) => _originalPicked.Add(recipeId);
+
+    /// <summary>The rules as the server saved them. When they replace loaded rules, the picks of the original are dropped: new rules may fit another variation.</summary>
     public void Set(FoodRules rules)
     {
+        if (Loaded)
+            _originalPicked.Clear();
+
         Rules = rules;
         Loaded = true;
         Changed?.Invoke();
@@ -49,6 +62,7 @@ public sealed class FoodRulesStore
         _loading = null;
         Rules = FoodRules.None;
         Loaded = false;
+        _originalPicked.Clear();
         Changed?.Invoke();
     }
 
@@ -60,6 +74,8 @@ public sealed class FoodRulesStore
         if (generation != _generation)
             return;
 
+        // Any other answer leaves the rules empty and tries again at the next call. A 401 is not handled here: the page's
+        // own call next to this one (the recipe, the list, the catalogue) gets the same 401 and ends the session.
         if (result.IsOk)
             Set(result.Value!);
     }

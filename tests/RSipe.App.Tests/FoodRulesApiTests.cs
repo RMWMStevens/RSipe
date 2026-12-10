@@ -115,7 +115,7 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Rules_AreTheCallersOwn_OneMemberNeverSeesOrChangesTheOthers()
+    public async Task GetAndPut_RulesAreTheCallersOwn_OneMemberNeverSeesOrChangesTheOthers()
     {
         await _mia.SetRulesAsync(DietLevel.Vegan, Allergens.Milk, [_milk], []);
         await _bas.SetRulesAsync(null, Allergens.Eggs, [], [_rice]);
@@ -130,7 +130,7 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task WithoutAMember_BothCallsAnswer401()
+    public async Task GetAndPut_WithoutAMember_BothAnswer401()
     {
         var anonymous = _app.CreateClient();
 
@@ -139,7 +139,7 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task NoRouteTakesAUserId()
+    public async Task Routes_NoRouteTakesAUserId()
     {
         // The rules path of another member does not exist: only the caller's own rules have a route.
         var response = await _mia.GetAsync(FoodRulePaths.FoodRules + "/1", Token);
@@ -153,6 +153,17 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
         var response = await _mia.PutAsync(FoodRulePaths.FoodRules, new StringContent("not json", Encoding.UTF8, "application/json"), Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"diet":null,"avoidAllergens":"None","avoidIngredients":null,"dislikeIngredients":[]}""")]
+    public async Task Put_ABodyWithoutAListOfIngredients_Answers400_AndChangesNothing(string body)
+    {
+        var response = await _mia.PutAsync(FoodRulePaths.FoodRules, new StringContent(body, Encoding.UTF8, "application/json"), Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False((await _mia.GetRulesAsync()).HasRules);
     }
 
     [Theory]
@@ -245,7 +256,7 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ARejectedSave_ChangesNothing()
+    public async Task Put_ARejectedSave_ChangesNothing()
     {
         await _mia.SetRulesAsync(DietLevel.Vegan, Allergens.Milk, [_milk], [_mushrooms]);
 

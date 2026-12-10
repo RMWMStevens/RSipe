@@ -35,7 +35,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
     {
         var words = query.Words;
-        var rules = await FoodRulesOrchestrator.LookupAsync(database, me, cancellationToken);
+        var rules = await RuleLookup.ReadAsync(database, me, cancellationToken);
         var breaks = rules.Breaks();
         var marked = !rules.IsEmpty;
         var found = Filter(Visible(database.Recipes, me).AsNoTracking(), me, query);
