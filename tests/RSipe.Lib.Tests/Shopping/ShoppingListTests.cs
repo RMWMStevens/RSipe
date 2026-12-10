@@ -1,0 +1,117 @@
+using RSipe.Lib.Shopping;
+
+namespace RSipe.Lib.Tests.Shopping;
+
+public sealed class ShoppingListTests
+{
+    [Fact]
+    public void Set_ANewRecipeIsAddedAtTheEnd()
+    {
+        var list = new ShoppingList();
+
+        Assert.Equal(ShoppingSet.Added, list.Set(3, 4));
+        Assert.Equal(ShoppingSet.Added, list.Set(5, 2));
+
+        Assert.Equal([new ShoppingPick(3, 4), new ShoppingPick(5, 2)], list.Picks);
+    }
+
+    [Fact]
+    public void Set_ARecipeOnTheListTakesTheNewServingsAndKeepsItsPlace()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4), new ShoppingPick(5, 2)], []);
+
+        Assert.Equal(ShoppingSet.Changed, list.Set(3, 6));
+
+        Assert.Equal([new ShoppingPick(3, 6), new ShoppingPick(5, 2)], list.Picks);
+    }
+
+    [Fact]
+    public void Set_TheSameServingsAgain_ChangesNothing()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4)], []);
+
+        Assert.Equal(ShoppingSet.Same, list.Set(3, 4));
+        Assert.Single(list.Picks);
+    }
+
+    [Fact]
+    public void Set_PastTheLimit_IsFullAndChangesNothing()
+    {
+        var list = new ShoppingList([.. Enumerable.Range(1, ShoppingList.Max).Select(id => new ShoppingPick(id, 4))], []);
+
+        Assert.Equal(ShoppingSet.Full, list.Set(99, 4));
+
+        Assert.Equal(ShoppingList.Max, list.Picks.Count);
+        Assert.DoesNotContain(list.Picks, pick => pick.RecipeId == 99);
+        // A recipe on the list can still change when the list is full.
+        Assert.Equal(ShoppingSet.Changed, list.Set(1, 5));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1001)]
+    public void Set_ServingsOutsideTheRecipeRules_Throw(int servings)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ShoppingList().Set(3, servings));
+    }
+
+    [Fact]
+    public void Remove_TakesTheRecipeOff()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4), new ShoppingPick(5, 2)], [7]);
+
+        list.Remove(3);
+
+        Assert.Equal([new ShoppingPick(5, 2)], list.Picks);
+        Assert.Equal([7], list.MovedStaples);
+    }
+
+    [Fact]
+    public void Remove_TheLastRecipeTakesTheMovedStaplesWithIt()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4)], [7]);
+
+        list.Remove(3);
+
+        Assert.Empty(list.Picks);
+        Assert.Empty(list.MovedStaples);
+    }
+
+    [Fact]
+    public void MoveStaple_IsKeptOnceAndClearResetsIt()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4)], []);
+
+        list.MoveStaple(7);
+        list.MoveStaple(7);
+        Assert.Equal([7], list.MovedStaples);
+
+        list.Clear();
+        Assert.Empty(list.Picks);
+        Assert.Empty(list.MovedStaples);
+    }
+
+    [Fact]
+    public void New_LeavesOutWhatTheRulesForbid()
+    {
+        var picks = new[]
+        {
+            new ShoppingPick(3, 4),
+            new ShoppingPick(3, 8),
+            new ShoppingPick(0, 4),
+            new ShoppingPick(4, 0),
+            new ShoppingPick(5, 2),
+        };
+
+        var list = new ShoppingList(picks, [7, 0, -2]);
+
+        Assert.Equal([new ShoppingPick(3, 4), new ShoppingPick(5, 2)], list.Picks);
+        Assert.Equal([7], list.MovedStaples);
+    }
+
+    [Fact]
+    public void New_StaplesWithoutRecipesAreForgotten()
+    {
+        Assert.Empty(new ShoppingList([], [7]).MovedStaples);
+    }
+}

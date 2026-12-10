@@ -568,7 +568,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 NameOf(line.Ingredient),
                 line.Section,
                 line.Note,
-                line.DontScale))
+                line.DontScale,
+                line.Ingredient.Section,
+                line.Ingredient.IsStaple == true))
             .ToArray(),
         recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToArray(),
         recipe.Variations.OrderBy(variation => variation.Position)
@@ -579,7 +581,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                     change.FromLine,
                     change.Ingredient is null
                         ? null
-                        : new RecipeIngredientLine(change.Amount, change.Unit, NameOf(change.Ingredient), change.Section, change.Note, change.DontScale)))],
+                        : new RecipeIngredientLine(change.Amount, change.Unit, NameOf(change.Ingredient), change.Section, change.Note, change.DontScale, change.Ingredient.Section, change.Ingredient.IsStaple == true)))],
                 StepsOf(variation),
                 variation.Code))
             .ToArray());
