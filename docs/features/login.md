@@ -93,7 +93,7 @@ The bodies are JSON (`RSipeJsonContext`), with the languages as `"Nl"` and `"En"
 
 ## Leaving
 
-"Delete my account", and an admin's "Remove", do the same, in one transaction (`AccountOrchestrator.RemoveAsync`): the name and email address are cleared and `LeftAt` is set, and the row stays, so published recipes show "former member". All sessions end. The member's codes, invites (the one they joined with, and any with their address) and drafts are deleted; the database deletes a draft's lines, steps and variations with it. It can't be undone: to come back, someone needs a new invite. The [nightly database copies](backups.md) keep the old name and email address for up to 30 days. A deleted draft's [photos](photos.md#security-and-privacy) stay as files for about 30 days on the server and up to about 30 more in the home server's photo copy.
+"Delete my account", and an admin's "Remove", do the same, in one transaction (`AccountOrchestrator.RemoveAsync`): the name and email address are cleared and `LeftAt` is set, and the row stays, so published recipes show "former member". All sessions end. The member's codes, invites (the one they joined with, and any with their address) and drafts are deleted; the database deletes a draft's lines, steps and variations with it. It can't be undone: to come back, someone needs a new invite. The [nightly database copies](backups.md) keep the old name and email address for up to 30 days. A deleted draft's [photos](photos.md#security-and-privacy) stay as files for about 30 days on the server and up to about 30 more in the home server's photo copy, or longer when the server has no photo left at all (see [Backups](backups.md#the-photos)).
 
 ## The app
 

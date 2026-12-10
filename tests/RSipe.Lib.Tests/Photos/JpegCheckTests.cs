@@ -37,6 +37,14 @@ public sealed class JpegCheckTests
     }
 
     [Fact]
+    public void Check_SecondFrameAfterAFrameWithNoSize_Breaks_NotJpeg()
+    {
+        byte[] emptyFrame = [0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x64, 0x00, 0x00, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x00, 0x03, 0x11, 0x00];
+
+        Assert.Equal(PhotoRule.NotJpeg, JpegCheck.Check(JpegKit.Make(extra: emptyFrame), Edge, Bytes).Broken);
+    }
+
+    [Fact]
     public void Check_MoreBytesThanTheLimit_Breaks_Bytes()
     {
         var jpeg = JpegKit.Make(scanBytes: 5000);

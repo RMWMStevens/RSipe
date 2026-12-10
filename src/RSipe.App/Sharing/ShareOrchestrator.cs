@@ -61,7 +61,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
             var link = new ShareLink
             {
                 RecipeId = recipeId,
-                Code = ShareCode.New(),
+                Code = RandomName.New(),
                 ShowAuthor = showAuthor,
                 CreatedAt = clock.GetUtcNow().UtcDateTime,
                 CreatedById = me,
@@ -101,7 +101,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (link is null)
             return ShareResult.Of(ShareOutcome.NotFound);
 
-        link.Code = ShareCode.New();
+        link.Code = RandomName.New();
         link.CreatedAt = clock.GetUtcNow().UtcDateTime;
         link.CreatedById = me;
         await database.SaveChangesAsync(cancellationToken);
@@ -127,7 +127,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (TooManyFor(clientKey) is { } tooMany)
             return tooMany;
 
-        var recipe = ShareCode.HasShape(code) ? await FindSharedAsync(code, cancellationToken) : null;
+        var recipe = RandomName.HasShape(code) ? await FindSharedAsync(code, cancellationToken) : null;
         return recipe is not null ? ShareOpenResult.Found(recipe) : Miss(clientKey);
     }
 
@@ -140,7 +140,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (TooManyFor(clientKey) is { } tooMany)
             return tooMany;
 
-        if (ShareCode.HasShape(code) && RandomName.HasShape(name))
+        if (RandomName.HasShape(code) && RandomName.HasShape(name))
         {
             var found = await database.ShareLinks.AsNoTracking()
                 .Where(l => l.Code == code)
