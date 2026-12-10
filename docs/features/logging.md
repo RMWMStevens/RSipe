@@ -159,7 +159,7 @@ ssh -N -L 5090:127.0.0.1:5090 {user}@{server}
 ## Adding telemetry to a feature
 
 - An event worth counting is a log line with placeholders, for example `logger.LogInformation("Login code sent to user {UserId}", user.Id)`. The rule above applies.
-- The first `HttpClient` call adds `.AddSource("System.Net.Http")` to the tracing in `TelemetryExtensions.cs`: .NET fills that source itself.
+- The first `HttpClient` call adds `.AddSource("System.Net.Http")` to the tracing in `TelemetryExtensions.cs`: .NET fills that source itself. A call to an address a user typed does not use that source, because its span holds the whole address, query included. The [recipe import](import.md#logging-and-telemetry) makes its own span with the scheme and the host only.
 - A new route shows up in the dashboard's per-route panels by itself.
 
 ## Files

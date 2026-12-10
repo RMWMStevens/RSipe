@@ -1,0 +1,141 @@
+# Recipe import
+
+A member can start a recipe from a link or from pasted text. "Import" on the recipe list opens `/app/recipes/import`, which has two tabs: Link and Text. The result opens in the [editor](recipes.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
+
+- **Link:** the server fetches the page and reads the recipe data in it (the `Recipe` JSON-LD that most recipe sites publish).
+- **Text:** the browser reads the pasted text. It never leaves the device, so the text import has no server call and no server log line.
+
+The import is metric. A US amount in the source (cups, ounces, pounds, a stick of butter, °F) becomes grams, millilitres or °C while importing. The unit list gets no new unit.
+
+## What the user sees
+
+```mermaid
+block-beta
+    columns 1
+    top["Back"]
+    title["Import a recipe"]
+    tabs["[ Link ] [ Text ]"]
+    field["Link to the recipe: https://…  (Works with most recipe sites.)"]
+    action["Import"]
+    error["Error line, with an icon, read out when it appears"]
+```
+
+- **Tabs:** Link and Text, with the tab pattern: left and right arrows move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes.
+- **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. Both tabs need a value first: an empty field shows an error and sends nothing.
+- **While it works** the button says "Importing…" and is off, so a second press does nothing.
+- **Then** the editor opens on page 1 (`/app/recipes/new`) with the recipe filled in:
+  - A summary above the name: "Imported: 12 ingredients, 6 steps; 3 US amounts converted; 2 lines to check." The count of lines to check falls as the author checks them. A line that was cut to fit the save limits adds "Some text was cut to fit."
+  - On page 2 a line the import could not read whole shows "Check this line" under it (an icon and words, not colour alone). Saving the line in its form clears the mark.
+  - On page 3 a note says "Imported steps: put them in your own words before you publish". It blocks nothing, and it is gone when the editor closes.
+- **Errors of the link tab**, each with its own text: not a web link; an address RSipe may not open; a site that refuses (any answer that is not a page, such as 403 or 500); a site that did not answer in time, could not be reached, or sent too many redirects; a page over 2 MB; a page with no recipe data; and "try again in n minutes" after the limit. Most of them end with "copy the recipe text and paste it", so the Text tab is always the way out.
+- **Signed out:** the page shows the sign-in form, or "sign-in is coming" while the login is off, like the other pages.
+
+## How a link import works
+
+```mermaid
+sequenceDiagram
+    actor Cook
+    participant Page as Import page (Blazor)
+    participant API as /api/v1
+    participant Site as Recipe site
+    Cook->>Page: Import with a link
+    par
+        Page->>API: GET /ingredients
+        Page->>API: GET /ingredients/grams-per-cup
+        Page->>API: POST /import/link
+    end
+    API->>API: Limit of 30 an hour per member
+    API->>API: Resolve the host, refuse a non-public address
+    API->>Site: GET (no cookies, at most 5 redirects, 10 s, 2 MB)
+    Site-->>API: HTML
+    API->>API: Read the Recipe JSON-LD
+    API-->>Page: 200 recipe, or 400 with a reason
+    Page->>Page: ImportDraftBuilder: lines, units, limits
+    Page->>Page: RecipeEditor.StartImported, go to /recipes/new
+```
+
+The server only fetches and reads the JSON-LD. Everything else is in `RSipe.Lib.Import`, so the link import and the text import share it, and the browser runs it.
+
+### The safe fetch
+
+A member's link makes the server call another address, so the fetch is built not to be turned against the server or its network (SSRF).
+
+- Only `http` and `https`, and a link of at most 500 characters (the save limit for a source link).
+- `SocketsHttpHandler.ConnectCallback` resolves the host itself. It refuses the whole request when any resolved address is not public, and it connects only to the addresses it checked, so a name that answers differently a second time (DNS rebinding) gains nothing. The check refuses the IPv4 ranges for loopback, private networks (10/8, 172.16/12, 192.168/16), link-local (the cloud metadata address 169.254.169.254 is in it), carrier-grade NAT, documentation, benchmarking, multicast and reserved space, and the IPv6 loopback, unspecified, link-local, unique-local, multicast and documentation ranges. An IPv6 address that embeds an IPv4 one (mapped, NAT64, 6to4, Teredo) is checked as that IPv4 address. A link with an address in it (`http://2130706433/`, `http://[::1]/`) is refused the same way.
+- No automatic redirects. The importer follows at most 5 itself and checks each target like the first link: scheme, then the address at connect time.
+- No cookies, no proxy, no credentials. HTTP/2 or HTTP/1.1 only: the version is pinned to 2.0 with `RequestVersionOrLower`, so HTTP/3 is never requested.
+- At most 2 MB of body, read in pieces, and 10 s for the whole import, redirects included.
+- The user agent is `RSipe/1.0 (+https://rsipe.com)`, so a site owner can see who asked and decide.
+- Failures answer 400 with `{"recipe": null, "reason": "..."}`. The reasons are `BadLink`, `NotAllowed`, `Refused`, `Unreachable`, `TooBig` and `NoRecipe`. A caller that cancels is not an error.
+
+`PublicAddress.IsPublic` is the address check, and `AddressCheck` is the delegate the importer takes, so tests can allow the loopback server they start (`PageServer`). The default check is the one in the app.
+
+### The limit
+
+A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Text import has no limit: it costs the server nothing.
+
+### What the JSON-LD reader accepts
+
+`RecipeJsonLd` reads every `<script type="application/ld+json">` block and takes the first recipe it finds: a single object, an `@graph`, a top-level list, or a publisher given as a reference. It reads the name, description, yield (text, number or list), total time (ISO 8601, such as `PT1H30M`), the author or publisher as the source name, ingredients, and steps (plain strings, `HowToStep`, or `HowToSection` with the section name put in front of its first step). HTML entities and tags in the text are cleaned. A block that is not valid JSON is skipped. A recipe with no ingredient and no step is not a recipe.
+
+The description of the page is put in the draft's description (at most 2,000 characters). The source of the draft is "Website", with the page's address as the link and the site's name, or the host when the page gives no name.
+
+## How the text import reads text
+
+`RecipeTextParser` looks for headings in Dutch and English: ingredients (`Ingrediënten`, `Ingredients`, `Benodigdheden`) and steps (`Bereiding`, `Bereidingswijze`, `Werkwijze`, `Instructies`, `Method`, `Directions`, `Steps`, `Stappen`). Markdown marks (`#`, `**`) and a closing colon are ignored. In the ingredients, a line that ends in a colon or starts with `#` is a section ("Voor de saus:"). With headings, the first line before them is the name, and the other lines before them are the description. A line such as "4 personen" or "Serves 4" sets the yield. Step numbers ("1.", "Stap 2:", "Step 3") are removed.
+
+Without headings the split is a guess: the first line that does not start with an amount is the name, then a line that starts with a digit or a fraction is an ingredient and any other line is a step. A text with no ingredient and no step gives an error and nothing opens.
+
+### One ingredient line
+
+`IngredientLineParser` turns a line into an amount, a unit, an ingredient and a note:
+
+| Source line | Draft line |
+|---|---|
+| `1 1/2 cups plain flour` | 180 g plain flour (120 g a cup) |
+| `2 cups milk` | 475 ml milk (a cup of a liquid is 235 ml, rounded) |
+| `1 stick butter` | 115 g butter (113 g, rounded as the editor rounds) |
+| `½ tsp salt`, `1½ el olijfolie` | 0.5 teaspoon, 1.5 tablespoon |
+| `2-3 el olijfolie` | 2 tablespoons: a range takes its lower number |
+| `2 eieren (groot), losgeklopt` | 2 eggs, note "groot, losgeklopt" |
+| `een snufje zout` | a pinch of salt |
+| `200 g`, `0 g bloem` | no ingredient or no valid amount: kept whole as the name and marked "to check" |
+
+- Amounts: a whole number, a decimal with a point or a comma, a fraction (`1/2`, `1 1/2`, `½`), or a range (the lower number is used).
+- Units, in Dutch and English: g, kg, ml, cl, dl, l, el/tbsp, tl/tsp, stuk(s)/piece, snufje/pinch, and the US units cup, oz, fl oz, lb and stick. cl and dl become millilitres; kg and l keep their unit.
+- The ingredient is matched to the catalogue by its exact normalized name in either language, singular or plural. No match gives a new ingredient with the typed name (the editor's "+ New ingredient"). Fuzzy matching is not done: a wrong silent match is worse than a new name the author can see.
+- A line the parser cannot read stays whole as the name, and is marked "to check".
+- A US amount becomes metric with the NIST Handbook 44 factors (1 lb = 453.59237 g, 1 fl oz = 29.5735295625 ml, 1 cup = 8 fl oz), rounded as the editor scales amounts. A cup of a dry ingredient needs its weight, so it uses the catalogue's grams per cup and falls back to ml for an ingredient without one. A stick of butter counts only when the line is about butter.
+- A temperature in a step ("350°F", "350 °F", "350 degrees F") becomes °C rounded to the nearest 5, so "Bake at 350°F" reads "Bake at 175 °C".
+
+### Save limits
+
+`ImportDraftBuilder` keeps the draft inside `RecipeRules`: at most 100 ingredient lines and 50 steps, a step of at most 2,000 characters, a note of 200, a new name of 80, a section of 60. What does not fit is cut, and the summary says so. The yield is 4 when the source gives none, and "ready in" is taken only when it is between 1 and 10,080 minutes.
+
+## Grams per cup
+
+`Ingredient.GramsPerCup` is a nullable `int` on the catalogue. The migration `AddGramsPerCup` adds the column (additive, nullable) and fills it from `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv` through `GramsPerCupSeed`: one row per ingredient with its English name, the grams, and the source. The values come from King Arthur Baking's [Ingredient Weight Chart](https://www.kingarthurbaking.com/learn/ingredient-weight-chart); a value that the chart gives per half cup, tablespoon or quarter cup is scaled to a cup. Ingredients that the chart does not hold, or holds twice with different values, are left out and keep no value. The file never changes once the migration uses it: `GramsPerCupSeedTests` pins its SHA-256, checks that it parses, that every name is in the seed list and that each row has a source, and that the migrated database holds exactly these values.
+
+`GET /api/v1/ingredients/grams-per-cup` returns `[{"ingredientId": 7, "grams": 120}]` for the catalogue ingredients that have a value. It is a call of its own, so `GET /api/v1/ingredients` and its `IngredientName` shape do not change.
+
+The editor shows no grams-per-cup field. The value is a catalogue fact that only the import uses.
+
+## Logging and telemetry
+
+- One log event per link import: `Import link {Outcome} for host {Host}`, at Information, and at Warning for `NotAllowed`. The link, its path and its query are never logged, nor is anything from the page. Two more lines at Information: a body that is not a link in JSON, and a member over the limit.
+- One span `import link` from its own `ActivitySource`, `RSipe.Import`, with the tags `url.scheme` and `server.address` only. The `System.Net.Http` instrumentation is not added, because its span carries the whole address, query included. `TelemetryExtensions` adds the source.
+- The text import runs in the browser and has no server event.
+
+## Settings
+
+None. The limits are constants (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, `TimeLimit`). The browser's CSP stays `connect-src 'self'`: the browser only calls RSipe's own API, and the server makes the outside call.
+
+## Files
+
+- `src/RSipe.Lib/Import/` (`ImportedRecipe`, `IngredientLineParser`, `UnitWords`, `UsUnits`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `LinkImport`), `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.App/Import/` (`PublicAddress`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
+- `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Migrations/20261209235012_AddGramsPerCup.cs`
+- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/` (the summary, the line mark and the notice)
+- `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportOwnWords.razor`, `ImportText.cs`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
+- `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Import" block)
+- `tests/RSipe.Lib.Tests/Import/`, `tests/RSipe.App.Tests/` (`LinkImporterTests`, `ImportApiTests`, `PublicAddressTests`, `GramsPerCupSeedTests`, `Support/PageServer.cs`)
