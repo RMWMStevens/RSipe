@@ -9,7 +9,7 @@
 @if (Recipe.Variations.Count > 0)
 {
     <fieldset class="variation-picker no-print">
-        <legend class="field-label">@Text["VariationPick"]</legend>
+        <legend class="field-label">@Text["Variation"]</legend>
         <div class="variation-options">
             <label class="variation-option">
                 <input type="radio" name="variation" checked="@(Selected == 0)" @onchange="() => OnPick.InvokeAsync(0)" />

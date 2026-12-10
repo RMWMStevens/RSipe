@@ -1113,17 +1113,11 @@
   <data name="VariationReplaceWith" xml:space="preserve">
     <value>Replace {0} with</value>
   </data>
-  <data name="VariationAddTitle" xml:space="preserve">
-    <value>Add an ingredient</value>
-  </data>
   <data name="VariationRemove" xml:space="preserve">
     <value>Remove variation</value>
   </data>
   <data name="VariationRemoveAsk" xml:space="preserve">
     <value>Remove the variation {0}, with its changes and steps?</value>
-  </data>
-  <data name="VariationKeep" xml:space="preserve">
-    <value>Keep it</value>
   </data>
   <data name="RemoveLineChanges" xml:space="preserve">
     <value>This ingredient is changed in: {0}. If you remove it, those changes go too.</value>
@@ -1190,9 +1184,6 @@
   </data>
   <data name="VariationAfterStep" xml:space="preserve">
     <value>After step {0}</value>
-  </data>
-  <data name="VariationPick" xml:space="preserve">
-    <value>Variation</value>
   </data>
   <data name="VariationSwapped" xml:space="preserve">
     <value>{0} instead of {1}</value>

@@ -2196,7 +2196,7 @@ html:lang(en) .start-caption span:lang(en) {
     margin-bottom: 1rem;
 }
 
-/* A variation's name is the author's text: wherever it shows, a long word wraps instead of making the page scroll sideways. */
+/* A variation's name is the author's text: in the editor's variations part and steps panel, a long word wraps instead of making the page scroll sideways. */
 .variations,
 #steps-panel {
     overflow-wrap: anywhere;

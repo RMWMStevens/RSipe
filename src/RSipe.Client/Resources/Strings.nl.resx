@@ -1113,17 +1113,11 @@
   <data name="VariationReplaceWith" xml:space="preserve">
     <value>Vervang {0} door</value>
   </data>
-  <data name="VariationAddTitle" xml:space="preserve">
-    <value>Ingrediënt toevoegen</value>
-  </data>
   <data name="VariationRemove" xml:space="preserve">
     <value>Variant verwijderen</value>
   </data>
   <data name="VariationRemoveAsk" xml:space="preserve">
     <value>De variant {0} verwijderen, met de wijzigingen en stappen?</value>
-  </data>
-  <data name="VariationKeep" xml:space="preserve">
-    <value>Bewaren</value>
   </data>
   <data name="RemoveLineChanges" xml:space="preserve">
     <value>Dit ingrediënt wordt aangepast in: {0}. Als je het verwijdert, vervallen die wijzigingen ook.</value>
@@ -1190,9 +1184,6 @@
   </data>
   <data name="VariationAfterStep" xml:space="preserve">
     <value>Na stap {0}</value>
-  </data>
-  <data name="VariationPick" xml:space="preserve">
-    <value>Variant</value>
   </data>
   <data name="VariationSwapped" xml:space="preserve">
     <value>{0} in plaats van {1}</value>

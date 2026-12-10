@@ -130,7 +130,7 @@
                     <p>@Text["VariationRemoveAsk", RecipeText.VariationName(Text, variation.Name)]</p>
                     <div class="field-row">
                         <button type="button" class="button button-danger-outline" @onclick="() => RemoveVariation(variation)">@Text["VariationRemove"]</button>
-                        <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["VariationKeep"]</button>
+                        <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["KeepIt"]</button>
                     </div>
                 </div>
             }
@@ -215,7 +215,7 @@
     private string FromName(ChangeDraft change) => change.From is { } from ? Label(from) : "";
 
     private string FormTitle(VariationChangeKind kind, LineDraft? from) =>
-        kind == VariationChangeKind.Replace && from is not null ? Text["VariationReplaceWith", Label(from)] : Text["VariationAddTitle"];
+        kind == VariationChangeKind.Replace && from is not null ? Text["VariationReplaceWith", Label(from)] : Text["AddLine"];
 
     // The lines of the recipe that this variation does not change yet.
     private List<LineDraft> FreeLines(VariationDraft variation) =>
