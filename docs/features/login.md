@@ -188,7 +188,7 @@ Through `ILogger`, with ids only: a code asked, mailed (to a user id, an invite 
 
 ## Go-live steps
 
-These were done, in this order, before `Login:Enabled` went on in `appsettings.Production.json`:
+rsipe.com went live with these steps, in this order. Step 7 is the check after the deploy:
 
 1. The [nightly backups](backups.md) run first: from then on `rsipe.db` holds real people's data.
 2. Migadu: a sender address on rsipe.com, and its SMTP password in `/etc/rsipe-com/app.env`.
@@ -205,7 +205,7 @@ These were done, in this order, before `Login:Enabled` went on in `appsettings.P
 
 ## Files
 
-- `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Hosting/JsonBody.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`
+- `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Hosting/JsonBody.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.Providers.Email/`
 - `src/RSipe.Lib/Accounts/`, `src/RSipe.Lib/Mail/`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.DAL/Entities/User.cs`, `Invite.cs`, `SignInCode.cs`, `Session.cs`, `SentMail.cs` and `SentMailKind.cs` in `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261208104203_AddLogin.cs`

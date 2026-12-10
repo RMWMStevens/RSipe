@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,7 +59,7 @@ public sealed class LoginSwitchTests
     // The real appsettings.json and appsettings.Production.json, as the server loads them: they switch
     // the login on, so without the mail settings of app.env the app stops at start.
     [Fact]
-    public async Task Production_RealSettings_LoginIsOn()
+    public async Task Production_RealSettingsWithoutMailSettings_StopsAtStart()
     {
         await using var production = new AppFactory { EnvironmentName = "Production" };
 
@@ -68,11 +69,15 @@ public sealed class LoginSwitchTests
     }
 
     [Fact]
-    public async Task Production_RealSettingsAndMailSettings_LoginIsOn()
+    public async Task Production_RealSettingsWithMailSettings_LoginEndpointsExist()
     {
         await using var production = new AppFactory { EnvironmentName = "Production", Settings = AppFactory.ProductionMailSettings };
+        // Production only accepts its own host names, and 127.0.0.1 for Apache.
+        var client = production.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("http://127.0.0.1") });
 
-        Assert.True(LoginSetup.IsEnabled(production.Services.GetRequiredService<IConfiguration>()));
+        var response = await client.GetAsync(AccountPaths.Me, Token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -81,7 +86,7 @@ public sealed class LoginSwitchTests
         await using var production = new AppFactory
         {
             EnvironmentName = "Production",
-            Settings = new Dictionary<string, string?> { ["Login:Enabled"] = "true", ["Mail:Host"] = "smtp.example.com" },
+            Settings = new Dictionary<string, string?> { ["Mail:Host"] = "smtp.example.com" },
         };
 
         var error = Assert.Throws<InvalidOperationException>(() => production.CreateClient());
@@ -98,7 +103,7 @@ public sealed class LoginSwitchTests
         await using var production = new AppFactory
         {
             EnvironmentName = "Production",
-            Settings = new Dictionary<string, string?>(AppFactory.ProductionMailSettings) { ["Login:Enabled"] = "true" },
+            Settings = AppFactory.ProductionMailSettings,
         };
 
         Assert.IsType<RSipe.Providers.Email.SmtpMailSender>(production.Services.GetRequiredService<IMailSender>());
