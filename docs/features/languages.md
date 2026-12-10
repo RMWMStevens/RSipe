@@ -6,9 +6,9 @@ RSipe shows its text in Dutch or English. The landing page and the app pick it w
 
 1. `js/app.js` picks the language, in the head before the first paint. It goes through `navigator.languages` in order, and the first entry that is Dutch or English decides: `nl`, `en`, or one of them with a region (`nl-BE`, `en-US`), in any case. A list with neither gives `en`. When the browser has no list, it uses `navigator.language`. It sets `<html lang>` to `nl` or `en`.
 2. `Program.cs` calls `AppCulture.Apply()` before anything else. It reads that language through `[JSImport]` (`rsipe.language()`), and sets the .NET culture, for the UI text and the formats, to the culture `AppCultures.For` returns.
-3. UI text comes from resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers. A feature may have a pair of its own, read with `IStringLocalizer<{Name}>`: the [import](import.md) has `ImportStrings.resx` and `ImportStrings.nl.resx`.
+3. UI text comes from resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers. A feature may have a pair of its own, read with `IStringLocalizer<{Name}>`: the [import](import.md) has `ImportStrings.resx` and `ImportStrings.nl.resx`, and the [food rules](food-rules.md) have `FoodStrings.resx` and `FoodStrings.nl.resx`. The same rules hold for every pair.
 
-The food rules texts are in a second pair, `FoodStrings.resx` and `FoodStrings.nl.resx`, read with `IStringLocalizer<FoodStrings>`; the same rules hold for both pairs. Two food rules texts sit in the main pair: the delete page's line and the remove label of an ingredient chip.
+Two food rules texts sit in the main pair: the delete page's line and the remove label of an ingredient chip.
 
 To add text, add the key to both `.resx` files. `ResourceFileTests` fails when a key is in one file but not the other, or when a `.resx` file under `src/` has no Dutch or English partner. Without that test, a key missing from `Strings.nl.resx` would quietly show the English text.
 
