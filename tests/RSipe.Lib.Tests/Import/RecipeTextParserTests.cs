@@ -186,9 +186,22 @@ public sealed class RecipeTextParserTests
     [InlineData("INGREDIENTEN")]
     [InlineData("**Ingredients**")]
     [InlineData("Benodigdheden")]
+    [InlineData("You will need:")]
+    [InlineData("Wat heb je nodig:")]
     public void Parse_IngredientHeadingInSeveralWritings_IsRecognised(string heading)
     {
         var recipe = RecipeTextParser.Parse($"Soep\n{heading}\n1 ui\nWerkwijze\nKook de ui.");
+
+        Assert.Equal(["1 ui"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Kook de ui."], recipe.Steps);
+    }
+
+    [Theory]
+    [InlineData("Bereiden")]
+    [InlineData("Preparation")]
+    public void Parse_StepHeadingInSeveralWritings_IsRecognised(string heading)
+    {
+        var recipe = RecipeTextParser.Parse($"Soep\nIngrediënten\n1 ui\n{heading}\nKook de ui.");
 
         Assert.Equal(["1 ui"], recipe.Ingredients.Select(line => line.Text));
         Assert.Equal(["Kook de ui."], recipe.Steps);

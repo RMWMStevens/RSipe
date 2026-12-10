@@ -15,10 +15,10 @@ public static class RecipeTextParser
     public const int TextMax = 20_000;
 
     private static readonly HashSet<string> IngredientHeadings =
-        ["ingredienten", "ingredient", "ingredients", "benodigdheden", "boodschappen"];
+        ["ingredienten", "ingredient", "ingredients", "benodigdheden", "boodschappen", "you will need", "what you need", "wat heb je nodig", "je hebt nodig"];
 
     private static readonly HashSet<string> StepHeadings =
-        ["bereiding", "bereidingswijze", "werkwijze", "instructies", "instructions", "method", "directions", "steps", "stappen"];
+        ["bereiding", "bereidingswijze", "werkwijze", "instructies", "instructions", "method", "directions", "steps", "stappen", "bereiden", "preparation"];
 
     private static readonly string[] YieldWords =
         ["personen", "persoon", "pers", "porties", "portie", "people", "persons", "servings", "serving", "serves", "portions"];
