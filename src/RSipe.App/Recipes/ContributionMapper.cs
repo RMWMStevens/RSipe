@@ -76,7 +76,7 @@ internal static class ContributionMapper
                 index,
                 null,
                 changes[index].WasIngredient is { } ingredient
-                    ? new RecipeIngredientLine(changes[index].WasAmount, changes[index].WasUnit, RecipeOrchestrator.NameOf(ingredient), null, null, false)
+                    ? RecipeOrchestrator.LineOf(ingredient, changes[index].WasAmount, changes[index].WasUnit, null, null, false)
                     : null,
                 null)),
             .. fit.BadSteps.Select(index => new ContributedProblem(null, index, null, steps[index].WasText)),

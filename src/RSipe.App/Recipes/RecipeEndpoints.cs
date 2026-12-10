@@ -9,7 +9,7 @@ namespace RSipe.App.Recipes;
 /// <summary>
 /// The recipe API under <c>/api/v1/recipes</c> and the catalogue under <c>/api/v1/ingredients</c>.
 /// Every call needs a signed-in member. The endpoints read the body, call
-/// <see cref="RecipeOrchestrator"/>, and turn its outcome into a status code; a refused or rejected
+/// <see cref="RecipeOrchestrator"/> or <see cref="ContributionOrchestrator"/>, and turn its outcome into a status code; a refused or rejected
 /// call is logged with the recipe id and the broken rules, never with who called.
 /// </summary>
 public static class RecipeEndpoints
