@@ -29,6 +29,15 @@ public sealed class FitVariationTests
     }
 
     [Fact]
+    public void Pick_ContributedVariationThatFits_IsNotPickedOnItsOwn()
+    {
+        var contributed = new ContributedVariation(7, "Bo", false, false, false, Vegan, []);
+        var recipe = Recipe(Spicy) with { ContributedVariations = [contributed] };
+
+        Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+    }
+
+    [Fact]
     public void Pick_VeganDiet_PicksTheVeganVariation()
     {
         Assert.Equal(2, FitVariation.Pick(Rules(diet: DietLevel.Vegan), Recipe(Vegetarian, Vegan), "en"));

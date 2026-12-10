@@ -6,9 +6,9 @@ public enum ApiOutcome
     Ok,
     /// <summary>401: nobody is signed in.</summary>
     SignedOut,
-    /// <summary>403: someone else's recipe, or a call only an admin may make.</summary>
+    /// <summary>403: someone else's recipe or contributed variation, an add by the recipe's author, or a call only an admin may make.</summary>
     Forbidden,
-    /// <summary>404: no such recipe, invite or member, or someone else's draft. For <c>/api/v1/me</c>: the login is off.</summary>
+    /// <summary>404: no such recipe, variation, invite or member, or someone else's draft. For <c>/api/v1/me</c>: the login is off.</summary>
     NotFound,
     /// <summary>409: the recipe changed since the version the editor started from, or the invited address is taken.</summary>
     Conflict,

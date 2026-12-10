@@ -14,7 +14,7 @@ namespace RSipe.Lib.Timers;
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, step number, state (R, P or D),
 /// the end time in milliseconds since 1 January 1970 UTC (running and done timers, else empty), the time
 /// left in milliseconds (paused timers, else empty), alerted (1 or 0), the recipe's name and the variation's
-/// number (0 for the recipe as written). Names never hold control characters: <see cref="Encode"/> turns
+/// number (0 for the recipe as written, negative for a variation another member added). Names never hold control characters: <see cref="Encode"/> turns
 /// any into a space. Version <c>v1</c> has no variation field and reads as variation 0.
 /// </remarks>
 public static class TimerText
@@ -81,7 +81,7 @@ public static class TimerText
             || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
             || !TryNumber(fields[1], out var step) || step < 1 || step > RecipeRules.StepsMax
             || fields[5] is not ("0" or "1")
-            || (fieldCount == 8 && (!TryNumber(fields[7], out variation) || variation > RecipeRules.VariationsMax)))
+            || (fieldCount == 8 && !RecipeVariations.TryParseNumber(fields[7], out variation)))
         {
             return false;
         }

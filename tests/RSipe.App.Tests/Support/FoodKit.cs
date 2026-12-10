@@ -13,7 +13,7 @@ public static class FoodKit
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    /// <summary>Sets the labels of seed ingredients (by Dutch name): the seed list has no allergens yet.</summary>
+    /// <summary>Sets the labels of a seed ingredient (by Dutch name), so a test does not depend on the seed's labels.</summary>
     public static Task LabelAsync(this AppFactory app, string nameNl, DietLevel? diet, Allergens? allergens) =>
         app.WithDatabaseAsync(async database =>
         {

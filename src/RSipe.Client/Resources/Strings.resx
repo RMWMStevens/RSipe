@@ -205,7 +205,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes stay, shown as by "former member". Your drafts are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, shown as by "former member". Your drafts are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account…</value>
@@ -217,7 +217,7 @@
     <value>Your name and email address are removed from RSipe.</value>
   </data>
   <data name="DeleteFactRecipes" xml:space="preserve">
-    <value>Your published recipes stay, shown as by "former member".</value>
+    <value>Your published recipes and the variations you added stay, shown as by "former member".</value>
   </data>
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Your drafts are deleted.</value>
@@ -319,13 +319,13 @@
     <value>Remove {0}</value>
   </data>
   <data name="RemoveConfirm" xml:space="preserve">
-    <value>Remove {0}? Their published recipes stay, as by "former member".</value>
+    <value>Remove {0}? Their published recipes and the variations they added stay, as by "former member".</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Remove</value>
   </data>
   <data name="RemoveNote" xml:space="preserve">
-    <value>Removing someone works like deleting their own account: their published recipes stay, as by "former member".</value>
+    <value>Removing someone works like deleting their own account: their published recipes and the variations they added stay, as by "former member".</value>
   </data>
   <data name="AdminOnly" xml:space="preserve">
     <value>Only an admin sees this page.</value>
@@ -1125,6 +1125,9 @@
   <data name="VariationRemove" xml:space="preserve">
     <value>Remove variation</value>
   </data>
+  <data name="VariationRemoveFailed" xml:space="preserve">
+    <value>Couldn't remove the variation. Try again.</value>
+  </data>
   <data name="VariationRemoveAsk" xml:space="preserve">
     <value>Remove the variation {0}, with its changes and steps?</value>
   </data>
@@ -1133,6 +1136,9 @@
   </data>
   <data name="RuleTooManyVariations" xml:space="preserve">
     <value>A recipe has at most {0} variations.</value>
+  </data>
+  <data name="RuleTooManyContributed" xml:space="preserve">
+    <value>This recipe already has {0} added variations, the most it can have.</value>
   </data>
   <data name="RuleTooManyChanges" xml:space="preserve">
     <value>A variation has at most {0} changes.</value>
@@ -1208,6 +1214,63 @@
   </data>
   <data name="VariationPrint" xml:space="preserve">
     <value>Variation: {0}</value>
+  </data>
+  <data name="ContributedTitle" xml:space="preserve">
+    <value>Variation</value>
+  </data>
+  <data name="ContributedHelp" xml:space="preserve">
+    <value>Change some ingredients of this recipe and add or replace steps. Everyone who opens the recipe can pick this variation.</value>
+  </data>
+  <data name="ContributedAddTitle" xml:space="preserve">
+    <value>Add your variation</value>
+  </data>
+  <data name="ContributedChangeTitle" xml:space="preserve">
+    <value>Change the variation</value>
+  </data>
+  <data name="ContributedFor" xml:space="preserve">
+    <value>For the recipe {0}.</value>
+  </data>
+  <data name="ContributedNeedsUpdate" xml:space="preserve">
+    <value>The author changed the recipe. Others cannot see this variation until it is updated. Check that the steps still name every ingredient, and that the recipe with this variation has at most {0} steps.</value>
+  </data>
+  <data name="ContributedProblemLine" xml:space="preserve">
+    <value>The change for {0} does not match the recipe, so it is not shown here.</value>
+  </data>
+  <data name="ContributedProblemReplace" xml:space="preserve">
+    <value>The change for {0} does not match the recipe, so it is not shown here. It put {1} in its place.</value>
+  </data>
+  <data name="ContributedProblemStep" xml:space="preserve">
+    <value>The step "{0}" is not in the recipe, so the step "{1}" is not shown here.</value>
+  </data>
+  <data name="ContributedProblemOther" xml:space="preserve">
+    <value>Part of this variation does not match the recipe.</value>
+  </data>
+  <data name="ContributedAuthorNote" xml:space="preserve">
+    <value>You wrote this recipe, so you change its variations in the editor.</value>
+  </data>
+  <data name="ContributedNotAllowed" xml:space="preserve">
+    <value>You cannot change this variation.</value>
+  </data>
+  <data name="VariationBy" xml:space="preserve">
+    <value>by {0}</value>
+  </data>
+  <data name="VariationNeedsUpdate" xml:space="preserve">
+    <value>Needs an update</value>
+  </data>
+  <data name="VariationAddMine" xml:space="preserve">
+    <value>Add your variation</value>
+  </data>
+  <data name="CodeCheckNo" xml:space="preserve">
+    <value>The ingredient list says these do not fit {0}: {1}.</value>
+  </data>
+  <data name="CodeCheckUnknown" xml:space="preserve">
+    <value>The ingredient list has no label for {0} on: {1}.</value>
+  </data>
+  <data name="CodeCheckHelp" xml:space="preserve">
+    <value>You can still save. Check the ingredients or pick another label.</value>
+  </data>
+  <data name="AccountVariationsTitle" xml:space="preserve">
+    <value>Your variations</value>
   </data>
   <data name="ShareButton" xml:space="preserve">
     <value>Share</value>

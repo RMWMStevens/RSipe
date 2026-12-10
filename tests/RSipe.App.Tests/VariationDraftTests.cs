@@ -20,7 +20,7 @@ public sealed class VariationDraftTests
     private static RecipeDetails Satay(StepLayout layout, IReadOnlyList<RecipeStep> steps, params RecipeVariation[] variations) => new(
         5, "Satay", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, layout,
         SourceKind.Own, null, null, null, false, true, "Ann", 3,
-        [Line(Soy), Line(Chicken), Line(Rice)], steps, variations);
+        [Line(Soy), Line(Chicken), Line(Rice)], steps, variations, []);
 
     private static RecipeEditor Editor(RecipeDetails recipe)
     {

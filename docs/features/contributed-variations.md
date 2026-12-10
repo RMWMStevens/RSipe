@@ -1,0 +1,120 @@
+# Contributed variations
+
+A member who is not a recipe's author can add a variation to it, such as "Vegan" or "Dairy free". Everyone who opens the recipe sees it in the picker, after the author's own, with "by {name}". Its creator changes or removes it, and so does the admin. When the author edits the recipe in a way that breaks a variation, it is hidden from others until its creator (or the admin) saves it again.
+
+A contributed variation is the same thing as an author's [variation](recipes.md#variations): a name, a code, changes to the ingredient lines and steps of its own. It follows the same rules, and the recipe page, cooking mode, print and the step timers treat it alike. These parts differ:
+
+- It has its own tables, so the author's save never deletes it.
+- It is addressed by its own number, `-{id}`, so the address, a timer and a kept cooking place keep pointing at it when variations come and go.
+- The server checks it against the recipe on each save of the author's, and marks it when it no longer fits.
+
+## Rights
+
+| Who | Add | Change or remove | Sees one that needs an update |
+|---|---|---|---|
+| A member, not the recipe's author | Yes, on a published recipe | Their own | Their own |
+| The recipe's author | No (403): the author uses the editor | No | No |
+| The admin | Yes, as a member | Any | Yes |
+
+Anyone else who tries to change or remove a variation gets 403. A draft is not visible to anyone but its author, so an add to it is 404, as for the recipe. The admin is the user with the role `Admin` (`Members.IsAdmin`).
+
+## API
+
+| Call | Does |
+|---|---|
+| `GET /api/v1/recipes/{id}` | Adds `contributedVariations` after `variations`, oldest first: `id`, the variation (`name`, `code`, `changes`, `steps`), `creatorName` (`null` for a member who left: the app shows "former member"), `isMine`, `canManage`, `needsUpdate` and `problems` (empty unless the variation is marked and the caller may manage it) |
+| `POST /api/v1/recipes/{id}/variations` | Adds one. Answers 201 with the variation |
+| `PUT /api/v1/recipes/{id}/variations/{variationId}` | Replaces the name, code, changes and steps, and clears the mark |
+| `DELETE /api/v1/recipes/{id}/variations/{variationId}` | Removes it. Answers 204 |
+| `GET /api/v1/recipes/variations` | The caller's own contributed variations with their recipe's name, for the Account page |
+
+An add or a save carries the `version` of the recipe it was made on. A different version is 409, and the app loads the recipe again. An add or a save does not change the recipe's version: only the author's save does. The author's save and a contributor's add, save or remove run one after the other: each opens a transaction first, and SQLite takes its write lock when the transaction starts. A write that arrives during the author's save waits, then sees the recipe as the author left it. The author's save (`PUT /api/v1/recipes/{id}`) is unchanged and never sends or drops contributed variations.
+
+Errors name their field under `variations[0]`, such as `variations[0].name` or `variations[0].changes[1].fromLine`, so the editor's components show them as they do for the author's. A recipe has at most 10 contributed variations (`variations`, `TooMany`).
+
+## Rules
+
+`RecipeRules.CheckContributed` applies the rules of an author's variation (a name of 1 to 60 characters on one line, a code of the list, at most 30 changes, each change names a line of the recipe and a line has at most one change, new lines and steps follow the line and step rules), and at least one change or one step. The name must differ from every other variation of the recipe, the author's and the contributed ones, ignoring case and accents. Marked variations of other members count too, though their creator and the admin are the only ones who see them. The coverage check of the author's variations applies too: a save is refused while a step the variation shows leaves an ingredient unnamed (`variations[0].steps.ingredients`).
+
+A new ingredient typed in a contributed variation follows the catalogue rule: others see it once the variation is saved, as for a published recipe's lines (`RecipeOrchestrator.VisibleIngredients`).
+
+## Data
+
+One migration, `AddContributedVariations`, adds three tables and changes no existing one, so the release before it keeps working on the new schema.
+
+```mermaid
+erDiagram
+    Recipes ||--o{ ContributedVariations : has
+    Users ||--o{ ContributedVariations : makes
+    ContributedVariations ||--o{ ContributedVariationChanges : has
+    ContributedVariations ||--o{ ContributedVariationSteps : has
+    Ingredients ||--o{ ContributedVariationChanges : "is brought in or left by"
+```
+
+- A change points at the recipe's line by position (`FromLine`), and a step at the recipe's step by position (`ReplacesStep` or `AfterStep`, -1 for before the first step), as the author's variations do.
+- Each change also keeps a copy of the line it points at (`WasIngredientId`, `WasAmount`, `WasUnit`), and each step a copy of the step's text (`WasText`). The check below compares the recipe with these copies.
+- Deleting the recipe deletes its contributed variations. A member who leaves keeps theirs: the row of the member stays, only the name and address go.
+
+## Out of date
+
+The author's save re-creates the recipe's lines and steps, so a position can point at another line afterwards. `ContributionRefresh.Run` runs on every save of the author's recipe, in the same save, and checks each contributed variation with `ContributedFit.Check`:
+
+- A change whose copy is still at its position stays.
+- A change whose copy is now at one other position, the only line with that ingredient, amount and unit, follows it: its position is updated.
+- Else the change is bad, and keeps its position. So is a change that lands on a line another change of the variation already holds.
+- A step is the same, by its text without outer spaces. Two steps that replace the same base step are checked as two changes are. "Before the first step" always fits.
+- A variation with a bad change or step needs an update. So does one that now leaves an ingredient unnamed by the steps it shows (`VariationCoverage`), or whose added steps together with the recipe's now pass the limit of 50 steps.
+
+The author's save never fails because of a contributed variation.
+
+```mermaid
+sequenceDiagram
+    participant Author
+    participant API
+    participant Refresh as ContributionRefresh
+    participant Creator
+    participant Other as Other member
+
+    Author->>API: PUT the recipe (RecipeOrchestrator.SaveAsync, lines and steps changed)
+    API->>Refresh: Run(contributed variations, new lines, new steps)
+    Refresh->>Refresh: ContributedFit.Check: keep, follow or mark
+    API-->>Author: 200, the recipe
+    Other->>API: GET the recipe
+    API-->>Other: without a marked variation
+    Creator->>API: GET the recipe
+    API-->>Creator: with it, needsUpdate and problems
+    Creator->>API: PUT the variation fixed
+    API-->>Creator: 200, the mark is cleared
+```
+
+A marked variation is in the list only for its creator and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator or the admin that passes the rules on the current recipe clears the mark and takes new copies. Nothing else clears it: when the author puts a line back, the variation stays hidden from others until it is saved. Readers and the editor leave out the changes and steps named in `problems` (`ContributedVariation.Fitting`), because each would stand on whatever line or step holds its old position.
+
+A contributed variation's edit does not change the recipe's version. So a cook's kept place (version, step) can be one line off after an edit of a variation the cook was in. It is not handled.
+
+## The app
+
+- **Picker:** after the author's variations, each contributed one has its icon, its name, "by {name}" and, when marked, "Needs an update" (text, not colour). A member who is not the author sees "+ Add your variation" on a published recipe, also when the recipe has no variation yet. With a variation of their own picked (any, for the admin): "Edit" and "Remove". Remove asks first.
+- **Editor page** (`recipes/{id}/variations/new` and `recipes/{id}/variations/{variationId}/edit`): the variation parts of the author's editor on one page, `VariationsEditor` (name, code, changes) with the single-variation setting, then `VariationSteps` with the ingredient bar and the coverage check. The page holds the recipe's lines and steps in the order the server holds them, because the variation points at them by position (`ContributedDraft`). A marked variation opens with a notice and the list of what does not match. A change or a step that does not match is left out of the editor, because its old position may now hold another line or step: the list names what it was made for and what it said, so its creator can add it again. Save, Back and Cancel go back to the recipe page in that variation. An address that names a variation that is gone, hidden or not the member's says "You cannot change this variation."
+- **Code check:** under the code choice, in the author's editor and here, a notice names the ingredients of the variation's result that the catalogue says do not fit the code, or that have no label for it (`VariationCodeCheck`). Vegan and Vegetarian look at the ingredient's diet, Gluten free and Dairy free at its gluten and milk allergen tags. Spicy and Other are not checked. The save still goes through, because an ingredient typed new has no labels until someone sets them. The notice is in a live region.
+- **Account page:** "Your variations" lists the member's own, with the recipe's name, "Needs an update" where marked, and a link to the recipe at that variation.
+- **Numbers:** a contributed variation's number is `-{id}`. The address, `TimerKey` and `CookingPlace` hold it as they hold the author's numbers; the stored texts (`CookingText`, `TimerText`) read a negative number (`RecipeVariations.TryParseNumber`). A number no variation has, or a marked one the viewer cannot see, opens the original.
+
+## Not covered
+
+- Applying a contributed variation by itself for a diet, and a best-rated order: the picker lists them oldest first.
+- The share page (`/r/{code}`) shows the recipe as the author wrote it, and the shopping list sums the recipe as written.
+- A mail to the creator when a variation needs an update: the Account page and the picker say so.
+- Search and filters on a contributed variation's ingredients.
+- A contributed variation that the author's steps pushed over 50 steps: its creator and the admin can still read it in full, and a timer or kept cooking place on step 51 or later is dropped when it loads again (the stored texts allow at most 50 steps). Saving the variation with fewer added steps clears the mark.
+
+## After a revert
+
+The release before this one ignores the three tables. While it runs, the author's saves do not check the contributed variations. After the next deploy forward, a variation can point at lines that moved, without the mark, until the author saves again. The release before also reads a stored timer or kept cooking place of a contributed variation (a negative number) as damaged and drops it; the others stay. A page of this release that is still open (the app updates when the member taps the banner) reads an answer without `contributedVariations` as an empty list, so it shows no contributed variations and does not fail (`RecipeDetails`).
+
+## Files
+
+- `src/RSipe.Lib/Recipes/` (`ContributedVariation.cs`, `ContributedProblem.cs`, `ContributedVariationSave.cs`, `MyVariation.cs`, `ContributedFit.cs`, `ContributedFitResult.cs`, `FitChange.cs`, `FitStep.cs`, `BaseLineCopy.cs`, `CodeMisfit.cs`, `VariationCodeCheck.cs`, `RecipeRules.cs`, `RecipeVariations.cs`, `RecipePaths.cs`, `RecipeDetails.cs`, `IngredientName.cs`), `src/RSipe.Lib/Cooking/CookingText.cs`, `src/RSipe.Lib/Timers/TimerText.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.DAL/Entities/Contribution.cs`, `ContributionChange.cs`, `ContributionStep.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210094352_AddContributedVariations.cs`
+- `src/RSipe.App/Recipes/` (`ContributionOrchestrator.cs`, `ContributionMapper.cs`, `ContributionRefresh.cs`, `ContributionResult.cs`, `RecipeEndpoints.cs`, `RecipeOrchestrator.cs`, `RecipeOutcome.cs`), `src/RSipe.App/Security/Members.cs`
+- `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `AccountPage.razor`, `RecipePage.razor`, `CookingPage.razor`, `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeNotice.razor`, `VariationsEditor.razor`, `RecipeText.cs`, `src/RSipe.Client/Services/ContributedDraft.cs`, `RecipeApi.cs`, `RecipeDraft.cs`, `RecipeEditor.cs`, `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx`, `src/RSipe.Client/wwwroot/css/app.css` (the `.variation-by`, `.code-check` and `.account-variations` blocks, and the `.variation-picker` rules for the button row, the remove question and the status line)
+- `tests/RSipe.Lib.Tests/Recipes/` (`ContributedFitTests`, `ContributedRulesTests`, `VariationCodeCheckTests`, `RecipeVariationsTests`, `RecipeDetailsJsonTests`), `tests/RSipe.Lib.Tests/Cooking/CookingTextTests.cs`, `tests/RSipe.Lib.Tests/Timers/TimerTextTests.cs`, `tests/RSipe.App.Tests/` (`ContributedVariationApiTests`, `ContributedVariationMigrationTests`, `ContributedDraftTests`, `RecipeTextVariationTests`)

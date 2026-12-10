@@ -113,7 +113,7 @@ else
         </p>
     </div>
 
-    <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" />
+    <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
     @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
     <div class="no-print" role="status">
         @if (_shownForRules && _applied?.VariationName is { } shownName)
@@ -338,7 +338,9 @@ else
         }
         else if (_recipe is not null && _appliedFor != VariationNumber)
         {
-            // The same recipe at another variation, for example after a tap on the timers bar.
+            // The same recipe at another variation, for example after a tap on the timers bar. The shopping
+            // message named the old pick, so it goes.
+            _shoppingStatus = null;
             ApplyVariation();
             _scrollToStep = StepIdInAddress();
         }
@@ -371,7 +373,7 @@ else
             }
         }
 
-        _variation = RecipeVariations.Pick(number, recipe.Variations.Count);
+        _variation = RecipeVariations.Pick(number, recipe);
         _applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
         _report = FoodRuleReport.Of(FoodStore.Rules, _applied.Lines);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
@@ -402,6 +404,15 @@ else
         var fragment = uri.IndexOf('#');
         var address = Navigation.GetUriWithQueryParameters(fragment < 0 ? uri : uri[..fragment], new Dictionary<string, object?> { ["variation"] = number == RecipeVariations.Original ? null : number });
         Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    // A removed contributed variation is gone: the recipe loads again, on the original, at the servings the cook had set.
+    private async Task VariationRemovedAsync()
+    {
+        var servings = _servings;
+        PickVariation(RecipeVariations.Original);
+        await LoadAsync();
+        SetServings(servings);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -446,7 +457,7 @@ else
 
         // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
         // Start, or on Start cooking, can wake the audio and take the screen lock inside the tap.
-        if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0)))
+        if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0) || recipe.ContributedVariations.Any(contributed => contributed.Variation.Steps.Count > 0)))
             await Timers.PrepareAsync();
     }
 

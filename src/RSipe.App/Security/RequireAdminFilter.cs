@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using RSipe.Lib.Accounts;
 
 namespace RSipe.App.Security;
 
@@ -12,7 +11,7 @@ public sealed class RequireAdminFilter(ILogger<RequireAdminFilter> logger) : IEn
     public ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var user = context.HttpContext.User;
-        if (user.IsInRole(nameof(UserRole.Admin)))
+        if (Members.IsAdmin(user))
             return next(context);
 
         var route = (context.HttpContext.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText;

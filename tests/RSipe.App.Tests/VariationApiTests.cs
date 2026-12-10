@@ -139,6 +139,31 @@ public sealed class VariationApiTests : IAsyncLifetime
         Assert.Equal(RSipe.Lib.Ingredients.DietLevel.Vegan, catalogue!.Single(i => i.NameEn == "onion").Diet);
     }
 
+    // The code check of a Gluten free or Dairy free variation reads the allergens (R8 of contributed variations).
+    [Fact]
+    public async Task Ingredients_ASeededIngredient_CarriesItsAllergens()
+    {
+        var catalogue = await _factory.CreateClientFor(Cook).GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token);
+
+        Assert.Equal(
+            (RSipe.Lib.Ingredients.Allergens.Gluten, RSipe.Lib.Ingredients.Allergens.None),
+            (catalogue!.Single(i => i.NameEn == "bread").Allergens, catalogue!.Single(i => i.NameEn == "onion").Allergens));
+    }
+
+    [Fact]
+    public async Task Create_ASeededIngredient_CarriesItsAllergensOnTheLine()
+    {
+        var withBread = Satay(0) with
+        {
+            Ingredients = [Typed("bread", 4m, Unit.Piece)],
+            Steps = [new RecipeStep("Toast the bread.", null, false)],
+        };
+
+        var created = await CreateAsync(_factory.CreateClientFor(Cook), withBread);
+
+        Assert.Equal(RSipe.Lib.Ingredients.Allergens.Gluten, created.Ingredients.Single().Ingredient.Allergens);
+    }
+
     [Fact]
     public async Task Get_ReturnsTheVariationsToAnotherMemberOfAPublishedRecipe()
     {

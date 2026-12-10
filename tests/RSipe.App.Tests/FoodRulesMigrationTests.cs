@@ -33,7 +33,7 @@ public sealed class FoodRulesMigrationTests : IAsyncLifetime
             Assert.DoesNotContain("FoodRules", before.Keys);
             Assert.DoesNotContain("Diet", before["Users"]);
 
-            // A database with a member, a recipe with a line, and a variation.
+            // A database with a member and a recipe.
             await database.Database.ExecuteSqlRawAsync("INSERT INTO Users (Id, DisplayName, Role, MailLanguage) VALUES (7, 'Mia', 0, 0)", Token);
             await database.Database.ExecuteSqlRawAsync(
                 "INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) " +

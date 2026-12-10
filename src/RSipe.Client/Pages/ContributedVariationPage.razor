@@ -1,0 +1,235 @@
+@page "/recipes/{Id:int}/variations/new"
+@page "/recipes/{Id:int}/variations/{VariationId:int}/edit"
+@inject RecipeApi Recipes
+@inject AccountStore Account
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* A member who is not the recipe's author adds a variation here, or changes one of their own (the admin may
+   change any). The picker on the recipe page removes one. It is the editor's variation parts over the recipe as the server holds
+   it: ingredient changes first, then steps. A variation the author's edits made out of date shows what no
+   longer fits. Docs: docs/features/contributed-variations.md. *@
+
+<div class="page-top">
+    <BackLink Href="@RecipeAddress" Text="@Text["Back"]" />
+</div>
+
+@if (_draft is null)
+{
+    if (_isAuthor)
+    {
+        <h1>@Text["ContributedAddTitle"]</h1>
+        <p>@Text["ContributedAuthorNote"]</p>
+        <p><a class="button button-outline" href="recipes/@Id/edit">@Text["Edit"]</a></p>
+    }
+    else if (_gone)
+    {
+        <h1>@Text["ContributedNotAllowed"]</h1>
+    }
+    else
+    {
+        <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
+    }
+}
+else
+{
+    <h1>@Text[_draft.VariationId is null ? "ContributedAddTitle" : "ContributedChangeTitle"]</h1>
+    <p class="note">@Text["ContributedFor", _recipeName]</p>
+    <EditorNotices IsStale="_stale" Message="@_message" OnReload="LoadAsync" />
+
+    @if (_existing is { NeedsUpdate: true })
+    {
+        <div class="notice notice-warning" role="status">
+            <p>@Text["ContributedNeedsUpdate", RecipeRules.StepsMax]</p>
+            @if (_existing.Problems.Count > 0)
+            {
+                <ul>
+                    @foreach (var problem in _existing.Problems)
+                    {
+                        <li>@ProblemText(problem)</li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+
+    @if (_catalogueFailed)
+    {
+        <p class="notice notice-warning" role="status">@Text["CatalogueFailed"]</p>
+    }
+
+    <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" />
+    @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
+    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" Blocked="Blocked" />
+
+    <div class="actions">
+        <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
+        <a class="button button-outline button-wide" href="@RecipeAddress">@Text["Cancel"]</a>
+    </div>
+}
+
+@code {
+    private ContributedDraft? _draft;
+    private ContributedVariation? _existing;
+    private IReadOnlyList<IngredientName> _catalogue = [];
+    private IReadOnlyList<RuleError> _errors = [];
+    private VariationsEditor? _variations;
+    private ApiOutcome? _outcome;
+    private string _recipeName = "";
+    private string? _message;
+    private bool _catalogueFailed;
+    private bool _isAuthor;
+
+    // The address names a variation that is gone, or that this member cannot change: the recipe exists, so no "recipe not found".
+    private bool _gone;
+    private bool _stale;
+    private bool _busy;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    /// <summary>The variation to change; empty when adding a new one.</summary>
+    [Parameter]
+    public int? VariationId { get; set; }
+
+    // Back and Cancel return to the recipe, on the variation that is being changed (an add has none).
+    private string RecipeAddress => VariationId is { } id ? $"recipes/{Id}{RecipeText.VariationQuery(ContributedVariation.NumberOf(id))}" : $"recipes/{Id}";
+
+    private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
+
+    private bool Blocked => _errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        _draft = null;
+        _existing = null;
+        _isAuthor = false;
+        _gone = false;
+        _errors = [];
+        _message = null;
+        _stale = false;
+        StateHasChanged();
+
+        var recipeCall = Recipes.GetAsync(Id);
+        var catalogueCall = Recipes.IngredientsAsync();
+        var result = await recipeCall;
+        var catalogue = await catalogueCall;
+        _outcome = result.Outcome;
+        if (result.Value is { } recipe)
+        {
+            _recipeName = recipe.Name;
+            _isAuthor = recipe.IsMine && VariationId is null;
+            _existing = VariationId is { } id ? recipe.ContributedVariations.FirstOrDefault(variation => variation.Id == id && variation.CanManage) : null;
+            if (!_isAuthor && VariationId is not null && _existing is null)
+            {
+                _gone = true;
+            }
+            else if (!_isAuthor)
+            {
+                _draft = ContributedDraft.Of(recipe, _existing);
+                _catalogue = catalogue.Value ?? [];
+                _catalogueFailed = !catalogue.IsOk && catalogue.Outcome != ApiOutcome.SignedOut;
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    // The editor leaves out what does not match, so the text says what it was: the line or step it was made for, and what it put there.
+    private string ProblemText(ContributedProblem problem)
+    {
+        var variation = _existing?.Variation;
+        if (problem is { WasLine: { } line, Change: { } change })
+        {
+            var made = RecipeText.IngredientName(line.Ingredient, line.Amount, line.Unit);
+            return variation?.Changes[change].To is { } to
+                ? Text["ContributedProblemReplace", made, RecipeText.IngredientName(to.Ingredient, to.Amount, to.Unit)]
+                : Text["ContributedProblemLine", made];
+        }
+
+        if (problem is { WasStep: { } was, Step: { } step } && variation is not null)
+            return Text["ContributedProblemStep", was, variation.Steps[step].Text];
+
+        return Text["ContributedProblemOther"];
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_draft is not { } draft)
+            return;
+
+        // An open line could hold typed text: it must be added or cancelled first.
+        if (_variations is { IsOpen: true })
+        {
+            _message = Text["FinishLineFirst"];
+            return;
+        }
+
+        _message = null;
+        _stale = false;
+        _errors = draft.Check(RecipeText.Language, out var save);
+        if (_errors.Count > 0)
+            return;
+
+        _busy = true;
+        try
+        {
+            var result = draft.VariationId is { } id
+                ? await Recipes.SaveVariationAsync(draft.RecipeId, id, save)
+                : await Recipes.AddVariationAsync(draft.RecipeId, save);
+            await HandleAsync(result);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // What each answer means for the page: a saved variation opens on the recipe page.
+    private async Task HandleAsync(ApiResult<ContributedVariation> result)
+    {
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                Navigation.NavigateTo($"recipes/{Id}{RecipeText.VariationQuery(result.Value!.Number)}");
+                break;
+            case ApiOutcome.Invalid:
+                _errors = result.Errors;
+                break;
+            case ApiOutcome.Conflict:
+                _stale = true;
+                break;
+            case ApiOutcome.SignedOut:
+                if (await Account.SessionEndedAsync())
+                {
+                    _draft = null;
+                    _outcome = ApiOutcome.SignedOut;
+                }
+                else
+                {
+                    _message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
+                }
+
+                break;
+            case ApiOutcome.Forbidden or ApiOutcome.NotFound:
+                _message = Text["ContributedNotAllowed"];
+                break;
+            default:
+                _message = Text["SaveFailed"];
+                break;
+        }
+    }
+}

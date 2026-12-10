@@ -74,7 +74,7 @@ public sealed class RecipeEditor
         IsPublished = !recipe.IsDraft;
     }
 
-    private static LineDraft LineOf(RecipeIngredientLine line) => new()
+    internal static LineDraft LineOf(RecipeIngredientLine line) => new()
     {
         AmountText = line.Amount is { } amount ? AmountText.Format(amount, line.Unit, CultureInfo.CurrentCulture) : "",
         Unit = line.Unit,
@@ -84,7 +84,7 @@ public sealed class RecipeEditor
         DontScale = line.DontScale,
     };
 
-    private static StepDraft StepOf(string text, int? minutes, bool isPrep) => new()
+    internal static StepDraft StepOf(string text, int? minutes, bool isPrep) => new()
     {
         Text = text,
         MinutesText = minutes?.ToString(CultureInfo.InvariantCulture) ?? "",
@@ -93,7 +93,7 @@ public sealed class RecipeEditor
 
     // A position that holds no line has no change to point at, so that change is left out. A position
     // that holds no step puts the variation's step before the first step.
-    private static VariationDraft VariationOf(RecipeVariation variation, RecipeDraft draft)
+    internal static VariationDraft VariationOf(RecipeVariation variation, RecipeDraft draft)
     {
         var result = new VariationDraft { Name = variation.Name, Code = variation.Code };
         foreach (var change in variation.Changes)
@@ -150,60 +150,17 @@ public sealed class RecipeEditor
                 errors.Add(new RuleError("readyInMinutes", RecipeRule.NotANumber));
         }
 
-        RecipeIngredientSave ToLine(LineDraft line, string field)
-        {
-            decimal? amount = null;
-            if (line.AmountText.Trim().Length > 0)
-            {
-                if (AmountText.TryParse(line.AmountText, out var parsed))
-                    amount = parsed;
-                else
-                    errors.Add(new RuleError($"{field}.amount", RecipeRule.NotANumber));
-            }
-
-            return new RecipeIngredientSave(
-                amount,
-                line.Unit,
-                line.Ingredient?.Id,
-                line.Ingredient is null ? line.NewName.Trim() : null,
-                line.Ingredient is null ? language : null,
-                line.Section,
-                line.Note,
-                line.DontScale);
-        }
-
-        void CheckMinutes(StepDraft step, string field)
-        {
-            if (step.MinutesText.Trim().Length > 0 && step.Minutes is null)
-                errors.Add(new RuleError($"{field}.durationMinutes", RecipeRule.NotANumber));
-        }
-
         var lines = new List<RecipeIngredientSave>(draft.Lines.Count);
         for (var index = 0; index < draft.Lines.Count; index++)
-            lines.Add(ToLine(draft.Lines[index], $"ingredients[{index}]"));
+            lines.Add(LineSaveOf(draft.Lines[index], $"ingredients[{index}]", language, errors));
 
         for (var index = 0; index < draft.Steps.Count; index++)
-            CheckMinutes(draft.Steps[index], $"steps[{index}]");
+            CheckMinutes(draft.Steps[index], $"steps[{index}]", errors);
         var steps = draft.ToRecipeSteps();
 
         var variations = new List<RecipeVariationSave>(draft.Variations.Count);
         for (var index = 0; index < draft.Variations.Count; index++)
-        {
-            var variation = draft.Variations[index];
-            var changes = new List<RecipeVariationChangeSave>(variation.Changes.Count);
-            for (var position = 0; position < variation.Changes.Count; position++)
-            {
-                var change = variation.Changes[position];
-                changes.Add(new RecipeVariationChangeSave(
-                    change.Kind,
-                    change.From is null ? null : draft.Lines.IndexOf(change.From),
-                    change.To is null ? null : ToLine(change.To, $"variations[{index}].changes[{position}].to")));
-            }
-
-            for (var position = 0; position < variation.Steps.Count; position++)
-                CheckMinutes(variation.Steps[position].Step, $"variations[{index}].steps[{position}]");
-            variations.Add(new RecipeVariationSave(variation.Name, changes, draft.ToVariationSteps(variation), variation.Code));
-        }
+            variations.Add(VariationSaveOf(draft, draft.Variations[index], $"variations[{index}]", language, errors));
 
         var save = new RecipeSave(
             draft.Name,
@@ -222,5 +179,54 @@ public sealed class RecipeEditor
             steps,
             variations);
         return (save, errors);
+    }
+
+    /// <summary>
+    /// Returns one variation of <paramref name="draft"/> as a save. The numbers that could not be read go into
+    /// <paramref name="errors"/>, named under <paramref name="field"/>, such as <c>variations[0]</c>.
+    /// </summary>
+    internal static RecipeVariationSave VariationSaveOf(RecipeDraft draft, VariationDraft variation, string field, string language, List<RuleError> errors)
+    {
+        var changes = new List<RecipeVariationChangeSave>(variation.Changes.Count);
+        for (var position = 0; position < variation.Changes.Count; position++)
+        {
+            var change = variation.Changes[position];
+            changes.Add(new RecipeVariationChangeSave(
+                change.Kind,
+                change.From is null ? null : draft.Lines.IndexOf(change.From),
+                change.To is null ? null : LineSaveOf(change.To, $"{field}.changes[{position}].to", language, errors)));
+        }
+
+        for (var position = 0; position < variation.Steps.Count; position++)
+            CheckMinutes(variation.Steps[position].Step, $"{field}.steps[{position}]", errors);
+        return new RecipeVariationSave(variation.Name, changes, draft.ToVariationSteps(variation), variation.Code);
+    }
+
+    private static RecipeIngredientSave LineSaveOf(LineDraft line, string field, string language, List<RuleError> errors)
+    {
+        decimal? amount = null;
+        if (line.AmountText.Trim().Length > 0)
+        {
+            if (AmountText.TryParse(line.AmountText, out var parsed))
+                amount = parsed;
+            else
+                errors.Add(new RuleError($"{field}.amount", RecipeRule.NotANumber));
+        }
+
+        return new RecipeIngredientSave(
+            amount,
+            line.Unit,
+            line.Ingredient?.Id,
+            line.Ingredient is null ? line.NewName.Trim() : null,
+            line.Ingredient is null ? language : null,
+            line.Section,
+            line.Note,
+            line.DontScale);
+    }
+
+    private static void CheckMinutes(StepDraft step, string field, List<RuleError> errors)
+    {
+        if (step.MinutesText.Trim().Length > 0 && step.Minutes is null)
+            errors.Add(new RuleError($"{field}.durationMinutes", RecipeRule.NotANumber));
     }
 }

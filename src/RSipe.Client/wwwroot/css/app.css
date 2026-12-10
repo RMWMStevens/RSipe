@@ -1507,6 +1507,31 @@ html:has(.cook) {
     line-height: 1.5;
 }
 
+/* The member's contributed variations: each a link of at least 44 px high, with the recipe's name after it. */
+.account-variations {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.account-variations li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+}
+
+.account-variations a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+}
+
 .delete-facts {
     display: flex;
     flex-direction: column;
@@ -2420,6 +2445,45 @@ html:lang(en) .start-caption span:lang(en) {
 
 .variation-summary {
     margin: 0.5rem 0 0;
+}
+
+/* The credit and the mark after a contributed variation's name: the text keeps the app's note colour, so it passes AA in both themes. */
+.variation-by {
+    margin: 0;
+    font-weight: 400;
+    font-size: 0.875rem;
+}
+
+/* The button row and the remove question sit 0.75rem under what comes before them; the fieldset's own margin is the space after the picker. */
+.variation-picker > .field-row,
+.variation-picker > .notice {
+    margin: 0.75rem 0 0;
+}
+
+/* A live region that is empty most of the time: it adds height only while it holds a text. */
+.variation-picker .variation-status {
+    margin: 0;
+}
+
+.variation-picker .variation-status:not(:empty) {
+    margin-top: 0.75rem;
+}
+
+.code-check {
+    margin: 0.75rem 0 0;
+}
+
+.code-check p {
+    margin: 0;
+}
+
+.code-check p + p {
+    margin-top: 0.5rem;
+}
+
+/* The muted note colour is under 4.5:1 on the warning background in the dark theme. */
+.code-check .note {
+    color: inherit;
 }
 
 /* The icon of a variation's code: its colour is only a help, the shape and the name say it too. */

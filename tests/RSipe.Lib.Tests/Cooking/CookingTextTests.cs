@@ -143,7 +143,7 @@ public sealed class CookingTextTests
 
     [Theory]
     [InlineData("11")] // past the limit of variations
-    [InlineData("-1")]
+    [InlineData("-2147483648")]
     [InlineData("x")]
     [InlineData("")]
     public void Decode_ImpossibleVariation_DropsTheRecord(string variation)
@@ -151,6 +151,14 @@ public sealed class CookingTextTests
         var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", variation);
 
         Assert.Empty(CookingText.Decode($"v2{Records}{record}", Noon));
+    }
+
+    [Fact]
+    public void Decode_ContributedVariation_KeepsItsNegativeNumber()
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "-12");
+
+        Assert.Equal(-12, Assert.Single(CookingText.Decode($"v2{Records}{record}", Noon)).Variation);
     }
 
     [Fact]

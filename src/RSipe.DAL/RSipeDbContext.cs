@@ -13,6 +13,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<Recipe> Recipes => Set<Recipe>();
 
+    public DbSet<Contribution> Contributions => Set<Contribution>();
+
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
 
     public DbSet<Invite> Invites => Set<Invite>();
@@ -153,6 +155,34 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
         {
             step.ToTable("VariationSteps");
             step.Property(s => s.Text).HasMaxLength(RecipeRules.StepTextMax);
+        });
+
+        modelBuilder.Entity<Contribution>(contribution =>
+        {
+            contribution.ToTable("ContributedVariations");
+            contribution.Property(c => c.Name).HasMaxLength(RecipeRules.VariationNameMax);
+            contribution.HasIndex(c => c.RecipeId);
+            contribution.HasIndex(c => c.CreatorId);
+            contribution.HasOne<Recipe>().WithMany(r => r.Contributions).HasForeignKey(c => c.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            contribution.HasOne(c => c.Creator).WithMany().HasForeignKey(c => c.CreatorId).OnDelete(DeleteBehavior.Restrict);
+            contribution.HasMany(c => c.Changes).WithOne().HasForeignKey(change => change.ContributionId).OnDelete(DeleteBehavior.Cascade);
+            contribution.HasMany(c => c.Steps).WithOne().HasForeignKey(step => step.ContributionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ContributionChange>(change =>
+        {
+            change.ToTable("ContributedVariationChanges");
+            change.Property(c => c.Section).HasMaxLength(RecipeRules.SectionMax);
+            change.Property(c => c.Note).HasMaxLength(RecipeRules.NoteMax);
+            change.HasOne(c => c.Ingredient).WithMany().HasForeignKey(c => c.IngredientId).OnDelete(DeleteBehavior.Restrict);
+            change.HasOne(c => c.WasIngredient).WithMany().HasForeignKey(c => c.WasIngredientId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ContributionStep>(step =>
+        {
+            step.ToTable("ContributedVariationSteps");
+            step.Property(s => s.Text).HasMaxLength(RecipeRules.StepTextMax);
+            step.Property(s => s.WasText).HasMaxLength(RecipeRules.StepTextMax);
         });
     }
 }
