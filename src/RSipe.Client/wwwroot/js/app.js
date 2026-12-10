@@ -88,6 +88,20 @@
         listener.invokeMethodAsync(method).catch(error => console.error(`RSipe: ${method} failed.`, error));
     }
 
+    // Opens the share sheet with this data. Closing it without a pick throws AbortError: that is no failure.
+    async function openShareSheet(data) {
+        try {
+            await navigator.share(data);
+            return true;
+        } catch (error) {
+            if (error?.name === 'AbortError') {
+                return true;
+            }
+            console.warn('RSipe could not open the share sheet.', error);
+            return false;
+        }
+    }
+
     // Error reports (docs/features/logging.md): each uncaught error, unhandled rejected promise and
     // unhandled .NET error goes to the API once per start, at most 10 per start. The API logs it, so
     // it reaches the server's logs. Nothing runs for it until an error happens.
@@ -284,18 +298,13 @@
             canShare() {
                 return typeof navigator.share === 'function';
             },
-            // The phone's share sheet. Closing it without a pick throws AbortError: that is no failure.
-            async send(title, url) {
-                try {
-                    await navigator.share({ title, url });
-                    return true;
-                } catch (error) {
-                    if (error?.name === 'AbortError') {
-                        return true;
-                    }
-                    console.warn('RSipe could not open the share sheet.', error);
-                    return false;
-                }
+            // The phone's share sheet, for a link.
+            send(title, url) {
+                return openShareSheet({ title, url });
+            },
+            // The phone's share sheet, for text: the shopping list.
+            sendText(title, text) {
+                return openShareSheet({ title, text });
             },
             // Copies to the clipboard. When the browser refuses, the field is selected for a copy by hand.
             async copy(text, selectId) {

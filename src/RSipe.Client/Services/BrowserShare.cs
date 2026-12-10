@@ -31,6 +31,10 @@ internal static partial class BrowserShare
     [JSImport("globalThis.rsipe.share.send")]
     public static partial Task<bool> SendAsync(string title, string url);
 
+    /// <summary>Opens the share sheet for text, as <see cref="SendAsync"/> does for a link.</summary>
+    [JSImport("globalThis.rsipe.share.sendText")]
+    public static partial Task<bool> SendTextAsync(string title, string text);
+
     /// <summary>
     /// Copies text to the clipboard. Returns <see langword="false"/> when the browser refuses; the link
     /// field is then selected, so the person can copy by hand.

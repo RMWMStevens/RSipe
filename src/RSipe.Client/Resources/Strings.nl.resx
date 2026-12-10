@@ -1263,4 +1263,145 @@
   <data name="ShareFailed" xml:space="preserve">
     <value>Er ging iets mis. Probeer het opnieuw.</value>
   </data>
+  <data name="ShoppingButton" xml:space="preserve">
+    <value>Boodschappenlijst</value>
+  </data>
+  <data name="ShoppingButtonOne" xml:space="preserve">
+    <value>Boodschappenlijst, 1 recept</value>
+  </data>
+  <data name="ShoppingButtonMany" xml:space="preserve">
+    <value>Boodschappenlijst, {0} recepten</value>
+  </data>
+  <data name="ShoppingAdd" xml:space="preserve">
+    <value>Zet op boodschappenlijst</value>
+  </data>
+  <data name="ShoppingAdded" xml:space="preserve">
+    <value>Op je boodschappenlijst voor {0}.</value>
+  </data>
+  <data name="ShoppingChanged" xml:space="preserve">
+    <value>Op je boodschappenlijst veranderd naar {0}.</value>
+  </data>
+  <data name="ShoppingSame" xml:space="preserve">
+    <value>Staat al op je boodschappenlijst voor {0}.</value>
+  </data>
+  <data name="ShoppingFull" xml:space="preserve">
+    <value>Je boodschappenlijst heeft al {0} recepten. Haal er eerst een weg.</value>
+  </data>
+  <data name="ShoppingOriginalOnly" xml:space="preserve">
+    <value>De lijst gebruikt het recept zoals geschreven, niet de variant.</value>
+  </data>
+  <data name="ShoppingOpen" xml:space="preserve">
+    <value>Open de lijst</value>
+  </data>
+  <data name="ShoppingTitle" xml:space="preserve">
+    <value>Boodschappenlijst</value>
+  </data>
+  <data name="ShoppingEmpty" xml:space="preserve">
+    <value>Je boodschappenlijst is leeg. Open een recept en kies "Zet op boodschappenlijst".</value>
+  </data>
+  <data name="ShoppingEmptyAction" xml:space="preserve">
+    <value>Naar de recepten</value>
+  </data>
+  <data name="ShoppingRecipes" xml:space="preserve">
+    <value>Recepten ({0})</value>
+  </data>
+  <data name="ShoppingFewer" xml:space="preserve">
+    <value>Minder {0} voor {1}</value>
+  </data>
+  <data name="ShoppingMore" xml:space="preserve">
+    <value>Meer {0} voor {1}</value>
+  </data>
+  <data name="ShoppingRemove" xml:space="preserve">
+    <value>Haal {0} van de lijst</value>
+  </data>
+  <data name="ShoppingGoneOne" xml:space="preserve">
+    <value>Een recept op je lijst is verwijderd of is weer een concept, dus het is van de lijst gehaald.</value>
+  </data>
+  <data name="ShoppingGoneMany" xml:space="preserve">
+    <value>{0} recepten op je lijst zijn verwijderd of zijn weer een concept, dus ze zijn van de lijst gehaald.</value>
+  </data>
+  <data name="ShoppingShare" xml:space="preserve">
+    <value>Deel lijst</value>
+  </data>
+  <data name="ShoppingCopy" xml:space="preserve">
+    <value>Kopieer lijst</value>
+  </data>
+  <data name="ShoppingCopied" xml:space="preserve">
+    <value>Lijst gekopieerd.</value>
+  </data>
+  <data name="ShoppingCopyFailed" xml:space="preserve">
+    <value>Kopiëren lukte niet. Selecteer de tekst hieronder en kopieer hem zelf.</value>
+  </data>
+  <data name="ShoppingSendFailed" xml:space="preserve">
+    <value>Delen lukte niet. Gebruik Kopieer lijst.</value>
+  </data>
+  <data name="ShoppingTextLabel" xml:space="preserve">
+    <value>De lijst als tekst</value>
+  </data>
+  <data name="ShoppingToBuy" xml:space="preserve">
+    <value>Te kopen</value>
+  </data>
+  <data name="ShoppingPart" xml:space="preserve">
+    <value>{0} ({1}): {2}</value>
+  </data>
+  <data name="ShoppingStaplesTitle" xml:space="preserve">
+    <value>Je hebt ook nodig</value>
+  </data>
+  <data name="ShoppingStaplesHint" xml:space="preserve">
+    <value>Kijk of je deze in huis hebt. Tik er een aan om hem op de lijst te zetten.</value>
+  </data>
+  <data name="ShoppingStapleAdd" xml:space="preserve">
+    <value>Zet {0} op de lijst</value>
+  </data>
+  <data name="ShoppingClear" xml:space="preserve">
+    <value>Maak lijst leeg</value>
+  </data>
+  <data name="ShoppingClearConfirm" xml:space="preserve">
+    <value>De hele lijst leegmaken?</value>
+  </data>
+  <data name="ShoppingClearYes" xml:space="preserve">
+    <value>Ja, leegmaken</value>
+  </data>
+  <data name="ShopSectionVegetablesFruit" xml:space="preserve">
+    <value>Groente en fruit</value>
+  </data>
+  <data name="ShopSectionMeatFishVegetarian" xml:space="preserve">
+    <value>Vlees, vis en vegetarisch</value>
+  </data>
+  <data name="ShopSectionCheeseColdCuts" xml:space="preserve">
+    <value>Kaas en vleeswaren</value>
+  </data>
+  <data name="ShopSectionDairyEggs" xml:space="preserve">
+    <value>Zuivel en eieren</value>
+  </data>
+  <data name="ShopSectionBreadBakery" xml:space="preserve">
+    <value>Brood en banket</value>
+  </data>
+  <data name="ShopSectionBreakfastSpreads" xml:space="preserve">
+    <value>Ontbijt en broodbeleg</value>
+  </data>
+  <data name="ShopSectionPastaRiceWorld" xml:space="preserve">
+    <value>Pasta, rijst en wereldkeuken</value>
+  </data>
+  <data name="ShopSectionSoupsSaucesHerbsOil" xml:space="preserve">
+    <value>Soepen, sauzen, kruiden en olie</value>
+  </data>
+  <data name="ShopSectionTinsJars" xml:space="preserve">
+    <value>Blik en pot</value>
+  </data>
+  <data name="ShopSectionBaking" xml:space="preserve">
+    <value>Bakken</value>
+  </data>
+  <data name="ShopSectionFrozen" xml:space="preserve">
+    <value>Diepvries</value>
+  </data>
+  <data name="ShopSectionDrinks" xml:space="preserve">
+    <value>Drinken</value>
+  </data>
+  <data name="ShopSectionSnacks" xml:space="preserve">
+    <value>Snacks</value>
+  </data>
+  <data name="ShopSectionOther" xml:space="preserve">
+    <value>Overig</value>
+  </data>
 </root>
