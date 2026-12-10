@@ -5,6 +5,7 @@
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
 <BackLink Href="" Text="@Text["Recipes"]" />
 
@@ -24,6 +25,11 @@ else
         <dt>@Text["RoleLabel"]</dt>
         <dd>@(Account.IsAdmin ? Text["RoleAdmin"] : Text["RoleMember"])</dd>
     </dl>
+
+    <a class="nav-card" href="account/food-rules">
+        @Food["FoodRulesTitle"]
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </a>
 
     @if (Account.IsAdmin)
     {

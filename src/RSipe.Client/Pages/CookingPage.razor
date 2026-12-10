@@ -1,7 +1,12 @@
 @page "/recipes/{Id:int}/cook"
 @using RSipe.Lib.Cooking
+@using RSipe.Lib.Food
 @implements IDisposable
 @inject RecipeApi Recipes
+@inject AccountStore Account
+@inject AccountApi Accounts
+@inject FoodRulesStore FoodStore
+@inject IStringLocalizer<FoodStrings> Food
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
@@ -58,7 +63,7 @@ else
         {
             case CookingScreenKind.Ingredients:
                 <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
-                <CookingIngredients Recipe="recipe" Lines="_applied!.Lines" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
+                <CookingIngredients Recipe="recipe" Lines="_applied!.Lines" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
                 <div class="cook-nav">
                     <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
                         <span class="cook-dir">@Text["Next"]</span>
@@ -76,7 +81,13 @@ else
                     }
                     @Text["CookingStepOf", step, steps.Count]
                 </h1>
-                <p class="cook-step-text"><StepText Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                var strikes = _report.StrikesIn(steps[step].Text);
+                if (strikes.Count > 0)
+                {
+                    @* Above the text: "Leave out cumin", so the cook sees it before reading the step. *@
+                    <p class="food-cook-leave-out" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
+                }
+                <p class="cook-step-text"><StepText Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                     @if (steps.Applied[step - 1].OwnStep && _applied?.VariationName is { } ownerName)
                     {
                         @(" ")<span class="note step-own">@ownerName</span>
@@ -120,6 +131,9 @@ else
     private CookingSteps? _steps;
     private StepAmounts? _amounts;
     private AppliedRecipe? _applied;
+
+    // The food rules checked against the lines shown; empty until the rules have arrived.
+    private FoodRuleReport _report = FoodRuleReport.Of(RSipe.Lib.Food.FoodRules.None, []);
     private int _variation;
     private int? _loadedFor;
     private ApiOutcome? _outcome;
@@ -145,12 +159,17 @@ else
 
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
-    protected override void OnInitialized() => Cooking.StepRequested += OnStepRequested;
+    protected override void OnInitialized()
+    {
+        Cooking.StepRequested += OnStepRequested;
+        FoodStore.Changed += OnFoodRulesChanged;
+    }
 
     public void Dispose()
     {
         _disposed = true;
         Cooking.StepRequested -= OnStepRequested;
+        FoodStore.Changed -= OnFoodRulesChanged;
         Cooking.Close();
         _ = Timers.CookingOpenAsync(false);
     }
@@ -195,6 +214,9 @@ else
         var variationNumber = VariationNumber;
         _loadedId = id;
         _loadedFor = variationNumber;
+        // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
+        if (Account.IsSignedIn)
+            _ = FoodStore.EnsureLoadedAsync(Accounts);
         var result = await Recipes.GetAsync(id);
         // The page closed, or another recipe or variation was asked for while this one loaded: that one wins.
         if (_disposed || id != Id || variationNumber != VariationNumber)
@@ -231,6 +253,7 @@ else
 
         _recipe = recipe;
         _applied = applied;
+        _report = FoodRuleReport.Of(FoodStore.Rules, applied.Lines);
         _steps = steps;
         // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
         _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], applied.PlainLines);
@@ -311,6 +334,14 @@ else
         Cooking.Remove(Id);
         Close();
     }
+
+    // The rules arrived, or were forgotten: check the lines shown again.
+    private void OnFoodRulesChanged() => _ = InvokeAsync(() =>
+    {
+        if (_applied is { } applied)
+            _report = FoodRuleReport.Of(FoodStore.Rules, applied.Lines);
+        StateHasChanged();
+    });
 
     // A tap on a timers bar row of this recipe: show that step's screen.
     private void OnStepRequested(int step) => _ = InvokeAsync(() =>

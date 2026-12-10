@@ -22,6 +22,9 @@ public sealed class RecipeSearchState
 
     public RecipeTypes Types { get; set; }
 
+    /// <summary>The "Fits my food rules" switch. Off at each start, like the other filters.</summary>
+    public bool Fits { get; set; }
+
     public int? ReadyMax { get; set; }
 
     public List<IngredientName> With { get; } = [];
@@ -41,7 +44,7 @@ public sealed class RecipeSearchState
     public int Request { get; private set; }
 
     public RecipeQuery Query => new(
-        Text, Mine, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray());
+        Text, Mine, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits);
 
     /// <summary>Starts a new search: older answers still on their way are dropped.</summary>
     public int NextRequest() => ++Request;
@@ -53,6 +56,7 @@ public sealed class RecipeSearchState
         Mine = false;
         Cook = null;
         Types = RecipeTypes.None;
+        Fits = false;
         ReadyMax = null;
         With.Clear();
         Without.Clear();

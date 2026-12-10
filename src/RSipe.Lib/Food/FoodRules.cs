@@ -20,5 +20,11 @@ public sealed record FoodRules(
     public static FoodRules None { get; } = new(null, Allergens.None, [], []);
 
     /// <summary>True when the member has a diet or at least one rule.</summary>
-    public bool HasRules => Diet is not null || AvoidAllergens != Allergens.None || AvoidIngredients.Count > 0 || DislikeIngredients.Count > 0;
+    public bool HasRules => HasAvoidRules || DislikeIngredients.Count > 0;
+
+    /// <summary>
+    /// True when the member has a diet or an avoid rule: what the list mark and the "Fits my food rules"
+    /// filter look at. A dislike alone is no avoid rule.
+    /// </summary>
+    public bool HasAvoidRules => Diet is not null || AvoidAllergens != Allergens.None || AvoidIngredients.Count > 0;
 }

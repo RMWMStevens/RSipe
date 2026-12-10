@@ -18,7 +18,7 @@
             }
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
-                <StepText Pieces="Amounts[number]" Swaps="applied.Swaps" RecipeYield="RecipeYield" Servings="Servings" />
+                <StepText Pieces="Amounts[number]" Swaps="applied.Swaps" Strikes="Report?.StrikesIn(step.Text) ?? []" RecipeYield="RecipeYield" Servings="Servings" />
                 @if (applied.OwnStep && VariationName is { } variationName)
                 {
                     @(" ")<span class="note step-own">@variationName</span>
@@ -53,6 +53,13 @@
     /// <summary>The recipe's own yield and the servings on screen, for scaling the amounts.</summary>
     [Parameter, EditorRequired]
     public int RecipeYield { get; set; }
+
+    /// <summary>
+    /// The member's food rules checked against the lines shown, or <see langword="null"/> for none: the names
+    /// of avoided ingredients in a step are struck through.
+    /// </summary>
+    [Parameter]
+    public RSipe.Lib.Food.FoodRuleReport? Report { get; set; }
 
     [Parameter, EditorRequired]
     public int Servings { get; set; }

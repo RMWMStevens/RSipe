@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FoodRulesTitle" xml:space="preserve">
+    <value>Voedselregels</value>
+  </data>
+  <data name="FoodRulesIntro" xml:space="preserve">
+    <value>Geef aan wat je vermijdt of niet lekker vindt. RSipe waarschuwt je bij een recept, in kookmodus en in de receptenlijst.</value>
+  </data>
+  <data name="FoodRulesPrivate" xml:space="preserve">
+    <value>Alleen jij ziet je voedselregels.</value>
+  </data>
+  <data name="FoodRulesAid" xml:space="preserve">
+    <value>De waarschuwingen zijn een hulpmiddel, geen garantie: ze zijn zo goed als de labels van de ingrediënten. Lees de verpakking als het om je gezondheid gaat.</value>
+  </data>
+  <data name="FoodRulesLoadFailed" xml:space="preserve">
+    <value>Je voedselregels konden nu niet worden geladen. Probeer het later opnieuw.</value>
+  </data>
+  <data name="FoodRulesInvalid" xml:space="preserve">
+    <value>Deze voedselregels konden niet worden opgeslagen. Controleer ze en probeer het opnieuw.</value>
+  </data>
+  <data name="FoodRulesLimit" xml:space="preserve">
+    <value>Hooguit {0} ingrediëntregels in totaal.</value>
+  </data>
+  <data name="FoodRulesSaved" xml:space="preserve">
+    <value>Je voedselregels zijn opgeslagen.</value>
+  </data>
+  <data name="DietTitle" xml:space="preserve">
+    <value>Dieet</value>
+  </data>
+  <data name="DietHelp" xml:space="preserve">
+    <value>Een dieet kiest een passende variatie voor je en waarschuwt voor ingrediënten die het breken.</value>
+  </data>
+  <data name="DietNone" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="DietVegetarian" xml:space="preserve">
+    <value>Vegetarisch</value>
+  </data>
+  <data name="DietVegan" xml:space="preserve">
+    <value>Veganistisch</value>
+  </data>
+  <data name="AvoidTitle" xml:space="preserve">
+    <value>Vermijden</value>
+  </data>
+  <data name="AvoidAllergens" xml:space="preserve">
+    <value>Allergenen</value>
+  </data>
+  <data name="AvoidIngredients" xml:space="preserve">
+    <value>Ingrediënten die je vermijdt</value>
+  </data>
+  <data name="DislikeTitle" xml:space="preserve">
+    <value>Lust ik niet</value>
+  </data>
+  <data name="DislikeHelp" xml:space="preserve">
+    <value>Een stille opmerking bij het recept. Er wordt niets doorgestreept.</value>
+  </data>
+  <data name="DislikeIngredients" xml:space="preserve">
+    <value>Ingrediënten die je niet lekker vindt</value>
+  </data>
+  <data name="AllergenGluten" xml:space="preserve">
+    <value>Gluten</value>
+  </data>
+  <data name="AllergenCrustaceans" xml:space="preserve">
+    <value>Schaaldieren</value>
+  </data>
+  <data name="AllergenEggs" xml:space="preserve">
+    <value>Eieren</value>
+  </data>
+  <data name="AllergenFish" xml:space="preserve">
+    <value>Vis</value>
+  </data>
+  <data name="AllergenPeanuts" xml:space="preserve">
+    <value>Pinda's</value>
+  </data>
+  <data name="AllergenSoybeans" xml:space="preserve">
+    <value>Soja</value>
+  </data>
+  <data name="AllergenMilk" xml:space="preserve">
+    <value>Melk</value>
+  </data>
+  <data name="AllergenNuts" xml:space="preserve">
+    <value>Noten</value>
+  </data>
+  <data name="AllergenCelery" xml:space="preserve">
+    <value>Selderij</value>
+  </data>
+  <data name="AllergenMustard" xml:space="preserve">
+    <value>Mosterd</value>
+  </data>
+  <data name="AllergenSesame" xml:space="preserve">
+    <value>Sesam</value>
+  </data>
+  <data name="AllergenSulphites" xml:space="preserve">
+    <value>Sulfieten</value>
+  </data>
+  <data name="AllergenLupin" xml:space="preserve">
+    <value>Lupine</value>
+  </data>
+  <data name="AllergenMolluscs" xml:space="preserve">
+    <value>Weekdieren</value>
+  </data>
+  <data name="BlockTitle" xml:space="preserve">
+    <value>Je voedselregels</value>
+  </data>
+  <data name="BlockLeaveOut" xml:space="preserve">
+    <value>Laat weg: {0}</value>
+  </data>
+  <data name="BlockCheck" xml:space="preserve">
+    <value>Controleer: {0}. Hun labels zijn nog niet bekend.</value>
+  </data>
+  <data name="BlockDislike" xml:space="preserve">
+    <value>Je lust niet: {0}</value>
+  </data>
+  <data name="ReasonRule" xml:space="preserve">
+    <value>jouw regel</value>
+  </data>
+  <data name="ReasonDiet" xml:space="preserve">
+    <value>jouw dieet</value>
+  </data>
+  <data name="LineAvoid" xml:space="preserve">
+    <value>vermijden</value>
+  </data>
+  <data name="LineCheck" xml:space="preserve">
+    <value>controleren</value>
+  </data>
+  <data name="LineDislike" xml:space="preserve">
+    <value>lust ik niet</value>
+  </data>
+  <data name="YouAvoidThis" xml:space="preserve">
+    <value>je vermijdt dit</value>
+  </data>
+  <data name="CookLeaveOut" xml:space="preserve">
+    <value>Laat {0} weg</value>
+  </data>
+  <data name="ShownAs" xml:space="preserve">
+    <value>Getoond als {0} voor je voedselregels</value>
+  </data>
+  <data name="BreaksRules" xml:space="preserve">
+    <value>Botst met je voedselregels</value>
+  </data>
+  <data name="FitsFilter" xml:space="preserve">
+    <value>Past bij mijn voedselregels</value>
+  </data>
+  <data name="FitsHelp" xml:space="preserve">
+    <value>Laat recepten weg met een ingrediënt dat je vermijdt. Een ingrediënt zonder labels verbergt een recept niet.</value>
+  </data>
+</root>

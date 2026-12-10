@@ -1,0 +1,42 @@
+@using RSipe.Lib.Food
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The warning block above the ingredients: what to leave out and why, what to check, and what the member
+   doesn't like. Collapsible, and open while a line is avoided. It is text and an icon, never colour alone, and
+   it is left out of print: the rules can hold health data, and a printed page is often handed on.
+   Docs: docs/features/food-rules.md. *@
+
+@if (!Report.IsEmpty)
+{
+    var avoided = Report.With(FoodRuleStatus.Avoid).ToList();
+    var check = Report.With(FoodRuleStatus.Check).ToList();
+    var disliked = Report.With(FoodRuleStatus.Dislike).ToList();
+    <details class="food-block no-print" open="@Report.HasAvoid">
+        <summary>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
+            @Food["BlockTitle"]
+        </summary>
+        <ul class="food-block-lines">
+            @if (avoided.Count > 0)
+            {
+                <li class="food-block-avoid">@Food["BlockLeaveOut", string.Join(", ", avoided.Select(pair => $"{Name(pair.Line)} ({FoodText.Reason(Food, pair.Check)})"))]</li>
+            }
+            @if (check.Count > 0)
+            {
+                <li>@Food["BlockCheck", string.Join(", ", check.Select(pair => Name(pair.Line)))]</li>
+            }
+            @if (disliked.Count > 0)
+            {
+                <li class="note">@Food["BlockDislike", string.Join(", ", disliked.Select(pair => Name(pair.Line)))]</li>
+            }
+        </ul>
+    </details>
+}
+
+@code {
+    /// <summary>The report of the lines shown now: the picked variation's.</summary>
+    [Parameter, EditorRequired]
+    public FoodRuleReport Report { get; set; } = default!;
+
+    private static string Name(AppliedLine line) => RecipeText.IngredientName(line.Line.Ingredient, null, Unit.None);
+}
