@@ -108,7 +108,7 @@ public sealed class RecipeApiTests : IAsyncLifetime
     [Fact]
     public async Task Call_InProduction_HasNoDevelopmentSignIn()
     {
-        await using var production = new AppFactory { EnvironmentName = "Production" };
+        await using var production = new AppFactory { EnvironmentName = "Production", Settings = AppFactory.ProductionMailSettings };
         await production.MigrateDatabaseAsync(Token);
         // Production only accepts its own host names, and 127.0.0.1 for Apache.
         var client = production.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("http://127.0.0.1"), HandleCookies = false });

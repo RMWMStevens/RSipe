@@ -73,6 +73,9 @@ async function startApp() {
             ...process.env,
             ASPNETCORE_URLS: origin,
             ASPNETCORE_ENVIRONMENT: 'Production',
+            // Production switches the login on, which needs mail settings. These runs have none,
+            // so they switch it off.
+            Login__Enabled: 'false',
             // The app needs a database setting to start. The page answers the health check itself,
             // so the database is never opened.
             ConnectionStrings__RSipe: `Data Source=${path.join(work, 'unused.db')}`,
@@ -152,7 +155,7 @@ try {
     page.on('console', message => message.type() === 'error' && problems.push(message.text()));
     page.on('pageerror', error => problems.push(error.message));
     // A healthy API and a signed-in member, so each start takes the usual path: the answers shown
-    // and cached. The app runs as Production, where the login is off.
+    // and cached. The app runs as Production with the login off (see startApp).
     await page.route('**/api/v1/health', route => route.fulfill({ json: { status: 'ok', version: '0.0.0' } }));
     await page.route('**/api/v1/me', route => route.fulfill({ json: { id: 1, name: 'Test cook', email: 'cook@example.com', role: 'Member' } }));
     await page.route('**/api/v1/recipes', route => route.fulfill({ json: recipes }));

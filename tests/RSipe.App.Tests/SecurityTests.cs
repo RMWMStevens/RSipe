@@ -99,7 +99,7 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
     [InlineData("localhost", HttpStatusCode.BadRequest)]
     public async Task Production_OnlyAcceptsKnownHosts(string host, HttpStatusCode expected)
     {
-        await using var production = new AppFactory { EnvironmentName = "Production" };
+        await using var production = new AppFactory { EnvironmentName = "Production", Settings = AppFactory.ProductionMailSettings };
         using var request = new HttpRequestMessage(HttpMethod.Get, "/");
         request.Headers.Host = host;
 

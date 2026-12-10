@@ -12,7 +12,7 @@ namespace RSipe.Providers.Email;
 /// </summary>
 public sealed class SmtpMailSender(IOptions<SmtpMailOptions> options) : IMailSender
 {
-    public const string SenderName = "RSipe";
+    public const string SenderName = "noreply | RSipe";
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
