@@ -325,7 +325,7 @@ The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `
 
 ## Variations
 
-An author adds named variations to a recipe, such as "Vegan": a set of changes to the ingredients, and steps of its own. A cook picks one at a time. The recipe page, cooking mode, print and the step timers follow the pick. A variation belongs to the author's recipe and has the recipe's rights: only the author changes it, and a draft's variations stay private.
+An author adds named variations to a recipe, such as "Vegan": a set of changes to the ingredients, and steps of its own. A cook picks one at a time. The recipe page, cooking mode, print and the step timers follow the pick. A variation belongs to the author's recipe and has the recipe's rights: only the author changes it, and a draft's variations stay private. Other members can add variations of their own to a published recipe: see [Contributed variations](contributed-variations.md). The picker lists them after the author's.
 
 ### What the cook and the author see
 
@@ -368,7 +368,7 @@ erDiagram
 - A change has a kind (Replace, LeaveOut, Add; stored as a number), the base line's position (Replace, LeaveOut) and the new line (Replace, Add). A variation step either replaces the base step at a position, or follows the base step at a position (-1 for before the first step).
 - **API:** `GET /api/v1/recipes/{id}` returns `variations` in the author's order (each with its `code`, written as its name, such as `"Vegan"`), and a save carries them with the rest of the recipe. A save without the `variations` field for a recipe that has variations is refused with 400, so a client from before variations cannot drop them. A new ingredient typed in a variation follows the catalogue rule: hidden from others until a published recipe uses it.
 - **After a revert** the release before ignores the three tables. A save in it re-creates the lines and leaves the variations as they are, so a Replace or LeaveOut keeps its line position, which may then point at another line, or at none (then it is ignored).
-- **Not covered:** variations by other members, search and filters on a variation's ingredients (the list stays on the base recipe), and a ready-in time per variation.
+- **Not covered:** search and filters on a variation's ingredients (the list stays on the base recipe), and a ready-in time per variation.
 
 ## The start screen and fast start
 
@@ -392,5 +392,6 @@ The start screen follows [Fast start](../fast-start.md):
 - The matching and the amounts in steps: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
 - `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`), `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
+- Contributed variations have their own files, listed in [Contributed variations](contributed-variations.md#files).
 - Variations: `src/RSipe.Lib/Recipes/` (`RecipeVariation*.cs`, `RecipeVariations.cs`, `Applied*.cs`, `StepSwap.cs`, `VariationText.cs`, `VariationCoverage.cs`, `CoverageChange.cs`, `VariationChangeKind.cs`, `VariationCode.cs`, `RecipeDiet.cs`), `src/RSipe.DAL/Entities/Variation*.cs`, `src/RSipe.DAL/Migrations/20261210052650_AddVariations.cs`; `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeIcon.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `LineMark.razor`; `src/RSipe.Client/Services/VariationDraft.cs`, `ChangeDraft.cs`, `VariationStepDraft.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Recipe variations" block, `--swap`, `--code-*`)
 - `tests/RSipe.Lib.Tests/Recipes/` (`RecipeVariationsTests`, `VariationTextTests`, `VariationCoverageTests`, `VariationRulesTests`, `RecipeDietTests`), `tests/RSipe.App.Tests/VariationApiTests.cs`, `VariationDraftTests.cs`, `VariationMigrationTests.cs`, `ThemeTests.cs`

@@ -1239,9 +1239,6 @@
   <data name="VariationNeedsUpdate" xml:space="preserve">
     <value>Needs an update</value>
   </data>
-  <data name="VariationChangeMine" xml:space="preserve">
-    <value>Change this variation</value>
-  </data>
   <data name="VariationAddMine" xml:space="preserve">
     <value>Add your variation</value>
   </data>

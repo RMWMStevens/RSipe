@@ -106,7 +106,7 @@ else
         </p>
     </div>
 
-    <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" />
+    <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
 
     @if (_steps is { Count: > 0 })
     {
@@ -312,6 +312,13 @@ else
         var fragment = uri.IndexOf('#');
         var address = Navigation.GetUriWithQueryParameters(fragment < 0 ? uri : uri[..fragment], new Dictionary<string, object?> { ["variation"] = number == RecipeVariations.Original ? null : number });
         Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    // A removed contributed variation is gone: the recipe loads again, on the original.
+    private async Task VariationRemovedAsync()
+    {
+        PickVariation(RecipeVariations.Original);
+        await LoadAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

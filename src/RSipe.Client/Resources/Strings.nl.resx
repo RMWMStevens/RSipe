@@ -1239,9 +1239,6 @@
   <data name="VariationNeedsUpdate" xml:space="preserve">
     <value>Moet worden bijgewerkt</value>
   </data>
-  <data name="VariationChangeMine" xml:space="preserve">
-    <value>Wijzig deze variant</value>
-  </data>
   <data name="VariationAddMine" xml:space="preserve">
     <value>Voeg je variant toe</value>
   </data>

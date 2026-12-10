@@ -2291,6 +2291,11 @@ html:lang(en) .start-caption span:lang(en) {
     margin-top: 0.5rem;
 }
 
+/* The muted note colour is under 4.5:1 on the warning background in the dark theme. */
+.code-check .note {
+    color: inherit;
+}
+
 /* The icon of a variation's code: its colour is only a help, the shape and the name say it too. */
 .code-icon {
     display: inline-flex;

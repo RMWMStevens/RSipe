@@ -164,6 +164,28 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Get_AVariationOfAMemberWhoLeft_StaysWithoutAName()
+    {
+        var recipe = await PublishedSatayAsync();
+        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
+        await _app.WithDatabaseAsync(async database =>
+        {
+            // What leaving does to the member's row (AccountOrchestrator.RemoveAsync): the name and address go, the row stays.
+            var bo = await database.Users.SingleAsync(user => user.Email == BoEmail, Token);
+            bo.DisplayName = "";
+            bo.Email = null;
+            bo.LeftAt = DateTime.UtcNow;
+            await database.SaveChangesAsync(Token);
+            return 0;
+        });
+
+        var seen = Assert.Single((await GetAsync(_cy, recipe.Id)).ContributedVariations);
+
+        Assert.Null(seen.CreatorName);
+        Assert.Equal("Vegan", seen.Variation.Name);
+    }
+
+    [Fact]
     public async Task Add_TheRecipesAuthor_Returns403()
     {
         var recipe = await PublishedSatayAsync();

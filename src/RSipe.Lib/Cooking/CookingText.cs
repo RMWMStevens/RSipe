@@ -14,7 +14,7 @@ namespace RSipe.Lib.Cooking;
 /// milliseconds since 1 January 1970 UTC, servings, the screen (<c>I</c> for the ingredients, <c>O</c> for
 /// the overview, <c>S</c> and the step's number for a step; the overview also has the number of the step the
 /// cook was on, 0 for none), the ticked ingredient positions, separated by commas, and the variation's
-/// number (0 for the recipe as written). Version <c>v1</c> has no variation field and reads as variation 0.
+/// number (0 for the recipe as written, negative for a variation another member added). Version <c>v1</c> has no variation field and reads as variation 0.
 /// A later version of the text can add fields, such as ticked steps, and still read this one.
 /// </remarks>
 public static class CookingText

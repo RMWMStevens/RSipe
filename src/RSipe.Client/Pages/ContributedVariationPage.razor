@@ -56,30 +56,13 @@ else
     }
 
     <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" />
-    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="_errors" Blocked="Blocked" />
+    @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
+    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" Blocked="Blocked" />
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
         <a class="button button-outline button-wide" href="recipes/@Id">@Text["Cancel"]</a>
     </div>
-
-    @if (_draft.VariationId is not null)
-    {
-        @if (_askRemove)
-        {
-            <div class="notice notice-warning" role="alert">
-                <p>@Text["VariationRemoveAsk", RecipeText.VariationName(Text, _draft.Variation.Name)]</p>
-                <div class="field-row">
-                    <button type="button" class="button button-danger-outline" disabled="@_busy" @onclick="RemoveAsync">@Text["VariationRemove"]</button>
-                    <button type="button" class="button button-outline" @onclick="() => _askRemove = false">@Text["KeepIt"]</button>
-                </div>
-            </div>
-        }
-        else
-        {
-            <button type="button" class="button button-danger-outline button-wide" @onclick="() => _askRemove = true">@Text["VariationRemove"]</button>
-        }
-    }
 }
 
 @code {
@@ -95,7 +78,6 @@ else
     private bool _isAuthor;
     private bool _stale;
     private bool _busy;
-    private bool _askRemove;
 
     [Parameter]
     public int Id { get; set; }
@@ -104,7 +86,9 @@ else
     [Parameter]
     public int? VariationId { get; set; }
 
-    private bool Blocked => _errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients");
+    private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
+
+    private bool Blocked =>_errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients");
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -126,7 +110,6 @@ else
         _errors = [];
         _message = null;
         _stale = false;
-        _askRemove = false;
         StateHasChanged();
 
         var result = await Recipes.GetAsync(Id);
@@ -184,7 +167,7 @@ else
             var result = draft.VariationId is { } id
                 ? await Recipes.SaveVariationAsync(draft.RecipeId, id, save)
                 : await Recipes.AddVariationAsync(draft.RecipeId, save);
-            await HandleAsync(result.Outcome, result.Errors, () => Navigation.NavigateTo($"recipes/{Id}{RecipeText.VariationQuery(result.Value!.Number)}"));
+            await HandleAsync(result);
         }
         finally
         {
@@ -192,33 +175,16 @@ else
         }
     }
 
-    private async Task RemoveAsync()
+    // What each answer means for the page: a saved variation opens on the recipe page.
+    private async Task HandleAsync(ApiResult<ContributedVariation> result)
     {
-        if (_draft?.VariationId is not { } id)
-            return;
-
-        _busy = true;
-        try
-        {
-            var result = await Recipes.RemoveVariationAsync(Id, id);
-            await HandleAsync(result.Outcome, result.Errors, () => Navigation.NavigateTo($"recipes/{Id}"));
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-
-    // What each answer means for the page; <paramref name="done"/> runs for a call that went through.
-    private async Task HandleAsync(ApiOutcome outcome, IReadOnlyList<RuleError> errors, Action done)
-    {
-        switch (outcome)
+        switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                done();
+                Navigation.NavigateTo($"recipes/{Id}{RecipeText.VariationQuery(result.Value!.Number)}");
                 break;
             case ApiOutcome.Invalid:
-                _errors = errors;
+                _errors = result.Errors;
                 break;
             case ApiOutcome.Conflict:
                 _stale = true;

@@ -14,7 +14,7 @@ namespace RSipe.Lib.Timers;
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, step number, state (R, P or D),
 /// the end time in milliseconds since 1 January 1970 UTC (running and done timers, else empty), the time
 /// left in milliseconds (paused timers, else empty), alerted (1 or 0), the recipe's name and the variation's
-/// number (0 for the recipe as written). Names never hold control characters: <see cref="Encode"/> turns
+/// number (0 for the recipe as written, negative for a variation another member added). Names never hold control characters: <see cref="Encode"/> turns
 /// any into a space. Version <c>v1</c> has no variation field and reads as variation 0.
 /// </remarks>
 public static class TimerText
