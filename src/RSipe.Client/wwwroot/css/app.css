@@ -1660,12 +1660,18 @@ html:has(.coverage-bar) {
     list-style: none;
 }
 
-/* A long name wraps inside its chip instead of making the page scroll sideways. */
-.coverage-chips .chip {
+/* A long name wraps inside its chip or tab instead of making the page scroll sideways. */
+.coverage-chips .chip,
+.variation-tabs .chip {
     max-width: 100%;
     padding-block: 0.25rem;
     overflow-wrap: anywhere;
     text-align: start;
+}
+
+/* The picked tab's thicker edge (above) keeps the space above and below a wrapped name. */
+.variation-tabs .chip[role="tab"][aria-selected="true"] {
+    padding-block: calc(0.25rem - 1px);
 }
 
 .coverage-chip-missing {
@@ -2188,11 +2194,12 @@ html:lang(en) .start-caption span:lang(en) {
     margin-bottom: 1rem;
 }
 
-/* A long name wraps inside its tab instead of making the page scroll sideways. */
-.variation-tabs .chip {
-    max-width: 100%;
+/* A variation's name is the author's text: wherever it shows, a long word wraps instead of making the page scroll sideways. */
+.variations,
+#steps-panel,
+.step-card,
+.notice {
     overflow-wrap: anywhere;
-    text-align: start;
 }
 
 .variation-option {
