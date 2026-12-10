@@ -16,8 +16,10 @@ namespace RSipe.Lib.Recipes;
 /// <para>
 /// A cut takes the article before the name (the, a, an, de, het, een) and one list separator next to it: a
 /// comma or a joiner (and, or, en, of), only when another ingredient name stands on the other side of that
-/// separator. "the rice with the onion and the salt" without the onion is "the rice with the salt". A step
-/// with no letter or digit left is omitted from the variation.
+/// separator. "the rice with the onion and the salt" without the onion is "the rice with the salt". A word
+/// that a cut leaves at the start of a sentence or line gets a capital, a sentence that was only the name
+/// goes with its punctuation, and a line with nothing left (such as a bullet) goes. A step with no letter or
+/// digit left is omitted from the variation.
 /// </para>
 /// <para>
 /// An ingredient that another line of the variation still has is left as written.
@@ -285,20 +287,16 @@ public sealed class VariationText
         return marks;
     }
 
-    // Closes the space a cut leaves: one space where two meet, none before the end or closing punctuation, none at the start.
+    // Closes the space a cut leaves: one space where two meet, none before the end or closing punctuation, and none around the text.
     private static void Tidy(List<Mark> marks, List<int> gaps)
     {
         for (var at = gaps.Count - 1; at >= 0; at--)
         {
-            var gap = gaps[at];
+            // Gaps can meet at the end of the text: a gap never points past it.
+            var gap = Math.Min(gaps[at], marks.Count);
             var spaceLeft = gap > 0 && char.IsWhiteSpace(marks[gap - 1].Character);
             var spaceRight = gap < marks.Count && char.IsWhiteSpace(marks[gap].Character);
-            if (gap == 0)
-            {
-                while (marks.Count > 0 && char.IsWhiteSpace(marks[0].Character))
-                    marks.RemoveAt(0);
-            }
-            else if (spaceLeft && spaceRight)
+            if (spaceLeft && spaceRight)
             {
                 // Keep a line break: the step shows its line breaks.
                 marks.RemoveAt(IsLineBreak(marks[gap]) && !IsLineBreak(marks[gap - 1]) ? gap - 1 : gap);
@@ -332,9 +330,11 @@ public sealed class VariationText
     {
         var result = new List<int>(gaps.Count);
         var shift = 0;
+        var floor = 0;
         foreach (var original in gaps)
         {
-            var gap = original - shift;
+            // A gap inside the punctuation just removed moves to where that removal began.
+            var gap = Math.Max(original - shift, floor);
             result.Add(gap);
             if (!StartsSentence(marks, gap))
                 continue;
@@ -350,6 +350,7 @@ public sealed class VariationText
                 end++;
             marks.RemoveRange(next, end - next);
             shift += end - next;
+            floor = next;
         }
 
         return result;

@@ -293,6 +293,41 @@ public sealed class VariationTextTests
         Assert.Equal(expected, step!.Step.Text);
     }
 
+    [Theory]
+    [InlineData("The lime. The onion to taste.", "To taste.")]
+    [InlineData("Serve with the rice. The lime. The onion.", "Serve with the rice.")]
+    [InlineData("Stir. Onion. Lime.", "Stir.")]
+    [InlineData("The lime.the onion and stir.", "And stir.")]
+    public void Apply_TwoLeftOutSentencesInARow_ReadWithoutError(string text, string expected)
+    {
+        var step = Read(text, [Onion, Lime], [LeaveOut(0), LeaveOut(1)]);
+
+        Assert.Equal(expected, step!.Step.Text);
+    }
+
+    [Fact]
+    public void Apply_ManyShapesOfStepText_NeverThrowAndKeepTheSwapsInPlace()
+    {
+        // Steps built from names, punctuation, bullets and line breaks in every order: the rewrite must not fail on any of them.
+        string[] pieces = ["the onion", "Onion", "the lime", "Lime", "the chicken", "chicken", "the rice", "stir", "and", "or", ".", ",", ":", " ", " ", "\n", "\n\n", "- ", "(", ")"];
+        var seed = 20261210L;
+        int Next(int limit)
+        {
+            seed = ((seed * 1103515245) + 12345) & 0x7fffffff;
+            return (int)((seed >> 8) % limit);
+        }
+
+        for (var count = 0; count < 3000; count++)
+        {
+            var text = string.Concat(Enumerable.Range(0, 1 + Next(13)).Select(_ => pieces[Next(pieces.Length)]));
+
+            var step = Read(text, [Chicken, Onion, Lime], [Replace(0, Tofu), LeaveOut(1), LeaveOut(2)]);
+
+            foreach (var swap in step?.Swaps ?? [])
+                Assert.Equal("tofu", step!.Step.Text.Substring(swap.Start, swap.Length), ignoreCase: true);
+        }
+    }
+
     [Fact]
     public void Apply_LeftOutNameAtTheEndOfALine_KeepsTheLineBreak()
     {
