@@ -161,17 +161,28 @@ public static class RecipeTextParser
     private static bool TryYield(string line, out int amount)
     {
         amount = 0;
-        // "4 - 6" is one word, "4-6".
-        var joined = StripMarkup(line).ToLowerInvariant().Replace(" - ", "-").Replace(" – ", "–").Replace(" — ", "—");
-        var words = joined.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length > 5)
+        var words = new List<string>();
+        foreach (var word in StripMarkup(line).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            // "4 - 6" reads as "4-6". A dash anywhere else ("personen - 30") stays a word of its own.
+            if (words.Count >= 2 && words[^1] is "-" or "–" or "—" && char.IsAsciiDigit(words[^2][^1]) && char.IsAsciiDigit(word[0]))
+            {
+                words[^2] += words[^1] + word;
+                words.RemoveAt(words.Count - 1);
+                continue;
+            }
+
+            words.Add(word);
+        }
+
+        if (words.Count > 5)
             return false;
 
-        for (var index = 0; index < words.Length; index++)
+        for (var index = 0; index < words.Count; index++)
         {
             if (!YieldWords.Contains(words[index].Trim(Marks)))
                 continue;
-            if (index > 0 && TryNumber(words[index - 1], out amount) || index + 1 < words.Length && TryNumber(words[index + 1], out amount))
+            if (index > 0 && TryNumber(words[index - 1], out amount) || index + 1 < words.Count && TryNumber(words[index + 1], out amount))
                 return true;
         }
 
