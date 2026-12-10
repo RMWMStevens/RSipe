@@ -83,10 +83,14 @@ body {
     margin: 0;
 }
 
-/* Three columns, as in the static shell: the theme button, "RSipe" in the middle, and the account button. */
+/*
+ * Three columns, as in the static shell: the theme button, "RSipe" in the middle, and the buttons at
+ * the end (the shopping list and the account), each side wide enough for two buttons so the title
+ * stays in the middle.
+ */
 .app-header {
     display: grid;
-    grid-template-columns: 44px 1fr 44px;
+    grid-template-columns: 88px 1fr 88px;
     grid-auto-rows: minmax(44px, auto);
     align-items: center;
     padding: 0.25rem 0.5rem;
@@ -867,9 +871,11 @@ a.source-badge:hover {
     min-width: 44px;
 }
 
-/* The search status stays in the page when empty, so a screen reader announces the text that comes into it. */
+/* The search status and the shopping list's status lines stay in the page when empty, so a screen reader announces the text that comes into them. */
 .visually-hidden,
-.search-status:empty {
+.search-status:empty,
+.shopping-add .note:empty,
+.shopping-export-status:empty {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1248,10 +1254,9 @@ html:has(.cook) {
 
 /* Sign-in, the account pages and People. */
 
-.account-button {
+.account-button,
+.shopping-button {
     display: flex;
-    grid-column: 3;
-    grid-row: 1;
     align-items: center;
     justify-content: center;
     width: 44px;
@@ -1260,17 +1265,161 @@ html:has(.cook) {
     color: var(--text);
 }
 
-.account-button:hover {
+.account-button:hover,
+.shopping-button:hover {
     color: var(--text);
 }
 
-.account-button[aria-current="page"] {
+.account-button[aria-current="page"],
+.shopping-button[aria-current="page"] {
     background: var(--selected);
 }
 
 /* 1px, not 3px: the button sits 4px under the top of the window, so a ring further out is cut off. */
-.account-button:focus-visible {
+.account-button:focus-visible,
+.shopping-button:focus-visible {
     outline-offset: 1px;
+}
+
+/* The header's end cell: the shopping list button, then the account button. */
+.header-end {
+    display: flex;
+    grid-column: 3;
+    grid-row: 1;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* The shopping list button (Layout/ShoppingButton.razor) looks like the account button, with the number of recipes on it. */
+.shopping-button {
+    position: relative;
+}
+
+/* The same colours as a primary button, so the contrast is the buttons'. */
+.shopping-count {
+    position: absolute;
+    top: 3px;
+    right: 0;
+    box-sizing: border-box;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.25rem;
+    border-radius: 0.5625rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.125rem;
+    text-align: center;
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+/* "Add to shopping list" on the recipe page, with its status line under it. */
+.shopping-add {
+    margin: 0.75rem 0;
+}
+
+.shopping-add .note {
+    margin: 0.5rem 0 0;
+}
+
+/* The shopping list page (Pages/ShoppingPage.razor). */
+.shopping-recipes,
+.shopping-lines,
+.shopping-parts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shopping-recipe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+/* The name has a line of its own, so the servings and the remove button fit beside each other at 320 px. */
+.shopping-recipe-name {
+    flex: 1 1 100%;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.shopping-servings {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: auto;
+}
+
+.shopping-heading {
+    margin-top: 1.5rem;
+}
+
+.shopping-staples .chips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shopping-amount {
+    min-width: 5rem;
+    text-align: center;
+}
+
+.shopping-export {
+    margin: 1rem 0 0;
+}
+
+.shopping-export-status {
+    margin: 0.5rem 0 0;
+}
+
+.shopping-export-status + .share-field {
+    margin-top: 0.75rem;
+}
+
+.shopping-section {
+    margin: 1.25rem 0 0.25rem;
+    font-size: 1rem;
+    color: var(--muted);
+}
+
+.shopping-line {
+    border-bottom: 1px solid var(--border);
+}
+
+/* The triangle of a native details element is the sign that the line opens; the whole line is the target. */
+.shopping-line summary {
+    display: list-item;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0.625rem 0;
+    margin-left: 1.25rem;
+    cursor: pointer;
+}
+
+.shopping-parts {
+    margin: 0 0 0.75rem 1.25rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--border);
+}
+
+.shopping-parts li {
+    padding: 0.25rem 0;
+}
+
+.shopping-staples {
+    margin-top: 1.5rem;
+}
+
+.shopping-clear {
+    margin: 2rem 0 1rem;
 }
 
 .sign-in-text {
@@ -1955,6 +2104,7 @@ main > .button-outline {
     position: relative;
     grid-column: 1;
     grid-row: 1;
+    justify-self: start;
 }
 
 /* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */

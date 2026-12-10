@@ -1,0 +1,67 @@
+@implements IDisposable
+@inject AccountStore Account
+@inject ShoppingStore Shopping
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* The header's shopping list button, next to the account button, while someone is signed in. The number of
+   recipes on the list is read after the first render, so the first render does not decode the list
+   (docs/fast-start.md, rules 3 and 5). *@
+
+@if (Account.IsSignedIn)
+{
+    <a class="shopping-button" href="shopping" aria-label="@Label" aria-current="@(OnShoppingPage ? "page" : null)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" /><circle cx="9.5" cy="20" r="1.2" /><circle cx="17" cy="20" r="1.2" /></svg>
+        @if (_count > 0)
+        {
+            @* A filled badge in the primary button's colours. The link's label holds the number for a screen reader. *@
+            <span class="shopping-count" aria-hidden="true">@_count</span>
+        }
+    </a>
+}
+
+@code {
+    private int _count;
+
+    private bool OnShoppingPage => Navigation.ToBaseRelativePath(Navigation.Uri) == "shopping";
+
+    private string Label => _count == 0
+        ? Text["ShoppingTitle"]
+        : Text[_count == 1 ? "ShoppingButtonOne" : "ShoppingButtonMany", _count];
+
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnChanged;
+        Shopping.Changed += OnChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    public void Dispose()
+    {
+        Account.Changed -= OnChanged;
+        Shopping.Changed -= OnChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+    // After the first render, behind Task.Yield (docs/fast-start.md, rule 5): the first render shows the button without a number.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        await Task.Yield();
+        if (_count != Shopping.Count)
+        {
+            _count = Shopping.Count;
+            StateHasChanged();
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        _count = Shopping.Count;
+        StateHasChanged();
+    });
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+}

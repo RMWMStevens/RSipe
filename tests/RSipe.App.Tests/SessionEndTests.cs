@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Cooking;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Shopping;
 using RSipe.Lib.Timers;
 
 namespace RSipe.App.Tests;
@@ -22,6 +24,7 @@ public sealed class SessionEndTests
     private readonly RecipeEditor _editor = new();
     private readonly StepTimerService _timers;
     private readonly CookingStore _cooking;
+    private readonly ShoppingStore _shopping;
     private readonly RecipeSearchState _search = new();
     private readonly AccountStore _account;
 
@@ -30,7 +33,8 @@ public sealed class SessionEndTests
         _list = new RecipeListStore(_storage);
         _timers = new StepTimerService(_storage, NullLogger<StepTimerService>.Instance);
         _cooking = new CookingStore(_storage);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search);
+        _shopping = new ShoppingStore(_storage);
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _shopping);
     }
 
     private void FillSearch()
@@ -70,6 +74,26 @@ public sealed class SessionEndTests
 
         Assert.Null(_cooking.Find(3, 1, 0));
         Assert.Empty(CookingText.Decode(_storage.Get("rsipe.cooking"), DateTimeOffset.UtcNow));
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_ForgetsTheShoppingListAndItsMovedStaples()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _shopping.Set(3, 4);
+        _shopping.MoveStaple(9);
+        Assert.Equal(1, _shopping.Count);
+        var changed = 0;
+        _shopping.Changed += () => changed++;
+
+        await _account.SignedOutAsync();
+
+        Assert.Equal(0, _shopping.Count);
+        Assert.Empty(_shopping.MovedStaples);
+        Assert.Equal(1, changed);
+        var kept = ShoppingText.Decode(_storage.Get("rsipe.shopping"));
+        Assert.Empty(kept.Picks);
+        Assert.Empty(kept.MovedStaples);
     }
 
     [Fact]
@@ -166,14 +190,5 @@ public sealed class SessionEndTests
         await _account.SignedOutAsync();
 
         Assert.Equal(["SignedOut, list empty, editor closed"], seen);
-    }
-
-    private sealed class FakeStorage : BrowserStorage
-    {
-        private readonly Dictionary<string, string> _items = [];
-
-        public override string? Get(string key) => _items.GetValueOrDefault(key);
-
-        public override void Set(string key, string value) => _items[key] = value;
     }
 }
