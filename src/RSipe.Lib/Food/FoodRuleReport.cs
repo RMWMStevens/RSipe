@@ -9,7 +9,8 @@ namespace RSipe.Lib.Food;
 /// </summary>
 public sealed class FoodRuleReport
 {
-    private static readonly FoodRuleReport Nothing = new([], []);
+    /// <summary>The report of no rules, or of no lines: nothing is marked.</summary>
+    public static FoodRuleReport None { get; } = new([], []);
 
     private readonly IngredientMentions? _mentions;
     private readonly Dictionary<string, IngredientName> _avoided = new(StringComparer.Ordinal);
@@ -60,5 +61,5 @@ public sealed class FoodRuleReport
 
     /// <summary>Returns the report for <paramref name="rules"/> and the lines of one variation.</summary>
     public static FoodRuleReport Of(FoodRules rules, IReadOnlyList<AppliedLine> lines) =>
-        rules.HasRules ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) : Nothing;
+        rules.HasRules ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) : None;
 }

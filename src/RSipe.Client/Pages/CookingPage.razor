@@ -133,7 +133,7 @@ else
     private AppliedRecipe? _applied;
 
     // The food rules checked against the lines shown; empty until the rules have arrived.
-    private FoodRuleReport _report = FoodRuleReport.Of(RSipe.Lib.Food.FoodRules.None, []);
+    private FoodRuleReport _report = FoodRuleReport.None;
     private int _variation;
     private int? _loadedFor;
     private ApiOutcome? _outcome;
