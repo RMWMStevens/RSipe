@@ -9,7 +9,7 @@ public static class FitVariation
     /// <summary>
     /// Returns the number of the variation to open (as <see cref="RecipeVariations.Apply"/> counts them),
     /// or <see cref="RecipeVariations.Original"/>. Only when the original has a line to leave out. A variation
-    /// fits when its code matches the rules (Vegan for a vegan diet; Vegetarian, then Vegan, for a vegetarian
+    /// fits when its code matches the rules (Vegan for a vegan diet; Vegetarian or Vegan for a vegetarian
     /// diet; Gluten free for an avoided gluten; Dairy free for an avoided milk) and shows fewer lines to leave
     /// out than the original. The first that fits, in the author's order, wins.
     /// </summary>
