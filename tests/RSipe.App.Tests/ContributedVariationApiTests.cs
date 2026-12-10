@@ -399,6 +399,19 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Remove_AVariationOfAnotherRecipe_Returns404()
+    {
+        var recipe = await PublishedSatayAsync();
+        var other = await PublishedSatayAsync();
+        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
+
+        var response = await _bo.DeleteAsync(RecipePaths.Variation(other.Id, added.Id), Token);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Single((await GetAsync(_cy, recipe.Id)).ContributedVariations);
+    }
+
+    [Fact]
     public async Task Remove_TheCreatorOrTheAdmin_Returns204_AnyoneElse403()
     {
         var recipe = await PublishedSatayAsync();

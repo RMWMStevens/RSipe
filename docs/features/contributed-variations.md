@@ -109,7 +109,7 @@ A contributed variation's edit does not change the recipe's version. So a cook's
 
 ## After a revert
 
-The release before this one ignores the three tables. While it runs, the author's saves do not check the contributed variations. After the next deploy forward, a variation can point at lines that moved, without the mark, until the author saves again. The release before also reads a stored timer or kept cooking place of a contributed variation (a negative number) as damaged and drops it; the others stay.
+The release before this one ignores the three tables. While it runs, the author's saves do not check the contributed variations. After the next deploy forward, a variation can point at lines that moved, without the mark, until the author saves again. The release before also reads a stored timer or kept cooking place of a contributed variation (a negative number) as damaged and drops it; the others stay. A page of this release that is still open (the app updates when the member taps the banner) reads an answer without `contributedVariations` as an empty list, so it shows no contributed variations and does not fail (`RecipeDetails`).
 
 ## Files
 
