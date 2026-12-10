@@ -41,4 +41,8 @@ internal static partial class BrowserShare
     /// </summary>
     [JSImport("globalThis.rsipe.share.copy")]
     public static partial Task<bool> CopyAsync(string text, string selectId);
+
+    /// <summary>Selects the text of the field with this id, so the person can copy it by hand.</summary>
+    [JSImport("globalThis.rsipe.share.select")]
+    public static partial void Select(string id);
 }

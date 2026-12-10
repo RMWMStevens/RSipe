@@ -9,7 +9,7 @@ Members keep their recipes in RSipe: a name, a description, types, a yield, a so
 ```mermaid
 block-beta
     columns 3
-    theme["Theme button"] header["RSipe"] account["Account button"]
+    theme["Theme button"] header["RSipe"] account["Cart and account buttons"]
     title["Recipes"]:2 new["+ New recipe (button)"]
     search["Search recipes"]:2 filters["Filters"]
     card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:3
@@ -28,7 +28,7 @@ block-beta
 ```mermaid
 block-beta
     columns 4
-    theme["Theme button"] header["RSipe"]:2 account["Account button"]
+    theme["Theme button"] header["RSipe"]:2 account["Cart and account buttons"]
     back["‹ Recipes"] share["(share)"] print["(printer)"] edit["Edit (author only)"]
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
@@ -51,6 +51,7 @@ block-beta
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](#amounts-in-steps).
 - **Print** is a round printer button next to Edit, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
 - **Share** is a round button before Print, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
+- **Add to shopping list** is an outline button under the servings, on a published recipe only. It puts the recipe on the [shopping list](shopping-list.md) at the servings shown, and a status line says what happened. It is not printed.
 - **Start cooking:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
 - **Scaling** (below): the stepper starts at the recipe's yield each time the page opens.
 

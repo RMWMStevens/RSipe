@@ -406,15 +406,18 @@ else
     {
         var recipe = _recipe!;
         var servings = RecipeText.Yield(Text, _servings, recipe.YieldUnit);
-        _shoppingStatus = Shopping.Set(recipe.Id, _servings) switch
+        var set = Shopping.Set(recipe.Id, _servings);
+        _shoppingStatus = set switch
         {
             ShoppingSet.Added => Text["ShoppingAdded", servings].Value,
             ShoppingSet.Changed => Text["ShoppingChanged", servings].Value,
             ShoppingSet.Same => Text["ShoppingSame", servings].Value,
             _ => Text["ShoppingFull", ShoppingList.Max].Value,
         };
-        if (_variation != RecipeVariations.Original)
+        if (set != ShoppingSet.Full && _variation != RecipeVariations.Original)
+        {
             _shoppingStatus += " " + Text["ShoppingOriginalOnly"];
+        }
     }
 
     private async Task OnServingsTyped(ChangeEventArgs change)

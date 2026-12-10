@@ -33,7 +33,9 @@ public static class ShoppingSum
             foreach (var line in recipe.Ingredients)
             {
                 if (!entries.TryGetValue(line.Ingredient.Id, out var entry))
+                {
                     entries[line.Ingredient.Id] = entry = new Entry(line);
+                }
 
                 entry.Add(recipe, servings, Scaling.Scale(line, recipe.YieldAmount, servings), line.Unit);
             }
@@ -69,7 +71,9 @@ public static class ShoppingSum
         {
             var part = _parts.Find(other => other.Recipe.Id == recipe.Id);
             if (part is null)
+            {
                 _parts.Add(part = new PartBuilder(recipe, servings));
+            }
 
             if (amount is > 0)
             {

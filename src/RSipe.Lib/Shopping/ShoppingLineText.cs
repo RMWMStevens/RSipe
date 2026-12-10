@@ -9,7 +9,7 @@ namespace RSipe.Lib.Shopping;
 /// <remarks>
 /// The name follows the first amount, and a count comes first, so "1 onion + 100 g" reads as the plan
 /// wrote it. The name is plural when the first amount asks for it (<see cref="IngredientText.Name"/>).
-/// Grams show as kilograms from 1000 g, and millilitres as litres from 1000 ml, rounded to 2 decimals.
+/// Grams show as kilograms from 1000 g, and millilitres as litres from 1000 ml (the amount text rounds to 2 decimals).
 /// </remarks>
 public static class ShoppingLineText
 {
@@ -39,11 +39,11 @@ public static class ShoppingLineText
     public static string Export(IEnumerable<ShoppingLine> lines, string language, Func<decimal, Unit, string> amountText) =>
         string.Join('\n', lines.Select(line => Of(line.Ingredient, line.Amounts, language, amountText)));
 
-    // 1500 g is 1.5 kg.
+    // 1500 g is 1.5 kg. The amount text rounds the number to 2 decimals.
     private static ShoppingAmount Shown(ShoppingAmount amount) => amount switch
     {
-        { Unit: Unit.Gram, Value: >= 1000m } => new ShoppingAmount(Math.Round(amount.Value / 1000m, 2, MidpointRounding.AwayFromZero), Unit.Kilogram),
-        { Unit: Unit.Millilitre, Value: >= 1000m } => new ShoppingAmount(Math.Round(amount.Value / 1000m, 2, MidpointRounding.AwayFromZero), Unit.Litre),
+        { Unit: Unit.Gram, Value: >= 1000m } => new ShoppingAmount(amount.Value / 1000m, Unit.Kilogram),
+        { Unit: Unit.Millilitre, Value: >= 1000m } => new ShoppingAmount(amount.Value / 1000m, Unit.Litre),
         _ => amount,
     };
 }

@@ -317,6 +317,10 @@
                     return false;
                 }
             },
+            // Selects the text of a field, for a field that shows only after a copy was refused.
+            select(id) {
+                document.getElementById(id)?.select();
+            },
         },
 
         visibility: {

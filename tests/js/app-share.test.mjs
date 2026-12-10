@@ -85,6 +85,14 @@ test('copy puts the text on the clipboard and selects nothing', async () => {
     assert.deepEqual(selected, []);
 });
 
+test('select selects the text of the field with that id', () => {
+    const { share, selected } = runApp({});
+
+    share.select('shopping-text');
+
+    assert.deepEqual(selected, ['shopping-text']);
+});
+
 test('when the clipboard refuses, copy selects the field for a copy by hand', async () => {
     const { share, selected } = runApp({ clipboard: { writeText: async () => { throw failure('NotAllowedError'); } } });
 

@@ -14,9 +14,18 @@
     <BackLink Href="" Text="@Text["Recipes"]" />
 </div>
 
+<h1 tabindex="-1" @ref="_title">@Text["ShoppingTitle"]</h1>
+
+@* Always in the page, so a screen reader announces the text when it appears. *@
+<div role="status">
+    @if (_gone > 0)
+    {
+        <p class="notice notice-warning">@Text[_gone == 1 ? "ShoppingGoneOne" : "ShoppingGoneMany", _gone]</p>
+    }
+</div>
+
 @if (_recipes is null)
 {
-    <h1>@Text["ShoppingTitle"]</h1>
     @if (_outcome is null)
     {
         <p class="note" role="status">@Text["Loading"]</p>
@@ -28,16 +37,6 @@
 }
 else
 {
-    <h1 tabindex="-1" @ref="_title">@Text["ShoppingTitle"]</h1>
-
-    @* Always in the page, so a screen reader announces the text when it appears. *@
-    <div role="status">
-        @if (_gone > 0)
-        {
-            <p class="notice notice-warning">@Text[_gone == 1 ? "ShoppingGoneOne" : "ShoppingGoneMany", _gone]</p>
-        }
-    </div>
-
     @if (Shopping.Picks.Count == 0)
     {
         <p>@Text["ShoppingEmpty"]</p>
@@ -202,7 +201,14 @@ else
             _ => null,
         };
         if (element is { } focus)
+        {
             await focus.FocusAsync();
+            if (target == FocusTarget.Text)
+            {
+                // The field shows only after a refused copy, so it is selected now, not by the copy call.
+                BrowserShare.Select("shopping-text");
+            }
+        }
     }
 
     // Loads each picked recipe fresh, so the list sums the current version of each. A recipe that is gone
@@ -216,9 +222,9 @@ else
 
         if (results.Any(result => result.Outcome == ApiOutcome.SignedOut))
         {
-            // A session that ended forgets the list; the member sees the sign-in notice.
-            await Account.SessionEndedAsync();
+            // The sign-in notice ends the session on the device, which forgets the list.
             _outcome = ApiOutcome.SignedOut;
+            StateHasChanged();
             return;
         }
 
@@ -227,6 +233,7 @@ else
         {
             // The recipe call never answers 403, so one comes from in front of the app: show the failure with Try again.
             _outcome = failed.Outcome is ApiOutcome.Forbidden ? ApiOutcome.Failed : failed.Outcome;
+            StateHasChanged();
             return;
         }
 

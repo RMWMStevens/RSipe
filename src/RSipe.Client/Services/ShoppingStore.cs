@@ -36,7 +36,10 @@ public sealed class ShoppingStore(BrowserStorage storage)
     {
         var result = Load().Set(recipeId, servings);
         if (result is ShoppingSet.Added or ShoppingSet.Changed)
+        {
             Persist();
+        }
+
         return result;
     }
 

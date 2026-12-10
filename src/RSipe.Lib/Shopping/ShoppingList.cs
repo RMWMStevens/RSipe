@@ -25,12 +25,16 @@ public sealed class ShoppingList
         foreach (var pick in picks)
         {
             if (_picks.Count < Max && IsValid(pick) && !_picks.Exists(other => other.RecipeId == pick.RecipeId))
+            {
                 _picks.Add(pick);
+            }
         }
 
         _staples = [.. movedStaples.Where(id => id >= 1)];
         if (_picks.Count == 0)
+        {
             _staples.Clear();
+        }
     }
 
     public ShoppingList() : this([], [])
@@ -74,14 +78,18 @@ public sealed class ShoppingList
     {
         _picks.RemoveAll(pick => pick.RecipeId == recipeId);
         if (_picks.Count == 0)
+        {
             _staples.Clear();
+        }
     }
 
     /// <summary>Moves a staple onto the list, so its amount is on the list and in the export.</summary>
     public void MoveStaple(int ingredientId)
     {
         if (ingredientId >= 1)
+        {
             _staples.Add(ingredientId);
+        }
     }
 
     public void Clear()

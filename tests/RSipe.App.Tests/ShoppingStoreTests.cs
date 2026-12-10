@@ -103,5 +103,4 @@ public sealed class ShoppingStoreTests
 
         Assert.Equal(0, new ShoppingStore(_storage).Count);
     }
-
 }
