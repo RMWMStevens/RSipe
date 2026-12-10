@@ -205,7 +205,7 @@
     <value>Je account verwijderen</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten blijven, als van "oud-lid". Je concepten worden verwijderd.</value>
+    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, als van "oud-lid". Je concepten worden verwijderd.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Mijn account verwijderen…</value>
@@ -217,7 +217,7 @@
     <value>Je naam en e-mailadres worden uit RSipe gehaald.</value>
   </data>
   <data name="DeleteFactRecipes" xml:space="preserve">
-    <value>Je gepubliceerde recepten blijven, als van "oud-lid".</value>
+    <value>Je gepubliceerde recepten en de varianten die je toevoegde blijven, als van "oud-lid".</value>
   </data>
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Je concepten worden verwijderd.</value>
@@ -316,13 +316,13 @@
     <value>{0} verwijderen</value>
   </data>
   <data name="RemoveConfirm" xml:space="preserve">
-    <value>{0} verwijderen? De gepubliceerde recepten blijven, als van "oud-lid".</value>
+    <value>{0} verwijderen? De gepubliceerde recepten en de varianten die {0} toevoegde blijven, als van "oud-lid".</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Verwijderen</value>
   </data>
   <data name="RemoveNote" xml:space="preserve">
-    <value>Iemand verwijderen werkt zoals zelf je account verwijderen: de gepubliceerde recepten blijven, als van "oud-lid".</value>
+    <value>Iemand verwijderen werkt zoals zelf je account verwijderen: de gepubliceerde recepten en de toegevoegde varianten blijven, als van "oud-lid".</value>
   </data>
   <data name="AdminOnly" xml:space="preserve">
     <value>Alleen een beheerder ziet deze pagina.</value>
@@ -1118,6 +1118,9 @@
   </data>
   <data name="VariationRemove" xml:space="preserve">
     <value>Variant verwijderen</value>
+  </data>
+  <data name="VariationRemoveFailed" xml:space="preserve">
+    <value>De variant kon niet worden verwijderd. Probeer het opnieuw.</value>
   </data>
   <data name="VariationRemoveAsk" xml:space="preserve">
     <value>De variant {0} verwijderen, met de wijzigingen en stappen?</value>

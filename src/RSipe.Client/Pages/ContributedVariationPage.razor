@@ -6,8 +6,8 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* A member who is not the recipe's author adds a variation here, or changes or removes one of their own (the
-   admin may change or remove any). It is the editor's variation parts over the recipe as the server holds
+@* A member who is not the recipe's author adds a variation here, or changes one of their own (the admin may
+   change any). The picker on the recipe page removes one. It is the editor's variation parts over the recipe as the server holds
    it: ingredient changes first, then steps. A variation the author's edits made out of date shows what no
    longer fits. Docs: docs/features/contributed-variations.md. *@
 
@@ -112,8 +112,10 @@ else
         _stale = false;
         StateHasChanged();
 
-        var result = await Recipes.GetAsync(Id);
-        var catalogue = await Recipes.IngredientsAsync();
+        var recipeCall = Recipes.GetAsync(Id);
+        var catalogueCall = Recipes.IngredientsAsync();
+        var result = await recipeCall;
+        var catalogue = await catalogueCall;
         _outcome = result.Outcome;
         if (result.Value is { } recipe)
         {

@@ -52,6 +52,17 @@ public sealed class ContributedDraftTests
     }
 
     [Fact]
+    public void Of_AChangeThatDoesNotMatchTheRecipe_IsLeftOutOfTheDraft()
+    {
+        var marked = Existing() with { NeedsUpdate = true, Problems = [new ContributedProblem(0, null, Line(Chicken), null)] };
+
+        var draft = ContributedDraft.Of(Satay(contributed: [marked]), marked);
+
+        Assert.Empty(draft.Variation.Changes);
+        Assert.Equal(2, draft.Variation.Steps.Count);
+    }
+
+    [Fact]
     public void Of_APrepFirstRecipe_KeepsTheStepsInTheServersOrder()
     {
         var draft = ContributedDraft.Of(Satay(), null);

@@ -1,5 +1,6 @@
 @inject IStringLocalizer<Strings> Text
 @inject RecipeApi Recipes
+@inject AccountStore Account
 
 @* The variation picker of the recipe page: "Original", one choice per variation of the author, then one per
    variation another member contributed ("by Bo"), as radio buttons in a group with a legend, and a line that
@@ -45,7 +46,7 @@
                         <span class="variation-name">
                             <VariationCodeIcon Code="contributed.Variation.Code" />
                             @contributed.Variation.Name
-                            <span class="note variation-by">@Text["VariationBy", contributed.CreatorName ?? Text["FormerMember"].Value]</span>
+                            <span class="note variation-by">@Text["VariationBy", RecipeText.Author(Text, contributed.CreatorName)]</span>
                             @if (contributed.NeedsUpdate)
                             {
                                 <span class="note variation-by">· @Text["VariationNeedsUpdate"]</span>
@@ -77,7 +78,7 @@
                 </div>
             </div>
         }
-        <p class="note" role="status">@(_failed ? Text["SaveFailed"] : "")</p>
+        <p class="note" role="status">@(_failed ? Text["VariationRemoveFailed"] : "")</p>
     </fieldset>
 }
 
@@ -107,6 +108,12 @@
         try
         {
             var result = await Recipes.RemoveVariationAsync(Recipe.Id, variation.Id);
+            if (result.Outcome == ApiOutcome.SignedOut)
+            {
+                await Account.SessionEndedAsync();
+                return;
+            }
+
             _failed = !result.IsOk && result.Outcome != ApiOutcome.NotFound;
             if (!_failed)
             {

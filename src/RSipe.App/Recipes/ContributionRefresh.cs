@@ -53,10 +53,10 @@ internal static class ContributionRefresh
     // True when an ingredient of the variation's result is named by none of the steps a reader of it has.
     private static bool LeavesIngredientOut(
         IReadOnlyList<CoverageIngredient?> lines, IReadOnlyList<RecipeStep> baseSteps, List<ContributionChange> changes, List<ContributionStep> steps) =>
-        baseSteps.Count > 0
-        && VariationCoverage.Missing(
+        RecipeRules.CheckVariationCoverage(
             lines,
             baseSteps,
-            [.. changes.Select(change => new CoverageChange(change.Kind, change.FromLine, change.Ingredient is null ? null : RecipeOrchestrator.CoverageOf(change.Ingredient)))],
-            [.. steps.Select(step => new RecipeVariationStep(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep))]).Count > 0;
+            [(
+                [.. changes.Select(change => new CoverageChange(change.Kind, change.FromLine, change.Ingredient is null ? null : RecipeOrchestrator.CoverageOf(change.Ingredient)))],
+                [.. steps.Select(step => new RecipeVariationStep(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep))])]).Count > 0;
 }

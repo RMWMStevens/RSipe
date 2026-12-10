@@ -157,7 +157,7 @@ Every member sees every published recipe, and only its author changes it. The ru
 | The list | Every published recipe, and the caller's own drafts | `RecipeApiTests.List_ShowsPublishedRecipesAndOwnDraftsNewestFirst` |
 | A recipe | Any published recipe; someone else's draft is 404 | `Get_PublishedRecipe_OthersSeeItButNotAsTheirs`, `Get_SomeoneElsesDraft_Returns404` |
 | Save, publish, delete | Only the author: 403 for a published recipe of someone else, 404 for their draft | `OtherUser_CantSavePublishOrDeletePublishedRecipe`, `OtherUser_SomeoneElsesDraft_GetsNotFoundForEveryChange` |
-| The catalogue | Ingredients with checked labels (the seed list counts as checked), the ingredients of any published recipe, and those of the caller's own recipes. A new ingredient typed in someone else's draft is hidden until a published recipe uses it, and a deleted draft takes it out of sight again. A new name that matches a hidden ingredient reuses its row: only the name is shared, never the draft. A save that names a hidden ingredient by id gets `UnknownValue`, the same as an id that does not exist | `Ingredients_NewOneInADraft_IsHiddenFromOthersUntilAPublishedRecipeUsesIt`, `Create_HiddenIngredientId_Returns400ForOthersButNotForTheAuthor` |
+| The catalogue | Ingredients with checked labels (the seed list counts as checked), the ingredients of any published recipe (also those a [contributed variation](contributed-variations.md#rules) brings in), and those of the caller's own recipes. A new ingredient typed in someone else's draft is hidden until a published recipe uses it, and a deleted draft takes it out of sight again. A new name that matches a hidden ingredient reuses its row: only the name is shared, never the draft. A save that names a hidden ingredient by id gets `UnknownValue`, the same as an id that does not exist | `Ingredients_NewOneInADraft_IsHiddenFromOthersUntilAPublishedRecipeUsesIt`, `Create_HiddenIngredientId_Returns400ForOthersButNotForTheAuthor` |
 | Search engines | `noindex` on every path except `/` ([Security headers](security-headers.md)) | `LandingPageTests.OtherPath_HasNoIndex` |
 
 These hold with the Development sign-in and with login sessions alike (`SessionTests`). A member who leaves keeps their published recipes as "former member" and loses their drafts ([Login](login.md)).
@@ -248,8 +248,9 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |
 | `POST /api/v1/recipes/{id}/publish` | Publishes: 200 with the recipe; again on a published recipe changes nothing |
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
-| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names and diet (`null` when not known), as [Who sees and changes what](#who-sees-and-changes-what) says |
+| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names, diet and allergens (`null` when not known), as [Who sees and changes what](#who-sees-and-changes-what) says |
 | `/api/v1/recipes/{id}/share` | The recipe's share link, see [Share links](share-links.md#api) |
+| `/api/v1/recipes/{id}/variations`, `/api/v1/recipes/variations` | Variations other members add to a recipe, and a member's own list, see [Contributed variations](contributed-variations.md#api) |
 | `GET /api/v1/ingredients/grams-per-cup`, `POST /api/v1/import/link` | For the recipe import: see [Recipe import](import.md) |
 
 - **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it. `JsonOnlyFilter` answers 415 to a body that is not JSON (see [Security headers](security-headers.md#calls-from-other-sites)).

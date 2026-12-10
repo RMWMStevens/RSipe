@@ -18,7 +18,7 @@ public sealed class VariationCodeCheckTests
     private static string[] Names(IEnumerable<CodeMisfit> misfits) => [.. misfits.Select(misfit => $"{misfit.Ingredient.NameEn}{(misfit.NoLabel ? "?" : "")}")];
 
     [Fact]
-    public void Vegan_NamesEachIngredientThatIsNotVeganOrHasNoDiet()
+    public void Misfits_Vegan_NamesEachIngredientThatIsNotVeganOrHasNoDiet()
     {
         var misfits = VariationCodeCheck.Misfits(VariationCode.Vegan, [Tofu, Egg, Fish, Typed]);
 
@@ -26,7 +26,7 @@ public sealed class VariationCodeCheckTests
     }
 
     [Fact]
-    public void Vegetarian_AcceptsVeganAndVegetarianOnly()
+    public void Misfits_Vegetarian_AcceptsVeganAndVegetarianOnly()
     {
         var misfits = VariationCodeCheck.Misfits(VariationCode.Vegetarian, [Tofu, Egg, Fish, Typed]);
 
@@ -34,7 +34,7 @@ public sealed class VariationCodeCheckTests
     }
 
     [Fact]
-    public void GlutenFree_LooksAtTheGlutenTag()
+    public void Misfits_GlutenFree_LooksAtTheGlutenTag()
     {
         var misfits = VariationCodeCheck.Misfits(VariationCode.GlutenFree, [Tofu, Bread, Typed, Item(7, "rice", DietLevel.Vegan, Allergens.None)]);
 
@@ -42,7 +42,7 @@ public sealed class VariationCodeCheckTests
     }
 
     [Fact]
-    public void DairyFree_LooksAtTheMilkTag()
+    public void Misfits_DairyFree_LooksAtTheMilkTag()
     {
         var misfits = VariationCodeCheck.Misfits(VariationCode.DairyFree, [Tofu, Cream, Typed]);
 
@@ -52,26 +52,14 @@ public sealed class VariationCodeCheckTests
     [Theory]
     [InlineData(VariationCode.Spicy)]
     [InlineData(VariationCode.Other)]
-    public void SpicyAndOther_AreNotChecked(VariationCode code)
+    public void Misfits_SpicyAndOther_AreNotChecked(VariationCode code)
     {
         Assert.Empty(VariationCodeCheck.Misfits(code, [Fish, Cream, Typed]));
     }
 
     [Fact]
-    public void AnIngredientTwice_IsNamedOnce()
+    public void Misfits_AnIngredientTwice_IsNamedOnce()
     {
         Assert.Equal(["egg"], Names(VariationCodeCheck.Misfits(VariationCode.Vegan, [Egg, Egg])));
-    }
-
-    [Fact]
-    public void ResultLines_AreTheLinesWithTheChangesApplied()
-    {
-        var chicken = Item(10, "chicken", DietLevel.Meat, Allergens.None);
-        RecipeIngredientLine[] lines = [new(600m, Unit.Gram, chicken, null, null, false), new(1m, Unit.Piece, Egg, null, null, false)];
-        RecipeVariationChange[] changes = [new(VariationChangeKind.Replace, 0, new RecipeIngredientLine(400m, Unit.Gram, Tofu, null, null, false))];
-
-        var result = RecipeVariations.ResultLines(lines, changes);
-
-        Assert.Equal(["tofu", "egg"], result.Select(line => line.Ingredient.NameEn));
     }
 }

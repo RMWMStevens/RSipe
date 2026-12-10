@@ -324,4 +324,15 @@ public sealed class RecipeVariationsTests
         if (ok)
             Assert.Equal(expected, number);
     }
+
+    [Fact]
+    public void ResultLines_ChangesApplied_AreTheLinesOfTheVariation()
+    {
+        RecipeIngredientLine[] lines = [Line(ChickenThigh, 600m, Unit.Gram), Line(Soy, 1m, Unit.Tablespoon)];
+        RecipeVariationChange[] changes = [new(VariationChangeKind.Replace, 0, Line(Tofu, 400m, Unit.Gram))];
+
+        var result = RecipeVariations.ResultLines(lines, changes);
+
+        Assert.Equal(["tofu", "soy sauce"], result.Select(line => line.Ingredient.NameEn));
+    }
 }

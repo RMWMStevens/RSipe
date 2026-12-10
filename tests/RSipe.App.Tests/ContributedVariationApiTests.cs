@@ -409,7 +409,19 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AuthorsSave_ThatMovesALine_KeepsTheVariationAndFollowsTheLine()
+    public async Task Get_TwoVariations_AreListedOldestFirst()
+    {
+        var recipe = await PublishedSatayAsync();
+        await AddedAsync(_cy, recipe.Id, Vegan(recipe.Version, "Second"));
+        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version, "Third"));
+
+        var seen = (await GetAsync(_ann, recipe.Id)).ContributedVariations;
+
+        Assert.Equal(["Second", "Third"], seen.Select(item => item.Variation.Name));
+    }
+
+    [Fact]
+    public async Task SaveRecipe_TheAuthorMovesALine_KeepsTheVariationAndFollowsTheLine()
     {
         var recipe = await PublishedSatayAsync();
         await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
@@ -423,7 +435,7 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AuthorsSave_ThatChangesALineTheVariationTouches_HidesItFromOthersUntilItsCreatorFixesIt()
+    public async Task SaveRecipe_TheAuthorChangesALineTheVariationTouches_HidesItFromOthersUntilItsCreatorFixesIt()
     {
         var recipe = await PublishedSatayAsync();
         var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
@@ -454,7 +466,7 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Cook_ALineOnlyAContributedVariationUses_IsInTheCatalogueOfOthers()
+    public async Task ListIngredients_ALineOnlyAContributedVariationUses_IsInTheCatalogueOfOthers()
     {
         var recipe = await PublishedSatayAsync();
         var save = Vegan(recipe.Version) with

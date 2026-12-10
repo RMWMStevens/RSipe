@@ -15,6 +15,3 @@ public sealed record ContributedVariationSave(
     /// <summary>The same fields as an author's variation, for the rules and the coverage check they share.</summary>
     public RecipeVariationSave AsVariation() => new(Name, Changes, Steps, Code);
 }
-
-/// <summary>A contributed variation on the Account page: where it is, and whether it needs an update.</summary>
-public sealed record MyVariation(int Id, int RecipeId, string RecipeName, string Name, VariationCode Code, bool NeedsUpdate);

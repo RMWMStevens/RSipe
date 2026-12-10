@@ -74,6 +74,34 @@ public sealed class ContributedFitTests
     }
 
     [Fact]
+    public void Check_TwoChangesThatLandOnTheSameLine_MarksTheSecond()
+    {
+        // Two equal lines became one: the change at 1 matches where it is, and the one at 2 can only go there too.
+        var fit = ContributedFit.Check([Replace(1, Salt), Replace(2, Salt)], [], [Chicken, Salt], []);
+
+        Assert.False(fit.Fits);
+        Assert.Equal([1], fit.BadChanges);
+        Assert.Equal([1, 2], fit.FromLines);
+    }
+
+    [Fact]
+    public void Check_TwoStepsThatReplaceTheSameStep_MarksTheSecond()
+    {
+        var fit = ContributedFit.Check([], [Replaces(1, "Fry."), Replaces(2, "Fry.")], [], ["Boil.", "Fry."]);
+
+        Assert.False(fit.Fits);
+        Assert.Equal([1], fit.BadSteps);
+    }
+
+    [Fact]
+    public void Check_TwoStepsAfterTheSameStep_BothFit()
+    {
+        var fit = ContributedFit.Check([], [After(1, "Fry."), After(1, "Fry.")], [], ["Boil.", "Fry."]);
+
+        Assert.True(fit.Fits);
+    }
+
+    [Fact]
     public void Check_TwoEqualLines_KeepsThePointerThatStillMatches()
     {
         var fit = ContributedFit.Check([Replace(2, Salt)], [], [Chicken, Salt, Salt], []);

@@ -1,33 +1,5 @@
 namespace RSipe.Lib.Recipes;
 
-/// <summary>An ingredient line as a contributed variation saw it: the ingredient, the amount and the unit.</summary>
-public readonly record struct BaseLineCopy(int IngredientId, decimal? Amount, Unit Unit);
-
-/// <summary>A change of a contributed variation: the base line it points at by position, and the copy it was made for.</summary>
-public readonly record struct FitChange(int? FromLine, BaseLineCopy? Was);
-
-/// <summary>
-/// A step of a contributed variation: the base step it replaces or follows by position (<c>AfterStep</c> is -1 for
-/// before the first), and the text of that base step as it was when the variation was made.
-/// </summary>
-public readonly record struct FitStep(int? ReplacesStep, int? AfterStep, string? WasText);
-
-/// <summary>
-/// Where each pointer of a contributed variation goes in the recipe as it is now (<c>FromLines</c>,
-/// <c>ReplacesSteps</c>, <c>AfterSteps</c>, one entry per change and per step), and which changes and steps
-/// have no place (<c>BadChanges</c>, <c>BadSteps</c>, as positions in the variation). A pointer without a place keeps its
-/// position.
-/// </summary>
-public sealed record ContributedFitResult(
-    IReadOnlyList<int?> FromLines,
-    IReadOnlyList<int?> ReplacesSteps,
-    IReadOnlyList<int?> AfterSteps,
-    IReadOnlyList<int> BadChanges,
-    IReadOnlyList<int> BadSteps)
-{
-    public bool Fits => BadChanges.Count == 0 && BadSteps.Count == 0;
-}
-
 /// <summary>
 /// Checks a contributed variation against the recipe's lines and steps after the author saved. A change or a step
 /// points at a base line or step by position, and keeps a copy of what stood there. A pointer whose copy is still at
@@ -42,6 +14,8 @@ public static class ContributedFit
         IReadOnlyList<BaseLineCopy> lines,
         IReadOnlyList<string> stepTexts)
     {
+        // A line has at most one change, and a base step at most one replacement: a second pointer that lands on a taken place has none.
+        var takenLines = new HashSet<int>();
         var fromLines = new List<int?>(changes.Count);
         var badChanges = new List<int>();
         for (var index = 0; index < changes.Count; index++)
@@ -54,11 +28,15 @@ public static class ContributedFit
             }
 
             var found = Find(from, was, lines);
+            if (found is { } line && !takenLines.Add(line))
+                found = null;
+
             fromLines.Add(found ?? from);
             if (found is null)
                 badChanges.Add(index);
         }
 
+        var takenReplaced = new HashSet<int>();
         var replaces = new List<int?>(steps.Count);
         var afters = new List<int?>(steps.Count);
         var badSteps = new List<int>();
@@ -68,6 +46,9 @@ public static class ContributedFit
             var pointer = step.ReplacesStep ?? step.AfterStep;
             // Before the first step has nothing to point at, so it always fits.
             var found = pointer is { } position && pointer != -1 ? FindStep(position, step.WasText ?? "", stepTexts) : pointer;
+            if (step.ReplacesStep is not null && found is { } replaced && !takenReplaced.Add(replaced))
+                found = null;
+
             if (found is null)
                 badSteps.Add(index);
             replaces.Add(step.ReplacesStep is null ? null : found ?? step.ReplacesStep);

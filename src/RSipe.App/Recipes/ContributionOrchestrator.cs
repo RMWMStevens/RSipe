@@ -37,7 +37,16 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
             return RecipeOutcome.NotAllowed;
 
         database.Contributions.Remove(contribution);
-        await database.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await database.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // A parallel request took the row away first: for this caller it does not exist.
+            return RecipeOutcome.NotFound;
+        }
+
         return RecipeOutcome.Ok;
     }
 
@@ -121,7 +130,18 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
         existing.Changes.AddRange(save.Changes.Select((change, position) => ToChange(change, position, targets[position], change.FromLine is { } from ? lines[from] : null)));
         existing.Steps.Clear();
         existing.Steps.AddRange(save.Steps.Select((step, position) => ToStep(step, position, steps)));
-        await database.SaveChangesAsync(cancellationToken);
+
+        // The rows written here do not touch the recipe's row. Marking its version makes the UPDATE check it, so an author's save
+        // that committed since the load (and ran its check without these rows) makes this save stale.
+        database.Entry(recipe).Property(r => r.Version).IsModified = true;
+        try
+        {
+            await database.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return ContributionResult.Of(RecipeOutcome.Stale);
+        }
 
         var wire = ContributionMapper.ToWire(existing, me, admin, ContributionMapper.LinesOf(lines), [.. steps.Select(step => step.Text)]);
         return new ContributionResult(variationId is null ? RecipeOutcome.Created : RecipeOutcome.Ok, wire, []);

@@ -41,13 +41,21 @@ public sealed class ContributedDraft
         var draft = new RecipeDraft { Layout = recipe.StepLayout };
         draft.Lines.AddRange(recipe.Ingredients.Select(RecipeEditor.LineOf));
         draft.Steps.AddRange(recipe.Steps.Select(step => RecipeEditor.StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
-        var variation = existing is null ? new VariationDraft { Code = VariationCode.Other } : RecipeEditor.VariationOf(existing.Variation, draft);
+        var variation = existing is null ? new VariationDraft { Code = VariationCode.Other } : RecipeEditor.VariationOf(Fitting(existing), draft);
         draft.Variations.Add(variation);
 
         var taken = recipe.Variations.Select(own => own.Name)
             .Concat(recipe.ContributedVariations.Where(other => other.Id != existing?.Id).Select(other => other.Variation.Name));
         return new ContributedDraft(draft, variation, recipe.Id, recipe.Version, existing?.Id, [.. taken]);
     }
+
+    // A change that does not match the recipe would show on whatever line holds its old position, so the draft leaves it out.
+    // The page lists it with the line it was made for, so its creator can make it again.
+    private static RecipeVariation Fitting(ContributedVariation existing) =>
+        existing.Variation with
+        {
+            Changes = [.. existing.Variation.Changes.Where((_, index) => existing.Problems.All(problem => problem.Change != index))],
+        };
 
     /// <summary>
     /// Returns the draft as a save, and the numbers that could not be read. The language names a new
@@ -57,47 +65,8 @@ public sealed class ContributedDraft
     {
         var errors = new List<RuleError>();
 
-        RecipeIngredientSave ToLine(LineDraft line, string field)
-        {
-            decimal? amount = null;
-            if (line.AmountText.Trim().Length > 0)
-            {
-                if (AmountText.TryParse(line.AmountText, out var parsed))
-                    amount = parsed;
-                else
-                    errors.Add(new RuleError($"{field}.amount", RecipeRule.NotANumber));
-            }
-
-            return new RecipeIngredientSave(
-                amount,
-                line.Unit,
-                line.Ingredient?.Id,
-                line.Ingredient is null ? line.NewName.Trim() : null,
-                line.Ingredient is null ? language : null,
-                line.Section,
-                line.Note,
-                line.DontScale);
-        }
-
-        var changes = new List<RecipeVariationChangeSave>(Variation.Changes.Count);
-        for (var position = 0; position < Variation.Changes.Count; position++)
-        {
-            var change = Variation.Changes[position];
-            changes.Add(new RecipeVariationChangeSave(
-                change.Kind,
-                change.From is null ? null : Draft.Lines.IndexOf(change.From),
-                change.To is null ? null : ToLine(change.To, $"variations[0].changes[{position}].to")));
-        }
-
-        for (var position = 0; position < Variation.Steps.Count; position++)
-        {
-            var step = Variation.Steps[position].Step;
-            if (step.MinutesText.Trim().Length > 0 && step.Minutes is null)
-                errors.Add(new RuleError($"variations[0].steps[{position}].durationMinutes", RecipeRule.NotANumber));
-        }
-
-        var save = new ContributedVariationSave(Version, Variation.Name, changes, Draft.ToVariationSteps(Variation), Variation.Code);
-        return (save, errors);
+        var variation = RecipeEditor.VariationSaveOf(Draft, Variation, "variations[0]", language, errors);
+        return (new ContributedVariationSave(Version, variation.Name, variation.Changes, variation.Steps, variation.Code), errors);
     }
 
     /// <summary>

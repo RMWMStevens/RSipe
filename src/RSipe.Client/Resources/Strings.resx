@@ -205,7 +205,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes stay, shown as by "former member". Your drafts are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, shown as by "former member". Your drafts are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account…</value>
@@ -217,7 +217,7 @@
     <value>Your name and email address are removed from RSipe.</value>
   </data>
   <data name="DeleteFactRecipes" xml:space="preserve">
-    <value>Your published recipes stay, shown as by "former member".</value>
+    <value>Your published recipes and the variations you added stay, shown as by "former member".</value>
   </data>
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Your drafts are deleted.</value>
@@ -316,13 +316,13 @@
     <value>Remove {0}</value>
   </data>
   <data name="RemoveConfirm" xml:space="preserve">
-    <value>Remove {0}? Their published recipes stay, as by "former member".</value>
+    <value>Remove {0}? Their published recipes and the variations they added stay, as by "former member".</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Remove</value>
   </data>
   <data name="RemoveNote" xml:space="preserve">
-    <value>Removing someone works like deleting their own account: their published recipes stay, as by "former member".</value>
+    <value>Removing someone works like deleting their own account: their published recipes and the variations they added stay, as by "former member".</value>
   </data>
   <data name="AdminOnly" xml:space="preserve">
     <value>Only an admin sees this page.</value>
@@ -1118,6 +1118,9 @@
   </data>
   <data name="VariationRemove" xml:space="preserve">
     <value>Remove variation</value>
+  </data>
+  <data name="VariationRemoveFailed" xml:space="preserve">
+    <value>Couldn't remove the variation. Try again.</value>
   </data>
   <data name="VariationRemoveAsk" xml:space="preserve">
     <value>Remove the variation {0}, with its changes and steps?</value>

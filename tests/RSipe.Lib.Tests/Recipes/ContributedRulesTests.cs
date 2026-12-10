@@ -19,7 +19,7 @@ public sealed class ContributedRulesTests
     private static IReadOnlyList<RuleError> Check(ContributedVariationSave save, params string[] taken) => RecipeRules.CheckContributed(save, 3, 2, taken);
 
     [Fact]
-    public void ValidVariation_HasNoErrors()
+    public void CheckContributed_ValidVariation_HasNoErrors()
     {
         var save = Save(changes: [Replace(0), LeaveOut(1)], steps: [new("Fry the tofu.", null, false, 1, null), new("Squeeze.", 2, false, null, -1)]);
 
@@ -27,7 +27,7 @@ public sealed class ContributedRulesTests
     }
 
     [Fact]
-    public void ErrorsAreNamedUnderVariationsZero_AsTheEditorShowsThem()
+    public void CheckContributed_BrokenRules_AreNamedUnderVariationsZero()
     {
         var errors = Check(Save("", [LeaveOut(7)], [new("", null, false, 5, null)]));
 
@@ -45,7 +45,7 @@ public sealed class ContributedRulesTests
     [InlineData("vegan")]
     [InlineData(" VEGAN ")]
     [InlineData("Végan")]
-    public void NameOfAnotherVariationOfTheRecipe_IsNotUnique_IgnoringCaseAndAccents(string name)
+    public void CheckContributed_NameOfAnotherVariation_IsNotUnique_IgnoringCaseAndAccents(string name)
     {
         var errors = Check(Save(name), "Vegan");
 
@@ -53,7 +53,7 @@ public sealed class ContributedRulesTests
     }
 
     [Fact]
-    public void NoChangeAndNoStep_NeedsAChange()
+    public void CheckContributed_NoChangeAndNoStep_NeedsAChange()
     {
         var errors = Check(Save(changes: [], steps: []));
 
@@ -61,13 +61,13 @@ public sealed class ContributedRulesTests
     }
 
     [Fact]
-    public void AStepAlone_IsEnough()
+    public void CheckContributed_AStepAlone_IsEnough()
     {
         Assert.Empty(Check(Save(changes: [], steps: [new("Serve with lime.", null, false, null, 1)])));
     }
 
     [Fact]
-    public void ACodeNotInTheList_IsUnknown()
+    public void CheckContributed_ACodeNotInTheList_IsUnknown()
     {
         var errors = Check(Save() with { Code = (VariationCode)99 });
 
@@ -75,7 +75,7 @@ public sealed class ContributedRulesTests
     }
 
     [Fact]
-    public void MoreThanThirtyChanges_IsTooMany()
+    public void CheckContributed_MoreThanThirtyChanges_IsTooMany()
     {
         RecipeVariationChangeSave[] many = [.. Enumerable.Range(0, 31).Select(_ => new RecipeVariationChangeSave(VariationChangeKind.Add, null, Line(9)))];
 
@@ -83,7 +83,7 @@ public sealed class ContributedRulesTests
     }
 
     [Fact]
-    public void ANullList_IsRequired_NotACrash()
+    public void CheckContributed_ANullList_IsRequired_NotACrash()
     {
         var errors = Check(new ContributedVariationSave(3, "Tofu", null!, null!));
 
