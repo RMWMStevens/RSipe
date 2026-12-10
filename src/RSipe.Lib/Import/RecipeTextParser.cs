@@ -96,8 +96,8 @@ public static class RecipeTextParser
                 var stripped = StripStepNumber(line);
                 if (stripped.Length == 0)
                     continue;
-                if (yield is null && TryYield(line, onlyYield: true, out var served))
-                    yield = served;
+                if (TryYield(line, onlyYield: true, out var served))
+                    yield ??= served;
                 else if (stripped != LineScan.StripBullets(line))
                     steps.Add(stripped);
                 else if (StartsWithAmount(line))
@@ -124,9 +124,10 @@ public static class RecipeTextParser
                         if (yield is null && TryYield(line, onlyYield: false, out var yieldInName))
                             yield = yieldInName;
                     }
-                    else if (yield is null && TryYield(line, onlyYield: fromAmountLine, out var servedAtStart))
+                    else if (TryYield(line, onlyYield: fromAmountLine || yield is not null, out var servedAtStart))
                     {
-                        yield = servedAtStart;
+                        // A second yield line is skipped; the first value stays.
+                        yield ??= servedAtStart;
                     }
                     else if (!startsIngredients)
                     {
@@ -150,8 +151,8 @@ public static class RecipeTextParser
                         stepsStarted = true;
                     if (stepsStarted)
                         steps.Add(StripStepNumber(item));
-                    else if (yield is null && TryYield(line, onlyYield: true, out var servedInList))
-                        yield = servedInList;
+                    else if (TryYield(line, onlyYield: true, out var servedInList))
+                        yield ??= servedInList;
                     else if (IsSectionLine(item))
                         section = StripMarkup(item).TrimEnd(':').Trim();
                     else

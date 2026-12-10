@@ -271,6 +271,18 @@ public sealed class RecipeTextParserTests
         Assert.Equal(["500 g gehakt", "1 ui"], recipe.Ingredients.Select(line => line.Text));
     }
 
+    [Theory]
+    [InlineData("Pannenkoeken (4 personen)\n4 personen\n250 g bloem\nBereiding\nMeng alles.")]
+    [InlineData("Stamppot voor 4 personen\nIngrediënten\n4 personen\n250 g bloem\nBereiding\nKook.")]
+    [InlineData("Pannenkoeken (4 personen)\n4 personen\n250 g bloem\nMeng alles en bak.")]
+    public void Parse_SecondYieldLine_IsLeftOutAndTheFirstYieldStays(string text)
+    {
+        var recipe = RecipeTextParser.Parse(text);
+
+        Assert.Equal(4, recipe.YieldAmount);
+        Assert.Equal(["250 g bloem"], recipe.Ingredients.Select(line => line.Text));
+    }
+
     [Fact]
     public void Parse_YieldLineAsTheFirstLine_IsTheYieldAndNotTheName()
     {
