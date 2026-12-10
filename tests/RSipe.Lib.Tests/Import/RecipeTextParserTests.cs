@@ -196,6 +196,27 @@ public sealed class RecipeTextParserTests
         Assert.Equal(["Kook de ui."], recipe.Steps);
     }
 
+    [Fact]
+    public void Parse_IntroLineAfterTheStepsHeading_StaysAStep()
+    {
+        var recipe = RecipeTextParser.Parse("Victoria sponge\nIngredients\n200 g butter\n4 eggs\nMethod\nYou will need:\n2 x 20cm sandwich tins\n1. Heat the oven.\n2. Bake for 20 minutes.");
+
+        Assert.Equal(["200 g butter", "4 eggs"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["You will need:", "2 x 20cm sandwich tins", "Heat the oven.", "Bake for 20 minutes."], recipe.Steps);
+    }
+
+    [Theory]
+    [InlineData("250 g bloem\n3 eieren\n500 ml melk\nBereiding\nMeng alles.")]
+    [InlineData("- 250 g bloem\n- 3 eieren\n- 500 ml melk\nBereiding\nMeng alles.")]
+    public void Parse_OnlyAStepsHeadingAndNoTitle_KeepsTheFirstIngredient(string text)
+    {
+        var recipe = RecipeTextParser.Parse(text);
+
+        Assert.Equal("", recipe.Name);
+        Assert.Equal(["250 g bloem", "3 eieren", "500 ml melk"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Meng alles."], recipe.Steps);
+    }
+
     [Theory]
     [InlineData("Bereiden")]
     [InlineData("Preparation")]

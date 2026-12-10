@@ -15,7 +15,10 @@ public static class RecipeTextParser
     public const int TextMax = 20_000;
 
     private static readonly HashSet<string> IngredientHeadings =
-        ["ingredienten", "ingredient", "ingredients", "benodigdheden", "boodschappen", "you will need", "what you need", "wat heb je nodig", "je hebt nodig"];
+        ["ingredienten", "ingredient", "ingredients", "benodigdheden", "boodschappen"];
+
+    private static readonly HashSet<string> IntroHeadings =
+        ["you will need", "what you need", "wat heb je nodig", "je hebt nodig"];
 
     private static readonly HashSet<string> StepHeadings =
         ["bereiding", "bereidingswijze", "werkwijze", "instructies", "instructions", "method", "directions", "steps", "stappen", "bereiden", "preparation"];
@@ -42,8 +45,9 @@ public static class RecipeTextParser
             .Select(line => line.Replace(' ', ' ').Trim())
             .Where(line => line.Length > 0)
             .ToList();
-        var hasIngredientsHeading = lines.Any(line => HeadingOf(line) == Part.Ingredients);
-        var hasStepsHeading = lines.Any(line => HeadingOf(line) == Part.Steps);
+        var firstStepsHeading = lines.FindIndex(line => HeadingOf(line, allowIntro: true) == Part.Steps);
+        var hasStepsHeading = firstStepsHeading >= 0;
+        var hasIngredientsHeading = lines.Where((line, index) => HeadingOf(line, allowIntro: !hasStepsHeading || index < firstStepsHeading) == Part.Ingredients).Any();
         var hasHeadings = hasIngredientsHeading || hasStepsHeading;
 
         var name = "";
@@ -63,7 +67,7 @@ public static class RecipeTextParser
         for (var number = 0; number < lines.Count; number++)
         {
             var line = lines[number];
-            if (hasHeadings && HeadingOf(line) is { } heading)
+            if (hasHeadings && HeadingOf(line, allowIntro: part != Part.Steps) is { } heading)
             {
                 part = heading;
                 section = null;
@@ -103,7 +107,7 @@ public static class RecipeTextParser
                     var fromAmountLine = !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line));
                     var startsIngredients = fromAmountLine
                         || !hasIngredientsHeading && StripStepNumber(startItem).Length > 0 && IsSectionLine(startItem) && number + 1 < lines.Count && StartsWithAmount(lines[number + 1]);
-                    if (name.Length == 0)
+                    if (name.Length == 0 && !startsIngredients)
                     {
                         name = StripMarkup(line);
                     }
@@ -154,10 +158,12 @@ public static class RecipeTextParser
     }
 
     // "Ingrediënten", "## Ingredients", "**Bereiding:**": the part a heading starts, or null.
-    private static Part? HeadingOf(string line)
+    // An intro line ("You will need:") is an ingredients heading only before the steps heading: after it,
+    // it can start the list of tools of the method.
+    private static Part? HeadingOf(string line, bool allowIntro)
     {
         var word = TextNormalizer.Normalize(StripMarkup(line).TrimEnd(':'));
-        if (IngredientHeadings.Contains(word))
+        if (IngredientHeadings.Contains(word) || allowIntro && IntroHeadings.Contains(word))
             return Part.Ingredients;
         return StepHeadings.Contains(word) ? Part.Steps : null;
     }
