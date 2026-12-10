@@ -279,20 +279,16 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     internal static IQueryable<Recipe> Visible(IQueryable<Recipe> recipes, int me) =>
         recipes.Where(r => r.PublishedAt != null || r.AuthorId == me);
 
-    /// <summary>Loads what <see cref="ToDetails"/> reads: the author, the lines with their ingredients, and the steps.</summary>
+    /// <summary>
+    /// Loads what <see cref="ToDetails"/> reads, except the variations: the author, the lines with their
+    /// ingredients, and the steps. The shared page uses it as it is, so it shows the recipe as written;
+    /// <see cref="LoadAsync"/> adds the variations.
+    /// </summary>
     internal static IQueryable<Recipe> WithDetails(IQueryable<Recipe> recipes) => recipes
         .Include(r => r.Author)
         .Include(r => r.Ingredients).ThenInclude(line => line.Ingredient)
         .Include(r => r.Steps)
         .AsSplitQuery();
-
-    /// <summary>
-    /// Adds the variations with their changes and steps to a <see cref="WithDetails"/> query, so
-    /// <see cref="ToDetails"/> returns them. The shared page leaves them out: it shows the recipe as written.
-    /// </summary>
-    private static IQueryable<Recipe> WithVariations(IQueryable<Recipe> recipes) => recipes
-        .Include(r => r.Variations).ThenInclude(variation => variation.Changes).ThenInclude(change => change.Ingredient)
-        .Include(r => r.Variations).ThenInclude(variation => variation.Steps);
 
     private static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
 
@@ -304,7 +300,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
     private async Task<Recipe?> LoadAsync(int id, CancellationToken cancellationToken, bool tracking)
     {
-        var query = WithVariations(WithDetails(database.Recipes));
+        var query = WithDetails(database.Recipes)
+            .Include(r => r.Variations).ThenInclude(variation => variation.Changes).ThenInclude(change => change.Ingredient)
+            .Include(r => r.Variations).ThenInclude(variation => variation.Steps);
         return await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
@@ -465,7 +463,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 DurationMinutes = step.DurationMinutes,
                 IsPrep = step.IsPrep,
                 ReplacesStep = step.ReplacesStep,
-                AfterStep = step.ReplacesStep is null ? step.AfterStep : null,
+                AfterStep = step.AfterStep,
             })],
         }));
     }
@@ -474,7 +472,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     {
         Position = position,
         Kind = change.Kind,
-        FromLine = change.Kind == VariationChangeKind.Add ? null : change.FromLine,
+        FromLine = change.FromLine,
         Amount = target?.Amount,
         Unit = target?.Unit ?? Unit.None,
         Ingredient = target?.Ingredient,
