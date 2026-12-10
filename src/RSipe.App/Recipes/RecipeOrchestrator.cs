@@ -31,7 +31,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
     {
         var words = query.Words;
-        var found = Filter(VisibleRecipes(me).AsNoTracking(), me, query);
+        var found = Filter(Visible(database.Recipes, me).AsNoTracking(), me, query);
         if (words.Count > 0)
         {
             var matching = await IngredientIdsPerWordAsync(words, cancellationToken);
@@ -261,14 +261,21 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     // can't be read by guessing its id.
     private IQueryable<Ingredient> VisibleIngredients(int me)
     {
-        var recipes = VisibleRecipes(me);
+        var recipes = Visible(database.Recipes, me);
         return database.Ingredients.Where(i => i.LabelsVerified
             || recipes.Any(r => r.Ingredients.Any(line => line.IngredientId == i.Id)));
     }
 
-    // Every published recipe and the caller's own drafts.
-    private IQueryable<Recipe> VisibleRecipes(int me) =>
-        database.Recipes.Where(r => r.PublishedAt != null || r.AuthorId == me);
+    /// <summary>The recipes of <paramref name="recipes"/> that <paramref name="me"/> may see: published ones and their own drafts.</summary>
+    internal static IQueryable<Recipe> Visible(IQueryable<Recipe> recipes, int me) =>
+        recipes.Where(r => r.PublishedAt != null || r.AuthorId == me);
+
+    /// <summary>Loads what <see cref="ToDetails"/> reads: the author, the lines with their ingredients, and the steps.</summary>
+    internal static IQueryable<Recipe> WithDetails(IQueryable<Recipe> recipes) => recipes
+        .Include(r => r.Author)
+        .Include(r => r.Ingredients).ThenInclude(line => line.Ingredient)
+        .Include(r => r.Steps)
+        .AsSplitQuery();
 
     private static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
 
@@ -280,11 +287,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
     private async Task<Recipe?> LoadAsync(int id, CancellationToken cancellationToken, bool tracking)
     {
-        var query = database.Recipes
-            .Include(r => r.Author)
-            .Include(r => r.Ingredients).ThenInclude(line => line.Ingredient)
-            .Include(r => r.Steps)
-            .AsSplitQuery();
+        var query = WithDetails(database.Recipes);
         return await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
@@ -425,7 +428,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .ToArray(),
         recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToArray());
 
-    private static RecipeDetails ToDetails(Recipe recipe, int me) => new(
+    // The recipe as the API sends it. The shared page reads it with a caller that is nobody (id 0).
+    internal static RecipeDetails ToDetails(Recipe recipe, int me) => new(
         recipe.Id,
         recipe.Name,
         recipe.Description,

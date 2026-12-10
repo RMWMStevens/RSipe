@@ -6,6 +6,7 @@ using RSipe.App.Import;
 using RSipe.App.Login;
 using RSipe.App.Recipes;
 using RSipe.App.Security;
+using RSipe.App.Sharing;
 using RSipe.App.Telemetry;
 using RSipe.DAL;
 
@@ -40,6 +41,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddRSipeDatabase(connectionString);
 builder.AddRSipeLogin();
 builder.Services.AddScoped<RecipeOrchestrator>();
+builder.Services.AddScoped<ShareOrchestrator>();
 builder.AddRSipeImport();
 
 var app = builder.Build();
@@ -61,6 +63,7 @@ app.MapStaticAssets();
 app.MapClientErrorEndpoint();
 app.MapHealthEndpoint();
 app.MapRecipeEndpoints();
+app.MapShareEndpoints();
 app.MapImportEndpoints();
 app.MapLoginEndpoints();
 app.MapDevelopmentSignIn();

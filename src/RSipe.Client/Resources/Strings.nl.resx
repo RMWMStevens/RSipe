@@ -1026,4 +1026,67 @@
   <data name="PrintServesScaled" xml:space="preserve">
     <value>Voor {0}, omgerekend van {1}</value>
   </data>
+  <data name="ShareButton" xml:space="preserve">
+    <value>Delen</value>
+  </data>
+  <data name="ShareTitle" xml:space="preserve">
+    <value>Deel dit recept</value>
+  </data>
+  <data name="ShareClose" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="ShareIntroNew" xml:space="preserve">
+    <value>Iedereen met de link kan dit recept lezen, zonder account. Zoekmachines slaan het over. Je kunt de link altijd stoppen.</value>
+  </data>
+  <data name="ShareIntroLink" xml:space="preserve">
+    <value>Iedereen met deze link kan het recept lezen, zonder account. Zoekmachines slaan het over.</value>
+  </data>
+  <data name="ShareMake" xml:space="preserve">
+    <value>Maak een link</value>
+  </data>
+  <data name="ShareLinkLabel" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="ShareCopy" xml:space="preserve">
+    <value>Kopiëren</value>
+  </data>
+  <data name="ShareSend" xml:space="preserve">
+    <value>Delen…</value>
+  </data>
+  <data name="ShareCopied" xml:space="preserve">
+    <value>Link gekopieerd.</value>
+  </data>
+  <data name="ShareCopyFailed" xml:space="preserve">
+    <value>Kopiëren lukte niet. Selecteer de link en kopieer hem zelf.</value>
+  </data>
+  <data name="ShareSendFailed" xml:space="preserve">
+    <value>Delen lukte niet. Gebruik Kopiëren.</value>
+  </data>
+  <data name="ShareAuthorSwitch" xml:space="preserve">
+    <value>Toon de naam van de maker</value>
+  </data>
+  <data name="ShareAuthorHint" xml:space="preserve">
+    <value>Toont {0} op de gedeelde pagina</value>
+  </data>
+  <data name="ShareNewLink" xml:space="preserve">
+    <value>Nieuwe link</value>
+  </data>
+  <data name="ShareStop" xml:space="preserve">
+    <value>Stop met delen</value>
+  </data>
+  <data name="ShareNewConfirm" xml:space="preserve">
+    <value>Een nieuwe link maken? De oude link werkt dan niet meer.</value>
+  </data>
+  <data name="ShareStopConfirm" xml:space="preserve">
+    <value>Stoppen met delen? De link werkt dan niet meer voor iedereen die hem heeft.</value>
+  </data>
+  <data name="ShareRenewed" xml:space="preserve">
+    <value>Nieuwe link gemaakt. De oude link werkt niet meer.</value>
+  </data>
+  <data name="ShareStopped" xml:space="preserve">
+    <value>Delen gestopt. De link werkt niet meer.</value>
+  </data>
+  <data name="ShareFailed" xml:space="preserve">
+    <value>Er ging iets mis. Probeer het opnieuw.</value>
+  </data>
 </root>

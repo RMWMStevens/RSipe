@@ -134,7 +134,7 @@ None. The limits are constants (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, `Tim
 
 - `src/RSipe.Lib/Import/` (`ImportedRecipe`, `IngredientLineParser`, `UnitWords`, `UsUnits`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `LinkImport`), `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Import/` (`PublicAddress`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
-- `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Migrations/20261209235012_AddGramsPerCup.cs`
+- `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Migrations/20261210000729_AddGramsPerCup.cs`
 - `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/` (the summary, the line mark and the notice)
 - `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportOwnWords.razor`, `ImportText.cs`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
 - `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Import" block)

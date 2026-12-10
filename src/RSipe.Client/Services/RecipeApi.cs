@@ -4,6 +4,7 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Sharing;
 
 namespace RSipe.Client.Services;
 
@@ -34,6 +35,23 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
         SendAsync(() => http.PostAsync(RecipePaths.Publish(id), content: null), RSipeJsonContext.Default.RecipeDetails);
 
     public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Recipe(id)), typeInfo: null);
+
+    /// <summary>The recipe's share link; the outcome is NotFound when it has none.</summary>
+    public Task<ApiResult<ShareLinkInfo>> GetShareAsync(int id) =>
+        SendAsync(() => http.GetAsync(SharePaths.Share(id)), RSipeJsonContext.Default.ShareLinkInfo);
+
+    /// <summary>Makes the recipe's share link, or returns the one it has.</summary>
+    public Task<ApiResult<ShareLinkInfo>> MakeShareAsync(int id, bool showAuthor) =>
+        SendAsync(() => http.PostAsync(SharePaths.Share(id), JsonContent.Create(new ShareLinkRequest(showAuthor), RSipeJsonContext.Default.ShareLinkRequest)), RSipeJsonContext.Default.ShareLinkInfo);
+
+    public Task<ApiResult<ShareLinkInfo>> SetShareAuthorAsync(int id, bool showAuthor) =>
+        SendAsync(() => http.PutAsync(SharePaths.Share(id), JsonContent.Create(new ShareLinkRequest(showAuthor), RSipeJsonContext.Default.ShareLinkRequest)), RSipeJsonContext.Default.ShareLinkInfo);
+
+    /// <summary>Gives the share link a new code; the old one stops.</summary>
+    public Task<ApiResult<ShareLinkInfo>> RenewShareAsync(int id) =>
+        SendAsync(() => http.PostAsync(SharePaths.Renew(id), content: null), RSipeJsonContext.Default.ShareLinkInfo);
+
+    public Task<ApiResult<bool>> StopShareAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(SharePaths.Share(id)), typeInfo: null);
 
     /// <summary>The catalogue for the ingredient picker, with what other members added.</summary>
     public Task<ApiResult<IngredientName[]>> IngredientsAsync() =>
