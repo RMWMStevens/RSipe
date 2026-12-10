@@ -1,0 +1,334 @@
+@page "/shopping"
+@using RSipe.Lib.Shopping
+@implements IDisposable
+@inject AccountStore Account
+@inject RecipeApi Recipes
+@inject ShoppingStore Shopping
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+
+@* The shopping list: the recipes the cook picked with their servings, the summed ingredients by
+   supermarket section (each line opens to show which recipe needs how much), the staples to check, and
+   Share or Copy as plain text for a Keep checklist. Docs: docs/features/shopping-list.md. *@
+
+<div class="page-top">
+    <BackLink Href="" Text="@Text["Recipes"]" />
+</div>
+
+<h1 tabindex="-1" @ref="_title">@Text["ShoppingTitle"]</h1>
+
+@* Always in the page, so a screen reader announces the text when it appears. *@
+<div role="status">
+    @if (_gone > 0)
+    {
+        <p class="notice notice-warning">@Text[_gone == 1 ? "ShoppingGoneOne" : "ShoppingGoneMany", _gone]</p>
+    }
+</div>
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else if (_recipes is null)
+{
+    <LoadState Outcome="_outcome" OnRetry="LoadAsync" FailedText="@Text["ShoppingLoadFailed"]" />
+}
+else
+{
+    @if (Shopping.Picks.Count == 0)
+    {
+        <p>@Text["ShoppingEmpty"]</p>
+        <a class="button button-primary" href="">@Text["ShoppingEmptyAction"]</a>
+    }
+    else
+    {
+        <section aria-labelledby="shopping-recipes-title">
+            <h2 id="shopping-recipes-title" class="shopping-heading" tabindex="-1" @ref="_recipesHeading">@Text["ShoppingRecipes", Shopping.Picks.Count]</h2>
+            <ul class="shopping-recipes">
+                @foreach (var pick in Shopping.Picks)
+                {
+                    var recipe = _recipes[pick.RecipeId];
+                    var id = pick.RecipeId;
+                    var servings = pick.Servings;
+                    <li class="shopping-recipe">
+                        <a class="shopping-recipe-name" href="recipes/@id">@recipe.Name</a>
+                        <span class="shopping-servings">
+                            <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.YieldUnitName(Text, recipe.YieldUnit, 2), recipe.Name]"
+                                    disabled="@(servings <= RecipeRules.YieldMin)" @onclick="() => SetServings(id, servings - 1)">−</button>
+                            <span class="shopping-amount">@servings @RecipeText.YieldUnitName(Text, recipe.YieldUnit, servings)</span>
+                            <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.YieldUnitName(Text, recipe.YieldUnit, 2), recipe.Name]"
+                                    disabled="@(servings >= RecipeRules.YieldMax)" @onclick="() => SetServings(id, servings + 1)">+</button>
+                        </span>
+                        <button type="button" class="round-button" aria-label="@Text["ShoppingRemove", recipe.Name]" @onclick="() => RemoveRecipe(id)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        @if (_result!.Lines.Count > 0)
+        {
+            <div class="share-buttons shopping-export">
+                @if (_canShare)
+                {
+                    <button type="button" class="button button-primary" @onclick="SendAsync">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
+                        @Text["ShoppingShare"]
+                    </button>
+                }
+                <button type="button" class="button @(_canShare ? "button-outline" : "button-primary")" @onclick="CopyAsync">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
+                    @Text["ShoppingCopy"]
+                </button>
+            </div>
+        }
+        <p class="note shopping-export-status" role="status">@_status</p>
+        @if (_showText)
+        {
+            <div class="share-field">
+                <label for="shopping-text" class="note">@Text["ShoppingTextLabel"]</label>
+                <textarea id="shopping-text" class="input" readonly @ref="_textField" rows="@Math.Min(_result.Lines.Count + 1, 12)">@ExportText()</textarea>
+            </div>
+        }
+
+        @if (_result.Lines.Count > 0)
+        {
+            <section aria-labelledby="shopping-buy-title">
+                <h2 id="shopping-buy-title" class="shopping-heading" tabindex="-1" @ref="_buyHeading">@Text["ShoppingToBuy"]</h2>
+                @foreach (var group in _result.Lines.GroupBy(line => line.Section))
+                {
+                    <h3 class="shopping-section">@Text[$"ShopSection{group.Key}"]</h3>
+                    <ul class="shopping-lines">
+                        @foreach (var line in group)
+                        {
+                            <li class="shopping-line">
+                                <details>
+                                    <summary>@LineText(line.Ingredient, line.Amounts)</summary>
+                                    <ul class="shopping-parts">
+                                        @foreach (var part in line.Parts)
+                                        {
+                                            <li>@Text["ShoppingPart", part.RecipeName, RecipeText.Yield(Text, part.Servings, part.YieldUnit), LineText(line.Ingredient, part.Amounts)]</li>
+                                        }
+                                    </ul>
+                                </details>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+
+        @if (_result.Staples.Count > 0)
+        {
+            <section class="shopping-staples" aria-labelledby="shopping-staples-title">
+                <h2 id="shopping-staples-title" class="shopping-heading" tabindex="-1" @ref="_staplesHeading">@Text["ShoppingStaplesTitle"]</h2>
+                <p class="note">@Text["ShoppingStaplesHint"]</p>
+                <ul class="chips">
+                    @foreach (var staple in _result.Staples)
+                    {
+                        var ingredientId = staple.Ingredient.Id;
+                        var name = StapleName(staple);
+                        <li><button type="button" class="chip" aria-label="@Text["ShoppingStapleAdd", name]" @onclick="() => MoveStaple(ingredientId)">@name</button></li>
+                    }
+                </ul>
+            </section>
+        }
+
+        <div class="shopping-clear">
+            @if (_confirmClear)
+            {
+                <p role="alert" tabindex="-1" @ref="_confirmText">@Text["ShoppingClearConfirm"]</p>
+                <div class="share-buttons">
+                    <button type="button" class="button button-danger" @onclick="ClearList">@Text["ShoppingClearYes"]</button>
+                    <button type="button" class="button button-outline" @onclick="CancelClear">@Text["Cancel"]</button>
+                </div>
+            }
+            else
+            {
+                <button type="button" class="button button-danger-outline" @ref="_clearButton" @onclick="AskClear">@Text["ShoppingClear"]</button>
+            }
+        </div>
+    }
+}
+
+@code {
+    private enum FocusTarget { None, Title, Recipes, ToBuy, Staples, Clear, Confirm, Text }
+
+    // The loaded recipes by id; null until the first load has finished.
+    private Dictionary<int, RecipeDetails>? _recipes;
+    private ShoppingResult? _result;
+    private ApiOutcome? _outcome;
+    private int _gone;
+    private string? _status;
+    private bool _showText;
+    private bool _confirmClear;
+    private bool _canShare;
+    private FocusTarget _focusNext;
+    private ElementReference _title;
+    private ElementReference _recipesHeading;
+    private ElementReference _buyHeading;
+    private ElementReference _staplesHeading;
+    private ElementReference _clearButton;
+    private ElementReference _confirmText;
+    private ElementReference _textField;
+
+    // The page follows the account: a session that ends while it is open shows the sign-in notice.
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+
+    public void Dispose() => Account.Changed -= OnAccountChanged;
+
+    private void OnAccountChanged() => InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // The app can start on this page: then this is Blazor's first render. Loading the list and the
+            // recipes waits until after it (docs/fast-start.md, rules 4 and 5).
+            StartTimes.RecordOnce();
+            await Task.Yield();
+            await LoadAsync();
+            return;
+        }
+
+        var target = _focusNext;
+        _focusNext = FocusTarget.None;
+        var element = target switch
+        {
+            FocusTarget.Title => (ElementReference?)_title,
+            FocusTarget.Recipes => _recipesHeading,
+            FocusTarget.ToBuy => _buyHeading,
+            FocusTarget.Staples => _staplesHeading,
+            FocusTarget.Clear => _clearButton,
+            FocusTarget.Confirm => _confirmText,
+            FocusTarget.Text => _textField,
+            _ => null,
+        };
+        if (element is { } focus)
+        {
+            await focus.FocusAsync();
+            if (target == FocusTarget.Text)
+            {
+                // The field shows only after a refused copy, so it is selected now, not by the copy call.
+                BrowserShare.Select("shopping-text");
+            }
+        }
+    }
+
+    // Loads each picked recipe fresh, so the list sums the current version of each. A recipe that is gone
+    // (deleted, or back to draft) comes off the list. A 401 ends the session, which forgets the list; any
+    // other failure keeps it.
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        StateHasChanged();
+        var picks = Shopping.Picks.ToArray();
+        var results = await Task.WhenAll(picks.Select(pick => Recipes.GetAsync(pick.RecipeId)));
+
+        if (results.Any(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound)))
+        {
+            // After a 401 the page shows the sign-in notice. Every other failure, also a 403 from in front of
+            // the app (the recipe call never answers one), shows Try again, and so does a 401 when the account
+            // says signed in again.
+            if (results.Any(result => result.Outcome == ApiOutcome.SignedOut))
+            {
+                await Account.SessionEndedAsync();
+            }
+
+            _outcome = ApiOutcome.Failed;
+            StateHasChanged();
+            return;
+        }
+
+        var loaded = new Dictionary<int, RecipeDetails>();
+        _gone = 0;
+        for (var index = 0; index < picks.Length; index++)
+        {
+            if (results[index] is { Outcome: ApiOutcome.Ok, Value: { IsDraft: false } recipe })
+            {
+                loaded[picks[index].RecipeId] = recipe;
+            }
+            else
+            {
+                Shopping.Remove(picks[index].RecipeId);
+                _gone++;
+            }
+        }
+
+        _recipes = loaded;
+        _canShare = BrowserShare.CanShare();
+        Recompute();
+    }
+
+    private void Recompute()
+    {
+        var recipes = Shopping.Picks.Select(pick => new ShoppingRecipe(_recipes![pick.RecipeId], pick.Servings));
+        _result = ShoppingSum.Of(recipes, Shopping.MovedStaples, RecipeText.Language);
+        _status = null;
+        _showText = false;
+        StateHasChanged();
+    }
+
+    private void SetServings(int recipeId, int servings)
+    {
+        Shopping.Set(recipeId, Math.Clamp(servings, RecipeRules.YieldMin, RecipeRules.YieldMax));
+        Recompute();
+    }
+
+    private void RemoveRecipe(int recipeId)
+    {
+        Shopping.Remove(recipeId);
+        _recipes!.Remove(recipeId);
+        _focusNext = Shopping.Picks.Count == 0 ? FocusTarget.Title : FocusTarget.Recipes;
+        Recompute();
+    }
+
+    private void MoveStaple(int ingredientId)
+    {
+        Shopping.MoveStaple(ingredientId);
+        Recompute();
+        _focusNext = _result!.Staples.Count > 0 ? FocusTarget.Staples : FocusTarget.ToBuy;
+    }
+
+    private void AskClear()
+    {
+        _confirmClear = true;
+        _focusNext = FocusTarget.Confirm;
+    }
+
+    private void CancelClear()
+    {
+        _confirmClear = false;
+        _focusNext = FocusTarget.Clear;
+    }
+
+    private void ClearList()
+    {
+        Shopping.Clear();
+        _recipes!.Clear();
+        _confirmClear = false;
+        _focusNext = FocusTarget.Title;
+        Recompute();
+    }
+
+    private async Task SendAsync() =>
+        _status = await BrowserShare.SendTextAsync(Text["ShoppingTitle"], ExportText()) ? null : Text["ShoppingSendFailed"].Value;
+
+    private async Task CopyAsync()
+    {
+        var copied = await BrowserShare.CopyAsync(ExportText(), "shopping-text");
+        _status = copied ? Text["ShoppingCopied"] : Text["ShoppingCopyFailed"];
+        _showText = !copied;
+        _focusNext = copied ? FocusTarget.None : FocusTarget.Text;
+    }
+
+    private string ExportText() => ShoppingLineText.Export(_result!.Lines, RecipeText.Language, AmountOf);
+
+    private string LineText(IngredientName ingredient, IReadOnlyList<ShoppingAmount> amounts) =>
+        ShoppingLineText.Of(ingredient, amounts, RecipeText.Language, AmountOf);
+
+    private static string StapleName(ShoppingLine staple) => RecipeText.IngredientName(staple.Ingredient, null, Unit.None);
+
+    private string AmountOf(decimal value, Unit unit) => RecipeText.Amount(Text, value, unit);
+}

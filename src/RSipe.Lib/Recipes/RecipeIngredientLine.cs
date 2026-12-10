@@ -1,10 +1,18 @@
+using RSipe.Lib.Ingredients;
+
 namespace RSipe.Lib.Recipes;
 
-/// <summary>An ingredient line of a recipe, as the recipe page shows it.</summary>
+/// <summary>
+/// An ingredient line of a recipe, as the recipe page shows it. <see cref="ShopSection"/> and
+/// <see cref="IsStaple"/> are the catalogue's supermarket section and pantry-staple flag for the
+/// ingredient, for the shopping list; <see cref="Section"/> is the recipe's own heading ("for the sauce").
+/// </summary>
 public sealed record RecipeIngredientLine(
     decimal? Amount,
     Unit Unit,
     IngredientName Ingredient,
     string? Section,
     string? Note,
-    bool DontScale);
+    bool DontScale,
+    SupermarketSection? ShopSection = null,
+    bool IsStaple = false);

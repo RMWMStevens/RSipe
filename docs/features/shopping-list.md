@@ -1,0 +1,93 @@
+# Shopping list
+
+A member picks recipes and the app adds up what to buy. "Add to shopping list" on a recipe puts it on the list at the servings shown. The shopping page, `/app/shopping`, shows the recipes and one list of lines, grouped by the part of the supermarket they are in. The list can be shared as text or copied.
+
+The list lives on the device, in `localStorage`. It has no API, no table and no migration. The page reads each picked recipe through the existing `GET` call.
+
+## What the user sees
+
+```mermaid
+block-beta
+    columns 4
+    theme["Theme button"] header["RSipe"]:2 account["Cart (2) and account buttons"]
+    back["‹ Recipes (link)"]:4
+    title["Shopping list"]:4
+    recipes["Recipes (2): name, − 6 people +, remove"]:4
+    export["Share list"]:2 copy["Copy list"]:2
+    buy["To buy"]:4
+    section["Vegetables and fruit"]:4
+    line["▸ 3½ onions + 100 g (tap for the recipes)"]:4
+    staples["You'll also need: salt (tap to put it on the list)"]:4
+    clear["Clear list"]:4
+```
+
+- **On the recipe page**, under the servings, the outline button "Add to shopping list" adds the recipe at the servings shown. A line under it says what happened and links to the list: "On your shopping list for 4 people.", "Changed to 6 people on your shopping list." (the recipe was there with other servings), "Already on your shopping list for 6 people." (nothing changed), or "Your shopping list holds 20 recipes already. Remove one first.". A draft has no button. On a variation the list uses the recipe as written, and the line says so (see "Variations" below).
+- **The cart button** in the top bar sits next to the account button while someone is signed in. It shows how many recipes are on the list, and nothing for an empty list. Its label names the number for a screen reader ("Shopping list, 2 recipes").
+- **The recipes** have a servings stepper (− and +, from `RecipeRules.YieldMin` to `YieldMax`, 1 to 1000) and a remove button. The recipe name links to the recipe.
+- **The lines** are in sections in the order of the supermarket (`SupermarketSection`), with "Other" last for an ingredient without a section. Inside a section they sort by the ingredient's name in the app's language (the singular, even when the line shows a plural). The section headings exist in the app only. A tap on a line opens a list of the recipes behind it: "Pasta carbonara (6 people): 1½ onions".
+- **"You'll also need…"** holds the staples (salt, oil and the like: `IsStaple` in the catalogue). They are not on the list or in the exported text, as a cook has them. A tap on one moves it onto the list, in its section with its amount.
+- **Share list** opens the share sheet where the browser has one. **Copy list** puts the text on the clipboard. When the clipboard refuses, the text shows in a read-only field to copy by hand.
+- **Clear list** asks "Clear the whole list?" first, then empties the list, and the staples that were moved onto it are forgotten.
+- An empty list says how to add a recipe.
+
+## How the amounts are added
+
+`ShoppingSum.Of` (`RSipe.Lib`) takes the picked recipes and returns the lines and the staples.
+
+```mermaid
+flowchart LR
+    A[Picked recipe at its servings] --> B[Scaling.Scale each ingredient line]
+    B --> C[Group by catalogue ingredient id]
+    C --> D[Normalize units]
+    D --> E[Add amounts of the same unit]
+    E --> F[Section, then name]
+```
+
+- A line is one catalogue ingredient (`Ingredient.Id`), across recipes and within one recipe: an onion in two recipes, or "2 onions" and "100 g onion" in one. An ingredient a cook typed into a recipe is in the catalogue too, without a section: its line shows under "Other".
+- Amounts are scaled with `Scaling.Scale`, as on the recipe page. A line marked "don't scale" stays as written.
+- Units that mean the same add up: grams and kilograms, millilitres and litres, "piece" and no unit. Tablespoons, teaspoons and pinches add only with themselves. A different unit stays beside the first: "3½ onions + 100 g". The count comes first, then grams, millilitres, tablespoons, teaspoons and pinches.
+- 1000 g or more shows as kg and 1000 ml or more as l, rounded to 0.01. The name follows the first amount, so its plural does too ("3 onions + 100 g", "500 g chicken + 2 tbsp").
+- A line with no amount adds none. When no recipe gives an amount, the line shows the name alone.
+- A staple's amounts add up the same way, and show once it has moved onto the list.
+
+The text for Share and Copy is one line per item in screen order, in the app's language, with no bullets, no headings and no notes (`ShoppingLineText.Export`). Windows turns the new lines into CR LF on the clipboard.
+
+## What is kept on the device
+
+The list is plain text in `localStorage` (`rsipe.shopping`, `ShoppingText`): a version (`v1`), then the moved staples as ingredient ids, then one record per recipe with its id and servings, separated by the control characters RS (U+001E) and US (U+001F), as `CookingText` does. A damaged record is skipped and never takes the others along.
+
+- The list holds at most 20 recipes (`ShoppingList.Max`). The 21st is refused with a message.
+- Adding a recipe that is on the list sets its servings. Removing the last recipe also puts the moved staples back.
+- A moved staple stays on the list until "Clear list" or until the last recipe leaves it.
+- Every end of a session forgets the list (`ShoppingStore.Clear`, called by `AccountStore.SignedOutAsync`, see [Login](login.md#the-app)): the list names recipes, and a recipe may be a draft.
+- The list does not follow a recipe's changes. The page loads each recipe fresh when it opens, so it always sums what the recipe says now. A recipe that is gone, or is a draft again, drops off the list with the notice "A recipe on your list was deleted or is a draft again, so it was taken off the list.". A 401 ends the session and forgets the list, as on every page. Any other failure keeps the list and shows "Can't load your shopping list right now." with "Try again". The page follows the account: while nobody is signed in, also when the session ends with the page open, it shows the sign-in notice (or "Sign-in is coming soon" where the login is off) instead of the list.
+
+The list belongs to one window, as the [cooking places](cooking-mode.md#the-place-is-kept) do: a window writes the whole list at its next change.
+
+## Variations
+
+The list sums the recipe as written. On a variation's page the button adds the original and the line under it says "The list uses the recipe as written, not the variation." The list holds no variation, so a recipe that has one is not summed in its changed form.
+
+## Fast start
+
+The list follows [Fast start](../fast-start.md):
+
+1. Before the first render `ShoppingStore` is only resolved (by `AccountStore`, the cart button and the pages that inject it). Its constructor reads nothing from storage.
+2. The cart button reads the count after its first render, behind `Task.Yield()`. The first read of the stored text is plain text with no JSON.
+3. The shopping page loads its recipes after its first render, behind `Task.Yield()`, in parallel with one call each.
+4. The sums need each line's section and staple flag, so `RecipeIngredientLine` carries `ShopSection` and `IsStaple`. They come with the existing `GET` call and add no request.
+
+## Words and access
+
+All text is in both resource files (`Shopping…` keys, and `ShopSection{Name}` for each `SupermarketSection`; a test checks each section has its key in both languages). The buttons and the stepper are real buttons with a visible keyboard focus and 44 px targets. The cart count is not read twice: the button's label holds the number and the badge is hidden from a screen reader. The status lines on the recipe page and the notices on the shopping page are `role="status"`, and they stay in the page, visually hidden, while empty, so a screen reader announces the text that comes into them. A line's recipes open as a native `<details>`, so the keyboard and a screen reader work without script. The focus moves when the thing it was on leaves: after a moved staple to the staples heading (to "To buy" after the last one), after a removed recipe to the recipes heading (to the title after the last one), after Clear list to the title, and when the clipboard refuses to the text field, with its text selected.
+
+Colours are palette variables ([Theme](theme.md)), so contrast holds in both themes. The count badge uses `--accent` with `--on-accent`. An axe-core run on the page passed in dark and light at 390 and 1280 px.
+
+## Files
+
+- `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum` with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingLine` and `ShoppingResult`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`)
+- `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`ToDetails` sends the section and staple flag)
+- `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`), `src/RSipe.Client/Services/BrowserShare.cs` (`SendTextAsync`, `Select`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.sendText`)
+- `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/RecipePage.razor` (the add button), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Components/LoadState.razor` (`FailedText`)
+- `src/RSipe.Client/wwwroot/css/app.css` (the `shopping-` classes and the three-column top bar), `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx`, `src/RSipe.Client/Program.cs`
+- `tests/RSipe.Lib.Tests/Shopping/`, `tests/RSipe.App.Tests/ShoppingStoreTests.cs`, `tests/RSipe.App.Tests/ResourceFileTests.cs` (the section keys), `tests/RSipe.App.Tests/Support/FakeStorage.cs`, `tests/RSipe.App.Tests/SessionEndTests.cs`, `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/js/app-share.test.mjs`
