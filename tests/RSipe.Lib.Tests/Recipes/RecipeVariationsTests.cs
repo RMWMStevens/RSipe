@@ -49,7 +49,7 @@ public sealed class RecipeVariationsTests
         variations,
         []);
 
-    private static ContributedVariation Contributed(int id, RecipeVariation variation) => new(id, "Roel", false, false, false, variation, []);
+    private static ContributedVariation Contributed(int id, RecipeVariation variation) => new(id, "Bo", false, false, false, variation, []);
 
     private static RecipeVariationChange Replace(int from, RecipeIngredientLine to) => new(VariationChangeKind.Replace, from, to);
 
@@ -293,6 +293,19 @@ public sealed class RecipeVariationsTests
         var recipe = Recipe(Variation("Author's", [])) with { ContributedVariations = [Contributed(12, Variation("Tofu", []))] };
 
         Assert.Equal(expected, RecipeVariations.Pick(number, recipe));
+    }
+
+    [Fact]
+    public void Apply_AContributedVariationWithAProblem_LeavesOutTheChangeAndTheStepThatDoNotFit()
+    {
+        var variation = Variation("Tofu", [Replace(0, Line(Tofu, 400, Unit.Gram))], new RecipeVariationStep("Press the tofu.", null, false, null, 1));
+        var marked = new ContributedVariation(12, "Bo", false, false, true, variation, [new ContributedProblem(0, null, null, null), new ContributedProblem(null, 0, null, "Fry it.")]);
+        var recipe = Recipe() with { ContributedVariations = [marked] };
+
+        var applied = RecipeVariations.Apply(recipe, -12, "en");
+
+        Assert.Equal("chicken thigh", Names(applied)[0]);
+        Assert.Equal(3, applied.Steps.Count);
     }
 
     [Fact]

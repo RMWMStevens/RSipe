@@ -112,14 +112,14 @@ public static class RecipeEndpoints
         var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.ContributedVariationSave, cancellationToken);
         return save is null
             ? BodyNotAVariation(loggers, id)
-            : RespondVariation(await contributions.SaveAsync(id, variationId, save, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken), id, "save variation", loggers);
+            : RespondVariation(await contributions.SaveAsync(id, variationId, save, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken), id, $"save variation {variationId}", loggers);
     }
 
     private static async Task<IResult> RemoveVariationAsync(
         int id, int variationId, HttpContext context, ContributionOrchestrator contributions, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var outcome = await contributions.RemoveAsync(id, variationId, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
-        return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Refuse(outcome, [], id, "remove variation", loggers);
+        return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Refuse(outcome, [], id, $"remove variation {variationId}", loggers);
     }
 
     private static IResult Respond(RecipeResult result, int? id, string action, ILoggerFactory loggers) => result.Outcome switch

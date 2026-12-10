@@ -21,6 +21,19 @@ public sealed record ContributedVariation(
     RecipeVariation Variation,
     IReadOnlyList<ContributedProblem> Problems)
 {
+    /// <summary>
+    /// Returns the variation without the changes and steps named in <see cref="Problems"/>: each of them would stand on
+    /// whatever line or step holds its old position. What readers apply, and what the editor starts from.
+    /// </summary>
+    public RecipeVariation Fitting() =>
+        Problems.Count == 0
+            ? Variation
+            : Variation with
+            {
+                Changes = [.. Variation.Changes.Where((_, index) => Problems.All(problem => problem.Change != index))],
+                Steps = [.. Variation.Steps.Where((_, index) => Problems.All(problem => problem.Step != index))],
+            };
+
     /// <summary>The number that picks this variation: <c>-Id</c>.</summary>
     public int Number => NumberOf(Id);
 

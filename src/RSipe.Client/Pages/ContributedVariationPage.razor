@@ -88,7 +88,7 @@ else
 
     private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
 
-    private bool Blocked =>_errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients");
+    private bool Blocked => _errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients");
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

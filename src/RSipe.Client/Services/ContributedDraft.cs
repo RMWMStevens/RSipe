@@ -41,22 +41,13 @@ public sealed class ContributedDraft
         var draft = new RecipeDraft { Layout = recipe.StepLayout };
         draft.Lines.AddRange(recipe.Ingredients.Select(RecipeEditor.LineOf));
         draft.Steps.AddRange(recipe.Steps.Select(step => RecipeEditor.StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
-        var variation = existing is null ? new VariationDraft { Code = VariationCode.Other } : RecipeEditor.VariationOf(Fitting(existing), draft);
+        var variation = existing is null ? new VariationDraft { Code = VariationCode.Other } : RecipeEditor.VariationOf(existing.Fitting(), draft);
         draft.Variations.Add(variation);
 
         var taken = recipe.Variations.Select(own => own.Name)
             .Concat(recipe.ContributedVariations.Where(other => other.Id != existing?.Id).Select(other => other.Variation.Name));
         return new ContributedDraft(draft, variation, recipe.Id, recipe.Version, existing?.Id, [.. taken]);
     }
-
-    // A change or a step that does not match the recipe would stand on whatever line or step holds its old position,
-    // so the draft leaves it out. The page lists it, with what it said, so its creator can make it again.
-    private static RecipeVariation Fitting(ContributedVariation existing) =>
-        existing.Variation with
-        {
-            Changes = [.. existing.Variation.Changes.Where((_, index) => existing.Problems.All(problem => problem.Change != index))],
-            Steps = [.. existing.Variation.Steps.Where((_, index) => existing.Problems.All(problem => problem.Step != index))],
-        };
 
     /// <summary>
     /// Returns the draft as a save, and the numbers that could not be read. The language names a new

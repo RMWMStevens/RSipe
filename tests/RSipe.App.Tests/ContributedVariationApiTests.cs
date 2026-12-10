@@ -491,6 +491,12 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
         Assert.True(seenByAdmin.NeedsUpdate);
         Assert.Equal([added.Id], (await _bo.GetFromJsonAsync(RecipePaths.MyVariations, RSipeJsonContext.Default.MyVariationArray, Token))!.Where(item => item.NeedsUpdate).Select(item => item.Id));
 
+        // Putting the line back does not unhide it: only its creator's save does.
+        var restored = await _ann.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(Satay(newVersion), RSipeJsonContext.Default.RecipeSave), Token);
+        Assert.Equal(HttpStatusCode.OK, restored.StatusCode);
+        newVersion = (await restored.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!.Version;
+        Assert.Empty((await GetAsync(_cy, recipe.Id)).ContributedVariations);
+
         var fixedUp = await SaveAsync(_bo, recipe.Id, added.Id, Vegan(newVersion));
 
         Assert.Equal(HttpStatusCode.OK, fixedUp.StatusCode);

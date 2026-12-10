@@ -70,12 +70,12 @@ The author's save never fails because of a contributed variation.
 ```mermaid
 sequenceDiagram
     participant Author
-    participant API as RecipeOrchestrator.SaveAsync
+    participant API
     participant Refresh as ContributionRefresh
     participant Creator
     participant Other as Other member
 
-    Author->>API: PUT the recipe (lines and steps changed)
+    Author->>API: PUT the recipe (RecipeOrchestrator.SaveAsync; lines and steps changed)
     API->>Refresh: Run(contributed variations, new lines, new steps)
     Refresh->>Refresh: ContributedFit.Check: keep, follow or mark
     API-->>Author: 200, the recipe
@@ -87,7 +87,7 @@ sequenceDiagram
     API-->>Creator: 200, the mark is cleared
 ```
 
-A marked variation is in the list only for its creator and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator that passes the rules on the current recipe clears the mark and takes new copies.
+A marked variation is in the list only for its creator and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator that passes the rules on the current recipe clears the mark and takes new copies. Nothing else clears it: when the author puts a line back, the variation stays hidden from others until its creator saves it. Readers and the editor leave out the changes and steps named in `problems` (`ContributedVariation.Fitting`), because each would stand on whatever line or step holds its old position.
 
 A contributed variation's edit does not change the recipe's version. So a cook's kept place (version, step) can be one line off after an edit of a variation the cook was in. It is not handled.
 

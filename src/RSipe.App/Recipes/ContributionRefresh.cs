@@ -35,7 +35,11 @@ internal static class ContributionRefresh
 
             // A pointer without a place makes the coverage check meaningless: the variation needs an update anyway.
             var needsUpdate = !fit.Fits || LeavesIngredientOut(coverageLines, steps, changes, own);
-            contribution.NeedsUpdateSince = needsUpdate ? contribution.NeedsUpdateSince ?? now : null;
+            // Only a save by its creator clears the mark, also when the author's change made it fit again.
+            if (needsUpdate)
+            {
+                contribution.NeedsUpdateSince ??= now;
+            }
         }
     }
 

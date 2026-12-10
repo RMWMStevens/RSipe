@@ -58,7 +58,7 @@ public static class RecipeVariations
     /// <summary>Returns the variation with this number, or <see langword="null"/> for the original and for a number nothing has.</summary>
     public static RecipeVariation? Chosen(RecipeDetails recipe, int number) =>
         number >= 1 && number <= recipe.Variations.Count ? recipe.Variations[number - 1]
-        : number < 0 ? recipe.ContributedVariations.FirstOrDefault(contributed => contributed.Number == number)?.Variation
+        : number < 0 ? recipe.ContributedVariations.FirstOrDefault(contributed => contributed.Number == number)?.Fitting()
         : null;
 
     /// <summary>

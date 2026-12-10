@@ -531,7 +531,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     internal static IngredientName NameOf(Ingredient ingredient) =>
         new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens);
 
-    internal static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+    private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private static RecipeSave ToSave(Recipe recipe) => new(
         recipe.Name,

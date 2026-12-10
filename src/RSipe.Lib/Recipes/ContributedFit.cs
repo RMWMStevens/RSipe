@@ -92,17 +92,6 @@ public static class ContributedFit
         return placed;
     }
 
-    /// <summary>Returns the position of the line that <paramref name="was"/> stands for, or <see langword="null"/> when no line or several lines do.</summary>
-    public static int? Find(int position, BaseLineCopy was, IReadOnlyList<BaseLineCopy> lines) =>
-        FindOne(position, lines.Count, index => lines[index] == was);
-
-    /// <summary>Returns the position of the step with the text <paramref name="was"/>, or <see langword="null"/> when no step or several steps have it.</summary>
-    public static int? FindStep(int position, string was, IReadOnlyList<string> texts)
-    {
-        var wanted = was.Trim();
-        return FindOne(position, texts.Count, index => string.Equals(texts[index].Trim(), wanted, StringComparison.Ordinal));
-    }
-
     // The old position when it still matches; else the only match.
     private static int? FindOne(int position, int count, Func<int, bool> matches)
     {
