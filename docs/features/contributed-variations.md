@@ -75,7 +75,7 @@ sequenceDiagram
     participant Creator
     participant Other as Other member
 
-    Author->>API: PUT the recipe (RecipeOrchestrator.SaveAsync; lines and steps changed)
+    Author->>API: PUT the recipe (RecipeOrchestrator.SaveAsync, lines and steps changed)
     API->>Refresh: Run(contributed variations, new lines, new steps)
     Refresh->>Refresh: ContributedFit.Check: keep, follow or mark
     API-->>Author: 200, the recipe
