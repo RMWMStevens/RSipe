@@ -117,6 +117,49 @@ public sealed class VariationDraftTests
         Assert.Equal(2, steps[1].AfterStep);
     }
 
+    private static readonly IngredientName Lime = new(5, "limoen", null, "lime", null);
+
+    private static RecipeVariation LimeVariation(string name, params RecipeVariationStep[] steps) =>
+        new(name, [new(VariationChangeKind.Add, null, Line(Lime))], steps);
+
+    [Fact]
+    public void CheckVariationCoverage_AnAddedIngredientNoStepNames_NamesTheVariation()
+    {
+        var editor = Editor(Satay(
+            StepLayout.OneList,
+            [new("Mix the soy sauce, the chicken and the rice.", null, false)],
+            LimeVariation("Fresh")));
+
+        var error = Assert.Single(editor.Draft!.CheckVariationCoverage("en"));
+
+        Assert.Equal(new RuleError("variations[0].steps.ingredients", RecipeRule.NeedsIngredientsInSteps), error);
+    }
+
+    [Fact]
+    public void CheckVariationCoverage_AStepOfTheVariationNamesIt_ReportsNothing()
+    {
+        var editor = Editor(Satay(
+            StepLayout.OneList,
+            [new("Mix the soy sauce, the chicken and the rice.", null, false)],
+            LimeVariation("Fresh", new RecipeVariationStep("Squeeze the lime over it.", null, false, null, 0))));
+
+        Assert.Empty(editor.Draft!.CheckVariationCoverage("en"));
+    }
+
+    [Fact]
+    public void CheckVariationCoverage_EachVariationIsCheckedWithItsOwnChangesAndSteps()
+    {
+        var editor = Editor(Satay(
+            StepLayout.OneList,
+            [new("Mix the soy sauce, the chicken and the rice.", null, false)],
+            LimeVariation("Fresh", new RecipeVariationStep("Squeeze the lime over it.", null, false, null, 0)),
+            LimeVariation("Sour")));
+
+        var error = Assert.Single(editor.Draft!.CheckVariationCoverage("en"));
+
+        Assert.Equal("variations[1].steps.ingredients", error.Field);
+    }
+
     [Fact]
     public void CopyFrom_LineThatAVariationChanges_KeepsTheChange()
     {

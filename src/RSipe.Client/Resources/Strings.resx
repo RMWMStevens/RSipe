@@ -1174,7 +1174,7 @@
     <value>Extra step after step {0}</value>
   </data>
   <data name="VariationAddStep" xml:space="preserve">
-    <value>Step for {0}</value>
+    <value>Step for {0} only</value>
   </data>
   <data name="VariationUseOriginal" xml:space="preserve">
     <value>Use the original</value>

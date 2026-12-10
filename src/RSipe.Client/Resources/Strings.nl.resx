@@ -1159,7 +1159,7 @@
     <value>Hieronder staan de stappen van het recept. Vervang een stap, of voeg er een toe, voor {0}.</value>
   </data>
   <data name="VariationReplaceStep" xml:space="preserve">
-    <value>Vervang stap {0} voor {1}</value>
+    <value>Vervang stap {0} in {1}</value>
   </data>
   <data name="VariationStepGone" xml:space="preserve">
     <value>Van deze stap blijft niets over in {0}.</value>
@@ -1168,13 +1168,13 @@
     <value>Stap {0} voor {1}</value>
   </data>
   <data name="VariationStepFirst" xml:space="preserve">
-    <value>Extra stap voor stap 1</value>
+    <value>Extra stap vóór stap 1</value>
   </data>
   <data name="VariationStepAfter" xml:space="preserve">
     <value>Extra stap na stap {0}</value>
   </data>
   <data name="VariationAddStep" xml:space="preserve">
-    <value>Stap voor {0}</value>
+    <value>Stap alleen voor {0}</value>
   </data>
   <data name="VariationUseOriginal" xml:space="preserve">
     <value>Origineel gebruiken</value>
@@ -1186,7 +1186,7 @@
     <value>Komt na</value>
   </data>
   <data name="VariationBeforeFirst" xml:space="preserve">
-    <value>Voor stap 1</value>
+    <value>Vóór stap 1</value>
   </data>
   <data name="VariationAfterStep" xml:space="preserve">
     <value>Na stap {0}</value>

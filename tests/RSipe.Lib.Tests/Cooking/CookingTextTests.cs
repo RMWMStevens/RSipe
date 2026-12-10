@@ -63,14 +63,15 @@ public sealed class CookingTextTests
         Assert.Empty(CookingText.Decode(text, Noon));
 
     [Fact]
-    public void Decode_ReadsAVersionOneTextWithMoreFields()
+    public void Decode_ReadsAVersionTwoTextWithMoreFields()
     {
         // A later version of the text may add fields at the end: this version still reads the place.
-        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "0", "future");
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "4", "S2", "0,1", "2", "future");
 
-        var decoded = CookingText.Decode($"v1{Records}{record}", Noon);
+        var place = Assert.Single(CookingText.Decode($"v2{Records}{record}", Noon));
 
-        Assert.Equal(CookingScreen.ForStep(2), Assert.Single(decoded).Screen);
+        Assert.Equal(CookingScreen.ForStep(2), place.Screen);
+        Assert.Equal(2, place.Variation);
     }
 
     [Fact]
