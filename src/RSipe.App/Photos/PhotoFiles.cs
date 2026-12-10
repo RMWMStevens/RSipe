@@ -45,7 +45,7 @@ public sealed class PhotoFiles(string folder)
         return File.Exists(path) ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 4096, useAsync: true) : null;
     }
 
-    /// <summary>Deletes both versions of a photo at once. Only for a write that did not finish.</summary>
+    /// <summary>Deletes both versions of a photo and their temporary files. Only for a photo whose row was never written.</summary>
     public void Delete(string name)
     {
         File.Delete(PathOf(name, small: false));

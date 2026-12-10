@@ -205,6 +205,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// <summary>Sends the photo changes that wait again, after one failed.</summary>
     protected async Task RetryPhotosAsync()
     {
+        // A second tap while the first send runs would send the photo twice.
+        if (Busy)
+            return;
+
         Busy = true;
         try
         {
@@ -221,8 +225,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
     private async Task<bool> ApplyPhotosAsync()
     {
         PhotoMessage = null;
-        if (Draft.Source != SourceKind.Product)
-            Editor.Box.Drop();
+        Editor.DropBoxUnlessProduct();
 
         foreach (var slot in new[] { Editor.Dish, Editor.Box })
         {
@@ -260,11 +263,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     private async Task<string> PhotoMessageForAsync(ApiOutcome outcome, PhotoSlot slot)
     {
+        slot.Failed(outcome);
         switch (outcome)
         {
             case ApiOutcome.Invalid:
-                // The server will not take this photo whatever is tried again.
-                slot.Drop();
                 return Text["PhotoCantRead"];
             case ApiOutcome.TooMany:
                 return Text["PhotoTooMany"];

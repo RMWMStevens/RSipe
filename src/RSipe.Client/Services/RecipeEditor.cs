@@ -136,6 +136,13 @@ public sealed class RecipeEditor
         Box.SetCurrent(recipe.BoxPhoto);
     }
 
+    /// <summary>Drops the box photo change that waits when the recipe's source is not a product: only a product has a box photo.</summary>
+    public void DropBoxUnlessProduct()
+    {
+        if (Draft?.Source != SourceKind.Product)
+            Box.Drop();
+    }
+
     public void Close()
     {
         Draft = null;

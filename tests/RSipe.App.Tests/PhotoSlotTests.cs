@@ -1,5 +1,6 @@
 using RSipe.Client.Services;
 using RSipe.Lib.Photos;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
@@ -122,6 +123,50 @@ public sealed class PhotoSlotTests
         Assert.False(slot.HasPending);
         Assert.Equal(Held, slot.Current);
         Assert.True(slot.HasPhoto);
+    }
+
+    [Fact]
+    public void Failed_Invalid_DropsThePick_SoNoRetrySendsItAgain()
+    {
+        var slot = Slot();
+        slot.Pick("handle", "blob:preview", 800, 600);
+
+        slot.Failed(ApiOutcome.Invalid);
+
+        Assert.False(slot.HasPending);
+    }
+
+    [Theory]
+    [InlineData(ApiOutcome.TooMany)]
+    [InlineData(ApiOutcome.Failed)]
+    [InlineData(ApiOutcome.Forbidden)]
+    public void Failed_OtherOutcome_KeepsThePick(ApiOutcome outcome)
+    {
+        var slot = Slot();
+        slot.Pick("handle", "blob:preview", 800, 600);
+
+        slot.Failed(outcome);
+
+        Assert.True(slot.HasPending);
+        Assert.Equal("handle", slot.PickedHandle);
+    }
+
+    [Theory]
+    [InlineData(SourceKind.Own, false)]
+    [InlineData(SourceKind.Website, false)]
+    [InlineData(SourceKind.Product, true)]
+    public void DropBoxUnlessProduct_DropsTheBoxPickOnlyForAnotherSource(SourceKind source, bool kept)
+    {
+        var editor = new RecipeEditor();
+        editor.StartNew();
+        editor.Draft!.Source = source;
+        editor.Box.Pick("handle", "blob:preview", 800, 600);
+        editor.Dish.Pick("dish-handle", "blob:dish", 800, 600);
+
+        editor.DropBoxUnlessProduct();
+
+        Assert.Equal(kept, editor.Box.HasPending);
+        Assert.True(editor.Dish.HasPending);
     }
 
     [Fact]

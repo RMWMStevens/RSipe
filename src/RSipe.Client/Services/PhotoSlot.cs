@@ -67,6 +67,16 @@ public sealed class PhotoSlot(PhotoKind kind)
         Current = current;
     }
 
+    /// <summary>
+    /// Takes the answer of a send or a deletion that failed. A photo the server refuses
+    /// (<see cref="ApiOutcome.Invalid"/>) is dropped, because no retry can help. Any other failure keeps the change.
+    /// </summary>
+    public void Failed(ApiOutcome outcome)
+    {
+        if (outcome == ApiOutcome.Invalid)
+            Drop();
+    }
+
     /// <summary>Drops the change that waits, and frees a picked photo's bytes.</summary>
     public void Drop()
     {

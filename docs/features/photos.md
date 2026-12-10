@@ -21,7 +21,7 @@ A picked or removed photo is a pending change in the editor. It is sent after th
 
 "Cancel" drops the pending change. A photo call does not change the recipe's `version`, so the next save of the editor gets no 409 from it.
 
-When the photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again; then the author presses Next or Save again. A photo the server refuses ("This photo can't be read. Pick a JPEG, PNG or WebP photo.") is dropped, and the notice has no "Try again". A 429 says the author sent many photos in the last hour.
+When the photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("This photo can't be read. Pick a JPEG, PNG or WebP photo.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
 
 When the author changes the source from Product to another kind, the box photo field hides, with the note "The box photo is removed when you save". The save then removes the box photo.
 
