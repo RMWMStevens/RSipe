@@ -154,9 +154,13 @@ public static class LoginEndpoints
 
     private static IResult TooMany(HttpContext context, TimeSpan wait)
     {
-        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+        SetRetryAfter(context, wait);
         return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
     }
+
+    // Whole seconds, rounded up, at least 1.
+    internal static void SetRetryAfter(HttpContext context, TimeSpan wait) =>
+        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
 
     private static IResult Invalid(ILoggerFactory loggers, string what)
     {
@@ -187,5 +191,5 @@ public static class LoginEndpoints
     }
 
     // Apache keeps the Host and sends X-Forwarded-Proto, so on the server this is https://rsipe.com.
-    private static string SiteUrl(HttpRequest request) => $"{request.Scheme}://{request.Host}";
+    internal static string SiteUrl(HttpRequest request) => $"{request.Scheme}://{request.Host}";
 }

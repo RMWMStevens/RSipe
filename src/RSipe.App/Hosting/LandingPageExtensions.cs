@@ -24,7 +24,7 @@ public static class LandingPageExtensions
                     return Task.CompletedTask;
                 });
 
-                if (PrefersDutch(context.Request.GetTypedHeaders().AcceptLanguage))
+                if (PrefersDutch(context.Request))
                 {
                     context.Request.Path = DutchPage;
                 }
@@ -32,6 +32,9 @@ public static class LandingPageExtensions
 
             return next(context);
         });
+
+    /// <summary>The same rule for the request's <c>Accept-Language</c>: the landing page and the shared recipe page use it.</summary>
+    public static bool PrefersDutch(HttpRequest request) => PrefersDutch(request.GetTypedHeaders().AcceptLanguage);
 
     /// <summary>
     /// Returns true when Dutch has a higher quality than English, or the same quality and comes

@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
 
@@ -14,7 +15,7 @@ public sealed class ResourceFileTests
     [Fact]
     public void ResourceFiles_EachHasItsPartnerWithTheSameKeys()
     {
-        var root = RepositoryRoot();
+        var root = Repository.Root();
         var files = Directory.EnumerateFiles(Path.Combine(root, "src"), "*" + Extension, SearchOption.AllDirectories).ToList();
 
         var problems = files.SelectMany(file => Problems(root, file)).ToList();
@@ -48,16 +49,4 @@ public sealed class ResourceFileTests
 
     private static string Relative(string root, string file) =>
         Path.GetRelativePath(root, file).Replace('\\', '/');
-
-    // The test runs from its build output, so the sources are found by walking up to the solution.
-    private static string RepositoryRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "RSipe.slnx")))
-                return folder.FullName;
-        }
-
-        throw new InvalidOperationException($"No RSipe.slnx found above {AppContext.BaseDirectory}.");
-    }
 }

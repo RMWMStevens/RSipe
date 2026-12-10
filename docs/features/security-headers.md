@@ -27,15 +27,16 @@ On the server the app gets plain http from Apache. It counts a request as https 
 |---|---|---|
 | `/api` and below | `default-src 'none'; frame-ancestors 'none'` | JSON only: nothing to load |
 | `/app` and below | `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Microsoft's starting policy for Blazor WebAssembly: the .NET runtime needs `'wasm-unsafe-eval'`, and `connect-src 'self'` lets the app call `/api` |
-| Every other path, such as `/` | `default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Static pages. The [landing page](landing-page.md) runs `/js/landing.js`, registers the app's service worker and links the app's manifest, all from the site |
+| Every other path, such as `/` and `/r/{code}` | `default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Static pages. The [landing page](landing-page.md) runs `/js/landing.js`, registers the app's service worker and links the app's manifest, all from the site. The [shared recipe page](share-links.md) uses only `style-src` and `img-src`: it has no script and no inline style |
 
 The client's `index.html` holds no inline script and no import map (`OverrideHtmlAssetPlaceholders` is `false` in `RSipe.Client.csproj`), so the app policy needs no hash that changes per build. The landing page holds no inline script or style either.
 
 ## Other protections in the app
 
-- Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body.
+- Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body, except `/r/{code}`, whose 404 and 429 answers are short HTML pages.
 - In Production, a request whose `Host` is not in `AllowedHosts` gets 400. The hosts are in [Architecture](../architecture.md#settings).
 - Kestrel sends no `Server` header and refuses request bodies over 1 MB. Apache has the same limit.
+- `GET` or `HEAD /r/{code}`, the [shared recipe page](share-links.md#limits), needs no login either: it has limits per client of 120 pages and 20 unknown codes an hour, and every answer is `no-store`.
 - `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 20 reports a minute. See [Logging](logging.md#what-the-endpoint-answers).
 
 ## Calls from other sites

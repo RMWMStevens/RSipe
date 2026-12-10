@@ -1,0 +1,118 @@
+# Share links
+
+A member can share a published recipe with anyone: one read-only link per recipe, made from the Share button on the recipe page. The link opens a light page at `rsipe.com/r/{code}` that needs no account, no app and no script, and shows a preview in chat apps. Requirements: the share links feature's R1 to R14.
+
+## What the user sees
+
+### The share panel
+
+Every member sees a round Share button before Print on a published recipe. A draft has none. It opens a panel: a sheet at the bottom of a phone, a card in the middle of a wide screen. The panel is a native `<dialog>` opened with `showModal()`, so the browser keeps the focus inside, closes it on Escape, and returns the focus to the Share button.
+
+```mermaid
+block-beta
+    columns 2
+    title["Share this recipe"] close["✕"]
+    intro["Anyone with this link can read the recipe, without an account. Search engines skip it."]:2
+    link["https://rsipe.com/r/…"]:2
+    send["Share…"] copy["Copy"]
+    author["Show the author's name (switch)"]:2
+    renew["New link"] stop["Stop sharing"]
+    status["Link copied."]:2
+```
+
+- **Loading:** "Loading…" in the status line below, which is always in the panel, so a screen reader announces it.
+- **Load failed:** a warning, announced as an alert, and "Try again". After the retry the focus goes to the link, to "Make a link", or back to "Try again" when the load fails again.
+- **No link yet:** the intro, the author switch (on) and "Make a link".
+- **A link:** the link in a read-only field, "Share…" and "Copy", the switch, "New link" and "Stop sharing".
+- **Share…** shows only where the browser has the Web Share API (`navigator.share`). It opens the system share sheet. Cancelling the sheet is not an error. **Copy** uses the clipboard; where the browser refuses, the panel selects the link so the user can copy it, and says it couldn't copy.
+- **The switch** names the recipe's author on the shared page. It is on for a new link and saved at once on a link that exists; a failed save puts it back. It is hidden when the author has left, because the page then names nobody.
+- **New link** and **Stop sharing** ask first, in the panel. The focus moves to the question, and Cancel puts it back on the button.
+- A line under the buttons has `role="status"`, so a screen reader announces "Link copied.", "New link made. The old link no longer works." and the like.
+
+Any member can make, change, renew or stop the link of any published recipe, as any member can read it. One recipe has one link: making it again returns the same link.
+
+### The shared page, `/r/{code}`
+
+A light page of the recipe: the name, the source badge, the description, the type, time and yield tiles, the ingredients with their sections, and the steps in the recipe's layout. The author's name shows when the switch is on. It has no scaling, no timers and no cooking mode.
+
+- **Language:** Dutch for a browser that prefers Dutch, else English, as on the [landing page](languages.md#on-the-landing-page). The words come from `SharePageText`, which has the same text as the app's resource files; `ShareStyleTests` checks that.
+- **Colours:** `css/share.css` has the app's light palette and, under `prefers-color-scheme: dark`, the dark one. The values are the app's own; `ShareStyleTests` checks they match [the theme](theme.md#the-palettes).
+- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-192.png` and nothing else. The source badge links to the website or product page, and only for an `http` or `https` link.
+- **A stopped, renewed or unknown code** shows the same short page, with status 404: nobody can tell a stopped link from a wrong one.
+
+### What a chat app shows
+
+The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the app icon, `/app/icons/rsipe-512.png`), `og:url`, `og:type`, `og:site_name` and `twitter:card`. The preview shows RSipe's name and icon, with the recipe's name.
+
+```mermaid
+sequenceDiagram
+    actor Cook
+    participant Chat as Chat app
+    participant Bot as Chat app's server
+    participant App as RSipe /r/{code}
+    Cook->>Chat: Pastes the link
+    Chat->>Bot: Asks for a preview
+    Bot->>App: HEAD or GET /r/{code}
+    App-->>Bot: HTML with og: tags, Cache-Control no-store
+    Bot->>App: GET /app/icons/rsipe-512.png
+    App-->>Bot: The icon
+    Bot-->>Chat: Title, description, icon
+    Chat-->>Cook: Preview card
+```
+
+The preview fetch counts against the limits below, like any visit.
+
+## How it works
+
+### Data
+
+A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`, `RecipeId`, `Code`, `ShowAuthor`, `CreatedAt` and `CreatedById`.
+
+- The code is 128 random bits from `RandomNumberGenerator`, written as 22 base64url characters. It is stored as it is; the code is the secret of the link, and the table sits behind the same backups and rules as the recipes.
+- A unique index on `Code`, and a unique index on `RecipeId`: a recipe has at most one link. Two members who make a link at once get the same one: one process writes the database, and `ShareOrchestrator` makes one link at a time in it, so the second finds the first link. The unique index guarantees the one link.
+- Deleting a recipe deletes its link (cascade). `CreatedById` restricts: a member with a link can't be deleted by accident.
+- A new link, or a renewed one, takes the new code, the time and the member who did it. Stopping deletes the row.
+
+### API
+
+| Call | Answer |
+|---|---|
+| `GET /api/v1/recipes/{id}/share` | The link: 200 with `{url, showAuthor}`, or 404 when there is none, or no such recipe, or someone else's draft |
+| `POST /api/v1/recipes/{id}/share` | Makes the link from `{showAuthor}`: 201 when new, 200 with the existing one, 409 for the caller's own draft (404 for an invisible one) |
+| `PUT /api/v1/recipes/{id}/share` | Sets `{showAuthor}`: 200 with the link, 404 when there is none |
+| `POST /api/v1/recipes/{id}/share/renew` | A new code; the old link answers 404 at once: 200 with the link, or 404 when there is none |
+| `DELETE /api/v1/recipes/{id}/share` | Stops sharing: 204, also when there was no link |
+| `GET` or `HEAD /r/{code}` | The shared page: 200, 404 or 429 |
+
+`RequireMemberFilter` guards the member calls and `JsonOnlyFilter` the body (see [Security headers](security-headers.md#calls-from-other-sites)). `ShareEndpoints` reads the request and turns the outcome of `ShareOrchestrator` into a status code. The public page's limits are kept in `ShareOrchestrator` too. The URL in an answer is built from the request's host and scheme, so it is `https://rsipe.com/r/{code}` on the server.
+
+### Limits
+
+The public page needs no login, so it has limits of its own (`RequestLimits`, the same in-memory counter [Login](login.md#limits) uses, per client key):
+
+- 120 pages an hour per client key.
+- 20 unknown or stopped codes an hour per client key. A guess costs one try; the count is checked before the lookup, so a client over it learns nothing more.
+
+A client over a limit gets 429 with `Retry-After` and a short page. Every public answer has `Cache-Control: no-store`, so a stopped link is gone from every cache at once, and `X-Robots-Tag: noindex` plus `<meta name="robots" content="noindex">` keep it out of search engines.
+
+`LoginSetup` registers `RequestLimits` also when the login is off, because the public page needs it in Production before the login goes live.
+
+The client key is the address that Apache passes on. Behind Cloudflare that is Cloudflare's address until [go-live step 4](login.md#go-live-steps), so until then everyone behind one Cloudflare server shares the hourly limits.
+
+### Logs and traces
+
+The code is the secret, so it is kept out of telemetry (see [Logging](logging.md#what-is-never-sent)): the share logs name the recipe id and the action, never the code or the address, and the public page logs only that a code was unknown or a limit was reached. The span of a request to `/r/{code}` gets the tag `url.path` set to `/r/{code}`, by `EnrichWithHttpRequest` in `TelemetryExtensions`. `ShareLogTests` checks the logs and the span.
+
+The app's access log is not in this: Apache's own log holds the path of every request, code included.
+
+### Page policy
+
+`/r/` gets the policy of every other path (`style-src 'self'`, no script), see [Security headers](security-headers.md#the-three-content-security-policies). The page needs nothing more.
+
+## Files
+
+- `src/RSipe.DAL/Entities/ShareLink.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261209214042_AddShareLinks.cs`
+- `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/Text/TextCut.cs` (the preview cut, also used by the ingredient bar), `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `ShareCode`, `SharePageRenderer`, `SharePageText`), `src/RSipe.App/Login/RequestLimits.cs`, `src/RSipe.App/Login/LoginSetup.cs` (`RequestLimits` with the login off), `src/RSipe.App/Login/LoginEndpoints.cs` (`SiteUrl`, `ClientKey`, `SetRetryAfter`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`Visible`, `WithDetails`, `ToDetails`: who sees which recipe), `src/RSipe.Lib/Recipes/SourceLabel.cs` (the badge text), `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
+- `src/RSipe.Client/Components/ShareDialog.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Services/BrowserShare.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.dialog`, `rsipe.share`), `src/RSipe.Client/wwwroot/css/app.css` (the "share panel" block)
+- `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`, `Support/Repository.cs`, `tests/RSipe.Lib.Tests/Text/TextCutTests.cs`, `tests/RSipe.Lib.Tests/Recipes/SourceLabelTests.cs`, `tests/js/app-share.test.mjs`
