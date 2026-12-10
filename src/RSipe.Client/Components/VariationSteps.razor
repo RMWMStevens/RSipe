@@ -88,10 +88,15 @@
     private string? Error(string field) =>
         Errors.FirstOrDefault(error => error.Field == field) is { } found ? RecipeText.Rule(Text, found) : null;
 
-    // The steps that follow the step "after", or that come before the first step when it is null.
+    // The steps that follow the step "after", or that come before the first step when it is null. Where Prep
+    // meets Cook in the prep-first layout, prep steps come first, as the reader lists them.
     private RenderFragment Own(StepDraft? after, string label) => __builder =>
     {
-        foreach (var own in Variation.Steps.Where(own => own.Replaces is null && own.After == after).ToList())
+        var here = Variation.Steps.Where(own => own.Replaces is null && own.After == after);
+        if (Draft.Layout == StepLayout.PrepFirst && RecipeVariations.AddedStepPicksGroup(Draft.ToRecipeSteps(), after is null ? -1 : Draft.Steps.IndexOf(after)))
+            here = here.OrderBy(own => !own.Step.IsPrep);
+
+        foreach (var own in here.ToList())
         {
             <div @key="own">@Card(own, label, replaced: false)</div>
         }

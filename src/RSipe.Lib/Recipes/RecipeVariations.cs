@@ -131,7 +131,8 @@ public static class RecipeVariations
     private static bool AddedStepIsPrep(IReadOnlyList<RecipeStep> baseSteps, StepLayout layout, int after, bool own) =>
         (layout != StepLayout.PrepFirst || AddedStepPicksGroup(baseSteps, after)) ? own : (after < 0 || baseSteps[after].IsPrep);
 
-    // A replacing step stands in the group of the base step it replaces, whatever flag it was saved with.
+    // The step in the group the caller worked out: the base step's group for a replacing step, or
+    // AddedStepIsPrep for an added step.
     private static AppliedStep Own(RecipeVariationStep step, bool isPrep) =>
         new(new RecipeStep(step.Text, step.DurationMinutes, isPrep), true, []);
 }
