@@ -160,10 +160,15 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
     [InlineData("""{"diet":null,"avoidAllergens":"None","avoidIngredients":null,"dislikeIngredients":[]}""")]
     public async Task Put_ABodyWithoutAListOfIngredients_Answers400_AndChangesNothing(string body)
     {
+        await _mia.SetRulesAsync(DietLevel.Vegan, Allergens.Milk, [_milk], [_mushrooms]);
+
         var response = await _mia.PutAsync(FoodRulePaths.FoodRules, new StringContent(body, Encoding.UTF8, "application/json"), Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.False((await _mia.GetRulesAsync()).HasRules);
+        var saved = await _mia.GetRulesAsync();
+        Assert.Equal((DietLevel.Vegan, Allergens.Milk), (saved.Diet, saved.AvoidAllergens));
+        Assert.Equal([_milk], saved.AvoidIngredients.Select(ingredient => ingredient.Id));
+        Assert.Equal([_mushrooms], saved.DislikeIngredients.Select(ingredient => ingredient.Id));
     }
 
     [Theory]

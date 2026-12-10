@@ -52,16 +52,16 @@ public sealed class FoodRulesPrivacyTests
         using var app = factory.WithWebHostBuilder(capture.Configure);
         var mia = app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         mia.DefaultRequestHeaders.Add("Cookie", $"{DevelopmentSignIn.CookieName}=Mia");
+        // The spans of every app in the test process land in the capture: one trace on every call picks this test's own.
+        var traceId = ActivityTraceId.CreateRandom();
+        mia.DefaultRequestHeaders.Add("traceparent", $"00-{traceId}-{ActivitySpanId.CreateRandom()}-01");
         var milk = await factory.IngredientIdAsync("melk");
         await mia.SetRulesAsync(DietLevel.Vegetarian, Allergens.Milk | Allergens.Gluten, [milk], []);
         await mia.GetRulesAsync();
-        // The spans of every app in the test process land in the capture: the list call is picked by its trace.
-        var traceId = ActivityTraceId.CreateRandom();
-        using var listRequest = new HttpRequestMessage(HttpMethod.Get, new Uri(RecipePaths.Recipes + "?fits=1", UriKind.Relative));
-        listRequest.Headers.Add("traceparent", $"00-{traceId}-{ActivitySpanId.CreateRandom()}-01");
-        Assert.Equal(HttpStatusCode.OK, (await mia.SendAsync(listRequest, Token)).StatusCode);
+        await mia.ListAsync("?fits=1");
         await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk]));
-        var span = await capture.WaitForSpanAsync(span => span.Kind == ActivityKind.Server && span.TraceId == traceId, Token);
+        var span = await capture.WaitForSpanAsync(
+            span => span.Kind == ActivityKind.Server && span.TraceId == traceId && span.GetTagItem("url.query") is not null, Token);
 
         // The list call's span shows that it had a query string, but its values are redacted.
         Assert.Equal("?fits=Redacted", span.GetTagItem("url.query"));

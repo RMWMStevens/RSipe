@@ -36,15 +36,18 @@ public sealed class FoodRulesStore
     }
 
     /// <summary>
-    /// Returns whether the member picked the original of this recipe since the rules last changed, so the page
-    /// does not open a fitting variation on its own again.
+    /// Returns whether the member's last pick on this recipe is the original, so the page does not open a fitting
+    /// variation on its own again.
     /// </summary>
     public bool PickedOriginal(int recipeId) => _originalPicked.Contains(recipeId);
 
     /// <summary>Keeps the member's pick of the original of a recipe.</summary>
     public void PickOriginal(int recipeId) => _originalPicked.Add(recipeId);
 
-    /// <summary>The rules as the server saved them. When they replace loaded rules, the picks of the original are dropped: new rules may fit another variation.</summary>
+    /// <summary>Drops the pick of the original of a recipe: the member picked a variation instead.</summary>
+    public void UnpickOriginal(int recipeId) => _originalPicked.Remove(recipeId);
+
+    /// <summary>The rules as the server saved them. They replace loaded rules when the member opens or saves the food rules page: the picks of the original are dropped then, because new rules may fit another variation.</summary>
     public void Set(FoodRules rules)
     {
         if (Loaded)

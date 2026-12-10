@@ -95,7 +95,7 @@ public sealed class FoodRulesStoreTests
     }
 
     [Fact]
-    public void PickOriginal_IsKept_UntilTheLoadedRulesChange_OrTheMemberIsForgotten()
+    public void PickOriginal_IsKept_UntilTheRulesAreSetAgain_OrTheMemberIsForgotten()
     {
         var store = new FoodRulesStore();
         store.Set(Rules);
@@ -110,6 +110,19 @@ public sealed class FoodRulesStoreTests
         store.PickOriginal(7);
         store.Forget();
         Assert.False(store.PickedOriginal(7));
+    }
+
+    [Fact]
+    public void UnpickOriginal_DropsThePick_OfThatRecipeOnly()
+    {
+        var store = new FoodRulesStore();
+        store.PickOriginal(7);
+        store.PickOriginal(8);
+
+        store.UnpickOriginal(7);
+
+        Assert.False(store.PickedOriginal(7));
+        Assert.True(store.PickedOriginal(8));
     }
 
     [Fact]
