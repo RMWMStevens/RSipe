@@ -10,7 +10,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="CanManage">True for its creator and for the admin: they edit and remove it.</param>
 /// <param name="NeedsUpdate">
 /// True after the author's save left a line or step it points at gone or different (<see cref="ContributedFit"/>), an
-/// ingredient unnamed, or the recipe's steps and its own over 50 (<c>RecipeRules.StepsMax</c>). It stays until the variation is saved, also when it fits again. Only its creator and the admin
+/// ingredient unnamed, or the recipe's steps plus the steps it adds over <c>RecipeRules.StepsMax</c>. It stays until the variation is saved, also when it fits again. Only its creator and the admin
 /// get such a variation, with <paramref name="Problems"/> naming what does not fit now (empty once it fits).
 /// </param>
 public sealed record ContributedVariation(
