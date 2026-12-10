@@ -41,5 +41,6 @@ public sealed class LineDraft
         Section = other.Section;
         Note = other.Note;
         DontScale = other.DontScale;
+        ToCheck = other.ToCheck;
     }
 }
