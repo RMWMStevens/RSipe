@@ -18,7 +18,7 @@ public static class ShoppingLineText
     /// <param name="ingredient">The ingredient.</param>
     /// <param name="amounts">Its amounts, as <see cref="ShoppingSum"/> gives them.</param>
     /// <param name="language">"nl" or "en": the language of the name.</param>
-    /// <param name="amountText">The text of an amount and its unit, such as "4½ el" (empty for a count the name carries).</param>
+    /// <param name="amountText">The text of an amount and its unit, such as "4½ el"; the number alone for a count ("3").</param>
     public static string Of(
         IngredientName ingredient,
         IReadOnlyList<ShoppingAmount> amounts,

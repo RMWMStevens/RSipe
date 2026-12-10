@@ -92,7 +92,7 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
-    public void New_LeavesOutWhatTheRulesForbid()
+    public void New_PicksAndStaplesTheRulesForbid_AreLeftOut()
     {
         var picks = new[]
         {
@@ -110,7 +110,7 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
-    public void New_StaplesWithoutRecipesAreForgotten()
+    public void New_StaplesWithoutRecipes_AreForgotten()
     {
         Assert.Empty(new ShoppingList([], [7]).MovedStaples);
     }

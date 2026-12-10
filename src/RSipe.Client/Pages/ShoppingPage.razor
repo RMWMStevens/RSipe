@@ -225,7 +225,8 @@ else
         var failed = results.FirstOrDefault(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound));
         if (failed is not null)
         {
-            _outcome = failed.Outcome;
+            // The recipe call never answers 403, so one comes from in front of the app: show the failure with Try again.
+            _outcome = failed.Outcome is ApiOutcome.Forbidden ? ApiOutcome.Failed : failed.Outcome;
             return;
         }
 

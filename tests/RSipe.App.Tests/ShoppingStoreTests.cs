@@ -40,7 +40,7 @@ public sealed class ShoppingStoreTests
     }
 
     [Fact]
-    public void Set_RaisesChangedOnlyWhenTheListChanged()
+    public void Set_SameServingsAgain_DoesNotRaiseChanged()
     {
         var store = new ShoppingStore(_storage);
         var changed = 0;
@@ -85,7 +85,7 @@ public sealed class ShoppingStoreTests
     }
 
     [Fact]
-    public void Remove_TheLastRecipeAlsoResetsTheMovedStaples()
+    public void Remove_TheLastRecipe_AlsoResetsTheMovedStaples()
     {
         var store = new ShoppingStore(_storage);
         store.Set(3, 4);
