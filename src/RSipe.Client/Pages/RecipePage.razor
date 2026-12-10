@@ -225,7 +225,7 @@ else
     [Parameter]
     public int Id { get; set; }
 
-    /// <summary>The variation the address names (<c>?variation=2</c>); none, or a number no variation has, is the original.</summary>
+    // The number the address names (<c>?variation=2</c>), or null; RecipeVariations.Pick turns it into a variation or the original.
     private int? VariationNumber => RecipeText.VariationNumber(VariationInAddress);
 
     // Read as text: the binder throws for a value that is not a number, such as a damaged link.

@@ -14,7 +14,7 @@
 else
 {
     <h1>@Text["StepsTitle"]</h1>
-    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync" />
+    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync" />
 
     @if (Draft.Variations.Count > 0)
     {
@@ -126,6 +126,13 @@ else
     // 0 is the original recipe, 1 and up are the variations in the author's order.
     private int _tab;
     private readonly Dictionary<int, ElementReference> _tabs = [];
+
+    // The newest version may have fewer variations, so it opens on the original.
+    private async Task ReloadAsync()
+    {
+        _tab = 0;
+        await LoadAsync();
+    }
 
     // The arrow keys, Home and End pick another tab and move the focus to it.
     private async Task TabKeyAsync(KeyboardEventArgs key, int tab)

@@ -290,6 +290,7 @@ else
     private async Task ReloadAsync()
     {
         CloseForm();
+        _variations?.Close();
         await LoadAsync();
     }
 

@@ -184,4 +184,19 @@ public sealed class RecipeVariationsTests
 
         Assert.Equal(5, applied.Lines.Count);
     }
+
+    [Theory]
+    [InlineData(null, 2, RecipeVariations.Original)]
+    [InlineData(0, 2, RecipeVariations.Original)]
+    [InlineData(-1, 2, RecipeVariations.Original)]
+    [InlineData(1, 2, 1)]
+    [InlineData(2, 2, 2)]
+    [InlineData(3, 2, RecipeVariations.Original)]
+    [InlineData(1, 0, RecipeVariations.Original)]
+    public void Pick_Number_GivesTheVariationOrTheOriginal(int? number, int count, int expected)
+    {
+        var picked = RecipeVariations.Pick(number, count);
+
+        Assert.Equal(expected, picked);
+    }
 }
