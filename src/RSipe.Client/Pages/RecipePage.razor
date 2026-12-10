@@ -1,8 +1,13 @@
 @page "/recipes/{Id:int}"
 @using RSipe.Lib.Cooking
+@using RSipe.Lib.Food
 @using RSipe.Lib.Shopping
 @implements IDisposable
 @inject RecipeApi Recipes
+@inject AccountStore Account
+@inject AccountApi Accounts
+@inject FoodRulesStore FoodStore
+@inject IStringLocalizer<FoodStrings> Food
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
@@ -109,6 +114,13 @@ else
     </div>
 
     <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
+    @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
+    <div class="no-print" role="status">
+        @if (_shownForRules && _applied?.VariationName is { } shownName)
+        {
+            <p class="note food-shown-as">@Food["ShownAs", shownName]</p>
+        }
+    </div>
 
     @if (_steps is { Count: > 0 })
     {
@@ -117,6 +129,8 @@ else
             @Text["StartCooking"]
         </button>
     }
+
+    <FoodRuleBlock Report="_report" />
 
     <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
         <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
@@ -179,7 +193,9 @@ else
                                 <span class="print-only print-heading print-section">@group.Section</span>
                             }
                         }
-                        <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                        <RuleLine Check="_report.Check(group.Start + index)">
+                            <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                        </RuleLine>
                         <LineMark Line="_applied.Lines[group.Start + index]" />
                     </li>
                 }
@@ -215,18 +231,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                <StepList Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
             }
         </section>
     }
@@ -244,6 +260,12 @@ else
     private StepAmounts? _amounts;
     private int _variation;
     private int? _appliedFor;
+
+    // The member's food rules checked against the lines shown; empty until the rules have arrived.
+    private FoodRuleReport _report = FoodRuleReport.None;
+
+    // True when the page opened a variation on its own for the food rules.
+    private bool _shownForRules;
     private ApiOutcome? _outcome;
     private int _servings;
     private string? _servingsShown;
@@ -266,10 +288,25 @@ else
 
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
+    protected override void OnInitialized()
+    {
+        FoodStore.Changed += OnFoodRulesChanged;
+        Account.Changed += LoadFoodRules;
+    }
+
+    // Also when the app starts here with nothing kept on the device: who is signed in is known once /api/v1/me answers.
+    private void LoadFoodRules()
+    {
+        if (Account.IsSignedIn)
+            _ = FoodStore.EnsureLoadedAsync(Accounts);
+    }
+
     // The tab's title is the recipe's name while this page is open, so "Save as PDF" suggests it as the file name.
     public void Dispose()
     {
         _disposed = true;
+        FoodStore.Changed -= OnFoodRulesChanged;
+        Account.Changed -= LoadFoodRules;
         BrowserPrint.SetTitle(null);
     }
 
@@ -309,7 +346,7 @@ else
         }
     }
 
-    // The recipe as the address's variation reads it: its lines, its steps in the numbered order, and the amounts in them.
+    // The recipe as the picked variation reads it (the address's, or one that fits the food rules): its lines, its steps in the numbered order, and the amounts in them.
     private void ApplyVariation()
     {
         _appliedFor = VariationNumber;
@@ -321,8 +358,24 @@ else
             return;
         }
 
-        _variation = RecipeVariations.Pick(VariationNumber, recipe);
+        // A variation that fits the food rules opens on its own, only when the address names none and the member
+        // did not pick Original for this recipe (the store keeps that pick, also after removing a contributed variation, until the
+        // member picks a variation, opens or saves the food rules, or the session ends, so coming back from cooking mode or a timer keeps it).
+        var number = VariationNumber;
+        _shownForRules = false;
+        if (number is null && !FoodStore.PickedOriginal(recipe.Id) && FoodStore.Loaded)
+        {
+            var fitting = FitVariation.Pick(FoodStore.Rules, recipe, RecipeText.Language);
+            if (fitting != RecipeVariations.Original)
+            {
+                number = fitting;
+                _shownForRules = true;
+            }
+        }
+
+        _variation = RecipeVariations.Pick(number, recipe);
         _applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
+        _report = FoodRuleReport.Of(FoodStore.Rules, _applied.Lines);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         // Matched once per pick: a change of servings only scales the amounts again.
         _amounts = StepAmounts.Of([.. _steps.Steps.Select(step => step.Text)], _applied.PlainLines);
@@ -331,6 +384,22 @@ else
     // A pick drops the address's #step-N: that is where a timers bar row sent the cook, not where the pick should scroll.
     private void PickVariation(int number)
     {
+        if (_recipe is { } picked)
+        {
+            if (number == RecipeVariations.Original)
+                FoodStore.PickOriginal(picked.Id);
+            else
+                FoodStore.UnpickOriginal(picked.Id);
+        }
+
+        // The address does not change when the pick is the one it names already (Original, with no variation in it, after
+        // the page opened a variation for the food rules): nothing would apply the pick, so it is applied here.
+        if ((number == RecipeVariations.Original ? null : number) == VariationNumber)
+        {
+            ApplyVariation();
+            return;
+        }
+
         var uri = Navigation.Uri;
         var fragment = uri.IndexOf('#');
         var address = Navigation.GetUriWithQueryParameters(fragment < 0 ? uri : uri[..fragment], new Dictionary<string, object?> { ["variation"] = number == RecipeVariations.Original ? null : number });
@@ -369,6 +438,8 @@ else
         _outcome = null;
         var id = Id;
         _loadedId = id;
+        // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
+        LoadFoodRules();
         var result = await Recipes.GetAsync(id);
         // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins. A page that
         // was closed meanwhile must not set the title of the page that replaced it.
@@ -389,6 +460,14 @@ else
         if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0) || recipe.ContributedVariations.Any(contributed => contributed.Variation.Steps.Count > 0)))
             await Timers.PrepareAsync();
     }
+
+    // The rules arrived, or were forgotten: check the lines again, and open the variation that fits them.
+    private void OnFoodRulesChanged() => _ = InvokeAsync(() =>
+    {
+        if (_recipe is not null)
+            ApplyVariation();
+        StateHasChanged();
+    });
 
     // Opens cooking mode at the servings picked here. The screen lock is asked for inside this tap
     // (Safari only allows the first request after a tap), so the call goes before the navigation.

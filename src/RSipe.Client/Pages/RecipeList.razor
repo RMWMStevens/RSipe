@@ -7,6 +7,7 @@
 @inject AccountStore Account
 @inject RecipeSearchState Search
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
 @* The start screen. Its first render shows the list kept on the device, read as plain text
    (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
@@ -247,6 +248,14 @@ else
                             }
                         </span>
                         <span class="recipe-card-meta">@Meta(recipe)</span>
+                        @if (recipe.BreaksRules)
+                        {
+                            @* A word and an icon, not colour alone. Docs: docs/features/food-rules.md. *@
+                            <span class="food-card-mark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
+                                @Food["BreaksRules"]
+                            </span>
+                        }
                     </a>
                 </li>
             }

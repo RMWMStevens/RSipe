@@ -1,0 +1,54 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using RSipe.DAL;
+using RSipe.DAL.Entities;
+using RSipe.Lib.Food;
+using RSipe.Lib.Ingredients;
+
+namespace RSipe.App.Food;
+
+/// <summary>
+/// The rules of the caller that the recipe list needs to mark and filter recipes in SQL: the diet, the
+/// avoided allergens and the avoided ingredients (not the disliked ones: the list shows no mark for those).
+/// </summary>
+internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients)
+{
+    /// <summary>
+    /// Reads what the recipe list needs of the caller's rules, in one query. A caller with no diet and
+    /// no avoid rule gives an empty lookup.
+    /// </summary>
+    public static async Task<RuleLookup> ReadAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
+    {
+        // A left join: the caller's row comes back once, or once per rule.
+        var rows = await (
+            from user in database.Users.AsNoTracking()
+            where user.Id == me
+            from rule in database.FoodRules.Where(rule => rule.UserId == user.Id && rule.Kind != FoodRuleKind.DislikeIngredient).DefaultIfEmpty()
+            select new { user.Diet, Kind = rule == null ? null : (FoodRuleKind?)rule.Kind, IngredientId = rule == null ? null : rule.IngredientId, Allergen = rule == null ? null : rule.Allergen })
+            .ToListAsync(cancellationToken);
+
+        return new RuleLookup(
+            rows.FirstOrDefault()?.Diet,
+            rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, row) => all | row.Allergen!.Value),
+            [.. rows.Where(row => row.Kind == FoodRuleKind.AvoidIngredient).Select(row => row.IngredientId!.Value)]);
+    }
+
+    /// <summary>The caller has no diet and no avoid rule: no recipe breaks anything.</summary>
+    public bool IsEmpty => diet is null && allergens == Allergens.None && avoidedIngredients.Length == 0;
+
+    /// <summary>
+    /// Returns what makes an ingredient line break the rules: an avoided ingredient, a known avoided
+    /// allergen, or a known diet that the caller's diet does not allow (meat for a vegetarian). An ingredient with no labels breaks nothing,
+    /// so the filter keeps its recipe.
+    /// </summary>
+    public Expression<Func<RecipeIngredient, bool>> Breaks()
+    {
+        var level = diet;
+        var avoidedAllergens = allergens;
+        var avoided = avoidedIngredients;
+        return line => avoided.Contains(line.IngredientId)
+            // The null test is explicit: EF reads "unknown is not None" as true, and an unknown label must break nothing.
+            || (avoidedAllergens != Allergens.None && line.Ingredient.Allergens != null && (line.Ingredient.Allergens & avoidedAllergens) != Allergens.None)
+            || (level != null && line.Ingredient.Diet > level);
+    }
+}

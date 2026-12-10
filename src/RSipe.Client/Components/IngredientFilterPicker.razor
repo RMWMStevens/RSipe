@@ -1,8 +1,8 @@
 @inject IStringLocalizer<Strings> Text
 
-@* Picks catalogue ingredients for a filter ("Must have" or "Leave out"), as the recipe editor's
-   ingredient field does, but without "new ingredient". A picked ingredient becomes a chip that
-   removes it. *@
+@* Picks catalogue ingredients for a filter ("Must have" or "Leave out") or for the food rules, as the
+   recipe editor's ingredient field does, but without "new ingredient". A picked ingredient becomes a
+   chip that removes it. *@
 
 <div class="field">
     <label id="@(Id)-label" class="field-label" for="@Id">@Label</label>
@@ -26,7 +26,7 @@
     }
     @if (Full)
     {
-        <p class="note">@Text["IngredientsMax", RecipeQuery.IngredientsMax]</p>
+        <p class="note">@(FullText ?? Text["IngredientsMax", Max])</p>
     }
     @if (Picked.Count > 0)
     {
@@ -35,7 +35,7 @@
             {
                 var name = RecipeText.IngredientName(ingredient, null, Unit.None);
                 <li @key="ingredient.Id">
-                    <button type="button" class="chip filter-chip" aria-label="@Text["RemoveFilter", name]" @onclick="() => RemoveAsync(ingredient)">
+                    <button type="button" class="chip filter-chip" aria-label="@Text["RemoveIngredient", name]" @onclick="() => RemoveAsync(ingredient)">
                         @name
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                     </button>
@@ -70,12 +70,20 @@
     [Parameter, EditorRequired]
     public IReadOnlyList<IngredientName> PickedElsewhere { get; set; } = default!;
 
+    /// <summary>The most ingredients this field takes: the filters' limit unless the page says otherwise.</summary>
+    [Parameter]
+    public int Max { get; set; } = RecipeQuery.IngredientsMax;
+
+    /// <summary>The note shown while the field is full; <see langword="null"/> says "At most {Max} ingredients."</summary>
+    [Parameter]
+    public string? FullText { get; set; }
+
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
     private bool Open => _open && _options.Count > 0;
 
-    private bool Full => Picked.Count >= RecipeQuery.IngredientsMax;
+    private bool Full => Picked.Count >= Max;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

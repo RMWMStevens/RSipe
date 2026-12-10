@@ -1,0 +1,242 @@
+@page "/account/food-rules"
+@using RSipe.Lib.Food
+@using RSipe.Lib.Ingredients
+@implements IDisposable
+@inject AccountStore Account
+@inject AccountApi Accounts
+@inject RecipeApi Recipes
+@inject FoodRulesStore FoodStore
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The member's food rules: a diet, the allergens and ingredients to avoid, and the ingredients they don't like.
+   Only that member sees them. Docs: docs/features/food-rules.md. *@
+
+<BackLink Href="account" Text="@Text["YourAccount"]" />
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else
+{
+    <h1>@Food["FoodRulesTitle"]</h1>
+    <p>@Food["FoodRulesIntro"]</p>
+
+    @if (_failed)
+    {
+        <p role="alert">@Food["FoodRulesLoadFailed"]</p>
+        <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+    }
+    else if (!_loaded)
+    {
+        <p class="note" role="status">@Text["Loading"]</p>
+    }
+    else
+    {
+        @* Not a <form>: Enter in a picker's field would submit it, and Enter there only picks the suggestion. *@
+        <div class="food-form">
+            <fieldset class="field">
+                <legend class="field-label">@Food["DietTitle"]</legend>
+                <div class="chips">
+                    @DietChoice(null, Food["DietNone"])
+                    @DietChoice(DietLevel.Vegetarian, Food["DietVegetarian"])
+                    @DietChoice(DietLevel.Vegan, Food["DietVegan"])
+                </div>
+                <p class="note">@Food["DietHelp"]</p>
+            </fieldset>
+
+            <section class="food-group" aria-labelledby="avoid-title">
+                <h2 id="avoid-title">@Food["AvoidTitle"]</h2>
+                <fieldset class="field">
+                    <legend class="field-label">@Food["AvoidAllergens"]</legend>
+                    <div class="food-allergens">
+                        @foreach (var allergen in FoodRulesRules.SingleAllergens)
+                        {
+                            var one = allergen;
+                            <label class="food-check">
+                                <input type="checkbox" checked="@_allergens.HasFlag(one)" @onchange="e => SetAllergen(one, e.Value is true)" />
+                                @FoodText.Allergen(Food, one)
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                @if (_catalogue is not null)
+                {
+                    <IngredientFilterPicker Id="avoid" Label="@Food["AvoidIngredients"]" Catalogue="_catalogue" Picked="_avoid"
+                                            PickedElsewhere="_dislike" Max="IngredientsLeft(_dislike)" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="Edited" />
+                }
+            </section>
+
+            <section class="food-group" aria-labelledby="dislike-title">
+                <h2 id="dislike-title">@Food["DislikeTitle"]</h2>
+                <p class="note">@Food["DislikeHelp"]</p>
+                @if (_catalogue is not null)
+                {
+                    <IngredientFilterPicker Id="dislike" Label="@Food["DislikeIngredients"]" Catalogue="_catalogue" Picked="_dislike"
+                                            PickedElsewhere="_avoid" Max="IngredientsLeft(_avoid)" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="Edited" />
+                }
+            </section>
+
+            @if (_catalogueFailed)
+            {
+                <p class="notice notice-warning" role="status">@Food["FoodRulesIngredientsFailed"]</p>
+            }
+            else if (_catalogue is null)
+            {
+                <p class="note" role="status">@Text["Loading"]</p>
+            }
+
+            <p class="note">@Food["FoodRulesAid"]</p>
+            <p><strong>@Food["FoodRulesPrivate"]</strong></p>
+
+            <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
+            @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). *@
+            <p class="@(_error is null ? "note" : "notice notice-warning")" role="status">@(_error ?? _saved)</p>
+        </div>
+    }
+}
+
+@code {
+    private IReadOnlyList<IngredientName>? _catalogue;
+    private DietLevel? _diet;
+    private Allergens _allergens;
+    private readonly List<IngredientName> _avoid = [];
+    private readonly List<IngredientName> _dislike = [];
+    private bool _loaded;
+    private bool _failed;
+    private bool _catalogueFailed;
+    private bool _busy;
+    private string? _error;
+    private string? _saved;
+    private bool _disposed;
+
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Account.Changed -= OnAccountChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _failed = false;
+        var rules = Accounts.FoodRulesAsync();
+        var catalogue = Recipes.IngredientsAsync();
+        await Task.WhenAll(rules, catalogue);
+        if (_disposed)
+            return;
+
+        if (rules.Result.Outcome == ApiOutcome.SignedOut || catalogue.Result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        _catalogueFailed = !catalogue.Result.IsOk;
+        _catalogue = catalogue.Result.Value;
+        if (rules.Result.Value is { } loaded)
+        {
+            // The store keeps what the server holds; the form works on its own copy until Save.
+            FoodStore.Set(loaded);
+            Fill(loaded);
+            _loaded = true;
+        }
+        else
+        {
+            _failed = true;
+        }
+
+        StateHasChanged();
+    }
+
+    private void Fill(FoodRules rules)
+    {
+        _diet = rules.Diet;
+        _allergens = rules.AvoidAllergens;
+        _avoid.Clear();
+        _avoid.AddRange(rules.AvoidIngredients);
+        _dislike.Clear();
+        _dislike.AddRange(rules.DislikeIngredients);
+    }
+
+    // The two lists share the limit: what the other one holds is not left for this one.
+    private static int IngredientsLeft(List<IngredientName> other) => FoodRulesRules.IngredientsMax - other.Count;
+
+    private RenderFragment DietChoice(DietLevel? diet, string label) => __builder =>
+    {
+        var on = _diet == diet;
+        <label class="chip choice @(on ? "choice-on" : "")">
+            <input type="radio" name="diet" checked="@on" @onchange="() => SetDiet(diet)" />
+            @if (on)
+            {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            }
+            @label
+        </label>
+    };
+
+    private void SetDiet(DietLevel? diet)
+    {
+        _diet = diet;
+        Edited();
+    }
+
+    private void SetAllergen(Allergens allergen, bool on)
+    {
+        _allergens = on ? _allergens | allergen : _allergens & ~allergen;
+        Edited();
+    }
+
+    // A change after a save: the "saved" line is out of date.
+    private void Edited()
+    {
+        _saved = null;
+        _error = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _saved = null;
+        _error = null;
+        var result = await Accounts.SaveFoodRulesAsync(new FoodRulesSave(
+            _diet, _allergens, [.. _avoid.Select(ingredient => ingredient.Id)], [.. _dislike.Select(ingredient => ingredient.Id)]));
+        _busy = false;
+        if (_disposed)
+            return;
+
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                FoodStore.Set(result.Value!);
+                Fill(result.Value!);
+                _saved = Food["FoodRulesSaved"];
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            case ApiOutcome.Invalid:
+                _error = Food["FoodRulesInvalid"];
+                break;
+            default:
+                _error = Text["SaveFailed"];
+                break;
+        }
+    }
+
+    private void OnAccountChanged() => _ = InvokeAsync(StateHasChanged);
+}

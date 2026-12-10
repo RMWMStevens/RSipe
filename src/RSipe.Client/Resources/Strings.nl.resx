@@ -222,6 +222,9 @@
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Je concepten worden verwijderd.</value>
   </data>
+  <data name="DeleteFactFoodRules" xml:space="preserve">
+    <value>Je voedselregels en dieet worden verwijderd.</value>
+  </data>
   <data name="DeleteFactSignOut" xml:space="preserve">
     <value>Je wordt op al je apparaten uitgelogd.</value>
   </data>
@@ -404,6 +407,9 @@
   </data>
   <data name="RemoveFilter" xml:space="preserve">
     <value>Filter verwijderen: {0}</value>
+  </data>
+  <data name="RemoveIngredient" xml:space="preserve">
+    <value>{0} verwijderen</value>
   </data>
   <data name="FilterBy" xml:space="preserve">
     <value>Van {0}</value>

@@ -1,11 +1,15 @@
 @inject RecipeSearchState State
 @inject RecipeApi Recipes
+@inject AccountStore Account
+@inject AccountApi Accounts
+@inject FoodRulesStore FoodStore
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
-@* The filters under the search row: whose recipes, type, ready-in time, and the ingredients a recipe
-   must have or leave out. It exists only while it is open, and loads the cooks and the catalogue
-   then, so a start that never opens it runs none of that (docs/fast-start.md). A change applies at
-   once: the page searches after a short pause. *@
+@* The filters under the search row: whose recipes, type, ready-in time, the ingredients a recipe
+   must have or leave out, and the switch "Fits my food rules". It exists only while it is open, and
+   loads the cooks, the catalogue and the food rules then, so a start that never opens it runs none of
+   that (docs/fast-start.md). A change applies at once: the page searches after a short pause. *@
 
 <section id="filters" class="filter-panel" aria-label="@Text["Filters"]">
     <fieldset class="field">
@@ -43,6 +47,18 @@
             }
         </div>
     </fieldset>
+
+    @* Only for a member who has an avoid rule or a diet: the filter has nothing to do without one. *@
+    @if (FoodStore.Rules.HasAvoidRules || State.Fits)
+    {
+        <div class="field">
+            <label class="food-switch">
+                <input type="checkbox" role="switch" checked="@State.Fits" aria-describedby="fits-help" @onchange="PickFitsAsync" />
+                @Food["FitsFilter"]
+            </label>
+            <p id="fits-help" class="note">@Food["FitsHelp"]</p>
+        </div>
+    }
 
     @if (_catalogue is not null)
     {
@@ -116,7 +132,9 @@
     {
         var cooks = Recipes.CooksAsync();
         var catalogue = Recipes.IngredientsAsync();
-        await Task.WhenAll(cooks, catalogue);
+        // The switch needs the food rules; a failed load only leaves the switch out.
+        var rules = Account.IsSignedIn ? FoodStore.EnsureLoadedAsync(Accounts) : Task.CompletedTask;
+        await Task.WhenAll(cooks, catalogue, rules);
 
         if (cooks.Result.Outcome == ApiOutcome.Ok)
             _cooks = cooks.Result.Value!;
@@ -159,6 +177,12 @@
     private async Task PickTypesAsync(RecipeTypes types)
     {
         State.Types = types;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickFitsAsync(ChangeEventArgs change)
+    {
+        State.Fits = change.Value is true;
         await OnChanged.InvokeAsync();
     }
 

@@ -25,6 +25,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<SentMail> SentMails => Set<SentMail>();
 
+    public DbSet<FoodRule> FoodRules => Set<FoodRule>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // SHA-256 in hex.
@@ -60,6 +62,19 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             session.Property(s => s.TokenHash).HasMaxLength(HashLength).IsFixedLength();
             session.HasIndex(s => s.TokenHash).IsUnique();
             session.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<FoodRule>(rule =>
+        {
+            // An ingredient is in at most one rule of a member, and an allergen too.
+            rule.HasIndex(r => new { r.UserId, r.IngredientId }).IsUnique().HasFilter("\"IngredientId\" IS NOT NULL");
+            rule.HasIndex(r => new { r.UserId, r.Allergen }).IsUnique().HasFilter("\"Allergen\" IS NOT NULL");
+            // Kind 3 is an allergen rule, 1 and 2 are ingredient rules: each row holds exactly what its kind needs.
+            rule.ToTable(table => table.HasCheckConstraint(
+                "CK_FoodRules_Kind",
+                "(\"Kind\" = 3 AND \"Allergen\" IS NOT NULL AND \"IngredientId\" IS NULL) OR (\"Kind\" IN (1, 2) AND \"IngredientId\" IS NOT NULL AND \"Allergen\" IS NULL)"));
+            rule.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+            rule.HasOne<Ingredient>().WithMany().HasForeignKey(r => r.IngredientId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<SentMail>(mail =>

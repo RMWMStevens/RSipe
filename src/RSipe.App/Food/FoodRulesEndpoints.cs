@@ -1,0 +1,47 @@
+using RSipe.App.Hosting;
+using RSipe.App.Security;
+using RSipe.Lib;
+using RSipe.Lib.Food;
+
+namespace RSipe.App.Food;
+
+/// <summary>
+/// The food rules API at <c>/api/v1/me/food-rules</c>: read and replace the caller's own rules. Needs a
+/// signed-in member, and no route takes a user id. A rejected save is logged with the name of the broken
+/// rule only: never a value of the save, and never who called.
+/// </summary>
+public static class FoodRulesEndpoints
+{
+    private const string LogCategory = "RSipe.App.Food";
+
+    public static IEndpointRouteBuilder MapFoodRulesEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        var rules = endpoints.MapGroup(FoodRulePaths.FoodRules).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
+        rules.MapGet("", GetAsync);
+        rules.MapPut("", SaveAsync);
+        return endpoints;
+    }
+
+    private static async Task<IResult> GetAsync(HttpContext context, FoodRulesOrchestrator rules, CancellationToken cancellationToken) =>
+        TypedResults.Json(await rules.GetAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.FoodRules);
+
+    private static async Task<IResult> SaveAsync(
+        HttpContext context, FoodRulesOrchestrator rules, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.FoodRulesSave, cancellationToken);
+        if (save is null)
+            return Rejected(loggers, "NotJson", "The body is not food rules in JSON.");
+
+        var me = Members.Id(context.User);
+        if (await rules.SaveAsync(me, save, cancellationToken) is { } problem)
+            return Rejected(loggers, problem.ToString(), "The food rules are not valid: " + problem + ".");
+
+        return TypedResults.Json(await rules.GetAsync(me, cancellationToken), RSipeJsonContext.Default.FoodRules);
+    }
+
+    private static IResult Rejected(ILoggerFactory loggers, string rule, string title)
+    {
+        loggers.CreateLogger(LogCategory).LogWarning("Food rules: save rejected, {Rule}", rule);
+        return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: title);
+    }
+}

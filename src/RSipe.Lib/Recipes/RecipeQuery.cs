@@ -16,6 +16,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="ReadyMax">A recipe matches when it is ready in at most this many minutes.</param>
 /// <param name="With">A recipe must have every one of these catalogue ingredients.</param>
 /// <param name="Without">A recipe must have none of these catalogue ingredients.</param>
+/// <param name="Fits">Leave out the recipes that break the caller's food rules (<see cref="RecipeSummary.BreaksRules"/>).</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -23,7 +24,8 @@ public sealed record RecipeQuery(
     RecipeTypes Types,
     int? ReadyMax,
     IReadOnlyList<int> With,
-    IReadOnlyList<int> Without)
+    IReadOnlyList<int> Without,
+    bool Fits = false)
 {
     public const int TextMax = 100;
 
@@ -69,18 +71,20 @@ public sealed record RecipeQuery(
         + RecipeTypeOrder.Split(Types).Count()
         + (ReadyMax is null ? 0 : 1)
         + With.Count
-        + Without.Count;
+        + Without.Count
+        + (Fits ? 1 : 0);
 
     /// <summary>True when the query changes the list: a search text with at least <see cref="TextMin"/> letters and digits, or any filter.</summary>
     public bool IsActive => Words.Count > 0 || FilterCount > 0;
 
     /// <summary>
     /// Reads the query-string values of <c>GET /api/v1/recipes</c>: <paramref name="by"/> is
-    /// <c>mine</c> or a member id, the lists are ids and types are the flags as one number. Returns
-    /// false, with a short reason, for a value that is too long, too many, out of range or malformed.
+    /// <c>mine</c> or a member id, the lists are ids and types are the flags as one number; <paramref name="fits"/>
+    /// is <c>1</c> (or <c>0</c>, which is the same as none). Returns false, with a short reason, for a value
+    /// that is too long, too many, out of range or malformed.
     /// </summary>
     public static bool TryParse(
-        string? text, string? by, string? types, string? ready, string? with, string? without,
+        string? text, string? by, string? types, string? ready, string? with, string? without, string? fits,
         out RecipeQuery query, out string? error)
     {
         query = Empty;
@@ -141,7 +145,13 @@ public sealed record RecipeQuery(
         if (!TryParseIds(with, out var withIds, out error, "with") || !TryParseIds(without, out var withoutIds, out error, "without"))
             return false;
 
-        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds);
+        if (!string.IsNullOrEmpty(fits) && fits is not ("0" or "1"))
+        {
+            error = "fits is not 0 or 1";
+            return false;
+        }
+
+        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1");
         return true;
     }
 
@@ -163,6 +173,8 @@ public sealed record RecipeQuery(
             parts.Add("with=" + Ids(With));
         if (Without.Count > 0)
             parts.Add("without=" + Ids(Without));
+        if (Fits)
+            parts.Add("fits=1");
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }
 

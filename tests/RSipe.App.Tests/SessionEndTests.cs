@@ -3,6 +3,8 @@ using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Cooking;
+using RSipe.Lib.Food;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
 using RSipe.Lib.Timers;
@@ -26,6 +28,7 @@ public sealed class SessionEndTests
     private readonly CookingStore _cooking;
     private readonly ShoppingStore _shopping;
     private readonly RecipeSearchState _search = new();
+    private readonly FoodRulesStore _food = new();
     private readonly AccountStore _account;
 
     public SessionEndTests()
@@ -34,7 +37,7 @@ public sealed class SessionEndTests
         _timers = new StepTimerService(_storage, NullLogger<StepTimerService>.Instance);
         _cooking = new CookingStore(_storage);
         _shopping = new ShoppingStore(_storage);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _shopping);
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _food, _shopping);
     }
 
     private void FillSearch()
@@ -44,6 +47,7 @@ public sealed class SessionEndTests
         _search.Cook = new Cook(4, "Bas");
         _search.Types = RecipeTypes.Dinner;
         _search.ReadyMax = 30;
+        _search.Fits = true;
         _search.With.Add(new IngredientName(1, "kipfilet", null, null, null));
         _search.Without.Add(new IngredientName(2, "champignons", null, null, null));
         _search.PanelOpen = true;
@@ -57,6 +61,7 @@ public sealed class SessionEndTests
         Assert.Null(_search.Cook);
         Assert.Equal(RecipeTypes.None, _search.Types);
         Assert.Null(_search.ReadyMax);
+        Assert.False(_search.Fits);
         Assert.Empty(_search.With);
         Assert.Empty(_search.Without);
         Assert.False(_search.PanelOpen);
@@ -103,6 +108,7 @@ public sealed class SessionEndTests
         _account.SignedIn(me);
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
         FillSearch();
+        _food.Set(new FoodRules(DietLevel.Vegan, Allergens.Milk, [new IngredientName(1, "boter", null, null, null)], []));
         _editor.StartNew();
         _editor.Draft!.Name = "Half typed";
         _storage.Set(TimersKey, TimerText.Encode(
@@ -120,6 +126,8 @@ public sealed class SessionEndTests
         Assert.DoesNotContain("secret", _storage.Get(TimersKey));
         Assert.Empty(TimerText.Decode(_storage.Get(TimersKey)));
         AssertSearchForgotten();
+        Assert.False(_food.Loaded);
+        Assert.False(_food.Rules.HasRules);
     }
 
     [Fact]

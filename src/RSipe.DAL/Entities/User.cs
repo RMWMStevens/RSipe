@@ -1,4 +1,5 @@
 using RSipe.Lib.Accounts;
+using RSipe.Lib.Ingredients;
 
 namespace RSipe.DAL.Entities;
 
@@ -33,4 +34,7 @@ public sealed class User
 
     /// <summary>When the member left, on their own or through an admin.</summary>
     public DateTime? LeftAt { get; set; }
+
+    /// <summary>The member's diet, Vegetarian or Vegan; empty for none. Private to the member, like their <see cref="FoodRule"/> rows.</summary>
+    public DietLevel? Diet { get; set; }
 }

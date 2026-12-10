@@ -104,6 +104,10 @@ An iPhone home-screen app gets the wake lock from iOS 18.4. On an older iOS the 
 
 "Start cooking" opens cooking mode in the variation picked on the recipe page ([Variations](recipes.md#variations)): the address is `recipes/{id}/cook?variation=2`, and no query is the original. The ingredients, the steps (with their swapped and dropped names), the amounts and the overview are those of that variation (`RecipeVariations.Apply`), and the header shows its icon and name after the recipe's. An ingredient says "(instead of {name})" or "(added)". A timer started here belongs to the variation. Close returns to the recipe page at the same variation. An address with a number no variation has opens the original. A variation that another member added ([Contributed variations](contributed-variations.md)) has a negative number, such as `?variation=-12`, and works the same.
 
+## Food rules
+
+For a member with [food rules](food-rules.md), the ingredients screen has the same collapsible block as the recipe page above the lines (open while a line is avoided), and each line has its word: "avoid" with a strike-through, "check" or "don't like". A step screen strikes the name of an avoided ingredient in the step text, and shows "Leave out {name}" above the text. Ticking a struck line works as for any line. The rules come from `FoodRulesStore`: the page does not wait for them, and draws the marks when they arrive.
+
 ## The place is kept
 
 The current screen, the ticked ingredients and the servings are kept on the device per recipe, as plain text in `localStorage` (`rsipe.cooking`, `CookingText`): a version, then one record per recipe with the recipe id, the recipe's `Version`, the time of the last change, the servings, the screen, the ticked ingredient positions and, in `v2`, the variation (0 for the original, a negative number for a [contributed variation](contributed-variations.md)). A place belongs to the recipe, its version and the variation; a recipe keeps one place, so cooking another variation of it replaces the place. A `v1` text, from before variations, reads as the original. The release before variations drops a `v2` text, so after a revert the kept places are lost, not misread. The ticked positions count the picked variation's ingredient lines. So a reload, a restart or a tab that the phone closed comes back to the same screen.
@@ -131,7 +135,7 @@ All text is in both resource files. Real buttons, links and checkboxes. Targets 
 
 ## Not here yet
 
-Ticks on steps (the kept text and the overview's number circles leave room for them), allergy and rule warnings (they come with the food rules and allergen icons), reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that was not loaded.
+Ticks on steps (the kept text and the overview's number circles leave room for them), allergen icons, reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that was not loaded.
 
 ## Files
 
@@ -139,6 +143,7 @@ Ticks on steps (the kept text and the overview's number circles leave room for t
 - `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingSwipe`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`
 - `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`, `src/RSipe.Client/Components/CookingOverview.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Lib/Recipes/StepAmounts.cs`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Components/RecipeText.cs` (`TimerRowState`)
+- Food rules: `src/RSipe.Client/Components/FoodRuleBlock.razor`, `RuleLine.razor`, `src/RSipe.Client/Services/FoodRulesStore.cs`, `src/RSipe.Lib/Food/`
 - `src/RSipe.Client/Services/AccountStore.cs` (clears the places at a session end), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Cooking mode" block), `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `tests/RSipe.Lib.Tests/Cooking/` (also `CookingSwipeTests`), `tests/RSipe.Lib.Tests/Recipes/IngredientGroupTests.cs`, `tests/js/step-timers.test.mjs`

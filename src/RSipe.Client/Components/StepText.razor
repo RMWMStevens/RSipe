@@ -1,4 +1,6 @@
+@using RSipe.Lib.Food
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
 @* A step's text with the amounts of the ingredients it names first, as "snijd de ui (1½)": the text is
    encoded as it is, and the brackets are elements of their own, so nothing in the text becomes markup.
@@ -28,29 +30,66 @@
     [Parameter]
     public IReadOnlyList<StepSwap> Swaps { get; set; } = [];
 
-    // A piece of the step text, from the character "offset" of the whole text, with the swapped words marked.
+    /// <summary>
+    /// The names of ingredients the member avoids, as places in the whole step text: each is struck through,
+    /// and a screen reader hears "you avoid this". Left out of print. Docs: docs/features/food-rules.md.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<StepStrike> Strikes { get; set; } = [];
+
+    // A piece of the step text, from the character "offset" of the whole text, cut where a swap or a strike
+    // starts or ends, so each part has its own marks.
     private RenderFragment Plain(string text, int offset) => __builder =>
     {
-        var position = 0;
-        foreach (var swap in Swaps.Where(swap => swap.Start < offset + text.Length && swap.Start + swap.Length > offset))
+        var end = offset + text.Length;
+        var swaps = Swaps.Where(swap => swap.Start < end && swap.Start + swap.Length > offset).ToList();
+        var strikes = Strikes.Where(strike => strike.Start < end && strike.Start + strike.Length > offset).ToList();
+        var cuts = new SortedSet<int> { 0, text.Length };
+        foreach (var (start, length) in swaps.Select(swap => (swap.Start, swap.Length)).Concat(strikes.Select(strike => (strike.Start, strike.Length))))
         {
-            var from = Math.Max(swap.Start - offset, 0);
-            var to = Math.Min(swap.Start + swap.Length - offset, text.Length);
-            if (from > position)
-            {
-                <text>@text[position..from]</text>
-            }
-
-            <span class="step-swap">@text[from..to]@if (swap.Start >= offset)
-            {
-                <span class="visually-hidden"> (@Text["VariationInsteadOf", swap.InsteadOf])</span>
-            }</span>
-            position = to;
+            cuts.Add(Math.Max(start - offset, 0));
+            cuts.Add(Math.Min(start + length - offset, text.Length));
         }
 
-        if (position < text.Length)
+        var points = cuts.ToList();
+        for (var index = 0; index + 1 < points.Count; index++)
         {
-            <text>@text[position..]</text>
+            var from = points[index];
+            var to = points[index + 1];
+            var part = text[from..to];
+            // The swap and the strike that cover this part, if any (both are structs).
+            StepSwap? swap = swaps.Cast<StepSwap?>().FirstOrDefault(found => found!.Value.Start - offset <= from && found.Value.Start + found.Value.Length - offset >= to);
+            StepStrike? strike = strikes.Cast<StepStrike?>().FirstOrDefault(found => found!.Value.Start - offset <= from && found.Value.Start + found.Value.Length - offset >= to);
+
+            if (swap is { } covering)
+            {
+                // The hidden words go where the swap ends in this piece, and only in the piece it starts in.
+                var swapEnds = covering.Start >= offset && Math.Min(covering.Start + covering.Length - offset, text.Length) == to;
+                <span class="step-swap">@if (strike is not null)
+                {
+                    <span class="food-strike">@part</span>
+                }
+                else
+                {
+                    @part
+                }@if (swapEnds)
+                {
+                    <span class="visually-hidden"> (@Text["VariationInsteadOf", covering.InsteadOf])</span>
+                }</span>
+            }
+            else if (strike is not null)
+            {
+                <span class="food-strike">@part</span>
+            }
+            else
+            {
+                <text>@part</text>
+            }
+
+            if (strike is { } struck && struck.Start >= offset && Math.Min(struck.Start + struck.Length - offset, text.Length) == to)
+            {
+                <span class="visually-hidden no-print"> (@Food["YouAvoidThis"])</span>
+            }
         }
     };
 

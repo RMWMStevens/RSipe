@@ -4,6 +4,7 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.Food;
 
 namespace RSipe.Client.Services;
 
@@ -38,6 +39,13 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger)
     public Task<ApiResult<bool>> WithdrawAsync(int inviteId) => SendAsync<bool>(() => http.DeleteAsync(AccountPaths.Invite(inviteId)), null);
 
     public Task<ApiResult<bool>> RemoveAsync(int userId) => SendAsync<bool>(() => http.DeleteAsync(AccountPaths.Member(userId)), null);
+
+    /// <summary>The caller's food rules.</summary>
+    public Task<ApiResult<FoodRules>> FoodRulesAsync() => SendAsync(() => http.GetAsync(FoodRulePaths.FoodRules), RSipeJsonContext.Default.FoodRules);
+
+    /// <summary>Replaces the caller's food rules. A 400 is <see cref="ApiOutcome.Invalid"/>.</summary>
+    public Task<ApiResult<FoodRules>> SaveFoodRulesAsync(FoodRulesSave save) =>
+        SendAsync(() => http.PutAsync(FoodRulePaths.FoodRules, JsonContent.Create(save, RSipeJsonContext.Default.FoodRulesSave)), RSipeJsonContext.Default.FoodRules);
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
