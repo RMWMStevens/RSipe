@@ -175,7 +175,8 @@ public static class RecipeTextParser
             words.Add(word);
         }
 
-        if (words.Count > 5)
+        // A dash on its own is no word for the limit.
+        if (words.Count(word => word is not ("-" or "–" or "—")) > 5)
             return false;
 
         for (var index = 0; index < words.Count; index++)
