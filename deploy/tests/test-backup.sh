@@ -625,7 +625,7 @@ test_pull_fetches_photos_once_a_day_and_retries_after_a_failure() {
 test_pull_names_an_old_send_script() {
     # The server still has the send script from before the photos: it refuses `photos`.
     sed 's/^    photos) mode=photos ;;$/    xphotos) mode=photos ;;/' "${DEPLOY_DIR}/rsipe-com-backup-send.sh" > "$send_script"
-    expect "the old script was made" not_contains "$(grep -c 'photos) mode' "$send_script" || true)" "1"
+    expect "the old script was made" equals "$(grep -c '^    photos) mode=photos ;;$' "$send_script" || true)" "0"
     pull "2026-12-08 03:17"
 
     expect "exit code 1" equals "$code" 1
