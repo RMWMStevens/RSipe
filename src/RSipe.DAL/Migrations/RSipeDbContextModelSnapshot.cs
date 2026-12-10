@@ -76,7 +76,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("NameNlNormalized")
                         .IsUnique();
 
-                    b.ToTable("Ingredients", null, t =>
+                    b.ToTable("Ingredients", t =>
                         {
                             t.HasCheckConstraint("CK_Ingredients_HasName", "\"NameNl\" IS NOT NULL OR \"NameEn\" IS NOT NULL");
                         });
@@ -123,7 +123,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Invites", (string)null);
+                    b.ToTable("Invites");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
@@ -196,7 +196,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("AuthorId");
 
-                    b.ToTable("Recipes", (string)null);
+                    b.ToTable("Recipes");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.RecipeIngredient", b =>
@@ -240,6 +240,56 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("RecipeIngredients", (string)null);
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipePhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Bytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(22)
+                        .HasColumnType("TEXT")
+                        .IsFixedLength();
+
+                    b.Property<int>("Height")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SmallBytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SmallHeight")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SmallWidth")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileName")
+                        .IsUnique();
+
+                    b.HasIndex("RecipeId", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("RecipePhotos");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.SentMail", b =>
                 {
                     b.Property<int>("Id")
@@ -256,7 +306,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("SentAt");
 
-                    b.ToTable("SentMails", (string)null);
+                    b.ToTable("SentMails");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Session", b =>
@@ -287,7 +337,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Sessions", (string)null);
+                    b.ToTable("Sessions");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.ShareLink", b =>
@@ -324,7 +374,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("RecipeId")
                         .IsUnique();
 
-                    b.ToTable("ShareLinks", (string)null);
+                    b.ToTable("ShareLinks");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.SignInCode", b =>
@@ -363,7 +413,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("EmailHash", "CreatedAt");
 
-                    b.ToTable("SignInCodes", (string)null);
+                    b.ToTable("SignInCodes");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Step", b =>
@@ -432,7 +482,7 @@ namespace RSipe.DAL.Migrations
                         .IsUnique()
                         .HasFilter("\"Email\" IS NOT NULL");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Variation", b =>
@@ -587,6 +637,15 @@ namespace RSipe.DAL.Migrations
                     b.Navigation("Ingredient");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipePhoto", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
+                        .WithMany("Photos")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Session", b =>
                 {
                     b.HasOne("RSipe.DAL.Entities.User", null)
@@ -657,6 +716,8 @@ namespace RSipe.DAL.Migrations
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
                 {
                     b.Navigation("Ingredients");
+
+                    b.Navigation("Photos");
 
                     b.Navigation("Steps");
 
