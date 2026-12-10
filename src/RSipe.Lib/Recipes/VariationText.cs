@@ -16,7 +16,8 @@ namespace RSipe.Lib.Recipes;
 /// <para>
 /// A cut takes the article before the name (the, a, an, de, het, een) and one list separator next to it: a
 /// comma or a joiner (and, or, en, of), only when another ingredient name stands on the other side of that
-/// separator. "the rice with the onion and the salt" without the onion is "the rice with the salt". A word
+/// separator. A comma next to the joiner goes with it (", and the lime"), and a line break ends a list.
+/// "the rice with the onion and the salt" without the onion is "the rice with the salt". A word
 /// that a cut leaves at the start of a sentence or line gets a capital, a sentence that was only the name
 /// goes with its punctuation, and a line with nothing left (such as a bullet) goes. A step with no letter or
 /// digit left is omitted from the variation.
@@ -165,7 +166,7 @@ public sealed class VariationText
     private static int ArticleStart(string text, int start)
     {
         var space = start;
-        while (space > 0 && char.IsWhiteSpace(text[space - 1]))
+        while (space > 0 && IsBlank(text[space - 1]))
             space--;
         if (space == start || space == 0)
             return start;
@@ -246,25 +247,34 @@ public sealed class VariationText
         if (at >= text.Length)
             return null;
 
-        int separatorEnd;
-        if (text[at] == ',')
+        bool NameFollows(int from)
         {
-            separatorEnd = at + 1;
-        }
-        else
-        {
-            var word = at;
-            while (word < text.Length && char.IsLetter(text[word]))
-                word++;
-            if (word == at || !Joiners.Any(joiner => text.AsSpan(at, word - at).Equals(joiner, StringComparison.OrdinalIgnoreCase)))
-                return null;
-            separatorEnd = word;
+            while (from < text.Length && IsBlank(text[from]))
+                from++;
+            return mentionStarts.Contains(from);
         }
 
-        var next = separatorEnd;
-        while (next < text.Length && IsBlank(text[next]))
-            next++;
-        return mentionStarts.Contains(next) ? separatorEnd : null;
+        if (text[at] != ',')
+            return JoinerEnd(text, at) is { } joinerEnd && NameFollows(joinerEnd) ? joinerEnd : null;
+
+        // A joiner after the comma ("the rice, and the lime") goes with it.
+        var commaEnd = at + 1;
+        var afterComma = commaEnd;
+        while (afterComma < text.Length && IsBlank(text[afterComma]))
+            afterComma++;
+        if (JoinerEnd(text, afterComma) is { } afterJoiner && NameFollows(afterJoiner))
+            return afterJoiner;
+
+        return NameFollows(commaEnd) ? commaEnd : null;
+    }
+
+    // The end of the joiner word that starts at text[at], or null when there is none.
+    private static int? JoinerEnd(string text, int at)
+    {
+        var word = at;
+        while (word < text.Length && char.IsLetter(text[word]))
+            word++;
+        return word > at && Joiners.Any(joiner => text.AsSpan(at, word - at).Equals(joiner, StringComparison.OrdinalIgnoreCase)) ? word : null;
     }
 
     // The new text, character by character, and the places where something was cut out of it.
@@ -317,7 +327,7 @@ public sealed class VariationText
                 // Keep a line break: the step shows its line breaks.
                 marks.RemoveAt(IsLineBreak(marks[gap]) && !IsLineBreak(marks[gap - 1]) ? gap - 1 : gap);
             }
-            else if (spaceLeft && (gap == marks.Count || ".,;:!?)".Contains(marks[gap].Character)))
+            else if (gap > 0 && IsBlank(marks[gap - 1].Character) && (gap == marks.Count || ".,;:!?)".Contains(marks[gap].Character)))
             {
                 marks.RemoveAt(gap - 1);
             }
@@ -362,6 +372,8 @@ public sealed class VariationText
                 continue;
 
             var end = next + 1;
+            while (end < marks.Count && ".!?,;:".Contains(marks[end].Character))
+                end++;
             while (end < marks.Count && marks[end].Character is ' ' or '\t')
                 end++;
             marks.RemoveRange(next, end - next);

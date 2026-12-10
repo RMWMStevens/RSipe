@@ -151,6 +151,28 @@ public sealed class VariationTextTests
     }
 
     [Theory]
+    [InlineData("Mix the rice, the onion, and the lime.", "Mix the lime.")]
+    [InlineData("Add rice, and lime.", "Add lime.")]
+    [InlineData("The rice, the onion, and the lime.", "The lime.")]
+    public void Apply_LeftOutFirstNamesBeforeACommaAndAJoiner_TakeTheCommaAndTheJoiner(string text, string expected)
+    {
+        var step = Read(text, [Rice, Onion, Lime], [LeaveOut(0), LeaveOut(1)]);
+
+        Assert.Equal(expected, step!.Step.Text);
+    }
+
+    [Theory]
+    [InlineData("Stir.\nThe onion... then serve.", "Stir.\nThen serve.")]
+    [InlineData("Stir.\nThe onion?! Serve.", "Stir.\nServe.")]
+    [InlineData("Add the\nonion. Stir.", "Add the\nStir.")]
+    public void Apply_LeftOutNameAtTheStartOfALine_NeverJoinsTheLines(string text, string expected)
+    {
+        var step = Read(text, [Onion], [LeaveOut(0)]);
+
+        Assert.Equal(expected, step!.Step.Text);
+    }
+
+    [Theory]
     [InlineData("Fry the rice with the onion\nThe salt goes in last.", "Fry the rice with\nGoes in last.")]
     [InlineData("Fry the onion\nand the rice go in after.", "Fry\nand the rice go in after.")]
     [InlineData("Fry the rice,\nthe onion goes in after.", "Fry the rice,\nGoes in after.")]
