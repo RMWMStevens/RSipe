@@ -58,7 +58,7 @@ public static class RecipeTextParser
 
         // A sentence among the ingredients ends the list only when no later line starts with an amount.
         // A later step that starts with a number ("30 minuten laten rusten.") is no ingredient: it is a sentence.
-        var lastAmountLine = lines.FindLastIndex(line => StartsWithAmount(line) && !(EndsLikeASentence(line) && HasThreeWords(line)));
+        var lastAmountLine = lines.FindLastIndex(line => StartsWithAmount(line) && !(EndsLikeASentence(line) && HasThreeWords(LineScan.StripBullets(line))));
 
         for (var number = 0; number < lines.Count; number++)
         {
@@ -100,14 +100,14 @@ public static class RecipeTextParser
                     // Without an ingredients heading, the lines from the first amount line on are ingredients.
                     // A section line ("Saus:") before the first amount line starts them too.
                     var startItem = LineScan.StripBullets(line);
-                    var startsIngredients = !hasIngredientsHeading
-                        && (ingredients.Count > 0 || StartsWithAmount(line)
-                            || StripStepNumber(startItem).Length > 0 && IsSectionLine(startItem) && number + 1 < lines.Count && StartsWithAmount(lines[number + 1]));
+                    var fromAmountLine = !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line));
+                    var startsIngredients = fromAmountLine
+                        || !hasIngredientsHeading && StripStepNumber(startItem).Length > 0 && IsSectionLine(startItem) && number + 1 < lines.Count && StartsWithAmount(lines[number + 1]);
                     if (name.Length == 0)
                     {
                         name = StripMarkup(line);
                     }
-                    else if (yield is null && TryYield(line, onlyYield: startsIngredients, out var servedAtStart))
+                    else if (yield is null && TryYield(line, onlyYield: fromAmountLine, out var servedAtStart))
                     {
                         yield = servedAtStart;
                     }

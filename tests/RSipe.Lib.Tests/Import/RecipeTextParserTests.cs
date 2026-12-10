@@ -320,6 +320,15 @@ public sealed class RecipeTextParserTests
         Assert.Equal([("500 g gehakt", (string?)null), ("1 ui", null), ("2 el boter", "Voor de saus")], recipe.Ingredients.Select(line => (line.Text, line.Section)));
     }
 
+    [Fact]
+    public void Parse_OnlyAStepsHeading_YieldLineWithAColonBeforeTheFirstAmountLineIsTheYield()
+    {
+        var recipe = RecipeTextParser.Parse("Pannenkoeken\nIngrediënten voor 6 personen:\n250 g bloem\n2 eieren\nBereiding\nMeng alles.");
+
+        Assert.Equal(6, recipe.YieldAmount);
+        Assert.Equal([("250 g bloem", (string?)null), ("2 eieren", null)], recipe.Ingredients.Select(line => (line.Text, line.Section)));
+    }
+
     [Theory]
     [InlineData("Saus:")]
     [InlineData("- Saus:")]
@@ -332,10 +341,12 @@ public sealed class RecipeTextParserTests
         Assert.Equal([("500 g gehakt", (string?)"Saus"), ("1 ui", "Saus"), ("50 g boter", "Bechamel")], recipe.Ingredients.Select(line => (line.Text, line.Section)));
     }
 
-    [Fact]
-    public void Parse_OnlyAnIngredientsHeading_ShortAmountLineWithAFullStopStaysAnIngredient()
+    [Theory]
+    [InlineData("")]
+    [InlineData("- ")]
+    public void Parse_OnlyAnIngredientsHeading_ShortAmountLineWithAFullStopStaysAnIngredient(string bullet)
     {
-        var recipe = RecipeTextParser.Parse("Ei\nIngrediënten\n200 g flour\nSalt and pepper to taste.\n2 eggs.\nMix everything together.");
+        var recipe = RecipeTextParser.Parse($"Ei\nIngrediënten\n{bullet}200 g flour\n{bullet}Salt and pepper to taste.\n{bullet}2 eggs.\nMix everything together.");
 
         Assert.Equal(["200 g flour", "Salt and pepper to taste.", "2 eggs."], recipe.Ingredients.Select(line => line.Text));
         Assert.Equal(["Mix everything together."], recipe.Steps);
