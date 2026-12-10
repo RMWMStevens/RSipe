@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 
@@ -209,6 +210,18 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .AsNoTracking()
             .OrderBy(i => i.Id)
             .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet))
+            .ToArrayAsync(cancellationToken);
+
+    /// <summary>
+    /// The grams in a cup of each ingredient that has a value, for the import's US units. Only
+    /// ingredients with checked labels count, so an ingredient someone else is still typing stays out.
+    /// </summary>
+    public Task<GramsPerCup[]> ListGramsPerCupAsync(CancellationToken cancellationToken) =>
+        database.Ingredients
+            .AsNoTracking()
+            .Where(i => i.GramsPerCup != null && i.LabelsVerified)
+            .OrderBy(i => i.Id)
+            .Select(i => new GramsPerCup(i.Id, i.GramsPerCup!.Value))
             .ToArrayAsync(cancellationToken);
 
     // The visible recipes that keep to the filters of the query (not its search text): all of them,

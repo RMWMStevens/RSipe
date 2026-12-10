@@ -5,6 +5,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using RSipe.App.Health;
+using RSipe.App.Import;
 using RSipe.Lib.Sharing;
 
 namespace RSipe.App.Telemetry;
@@ -60,7 +61,9 @@ public static class TelemetryExtensions
                 // A span per SQL command, with the SQL text but not the parameter values: only the
                 // experimental variable OTEL_DOTNET_EXPERIMENTAL_EFCORE_ENABLE_TRACE_DB_QUERY_PARAMETERS
                 // adds them, and the server never sets it. A test checks this.
-                .AddEntityFrameworkCoreInstrumentation())
+                .AddEntityFrameworkCoreInstrumentation()
+                // One span per link import, with the scheme and the host of the page, never its path.
+                .AddSource(LinkImporter.SourceName))
             .WithMetrics(metrics => metrics
                 // Request rate, errors and duration.
                 .AddAspNetCoreInstrumentation()

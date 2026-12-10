@@ -34,6 +34,12 @@ public sealed class Ingredient
 
     public bool? IsStaple { get; set; }
 
+    /// <summary>
+    /// The grams in one US cup of this ingredient, for an import that turns a cup into grams. Empty
+    /// for an ingredient with no value; a liquid has none, as a cup of it becomes ml.
+    /// </summary>
+    public int? GramsPerCup { get; set; }
+
     /// <summary>True when a person checked the labels; the seed list counts as checked.</summary>
     public bool LabelsVerified { get; set; }
 }
