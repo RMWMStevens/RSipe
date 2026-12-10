@@ -301,7 +301,9 @@ else
         }
         else if (_recipe is not null && _appliedFor != VariationNumber)
         {
-            // The same recipe at another variation, for example after a tap on the timers bar.
+            // The same recipe at another variation, for example after a tap on the timers bar. The shopping
+            // message named the old pick, so it goes.
+            _shoppingStatus = null;
             ApplyVariation();
             _scrollToStep = StepIdInAddress();
         }

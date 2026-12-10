@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Tests.Support;
 using RSipe.Lib;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
@@ -132,6 +133,9 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
         Assert.Equal(VariationCode.Vegan, added.Variation.Code);
         Assert.Equal([0, 3, null], added.Variation.Changes.Select(change => change.FromLine));
         Assert.Equal("tofu", added.Variation.Changes[0].To!.Ingredient.NameEn, ignoreCase: true);
+        // The catalogue's section and staple flag come with the new line, as in an author's variation (the shopping list reads them).
+        Assert.Equal([SupermarketSection.MeatFishVegetarian, SupermarketSection.VegetablesFruit], [added.Variation.Changes[0].To!.ShopSection, added.Variation.Changes[2].To!.ShopSection]);
+        Assert.False(added.Variation.Changes[0].To!.IsStaple);
         Assert.Equal(new RecipeVariationStep("Squeeze the lime over the dish.", null, false, null, 1), added.Variation.Steps[1]);
     }
 
