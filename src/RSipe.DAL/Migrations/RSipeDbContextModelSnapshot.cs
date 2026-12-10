@@ -237,6 +237,56 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("RecipeIngredients", (string)null);
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipePhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Bytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(22)
+                        .HasColumnType("TEXT")
+                        .IsFixedLength();
+
+                    b.Property<int>("Height")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SmallBytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SmallHeight")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SmallWidth")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileName")
+                        .IsUnique();
+
+                    b.HasIndex("RecipeId", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("RecipePhotos");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.SentMail", b =>
                 {
                     b.Property<int>("Id")
@@ -584,6 +634,15 @@ namespace RSipe.DAL.Migrations
                     b.Navigation("Ingredient");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipePhoto", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
+                        .WithMany("Photos")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Session", b =>
                 {
                     b.HasOne("RSipe.DAL.Entities.User", null)
@@ -654,6 +713,8 @@ namespace RSipe.DAL.Migrations
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
                 {
                     b.Navigation("Ingredients");
+
+                    b.Navigation("Photos");
 
                     b.Navigation("Steps");
 

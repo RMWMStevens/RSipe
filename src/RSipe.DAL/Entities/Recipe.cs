@@ -55,4 +55,7 @@ public sealed class Recipe
     public List<Step> Steps { get; set; } = [];
 
     public List<Variation> Variations { get; set; } = [];
+
+    /// <summary>The dish photo and the box photo: at most one of each.</summary>
+    public List<RecipePhoto> Photos { get; set; } = [];
 }
