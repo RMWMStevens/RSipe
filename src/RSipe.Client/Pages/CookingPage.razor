@@ -163,6 +163,14 @@ else
     {
         Cooking.StepRequested += OnStepRequested;
         FoodStore.Changed += OnFoodRulesChanged;
+        Account.Changed += LoadFoodRules;
+    }
+
+    // Also when the app starts here with nothing kept on the device: who is signed in is known once /api/v1/me answers.
+    private void LoadFoodRules()
+    {
+        if (Account.IsSignedIn)
+            _ = FoodStore.EnsureLoadedAsync(Accounts);
     }
 
     public void Dispose()
@@ -170,6 +178,7 @@ else
         _disposed = true;
         Cooking.StepRequested -= OnStepRequested;
         FoodStore.Changed -= OnFoodRulesChanged;
+        Account.Changed -= LoadFoodRules;
         Cooking.Close();
         _ = Timers.CookingOpenAsync(false);
     }
@@ -215,8 +224,7 @@ else
         _loadedId = id;
         _loadedFor = variationNumber;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
-        if (Account.IsSignedIn)
-            _ = FoodStore.EnsureLoadedAsync(Accounts);
+        LoadFoodRules();
         var result = await Recipes.GetAsync(id);
         // The page closed, or another recipe or variation was asked for while this one loaded: that one wins.
         if (_disposed || id != Id || variationNumber != VariationNumber)

@@ -16,7 +16,7 @@ block-beta
 
 - **Search box:** under the page title. The search runs 300 ms after the last key, so fast typing sends one call. Under two letters or digits (punctuation does not count) it is not a search and the normal list shows. The clear button empties the box and puts the focus back in it.
 - **Filters button:** opens the panel and shows how many filters are on, such as "Filters (3)". Each type, each ingredient and each of the other filters counts as one. `aria-expanded` follows the panel.
-- **The panel** has five filters and two buttons:
+- **The panel** has five filters, a food rules switch for some members, and two buttons:
 
 ```mermaid
 block-beta
@@ -24,6 +24,7 @@ block-beta
     whose["Whose recipes: (Everyone) (Mine) (One cook) + a cook list"]
     type["Type, any of these: (Dinner) (Lunch) (Breakfast) (…)"]
     ready["Ready in at most: (Any time) (15 min) (30 min) (45 min) (1 hour)"]
+    fits["[x] Fits my food rules (only with a diet or an avoid rule)"]
     with["Must have: Add an ingredient + chips"]
     without["Leave out: Add an ingredient + chips"]
     show["Show 3 recipes"]
@@ -34,6 +35,7 @@ block-beta
 - **Type** is the editor's type picker, with the hint "(any of these)". A recipe matches when it has any of the chosen types.
 - **Ready in** keeps the recipes that are ready in at most 15, 30, 45 or 60 minutes. A recipe with no ready-in time drops out as soon as a limit is on.
 - **Must have** and **Leave out** are pickers like the editor's ingredient field: they suggest catalogue names in either language that match the typed text, ignoring case and accents (the same name first, then names that start with it, then names that hold it), at most 6 at a time. A pick becomes a removable chip. Each list holds at most 10 ingredients, and an ingredient is never in both lists.
+- **Fits my food rules:** a switch under "Ready in", shown only to a member with a diet or an avoid rule. It has help text: a recipe with an ingredient that has no labels yet stays in the list. It counts as one filter, shows as a chip, and is off at each start.
 - **Show n recipes** closes the panel and moves the focus to the count. While the panel is open, the results update under it. **Clear all** removes the search and every filter.
 - **With the panel closed**, each filter is a chip under the search row. A chip removes its filter, and "Clear all" removes everything.
 - **The status line** under the search says "Searching…", "{n} recipes" or "1 recipe", "No recipes match", or "Can't search right now. Try again in a moment.". It is a live region, so a screen reader reads each change. With no recipe left, a button "Clear search and filters" shows the normal list again.
@@ -59,6 +61,7 @@ block-beta
 | `ready` | minutes, 1 to 10080 (the app sends 15, 30, 45 or 60) | Ready in at most this many minutes |
 | `with` | up to 10 ingredient ids, comma separated | The recipe has every one |
 | `without` | up to 10 ingredient ids, comma separated | The recipe has none |
+| `fits` | `1` (or `0`, which is the same as leaving it out) | The recipe does not break the caller's [food rules](food-rules.md): the list leaves out the recipes with `breaksRules`. Without rules it changes nothing. Any other value gives 400 |
 
 `GET /api/v1/recipes/cooks` lists the members of the cook filter: `[{"id":3,"name":"Bas"}]`, by name. Like every recipe call it needs a signed-in member.
 

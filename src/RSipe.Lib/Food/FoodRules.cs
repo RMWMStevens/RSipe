@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
@@ -20,11 +21,13 @@ public sealed record FoodRules(
     public static FoodRules None { get; } = new(null, Allergens.None, [], []);
 
     /// <summary>True when the member has a diet or at least one rule.</summary>
+    [JsonIgnore]
     public bool HasRules => HasAvoidRules || DislikeIngredients.Count > 0;
 
     /// <summary>
     /// True when the member has a diet or an avoid rule: what the list mark and the "Fits my food rules"
     /// filter look at. A dislike alone is no avoid rule.
     /// </summary>
+    [JsonIgnore]
     public bool HasAvoidRules => Diet is not null || AvoidAllergens != Allergens.None || AvoidIngredients.Count > 0;
 }

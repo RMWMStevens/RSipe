@@ -73,6 +73,7 @@ The service worker serves the app's files from the device. Calls to `/api` alway
 | `/api/v1/recipes/{id}/share` and below | The recipe's share link; 401 without a signed-in member | [Share links](features/share-links.md#api) |
 | `/r/{code}` | A shared recipe as a light page, without an account; GET and HEAD | [Share links](features/share-links.md) |
 | `/api/v1/auth/code`, `/api/v1/auth/verify` | Login on only: ask for a code, and sign in with it | [Login](features/login.md#api) |
+| `/api/v1/me/food-rules` | The caller's food rules: GET and PUT; 401 without a signed-in member | [Food rules](features/food-rules.md#api) |
 | `/api/v1/auth/sign-out`, `/api/v1/auth/sign-out-everywhere`, `/api/v1/me` | Login on only: the signed-in member; 401 without one | [Login](features/login.md#api) |
 | `/api/v1/people` and below | Login on only: the admin's invites and members; 401 without a member, 403 for a member | [Login](features/login.md#api) |
 | `/api/v1/dev/sign-in`, `/api/v1/dev/sign-out` | Development and Testing only: the Development sign-in | [Recipes](features/recipes.md#development-sign-in) |
@@ -111,7 +112,7 @@ The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits
 
 ## Database
 
-`RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). The third, `AddLogin`, adds the account columns of `Users` and the tables `Invites`, `SignInCodes`, `Sessions` and `SentMails`; see [Login](features/login.md#data). `AddShareLinks` adds the table `ShareLinks`; see [Share links](features/share-links.md#data). `AddVariations` adds the tables `Variations`, `VariationChanges` and `VariationSteps`; see [Recipes](features/recipes.md#variations). A migration only adds, because a rollback runs the release before it on the new schema.
+`RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). The third, `AddLogin`, adds the account columns of `Users` and the tables `Invites`, `SignInCodes`, `Sessions` and `SentMails`; see [Login](features/login.md#data). `AddShareLinks` adds the table `ShareLinks`; see [Share links](features/share-links.md#data). `AddVariations` adds the tables `Variations`, `VariationChanges` and `VariationSteps`; see [Recipes](features/recipes.md#variations). `AddFoodRules` adds the table `FoodRules` and the column `Users.Diet`; see [Food rules](features/food-rules.md#data). A migration only adds, because a rollback runs the release before it on the new schema.
 
 Every night the home server fetches a checked copy of `rsipe.db` and keeps 30 days of copies; see [Backups](features/backups.md).
 

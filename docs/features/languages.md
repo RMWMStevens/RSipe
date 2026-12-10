@@ -8,6 +8,8 @@ RSipe shows its text in Dutch or English. The landing page and the app pick it w
 2. `Program.cs` calls `AppCulture.Apply()` before anything else. It reads that language through `[JSImport]` (`rsipe.language()`), and sets the .NET culture, for the UI text and the formats, to the culture `AppCultures.For` returns.
 3. All UI text comes from two resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers.
 
+The food rules texts are in a second pair, `FoodStrings.resx` and `FoodStrings.nl.resx`, read with `IStringLocalizer<FoodStrings>`; the same rules hold for both pairs.
+
 To add text, add the key to both `.resx` files. `ResourceFileTests` fails when a key is in one file but not the other, or when a `.resx` file under `src/` has no Dutch or English partner. Without that test, a key missing from `Strings.nl.resx` would quietly show the English text.
 
 ### Formats without .NET culture data
@@ -64,7 +66,7 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 
 ## Files
 
-- `src/RSipe.Client/Resources/Strings.cs`, `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
+- `src/RSipe.Client/Resources/Strings.cs`, `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`, `src/RSipe.Client/Resources/FoodStrings.cs`, `src/RSipe.Client/Resources/FoodStrings.resx`, `src/RSipe.Client/Resources/FoodStrings.nl.resx`
 - `src/RSipe.Client/Program.cs`, `src/RSipe.Client/AppCulture.cs`, `src/RSipe.Client/RSipe.Client.csproj`
 - `src/RSipe.Lib/Globalization/AppCultures.cs`, `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`
