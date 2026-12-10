@@ -1132,7 +1132,7 @@
     <value>A recipe has at most {0} variations.</value>
   </data>
   <data name="RuleTooManyContributed" xml:space="preserve">
-    <value>Other members have added the most variations this recipe takes ({0}).</value>
+    <value>This recipe has the most added variations it takes ({0}).</value>
   </data>
   <data name="RuleTooManyChanges" xml:space="preserve">
     <value>A variation has at most {0} changes.</value>
@@ -1213,7 +1213,7 @@
     <value>Variation</value>
   </data>
   <data name="ContributedHelp" xml:space="preserve">
-    <value>Change some ingredients of this recipe and add or replace steps. Everyone who opens the recipe can pick your variation.</value>
+    <value>Change some ingredients of this recipe and add or replace steps. Everyone who opens the recipe can pick this variation.</value>
   </data>
   <data name="ContributedAddTitle" xml:space="preserve">
     <value>Add your variation</value>
@@ -1234,7 +1234,7 @@
     <value>The change for {0} does not match the recipe, so it is not shown here. It put {1} in its place.</value>
   </data>
   <data name="ContributedProblemStep" xml:space="preserve">
-    <value>The step "{0}" is not in the recipe, so your step "{1}" is not shown here.</value>
+    <value>The step "{0}" is not in the recipe, so the step "{1}" is not shown here.</value>
   </data>
   <data name="ContributedProblemOther" xml:space="preserve">
     <value>Part of this variation does not match the recipe.</value>

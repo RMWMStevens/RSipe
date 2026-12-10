@@ -17,7 +17,7 @@ internal static class ContributionRefresh
     /// </summary>
     public static void Run(IEnumerable<Contribution> contributions, IReadOnlyList<RecipeIngredient> lines, IReadOnlyList<RecipeStep> steps, DateTime now)
     {
-        var copies = lines.Select(line => new BaseLineCopy(line.Ingredient.Id, line.Amount, line.Unit)).ToList();
+        var copies = ContributionMapper.LinesOf(lines);
         var texts = steps.Select(step => step.Text.Trim()).ToList();
         var coverageLines = lines.Select(line => (CoverageIngredient?)RecipeOrchestrator.CoverageOf(line.Ingredient)).ToList();
         foreach (var contribution in contributions)
