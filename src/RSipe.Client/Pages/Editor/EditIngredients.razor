@@ -75,6 +75,10 @@ else
                         <button type="button" class="line-button" @onclick="() => StartEdit(number)">
                             <IngredientLineText Amount="line.Amount" Unit="line.Unit" Ingredient="line.Name" Note="@line.Note" />
                         </button>
+                        @if (line.ToCheck)
+                        {
+                            <ImportLineMark />
+                        }
                         <FieldError Id="@($"line-{number}-error")" Message="@LineError(number)" />
                     }
                 </li>
@@ -205,6 +209,8 @@ else
 
     private void SaveLine(LineDraft line)
     {
+        // Saving the line is the author's check of an imported line.
+        line.ToCheck = false;
         if (_adding)
             Draft.Lines.Add(line);
         else if (_editing >= 0)

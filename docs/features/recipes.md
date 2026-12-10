@@ -10,7 +10,7 @@ Members keep their recipes in RSipe: a name, a description, types, a yield, a so
 block-beta
     columns 3
     theme["Theme button"] header["RSipe"] account["Account button"]
-    title["Recipes"]:2 new["+ New recipe (button)"]
+    title["Recipes"]:2 new["Import (button) + New recipe (button)"]
     search["Search recipes"]:2 filters["Filters"]
     card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:3
     card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:3
@@ -20,6 +20,7 @@ block-beta
 
 - Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". An author who left shows as "former member".
 - Under the title, a search box and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
+- "Import" next to "New recipe" starts a recipe from a link or from pasted text: see [Recipe import](import.md).
 - With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 - "About this version" opens `/app/about`: the app's and the API's version and the start time, see [App start](app-start.md).
 
@@ -72,6 +73,7 @@ block-beta
 - **Next** saves a new recipe or a draft, so nothing typed is lost. After the first save of a new recipe, page 1's address becomes `/app/recipes/{id}/edit`, so the browser's Back from page 2 returns to it with what was typed. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
 - **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. Page 2 loads the catalogue each time it opens, so ingredients that other members' published recipes use show up (what the catalogue holds for a member: [Who sees and changes what](#who-sees-and-changes-what)). "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
 - **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number. The [ingredient bar](#ingredient-coverage) sits above the steps.
+- **After an import** the editor starts with the imported recipe, a summary on page 1, a "Check this line" mark under the lines the import could not read, and a note on page 3 to put the steps in the author's own words: see [Recipe import](import.md). A recipe typed by hand shows none of these.
 - **Delete** on page 1, after a confirmation.
 - **Errors** show under their field, with an icon, before anything is sent: the editor runs the same rules as the server (`RecipeRules`). An error on another page shows at the top with a link to that page.
 - **A save from an older version** gets 409: the editor says the recipe changed on another device, keeps what was typed, and offers to load the newest version.
@@ -225,6 +227,7 @@ erDiagram
         int Section "supermarket section"
         bool IsStaple
         bool LabelsVerified
+        int GramsPerCup "empty: unknown, only the import uses it"
     }
 ```
 
@@ -247,6 +250,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
 | `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names and diet (`null` when not known), as [Who sees and changes what](#who-sees-and-changes-what) says |
 | `/api/v1/recipes/{id}/share` | The recipe's share link, see [Share links](share-links.md#api) |
+| `GET /api/v1/ingredients/grams-per-cup`, `POST /api/v1/import/link` | For the recipe import: see [Recipe import](import.md) |
 
 - **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it. `JsonOnlyFilter` answers 415 to a body that is not JSON (see [Security headers](security-headers.md#calls-from-other-sites)).
 - **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`. The body of a create or a save is limited to 1 MiB, by the app (`Program.cs`) and by Apache. The rules for the text of a recipe do not add up to that limit: a recipe with 10 variations that each hold 50 steps of 2000 characters is over it, and a save of it is refused with 413 before the rules run. Real recipes are a few KB, so the limit and the rules are left as they are.
@@ -277,7 +281,7 @@ sequenceDiagram
 
 ## Development sign-in
 
-Local runs and tests can sign in without a mail: the cookie `rsipe-dev-user` names a synthetic user, and every call with it acts as that user, who is added on first use. `GET /api/v1/dev/sign-in?name=Mia` sets the cookie (default name "Test cook") and opens the app; `GET /api/v1/dev/sign-out` clears it. The cookie is `HttpOnly`, `SameSite=Strict` and sent only to `/api`. Only the Development and Testing environments have it; with the [login](login.md#the-switch) on as well, a call with this cookie uses the Development sign-in and any other call the session. In Production neither the scheme nor these paths exist. The server's unit sets Production (`deploy/rsipe-com.service`). Tests sign in with `AppFactory.CreateClientFor(name)`.
+Local runs and tests can sign in without a mail: the cookie `rsipe-dev-user` names a synthetic user, and every call with it acts as that user, who is added on first use. `GET /api/v1/dev/sign-in?name=Mia` sets the cookie (default name "Test cook") and opens the app; `GET /api/v1/dev/sign-out` clears it. The cookie is `HttpOnly`, `SameSite=Strict` and sent only to `/api`. Only the Development and Testing environments have it; with the [login](login.md#the-switch) on as well, a call with this cookie uses the Development sign-in and any other call the session. In Production neither the scheme nor these paths exist. The server's unit sets Production (`deploy/rsipe-com.service`). Tests sign in with `CreateClientFor(name)` (`Support/FactoryClients.cs`), on an `AppFactory` or a factory made from it.
 
 ## Scaling
 
@@ -386,11 +390,12 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
 - The share links have their own files, listed in [Share links](share-links.md#files).
 - The search and filters have their own files, listed in [Search and filters](search.md#files).
+- The recipe import's files are in [Recipe import](import.md#files).
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs`, `CoverageChip.cs` and `StepInsertScript.cs` in `src/RSipe.Client/Services/`
 - `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)
 - The matching and the amounts in steps: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
-- `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`
+- `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/Support/FactoryClients.cs`
 - `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`), `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
 - Contributed variations have their own files, listed in [Contributed variations](contributed-variations.md#files).
 - Variations: `src/RSipe.Lib/Recipes/` (`RecipeVariation*.cs`, `RecipeVariations.cs`, `Applied*.cs`, `StepSwap.cs`, `VariationText.cs`, `VariationCoverage.cs`, `CoverageChange.cs`, `VariationChangeKind.cs`, `VariationCode.cs`, `RecipeDiet.cs`), `src/RSipe.DAL/Entities/Variation*.cs`, `src/RSipe.DAL/Migrations/20261210052650_AddVariations.cs`; `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeIcon.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `LineMark.razor`; `src/RSipe.Client/Services/VariationDraft.cs`, `ChangeDraft.cs`, `VariationStepDraft.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Recipe variations" block, `--swap`, `--code-*`)

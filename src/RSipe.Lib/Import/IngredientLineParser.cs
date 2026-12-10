@@ -1,0 +1,418 @@
+using System.Text;
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
+using static RSipe.Lib.Import.LineScan;
+
+namespace RSipe.Lib.Import;
+
+/// <summary>
+/// Reads one ingredient line such as "1 1/2 cups plain flour, sifted": amount, unit, ingredient and
+/// note. It matches the name exactly (ignoring case, accents, and singular or plural, in either
+/// language) with the catalogue, turns US units into metric ones and keeps what it can't read as a
+/// name for the author to check. One parser serves every way of importing.
+/// </summary>
+public sealed class IngredientLineParser
+{
+    // Words between the two numbers of a range, each with the space that follows it.
+    private static readonly string[] RangeWords = ["to ", "tot ", "or ", "of ", "à ", "á ", "a "];
+
+    private readonly Dictionary<string, IngredientName> _byName = new(StringComparer.Ordinal);
+    private readonly IReadOnlyDictionary<int, int> _gramsPerCup;
+
+    /// <param name="catalogue">The ingredients a name can match.</param>
+    /// <param name="gramsPerCup">The grams in a cup of an ingredient, by ingredient id; may be empty.</param>
+    public IngredientLineParser(IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int> gramsPerCup)
+    {
+        _gramsPerCup = gramsPerCup;
+        foreach (var ingredient in catalogue)
+        {
+            foreach (var name in new[] { ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn })
+            {
+                var normalized = name is null ? "" : TextNormalizer.Normalize(name);
+                if (normalized.Length > 0)
+                    _byName.TryAdd(normalized, ingredient);
+            }
+        }
+    }
+
+    /// <summary>Reads one line. An empty line gives a line to check with no name.</summary>
+    public ParsedLine Parse(string line)
+    {
+        var text = Clean(line);
+        var index = 0;
+
+        decimal? amount = null;
+        if (TryReadAmount(text, ref index, out var read, out var unreadable))
+        {
+            if (unreadable)
+                return Unread(text);
+            amount = read;
+        }
+
+        index = SkipSpaces(text, index);
+        var unit = Unit.None;
+        var factor = 1m;
+        var us = UsUnit.None;
+        // A stick of anything but butter ("1 stick cinnamon") is a count: the word stays in the name.
+        if (TryReadUnit(text, index, amount is null, out var unitEnd, out var word)
+            && (word.Us != UsUnit.StickOfButter || MentionsButter(text[unitEnd..])))
+        {
+            (unit, factor, us) = (word.Unit, word.Factor, word.Us);
+            amount ??= 1m;
+            index = SkipOf(text, SkipSpaces(text, SkipAlternativeAmount(text, unitEnd)));
+        }
+        else if (amount is null && TryReadArticle(text, index, out var afterArticle) && IsKnownName(text[afterArticle..]))
+        {
+            // "een ui", "an egg": the article is the amount 1. "een beetje zout" and "a few sprigs of
+            // thyme" are no amount: the article starts a word for a quantity.
+            amount = 1m;
+            index = afterArticle;
+        }
+
+        var (name, note) = SplitNote(text[index..]);
+        if (name.Length == 0 || LooksLikeLeftoverAmount(name))
+            return Unread(text);
+
+        _byName.TryGetValue(TextNormalizer.Normalize(name), out var ingredient);
+
+        var converted = us != UsUnit.None;
+        if (converted)
+        {
+            int? gramsPerCup = ingredient is not null && _gramsPerCup.TryGetValue(ingredient.Id, out var grams) ? grams : null;
+            (var metricAmount, unit) = UsUnits.ToMetric(amount!.Value, us, gramsPerCup);
+            amount = metricAmount;
+        }
+        else if (factor != 1m)
+        {
+            amount *= factor;
+        }
+
+        // A conversion can lift an amount over the save limit: "2000 dl" is 200,000 ml.
+        if (amount > RecipeRules.AmountMax)
+            return Unread(text);
+
+        return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "", note, ToCheck: false, converted);
+    }
+
+    // A line that can't be read whole: its text is the name, and the author checks it.
+    private static ParsedLine Unread(string text) =>
+        new(Amount: null, Unit.None, Ingredient: null, text, Note: "", ToCheck: true, UsConverted: false);
+
+    private static string Clean(string line)
+    {
+        var text = line.Replace(' ', ' ').Replace(' ', ' ').Replace('\t', ' ');
+        foreach (var (glyph, replacement) in Fractions)
+            text = text.Replace(glyph.ToString(), " " + replacement + " ", StringComparison.Ordinal);
+
+        var collapsed = new StringBuilder(text.Length);
+        foreach (var character in text.Trim())
+        {
+            if (character == ' ' && collapsed.Length > 0 && collapsed[^1] == ' ')
+                continue;
+            collapsed.Append(character);
+        }
+
+        return LineScan.StripBullets(collapsed.ToString());
+    }
+
+    // Reads "200", "1,5", "3/4", "1 1/2" and a range such as "2-3" (the lower number counts).
+    // Returns false when the line has no amount. unreadable is true when it starts like one and isn't.
+    private static bool TryReadAmount(string text, ref int index, out decimal amount, out bool unreadable)
+    {
+        amount = 0;
+        unreadable = false;
+        if (index >= text.Length || !char.IsAsciiDigit(text[index]))
+            return false;
+
+        var token = ReadNumber(text, ref index);
+        if (!token.Contains('/', StringComparison.Ordinal) && index + 1 < text.Length && text[index] == ' ' && char.IsAsciiDigit(text[index + 1]))
+        {
+            var lookahead = index + 1;
+            var next = ReadNumber(text, ref lookahead);
+            if (IsFraction(next))
+            {
+                token = token + " " + next;
+                index = lookahead;
+            }
+        }
+
+        if (IsAmbiguousSeparator(token) || !AmountText.TryParse(token, out amount) || amount <= 0 || amount > RecipeRules.AmountMax)
+        {
+            unreadable = true;
+            return true;
+        }
+
+        var rangeStart = SkipSpaces(text, index);
+        var separatorEnd = RangeSeparatorEnd(text, rangeStart);
+        if (separatorEnd > 0)
+        {
+            var upper = SkipSpaces(text, separatorEnd);
+            if (upper < text.Length && char.IsAsciiDigit(text[upper]))
+            {
+                var upperText = ReadNumber(text, ref upper);
+                if (rangeStart == index && IsFraction(upperText) && token.All(char.IsAsciiDigit)
+                    && AmountText.TryParse(upperText, out var fraction))
+                {
+                    // "1-1/2" is a mixed number written with a dash: one and a half, not the range "1 to 1/2".
+                    amount += fraction;
+                    index = upper;
+                    return true;
+                }
+
+                var upperFraction = upper;
+                if (upperFraction + 1 < text.Length && text[upperFraction] == ' ' && char.IsAsciiDigit(text[upperFraction + 1]))
+                {
+                    var lookahead = upperFraction + 1;
+                    if (IsFraction(ReadNumber(text, ref lookahead)))
+                        upper = lookahead;
+                }
+
+                index = upper;
+            }
+        }
+
+        return true;
+    }
+
+    // Whether the text, without its note, is exactly the name of a catalogue ingredient.
+    private bool IsKnownName(string text)
+    {
+        var (name, _) = SplitNote(text);
+        return _byName.ContainsKey(TextNormalizer.Normalize(name));
+    }
+
+    // UK lines give a second amount in another unit: "250g/9oz plain flour". Returns where the line goes
+    // on after "/9oz", or end when there is no such part.
+    private static int SkipAlternativeAmount(string text, int end)
+    {
+        if (end >= text.Length || text[end] != '/')
+            return end;
+
+        var index = end + 1;
+        if (!TryReadAmount(text, ref index, out _, out var unreadable) || unreadable)
+            return end;
+
+        index = SkipSpaces(text, index);
+        return TryReadUnitWord(text, ref index, out _) ? index : end;
+    }
+
+    // A name that starts with more of an amount: "+ 2 tbsp sugar", "x 400 g tomaten", "400 g tomaten".
+    // The line is left to the author. "5-spice powder" and "7up" are names.
+    // So does a name that starts with a stray mark ("/9oz", ". 200 g", ") 3 eieren", "-Ingredient") or a one-letter
+    // word ("c. sugar", "T butter": a unit this parser does not know).
+    private static bool LooksLikeLeftoverAmount(string name)
+    {
+        if (name[0] is '+' or '×' or '/' or '.' or ')' or '-' or '–' or '—')
+            return true;
+        if (name.Length > 1 && name[0] is 'x' or 'X' && (char.IsAsciiDigit(name[1]) || name.Length > 2 && name[1] == ' ' && char.IsAsciiDigit(name[2])))
+            return true;
+        if (name.Length > 1 && char.IsLetter(name[0]) && (name[1] == ' ' || name[1] == '.' && (name.Length == 2 || name[2] == ' ')))
+            return true;
+        if (name.Length > 1 && char.IsAsciiDigit(name[0]) && !name.StartsWith("00 ", StringComparison.Ordinal) && (name[1] is ' ' or '/' or ',' or '.' || char.IsAsciiDigit(name[1])))
+            return true;
+
+        // "4oz potatoes": an amount with a unit word.
+        var index = 0;
+        if (!TryReadAmount(name, ref index, out _, out var unreadable) || unreadable)
+            return false;
+
+        index = SkipSpaces(name, index);
+        return TryReadUnitWord(name, ref index, out _);
+    }
+
+    // Where a range separator at start ends: a dash, or one of RangeWords ("2 to 3 cups", "2 a 3").
+    // Returns -1 when there is none.
+    private static int RangeSeparatorEnd(string text, int start)
+    {
+        if (start < text.Length && text[start] is '-' or '–' or '—')
+            return start + 1;
+
+        foreach (var word in RangeWords)
+        {
+            if (string.Compare(text, start, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0)
+                return start + word.Length - 1;
+        }
+
+        return -1;
+    }
+
+    // "1,000" and "1.000": English pages write a thousand with a comma and Dutch pages with a point,
+    // and either can be three decimals. The line can't tell which, so it is left to the author.
+    private static bool IsAmbiguousSeparator(string token)
+    {
+        var separator = token.LastIndexOfAny([',', '.']);
+        return separator > 0 && token[0] != '0' && token.Length - separator - 1 == 3
+            && token.All(character => char.IsAsciiDigit(character) || character is ',' or '.');
+    }
+
+    // A run of digits, points, commas and slashes, without a separator at its end ("200." is 200).
+    private static string ReadNumber(string text, ref int index)
+    {
+        var start = index;
+        while (index < text.Length && (char.IsAsciiDigit(text[index]) || text[index] is '.' or ',' or '/'))
+            index++;
+        while (index > start + 1 && text[index - 1] is '.' or ',' or '/')
+            index--;
+        return text[start..index];
+    }
+
+    private static bool IsFraction(string token)
+    {
+        var slash = token.IndexOf('/', StringComparison.Ordinal);
+        return slash > 0 && slash < token.Length - 1 && token[..slash].All(char.IsAsciiDigit) && token[(slash + 1)..].All(char.IsAsciiDigit);
+    }
+
+    // "een" or "a" or "an" with something after it: returns where that something starts.
+    private static bool TryReadArticle(string text, int start, out int end)
+    {
+        end = start;
+        var index = start;
+        if (!TryReadWord(text, ref index, out var article) || article.ToLowerInvariant() is not ("een" or "a" or "an"))
+            return false;
+
+        index = SkipSpaces(text, index);
+        if (index >= text.Length)
+            return false;
+
+        end = index;
+        return true;
+    }
+
+    // Reads a unit word at start. Without an amount only a pinch counts ("pinch of salt"), and a
+    // leading "a" or "een" before a unit gives an amount of 1.
+    private static bool TryReadUnit(string text, int start, bool noAmount, out int end, out UnitWord unit)
+    {
+        end = start;
+        unit = default;
+        var index = start;
+        if (noAmount && TryReadWord(text, ref index, out var article) && article.ToLowerInvariant() is "een" or "a" or "an")
+        {
+            index = SkipSpaces(text, index);
+            if (!TryReadUnitWord(text, ref index, out unit))
+                return false;
+            end = index;
+            return true;
+        }
+
+        index = start;
+        if (!TryReadUnitWord(text, ref index, out unit) || (noAmount && unit.Unit != Unit.Pinch))
+            return false;
+        end = index;
+        return true;
+    }
+
+    private static bool TryReadUnitWord(string text, ref int index, out UnitWord unit)
+    {
+        unit = default;
+        var start = index;
+        if (!TryReadWord(text, ref index, out var word))
+            return false;
+
+        var lower = word.TrimEnd('.').ToLowerInvariant();
+        if (lower is "fl" or "fluid")
+        {
+            var second = SkipSpaces(text, index);
+            if (TryReadWord(text, ref second, out var next) && next.TrimEnd('.').ToLowerInvariant() is "oz" or "ounce" or "ounces")
+            {
+                unit = new UnitWord(Unit.Millilitre, 1m, UsUnit.FluidOunce);
+                index = second;
+                return true;
+            }
+
+            index = start;
+            return false;
+        }
+
+        if (UnitWords.TryGet(word, out unit))
+            return true;
+
+        index = start;
+        return false;
+    }
+
+    // Letters, "(s)" after them, and a point that ends the word ("tsp.").
+    private static bool TryReadWord(string text, ref int index, out string word)
+    {
+        var start = index;
+        var end = index;
+        while (end < text.Length && char.IsLetter(text[end]))
+            end++;
+        if (end == start)
+        {
+            word = "";
+            return false;
+        }
+
+        if (string.CompareOrdinal(text, end, "(s)", 0, 3) == 0)
+            end += 3;
+        else if (end < text.Length && text[end] == '.' && (end + 1 == text.Length || text[end + 1] == ' '))
+            end++;
+
+        word = text[start..end];
+        index = end;
+        return true;
+    }
+
+    // "2 cups of flour" and "2 el van de saus": the filler word after a unit is not part of the name.
+    private static int SkipOf(string text, int index)
+    {
+        var next = index;
+        if (TryReadWord(text, ref next, out var word) && word.ToLowerInvariant() is "of" or "van" && next < text.Length && text[next] == ' ')
+            return SkipSpaces(text, next);
+        return index;
+    }
+
+    private static bool MentionsButter(string name) =>
+        name.Contains("butter", StringComparison.OrdinalIgnoreCase) || name.Contains("boter", StringComparison.OrdinalIgnoreCase);
+
+    // The name is the text before the first comma, without brackets; the note is the text in brackets
+    // and the text after the comma.
+    private static (string Name, string Note) SplitNote(string text)
+    {
+        var name = new StringBuilder();
+        var afterComma = new StringBuilder();
+        var bracketNotes = new List<string>();
+        var bracket = new StringBuilder();
+        var depth = 0;
+        var inComma = false;
+        foreach (var character in text)
+        {
+            if (character == '(')
+            {
+                if (depth++ > 0)
+                    bracket.Append(character);
+            }
+            else if (character == ')' && depth > 0)
+            {
+                if (--depth == 0)
+                {
+                    bracketNotes.Add(bracket.ToString().Trim());
+                    bracket.Clear();
+                }
+                else
+                {
+                    bracket.Append(character);
+                }
+            }
+            else if (depth > 0)
+            {
+                bracket.Append(character);
+            }
+            else if (character == ',' && !inComma)
+            {
+                inComma = true;
+            }
+            else
+            {
+                (inComma ? afterComma : name).Append(character);
+            }
+        }
+
+        if (bracket.Length > 0)
+            bracketNotes.Add(bracket.ToString().Trim());
+        var notes = bracketNotes.Append(afterComma.ToString().Trim()).Where(note => note.Length > 0);
+        return (Collapse(name.ToString()).TrimEnd('.', ':', ';'), string.Join(", ", notes));
+    }
+
+    private static string Collapse(string text) => string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+}

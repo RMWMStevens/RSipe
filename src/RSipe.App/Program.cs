@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using RSipe.App.ClientErrors;
 using RSipe.App.Health;
 using RSipe.App.Hosting;
+using RSipe.App.Import;
 using RSipe.App.Login;
 using RSipe.App.Recipes;
 using RSipe.App.Security;
@@ -42,6 +43,7 @@ builder.AddRSipeLogin();
 builder.Services.AddScoped<RecipeOrchestrator>();
 builder.Services.AddScoped<ContributionOrchestrator>();
 builder.Services.AddScoped<ShareOrchestrator>();
+builder.AddRSipeImport();
 
 var app = builder.Build();
 
@@ -63,6 +65,7 @@ app.MapClientErrorEndpoint();
 app.MapHealthEndpoint();
 app.MapRecipeEndpoints();
 app.MapShareEndpoints();
+app.MapImportEndpoints();
 app.MapLoginEndpoints();
 app.MapDevelopmentSignIn();
 app.MapClientFallback();

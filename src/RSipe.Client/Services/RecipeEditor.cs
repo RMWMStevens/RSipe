@@ -1,4 +1,5 @@
 using System.Globalization;
+using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
@@ -29,6 +30,13 @@ public sealed class RecipeEditor
         Id = null;
         Version = 0;
         IsPublished = false;
+    }
+
+    /// <summary>Starts a new recipe that holds what an import found, dropping anything typed before.</summary>
+    public void StartImported(ImportDraft imported)
+    {
+        StartNew();
+        ImportDraftMapper.Fill(Draft!, imported);
     }
 
     /// <summary>Starts editing <paramref name="recipe"/>, dropping anything typed before.</summary>

@@ -20,6 +20,9 @@ public sealed class LineDraft
 
     public bool DontScale { get; set; }
 
+    /// <summary>True for an imported line that could not be read whole, until the author saves it in the line form.</summary>
+    public bool ToCheck { get; set; }
+
     /// <summary>The amount as a number, or <see langword="null"/> when empty or not a number.</summary>
     public decimal? Amount => RSipe.Lib.Recipes.AmountText.TryParse(AmountText, out var amount) ? amount : null;
 
@@ -38,5 +41,6 @@ public sealed class LineDraft
         Section = other.Section;
         Note = other.Note;
         DontScale = other.DontScale;
+        ToCheck = other.ToCheck;
     }
 }

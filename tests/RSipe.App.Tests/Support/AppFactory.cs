@@ -48,17 +48,6 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     public LogCapture Logs { get; } = new();
 
-    /// <summary>
-    /// Returns a client that is signed in as the synthetic user <paramref name="displayName"/>,
-    /// through the Development sign-in's cookie. The user is added at its first call.
-    /// </summary>
-    public HttpClient CreateClientFor(string displayName)
-    {
-        var client = CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
-        client.DefaultRequestHeaders.Add("Cookie", $"{DevelopmentSignIn.CookieName}={Uri.EscapeDataString(displayName)}");
-        return client;
-    }
-
     public async Task MigrateDatabaseAsync(CancellationToken cancellationToken)
     {
         await using var scope = Services.CreateAsyncScope();
