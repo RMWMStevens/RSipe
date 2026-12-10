@@ -15,9 +15,9 @@ public static class ImportDraftBuilder
 
     /// <param name="recipe">What the page or the text gave.</param>
     /// <param name="catalogue">The catalogue the ingredient names match.</param>
-    /// <param name="gramsPerCup">Grams in a cup per ingredient id, or <see langword="null"/> for none.</param>
+    /// <param name="gramsPerCup">Grams in a cup per ingredient id; may be empty.</param>
     public static ImportDraft Build(
-        ImportedRecipe recipe, IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int>? gramsPerCup)
+        ImportedRecipe recipe, IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int> gramsPerCup)
     {
         var cut = 0;
         string Fit(string? text, int max, bool oneLine)
@@ -70,6 +70,7 @@ public static class ImportDraftBuilder
         }
 
         var link = recipe.SourceLink?.Trim() ?? "";
+        // A page's answer carries the host already; this covers a name that came back blank.
         var sourceName = Fit(string.IsNullOrWhiteSpace(recipe.SourceName) ? RecipeJsonLd.HostOf(link) : recipe.SourceName, RecipeRules.SourceNameMax, oneLine: true);
         var isWebsite = link.Length > 0 && link.Length <= RecipeRules.SourceLinkMax && RecipeRules.IsWebLink(link) && sourceName.Length > 0;
 

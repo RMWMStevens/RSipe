@@ -21,9 +21,9 @@ public sealed class IngredientLineParser
 
     /// <param name="catalogue">The ingredients a name can match.</param>
     /// <param name="gramsPerCup">The grams in a cup of an ingredient, by ingredient id; may be empty.</param>
-    public IngredientLineParser(IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int>? gramsPerCup = null)
+    public IngredientLineParser(IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int> gramsPerCup)
     {
-        _gramsPerCup = gramsPerCup ?? new Dictionary<int, int>();
+        _gramsPerCup = gramsPerCup;
         foreach (var ingredient in catalogue)
         {
             foreach (var name in new[] { ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn })
