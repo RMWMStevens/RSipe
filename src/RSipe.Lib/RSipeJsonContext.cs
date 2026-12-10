@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Health;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 
@@ -30,4 +31,5 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(InviteSummary))]
 [JsonSerializable(typeof(ShareLinkInfo))]
 [JsonSerializable(typeof(ShareLinkRequest))]
+[JsonSerializable(typeof(PhotoInfo))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;
