@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -62,15 +63,10 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
                 }
             case 400:
                 return new(ApiOutcome.Invalid, default, []);
-            case 401:
-                return new(ApiOutcome.SignedOut, default, []);
-            case 403:
-                return new(ApiOutcome.Forbidden, default, []);
-            case 404:
-                return new(ApiOutcome.NotFound, default, []);
-            case 429:
-                return new(ApiOutcome.TooMany, default, []);
             default:
+                // The browser's answer holds the status and the body only, so a 429 has no Retry-After here.
+                if (ApiCall.OfStatus<PhotoInfo>((HttpStatusCode)status, retryAfter: null) is { } known)
+                    return known;
                 logger.LogWarning("The photo call got {StatusCode}", status);
                 return ApiCall.Failed<PhotoInfo>();
         }

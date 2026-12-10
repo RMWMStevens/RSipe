@@ -141,7 +141,8 @@ fetch_photos() {
     done < <(find "$staging" -mindepth 1 -print0)
 
     # Merge. A name is random and its content never changes, so a file that is there stays; its
-    # modification time says when the server last had it.
+    # modification time says when the server last had it. A new file has the date the archive
+    # holds, so it is touched too, or the deletion below would take a photo that is old on the server.
     mkdir -p -- "$PHOTOS_DIR"
     for file in "$staging"/*.jpg; do
         [[ -e "$file" ]] || continue
@@ -150,6 +151,7 @@ fetch_photos() {
             touch -- "${PHOTOS_DIR}/${name}"
         else
             mv -- "$file" "${PHOTOS_DIR}/${name}"
+            touch -- "${PHOTOS_DIR}/${name}"
             added=$((added + 1))
         fi
     done

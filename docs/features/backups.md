@@ -6,7 +6,7 @@ Every night a checked copy of RSipe's database, and the recipe photos, leave the
 
 - **What:** `~/app/data/rsipe.db` on the server, and the recipe photos in `~/app/data/photos`: together all the data RSipe has. The photos are not in the database, so they have their own fetch: [The photos](#the-photos).
 - **How:** with the [copy step](../migrations.md#a-copy-before-each-migration) that the deploy also uses: `VACUUM INTO` a temporary file, `PRAGMA quick_check`, then a rename. It reads one consistent state while the app keeps working, and only reads the live database.
-- **When:** cron on {home-server} runs the pull script every hour at {minute} past. From 03:00, when today's copy is missing, it fetches one. So a night when {home-server} or the server was off is caught up later that day, and the copy goes back to {time} by itself.
+- **When:** cron on {home-server} runs the pull script every hour at {minute} past. From 03:00, when today's copy is missing, it fetches one, and then, once a day, the [photos](#the-photos). So a night when {home-server} or the server was off is caught up later that day, and the copy goes back to {time} by itself.
 - **Where:** `/var/lib/rsipe-backup/copies/rsipe-{yyyy-MM-dd}.db` on {home-server}, owned by the user `rsipe-backup`, mode 600, in a folder with mode 700. The date is {home-server}'s own, in local time.
 - **How long:** after each good copy, the pull script deletes the copies from 30 days ago or before, so 30 stay. It never deletes today's. The 30 days also bound how long the name and address of a deleted account stay in a copy.
 
@@ -32,7 +32,12 @@ sequenceDiagram
         Pull->>Pull: quick_check gives ok, and the migration history has rows
         Pull->>Pull: Save as rsipe-{date}.db, delete the copies of 30 days ago or before
     end
-    opt Today's copy is there, or before 03:00 yesterday's
+    opt From 03:00, and no photos for today yet
+        Pull->>Send: ssh rsipe@{server} photos, with the backup key
+        Send-->>Pull: A tar archive of the photo files
+        Pull->>Pull: Check the archive, merge it into copies/photos, write the stamp for today
+    end
+    opt Today's copy and photos are there, or before 03:00 yesterday's
         Pull->>Kuma: GET the push URL
     end
     Kuma->>Phone: No push for 3 hours gives "down", the next push "up"
@@ -57,7 +62,7 @@ When the server still has the send script from before the photos, the photo fetc
 
 ## The alert
 
-An Uptime Kuma push monitor on {home-server}, `RSipe backups`, with a heartbeat interval of 3 hours and 0 retries, sends its "down" and "up" as ntfy pushes, through the same notification as Kuma's uptime check of rsipe.com. The pull script calls its push URL on every run while the copies are on time: when today's copy is there, or before 03:00 when yesterday's is. So when fetches fail from {time} on, the last push was at {time} and the alert comes at about {time}. The same goes for every other way copies stop: a broken key, a missing tool, a stopped cron.
+An Uptime Kuma push monitor on {home-server}, `RSipe backups`, with a heartbeat interval of 3 hours and 0 retries, sends its "down" and "up" as ntfy pushes, through the same notification as Kuma's uptime check of rsipe.com. The pull script calls its push URL on every run while the copies are on time: when today's copy and today's photos are there, or before 03:00 when yesterday's are. So when fetches fail from {time} on, the last push was at {time} and the alert comes at about {time}. The same goes for every other way copies stop: a broken key, a missing tool, a stopped cron.
 
 The pull script calls Kuma every hour rather than once a day, because Kuma checks a push monitor for the first time one full interval after it starts (`server/model/monitor.js`, "Delay Push Type", Uptime Kuma 2.5.13), and {home-server} restarts every night at {restart-time}. With a daily push and an interval over 24 hours, the check would never run.
 

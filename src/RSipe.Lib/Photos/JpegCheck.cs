@@ -11,15 +11,14 @@ public static class JpegCheck
     private const byte StartOfImage = 0xD8;
     private const byte EndOfImage = 0xD9;
     private const byte StartOfScan = 0xDA;
-    private const byte Comment = 0xFE;
     private const byte FirstApp = 0xE0;
-    private const byte LastApp = 0xEF;
 
     /// <summary>
     /// The first rule the bytes break, or <see langword="null"/> when they pass; then the size of the frame.
     /// Passing needs start and end markers, a baseline or progressive Huffman frame of at most
     /// <paramref name="maxEdge"/> pixels on each edge, at most <paramref name="maxBytes"/> bytes, and no
-    /// segment but the frame's own tables and an APP0 (JFIF) segment: no APP1 to APP15, no comment.
+    /// segment but the quantization and Huffman tables, a restart interval, the scan header and an APP0 segment
+    /// that is JFIF: no APP1 to APP15, no comment and no unknown marker.
     /// </summary>
     public static (PhotoRule? Broken, int Width, int Height) Check(ReadOnlySpan<byte> bytes, int maxEdge, int maxBytes)
     {
@@ -53,8 +52,6 @@ public static class JpegCheck
             var length = (bytes[position] << 8) | bytes[position + 1];
             if (length < 2 || position + length > bytes.Length)
                 return (PhotoRule.NotJpeg, 0, 0);
-            if (marker == Comment || (marker is > FirstApp and <= LastApp))
-                return (PhotoRule.Metadata, 0, 0);
 
             // Baseline, extended sequential and progressive Huffman frames; the other frame types are not what a browser writes.
             if (marker is >= 0xC0 and <= 0xCF and not (0xC4 or 0xC8 or 0xCC))
@@ -63,6 +60,10 @@ public static class JpegCheck
                     return (PhotoRule.NotJpeg, 0, 0);
                 height = (bytes[position + 3] << 8) | bytes[position + 4];
                 width = (bytes[position + 5] << 8) | bytes[position + 6];
+            }
+            else if (!IsAllowedSegment(marker, bytes.Slice(position + 2, length - 2)))
+            {
+                return (PhotoRule.Metadata, 0, 0);
             }
 
             position += length;
@@ -75,6 +76,16 @@ public static class JpegCheck
 
         return (PhotoRule.NotJpeg, 0, 0);
     }
+
+    // The segments a browser's JPEG has besides the frame: the quantization and Huffman tables, the restart
+    // interval, the scan header and a JFIF header. Any other segment (comment, Exif, a profile, an unknown
+    // marker, an APP0 that is not JFIF) can carry data the photo should not have.
+    private static bool IsAllowedSegment(byte marker, ReadOnlySpan<byte> payload) => marker switch
+    {
+        0xDB or 0xC4 or 0xDD or StartOfScan => true,
+        FirstApp => payload.Length >= 5 && payload[..5].SequenceEqual("JFIF\0"u8),
+        _ => false,
+    };
 
     private static (PhotoRule? Broken, int Width, int Height) Finish(bool wellFormed, int width, int height, int maxEdge)
     {

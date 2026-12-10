@@ -5,7 +5,7 @@ namespace RSipe.App.Photos;
 
 /// <summary>
 /// Runs <see cref="PhotoFiles.Sweep"/> once a day, the first time a few minutes after the start, so
-/// the start does no disk work. A failed sweep is logged and the next day's runs.
+/// the start does no disk work. A failed sweep is logged; the next day's sweep still runs.
 /// </summary>
 public sealed class PhotoSweepService(IServiceScopeFactory scopes, PhotoFiles files, TimeProvider clock, ILogger<PhotoSweepService> logger) : BackgroundService
 {

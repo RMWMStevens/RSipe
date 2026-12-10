@@ -34,19 +34,9 @@ internal static class ApiCall
                     return value is null ? Failed<T>() : new(ApiOutcome.Ok, value, []);
                 case HttpStatusCode.BadRequest:
                     return await readInvalid(response);
-                case HttpStatusCode.Unauthorized:
-                    return new(ApiOutcome.SignedOut, default, []);
-                case HttpStatusCode.Forbidden:
-                    return new(ApiOutcome.Forbidden, default, []);
-                case HttpStatusCode.NotFound:
-                    return new(ApiOutcome.NotFound, default, []);
-                case HttpStatusCode.Conflict:
-                    return new(ApiOutcome.Conflict, default, []);
-                case HttpStatusCode.TooManyRequests:
-                    return new(ApiOutcome.TooMany, default, [], response.Headers.RetryAfter?.Delta);
-                case HttpStatusCode.ServiceUnavailable:
-                    return new(ApiOutcome.Unavailable, default, []);
                 default:
+                    if (OfStatus<T>(response.StatusCode, response.Headers.RetryAfter?.Delta) is { } known)
+                        return known;
                     logger.LogWarning("The API answered {StatusCode}", (int)response.StatusCode);
                     return Failed<T>();
             }
@@ -59,4 +49,19 @@ internal static class ApiCall
     }
 
     public static ApiResult<T> Failed<T>() => new(ApiOutcome.Failed, default, []);
+
+    /// <summary>
+    /// The result for a status that has a meaning of its own on every call (sign-in needed, no rights,
+    /// not found, conflict, too many calls, unavailable), or null for any other status.
+    /// </summary>
+    public static ApiResult<T>? OfStatus<T>(HttpStatusCode status, TimeSpan? retryAfter) => status switch
+    {
+        HttpStatusCode.Unauthorized => new(ApiOutcome.SignedOut, default, []),
+        HttpStatusCode.Forbidden => new(ApiOutcome.Forbidden, default, []),
+        HttpStatusCode.NotFound => new(ApiOutcome.NotFound, default, []),
+        HttpStatusCode.Conflict => new(ApiOutcome.Conflict, default, []),
+        HttpStatusCode.TooManyRequests => new(ApiOutcome.TooMany, default, [], retryAfter),
+        HttpStatusCode.ServiceUnavailable => new(ApiOutcome.Unavailable, default, []),
+        _ => null,
+    };
 }

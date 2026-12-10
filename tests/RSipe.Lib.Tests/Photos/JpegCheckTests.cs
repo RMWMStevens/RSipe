@@ -66,10 +66,30 @@ public sealed class JpegCheckTests
         Assert.Equal(PhotoRule.Metadata, JpegCheck.Check(JpegKit.Make(extra: segment), Edge, Bytes).Broken);
     }
 
+    [Theory]
+    [InlineData(0xF0)]
+    [InlineData(0xFD)]
+    [InlineData(0xDC)]
+    [InlineData(0xCC)]
+    public void Check_UnknownSegmentMarker_Breaks_Metadata(byte marker)
+    {
+        byte[] segment = [0xFF, marker, 0x00, 0x04, 0x01, 0x02];
+
+        Assert.Equal(PhotoRule.Metadata, JpegCheck.Check(JpegKit.Make(extra: segment), Edge, Bytes).Broken);
+    }
+
+    [Fact]
+    public void Check_AppZeroSegmentThatIsNotJfif_Breaks_Metadata()
+    {
+        byte[] segment = [0xFF, 0xE0, 0x00, 0x0A, (byte)'A', (byte)'V', (byte)'I', (byte)'1', 0x00, 0x00, 0x00, 0x00];
+
+        Assert.Equal(PhotoRule.Metadata, JpegCheck.Check(JpegKit.Make(extra: segment), Edge, Bytes).Broken);
+    }
+
     [Fact]
     public void Check_SecondJfifSegment_Passes()
     {
-        byte[] segment = [0xFF, 0xE0, 0x00, 0x04, 0x01, 0x02];
+        byte[] segment = [0xFF, 0xE0, 0x00, 0x07, (byte)'J', (byte)'F', (byte)'I', (byte)'F', 0x00];
 
         Assert.Null(JpegCheck.Check(JpegKit.Make(extra: segment), Edge, Bytes).Broken);
     }

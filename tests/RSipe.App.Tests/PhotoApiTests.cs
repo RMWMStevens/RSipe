@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RSipe.App.Photos;
 using RSipe.App.Tests.Support;
 using RSipe.Lib;
 using RSipe.Lib.Photos;
@@ -43,6 +45,29 @@ public sealed class PhotoApiTests : IAsyncLifetime
         var details = await _author.GetRecipeAsync(recipe.Id);
         Assert.Equal(photo, details.DishPhoto);
         Assert.Null(details.BoxPhoto);
+    }
+
+    [Fact]
+    public async Task Sweep_DeletesAReplacedPhoto30DaysLater_AndKeepsThePhotoARowNames()
+    {
+        var recipe = await ShareKit.CreateDraftAsync(_author);
+        var replaced = await _author.AddPhotoAsync(recipe.Id);
+        var current = await _author.AddPhotoAsync(recipe.Id);
+        var sweep = _app.Services.GetRequiredService<PhotoSweepService>();
+
+        await sweep.SweepOnceAsync(Token);
+        Assert.Equal(4, Files().Count(name => name.EndsWith(".jpg", StringComparison.Ordinal)));
+
+        _app.Clock.Advance(TimeSpan.FromDays(29));
+        await sweep.SweepOnceAsync(Token);
+        Assert.Equal(4, Files().Count(name => name.EndsWith(".jpg", StringComparison.Ordinal)));
+
+        _app.Clock.Advance(TimeSpan.FromDays(2));
+        await sweep.SweepOnceAsync(Token);
+        Assert.DoesNotContain($"{replaced.Name}.jpg", Files());
+        Assert.DoesNotContain($"{replaced.Name}-small.jpg", Files());
+        Assert.Contains($"{current.Name}.jpg", Files());
+        Assert.Contains($"{current.Name}-small.jpg", Files());
     }
 
     [Fact]

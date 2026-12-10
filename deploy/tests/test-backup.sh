@@ -575,6 +575,18 @@ test_pull_merges_the_photos() {
     expect "the push comes after both fetches" equals "$(calls)" "${SSH_CALL}|${PHOTOS_CALL}|push ${PUSH_URL}"
 }
 
+test_pull_keeps_a_new_photo_that_is_old_on_the_server() {
+    # A photo from 40 days ago that {home-server} does not have yet: the archive holds its old date, and the
+    # deletion of photos not seen for 30 days must not take it in the same run.
+    make_photos "${vps_home}/app/data/photos" oldoldoldoldoldoldold.jpg
+    touch -d "40 days ago" "${vps_home}/app/data/photos/oldoldoldoldoldoldold.jpg"
+    pull "2026-12-08 03:17"
+
+    expect "exit code 0" equals "$code" 0
+    expect "says it is new and nothing is deleted" contains "$out" "photos: 1 on the server, 1 new, 0 deleted"
+    expect "the photo is kept" equals "$(photos)" "oldoldoldoldoldoldold.jpg"
+}
+
 test_pull_without_photos_on_the_server_still_stamps() {
     pull "2026-12-08 03:17"
 
@@ -727,6 +739,7 @@ run_test test_send_photos_archives_only_the_photo_files
 run_test test_send_photos_without_photos_sends_an_empty_archive
 run_test test_send_photos_works_without_a_database
 run_test test_pull_merges_the_photos
+run_test test_pull_keeps_a_new_photo_that_is_old_on_the_server
 run_test test_pull_without_photos_on_the_server_still_stamps
 run_test test_pull_keeps_photos_the_server_deleted_for_30_days
 run_test test_pull_fetches_photos_once_a_day_and_retries_after_a_failure

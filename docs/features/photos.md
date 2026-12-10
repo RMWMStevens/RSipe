@@ -59,11 +59,11 @@ The bytes stay in JavaScript: `RecipeEditor` holds a handle per slot (`PhotoSlot
 
 The upload body is a bundle with the content type `application/vnd.rsipe.photo`: four bytes (big-endian) with the large JPEG's length, the large JPEG, then the small one. A cross-site form can't send that type without a CORS preflight, which the app does not answer, so the route needs no extra anti-forgery step. `PUT` answers 415 for any other content type.
 
-`PhotoOrchestrator.PutAsync` checks, in this order:
+Before the orchestrator, the endpoint answers 404 for a kind that is not `dish` or `box`, 415 for another content type, and 400 (`Bytes`) for a body over the size limit. Then `PhotoOrchestrator.PutAsync` checks, in this order:
 
 1. The recipe: 404 for an unknown recipe or someone else's draft, 403 for a recipe that is not the caller's.
 2. The limit: 30 uploads per member per hour (`RequestLimits`), 429 with `Retry-After`.
-3. The bundle and both JPEGs (`JpegCheck` in `RSipe.Lib`, no image library): the bytes are a whole JPEG that starts with SOI and ends with EOI, with one baseline, extended sequential or progressive frame, no APP1 to APP15 and no comment segment, and the frame's longer edge is at most 1600 px (320 px for the small one) and its size at most 800 KiB (120 KiB). A break gives 400 with `{"photo": ["{rule}"]}`; the rules are `Body`, `NotJpeg`, `Metadata`, `Dimensions` and `Bytes`.
+3. The bundle and both JPEGs (`JpegCheck` in `RSipe.Lib`, no image library): the bytes are a whole JPEG that starts with SOI and ends with EOI, with one baseline, extended sequential or progressive frame, and no segment but the quantization and Huffman tables, a restart interval, the scan header and a JFIF header (so no APP1 to APP15, no comment and no unknown marker). The frame's longer edge is at most 1600 px (320 px for the small one) and its size at most 800 KiB (120 KiB). A break gives 400 with the validation problem body of the recipe API, `{"errors": {"photo": ["{rule}"]}}`; the rules are `Body`, `NotJpeg`, `Metadata`, `Dimensions` and `Bytes`.
 4. A box photo needs a Product source: `NeedsProduct`.
 
 The files are written first, the row after, so a row never names a missing file. A replaced or removed photo keeps its files; the sweep deletes them later. `DELETE` on the same route removes the row (204, also when there is none). A photo call leaves the recipe's `version` alone.
@@ -88,20 +88,21 @@ flowchart LR
 
 ## The list on the device
 
-The list kept in `localStorage` for the first render (`RecipeListText`) has a 8th field with the photo's name, and its version is `v2`. A list saved by an older app has version `v1` and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
+The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name, and its version is `v2`. A list saved by an older app has version `v1` and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
 
 ## Security and privacy
 
 - **Rights:** a draft's photo is the author's, a published recipe's photo is every member's, and only the author changes one. A shared page serves a photo only for a published recipe with a running link, under `/r/{code}/photo/{name}[/small]`.
-- **The shared photos have no cache:** `Cache-Control: no-store`, so a stopped link stops serving at once. They count against the same per-client hourly limit as the page (120 a page view, 20 for unknown codes): a page with 2 photos uses 3 of the 120.
+- **The shared photos have no cache:** `Cache-Control: no-store`, so a stopped link stops serving at once. They count against the same per-client hourly limit as the page (120 page views an hour, and 20 unknown codes an hour): a page with 2 photos uses 3 of the 120.
 - **Metadata:** the browser strips it before sending, and the server refuses a JPEG that still has any. A photo's Exif and GPS never reach the disk.
+- **A member's photos stay in the browser's cache after sign-out:** their answer has `Cache-Control: private, max-age=31536000, immutable` (every other API answer is `no-store`), so the list's cards load from the device. [Signing out](login.md#the-app) forgets the member's data kept by the app, but not this cache. A draft's photo is there too, under its random 22-character name, so another person on the same browser profile can't find it without the name. Choice, not yet confirmed by Roel: a short `max-age` for a draft's photos would close this and cost one request per draft card on each start.
 - **The content security policy** of `/app` allows `img-src 'self' blob:`, for the editor's preview. No other policy allows more than before. See [Security headers](security-headers.md).
 - **Logging:** a log line names the recipe's id and the action, and the broken rule. It never has a photo's name, bytes or a share code ([Logging](logging.md)).
 
 ## Tests
 
-- `tests/RSipe.Lib.Tests/Photos/`: `JpegCheck` with synthetic JPEGs (each rule, each marker), the bundle and the paths. `RecipeListTextTests` covers the `v2` list.
-- `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy.
+- `tests/RSipe.Lib.Tests/Photos/`: `JpegCheck` with synthetic JPEGs (each rule, each marker), the bundle and the paths. `RecipeListTextTests` covers the `v2` list. Segments that are not allowed (an unknown marker, an APP0 that is not JFIF) break the `Metadata` rule.
+- `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times; the sweep service itself (the rows it reads) is tested in `PhotoApiTests.cs`. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy.
 - `tests/js/photo.test.mjs`: the scaling, the quality steps, the metadata strip, the bundle and the upload call, with fakes for the browser. The canvas and the orientation tag are checked in the browser (Playwright, in the PR's verification).
 - `deploy/tests/test-backup.sh`: the photo backup.
 
