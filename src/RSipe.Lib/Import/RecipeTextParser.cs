@@ -58,7 +58,7 @@ public static class RecipeTextParser
 
         // A sentence among the ingredients ends the list only when no later line starts with an amount.
         // A later step that starts with a number ("30 minuten laten rusten.") is no ingredient: it is a sentence.
-        var lastAmountLine = lines.FindLastIndex(line => StartsWithAmount(line) && !EndsLikeASentence(line));
+        var lastAmountLine = lines.FindLastIndex(line => StartsWithAmount(line) && !(EndsLikeASentence(line) && HasThreeWords(line)));
 
         for (var number = 0; number < lines.Count; number++)
         {
@@ -98,8 +98,11 @@ public static class RecipeTextParser
             {
                 case Part.Start:
                     // Without an ingredients heading, the lines from the first amount line on are ingredients.
-                    var startsIngredients = !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line));
+                    // A section line ("Saus:") before the first amount line starts them too.
                     var startItem = LineScan.StripBullets(line);
+                    var startsIngredients = !hasIngredientsHeading
+                        && (ingredients.Count > 0 || StartsWithAmount(line)
+                            || StripStepNumber(startItem).Length > 0 && IsSectionLine(startItem) && number + 1 < lines.Count && StartsWithAmount(lines[number + 1]));
                     if (name.Length == 0)
                     {
                         name = StripMarkup(line);
@@ -161,7 +164,9 @@ public static class RecipeTextParser
 
     // A line of at least three words, with no amount at its start, that ends in "." or "!": a step, not an ingredient.
     private static bool IsSentence(string line) =>
-        !StartsWithAmount(line) && EndsLikeASentence(line) && line.Count(character => character == ' ') >= 2;
+        !StartsWithAmount(line) && EndsLikeASentence(line) && HasThreeWords(line);
+
+    private static bool HasThreeWords(string line) => line.Count(character => character == ' ') >= 2;
 
     private static bool EndsLikeASentence(string line) => line.EndsWith('.') || line.EndsWith('!');
 

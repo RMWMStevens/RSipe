@@ -36,7 +36,7 @@ public sealed class Ingredient
 
     /// <summary>
     /// The grams in one US cup of this ingredient, for an import that turns a cup into grams. Empty
-    /// for an ingredient with no value; only dry ingredients have one.
+    /// for an ingredient with no value; a liquid has none, as a cup of it becomes ml.
     /// </summary>
     public int? GramsPerCup { get; set; }
 

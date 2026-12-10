@@ -320,6 +320,27 @@ public sealed class RecipeTextParserTests
         Assert.Equal([("500 g gehakt", (string?)null), ("1 ui", null), ("2 el boter", "Voor de saus")], recipe.Ingredients.Select(line => (line.Text, line.Section)));
     }
 
+    [Theory]
+    [InlineData("Saus:")]
+    [InlineData("- Saus:")]
+    public void Parse_OnlyAStepsHeading_ReadsASectionLineBeforeTheFirstAmountLineAsASection(string sectionLine)
+    {
+        var recipe = RecipeTextParser.Parse($"Lasagne\nVoor 4 personen\n{sectionLine}\n500 g gehakt\n1 ui\nBechamel:\n50 g boter\nBereiding\nBak het gehakt.");
+
+        Assert.Null(recipe.Description);
+        Assert.Equal(4, recipe.YieldAmount);
+        Assert.Equal([("500 g gehakt", (string?)"Saus"), ("1 ui", "Saus"), ("50 g boter", "Bechamel")], recipe.Ingredients.Select(line => (line.Text, line.Section)));
+    }
+
+    [Fact]
+    public void Parse_OnlyAnIngredientsHeading_ShortAmountLineWithAFullStopStaysAnIngredient()
+    {
+        var recipe = RecipeTextParser.Parse("Ei\nIngrediënten\n200 g flour\nSalt and pepper to taste.\n2 eggs.\nMix everything together.");
+
+        Assert.Equal(["200 g flour", "Salt and pepper to taste.", "2 eggs."], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Mix everything together."], recipe.Steps);
+    }
+
     [Fact]
     public void Parse_OnlyAnIngredientsHeading_StepsThatStartWithANumberDoNotKeepEarlierSentencesAsIngredients()
     {
