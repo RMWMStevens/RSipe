@@ -29,7 +29,7 @@ public sealed class Contribution
     public VariationCode Code { get; set; }
 
     /// <summary>
-    /// Set when the author's save left a line or step it points at gone or different, or left an ingredient unnamed.
+    /// Set when the author's save left a line or step it points at gone or different, left an ingredient unnamed, or made the recipe's steps and its own pass 50.
     /// Only a save of the variation clears it, also once the recipe fits it again.
     /// </summary>
     public DateTime? NeedsUpdateSince { get; set; }

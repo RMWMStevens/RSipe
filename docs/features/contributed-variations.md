@@ -105,6 +105,7 @@ A contributed variation's edit does not change the recipe's version. So a cook's
 - The share page (`/r/{code}`) shows the recipe as the author wrote it, and the shopping list sums the recipe as written.
 - A mail to the creator when a variation needs an update: the Account page and the picker say so.
 - Search and filters on a contributed variation's ingredients.
+- A contributed variation that the author's steps pushed over 50 steps: its creator and the admin can still read it in full, and a timer or kept cooking place on step 51 or later is dropped when it loads again (the stored texts allow at most 50 steps). Fix the variation to clear it.
 
 ## After a revert
 

@@ -1225,7 +1225,7 @@
     <value>Voor het recept {0}.</value>
   </data>
   <data name="ContributedNeedsUpdate" xml:space="preserve">
-    <value>De maker heeft het recept gewijzigd. Anderen zien deze variant pas weer als hij is bijgewerkt. Controleer of de stappen nog elk ingrediënt noemen.</value>
+    <value>De maker heeft het recept gewijzigd. Anderen zien deze variant pas weer als hij is bijgewerkt. Controleer of de stappen nog elk ingrediënt noemen en of het recept en deze variant samen hoogstens 50 stappen hebben.</value>
   </data>
   <data name="ContributedProblemLine" xml:space="preserve">
     <value>De wijziging voor {0} past niet bij het recept, dus je ziet haar hier niet.</value>

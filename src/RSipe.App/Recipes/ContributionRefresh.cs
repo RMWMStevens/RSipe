@@ -6,7 +6,7 @@ namespace RSipe.App.Recipes;
 /// <summary>
 /// Checks the contributed variations of a recipe against its lines and steps when the author saves
 /// (<see cref="ContributedFit"/>): a pointer follows its line or step to the new position, and a variation that does
-/// not fit, or whose steps leave an ingredient out, gets <see cref="Contribution.NeedsUpdateSince"/>.
+/// not fit, whose steps leave an ingredient out, or whose added steps pass the step limit with the recipe's, gets <see cref="Contribution.NeedsUpdateSince"/>.
 /// </summary>
 internal static class ContributionRefresh
 {

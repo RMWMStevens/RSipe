@@ -1225,7 +1225,7 @@
     <value>For the recipe {0}.</value>
   </data>
   <data name="ContributedNeedsUpdate" xml:space="preserve">
-    <value>The author changed the recipe. Others cannot see this variation until it is updated. Check that the steps still name every ingredient.</value>
+    <value>The author changed the recipe. Others cannot see this variation until it is updated. Check that the steps still name every ingredient, and that the recipe and this variation together have at most 50 steps.</value>
   </data>
   <data name="ContributedProblemLine" xml:space="preserve">
     <value>The change for {0} does not match the recipe, so it is not shown here.</value>
