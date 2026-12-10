@@ -56,8 +56,12 @@ public static class RecipeTextParser
         var stepsStarted = false;
         var first = true;
 
-        foreach (var line in lines)
+        // A sentence among the ingredients ends the list only when no later line starts with an amount.
+        var lastAmountLine = lines.FindLastIndex(StartsWithAmount);
+
+        for (var number = 0; number < lines.Count; number++)
         {
+            var line = lines[number];
             if (hasHeadings && HeadingOf(line) is { } heading)
             {
                 part = heading;
@@ -106,7 +110,7 @@ public static class RecipeTextParser
                     if (StripStepNumber(item).Length == 0)
                         break;
                     // Without a steps heading, a numbered line or a sentence ends the list: it and the rest are steps.
-                    if (!hasStepsHeading && !stepsStarted && (StripStepNumber(item) != item || IsSentence(item)))
+                    if (!hasStepsHeading && !stepsStarted && (StripStepNumber(item) != item || number > lastAmountLine && IsSentence(item)))
                         stepsStarted = true;
                     if (stepsStarted)
                         steps.Add(StripStepNumber(item));

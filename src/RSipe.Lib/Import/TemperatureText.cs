@@ -79,10 +79,12 @@ public static class TemperatureText
 
     private static bool IsPartOfWord(char character) => char.IsLetterOrDigit(character) || character is '.' or ',';
 
-    // A range runs from at least 100 up: a lower number is a step number or an amount.
+    // The two numbers are one range when they are close: "75-80" and "350-375", not "2 - 350" (a step
+    // number or an amount before a temperature).
     private static bool IsRange(ReadOnlySpan<char> low, ReadOnlySpan<char> high) =>
-        int.Parse(low, NumberStyles.None, CultureInfo.InvariantCulture) is var first and >= 100
-        && first <= int.Parse(high, NumberStyles.None, CultureInfo.InvariantCulture);
+        int.Parse(low, NumberStyles.None, CultureInfo.InvariantCulture) is var first
+        && int.Parse(high, NumberStyles.None, CultureInfo.InvariantCulture) is var second
+        && first <= second && first * 2 >= second;
 
     // After the first number: spaces, "-", "–", "—", "to", "tot", "and" or "en", spaces, a second number
     // of at most four digits and then the marker.

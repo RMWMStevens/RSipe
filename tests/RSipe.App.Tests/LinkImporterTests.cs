@@ -49,13 +49,13 @@ public sealed class LinkImporterTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ImportAsync_PageInLatin1_KeepsItsAccents()
+    public async Task ImportAsync_PageInWindows1252_KeepsAccentsQuotesAndDashes()
     {
         using var importer = Importer();
 
         var answer = await importer.ImportAsync(_server.BaseAddress + "/latin1", Token);
 
-        Assert.Equal("Crème brûlée", answer.Recipe!.Name);
+        Assert.Equal("Mum’s crème brûlée – quick", answer.Recipe!.Name);
     }
 
     [Fact]

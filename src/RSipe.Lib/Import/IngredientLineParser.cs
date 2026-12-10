@@ -185,7 +185,7 @@ public sealed class IngredientLineParser
     // The line is left to the author. "5-spice powder" and "7up" are names.
     private static bool LooksLikeLeftoverAmount(string name) =>
         name[0] is '+' or '×'
-        || name.Length > 2 && name[0] is 'x' or 'X' && name[1] == ' ' && char.IsAsciiDigit(name[2])
+        || name.Length > 1 && name[0] is 'x' or 'X' && (char.IsAsciiDigit(name[1]) || name.Length > 2 && name[1] == ' ' && char.IsAsciiDigit(name[2]))
         || name.Length > 1 && char.IsAsciiDigit(name[0]) && !name.StartsWith("00 ", StringComparison.Ordinal)
             && (name[1] is ' ' or '/' or ',' or '.' || char.IsAsciiDigit(name[1]));
 

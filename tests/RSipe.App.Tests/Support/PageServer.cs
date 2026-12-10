@@ -48,7 +48,7 @@ public sealed class PageServer : IAsyncDisposable
             await next(context);
         });
         app.MapGet("/recipe", () => Results.Content(Recipe, "text/html; charset=utf-8"));
-        app.MapGet("/latin1", () => Results.Bytes(Encoding.Latin1.GetBytes(Recipe.Replace("Synthetic soup", "Crème brûlée", StringComparison.Ordinal)), "text/html; charset=iso-8859-1"));
+        app.MapGet("/latin1", () => Results.Bytes(CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetBytes(Recipe.Replace("Synthetic soup", "Mum’s crème brûlée – quick", StringComparison.Ordinal)), "text/html; charset=iso-8859-1"));
         app.MapGet("/utf7", () => Results.Bytes(Encoding.ASCII.GetBytes(Recipe), "text/html; charset=utf-7"));
         app.MapGet("/badgzip", async (HttpContext context) =>
         {

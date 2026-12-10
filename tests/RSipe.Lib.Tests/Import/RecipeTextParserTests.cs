@@ -92,6 +92,25 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
+    public void Parse_OnlyAnIngredientsHeading_SentenceBeforeLaterIngredientsIsAnIngredient()
+    {
+        var recipe = RecipeTextParser.Parse("Pannenkoeken\nIngrediënten\n250 g bloem\nZout en peper naar smaak.\n2 eieren\n500 ml melk");
+
+        Assert.Equal(["250 g bloem", "Zout en peper naar smaak.", "2 eieren", "500 ml melk"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Empty(recipe.Steps);
+    }
+
+    [Fact]
+    public void Parse_BulletWithoutASpaceBeforeADigit_IsAListItem()
+    {
+        var withHeadings = RecipeTextParser.Parse("Soep\nIngrediënten\n-200 g bloem\n-2 eieren\nBereiding\nKook.");
+        var withoutHeadings = RecipeTextParser.Parse("Soep\n-200 g bloem\n-2 eieren\nKook.");
+
+        Assert.Equal(["200 g bloem", "2 eieren"], withHeadings.Ingredients.Select(line => line.Text));
+        Assert.Equal(["200 g bloem", "2 eieren"], withoutHeadings.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
     public void Parse_StepNumberOnItsOwnLineAmongTheIngredients_IsLeftOut()
     {
         var recipe = RecipeTextParser.Parse("Soep\nIngredients\n1.\n200 g lentils\nStap 3:\nMethod\nCook.");

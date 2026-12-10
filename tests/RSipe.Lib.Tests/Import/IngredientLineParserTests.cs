@@ -54,6 +54,7 @@ public sealed class IngredientLineParserTests
     [InlineData("1 theelepel(s) zout", 1, Unit.Teaspoon, Salt)]
     [InlineData("- 200 g bloem", 200, Unit.Gram, Flour)]
     [InlineData("• 200 g bloem", 200, Unit.Gram, Flour)]
+    [InlineData("-200 g bloem", 200, Unit.Gram, Flour)]
     public void Parse_LineWithAUnitAndAKnownName_ReadsAmountUnitAndIngredient(string line, double amount, Unit unit, int ingredientId)
     {
         var parsed = Parse(line);
@@ -132,6 +133,7 @@ public sealed class IngredientLineParserTests
 
     [Theory]
     [InlineData("2 x 400 g tomaten")]
+    [InlineData("2x400 g tomaten")]
     [InlineData("½ cup + 2 tbsp sugar")]
     [InlineData("1 cup 2 tbsp sugar")]
     public void Parse_NameThatStartsWithMoreOfAnAmount_IsLeftToTheAuthor(string line)

@@ -13,8 +13,8 @@ internal static class LineScan
     ];
 
     /// <summary>
-    /// Returns <paramref name="line"/> without its bullets and the spaces after them. A minus before a
-    /// digit is a sign, not a bullet.
+    /// Returns <paramref name="line"/> without its bullets and the spaces after them. A "-" counts as a
+    /// bullet also right before a digit: "-200 g bloem" is a list item, and an amount is never negative.
     /// </summary>
     public static string StripBullets(string line)
     {
@@ -25,7 +25,7 @@ internal static class LineScan
             stripped = false;
             foreach (var bullet in Bullets)
             {
-                if (text.StartsWith(bullet, StringComparison.Ordinal) && (bullet != "-" || text.Length == 1 || !char.IsAsciiDigit(text[1])))
+                if (text.StartsWith(bullet, StringComparison.Ordinal))
                 {
                     text = text[bullet.Length..].TrimStart();
                     stripped = true;
