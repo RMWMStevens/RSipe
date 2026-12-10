@@ -88,7 +88,7 @@ else
         {
             <div class="share-field">
                 <label for="shopping-text" class="note">@Text["ShoppingTextLabel"]</label>
-                <textarea id="shopping-text" class="shopping-text" readonly @ref="_textField" rows="@Math.Min(_result.Lines.Count + 1, 12)">@ExportText()</textarea>
+                <textarea id="shopping-text" class="input" readonly @ref="_textField" rows="@Math.Min(_result.Lines.Count + 1, 12)">@ExportText()</textarea>
             </div>
         }
 

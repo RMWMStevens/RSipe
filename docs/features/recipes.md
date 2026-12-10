@@ -37,6 +37,7 @@ block-beta
     start["(play) Start cooking"]:4
     serves["Serves"] minus["−"] amount["6"] plus["+ people"]
     scaled["Scaled from 4 people. Back to 4"]:4
+    add["(cart) Add to shopping list"]:4
     line1["900 g"] name1["chicken thighs, in cubes"]:3
     section["For the sauce"]:4
     line2["1½"] name2["onions, finely chopped"]:3

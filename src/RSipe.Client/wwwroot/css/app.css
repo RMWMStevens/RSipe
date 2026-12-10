@@ -1384,17 +1384,6 @@ html:has(.cook) {
     margin-top: 0.75rem;
 }
 
-.shopping-text {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--edge);
-    border-radius: 10px;
-    font: inherit;
-    color: var(--text);
-    background: var(--field);
-}
-
 .shopping-section {
     margin: 1.25rem 0 0.25rem;
     font-size: 1rem;

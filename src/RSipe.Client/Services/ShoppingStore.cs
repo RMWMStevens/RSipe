@@ -9,7 +9,7 @@ namespace RSipe.Client.Services;
 /// </summary>
 /// <remarks>
 /// The list is plain text in <c>localStorage</c> (<c>rsipe.shopping</c>, <see cref="ShoppingText"/>), read the
-/// first time something asks for it, which is after the first render (docs/fast-start.md, rules 3 and 6).
+/// first time something asks for it, which is after the first render (docs/fast-start.md, rules 3 and 5).
 /// The rules (at most 20 recipes, what leaves with the last recipe) are in <see cref="ShoppingList"/>.
 /// <see cref="AccountStore.SignedOutAsync"/> calls <see cref="Clear"/>, as it does for the other data of a
 /// member, so the next person on the device sees no recipe names or choices of the last one.
