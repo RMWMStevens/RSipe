@@ -133,10 +133,29 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
         Assert.Equal(VariationCode.Vegan, added.Variation.Code);
         Assert.Equal([0, 3, null], added.Variation.Changes.Select(change => change.FromLine));
         Assert.Equal("tofu", added.Variation.Changes[0].To!.Ingredient.NameEn, ignoreCase: true);
-        // The catalogue's section and staple flag come with the new line, as in an author's variation (the shopping list reads them).
-        Assert.Equal([SupermarketSection.MeatFishVegetarian, SupermarketSection.VegetablesFruit], [added.Variation.Changes[0].To!.ShopSection, added.Variation.Changes[2].To!.ShopSection]);
-        Assert.False(added.Variation.Changes[0].To!.IsStaple);
         Assert.Equal(new RecipeVariationStep("Squeeze the lime over the dish.", null, false, null, 1), added.Variation.Steps[1]);
+    }
+
+    [Fact]
+    public async Task Add_ANewLine_SendsTheCataloguesSectionAndStapleFlag()
+    {
+        var recipe = await PublishedSatayAsync();
+        var save = new ContributedVariationSave(
+            recipe.Version,
+            "Salty tofu",
+            [
+                new(VariationChangeKind.Replace, 0, Typed("tofu", 400m, Unit.Gram)),
+                new(VariationChangeKind.Add, null, Typed("salt", 2m, Unit.Pinch)),
+            ],
+            [],
+            VariationCode.Other);
+
+        var added = await AddedAsync(_bo, recipe.Id, save);
+
+        // As in an author's variation: the seed list's section of each new line, and salt is a staple.
+        var lines = added.Variation.Changes.Select(change => change.To!).ToArray();
+        Assert.Equal([SupermarketSection.MeatFishVegetarian, SupermarketSection.SoupsSaucesHerbsOil], lines.Select(line => line.ShopSection));
+        Assert.Equal([false, true], lines.Select(line => line.IsStaple));
     }
 
     [Fact]

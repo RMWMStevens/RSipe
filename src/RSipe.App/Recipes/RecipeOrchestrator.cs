@@ -531,6 +531,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     internal static IngredientName NameOf(Ingredient ingredient) =>
         new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens);
 
+    // A stored line (of the recipe or of a variation's change) with the catalogue's section and staple flag.
+    internal static RecipeIngredientLine LineOf(Ingredient ingredient, decimal? amount, Unit unit, string? section, string? note, bool dontScale) =>
+        new(amount, unit, NameOf(ingredient), section, note, dontScale, ingredient.Section, ingredient.IsStaple == true);
+
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private static RecipeSave ToSave(Recipe recipe) => new(
@@ -586,15 +590,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         recipe.Author.DisplayName.Length > 0 ? recipe.Author.DisplayName : null,
         recipe.Version,
         recipe.Ingredients.OrderBy(line => line.Position)
-            .Select(line => new RecipeIngredientLine(
-                line.Amount,
-                line.Unit,
-                NameOf(line.Ingredient),
-                line.Section,
-                line.Note,
-                line.DontScale,
-                line.Ingredient.Section,
-                line.Ingredient.IsStaple == true))
+            .Select(line => LineOf(line.Ingredient, line.Amount, line.Unit, line.Section, line.Note, line.DontScale))
             .ToArray(),
         recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToArray(),
         recipe.Variations.OrderBy(variation => variation.Position)
@@ -605,7 +601,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                     change.FromLine,
                     change.Ingredient is null
                         ? null
-                        : new RecipeIngredientLine(change.Amount, change.Unit, NameOf(change.Ingredient), change.Section, change.Note, change.DontScale, change.Ingredient.Section, change.Ingredient.IsStaple == true)))],
+                        : LineOf(change.Ingredient, change.Amount, change.Unit, change.Section, change.Note, change.DontScale)))],
                 StepsOf(variation),
                 variation.Code))
             .ToArray(),

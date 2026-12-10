@@ -43,7 +43,7 @@ internal static class ContributionMapper
                 change.FromLine,
                 change.Ingredient is null
                     ? null
-                    : new RecipeIngredientLine(change.Amount, change.Unit, RecipeOrchestrator.NameOf(change.Ingredient), change.Section, change.Note, change.DontScale, change.Ingredient.Section, change.Ingredient.IsStaple == true)))],
+                    : RecipeOrchestrator.LineOf(change.Ingredient, change.Amount, change.Unit, change.Section, change.Note, change.DontScale)))],
             [.. steps.Select(StepOf)],
             contribution.Code);
         var isMine = contribution.CreatorId == me;
