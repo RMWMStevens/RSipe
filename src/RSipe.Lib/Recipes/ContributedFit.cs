@@ -82,7 +82,7 @@ public static class ContributedFit
         for (var index = 0; index < pointers.Count; index++)
         {
             if (pointers[index] is { } pointer && placed[index] is null
-                && FindOne(pointer.Position, pointer.Count, pointer.Matches) is { } found
+                && FindOne(pointer.Count, pointer.Matches) is { } found
                 && (!pointer.Exclusive || taken.Add(found)))
             {
                 placed[index] = found;
@@ -92,12 +92,9 @@ public static class ContributedFit
         return placed;
     }
 
-    // The old position when it still matches; else the only match.
-    private static int? FindOne(int position, int count, Func<int, bool> matches)
+    // The only position that matches, or none when there are none or several.
+    private static int? FindOne(int count, Func<int, bool> matches)
     {
-        if (position >= 0 && position < count && matches(position))
-            return position;
-
         int? only = null;
         for (var index = 0; index < count; index++)
         {

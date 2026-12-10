@@ -62,5 +62,5 @@ internal static class ContributionRefresh
             baseSteps,
             [(
                 [.. changes.Select(change => new CoverageChange(change.Kind, change.FromLine, change.Ingredient is null ? null : RecipeOrchestrator.CoverageOf(change.Ingredient)))],
-                [.. steps.Select(step => new RecipeVariationStep(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep))])]).Count > 0;
+                [.. steps.Select(ContributionMapper.StepOf)])]).Count > 0;
 }

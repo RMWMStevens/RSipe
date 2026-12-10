@@ -44,7 +44,7 @@ internal static class ContributionMapper
                 change.Ingredient is null
                     ? null
                     : new RecipeIngredientLine(change.Amount, change.Unit, RecipeOrchestrator.NameOf(change.Ingredient), change.Section, change.Note, change.DontScale)))],
-            [.. steps.Select(step => new RecipeVariationStep(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep))],
+            [.. steps.Select(StepOf)],
             contribution.Code);
         var isMine = contribution.CreatorId == me;
         return new ContributedVariation(
@@ -56,6 +56,10 @@ internal static class ContributionMapper
             variation,
             needsUpdate && (isMine || admin) ? ProblemsOf(changes, steps, lines, texts) : []);
     }
+
+    /// <summary>Returns a stored step of a contributed variation as the rules and the API read it.</summary>
+    public static RecipeVariationStep StepOf(ContributionStep step) =>
+        new(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep);
 
     /// <summary>Returns the base lines as the fit check reads them, in the recipe's order.</summary>
     public static List<BaseLineCopy> LinesOf(IEnumerable<RecipeIngredient> lines) =>

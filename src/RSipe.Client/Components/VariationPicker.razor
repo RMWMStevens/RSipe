@@ -100,6 +100,18 @@
     private bool _askRemove;
     private bool _busy;
     private bool _failed;
+    private int _lastSelected;
+
+    // A new pick drops the remove question and the failed notice of the earlier one.
+    protected override void OnParametersSet()
+    {
+        if (Selected == _lastSelected)
+            return;
+
+        _lastSelected = Selected;
+        _askRemove = false;
+        _failed = false;
+    }
 
     private async Task RemoveAsync(ContributedVariation variation)
     {
