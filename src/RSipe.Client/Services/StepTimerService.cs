@@ -1,4 +1,3 @@
-using RSipe.Lib.Recipes;
 using RSipe.Lib.Timers;
 
 namespace RSipe.Client.Services;

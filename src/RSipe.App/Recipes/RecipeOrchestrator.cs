@@ -290,7 +290,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     /// Adds the variations with their changes and steps to a <see cref="WithDetails"/> query, so
     /// <see cref="ToDetails"/> returns them. The shared page leaves them out: it shows the recipe as written.
     /// </summary>
-    internal static IQueryable<Recipe> WithVariations(IQueryable<Recipe> recipes) => recipes
+    private static IQueryable<Recipe> WithVariations(IQueryable<Recipe> recipes) => recipes
         .Include(r => r.Variations).ThenInclude(variation => variation.Changes).ThenInclude(change => change.Ingredient)
         .Include(r => r.Variations).ThenInclude(variation => variation.Steps);
 
