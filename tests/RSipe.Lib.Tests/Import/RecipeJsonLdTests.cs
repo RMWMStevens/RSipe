@@ -120,6 +120,7 @@ public sealed class RecipeJsonLdTests
     [InlineData("45 minutes")]
     [InlineData("PT")]
     [InlineData("PTxM")]
+    [InlineData("P426089W")]
     public void TryDuration_RefusesOtherText(string text)
     {
         Assert.False(RecipeJsonLd.TryDuration(text, out _));

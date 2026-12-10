@@ -23,6 +23,8 @@ public static class RecipeTextParser
     private static readonly string[] YieldWords =
         ["personen", "persoon", "pers", "porties", "portie", "people", "persons", "servings", "serving", "serves", "portions"];
 
+    private static readonly string[] YieldFiller = ["voor", "for", "aantal", "makes", "ongeveer", "about"];
+
     // Around a word of a yield line: "personen:", "(4", "personen."
     private static readonly char[] Marks = [':', ',', '(', ')', '.'];
 
@@ -71,7 +73,7 @@ public static class RecipeTextParser
                 }
 
                 first = false;
-                if (yield is null && TryYield(line, out var served))
+                if (yield is null && TryYield(line, onlyYield: true, out var served))
                     yield = served;
                 else if (StartsWithAmount(line))
                     ingredients.Add(new ImportedLine(LineScan.StripBullets(line), null));
@@ -85,13 +87,13 @@ public static class RecipeTextParser
                 case Part.Start:
                     if (name.Length == 0)
                         name = StripMarkup(line);
-                    else if (yield is null && TryYield(line, out var servedAtStart))
+                    else if (yield is null && TryYield(line, onlyYield: false, out var servedAtStart))
                         yield = servedAtStart;
                     else
                         description.Add(line);
                     break;
                 case Part.Ingredients:
-                    if (yield is null && TryYield(line, out var servedInList))
+                    if (yield is null && TryYield(line, onlyYield: true, out var servedInList))
                         yield = servedInList;
                     else if (IsSectionLine(line))
                         section = StripMarkup(line).TrimEnd(':').Trim();
@@ -158,7 +160,9 @@ public static class RecipeTextParser
 
     // "4 personen", "serves 4", "Voor 6 porties", "Aantal personen: 4": a line of at most five words
     // with a number right next to a word for people. "500 g pasta (voor 4 personen)" is an ingredient.
-    private static bool TryYield(string line, out int amount)
+    // With onlyYield, which is for lines among the ingredients, the line holds nothing else than
+    // numbers, yield words and filler words: "1 portie rijst" stays an ingredient.
+    private static bool TryYield(string line, bool onlyYield, out int amount)
     {
         amount = 0;
         var words = new List<string>();
@@ -184,12 +188,19 @@ public static class RecipeTextParser
             if (!YieldWords.Contains(words[index].Trim(Marks)))
                 continue;
             if (index > 0 && TryNumber(words[index - 1], out amount) || index + 1 < words.Count && TryNumber(words[index + 1], out amount))
-                return true;
+            {
+                if (!onlyYield || words.All(IsYieldPart))
+                    return true;
+                break;
+            }
         }
 
         amount = 0;
         return false;
     }
+
+    private static bool IsYieldPart(string word) =>
+        word is "-" or "–" or "—" || TryNumber(word, out _) || YieldFiller.Contains(word.Trim(Marks)) || YieldWords.Contains(word.Trim(Marks));
 
     // A number or a range such as "4-6", which reads as its lower number, like a range in an ingredient line.
     private static bool TryNumber(string word, out int number)

@@ -11,7 +11,7 @@ public sealed class GramsPerCupSeedTests
 {
     private const string Header = "name_en,grams_per_cup,source\n";
 
-    private static readonly IReadOnlyList<GramsPerCupRow> Rows = GramsPerCupSeed.Read(GramsPerCupSeed.First);
+    private static readonly IReadOnlyList<GramsPerCupSeedRow> Rows = GramsPerCupSeed.Read(GramsPerCupSeed.First);
 
     [Fact]
     public void First_IsTheFileTheMigrationUsed()
@@ -70,7 +70,7 @@ public sealed class GramsPerCupSeedTests
         var rows = GramsPerCupSeed.Parse(Header + "Plain Flour,120,https://example.com\r\n", "test.csv");
 
         var row = Assert.Single(rows);
-        Assert.Equal(new GramsPerCupRow("Plain Flour", 120, "https://example.com"), row);
+        Assert.Equal(new GramsPerCupSeedRow("Plain Flour", 120, "https://example.com"), row);
         Assert.Equal(TextNormalizer.Normalize("Plain Flour"), row.NameEnNormalized);
     }
 }

@@ -195,14 +195,14 @@ else
     }
 
     // Returns null, with the error set, when the server gave no recipe.
-    private ImportedRecipe? ReadLink(LinkImportResult result)
+    private ImportedRecipe? ReadLink(ApiResult<LinkImportAnswer> result)
     {
-        if (result.Outcome == ApiOutcome.Ok && result.Recipe is { } recipe)
+        if (result.Outcome == ApiOutcome.Ok && result.Value?.Recipe is { } recipe)
             return recipe;
 
         _error = result.Outcome switch
         {
-            ApiOutcome.Invalid => result.Reason switch
+            ApiOutcome.Invalid => result.Value?.Reason switch
             {
                 LinkImportReason.BadLink => Words["ErrBadLink"],
                 LinkImportReason.NotAllowed => Words["ErrNotAllowed"],

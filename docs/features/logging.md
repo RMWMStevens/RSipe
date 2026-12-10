@@ -35,6 +35,7 @@ flowchart LR
 | A span per request | `OpenTelemetry.Instrumentation.AspNetCore` | Method, route template, path, status code, duration, user agent. A 5xx marks the span as failed |
 | A span per SQL command | `OpenTelemetry.Instrumentation.EntityFrameworkCore`, a beta package | The SQL text and duration, never the parameter values |
 | Logs | The app's `ILogger` calls, at the levels in `appsettings.json` | The message, each placeholder value as an attribute, the trace id of the request, and an exception's type and stack |
+| A span per link import | `RSipe.Import` (`LinkImporter`) | `url.scheme` and `server.address` only, never the path or the query |
 | Request metrics | ASP.NET Core's own meters | `http.server.request.duration` per route, method and status code: rate, errors and duration |
 | Runtime metrics | .NET's built-in `System.Runtime` meter | Memory, CPU, garbage collection and thread pool, every 60 s |
 | The start log | `StartLog` | `RSipe {Version} started`, once the app listens, with the version `GET /api/v1/health` returns |

@@ -1,13 +1,6 @@
 using Microsoft.EntityFrameworkCore.Migrations;
-using RSipe.Lib.Text;
 
 namespace RSipe.DAL.Seed;
-
-/// <summary>A row of the grams-per-cup seed file: the ingredient's English name, the grams and where the number comes from.</summary>
-public sealed record GramsPerCupRow(string NameEn, int Grams, string Source)
-{
-    public string NameEnNormalized => TextNormalizer.Normalize(NameEn);
-}
 
 /// <summary>
 /// Reads the grams-per-cup seed file and writes its values into <c>Ingredients.GramsPerCup</c>. Like
@@ -41,10 +34,10 @@ public static class GramsPerCupSeed
 
     /// <summary>Reads the embedded seed file <paramref name="fileName"/>.</summary>
     /// <exception cref="InvalidDataException">The file breaks the format; the message names the line.</exception>
-    public static IReadOnlyList<GramsPerCupRow> Read(string fileName) => Parse(IngredientSeed.ReadText(fileName), fileName);
+    public static IReadOnlyList<GramsPerCupSeedRow> Read(string fileName) => Parse(IngredientSeed.ReadText(fileName), fileName);
 
     /// <summary>Reads rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
-    public static IReadOnlyList<GramsPerCupRow> Parse(string csv, string source)
+    public static IReadOnlyList<GramsPerCupSeedRow> Parse(string csv, string source)
     {
         var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
         if (lines[^1].Length == 0)
@@ -52,7 +45,7 @@ public static class GramsPerCupSeed
         if (lines.Count == 0 || lines[0] != Header)
             throw new InvalidDataException($"{source}: the first line must be '{Header}'.");
 
-        var rows = new List<GramsPerCupRow>(lines.Count - 1);
+        var rows = new List<GramsPerCupSeedRow>(lines.Count - 1);
         for (var index = 1; index < lines.Count; index++)
         {
             var fields = lines[index].Split(',');
@@ -65,7 +58,7 @@ public static class GramsPerCupSeed
             if (fields[2].Length == 0)
                 throw new InvalidDataException($"{source}, line {index + 1}: the source is empty.");
 
-            rows.Add(new GramsPerCupRow(fields[0], grams, fields[2]));
+            rows.Add(new GramsPerCupSeedRow(fields[0], grams, fields[2]));
         }
 
         return rows;

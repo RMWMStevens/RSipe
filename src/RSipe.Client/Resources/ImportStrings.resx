@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ImportButton" xml:space="preserve">
-    <value>Import</value>
-  </data>
   <data name="ImportTitle" xml:space="preserve">
     <value>Import a recipe</value>
   </data>

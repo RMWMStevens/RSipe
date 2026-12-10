@@ -144,7 +144,16 @@ public sealed class IngredientLineParser
             var upper = SkipSpaces(text, rangeStart + 1);
             if (upper < text.Length && char.IsAsciiDigit(text[upper]))
             {
-                _ = ReadNumber(text, ref upper);
+                var upperText = ReadNumber(text, ref upper);
+                if (rangeStart == index && IsFraction(upperText) && token.All(char.IsAsciiDigit)
+                    && AmountText.TryParse(upperText, out var fraction))
+                {
+                    // "1-1/2" is a mixed number written with a dash: one and a half, not the range "1 to 1/2".
+                    amount += fraction;
+                    index = upper;
+                    return true;
+                }
+
                 var upperFraction = upper;
                 if (upperFraction + 1 < text.Length && text[upperFraction] == ' ' && char.IsAsciiDigit(text[upperFraction + 1]))
                 {

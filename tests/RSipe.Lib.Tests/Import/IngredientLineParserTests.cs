@@ -116,6 +116,7 @@ public sealed class IngredientLineParserTests
 
     [Theory]
     [InlineData("1 1/2 cups plain flour", 180, Unit.Gram)]
+    [InlineData("1-1/2 cups plain flour", 180, Unit.Gram)]
     [InlineData("1 cup of milk", 235, Unit.Millilitre)]
     [InlineData("2 cups milk", 475, Unit.Millilitre)]
     [InlineData("8 oz butter", 225, Unit.Gram)]

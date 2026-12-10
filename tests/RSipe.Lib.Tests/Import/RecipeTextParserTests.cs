@@ -161,6 +161,24 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
+    public void Parse_IngredientAmongTheIngredientsThatHoldsAYieldWord_StaysAnIngredient()
+    {
+        var recipe = RecipeTextParser.Parse("Rijst\nIngrediënten\n1 portie rijst\n200 g bloem\nBereiding\nKook.");
+
+        Assert.Null(recipe.YieldAmount);
+        Assert.Equal(["1 portie rijst", "200 g bloem"], recipe.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
+    public void Parse_YieldLineAmongTheIngredients_IsTheYield()
+    {
+        var recipe = RecipeTextParser.Parse("Rijst\nIngrediënten\nVoor 4 personen\n200 g rijst\nBereiding\nKook.");
+
+        Assert.Equal(4, recipe.YieldAmount);
+        Assert.Equal(["200 g rijst"], recipe.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
     public void Parse_NestedBullets_AreAllRemoved()
     {
         var recipe = RecipeTextParser.Parse("Soep\nIngrediënten\n- • 1 ui");

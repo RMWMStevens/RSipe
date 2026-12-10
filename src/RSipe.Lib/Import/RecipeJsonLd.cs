@@ -293,6 +293,7 @@ public static class RecipeJsonLd
         if (text.Length < 3 || char.ToUpperInvariant(text[0]) != 'P')
             return false;
 
+        long total = 0;
         var afterT = false;
         var number = 0;
         var any = false;
@@ -313,16 +314,16 @@ public static class RecipeJsonLd
                     afterT = true;
                     break;
                 case 'W' when !afterT && any:
-                    minutes += number * 7 * 1440;
+                    total += number * 7L * 1440;
                     break;
                 case 'D' when !afterT && any:
-                    minutes += number * 1440;
+                    total += number * 1440L;
                     break;
                 case 'H' when afterT && any:
-                    minutes += number * 60;
+                    total += number * 60L;
                     break;
                 case 'M' when afterT && any:
-                    minutes += number;
+                    total += number;
                     break;
                 case 'S' when afterT && any:
                     break;
@@ -334,6 +335,10 @@ public static class RecipeJsonLd
             any = false;
         }
 
+        // The sum is a long, so a crafted "P426089W" cannot wrap round to a plausible number.
+        if (total > int.MaxValue)
+            return false;
+        minutes = (int)total;
         return true;
     }
 
