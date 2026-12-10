@@ -207,7 +207,7 @@ else
             return;
         }
 
-        var variation = RecipeVariations.Pick(variationNumber, recipe.Variations.Count);
+        var variation = RecipeVariations.Pick(variationNumber, recipe);
         // Before a possible Close: it goes back to the recipe page at this variation.
         _variation = variation;
         var applied = RecipeVariations.Apply(recipe, variation, RecipeText.Language);

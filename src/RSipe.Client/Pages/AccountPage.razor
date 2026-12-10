@@ -2,6 +2,7 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject AccountApi Accounts
+@inject RecipeApi Recipes
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -33,6 +34,24 @@ else
         </a>
     }
 
+    @if (_variations is { Length: > 0 })
+    {
+        <section class="account-section" aria-labelledby="account-variations-title">
+            <h2 id="account-variations-title">@Text["AccountVariationsTitle"]</h2>
+            <ul class="account-variations">
+                @foreach (var variation in _variations)
+                {
+                    <li>
+                        <a href="@Address(variation)">
+                            <VariationCodeIcon Code="variation.Code" />@variation.Name
+                        </a>
+                        <span class="note">· @variation.RecipeName@(variation.NeedsUpdate ? $" · {Text["VariationNeedsUpdate"]}" : "")</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
     <section class="account-section">
         <h2>@Text["SigningOutTitle"]</h2>
         <button type="button" class="button button-outline button-wide" disabled="@_busy" @onclick="SignOutAsync">@Text["SignOut"]</button>
@@ -51,16 +70,42 @@ else
 @code {
     private bool _busy;
     private string? _error;
+    private MyVariation[]? _variations;
+    private bool _variationsAsked;
 
     protected override void OnInitialized() => Account.Changed += OnChanged;
 
     public void Dispose() => Account.Changed -= OnChanged;
 
     // The app can start on this page: then this is Blazor's first render.
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
             StartTimes.RecordOnce();
+
+        await LoadVariationsAsync();
+    }
+
+    // The recipe at the variation.
+    private static string Address(MyVariation variation) =>
+        $"recipes/{variation.RecipeId}{RecipeText.VariationQuery(ContributedVariation.NumberOf(variation.Id))}";
+
+    // Once, as soon as a member is signed in: a failed call leaves the section out, it is not worth a message here.
+    private async Task LoadVariationsAsync()
+    {
+        if (_variationsAsked || !Account.IsSignedIn)
+            return;
+
+        _variationsAsked = true;
+        var result = await Recipes.MyVariationsAsync();
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        _variations = result.Value;
+        StateHasChanged();
     }
 
     private Task SignOutAsync() => EndAsync(Accounts.SignOutAsync);

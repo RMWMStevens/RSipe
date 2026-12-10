@@ -25,7 +25,7 @@ public sealed class AccountOrchestrator(
 
     /// <summary>
     /// Clears the member's name and email address and keeps the row, so their published recipes
-    /// show "former member". Ends their sessions, and deletes their codes, invites and drafts.
+    /// and the variations they added show "former member". Ends their sessions, and deletes their codes, invites and drafts.
     /// Returns <see langword="false"/> when there is no such member.
     /// </summary>
     public async Task<bool> RemoveAsync(int userId, CancellationToken cancellationToken)

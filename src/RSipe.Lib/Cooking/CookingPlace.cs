@@ -10,6 +10,6 @@ namespace RSipe.Lib.Cooking;
 /// <param name="Servings">The servings the amounts show.</param>
 /// <param name="Screen">The open screen.</param>
 /// <param name="Ticked">The ingredient lines that are ticked, as positions in the ingredient list of the variation the cook reads.</param>
-/// <param name="Variation">The variation's number (0 for the recipe as written): a place belongs to one variation.</param>
+/// <param name="Variation">The variation's number (0 for the recipe as written, negative for a variation another member added): a place belongs to one variation.</param>
 public sealed record CookingPlace(
     int RecipeId, int Version, DateTimeOffset SavedAt, int Servings, CookingScreen Screen, IReadOnlyList<int> Ticked, int Variation);

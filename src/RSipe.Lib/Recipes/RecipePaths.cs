@@ -7,7 +7,16 @@ public static class RecipePaths
     public const string Ingredients = "/api/v1/ingredients";
     public const string Cooks = "/api/v1/recipes/cooks";
 
+    /// <summary>The caller's own contributed variations, for the Account page.</summary>
+    public const string MyVariations = "/api/v1/recipes/variations";
+
     public static string Recipe(int id) => $"{Recipes}/{id}";
+
+    /// <summary>Adds a contributed variation to the recipe (POST).</summary>
+    public static string Variations(int id) => $"{Recipes}/{id}/variations";
+
+    /// <summary>One contributed variation: save (PUT) or remove (DELETE).</summary>
+    public static string Variation(int id, int variationId) => $"{Recipes}/{id}/variations/{variationId}";
 
     public static string Publish(int id) => $"{Recipes}/{id}/publish";
 }

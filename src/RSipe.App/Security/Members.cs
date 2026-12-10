@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using RSipe.Lib.Accounts;
 
 namespace RSipe.App.Security;
 
@@ -16,4 +17,7 @@ public static class Members
     /// </summary>
     public static int Id(ClaimsPrincipal user) =>
         IdOf(user) ?? throw new InvalidOperationException("No signed-in member: put this endpoint behind RequireMemberFilter.");
+
+    /// <summary>Returns <see langword="true"/> when the caller is an admin.</summary>
+    public static bool IsAdmin(ClaimsPrincipal user) => user.IsInRole(nameof(UserRole.Admin));
 }

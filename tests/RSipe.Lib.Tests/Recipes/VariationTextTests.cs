@@ -28,7 +28,7 @@ public sealed class VariationTextTests
 
     private static RecipeDetails Recipe(IngredientName[] ingredients, RecipeStep[] steps, params RecipeVariation[] variations) => new(
         1, "Test", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, false, true, "Cook", 1,
-        [.. ingredients.Select(ingredient => Line(ingredient))], steps, variations);
+        [.. ingredients.Select(ingredient => Line(ingredient))], steps, variations, []);
 
     [Fact]
     public void Apply_SwappedPluralName_TakesTheSingularWhenTheNewOneHasNoPlural()

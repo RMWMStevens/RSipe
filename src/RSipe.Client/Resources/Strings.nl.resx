@@ -205,7 +205,7 @@
     <value>Je account verwijderen</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten blijven, als van "oud-lid". Je concepten worden verwijderd.</value>
+    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, als van "oud-lid". Je concepten worden verwijderd.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Mijn account verwijderen…</value>
@@ -217,7 +217,7 @@
     <value>Je naam en e-mailadres worden uit RSipe gehaald.</value>
   </data>
   <data name="DeleteFactRecipes" xml:space="preserve">
-    <value>Je gepubliceerde recepten blijven, als van "oud-lid".</value>
+    <value>Je gepubliceerde recepten en de varianten die je toevoegde blijven, als van "oud-lid".</value>
   </data>
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Je concepten worden verwijderd.</value>
@@ -316,13 +316,13 @@
     <value>{0} verwijderen</value>
   </data>
   <data name="RemoveConfirm" xml:space="preserve">
-    <value>{0} verwijderen? De gepubliceerde recepten blijven, als van "oud-lid".</value>
+    <value>{0} verwijderen? De gepubliceerde recepten en de varianten die {0} toevoegde blijven, als van "oud-lid".</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Verwijderen</value>
   </data>
   <data name="RemoveNote" xml:space="preserve">
-    <value>Iemand verwijderen werkt zoals zelf je account verwijderen: de gepubliceerde recepten blijven, als van "oud-lid".</value>
+    <value>Iemand verwijderen werkt zoals zelf je account verwijderen: de gepubliceerde recepten en de toegevoegde varianten blijven, als van "oud-lid".</value>
   </data>
   <data name="AdminOnly" xml:space="preserve">
     <value>Alleen een beheerder ziet deze pagina.</value>
@@ -1119,6 +1119,9 @@
   <data name="VariationRemove" xml:space="preserve">
     <value>Variant verwijderen</value>
   </data>
+  <data name="VariationRemoveFailed" xml:space="preserve">
+    <value>De variant kon niet worden verwijderd. Probeer het opnieuw.</value>
+  </data>
   <data name="VariationRemoveAsk" xml:space="preserve">
     <value>De variant {0} verwijderen, met de wijzigingen en stappen?</value>
   </data>
@@ -1127,6 +1130,9 @@
   </data>
   <data name="RuleTooManyVariations" xml:space="preserve">
     <value>Een recept heeft hoogstens {0} varianten.</value>
+  </data>
+  <data name="RuleTooManyContributed" xml:space="preserve">
+    <value>Dit recept heeft al het hoogste aantal toegevoegde varianten dat het aankan ({0}).</value>
   </data>
   <data name="RuleTooManyChanges" xml:space="preserve">
     <value>Een variant heeft hoogstens {0} wijzigingen.</value>
@@ -1202,6 +1208,63 @@
   </data>
   <data name="VariationPrint" xml:space="preserve">
     <value>Variant: {0}</value>
+  </data>
+  <data name="ContributedTitle" xml:space="preserve">
+    <value>Variant</value>
+  </data>
+  <data name="ContributedHelp" xml:space="preserve">
+    <value>Pas een paar ingrediënten van dit recept aan en voeg stappen toe of vervang ze. Iedereen die het recept opent, kan deze variant kiezen.</value>
+  </data>
+  <data name="ContributedAddTitle" xml:space="preserve">
+    <value>Voeg je variant toe</value>
+  </data>
+  <data name="ContributedChangeTitle" xml:space="preserve">
+    <value>Wijzig de variant</value>
+  </data>
+  <data name="ContributedFor" xml:space="preserve">
+    <value>Voor het recept {0}.</value>
+  </data>
+  <data name="ContributedNeedsUpdate" xml:space="preserve">
+    <value>De maker heeft het recept gewijzigd. Anderen zien deze variant pas weer als hij is bijgewerkt. Controleer of de stappen nog elk ingrediënt noemen en of het recept met deze variant hoogstens {0} stappen heeft.</value>
+  </data>
+  <data name="ContributedProblemLine" xml:space="preserve">
+    <value>De wijziging voor {0} past niet bij het recept, dus je ziet haar hier niet.</value>
+  </data>
+  <data name="ContributedProblemReplace" xml:space="preserve">
+    <value>De wijziging voor {0} past niet bij het recept, dus je ziet haar hier niet. Ze zette {1} in de plaats.</value>
+  </data>
+  <data name="ContributedProblemStep" xml:space="preserve">
+    <value>De stap "{0}" staat niet in het recept, dus de stap "{1}" zie je hier niet.</value>
+  </data>
+  <data name="ContributedProblemOther" xml:space="preserve">
+    <value>Een deel van deze variant past niet bij het recept.</value>
+  </data>
+  <data name="ContributedAuthorNote" xml:space="preserve">
+    <value>Je hebt dit recept zelf gemaakt, dus je wijzigt de varianten in de editor.</value>
+  </data>
+  <data name="ContributedNotAllowed" xml:space="preserve">
+    <value>Je kunt deze variant niet wijzigen.</value>
+  </data>
+  <data name="VariationBy" xml:space="preserve">
+    <value>door {0}</value>
+  </data>
+  <data name="VariationNeedsUpdate" xml:space="preserve">
+    <value>Moet worden bijgewerkt</value>
+  </data>
+  <data name="VariationAddMine" xml:space="preserve">
+    <value>Voeg je variant toe</value>
+  </data>
+  <data name="CodeCheckNo" xml:space="preserve">
+    <value>Volgens de ingrediëntenlijst passen deze niet bij {0}: {1}.</value>
+  </data>
+  <data name="CodeCheckUnknown" xml:space="preserve">
+    <value>De ingrediëntenlijst heeft geen label voor {0} bij: {1}.</value>
+  </data>
+  <data name="CodeCheckHelp" xml:space="preserve">
+    <value>Je kunt toch opslaan. Controleer de ingrediënten of kies een ander label.</value>
+  </data>
+  <data name="AccountVariationsTitle" xml:space="preserve">
+    <value>Jouw varianten</value>
   </data>
   <data name="ShareButton" xml:space="preserve">
     <value>Delen</value>
