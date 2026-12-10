@@ -4,7 +4,7 @@ using RSipe.Client.Resources;
 
 namespace RSipe.Client.Components;
 
-/// <summary>Texts of the login pages that are built from parts.</summary>
+/// <summary>Texts built from parts, for the login pages and the import page.</summary>
 public static class AccountText
 {
     /// <summary>"Try again in a minute.", "in 12 minutes" or "in 3 hours", from a 429's Retry-After.</summary>

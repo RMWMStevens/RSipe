@@ -266,6 +266,9 @@ public sealed class RecipeTextParserTests
     [InlineData("Pasta – 4 personen", 4)]
     [InlineData("Lekkere pasta – voor 4 personen", 4)]
     [InlineData("6 pers.", 6)]
+    [InlineData("Voor 4 tot 6 personen", 4)]
+    [InlineData("4 à 6 personen", 4)]
+    [InlineData("4 to 6 servings", 4)]
     public void Parse_ShortLineWithANumberNextToAYieldWord_IsTheYield(string line, int expected)
     {
         var recipe = RecipeTextParser.Parse($"Soep\n{line}\nIngrediënten\n1 ui");
@@ -298,6 +301,32 @@ public sealed class RecipeTextParserTests
 
         Assert.Equal(4, recipe.YieldAmount);
         Assert.Equal(["200 g rijst"], recipe.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
+    public void Parse_YieldRangeWrittenWithAWordAmongTheIngredients_IsTheYield()
+    {
+        var recipe = RecipeTextParser.Parse("Rijst\nIngrediënten\nVoor 4 tot 6 personen\n200 g rijst\nBereiding\nKook.");
+
+        Assert.Equal(4, recipe.YieldAmount);
+        Assert.Equal(["200 g rijst"], recipe.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
+    public void Parse_OnlyAStepsHeading_ReadsASectionLineBetweenTheIngredientsAsASection()
+    {
+        var recipe = RecipeTextParser.Parse("Lasagne\n500 g gehakt\n1 ui\nVoor de saus:\n2 el boter\nBereiding\nBak het gehakt.");
+
+        Assert.Equal([("500 g gehakt", (string?)null), ("1 ui", null), ("2 el boter", "Voor de saus")], recipe.Ingredients.Select(line => (line.Text, line.Section)));
+    }
+
+    [Fact]
+    public void Parse_OnlyAnIngredientsHeading_StepsThatStartWithANumberDoNotKeepEarlierSentencesAsIngredients()
+    {
+        var recipe = RecipeTextParser.Parse("Pannenkoeken\nIngrediënten\n250 g bloem\n2 eieren\n500 ml melk\nMeng de bloem met de eieren en de melk.\n30 minuten laten rusten.\nBak de pannenkoeken in een hete pan.");
+
+        Assert.Equal(["250 g bloem", "2 eieren", "500 ml melk"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(3, recipe.Steps.Count);
     }
 
     [Fact]

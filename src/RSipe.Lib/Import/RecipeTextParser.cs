@@ -57,7 +57,8 @@ public static class RecipeTextParser
         var first = true;
 
         // A sentence among the ingredients ends the list only when no later line starts with an amount.
-        var lastAmountLine = lines.FindLastIndex(StartsWithAmount);
+        // A later step that starts with a number ("30 minuten laten rusten.") is no ingredient: it is a sentence.
+        var lastAmountLine = lines.FindLastIndex(line => StartsWithAmount(line) && !EndsLikeASentence(line));
 
         for (var number = 0; number < lines.Count; number++)
         {
@@ -96,14 +97,29 @@ public static class RecipeTextParser
             switch (part)
             {
                 case Part.Start:
+                    // Without an ingredients heading, the lines from the first amount line on are ingredients.
+                    var startsIngredients = !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line));
+                    var startItem = LineScan.StripBullets(line);
                     if (name.Length == 0)
+                    {
                         name = StripMarkup(line);
-                    else if (yield is null && TryYield(line, onlyYield: !hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line)), out var servedAtStart))
+                    }
+                    else if (yield is null && TryYield(line, onlyYield: startsIngredients, out var servedAtStart))
+                    {
                         yield = servedAtStart;
-                    else if (!hasIngredientsHeading && (ingredients.Count > 0 || StartsWithAmount(line)))
-                        ingredients.Add(new ImportedLine(LineScan.StripBullets(line), null));
-                    else
+                    }
+                    else if (!startsIngredients)
+                    {
                         description.Add(line);
+                    }
+                    else if (StripStepNumber(startItem).Length > 0)
+                    {
+                        if (IsSectionLine(startItem))
+                            section = StripMarkup(startItem).TrimEnd(':').Trim();
+                        else
+                            ingredients.Add(new ImportedLine(startItem, section));
+                    }
+
                     break;
                 case Part.Ingredients:
                     var item = LineScan.StripBullets(line);
@@ -145,7 +161,9 @@ public static class RecipeTextParser
 
     // A line of at least three words, with no amount at its start, that ends in "." or "!": a step, not an ingredient.
     private static bool IsSentence(string line) =>
-        !StartsWithAmount(line) && (line.EndsWith('.') || line.EndsWith('!')) && line.Count(character => character == ' ') >= 2;
+        !StartsWithAmount(line) && EndsLikeASentence(line) && line.Count(character => character == ' ') >= 2;
+
+    private static bool EndsLikeASentence(string line) => line.EndsWith('.') || line.EndsWith('!');
 
     // A heading inside the ingredients: "Voor de saus:" or "## Sauce".
     private static bool IsSectionLine(string line) =>
@@ -206,6 +224,14 @@ public static class RecipeTextParser
             if (words.Count >= 2 && words[^1] is "-" or "–" or "—" && char.IsAsciiDigit(words[^2][^1]) && char.IsAsciiDigit(word[0]))
             {
                 words[^2] += words[^1] + word;
+                words.RemoveAt(words.Count - 1);
+                continue;
+            }
+
+            // "4 tot 6" reads as "4-6" too.
+            if (words.Count >= 2 && words[^1] is "tot" or "to" or "à" or "á" or "or" or "of" && char.IsAsciiDigit(words[^2][^1]) && char.IsAsciiDigit(word[0]))
+            {
+                words[^2] += "-" + word;
                 words.RemoveAt(words.Count - 1);
                 continue;
             }
