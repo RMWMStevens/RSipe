@@ -40,6 +40,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddRSipeDatabase(connectionString);
 builder.AddRSipeLogin();
 builder.Services.AddScoped<RecipeOrchestrator>();
+builder.Services.AddScoped<ContributionOrchestrator>();
 builder.Services.AddScoped<ShareOrchestrator>();
 
 var app = builder.Build();

@@ -142,7 +142,7 @@ public sealed class TimerTextTests
 
     [Theory]
     [InlineData("11")] // past the limit of variations
-    [InlineData("-1")]
+    [InlineData("-2147483648")]
     [InlineData("x")]
     [InlineData("")]
     public void Decode_ImpossibleVariation_DropsTheRecord(string variation)
@@ -150,6 +150,14 @@ public sealed class TimerTextTests
         var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", "Name", variation);
 
         Assert.Empty(TimerText.Decode("v2" + Records + record));
+    }
+
+    [Fact]
+    public void Decode_ContributedVariation_KeepsItsNegativeNumber()
+    {
+        var record = string.Join(Fields, "7", "3", "R", "1000", "", "0", "Name", "-12");
+
+        Assert.Equal(-12, Assert.Single(TimerText.Decode("v2" + Records + record)).Key.Variation);
     }
 
     [Fact]

@@ -81,7 +81,7 @@ public static class TimerText
             || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
             || !TryNumber(fields[1], out var step) || step < 1 || step > RecipeRules.StepsMax
             || fields[5] is not ("0" or "1")
-            || (fieldCount == 8 && (!TryNumber(fields[7], out variation) || variation > RecipeRules.VariationsMax)))
+            || (fieldCount == 8 && !RecipeVariations.TryParseNumber(fields[7], out variation)))
         {
             return false;
         }

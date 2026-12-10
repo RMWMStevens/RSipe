@@ -25,6 +25,7 @@ public static class RecipeRules
     public const int VariationsMax = 10;
     public const int VariationNameMax = 60;
     public const int VariationChangesMax = 30;
+    public const int ContributedPerRecipeMax = 10;
 
     /// <summary>Returns every rule the save breaks, or none.</summary>
     public static IReadOnlyList<RuleError> CheckSave(RecipeSave recipe)
@@ -231,17 +232,41 @@ public static class RecipeRules
                 continue;
             }
 
-            CheckLine(errors, $"{field}.name", variation.Name, VariationNameMax, required: true);
-            var normalized = TextNormalizer.Normalize(variation.Name?.Trim() ?? "");
-            if (normalized.Length > 0 && !names.Add(normalized))
-                errors.Add(new($"{field}.name", RecipeRule.NotUnique));
-
-            if (!Enum.IsDefined(variation.Code))
-                errors.Add(new($"{field}.code", RecipeRule.UnknownValue));
-
-            CheckVariationChanges(errors, field, variation.Changes, lineCount);
-            CheckVariationSteps(errors, field, variation.Steps, stepCount);
+            CheckVariation(errors, field, variation, lineCount, stepCount, names);
         }
+    }
+
+    /// <summary>
+    /// Returns every rule a contributed variation breaks, on the recipe version it was made for, which has
+    /// <paramref name="lineCount"/> lines and <paramref name="stepCount"/> steps. The same rules as for the author's
+    /// variation, with the fields under <c>variations[0]</c> so the editor shows them as it does there. The name
+    /// must differ from <paramref name="takenNames"/>, the names of the recipe's other variations, and the variation
+    /// needs a change or a step.
+    /// </summary>
+    public static IReadOnlyList<RuleError> CheckContributed(ContributedVariationSave save, int lineCount, int stepCount, IEnumerable<string> takenNames)
+    {
+        var errors = new List<RuleError>();
+        var names = takenNames.Select(name => TextNormalizer.Normalize(name.Trim())).ToHashSet(StringComparer.Ordinal);
+        var variation = save.AsVariation();
+        CheckVariation(errors, "variations[0]", variation, lineCount, stepCount, names);
+        if (variation is { Changes.Count: 0, Steps.Count: 0 })
+            errors.Add(new("variations[0]", RecipeRule.NeedsChange));
+        return errors;
+    }
+
+    // One variation: a name that is one line and not in names yet (it joins them), a code, and its changes and steps.
+    private static void CheckVariation(List<RuleError> errors, string field, RecipeVariationSave variation, int lineCount, int stepCount, HashSet<string> names)
+    {
+        CheckLine(errors, $"{field}.name", variation.Name, VariationNameMax, required: true);
+        var normalized = TextNormalizer.Normalize(variation.Name?.Trim() ?? "");
+        if (normalized.Length > 0 && !names.Add(normalized))
+            errors.Add(new($"{field}.name", RecipeRule.NotUnique));
+
+        if (!Enum.IsDefined(variation.Code))
+            errors.Add(new($"{field}.code", RecipeRule.UnknownValue));
+
+        CheckVariationChanges(errors, field, variation.Changes, lineCount);
+        CheckVariationSteps(errors, field, variation.Steps, stepCount);
     }
 
     private static void CheckVariationChanges(List<RuleError> errors, string variation, IReadOnlyList<RecipeVariationChangeSave>? changes, int lineCount)

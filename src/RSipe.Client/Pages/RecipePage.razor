@@ -298,7 +298,7 @@ else
             return;
         }
 
-        _variation = RecipeVariations.Pick(VariationNumber, recipe.Variations.Count);
+        _variation = RecipeVariations.Pick(VariationNumber, recipe);
         _applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         // Matched once per pick: a change of servings only scales the amounts again.

@@ -85,12 +85,12 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         return cooks.OrderBy(cook => TextNormalizer.Normalize(cook.Name), StringComparer.Ordinal).ThenBy(cook => cook.Id).ToArray();
     }
 
-    public async Task<RecipeResult> GetAsync(int id, int me, CancellationToken cancellationToken)
+    public async Task<RecipeResult> GetAsync(int id, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await LoadAsync(id, cancellationToken, tracking: false);
         return recipe is null || !CanSee(recipe, me)
             ? RecipeResult.Of(RecipeOutcome.NotFound)
-            : new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me), []);
+            : new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), []);
     }
 
     /// <summary>Creates a draft for the caller.</summary>
@@ -118,7 +118,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     /// Saves the whole recipe over the stored one, when <see cref="RecipeSave.Version"/> is still the
     /// stored version.
     /// </summary>
-    public async Task<RecipeResult> SaveAsync(int id, RecipeSave save, int me, CancellationToken cancellationToken)
+    public async Task<RecipeResult> SaveAsync(int id, RecipeSave save, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await LoadAsync(id, cancellationToken, tracking: true);
         if (Refuse(recipe, me) is { } refused)
@@ -151,13 +151,14 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         Apply(recipe, save, lines, targets);
         recipe.Version++;
         recipe.UpdatedAt = DateTime.UtcNow;
+        ContributionRefresh.Run(recipe.Contributions, lines, save.Steps, recipe.UpdatedAt);
         return await TrySaveAsync(cancellationToken)
-            ? new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me), [])
+            ? new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), [])
             : RecipeResult.Of(RecipeOutcome.Stale);
     }
 
     /// <summary>Publishes a draft that keeps to the publish rules; a published recipe stays as it is.</summary>
-    public async Task<RecipeResult> PublishAsync(int id, int me, CancellationToken cancellationToken)
+    public async Task<RecipeResult> PublishAsync(int id, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await LoadAsync(id, cancellationToken, tracking: true);
         if (Refuse(recipe, me) is { } refused)
@@ -184,7 +185,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 return RecipeResult.Of(RecipeOutcome.Stale);
         }
 
-        return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me), []);
+        return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), []);
     }
 
     public async Task<RecipeOutcome> DeleteAsync(int id, int me, CancellationToken cancellationToken)
@@ -199,7 +200,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     }
 
     /// <summary>
-    /// The catalogue for the ingredient picker: id, names and diet. An ingredient shows when its labels
+    /// The catalogue for the ingredient picker: id, names, diet and allergens. An ingredient shows when its labels
     /// are checked (the seed list counts as checked), a published recipe uses it, or a recipe of
     /// the caller uses it. So a new ingredient typed in someone else's draft stays hidden until a
     /// published recipe uses it.
@@ -208,7 +209,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         VisibleIngredients(me)
             .AsNoTracking()
             .OrderBy(i => i.Id)
-            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet))
+            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet, i.Allergens))
             .ToArrayAsync(cancellationToken);
 
     // The visible recipes that keep to the filters of the query (not its search text): all of them,
@@ -272,7 +273,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         var recipes = Visible(database.Recipes, me);
         return database.Ingredients.Where(i => i.LabelsVerified
             || recipes.Any(r => r.Ingredients.Any(line => line.IngredientId == i.Id)
-                || r.Variations.Any(variation => variation.Changes.Any(change => change.IngredientId == i.Id))));
+                || r.Variations.Any(variation => variation.Changes.Any(change => change.IngredientId == i.Id))
+                || r.Contributions.Any(contribution => contribution.Changes.Any(change => change.IngredientId == i.Id))));
     }
 
     /// <summary>The recipes of <paramref name="recipes"/> that <paramref name="me"/> may see: published ones and their own drafts.</summary>
@@ -290,7 +292,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         .Include(r => r.Steps)
         .AsSplitQuery();
 
-    private static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
+    internal static bool CanSee(Recipe recipe, int me) => recipe.PublishedAt is not null || recipe.AuthorId == me;
 
     // Someone else's draft counts as not found; someone else's published recipe as not theirs to change.
     private static RecipeResult? Refuse(Recipe? recipe, int me) =>
@@ -302,7 +304,11 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     {
         var query = WithDetails(database.Recipes)
             .Include(r => r.Variations).ThenInclude(variation => variation.Changes).ThenInclude(change => change.Ingredient)
-            .Include(r => r.Variations).ThenInclude(variation => variation.Steps);
+            .Include(r => r.Variations).ThenInclude(variation => variation.Steps)
+            .Include(r => r.Contributions).ThenInclude(contribution => contribution.Creator)
+            .Include(r => r.Contributions).ThenInclude(contribution => contribution.Changes).ThenInclude(change => change.Ingredient)
+            .Include(r => r.Contributions).ThenInclude(contribution => contribution.Changes).ThenInclude(change => change.WasIngredient)
+            .Include(r => r.Contributions).ThenInclude(contribution => contribution.Steps);
         return await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
@@ -340,7 +346,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
     // Finds each line's catalogue ingredient: by id, or by name for a new one. A new name reuses an
     // ingredient with the same normalized name in either language, else becomes a new ingredient.
-    private async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors)> ResolveLinesAsync(
+    internal async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors)> ResolveLinesAsync(
         IReadOnlyList<RecipeIngredientSave> saves, IReadOnlyList<string> fields, int me, CancellationToken cancellationToken)
     {
         var ids = saves.Where(s => s.IngredientId is not null).Select(s => s.IngredientId!.Value).Distinct().ToArray();
@@ -499,15 +505,15 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     }
 
     // An ingredient that is not saved yet has no id: key it by its name, as the editor does.
-    private static CoverageIngredient CoverageOf(Ingredient ingredient) =>
+    internal static CoverageIngredient CoverageOf(Ingredient ingredient) =>
         ingredient.Id == 0
             ? CoverageIngredient.New(ingredient.NameNl ?? ingredient.NameEn ?? "")
             : CoverageIngredient.Of(NameOf(ingredient));
 
-    private static IngredientName NameOf(Ingredient ingredient) =>
-        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet);
+    internal static IngredientName NameOf(Ingredient ingredient) =>
+        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens);
 
-    private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+    internal static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private static RecipeSave ToSave(Recipe recipe) => new(
         recipe.Name,
@@ -544,7 +550,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .Select(step => new RecipeVariationStep(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep))];
 
     // The recipe as the API sends it. The shared page reads it with a caller that is nobody (id 0).
-    internal static RecipeDetails ToDetails(Recipe recipe, int me) => new(
+    internal static RecipeDetails ToDetails(Recipe recipe, int me, bool admin = false) => new(
         recipe.Id,
         recipe.Name,
         recipe.Description,
@@ -582,5 +588,6 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                         : new RecipeIngredientLine(change.Amount, change.Unit, NameOf(change.Ingredient), change.Section, change.Note, change.DontScale)))],
                 StepsOf(variation),
                 variation.Code))
-            .ToArray());
+            .ToArray(),
+        ContributionMapper.Of(recipe, me, admin));
 }

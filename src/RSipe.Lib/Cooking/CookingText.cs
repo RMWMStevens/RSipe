@@ -90,7 +90,7 @@ public static class CookingText
         }
 
         var variation = 0L;
-        if (hasVariation && (!TryNumber(fields[6], out variation) || variation > RecipeRules.VariationsMax))
+        if (hasVariation && !RecipeVariations.TryParseNumber(fields[6], out variation))
             return false;
 
         place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), (int)servings, screen, ticked, (int)variation);

@@ -9,6 +9,11 @@ public enum RecipeOutcome
     NotFound,
     /// <summary>The caller is not the author.</summary>
     NotAuthor,
+    /// <summary>
+    /// The caller may not do this to a contributed variation: the recipe's author adds none, and only its creator or
+    /// the admin saves or removes one.
+    /// </summary>
+    NotAllowed,
     /// <summary>The save is based on an older version, or another save came first.</summary>
     Stale,
     /// <summary>The recipe breaks rules; the result lists them.</summary>

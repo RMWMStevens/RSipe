@@ -1,6 +1,9 @@
 namespace RSipe.Lib.Recipes;
 
-/// <summary>A whole recipe. <see cref="Version"/> goes back with the next save, to catch a stale save.</summary>
+/// <summary>
+/// A whole recipe. <see cref="Version"/> goes back with the next save, to catch a stale save.
+/// <see cref="ContributedVariations"/> are the variations of other members that the caller may see, oldest first.
+/// </summary>
 public sealed record RecipeDetails(
     int Id,
     string Name,
@@ -20,4 +23,5 @@ public sealed record RecipeDetails(
     int Version,
     IReadOnlyList<RecipeIngredientLine> Ingredients,
     IReadOnlyList<RecipeStep> Steps,
-    IReadOnlyList<RecipeVariation> Variations);
+    IReadOnlyList<RecipeVariation> Variations,
+    IReadOnlyList<ContributedVariation> ContributedVariations);

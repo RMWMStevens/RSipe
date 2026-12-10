@@ -46,7 +46,10 @@ public sealed class RecipeVariationsTests
             Line(Peanut, 150, Unit.Gram, "For the sauce"),
         ],
         [Step("Cut the meat.", prep: true), Step("Fry it."), Step("Serve.")],
-        variations);
+        variations,
+        []);
+
+    private static ContributedVariation Contributed(int id, RecipeVariation variation) => new(id, "Roel", false, false, false, variation, []);
 
     private static RecipeVariationChange Replace(int from, RecipeIngredientLine to) => new(VariationChangeKind.Replace, from, to);
 
@@ -267,8 +270,58 @@ public sealed class RecipeVariationsTests
     [InlineData(1, 0, RecipeVariations.Original)]
     public void Pick_Number_GivesTheVariationOrTheOriginal(int? number, int count, int expected)
     {
-        var picked = RecipeVariations.Pick(number, count);
+        var recipe = Recipe([.. Enumerable.Range(0, count).Select(index => Variation($"V{index}", []))]);
+
+        var picked = RecipeVariations.Pick(number, recipe);
 
         Assert.Equal(expected, picked);
+    }
+
+    [Fact]
+    public void Number_OfAContributedVariation_IsItsNegativeId()
+    {
+        Assert.Equal(-12, ContributedVariation.NumberOf(12));
+        Assert.Equal(-7, Contributed(7, Variation("Vegan", [])).Number);
+    }
+
+    [Theory]
+    [InlineData(-12, -12)]
+    [InlineData(-13, RecipeVariations.Original)]
+    [InlineData(1, 1)]
+    public void Pick_ContributedNumber_GivesItOnlyWhenTheRecipeHasIt(int number, int expected)
+    {
+        var recipe = Recipe(Variation("Author's", [])) with { ContributedVariations = [Contributed(12, Variation("Tofu", []))] };
+
+        Assert.Equal(expected, RecipeVariations.Pick(number, recipe));
+    }
+
+    [Fact]
+    public void Apply_ContributedNumber_AppliesThatVariation()
+    {
+        var recipe = Recipe(Variation("Author's", [LeaveOut(0)])) with
+        {
+            ContributedVariations = [Contributed(12, Variation("Tofu", [Replace(0, Line(Tofu, 400, Unit.Gram))]))],
+        };
+
+        var applied = RecipeVariations.Apply(recipe, -12, "en");
+
+        Assert.Equal("Tofu", applied.VariationName);
+        Assert.Equal("tofu", Names(applied)[0]);
+        Assert.Equal(5, applied.Lines.Count);
+    }
+
+    [Theory]
+    [InlineData("0", true, 0)]
+    [InlineData("10", true, 10)]
+    [InlineData("-12", true, -12)]
+    [InlineData("11", false, 0)]
+    [InlineData("-2147483648", false, 0)]
+    [InlineData("x", false, 0)]
+    [InlineData("", false, 0)]
+    public void TryParseNumber_ReadsAStoredNumberInTheRange(string text, bool ok, long expected)
+    {
+        Assert.Equal(ok, RecipeVariations.TryParseNumber(text, out var number));
+        if (ok)
+            Assert.Equal(expected, number);
     }
 }

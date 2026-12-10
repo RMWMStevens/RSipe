@@ -55,4 +55,7 @@ public sealed class Recipe
     public List<Step> Steps { get; set; } = [];
 
     public List<Variation> Variations { get; set; } = [];
+
+    /// <summary>The variations of other members; the author's save does not touch them.</summary>
+    public List<Contribution> Contributions { get; set; } = [];
 }

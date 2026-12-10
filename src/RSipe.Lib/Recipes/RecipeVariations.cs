@@ -11,7 +11,8 @@ public static class RecipeVariations
 
     /// <summary>
     /// Returns the recipe as variation number <paramref name="variation"/> reads it. The numbers count from 1
-    /// in the author's order, and <see cref="Original"/> (0), or a number that no variation has, gives the
+    /// in the author's order, a negative number is a contributed variation (<see cref="ContributedVariation.Number"/>),
+    /// and <see cref="Original"/> (0), or a number that no variation has, gives the
     /// recipe as written. <paramref name="language"/> ("nl" or "en") is the app's language: it decides
     /// which name of an ingredient a step's text takes when both languages match.
     /// </summary>
@@ -25,7 +26,7 @@ public static class RecipeVariations
     /// </remarks>
     public static AppliedRecipe Apply(RecipeDetails recipe, int variation, string language)
     {
-        var chosen = variation >= 1 && variation <= recipe.Variations.Count ? recipe.Variations[variation - 1] : null;
+        var chosen = Chosen(recipe, variation);
         if (chosen is null)
         {
             return new AppliedRecipe(
@@ -40,10 +41,32 @@ public static class RecipeVariations
     }
 
     /// <summary>
-    /// Returns the variation an address names: <paramref name="number"/> when a recipe with <paramref name="count"/>
-    /// variations has it, else the original.
+    /// Returns the variation an address names: <paramref name="number"/> when the recipe has it (one of the author's,
+    /// or a contributed one the caller may see), else the original.
     /// </summary>
-    public static int Pick(int? number, int count) => number is { } picked && picked >= 1 && picked <= count ? picked : Original;
+    public static int Pick(int? number, RecipeDetails recipe) =>
+        number is { } picked && Chosen(recipe, picked) is not null ? picked : Original;
+
+    /// <summary>
+    /// Reads a variation number from stored text: one of the author's (at most <see cref="RecipeRules.VariationsMax"/>), a
+    /// contributed one (negative) or <see cref="Original"/>. Returns <see langword="false"/> for any other text.
+    /// </summary>
+    public static bool TryParseNumber(string text, out long number) =>
+        long.TryParse(text, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out number)
+        && number is >= -int.MaxValue and <= RecipeRules.VariationsMax;
+
+    /// <summary>Returns the variation with this number, or <see langword="null"/> for the original and for a number nothing has.</summary>
+    public static RecipeVariation? Chosen(RecipeDetails recipe, int number) =>
+        number >= 1 && number <= recipe.Variations.Count ? recipe.Variations[number - 1]
+        : number < 0 ? recipe.ContributedVariations.FirstOrDefault(contributed => contributed.Number == number)?.Variation
+        : null;
+
+    /// <summary>
+    /// Returns the ingredient lines a reader of a variation made of <paramref name="changes"/> has, for a caller that
+    /// holds the lines and changes but no whole recipe, such as the editor.
+    /// </summary>
+    public static IReadOnlyList<RecipeIngredientLine> ResultLines(IReadOnlyList<RecipeIngredientLine> baseLines, IReadOnlyList<RecipeVariationChange> changes) =>
+        [.. ApplyLines(baseLines, changes).Select(applied => applied.Line)];
 
     /// <summary>
     /// Returns what rewrites a base step for a variation made of <paramref name="changes"/>, for a caller that
