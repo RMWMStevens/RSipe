@@ -17,8 +17,6 @@ public sealed class FoodRulesStoreTests
 {
     private static readonly FoodRules Rules = new(DietLevel.Vegan, Allergens.Milk, [new IngredientName(1, "boter", null, null, null)], []);
 
-    private static CancellationToken Token => TestContext.Current.CancellationToken;
-
     [Fact]
     public async Task EnsureLoadedAsync_LoadsOnce_AndRaisesChanged()
     {

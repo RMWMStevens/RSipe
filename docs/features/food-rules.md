@@ -72,7 +72,7 @@ A save answers 400 with ProblemDetails for: a diet other than none, Vegetarian o
 ## Privacy
 
 - **Logs, spans, metrics:** none holds a rule, an allergen, the diet or the value of `fits`. The SQL text of a span (parameter values are not exported) does show the shape of a query, and that shape follows the rules: whether the caller has a diet, avoids an allergen or avoids ingredients (and how many), whether a list call used `fits`, and how many rows a save writes. Only the operator reads spans. Making the text the same for every member was left out: a save writes one row per rule, so a count would show anyway. The span of a list call shows its query string as `Redacted` ([Logging](logging.md#what-is-never-sent)). `FoodRulesPrivacyTests` checks the logs, spans and metrics of a save, a read, a list with `fits=1` and a rejected save. Apache's own access log for rsipe.com may hold the query string of a list call, so `fits=1`: its `CustomLog` line on the server is not checked yet (see [Search](search.md#api)).
-- **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Login](login.md#leaving). The "Delete your account?" page lists it ("Your food rules and diet are deleted.").
+- **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Login](login.md#leaving). The "Delete your account?" page says so ("Your food rules and diet are deleted.").
 - **Backups:** the nightly copies of the database hold the rules for up to 30 days ([Backups](backups.md)).
 
 ## Data
@@ -81,7 +81,7 @@ A save answers 400 with ProblemDetails for: a diet other than none, Vegetarian o
 
 ## Words and access
 
-Every text is in Dutch and English, in `FoodStrings.resx` and `FoodStrings.nl.resx` (`ResourceFileTests` checks both files have the same keys; `FoodStringsTests` checks every allergen has a name). The strike-through always comes with a word, so no meaning rests on the line alone. The marks use the palette tokens `--danger`, `--warning`, `--warning-bg` and `--muted`, no new colours. The block's summary, the switch and the checkboxes are at least 44 px high.
+Every text is in Dutch and English, in `FoodStrings.resx` and `FoodStrings.nl.resx` (`ResourceFileTests` checks both files have the same keys; `FoodStringsTests` checks every allergen has a name). Two texts sit with their neighbours in `Strings.resx` and `Strings.nl.resx`: the delete page's line (`DeleteFactFoodRules`) and the remove label of an ingredient chip (`RemoveIngredient`, shared with the filter panel). The strike-through always comes with a word, so no meaning rests on the line alone. The marks use the palette tokens `--danger`, `--warning`, `--warning-bg` and `--muted`, no new colours. The block's summary, the switch and the checkboxes are at least 44 px high.
 
 ## Not here yet
 
@@ -92,8 +92,8 @@ Rules for a group, a maximum spice level, swaps from the catalogue, a "check the
 - `src/RSipe.Lib/Food/`, `src/RSipe.Lib/Recipes/IngredientName.cs`, `RecipeSummary.cs`, `RecipeQuery.cs`
 - `src/RSipe.DAL/Entities/FoodRule.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210093527_AddFoodRules.cs`
 - `src/RSipe.App/Food/`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Recipes/RecipeEndpoints.cs` (`fits`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor`, `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`
+- `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor`, `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`, `DeleteAccount.razor`
 - `src/RSipe.Client/Components/FoodRuleBlock.razor`, `RuleLine.razor`, `FoodText.cs`, `StepText.razor`, `StepList.razor`, `CookingIngredients.razor`, `RecipeFilterPanel.razor`, `RecipeSearchBar.razor`, `IngredientFilterPicker.razor`
 - `src/RSipe.Client/Services/FoodRulesStore.cs`, `AccountApi.cs`, `AccountStore.cs`, `RecipeSearchState.cs`
-- `src/RSipe.Client/Resources/FoodStrings.cs`, `FoodStrings.resx`, `FoodStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/app.css` (the "Food rules" block), `src/RSipe.Client/wwwroot/css/print.css`
+- `src/RSipe.Client/Resources/FoodStrings.cs`, `FoodStrings.resx`, `FoodStrings.nl.resx`, `Strings.resx`, `Strings.nl.resx`, `src/RSipe.Client/wwwroot/css/app.css` (the "Food rules" block), `src/RSipe.Client/wwwroot/css/print.css`
 - `tests/RSipe.Lib.Tests/Food/`, `tests/RSipe.App.Tests/FoodRulesApiTests.cs`, `FoodRulesListTests.cs`, `FoodRulesLeaveTests.cs`, `FoodRulesMigrationTests.cs`, `FoodRulesPrivacyTests.cs`, `FoodRulesStoreTests.cs`, `FoodStringsTests.cs`, `SessionEndTests.cs`, `Support/FoodKit.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`
