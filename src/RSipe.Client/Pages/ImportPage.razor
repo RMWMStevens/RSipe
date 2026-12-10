@@ -77,8 +77,8 @@ else
     private ElementReference _linkTab;
     private ElementReference _textTab;
 
-    // Also true when the account is known to be signed out or off, before any call answers 401.
-    private bool SignedOut => _signedOut || Account.State is AccountState.SignedOut or AccountState.Off;
+    // Also true when the account is known to be signed out, before any call answers 401.
+    private bool SignedOut => _signedOut || Account.State == AccountState.SignedOut;
 
     private string Label => _busy ? Words["Importing"] : Words["ImportAction"];
 

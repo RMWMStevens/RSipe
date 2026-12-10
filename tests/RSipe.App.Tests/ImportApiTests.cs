@@ -160,6 +160,8 @@ public sealed class ImportApiTests : IAsyncLifetime
             + string.Join('\n', capture.Logs.Snapshot().Select(record => record.FormattedMessage));
         Assert.DoesNotContain("secret", everything, StringComparison.Ordinal);
         Assert.DoesNotContain("/recipe?", everything, StringComparison.Ordinal);
+        // The span is live while the site is called, but the site gets no trace id of the app.
+        Assert.Contains("traceparent=False", _server.Requests.Single(), StringComparison.Ordinal);
     }
 
     [Fact]

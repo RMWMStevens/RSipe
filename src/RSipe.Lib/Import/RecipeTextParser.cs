@@ -21,8 +21,10 @@ public static class RecipeTextParser
         ["bereiding", "bereidingswijze", "werkwijze", "instructies", "instructions", "method", "directions", "steps", "stappen"];
 
     private static readonly string[] YieldWords =
-        ["personen", "persoon", "pers.", "porties", "portie", "people", "persons", "servings", "serving", "serves", "portions"];
+        ["personen", "persoon", "pers", "porties", "portie", "people", "persons", "servings", "serving", "serves", "portions"];
 
+    // Around a word of a yield line: "personen:", "(4", "personen."
+    private static readonly char[] Marks = [':', ',', '(', ')', '.'];
 
     private enum Part
     {
@@ -165,7 +167,7 @@ public static class RecipeTextParser
 
         for (var index = 0; index < words.Length; index++)
         {
-            if (!YieldWords.Contains(words[index].Trim(':', ',', '(', ')')))
+            if (!YieldWords.Contains(words[index].Trim(Marks)))
                 continue;
             if (index > 0 && TryNumber(words[index - 1], out amount) || index + 1 < words.Length && TryNumber(words[index + 1], out amount))
                 return true;
@@ -175,6 +177,13 @@ public static class RecipeTextParser
         return false;
     }
 
-    private static bool TryNumber(string word, out int number) =>
-        int.TryParse(word.Trim(':', ',', '(', ')'), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out number) && number is >= 1 and <= 1000;
+    // A number or a range such as "4-6", which reads as its lower number, like a range in an ingredient line.
+    private static bool TryNumber(string word, out int number)
+    {
+        var text = word.Trim(Marks);
+        var dash = text.IndexOfAny(['-', '–']);
+        if (dash > 0)
+            text = text[..dash];
+        return int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out number) && number is >= 1 and <= 1000;
+    }
 }

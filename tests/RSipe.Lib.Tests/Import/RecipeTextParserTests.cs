@@ -135,6 +135,10 @@ public sealed class RecipeTextParserTests
     [InlineData("Aantal personen: 4", 4)]
     [InlineData("Voor 6 porties", 6)]
     [InlineData("Serves 8", 8)]
+    [InlineData("4-6 personen", 4)]
+    [InlineData("Serves 4–6", 4)]
+    [InlineData("4 personen.", 4)]
+    [InlineData("6 pers.", 6)]
     public void Parse_ShortLineWithANumberNextToAYieldWord_IsTheYield(string line, int expected)
     {
         var recipe = RecipeTextParser.Parse($"Soep\n{line}\nIngrediënten\n1 ui");

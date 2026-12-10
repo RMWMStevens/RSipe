@@ -110,11 +110,7 @@ public sealed class LinkImporter : IDisposable
             using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             if ((int)response.StatusCode is >= 300 and < 400 && response.Headers.Location is { } location)
             {
-                // The original string, not the parsed Uri: on Linux "/recipe" parses as the file path file:///recipe.
-                Uri.TryCreate(current, location.OriginalString, out var next);
-                if (next is null)
-                    return (null, LinkImportReason.BadLink);
-                if (!RecipeRules.IsWebLink(next.AbsoluteUri))
+                if (!Uri.TryCreate(current, location, out var next) || !RecipeRules.IsWebLink(next.AbsoluteUri))
                     return (null, LinkImportReason.BadLink);
                 current = next;
                 continue;

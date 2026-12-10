@@ -54,14 +54,16 @@ public sealed class RecipeJsonLdTests
     }
 
     [Fact]
-    public void TryRead_LongRunOfOpeningAngleBrackets_FinishesFastAndFindsNoRecipe()
+    public void TryRead_LongRunOfOpeningAngleBracketsInAValue_FinishesFast()
     {
-        var page = "<html><body>" + new string('<', 400_000) + "</body></html>";
+        // The run sits in a JSON string, so the tag cleaning of the text has to walk all of it.
+        var page = Page("{\"@type\":\"Recipe\",\"name\":\"" + new string('<', 400_000) + "\",\"recipeIngredient\":[\"1 ui\"]}");
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
-        var found = RecipeJsonLd.TryRead(page, Link, out _);
+        var found = RecipeJsonLd.TryRead(page, Link, out var recipe);
 
-        Assert.False(found);
+        Assert.True(found);
+        Assert.Equal(["1 ui"], recipe.Ingredients.Select(line => line.Text));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), $"took {watch.Elapsed}");
     }
 

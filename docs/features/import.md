@@ -28,7 +28,7 @@ block-beta
   - On page 2 a line the import could not read whole shows "Check this line" under it (an icon and words, not colour alone). Saving the line in its form clears the mark.
   - On page 3 a note says "Imported steps: put them in your own words before you publish". It blocks nothing, and it is gone when the editor closes.
 - **Errors of the link tab**, each with its own text: not a web link; an address RSipe may not open; a site that refuses (any answer that is not a page, such as 403 or 500); a site that did not answer in time, could not be reached, or sent too many redirects; a page over 2 MB; a page with no recipe data; and "try again in n minutes" after the limit. Most of them end with "copy the recipe text and paste it", so the Text tab is always the way out.
-- **Signed out:** the page shows the sign-in form, or "sign-in is coming" while the login is off, like the other pages. It shows as soon as the account is known to be signed out or off, and when a call answers 401.
+- **Signed out:** the page shows the sign-in form, or "sign-in is coming" while the login is off, like the other pages. It shows as soon as the account is known to be signed out, and when a call answers 401.
 
 ## How a link import works
 

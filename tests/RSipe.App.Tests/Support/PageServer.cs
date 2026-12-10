@@ -31,7 +31,7 @@ public sealed class PageServer : IAsyncDisposable
     /// <summary>For example <c>http://127.0.0.1:5001</c>, without a final slash.</summary>
     public string BaseAddress { get; }
 
-    /// <summary>The paths asked for, in order, and the user agent of each.</summary>
+    /// <summary>The paths asked for, in order, with the user agent of each and whether it had a cookie or a traceparent header.</summary>
     public IReadOnlyList<string> Requests => [.. _requests];
 
     public static async Task<PageServer> StartAsync()
@@ -43,7 +43,7 @@ public sealed class PageServer : IAsyncDisposable
 
         app.Use(async (context, next) =>
         {
-            requests.Enqueue($"{context.Request.Path} | {context.Request.Headers.UserAgent} | cookie={context.Request.Headers.ContainsKey("Cookie")}");
+            requests.Enqueue($"{context.Request.Path} | {context.Request.Headers.UserAgent} | cookie={context.Request.Headers.ContainsKey("Cookie")} | traceparent={context.Request.Headers.ContainsKey("traceparent")}");
             await next(context);
         });
         app.MapGet("/recipe", () => Results.Content(Recipe, "text/html; charset=utf-8"));
