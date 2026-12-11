@@ -18,7 +18,7 @@ block-beta
     space about["About this version (link)"] space
 ```
 
-- Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules". An author who left shows as "former member".
+- Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules". An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
 - Under the title, a search box and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
 - "Import" next to "New recipe" starts a recipe from a link or from pasted text: see [Recipe import](import.md).
 - With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
@@ -49,6 +49,7 @@ block-beta
 ```
 
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
+- **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
 - **Ingredients** in the author's order, with a heading where the section changes.
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](#amounts-in-steps).
 - **Print** is a round printer button next to Edit, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
@@ -76,6 +77,7 @@ block-beta
 - **Next** saves a new recipe or a draft, so nothing typed is lost. After the first save of a new recipe, page 1's address becomes `/app/recipes/{id}/edit`, so the browser's Back from page 2 returns to it with what was typed. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
 - **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. Page 2 loads the catalogue each time it opens, so ingredients that other members' published recipes use show up (what the catalogue holds for a member: [Who sees and changes what](#who-sees-and-changes-what)). "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
 - **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number. The [ingredient bar](#ingredient-coverage) sits above the steps.
+- **Photos:** page 1 has a "Dish photo" field, and a "Box photo" field for a product recipe. A picked photo is sent right after the recipe saves, see [Photos](photos.md#when-a-photo-is-saved).
 - **After an import** the editor starts with the imported recipe, a summary on page 1, a "Check this line" mark under the lines the import could not read, and a note on page 3 to put the steps in the author's own words: see [Recipe import](import.md). A recipe typed by hand shows none of these.
 - **Delete** on page 1, after a confirmation.
 - **Errors** show under their field, with an icon, before anything is sent: the editor runs the same rules as the server (`RecipeRules`). An error on another page shows at the top with a link to that page.
@@ -165,7 +167,7 @@ Every member sees every published recipe, and only its author changes it. The ru
 
 These hold with the Development sign-in and with login sessions alike (`SessionTests`). A member who leaves keeps their published recipes and the variations they added as "former member" and loses their drafts ([Login](login.md)).
 
-On a shared device the app also keeps nothing of the last member when the next one signs in: at every end of a session it forgets the recipe list (it holds drafts), drops the editor's working copy and removes the step timers, the places kept by cooking mode and the shopping list ([Login](login.md#the-app)). Text typed in the editor and not saved is lost then; a session ends mid-edit only when it ends in another tab or window of the same browser ("Sign out" clears the one session cookie), on another device ("Sign out on all devices"), by a removal by the admin, or after 180 days without use.
+On a shared device the app also keeps nothing of the last member when the next one signs in: at every end of a session it forgets the recipe list (it holds drafts), drops the editor's working copy and removes the step timers, the places kept by cooking mode and the shopping list ([Login](login.md#the-app)); the browser's own cache of the [photos](photos.md#security-and-privacy) stays. Text typed in the editor and not saved is lost then; a session ends mid-edit only when it ends in another tab or window of the same browser ("Sign out" clears the one session cookie), on another device ("Sign out on all devices"), by a removal by the admin, or after 180 days without use.
 
 ## Data
 
@@ -176,6 +178,7 @@ erDiagram
     Users ||--o{ Recipes : "is the author of"
     Recipes ||--o{ RecipeIngredients : has
     Recipes ||--o{ Steps : has
+    Recipes ||--o{ RecipePhotos : "has at most two"
     Ingredients ||--o{ RecipeIngredients : "is used in"
     Users {
         int Id
@@ -254,9 +257,10 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names, diet and allergens (`null` when not known), as [Who sees and changes what](#who-sees-and-changes-what) says |
 | `/api/v1/recipes/{id}/share` | The recipe's share link, see [Share links](share-links.md#api) |
 | `/api/v1/recipes/{id}/variations`, `/api/v1/recipes/variations` | Variations other members add to a recipe, and a member's own list, see [Contributed variations](contributed-variations.md#api) |
+| `/api/v1/recipes/{id}/photos/…` | The recipe's photos: `PUT` and `DELETE` on `…/photos/dish` and `…/photos/box`, `GET` on `…/photos/{name}`, see [Photos](photos.md#on-the-server). `GET /api/v1/recipes/{id}` has `dishPhoto` and `boxPhoto` (name and sizes, or `null`), and the list has `photoName` |
 | `GET /api/v1/ingredients/grams-per-cup`, `POST /api/v1/import/link` | For the recipe import: see [Recipe import](import.md) |
 
-- **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it. `JsonOnlyFilter` answers 415 to a body that is not JSON (see [Security headers](security-headers.md#calls-from-other-sites)).
+- **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it. `JsonOnlyFilter` answers 415 to a body that is not JSON (see [Security headers](security-headers.md#calls-from-other-sites)); the photo upload is the one other body, with a content type of its own.
 - **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` (or `ContributionOrchestrator` for a contributed variation, see [Contributed variations](contributed-variations.md#api)) and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`. The body of a create or a save is limited to 1 MiB, by the app (`Program.cs`) and by Apache. The rules for the text of a recipe do not add up to that limit: a recipe with 10 variations that each hold 50 steps of 2000 characters is over it, and a save of it is refused with 413 before the rules run. Real recipes are a few KB, so the limit and the rules are left as they are.
 - **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once run one after the other (each opens a write transaction first), and the second gets 409 from the version check. A line names a catalogue ingredient by id, or a new one by name and language: the server reuses an ingredient with the same normalized name in either language.
 - **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because every start of the app without a signed-in member makes one.
@@ -382,7 +386,7 @@ erDiagram
 
 The start screen follows [Fast start](../fast-start.md):
 
-1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators). No JSON, HTTP or `IJSRuntime`.
+1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators; its version `v2` has the card photo's name as the last field, and a list saved with another version is read as no list). No JSON, HTTP or `IJSRuntime`.
 2. The first render shows the first 10 cards of that list, what a phone screen holds, or, when the last answer was 401, the sign-in form or "sign-in is coming" (from the member kept on the device, see [Login](login.md#the-app)). With all 30 cached recipes drawn at once, a cached start on a phone was 31 ms slower than the build before recipes; with 10 it was 5 ms slower, within the noise (median of 10 starts each, Zenfone 9, 8 Dec 2026).
 3. After the first render, behind `Task.Yield()`, it draws the other cards, then fetches the list and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
 4. It stores the fresh list for the next start. A 401 stores "signed out", and forgets the member kept on the device. When the fetch fails, the cached list stays, and the page tries again once the [retry banner](retry-banner.md)'s health check reaches the API.
@@ -394,6 +398,7 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
 - The share links have their own files, listed in [Share links](share-links.md#files).
 - The search and filters have their own files, listed in [Search and filters](search.md#files).
+- The photos have their own files, listed in [Photos](photos.md#files).
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
 - The recipe import's files are in [Recipe import](import.md#files).
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`

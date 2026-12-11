@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The synthetic JPEGs of the Lib tests, so both projects check photos with the same bytes. -->
+    <Compile Include="..\RSipe.Lib.Tests\Photos\JpegKit.cs" Link="Support\JpegKit.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="System.Net" />
     <Using Include="System.Net.Http.Json" />
     <Using Include="Xunit" />

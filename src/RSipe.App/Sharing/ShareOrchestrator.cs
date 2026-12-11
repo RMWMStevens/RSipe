@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Login;
+using RSipe.App.Photos;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
 
 namespace RSipe.App.Sharing;
 
@@ -13,7 +16,7 @@ namespace RSipe.App.Sharing;
 /// can't see (someone else's draft) counts as not found, as in <see cref="RecipeOrchestrator"/>.
 /// The public page's limits per client are kept here too.
 /// </summary>
-public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider clock, RequestLimits limits)
+public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider clock, RequestLimits limits, PhotoFiles photoFiles)
 {
     /// <summary>The most shared pages one client key gets in an hour.</summary>
     public const int PagesPerHour = 120;
@@ -58,7 +61,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
             var link = new ShareLink
             {
                 RecipeId = recipeId,
-                Code = ShareCode.New(),
+                Code = RandomName.New(),
                 ShowAuthor = showAuthor,
                 CreatedAt = clock.GetUtcNow().UtcDateTime,
                 CreatedById = me,
@@ -98,7 +101,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (link is null)
             return ShareResult.Of(ShareOutcome.NotFound);
 
-        link.Code = ShareCode.New();
+        link.Code = RandomName.New();
         link.CreatedAt = clock.GetUtcNow().UtcDateTime;
         link.CreatedById = me;
         await database.SaveChangesAsync(cancellationToken);
@@ -121,19 +124,46 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
     /// </summary>
     public async Task<ShareOpenResult> OpenAsync(string code, string clientKey, CancellationToken cancellationToken)
     {
-        var missKey = $"share-miss:{clientKey}";
-        var wait = limits.TryCount($"share:{clientKey}", PagesPerHour, Window) ?? limits.WaitFor(missKey, MissesPerHour, Window);
-        if (wait is not null)
-            return ShareOpenResult.TooMany(wait.Value);
+        if (TooManyFor(clientKey) is { } tooMany)
+            return tooMany;
 
-        var recipe = ShareCode.HasShape(code) ? await FindSharedAsync(code, cancellationToken) : null;
-        if (recipe is not null)
-            return ShareOpenResult.Found(recipe);
+        var recipe = RandomName.HasShape(code) ? await FindSharedAsync(code, cancellationToken) : null;
+        return recipe is not null ? ShareOpenResult.Found(recipe) : Miss(clientKey);
+    }
 
-        return limits.TryCount(missKey, MissesPerHour, Window) is { } missWait
+    /// <summary>
+    /// Opens a photo of the recipe a code opens, under the same limits as <see cref="OpenAsync"/>: the
+    /// stopped or unknown code, and a name that is not the recipe's current photo, count as a miss.
+    /// </summary>
+    public async Task<ShareOpenResult> OpenPhotoAsync(string code, string name, bool small, string clientKey, CancellationToken cancellationToken)
+    {
+        if (TooManyFor(clientKey) is { } tooMany)
+            return tooMany;
+
+        if (RandomName.HasShape(code) && RandomName.HasShape(name))
+        {
+            var found = await database.ShareLinks.AsNoTracking()
+                .Where(l => l.Code == code)
+                .Join(RecipeOrchestrator.Visible(database.Recipes.AsNoTracking(), me: 0), l => l.RecipeId, r => r.Id, (_, r) => r)
+                .AnyAsync(r => r.Photos.Any(p => p.FileName == name), cancellationToken);
+            if (found && photoFiles.OpenRead(name, small) is { } photo)
+                return ShareOpenResult.FoundPhoto(photo);
+        }
+
+        return Miss(clientKey);
+    }
+
+    // A client over a limit gets TooMany before any lookup, so a guesser learns nothing more.
+    private ShareOpenResult? TooManyFor(string clientKey)
+    {
+        var wait = limits.TryCount($"share:{clientKey}", PagesPerHour, Window) ?? limits.WaitFor($"share-miss:{clientKey}", MissesPerHour, Window);
+        return wait is null ? null : ShareOpenResult.TooMany(wait.Value);
+    }
+
+    private ShareOpenResult Miss(string clientKey) =>
+        limits.TryCount($"share-miss:{clientKey}", MissesPerHour, Window) is { } missWait
             ? ShareOpenResult.TooMany(missWait)
             : ShareOpenResult.Gone;
-    }
 
     // The recipe a code opens: nobody is the caller, and the author's name is kept only when the
     // link's switch is on and the author has not left. Null for an unknown or stopped code.

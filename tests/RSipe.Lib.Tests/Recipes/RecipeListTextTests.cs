@@ -42,11 +42,30 @@ public sealed class RecipeListTextTests
     [InlineData("")]
     [InlineData(RecipeListText.SignedOut)]
     [InlineData("v0")]
-    [InlineData("v1\u001E1\u001Fname")]
-    [InlineData("v1\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0")]
-    [InlineData("v1\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0")]
+    [InlineData("v2\u001E1\u001Fname")]
+    [InlineData("v2\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F")]
+    [InlineData("v2\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F")]
+    // The copy a device kept before the photo field: no cache, so the start reads the fresh list.
+    [InlineData("v1\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0")]
+    // A record without the photo field.
+    [InlineData("v2\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0")]
     public void Decode_OtherText_ReturnsNull(string? text)
     {
         Assert.Null(RecipeListText.Decode(text));
+    }
+
+    [Fact]
+    public void EncodeDecode_KeepsThePhotoName_AndAnEmptyNameBecomesNull()
+    {
+        RecipeSummary[] recipes =
+        [
+            new(1, "With photo", RecipeTypes.Dinner, null, "Cook", false, true, PhotoName: "abcdefghijklmnopqrstuv"),
+            new(2, "Without", RecipeTypes.Dinner, null, "Cook", false, true),
+        ];
+
+        var decoded = RecipeListText.Decode(RecipeListText.Encode(recipes));
+
+        Assert.Equal("abcdefghijklmnopqrstuv", decoded![0].PhotoName);
+        Assert.Null(decoded[1].PhotoName);
     }
 }

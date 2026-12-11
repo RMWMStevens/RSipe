@@ -7,7 +7,7 @@ namespace RSipe.DAL.Entities;
 public sealed class ShareLink
 {
     /// <summary>The length of <see cref="Code"/>: 128 random bits as base64url.</summary>
-    public const int CodeLength = 22;
+    public const int CodeLength = Lib.Text.RandomName.Length;
 
     public int Id { get; set; }
 

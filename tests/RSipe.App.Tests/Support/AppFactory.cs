@@ -28,9 +28,13 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         DatabasePath = Path.Combine(Path.GetTempPath(), $"rsipe-test-{Guid.NewGuid():N}.db");
         // No pooling, so no open connection keeps the file locked when the test deletes it.
         ConnectionString = $"Data Source={DatabasePath};Pooling=False";
+        PhotoFolder = Path.Combine(Path.GetTempPath(), $"rsipe-test-photos-{Guid.NewGuid():N}");
     }
 
     public string DatabasePath { get; }
+
+    /// <summary>The folder for the app's photo files. Every factory has its own, so a test sees only its own photos.</summary>
+    public string PhotoFolder { get; }
 
     public string ConnectionString { get; init; }
 
@@ -79,12 +83,16 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         {
             File.Delete(DatabasePath + suffix);
         }
+
+        if (Directory.Exists(PhotoFolder))
+            Directory.Delete(PhotoFolder, recursive: true);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("ConnectionStrings:RSipe", ConnectionString);
+        builder.UseSetting("Photos:Folder", PhotoFolder);
         foreach (var (key, value) in Settings)
         {
             builder.UseSetting(key, value);

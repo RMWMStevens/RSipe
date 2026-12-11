@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.DAL;
@@ -16,6 +17,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
     public DbSet<Contribution> Contributions => Set<Contribution>();
 
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
+
+    public DbSet<RecipePhoto> RecipePhotos => Set<RecipePhoto>();
 
     public DbSet<Invite> Invites => Set<Invite>();
 
@@ -118,6 +121,15 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             link.HasIndex(l => l.RecipeId).IsUnique();
             link.HasOne<Recipe>().WithMany().HasForeignKey(l => l.RecipeId).OnDelete(DeleteBehavior.Cascade);
             link.HasOne<User>().WithMany().HasForeignKey(l => l.CreatedById).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RecipePhoto>(photo =>
+        {
+            photo.Property(p => p.FileName).HasMaxLength(PhotoLimits.NameLength).IsFixedLength();
+            photo.HasIndex(p => p.FileName).IsUnique();
+            // The unique index gives a recipe one photo of each kind at most.
+            photo.HasIndex(p => new { p.RecipeId, p.Kind }).IsUnique();
+            photo.HasOne<Recipe>().WithMany(r => r.Photos).HasForeignKey(p => p.RecipeId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<RecipeIngredient>(line =>

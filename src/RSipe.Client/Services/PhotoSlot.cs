@@ -1,0 +1,96 @@
+using RSipe.Lib.Photos;
+
+namespace RSipe.Client.Services;
+
+/// <summary>
+/// One photo of the recipe in the editor, the dish's or the box's: what the server holds, and a change
+/// the author made that waits for the recipe's save (<see cref="RecipeEditor"/>). A picked photo's
+/// bytes stay in the browser (<see cref="PhotoScript"/>); the slot holds the handle.
+/// </summary>
+public sealed class PhotoSlot(PhotoKind kind)
+{
+    public PhotoKind Kind { get; } = kind;
+
+    /// <summary>The photo the server holds, or <see langword="null"/> for none.</summary>
+    public PhotoInfo? Current { get; private set; }
+
+    /// <summary>The handle of the picked photo's bytes, or <see langword="null"/> when none is picked.</summary>
+    public string? PickedHandle { get; private set; }
+
+    /// <summary>The address of the picked photo's preview, or <see langword="null"/> when none is picked.</summary>
+    public string? PickedPreview { get; private set; }
+
+    public int PickedWidth { get; private set; }
+
+    public int PickedHeight { get; private set; }
+
+    /// <summary>True when the photo the server holds goes at the next save.</summary>
+    public bool DeletePending { get; private set; }
+
+    /// <summary>True when the next save has a photo to send or to delete.</summary>
+    public bool HasPending => PickedHandle is not null || DeletePending;
+
+    /// <summary>True when the recipe shows a photo of this kind once it is saved.</summary>
+    public bool HasPhoto => PickedHandle is not null || (Current is not null && !DeletePending);
+
+    /// <summary>Starts with what the server holds, and drops a change that waits.</summary>
+    public void Reset(PhotoInfo? current)
+    {
+        Drop();
+        Current = current;
+    }
+
+    /// <summary>Takes a photo the author picked, in place of a pick or a deletion that waited.</summary>
+    public void Pick(string handle, string previewUrl, int width, int height)
+    {
+        Drop();
+        PickedHandle = handle;
+        PickedPreview = previewUrl;
+        PickedWidth = width;
+        PickedHeight = height;
+    }
+
+    /// <summary>The author takes the photo away: a picked one is dropped, and the one the server holds goes at the next save.</summary>
+    public void Delete()
+    {
+        Drop();
+        DeletePending = Current is not null;
+    }
+
+    /// <summary>Takes what the server holds after a save, and keeps a change that still waits.</summary>
+    public void SetCurrent(PhotoInfo? current) => Current = current;
+
+    /// <summary>Takes the answer of a send or a deletion: the change is done.</summary>
+    public void Done(PhotoInfo? current)
+    {
+        Drop();
+        Current = current;
+    }
+
+    /// <summary>
+    /// Takes the answer of a send or a deletion that failed. A photo the server refuses
+    /// (<see cref="ApiOutcome.Invalid"/>) is dropped, because no retry can help. Any other failure keeps the change.
+    /// </summary>
+    public void Failed(ApiOutcome outcome)
+    {
+        if (outcome == ApiOutcome.Invalid)
+            Drop();
+    }
+
+    /// <summary>Drops the change that waits, and frees a picked photo's bytes.</summary>
+    public void Drop()
+    {
+        if (PickedHandle is not null && OperatingSystem.IsBrowser())
+            PhotoScript.Release(PickedHandle);
+        PickedHandle = null;
+        PickedPreview = null;
+        DeletePending = false;
+    }
+
+    /// <summary>The address of the photo to show: the picked one, else the small version of the one the server holds, else none.</summary>
+    public string? PreviewUrl(int? recipeId) =>
+        PickedPreview ?? (Current is not null && !DeletePending && recipeId is { } id ? PhotoPaths.Image(id, Current.Name, small: true) : null);
+
+    /// <summary>The size of the photo <see cref="PreviewUrl"/> shows.</summary>
+    public (int Width, int Height) PreviewSize => PickedPreview is not null ? (PickedWidth, PickedHeight) : (Current?.SmallWidth ?? 0, Current?.SmallHeight ?? 0);
+}

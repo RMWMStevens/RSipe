@@ -1,0 +1,105 @@
+@using System.Globalization
+@using Microsoft.Extensions.Logging
+@inject IStringLocalizer<Strings> Text
+@inject ILogger<PhotoField> Logger
+
+@* A photo of the recipe on page 1 of the editor: the preview, "Add photo" or "Change photo", and
+   "Remove photo". The file input sits inside the label that looks like the button, so it is a real
+   control: the keyboard and a screen reader reach it. A pick or a removal only waits in the slot
+   until the recipe saves (RecipeEditor); js/photo.js does the work on the file. *@
+
+<div class="field photo-field" role="group" aria-labelledby="@(InputId)-label">
+    <span id="@(InputId)-label" class="field-label">@Title <span class="field-hint">@Text["Optional"]</span></span>
+    <div class="photo-row">
+        @if (Slot.PreviewUrl(RecipeId) is { } url)
+        {
+            var (width, height) = Slot.PreviewSize;
+            <img class="photo-preview" src="@url" width="@width" height="@height" alt="@Title" />
+        }
+        <div class="photo-actions">
+            <label class="button button-outline photo-pick">
+                <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(Disabled || !_ready)"
+                       aria-describedby="@(_error is null ? null : $"{InputId}-error")" @onchange="PickedAsync" />
+                @Text[Slot.HasPhoto ? "ChangePhoto" : "AddPhoto"]
+            </label>
+            @if (Slot.HasPhoto)
+            {
+                <button type="button" class="button button-outline" disabled="@Disabled" @onclick="RemoveClicked">@Text["RemovePhoto"]</button>
+            }
+        </div>
+    </div>
+    <FieldError Id="@($"{InputId}-error")" Message="@_error" Announce="true" />
+    @if (Slot.PickedHandle is not null)
+    {
+        <p class="note">@Text["PhotoWaits"]</p>
+    }
+    else if (Slot.DeletePending)
+    {
+        <p class="note">@Text["PhotoGoes"]</p>
+    }
+</div>
+
+@code {
+    private string? _error;
+    private bool _ready;
+
+    /// <summary>The photo this field edits.</summary>
+    [Parameter, EditorRequired]
+    public PhotoSlot Slot { get; set; } = default!;
+
+    /// <summary>The recipe's id, or <see langword="null"/> for a recipe that was not saved yet.</summary>
+    [Parameter]
+    public int? RecipeId { get; set; }
+
+    /// <summary>The field's name: "Dish photo" or "Box photo".</summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = default!;
+
+    /// <summary>The id of the file input; also names the field's label and error.</summary>
+    [Parameter, EditorRequired]
+    public string InputId { get; set; } = default!;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    // The script loads when the first field shows; the input stays off until it has.
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await PhotoScript.LoadAsync();
+            _ready = true;
+        }
+        catch (Exception exception)
+        {
+            // Offline before the first load, or blocked: the field stays off and says so.
+            _error = Text["PhotoUnavailable"];
+            Logger.LogWarning(exception, "The photo script did not load, so the photo field stays off");
+        }
+    }
+
+    private async Task PickedAsync()
+    {
+        _error = null;
+        var answer = await PhotoScript.PrepareAsync(InputId);
+        if (answer.Length == 0)
+            return;
+
+        var parts = answer.Split('\t');
+        if (parts.Length != 4
+            || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var width)
+            || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var height))
+        {
+            _error = Text["PhotoCantRead"];
+            return;
+        }
+
+        Slot.Pick(parts[0], parts[1], width, height);
+    }
+
+    private void RemoveClicked()
+    {
+        _error = null;
+        Slot.Delete();
+    }
+}

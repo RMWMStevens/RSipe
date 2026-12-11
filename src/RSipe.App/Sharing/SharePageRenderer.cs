@@ -1,5 +1,6 @@
 using System.Text;
 using RSipe.Lib.Cooking;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 using RSipe.Lib.Text;
@@ -23,13 +24,23 @@ public static class SharePageRenderer
         var description = Description(recipe, text);
         var pageUrl = $"{siteUrl}{SharePaths.Page(code)}";
 
-        Head(html, text, $"{recipe.Name} · RSipe", description, preview: new Preview(recipe.Name, pageUrl, siteUrl));
+        // The top photo is the dish photo, else the box photo; the box photo by the badge only when it is not the top one.
+        var top = recipe.DishPhoto ?? recipe.BoxPhoto;
+        var topUrl = top is null ? $"{siteUrl}{AppIcon}" : $"{siteUrl}{PhotoPaths.Shared(code, top.Name)}";
+        Head(html, text, $"{recipe.Name} · RSipe", description, preview: new Preview(recipe.Name, pageUrl, topUrl, top is not null));
         html.Append("<body>\n<header class=\"site-header\"><span class=\"brand\">RSipe</span></header>\n<main>\n<article>\n");
         html.Append("<div class=\"recipe-head\">\n<h1>").Append(Encode(recipe.Name)).Append("</h1>\n");
-        Source(html, recipe, text);
+        if (top is not null)
+        {
+            html.Append("<img class=\"share-photo\" src=\"").Append(Encode(PhotoPaths.Shared(code, top.Name))).Append("\" width=\"")
+                .Append(top.Width).Append("\" height=\"").Append(top.Height).Append("\" alt=\"\">\n");
+        }
+
+        Source(html, recipe, text, code, withBoxPhoto: recipe.DishPhoto is not null);
         if (!string.IsNullOrEmpty(recipe.Description))
             html.Append("<p class=\"description\">").Append(Encode(recipe.Description)).Append("</p>\n");
         html.Append("</div>\n");
+
         Tiles(html, recipe, text);
         Ingredients(html, recipe, text);
         Steps(html, recipe, text);
@@ -60,7 +71,7 @@ public static class SharePageRenderer
         return html.ToString();
     }
 
-    private sealed record Preview(string Title, string PageUrl, string SiteUrl);
+    private sealed record Preview(string Title, string PageUrl, string ImageUrl, bool HasPhoto);
 
     private static void Head(StringBuilder html, SharePageText text, string title, string description, Preview? preview)
     {
@@ -74,11 +85,11 @@ public static class SharePageRenderer
         {
             Meta(html, "og:title", preview.Title);
             Meta(html, "og:description", description);
-            Meta(html, "og:image", $"{preview.SiteUrl}{AppIcon}");
+            Meta(html, "og:image", preview.ImageUrl);
             Meta(html, "og:url", preview.PageUrl);
             Meta(html, "og:type", "article");
             Meta(html, "og:site_name", "RSipe");
-            html.Append("<meta name=\"twitter:card\" content=\"summary\">\n");
+            html.Append("<meta name=\"twitter:card\" content=\"").Append(preview.HasPhoto ? "summary_large_image" : "summary").Append("\">\n");
         }
 
         html.Append("<link rel=\"stylesheet\" href=\"/css/share.css\">\n");
@@ -107,8 +118,9 @@ public static class SharePageRenderer
     }
 
     // The source badge with its link, and who made the recipe when the link allows a name. Without a
-    // name, the line holds the badge alone, or nothing for a recipe of the author's own.
-    private static void Source(StringBuilder html, RecipeDetails recipe, SharePageText text)
+    // name, the line holds the badge alone (with the small box photo when the dish photo is on top),
+    // or nothing for a recipe of the author's own.
+    private static void Source(StringBuilder html, RecipeDetails recipe, SharePageText text, string code, bool withBoxPhoto)
     {
         var author = string.IsNullOrEmpty(recipe.AuthorName) ? null : recipe.AuthorName;
         if (recipe.SourceKind is SourceKind.Website or SourceKind.Product)
@@ -126,6 +138,12 @@ public static class SharePageRenderer
                 if (link is not null)
                     html.Append(" <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span>");
                 html.Append(link is null ? "</span>" : "</a>");
+            }
+
+            if (withBoxPhoto && recipe.BoxPhoto is { } box)
+            {
+                html.Append(label.Length > 0 ? " " : "").Append("<img class=\"source-photo\" src=\"").Append(Encode(PhotoPaths.Shared(code, box.Name, small: true))).Append("\" width=\"")
+                    .Append(box.SmallWidth).Append("\" height=\"").Append(box.SmallHeight).Append("\" alt=\"\">");
             }
 
             if (author is not null)

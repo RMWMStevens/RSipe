@@ -14,7 +14,7 @@ Every answer from the app carries headers that limit what a browser lets a page 
 | `Cross-Origin-Opener-Policy` | `same-origin` | Always |
 | `Cross-Origin-Resource-Policy` | `same-origin` | Always |
 | `Strict-Transport-Security` | `max-age=31536000` | Only on https |
-| `Cache-Control` | `no-store` | Under `/api`, unless the answer sets its own: API answers read or set the session and hold one member's data |
+| `Cache-Control` | `no-store` | Under `/api`, unless the answer sets its own: API answers read or set the session and hold one member's data. A member's photo sets its own, see [Photos](photos.md#on-the-server) |
 | `X-Robots-Tag` | `noindex` | Every path except `/` |
 
 `SecurityHeadersMiddleware` adds them just before an answer starts, so error answers get them too. It goes by the path as the browser asked for it, before the landing page rewrites `/` to a file name.
@@ -26,7 +26,7 @@ On the server the app gets plain http from Apache. It counts a request as https 
 | Paths | Policy | Why |
 |---|---|---|
 | `/api` and below | `default-src 'none'; frame-ancestors 'none'` | JSON only: nothing to load |
-| `/app` and below | `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Microsoft's starting policy for Blazor WebAssembly: the .NET runtime needs `'wasm-unsafe-eval'`, and `connect-src 'self'` lets the app call `/api` |
+| `/app` and below | `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Microsoft's starting policy for Blazor WebAssembly: the .NET runtime needs `'wasm-unsafe-eval'`, and `connect-src 'self'` lets the app call `/api`. `img-src` has `blob:` for the editor's [photo preview](photos.md#in-the-browser); no other policy allows it |
 | Every other path, such as `/` and `/r/{code}` | `default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Static pages. The [landing page](landing-page.md) runs `/js/landing.js`, registers the app's service worker and links the app's manifest, all from the site. The [shared recipe page](share-links.md) uses only `style-src` and `img-src`: it has no script and no inline style |
 
 The client's `index.html` holds no inline script and no import map (`OverrideHtmlAssetPlaceholders` is `false` in `RSipe.Client.csproj`), so the app policy needs no hash that changes per build. The landing page holds no inline script or style either.
@@ -44,7 +44,7 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 A page on another site can make the browser send a form post to RSipe, with RSipe's cookies. Three things stop such a call from acting as a member:
 
 - The session cookie `__Host-rsipe-session` is `SameSite=Strict`: the browser sends it only with calls that RSipe's own pages start. The Development sign-in's cookie is `Strict` too.
-- `JsonOnlyFilter` answers 415 to a call that changes data with a body that is not JSON. A form can only post form or text bodies; a JSON body from another site needs the browser to ask RSipe first (a CORS preflight).
+- `JsonOnlyFilter` answers 415 to a call that changes data with a body that is not JSON. A form can only post form or text bodies; a JSON body from another site needs the browser to ask RSipe first (a CORS preflight). The one other body is the photo upload: its `PUT` takes only `application/vnd.rsipe.photo` and answers 415 to any other type, a type that a form can't send either ([Photos](photos.md#on-the-server)).
 - The app allows no CORS: it sends no `Access-Control-Allow-Origin`, so the browser never lets another site read an answer or send JSON.
 
 So the app needs no antiforgery token. The limits on asking for codes and on sign-in tries are in [Login](login.md#limits).
@@ -58,6 +58,7 @@ When the app is down, Apache serves `deploy/rsipe-fallback.html` and sets its he
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`, `src/RSipe.App/Security/SecurityExtensions.cs`
 - `src/RSipe.App/Hosting/ApiPaths.cs`, `src/RSipe.App/Hosting/ErrorHandlingExtensions.cs`
 - `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Login/Sessions.cs` (the session cookie)
+- `src/RSipe.App/Photos/PhotoEndpoints.cs` (the photo upload's content type)
 - `src/RSipe.App/Program.cs` (forwarded headers, Kestrel limits)
 - `src/RSipe.App/appsettings.Production.json` (`AllowedHosts`)
 - `deploy/rsipe-com-ssl.conf` (the fallback page's headers)

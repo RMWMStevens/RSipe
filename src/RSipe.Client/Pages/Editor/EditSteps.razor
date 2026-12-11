@@ -14,7 +14,8 @@
 else
 {
     <h1>@Text["StepsTitle"]</h1>
-    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync" />
+    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
+                   PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
     <ImportOwnWords Draft="Draft" />
 
     @if (Draft.Variations.Count > 0)

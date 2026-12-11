@@ -6,6 +6,7 @@ namespace RSipe.Lib.Recipes;
 /// True when a line of the recipe, as written, breaks the caller's food rules. Always false for a caller with
 /// none. It is not in the copy of the list kept on the device (<see cref="RecipeListText"/>): food rules stay in memory.
 /// </param>
+/// <param name="PhotoName">The name of the photo the card shows (the box photo of a product recipe, else the dish photo), or null.</param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -14,4 +15,5 @@ public sealed record RecipeSummary(
     string? AuthorName,
     bool IsDraft,
     bool IsMine,
-    bool BreaksRules = false);
+    bool BreaksRules = false,
+    string? PhotoName = null);

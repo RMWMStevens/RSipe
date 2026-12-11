@@ -1,5 +1,6 @@
 using System.Globalization;
 using RSipe.Lib.Import;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
@@ -21,6 +22,12 @@ public sealed class RecipeEditor
 
     public bool IsPublished { get; private set; }
 
+    /// <summary>The dish photo, and the change to it that waits for the save.</summary>
+    public PhotoSlot Dish { get; } = new(PhotoKind.Dish);
+
+    /// <summary>The box photo of a product recipe, and the change to it that waits for the save.</summary>
+    public PhotoSlot Box { get; } = new(PhotoKind.Box);
+
     /// <summary>True when the editor holds the recipe <paramref name="id"/>, or a new one for <see langword="null"/>.</summary>
     public bool Holds(int? id) => Draft is not null && Id == id;
 
@@ -30,6 +37,8 @@ public sealed class RecipeEditor
         Id = null;
         Version = 0;
         IsPublished = false;
+        Dish.Reset(null);
+        Box.Reset(null);
     }
 
     /// <summary>Starts a new recipe that holds what an import found, dropping anything typed before.</summary>
@@ -72,6 +81,8 @@ public sealed class RecipeEditor
         Id = recipe.Id;
         Version = recipe.Version;
         IsPublished = !recipe.IsDraft;
+        Dish.Reset(recipe.DishPhoto);
+        Box.Reset(recipe.BoxPhoto);
     }
 
     internal static LineDraft LineOf(RecipeIngredientLine line) => new()
@@ -121,12 +132,23 @@ public sealed class RecipeEditor
         Id = recipe.Id;
         Version = recipe.Version;
         IsPublished = !recipe.IsDraft;
+        Dish.SetCurrent(recipe.DishPhoto);
+        Box.SetCurrent(recipe.BoxPhoto);
+    }
+
+    /// <summary>Drops the box photo change that waits when the recipe's source is not a product: only a product has a box photo.</summary>
+    public void DropBoxUnlessProduct()
+    {
+        if (Draft?.Source != SourceKind.Product)
+            Box.Drop();
     }
 
     public void Close()
     {
         Draft = null;
         Id = null;
+        Dish.Reset(null);
+        Box.Reset(null);
     }
 
     /// <summary>

@@ -45,6 +45,18 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
             SecurityHeadersMiddleware.PageContentSecurityPolicy);
     }
 
+    // The editor shows a picked photo from a blob: address before it is uploaded; nothing else in the policies allows blob:.
+    [Fact]
+    public void AppPolicy_AllowsBlobImages_AndNoPolicyAllowsMoreThanThat()
+    {
+        Assert.Equal(
+            "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; " +
+            "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            SecurityHeadersMiddleware.AppContentSecurityPolicy);
+        Assert.DoesNotContain("blob:", SecurityHeadersMiddleware.PageContentSecurityPolicy, StringComparison.Ordinal);
+        Assert.DoesNotContain("blob:", SecurityHeadersMiddleware.ApiContentSecurityPolicy, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task HttpsResponse_HasStrictTransportSecurity()
     {

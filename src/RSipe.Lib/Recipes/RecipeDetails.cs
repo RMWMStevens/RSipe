@@ -1,3 +1,5 @@
+using RSipe.Lib.Photos;
+
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
@@ -24,7 +26,9 @@ public sealed record RecipeDetails(
     IReadOnlyList<RecipeIngredientLine> Ingredients,
     IReadOnlyList<RecipeStep> Steps,
     IReadOnlyList<RecipeVariation> Variations,
-    IReadOnlyList<ContributedVariation> ContributedVariations)
+    IReadOnlyList<ContributedVariation> ContributedVariations,
+    PhotoInfo? DishPhoto = null,
+    PhotoInfo? BoxPhoto = null)
 {
     // A release that does not know variations sends no such list, and a client that is still open (it updates only
     // when the member taps the banner) reads it as an empty one.

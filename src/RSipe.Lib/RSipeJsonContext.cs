@@ -4,6 +4,7 @@ using RSipe.Lib.Accounts;
 using RSipe.Lib.Food;
 using RSipe.Lib.Health;
 using RSipe.Lib.Import;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 
@@ -38,6 +39,7 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(InviteSummary))]
 [JsonSerializable(typeof(ShareLinkInfo))]
 [JsonSerializable(typeof(ShareLinkRequest))]
+[JsonSerializable(typeof(PhotoInfo))]
 [JsonSerializable(typeof(FoodRules))]
 [JsonSerializable(typeof(FoodRulesSave))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;

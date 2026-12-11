@@ -124,6 +124,10 @@ article {
 }
 
 .source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
     font-size: 0.9375rem;
 }
 
@@ -140,6 +144,26 @@ article {
 
 span.source-badge {
     color: var(--text);
+}
+
+/* Decorative: the name stands next to them. */
+.share-photo {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    border-radius: 14px;
+    object-fit: contain;
+    background: var(--panel);
+}
+
+.source-photo {
+    width: auto;
+    height: auto;
+    max-width: 64px;
+    max-height: 64px;
+    border-radius: 8px;
 }
 
 .tiles {

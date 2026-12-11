@@ -1,8 +1,10 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 
@@ -35,6 +37,44 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
         SendAsync(() => http.PostAsync(RecipePaths.Publish(id), content: null), RSipeJsonContext.Default.RecipeDetails);
 
     public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Recipe(id)), typeInfo: null);
+
+    /// <summary>
+    /// Sends the photo the browser holds under <paramref name="handle"/> (<see cref="PhotoScript"/>) as the
+    /// recipe's photo of this kind. The browser sends it, so the bytes never pass through .NET.
+    /// </summary>
+    public async Task<ApiResult<PhotoInfo>> PutPhotoAsync(int id, PhotoKind kind, string handle)
+    {
+        var answer = await PhotoScript.UploadAsync(handle, PhotoPaths.Upload(id, kind));
+        var split = answer.IndexOf('\t', StringComparison.Ordinal);
+        var status = split > 0 && int.TryParse(answer.AsSpan(0, split), out var code) ? code : 0;
+        switch (status)
+        {
+            case 200:
+                try
+                {
+                    return JsonSerializer.Deserialize(answer.AsSpan(split + 1), RSipeJsonContext.Default.PhotoInfo) is { } info
+                        ? new(ApiOutcome.Ok, info, [])
+                        : ApiCall.Failed<PhotoInfo>();
+                }
+                catch (JsonException exception)
+                {
+                    logger.LogWarning(exception, "The photo call's answer can't be read");
+                    return ApiCall.Failed<PhotoInfo>();
+                }
+            case 400:
+                return new(ApiOutcome.Invalid, default, []);
+            default:
+                // The browser's answer holds the status and the body only, so a 429 has no Retry-After here.
+                if (ApiCall.OfStatus<PhotoInfo>((HttpStatusCode)status, retryAfter: null) is { } known)
+                    return known;
+                logger.LogWarning("The photo call got {StatusCode}", status);
+                return ApiCall.Failed<PhotoInfo>();
+        }
+    }
+
+    /// <summary>Deletes the recipe's photo of this kind.</summary>
+    public Task<ApiResult<bool>> DeletePhotoAsync(int id, PhotoKind kind) =>
+        SendAsync<bool>(() => http.DeleteAsync(PhotoPaths.Upload(id, kind)), typeInfo: null);
 
     /// <summary>The caller's own contributed variations, for the Account page.</summary>
     public Task<ApiResult<MyVariation[]>> MyVariationsAsync() =>

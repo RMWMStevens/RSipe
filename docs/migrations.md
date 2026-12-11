@@ -55,6 +55,8 @@ flowchart TD
 
 Merge nothing while you put a copy back: a deploy would restart the app and run a bundle halfway through.
 
+The recipe photos are files in `~/app/data/photos`, not in the database, so a copy puts back only the rows that name them. A copy from the last 30 days finds its photos there, because the server deletes a replaced or removed photo only 30 days after it stopped being used ([Photos](features/photos.md#storage-and-the-sweep)). When the photo folder is gone, [put the photos back](features/backups.md#put-the-photos-back-on-the-server) too. The migration `AddRecipePhotos` only adds the table `RecipePhotos`.
+
 Each block runs as root on the server, in the {admin-panel} terminal, and checks the host name first. They run `sqlite3` as `rsipe`, so every file keeps its owner.
 
 ### 1. See the copies (read only)

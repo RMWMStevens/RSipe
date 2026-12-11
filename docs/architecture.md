@@ -1,14 +1,14 @@
 # Architecture
 
-RSipe is one ASP.NET Core app that serves three things: a static landing page at `/` that shows how to install the app, the API under `/api`, and the Blazor WebAssembly app under `/app`. On the server it runs behind Apache and Cloudflare, and keeps its data in one SQLite file. Requirement: R1.
+RSipe is one ASP.NET Core app that serves three things: a static landing page at `/` that shows how to install the app, the API under `/api`, and the Blazor WebAssembly app under `/app`. On the server it runs behind Apache and Cloudflare, and keeps its data in one SQLite file, and the recipe photos as files in a folder next to it ([Photos](features/photos.md)). Requirement: R1.
 
 ## Projects
 
 | Project | What it holds | Runs on |
 |---|---|---|
-| `RSipe.App` | The ASP.NET Core host: the landing page, the API endpoints, the login and its sessions, the Development sign-in, the security headers, and the hosting of the client under `/app` | Server |
-| `RSipe.Client` | The Blazor WebAssembly PWA: pages, components, layout, banners, the step timers, the ingredient bar, `js/app.js`, `js/step-timers.js`, `js/step-insert.js` and the service worker | Browser |
-| `RSipe.Lib` | Code the server and the client share: the health response, the recipe API's records and rules, the login API's records and rules, the mail sender's interface, scaling and amount formats, the step timer rules and their stored text, name normalizing, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
+| `RSipe.App` | The ASP.NET Core host: the landing page, the API endpoints, the login and its sessions, the Development sign-in, the photo files and their endpoints, the security headers, and the hosting of the client under `/app` | Server |
+| `RSipe.Client` | The Blazor WebAssembly PWA: pages, components, layout, banners, the step timers, the ingredient bar, `js/app.js`, `js/step-timers.js`, `js/step-insert.js`, `js/photo.js` and the service worker | Browser |
+| `RSipe.Lib` | Code the server and the client share: the health response, the recipe API's records and rules, the login API's records and rules, the mail sender's interface, scaling and amount formats, the step timer rules and their stored text, the photo check, bundle and paths, random names, name normalizing, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
 | `RSipe.DAL` | EF Core on SQLite: `RSipeDbContext`, its entities, its migrations and the ingredient seed list | Server |
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/login.md#mail) | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own temporary SQLite file | CI |
@@ -72,7 +72,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/api/v1/health` | The health check | [Health](features/health.md) |
 | `/api/v1/recipes`, `/api/v1/ingredients` and below | The recipe API; 401 without a signed-in member | [Recipes](features/recipes.md#api) |
 | `/api/v1/recipes/{id}/share` and below | The recipe's share link; 401 without a signed-in member | [Share links](features/share-links.md#api) |
-| `/r/{code}` | A shared recipe as a light page, without an account; GET and HEAD | [Share links](features/share-links.md) |
+| `/r/{code}`, `/r/{code}/photo/{name}` and `…/small` | A shared recipe as a light page, and its photos, without an account; GET and HEAD | [Share links](features/share-links.md) |
 | `/api/v1/import/link`, `/api/v1/ingredients/grams-per-cup` | The recipe import: read the recipe of a link, and the grams in a cup of an ingredient; 401 without a signed-in member | [Recipe import](features/import.md) |
 | `/api/v1/me/food-rules` | The caller's food rules: GET and PUT; 401 without a signed-in member | [Food rules](features/food-rules.md#api) |
 | `/api/v1/auth/code`, `/api/v1/auth/verify` | Login on only: ask for a code, and sign in with it | [Login](features/login.md#api) |
@@ -114,9 +114,9 @@ The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits
 
 ## Database
 
-`RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). The third, `AddLogin`, adds the account columns of `Users` and the tables `Invites`, `SignInCodes`, `Sessions` and `SentMails`; see [Login](features/login.md#data). `AddShareLinks` adds the table `ShareLinks`; see [Share links](features/share-links.md#data). `AddVariations` adds the tables `Variations`, `VariationChanges` and `VariationSteps`; see [Recipes](features/recipes.md#variations). `AddGramsPerCup` adds the nullable column `Ingredients.GramsPerCup` and fills it from a seed file; see [Recipe import](features/import.md#grams-per-cup). `AddContributedVariations` adds the tables `ContributedVariations`, `ContributedVariationChanges` and `ContributedVariationSteps`; see [Contributed variations](features/contributed-variations.md#data). `AddFoodRules` adds the table `FoodRules` and the column `Users.Diet`; see [Food rules](features/food-rules.md#data). A migration only adds, because a rollback runs the release before it on the new schema.
+`RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy (see [Deployment](features/deployment.md)). The first migration, `Initial`, is empty. The second, `AddRecipes`, adds `Users`, `Ingredients`, `Recipes`, `RecipeIngredients` and `Steps`, and inserts the ingredient seed list; see [Recipes](features/recipes.md#data). The third, `AddLogin`, adds the account columns of `Users` and the tables `Invites`, `SignInCodes`, `Sessions` and `SentMails`; see [Login](features/login.md#data). `AddShareLinks` adds the table `ShareLinks`; see [Share links](features/share-links.md#data). `AddVariations` adds the tables `Variations`, `VariationChanges` and `VariationSteps`; see [Recipes](features/recipes.md#variations). `AddGramsPerCup` adds the nullable column `Ingredients.GramsPerCup` and fills it from a seed file; see [Recipe import](features/import.md#grams-per-cup). `AddContributedVariations` adds the tables `ContributedVariations`, `ContributedVariationChanges` and `ContributedVariationSteps`; see [Contributed variations](features/contributed-variations.md#data). `AddFoodRules` adds the table `FoodRules` and the column `Users.Diet`; see [Food rules](features/food-rules.md#data). `AddRecipePhotos` adds the table `RecipePhotos`; see [Photos](features/photos.md#storage-and-the-sweep). A migration only adds, because a rollback runs the release before it on the new schema.
 
-Every night the home server fetches a checked copy of `rsipe.db` and keeps 30 days of copies; see [Backups](features/backups.md).
+Every night the home server fetches a checked copy of `rsipe.db` and the photos, and keeps 30 days of copies; see [Backups](features/backups.md).
 
 ## Build settings
 

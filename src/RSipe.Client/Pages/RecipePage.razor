@@ -1,6 +1,7 @@
 @page "/recipes/{Id:int}"
 @using RSipe.Lib.Cooking
 @using RSipe.Lib.Food
+@using RSipe.Lib.Photos
 @using RSipe.Lib.Shopping
 @implements IDisposable
 @inject RecipeApi Recipes
@@ -63,6 +64,10 @@ else
                 <span class="badge-draft">@Text["Draft"]</span>
             }
         </h1>
+        @if (recipe.DishPhoto is { } dish)
+        {
+            <img class="recipe-photo" src="@PhotoPaths.Image(recipe.Id, dish.Name)" width="@dish.Width" height="@dish.Height" alt="" decoding="async" />
+        }
         <SourceBadge Recipe="recipe" />
         @if (!string.IsNullOrEmpty(recipe.Description))
         {

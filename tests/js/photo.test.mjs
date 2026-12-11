@@ -1,0 +1,255 @@
+// Tests src/RSipe.Client/wwwroot/js/photo.js, the browser side of a recipe's photo: sizes, the
+// quality steps, the metadata strip, the upload body and the upload call. It runs the real file with
+// fakes for the browser; the real canvas and the orientation tag are checked in the browser (docs/features/photos.md).
+// Needs only Node. From the repo root: node --test tests/js/*.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+
+const source = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/photo.js', import.meta.url), 'utf8');
+// A data: URL, so the file loads as a module whatever Node's own rule for a .js file is.
+const photo = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const { BUNDLE_TYPE, LARGE_BYTES, LARGE_EDGE, SMALL_BYTES, SMALL_EDGE, create, fitSize, packBundle, stripMetadata } = photo;
+
+// A synthetic JPEG with the markers of a real one: JFIF, a table, a frame, one scan with a stuffed byte and a restart marker.
+function jpeg({ width = 640, height = 480, scanBytes = 64, extra = [] } = {}) {
+    const bytes = [0xFF, 0xD8,
+        0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+        ...extra,
+        0xFF, 0xDB, 0x00, 0x43, 0x00, ...new Array(64).fill(1),
+        0xFF, 0xC0, 0x00, 0x11, 0x08, height >> 8, height & 255, width >> 8, width & 255, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x00, 0x03, 0x11, 0x00,
+        0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x00, 0x3F, 0x00,
+        0xFF, 0x00, 0xFF, 0xD0,
+        ...Array.from({ length: scanBytes }, (_, index) => (index % 200) + 1),
+        0xFF, 0xD9];
+    return Uint8Array.from(bytes);
+}
+
+const exif = [0xFF, 0xE1, 0x00, 0x08,0x45, 0x78, 0x69, 0x66, 0x00, 0x00];
+const profile = [0xFF, 0xE2, 0x00, 0x06, 1, 2, 3, 4];
+const comment = [0xFF, 0xFE, 0x00, 0x05, 0x68, 0x69, 0x21];
+
+function hasMarker(bytes, marker) {
+    for (let index = 0; index + 1 < bytes.length; index++) {
+        if (bytes[index] === 0xFF && bytes[index + 1] === marker) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+test('fitSize scales the longer edge down to the limit, and never up', () => {
+    assert.deepEqual(fitSize(4000, 3000, 1600), { width: 1600, height: 1200 });
+    assert.deepEqual(fitSize(3000, 4000, 1600), { width: 1200, height: 1600 });
+    assert.deepEqual(fitSize(800, 600, 1600), { width: 800, height: 600 });
+    assert.deepEqual(fitSize(1600, 900, 1600), { width: 1600, height: 900 });
+    assert.deepEqual(fitSize(10000, 1, 320), { width: 320, height: 1 });
+});
+
+test('stripMetadata drops Exif, profile and comment segments and keeps the rest', () => {
+    const clean = stripMetadata(jpeg({ extra: [...exif, ...profile, ...comment] }));
+
+    assert.deepEqual(clean, jpeg());
+    for (const marker of [0xE1, 0xE2, 0xFE]) {
+        assert.equal(hasMarker(clean, marker), false);
+    }
+    assert.equal(hasMarker(clean, 0xE0), true);
+});
+
+test('stripMetadata also drops an APP0 that is not JFIF and a marker the server does not know', () => {
+    const notJfif = [0xFF, 0xE0, 0x00, 0x08, 0x4A, 0x46, 0x58, 0x58, 0x00, 0x10];
+    const unknown = [0xFF, 0xF0, 0x00, 0x04, 1, 2];
+
+    assert.deepEqual(stripMetadata(jpeg({ extra: [...notJfif, ...unknown] })), jpeg());
+});
+
+test('stripMetadata leaves a JPEG without metadata as it is', () => {
+    assert.deepEqual(stripMetadata(jpeg({ scanBytes: 500 })), jpeg({ scanBytes: 500 }));
+});
+
+test('stripMetadata keeps a stuffed byte and a restart marker in the scan', () => {
+    const clean = stripMetadata(jpeg({ extra: exif }));
+
+    assert.equal(hasMarker(clean, 0x00), true);
+    assert.equal(hasMarker(clean, 0xD0), true);
+});
+
+test('stripMetadata throws for bytes that are not a whole JPEG', () => {
+    const whole = jpeg();
+    for (const bytes of [new Uint8Array(0), Uint8Array.of(1, 2, 3, 4), whole.subarray(0, whole.length - 2), whole.subarray(0, 30)]) {
+        assert.throws(() => stripMetadata(bytes), /Not a JPEG/);
+    }
+});
+
+test('packBundle writes the large length, the large version, then the small one', () => {
+    const body = packBundle(Uint8Array.of(1, 2, 3), Uint8Array.of(9, 8));
+
+    assert.deepEqual([...body], [0, 0, 0, 3, 1, 2, 3, 9, 8]);
+});
+
+// A fake browser. The encoder's size follows the quality: sizes maps a quality to the bytes it makes.
+function fakeBrowser({ image = { width: 2400, height: 1200 }, sizes = () => 50, withExif = false, files = ['a-file'], decodeFails = false } = {}) {
+    const calls = { canvases: [], qualities: [], created: [], revoked: [], fetches: [] };
+    const input = { files, value: 'C:\\fakepath\\a.jpg' };
+    const env = {
+        document: { getElementById: id => (id === 'photo-input' ? input : null) },
+        URL: {
+            createObjectURL: blob => { calls.created.push(blob.size); return `blob:fake/${calls.created.length}`; },
+            revokeObjectURL: url => calls.revoked.push(url),
+        },
+        fetch: async (url, options) => {
+            calls.fetches.push({ url, options });
+            if (env.fetchFails) {
+                throw new TypeError('network');
+            }
+            const status = env.status ?? 200;
+            return { status, ok: status < 300, text: async () => '{"name":"abc"}' };
+        },
+        decode: async () => {
+            if (decodeFails) {
+                throw new Error('cannot decode');
+            }
+            return { ...image, draw: () => {} };
+        },
+        makeCanvas(width, height) {
+            const canvas = {
+                width,
+                height,
+                getContext: () => ({}),
+                toBlob(callback, type, quality) {
+                    calls.qualities.push({ width, height, quality, type });
+                    const bytes = jpeg({ width, height, scanBytes: sizes(quality, width, height), extra: withExif ? exif : [] });
+                    callback(new Blob([bytes], { type }));
+                },
+            };
+            calls.canvases.push(canvas);
+            return canvas;
+        },
+    };
+    return { env, calls, input };
+}
+
+test('prepare scales to the limits, makes both versions and returns the handle, preview and size', async () => {
+    const { env, calls, input } = fakeBrowser();
+
+    const answer = await create(env).prepare('photo-input');
+
+    const [handle, preview, width, height] = answer.split('\t');
+    assert.equal(handle, '1');
+    assert.equal(preview, 'blob:fake/1');
+    assert.equal(width, String(LARGE_EDGE));
+    assert.equal(height, '800');
+    // One large and one small version: the small one is made from the original, 320 by 160.
+    assert.deepEqual(calls.canvases.map(canvas => [canvas.width, canvas.height]), [[1600, 800], [320, 160]]);
+    assert.equal(calls.qualities.every(entry => entry.type === 'image/jpeg'), true);
+    assert.equal(input.value, '', 'the input is cleared, so the same file can be picked again');
+});
+
+test('prepare takes the first quality that fits under the cap', async () => {
+    // The large version is 900 KiB at 0.85, 700 KiB at 0.75; the small one fits at once.
+    const sizes = (quality, width) => (width > SMALL_EDGE ? (quality >= 0.85 ? 900 * 1024 : 700 * 1024) : 50);
+    const { env, calls } = fakeBrowser({ sizes });
+
+    await create(env).prepare('photo-input');
+
+    assert.deepEqual(calls.qualities.filter(entry => entry.width > SMALL_EDGE).map(entry => entry.quality), [0.85, 0.75]);
+});
+
+test('prepare shrinks the picture when no quality makes it fit', async () => {
+    // Over the cap until the width is 1600 * 0.85 or less.
+    const sizes = (quality, width) => (width > 1400 ? LARGE_BYTES + 1000 : 100);
+    const { env, calls } = fakeBrowser({ sizes });
+
+    const answer = await create(env).prepare('photo-input');
+
+    const large = calls.canvases.filter(canvas => canvas.width > SMALL_EDGE).map(canvas => canvas.width);
+    assert.deepEqual(large, [1600, 1360]);
+    assert.equal(answer.split('\t')[2], '1360');
+});
+
+test('prepare gives up with "!" when the picture never fits', async () => {
+    const { env } = fakeBrowser({ sizes: () => LARGE_BYTES * 10, image: { width: 400, height: 300 } });
+
+    assert.equal(await create(env).prepare('photo-input'), '!');
+});
+
+test('prepare never scales a small picture up', async () => {
+    const { env, calls } = fakeBrowser({ image: { width: 300, height: 200 } });
+
+    await create(env).prepare('photo-input');
+
+    assert.deepEqual(calls.canvases.map(canvas => [canvas.width, canvas.height]), [[300, 200], [300, 200]]);
+});
+
+test('prepare answers with nothing for no file or another input, and "!" for a file the browser cannot read', async () => {
+    assert.equal(await create(fakeBrowser({ files: [] }).env).prepare('photo-input'), '');
+    assert.equal(await create(fakeBrowser().env).prepare('another-input'), '');
+    assert.equal(await create(fakeBrowser({ decodeFails: true }).env).prepare('photo-input'), '!');
+});
+
+test('prepare clears the input also when the file cannot be read', async () => {
+    const { env, input } = fakeBrowser({ decodeFails: true });
+
+    await create(env).prepare('photo-input');
+
+    assert.equal(input.value, '');
+});
+
+test('upload sends the bundle with PUT and the bundle content type, and returns the status and the answer', async () => {
+    const { env, calls } = fakeBrowser({ withExif: true });
+    const script = create(env);
+    await script.prepare('photo-input');
+
+    const answer = await script.upload('1', '/api/v1/recipes/7/photos/dish');
+
+    assert.equal(answer, '200\t{"name":"abc"}');
+    const { url, options } = calls.fetches[0];
+    assert.equal(url, '/api/v1/recipes/7/photos/dish');
+    assert.equal(options.method, 'PUT');
+    assert.equal(options.headers['Content-Type'], BUNDLE_TYPE);
+    assert.equal(options.credentials, 'same-origin');
+    const length = new DataView(options.body.buffer).getUint32(0, false);
+    const large = options.body.subarray(4, 4 + length);
+    const small = options.body.subarray(4 + length);
+    for (const version of [large, small]) {
+        assert.equal(hasMarker(version, 0xE1), false, 'no Exif');
+        assert.equal(hasMarker(version, 0xE0), true, 'JFIF stays');
+    }
+    assert.ok(large.length <= LARGE_BYTES && small.length <= SMALL_BYTES);
+});
+
+test('upload answers with the status of the server, and 0 without an answer or without a prepared photo', async () => {
+    const { env } = fakeBrowser();
+    const script = create(env);
+    await script.prepare('photo-input');
+
+    env.status = 429;
+    assert.equal(await script.upload('1', '/x'), '429\t');
+    env.fetchFails = true;
+    assert.equal(await script.upload('1', '/x'), '0\t');
+    assert.equal(await script.upload('99', '/x'), '0\t');
+});
+
+test('release frees the preview and the photo', async () => {
+    const { env, calls } = fakeBrowser();
+    const script = create(env);
+    await script.prepare('photo-input');
+
+    script.release('1');
+    script.release('1');
+    script.release('unknown');
+
+    assert.deepEqual(calls.revoked, ['blob:fake/1']);
+    assert.equal(await script.upload('1', '/x'), '0\t');
+});
+
+test('each prepared photo has its own handle', async () => {
+    const { env } = fakeBrowser();
+    const script = create(env);
+
+    const first = (await script.prepare('photo-input')).split('\t')[0];
+    const second = (await script.prepare('photo-input')).split('\t')[0];
+
+    assert.notEqual(first, second);
+});

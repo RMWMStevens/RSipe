@@ -1,0 +1,15 @@
+namespace RSipe.App.Photos;
+
+/// <summary>How a photo action ended. The endpoints turn it into a status code.</summary>
+public enum PhotoOutcome
+{
+    Ok,
+    /// <summary>No such recipe, someone else's draft, or no such photo.</summary>
+    NotFound,
+    /// <summary>The caller is not the author.</summary>
+    NotAuthor,
+    /// <summary>The upload breaks a rule; the result says which.</summary>
+    Invalid,
+    /// <summary>The member is over the upload limit; the result says how long to wait.</summary>
+    TooMany,
+}
