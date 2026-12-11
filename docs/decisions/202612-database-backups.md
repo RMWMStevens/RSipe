@@ -1,6 +1,6 @@
 # Database backups
 
-Source: the design questions of 2026-12-08 11:48 (from the autopilot question, options complete).
+Source: the design questions of the features "Backup before each migration" and "Nightly backups off the VPS", 2026-12-08 (from the autopilot question, options complete).
 
 ## 1. How does a restore of the pre-migration copy reach Roel?
 

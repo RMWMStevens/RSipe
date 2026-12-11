@@ -1,6 +1,6 @@
 # Decision records
 
-One page per feature, one record per question that was settled: the question, what was chosen, the other options, and why. A friend who tests the app can read it and say whether they agree, without reading code.
+One page per topic (backups, login, search, ...), one record per question that was settled: the question, what was chosen, the other options, and why. A friend who tests the app can read it and say whether they agree, without reading code.
 
 Each record has:
 
@@ -13,8 +13,8 @@ Each record has:
 
 A record says where it comes from: "from the autopilot question" (the options are complete) or "from a note line" (the alternatives are missing and need filling in).
 
-Files are named `yyyyMMdd-{feature}.md`, after the day the feature's first question was settled.
+Files are named `yyyyMM-{topic}.md`, after the month of the topic's first decision, so they sort by month. A later decision on the same topic goes into the same page, with its own date in the record. A topic page holds the decisions of every feature that touched the topic; the feature is named in each record's source line.
 
 | Page | Feature |
 |---|---|
-| [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server |
+| [202612-database-backups.md](202612-database-backups.md) | Copy before each migration, nightly copies off the server |
