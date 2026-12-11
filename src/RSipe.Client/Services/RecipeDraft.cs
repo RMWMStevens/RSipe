@@ -32,6 +32,9 @@ public sealed class RecipeDraft
     /// <summary>What an import put in the draft, or <see langword="null"/> for a recipe typed by hand.</summary>
     public ImportReport? Import { get; set; }
 
+    /// <summary>True once the author closed the import banner on page 1: it stays closed for this draft.</summary>
+    public bool ImportClosed { get; set; }
+
     public List<LineDraft> Lines { get; } = [];
 
     public List<StepDraft> Steps { get; } = [];

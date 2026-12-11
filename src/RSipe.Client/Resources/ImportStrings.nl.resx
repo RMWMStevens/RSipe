@@ -120,4 +120,7 @@
   <data name="OwnWords" xml:space="preserve">
     <value>Geïmporteerde stappen: zet ze in je eigen woorden voordat je publiceert.</value>
   </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
 </root>

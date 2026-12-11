@@ -71,7 +71,7 @@ public sealed class ImportClientTests
     {
         var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(1, 1, 1, 0), toCheck: 1);
 
-        Assert.Equal("SummaryStart(IngredientsCountOne, StepsCountOne; ConvertedOne; CheckOne) CheckHint", text);
+        Assert.Equal("SummaryStart(IngredientsCountOne, StepsCountOne; ConvertedOne; CheckOne) CheckHint OwnWords", text);
     }
 
     [Fact]
@@ -79,15 +79,27 @@ public sealed class ImportClientTests
     {
         var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(12, 6, 3, 2), toCheck: 2);
 
-        Assert.Equal("SummaryStart(IngredientsCountMany(12), StepsCountMany(6); ConvertedMany(3); CheckMany(2)) CutNote CheckHint", text);
+        Assert.Equal("SummaryStart(IngredientsCountMany(12), StepsCountMany(6); ConvertedMany(3); CheckMany(2)) CutNote CheckHint OwnWords", text);
     }
 
     [Fact]
-    public void Summary_NothingToCheckOrConvert_HoldsOnlyTheCounts()
+    public void Summary_NothingToCheckOrConvert_HoldsTheCountsAndTheOwnWordsAdvice()
     {
         var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(2, 3, 0, 0), toCheck: 0);
 
-        Assert.Equal("SummaryStart(IngredientsCountMany(2), StepsCountMany(3))", text);
+        Assert.Equal("SummaryStart(IngredientsCountMany(2), StepsCountMany(3)) OwnWords", text);
+    }
+
+    [Fact]
+    public void StartImported_AfterABannerWasClosed_ShowsTheBannerAgain()
+    {
+        var editor = new RecipeEditor();
+        editor.StartImported(Imported(readyIn: null));
+        editor.Draft!.ImportClosed = true;
+
+        editor.StartImported(Imported(readyIn: null));
+
+        Assert.False(editor.Draft!.ImportClosed);
     }
 
     /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>

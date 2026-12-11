@@ -1995,13 +1995,46 @@ html:has(.coverage-bar) {
 }
 
 /* Import. Docs: docs/features/import.md. Palette variables only, so both themes work. */
-.notice-info {
-    border: 1px solid var(--edge);
-    background: var(--panel);
+/* The banner on editor page 1 after an import: the update banner's colours, in the page column. */
+.banner-import {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    line-height: 1.5;
+    color: var(--on-accent);
+    background: var(--accent);
 }
 
-.notice-info p:last-child {
-    margin-bottom: 0;
+.banner-import p {
+    flex: 1;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* 44px touch target; the negative margins keep a one-line banner from growing around it. */
+.banner-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    margin: -0.5rem -0.75rem -0.5rem 0;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+
+.banner-close:focus-visible {
+    outline: 3px solid var(--on-accent);
+    outline-offset: -5px;
 }
 
 /* The Link and Text tabs are chips, as the variation tabs are. */
