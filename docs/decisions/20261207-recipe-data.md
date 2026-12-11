@@ -1,6 +1,6 @@
 # Recipe data
 
-Source: the recipe-data features, 2026-12-07 to 2026-12-10. Only decisions Roel made are here.
+Source: the recipe-data features, 2026-12-07 to 2026-12-11. Only decisions Roel made are here.
 
 ## Recipes
 
@@ -176,7 +176,7 @@ Source: the recipe-data features, 2026-12-07 to 2026-12-10. Only decisions Roel 
 **Decision:** a notice, and the AI rewrites where it already runs (Roel, 2026-12-10).
 
 **Alternatives**
-- **Notice, AI rewrites (chosen, recommended):** for photos and messy text the AI rewrites the steps. Link and pasted text keep the text; editor page 3 shows "Imported steps: put them in your own words before you publish". Nothing is blocked.
+- **Notice, AI rewrites (chosen, recommended):** for photos and messy text the AI rewrites the steps. Link and pasted text keep the text; editor page 3 shows "Imported steps: put them in your own words before you publish" (since 2026-12-11 the note is in the page 1 banner, record 27). Nothing is blocked.
 - Block until edited: publishing waits until every imported step is changed. Safest on copyright, annoying for Roel's own notes.
 - Notice only: weakest protection.
 
@@ -199,6 +199,39 @@ Source: the recipe-data features, 2026-12-07 to 2026-12-10. Only decisions Roel 
 **Alternatives:** not recorded, to fill in with Roel. Record 8 showed 240 ml for a cup; the build uses 235 ml for a liquid cup (the note gives no reason).
 
 **Why:** a dry cup follows record 8. **Undo:** cheap; one conversion function.
+
+### 26. What form does the import summary take?
+
+**Decision:** a banner that stays until it is closed (Roel, 2026-12-11, from the autopilot question). Source: the feature "Import changes".
+
+**Alternatives**
+- **Banner that stays (chosen, recommended):** a bar at the top of editor page 1, in the update banner's colours, with a close button. The count of lines to check stays in view and falls as lines are checked.
+- Toast that fades after about 6 seconds: the count and the note that text was cut are lost.
+- Banner on all three editor pages until closed: more room taken on pages that do not need it.
+
+**Why:** the old summary had the same border as the fields under it, so it looked like a disabled field; a banner is clearly a message, and nothing is lost when the author looks away. **Undo:** cheap, the app only.
+
+### 27. What happens to the "own words" note on page 3?
+
+**Decision:** it moves into the banner (Roel, 2026-12-11, from the autopilot question). Source: the feature "Import changes".
+
+**Alternatives**
+- **Merge into the banner (chosen):** page 3's note goes; its sentence ends the banner on page 1. One import message.
+- Same banner style on page 3 as well (the recommended option): the note stays where the steps are.
+- Leave it as it is: the same field-like box stays on page 3.
+
+**Why:** one message about the import instead of two. **Undo:** cheap, the app only.
+
+### 28. Where does Import go?
+
+**Decision:** an outline "Import" button by the "New recipe" title, on new recipes only (Roel, 2026-12-11, from the autopilot question). The home page keeps only "+ New recipe", on the same line as "Recipes". Source: the feature "Import changes".
+
+**Alternatives**
+- **Button by the title (chosen, recommended):** it opens the existing import page, whose back link returns to New recipe. An import replaces what was typed, as before.
+- Link and Text tabs on page 1, in a folded section: no import page, but a longer first page.
+- A choice screen first ("type it yourself" or "import"): one more tap for every new recipe.
+
+**Why:** Import is another way to start a new recipe, so it belongs where a new recipe starts. **Undo:** cheap, the app only.
 
 ## Recipe variations
 
