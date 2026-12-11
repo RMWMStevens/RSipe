@@ -91,5 +91,8 @@ public static class ServingRules
     /// </summary>
     public static bool TryParseStored(string text, out decimal servings) =>
         decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out servings)
-        && servings is >= HalfBatch and <= RecipeRules.YieldMax;
+        && IsStorable(servings);
+
+    /// <summary>True for servings from half a serving up to <see cref="RecipeRules.YieldMax"/>.</summary>
+    public static bool IsStorable(decimal servings) => servings is >= HalfBatch and <= RecipeRules.YieldMax;
 }
