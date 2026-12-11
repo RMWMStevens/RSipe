@@ -2009,14 +2009,14 @@ html:has(.coverage-bar) {
     margin: 0;
 }
 
-/* With .round-button, a 44px touch target; the negative margins keep a one-line banner from growing around it. */
-.banner-close {
-    margin: -0.5rem -0.75rem -0.5rem 0;
+/* With .round-button, a 44px touch target; the negative margins make it as high as one line of text (24px). */
+.notice-close {
+    margin: -0.625rem -0.75rem -0.625rem 0;
     border: 0;
     color: inherit;
 }
 
-.banner-close:focus-visible {
+.notice-close:focus-visible {
     outline: 3px solid var(--on-accent);
     outline-offset: -5px;
 }
