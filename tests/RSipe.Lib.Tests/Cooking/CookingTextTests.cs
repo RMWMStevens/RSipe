@@ -189,7 +189,7 @@ public sealed class CookingTextTests
     }
 
     [Fact]
-    public void Encode_WholeServings_AreWrittenAsBefore()
+    public void Encode_WholeServings_HaveNoDecimalPart()
     {
         var text = CookingText.Encode([Place(7, CookingScreen.Ingredients) with { Servings = 50m }]);
 

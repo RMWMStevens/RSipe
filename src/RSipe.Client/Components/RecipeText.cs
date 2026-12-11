@@ -78,9 +78,9 @@ public static class RecipeText
     /// <summary>The same with the pieces for a recipe in batches: "2 batches (50 pieces)", "6 people".</summary>
     public static string ServingsWithPieces(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings)
     {
-        var portion = ServingsText(text, unit, recipeYield, servings);
+        var servingsText = ServingsText(text, unit, recipeYield, servings);
         var pieces = ServingRules.InBatches(unit) ? Pieces(text, servings) : "";
-        return pieces.Length == 0 ? portion : $"{portion} ({pieces})";
+        return pieces.Length == 0 ? servingsText : $"{servingsText} ({pieces})";
     }
 
     /// <summary>The words after the stepper's field: "people", "batch · about 12 pieces".</summary>

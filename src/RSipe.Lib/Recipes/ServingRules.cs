@@ -76,12 +76,12 @@ public static class ServingRules
             return false;
 
         // Capped first: a typed number of 28 digits would overflow the product.
-        servings = Fit(YieldUnit.Pieces, recipeYield, Math.Min(batches, MaxBatches(recipeYield) + 1) * recipeYield);
+        servings = Fit(YieldUnit.Pieces, recipeYield, Math.Min(batches, MaxBatches(recipeYield)) * recipeYield);
         return true;
     }
 
     /// <summary>
-    /// The servings as the copy on the device keeps them: a whole number as before ("50"), a half with a full
+    /// The servings as the copy on the device keeps them: a whole number without a decimal part ("50"), a half with a full
     /// stop ("12.5"). An older release, which reads whole numbers only, skips a record with a half.
     /// </summary>
     public static string ToStoredText(decimal servings) => servings.ToString("0.##", CultureInfo.InvariantCulture);
