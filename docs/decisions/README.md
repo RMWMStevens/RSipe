@@ -17,4 +17,6 @@ Files are named `yyyyMM-{topic}.md`, after the month of the topic's first decisi
 
 | Page | Feature |
 |---|---|
+| [202612-access-and-accounts.md](202612-access-and-accounts.md) | Email-code login, who sees which recipe, read-only share links |
+| [202612-cooking-and-using-recipes.md](202612-cooking-and-using-recipes.md) | Cooking mode, step timers, shopping list, food rules, search and filters |
 | [202612-database-backups.md](202612-database-backups.md) | Copy before each migration, nightly copies off the server |
