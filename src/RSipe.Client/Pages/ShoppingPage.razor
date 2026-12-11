@@ -56,7 +56,7 @@ else
                         <span class="shopping-servings">
                             <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
                                     disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, -1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, -1))">−</button>
-                            <span class="shopping-amount">@RecipeText.PortionWithCount(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
+                            <span class="shopping-amount">@RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
                             <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
                                     disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, 1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, 1))">+</button>
                         </span>
@@ -109,7 +109,7 @@ else
                                     <ul class="shopping-parts">
                                         @foreach (var part in line.Parts)
                                         {
-                                            <li>@Text["ShoppingPart", part.RecipeName, RecipeText.Portion(Text, part.YieldUnit, part.RecipeYield, part.Servings), LineText(line.Ingredient, part.Amounts)]</li>
+                                            <li>@Text["ShoppingPart", part.RecipeName, RecipeText.ServingsText(Text, part.YieldUnit, part.RecipeYield, part.Servings), LineText(line.Ingredient, part.Amounts)]</li>
                                         }
                                     </ul>
                                 </details>

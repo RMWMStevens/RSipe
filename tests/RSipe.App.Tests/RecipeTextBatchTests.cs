@@ -34,8 +34,8 @@ public sealed class RecipeTextBatchTests
     [InlineData(YieldUnit.Pieces, 1, 0.5, "½ batch")]
     [InlineData(YieldUnit.People, 4, 6, "6 people")]
     [InlineData(YieldUnit.Tins, 1, 1, "1 tin")]
-    public void PortionWithCount_BatchesGetTheirPieces(YieldUnit unit, int recipeYield, double servings, string expected) =>
-        Assert.Equal(expected, RecipeText.PortionWithCount(English, unit, recipeYield, (decimal)servings));
+    public void ServingsWithPieces_BatchesGetTheirPieces(YieldUnit unit, int recipeYield, double servings, string expected) =>
+        Assert.Equal(expected, RecipeText.ServingsWithPieces(English, unit, recipeYield, (decimal)servings));
 
     [Theory]
     [InlineData(YieldUnit.Pieces, 25, 25, "batch · 25 pieces")]

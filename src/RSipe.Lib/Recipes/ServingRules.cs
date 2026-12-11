@@ -75,7 +75,8 @@ public static class ServingRules
         if (!AmountText.TryParse(text, out var batches))
             return false;
 
-        servings = Fit(YieldUnit.Pieces, recipeYield, batches * recipeYield);
+        // Capped first: a typed number of 28 digits would overflow the product.
+        servings = Fit(YieldUnit.Pieces, recipeYield, Math.Min(batches, MaxBatches(recipeYield) + 1) * recipeYield);
         return true;
     }
 

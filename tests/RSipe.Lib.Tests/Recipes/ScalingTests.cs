@@ -25,7 +25,7 @@ public sealed class ScalingTests
     }
 
     [Fact]
-    public void Scale_CookiesByPieces_24To36()
+    public void Scale_AmountsFrom24To36_RoundPerUnit()
     {
         Assert.Equal(375m, Scaling.Scale(250m, Unit.Gram, 24, 36));
         Assert.Equal(3m, Scaling.Scale(2m, Unit.Piece, 24, 36));

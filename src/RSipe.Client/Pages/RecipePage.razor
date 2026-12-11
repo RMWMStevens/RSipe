@@ -57,7 +57,7 @@ else
     var scaled = _servings != recipe.YieldAmount;
     var inBatches = ServingRules.InBatches(recipe.YieldUnit);
     // What the recipe is written for: "1 batch", "4 people".
-    var writtenFor = RecipeText.Portion(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount);
+    var writtenFor = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount);
 
     <div class="recipe-head">
         <h1>
@@ -112,11 +112,11 @@ else
         <p class="print-only print-servings">
             @if (scaled)
             {
-                @Text["PrintServesScaled", RecipeText.PortionWithCount(Text, recipe.YieldUnit, recipe.YieldAmount, _servings), RecipeText.PortionWithCount(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount)]
+                @Text["PrintServesScaled", RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, _servings), RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount)]
             }
             else
             {
-                @Text["PrintServes", RecipeText.PortionWithCount(Text, recipe.YieldUnit, recipe.YieldAmount, _servings)]
+                @Text["PrintServes", RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, _servings)]
             }
         </p>
     </div>
@@ -224,7 +224,7 @@ else
                 <p class="note">
                     @if (amounts.ShowsAmounts)
                     {
-                        @Text["StepsAmountsScaled", RecipeText.Portion(Text, recipe.YieldUnit, recipe.YieldAmount, _servings), writtenFor]
+                        @Text["StepsAmountsScaled", RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, _servings), writtenFor]
                     }
                     else
                     {
@@ -422,7 +422,8 @@ else
         var servings = _servings;
         PickVariation(RecipeVariations.Original);
         await LoadAsync();
-        SetServings(servings);
+        if (_recipe is not null)
+            SetServings(servings);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -505,7 +506,7 @@ else
     private void AddToShopping()
     {
         var recipe = _recipe!;
-        var servings = RecipeText.Portion(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
+        var servings = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
         var set = Shopping.Set(recipe.Id, _servings);
         _shoppingStatus = set switch
         {

@@ -60,10 +60,11 @@ public sealed class ShoppingListTests
 
     [Theory]
     [InlineData(0)]
+    [InlineData(0.4)]
     [InlineData(1001)]
-    public void Set_ServingsOutsideTheRecipeRules_Throw(int servings)
+    public void Set_ServingsNotStorable_Throw(double servings)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ShoppingList().Set(3, servings));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ShoppingList().Set(3, (decimal)servings));
     }
 
     [Fact]

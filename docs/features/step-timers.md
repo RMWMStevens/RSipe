@@ -105,7 +105,7 @@ Timers follow [Fast start](../fast-start.md):
 
 1. `StepTimerBar` is in `MainLayout` and draws nothing in the first render.
 2. After the first render, behind `Task.Yield()`, `StepTimerService.StartupAsync` reads the stored text (plain text, no JSON). With no timers it stops there: nothing loads.
-3. The script `js/step-timers.js` loads with `JSHost.ImportAsync`, once, when a timer exists, when a recipe page shows a step (so the tap on a timer's Start, or on Start, needs no wait), when a recipe is opened at a `#step-` address, or when [cooking mode](cooking-mode.md) opens (also on a restored tab).
+3. The script `js/step-timers.js` loads with `JSHost.ImportAsync`, once, when a timer exists, when a recipe page shows a step (so the tap on a timer's Start, or on the recipe page's Start, needs no wait), when a recipe is opened at a `#step-` address, or when [cooking mode](cooking-mode.md) opens (also on a restored tab).
 4. If the script cannot load (offline before its first load, blocked), the timers still count; there is no sound and no screen lock, and the console says why.
 
 ## Words and access

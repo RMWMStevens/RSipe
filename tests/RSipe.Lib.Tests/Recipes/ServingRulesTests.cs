@@ -133,4 +133,11 @@ public sealed class ServingRulesTests
     [InlineData(null)]
     [InlineData("many")]
     public void TryParseBatches_NotANumber_IsRefused(string? text) => Assert.False(ServingRules.TryParseBatches(text, 25, out _));
+
+    [Fact]
+    public void TryParseBatches_TwentyEightDigits_GoesToTheLargestBatch()
+    {
+        Assert.True(ServingRules.TryParseBatches("9999999999999999999999999999", 25, out var servings));
+        Assert.Equal(1000m, servings);
+    }
 }

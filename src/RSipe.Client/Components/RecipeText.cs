@@ -70,15 +70,15 @@ public static class RecipeText
     }
 
     /// <summary>The servings as the cook counts them: "2 batches" for a recipe in batches, else "6 people".</summary>
-    public static string Portion(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings) =>
+    public static string ServingsText(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings) =>
         ServingRules.InBatches(unit)
             ? Batches(text, ServingRules.BatchesOf(servings, recipeYield))
             : Yield(text, (int)decimal.Round(servings), unit);
 
     /// <summary>The same with the pieces for a recipe in batches: "2 batches (50 pieces)", "6 people".</summary>
-    public static string PortionWithCount(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings)
+    public static string ServingsWithPieces(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings)
     {
-        var portion = Portion(text, unit, recipeYield, servings);
+        var portion = ServingsText(text, unit, recipeYield, servings);
         var pieces = ServingRules.InBatches(unit) ? Pieces(text, servings) : "";
         return pieces.Length == 0 ? portion : $"{portion} ({pieces})";
     }
