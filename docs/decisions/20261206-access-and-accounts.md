@@ -123,23 +123,7 @@ Source: from the autopilot question, 2026-12-08 05:03.
 
 **Review:** open.
 
-## 8. What does the app keep about people who are not members?
-
-Source: from a note line (login note, Decisions). Both decisions are Claude's, 2026-12-08, made during the build and the review.
-
-**Decision:**
-- A sign-in code is stored with a fingerprint (hash) of the mail address, not the address itself. The app also stores a code for an address that is no member, but sends the mail only to members. So a wrong code answers the same for every address, and addresses of non-members are never stored. (Claude, 2026-12-08)
-- Withdrawing an invite deletes its record, so the name and address of someone who never joined are not kept. (Claude, 2026-12-08, review fix)
-
-**Alternatives:** not recorded, to fill in with Roel. The note names the earlier design only in passing: the original requirement stored the normalized address, and a "withdrawn" marker on invites.
-
-**Why:** privacy of people who never joined, and no way to tell members from non-members by the answer. Source: the login note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 9. Who may see and change a recipe, and should search engines see the pages?
+## 8. Who may see and change a recipe, and should search engines see the pages?
 
 Source: from a note line (note "Every member sees every recipe", Decisions and Findings; the share links note, Decisions).
 
@@ -155,7 +139,7 @@ Source: from a note line (note "Every member sees every recipe", Decisions and F
 
 **Review:** open.
 
-## 10. What should the feature "Every member sees every recipe" build?
+## 9. What should the feature "Every member sees every recipe" build?
 
 Source: from the autopilot question, 2026-12-08 18:43.
 
@@ -175,21 +159,7 @@ Source: from the autopilot question, 2026-12-08 18:43.
 
 **Review:** open.
 
-## 11. When does the app forget a member's data on a shared device?
-
-Source: from a note line (every-member note, Decisions).
-
-**Decision:** at every session end, not only when a different member signs in. Claude, 2026-12-08 18:40. A signed-in member whose save gets "not signed in" also loses the typed text and sees the sign-in form.
-
-**Alternatives:** not recorded, to fill in with Roel. Rejected, as the note says: forgetting only when a different member signs in.
-
-**Why:** one rule, and no member number to keep and compare on the device. The cost is unsaved text after a session ends elsewhere, which is rare. Source: the every-member note, Decisions and Risks.
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-## 12. Should an ingredient typed in a draft show to other members?
+## 10. Should an ingredient typed in a draft show to other members?
 
 Source: from the autopilot question, 2026-12-08 18:43.
 
@@ -208,7 +178,7 @@ Source: from the autopilot question, 2026-12-08 18:43.
 
 **Review:** open.
 
-## 13. What does a share link open for someone without an account?
+## 11. What does a share link open for someone without an account?
 
 Source: from the autopilot question, 2026-12-09 21:47.
 
@@ -227,7 +197,7 @@ Source: from the autopilot question, 2026-12-09 21:47.
 
 **Review:** open.
 
-## 14. Who may make, copy and stop a recipe's share link?
+## 12. Who may make, copy and stop a recipe's share link?
 
 Source: from the autopilot question, 2026-12-09 21:47.
 
@@ -247,7 +217,7 @@ Source: from the autopilot question, 2026-12-09 21:47.
 
 **Review:** open.
 
-## 15. Does the public share page show the author's name?
+## 13. Does the public share page show the author's name?
 
 Source: from the autopilot question, 2026-12-09 21:47. Roel answered in his own words, not with one of the two options.
 
@@ -266,7 +236,7 @@ Source: from the autopilot question, 2026-12-09 21:47. Roel answered in his own 
 
 **Review:** open.
 
-## 16. Can a visitor scale the amounts on the public page?
+## 14. Can a visitor scale the amounts on the public page?
 
 Source: from the autopilot question, 2026-12-09 21:47.
 
@@ -285,7 +255,7 @@ Source: from the autopilot question, 2026-12-09 21:47.
 
 **Review:** open.
 
-## 17. How is the share code stored, and does stopping a link work at once?
+## 15. How is the share code stored, and does stopping a link work at once?
 
 Source: from a note line (share links note, Decisions). Who decided is not recorded; the date is 2026-12-09.
 

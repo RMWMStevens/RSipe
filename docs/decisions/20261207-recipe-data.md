@@ -140,41 +140,9 @@ Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Review:** open.
 
-### 8. Is "copied from another recipe" offered as a source?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** The editor offers sources "My own recipe", "From a website" and "From a product". What about "copied"?
-
-**Decision:** the "copied" kind is stored but not offered in the editor yet. Claude, 2026-12-07.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** only the copy feature (its own row in the plan) can fill in which recipe is copied. Source: recipes note, Decisions.
-
-**Reversible?** Yes: the copy feature turns it on.
-
-**Review:** open.
-
-### 9. Does a weighed amount use the plural of the ingredient?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** How does "500 g" of an ingredient read: with its singular or its plural name?
-
-**Decision:** a weighed or measured amount shows the ingredient's plural when the catalogue has one ("500 g potatoes", "900 g kippendijen"); spoons and pinches keep the singular. Claude, 2026-12-08. The starting list names "champignons" and "aardbeien" in the plural for this reason ("250 g champignon" read wrong).
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** source: recipes note, Decisions (seed notes of 2026-12-08).
-
-**Reversible?** Yes: text only.
-
-**Review:** open.
-
 ## Units
 
-### 10. What happens to the plan row "Metric only, US units converted on import"?
+### 8. What happens to the plan row "Metric only, US units converted on import"?
 
 Source: from the autopilot question, 2026-12-08.
 
@@ -197,13 +165,13 @@ Source: from the autopilot question, 2026-12-08.
 
 **Review:** open.
 
-### 11. What does a cup of a dry ingredient become?
+### 9. What does a cup of a dry ingredient become?
 
 Source: from the autopilot question, 2026-12-08.
 
 **Question:** When RSipe converts US units, what does a cup of flour or sugar become? A cup is a volume, but Dutch recipes weigh flour and sugar, and the catalogue holds no weight per cup.
 
-**Decision:** grams where the catalogue knows the weight, else millilitres. Roel, 2026-12-08 20:10, although no converter is built now. It moved to the first import (record 24).
+**Decision:** grams where the catalogue knows the weight, else millilitres. Roel, 2026-12-08 20:10, although no converter is built now. It moved to the first import (record 20).
 
 **Alternatives**
 
@@ -221,13 +189,13 @@ Source: from the autopilot question, 2026-12-08.
 
 ## Ingredient coverage check
 
-### 12. Does the coverage check cover variations now?
+### 10. Does the coverage check cover variations now?
 
 Source: from the autopilot question, 2026-12-08.
 
 **Question:** The plan says the check that every ingredient is named in a step runs per variation, with a tab per variation. Variations did not exist yet. What should this feature do?
 
-**Decision:** build the check for the base recipe now; the per-variation rules become requirements of the variations feature. Roel, 2026-12-08 18:25. (Variations were built later: records 29 to 35.)
+**Decision:** build the check for the base recipe now; the per-variation rules become requirements of the variations feature. Roel, 2026-12-08 18:25. (Variations were built later: see the Recipe variations part below.)
 
 **Alternatives**
 
@@ -243,7 +211,7 @@ Source: from the autopilot question, 2026-12-08.
 
 **Review:** open.
 
-### 13. How does a tapped ingredient sit in a step?
+### 11. How does a tapped ingredient sit in a step?
 
 Source: from the autopilot question, 2026-12-08.
 
@@ -265,25 +233,9 @@ Source: from the autopilot question, 2026-12-08.
 
 **Review:** open.
 
-### 14. What does the ingredient bar do, and what does it block?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** How does the coverage check behave in the editor?
-
-**Decision:** Claude, 2026-12-08 (the note does not give a time per line). Page 3 of the editor shows a bar with one chip per ingredient, pinned while the steps scroll; an ingredient no step names shows in red with a "!" mark. "Publish" on a draft is blocked while one is missing, and so is "Save" on an already published recipe, so a published recipe cannot lose its coverage later; "Save as draft" and "Next" still save. The server enforces the same rule, not only the editor. The chips keep the ingredient list's order (not "missing first"), so they do not jump while typing. A tap puts the name at the cursor of the step last used, else at the end of the last step. A new ingredient whose name has no letter or digit (an emoji) never counts as missing, because it cannot be matched. Amounts inside steps stay out; they are their own feature (records 15 to 18).
-
-**Alternatives:** not recorded, to fill in with Roel. The plan itself says "publishing is blocked while one is red, drafts save anyway".
-
-**Why:** source: the ingredient-coverage note, Decisions and R6.
-
-**Reversible?** Yes: it is one rule in the editor and the server.
-
-**Review:** open.
-
 ## Ingredient amounts in steps
 
-### 15. Where do steps show their amounts?
+### 12. Where do steps show their amounts?
 
 Source: from the autopilot question, 2026-12-09.
 
@@ -305,7 +257,7 @@ Source: from the autopilot question, 2026-12-09.
 
 **Review:** open.
 
-### 16. Which steps show an ingredient's amount when several name it?
+### 13. Which steps show an ingredient's amount when several name it?
 
 Source: from the autopilot question, 2026-12-09.
 
@@ -326,7 +278,7 @@ Source: from the autopilot question, 2026-12-09.
 
 **Review:** open.
 
-### 17. What do two lines of one ingredient show?
+### 14. What do two lines of one ingredient show?
 
 Source: from the autopilot question, 2026-12-09.
 
@@ -348,25 +300,9 @@ Source: from the autopilot question, 2026-12-09.
 
 **Review:** open.
 
-### 18. How does an amount in a step look?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** How is the amount written inside the step text?
-
-**Decision:** Claude, 2026-12-09: "name (amount unit)", the plan's own example "add the onions (2)". The amount is bold text in brackets, in the step's own colour, so nothing new needs a contrast check. A number and its unit never split over two lines. The note above the scaled steps stays but is reworded: free text such as "bake in two batches" is still written for the recipe's own yield, but the bracketed amounts follow the servings. When no step shows an amount, the note keeps its old text.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** source: the amounts-in-steps note, Decisions.
-
-**Reversible?** Yes: display only.
-
-**Review:** open.
-
 ## Recipe import
 
-### 19. How is recipe import split into releases?
+### 15. How is recipe import split into releases?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -388,7 +324,7 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 20. How does photo import read the picture?
+### 16. How does photo import read the picture?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -410,7 +346,7 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 21. Does the app make imported steps the author's own words?
+### 17. Does the app make imported steps the author's own words?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -432,7 +368,7 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 22. Under which name does the app fetch a recipe link?
+### 18. Under which name does the app fetch a recipe link?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -453,15 +389,15 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 23. How are US units converted on import?
+### 19. How are US units converted on import?
 
 Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Question:** Which US units does the import convert, and to what?
 
-**Decision:** the first import converts them (Roel, 2026-12-08, record 10). The details are Claude's, written into the requirements: cups and fluid ounces become millilitres, ounces and pounds become grams, US tablespoons and teaspoons become the Dutch tablespoon and teaspoon, rounded as scaling rounds that unit. "oz" alone is a weight; "fl oz" is a volume. A cup of a liquid is 235 ml (shown as 235, or 475 for two cups). A stick of butter is 115 g (113 g exactly, rounded by the editor's rounding). Temperatures in steps change from °F to °C, rounded to the nearest 5 (350 °F becomes 175 °C). The import summary says how many US amounts were converted. The list of allowed units stays metric: the import adds no US unit, and a save with a cup unit is refused.
+**Decision:** the first import converts them (Roel, 2026-12-08, record 8). The details are Claude's, written into the requirements: cups and fluid ounces become millilitres, ounces and pounds become grams, US tablespoons and teaspoons become the Dutch tablespoon and teaspoon, rounded as scaling rounds that unit. "oz" alone is a weight; "fl oz" is a volume. A cup of a liquid is 235 ml (shown as 235, or 475 for two cups). A stick of butter is 115 g (113 g exactly, rounded by the editor's rounding). Temperatures in steps change from °F to °C, rounded to the nearest 5 (350 °F becomes 175 °C). The import summary says how many US amounts were converted. The list of allowed units stays metric: the import adds no US unit, and a save with a cup unit is refused.
 
-**Alternatives:** not recorded, to fill in with Roel. Record 11's question showed 240 ml for a cup; the build uses 235 ml for a liquid cup (the note gives no reason for the change).
+**Alternatives:** not recorded, to fill in with Roel. Record 9's question showed 240 ml for a cup; the build uses 235 ml for a liquid cup (the note gives no reason for the change).
 
 **Why:** source: the metric-only note (requirements I1 to I4), the recipe-import note, Decisions.
 
@@ -469,11 +405,11 @@ Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Review:** open.
 
-### 24. Which dry ingredients have a weight per cup?
+### 20. Which dry ingredients have a weight per cup?
 
 Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
-**Question:** Roel chose "grams where known" (record 11). Which ingredients, and from which source?
+**Question:** Roel chose "grams where known" (record 9). Which ingredients, and from which source?
 
 **Decision:** Claude, 2026-12-10: 20 rows, all from King Arthur Baking's ingredient weight chart, per cup.
 
@@ -487,73 +423,9 @@ Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Review:** open.
 
-### 25. Does the app read photos in the browser, without AI?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** Could text recognition inside the browser replace the AI for photos?
-
-**Decision:** no browser text recognition. Claude, 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel. Rejected: Tesseract.js in the browser.
-
-**Why:** it is about 9 MB and poor on photos, so it cannot fit the 2900 KiB download budget (note, Findings).
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-### 26. How often can a member import?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** What limits stop a loop or a leaked session from costing money?
-
-**Decision:** Claude, 2026-12-10: 30 link imports an hour per member; 20 AI imports a day per member and 100 a day for all members together; 20,000 characters of pasted text; 10 seconds and 2 MB per fetched page; 60 seconds per AI call. A member over a limit gets a message.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** family use stays far below these numbers; they only stop abuse. Source: the recipe-import note, Decisions.
-
-**Reversible?** Yes: they are settings.
-
-**Review:** open.
-
-### 27. What happens to the ingredients in imported steps?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** The coverage check needs each ingredient named in a step. Imported steps carry no such marks. What does the author do?
-
-**Decision:** imported steps carry no ingredient names yet, so publishing asks the author to name the ingredients through the ingredient bar. The author saves a draft first, then does this on page 3 (seen in a browser test on 2026-12-10). Claude did not change the coverage rule for imports.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** the existing coverage rule stays as it is (record 14). Source: the recipe-import note, Decisions.
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-### 28. Can recipes be shared into RSipe from another app?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** Should the installed app appear in the phone's share menu, so a recipe can be sent from Google Keep straight to RSipe?
-
-**Decision:** left out. Claude, 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel. Rejected: the share target.
-
-**Why:** it works on Chrome on Android only, and it needs a new kind of code in the app; Keep's "Send" and copy-then-paste cover the need (note, Decisions).
-
-**Reversible?** Yes.
-
-**Review:** open.
-
 ## Recipe variations
 
-### 29. What do the author's own variations cover?
+### 21. What do the author's own variations cover?
 
 Source: from the autopilot question, 2026-12-09.
 
@@ -569,13 +441,13 @@ Source: from the autopilot question, 2026-12-09.
 | Ingredients first | Only the ingredient changes and the recipe page's pick now. | Smaller, but an added ingredient cannot pass the publish check until variation steps exist, so "add" waits too. |
 | Also contributed ones | As drawn, plus any member can add a variation to someone else's recipe, credited to them. | Bigger: rights, credit and a notice when the author changes a line it uses. |
 
-**Why:** Source: the recipe-variations note, Decisions. Contributed variations came the next day (records 36 to 40).
+**Why:** Source: the recipe-variations note, Decisions. Contributed variations came the next day (see the Contributed variations part below).
 
 **Reversible?** Yes, but variations are stored: removing the feature later needs a migration.
 
 **Review:** open.
 
-### 30. How does a step read in a variation?
+### 22. How does a step read in a variation?
 
 Source: from the autopilot question, 2026-12-09, plus note lines.
 
@@ -597,7 +469,7 @@ Source: from the autopilot question, 2026-12-09, plus note lines.
 
 **Review:** open.
 
-### 31. Does the recipe page remember the picked variation?
+### 23. Does the recipe page remember the picked variation?
 
 Source: from the autopilot question, 2026-12-09.
 
@@ -619,7 +491,7 @@ Source: from the autopilot question, 2026-12-09.
 
 **Review:** open.
 
-### 32. Which codes and icons do variations have?
+### 24. Which codes and icons do variations have?
 
 Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
@@ -637,57 +509,9 @@ Claude's choices inside this: the list is Other, Vegan, Vegetarian, Spicy, Glute
 
 **Review:** open.
 
-### 33. Does search cover variations?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** Do the recipe list, search and filters know about variations?
-
-**Decision:** no: they stay on the base recipe. Claude, 2026-12-09.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** the plan names no variation search, and it keeps the change smaller (note, Decisions).
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-### 34. How does the author order a variation's own steps?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel. The note says one option was rejected: up and down buttons.
-
-**Question:** How does an author place a step that exists only in a variation?
-
-**Decision:** a "Comes after" choice (which base step to follow). Claude, 2026-12-10. Two steps after the same base step keep the order they were added in; the author cannot reorder them except by removing one and adding it again.
-
-**Alternatives:** not recorded, to fill in with Roel. Rejected: up and down buttons.
-
-**Why:** cheaper than a second control for a rare case (note, Decisions).
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-### 35. What does a shared read-only link show for a recipe with variations?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** A share link shows a recipe to someone who is not signed in. Does it show variations?
-
-**Decision:** it shows the recipe as written, with no variations and no pick. Claude, 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** the share-link design says steps as written, and the variations design left this to the second builder (note, Decisions). Follow-up, not built: the share panel does not say that the link shows the original when a variation is picked.
-
-**Reversible?** Yes.
-
-**Review:** open.
-
 ## Contributed variations
 
-### 36. What do contributed variations build now?
+### 25. What do contributed variations build now?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -709,7 +533,7 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 37. What happens when the author changes a recipe under a contributed variation?
+### 26. What happens when the author changes a recipe under a contributed variation?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -731,7 +555,7 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 38. Is a variation's code checked?
+### 27. Is a variation's code checked?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -753,13 +577,13 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 39. Who may add, change and remove a contributed variation, and how many?
+### 28. Who may add, change and remove a contributed variation, and how many?
 
 Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Question:** What are the rights and limits for contributed variations?
 
-**Decision:** Claude, 2026-12-10, following Roel's answer in record 36. Any signed-in member except the recipe's author can add one, on a published recipe only. Only its creator or the admin can change or remove it; the admin also sees and removes one that needs an update. The name must be unique among all of the recipe's variations (author's and contributed), ignoring case and accents. At most 10 contributed variations per recipe. The coverage check (every ingredient named in a step) must pass to save. The author's own save never sends or drops contributed variations.
+**Decision:** Claude, 2026-12-10, following Roel's answer in record 25. Any signed-in member except the recipe's author can add one, on a published recipe only. Only its creator or the admin can change or remove it; the admin also sees and removes one that needs an update. The name must be unique among all of the recipe's variations (author's and contributed), ignoring case and accents. At most 10 contributed variations per recipe. The coverage check (every ingredient named in a step) must pass to save. The author's own save never sends or drops contributed variations.
 
 **Alternatives:** not recorded, to fill in with Roel.
 
@@ -769,18 +593,3 @@ Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Review:** open.
 
-### 40. What happens to a contributed variation when its creator leaves or the recipe is deleted?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** What happens to a contributed variation when its creator leaves RSipe, or the author deletes the recipe?
-
-**Decision:** Claude, 2026-12-10. A member who leaves keeps their variations, shown as "by former member". Deleting a recipe removes its contributed variations.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** source: the contributed-variations note (requirement R1). It follows the login design, where leaving removes a member's name and keeps the row.
-
-**Reversible?** Yes.
-
-**Review:** open.

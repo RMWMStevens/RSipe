@@ -45,19 +45,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 4. How strict is the secure link between Cloudflare and the server?
-
-**Decision:** Cloudflare on "Full (strict)" for rsipe.com. Claude, 2026-12-06, as an assumption in the skeleton note.
-
-**Alternatives:** not recorded, to fill in with Roel. The note says {other-site} is still on plain "Full".
-
-**Why:** the server gets a valid certificate (Let's Encrypt), so strict works, and security comes first. Source: the walking skeleton note, Assumptions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-### 5. Which address is the real one: rsipe.com or www.rsipe.com?
+### 4. Which address is the real one: rsipe.com or www.rsipe.com?
 
 **Decision:** www.rsipe.com redirects to rsipe.com with a 301 at Cloudflare, keeping the path. Claude proposed it on 2026-12-06; Roel agreed the plan on 2026-12-07 and can still overrule it.
 
@@ -69,7 +57,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 6. How do the web server settings get onto the server?
+### 5. How do the web server settings get onto the server?
 
 **Decision:** the settings sit in one file that Roel installs by hand, and the website in {admin-panel} only holds one line that includes it. Claude proposed it on 2026-12-06; Roel agreed the plan on 2026-12-07.
 
@@ -87,7 +75,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 7. What does a visitor see when the app is stopped or restarting?
+### 6. What does a visitor see when the app is stopped or restarting?
 
 **Decision:** the fallback page and the "retrying" banner are part of the first release. Apache shows a plain "RSipe is back in a moment" page with status 503. An app that is already installed keeps running from its cache and shows "Can't reach RSipe, retrying...". Roel, 2026-12-06.
 
@@ -99,7 +87,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 8. What does a visitor see when the app hangs or crashes?
+### 7. What does a visitor see when the app hangs or crashes?
 
 **Decision:** Cloudflare's own 502 page, not ours. Roel, 2026-12-07.
 
@@ -111,7 +99,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 9. Who may reach the server directly?
+### 8. Who may reach the server directly?
 
 **Decision:** Apache answers rsipe.com only to Cloudflare's addresses, whether the repo is private or public. Roel picked this at 2026-12-08 23:15 ("option 3").
 
@@ -123,7 +111,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 10. Should app.rsipe.com also work, as a redirect?
+### 9. Should app.rsipe.com also work, as a redirect?
 
 **Decision:** yes, only as a redirect to rsipe.com/app. Two settings in Cloudflare, no code. Roel, 2026-12-07.
 
@@ -140,7 +128,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 11. Is there a separate test environment?
+### 10. Is there a separate test environment?
 
 **Decision:** no, for now. Claude's advice of 2026-12-07 after Roel's question (15:43). Not recorded as a decision by Roel; the deploy on every merge stayed.
 
@@ -152,7 +140,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 12. Which devices are used for testing?
+### 11. Which devices are used for testing?
 
 **Decision:** a Pixel 9 Pro (Chrome) and Windows 11 (Firefox). A family member tests on an iPhone later; Roel has no Apple device. For start-time measurements, Roel's ASUS Zenfone 9 stays connected to his PC. Roel, 2026-12-06 and 2026-12-07 17:16.
 
@@ -164,7 +152,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 13. Which .NET version does the app use?
+### 12. Which .NET version does the app use?
 
 **Decision:** .NET 10, as the plan says. Roel, 2026-12-06.
 
@@ -178,7 +166,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 ## Speed of the start, and the start screen
 
-### 14. What should the start animation do when the system asks for less motion?
+### 13. What should the start animation do when the system asks for less motion?
 
 **Decision:** a soft pulse. Roel, 2026-12-07.
 
@@ -196,7 +184,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 15. How are the app pages laid out on a wide screen?
+### 14. How are the app pages laid out on a wide screen?
 
 **Decision:** a centred column of at most 640 px for every app page; text stays left-aligned. Roel, 2026-12-07.
 
@@ -214,7 +202,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 16. Which colour is the spiral in the start animation?
+### 15. Which colour is the spiral in the start animation?
 
 **Decision:** option A, spaghetti yellow. Roel, 2026-12-09, from a mockup. The spiral had turned blue when the app got its blue palette on 2026-12-07.
 
@@ -232,7 +220,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 17. What was wrong with the ingredient list that Roel checked?
+### 16. What was wrong with the ingredient list that Roel checked?
 
 **Decision:** nothing in the data. Roel meant the middle field of the check list, not the aisle column. The list stays; only the wording of the check list changed. Roel, 2026-12-09.
 
@@ -251,7 +239,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 18. How big may the first download be?
+### 17. How big may the first download be?
 
 **Decision:** 2900 KiB (compressed, counted over every file of the app). Roel, 2026-12-07. The check fails the build above it. The first idea was 2 MB; the empty .NET 10 template alone was already over 2 MB.
 
@@ -263,15 +251,15 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 - the strongest trimming, 2666 KiB: the app does not start;
 - a check that only reports and never fails: weighed and not taken (Roel, 2026-12-07).
 
-**Why:** the budget is there to catch growth, such as a heavy library loaded at start, not to shrink the app. Only the first visit downloads this; a cached start downloads nothing. Source: the walking skeleton note, Decisions. Changed later: on 2026-12-07 the language data was dropped after all (see record 19), and the whole stack measured 2369 KiB in CI, so the 2900 KiB limit stayed.
+**Why:** the budget is there to catch growth, such as a heavy library loaded at start, not to shrink the app. Only the first visit downloads this; a cached start downloads nothing. Source: the walking skeleton note, Decisions. Changed later: on 2026-12-07 the language data was dropped after all (see record 18), and the whole stack measured 2369 KiB in CI, so the 2900 KiB limit stayed.
 
 **Reversible?** Yes, one number.
 
 **Review:** open.
 
-### 19. How does the app reach a fast cached start?
+### 18. How does the app reach a fast cached start?
 
-**Decision:** partial AOT (the methods that run at start are compiled ahead of time), and no .NET language data; the app sets the Dutch and English formats itself. Roel, 2026-12-07 17:03: "Definitely go with this route, but write down in docs or notes why". This replaces "no AOT" and "keep the language data" from record 18.
+**Decision:** partial AOT (the methods that run at start are compiled ahead of time), and no .NET language data; the app sets the Dutch and English formats itself. Roel, 2026-12-07 17:03: "Definitely go with this route, but write down in docs or notes why". This replaces "no AOT" and "keep the language data" from record 17.
 
 **Alternatives:** not recorded, to fill in with Roel (the start of the discussion was Roel's 16:03 message: a cached start counts more than the first download). The note lists measurements on the Zenfone:
 
@@ -284,7 +272,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 20. Is the start fast enough to keep Blazor?
+### 19. Is the start fast enough to keep Blazor?
 
 **Decision:** yes. The target is met within the measurement noise, so the frontend choice (Blazor WebAssembly) is not revisited. Roel, 2026-12-07 18:08.
 
@@ -296,9 +284,9 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 21. Should every PR have a start-time check?
+### 20. Should every PR have a start-time check?
 
-**Decision:** yes, once a PR leaves draft, and again on pushes after that; a draft gets no run. It fails when the PR's median cached start is more than 10% slower than main's. Roel, 2026-12-07 18:28, to save Actions minutes. Changed later: on 2026-12-08 at 23:16 the check runs only when a PR gets the label "start-time" (see record 30).
+**Decision:** yes, once a PR leaves draft, and again on pushes after that; a draft gets no run. It fails when the PR's median cached start is more than 10% slower than main's. Roel, 2026-12-07 18:28, to save Actions minutes. Changed later: on 2026-12-08 at 23:16 the check runs only when a PR gets the label "start-time" (see record 29).
 
 **Alternatives:** not recorded, to fill in with Roel. The note lists what was weighed: measuring 3 starts instead of 10 saves about 1.5 of 6 to 7 minutes, but a median of 3 is too noisy for a 10% limit (not taken); putting the check inside the build job (not taken: a noisy result would turn the build red, and a rerun repeats the whole build).
 
@@ -310,7 +298,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 ## Logging and monitoring
 
-### 22. Where do the app's logs and traces go?
+### 21. Where do the app's logs and traces go?
 
 **Decision:** OpenObserve on the server itself: one open-source program, its own sandboxed service, reachable only from the server (opened through an SSH tunnel), 30 days of data, no reports to its maker. The app sends it standard OpenTelemetry data. Roel's product plan (revision 290), handed to the autopilot on 2026-12-07; installed by Roel on 2026-12-08 (16:20 to 18:26).
 
@@ -322,7 +310,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 23. How should alerts reach Roel?
+### 22. How should alerts reach Roel?
 
 **Decision:** push through ntfy, no mail. Roel, 2026-12-08.
 
@@ -340,7 +328,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 24. Which app errors does the app report to the server?
+### 23. Which app errors does the app report to the server?
 
 **Decision:** .NET errors and JavaScript errors. Roel, 2026-12-08. The plan had said only Blazor errors.
 
@@ -357,7 +345,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 25. Who may send an error report to the server?
+### 24. Who may send an error report to the server?
 
 **Decision:** anyone, within limits, also after login ships. Roel, 2026-12-08.
 
@@ -374,7 +362,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 26. Where does the uptime check run?
+### 25. Where does the uptime check run?
 
 **Decision:** Uptime Kuma on the home server ({home-server}), as the plan said. Roel, 2026-12-08.
 
@@ -391,7 +379,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 27. Which OpenTelemetry version does the app use?
+### 26. Which OpenTelemetry version does the app use?
 
 **Decision:** pin 1.20.1 (and the matching 1.20 versions of the other OpenTelemetry packages). Roel, 2026-12-08. The design had picked 1.21.0.
 
@@ -408,7 +396,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 28. Should the app watch for "no data at all"?
+### 27. Should the app watch for "no data at all"?
 
 **Decision:** yes, a second alert: "RSipe: no data for 15 minutes", through the same ntfy topic. Roel, 2026-12-08.
 
@@ -425,7 +413,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 29. Does the journal stay, and does telemetry always run?
+### 28. Does the journal stay, and does telemetry always run?
 
 **Decision:** the server's own journal stays next to OpenTelemetry. The app sends telemetry only when an endpoint is set. The note lists both as decisions without naming who made them (build of 2026-12-08).
 
@@ -439,7 +427,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 ## Delivery and CI
 
-### 30. How does a release reach the server?
+### 29. How does a release reach the server?
 
 **Decision:** every push to main builds, tests and publishes the app, then deploys over SSH with a key that can only run the deploy script. The script unpacks the release into its own folder, runs the database migration, switches to the new release and checks the health call; if the check fails, it switches back. Roel agreed the plan on 2026-12-06 and 2026-12-07; the deploy files follow those of {other-site}.
 
@@ -451,7 +439,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 31. Does the server carry its own .NET, or use Ubuntu's?
+### 30. Does the server carry its own .NET, or use Ubuntu's?
 
 **Decision:** Ubuntu's ASP.NET Core 10 runtime; the release is "framework-dependent". Roel, 2026-12-07 14:52: "I actually want to do the runtime install and auto-updating like you mentioned sooner rather than later". Changed from the first deploy, which carried its own runtime.
 
@@ -468,7 +456,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 32. Which .NET SDK does the build use?
+### 31. Which .NET SDK does the build use?
 
 **Decision:** pin SDK 10.0.404. Roel, 2026-12-08.
 
@@ -486,7 +474,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 33. How do new .NET patches reach the build?
+### 32. How do new .NET patches reach the build?
 
 **Decision:** a Dependabot PR. Roel, 2026-12-08.
 
@@ -503,7 +491,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 34. What about lock files changed by a Windows publish?
+### 33. What about lock files changed by a Windows publish?
 
 **Decision:** caught by CI. Roel, 2026-12-08.
 
@@ -521,16 +509,16 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 35. Should the repo be public, to get free build minutes?
+### 34. Should the repo be public, to get free build minutes?
 
-**Decision:** the repo stays private for now. Roel, 2026-12-08: he picked "public" at 22:57, reopened it at 23:05 ("I'm not really sure if I want to have the repo public, actually") and at 23:15 picked the changes in records 9 and 36 instead.
+**Decision:** the repo stays private for now. Roel, 2026-12-08: he picked "public" at 22:57, reopened it at 23:05 ("I'm not really sure if I want to have the repo public, actually") and at 23:15 picked the changes in records 8 and 35 instead.
 
 **Alternatives** (as listed in the ask chat's advice of 2026-12-08, not the exact question shown to Roel)
 
 | Option | What it is | Trade-off |
 |---|---|---|
-| Public, after the step in record 9 | Free and unlimited standard runners. Fork PR approval for all outside contributors, a ruleset on main, deploy secrets in an environment. | A map of the server becomes public for good: host, SSH user, paths, sudo rules and the backup design. Forks and clones keep what was public. The ingredient list (206 items with EU-14 allergens, no outside source) would go public unchecked. Scheduled workflows stop after 60 days without repo activity. |
-| **Private on Free, less CI (chosen)** | Stay on Free; run less CI (record 36). | The $12 a month of Free compute is a hard limit with no payment method. At the 7 and 8 December pace (arithmetic, not a measured month), it runs out around 11 or 12 December. |
+| Public, after the step in record 8 | Free and unlimited standard runners. Fork PR approval for all outside contributors, a ruleset on main, deploy secrets in an environment. | A map of the server becomes public for good: host, SSH user, paths, sudo rules and the backup design. Forks and clones keep what was public. The ingredient list (206 items with EU-14 allergens, no outside source) would go public unchecked. Scheduled workflows stop after 60 days without repo activity. |
+| **Private on Free, less CI (chosen)** | Stay on Free; run less CI (record 35). | The $12 a month of Free compute is a hard limit with no payment method. At the 7 and 8 December pace (arithmetic, not a measured month), it runs out around 11 or 12 December. |
 | Private, with a payment method and a budget | Pay per minute. | About $66 for a 30-day month at that pace, so $54 above Free (arithmetic). |
 | Private, GitHub Pro | About $4 a month (other sites; GitHub's pages do not show the price). | Adds only $6 of compute. Worth it only for branch rules. |
 | A runner on {home-server} | No Actions charge. | Not advised: a bad package would run code on the home network next to the backups; the SSD is 47% worn; it differs from GitHub's runner. |
@@ -541,9 +529,9 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 36. How much CI should run?
+### 35. How much CI should run?
 
-**Decision:** CI runs only on a push to main and by hand, never on a PR. The start-time check runs only when a PR gets the label "start-time". Before a PR leaves draft, the chat runs the build checks on the PC. Roel, 2026-12-08 23:16: "I'd really like the CI to be run as little as possible while still being functional. I'm blowing through minutes now and I don't see the value that much". This changes record 21.
+**Decision:** CI runs only on a push to main and by hand, never on a PR. The start-time check runs only when a PR gets the label "start-time". Before a PR leaves draft, the chat runs the build checks on the PC. Roel, 2026-12-08 23:16: "I'd really like the CI to be run as little as possible while still being functional. I'm blowing through minutes now and I don't see the value that much". This changes record 20.
 
 **Alternatives:** not recorded, to fill in with Roel. The note lists:
 
@@ -556,7 +544,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 37. How should a known package warning be fixed?
+### 36. How should a known package warning be fixed?
 
 **Decision:** bump the package, never suppress the warning. Roel, 2026-12-10 16:10: "fix it". The warning (a high-severity denial-of-service advisory in an ASP.NET Core package, published 2026-12-10) made CI fail on main and every branch.
 
@@ -568,19 +556,7 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 38. How wide is the bump?
-
-**Decision:** bump only the one package that pulls in the vulnerable one, not the whole 10.0 family. Claude, 2026-12-10 16:12.
-
-**Alternatives:** not recorded, to fill in with Roel. The note says other updates are out of scope.
-
-**Why:** the other updates were not needed to fix the warning. The lock files were regenerated for the bump only. Source: the NU1903 note, Decisions.
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-### 39. Should the repo have a docs folder?
+### 37. Should the repo have a docs folder?
 
 **Decision:** yes, a folder with one page per feature or class, with wireframes and sequence diagrams in Mermaid, always updated in the same PR as the change. Only in this project for now. Roel, 2026-12-07 17:03: "For other repos leave this out for now until I'm happy with the shape here."
 
@@ -592,14 +568,3 @@ Who decided is named per record. "Claude" means Claude chose it on its own and R
 
 **Review:** open.
 
-### 40. How do check scripts start Edge?
-
-**Decision:** with a small helper that starts Edge with its sign-in test already answered, not with the plain Playwright start. Claude, 2026-12-09 (written in the project's settled list; who chose is not recorded).
-
-**Alternatives:** not recorded, to fill in with Roel. The rejected route is the plain Playwright start of Edge.
-
-**Why:** every new Edge profile tests for an empty Windows password with a real sign-in attempt. On 2026-12-09, parallel check runs logged failed sign-ins and locked Roel's account twice. With the helper: no failed sign-ins in 2 runs, against 1 in 1 run without it (Edge 158, Playwright 1.65.2). Firefox and WebKit starts are not affected. Source: the project's settled list.
-
-**Reversible?** Yes.
-
-**Review:** open.

@@ -379,63 +379,7 @@ Both fit a usual recipe (14 ingredient lines, 8 steps) on one A4 page.
 
 **Source:** from the autopilot question.
 
-## 21. How big may a photo be, and what does it carry?
-
-**Decision:** the browser makes the photo small before upload: at most 1600 px on the long edge, at most 800 KiB; a second version for the cards of at most 320 px and 120 KiB. No location data or other hidden data in the picture. The server checks again and refuses a file that carries any. At most 30 uploads per member per hour. Source of the size and location rule: the product plan ("small enough for a phone and without location data"); the numbers and the limit were chosen in the design (Claude, 2026-12-10).
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** a smaller photo costs less storage and mobile data. The upload limit only stops a runaway client. Source: the dish-photo note, Feature and Decisions.
-
-**Reversible?** Yes for the numbers. A photo already stored keeps its size.
-
-**Review:** open.
-
-**Source:** from a note line.
-
-## 22. How long are replaced or removed photos kept?
-
-**Decision:** 30 days, then a daily clean-up deletes them. Claude, 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel. The note names deleting at once as the rejected option.
-
-**Why:** a restored backup then still finds its photos. Source: the dish-photo note, Decisions.
-
-**Reversible?** Yes. Not recorded what changing it costs.
-
-**Review:** open.
-
-**Source:** from a note line.
-
-## 23. Which picture does a shared link's chat preview show?
-
-**Decision:** the dish photo, else the box photo, else the app icon. Claude, 2026-12-10. The plan already settled that the preview uses the photo. A recipe without photos previews as today. A shared photo is never cached by the browser, so a stopped link stops serving at once.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** the fallback keeps recipes without photos looking as they do now. Source: the dish-photo note, Decisions.
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-**Source:** from a note line.
-
-## 24. Where in the editor are the photo fields?
-
-**Decision:** on page 1 of the editor, next to the name and the source, because the box photo belongs with the product source. Claude, 2026-12-10. Only the author sees them. When the author changes a product recipe to another kind of source, the box photo is removed on save, with a note.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** see the decision. Source: the dish-photo note, Decisions and Feature.
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-**Source:** from a note line.
-
-## 25. Do member photos stay in the browser after sign-out?
+## 21. Do member photos stay in the browser after sign-out?
 
 **Decision:** not decided by Roel. Claude's advice, 2026-12-10 (review round 1): member photos keep their long browser-cache setting, so they stay in the browser's own cache after sign-out. This is written in the photo and login docs, and listed in the notes for Roel as a decision.
 

@@ -1,6 +1,6 @@
 # Cooking and using recipes
 
-Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes" and "Food rules per user", 2026-12-08 to 2026-12-10. Records 1 to 4 are step timers, 5 to 13 cooking mode, 14 to 25 search and filters, 26 to 34 the shopping list, 35 to 45 food rules. Records 1, 2, 5, 6, 7, 8, 14, 15, 26, 27, 28, 35, 36, 37 and 38 are from the autopilot question (options complete). All other records are from a note line (alternatives missing, to fill in with Roel).
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes" and "Food rules per user", 2026-12-08 to 2026-12-10. Each record says where it comes from: from the autopilot question (options complete), or from a note line (alternatives missing, to fill in with Roel). Only decisions Roel made are here; Claude's own choices stay in the feature notes.
 
 ## 1. What does a step timer do on a locked phone?
 
@@ -56,26 +56,7 @@ From a note line (step timers). Who: not recorded; the note is dated 2026-12-08.
 
 **Review:** open.
 
-## 4. What if the app is open in two windows, each with timers?
-
-From a note line (step timers).
-
-**Decision:** not handled. Each window writes its own whole list of timers, so they can overwrite each other. It is written down in the feature's docs. Claude, 2026-12-08 ("may be undone").
-
-**Alternatives**
-
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Leave it (chosen)** | Document the limit. | Two windows can overwrite each other's timers. |
-| Sync the windows | Windows listen to each other's changes. | Also needs rules for two windows ringing at once. The cost is more than the case is worth for a family app. |
-
-**Why:** a family app rarely has two windows running timers. Source: the step timers note, change round after the first review, finding 10.
-
-**Reversible?** Yes, the note says the choice may be undone.
-
-**Review:** open.
-
-## 5. What does cooking mode do about allergy warnings?
+## 4. What does cooking mode do about allergy warnings?
 
 From the autopilot question (cooking mode).
 
@@ -89,13 +70,13 @@ From the autopilot question (cooking mode).
 | Show allergens now | Send each ingredient's allergen flags with the recipe and show the recipe's allergens ("Contains: milk, peanuts") on the recipe page and on every cooking-mode screen. | Pulls part of "Allergen and diet icons" into this feature. The seed list's allergen labels were not checked yet. |
 | Wait for warnings | Hold cooking mode until one of those features has built warnings. | Cooking mode is delayed. |
 
-**Why:** at that time the app showed no allergy warning anywhere, and the recipe API sent no allergens. Source: the cooking mode note, Decisions. (The food rules feature later built warnings, see records 35 to 45.)
+**Why:** at that time the app showed no allergy warning anywhere, and the recipe API sent no allergens. Source: the cooking mode note, Decisions. (The food rules feature later built warnings, see the food rules records below.)
 
 **Reversible?** Yes: the warnings are added by the other features.
 
 **Review:** open.
 
-## 6. Can a cook tick off a step in cooking mode?
+## 5. Can a cook tick off a step in cooking mode?
 
 From the autopilot question (cooking mode).
 
@@ -115,7 +96,7 @@ From the autopilot question (cooking mode).
 
 **Review:** open.
 
-## 7. Does cooking mode keep the screen on, and for how long?
+## 6. Does cooking mode keep the screen on, and for how long?
 
 From the autopilot question (cooking mode).
 
@@ -135,7 +116,7 @@ From the autopilot question (cooking mode).
 
 **Review:** open.
 
-## 8. Is the cooking mode mockup the design to build?
+## 7. Is the cooking mode mockup the design to build?
 
 From the autopilot question (cooking mode).
 
@@ -145,7 +126,7 @@ From the autopilot question (cooking mode).
 
 | Option | What it is | Trade-off |
 |---|---|---|
-| **Approved as drawn (chosen)** | Build it this way. Small layout calls are made in the build and logged in the note. | The drawn step tick had to go, to match record 6. |
+| **Approved as drawn (chosen)** | Build it this way. Small layout calls are made in the build and logged in the note. | The drawn step tick had to go, to match record 5. |
 | Comments on the mockup | Roel leaves comments first; the design waits and the mockup changes. | Slower. |
 | Build, steer on the PR | Build now; Roel looks at the PR's screenshots and steers there. | Changes come after the build. |
 
@@ -155,21 +136,7 @@ From the autopilot question (cooking mode).
 
 **Review:** open.
 
-## 9. How long is the cook's place kept?
-
-From a note line (cooking mode).
-
-**Decision:** the place and the ingredient ticks are kept on the device, per recipe. They are dropped after 24 hours or when the recipe changed. Claude, 2026-12-08.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** a phone may close a background app or tab to free memory, and a cook who answers a call should not lose their place. Yesterday's place should not come back today. Source: the cooking mode note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 10. What does the phone's Back button do in cooking mode?
+## 8. What does the phone's Back button do in cooking mode?
 
 From a note line (cooking mode).
 
@@ -189,7 +156,7 @@ From a note line (cooking mode).
 
 **Review:** open.
 
-## 11. How does a cook move between steps by touch?
+## 9. How does a cook move between steps by touch?
 
 From a note line (cooking mode).
 
@@ -203,7 +170,7 @@ From a note line (cooking mode).
 
 **Review:** open.
 
-## 12. How does a first-time cook learn about the swipe?
+## 10. How does a first-time cook learn about the swipe?
 
 From a note line (cooking mode).
 
@@ -222,21 +189,7 @@ From a note line (cooking mode).
 
 **Review:** open.
 
-## 13. Which servings does cooking mode use?
-
-From a note line (cooking mode).
-
-**Decision:** the servings picked at "Start cooking" win over the servings of a kept place. There is no servings stepper inside cooking mode. Claude, 2026-12-08.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** not recorded beyond "build choice". A known limit, accepted after review on 2026-12-09 (who accepted: not recorded): if the recipe is saved between opening its page and tapping "Start cooking", the servings picked on the page are lost and the recipe's own yield shows. It needs an edit to the same recipe on the same device, so no rule was added for it. Source: the cooking mode note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 14. What does the filter do about "My groups"?
+## 11. What does the filter do about "My groups"?
 
 From the autopilot question (search box and filters).
 
@@ -256,7 +209,7 @@ From the autopilot question (search box and filters).
 
 **Review:** open.
 
-## 15. Where do the filters show on the start screen?
+## 12. Where do the filters show on the start screen?
 
 From the autopilot question (search box and filters).
 
@@ -275,40 +228,7 @@ From the autopilot question (search box and filters).
 
 **Review:** open.
 
-## 16. Does the search run on the server or in the browser?
-
-From a note line (search box and filters).
-
-**Decision:** on the server, as a query on the recipe list. Claude, 2026-12-08 21:38.
-
-**Alternatives**
-
-| Option | What it is | Trade-off |
-|---|---|---|
-| **On the server (chosen)** | A plain database query, as the plan says. | Needs a connection. |
-| In the browser | Filter the list that is already stored on the phone. | Works offline, but needs every recipe's ingredient ids in the stored text, read before the first screen shows: a slower start. |
-
-**Why:** the plan says "a plain database query", and its speed budgets name API timings and indexes. Source: the search and filters note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 17. Must a recipe match every search word?
-
-From a note line (search box and filters).
-
-**Decision:** every word must match, each in the recipe name or in any ingredient. Name matches come first. Claude, 2026-12-08 21:38.
-
-**Alternatives:** not recorded, to fill in with Roel. The note says only that "kip curry" then narrows the result instead of widening it.
-
-**Why:** it is the usual search behaviour. Source: the search and filters note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 18. How is the typed text split into words?
+## 13. How is the typed text split into words?
 
 From a note line (search box and filters).
 
@@ -328,35 +248,7 @@ From a note line (search box and filters).
 
 **Review:** open.
 
-## 19. How many words of a search count?
-
-From a note line (search box and filters).
-
-**Decision:** at most 10 different words count. Claude, 2026-12-09.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** each word adds a condition to the query. 41 one- and two-letter words took 87 ms at most on 2000 recipes (test kit, 2026-12-09), under the 100 ms budget but close. A 100-character text of 50 comma-separated letters took 36.7 ms at most (same kit, 2026-12-09). Source: the search and filters note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 20. Do plurals count in a search?
-
-From a note line (search box and filters).
-
-**Decision:** yes, plurals match. Claude, 2026-12-08 21:38. How it is done (a database change with the seed's plurals, or matching the small catalogue in memory) was left to the plan.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** Dutch searches often use the plural ("tomaten"). Source: the search and filters note, Decisions (R2).
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 21. How does the ingredient filter work?
+## 14. How does the ingredient filter work?
 
 From a note line (search box and filters).
 
@@ -370,69 +262,7 @@ From a note line (search box and filters).
 
 **Review:** open.
 
-## 22. Which "ready in" limits can a cook pick?
-
-From a note line (search box and filters).
-
-**Decision:** steps of 15, 30, 45 and 60 minutes. A recipe with no ready-in time is left out when a limit is set. Claude, 2026-12-08 21:38.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** a recipe without a ready-in time can't be shown to fit. The plan's later "quick (30 min or less)" tag fits these steps. Source: the search and filters note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 23. How long do the search and filters last?
-
-From a note line (search box and filters).
-
-**Decision:** for the app session only. They start empty at a new start. They are kept inside the app, not in the web address. Claude, 2026-12-08 21:38 (R10).
-
-**Alternatives**
-
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Session only, kept in the app (chosen)** | As in the decision. | Nothing is remembered after a restart. |
-| Keep it in the web address | Not recorded beyond the name. | The note says the chosen way needs no address parsing, and the chip names need no ingredient lookup on a restored address. |
-| Remembered start view | A separate plan row. | Not part of this feature. |
-
-**Why:** source: the search and filters note, Decisions.
-
-**Reversible?** Yes: the "Remembered start view" row is planned separately.
-
-**Review:** open.
-
-## 24. Who is in the "One cook" list?
-
-From a note line (search box and filters).
-
-**Decision:** members with at least one published recipe. Not the person using the app (who has "Mine"), and not members who left (their names are gone). Claude, 2026-12-08 21:38.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** source: the search and filters note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 25. Can "Mine" and "One cook" be combined?
-
-From a note line (search box and filters).
-
-**Decision:** no. One choice sets whose recipes show: mine, or one other cook. Claude, 2026-12-08 21:46.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** not recorded beyond the technical choice of one setting for both. Source: the search and filters note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 26. Does the shopping list sort by supermarket section?
+## 15. Does the shopping list sort by supermarket section?
 
 From the autopilot question (shopping list).
 
@@ -452,7 +282,7 @@ From the autopilot question (shopping list).
 
 **Review:** open.
 
-## 27. Where is the list of picked recipes kept?
+## 16. Where is the list of picked recipes kept?
 
 From the autopilot question (shopping list).
 
@@ -471,7 +301,7 @@ From the autopilot question (shopping list).
 
 **Review:** open.
 
-## 28. How do recipes get onto the shopping list?
+## 17. How do recipes get onto the shopping list?
 
 From the autopilot question (shopping list).
 
@@ -490,7 +320,7 @@ From the autopilot question (shopping list).
 
 **Review:** open.
 
-## 29. Does the list use a recipe's variation?
+## 18. Does the list use a recipe's variation?
 
 From a note line (shopping list). Who: not recorded; the note is dated 2026-12-10.
 
@@ -504,7 +334,7 @@ From a note line (shopping list). Who: not recorded; the note is dated 2026-12-1
 
 **Review:** open.
 
-## 30. How is a total amount written?
+## 19. How is a total amount written?
 
 From a note line (shopping list). Build decision, 2026-12-10 09:05 (the note does not name who; the build chat is Claude).
 
@@ -518,7 +348,7 @@ From a note line (shopping list). Build decision, 2026-12-10 09:05 (the note doe
 
 **Review:** open.
 
-## 31. Do different spoon units add up?
+## 20. Do different spoon units add up?
 
 From a note line (shopping list).
 
@@ -532,7 +362,7 @@ From a note line (shopping list).
 
 **Review:** open.
 
-## 32. Can the shopping list be ticked off?
+## 21. Can the shopping list be ticked off?
 
 From a note line (shopping list).
 
@@ -546,7 +376,7 @@ From a note line (shopping list).
 
 **Review:** open.
 
-## 33. What does a line on the list show?
+## 22. What does a line on the list show?
 
 From a note line (shopping list).
 
@@ -560,7 +390,7 @@ From a note line (shopping list).
 
 **Review:** open.
 
-## 34. What if an ingredient has no staple label?
+## 23. What if an ingredient has no staple label?
 
 From a note line (shopping list).
 
@@ -574,7 +404,7 @@ From a note line (shopping list).
 
 **Review:** open.
 
-## 35. What does a diet setting do in food rules?
+## 24. What does a diet setting do in food rules?
 
 From the autopilot question (food rules).
 
@@ -594,7 +424,7 @@ From the autopilot question (food rules).
 
 **Review:** open.
 
-## 36. What does a "dislike" rule do?
+## 25. What does a "dislike" rule do?
 
 From the autopilot question (food rules).
 
@@ -614,7 +444,7 @@ From the autopilot question (food rules).
 
 **Review:** open.
 
-## 37. What happens with an ingredient that has no allergen or diet labels?
+## 26. What happens with an ingredient that has no allergen or diet labels?
 
 From the autopilot question (food rules).
 
@@ -634,7 +464,7 @@ From the autopilot question (food rules).
 
 **Review:** open.
 
-## 38. How do food rules show on the recipe list?
+## 27. How do food rules show on the recipe list?
 
 From the autopilot question (food rules).
 
@@ -648,13 +478,13 @@ From the autopilot question (food rules).
 | Filter only | No mark on the cards; the switch in Filters, off at each start. | No warning on the cards. |
 | Filter on by default | For a member with rules, the list starts with the filter on, shown as a chip that can be removed. | Conflicting recipes are out of sight until it is turned off. |
 
-**Why:** filters on the recipe list last for the app session only (record 23). Source: the food rules note, Decisions.
+**Why:** filters on the recipe list last for the app session only (record 23 (not in this page)). Source: the food rules note, Decisions.
 
 **Reversible?** Not recorded.
 
 **Review:** open.
 
-## 39. Are food rules per member or per group?
+## 28. Are food rules per member or per group?
 
 From a note line (food rules).
 
@@ -668,7 +498,7 @@ From a note line (food rules).
 
 **Review:** open.
 
-## 40. What is left out of food rules for now?
+## 29. What is left out of food rules for now?
 
 From a note line (food rules). Who: not recorded; the note is dated 2026-12-10.
 
@@ -686,21 +516,7 @@ From a note line (food rules). Who: not recorded; the note is dated 2026-12-10.
 
 **Review:** open.
 
-## 41. Which status wins when an ingredient has more than one?
-
-From a note line (food rules).
-
-**Decision:** Avoid beats Check, and Check beats Dislike. Claude, 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** health before taste. Source: the food rules note, build decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 42. How wide does a rule on one ingredient match?
+## 30. How wide does a rule on one ingredient match?
 
 From a note line (food rules). Who: not recorded; the note is dated 2026-12-10.
 
@@ -714,7 +530,7 @@ From a note line (food rules). Who: not recorded; the note is dated 2026-12-10.
 
 **Review:** open.
 
-## 43. Which variations can open on their own for a member?
+## 31. Which variations can open on their own for a member?
 
 From a note line (food rules).
 
@@ -728,7 +544,7 @@ From a note line (food rules).
 
 **Review:** open.
 
-## 44. When is a member's pick of "Original" forgotten?
+## 32. When is a member's pick of "Original" forgotten?
 
 From a note line (food rules). Claude, 2026-12-10.
 
@@ -742,7 +558,7 @@ From a note line (food rules). Claude, 2026-12-10.
 
 **Review:** open.
 
-## 45. Does the shopping list show food rule marks?
+## 33. Does the shopping list show food rule marks?
 
 From a note line (food rules). Who: not recorded; the note is dated 2026-12-10 (change round, 21:19).
 

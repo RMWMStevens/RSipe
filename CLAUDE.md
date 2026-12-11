@@ -11,7 +11,7 @@
 
 ## Decision records
 
-Every question settled in design or build gets a record on its topic page in `docs/decisions/`, in the same PR: the question, the decision with who made it and when, every alternative, why, and whether it can be undone. The format and the naming are in `docs/decisions/README.md`. Add to the topic's page; start a new page only for a new topic.
+Every decision Roel makes in design or build (a question he answers, or something he says) gets a record on its topic page in `docs/decisions/`, in the same PR: the question, the decision with when, every alternative, why, and whether it can be undone. Claude's own small choices stay in the note, not in the records. The format and the naming are in `docs/decisions/README.md`. Add to the topic's page; start a new page only for a new topic.
 
 ## CI
 
