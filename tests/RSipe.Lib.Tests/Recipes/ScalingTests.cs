@@ -70,6 +70,43 @@ public sealed class ScalingTests
         Assert.Null(Scaling.Scale(toTaste, 4, 8));
     }
 
+    [Theory]
+    [InlineData(113, Unit.Gram, 2, 226)]
+    [InlineData(8, Unit.Gram, 3, 24)]
+    [InlineData(1.5, Unit.Tablespoon, 2, 3)]
+    [InlineData(0.25, Unit.Teaspoon, 3, 0.75)]
+    [InlineData(250, Unit.Gram, 4, 1000)]
+    public void Scale_WholeBatchesOfAPiecesRecipe_AreExact(double amount, Unit unit, int batches, double expected)
+    {
+        Assert.Equal((decimal)expected, Scaling.Scale((decimal)amount, unit, 25, YieldUnit.Pieces, 25m * batches));
+    }
+
+    [Fact]
+    public void Scale_HalfABatch_RoundsPerUnit()
+    {
+        Assert.Equal(4m, Scaling.Scale(8m, Unit.Gram, 25, YieldUnit.Pieces, 12.5m));
+        Assert.Equal(0.5m, Scaling.Scale(1m, Unit.Piece, 25, YieldUnit.Pieces, 12.5m));
+        Assert.Equal(0.25m, Scaling.Scale(0.25m, Unit.Teaspoon, 25, YieldUnit.Pieces, 12.5m));
+        Assert.Equal(57m, Scaling.Scale(113m, Unit.Gram, 25, YieldUnit.Pieces, 12.5m));
+    }
+
+    [Fact]
+    public void Scale_PeopleRecipeAtWholeMultiple_StillRounds()
+    {
+        Assert.Equal(225m, Scaling.Scale(113m, Unit.Gram, 4, YieldUnit.People, 8m));
+        Assert.Equal(225m, Scaling.Scale(150m, Unit.Gram, 4, 6m));
+    }
+
+    [Fact]
+    public void Scale_LineInABatchRecipe_ScalesExactlyUnlessItDoesNotScale()
+    {
+        var butter = new RecipeIngredientLine(113m, Unit.Gram, new IngredientName(1, "boter", null, "butter", null), null, null, false);
+        var salt = new RecipeIngredientLine(1m, Unit.Pinch, new IngredientName(2, "zout", null, "salt", null), null, null, DontScale: true);
+
+        Assert.Equal(226m, Scaling.Scale(butter, 25, YieldUnit.Pieces, 50m));
+        Assert.Equal(1m, Scaling.Scale(salt, 25, YieldUnit.Pieces, 50m));
+    }
+
     [Fact]
     public void Scale_YieldBelowOne_Throws()
     {

@@ -55,6 +55,9 @@ else
 {
     var recipe = _recipe;
     var scaled = _servings != recipe.YieldAmount;
+    var inBatches = Servings.InBatches(recipe.YieldUnit);
+    // What the recipe is written for: "1 batch", "4 people".
+    var writtenFor = RecipeText.Portion(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount);
 
     <div class="recipe-head">
         <h1>
@@ -109,11 +112,11 @@ else
         <p class="print-only print-servings">
             @if (scaled)
             {
-                @Text["PrintServesScaled", RecipeText.Yield(Text, _servings, recipe.YieldUnit), RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit)]
+                @Text["PrintServesScaled", RecipeText.PortionWithCount(Text, recipe.YieldUnit, recipe.YieldAmount, _servings), RecipeText.PortionWithCount(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount)]
             }
             else
             {
-                @Text["PrintServes", RecipeText.Yield(Text, _servings, recipe.YieldUnit)]
+                @Text["PrintServes", RecipeText.PortionWithCount(Text, recipe.YieldUnit, recipe.YieldAmount, _servings)]
             }
         </p>
     </div>
@@ -141,18 +144,20 @@ else
         <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
         <div class="stepper" role="group" aria-labelledby="servings-label">
             <span id="servings-label" class="stepper-label">@Text[$"Serves{recipe.YieldUnit}"]</span>
-            <button type="button" class="round-button" aria-label="@Text["Fewer"]" disabled="@(_servings <= RecipeRules.YieldMin)" @onclick="() => SetServings(_servings - 1)">−</button>
-            <input id="servings" class="stepper-input" type="number" inputmode="numeric" min="@RecipeRules.YieldMin" max="@RecipeRules.YieldMax"
-                   aria-label="@Text["ServingsAmount", RecipeText.YieldUnitName(Text, recipe.YieldUnit, 2)]"
-                   value="@(_servingsShown ?? _servings.ToString(System.Globalization.CultureInfo.InvariantCulture))" @onchange="OnServingsTyped" />
-            <button type="button" class="round-button" aria-label="@Text["More"]" disabled="@(_servings >= RecipeRules.YieldMax)" @onclick="() => SetServings(_servings + 1)">+</button>
-            <span>@RecipeText.YieldUnitName(Text, recipe.YieldUnit, _servings)</span>
+            @* A recipe in pieces counts batches (½, 1, 2 …) in a text field, so "½" and "0,5" can be typed; the others count whole servings. *@
+            <button type="button" class="round-button" aria-label="@Text[inBatches ? "FewerBatches" : "Fewer"]" disabled="@(!Servings.CanStep(recipe.YieldUnit, recipe.YieldAmount, _servings, -1))" @onclick="() => SetServings(Servings.Step(recipe.YieldUnit, recipe.YieldAmount, _servings, -1))">−</button>
+            <input id="servings" class="stepper-input" type="@(inBatches ? "text" : "number")" inputmode="@(inBatches ? "decimal" : "numeric")"
+                   min="@(inBatches ? null : RecipeRules.YieldMin)" max="@(inBatches ? null : RecipeRules.YieldMax)"
+                   aria-label="@Text["ServingsAmount", RecipeText.UnitNameMany(Text, recipe.YieldUnit)]"
+                   value="@(_servingsShown ?? RecipeText.StepperField(recipe.YieldUnit, recipe.YieldAmount, _servings))" @onchange="OnServingsTyped" />
+            <button type="button" class="round-button" aria-label="@Text[inBatches ? "MoreBatches" : "More"]" disabled="@(!Servings.CanStep(recipe.YieldUnit, recipe.YieldAmount, _servings, 1))" @onclick="() => SetServings(Servings.Step(recipe.YieldUnit, recipe.YieldAmount, _servings, 1))">+</button>
+            <span>@RecipeText.StepperUnit(Text, recipe.YieldUnit, recipe.YieldAmount, _servings)</span>
         </div>
         @if (scaled)
         {
             <p class="note no-print" role="status">
-                @Text["ScaledFrom", RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit)]
-                <button type="button" class="link-button" @onclick="() => SetServings(recipe.YieldAmount)">@Text["BackTo", recipe.YieldAmount]</button>
+                @Text["ScaledFrom", writtenFor]
+                <button type="button" class="link-button" @onclick="() => SetServings(recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
             </p>
         }
 
@@ -199,7 +204,7 @@ else
                             }
                         }
                         <RuleLine Check="_report.Check(group.Start + index)">
-                            <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                            <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, recipe.YieldUnit, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
                         </RuleLine>
                         <LineMark Line="_applied.Lines[group.Start + index]" />
                     </li>
@@ -216,15 +221,14 @@ else
             @if (scaled)
             {
                 @* The amounts in brackets follow the servings; the rest of a step stays as the author wrote it. *@
-                var written = RecipeText.Yield(Text, recipe.YieldAmount, recipe.YieldUnit);
                 <p class="note">
                     @if (amounts.ShowsAmounts)
                     {
-                        @Text["StepsAmountsScaled", RecipeText.Yield(Text, _servings, recipe.YieldUnit), written]
+                        @Text["StepsAmountsScaled", RecipeText.Portion(Text, recipe.YieldUnit, recipe.YieldAmount, _servings), writtenFor]
                     }
                     else
                     {
-                        @Text["StepsWrittenFor", written]
+                        @Text["StepsWrittenFor", writtenFor]
                     }
                 </p>
             }
@@ -236,18 +240,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                <StepList Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" RecipeName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
             }
         </section>
     }
@@ -272,7 +276,8 @@ else
     // True when the page opened a variation on its own for the food rules.
     private bool _shownForRules;
     private ApiOutcome? _outcome;
-    private int _servings;
+    // In the recipe's yield unit: for a recipe in batches the pieces, so 2 batches of 25 are 50 and half a batch is 12.5.
+    private decimal _servings;
     private string? _servingsShown;
     private int _loadedId;
     private string? _scrollToStep;
@@ -461,7 +466,7 @@ else
         StateHasChanged();
 
         // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
-        // Start, or on Start cooking, can wake the audio and take the screen lock inside the tap.
+        // Start, or on the recipe's Start, can wake the audio and take the screen lock inside the tap.
         if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0) || recipe.ContributedVariations.Any(contributed => contributed.Variation.Steps.Count > 0)))
             await Timers.PrepareAsync();
     }
@@ -493,14 +498,14 @@ else
         return fragment.StartsWith("#step-", StringComparison.Ordinal) ? fragment[1..] : null;
     }
 
-    private void SetServings(int servings) => _servings = Math.Clamp(servings, RecipeRules.YieldMin, RecipeRules.YieldMax);
+    private void SetServings(decimal servings) => _servings = Servings.Fit(_recipe!.YieldUnit, _recipe.YieldAmount, servings);
 
     // Puts the recipe on the shopping list at the servings shown. The list sums the recipe as written: a
     // picked variation is not on it yet, and the message says so.
     private void AddToShopping()
     {
         var recipe = _recipe!;
-        var servings = RecipeText.Yield(Text, _servings, recipe.YieldUnit);
+        var servings = RecipeText.Portion(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
         var set = Shopping.Set(recipe.Id, _servings);
         _shoppingStatus = set switch
         {
@@ -517,10 +522,19 @@ else
 
     private async Task OnServingsTyped(ChangeEventArgs change)
     {
+        var recipe = _recipe!;
         var text = change.Value?.ToString();
-        if (int.TryParse(text, out var typed))
+        if (Servings.InBatches(recipe.YieldUnit))
+        {
+            if (Servings.TryParseBatches(text, recipe.YieldAmount, out var batches))
+                SetServings(batches);
+        }
+        else if (int.TryParse(text, out var typed))
+        {
             SetServings(typed);
-        if (text == _servings.ToString(System.Globalization.CultureInfo.InvariantCulture))
+        }
+
+        if (text == RecipeText.StepperField(recipe.YieldUnit, recipe.YieldAmount, _servings))
             return;
 
         // A number past the limits, or no number: the field must show what the amounts use. Blazor

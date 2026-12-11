@@ -50,7 +50,7 @@ public sealed class ShoppingList
     /// Puts a recipe on the list at <paramref name="servings"/>, as the newest one; a recipe that is on the
     /// list keeps its place and takes the new servings.
     /// </summary>
-    public ShoppingSet Set(int recipeId, int servings)
+    public ShoppingSet Set(int recipeId, decimal servings)
     {
         var pick = new ShoppingPick(recipeId, servings);
         if (!IsValid(pick))
@@ -99,5 +99,5 @@ public sealed class ShoppingList
     }
 
     private static bool IsValid(ShoppingPick pick) =>
-        pick.RecipeId >= 1 && pick.Servings is >= RecipeRules.YieldMin and <= RecipeRules.YieldMax;
+        pick.RecipeId >= 1 && pick.Servings is >= Servings.HalfBatch and <= RecipeRules.YieldMax;
 }

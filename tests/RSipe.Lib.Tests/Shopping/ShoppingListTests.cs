@@ -26,6 +26,17 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
+    public void Set_HalfABatch_IsKept()
+    {
+        var list = new ShoppingList();
+
+        Assert.Equal(ShoppingSet.Added, list.Set(3, 12.5m));
+        Assert.Equal(ShoppingSet.Changed, list.Set(3, 25m));
+        Assert.Equal(ShoppingSet.Changed, list.Set(3, 0.5m));
+        Assert.Equal(0.5m, list.Picks.Single().Servings);
+    }
+
+    [Fact]
     public void Set_TheSameServingsAgain_ChangesNothing()
     {
         var list = new ShoppingList([new ShoppingPick(3, 4)], []);

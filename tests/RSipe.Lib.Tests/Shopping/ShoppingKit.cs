@@ -42,9 +42,16 @@ internal static class ShoppingKit
         bool staple = false, bool dontScale = false) =>
         new(amount, unit, ingredient, null, null, dontScale, section, staple);
 
-    public static ShoppingRecipe Recipe(int id, string name, int yield, int servings, params RecipeIngredientLine[] lines) =>
+    public static ShoppingRecipe Recipe(int id, string name, int yield, decimal servings, params RecipeIngredientLine[] lines) =>
+        RecipeOf(YieldUnit.People, id, name, yield, servings, lines);
+
+    /// <summary>A recipe in pieces: it counts batches, and <paramref name="servings"/> are pieces.</summary>
+    public static ShoppingRecipe Cookies(int id, string name, int yield, decimal servings, params RecipeIngredientLine[] lines) =>
+        RecipeOf(YieldUnit.Pieces, id, name, yield, servings, lines);
+
+    private static ShoppingRecipe RecipeOf(YieldUnit unit, int id, string name, int yield, decimal servings, RecipeIngredientLine[] lines) =>
         new(
-            new RecipeDetails(id, name, null, RecipeTypes.Dinner, yield, YieldUnit.People, null, StepLayout.OneList,
+            new RecipeDetails(id, name, null, RecipeTypes.Dinner, yield, unit, null, StepLayout.OneList,
                 SourceKind.Own, null, null, null, false, false, null, 1, lines, [], [], []),
             servings);
 

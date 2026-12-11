@@ -18,7 +18,7 @@ public sealed class CookingStore(BrowserStorage storage)
     private const string StorageKey = "rsipe.cooking";
 
     /// <summary>
-    /// The history entry state of the cooking address that "Start cooking" opens. Cooking mode then
+    /// The history entry state of the cooking address that "Start" opens. Cooking mode then
     /// closes by going back to the recipe page, which is the entry before it.
     /// </summary>
     public const string FromRecipePage = "cooking-from-recipe";
@@ -41,7 +41,7 @@ public sealed class CookingStore(BrowserStorage storage)
     public CookingPlace? Find(int recipeId, int version, int variation) => Load().Find(recipeId, version, Now, variation);
 
     /// <summary>Opens a recipe at the servings picked on the recipe page, at its kept place if it has one.</summary>
-    public void Begin(int recipeId, int version, int servings, int variation)
+    public void Begin(int recipeId, int version, decimal servings, int variation)
     {
         var places = Load();
         places.Begin(recipeId, version, servings, Now, variation);
@@ -49,14 +49,14 @@ public sealed class CookingStore(BrowserStorage storage)
     }
 
     /// <summary>Keeps where the cook is in this recipe.</summary>
-    public void Save(int recipeId, int version, int servings, CookingScreen screen, IReadOnlyList<int> ticked, int variation)
+    public void Save(int recipeId, int version, decimal servings, CookingScreen screen, IReadOnlyList<int> ticked, int variation)
     {
         var places = Load();
         places.Save(new CookingPlace(recipeId, version, Now, servings, screen, ticked, variation));
         Persist(places);
     }
 
-    /// <summary>Drops the kept place of one recipe, for "Finish cooking".</summary>
+    /// <summary>Drops the kept place of one recipe, for "Finish".</summary>
     public void Remove(int recipeId)
     {
         var places = Load();
