@@ -12,7 +12,7 @@ public sealed class SourceLabelTests
     public void Of_GivesTheSiteOrTheBrandWithTheProduct(SourceKind kind, string? name, string? brand, string expected)
     {
         var recipe = new RecipeDetails(1, "Satay", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList,
-            kind, name, brand, null, false, false, null, 1, [], [], []);
+            kind, name, brand, null, false, false, null, 1, [], [], [], []);
 
         Assert.Equal(expected, SourceLabel.Of(recipe));
     }

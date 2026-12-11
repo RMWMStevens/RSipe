@@ -1,0 +1,85 @@
+using RSipe.DAL.Entities;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.App.Recipes;
+
+/// <summary>
+/// Turns the contributed variations of a loaded recipe into what the API sends to one caller. The caller gets every
+/// variation that fits the recipe, and also one that needs an update when it is their own or they are the admin.
+/// </summary>
+internal static class ContributionMapper
+{
+    /// <summary>
+    /// Returns the visible contributed variations, oldest first. The recipe must be loaded with the contributions, their
+    /// creators, changes (with both ingredients) and steps; a recipe loaded without them has none.
+    /// </summary>
+    public static ContributedVariation[] Of(Recipe recipe, int me, bool admin)
+    {
+        if (recipe.Contributions.Count == 0)
+            return [];
+
+        var lines = LinesOf(recipe.Ingredients);
+        var texts = recipe.Steps.OrderBy(step => step.Position).Select(step => step.Text).ToList();
+        return
+        [
+            .. recipe.Contributions
+                .Where(contribution => contribution.NeedsUpdateSince is null || contribution.CreatorId == me || admin)
+                .OrderBy(contribution => contribution.CreatedAt)
+                .ThenBy(contribution => contribution.Id)
+                .Select(contribution => ToWire(contribution, me, admin, lines, texts)),
+        ];
+    }
+
+    /// <summary>Returns one contributed variation as the API sends it to this caller.</summary>
+    public static ContributedVariation ToWire(Contribution contribution, int me, bool admin, IReadOnlyList<BaseLineCopy> lines, IReadOnlyList<string> texts)
+    {
+        var changes = contribution.Changes.OrderBy(change => change.Position).ToList();
+        var steps = contribution.Steps.OrderBy(step => step.Position).ToList();
+        var needsUpdate = contribution.NeedsUpdateSince is not null;
+        var variation = new RecipeVariation(
+            contribution.Name,
+            [.. changes.Select(change => new RecipeVariationChange(
+                change.Kind,
+                change.FromLine,
+                change.Ingredient is null
+                    ? null
+                    : RecipeOrchestrator.LineOf(change.Ingredient, change.Amount, change.Unit, change.Section, change.Note, change.DontScale)))],
+            [.. steps.Select(StepOf)],
+            contribution.Code);
+        var isMine = contribution.CreatorId == me;
+        return new ContributedVariation(
+            contribution.Id,
+            contribution.Creator.DisplayName.Length > 0 ? contribution.Creator.DisplayName : null,
+            isMine,
+            isMine || admin,
+            needsUpdate,
+            variation,
+            needsUpdate && (isMine || admin) ? ProblemsOf(changes, steps, lines, texts) : []);
+    }
+
+    /// <summary>Returns a stored step of a contributed variation as the rules and the API read it.</summary>
+    public static RecipeVariationStep StepOf(ContributionStep step) =>
+        new(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep);
+
+    /// <summary>Returns the base lines as the fit check reads them, in the recipe's order.</summary>
+    public static List<BaseLineCopy> LinesOf(IEnumerable<RecipeIngredient> lines) =>
+        [.. lines.OrderBy(line => line.Position).Select(line => new BaseLineCopy(line.Ingredient.Id, line.Amount, line.Unit))];
+
+    // What does not fit the recipe as it is now: each change or step with the copy it was made for.
+    private static List<ContributedProblem> ProblemsOf(
+        List<ContributionChange> changes, List<ContributionStep> steps, IReadOnlyList<BaseLineCopy> lines, IReadOnlyList<string> texts)
+    {
+        var fit = ContributionRefresh.Check(changes, steps, lines, texts);
+        return
+        [
+            .. fit.BadChanges.Select(index => new ContributedProblem(
+                index,
+                null,
+                changes[index].WasIngredient is { } ingredient
+                    ? RecipeOrchestrator.LineOf(ingredient, changes[index].WasAmount, changes[index].WasUnit, null, null, false)
+                    : null,
+                null)),
+            .. fit.BadSteps.Select(index => new ContributedProblem(null, index, null, steps[index].WasText)),
+        ];
+    }
+}

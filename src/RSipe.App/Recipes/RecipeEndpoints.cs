@@ -9,7 +9,7 @@ namespace RSipe.App.Recipes;
 /// <summary>
 /// The recipe API under <c>/api/v1/recipes</c> and the catalogue under <c>/api/v1/ingredients</c>.
 /// Every call needs a signed-in member. The endpoints read the body, call
-/// <see cref="RecipeOrchestrator"/>, and turn its outcome into a status code; a refused or rejected
+/// <see cref="RecipeOrchestrator"/> or <see cref="ContributionOrchestrator"/>, and turn its outcome into a status code; a refused or rejected
 /// call is logged with the recipe id and the broken rules, never with who called.
 /// </summary>
 public static class RecipeEndpoints
@@ -26,6 +26,10 @@ public static class RecipeEndpoints
         recipes.MapPut("{id:int}", SaveAsync);
         recipes.MapPost("{id:int}/publish", PublishAsync);
         recipes.MapDelete("{id:int}", DeleteAsync);
+        recipes.MapGet("variations", MyVariationsAsync);
+        recipes.MapPost("{id:int}/variations", AddVariationAsync);
+        recipes.MapPut("{id:int}/variations/{variationId:int}", SaveVariationAsync);
+        recipes.MapDelete("{id:int}/variations/{variationId:int}", RemoveVariationAsync);
 
         endpoints.MapGroup(RecipePaths.Ingredients).AddEndpointFilter<RequireMemberFilter>()
             .MapGet("", ListIngredientsAsync);
@@ -37,9 +41,9 @@ public static class RecipeEndpoints
     // text is never logged: only which parameter was wrong.
     private static async Task<IResult> ListAsync(
         HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken,
-        string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null)
+        string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null, string? fits = null)
     {
-        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, out var query, out var error))
+        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, out var query, out var error))
         {
             loggers.CreateLogger(LogCategory).LogWarning("Recipe list: search rejected, {Reason}", error);
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The search is not valid: " + error + ".");
@@ -54,7 +58,7 @@ public static class RecipeEndpoints
 
     private static async Task<IResult> GetAsync(
         int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken) =>
-        Respond(await recipes.GetAsync(id, Members.Id(context.User), cancellationToken), id, "read", loggers);
+        Respond(await recipes.GetAsync(id, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken), id, "read", loggers);
 
     private static async Task<IResult> CreateAsync(
         HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
@@ -71,12 +75,12 @@ public static class RecipeEndpoints
         var save = await ReadBodyAsync(context.Request, cancellationToken);
         return save is null
             ? BodyNotARecipe(loggers, id)
-            : Respond(await recipes.SaveAsync(id, save, Members.Id(context.User), cancellationToken), id, "save", loggers);
+            : Respond(await recipes.SaveAsync(id, save, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken), id, "save", loggers);
     }
 
     private static async Task<IResult> PublishAsync(
         int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken) =>
-        Respond(await recipes.PublishAsync(id, Members.Id(context.User), cancellationToken), id, "publish", loggers);
+        Respond(await recipes.PublishAsync(id, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken), id, "publish", loggers);
 
     private static async Task<IResult> DeleteAsync(
         int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
@@ -89,31 +93,80 @@ public static class RecipeEndpoints
         HttpContext context, RecipeOrchestrator recipes, CancellationToken cancellationToken) =>
         TypedResults.Json(await recipes.ListIngredientsAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.IngredientNameArray);
 
-    private static IResult Respond(RecipeResult result, int? id, string action, ILoggerFactory loggers)
+    private static async Task<JsonHttpResult<MyVariation[]>> MyVariationsAsync(
+        HttpContext context, ContributionOrchestrator contributions, CancellationToken cancellationToken) =>
+        TypedResults.Json(await contributions.MineAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.MyVariationArray);
+
+    private static async Task<IResult> AddVariationAsync(
+        int id, HttpContext context, ContributionOrchestrator contributions, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.ContributedVariationSave, cancellationToken);
+        return save is null
+            ? BodyNotAVariation(loggers, id)
+            : RespondVariation(await contributions.AddAsync(id, save, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken), id, "add variation", loggers);
+    }
+
+    private static async Task<IResult> SaveVariationAsync(
+        int id, int variationId, HttpContext context, ContributionOrchestrator contributions, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.ContributedVariationSave, cancellationToken);
+        return save is null
+            ? BodyNotAVariation(loggers, id)
+            : RespondVariation(await contributions.SaveAsync(id, variationId, save, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken), id, $"save variation {variationId}", loggers);
+    }
+
+    private static async Task<IResult> RemoveVariationAsync(
+        int id, int variationId, HttpContext context, ContributionOrchestrator contributions, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var outcome = await contributions.RemoveAsync(id, variationId, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Refuse(outcome, [], id, $"remove variation {variationId}", loggers);
+    }
+
+    private static IResult Respond(RecipeResult result, int? id, string action, ILoggerFactory loggers) => result.Outcome switch
+    {
+        RecipeOutcome.Ok => TypedResults.Json(result.Recipe, RSipeJsonContext.Default.RecipeDetails),
+        RecipeOutcome.Created => TypedResults.Json(result.Recipe, RSipeJsonContext.Default.RecipeDetails, statusCode: StatusCodes.Status201Created),
+        _ => Refuse(result.Outcome, result.Errors, id, action, loggers),
+    };
+
+    private static IResult RespondVariation(ContributionResult result, int id, string action, ILoggerFactory loggers) => result.Outcome switch
+    {
+        RecipeOutcome.Ok => TypedResults.Json(result.Variation, RSipeJsonContext.Default.ContributedVariation),
+        RecipeOutcome.Created => TypedResults.Json(result.Variation, RSipeJsonContext.Default.ContributedVariation, statusCode: StatusCodes.Status201Created),
+        _ => Refuse(result.Outcome, result.Errors, id, action, loggers),
+    };
+
+    // The answer for an action that did not go through: a status code, with the broken rules for a 400.
+    private static IResult Refuse(RecipeOutcome outcome, IReadOnlyList<RuleError> errors, int? id, string action, ILoggerFactory loggers)
     {
         var logger = loggers.CreateLogger(LogCategory);
-        switch (result.Outcome)
+        switch (outcome)
         {
-            case RecipeOutcome.Ok:
-                return TypedResults.Json(result.Recipe, RSipeJsonContext.Default.RecipeDetails);
-            case RecipeOutcome.Created:
-                return TypedResults.Json(result.Recipe, RSipeJsonContext.Default.RecipeDetails, statusCode: StatusCodes.Status201Created);
             case RecipeOutcome.NotFound:
-                logger.LogInformation("Recipe {RecipeId}: {Action} refused, no such recipe or someone else's draft", id, action);
+                logger.LogInformation("Recipe {RecipeId}: {Action} refused, no such recipe, variation or someone else's draft", id, action);
                 return TypedResults.NotFound();
             case RecipeOutcome.NotAuthor:
                 logger.LogWarning("Recipe {RecipeId}: {Action} refused, the caller is not the author", id, action);
+                return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden);
+            case RecipeOutcome.NotAllowed:
+                logger.LogWarning("Recipe {RecipeId}: {Action} refused, not for this caller", id, action);
                 return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden);
             case RecipeOutcome.Stale:
                 logger.LogInformation("Recipe {RecipeId}: {Action} refused, based on an older version", id, action);
                 return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The recipe changed since this version.");
             default:
-                var rules = string.Join(", ", result.Errors.Select(error => $"{error.Field} {error.Rule}"));
+                var rules = string.Join(", ", errors.Select(error => $"{error.Field} {error.Rule}"));
                 logger.LogWarning("Recipe {RecipeId}: {Action} rejected, it breaks rules: {Rules}", id, action, rules);
-                return TypedResults.ValidationProblem(result.Errors
+                return TypedResults.ValidationProblem(errors
                     .GroupBy(error => error.Field, StringComparer.Ordinal)
                     .ToDictionary(group => group.Key, group => group.Select(error => error.Rule.ToString()).Distinct().ToArray(), StringComparer.Ordinal));
         }
+    }
+
+    private static ProblemHttpResult BodyNotAVariation(ILoggerFactory loggers, int id)
+    {
+        loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: body rejected, it is not a variation in JSON", id);
+        return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a variation in JSON.");
     }
 
     // Returns null for a body that is not JSON of a recipe.

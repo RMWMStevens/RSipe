@@ -9,6 +9,10 @@
 - Check that every Mermaid block still renders and every relative link still works.
 - When no page needs a change, say so in the PR description.
 
+## Decision records
+
+Every decision Roel makes in design or build (a question he answers, or something he says) gets a record on its topic page in `docs/decisions/`, in the same PR: the question, the decision with when, every alternative, why, and whether it can be undone. Claude's own small choices stay in the note, not in the records. The format and the naming are in `docs/decisions/README.md`. Add to the topic's page; start a new page only for a new topic.
+
 ## CI
 
 CI runs only on `main` and when started by hand, because GitHub Free's Actions minutes are limited. Before a PR leaves draft, run the checks in `docs/features/deployment.md`, "Checks before a merge", and name the results in the PR's Verification.

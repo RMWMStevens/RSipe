@@ -1,0 +1,166 @@
+# Look, language and install
+
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout" and "Dish photo and box photo", 2026-12-07 to 2026-12-10. Only Roel's decisions are here.
+
+## Install page
+
+### 1. When does the install page go live?
+
+**Decision:** as soon as it is built (Roel, 2026-12-07). The page says RSipe is still being built and is invite-only.
+
+**Alternatives:** not recorded, to fill in with Roel. The note lists nothing as rejected.
+
+**Why:** family and the iPhone tester can then install the early app and try the steps. **Undo:** not recorded.
+
+### 2. Should the page also download the app in the background?
+
+**Decision:** yes (Roel, 2026-12-07: "Pre-download is part of this piece"). Not on iPhone and iPad, and not when the phone has Data Saver on. Who chose those two exceptions is not recorded: they are in the design's scope.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the app downloads itself on its first start (2762 KiB on the main version at the time); the page can do it earlier. **Undo:** not recorded.
+
+## Light mode
+
+### 3. How does someone pick light mode?
+
+**Decision:** three choices, "Same as device", "Light" and "Dark", with "Same as device" as the default, kept per device (Roel, 2026-12-08): "Dark/Light/Same as device (phone or computer) and the same as device should be the default (dark in my case)." This replaces the plan's "dark by default".
+
+**Alternatives**
+- **Dark / light / same as device (chosen):** "Same as device" follows the phone or computer and changes with it. Needs a small menu instead of a one-tap button.
+- Dark/light switch (the recommended option): dark until you pick light, the phone's own setting is ignored. Simplest, but a phone set to light never gets light by itself.
+- Follow the phone only: no switch. Most phones in light mode would get light by default, against "dark stays the default".
+
+**Why:** Roel's answer. **Undo:** cheap; the default and the choices are in one small piece of code.
+
+### 4. Where does the theme choice go?
+
+**Decision:** in the top bar, at the left, for now (Roel, 2026-12-08): "Go with your suggestion for now, but later I want to move it to a Settings page." The plan got a later item for the Settings page. The button opens a small menu.
+
+**Alternatives**
+- **Top bar, left (chosen, for now):** a sun or moon button (44 px). One tap, on every screen, also before login exists.
+- On "About this version": calmer, but hard to find. The build would wait for the recipes work.
+- On the account page: the page only exists once login is on, so nobody could use light mode until then.
+
+**Why:** it works on every screen right away. **Undo:** cheap; the move to a Settings page is already planned.
+
+### 5. Which pages get light mode?
+
+**Decision:** the app only. The install page and the "service down" page stay dark (Roel, 2026-12-08). The down page's security rules block what it needs to read the choice, and its new palette was already a later follow-up (Roel, 2026-12-07).
+
+**Alternatives**
+- **The app only (chosen):** people see the install page once, before they could choose.
+- The app and the install page: more work. Its colours move to a shared palette, and four install views are tested in both modes.
+
+**Why:** less work for a page people see once. **Undo:** possible, at the cost of that extra work.
+
+### 6. Which light colours does the app use?
+
+**Decision:** the colours as drawn in the mockup (Roel, 2026-12-08): "I can't see it right now but you can continue and I'll do some steering later. So, approve as drawn." Roel may still change them after he has looked.
+
+**Alternatives** (every text pair at least 4.5:1, computed)
+- **Approve as drawn (chosen):** light grey background, slightly lighter grey bars and cards, no bright white. The build computes every pair again and runs the accessibility check on every screen in light mode.
+- Lighter background: closer to white. Still passes: accent 5.7:1, muted text 6.1:1.
+- Darker grey background: softer, less glare. Still passes: accent 4.9:1, muted text 5.4:1.
+
+**Why:** Roel asked for the same blue accent and no bright white (2026-12-07). The normal blue is only 2.4:1 on a light background, so text and buttons use a darker shade of it. **Undo:** cheap; the colours are one block and a test checks every pair.
+
+## Language
+
+### 7. Which language does the app pick?
+
+**Decision:** the same rule as the install page: the first Dutch or English entry in the browser's language list decides, and no match gives English (from Roel's brief, 2026-12-07). A browser set to German first and Dutch second gets Dutch in both. Only people with another language first see a change.
+
+**Alternatives:** not recorded, to fill in with Roel. The note names only the old rule (the browser's first language only), and says a manual language switch is not in the plan.
+
+**Why:** the install page and the app could give different languages for the same browser. **Undo:** cheap; a few lines of code.
+
+### 8. How is the language rule proven, and how much may the tests cost in CI?
+
+**Decision:** a small automatic test of the rule runs in the existing build job, with no new job and no extra installs (Roel, 2026-12-08): "be sure to keep the running time of the GitHub Actions pipeline down. Don't make it balloon, I'm on a free plan". The pull request names the build job's time before and after.
+
+**Alternatives**
+- **Automatic test in CI (chosen):** 9 language cases run by a small Node test after the main tests, plus one run in Edge and Firefox. A later change to the rule fails CI. It is the first JavaScript test in CI.
+- Local run only: only the Edge and Firefox run, once. No new CI step, but a later change to the rule is not caught.
+- Shared case list: as the Node test, and the install page's test reads the same list. More change: that test moves its cases to a shared file.
+
+**Why:** a lasting test catches later changes. The same CI-time rule is in the project README, Settled. **Undo:** cheap.
+
+### 9. Which text files must have a Dutch version?
+
+**Decision:** every English text file under the source folder must have a Dutch partner with the same keys, and the other way round (Roel, 2026-12-08). A missing Dutch text then fails a test, instead of quietly showing English.
+
+**Alternatives**
+- **Every pair (chosen):** a later file, for example for login mails, is checked without a test change. About the same code.
+- Only the main texts: only the one main pair, as the note asked. A new text file needs its own line in the test.
+
+**Why:** it covers later files for free. **Undo:** cheap.
+
+## Printing
+
+### 10. How does a printed recipe look?
+
+**Decision:** layout B, ingredients in a narrow column beside the steps, as in a cookbook (Roel, 2026-12-08). He chose it against the recommended layout A, on one condition: the design must handle Firefox's column behaviour over a page break and the empty left strip on page 2 of a long recipe, and a print check must prove both.
+
+**Alternatives** (both fit a usual recipe of 14 ingredient lines and 8 steps on one A4 page)
+- **B: ingredients beside steps (chosen):** Firefox prints side-by-side columns less reliably over a page break (it can leave a gap), and page 2 of a long recipe has an empty left strip.
+- A: one column (recommended): name and details, then ingredients in two narrow columns, then the steps at full width. Prints the same in Chrome, Firefox and Safari, and a long recipe runs onto page 2 with no empty strip.
+
+**Why:** Roel's choice; the checks from his condition were built. **Undo:** cheap; a rewrite of the print rules only, not of the app.
+
+### 11. What does the Print button look like?
+
+**Decision:** a round printer icon (44 px) next to Edit, named "Print" or "Afdrukken" for screen readers and as a tooltip (Roel, 2026-12-08). It shows for every member and opens the print dialog, where "Save as PDF" is one of the choices.
+
+**Alternatives**
+- **Printer icon next to Edit (chosen):** fits the top row in both languages.
+- Text button next to Edit: clearest label, but in Dutch the Edit button drops to a second line on a phone.
+- Text button under the steps: a wide "Print or save as PDF" button. Room for a clear label, but people find it only after scrolling past the steps.
+
+**Why:** on a 390 px phone the top row has about 358 px; Dutch text buttons need about 394 px (estimated, not measured). **Undo:** cheap.
+
+### 12. What happens in the iPhone or iPad Home Screen app, where printing does nothing?
+
+**Decision:** the button stays. If no print starts within a second, the page says printing does not work in the app yet and to open RSipe in Safari to print (Roel, 2026-12-08). When Apple fixes iOS, the notice stops by itself.
+
+**Alternatives**
+- **Notice if no print starts (chosen):** shown only in an iPhone or iPad Home Screen app. Heals itself when Apple fixes iOS.
+- Hide the button in that app: it stays hidden after Apple fixes iOS, until the code changes.
+- Server-made PDF in this feature: iPhone app users get a PDF too, but it is much bigger (a PDF library or a headless browser on the server).
+- Leave it: simplest, but a silent failure.
+
+**Why:** on iOS 27 print does nothing in a Home Screen app (Apple's open bug report WebKit 327504, open since 13 Oct 2026: no print sheet, no error). Safari on the iPhone still prints. The plan said: if iPhone users report this, add a server-made PDF later. Roel has no Apple device, so the iPhone check is in the Apple device checks file. **Undo:** cheap.
+
+## Photos
+
+### 13. Where does the server keep the photos?
+
+**Decision:** in a folder on the server's disk, with a row per photo in the database (Roel, 2026-12-10, against the recommended option). The folder sits inside the app's data folder, so the app's sandbox needs no change.
+
+**Alternatives**
+- **In a folder on disk (chosen):** the database stays small. The backup scripts, the copy before each migration and the restore steps must take the photo folder too, with steps for Roel on the VPS and the home server, and a clean-up for files whose recipe is gone.
+- In the database (recommended): a photo table with the picture bytes. Backups and restore keep working as they are, with no server steps. The database grows by at most 900 KiB per photo, and every copy (30 on the home server, up to 5 on the VPS) holds all photos.
+
+**Why:** Roel's choice; the plan already said "on disk". **Undo:** not recorded.
+
+### 14. Where do photos show?
+
+**Decision:** on the recipe page, on the list cards (also in search results) and on the shared page, not on the printed page (Roel, 2026-12-10). The shared link's chat preview uses the photo (already in the plan).
+
+**Alternatives** (Roel could pick every place)
+- **Recipe page (chosen):** at the top, under the title, at full column width.
+- **List cards (chosen):** a small square on each card. The browser uploads a small second version for it, which makes the build bigger.
+- **Shared page (chosen):** at the top of the read-only page, as well as in the chat preview.
+- Printed page (not chosen): the print layout is dark ink on white to save ink, and a photo costs a lot of ink.
+
+**Why:** Roel's choice. **Undo:** cheap; each place can be added or removed on its own, and photos on the print page can be added later.
+
+### 15. Is the box photo built now, together with the dish photo?
+
+**Decision:** yes, both now (Roel, 2026-12-10). The box photo field only shows for a product recipe. A product recipe's card shows the box photo; its page shows both.
+
+**Alternatives**
+- **Both now (chosen):** same table and upload, with a kind. Small extra effort.
+- Dish photo only: the box photo stays in the plan as its own row for later, for example with the barcode scan. Less to build now.
+
+**Why:** small extra effort, same code. **Undo:** cheap.

@@ -2,7 +2,10 @@ using RSipe.Lib.Photos;
 
 namespace RSipe.Lib.Recipes;
 
-/// <summary>A whole recipe. <see cref="Version"/> goes back with the next save, to catch a stale save.</summary>
+/// <summary>
+/// A whole recipe. <see cref="Version"/> goes back with the next save, to catch a stale save.
+/// <see cref="ContributedVariations"/> are the variations of other members that the caller may see, oldest first.
+/// </summary>
 public sealed record RecipeDetails(
     int Id,
     string Name,
@@ -23,5 +26,13 @@ public sealed record RecipeDetails(
     IReadOnlyList<RecipeIngredientLine> Ingredients,
     IReadOnlyList<RecipeStep> Steps,
     IReadOnlyList<RecipeVariation> Variations,
+    IReadOnlyList<ContributedVariation> ContributedVariations,
     PhotoInfo? DishPhoto = null,
-    PhotoInfo? BoxPhoto = null);
+    PhotoInfo? BoxPhoto = null)
+{
+    // A release that does not know variations sends no such list, and a client that is still open (it updates only
+    // when the member taps the banner) reads it as an empty one.
+    public IReadOnlyList<RecipeVariation> Variations { get; init; } = Variations ?? [];
+
+    public IReadOnlyList<ContributedVariation> ContributedVariations { get; init; } = ContributedVariations ?? [];
+}

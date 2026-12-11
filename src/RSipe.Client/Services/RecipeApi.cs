@@ -76,6 +76,19 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
     public Task<ApiResult<bool>> DeletePhotoAsync(int id, PhotoKind kind) =>
         SendAsync<bool>(() => http.DeleteAsync(PhotoPaths.Upload(id, kind)), typeInfo: null);
 
+    /// <summary>The caller's own contributed variations, for the Account page.</summary>
+    public Task<ApiResult<MyVariation[]>> MyVariationsAsync() =>
+        SendAsync(() => http.GetAsync(RecipePaths.MyVariations), RSipeJsonContext.Default.MyVariationArray);
+
+    public Task<ApiResult<ContributedVariation>> AddVariationAsync(int recipeId, ContributedVariationSave variation) =>
+        SendAsync(() => http.PostAsync(RecipePaths.Variations(recipeId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation);
+
+    public Task<ApiResult<ContributedVariation>> SaveVariationAsync(int recipeId, int variationId, ContributedVariationSave variation) =>
+        SendAsync(() => http.PutAsync(RecipePaths.Variation(recipeId, variationId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation);
+
+    public Task<ApiResult<bool>> RemoveVariationAsync(int recipeId, int variationId) =>
+        SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Variation(recipeId, variationId)), typeInfo: null);
+
     /// <summary>The recipe's share link; the outcome is NotFound when it has none.</summary>
     public Task<ApiResult<ShareLinkInfo>> GetShareAsync(int id) =>
         SendAsync(() => http.GetAsync(SharePaths.Share(id)), RSipeJsonContext.Default.ShareLinkInfo);

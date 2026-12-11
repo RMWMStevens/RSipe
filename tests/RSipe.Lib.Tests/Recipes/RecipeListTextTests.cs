@@ -59,7 +59,7 @@ public sealed class RecipeListTextTests
     {
         RecipeSummary[] recipes =
         [
-            new(1, "With photo", RecipeTypes.Dinner, null, "Cook", false, true, "abcdefghijklmnopqrstuv"),
+            new(1, "With photo", RecipeTypes.Dinner, null, "Cook", false, true, PhotoName: "abcdefghijklmnopqrstuv"),
             new(2, "Without", RecipeTypes.Dinner, null, "Cook", false, true),
         ];
 

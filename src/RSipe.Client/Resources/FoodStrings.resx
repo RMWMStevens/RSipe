@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FoodRulesTitle" xml:space="preserve">
+    <value>Food rules</value>
+  </data>
+  <data name="FoodRulesIntro" xml:space="preserve">
+    <value>Say what you avoid or don't like. RSipe warns you on a recipe, in cooking mode and in the recipe list.</value>
+  </data>
+  <data name="FoodRulesPrivate" xml:space="preserve">
+    <value>Only you see your food rules.</value>
+  </data>
+  <data name="FoodRulesAid" xml:space="preserve">
+    <value>The warnings are an aid, not a guarantee: they are only as good as the labels of the ingredients. Read the package when it matters for your health.</value>
+  </data>
+  <data name="FoodRulesLoadFailed" xml:space="preserve">
+    <value>Your food rules could not be loaded right now. Try again later.</value>
+  </data>
+  <data name="FoodRulesInvalid" xml:space="preserve">
+    <value>These food rules could not be saved. Check them and try again.</value>
+  </data>
+  <data name="FoodRulesIngredientsFailed" xml:space="preserve">
+    <value>The ingredient list could not be loaded right now. Open this page again to try again.</value>
+  </data>
+  <data name="FoodRulesLimit" xml:space="preserve">
+    <value>At most {0} ingredient rules in total.</value>
+  </data>
+  <data name="FoodRulesSaved" xml:space="preserve">
+    <value>Your food rules are saved.</value>
+  </data>
+  <data name="DietTitle" xml:space="preserve">
+    <value>Diet</value>
+  </data>
+  <data name="DietHelp" xml:space="preserve">
+    <value>A diet picks a fitting variation for you and warns about ingredients that break it.</value>
+  </data>
+  <data name="DietNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="DietVegetarian" xml:space="preserve">
+    <value>Vegetarian</value>
+  </data>
+  <data name="DietVegan" xml:space="preserve">
+    <value>Vegan</value>
+  </data>
+  <data name="AvoidTitle" xml:space="preserve">
+    <value>Avoid</value>
+  </data>
+  <data name="AvoidAllergens" xml:space="preserve">
+    <value>Allergens</value>
+  </data>
+  <data name="AvoidIngredients" xml:space="preserve">
+    <value>Ingredients you avoid</value>
+  </data>
+  <data name="DislikeTitle" xml:space="preserve">
+    <value>Don't like</value>
+  </data>
+  <data name="DislikeHelp" xml:space="preserve">
+    <value>A quiet note on the recipe. Nothing is struck through.</value>
+  </data>
+  <data name="DislikeIngredients" xml:space="preserve">
+    <value>Ingredients you don't like</value>
+  </data>
+  <data name="AllergenGluten" xml:space="preserve">
+    <value>Gluten</value>
+  </data>
+  <data name="AllergenCrustaceans" xml:space="preserve">
+    <value>Crustaceans</value>
+  </data>
+  <data name="AllergenEggs" xml:space="preserve">
+    <value>Eggs</value>
+  </data>
+  <data name="AllergenFish" xml:space="preserve">
+    <value>Fish</value>
+  </data>
+  <data name="AllergenPeanuts" xml:space="preserve">
+    <value>Peanuts</value>
+  </data>
+  <data name="AllergenSoybeans" xml:space="preserve">
+    <value>Soybeans</value>
+  </data>
+  <data name="AllergenMilk" xml:space="preserve">
+    <value>Milk</value>
+  </data>
+  <data name="AllergenNuts" xml:space="preserve">
+    <value>Nuts</value>
+  </data>
+  <data name="AllergenCelery" xml:space="preserve">
+    <value>Celery</value>
+  </data>
+  <data name="AllergenMustard" xml:space="preserve">
+    <value>Mustard</value>
+  </data>
+  <data name="AllergenSesame" xml:space="preserve">
+    <value>Sesame</value>
+  </data>
+  <data name="AllergenSulphites" xml:space="preserve">
+    <value>Sulphites</value>
+  </data>
+  <data name="AllergenLupin" xml:space="preserve">
+    <value>Lupin</value>
+  </data>
+  <data name="AllergenMolluscs" xml:space="preserve">
+    <value>Molluscs</value>
+  </data>
+  <data name="BlockTitle" xml:space="preserve">
+    <value>Your food rules</value>
+  </data>
+  <data name="BlockLeaveOut" xml:space="preserve">
+    <value>Leave out: {0}</value>
+  </data>
+  <data name="BlockCheck" xml:space="preserve">
+    <value>Check: {0}. Their labels are not known yet.</value>
+  </data>
+  <data name="BlockDislike" xml:space="preserve">
+    <value>You don't like: {0}</value>
+  </data>
+  <data name="ReasonRule" xml:space="preserve">
+    <value>your rule</value>
+  </data>
+  <data name="ReasonDiet" xml:space="preserve">
+    <value>your diet</value>
+  </data>
+  <data name="LineAvoid" xml:space="preserve">
+    <value>avoid</value>
+  </data>
+  <data name="LineCheck" xml:space="preserve">
+    <value>check</value>
+  </data>
+  <data name="LineDislike" xml:space="preserve">
+    <value>don't like</value>
+  </data>
+  <data name="YouAvoidThis" xml:space="preserve">
+    <value>you avoid this</value>
+  </data>
+  <data name="CookLeaveOut" xml:space="preserve">
+    <value>Leave out {0}</value>
+  </data>
+  <data name="ShownAs" xml:space="preserve">
+    <value>Shown as {0} for your food rules</value>
+  </data>
+  <data name="BreaksRules" xml:space="preserve">
+    <value>Breaks your food rules</value>
+  </data>
+  <data name="FitsFilter" xml:space="preserve">
+    <value>Fits my food rules</value>
+  </data>
+  <data name="FitsHelp" xml:space="preserve">
+    <value>Leaves out recipes with an ingredient you avoid. An ingredient with no labels yet does not hide a recipe.</value>
+  </data>
+</root>

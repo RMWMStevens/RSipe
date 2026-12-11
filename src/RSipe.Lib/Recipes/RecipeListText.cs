@@ -81,7 +81,7 @@ public static class RecipeListText
                 fields[4].Length > 0 ? fields[4] : null,
                 fields[5] == "1",
                 fields[6] == "1",
-                fields[7].Length > 0 ? fields[7] : null));
+                PhotoName: fields[7].Length > 0 ? fields[7] : null));
         }
 
         return recipes;

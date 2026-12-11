@@ -1,0 +1,212 @@
+# Cooking and using recipes
+
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes" and "Food rules per user", 2026-12-08 to 2026-12-10. Only Roel's decisions are here.
+
+## 1. What does a step timer do on a locked phone?
+
+**Decision:** the screen stays on while a timer that ends within the hour runs and the app is open. If the phone locks or the app is hidden, the timer keeps its end time and rings at once when the app is back, with "Done, 3 min ago". No server, no permission prompt (Roel, 2026-12-08).
+
+**Alternatives**
+- **Screen on, ring on return (chosen):** works with no server and no prompt. It does not ring on a locked phone.
+- Same, plus a notification try: the app asks for notification permission at the first timer. Works only in the 1 to 5 minutes before Chrome freezes the app, and on Android 8 and newer a web notification can't vibrate by itself. One more prompt for a small gain.
+- Server push now: the server sends a push at the end time, so it rings on a locked phone (Android; iPhone only from the installed app). Needs push keys, a subscription per device, a scheduler on the server and a login: effort M instead of S, usable only once login is on. Join requests and freezer reminders need this push work anyway.
+
+**Why:** a web app can't sound an alarm on a locked phone by itself. Chrome freezes a background app after 1 to 5 minutes, an iPhone within seconds, and Chrome dropped its way to schedule a local notification. **Undo:** push can be added later.
+
+## 2. How long does a finished timer sound?
+
+**Decision:** a short chime every few seconds until Stop is tapped, but quiet after 1 minute. It then stays shown as Done (Roel, 2026-12-08).
+
+**Alternatives**
+- **Until Stop, max 1 minute (chosen):** like a kitchen timer, without ringing on in an empty kitchen. It vibrates with each chime on Android while the app is open; an iPhone can't vibrate from a web app.
+- Once: one chime of about 2 seconds, then Done. Quiet, but easy to miss across the kitchen.
+- Until Stop, no limit: like an alarm clock. Keeps ringing when the cook left the room.
+
+**Why:** kitchen-timer behaviour without the empty-kitchen problem. **Undo:** not recorded.
+
+## 3. What does cooking mode do about allergy warnings?
+
+**Decision:** leave it to the two features that make warnings. Cooking mode shows none itself. The plan rows "Food rules per user and group" and "Allergen and diet icons" now say their warnings or icons also show in cooking mode (Roel, 2026-12-08).
+
+**Alternatives**
+- **Leave to those features (chosen):** no warnings here, no API change. Cooking mode shows no warning until one of those features is built.
+- Show allergens now: send each ingredient's allergen flags with the recipe and show "Contains: milk, peanuts" on the recipe page and every cooking-mode screen. Pulls part of "Allergen and diet icons" into this feature; the seed list's allergen labels were not checked yet.
+- Wait for warnings: hold cooking mode until one of those features has built warnings. Delays cooking mode.
+
+**Why:** at that time the app showed no allergy warning anywhere, and the recipe API sent no allergens. The food rules feature later built warnings (records 16 to 19). **Undo:** the other features add the warnings.
+
+## 4. Can a cook tick off a step in cooking mode?
+
+**Decision:** no step ticks for now. Only the place is kept (you are on step 5); ingredients still get ticks. Kept as a later improvement, with room left for it in the design (Roel, 2026-12-08): "Don't go with ticks for now, but keep it open as a future improvement".
+
+**Alternatives**
+- **No step ticks (chosen):** simplest, but the plan asked for steps to tick off.
+- Own checkbox: a big "Step done" checkbox on each step screen, apart from Next. Moving on doesn't tick, so a step that still runs (rice on its timer) stays open. Two taps to tick and move on.
+- Done ticks and moves on: one big "Done, next" button ticks the step and opens the next. One tap per step, but easy to tick a step that still runs.
+
+**Why:** Roel's call. **Undo:** cheap; kept open as a future improvement.
+
+## 5. Does cooking mode keep the screen on, and for how long?
+
+**Decision:** the screen is held on while cooking mode is open. It is let go after 30 minutes without a touch, unless a running timer that ends within the hour needs it. The next touch takes it again (Roel, 2026-12-08).
+
+**Alternatives**
+- **Off after 30 min idle (chosen):** a cook who walks away does not drain the battery all day.
+- Always while open: simplest. A phone left on the counter stays lit until cooking mode is closed or the battery runs out.
+- Only with a timer: the screen stays on only while a timer runs. Does not meet the plan's "screen kept on".
+
+**Why:** the recommended option, chosen by Roel. **Undo:** not recorded. Caveat: not proven on an iPhone (check 6 in the Apple device checks).
+
+## 6. Is the cooking mode mockup the design to build?
+
+**Decision:** yes, as drawn, but with the step tick removed from the step screens and the tick icons in the steps overview changed to step numbers (Roel, 2026-12-08).
+
+**Alternatives**
+- **Approved as drawn (chosen):** build it this way. Small layout calls are made in the build and logged in the note. The drawn step tick had to go, to match record 4.
+- Comments on the mockup: Roel comments first, the design waits and the mockup changes. Slower.
+- Build, steer on the PR: build now; Roel looks at the PR's screenshots and steers there. Changes come after the build.
+
+**Why:** the mockup shows five screens ("Start cooking" button, ingredients with checkboxes, a step in large text with its timer, a ticked step, the steps overview with "Finish cooking"). **Undo:** not recorded.
+
+## 7. How does a cook move between steps by touch?
+
+**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (added after the first review round) (Roel, 2026-12-08).
+
+**Alternatives:** not recorded, to fill in with Roel.
+- Dropped: a style rule that blocks panning, because it blocked panning along zoomed text.
+
+**Why:** not recorded. **Undo:** not recorded.
+
+## 8. How does a first-time cook learn about the swipe?
+
+**Decision:** small arrows that pulse, not a text popup. They show each time cooking mode opens (3 pulses in the first 3 seconds, within the 5 seconds of WCAG 2.2.2). A screen reader gets the same sentence as hidden text. No arrows on a device with a mouse, because a mouse cannot swipe (Roel, 2026-12-08).
+
+**Alternatives**
+- **Pulsing arrows (chosen):** one glance, no reading with messy hands, no tap, no space. A first-time cook may not read a pulsing arrow as "swipe".
+- Text popup: a sentence that says swipe. Better for a first-time cook, but it would cover the step or need a dismiss.
+
+**Why:** the arrows cost nothing, and a cook who forgot the swipe sees them again (R15). **Undo:** not recorded.
+
+## 9. What does the filter do about "My groups"?
+
+**Decision:** leave it out now. The filter has Everyone, Mine and One cook. The Groups feature adds "My groups" once groups exist (Roel, 2026-12-08).
+
+**Alternatives**
+- **Leave it out now (chosen):** keeps the work at size S. The filter is not complete until Groups is built.
+- Wait for Groups: hold the whole feature until the Groups row is designed and built. The filter ships complete, but later.
+- Build groups here: add a minimal group table (name and members, no food rules) and "My groups". Grows the work from S to about M and overlaps the Groups row.
+
+**Why:** at that time groups did not exist: the plan row "Groups" was Not started and the database had no group table. **Undo:** Groups adds the option later.
+
+## 10. Where do the filters show on the start screen?
+
+**Decision:** a panel that opens under the search row, as drawn in the mockup (4 phone screens: search with results, panel open, chips for active filters, "No recipes match"). Not a separate page and not a pop-up window. Roel approved the mockup, 2026-12-08.
+
+**Alternatives**
+- **Panel under the search row (chosen):** the panel pushes the list down and the results show right below it. No pop-up and no focus trap (keyboard users stuck inside it).
+- Filters on their own page: the Filters button opens a page with the same controls and a "Show n recipes" button back to the list.
+- Pop-up window: rejected, as it needs a focus trap.
+
+**Why:** the results show right under the filters. **Undo:** not recorded.
+
+## 11. How is the typed text split into words?
+
+**Decision:** the text is split into words of letters and digits, and every other character ends a word. So "kip, curry" and "kip,curry" both find kip and curry. A text with no words (for example "%%") is no search and lists everything. Case, accents, extra spaces, tabs and non-breaking spaces are ignored. Roel, 2026-12-09: trim punctuation, assume users slip, handle the cheap slips.
+
+**Alternatives**
+- **Split at every non-letter (chosen):** covers a slip with a space and a slip without one.
+- Trim only the ends of each space-separated word: "kip," becomes "kip", but "kip,curry" (no space) stays one word, and that slip is common.
+- Fuzzy matching, spelling correction, stemming: not added. Roel asked to be told before any such thing is built; they are listed for him in the note.
+
+**Why:** each word is part of the typed text, so whatever the old search found, the new one still finds. **Undo:** not recorded.
+
+## 12. How does the ingredient filter work?
+
+**Decision:** the picker offers catalogue ingredients only. "Must have" means all the picked ingredients, and "leave out" means none of the picked ones. Words typed in the search box cover word matches. From Roel's plan text ("required or excluded with a picker").
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** not recorded. **Undo:** not recorded.
+
+## 13. Does the shopping list sort by supermarket section?
+
+**Decision:** yes, in this feature, in the built-in section order. The plan's separate row for sorting is taken into this feature. Staples (salt, oils, spices) show below the list as "You'll also need: ... Check you have them", are not exported, and a tap moves one onto the list. Each member's own section order stays for later (Roel, 2026-12-10).
+
+**Alternatives**
+- **Include, default order (chosen):** only screen work: the catalogue already holds sections (13 in use) and staples (31) for all 206 seed ingredients, so there is no database change.
+- Include, with own order: same, plus a section order per member (a new column and a screen to reorder). Makes the feature about twice as big.
+- Sum only: lines in alphabetical order, staples on the list like any other ingredient. The sorting row stays Not started for a later feature.
+
+**Why:** the catalogue already has the data. **Undo:** the member's own order can be added later.
+
+## 14. Where is the list of picked recipes kept?
+
+**Decision:** on the device, in the browser's storage, like the place in cooking mode. It survives a reload and a restart, and is forgotten at sign-out. Each device has its own list, and a partner's list is separate (Roel, 2026-12-10).
+
+**Alternatives**
+- **On the device (chosen):** no database change and no API. A phone and a PC do not share a list.
+- On the server, per member: a new table and API. The same list on phone and PC, but more code and a database change. The week plan may later want its own server-side store anyway.
+
+**Why:** it needs no migration and no API. **Undo:** possible with more work: a server store needs a new table and API.
+
+## 15. How do recipes get onto the shopping list?
+
+**Decision:** with an "Add to shopping list" button on the recipe page, next to Print and Share, at the servings shown. The list page sits behind a cart button in the header with a count. There the servings change or a recipe is removed (Roel, 2026-12-10).
+
+**Alternatives**
+- **Button on the recipe page (chosen):** one recipe at a time.
+- Also tick on the recipe list: the button, plus a select mode on the recipe list to add several recipes at their own yield in one go. More screen work on the busiest screen.
+
+**Why:** not recorded. **Undo:** the select mode can be added later.
+
+## 16. What does a diet setting do in food rules?
+
+**Decision:** a diet setting (none, vegetarian or vegan) on the food rules page, and a fitting variation is picked automatically. Vegetarian warns about meat and fish, vegan also about the rest. When the original recipe breaks the diet or an allergen rule and the recipe has a variation with the matching code (Vegan, Vegetarian, Gluten free, Dairy free), the page opens in that variation with a line "Shown as {name} for your food rules". The picker switches back, and a link that names a variation still wins (Roel, 2026-12-10, answer "Diet").
+
+**Alternatives**
+- **Diet + pick a fitting variation (chosen):** the page may open in a variation the cook did not pick; the line says so.
+- Diet setting, warnings only: warns and filters like an avoid rule, but the page always opens at Original. Auto-apply waits for the Swaps row.
+- No diet setting now: only rules on an ingredient or an allergen. A vegetarian adds rules by hand; the diet setting comes later with swaps.
+
+**Why:** recipes already know their diet from the catalogue, and the author's variations carry a code. The contributed variations design proposed moving "auto-apply a fitting variation" into this feature. **Undo:** not recorded.
+
+## 17. What does a "dislike" rule do?
+
+**Decision:** a quiet note. Both kinds of rule are stored. A disliked ingredient gets a quiet mark on the recipe page and in cooking mode ("You don't like mushrooms"), with no strike-through, and the filter ignores it. Ranking by dislikes comes with "Who's eating" (Roel, 2026-12-10, answer "Dislike").
+
+**Alternatives**
+- **A quiet note (chosen):** a dislike does not change the recipe list yet.
+- Avoid only for now: only avoid rules; dislike is added when "Who's eating" can rank by it. No dislike rule until then.
+- Same as avoid: one kind of rule; every rule warns, strikes through and counts for the filter. A dislike would look as strong as an allergy.
+
+**Why:** ranking exists only once "Who's eating" suggestions are built (Could, Not started). **Undo:** ranking by dislikes comes with "Who's eating".
+
+## 18. What happens with an ingredient that has no allergen or diet labels?
+
+**Decision:** warn with "check", and keep the recipe in the filter. The recipe page and cooking mode show "Check {name}: no allergen labels yet". The "Fits my food rules" filter hides only known conflicts, and its help text says unlabelled ingredients are not checked (Roel, 2026-12-10, answer "No labels").
+
+**Alternatives**
+- **Warn "check", filter keeps it (chosen):** an unlabelled ingredient can stay in a filtered list.
+- Warn "check", filter hides it: safer for allergies, but new recipes with a new ingredient drop out of the filtered list until someone labels it.
+- Ignore unlabelled: only known labels count, no extra warning. Warnings are only as good as the labels.
+
+**Why:** a new ingredient typed in by a member has no labels until someone sets them. All 206 seed ingredients are labelled (81 with an allergen, 125 with none, none unknown, measured on a migrated database), so a "check" comes from an ingredient a member added. Roel still checks the seed's allergen labels after the merge, at his wish. **Undo:** not recorded.
+
+## 19. How do food rules show on the recipe list?
+
+**Decision:** a recipe that breaks an avoid rule or the diet gets a small warning icon with text on its list card. A "Fits my food rules" switch in Filters hides those recipes. It is off at each start, like the other filters, and shows only when the member has an avoid rule (Roel, 2026-12-10, answer "List").
+
+**Alternatives**
+- **Mark + optional filter (chosen):** conflicting recipes stay visible unless the member turns the switch on.
+- Filter only: no mark on the cards; the switch in Filters, off at each start. No warning on the cards.
+- Filter on by default: for a member with rules, the list starts with the filter on, shown as a chip that can be removed. Conflicting recipes are out of sight until it is turned off.
+
+**Why:** filters on the recipe list last for the app session only. **Undo:** not recorded.
+
+## 20. Are food rules per member or per group?
+
+**Decision:** per member only. Group rules come with the Groups row (Roel, through the autopilot notes, 2026-12-10).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** no group exists in the code yet. **Undo:** group rules are planned with the Groups row.

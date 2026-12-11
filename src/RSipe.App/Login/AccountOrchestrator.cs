@@ -25,8 +25,8 @@ public sealed class AccountOrchestrator(
 
     /// <summary>
     /// Clears the member's name and email address and keeps the row, so their published recipes
-    /// show "former member". Ends their sessions, and deletes their codes, invites and drafts.
-    /// Returns <see langword="false"/> when there is no such member.
+    /// and the variations they added show "former member". Ends their sessions, and deletes their codes, invites, drafts and
+    /// food rules, and clears their diet. Returns <see langword="false"/> when there is no such member.
     /// </summary>
     public async Task<bool> RemoveAsync(int userId, CancellationToken cancellationToken)
     {
@@ -38,9 +38,12 @@ public sealed class AccountOrchestrator(
         var email = user.Email;
         user.DisplayName = "";
         user.Email = null;
+        user.Diet = null;
         user.LeftAt = clock.GetUtcNow().UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
 
+        // The user row stays, so the database's cascade from the user never fires: the rules go by hand.
+        await database.FoodRules.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         var sessions = await database.Sessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         // The database deletes a draft's ingredient lines, steps and variations with it.
         var drafts = await database.Recipes.Where(row => row.AuthorId == userId && row.PublishedAt == null).ExecuteDeleteAsync(cancellationToken);

@@ -45,7 +45,7 @@ internal static class ShoppingKit
     public static ShoppingRecipe Recipe(int id, string name, int yield, int servings, params RecipeIngredientLine[] lines) =>
         new(
             new RecipeDetails(id, name, null, RecipeTypes.Dinner, yield, YieldUnit.People, null, StepLayout.OneList,
-                SourceKind.Own, null, null, null, false, false, null, 1, lines, [], []),
+                SourceKind.Own, null, null, null, false, false, null, 1, lines, [], [], []),
             servings);
 
     public static ShoppingResult Sum(IEnumerable<ShoppingRecipe> recipes, params int[] movedStaples) =>

@@ -1,5 +1,6 @@
 @inject RecipeSearchState State
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
 @* The search row of the start screen: the search field, the Filters button, the filters panel while
    it is open, the filters that are on as chips while it is closed, and the status line. The page
@@ -54,6 +55,10 @@
             @if (State.ReadyMax is { } minutes)
             {
                 <li>@Chip((minutes == RecipeQuery.OneHour ? Text["FilterReadyHour"] : Text["FilterReady", minutes]), () => { State.ReadyMax = null; })</li>
+            }
+            @if (State.Fits)
+            {
+                <li>@Chip(Food["FitsFilter"], () => { State.Fits = false; })</li>
             }
             @foreach (var ingredient in State.With)
             {

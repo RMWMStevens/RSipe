@@ -18,6 +18,7 @@ block-beta
 - **The servings are the ones on screen.** A recipe scaled to 6 prints "For 6 people, scaled from 4 people", with the scaled amounts and the note above the steps: "The amounts in brackets are for 6 people. The rest is written for 4 people." (or "The steps are written for 4 people." when no step shows an amount, see [Amounts in steps](recipes.md#amounts-in-steps))
 - **The amounts in steps** print too: `StepList` is the same component, so the bold amount in brackets after a step's first mention of an ingredient is on paper at the servings on screen ([Amounts in steps](recipes.md#amounts-in-steps)). A step with no amount prints as written.
 - **A variation prints as picked.** With a variation picked ([Variations](recipes.md#variations)), the icon of its code (black, dark grey for Other) and the name show under the title ("Variation: Vegan"), and the ingredients and steps are the variation's, with the swapped names underlined and "(instead of …)" after a replacement. The picker is not printed.
+- **Food rules are not printed.** The warning block, the words "avoid", "check" and "don't like", and the "Shown as" line are hidden, and the strike-throughs are cancelled (`.food-avoid`, `.food-strike`), so a recipe prints as written: the rules can hold health data, and a printed page is often handed on. A variation the page opened for the rules prints as a manual pick does ([Food rules](food-rules.md)).
 - **A step with a duration** ends with "· 30 min" on paper, with or without a timer: the timer control is hidden.
 - **The page title** is the recipe's name while the recipe page is open, and "RSipe" on every other page. Chrome and Edge suggest it as the file name in "Save as PDF". A browser may keep the title in its history, which the app cannot clear when a session ends (not tested).
 - **The browser's own header and footer** (date, title, address, page number) stay. The print dialog has a switch for them. The paper size is the dialog's.
@@ -92,6 +93,7 @@ sequenceDiagram
 ## Files
 
 - `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/app.css` (`.print-button`, `.print-only`), `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
+- `src/RSipe.Client/Components/FoodRuleBlock.razor`, `src/RSipe.Client/Components/RuleLine.razor` (the `no-print` class)
 - `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/StepList.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Client/Components/VariationCodeIcon.razor`, `src/RSipe.Client/Services/BrowserPrint.cs`
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`Print`, `PrintFailed`, `PrintServes`, `PrintServesScaled`, `VariationPrint`)
 - `tests/js/app-print.test.mjs`, `tests/RSipe.App.Tests/ThemeTests.cs`

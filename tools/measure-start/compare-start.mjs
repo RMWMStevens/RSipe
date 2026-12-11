@@ -88,6 +88,9 @@ async function startApp(publishFolder, db, appLog) {
             ...process.env,
             ASPNETCORE_URLS: origin,
             ASPNETCORE_ENVIRONMENT: 'Production',
+            // Production switches the login on, which needs mail settings. These runs have none,
+            // so they switch it off.
+            Login__Enabled: 'false',
             ConnectionStrings__RSipe: `Data Source=${path.resolve(db)}`,
         },
     });

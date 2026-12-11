@@ -11,6 +11,8 @@
     }
 </p>
 
+<FoodRuleBlock Report="Report" />
+
 @foreach (var group in IngredientGroup.Of([.. Lines.Select(applied => applied.Line)]))
 {
     @if (group.Section is not null)
@@ -27,7 +29,9 @@
                 <label class="cook-line@(ticked ? " cook-ticked" : "")">
                     <input type="checkbox" checked="@ticked" @onchange="() => OnToggle.InvokeAsync(position)" />
                     <span>
-                        <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                        <RuleLine Check="Report.Check(position)">
+                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                        </RuleLine>
                         <LineMark Line="Lines[position]" />
                     </span>
                 </label>
@@ -43,6 +47,10 @@
     /// <summary>The ingredient lines as the variation shows them (the recipe's own for the original), in order.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<AppliedLine> Lines { get; set; } = default!;
+
+    /// <summary>The member's food rules checked against <see cref="Lines"/>: the block above the lines, and a mark on each.</summary>
+    [Parameter, EditorRequired]
+    public RSipe.Lib.Food.FoodRuleReport Report { get; set; } = default!;
 
     /// <summary>The servings the amounts are scaled to.</summary>
     [Parameter]

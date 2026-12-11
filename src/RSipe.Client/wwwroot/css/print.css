@@ -74,6 +74,14 @@ textarea,
     display: none !important;
 }
 
+/* The food rules are the member's own: the block and its words are hidden (no-print), and the strikes go,
+   so a recipe printed after a sign-in reads as written. Docs: docs/features/food-rules.md. */
+.food-avoid,
+.food-avoid .amount,
+.food-strike {
+    text-decoration: none !important;
+}
+
 /* No focus ring on a printed page. */
 :focus-visible {
     outline: none !important;

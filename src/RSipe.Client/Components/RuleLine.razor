@@ -1,0 +1,24 @@
+@using RSipe.Lib.Food
+@inject IStringLocalizer<FoodStrings> Food
+
+@* One ingredient line under the member's food rules. A line that fits shows as it is. An avoided line is
+   struck through and has the word "avoid" before it, so the strike-through never stands alone (WCAG 1.4.1);
+   a line to check or one the member doesn't like has its word and no strike-through. The words are left out of print. *@
+
+@if (Check.Status == FoodRuleStatus.Fits)
+{
+    @ChildContent
+}
+else
+{
+    <span class="food-tag food-tag-@Check.Status.ToString().ToLowerInvariant() no-print">@FoodText.Label(Food, Check.Status)</span>
+    <span class="@(Check.Status == FoodRuleStatus.Avoid ? "food-avoid" : null)">@ChildContent</span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public LineCheck Check { get; set; } = default!;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

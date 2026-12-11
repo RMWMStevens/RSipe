@@ -122,7 +122,7 @@ The checks run in this order. Only valid reports count toward the limit, so junk
 | 429 | More than 20 reports in the current minute, for all senders together |
 | 204 | Logged. Fields longer than these are cut: message 1,000, stack 8,000, version 100 and path 300 characters |
 
-The endpoint needs no login: errors before sign-in count too. Every refusal is a JSON ProblemDetails, as everywhere under `/api`. The limit is one for all senders, because the app sees Cloudflare's address, not the visitor's. A flood of junk therefore adds at most 28,800 reports a day, of at most 9,400 characters each after the cuts. OpenObserve holds each report's text twice, in the message and in its attributes, and the journal once more.
+The endpoint needs no login: errors before sign-in count too. Every refusal is a JSON ProblemDetails, as everywhere under `/api`. The limit is one for all senders, although the app sees the visitor's address: one shared limit caps the total that a flood can add. A flood of junk therefore adds at most 28,800 reports a day, of at most 9,400 characters each after the cuts. OpenObserve holds each report's text twice, in the message and in its attributes, and the journal once more.
 
 ## Alerts
 

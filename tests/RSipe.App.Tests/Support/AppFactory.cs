@@ -46,6 +46,15 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     /// <summary>More settings, as <c>Section:Key</c>.</summary>
     public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
 
+    /// <summary>The mail settings that Production needs to start, as the server's <c>app.env</c> gives them.</summary>
+    public static IReadOnlyDictionary<string, string?> ProductionMailSettings { get; } = new Dictionary<string, string?>
+    {
+        ["Mail:Host"] = "smtp.example.com",
+        ["Mail:User"] = "rsipe@example.com",
+        ["Mail:Password"] = "not-a-real-password",
+        ["Mail:From"] = "rsipe@example.com",
+    };
+
     public TestClock Clock { get; } = new();
 
     public FakeMailSender Mail { get; } = new();

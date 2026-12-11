@@ -1582,6 +1582,31 @@ html:has(.cook) {
     line-height: 1.5;
 }
 
+/* The member's contributed variations: each a link of at least 44 px high, with the recipe's name after it. */
+.account-variations {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.account-variations li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+}
+
+.account-variations a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+}
+
 .delete-facts {
     display: flex;
     flex-direction: column;
@@ -2497,6 +2522,45 @@ html:lang(en) .start-caption span:lang(en) {
     margin: 0.5rem 0 0;
 }
 
+/* The credit and the mark after a contributed variation's name: the text keeps the app's note colour, so it passes AA in both themes. */
+.variation-by {
+    margin: 0;
+    font-weight: 400;
+    font-size: 0.875rem;
+}
+
+/* The button row and the remove question sit 0.75rem under what comes before them; the fieldset's own margin is the space after the picker. */
+.variation-picker > .field-row,
+.variation-picker > .notice {
+    margin: 0.75rem 0 0;
+}
+
+/* A live region that is empty most of the time: it adds height only while it holds a text. */
+.variation-picker .variation-status {
+    margin: 0;
+}
+
+.variation-picker .variation-status:not(:empty) {
+    margin-top: 0.75rem;
+}
+
+.code-check {
+    margin: 0.75rem 0 0;
+}
+
+.code-check p {
+    margin: 0;
+}
+
+.code-check p + p {
+    margin-top: 0.5rem;
+}
+
+/* The muted note colour is under 4.5:1 on the warning background in the dark theme. */
+.code-check .note {
+    color: inherit;
+}
+
 /* The icon of a variation's code: its colour is only a help, the shape and the name say it too. */
 .code-icon {
     display: inline-flex;
@@ -2633,4 +2697,131 @@ html:lang(en) .start-caption span:lang(en) {
 
 .variation-step-edit {
     border-left: 4px solid var(--swap);
+}
+
+/*
+ * Food rules: the warning block, the marks on lines and steps, the list card mark and the rules page.
+ * Docs: docs/features/food-rules.md. Palette variables only, so both themes work. Every mark is a word or
+ * an icon with a word, never colour alone; css/print.css hides the block and the words, and cancels the strikes.
+ */
+.food-block {
+    margin: 0 0 1.25rem;
+    border: 2px solid var(--warning);
+    border-radius: 14px;
+    color: var(--warning);
+    background: var(--warning-bg);
+}
+
+.food-block summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.food-block-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.25rem 1rem 1rem 2.5rem;
+}
+
+.food-block .note {
+    color: inherit;
+}
+
+.food-tag {
+    display: inline-block;
+    margin-inline-end: 0.5rem;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.food-tag-avoid {
+    color: var(--danger);
+}
+
+.food-tag-check {
+    color: var(--warning);
+}
+
+.food-tag-dislike {
+    color: var(--muted);
+}
+
+/* An inline-block (the amount column) does not take the line from its parent. */
+.food-avoid,
+.food-avoid .amount,
+.food-strike {
+    text-decoration: line-through 2px var(--danger);
+}
+
+.food-cook-leave-out {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+    color: var(--danger);
+}
+
+.food-shown-as {
+    margin: 0 0 0.75rem;
+}
+
+.food-card-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--danger);
+}
+
+.food-switch,
+.food-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+}
+
+.food-switch {
+    font-weight: 600;
+}
+
+.food-switch input,
+.food-check input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.food-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.food-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.food-group h2,
+.food-group p {
+    margin: 0;
+}
+
+.food-allergens {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0 0.75rem;
 }

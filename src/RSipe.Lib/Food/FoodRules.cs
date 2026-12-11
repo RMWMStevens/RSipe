@@ -1,0 +1,33 @@
+using System.Text.Json.Serialization;
+using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Food;
+
+/// <summary>
+/// A member's food rules, as <c>GET /api/v1/me/food-rules</c> returns them. Only the member sees them.
+/// </summary>
+/// <param name="Diet">Vegetarian or Vegan; <see langword="null"/> for none.</param>
+/// <param name="AvoidAllergens">The allergens to avoid, as flags.</param>
+/// <param name="AvoidIngredients">Catalogue ingredients to avoid.</param>
+/// <param name="DislikeIngredients">Catalogue ingredients the member does not like: a quiet note, never a warning.</param>
+public sealed record FoodRules(
+    DietLevel? Diet,
+    Allergens AvoidAllergens,
+    IReadOnlyList<IngredientName> AvoidIngredients,
+    IReadOnlyList<IngredientName> DislikeIngredients)
+{
+    /// <summary>No diet and no rules.</summary>
+    public static FoodRules None { get; } = new(null, Allergens.None, [], []);
+
+    /// <summary>True when the member has a diet or at least one rule.</summary>
+    [JsonIgnore]
+    public bool HasRules => HasAvoidRules || DislikeIngredients.Count > 0;
+
+    /// <summary>
+    /// True when the member has a diet or an avoid rule: what the list mark and the "Fits my food rules"
+    /// filter look at. A dislike alone is no avoid rule.
+    /// </summary>
+    [JsonIgnore]
+    public bool HasAvoidRules => Diet is not null || AvoidAllergens != Allergens.None || AvoidIngredients.Count > 0;
+}

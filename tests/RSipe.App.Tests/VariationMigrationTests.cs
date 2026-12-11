@@ -45,7 +45,7 @@ public sealed class VariationMigrationTests : IAsyncLifetime
     }
 
     // Each table with its columns: name, type, not null, default and primary key, plus its foreign keys.
-    private static async Task<Dictionary<string, string>> SchemaAsync(DbContext database)
+    internal static async Task<Dictionary<string, string>> SchemaAsync(DbContext database)
     {
         var connection = database.Database.GetDbConnection();
         await connection.OpenAsync(Token);

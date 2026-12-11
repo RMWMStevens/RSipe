@@ -56,6 +56,9 @@ public sealed class Recipe
 
     public List<Variation> Variations { get; set; } = [];
 
+    /// <summary>The variations of other members; the author's save does not touch them.</summary>
+    public List<Contribution> Contributions { get; set; } = [];
+
     /// <summary>The dish photo and the box photo: at most one of each.</summary>
     public List<RecipePhoto> Photos { get; set; } = [];
 }

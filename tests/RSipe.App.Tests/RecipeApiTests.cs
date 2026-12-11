@@ -108,7 +108,7 @@ public sealed class RecipeApiTests : IAsyncLifetime
     [Fact]
     public async Task Call_InProduction_HasNoDevelopmentSignIn()
     {
-        await using var production = new AppFactory { EnvironmentName = "Production" };
+        await using var production = new AppFactory { EnvironmentName = "Production", Settings = AppFactory.ProductionMailSettings };
         await production.MigrateDatabaseAsync(Token);
         // Production only accepts its own host names, and 127.0.0.1 for Apache.
         var client = production.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("http://127.0.0.1"), HandleCookies = false });
@@ -349,7 +349,9 @@ public sealed class RecipeApiTests : IAsyncLifetime
         Assert.Equal("Fry everything.", Assert.Single(saved.Steps).Text);
         var again = await cook.GetFromJsonAsync(RecipePaths.Recipe(recipe.Id), RSipeJsonContext.Default.RecipeDetails, Token);
         // The records hold lists, which compare by reference: compare the lists apart.
-        Assert.Equal(saved with { Ingredients = [], Steps = [], Variations = [] }, again! with { Ingredients = [], Steps = [], Variations = [] });
+        Assert.Equal(
+            saved with { Ingredients = [], Steps = [], Variations = [], ContributedVariations = [] },
+            again! with { Ingredients = [], Steps = [], Variations = [], ContributedVariations = [] });
         Assert.Equal(saved.Ingredients, again.Ingredients);
         Assert.Equal(saved.Steps, again.Steps);
         Assert.Empty(saved.Variations);

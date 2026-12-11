@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.Food;
 using RSipe.Lib.Health;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
@@ -21,6 +22,9 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(RecipeDetails))]
 [JsonSerializable(typeof(Cook[]))]
 [JsonSerializable(typeof(RecipeSave))]
+[JsonSerializable(typeof(ContributedVariation))]
+[JsonSerializable(typeof(ContributedVariationSave))]
+[JsonSerializable(typeof(MyVariation[]))]
 [JsonSerializable(typeof(IngredientName[]))]
 [JsonSerializable(typeof(LinkImportRequest))]
 [JsonSerializable(typeof(LinkImportAnswer))]
@@ -36,4 +40,6 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(ShareLinkInfo))]
 [JsonSerializable(typeof(ShareLinkRequest))]
 [JsonSerializable(typeof(PhotoInfo))]
+[JsonSerializable(typeof(FoodRules))]
+[JsonSerializable(typeof(FoodRulesSave))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;
