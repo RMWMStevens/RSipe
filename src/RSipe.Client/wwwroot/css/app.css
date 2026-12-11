@@ -533,6 +533,11 @@ h2 {
     gap: 0.25rem 0.75rem;
 }
 
+/* Everything but the photo goes in the text column, also a row the card adds (the food rules mark). */
+.recipe-card.has-photo > :not(.recipe-card-photo) {
+    grid-column: 2;
+}
+
 .recipe-card-photo {
     grid-row: 1 / span 2;
     width: 72px;
