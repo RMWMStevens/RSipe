@@ -95,11 +95,11 @@ public sealed class ImportClientTests
     {
         var editor = new RecipeEditor();
         editor.StartImported(Imported(readyIn: null));
-        editor.Draft!.ImportClosed = true;
+        editor.Draft!.ImportBannerClosed = true;
 
         editor.StartImported(Imported(readyIn: null));
 
-        Assert.False(editor.Draft!.ImportClosed);
+        Assert.False(editor.Draft!.ImportBannerClosed);
     }
 
     /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>

@@ -176,7 +176,7 @@ Source: the recipe-data features, 2026-12-07 to 2026-12-10. Only decisions Roel 
 **Decision:** a notice, and the AI rewrites where it already runs (Roel, 2026-12-10).
 
 **Alternatives**
-- **Notice, AI rewrites (chosen, recommended):** for photos and messy text the AI rewrites the steps. Link and pasted text keep the text; the import banner on editor page 1 ends with "Imported steps: put them in your own words before you publish" (record 27). Nothing is blocked.
+- **Notice, AI rewrites (chosen, recommended):** for photos and messy text the AI rewrites the steps. Link and pasted text keep the text; editor page 3 shows "Imported steps: put them in your own words before you publish" (since 2026-12-11 the note is in the page 1 banner, record 27). Nothing is blocked.
 - Block until edited: publishing waits until every imported step is changed. Safest on copyright, annoying for Roel's own notes.
 - Notice only: weakest protection.
 

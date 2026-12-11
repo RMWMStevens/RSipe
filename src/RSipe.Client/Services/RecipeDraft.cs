@@ -33,7 +33,7 @@ public sealed class RecipeDraft
     public ImportReport? Import { get; set; }
 
     /// <summary>True once the author closed the import banner on page 1: it stays closed for this draft.</summary>
-    public bool ImportClosed { get; set; }
+    public bool ImportBannerClosed { get; set; }
 
     public List<LineDraft> Lines { get; } = [];
 
