@@ -1,545 +1,279 @@
 # Recipe data
 
-Source: the features "Recipes with structured ingredients and steps" (2026-12-07), "Metric only, US units converted on import" (2026-12-08), "Ingredient coverage check in the editor" (2026-12-08), "Ingredient amounts in steps" (2026-12-09), "Recipe variations" (2026-12-09), "Recipe import" (2026-12-10) and "Contributed variations" (2026-12-10). Each record says whether it is "from the autopilot question" (options complete) or "from a note line" (alternatives missing). Only decisions Roel made are here; Claude's own choices stay in the feature notes.
+Source: the recipe-data features, 2026-12-07 to 2026-12-10. Only decisions Roel made are here.
 
 ## Recipes
 
 ### 1. Do recipes wait for login?
 
-Source: from the autopilot question, 2026-12-07.
-
-**Question:** Recipes need an author (only the author edits, drafts stay private), but login did not exist yet. An open recipe service on rsipe.com would let anyone write. How should the recipe feature deal with that?
-
-**Decision:** build recipes now, but closed until login exists. Roel, 2026-12-07. Later, login was built and went live on 2026-12-10 (project README).
+**Decision:** build recipes now, closed until login exists (Roel, 2026-12-07). Login went live on 2026-12-10.
 
 **Alternatives**
+- **Go on, closed until login (chosen):** recipes get authors from a minimal user list; on rsipe.com every recipe call says "not allowed" and the app says sign-in is coming. Family cannot use recipes until login ships.
+- Wait for login: this feature stops until login is built. Slower.
+- Go on, no users yet: no authors or drafts, everyone edits everything. Login would later add authors, drafts and edit rights: more rework.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Go on, closed until login (chosen)** | Recipes are built now with a minimal list of users as authors. Every recipe call needs a signed-in user, so on rsipe.com it answers "not allowed" and the app says sign-in is coming. Locally and in tests, a sign-in that exists only in development acts as a test user. | Family cannot use recipes until login ships. Login later adds only the real sign-in. |
-| Wait for login | This feature stops; login is designed and built first, then recipes start again. | Slower, and no development-only sign-in. |
-| Go on, no users yet | Recipes without authors or drafts; everyone edits everything; a setting switches the recipe service off on rsipe.com. | Login would have to add authors, drafts and edit rights later: more rework. |
-
-**Why:** it lets the biggest feature start while login is designed. Source: the recipes note, Decisions.
-
-**Reversible?** Not applicable any more: login is live.
-
-**Review:** open.
+**Why:** the biggest feature can start while login is designed. **Undo:** not applicable, login is live.
 
 ### 2. What does the first recipe release cover?
 
-Source: from the autopilot question, 2026-12-07.
-
-**Question:** The plan splits "recipe" over several rows. Which neighbouring rows should the first recipe release also cover? (Name, description, yield, ingredient lines, steps, durations and ready-in time are in it either way.)
-
-**Decision:** recipe types, sources and scaling too. Roel, 2026-12-07.
+**Decision:** recipe types, sources and scaling too (Roel, 2026-12-07).
 
 **Alternatives**
+- **Types, sources and scaling (chosen):** also a servings stepper that scales amounts, except lines marked "don't scale". The biggest first release.
+- Recipe types only (the recommended option): nine types (breakfast, lunch, dinner, side, dessert, baking, snack, drink, basics) as checkboxes. Sources and scaling come later.
+- None, only this row: types come in their own small release right after.
+- Types and sources: also the source (own, copied, website or product, with name, brand and link) as a badge. Box photos stay out; scaling comes later.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| Recipe types only (the recommended option) | Types (breakfast, lunch, dinner, side, dessert, baking, snack, drink, basics; one or more) as checkboxes and a label. | Sources and scaling come later. |
-| None, only this row | Types come in their own small release right after. | Smallest first release. |
-| Types and sources | Also the source (own, copied, website or product, with name, brand and link) as a text badge. Box photos stay out. | Scaling comes later. |
-| **Types, sources and scaling (chosen)** | Also a servings stepper on the recipe page that scales the amounts, except lines marked "don't scale". | The biggest first release. |
-
-**Why:** Roel chose the widest option. After his answer, Claude added the source fields on editor page 1 and the servings stepper and source badge on the recipe page, because the plan's text on sources and scaling asks for them (note, Decisions).
-
-**Reversible?** Yes: each part is separate on screen. Removing stored data later needs a migration.
-
-**Review:** open.
+**Why:** Roel chose the widest option. **Undo:** each part is separate on screen; removing stored data later needs a migration.
 
 ### 3. How much of the ingredient catalogue is filled in from day one?
 
-Source: from the autopilot question, 2026-12-07.
-
-**Question:** Each ingredient line points to a shared ingredient catalogue. The plan wants its label columns (names in Dutch and English, diet, the 14 EU allergens, days fresh, supermarket section, staple) from day one, because filling them in later is the costly part. How far should the first release go?
-
-**Decision:** all columns plus a starting list of about 200 ingredients. Roel, 2026-12-07. Roel checks the allergen labels after the merge, so the labels do not hold the release.
+**Decision:** all columns plus a starting list of about 200 ingredients (Roel, 2026-12-07). Roel checks the allergen labels after the merge; they do not hold the release.
 
 **Alternatives**
+- **All columns plus a starting list (chosen):** about 200 common ingredients with names, diet, allergens, section and staple, drafted from public sources (ah.nl, plus.nl, EU allergen law). 25 doubtful rows are listed for Roel, who must check the food-safety labels.
+- All columns, names only (the recommended option): only the name is filled; the rest stays "unknown" until later. Small release, but no labels for a long time.
+- Labels asked when adding: a new ingredient asks for diet and allergens at once. Complete data, but entering a recipe takes longer.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| All columns, names only (the recommended option) | The editor fills only the name (plus an optional plural). Diet, allergens and the rest stay "unknown" until later features ask for them. The picker starts empty and learns as people type. | Small release, but no labels for a long time. |
-| **All columns plus a starting list (chosen)** | About 200 common ingredients with names, diet, allergens, section and staple, drafted by Claude from public sources. | The picker knows most ingredients on day one. A bigger release, and Roel must check food-safety labels that Claude drafted. |
-| Labels asked when adding | A new ingredient asks for its diet and allergens in the editor straight away. | Complete data from the start, but entering a recipe takes longer. |
-
-**Why:** the labels are the costly part to add later. Claude drafted the list through a helper from Dutch shop pages (ah.nl, plus.nl) and the EU allergen law; 25 doubtful rows with their sources are listed for Roel's check. The plan calls allergen warnings "an aid, not a guarantee". Source: the recipes note, Decisions and Risks.
-
-**Reversible?** Yes: a later change to the list comes as a new migration that never overwrites a label someone changed.
-
-**Review:** open.
+**Why:** the labels (names in Dutch and English, diet, the 14 EU allergens, days fresh, supermarket section, staple) are the costly part to add later. The plan calls allergen warnings "an aid, not a guarantee". **Undo:** cheap; a later list change never overwrites a label someone changed.
 
 ### 4. What is the start screen, and does the design fit?
 
-Source: from the autopilot question, 2026-12-07 (the mockup), plus note lines.
-
-**Question:** Does the mockup fit as the design for the recipe list, a recipe and the editor's three pages? The recipe list becomes the start screen, newest first, and "About this version" moves behind a link at the bottom.
-
-**Decision:** the mockup looks fine. Roel, 2026-12-07.
+**Decision:** the mockup looks fine (Roel, 2026-12-07). The recipe list is the start screen, newest first, and "About this version" moves behind a link at the bottom.
 
 **Alternatives**
+- **Looks fine (chosen):** the build follows the mockup.
+- Change it first: Roel says what should change (for example A to Z) and the design waits for a second mockup. Slower.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Looks fine (chosen)** | The build follows the mockup; small layout choices stay with the build. | Fast. |
-| Change it first | Roel says what should change (for example A to Z instead of newest first); the design waits for a second mockup. | Slower. |
-
-**Why:** Claude's later choices inside this decision: the mockup uses the new blue palette, because the plan says the whole product moves to it (Claude). "Newest first" means by publish time, and by creation time for a draft (Claude). A draft shows "You, only you see it" in the list (Claude, as in the mockup). The list shows the first 10 cards at once and the rest right after: drawing all 30 made a cached start 31 ms slower on the test phone, with 10 it was 4.5 ms slower (Claude, measured on the Zenfone, note Verification).
-
-**Reversible?** Yes: it is screen layout only.
-
-**Review:** open.
+**Why:** Roel judged the mockup fine as drawn. **Undo:** screen layout only.
 
 ### 5. How are recipe types shown on the editor page?
 
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** How does the editor show the nine recipe types?
-
-**Decision:** toggle buttons, ordered by how common they are: Dinner, Lunch, Breakfast shown first with a "..." button; the rest sit on a second line that stays hidden until "..." is pressed, and shows by itself when the recipe already has one of those types. Roel's wish, 2026-12-07 23:08. Claude chose the order of the rest: Dessert, Baking, Side, Snack, Basics, Drink, as a guess at how common each is in a family collection. The list and the recipe page use the same order.
+**Decision:** toggle buttons by how common they are (Roel's wish, 2026-12-07): Dinner, Lunch, Breakfast first, then a "..." button that shows the rest on a second line (shown by itself when the recipe already has one). The list and recipe page use the same order.
 
 **Alternatives:** not recorded, to fill in with Roel.
 
-**Why:** Roel's wish of 2026-12-07 23:08 (recipes note, R18). The order after the first three is Claude's guess, open for Roel's opinion.
-
-**Reversible?** Yes: screen layout only.
-
-**Review:** open.
+**Why:** Roel wanted the common types first. The order of the rest (Dessert, Baking, Side, Snack, Basics, Drink) is open for Roel. **Undo:** screen layout only.
 
 ### 6. How does an author move a step?
 
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** How does the editor let an author change the order of steps without dragging?
-
-**Decision:** each step has a move control around its number: an up button above it and a down button below it, so one tap moves a step. Moving the last prep step down makes it the first cook step, and back. Roel, 2026-12-07 (he accepted this option; the note names one other accepted option without describing it).
+**Decision:** an up button above each step number and a down button below it (Roel, 2026-12-07). Moving the last prep step down makes it the first cook step, and back. Roel accepted this option; the note names one other accepted option without describing it.
 
 **Alternatives:** not recorded, to fill in with Roel.
 
-**Why:** Roel's wish for an easy step order (recipes note, R19). Buttons also work without dragging.
-
-**Reversible?** Yes: screen only.
-
-**Review:** open.
+**Why:** Roel wanted an easy step order without dragging. **Undo:** screen only.
 
 ## Units
 
 ### 7. What happens to the plan row "Metric only, US units converted on import"?
 
-Source: from the autopilot question, 2026-12-08.
-
-**Question:** Recipes are already metric only: only grams, kilograms, millilitres, litres, spoons, pieces, pinch and no unit are allowed. No import exists yet, and all import rows in the plan are Should or Could, so there was nothing to convert. What should the row become?
-
-**Decision:** close the row and move "convert US units" to whichever import is built first. Roel, 2026-12-08.
+**Decision:** close the row and move "convert US units" to whichever import is built first (Roel, 2026-12-08).
 
 **Alternatives**
+- **Close, move to import (chosen, recommended):** no code now; the conversion becomes a requirement of the first import.
+- Convert while typing: the amount field reads "2 cups", "8 oz" or "1 lb" and stores ml or g; "350°F" in a step gets a button to "175°C". No plan row asks for it.
+- Converter only, no caller: nothing uses it until an import exists.
+- Wait for the first import: the row stays "Not started" and is handed over again later.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Close; move to import (chosen, recommended)** | No code now. The row is marked Done, and the conversion becomes a requirement of the first import. | Simplest: nothing to keep up before an import needs it. |
-| Convert while typing | The amount field also reads "2 cups", "8 oz" or "1 lb" and stores ml or g; a step with "350°F" gets a button that changes it to "175°C". About effort S. | Helps someone who copies a US recipe by hand today, but it is code with no plan row behind it. |
-| Converter only, no caller | A tested converter now, for imports to call later. | Nothing uses it until an import exists, against the plan's "no code for a feature until it's picked up". |
-| Wait for the first import | The row stays "Not started" and is handed over again with the first import. | The autopilot lets go of it; more to hand over later. |
-
-**Why:** a converter now has no caller. Source: the metric-only note, Decisions.
-
-**Reversible?** Yes: nothing was built.
-
-**Review:** open.
+**Why:** recipes are already metric only (grams, kilograms, millilitres, litres, spoons, pieces, pinch, no unit) and every import row in the plan is Should or Could, so a converter now has no caller. **Undo:** nothing was built.
 
 ### 8. What does a cup of a dry ingredient become?
 
-Source: from the autopilot question, 2026-12-08.
-
-**Question:** When RSipe converts US units, what does a cup of flour or sugar become? A cup is a volume, but Dutch recipes weigh flour and sugar, and the catalogue holds no weight per cup.
-
-**Decision:** grams where the catalogue knows the weight, else millilitres. Roel, 2026-12-08, although no converter is built now. It moved to the first import (record 18).
+**Decision:** grams where the catalogue knows the weight, else millilitres (Roel, 2026-12-08). No converter is built now; this moved to the first import (record 18).
 
 **Alternatives**
+- **Grams where known (chosen):** a catalogue column "grams per cup" for about 20 dry ingredients, checked by Roel like the allergens; others fall back to ml. More data to keep right.
+- Millilitres (the recommended option): 1 cup = 240 ml, half a cup = 120 ml, for every ingredient. "240 ml flour" reads odd to a Dutch cook.
+- Decide with the import: nothing settled now.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| Millilitres (the recommended option) | 1 cup = 240 ml, half a cup = 120 ml, for every ingredient. | Simple, no new data. "240 ml flour" reads odd to a Dutch cook who weighs flour. |
-| **Grams where known (chosen)** | A new catalogue column "grams per cup" for about 20 dry ingredients, checked by Roel like the allergens; other ingredients fall back to ml. | Better for baking; more data to keep right. |
-| Decide with the import | Leave it open; the first import asks again. | Nothing settled now. |
-
-**Why:** better results for baking. Source: the metric-only note, Decisions.
-
-**Reversible?** Yes: it is one catalogue column and a rule in the import.
-
-**Review:** open.
+**Why:** Dutch recipes weigh flour and sugar, so grams are better for baking. **Undo:** cheap; one column and one import rule.
 
 ## Ingredient coverage check
 
 ### 9. Does the coverage check cover variations now?
 
-Source: from the autopilot question, 2026-12-08.
-
-**Question:** The plan says the check that every ingredient is named in a step runs per variation, with a tab per variation. Variations did not exist yet. What should this feature do?
-
-**Decision:** build the check for the base recipe now; the per-variation rules become requirements of the variations feature. Roel, 2026-12-08. (Variations were built later: see the Recipe variations part below.)
+**Decision:** build the check for the base recipe now; the per-variation rules become requirements of the variations feature (Roel, 2026-12-08). Variations were built later (records 19 to 22).
 
 **Alternatives**
+- **Base check now (chosen, recommended):** the variations feature adds a tab per variation, replacements covered where the original is named, a step for each added ingredient, removed ones hidden.
+- Wait for variations: build both together. Slower.
+- Variation logic now, unused: code with no user until variations exist.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Base check now (chosen, recommended)** | The per-variation rules (a tab per variation, a replacement covered where the original is named, an added ingredient needs a step, removed ones hidden) are built by the variations feature on the same functions. | Nothing unused is built. |
-| Wait for variations | Hold this feature until variations are built, then build both together. | Slower. |
-| Variation logic now, unused | Write and test the per-variation functions now, with nothing calling them. | Code with no user until variations exist. |
-
-**Why:** no variation code existed. Source: the ingredient-coverage note, Decisions.
-
-**Reversible?** Yes.
-
-**Review:** open.
+**Why:** no variation code existed yet. **Undo:** cheap.
 
 ### 10. How does a tapped ingredient sit in a step?
 
-Source: from the autopilot question, 2026-12-08.
-
-**Question:** Tapping an ingredient in the bar above the steps puts it into the step text. Steps are a plain text field, and a save re-creates every ingredient line. How should a tapped ingredient sit in the step?
-
-**Decision:** as its plain name, found again by matching names. Roel, 2026-12-08.
+**Decision:** as its plain name, found again by matching names (Roel, 2026-12-08).
 
 **Alternatives**
+- **Plain name, matched (chosen, recommended):** tapping "ui" types "ui". A step uses every ingredient whose name (singular or plural, Dutch or English) appears as a whole word. Nothing extra is stored. "de kip" does not count for "kippendijen": that one stays red until the step names it.
+- Bracketed link, stored: types "[ui]", a stored link that follows a rename. Authors see brackets; needs a stable id per line and a change to saves.
+- Chip inside the text: needs a custom text editor, which often misbehaves with Android keyboards, and adds to the download.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Plain name, matched (chosen, recommended)** | Tapping "ui" types "ui" at the cursor. A step uses every ingredient whose name (singular or plural, Dutch or English) appears in it as a whole word. Nothing extra is stored. | "de kip" does not count for "kippendijen": that one stays red until the step names it. |
-| Bracketed link, stored | Tapping "ui" types "[ui]", a stored link to that ingredient line: it follows a rename and tells two lines of the same ingredient apart. | Authors see the brackets; needs a stable id per line and a change to how saves work. |
-| Chip inside the text | The link shows as a chip inside the step text, as in a chat app. | Needs a custom text editor, which often misbehaves with Android keyboards, and adds to the download. |
-
-**Why:** it is the simplest route, and amounts in steps, swaps and warnings later find the same words. Source: the ingredient-coverage note, Decisions.
-
-**Reversible?** Mostly: a stored link could be added later, with a migration.
-
-**Review:** open.
+**Why:** simplest, and amounts in steps, swaps and warnings later find the same words. **Undo:** mostly cheap; a stored link could be added with a migration.
 
 ## Ingredient amounts in steps
 
 ### 11. Where do steps show their amounts?
 
-Source: from the autopilot question, 2026-12-09.
-
-**Question:** RSipe shows step text on the recipe page (the same list prints), on the step screen of cooking mode, and in the editor (raw text). Where should a step show the amounts it uses, such as "Snijd de ui (1) en de knoflook (2 tenen)"?
-
-**Decision:** recipe page, print and cooking mode. Roel, 2026-12-09. The editor and the "All steps" rows stay plain: the editor edits the stored text, and a row is a label (Claude).
+**Decision:** recipe page, print and cooking mode (Roel, 2026-12-09). The editor and the "All steps" rows stay plain.
 
 **Alternatives**
+- **Recipe page, print and cooking mode (chosen, recommended):** print comes free, as the page and print share one list.
+- Cooking mode only: less on the page, but amounts show only at the stove.
+- Recipe page and cooking mode, not print: one more rule to keep.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Recipe page, print and cooking mode (chosen, recommended)** | Every place a cook reads a step. | Print comes for free, as the recipe page and print share one list. |
-| Cooking mode only | The recipe page keeps plain steps, since the ingredient list sits right above them. Print stays plain too. | Less to read on the page, but the cook at the stove only sees them in cooking mode. |
-| Recipe page and cooking mode, not print | Paper keeps the plain text; the printed ingredient column is beside the steps anyway. | One more rule to keep. |
-
-**Why:** a cook reads steps in all three places. Source: the amounts-in-steps note, Decisions.
-
-**Reversible?** Yes: nothing is stored; amounts are worked out when a step shows.
-
-**Review:** open.
+**Why:** a cook reads steps in all three places. **Undo:** cheap; nothing is stored.
 
 ### 12. Which steps show an ingredient's amount when several name it?
 
-Source: from the autopilot question, 2026-12-09.
-
-**Question:** Steps are matched to ingredients by name, so "add the rest of the butter" also names butter. When two or more steps name the same ingredient, which steps show its amount?
-
-**Decision:** only the first step that names it. Roel, 2026-12-09. This was not the recommended option.
+**Decision:** only the first step that names it (Roel, 2026-12-09). This was not the recommended option.
 
 **Alternatives**
+- **Only the first step (chosen):** no repeated amounts. A later step shows none, even when it uses the ingredient.
+- Every step that names it (the recommended option): "half the butter (100 g)" shows the whole amount, so a partial use can be misread.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| Every step that names it (the recommended option) | In cooking mode the cook sees the amount on whatever step is open. A step like "half the butter (100 g)" shows the whole amount, and the cook halves it. | A partial use can be misread. |
-| **Only the first step that names it (chosen)** | No repeated amounts. | A later step shows no amount, even when it is the step that uses it. |
-
-**Why:** a partial use later in the recipe is never misread. Source: the amounts-in-steps note, Decisions.
-
-**Reversible?** Yes: it is a rule in the matching code.
-
-**Review:** open.
+**Why:** a partial use later in the recipe is never misread. **Undo:** cheap.
 
 ### 13. What do two lines of one ingredient show?
 
-Source: from the autopilot question, 2026-12-09.
-
-**Question:** An ingredient can sit on two lines of one recipe, such as 2 cloves of garlic for the marinade and 1 for the sauce. Matching by name cannot tell which line a step means. What should such a step show after "knoflook"?
-
-**Decision:** each line's amount, joined by a plus sign. Roel, 2026-12-09.
+**Decision:** each line's amount, joined by a plus sign (Roel, 2026-12-09).
 
 **Alternatives**
+- **Each amount, joined by + (chosen, recommended):** "knoflook (2 + 1 tenen)". A little longer.
+- The total when the units match: "knoflook (3 tenen)"; wrong when a step uses one portion.
+- No amount for such an ingredient: less help for the cook.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Each line's amount, joined by + (chosen, recommended)** | "knoflook (2 + 1 tenen)": the ingredient list shows which section each belongs to. | Honest, but a little longer. |
-| The total when the units match | "knoflook (3 tenen)"; different units stay side by side, as the shopping list does. | Wrong when the step uses only one portion. |
-| No amount for such an ingredient | Only ingredients on a single line get an amount in steps. | Less help for the cook. |
-
-**Why:** a total is wrong when a step uses one portion. Source: the amounts-in-steps note, Decisions.
-
-**Reversible?** Yes.
-
-**Review:** open.
+**Why:** matching by name cannot tell which line a step means (2 cloves for the marinade, 1 for the sauce). **Undo:** cheap.
 
 ## Recipe import
 
 ### 14. How is recipe import split into releases?
 
-Source: from the autopilot question, 2026-12-10.
-
-**Question:** Link and text import can work without AI: recipe sites carry structured data (found on 5 of 5 sites that could be fetched; Albert Heijn blocks every fetch), and a parser reads text with ingredient and step headings, with the US unit conversion. Photos and messy text need the AI provider (Mistral).
-
-**Decision:** two releases. Roel, 2026-12-10. Release 1: the Import screen, link import, text import with headings, the line parser, US units and grams per cup, no AI. Release 2: the Mistral provider for photos and for text the parser cannot split. At the time of writing the git log of the app holds no commit for release 2 yet.
+**Decision:** two releases (Roel, 2026-12-10). Release 1: Import screen, link import, text import with headings, line parser, US units and grams per cup, no AI. Release 2: the Mistral AI provider for photos and text the parser cannot split. The app's git log holds no commit for release 2 yet.
 
 **Alternatives**
+- **Two releases (chosen, recommended):** release 1 is useful alone and smaller to review.
+- One release: one review, but large, and it waits on the Mistral account.
+- Three releases (link, text, AI): the Import screen and line parser land in the first and get changed twice.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Two releases (chosen, recommended)** | As above. | Release 1 is useful on its own and smaller to review. |
-| One release | All three ways in at once, AI included. | One review, but a large release that waits on the Mistral account before it can be checked end to end. |
-| Three releases, one per plan row | Link, then text, then AI. | Smallest releases, but the Import screen and the line parser land in the first and get changed twice. |
-
-**Why:** Source: the recipe-import note, Decisions.
-
-**Reversible?** Yes.
-
-**Review:** open.
+**Why:** 5 of 5 recipe sites that could be fetched carry structured data (Albert Heijn blocks every fetch), so link and text import work without AI. **Undo:** cheap.
 
 ### 15. How does photo import read the picture?
 
-Source: from the autopilot question, 2026-12-10.
-
-**Question:** Mistral has no free API tier any more; it needs prepaid credits. Mistral keeps inputs 30 days for abuse checks unless zero data retention is granted on request. A photo costs about $0.0005 (an estimate from Mistral's token formula, not measured). RSipe would shrink the photo in the browser, send it once, and never store or log it.
-
-**Decision:** Mistral on the EU endpoint. Roel, 2026-12-10. Settings: Mistral Small 4, training switched off, zero data retention requested, about EUR 10 of credits with auto recharge off, and a EUR 5 monthly spending limit on the key. If Small 4 is not on the EU endpoint, the build asks again.
+**Decision:** Mistral on the EU endpoint (Roel, 2026-12-10). Settings: Mistral Small 4, training off, zero data retention requested, about EUR 10 of credits with auto recharge off, EUR 5 monthly limit on the key. If Small 4 is not on the EU endpoint, the build asks again.
 
 **Alternatives**
+- **Mistral, EU endpoint (chosen, recommended):** processed in the EU and EFTA only; 10% dearer. Roel must set up the account.
+- Mistral, global endpoint: 10% cheaper, no promise where the photo is processed.
+- No AI, Lens then paste: the app explains Google Lens "copy text" in Google Photos, then text import. No cost, no photo leaves the phone, but more taps for Roel's partner, and handwriting works only as well as Lens reads it.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Mistral, EU endpoint (chosen, recommended)** | The photo is processed in the EU and EFTA only; 10% dearer. | Needs the account set up by Roel. |
-| Mistral, global endpoint | Same, 10% cheaper. | No promise on where the photo is processed. |
-| No AI: Lens, then paste | No photo upload. The app explains Google Lens "copy text" in Google Photos, then text import. | No cost and no photo leaves the phone, but more taps for Roel's partner, and handwriting works only as well as Lens reads it. |
-
-**Why:** no free tier exists, and the EU endpoint keeps the photo in the EU and EFTA. Source: the recipe-import note, Decisions and Findings; the project README ("AI import").
-
-**Reversible?** Yes: the AI part is built so it can be removed without touching the rest.
-
-**Review:** open.
+**Why:** Mistral has no free API tier any more and keeps inputs 30 days unless zero data retention is granted. A photo costs about $0.0005 (estimate, not measured). The photo is shrunk in the browser, sent once, never stored or logged. **Undo:** cheap; the AI part can be removed alone.
 
 ### 16. Does the app make imported steps the author's own words?
 
-Source: from the autopilot question, 2026-12-10.
-
-**Question:** The plan says imported text is rewritten in the author's own words (ingredients are facts and free to copy; step text and photos can be protected). How should the app handle imported steps?
-
-**Decision:** a notice, and the AI rewrites where it already runs. Roel, 2026-12-10.
+**Decision:** a notice, and the AI rewrites where it already runs (Roel, 2026-12-10).
 
 **Alternatives**
+- **Notice, AI rewrites (chosen, recommended):** for photos and messy text the AI rewrites the steps. Link and pasted text keep the text; editor page 3 shows "Imported steps: put them in your own words before you publish". Nothing is blocked.
+- Block until edited: publishing waits until every imported step is changed. Safest on copyright, annoying for Roel's own notes.
+- Notice only: weakest protection.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Notice, AI rewrites (chosen, recommended)** | Where the AI already runs (photos, messy text) it writes the steps short in its own words in the same call. Link and text imports keep the text, and editor page 3 shows "Imported steps: put them in your own words before you publish". Nothing is blocked. | The text from links and pasted text is not rewritten. |
-| Block until edited | Publishing waits until the author has changed every imported step. | Safest on copyright, but annoying for a recipe from Roel's own notes. |
-| Notice only | No AI rewrite anywhere; only the notice on page 3. | Weakest protection. |
-
-**Why:** Source: the recipe-import note, Decisions and R8, R15.
-
-**Reversible?** Yes: it is a notice and a prompt.
-
-**Review:** open.
+**Why:** the plan says imported text is rewritten (ingredients are free facts; step text and photos can be protected). **Undo:** cheap.
 
 ### 17. Under which name does the app fetch a recipe link?
 
-Source: from the autopilot question, 2026-12-10.
-
-**Question:** Jumbo and allrecipes refuse a fetch that says it is a server (measured on 2026-12-09 from Roel's PC); they answer one that claims to be Chrome. Albert Heijn refuses both. How should RSipe fetch a link?
-
-**Decision:** under its own honest name, "RSipe/1.0 (+https://rsipe.com)". Roel, 2026-12-10.
+**Decision:** its own honest name, "RSipe/1.0 (+https://rsipe.com)" (Roel, 2026-12-10).
 
 **Alternatives**
+- **Honest name (chosen, recommended):** a refusing site gets "This site doesn't allow it: copy the recipe text and paste it". Jumbo and Albert Heijn links need the paste route.
+- Claim to be Chrome: Jumbo and allrecipes work, but it goes around a bot check the site did not allow; Albert Heijn still fails.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Honest name (chosen, recommended)** | A site that refuses gets the message "This site doesn't allow it: copy the recipe text and paste it". | Respects the site's choice; Jumbo and Albert Heijn links need the paste route. |
-| Browser user agent | RSipe claims to be Chrome, so Jumbo and allrecipes work. | It goes around the site's bot check, which the site did not allow; Albert Heijn still fails. |
-
-**Why:** Source: the recipe-import note, Decisions.
-
-**Reversible?** Yes: one setting.
-
-**Review:** open.
+**Why:** measured 2026-12-09 from Roel's PC: Jumbo and allrecipes refuse a fetch that says it is a server; Albert Heijn refuses both. **Undo:** cheap; one setting.
 
 ### 18. How are US units converted on import?
 
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
+**Decision:** the first import converts them (Roel, 2026-12-08, record 8). Cups and fluid ounces become ml; ounces and pounds become grams; US tablespoons and teaspoons become the Dutch ones. A liquid cup is 235 ml; a stick of butter is 115 g (113 exactly). Temperatures change from °F to °C, rounded to the nearest 5 (350 °F becomes 175 °C). The allowed units stay metric: a save with a cup unit is refused.
 
-**Question:** Which US units does the import convert, and to what?
+**Alternatives:** not recorded, to fill in with Roel. Record 8 showed 240 ml for a cup; the build uses 235 ml for a liquid cup (the note gives no reason).
 
-**Decision:** the first import converts them (Roel, 2026-12-08, record 8). The details are Claude's, written into the requirements: cups and fluid ounces become millilitres, ounces and pounds become grams, US tablespoons and teaspoons become the Dutch tablespoon and teaspoon, rounded as scaling rounds that unit. "oz" alone is a weight; "fl oz" is a volume. A cup of a liquid is 235 ml (shown as 235, or 475 for two cups). A stick of butter is 115 g (113 g exactly, rounded by the editor's rounding). Temperatures in steps change from °F to °C, rounded to the nearest 5 (350 °F becomes 175 °C). The import summary says how many US amounts were converted. The list of allowed units stays metric: the import adds no US unit, and a save with a cup unit is refused.
-
-**Alternatives:** not recorded, to fill in with Roel. Record 8's question showed 240 ml for a cup; the build uses 235 ml for a liquid cup (the note gives no reason for the change).
-
-**Why:** source: the metric-only note (requirements I1 to I4), the recipe-import note, Decisions.
-
-**Reversible?** Yes: rules in one conversion function.
-
-**Review:** open.
+**Why:** a dry cup follows record 8. **Undo:** cheap; one conversion function.
 
 ## Recipe variations
 
 ### 19. What do the author's own variations cover?
 
-Source: from the autopilot question, 2026-12-09.
-
-**Question:** What should the feature cover? The plan has separate rows for variations by other members and for "make it vegan" swaps. Variation steps can also replace a base step.
-
-**Decision:** as drawn: the author's own variations. Roel, 2026-12-09.
+**Decision:** as drawn: the author's own variations (Roel, 2026-12-09). Contributed ones came next (records 23 to 25).
 
 **Alternatives**
+- **As drawn (chosen, recommended):** replace, leave out and add ingredients, plus own or replacing steps; editor tabs with the coverage check per variation; the recipe page's pick, which cooking mode, print and timers follow.
+- Ingredients first: smaller, but an added ingredient cannot pass the publish check until variation steps exist.
+- Also contributed ones: any member adds a variation to someone else's recipe. Bigger: rights, credit, a notice when the author changes a line.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **As drawn (chosen, recommended)** | The author's own variations: replace, leave out and add ingredients, plus steps of their own (new, or replacing a base step); editor tabs with the coverage check per variation; the recipe page's pick, which cooking mode, print and step timers follow. | Contributed variations, swaps and search on variations stay their own rows. |
-| Ingredients first | Only the ingredient changes and the recipe page's pick now. | Smaller, but an added ingredient cannot pass the publish check until variation steps exist, so "add" waits too. |
-| Also contributed ones | As drawn, plus any member can add a variation to someone else's recipe, credited to them. | Bigger: rights, credit and a notice when the author changes a line it uses. |
-
-**Why:** Source: the recipe-variations note, Decisions. Contributed variations came the next day (see the Contributed variations part below).
-
-**Reversible?** Yes, but variations are stored: removing the feature later needs a migration.
-
-**Review:** open.
+**Why:** the plan has separate rows for other members' variations and "make it vegan" swaps. **Undo:** variations are stored, so removal needs a migration.
 
 ### 20. How does a step read in a variation?
 
-Source: from the autopilot question, 2026-12-09, plus note lines.
-
-**Question:** When a step names an ingredient the variation replaces or leaves out (Vegan replaces chicken thigh with tofu and leaves out fish sauce), how should the step read? Dropping the words can leave a broken sentence ("Warm it with the coconut milk and the .").
-
-**Decision:** swap and drop, and the swapped-in word gets its own colour so it stands out as injected. Roel, 2026-12-09 (his own answer; the colour must meet WCAG 2.2 AA contrast and meaning must not rest on colour alone).
+**Decision:** swap and drop; the swapped-in word gets its own colour (Roel, 2026-12-09, his own answer). The colour must meet WCAG 2.2 AA contrast and meaning must not rest on colour alone.
 
 **Alternatives**
+- **Swap and drop, with a colour (chosen, Roel's wording):** the new name goes in, a left-out name's words are removed. Sentences can break; the author fixes that by replacing the step.
+- Swap and strike (the recommended option): the left-out name is struck through, with hidden text "left out".
+- Text as written, plus a line: "In Vegan: tofu instead of chicken thigh, without fish sauce". The reader translates while cooking.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| Swap and strike (the recommended option) | "Fry the tofu": the new name goes in. "and the ~~fish sauce~~": the left-out name is struck through, with hidden text "left out" for a screen reader. | The reader sees what was left out. |
-| **Swap and drop, with a colour (chosen, Roel's own wording)** | The new name goes in; a left-out name's words are removed. Sentences can break; the author fixes that by replacing the step in the variation. | Cleaner text, with some risk of broken sentences. |
-| Text as written, plus a line | The step text stays as written; under it a line says "In Vegan: tofu instead of chicken thigh, without fish sauce". | No text surgery, but the reader translates while cooking. |
-
-**Why:** Roel's choice. Claude's details: the colour is a new teal (not the link colour and not the error colour), with a dotted underline and hidden text as a second cue besides colour. Dropping also takes an article right before the name and a joining word the gap leaves dangling ("and", "or", "en", "of", a comma), only when the ingredient name stands next to it; the rules use a fixed word list per language. In "Add the lime (or the fish sauce)." the "or" stays. A sentence that wraps to a new line after a joining word loses its end when its second line is only the cut name: accepted, the author can replace the step. A variation step that names nothing after a cut is left out (Claude, 2026-12-09 and 2026-12-10).
-
-**Reversible?** Yes: display rules only.
-
-**Review:** open.
+**Why:** Roel's own answer; the colour must meet WCAG 2.2 AA contrast and meaning must not rest on colour alone. **Undo:** cheap; display rules only.
 
 ### 21. Does the recipe page remember the picked variation?
 
-Source: from the autopilot question, 2026-12-09.
-
-**Question:** Is the mockup right (variation choice under the tiles, changed lines labelled "instead of chicken thigh" and "added", a variations part and change form in the editor, a tab per variation on page 3)? And does the pick start at Original each time?
-
-**Decision:** approve as drawn: the pick starts at Original each time the page opens. Roel, 2026-12-09.
+**Decision:** approve as drawn: the pick starts at Original each time (Roel, 2026-12-09).
 
 **Alternatives**
+- **Approve as drawn (chosen, recommended):** like the servings, the pick is not remembered.
+- Remember the pick per recipe on the device: fewer taps for a vegan household; one more stored value.
+- I'll look first: hold the design until Roel has looked on his phone. Slower.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Approve as drawn (chosen, recommended)** | The build follows the mockup; the pick starts at Original each time, like the servings. | Not remembered on the device. |
-| Remember the pick | Approve, but the page remembers the last variation picked per recipe on the device. | Fewer taps for a household that always cooks the vegan version; one more stored value. |
-| I'll look first | Hold the design until Roel has looked at it on his phone. | Slower. |
-
-**Why:** Source: the recipe-variations note, Decisions. Claude's detail: cooking mode keeps one cooking place per recipe, so cooking another variation replaces it.
-
-**Reversible?** Yes.
-
-**Review:** open.
+**Why:** simplest. **Undo:** cheap.
 
 ### 22. Which codes and icons do variations have?
 
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** How can a reader see at a glance what a variation is (vegan, spicy and so on)?
-
-**Decision:** Roel's four points, 2026-12-09 22:00. (1) A variation has a code from a fixed list, with an icon (a leaf for vegan and vegetarian, a pepper for spicy). (2) Each code has a colour, never the colour alone, with contrast calculated in both themes. (3) A vegan or vegetarian original shows that icon on "Original". (4) A recipe with no variations shows no variation button.
-
-Claude's choices inside this: the list is Other, Vegan, Vegetarian, Spicy, Gluten free, Dairy free (Roel named only vegan, vegetarian and spicy, "and so on"). "Other" is the default and has two arrows in a muted colour. Colours: green for Vegan and Vegetarian, orange for Spicy (not red, which is the error colour), yellow for Gluten free, purple for Dairy free; lowest contrast 7.22 to 1 in dark and 5.14 to 1 in light. The original's icon is worked out from its ingredients (the strictest diet among them), not stored. A recipe with an ingredient of unknown diet, or with fish or meat, shows no icon. Point 4 was already true in the code; the editor keeps its "+ Variation" button, since that is how an author adds the first one. Vegan and Vegetarian show the same leaf icon.
+**Decision:** Roel's four points (2026-12-09). (1) A code from a fixed list, with an icon (a leaf for vegan and vegetarian, a pepper for spicy). (2) Each code has a colour, never the colour alone, with contrast calculated in both themes. (3) A vegan or vegetarian original shows that icon on "Original". (4) A recipe with no variations shows no variation button.
 
 **Alternatives:** not recorded, to fill in with Roel.
 
-**Why:** Roel's wishes. Source: the recipe-variations note, change of 2026-12-09 22:00.
-
-**Reversible?** Mostly: the code is stored as a number, so a later code goes at the end of the list.
-
-**Review:** open.
+**Why:** Roel's four points, as listed. **Undo:** mostly cheap; a new code goes at the end of the list.
 
 ## Contributed variations
 
 ### 23. What do contributed variations build now?
 
-Source: from the autopilot question, 2026-12-10.
-
-**Question:** The plan says contributed variations are "auto-applied for matching rules", with the author's diet variation first, else the best-rated one. None of that has a base yet: users have no diet setting or food rules, meals have no ratings, and the catalogue has no swaps. What should this feature build?
-
-**Decision:** contribute now, auto-apply later. Roel, 2026-12-10 (question "Scope").
+**Decision:** contribute now, auto-apply later (Roel, 2026-12-10).
 
 **Alternatives**
+- **Contribute now, auto-apply later (chosen, recommended):** any member adds a variation to another member's published recipe: live at once, credited "by {name}", managed by its creator and the admin. Auto-apply, best-rated order and swaps move to the Food rules and Swaps rows. Readers pick by hand for now.
+- Also a small diet setting on the Account page (vegan, vegetarian, none): the Food rules row would build on a setting designed here.
+- Wait for Food rules: later, but the whole row lands at once.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Contribute now, auto-apply later (chosen, recommended)** | Any member adds a variation to another member's published recipe: live at once, credited "by {name}", managed by its creator and the admin, with its code (Vegan, Spicy and so on). Auto-apply, best-rated order and generic swaps move to the Food rules and Swaps rows. | Readers pick a variation by hand for now. |
-| Also a small diet setting | As the first option, plus a diet setting on the Account page (vegan, vegetarian or none) that opens a recipe in the first variation with that code. | The Food rules row would build on a setting designed in this feature. |
-| Wait for Food rules | Do not build this until the diet setting and food rules exist. | The whole row lands at once, but later. |
-
-**Why:** Source: the contributed-variations note, Decisions.
-
-**Reversible?** Yes, but stored variations need a migration to remove.
-
-**Review:** open.
+**Why:** the plan says "auto-applied for matching rules", but there is no base yet: no diet setting or food rules, no meal ratings, no catalogue swaps. **Undo:** stored variations need a migration to remove.
 
 ### 24. What happens when the author changes a recipe under a contributed variation?
 
-Source: from the autopilot question, 2026-12-10.
-
-**Question:** A contributed variation points at the author's lines and steps. When the author later removes or changes a line it replaces or leaves out, or removes or rewrites a step it replaces, what should happen? Swaps and in-app notifications do not exist yet.
-
-**Decision:** hide it until fixed. Roel, 2026-12-10 (question "Out of date").
+**Decision:** hide it until fixed (Roel, 2026-12-10).
 
 **Alternatives**
+- **Hide it until fixed (chosen, recommended):** readers no longer see it. Its creator and the admin see "Needs an update"; the creator also sees a "Your variations" list on the Account page. A fixing save makes it live again. No mail. It can vanish from readers without notice.
+- Keep it, with a warning: stays in the pick as "May be out of date"; readers may follow an outdated variation.
+- Hide it and mail the creator: uses the Migadu budget of 20 mails a day for all domains, and login mail was not live then.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Hide it until fixed (chosen, recommended)** | Other readers no longer see it in the pick. Its creator and the admin see it marked "Needs an update" on the recipe page, and the creator sees it in a "Your variations" list on the Account page. Opening it shows what changed; a save that fixes it makes it live again. No mail. | The variation can vanish from readers without notice, until the creator looks. |
-| Keep it, with a warning | It stays in the pick for everyone, marked "May be out of date"; the changes that no longer fit are skipped. | Readers may follow an outdated variation. |
-| Hide it and mail the creator | As the first option, plus one mail to the creator. | Uses the Migadu budget of 20 mails a day for all domains, and login mail was not live at the time. |
-
-**Why:** Source: the contributed-variations note, Decisions. Claude's details: the check runs on the server on each save of the author's recipe, and the author's save never fails because of a contributed variation. A variation whose added steps push the recipe over 50 steps is marked too.
-
-**Reversible?** Yes.
-
-**Review:** open.
+**Why:** the author may remove or change a line or step the variation uses; swaps and in-app notifications do not exist yet. **Undo:** cheap.
 
 ### 25. Is a variation's code checked?
 
-Source: from the autopilot question, 2026-12-10.
-
-**Question:** A variation's code (Vegan, Vegetarian, Gluten free, Dairy free) is the creator's free choice: nothing checks that the result fits it. With other members adding variations, and auto-apply later trusting the code, should the code be checked against the catalogue's labels? This applies to the author's variations too.
-
-**Decision:** warn, do not block. Roel, 2026-12-10 (question "Code check").
+**Decision:** warn, do not block (Roel, 2026-12-10).
 
 **Alternatives**
+- **Warn, don't block (chosen, recommended):** the editor names each ingredient that does not fit the code by the catalogue, or has no label yet; the save goes through. Spicy and Other are not checked. A wrong code can still be saved.
+- Block the save: a new ingredient without labels blocks it until labelled.
+- No check: nothing helps the creator.
 
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Warn, don't block (chosen, recommended)** | The editor names each ingredient in the result that does not fit the code by the catalogue, or has no label yet; the save still goes through. Spicy and Other are not checked. | A wrong code can still be saved, because a new ingredient has no labels until someone sets them. |
-| Block the save | A Vegan, Vegetarian, Gluten free or Dairy free code needs every ingredient in the result to fit by the catalogue. | A new ingredient without labels blocks the save until its labels are set. |
-| No check | The code stays the creator's word. | Nothing helps the creator. |
-
-**Why:** Source: the contributed-variations note, Decisions. Claude's detail: the check reads the catalogue's diet and, for Gluten free and Dairy free, the gluten and milk allergen tags.
-
-**Reversible?** Yes.
-
-**Review:** open.
-
+**Why:** the code (Vegan, Vegetarian, Gluten free, Dairy free) is the creator's free choice, and auto-apply later trusts it; this covers the author's variations too. The check reads the catalogue's diet and, for Gluten free and Dairy free, the gluten and milk allergen tags. **Undo:** cheap.
