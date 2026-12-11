@@ -15,7 +15,7 @@ public sealed class RecipeTextBatchTests
     [InlineData(1, "1 batch")]
     [InlineData(2, "2 batches")]
     [InlineData(40, "40 batches")]
-    public void Batches_HalfAndWholeNumbers(double batches, string expected) =>
+    public void Batches_HalfAndWholeNumbers_ShowHalfSignAndPlural(double batches, string expected) =>
         Assert.Equal(expected, RecipeText.Batches(English, (decimal)batches));
 
     [Theory]

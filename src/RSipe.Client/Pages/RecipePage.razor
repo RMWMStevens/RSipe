@@ -55,7 +55,7 @@ else
 {
     var recipe = _recipe;
     var scaled = _servings != recipe.YieldAmount;
-    var inBatches = Servings.InBatches(recipe.YieldUnit);
+    var inBatches = ServingRules.InBatches(recipe.YieldUnit);
     // What the recipe is written for: "1 batch", "4 people".
     var writtenFor = RecipeText.Portion(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount);
 
@@ -145,12 +145,12 @@ else
         <div class="stepper" role="group" aria-labelledby="servings-label">
             <span id="servings-label" class="stepper-label">@Text[$"Serves{recipe.YieldUnit}"]</span>
             @* A recipe in pieces counts batches (½, 1, 2 …) in a text field, so "½" and "0,5" can be typed; the others count whole servings. *@
-            <button type="button" class="round-button" aria-label="@Text[inBatches ? "FewerBatches" : "Fewer"]" disabled="@(!Servings.CanStep(recipe.YieldUnit, recipe.YieldAmount, _servings, -1))" @onclick="() => SetServings(Servings.Step(recipe.YieldUnit, recipe.YieldAmount, _servings, -1))">−</button>
+            <button type="button" class="round-button" aria-label="@Text[inBatches ? "FewerBatches" : "Fewer"]" disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, _servings, -1))" @onclick="() => SetServings(ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, _servings, -1))">−</button>
             <input id="servings" class="stepper-input" type="@(inBatches ? "text" : "number")" inputmode="@(inBatches ? "decimal" : "numeric")"
                    min="@(inBatches ? null : RecipeRules.YieldMin)" max="@(inBatches ? null : RecipeRules.YieldMax)"
                    aria-label="@Text["ServingsAmount", RecipeText.UnitNameMany(Text, recipe.YieldUnit)]"
                    value="@(_servingsShown ?? RecipeText.StepperField(recipe.YieldUnit, recipe.YieldAmount, _servings))" @onchange="OnServingsTyped" />
-            <button type="button" class="round-button" aria-label="@Text[inBatches ? "MoreBatches" : "More"]" disabled="@(!Servings.CanStep(recipe.YieldUnit, recipe.YieldAmount, _servings, 1))" @onclick="() => SetServings(Servings.Step(recipe.YieldUnit, recipe.YieldAmount, _servings, 1))">+</button>
+            <button type="button" class="round-button" aria-label="@Text[inBatches ? "MoreBatches" : "More"]" disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, _servings, 1))" @onclick="() => SetServings(ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, _servings, 1))">+</button>
             <span>@RecipeText.StepperUnit(Text, recipe.YieldUnit, recipe.YieldAmount, _servings)</span>
         </div>
         @if (scaled)
@@ -498,7 +498,7 @@ else
         return fragment.StartsWith("#step-", StringComparison.Ordinal) ? fragment[1..] : null;
     }
 
-    private void SetServings(decimal servings) => _servings = Servings.Fit(_recipe!.YieldUnit, _recipe.YieldAmount, servings);
+    private void SetServings(decimal servings) => _servings = ServingRules.Fit(_recipe!.YieldUnit, _recipe.YieldAmount, servings);
 
     // Puts the recipe on the shopping list at the servings shown. The list sums the recipe as written: a
     // picked variation is not on it yet, and the message says so.
@@ -524,9 +524,9 @@ else
     {
         var recipe = _recipe!;
         var text = change.Value?.ToString();
-        if (Servings.InBatches(recipe.YieldUnit))
+        if (ServingRules.InBatches(recipe.YieldUnit))
         {
-            if (Servings.TryParseBatches(text, recipe.YieldAmount, out var batches))
+            if (ServingRules.TryParseBatches(text, recipe.YieldAmount, out var batches))
                 SetServings(batches);
         }
         else if (int.TryParse(text, out var typed))

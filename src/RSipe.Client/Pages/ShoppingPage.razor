@@ -50,15 +50,15 @@ else
                     var recipe = _recipes[pick.RecipeId];
                     var id = pick.RecipeId;
                     // A value kept before batches shows as the nearest batch value, and is kept so at the next change.
-                    var servings = Servings.Fit(recipe.YieldUnit, recipe.YieldAmount, pick.Servings);
+                    var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, pick.Servings);
                     <li class="shopping-recipe">
                         <a class="shopping-recipe-name" href="recipes/@id">@recipe.Name</a>
                         <span class="shopping-servings">
                             <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
-                                    disabled="@(!Servings.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, -1))" @onclick="() => SetServings(id, Servings.Step(recipe.YieldUnit, recipe.YieldAmount, servings, -1))">−</button>
+                                    disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, -1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, -1))">−</button>
                             <span class="shopping-amount">@RecipeText.PortionWithCount(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
                             <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
-                                    disabled="@(!Servings.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, 1))" @onclick="() => SetServings(id, Servings.Step(recipe.YieldUnit, recipe.YieldAmount, servings, 1))">+</button>
+                                    disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, 1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, 1))">+</button>
                         </span>
                         <button type="button" class="round-button" aria-label="@Text["ShoppingRemove", recipe.Name]" @onclick="() => RemoveRecipe(id)">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>

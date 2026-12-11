@@ -101,7 +101,7 @@
     public int RecipeYield { get; set; }
 
     /// <summary>What the recipe's yield counts: a recipe in pieces scales in whole batches without rounding.</summary>
-    [Parameter]
+    [Parameter, EditorRequired]
     public YieldUnit YieldUnit { get; set; }
 
     /// <summary>The servings on screen: the amounts are scaled to them.</summary>

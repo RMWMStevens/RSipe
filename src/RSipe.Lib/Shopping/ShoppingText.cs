@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Shopping;
 
@@ -28,7 +29,7 @@ public static class ShoppingText
         {
             text.Append(RecordSeparator)
                 .Append(Number(pick.RecipeId)).Append(FieldSeparator)
-                .Append(pick.Servings.ToString("0.##", CultureInfo.InvariantCulture));
+                .Append(ServingRules.ToStoredText(pick.Servings));
         }
 
         return text.ToString();
@@ -58,11 +59,8 @@ public static class ShoppingText
     {
         pick = null;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length != 2 || !TryNumber(fields[0], out var recipeId)
-            || !decimal.TryParse(fields[1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var servings))
-        {
+        if (fields.Length != 2 || !TryNumber(fields[0], out var recipeId) || !ServingRules.TryParseStored(fields[1], out var servings))
             return false;
-        }
 
         pick = new ShoppingPick(recipeId, servings);
         return true;

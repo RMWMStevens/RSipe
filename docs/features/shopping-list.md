@@ -44,7 +44,7 @@ flowchart LR
 ```
 
 - A line is one catalogue ingredient (`Ingredient.Id`), across recipes and within one recipe: an onion in two recipes, or "2 onions" and "100 g onion" in one. An ingredient a cook typed into a recipe is in the catalogue too, without a section: its line shows under "Other".
-- Amounts are scaled with `Scaling.Scale`, as on the recipe page, so the sum of a recipe in batches uses the same amounts the page shows, also at half a batch. A line marked "don't scale" stays as written. A value kept before batches (26 pieces for a yield of 25) sums as the nearest batch value (`Servings.Fit`).
+- Amounts are scaled with `Scaling.Scale`, as on the recipe page, so the sum of a recipe in batches uses the same amounts the page shows, also at half a batch. A line marked "don't scale" stays as written. A value kept before batches (26 pieces for a yield of 25) sums as the nearest batch value (`ServingRules.Fit`).
 - Units that mean the same add up: grams and kilograms, millilitres and litres, "piece" and no unit. Tablespoons, teaspoons and pinches add only with themselves. A different unit stays beside the first: "3½ onions + 100 g". The count comes first, then grams, millilitres, tablespoons, teaspoons and pinches.
 - 1000 g or more shows as kg and 1000 ml or more as l, rounded to 0.01. The name follows the first amount, so its plural does too ("3 onions + 100 g", "500 g chicken + 2 tbsp").
 - A line with no amount adds none. When no recipe gives an amount, the line shows the name alone.

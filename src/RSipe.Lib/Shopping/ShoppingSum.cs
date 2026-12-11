@@ -31,7 +31,7 @@ public static class ShoppingSum
         foreach (var (recipe, picked) in recipes)
         {
             // A value kept before batches, such as 26 pieces for a recipe of 25, sums as the batch value nearest to it.
-            var servings = Servings.Fit(recipe.YieldUnit, recipe.YieldAmount, picked);
+            var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, picked);
             foreach (var line in recipe.Ingredients)
             {
                 if (!entries.TryGetValue(line.Ingredient.Id, out var entry))

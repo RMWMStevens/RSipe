@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
@@ -9,7 +11,7 @@ namespace RSipe.Lib.Recipes;
 /// Servings stay a number of pieces, people or tins, so 2 batches of 25 pieces are 50 servings and ½ batch
 /// is 12.5. The Lib types that keep servings hold a <see cref="decimal"/> for that.
 /// </remarks>
-public static class Servings
+public static class ServingRules
 {
     /// <summary>The smallest number of batches: half a batch.</summary>
     public const decimal HalfBatch = 0.5m;
@@ -76,4 +78,18 @@ public static class Servings
         servings = Fit(YieldUnit.Pieces, recipeYield, batches * recipeYield);
         return true;
     }
+
+    /// <summary>
+    /// The servings as the copy on the device keeps them: a whole number as before ("50"), a half with a full
+    /// stop ("12.5"). An older release, which reads whole numbers only, skips a record with a half.
+    /// </summary>
+    public static string ToStoredText(decimal servings) => servings.ToString("0.##", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Reads <see cref="ToStoredText"/> back. Returns <see langword="false"/> for anything else and for a
+    /// value outside half a serving to <see cref="RecipeRules.YieldMax"/>; the value is not fitted to a recipe.
+    /// </summary>
+    public static bool TryParseStored(string text, out decimal servings) =>
+        decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out servings)
+        && servings is >= HalfBatch and <= RecipeRules.YieldMax;
 }

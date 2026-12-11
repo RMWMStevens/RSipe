@@ -99,5 +99,5 @@ public sealed class ShoppingList
     }
 
     private static bool IsValid(ShoppingPick pick) =>
-        pick.RecipeId >= 1 && pick.Servings is >= Servings.HalfBatch and <= RecipeRules.YieldMax;
+        pick.RecipeId >= 1 && pick.Servings is >= ServingRules.HalfBatch and <= RecipeRules.YieldMax;
 }

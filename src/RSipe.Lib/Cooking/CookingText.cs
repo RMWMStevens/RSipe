@@ -33,7 +33,7 @@ public static class CookingText
                 .Append(Number(place.RecipeId)).Append(FieldSeparator)
                 .Append(Number(place.Version)).Append(FieldSeparator)
                 .Append(Number(place.SavedAt.ToUnixTimeMilliseconds())).Append(FieldSeparator)
-                .Append(ServingsText(place.Servings)).Append(FieldSeparator)
+                .Append(ServingRules.ToStoredText(place.Servings)).Append(FieldSeparator)
                 .Append(place.Screen.Kind switch
                 {
                     CookingScreenKind.Ingredients => "I",
@@ -82,7 +82,7 @@ public static class CookingText
             || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
             || !TryNumber(fields[1], out var version) || version > int.MaxValue
             || !TryNumber(fields[2], out var milliseconds) || milliseconds > DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()
-            || !TryServings(fields[3], out var servings)
+            || !ServingRules.TryParseStored(fields[3], out var servings)
             || !TryScreen(fields[4], out var screen)
             || !TryTicks(fields[5], out var ticked))
         {
@@ -144,14 +144,6 @@ public static class CookingText
     }
 
     private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
-
-    // A whole number as before ("50"); a half of a batch with a full stop ("12.5"). An older release skips such a record.
-    private static string ServingsText(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-
-    // From half a serving (half a batch of 1 piece) up to the yield limit.
-    private static bool TryServings(string text, out decimal servings) =>
-        decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out servings)
-        && servings is >= Servings.HalfBatch and <= RecipeRules.YieldMax;
 
     private static bool TryNumber(string text, out long value) =>
         long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);

@@ -7,7 +7,7 @@ namespace RSipe.Lib.Recipes;
 /// <remarks>
 /// The rounding steps: g and ml to 0.5 below 10, to 1 from 10 to 100, and to 5 above 100; kg and l to
 /// 0.05; spoons, pinches, pieces and amounts without a unit to a quarter. An amount above zero never
-/// rounds to zero: it becomes the smallest step of its unit. A recipe in batches (<see cref="Servings"/>) is
+/// rounds to zero: it becomes the smallest step of its unit. A recipe in batches (<see cref="ServingRules"/>) is
 /// not rounded at two or more whole batches.
 /// </remarks>
 public static class Scaling
@@ -21,20 +21,20 @@ public static class Scaling
         Scale(amount, unit, recipeYield, YieldUnit.People, targetYield);
 
     /// <summary>
-    /// Same as the overload without a yield unit, except that a recipe in batches (<see cref="Servings.InBatches"/>)
+    /// Same as the overload without a yield unit, except that a recipe in batches (<see cref="ServingRules.InBatches"/>)
     /// at two or more whole batches returns the author's amount times the batches, unrounded: 113 g for two
     /// batches is 226 g.
     /// </summary>
     public static decimal Scale(decimal amount, Unit unit, int recipeYield, YieldUnit yieldUnit, decimal targetYield)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(recipeYield, 1);
-        ArgumentOutOfRangeException.ThrowIfLessThan(targetYield, Servings.HalfBatch);
+        ArgumentOutOfRangeException.ThrowIfLessThan(targetYield, ServingRules.HalfBatch);
 
         if (recipeYield == targetYield)
             return amount;
 
         var batches = targetYield / recipeYield;
-        if (Servings.InBatches(yieldUnit) && batches > 1 && batches == decimal.Truncate(batches))
+        if (ServingRules.InBatches(yieldUnit) && batches > 1 && batches == decimal.Truncate(batches))
             return amount * batches;
 
         return Round(amount * targetYield / recipeYield, unit);

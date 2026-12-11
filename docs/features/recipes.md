@@ -293,7 +293,7 @@ Local runs and tests can sign in without a mail: the cookie `rsipe-dev-user` nam
 
 ## Scaling
 
-The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000. Each amount is multiplied by the new yield ÷ the recipe's yield and rounded by `Scaling` in `RSipe.Lib`:
+The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000, for people and tins; a recipe in pieces counts [batches](#batches). Each amount is multiplied by the new yield ÷ the recipe's yield and rounded by `Scaling` in `RSipe.Lib`:
 
 | Unit | Rounded to |
 |---|---|
@@ -305,12 +305,12 @@ An amount above zero never rounds to zero: it shows the smallest step of its uni
 
 ### Batches
 
-A recipe whose yield is in pieces ("25 pieces") counts batches instead: the yield the author wrote is one batch (`Servings.InBatches`, `RSipe.Lib`). The stepper on the recipe page and on the [shopping list](shopping-list.md) goes ½, 1, 2, 3 … batches, and the words after it show the pieces: "Makes − 2 + batches · 50 pieces", "Makes − ½ + batch · about 12 pieces". Recipes for people and for tins keep the stepper above. The editor, the database and the API don't change: the yield stays a whole number of pieces.
+A recipe whose yield is in pieces ("25 pieces") counts batches instead: the yield the author wrote is one batch (`ServingRules.InBatches`, `RSipe.Lib`). The stepper on the recipe page and on the [shopping list](shopping-list.md) goes ½, 1, 2, 3 … batches, and the words after it show the pieces: "Makes − 2 + batches · 50 pieces", "Makes − ½ + batch · about 12 pieces". Recipes for people and for tins keep the stepper above. The editor, the database and the API don't change: the yield stays a whole number of pieces.
 
 ```mermaid
 flowchart LR
     stepper["Stepper: ½, 1, 2 … batches"] --> servings["Servings in pieces: 12.5, 25, 50 …"]
-    typed["Typed: ½, 0,5, 1.5, 26 …"] --> fit["Servings.Fit: the nearest batch value"]
+    typed["Typed: ½, 0,5, 1.5, 26 …"] --> fit["ServingRules.Fit: the nearest batch value"]
     kept["A value kept on the phone"] --> fit
     fit --> servings
     servings --> scale["Scaling.Scale(line, yield, unit, servings)"]
@@ -322,7 +322,7 @@ flowchart LR
 - **Batch values:** ½, then the whole numbers 1, 2, 3 … up to the largest n with n × yield ≤ 1000 pieces. A recipe of more than 500 pieces has ½ and 1 only. − at ½ and + at the largest value are disabled.
 - **Whole batches are exact:** 113 g for 2 batches is 226 g, not the 225 g the rounding gives, so a pack of 8 g vanilla sugar becomes 16 g, then 24 g. Half a batch rounds per unit as above (8 g → 4 g, 113 g → 57 g, 1 egg → ½). "Don't scale" lines stay as written.
 - **Servings** stay counted in pieces everywhere (`decimal`): 2 batches of 25 are 50, half a batch is 12.5. Half a batch of an odd yield shows "about 12 pieces" (rounded down), and no piece count when it is under 1 piece (half a batch of 1 piece).
-- **Typing** in the field (a text field with a decimal keyboard) takes "½", "0,5", "0.5", "1½" or a whole number. A value between batch values goes to the nearest one, a half going up (1.5 → 2), and anything below 0.75 goes to ½; a value past the end goes to the end (`Servings.Fit`).
+- **Typing** in the field (a text field with a decimal keyboard) takes "½", "0,5", "0.5", "1½" or a whole number. A value between batch values goes to the nearest one, a half going up (1.5 → 2), and anything below 0.75 goes to ½; a value past the end goes to the end (`ServingRules.Fit`).
 - **Kept values:** a shopping list entry or a cooking place from before batches may hold a value off the batch values (26 pieces for a yield of 25). It shows and sums as the nearest batch value (1 batch) and is written back at its next change.
 - **Texts:** "Scaled from 1 batch. Back to 1 batch", "The amounts in brackets are for 2 batches. The rest is written for 1 batch.", print "For 2 batches (50 pieces), scaled from 1 batch (25 pieces)", and the shopping list's lines in batches. "Batch" is also the Dutch word ("1 batch · 25 stuks").
 
@@ -429,7 +429,7 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)
 - The matching and the amounts in steps: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/Support/FactoryClients.cs`
-- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`, `ScalingTests`, `ServingsTests`), `tests/RSipe.App.Tests/RecipeTextBatchTests.cs`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
+- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`, `ScalingTests`, `ServingRulesTests`), `tests/RSipe.App.Tests/RecipeTextBatchTests.cs`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
 - Contributed variations have their own files, listed in [Contributed variations](contributed-variations.md#files).
 - Variations: `src/RSipe.Lib/Recipes/` (`RecipeVariation*.cs`, `RecipeVariations.cs`, `Applied*.cs`, `StepSwap.cs`, `VariationText.cs`, `VariationCoverage.cs`, `CoverageChange.cs`, `VariationChangeKind.cs`, `VariationCode.cs`, `RecipeDiet.cs`), `src/RSipe.DAL/Entities/Variation*.cs`, `src/RSipe.DAL/Migrations/20261210052650_AddVariations.cs`; `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeIcon.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `LineMark.razor`; `src/RSipe.Client/Services/VariationDraft.cs`, `ChangeDraft.cs`, `VariationStepDraft.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Recipe variations" block, `--swap`, `--code-*`)
 - `tests/RSipe.Lib.Tests/Recipes/` (`RecipeVariationsTests`, `VariationTextTests`, `VariationCoverageTests`, `VariationRulesTests`, `RecipeDietTests`), `tests/RSipe.App.Tests/VariationApiTests.cs`, `VariationDraftTests.cs`, `VariationMigrationTests.cs`, `ThemeTests.cs`

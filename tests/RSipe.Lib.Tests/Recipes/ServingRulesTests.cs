@@ -2,13 +2,13 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Tests.Recipes;
 
-public sealed class ServingsTests
+public sealed class ServingRulesTests
 {
     [Theory]
     [InlineData(YieldUnit.Pieces, true)]
     [InlineData(YieldUnit.People, false)]
     [InlineData(YieldUnit.Tins, false)]
-    public void InBatches_OnlyForPieces(YieldUnit unit, bool expected) => Assert.Equal(expected, Servings.InBatches(unit));
+    public void InBatches_OnlyForPieces(YieldUnit unit, bool expected) => Assert.Equal(expected, ServingRules.InBatches(unit));
 
     [Theory]
     [InlineData(25, 40)]
@@ -19,14 +19,14 @@ public sealed class ServingsTests
     [InlineData(1000, 1)]
     [InlineData(1, 1000)]
     public void MaxBatches_KeepsThePiecesWithinTheYieldLimit(int recipeYield, int expected) =>
-        Assert.Equal(expected, Servings.MaxBatches(recipeYield));
+        Assert.Equal(expected, ServingRules.MaxBatches(recipeYield));
 
     // The batch values of a recipe, walked up from half a batch.
     private static List<decimal> Up(int recipeYield)
     {
-        var values = new List<decimal> { Servings.Fit(YieldUnit.Pieces, recipeYield, 0) };
-        while (Servings.CanStep(YieldUnit.Pieces, recipeYield, values[^1], 1))
-            values.Add(Servings.Step(YieldUnit.Pieces, recipeYield, values[^1], 1));
+        var values = new List<decimal> { ServingRules.Fit(YieldUnit.Pieces, recipeYield, 0) };
+        while (ServingRules.CanStep(YieldUnit.Pieces, recipeYield, values[^1], 1))
+            values.Add(ServingRules.Step(YieldUnit.Pieces, recipeYield, values[^1], 1));
         return values;
     }
 
@@ -64,21 +64,21 @@ public sealed class ServingsTests
     [Fact]
     public void Step_Down_WalksBackToHalfAndStops()
     {
-        Assert.Equal(25m, Servings.Step(YieldUnit.Pieces, 25, 50, -1));
-        Assert.Equal(12.5m, Servings.Step(YieldUnit.Pieces, 25, 25, -1));
-        Assert.Equal(12.5m, Servings.Step(YieldUnit.Pieces, 25, 12.5m, -1));
-        Assert.False(Servings.CanStep(YieldUnit.Pieces, 25, 12.5m, -1));
-        Assert.False(Servings.CanStep(YieldUnit.Pieces, 25, 1000, 1));
-        Assert.True(Servings.CanStep(YieldUnit.Pieces, 25, 25, -1));
+        Assert.Equal(25m, ServingRules.Step(YieldUnit.Pieces, 25, 50, -1));
+        Assert.Equal(12.5m, ServingRules.Step(YieldUnit.Pieces, 25, 25, -1));
+        Assert.Equal(12.5m, ServingRules.Step(YieldUnit.Pieces, 25, 12.5m, -1));
+        Assert.False(ServingRules.CanStep(YieldUnit.Pieces, 25, 12.5m, -1));
+        Assert.False(ServingRules.CanStep(YieldUnit.Pieces, 25, 1000, 1));
+        Assert.True(ServingRules.CanStep(YieldUnit.Pieces, 25, 25, -1));
     }
 
     [Fact]
     public void Step_PeopleAndTins_GoByOneAndStopAtTheLimits()
     {
-        Assert.Equal(5m, Servings.Step(YieldUnit.People, 4, 4, 1));
-        Assert.Equal(3m, Servings.Step(YieldUnit.Tins, 4, 4, -1));
-        Assert.False(Servings.CanStep(YieldUnit.People, 4, 1, -1));
-        Assert.False(Servings.CanStep(YieldUnit.People, 4, 1000, 1));
+        Assert.Equal(5m, ServingRules.Step(YieldUnit.People, 4, 4, 1));
+        Assert.Equal(3m, ServingRules.Step(YieldUnit.Tins, 4, 4, -1));
+        Assert.False(ServingRules.CanStep(YieldUnit.People, 4, 1, -1));
+        Assert.False(ServingRules.CanStep(YieldUnit.People, 4, 1000, 1));
     }
 
     [Theory]
@@ -93,7 +93,7 @@ public sealed class ServingsTests
     [InlineData(99, 40)]
     [InlineData(-3, 0.5)]
     public void Fit_BatchRecipeOf25_GoesToTheNearestBatchValue(double batches, double expected) =>
-        Assert.Equal((decimal)expected * 25, Servings.Fit(YieldUnit.Pieces, 25, (decimal)batches * 25));
+        Assert.Equal((decimal)expected * 25, ServingRules.Fit(YieldUnit.Pieces, 25, (decimal)batches * 25));
 
     [Theory]
     [InlineData(26, 25)]
@@ -102,7 +102,7 @@ public sealed class ServingsTests
     [InlineData(12, 12.5)]
     [InlineData(0, 12.5)]
     public void Fit_ValueKeptBeforeBatches_GoesToTheNearestBatchValue(double kept, double expected) =>
-        Assert.Equal((decimal)expected, Servings.Fit(YieldUnit.Pieces, 25, (decimal)kept));
+        Assert.Equal((decimal)expected, ServingRules.Fit(YieldUnit.Pieces, 25, (decimal)kept));
 
     [Theory]
     [InlineData(YieldUnit.People, 6.4, 6)]
@@ -110,7 +110,7 @@ public sealed class ServingsTests
     [InlineData(YieldUnit.Tins, 0, 1)]
     [InlineData(YieldUnit.Tins, 5000, 1000)]
     public void Fit_OtherRecipes_GoToAWholeNumberWithinTheLimits(YieldUnit unit, double servings, double expected) =>
-        Assert.Equal((decimal)expected, Servings.Fit(unit, 4, (decimal)servings));
+        Assert.Equal((decimal)expected, ServingRules.Fit(unit, 4, (decimal)servings));
 
     [Theory]
     [InlineData("½", 12.5)]
@@ -124,7 +124,7 @@ public sealed class ServingsTests
     [InlineData("99", 1000)]
     public void TryParseBatches_AcceptsHalvesAndNumbers(string text, double expected)
     {
-        Assert.True(Servings.TryParseBatches(text, 25, out var servings));
+        Assert.True(ServingRules.TryParseBatches(text, 25, out var servings));
         Assert.Equal((decimal)expected, servings);
     }
 
@@ -132,5 +132,5 @@ public sealed class ServingsTests
     [InlineData("")]
     [InlineData(null)]
     [InlineData("many")]
-    public void TryParseBatches_NotANumber_IsRefused(string? text) => Assert.False(Servings.TryParseBatches(text, 25, out _));
+    public void TryParseBatches_NotANumber_IsRefused(string? text) => Assert.False(ServingRules.TryParseBatches(text, 25, out _));
 }

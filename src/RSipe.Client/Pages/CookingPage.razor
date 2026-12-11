@@ -251,7 +251,7 @@ else
 
         var place = Cooking.Find(recipe.Id, recipe.Version, variation);
         // A place kept before batches may hold a value off the batch values (26 pieces): it shows as the nearest one.
-        _servings = Servings.Fit(recipe.YieldUnit, recipe.YieldAmount, place?.Servings ?? recipe.YieldAmount);
+        _servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, place?.Servings ?? recipe.YieldAmount);
         _screen = place?.Screen.Valid(steps.Count) ?? CookingScreen.Ingredients;
         _ticked.Clear();
         foreach (var position in place?.Ticked ?? [])
