@@ -1995,8 +1995,8 @@ html:has(.coverage-bar) {
 }
 
 /* Import. Docs: docs/features/import.md. Palette variables only, so both themes work. */
-/* The banner on editor page 1 after an import (with .notice): the update banner's colours, in the page column. */
-.banner-import {
+/* The import banner on editor page 1 (with .notice): the update banner's colours, in the page column. */
+.notice-accent {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
@@ -2004,7 +2004,7 @@ html:has(.coverage-bar) {
     background: var(--accent);
 }
 
-.banner-import p {
+.notice-accent p {
     flex: 1;
     margin: 0;
 }
