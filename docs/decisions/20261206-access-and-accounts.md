@@ -1,26 +1,12 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe" and "Read-only share links". Each record says where it comes from: "from the autopilot question" (options complete) or "from a note line" (alternatives missing, to fill in with Roel). A decision by Claude is labelled "Claude", so it can be told apart from Roel's.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe" and "Read-only share links". Each record says where it comes from: "from the autopilot question" (options complete) or "from a note line" (alternatives missing, to fill in with Roel). Only decisions Roel made are here; Claude's own choices stay in the feature notes.
 
-## 1. Which service sends the login codes by mail?
-
-Source: from a note line (login note, project README, Mail).
-
-**Decision:** Migadu. 2026-12-06. Who decided is not recorded.
-
-**Alternatives:** not recorded, to fill in with Roel. The note names no rejected option.
-
-**Why:** low mail traffic is expected. Migadu's Micro plan allows 20 outgoing mails a day for all Roel's domains together, so another site of Roel shares that room. Migadu's usage overview (2026-11-12 to 2026-12-05, pasted by Roel on 2026-12-06) shows 1 to 12 received mails a day. Its "Sent" column shows "-" every day, which Roel read as: no sent mails recorded. Source: the project README, Mail.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 2. Is the login switched on while it is built?
+## 1. Is the login switched on while it is built?
 
 Source: from a note line (login note, Decisions).
 
-**Decision:** the login is built but switched off, so it can be tested without being live. Roel, 2026-12-07 22:01: "keep the login switched off in code for now". While it was off, no login mail went out, so the temporary strict mail records on rsipe.com could stay. Changed later: the login was switched on for rsipe.com on 2026-12-10, by a separate change after the mail setup and the server checks were done (pull request #49, "Switch the login on in Production").
+**Decision:** the login is built but switched off, so it can be tested without being live. Roel, 2026-12-07: "keep the login switched off in code for now". While it was off, no login mail went out, so the temporary strict mail records on rsipe.com could stay. Changed later: the login was switched on for rsipe.com on 2026-12-10, by a separate change after the mail setup and the server checks were done (RSipe pull request 49, "Switch the login on in Production").
 
 **Alternatives:** not recorded, to fill in with Roel. The note names no rejected option.
 
@@ -30,27 +16,11 @@ Source: from a note line (login note, Decisions).
 
 **Review:** open.
 
-## 3. How strict are the sign-in codes, and how many tries and mails are allowed?
-
-Source: from a note line (login note, Decisions). Two parts: the code rules come from the product plan; the limits are Claude's choice.
-
-**Decision:**
-- Code rules (from the plan, who decided is not recorded): a 6-digit code, valid for 10 minutes, usable once, at most 5 tries, with limits per mail address and per visitor address.
-- Limits and session length (Claude, 2026-12-07 23:41, logged for Roel to disagree with): per mail address 1 code a minute and 5 a day; per visitor address 10 code requests and 30 tries an hour; 10 mails a day for the whole app; a session ends 180 days after its last use.
-
-**Alternatives:** not recorded, to fill in with Roel. The note names no rejected option.
-
-**Why:** the 10 mails a day are half of Migadu's 20 a day, which another site of Roel shares. The plan says sessions last "months", and 180 days is Claude's reading of that. Source: the login note, Decisions and Findings.
-
-**Reversible?** Yes: the numbers are settings in the code. Not recorded how.
-
-**Review:** open.
-
-## 4. When does the login build start, relative to the recipes feature?
+## 2. When does the login build start, relative to the recipes feature?
 
 Source: from the autopilot question, 2026-12-08 05:03.
 
-**Decision:** after the first recipes pull request is merged. Roel, 2026-12-08 05:03.
+**Decision:** after the first recipes pull request is merged. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -66,11 +36,11 @@ Source: from the autopilot question, 2026-12-08 05:03.
 
 **Review:** open.
 
-## 5. How does the app keep people signed in?
+## 3. How does the app keep people signed in?
 
 Source: from the autopilot question, 2026-12-08 05:03.
 
-**Decision:** RSipe's own sessions table. Roel, 2026-12-08 05:03.
+**Decision:** RSipe's own sessions table. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -85,30 +55,11 @@ Source: from the autopilot question, 2026-12-08 05:03.
 
 **Review:** open.
 
-## 6. Who may invite new people?
+## 4. Does the mockup fit as the design of the login screens?
 
 Source: from the autopilot question, 2026-12-08 05:03.
 
-**Decision:** only the admin, for now. Roel, 2026-12-08 05:03, in his own words: "Admin initially". Invites by members may come later. Related, from the build (Claude, 2026-12-08): there is one admin; the admin address is a setting, and the app never removes admin rights. A second admin is out of scope.
-
-**Alternatives**
-
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Only the admin (chosen, recommended)** | The People page is admin-only; other people ask the admin. | One place decides who gets in. Invite mails stay well inside the app's cap of 10 mails a day. |
-| Every member | Every member sees "Invite someone", for example to invite their own parent. The admin still sees every invite and member and can withdraw or remove. | More invite mails count against the shared cap. |
-
-**Why:** one place decides who gets in, and the mail cap stays safe. Source: the autopilot question and the login note, Decisions.
-
-**Reversible?** Yes: "every member" can be added later, as Roel said.
-
-**Review:** open.
-
-## 7. Does the mockup fit as the design of the login screens?
-
-Source: from the autopilot question, 2026-12-08 05:03.
-
-**Decision:** the mockup looks fine and is the design reference. Roel, 2026-12-08 05:03. Small layout choices stay with the build. One change later (Roel, 2026-12-08 15:31): the top bar keeps the layout of the light mode, with the account button added on the right.
+**Decision:** the mockup looks fine and is the design reference. Roel, 2026-12-08. Small layout choices stay with the build. One change later (Roel, 2026-12-08): the top bar keeps the layout of the light mode, with the account button added on the right.
 
 **Alternatives**
 
@@ -123,27 +74,11 @@ Source: from the autopilot question, 2026-12-08 05:03.
 
 **Review:** open.
 
-## 8. Who may see and change a recipe, and should search engines see the pages?
-
-Source: from a note line (note "Every member sees every recipe", Decisions and Findings; the share links note, Decisions).
-
-**Decision:**
-- Every member sees every published recipe. Only the author changes it. Someone else's draft is not found. This was already built and tested before the "Every member sees every recipe" feature. Who decided is not recorded.
-- No rule in the site's robots file is added, neither for the app pages nor for the share pages. Every page except the home page tells search engines not to list it. Who decided is not recorded; the date is 2026-12-08 for the app pages and 2026-12-09 for the share pages.
-
-**Alternatives:** not recorded, to fill in with Roel. Rejected, as the notes say: a robots-file rule that forbids crawling.
-
-**Why:** a crawler that may not fetch a page never sees its "do not list" instruction, so the page could still end up listed from links elsewhere. Source: Google Search Central, read 2026-12-08 (every-member note, Decisions).
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-## 9. What should the feature "Every member sees every recipe" build?
+## 5. What should the feature "Every member sees every recipe" build?
 
 Source: from the autopilot question, 2026-12-08 18:43.
 
-**Decision:** fix it here, in one small change. Roel, 2026-12-08 18:43: "Fix it here". On a shared device, the app now forgets the recipe list, the step timers and the half-typed recipe at every end of a session. The last two points show the problem: before this, the next member on the same device could see the last member's draft names, timers or half-typed new recipe.
+**Decision:** fix it here, in one small change. Roel, 2026-12-08: "Fix it here". On a shared device, the app now forgets the recipe list, the step timers and the half-typed recipe at every end of a session. The last two points show the problem: before this, the next member on the same device could see the last member's draft names, timers or half-typed new recipe.
 
 **Alternatives**
 
@@ -159,30 +94,11 @@ Source: from the autopilot question, 2026-12-08 18:43.
 
 **Review:** open.
 
-## 10. Should an ingredient typed in a draft show to other members?
-
-Source: from the autopilot question, 2026-12-08 18:43.
-
-**Decision:** hide it until a published recipe uses it. Roel, 2026-12-08 18:43: "Hide until published". Later, in the build (Claude, 2026-12-08): a lookup by ingredient number also hides such ingredients, because a member could otherwise read another member's hidden names by guessing numbers.
-
-**Alternatives**
-
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Hide until published (chosen, recommended)** | The ingredient picker lists the standard ingredients, ingredients in any published recipe, and those in your own recipes. Saving still reuses the same row by name. | Follows "drafts stay private". Needs one query change and tests. |
-| Keep as is | The catalogue stays shared at once: every member's picker suggests it before the draft is published, and it stays after the draft is deleted. Only the ingredient name shows, never the draft itself. | Simplest: no change, but drafts are less private. |
-
-**Why:** it follows "drafts stay private". Source: the autopilot question.
-
-**Reversible?** Yes.
-
-**Review:** open.
-
-## 11. What does a share link open for someone without an account?
+## 6. What does a share link open for someone without an account?
 
 Source: from the autopilot question, 2026-12-09 21:47.
 
-**Decision:** a light page that the server draws. Roel, 2026-12-09 21:47.
+**Decision:** a light page that the server draws. Roel, 2026-12-09.
 
 **Alternatives**
 
@@ -197,11 +113,11 @@ Source: from the autopilot question, 2026-12-09 21:47.
 
 **Review:** open.
 
-## 12. Who may make, copy and stop a recipe's share link?
+## 7. Who may make, copy and stop a recipe's share link?
 
 Source: from the autopilot question, 2026-12-09 21:47.
 
-**Decision:** any member. Roel, 2026-12-09 21:47. A recipe has one link, and any member can copy it, change it, stop it or make a new one.
+**Decision:** any member. Roel, 2026-12-09. A recipe has one link, and any member can copy it, change it, stop it or make a new one.
 
 **Alternatives**
 
@@ -217,11 +133,11 @@ Source: from the autopilot question, 2026-12-09 21:47.
 
 **Review:** open.
 
-## 13. Does the public share page show the author's name?
+## 8. Does the public share page show the author's name?
 
 Source: from the autopilot question, 2026-12-09 21:47. Roel answered in his own words, not with one of the two options.
 
-**Decision:** a switch in the share panel, on by default, so members can hide the name. Roel, 2026-12-09 21:47: "I want this as a toggle upon sharing. Default is show, but users can hide". The choice is stored with the link, so it holds for everyone the link was sent to, and the page follows a change at once.
+**Decision:** a switch in the share panel, on by default, so members can hide the name. Roel, 2026-12-09: "I want this as a toggle upon sharing. Default is show, but users can hide". The choice is stored with the link, so it holds for everyone the link was sent to, and the page follows a change at once.
 
 **Alternatives** (the two options the question showed)
 
@@ -236,11 +152,11 @@ Source: from the autopilot question, 2026-12-09 21:47. Roel answered in his own 
 
 **Review:** open.
 
-## 14. Can a visitor scale the amounts on the public page?
+## 9. Can a visitor scale the amounts on the public page?
 
 Source: from the autopilot question, 2026-12-09 21:47.
 
-**Decision:** no, the amounts are as written. Roel, 2026-12-09 21:47. Scaling can follow later.
+**Decision:** no, the amounts are as written. Roel, 2026-12-09. Scaling can follow later.
 
 **Alternatives**
 
@@ -255,18 +171,3 @@ Source: from the autopilot question, 2026-12-09 21:47.
 
 **Review:** open.
 
-## 15. How is the share code stored, and does stopping a link work at once?
-
-Source: from a note line (share links note, Decisions). Who decided is not recorded; the date is 2026-12-09.
-
-**Decision:**
-- The code is stored as plain text, not as a hash.
-- The share page tells browsers and Cloudflare not to keep a copy.
-
-**Alternatives:** not recorded, to fill in with Roel. Rejected, as the note says: storing the code as a hash.
-
-**Why:** the share panel must show the link again, and the code only opens what the recipe page shows anyway (no account, no write). Not keeping a copy means a stop works at once, also through Cloudflare. Source: the share links note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.

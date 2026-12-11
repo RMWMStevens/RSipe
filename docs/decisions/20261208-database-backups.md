@@ -21,7 +21,7 @@ Source: the design questions of the features "Backup before each migration" and 
 
 ## 2. Where do the nightly copies of the database go, off the server?
 
-**Decision:** the home server ({home-server}). Roel, 2026-12-08 11:48. The product plan already said this.
+**Decision:** the home server ({home-server}). Roel, 2026-12-08. The product plan already said this.
 
 **Alternatives** (prices read on 2026-12-08)
 

@@ -6,7 +6,7 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 From the autopilot question (step timers).
 
-**Decision:** the screen stays on while a timer that ends within the hour runs and the app is open. If the phone locks or the app is hidden, the timer keeps its end time and rings at once when the app is back, with "Done, 3 min ago". No server, no permission prompt. Roel, 2026-12-08 12:08.
+**Decision:** the screen stays on while a timer that ends within the hour runs and the app is open. If the phone locks or the app is hidden, the timer keeps its end time and rings at once when the app is back, with "Done, 3 min ago". No server, no permission prompt. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -26,7 +26,7 @@ From the autopilot question (step timers).
 
 From the autopilot question (step timers).
 
-**Decision:** a short chime every few seconds until Stop is tapped, but quiet after 1 minute. It then stays shown as Done. Roel, 2026-12-08 12:08.
+**Decision:** a short chime every few seconds until Stop is tapped, but quiet after 1 minute. It then stays shown as Done. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -42,25 +42,11 @@ From the autopilot question (step timers).
 
 **Review:** open.
 
-## 3. Where do timers live, and is there a server part?
-
-From a note line (step timers). Who: not recorded; the note is dated 2026-12-08.
-
-**Decision:** timers work in the app only, with no server part. They run across the whole app (a bar shows them on every page), not per page.
-
-**Alternatives:** not recorded, to fill in with Roel. The note says only what was not taken: a timer per page, and a server part (push belongs to join requests and freezer reminders).
-
-**Why:** the plan's "tap-to-start timer" needs no server. Roel's brief asks for several timers at once, and a cook may run two recipes. Source: the step timers note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 4. What does cooking mode do about allergy warnings?
+## 3. What does cooking mode do about allergy warnings?
 
 From the autopilot question (cooking mode).
 
-**Decision:** leave it to the two features that make warnings. Cooking mode shows none itself. The plan rows "Food rules per user and group" and "Allergen and diet icons" now say their warnings or icons also show in cooking mode. Roel, 2026-12-08 18:56.
+**Decision:** leave it to the two features that make warnings. Cooking mode shows none itself. The plan rows "Food rules per user and group" and "Allergen and diet icons" now say their warnings or icons also show in cooking mode. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -76,11 +62,11 @@ From the autopilot question (cooking mode).
 
 **Review:** open.
 
-## 5. Can a cook tick off a step in cooking mode?
+## 4. Can a cook tick off a step in cooking mode?
 
 From the autopilot question (cooking mode).
 
-**Decision:** no step ticks for now. Only the place is kept (you are on step 5); ingredients still get ticks. Kept as a later improvement, with room left for it in the design. Roel, 2026-12-08 18:56. His words: "Don't go with ticks for now, but keep it open as a future improvement".
+**Decision:** no step ticks for now. Only the place is kept (you are on step 5); ingredients still get ticks. Kept as a later improvement, with room left for it in the design. Roel, 2026-12-08. His words: "Don't go with ticks for now, but keep it open as a future improvement".
 
 **Alternatives**
 
@@ -96,11 +82,11 @@ From the autopilot question (cooking mode).
 
 **Review:** open.
 
-## 6. Does cooking mode keep the screen on, and for how long?
+## 5. Does cooking mode keep the screen on, and for how long?
 
 From the autopilot question (cooking mode).
 
-**Decision:** the screen is held on while cooking mode is open. It is let go after 30 minutes without a touch, unless a running timer that ends within the hour needs it. The next touch takes it again. Roel, 2026-12-08 18:56.
+**Decision:** the screen is held on while cooking mode is open. It is let go after 30 minutes without a touch, unless a running timer that ends within the hour needs it. The next touch takes it again. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -116,17 +102,17 @@ From the autopilot question (cooking mode).
 
 **Review:** open.
 
-## 7. Is the cooking mode mockup the design to build?
+## 6. Is the cooking mode mockup the design to build?
 
 From the autopilot question (cooking mode).
 
-**Decision:** yes, as drawn, but with the step tick removed from the step screens and the tick icons in the steps overview changed to step numbers. Roel, 2026-12-08 18:56 (mockup changed 18:59).
+**Decision:** yes, as drawn, but with the step tick removed from the step screens and the tick icons in the steps overview changed to step numbers. Roel, 2026-12-08 (mockup changed 18:59).
 
 **Alternatives**
 
 | Option | What it is | Trade-off |
 |---|---|---|
-| **Approved as drawn (chosen)** | Build it this way. Small layout calls are made in the build and logged in the note. | The drawn step tick had to go, to match record 5. |
+| **Approved as drawn (chosen)** | Build it this way. Small layout calls are made in the build and logged in the note. | The drawn step tick had to go, to match record 4. |
 | Comments on the mockup | Roel leaves comments first; the design waits and the mockup changes. | Slower. |
 | Build, steer on the PR | Build now; Roel looks at the PR's screenshots and steers there. | Changes come after the build. |
 
@@ -136,31 +122,11 @@ From the autopilot question (cooking mode).
 
 **Review:** open.
 
-## 8. What does the phone's Back button do in cooking mode?
+## 7. How does a cook move between steps by touch?
 
 From a note line (cooking mode).
 
-**Decision:** Back returns to the recipe page. Moving between screens adds no extra history entry. Roel, 2026-12-08 20:03, which replaced the build's first choice (replace the address). The no-extra-entry part is Claude, 2026-12-08.
-
-**Alternatives**
-
-| Option | What it is | Trade-off |
-|---|---|---|
-| **Back returns to the recipe page (chosen)** | "Start cooking" adds one history entry; Close goes back by one. | After a reload, Close leaves the recipe page twice in the history (checked, accepted). |
-| One history entry per step | Each step screen is its own page in the history. | Leaving a 20-step recipe would take 20 presses of Back. |
-| Replace the address | Cooking mode replaces the recipe page's entry. | Chosen first by the build, then replaced by Roel's call. Its trade-off is not recorded. |
-
-**Why:** source: the cooking mode note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 9. How does a cook move between steps by touch?
-
-From a note line (cooking mode).
-
-**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (added after the first review round). Roel, 2026-12-08 20:03.
+**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (added after the first review round). Roel, 2026-12-08.
 
 **Alternatives:** not recorded, to fill in with Roel. The note names one thing tried and dropped: a CSS rule to block panning, because it blocked panning along zoomed text.
 
@@ -170,11 +136,11 @@ From a note line (cooking mode).
 
 **Review:** open.
 
-## 10. How does a first-time cook learn about the swipe?
+## 8. How does a first-time cook learn about the swipe?
 
 From a note line (cooking mode).
 
-**Decision:** small arrows that pulse, not a text popup. They show each time cooking mode opens (3 pulses in the first 3 seconds, within the 5 seconds of WCAG 2.2.2). A screen reader gets the same sentence as hidden text. No arrows on a device with a mouse (a mouse cannot swipe). Roel, 2026-12-08 21:10.
+**Decision:** small arrows that pulse, not a text popup. They show each time cooking mode opens (3 pulses in the first 3 seconds, within the 5 seconds of WCAG 2.2.2). A screen reader gets the same sentence as hidden text. No arrows on a device with a mouse (a mouse cannot swipe). Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -189,11 +155,11 @@ From a note line (cooking mode).
 
 **Review:** open.
 
-## 11. What does the filter do about "My groups"?
+## 9. What does the filter do about "My groups"?
 
 From the autopilot question (search box and filters).
 
-**Decision:** leave it out now. The filter has Everyone, Mine and One cook. The Groups feature adds "My groups" once groups exist. Roel, 2026-12-08 21:42.
+**Decision:** leave it out now. The filter has Everyone, Mine and One cook. The Groups feature adds "My groups" once groups exist. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -209,7 +175,7 @@ From the autopilot question (search box and filters).
 
 **Review:** open.
 
-## 12. Where do the filters show on the start screen?
+## 10. Where do the filters show on the start screen?
 
 From the autopilot question (search box and filters).
 
@@ -228,7 +194,7 @@ From the autopilot question (search box and filters).
 
 **Review:** open.
 
-## 13. How is the typed text split into words?
+## 11. How is the typed text split into words?
 
 From a note line (search box and filters).
 
@@ -248,7 +214,7 @@ From a note line (search box and filters).
 
 **Review:** open.
 
-## 14. How does the ingredient filter work?
+## 12. How does the ingredient filter work?
 
 From a note line (search box and filters).
 
@@ -262,11 +228,11 @@ From a note line (search box and filters).
 
 **Review:** open.
 
-## 15. Does the shopping list sort by supermarket section?
+## 13. Does the shopping list sort by supermarket section?
 
 From the autopilot question (shopping list).
 
-**Decision:** yes, in this feature, in the built-in section order. The plan's separate row for sorting is taken into this feature. Staples (salt, oils, spices) show below the list as "You'll also need: ... Check you have them", are not exported, and a tap moves one onto the list. Each member's own section order stays for later. Roel, 2026-12-10 08:58.
+**Decision:** yes, in this feature, in the built-in section order. The plan's separate row for sorting is taken into this feature. Staples (salt, oils, spices) show below the list as "You'll also need: ... Check you have them", are not exported, and a tap moves one onto the list. Each member's own section order stays for later. Roel, 2026-12-10.
 
 **Alternatives**
 
@@ -282,11 +248,11 @@ From the autopilot question (shopping list).
 
 **Review:** open.
 
-## 16. Where is the list of picked recipes kept?
+## 14. Where is the list of picked recipes kept?
 
 From the autopilot question (shopping list).
 
-**Decision:** on the device, in the browser's storage, like the place in cooking mode. It survives a reload and a restart, and is forgotten at sign-out. Each device has its own list, and a partner's list is separate. Roel, 2026-12-10 08:58.
+**Decision:** on the device, in the browser's storage, like the place in cooking mode. It survives a reload and a restart, and is forgotten at sign-out. Each device has its own list, and a partner's list is separate. Roel, 2026-12-10.
 
 **Alternatives**
 
@@ -301,11 +267,11 @@ From the autopilot question (shopping list).
 
 **Review:** open.
 
-## 17. How do recipes get onto the shopping list?
+## 15. How do recipes get onto the shopping list?
 
 From the autopilot question (shopping list).
 
-**Decision:** with an "Add to shopping list" button on the recipe page, next to Print and Share, at the servings shown. The list page sits behind a cart button in the header with a count. There the servings change or a recipe is removed. Roel, 2026-12-10 08:58.
+**Decision:** with an "Add to shopping list" button on the recipe page, next to Print and Share, at the servings shown. The list page sits behind a cart button in the header with a count. There the servings change or a recipe is removed. Roel, 2026-12-10.
 
 **Alternatives**
 
@@ -320,91 +286,7 @@ From the autopilot question (shopping list).
 
 **Review:** open.
 
-## 18. Does the list use a recipe's variation?
-
-From a note line (shopping list). Who: not recorded; the note is dated 2026-12-10.
-
-**Decision:** no. The list sums the recipe as written. On a variation page the button adds the base recipe and says so: "The list uses the recipe as written, not the variation."
-
-**Alternatives:** not recorded, to fill in with Roel. The earlier plan said the list follows the picked variation.
-
-**Why:** Roel's note says to keep this feature independent of the variations feature (#42). The summing takes plain lines, so whichever of the two features merges second feeds it the picked variation's lines (a follow-up of one call site). Source: the shopping list note, Decisions.
-
-**Reversible?** Yes: a follow-up of one call site, and the pick must then store a variation.
-
-**Review:** open.
-
-## 19. How is a total amount written?
-
-From a note line (shopping list). Build decision, 2026-12-10 09:05 (the note does not name who; the build chat is Claude).
-
-**Decision:** grams turn into kg from 1000 g and millilitres into l from 1000 ml, rounded to 0.01 (10 g). Counts and spoons show quarters as fractions. A line starts with the count when there is one ("3 onions + 100 g", "500 g chicken + 2 tbsp").
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** not recorded. Source: the shopping list note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 20. Do different spoon units add up?
-
-From a note line (shopping list).
-
-**Decision:** no. 1 tbsp and 1 tsp stay two amounts. Who: not recorded; the note is dated 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel. The plan says units that don't add up stay side by side.
-
-**Why:** spoons are rarely bought by the spoon. Source: the shopping list note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 21. Can the shopping list be ticked off?
-
-From a note line (shopping list).
-
-**Decision:** no. The list keeps no ticks, because it leaves the app. Who: not recorded; the note is dated 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** "In-app list as the main shopping list" is Won't in the plan. Source: the shopping list note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 22. What does a line on the list show?
-
-From a note line (shopping list).
-
-**Decision:** amount, unit and name only. The ingredient's own section ("for the sauce") and note ("finely chopped") stay off the list. An ingredient a member typed in (not in the catalogue) shows under "Other". Who: not recorded; the note is dated 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** the plan's example lines carry only amount, unit and name. A typed ingredient has no section. Source: the shopping list note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 23. What if an ingredient has no staple label?
-
-From a note line (shopping list).
-
-**Decision:** it counts as not a staple, so it stays on the list. Who: not recorded; the note is dated 2026-12-10.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** an unknown label must not hide an ingredient from the list. Source: the shopping list note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 24. What does a diet setting do in food rules?
+## 16. What does a diet setting do in food rules?
 
 From the autopilot question (food rules).
 
@@ -424,7 +306,7 @@ From the autopilot question (food rules).
 
 **Review:** open.
 
-## 25. What does a "dislike" rule do?
+## 17. What does a "dislike" rule do?
 
 From the autopilot question (food rules).
 
@@ -444,7 +326,7 @@ From the autopilot question (food rules).
 
 **Review:** open.
 
-## 26. What happens with an ingredient that has no allergen or diet labels?
+## 18. What happens with an ingredient that has no allergen or diet labels?
 
 From the autopilot question (food rules).
 
@@ -464,7 +346,7 @@ From the autopilot question (food rules).
 
 **Review:** open.
 
-## 27. How do food rules show on the recipe list?
+## 19. How do food rules show on the recipe list?
 
 From the autopilot question (food rules).
 
@@ -478,13 +360,13 @@ From the autopilot question (food rules).
 | Filter only | No mark on the cards; the switch in Filters, off at each start. | No warning on the cards. |
 | Filter on by default | For a member with rules, the list starts with the filter on, shown as a chip that can be removed. | Conflicting recipes are out of sight until it is turned off. |
 
-**Why:** filters on the recipe list last for the app session only (record 23 (not in this page)). Source: the food rules note, Decisions.
+**Why:** filters on the recipe list last for the app session only. Source: the food rules note, Decisions.
 
 **Reversible?** Not recorded.
 
 **Review:** open.
 
-## 28. Are food rules per member or per group?
+## 20. Are food rules per member or per group?
 
 From a note line (food rules).
 
@@ -498,76 +380,3 @@ From a note line (food rules).
 
 **Review:** open.
 
-## 29. What is left out of food rules for now?
-
-From a note line (food rules). Who: not recorded; the note is dated 2026-12-10.
-
-**Decision:** three things are left out.
-
-- A maximum spice level: recipes have no spice level yet (the Tags row is Not started).
-- Swaps, and "check the label" for mixed products: the catalogue has neither, so they go with the Swaps row.
-- Rules on the share page: it has no member.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** each needs data or a feature that does not exist yet. Source: the food rules note, Decisions.
-
-**Reversible?** Yes for the first two: they are planned with the Tags and Swaps rows.
-
-**Review:** open.
-
-## 30. How wide does a rule on one ingredient match?
-
-From a note line (food rules). Who: not recorded; the note is dated 2026-12-10.
-
-**Decision:** an ingredient rule matches that one catalogue ingredient only. Wider matches come from the allergen rules and the diet.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** not recorded. Source: the food rules note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 31. Which variations can open on their own for a member?
-
-From a note line (food rules).
-
-**Decision:** only the author's variations, never a variation another member contributed. Source: a review of the branch on 2026-12-10 (the note does not name who decided).
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** the author did not make a contributed variation, and nobody checked its allergen fit. Source: the food rules note, change decisions (2026-12-10 23:50).
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 32. When is a member's pick of "Original" forgotten?
-
-From a note line (food rules). Claude, 2026-12-10.
-
-**Decision:** a pick of Original is kept in memory until the member picks a variation, opens or saves the food rules page, or the session ends. A pick of a variation is not kept, because the web address holds it. Removing one's own contributed variation keeps Original for that recipe, as picking Original does.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** without it, cooking mode and timers would reopen the variation the member left. ⚠️ UNCERTAIN: whether Roel wants a removal not to count as a pick of Original (requires human review). Source: the food rules note, Decisions.
-
-**Reversible?** Not recorded.
-
-**Review:** open.
-
-## 33. Does the shopping list show food rule marks?
-
-From a note line (food rules). Who: not recorded; the note is dated 2026-12-10 (change round, 21:19).
-
-**Decision:** no. The shopping list shows no food rule marks and sums the recipe as written, also after an automatic variation. It is documented.
-
-**Alternatives:** not recorded, to fill in with Roel. The note lists one idea as "seen nearby": the shopping page could mark avoided lines. Its scope is for Roel to decide.
-
-**Why:** not recorded beyond the above. Source: the food rules note, change decisions (2026-12-10 21:19).
-
-**Reversible?** Yes, it is a possible follow-up.
-
-**Review:** open.

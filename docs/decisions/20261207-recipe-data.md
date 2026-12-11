@@ -1,6 +1,6 @@
 # Recipe data
 
-Source: the features "Recipes with structured ingredients and steps" (2026-12-07), "Metric only, US units converted on import" (2026-12-08), "Ingredient coverage check in the editor" (2026-12-08), "Ingredient amounts in steps" (2026-12-09), "Recipe variations" (2026-12-09), "Recipe import" (2026-12-10) and "Contributed variations" (2026-12-10). Each record says whether it is "from the autopilot question" (options complete) or "from a note line" (alternatives missing). Decisions marked Claude were made by Claude, not by Roel.
+Source: the features "Recipes with structured ingredients and steps" (2026-12-07), "Metric only, US units converted on import" (2026-12-08), "Ingredient coverage check in the editor" (2026-12-08), "Ingredient amounts in steps" (2026-12-09), "Recipe variations" (2026-12-09), "Recipe import" (2026-12-10) and "Contributed variations" (2026-12-10). Each record says whether it is "from the autopilot question" (options complete) or "from a note line" (alternatives missing). Only decisions Roel made are here; Claude's own choices stay in the feature notes.
 
 ## Recipes
 
@@ -10,7 +10,7 @@ Source: from the autopilot question, 2026-12-07.
 
 **Question:** Recipes need an author (only the author edits, drafts stay private), but login did not exist yet. An open recipe service on rsipe.com would let anyone write. How should the recipe feature deal with that?
 
-**Decision:** build recipes now, but closed until login exists. Roel, 2026-12-07 23:07. Later, login was built and went live on 2026-12-10 (project README).
+**Decision:** build recipes now, but closed until login exists. Roel, 2026-12-07. Later, login was built and went live on 2026-12-10 (project README).
 
 **Alternatives**
 
@@ -32,7 +32,7 @@ Source: from the autopilot question, 2026-12-07.
 
 **Question:** The plan splits "recipe" over several rows. Which neighbouring rows should the first recipe release also cover? (Name, description, yield, ingredient lines, steps, durations and ready-in time are in it either way.)
 
-**Decision:** recipe types, sources and scaling too. Roel, 2026-12-07 23:07.
+**Decision:** recipe types, sources and scaling too. Roel, 2026-12-07.
 
 **Alternatives**
 
@@ -55,7 +55,7 @@ Source: from the autopilot question, 2026-12-07.
 
 **Question:** Each ingredient line points to a shared ingredient catalogue. The plan wants its label columns (names in Dutch and English, diet, the 14 EU allergens, days fresh, supermarket section, staple) from day one, because filling them in later is the costly part. How far should the first release go?
 
-**Decision:** all columns plus a starting list of about 200 ingredients. Roel, 2026-12-07 23:07. Roel checks the allergen labels after the merge, so the labels do not hold the release.
+**Decision:** all columns plus a starting list of about 200 ingredients. Roel, 2026-12-07. Roel checks the allergen labels after the merge, so the labels do not hold the release.
 
 **Alternatives**
 
@@ -77,7 +77,7 @@ Source: from the autopilot question, 2026-12-07 (the mockup), plus note lines.
 
 **Question:** Does the mockup fit as the design for the recipe list, a recipe and the editor's three pages? The recipe list becomes the start screen, newest first, and "About this version" moves behind a link at the bottom.
 
-**Decision:** the mockup looks fine. Roel, 2026-12-07 23:07.
+**Decision:** the mockup looks fine. Roel, 2026-12-07.
 
 **Alternatives**
 
@@ -92,23 +92,7 @@ Source: from the autopilot question, 2026-12-07 (the mockup), plus note lines.
 
 **Review:** open.
 
-### 5. How are scaled amounts rounded?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** When the servings stepper changes the amounts (for example 150 g for 4 people shown for 6), how are the results rounded?
-
-**Decision:** Claude's choice, 2026-12-07 23:15, "logged for Roel". Grams and millilitres: below 10 to the nearest 0.5, from 10 to 100 to the nearest 1, above 100 to the nearest 5 (150 g times 1.5 is 225 g). Kilograms and litres: nearest 0.05. Spoons, pinches and pieces: nearest quarter, shown as ¼, ½, ¾ (3 tablespoons times 1.5 is 4½). A non-zero amount never rounds to zero. Lines marked "don't scale" and lines without an amount stay as written. The stepper counts in the recipe's own unit (people, pieces or tins), from 1 to 1000. The chosen serving size is not remembered: it starts at the recipe's yield each time the page opens, because meals will set servings later. Ready-in time does not change when scaled.
-
-**Alternatives:** not recorded, to fill in with Roel. The note names no rejected rounding rule.
-
-**Why:** the plan says scaling follows the yield: "cookies scale by pieces (24 to 36) and cakes by tins". The rounding steps are Claude's; the note gives no further source.
-
-**Reversible?** Yes: it is one function; stored recipes are not touched.
-
-**Review:** open.
-
-### 6. How are recipe types shown on the editor page?
+### 5. How are recipe types shown on the editor page?
 
 Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
@@ -124,13 +108,13 @@ Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Review:** open.
 
-### 7. How does an author move a step?
+### 6. How does an author move a step?
 
 Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Question:** How does the editor let an author change the order of steps without dragging?
 
-**Decision:** each step has a move control around its number: an up button above it and a down button below it, so one tap moves a step. Moving the last prep step down makes it the first cook step, and back. Roel, 2026-12-07 23:08 (he accepted this option; the note names one other accepted option without describing it).
+**Decision:** each step has a move control around its number: an up button above it and a down button below it, so one tap moves a step. Moving the last prep step down makes it the first cook step, and back. Roel, 2026-12-07 (he accepted this option; the note names one other accepted option without describing it).
 
 **Alternatives:** not recorded, to fill in with Roel.
 
@@ -142,13 +126,13 @@ Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 ## Units
 
-### 8. What happens to the plan row "Metric only, US units converted on import"?
+### 7. What happens to the plan row "Metric only, US units converted on import"?
 
 Source: from the autopilot question, 2026-12-08.
 
 **Question:** Recipes are already metric only: only grams, kilograms, millilitres, litres, spoons, pieces, pinch and no unit are allowed. No import exists yet, and all import rows in the plan are Should or Could, so there was nothing to convert. What should the row become?
 
-**Decision:** close the row and move "convert US units" to whichever import is built first. Roel, 2026-12-08 20:10.
+**Decision:** close the row and move "convert US units" to whichever import is built first. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -165,13 +149,13 @@ Source: from the autopilot question, 2026-12-08.
 
 **Review:** open.
 
-### 9. What does a cup of a dry ingredient become?
+### 8. What does a cup of a dry ingredient become?
 
 Source: from the autopilot question, 2026-12-08.
 
 **Question:** When RSipe converts US units, what does a cup of flour or sugar become? A cup is a volume, but Dutch recipes weigh flour and sugar, and the catalogue holds no weight per cup.
 
-**Decision:** grams where the catalogue knows the weight, else millilitres. Roel, 2026-12-08 20:10, although no converter is built now. It moved to the first import (record 20).
+**Decision:** grams where the catalogue knows the weight, else millilitres. Roel, 2026-12-08, although no converter is built now. It moved to the first import (record 18).
 
 **Alternatives**
 
@@ -189,13 +173,13 @@ Source: from the autopilot question, 2026-12-08.
 
 ## Ingredient coverage check
 
-### 10. Does the coverage check cover variations now?
+### 9. Does the coverage check cover variations now?
 
 Source: from the autopilot question, 2026-12-08.
 
 **Question:** The plan says the check that every ingredient is named in a step runs per variation, with a tab per variation. Variations did not exist yet. What should this feature do?
 
-**Decision:** build the check for the base recipe now; the per-variation rules become requirements of the variations feature. Roel, 2026-12-08 18:25. (Variations were built later: see the Recipe variations part below.)
+**Decision:** build the check for the base recipe now; the per-variation rules become requirements of the variations feature. Roel, 2026-12-08. (Variations were built later: see the Recipe variations part below.)
 
 **Alternatives**
 
@@ -211,13 +195,13 @@ Source: from the autopilot question, 2026-12-08.
 
 **Review:** open.
 
-### 11. How does a tapped ingredient sit in a step?
+### 10. How does a tapped ingredient sit in a step?
 
 Source: from the autopilot question, 2026-12-08.
 
 **Question:** Tapping an ingredient in the bar above the steps puts it into the step text. Steps are a plain text field, and a save re-creates every ingredient line. How should a tapped ingredient sit in the step?
 
-**Decision:** as its plain name, found again by matching names. Roel, 2026-12-08 18:25.
+**Decision:** as its plain name, found again by matching names. Roel, 2026-12-08.
 
 **Alternatives**
 
@@ -235,13 +219,13 @@ Source: from the autopilot question, 2026-12-08.
 
 ## Ingredient amounts in steps
 
-### 12. Where do steps show their amounts?
+### 11. Where do steps show their amounts?
 
 Source: from the autopilot question, 2026-12-09.
 
 **Question:** RSipe shows step text on the recipe page (the same list prints), on the step screen of cooking mode, and in the editor (raw text). Where should a step show the amounts it uses, such as "Snijd de ui (1) en de knoflook (2 tenen)"?
 
-**Decision:** recipe page, print and cooking mode. Roel, 2026-12-09 21:47. The editor and the "All steps" rows stay plain: the editor edits the stored text, and a row is a label (Claude).
+**Decision:** recipe page, print and cooking mode. Roel, 2026-12-09. The editor and the "All steps" rows stay plain: the editor edits the stored text, and a row is a label (Claude).
 
 **Alternatives**
 
@@ -257,13 +241,13 @@ Source: from the autopilot question, 2026-12-09.
 
 **Review:** open.
 
-### 13. Which steps show an ingredient's amount when several name it?
+### 12. Which steps show an ingredient's amount when several name it?
 
 Source: from the autopilot question, 2026-12-09.
 
 **Question:** Steps are matched to ingredients by name, so "add the rest of the butter" also names butter. When two or more steps name the same ingredient, which steps show its amount?
 
-**Decision:** only the first step that names it. Roel, 2026-12-09 21:47. This was not the recommended option.
+**Decision:** only the first step that names it. Roel, 2026-12-09. This was not the recommended option.
 
 **Alternatives**
 
@@ -278,13 +262,13 @@ Source: from the autopilot question, 2026-12-09.
 
 **Review:** open.
 
-### 14. What do two lines of one ingredient show?
+### 13. What do two lines of one ingredient show?
 
 Source: from the autopilot question, 2026-12-09.
 
 **Question:** An ingredient can sit on two lines of one recipe, such as 2 cloves of garlic for the marinade and 1 for the sauce. Matching by name cannot tell which line a step means. What should such a step show after "knoflook"?
 
-**Decision:** each line's amount, joined by a plus sign. Roel, 2026-12-09 21:47.
+**Decision:** each line's amount, joined by a plus sign. Roel, 2026-12-09.
 
 **Alternatives**
 
@@ -302,13 +286,13 @@ Source: from the autopilot question, 2026-12-09.
 
 ## Recipe import
 
-### 15. How is recipe import split into releases?
+### 14. How is recipe import split into releases?
 
 Source: from the autopilot question, 2026-12-10.
 
 **Question:** Link and text import can work without AI: recipe sites carry structured data (found on 5 of 5 sites that could be fetched; Albert Heijn blocks every fetch), and a parser reads text with ingredient and step headings, with the US unit conversion. Photos and messy text need the AI provider (Mistral).
 
-**Decision:** two releases. Roel, 2026-12-10 00:34. Release 1: the Import screen, link import, text import with headings, the line parser, US units and grams per cup, no AI. Release 2: the Mistral provider for photos and for text the parser cannot split. At the time of writing the git log of the app holds no commit for release 2 yet.
+**Decision:** two releases. Roel, 2026-12-10. Release 1: the Import screen, link import, text import with headings, the line parser, US units and grams per cup, no AI. Release 2: the Mistral provider for photos and for text the parser cannot split. At the time of writing the git log of the app holds no commit for release 2 yet.
 
 **Alternatives**
 
@@ -324,13 +308,13 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 16. How does photo import read the picture?
+### 15. How does photo import read the picture?
 
 Source: from the autopilot question, 2026-12-10.
 
 **Question:** Mistral has no free API tier any more; it needs prepaid credits. Mistral keeps inputs 30 days for abuse checks unless zero data retention is granted on request. A photo costs about $0.0005 (an estimate from Mistral's token formula, not measured). RSipe would shrink the photo in the browser, send it once, and never store or log it.
 
-**Decision:** Mistral on the EU endpoint. Roel, 2026-12-10 00:34. Settings: Mistral Small 4, training switched off, zero data retention requested, about EUR 10 of credits with auto recharge off, and a EUR 5 monthly spending limit on the key. If Small 4 is not on the EU endpoint, the build asks again.
+**Decision:** Mistral on the EU endpoint. Roel, 2026-12-10. Settings: Mistral Small 4, training switched off, zero data retention requested, about EUR 10 of credits with auto recharge off, and a EUR 5 monthly spending limit on the key. If Small 4 is not on the EU endpoint, the build asks again.
 
 **Alternatives**
 
@@ -346,13 +330,13 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 17. Does the app make imported steps the author's own words?
+### 16. Does the app make imported steps the author's own words?
 
 Source: from the autopilot question, 2026-12-10.
 
 **Question:** The plan says imported text is rewritten in the author's own words (ingredients are facts and free to copy; step text and photos can be protected). How should the app handle imported steps?
 
-**Decision:** a notice, and the AI rewrites where it already runs. Roel, 2026-12-10 00:34.
+**Decision:** a notice, and the AI rewrites where it already runs. Roel, 2026-12-10.
 
 **Alternatives**
 
@@ -368,13 +352,13 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 18. Under which name does the app fetch a recipe link?
+### 17. Under which name does the app fetch a recipe link?
 
 Source: from the autopilot question, 2026-12-10.
 
 **Question:** Jumbo and allrecipes refuse a fetch that says it is a server (measured on 2026-12-09 from Roel's PC); they answer one that claims to be Chrome. Albert Heijn refuses both. How should RSipe fetch a link?
 
-**Decision:** under its own honest name, "RSipe/1.0 (+https://rsipe.com)". Roel, 2026-12-10 00:34.
+**Decision:** under its own honest name, "RSipe/1.0 (+https://rsipe.com)". Roel, 2026-12-10.
 
 **Alternatives**
 
@@ -389,7 +373,7 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 19. How are US units converted on import?
+### 18. How are US units converted on import?
 
 Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
@@ -397,7 +381,7 @@ Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Decision:** the first import converts them (Roel, 2026-12-08, record 8). The details are Claude's, written into the requirements: cups and fluid ounces become millilitres, ounces and pounds become grams, US tablespoons and teaspoons become the Dutch tablespoon and teaspoon, rounded as scaling rounds that unit. "oz" alone is a weight; "fl oz" is a volume. A cup of a liquid is 235 ml (shown as 235, or 475 for two cups). A stick of butter is 115 g (113 g exactly, rounded by the editor's rounding). Temperatures in steps change from °F to °C, rounded to the nearest 5 (350 °F becomes 175 °C). The import summary says how many US amounts were converted. The list of allowed units stays metric: the import adds no US unit, and a save with a cup unit is refused.
 
-**Alternatives:** not recorded, to fill in with Roel. Record 9's question showed 240 ml for a cup; the build uses 235 ml for a liquid cup (the note gives no reason for the change).
+**Alternatives:** not recorded, to fill in with Roel. Record 8's question showed 240 ml for a cup; the build uses 235 ml for a liquid cup (the note gives no reason for the change).
 
 **Why:** source: the metric-only note (requirements I1 to I4), the recipe-import note, Decisions.
 
@@ -405,33 +389,15 @@ Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
 **Review:** open.
 
-### 20. Which dry ingredients have a weight per cup?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** Roel chose "grams where known" (record 9). Which ingredients, and from which source?
-
-**Decision:** Claude, 2026-12-10: 20 rows, all from King Arthur Baking's ingredient weight chart, per cup.
-
-**Alternatives:** not recorded, to fill in with Roel. Only the rows named above were rejected.
-
-**Why:** one source for all rows, each row keeps its source line. Source: the recipe-import note, Decisions.
-
-⚠️ UNCERTAIN: a cup of "all-purpose flour" becomes millilitres, because the catalogue knows only the UK name "plain flour" (requires human review). Roel decides whether a short list of US names is worth adding (note, "Seen nearby").
-
-**Reversible?** Yes: one value per row.
-
-**Review:** open.
-
 ## Recipe variations
 
-### 21. What do the author's own variations cover?
+### 19. What do the author's own variations cover?
 
 Source: from the autopilot question, 2026-12-09.
 
 **Question:** What should the feature cover? The plan has separate rows for variations by other members and for "make it vegan" swaps. Variation steps can also replace a base step.
 
-**Decision:** as drawn: the author's own variations. Roel, 2026-12-09 21:50.
+**Decision:** as drawn: the author's own variations. Roel, 2026-12-09.
 
 **Alternatives**
 
@@ -447,13 +413,13 @@ Source: from the autopilot question, 2026-12-09.
 
 **Review:** open.
 
-### 22. How does a step read in a variation?
+### 20. How does a step read in a variation?
 
 Source: from the autopilot question, 2026-12-09, plus note lines.
 
 **Question:** When a step names an ingredient the variation replaces or leaves out (Vegan replaces chicken thigh with tofu and leaves out fish sauce), how should the step read? Dropping the words can leave a broken sentence ("Warm it with the coconut milk and the .").
 
-**Decision:** swap and drop, and the swapped-in word gets its own colour so it stands out as injected. Roel, 2026-12-09 21:50 (his own answer; the colour must meet WCAG 2.2 AA contrast and meaning must not rest on colour alone).
+**Decision:** swap and drop, and the swapped-in word gets its own colour so it stands out as injected. Roel, 2026-12-09 (his own answer; the colour must meet WCAG 2.2 AA contrast and meaning must not rest on colour alone).
 
 **Alternatives**
 
@@ -469,13 +435,13 @@ Source: from the autopilot question, 2026-12-09, plus note lines.
 
 **Review:** open.
 
-### 23. Does the recipe page remember the picked variation?
+### 21. Does the recipe page remember the picked variation?
 
 Source: from the autopilot question, 2026-12-09.
 
 **Question:** Is the mockup right (variation choice under the tiles, changed lines labelled "instead of chicken thigh" and "added", a variations part and change form in the editor, a tab per variation on page 3)? And does the pick start at Original each time?
 
-**Decision:** approve as drawn: the pick starts at Original each time the page opens. Roel, 2026-12-09 21:50.
+**Decision:** approve as drawn: the pick starts at Original each time the page opens. Roel, 2026-12-09.
 
 **Alternatives**
 
@@ -491,7 +457,7 @@ Source: from the autopilot question, 2026-12-09.
 
 **Review:** open.
 
-### 24. Which codes and icons do variations have?
+### 22. Which codes and icons do variations have?
 
 Source: from a note line. Alternatives: not recorded, to fill in with Roel.
 
@@ -511,7 +477,7 @@ Claude's choices inside this: the list is Other, Vegan, Vegetarian, Spicy, Glute
 
 ## Contributed variations
 
-### 25. What do contributed variations build now?
+### 23. What do contributed variations build now?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -533,7 +499,7 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 26. What happens when the author changes a recipe under a contributed variation?
+### 24. What happens when the author changes a recipe under a contributed variation?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -555,7 +521,7 @@ Source: from the autopilot question, 2026-12-10.
 
 **Review:** open.
 
-### 27. Is a variation's code checked?
+### 25. Is a variation's code checked?
 
 Source: from the autopilot question, 2026-12-10.
 
@@ -574,22 +540,6 @@ Source: from the autopilot question, 2026-12-10.
 **Why:** Source: the contributed-variations note, Decisions. Claude's detail: the check reads the catalogue's diet and, for Gluten free and Dairy free, the gluten and milk allergen tags.
 
 **Reversible?** Yes.
-
-**Review:** open.
-
-### 28. Who may add, change and remove a contributed variation, and how many?
-
-Source: from a note line. Alternatives: not recorded, to fill in with Roel.
-
-**Question:** What are the rights and limits for contributed variations?
-
-**Decision:** Claude, 2026-12-10, following Roel's answer in record 25. Any signed-in member except the recipe's author can add one, on a published recipe only. Only its creator or the admin can change or remove it; the admin also sees and removes one that needs an update. The name must be unique among all of the recipe's variations (author's and contributed), ignoring case and accents. At most 10 contributed variations per recipe. The coverage check (every ingredient named in a step) must pass to save. The author's own save never sends or drops contributed variations.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** source: the contributed-variations note (requirements R3, R4). The limit of 10 is Claude's number; the note gives no reason.
-
-**Reversible?** Yes: limits are settings.
 
 **Review:** open.
 

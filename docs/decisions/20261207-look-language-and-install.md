@@ -1,12 +1,12 @@
 # Look, language and install
 
-Source: the design questions of the features "Light mode" (2026-12-08), "Finish Dutch and English interface" (2026-12-08), "PDF export via print layout" (2026-12-08) and "Dish photo and box photo" (2026-12-10), plus the notes of those features and of the "Install page" (2026-12-07, notes only). Each record says where it comes from: "from the autopilot question" (options complete) or "from a note line" (alternatives missing). A decision marked "Claude" was made by Claude, not by Roel.
+Source: the design questions of the features "Light mode" (2026-12-08), "Finish Dutch and English interface" (2026-12-08), "PDF export via print layout" (2026-12-08) and "Dish photo and box photo" (2026-12-10), plus the notes of those features and of the "Install page" (2026-12-07, notes only). Each record says where it comes from: "from the autopilot question" (options complete) or "from a note line" (alternatives missing). Only decisions Roel made are here; Claude's own choices stay in the feature notes.
 
 ## Install page
 
-## 1. When does the install page go live?
+### 1. When does the install page go live?
 
-**Decision:** as soon as it is built. Roel, 2026-12-07 17:28. The page says RSipe is still being built and is invite-only.
+**Decision:** as soon as it is built. Roel, 2026-12-07. The page says RSipe is still being built and is invite-only.
 
 **Alternatives:** not recorded, to fill in with Roel. The note lists nothing as rejected.
 
@@ -18,23 +18,9 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 **Source:** from a note line.
 
-## 2. What colours does the install page have, and does the rest of the product follow?
+### 2. Should the page also download the app in the background?
 
-**Decision:** a blue accent on a neutral dark background. Roel, 2026-12-07 17:32. The whole product gets the same palette (Roel, 17:56): the app in the same piece of work, the "service down" page as a later follow-up. The placeholder app icons were redrawn in the new colours (Claude, 2026-12-07), and got new file names so an installed app picks them up.
-
-**Alternatives:** not recorded, to fill in with Roel. The note names only what was replaced: orange on a blue-tinted dark background.
-
-**Why:** Roel said the orange "reminds me too much of your color scheme". The text colours were checked with the contrast formula: normal text 15.3:1, muted text 7.2:1, the blue accent 6.7:1 on the dark background. Source: the install-page note, Decisions. Light mode was added later (see section 5).
-
-**Reversible?** Yes: a colour change. An installed phone app shows a changed icon only after it updates, and an iPhone Home Screen icon keeps the old picture until it is added again (note).
-
-**Review:** open.
-
-**Source:** from a note line.
-
-## 3. Should the page also download the app in the background?
-
-**Decision:** yes. Roel, 2026-12-07 17:28 ("Pre-download is part of this piece"). It does not do this on iPhone and iPad, and not when the phone has Data Saver on. Who chose those two exceptions is not recorded: they are in the design's scope.
+**Decision:** yes. Roel, 2026-12-07 ("Pre-download is part of this piece"). It does not do this on iPhone and iPad, and not when the phone has Data Saver on. Who chose those two exceptions is not recorded: they are in the design's scope.
 
 **Alternatives:** not recorded, to fill in with Roel.
 
@@ -46,43 +32,11 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 **Source:** from a note line.
 
-## 4. What steps does the page show for iPhone and iPad, and are they tested?
-
-**Decision:** iPad gets its own steps (Roel, 2026-12-07 17:56: a tablet in the kitchen suits cooking mode, and it costs a few lines of text). iPhone and iPad keep their steps without a test on a real device: "Keep the steps, skip the test" (Roel, 18:08), because nobody can test on an iPhone now. Claude's choice, 2026-12-07: iPhone users add the app from the install page itself, with a safety net that moves a saved page on to the app, and a first step "Open RSipe" only if the iPhone check fails.
-
-**Alternatives:** not recorded, to fill in with Roel. Only the rejected "test on a device first" is named.
-
-**Why:** the steps come from Apple's own help pages. A device check waits until after the release, and any iPhone check goes in the Apple device checks file. Source: the install-page note, Decisions.
-
-**Reversible?** Yes: the steps are text. ⚠️ UNCERTAIN: whether the steps work on a real iPhone or iPad (requires human review).
-
-**Review:** open.
-
-**Source:** from a note line.
-
-## 5. Which small choices did Claude make on the install page?
-
-**Decision (Claude, 2026-12-07):**
-
-- The installed app keeps its start address; opening the install page from an installed app moves on to the app.
-- The page has no "is it installed?" check and no detection of in-app browsers (Instagram, Facebook). A line of text covers both.
-- Dutch Android text says "startscherm", as Google and Firefox do; the iPhone and iPad text says "beginscherm", as Apple does.
-
-**Alternatives:** not recorded, to fill in with Roel. The note names two rejected options: making the app's area the whole site (every rsipe.com link would then open in the installed app, also pages that cannot work offline), and the two checks above (both need code or a change to the app's install file for small gain).
-
-**Why:** fewer steps and less code for family. Source: the install-page note, Decisions.
-
-**Reversible?** Yes, each is a small change.
-
-**Review:** open.
-
-**Source:** from a note line.
-
 ## Light mode
 
-## 6. How does someone pick light mode?
+### 3. How does someone pick light mode?
 
-**Decision:** three choices: "Same as device", "Light" and "Dark", with "Same as device" as the default. Roel, 2026-12-08 06:15, in his own words: "Dark/Light/Same as device (phone or computer) and the same as device should be the default (dark in my case)." This replaces the plan's "dark by default". The choice is kept per device.
+**Decision:** three choices: "Same as device", "Light" and "Dark", with "Same as device" as the default. Roel, 2026-12-08, in his own words: "Dark/Light/Same as device (phone or computer) and the same as device should be the default (dark in my case)." This replaces the plan's "dark by default". The choice is kept per device.
 
 **Alternatives**
 
@@ -100,9 +54,9 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 **Source:** from the autopilot question.
 
-## 7. Where does the theme choice go?
+### 4. Where does the theme choice go?
 
-**Decision:** in the top bar, at the left, for now. Roel, 2026-12-08 06:15: "Go with your suggestion for now, but later I want to move it to a Settings page." The plan got a later item for the Settings page. With three choices the button opens a small menu.
+**Decision:** in the top bar, at the left, for now. Roel, 2026-12-08: "Go with your suggestion for now, but later I want to move it to a Settings page." The plan got a later item for the Settings page. With three choices the button opens a small menu.
 
 **Alternatives**
 
@@ -120,9 +74,9 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 **Source:** from the autopilot question.
 
-## 8. Which pages get light mode?
+### 5. Which pages get light mode?
 
-**Decision:** the app only. Roel, 2026-12-08 06:15. The install page and the "service down" page stay dark. The down page's security rules block the script and styles needed to read the choice, and its new palette was already a later follow-up (Roel, 2026-12-07 17:56).
+**Decision:** the app only. Roel, 2026-12-08. The install page and the "service down" page stay dark. The down page's security rules block the script and styles needed to read the choice, and its new palette was already a later follow-up (Roel, 2026-12-07).
 
 **Alternatives**
 
@@ -139,9 +93,9 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 **Source:** from the autopilot question.
 
-## 9. Which light colours does the app use?
+### 6. Which light colours does the app use?
 
-**Decision:** the colours as drawn in the mockup. Roel, 2026-12-08 06:15: "I can't see it right now but you can continue and I'll do some steering later. So, approve as drawn." Roel may still change them after he has looked.
+**Decision:** the colours as drawn in the mockup. Roel, 2026-12-08: "I can't see it right now but you can continue and I'll do some steering later. So, approve as drawn." Roel may still change them after he has looked.
 
 **Alternatives** (every text pair at least 4.5:1, computed)
 
@@ -159,29 +113,9 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 **Source:** from the autopilot question.
 
-## 10. Which small look choices did Claude make for light mode?
-
-**Decision (Claude, 2026-12-08):**
-
-- One accent blue per theme, not a second one for button fills. A darker shade of the same hue works in both roles in light mode.
-- Neutral grey, no cream, because of Roel's rule against Claude's own cream palette and his move away from tinted colours.
-- The start animation keeps its normal blue in both themes.
-- The phone app's own colours (shown in the status bar and while starting) stay dark: one file serves every user, and no way was found to give it a light pair. The status bar of the installed app does follow the choice (checked on one Android phone, 2026-12-08).
-- Placeholder text in input fields now uses the muted text colour. The browsers' own grey was under 4.5:1 on light cards. This also changes dark mode in Chromium from 3.41:1 (failing on the main version) to a readable grey: a deliberate change.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** accessibility and a clean look. Source: the light-mode note, Decisions.
-
-**Reversible?** Yes, each is a colour edit.
-
-**Review:** open.
-
-**Source:** from a note line.
-
 ## Language
 
-## 11. Which language does the app pick?
+### 7. Which language does the app pick?
 
 **Decision:** the app uses the same rule as the install page: the first Dutch or English entry in the browser's list of languages decides; no match gives English. A browser set to German first and Dutch second gets Dutch in both. Source of the request: Roel's brief, 2026-12-07 22:46. Only people with another language first see a change.
 
@@ -195,9 +129,9 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 **Source:** from a note line.
 
-## 12. How is the language rule proven, and how much may the tests cost in CI?
+### 8. How is the language rule proven, and how much may the tests cost in CI?
 
-**Decision:** a small automatic test of the rule runs in the existing build job, with no new job and no extra installs. Roel, 2026-12-08 06:18: "be sure to keep the running time of the GitHub Actions pipeline down. Don't make it balloon, I'm on a free plan". The pull request names the build job's time before and after.
+**Decision:** a small automatic test of the rule runs in the existing build job, with no new job and no extra installs. Roel, 2026-12-08: "be sure to keep the running time of the GitHub Actions pipeline down. Don't make it balloon, I'm on a free plan". The pull request names the build job's time before and after.
 
 **Alternatives**
 
@@ -215,9 +149,9 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 **Source:** from the autopilot question.
 
-## 13. Which text files must have a Dutch version?
+### 9. Which text files must have a Dutch version?
 
-**Decision:** every English text file under the source folder must have a Dutch partner with the same keys, and the other way round. Roel, 2026-12-08 06:18. A missing Dutch text then fails a test, instead of quietly showing English.
+**Decision:** every English text file under the source folder must have a Dutch partner with the same keys, and the other way round. Roel, 2026-12-08. A missing Dutch text then fails a test, instead of quietly showing English.
 
 **Alternatives**
 
@@ -236,9 +170,9 @@ Source: the design questions of the features "Light mode" (2026-12-08), "Finish 
 
 ## Printing
 
-## 14. How does a printed recipe look?
+### 10. How does a printed recipe look?
 
-**Decision:** layout B: ingredients in a narrow column beside the steps, as in a cookbook. Roel, 2026-12-08 21:46. He chose it against the recommended layout A, on one condition: the design must handle Firefox's column behaviour over a page break and the empty left strip on page 2 of a long recipe, and a print check must prove both.
+**Decision:** layout B: ingredients in a narrow column beside the steps, as in a cookbook. Roel, 2026-12-08. He chose it against the recommended layout A, on one condition: the design must handle Firefox's column behaviour over a page break and the empty left strip on page 2 of a long recipe, and a print check must prove both.
 
 **Alternatives**
 
@@ -257,9 +191,9 @@ Both fit a usual recipe (14 ingredient lines, 8 steps) on one A4 page.
 
 **Source:** from the autopilot question.
 
-## 15. What does the Print button look like?
+### 11. What does the Print button look like?
 
-**Decision:** a round printer icon (44 px) next to Edit, named "Print" or "Afdrukken" for screen readers and as a tooltip. Roel, 2026-12-08 21:46. It shows for every member and opens the print dialog, where "Save as PDF" is one of the choices.
+**Decision:** a round printer icon (44 px) next to Edit, named "Print" or "Afdrukken" for screen readers and as a tooltip. Roel, 2026-12-08. It shows for every member and opens the print dialog, where "Save as PDF" is one of the choices.
 
 **Alternatives**
 
@@ -277,9 +211,9 @@ Both fit a usual recipe (14 ingredient lines, 8 steps) on one A4 page.
 
 **Source:** from the autopilot question.
 
-## 16. What happens in the iPhone or iPad Home Screen app, where printing does nothing?
+### 12. What happens in the iPhone or iPad Home Screen app, where printing does nothing?
 
-**Decision:** the button stays. If no print starts within a second, the page says printing does not work in the app yet and to open RSipe in Safari to print. Roel, 2026-12-08 21:46. When Apple fixes iOS, the notice stops by itself.
+**Decision:** the button stays. If no print starts within a second, the page says printing does not work in the app yet and to open RSipe in Safari to print. Roel, 2026-12-08. When Apple fixes iOS, the notice stops by itself.
 
 **Alternatives**
 
@@ -298,31 +232,11 @@ Both fit a usual recipe (14 ingredient lines, 8 steps) on one A4 page.
 
 **Source:** from the autopilot question.
 
-## 17. Which small print choices were made?
-
-**Decision:**
-
-- A Print button exists at all, not only the browser's menu, because the installed Android app has no browser menu and "Save as PDF" would otherwise be out of reach. It is for every member, because printing only reads the recipe. (Claude, 2026-12-08)
-- Timers, cooking-mode buttons and other app screens are left off the paper. This was in Roel's brief (2026-12-08). Buttons that look like links ("New recipe") are hidden too, found in review (Claude, 2026-12-09).
-- The page title becomes the recipe's name, so the saved PDF gets a useful file name. (Claude, 2026-12-08)
-- No server-made PDF in this feature: the plan makes it a later step. (Claude, 2026-12-08)
-- The page title may stay in the browser's history, so a recipe name (also a draft's) may stay there. Accepted in review (Claude, 2026-12-09), kept because the title requirement is decided. Recipe names are not personal data under the privacy rules. ⚠️ UNCERTAIN whether Chrome keeps a title set after navigation (not tested; requires human review). The alternative is to set the title only while printing, which also changes the file-name check.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** see each line. Source: the print-layout note, Decisions.
-
-**Reversible?** Yes, each is a small change.
-
-**Review:** open.
-
-**Source:** from a note line.
-
 ## Photos
 
-## 18. Where does the server keep the photos?
+### 13. Where does the server keep the photos?
 
-**Decision:** in a folder on the server's disk, with a row per photo in the database. Roel, 2026-12-10 09:28, against the recommended option. The folder sits inside the app's data folder, so the app's sandbox needs no change.
+**Decision:** in a folder on the server's disk, with a row per photo in the database. Roel, 2026-12-10, against the recommended option. The folder sits inside the app's data folder, so the app's sandbox needs no change.
 
 **Alternatives**
 
@@ -339,9 +253,9 @@ Both fit a usual recipe (14 ingredient lines, 8 steps) on one A4 page.
 
 **Source:** from the autopilot question.
 
-## 19. Where do photos show?
+### 14. Where do photos show?
 
-**Decision:** on the recipe page, on the list cards (also in search results), and on the shared page. Not on the printed page. Roel, 2026-12-10 09:28. The shared link's chat preview uses the photo (already in the plan).
+**Decision:** on the recipe page, on the list cards (also in search results), and on the shared page. Not on the printed page. Roel, 2026-12-10. The shared link's chat preview uses the photo (already in the plan).
 
 **Alternatives** (the question let Roel pick every place)
 
@@ -360,9 +274,9 @@ Both fit a usual recipe (14 ingredient lines, 8 steps) on one A4 page.
 
 **Source:** from the autopilot question.
 
-## 20. Is the box photo built now, together with the dish photo?
+### 15. Is the box photo built now, together with the dish photo?
 
-**Decision:** yes, both now. Roel, 2026-12-10 09:28. The box photo field only shows for a product recipe. A product recipe's card shows the box photo; its page shows both.
+**Decision:** yes, both now. Roel, 2026-12-10. The box photo field only shows for a product recipe. A product recipe's card shows the box photo; its page shows both.
 
 **Alternatives**
 
@@ -379,16 +293,3 @@ Both fit a usual recipe (14 ingredient lines, 8 steps) on one A4 page.
 
 **Source:** from the autopilot question.
 
-## 21. Do member photos stay in the browser after sign-out?
-
-**Decision:** not decided by Roel. Claude's advice, 2026-12-10 (review round 1): member photos keep their long browser-cache setting, so they stay in the browser's own cache after sign-out. This is written in the photo and login docs, and listed in the notes for Roel as a decision.
-
-**Alternatives:** not recorded, to fill in with Roel.
-
-**Why:** a new photo gets a new name, so a cached photo is never out of date. Source: the dish-photo note, Decisions ("advice, not confirmed by Roel").
-
-**Reversible?** Yes, at the cost of slower photo loading.
-
-**Review:** open.
-
-**Source:** from a note line.
