@@ -2,8 +2,13 @@
 @page "/recipes/{Id:int}/edit"
 @inherits EditorPage
 
+@if (Ready)
+{
+    <ImportSummary Draft="Draft" OnClosed="() => _cancel.FocusAsync().AsTask()" />
+}
+
 <div class="page-top">
-    <a class="back-link" href="@CancelHref" @onclick="Cancel">@Text["Cancel"]</a>
+    <a class="back-link" href="@CancelHref" @onclick="Cancel" @ref="_cancel">@Text["Cancel"]</a>
     <span class="note">@Text["PageOf", 1, 3]</span>
 </div>
 
@@ -13,10 +18,16 @@
 }
 else
 {
-    <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
+    @* Import is another way to start a new recipe, so it sits by the title of a new one only. *@
+    <div class="page-top">
+        <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
+        @if (Id is null)
+        {
+            <a class="button button-outline" href="recipes/import">@Text["ImportRecipe"]</a>
+        }
+    </div>
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"
                    PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
-    <ImportSummary Draft="Draft" />
 
     <div class="field">
         <label class="field-label" for="name">@Text["NameField"]</label>
@@ -140,6 +151,8 @@ else
     private static readonly SourceKind[] Kinds = [SourceKind.Own, SourceKind.Website, SourceKind.Product];
 
     private bool _confirmDelete;
+
+    private ElementReference _cancel;
 
     protected override bool ShowsField(string field) =>
         field is "name" or "description" or "types" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";

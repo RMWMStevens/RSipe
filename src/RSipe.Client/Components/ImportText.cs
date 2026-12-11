@@ -8,9 +8,10 @@ namespace RSipe.Client.Components;
 public static class ImportText
 {
     /// <summary>
-    /// The summary line of page 1: what came in, such as "Imported: 12 ingredients, 6 steps; 3 US
-    /// amounts converted; 2 lines to check." <paramref name="toCheck"/> is how many lines are still
-    /// marked, which falls as the author checks them.
+    /// The text of the banner on page 1: what came in, such as "Imported: 12 ingredients, 6 steps; 3 US
+    /// amounts converted; 2 lines to check.", and always the advice to put the steps in the author's
+    /// own words. <paramref name="toCheck"/> is how many lines are still marked, which falls as the
+    /// author checks them.
     /// </summary>
     public static string Summary(IStringLocalizer<ImportStrings> words, ImportReport report, int toCheck)
     {
@@ -25,6 +26,7 @@ public static class ImportText
             sentences.Add(words["CutNote"]);
         if (toCheck > 0)
             sentences.Add(words["CheckHint"]);
+        sentences.Add(words["OwnWords"]);
         return string.Join(' ', sentences);
     }
 

@@ -120,4 +120,7 @@
   <data name="OwnWords" xml:space="preserve">
     <value>Imported steps: put them in your own words before you publish.</value>
   </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
 </root>

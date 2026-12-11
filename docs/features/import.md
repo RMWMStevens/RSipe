@@ -1,6 +1,6 @@
 # Recipe import
 
-A member can start a recipe from a link or from pasted text. "Import" on the recipe list opens `/app/recipes/import`, which has two tabs: Link and Text. The result opens in the [editor](recipes.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
+A member can start a recipe from a link or from pasted text. "Import" on the first page of a new recipe, at the right of its title, opens `/app/recipes/import`, which has two tabs: Link and Text. The edit page of an existing recipe has no Import button, and the recipe list has none either. The result opens in the [editor](recipes.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
 
 - **Link:** the server fetches the page and reads the recipe data in it (the `Recipe` JSON-LD that most recipe sites publish).
 - **Text:** the browser reads the pasted text. The text never leaves the device. The page only asks the server for the ingredient catalogue and the grams per cup, as it does for a link too.
@@ -12,7 +12,7 @@ The import is metric. A US amount in the source (cups, ounces, pounds, a stick o
 ```mermaid
 block-beta
     columns 1
-    top["← Recipes"]
+    top["← New recipe (back, with what was typed there still in place)"]
     title["Import a recipe"]
     tabs["[ Link ] [ Text ]"]
     field["Link to the recipe: https://…  (Works with most recipe sites.)"]
@@ -23,10 +23,10 @@ block-beta
 - **Tabs:** Link and Text, with the tab pattern: the arrow keys, Home and End move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes.
 - **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. Both tabs need a value first: an empty field shows an error and sends nothing.
 - **While it works** the button says "Importing…" and is off, so a second press does nothing.
-- **Then** the editor opens on page 1 (`/app/recipes/new`) with the recipe filled in:
-  - A summary above the name: "Imported: 12 ingredients, 6 steps; 3 US amounts converted; 2 lines to check." The count of lines to check falls as the author checks them. The summary and the marks last while the editor holds the draft: a recipe opened again later through its edit page has none. Anything cut to fit the save limits (lines, steps or text) adds "Some text was cut to fit."
+- **Then** the editor opens on page 1 (`/app/recipes/new`) with the recipe filled in. An import replaces what was typed on the page before.
+  - A banner at the top of page 1, above the "Cancel" row, in the colours of the update banner (`ImportSummary`, `role="status"`): "Imported: 12 ingredients, 6 steps; 3 US amounts converted; 2 lines to check. Lines to check are marked on the ingredients page. Imported steps: put them in your own words before you publish." The count of lines to check falls as the author checks them. Anything cut to fit the save limits (lines, steps or text) adds "Some text was cut to fit." The last sentence blocks nothing.
+  - The banner has a close button (an X, 44 × 44 px). Closing it moves the focus to "Cancel". Once closed, it stays closed for that draft, also after page 2 or 3 and back (`RecipeDraft.ImportBannerClosed`); a new import shows it again. It shows on page 1 only, and the banner and the marks last while the editor holds the draft: a recipe opened again later through its edit page has none.
   - On page 2 a line the import could not read whole shows "Check this line" under it (an icon and words, not colour alone). Saving the line in its form clears the mark.
-  - On page 3 a note says "Imported steps: put them in your own words before you publish". It blocks nothing, and it is gone when the editor closes.
 - **Errors of the link tab**, each with its own text: not a web link; an address RSipe may not open; a site that refuses (any answer that is not a page, such as 403 or 500); a site that did not answer in time, could not be reached, or sent too many redirects; a page over 2 MB; a page with no recipe data; and "try again in n minutes" after the limit. Most of them end with "copy the recipe text and paste it", so the Text tab is always the way out.
 - **Signed out:** the page shows the sign-in form, or "sign-in is coming" while the login is off, like the other pages. It shows as soon as the account is known to be signed out, and when a call answers 401.
 
@@ -136,7 +136,7 @@ None. The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, 
 - `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `IngredientLineParser`, `ParsedLine`, `LineScan`, `UnitWords`, `UsUnits`, `UsUnit`, `TemperatureText`, `RecipeTextParser`, `RecipeJsonLd`, `ImportDraftBuilder`, `ImportDraft`, `ImportDraftLine`, `ImportReport`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`, `GramsPerCup`), `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Seed/GramsPerCupSeedRow.cs`, `src/RSipe.DAL/Migrations/20261210081304_AddGramsPerCup.cs`
-- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/` (the summary, the line mark and the notice)
-- `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportOwnWords.razor`, `ImportText.cs`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
+- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor` (the Import button and the banner), `src/RSipe.Client/Pages/Editor/` (the line mark)
+- `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportText.cs`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
 - `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Import" block)
 - `tests/RSipe.Lib.Tests/Import/`, `tests/RSipe.App.Tests/` (`LinkImporterTests`, `ImportApiTests`, `PublicAddressTests`, `GramsPerCupSeedTests`, `ImportClientTests`, `LineDraftTests`, `Support/PageServer.cs`)

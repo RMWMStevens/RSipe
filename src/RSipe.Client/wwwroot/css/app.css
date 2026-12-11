@@ -1995,13 +1995,30 @@ html:has(.coverage-bar) {
 }
 
 /* Import. Docs: docs/features/import.md. Palette variables only, so both themes work. */
-.notice-info {
-    border: 1px solid var(--edge);
-    background: var(--panel);
+/* The import banner on editor page 1 (with .notice): the update banner's colours, in the page column. */
+.notice-accent {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: var(--on-accent);
+    background: var(--accent);
 }
 
-.notice-info p:last-child {
-    margin-bottom: 0;
+.notice-accent p {
+    flex: 1;
+    margin: 0;
+}
+
+/* With .round-button, a 44px touch target; the negative margins make it as high as one line of text (24px). */
+.notice-close {
+    margin: -0.625rem -0.75rem -0.625rem 0;
+    border: 0;
+    color: inherit;
+}
+
+.notice-close:focus-visible {
+    outline: 3px solid var(--on-accent);
+    outline-offset: -5px;
 }
 
 /* The Link and Text tabs are chips, as the variation tabs are. */
