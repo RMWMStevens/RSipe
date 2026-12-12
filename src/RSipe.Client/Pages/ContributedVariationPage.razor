@@ -61,7 +61,7 @@ else
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
     <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" />
 
-    <MissingIngredients Missing="@_draft.Draft.MissingNames(_draft.Variation, RecipeText.Language)" ToPublish="false" Alert="_alert" />
+    <MissingIngredients Missing="@_draft.Draft.MissingNames(_draft.Variation, RecipeText.Language)" IsPublished="true" Alert="_alert" />
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>

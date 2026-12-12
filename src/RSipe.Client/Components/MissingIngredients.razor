@@ -21,7 +21,7 @@
         }
         @if (OtherTabs.Count > 0)
         {
-            <ul class="missing-tabs">
+            <ul class="chips missing-tabs">
                 @foreach (var other in OtherTabs)
                 {
                     var tab = other.Tab;
@@ -30,7 +30,7 @@
             </ul>
         }
         @* A new element for each refused press: a screen reader announces an alert when it appears, not when a role is added to a line that was there. *@
-        <p @key="Alert" class="note missing-line" role="@(Alert > 0 ? "alert" : null)">@Text[ToPublish ? "MissingPublishLine" : "MissingSaveLine"]</p>
+        <p @key="Alert" class="note missing-line" role="@(Alert > 0 ? "alert" : null)">@Text[IsPublished ? "MissingSaveLine" : "MissingPublishLine"]</p>
     </div>
 }
 
@@ -43,13 +43,13 @@
     [Parameter]
     public IReadOnlyList<MissingTab> OtherTabs { get; set; } = [];
 
-    /// <summary>True for a draft, where the missing ingredients hold back "Publish"; false for a published recipe, where they hold back "Save".</summary>
+    /// <summary>True for a published recipe, where the missing ingredients hold back "Save"; false for a draft, where they hold back "Publish".</summary>
     [Parameter]
-    public bool ToPublish { get; set; }
+    public bool IsPublished { get; set; }
 
     /// <summary>
-    /// Counts the presses that were refused for missing ingredients, and is 0 while the author changes the steps
-    /// (on the contributed page, the variation's changes) after one. A screen reader hears the line again each time the count goes up.
+    /// Counts the presses refused for missing ingredients. Changing the steps (on the contributed page, any change to the
+    /// variation) puts it back to 0. A screen reader hears the line each time the count goes up.
     /// </summary>
     [Parameter]
     public int Alert { get; set; }

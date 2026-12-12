@@ -105,7 +105,7 @@ else
     }
     </div>
 
-    <MissingIngredients Missing="@missing[OpenTab]" OtherTabs="@OtherTabs(missing)" ToPublish="!Editor.IsPublished" Alert="_alert" OnOpenTab="OpenTabAsync" />
+    <MissingIngredients Missing="@missing[OpenTab]" OtherTabs="@OtherTabs(missing)" IsPublished="Editor.IsPublished" Alert="_alert" OnOpenTab="OpenTabAsync" />
 
     <div class="actions">
         @if (Editor.IsPublished)

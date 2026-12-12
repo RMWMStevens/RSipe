@@ -2120,21 +2120,11 @@ textarea.input {
     overflow-wrap: anywhere;
 }
 
-/* A button for each other tab that misses ingredients. A long tab name wraps instead of making the page scroll sideways. */
+/* A button for each other tab that misses ingredients, in the `.chips` row. Its names wrap like the tabs' (rule below). */
 .missing-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     margin: 0 0 0.75rem;
     padding: 0;
     list-style: none;
-}
-
-.missing-tabs .button {
-    max-width: 100%;
-    padding-block: 0.25rem;
-    overflow-wrap: anywhere;
-    text-align: center;
 }
 
 .missing-line {
@@ -2146,8 +2136,9 @@ textarea.input {
     margin-top: 1rem;
 }
 
-/* A long name wraps inside its tab instead of making the page scroll sideways. */
-.variation-tabs .chip {
+/* A long name wraps inside its tab (or its button in the missing list) instead of making the page scroll sideways. */
+.variation-tabs .chip,
+.missing-tabs .button {
     max-width: 100%;
     padding-block: 0.25rem;
     overflow-wrap: anywhere;
