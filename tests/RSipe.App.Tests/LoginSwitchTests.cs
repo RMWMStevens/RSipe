@@ -16,6 +16,7 @@ public sealed class LoginSwitchTests
 
     [Theory]
     [InlineData("POST", AccountPaths.Code)]
+    [InlineData("GET", AccountPaths.Code + "/some-request-id")]
     [InlineData("POST", AccountPaths.Verify)]
     [InlineData("POST", AccountPaths.SignOut)]
     [InlineData("POST", AccountPaths.SignOutEverywhere)]
