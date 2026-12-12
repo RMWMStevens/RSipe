@@ -41,12 +41,19 @@ else
         }
         else
         {
-            <p class="note" role="status">@Text["Loading"]</p>
+            <Loading />
         }
     }
     else if (Store.Recipes is null && !Searching)
     {
-        <p class="note" role="status">@(_failed ? Text["ListFailed"] : Text["Loading"])</p>
+        @if (_failed)
+        {
+            <p class="note" role="status">@Text["ListFailed"]</p>
+        }
+        else
+        {
+            <Loading />
+        }
     }
     else if (Store.Recipes is { Count: 0 } && !Searching)
     {

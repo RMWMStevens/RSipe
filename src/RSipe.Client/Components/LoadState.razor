@@ -5,14 +5,13 @@
 @switch (Outcome)
 {
     case null:
-        <p class="note" role="status">@Text["Loading"]</p>
+        <Loading />
         break;
     case ApiOutcome.SignedOut:
         <SignedOutNotice />
         break;
     case ApiOutcome.NotFound:
         <h1>@Text["RecipeNotFound"]</h1>
-        <p><a href="">@Text["Back"]</a></p>
         break;
     case ApiOutcome.Forbidden:
         <p>@Text["NotYours"]</p>

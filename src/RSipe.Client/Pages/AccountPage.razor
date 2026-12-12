@@ -8,7 +8,13 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-<BackLink Href="" Text="@Text["Recipes"]" />
+<div class="page-top">
+    <BackLink Href="" Text="@Text["Recipes"]" />
+    @if (Account.IsSignedIn)
+    {
+        <h1>@Text["YourAccount"]</h1>
+    }
+</div>
 
 @if (!Account.IsSignedIn)
 {
@@ -16,8 +22,6 @@
 }
 else
 {
-    <h1>@Text["YourAccount"]</h1>
-
     <dl class="facts account-facts">
         <dt>@Text["NameLabel"]</dt>
         <dd>@Account.Name</dd>

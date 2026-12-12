@@ -11,7 +11,7 @@
         <p class="sign-in-coming">@Text["SignInComing"]</p>
         break;
     case AccountState.Unknown:
-        <p class="note" role="status">@Text["Loading"]</p>
+        <Loading />
         break;
     default:
         <SignInForm />

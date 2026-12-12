@@ -864,9 +864,6 @@
   <data name="NextIngredients" xml:space="preserve">
     <value>Volgende: ingrediënten</value>
   </data>
-  <data name="NextSavesDraft" xml:space="preserve">
-    <value>Volgende slaat het recept op als concept. Alleen jij ziet een concept.</value>
-  </data>
   <data name="DeleteRecipe" xml:space="preserve">
     <value>Recept verwijderen</value>
   </data>

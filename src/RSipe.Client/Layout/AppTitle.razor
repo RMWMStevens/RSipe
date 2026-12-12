@@ -1,0 +1,24 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+
+@* "RSipe" in the top bar: a link to the start screen from every page. index.html has the same link in the static shell. *@
+
+<a class="app-title" href="" aria-current="@(OnStartScreen ? "page" : null)">RSipe</a>
+
+@code {
+    // The start screen's address is empty, and may carry a query or a fragment (its search and filters).
+    private bool OnStartScreen
+    {
+        get
+        {
+            var path = Navigation.ToBaseRelativePath(Navigation.Uri);
+            return path.Length == 0 || path[0] is '?' or '#';
+        }
+    }
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+}

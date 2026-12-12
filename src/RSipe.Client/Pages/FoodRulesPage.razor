@@ -13,7 +13,13 @@
 @* The member's food rules: a diet, the allergens and ingredients to avoid, and the ingredients they don't like.
    Only that member sees them. Docs: docs/features/food-rules.md. *@
 
-<BackLink Href="account" Text="@Text["YourAccount"]" />
+<div class="page-top">
+    <BackLink Href="account" Text="@Text["YourAccount"]" />
+    @if (Account.IsSignedIn)
+    {
+        <h1>@Food["FoodRulesTitle"]</h1>
+    }
+</div>
 
 @if (!Account.IsSignedIn)
 {
@@ -21,7 +27,6 @@
 }
 else
 {
-    <h1>@Food["FoodRulesTitle"]</h1>
     <p>@Food["FoodRulesIntro"]</p>
 
     @if (_failed)
@@ -31,7 +36,7 @@ else
     }
     else if (!_loaded)
     {
-        <p class="note" role="status">@Text["Loading"]</p>
+        <Loading />
     }
     else
     {

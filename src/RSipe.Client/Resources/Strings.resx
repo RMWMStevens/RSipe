@@ -864,9 +864,6 @@
   <data name="NextIngredients" xml:space="preserve">
     <value>Next: ingredients</value>
   </data>
-  <data name="NextSavesDraft" xml:space="preserve">
-    <value>Next saves the recipe as a draft. Only you see a draft.</value>
-  </data>
   <data name="DeleteRecipe" xml:space="preserve">
     <value>Delete recipe</value>
   </data>
