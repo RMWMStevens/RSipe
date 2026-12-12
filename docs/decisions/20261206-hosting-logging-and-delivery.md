@@ -128,7 +128,7 @@ Source: notes from 2026-12-06 to 2026-12-11 (first deploy, bug lists, start time
 
 ### 35. Should the spiral change to golden yellow?
 
-**Decision:** yes, option B of record 13, golden yellow (Roel, 2026-12-11, from a plan row; the options are those of record 13's mockup). It replaces record 13's choice. Source: the feature "Small whole-app fixes".
+**Decision:** yes, option B of record 13, golden yellow (Roel, 2026-12-11, from his bug row; the options are those of record 13's mockup). It replaces record 13's choice. Source: the feature "Small whole-app fixes".
 
 **Alternatives**
 - **B. Golden yellow (chosen):** deeper yellow (`#f2c14e`) at 90% strength; 3.5:1 on the sauce, above the test's 3:1 floor.

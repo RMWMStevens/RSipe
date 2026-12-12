@@ -724,17 +724,6 @@ h2 {
     line-height: 1.5;
 }
 
-.about-link {
-    margin: 1.5rem 0 0;
-    text-align: center;
-}
-
-.about-link a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-}
-
 .recipe-head {
     display: flex;
     flex-direction: column;
@@ -1549,6 +1538,17 @@ html:has(.cook) {
 .account-facts dt {
     font-weight: 400;
     color: var(--muted);
+}
+
+.about-link {
+    margin: 1.5rem 0 0;
+    text-align: center;
+}
+
+.about-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
 }
 
 .account-facts dd {
