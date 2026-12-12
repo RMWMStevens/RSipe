@@ -218,6 +218,7 @@ else
                 token.ThrowIfCancellationRequested();
                 if (answer.Value is { Failed: true })
                 {
+                    _newCodeSent = false;
                     _mailError = Text["CodeMailFailed"];
                     StateHasChanged();
                     return;

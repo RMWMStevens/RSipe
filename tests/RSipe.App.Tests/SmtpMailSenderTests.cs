@@ -171,7 +171,7 @@ public sealed class SmtpMailSenderTests
     }
 
     [Fact]
-    public async Task Send_TheCallerCancels_ThrowsTheCancellationAsItIs_WithoutATry()
+    public async Task Send_TheCallerCancels_ThrowsTheCancellationAsItIs_WithoutASecondTry()
     {
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
         var script = new Script { ConnectFaults = { new OperationCanceledException(cancel.Token) } };
