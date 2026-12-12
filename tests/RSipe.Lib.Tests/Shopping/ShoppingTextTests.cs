@@ -61,7 +61,7 @@ public sealed class ShoppingTextTests
     }
 
     [Fact]
-    public void Decode_ServingsOutOfRange_LeaveTheRecordOut()
+    public void Decode_ServingsUnreadableOrOutOfRange_LeaveTheRecordOut()
     {
         var text = string.Join(RecordSeparator, "v1", "", $"3{FieldSeparator}0.4", $"4{FieldSeparator}1001", $"5{FieldSeparator}1e1", $"6{FieldSeparator}0.5");
 

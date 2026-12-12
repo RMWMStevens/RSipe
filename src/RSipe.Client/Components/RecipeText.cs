@@ -53,7 +53,10 @@ public static class RecipeText
 
     /// <summary>"½ batch", "1 batch", "2 batches".</summary>
     public static string Batches(IStringLocalizer<Strings> text, decimal batches) =>
-        $"{(batches == ServingRules.HalfBatch ? "½" : batches.ToString("0.##", CultureInfo.CurrentCulture))} {text[batches > 1 ? "BatchMany" : "BatchOne"]}";
+        $"{AmountText.Format(batches, Unit.None, CultureInfo.CurrentCulture)} {BatchName(text, batches)}";
+
+    // "batch" for ½ and 1, "batches" above.
+    private static string BatchName(IStringLocalizer<Strings> text, decimal batches) => text[batches > 1 ? "BatchMany" : "BatchOne"];
 
     /// <summary>
     /// The pieces that <paramref name="servings"/> are: "50 pieces", and "about 12 pieces" for half a batch of 25
@@ -91,7 +94,7 @@ public static class RecipeText
 
         var batches = ServingRules.BatchesOf(servings, recipeYield);
         var pieces = Pieces(text, servings);
-        var name = text[batches > 1 ? "BatchMany" : "BatchOne"].Value;
+        var name = BatchName(text, batches);
         return pieces.Length == 0 ? name : $"{name} · {pieces}";
     }
 
@@ -101,8 +104,7 @@ public static class RecipeText
         if (!ServingRules.InBatches(unit))
             return decimal.Round(servings).ToString("0", CultureInfo.InvariantCulture);
 
-        var batches = ServingRules.BatchesOf(servings, recipeYield);
-        return batches == ServingRules.HalfBatch ? "½" : batches.ToString("0.##", CultureInfo.InvariantCulture);
+        return AmountText.Format(ServingRules.BatchesOf(servings, recipeYield), Unit.None, CultureInfo.InvariantCulture);
     }
 
     /// <summary>The unit after an amount: "g", "el", "snufjes"; empty for pieces and no unit.</summary>

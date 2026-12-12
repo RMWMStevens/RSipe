@@ -1,4 +1,6 @@
+using System.Xml.Linq;
 using Microsoft.Extensions.Localization;
+using RSipe.App.Tests.Support;
 using RSipe.Client.Components;
 using RSipe.Client.Resources;
 using RSipe.Lib.Recipes;
@@ -24,7 +26,7 @@ public sealed class RecipeTextBatchTests
     [InlineData(1, "1 piece")]
     [InlineData(1.5, "about 1 piece")]
     [InlineData(0.5, "")]
-    public void Pieces_RoundsDownAndSaysAbout(double servings, string expected) =>
+    public void Pieces_WholeOrHalfBatches_CountWholePiecesAndSayAboutForAFraction(double servings, string expected) =>
         Assert.Equal(expected, RecipeText.Pieces(English, (decimal)servings));
 
     [Theory]
@@ -54,21 +56,12 @@ public sealed class RecipeTextBatchTests
     public void StepperField_ShowsBatchesOrServings(YieldUnit unit, int recipeYield, double servings, string expected) =>
         Assert.Equal(expected, RecipeText.StepperField(unit, recipeYield, (decimal)servings));
 
-    /// <summary>The English texts of the keys these helpers read.</summary>
+    /// <summary>The shipped English texts, read from <c>Strings.resx</c>.</summary>
     private sealed class Words : IStringLocalizer<Strings>
     {
-        private static readonly Dictionary<string, string> Texts = new()
-        {
-            ["BatchOne"] = "batch",
-            ["BatchMany"] = "batches",
-            ["PiecesAbout"] = "about {0}",
-            ["YieldPieces"] = "pieces",
-            ["YieldPiecesOne"] = "piece",
-            ["YieldPeople"] = "people",
-            ["YieldPeopleOne"] = "person",
-            ["YieldTins"] = "tins",
-            ["YieldTinsOne"] = "tin",
-        };
+        private static readonly Dictionary<string, string> Texts = XDocument
+            .Load(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", "Strings.resx")).Root!.Elements("data")
+            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
 
         public LocalizedString this[string name] => new(name, Texts[name]);
 

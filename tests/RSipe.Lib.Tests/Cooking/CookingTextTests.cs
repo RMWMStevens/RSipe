@@ -211,7 +211,7 @@ public sealed class CookingTextTests
     [InlineData("-5")]
     [InlineData("1e2")]
     [InlineData("x")]
-    public void Decode_ServingsOutOfRange_DropsTheRecord(string servings)
+    public void Decode_ServingsUnreadableOrOutOfRange_DropsTheRecord(string servings)
     {
         var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), servings, "I", "", "0");
 

@@ -527,8 +527,8 @@ else
         var text = change.Value?.ToString();
         if (ServingRules.InBatches(recipe.YieldUnit))
         {
-            if (ServingRules.TryParseBatches(text, recipe.YieldAmount, out var batches))
-                SetServings(batches);
+            if (ServingRules.TryParseBatches(text, recipe.YieldAmount, out var typedServings))
+                SetServings(typedServings);
         }
         else if (int.TryParse(text, out var typed))
         {
@@ -538,7 +538,8 @@ else
         if (text == RecipeText.StepperField(recipe.YieldUnit, recipe.YieldAmount, _servings))
             return;
 
-        // A number past the limits, or no number: the field must show what the amounts use. Blazor
+        // A value that was fitted (past the limits, between batch values, or written another way), or no
+        // number: the field must show what the amounts use. Blazor
         // only writes a value that changed since its last render, so it renders the typed text once
         // first. The field stays the same element, so it keeps the focus.
         _servingsShown = text;
