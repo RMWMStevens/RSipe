@@ -54,7 +54,7 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 2. **The chrome is hidden:** `.app-header`, `.banner`, `.timer-bar`, `#blazor-error-ui`, `.stepper`, `.step-timer`, `.cook-hints` (the swipe hint of [cooking mode](cooking-mode.md#what-the-cook-sees)), `.cook-progress` (its progress bar), `.recipe-photo` and `.source-photo` (the [photos](photos.md): they stay off paper) and `.no-print`. Every `button`, `.button` (a link that looks like one), `input`, `select` and `textarea` is hidden by its element or class, so a button a later feature adds is hidden too. It holds on every app page, so a print from another page is not a screenshot of the app either.
 3. **No focus ring.**
 4. **The layout** above, at 11 pt (every font size in `app.css` is in `rem`).
-5. **The recipe's facts in one row,** with the "Scaled from" note and the Back link hidden.
+5. **The recipe's facts in one row,** with the "Scaled from" note and the "Back to 4" link hidden.
 
 ## The Print button
 

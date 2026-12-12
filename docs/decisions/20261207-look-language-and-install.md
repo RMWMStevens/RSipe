@@ -167,7 +167,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 
 ## Navigation
 
-Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-12. Records 36 and 39 are from rows of the plan's bug list (note lines); 37 is from the autopilot question, and 38 and 40 join a bug list row with the answer to the autopilot question.
+Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-12. Records 36 and 39 are from rows of the plan's bug list (the options are the wish and the app as built); 37 is from the autopilot question, and 38 and 40 join a bug list row with the answer to the autopilot question.
 
 ### 36. How does someone go back?
 

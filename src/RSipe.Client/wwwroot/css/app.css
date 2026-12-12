@@ -101,7 +101,7 @@ body {
     border-bottom: 1px solid var(--border);
 }
 
-/* A link to the start screen: it looks like the plain title it was, with a target of 44px. */
+/* A link to the start screen that looks like a plain title, with a target of 44px. */
 .app-title,
 .app-title:hover {
     display: flex;

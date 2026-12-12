@@ -6,15 +6,7 @@
 <a class="app-title" href="" aria-current="@(OnStartScreen ? "page" : null)">RSipe</a>
 
 @code {
-    // The start screen's address is empty, and may carry a query or a fragment (its search and filters).
-    private bool OnStartScreen
-    {
-        get
-        {
-            var path = Navigation.ToBaseRelativePath(Navigation.Uri);
-            return path.Length == 0 || path[0] is '?' or '#';
-        }
-    }
+    private bool OnStartScreen => Navigation.ToBaseRelativePath(Navigation.Uri) == "";
 
     protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
 

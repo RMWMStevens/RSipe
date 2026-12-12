@@ -33,12 +33,12 @@ block-beta
 - **Look:** at least 44 px high, a 1 px edge in `--edge`, text in `--text`, no underline, and the keyboard focus ring of every link. The edge has at least 3:1 and the text at least 4.5:1 on `--bg` in both themes ([Theme](theme.md)).
 - **The title beside it:** on the pages with a title in the row, the `h1` grows to fill the row and wraps within its own space. "Page n of 3" is the first to wrap to the next line, and then sits at the right. A title whose longest word is wider than the space beside the button (320 px, "Boodschappenlijst") goes to the next line, rather than running out of the window.
 - **Cancel on page 1** still drops what was typed and not saved (`RecipeEditor.Close`). `BackLink` runs its `OnClick` before the link opens its address, and the [import](import.md) banner's close button puts the focus on it (`BackLink.FocusAsync`).
-- **Not back buttons:** the Cancel buttons inside forms and dialogs, the "Cancel" button at the bottom of a contributed variation, "Keep my account", the cooking page's step "Back" and the recipe page's "Back to 4" (servings) are other controls and look as before.
+- **Not back buttons:** the Cancel buttons inside forms and dialogs, the "Cancel" button at the bottom of a contributed variation, "Keep my account", the cooking page's step "Back" and the recipe page's "Back to 4" (servings) are other controls, styled on their own.
 - **"Recipe not found":** a page that fails to load shows its own back button at the top; `LoadState` has no extra "Back" link.
 
 ## The "RSipe" link
 
-`Layout/AppTitle.razor` draws "RSipe" in the top bar as a link to the start screen (`href=""`, so `/app/`). It looks as before: the accent colour, no underline, bold. It is 44 px high and has the focus ring. On the start screen it has `aria-current="page"`. `index.html` has the same link in the static shell, so the header does not move when .NET takes over; a click before .NET starts loads `/app/`.
+`Layout/AppTitle.razor` draws "RSipe" in the top bar as a link to the start screen (`href=""`, so `/app/`). It looks like a plain title: the accent colour, no underline, semibold. It is 44 px high and has the focus ring. On the start screen it has `aria-current="page"`. `index.html` has the same link in the static shell, so the header does not move when .NET takes over; a click before .NET starts loads `/app/`.
 
 It is a plain link, so a recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Cancel" on page 1 drops it.
 

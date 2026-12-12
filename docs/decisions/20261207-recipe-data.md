@@ -88,7 +88,7 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 
 ### 42. Does page 1 still explain that Next saves a draft?
 
-**Decision:** Next still saves a new recipe as a draft; the note under the button, "Next saves the recipe as a draft. Only you see a draft.", goes (Roel, 2026-12-11, from a note line). Source: the feature "Navigation: back button everywhere".
+**Decision:** Next still saves a new recipe as a draft; the note under the button, "Next saves the recipe as a draft. Only you see a draft.", goes (Roel, 2026-12-11, from his bug row; the options are the wish and the app as built). Source: the feature "Navigation: back button everywhere".
 
 **Alternatives**
 - **Remove the note (chosen):** less text on the page. The draft is still saved and still seen only by its author.
