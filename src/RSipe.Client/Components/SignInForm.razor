@@ -35,7 +35,7 @@ else
             <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
             <input id="sign-in-code" class="input input-code" inputmode="numeric" autocomplete="one-time-code" maxlength="@SignInRules.CodeLength"
                    @ref="_codeInput" @bind="_code" @bind:event="oninput"
-                   aria-invalid="@(_codeError is null ? null : "true")" aria-describedby="@(_codeError is null ? null : "sign-in-code-error")" />
+                   aria-invalid="@(_codeError is null ? null : "true")" aria-describedby="@CodeDescribedBy" />
             <FieldError Id="sign-in-code-error" Message="@_codeError" Announce />
             <FieldError Id="sign-in-mail-error" Message="@_mailError" Announce />
         </div>
@@ -73,11 +73,20 @@ else
     private bool _focusCode;
     private int _wait;
 
+    // The messages under the code field, for the field's aria-describedby.
+    private string? CodeDescribedBy => (_codeError, _mailError) switch
+    {
+        (null, null) => null,
+        (not null, null) => "sign-in-code-error",
+        (null, not null) => "sign-in-mail-error",
+        _ => "sign-in-code-error sign-in-mail-error",
+    };
+
     public void Dispose()
     {
         _disposed.Cancel();
+        StopMailCheck();
         _disposed.Dispose();
-        _mailCheck?.Dispose();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
