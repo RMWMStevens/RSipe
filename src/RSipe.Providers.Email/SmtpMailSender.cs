@@ -14,7 +14,7 @@ namespace RSipe.Providers.Email;
 /// at most a few mails a day, so a connection that stays open would buy nothing. When the connect or
 /// the login fails with a timeout or a network error, it tries once more after a second. A refusal
 /// by the server is not tried again: a second try gets the same answer. Nor is any failure from the
-/// send on: the mail may have gone already. Every failure leaves as a <see cref="MailSendException"/> without the server's text.
+/// send on: the mail may have gone already. Every failure it knows (a timeout, a network or TLS error, a refusal) leaves as a <see cref="MailSendException"/> without the server's text; any other exception, such as the caller's own cancellation, goes on unchanged.
 /// </summary>
 public sealed class SmtpMailSender : IMailSender
 {
