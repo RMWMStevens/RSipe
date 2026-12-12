@@ -4,27 +4,27 @@ Every page that goes back has the same back button at the top, with the page's t
 
 ## The back button
 
-A rounded outline button with a chevron and a word, such as "‹ Recipes" or "‹ Cancel". `BackLink` draws it, on every page in the table. It is a link to a fixed address, not the browser's last page: a page opened from a link or after a restart has no page before it.
+A rounded outline button with a chevron and a word, such as "‹ Recipes" or "‹ Back". `BackLink` draws it, on every page in the table. The word is short: "Back" where the place has no short name of its own, "Account" and "New" instead of "Your account" and "New recipe". It is a link to a fixed address, not the browser's last page: a page opened from a link or after a restart has no page before it.
 
 ```mermaid
 block-beta
     columns 4
-    back["‹ Cancel"] title["New recipe"]:2 count["Page 1 of 3"]
+    back["‹ Back"] title["New recipe"]:2 count["Page 1 of 3"]
     import["Import (new recipe only)"]:4
     name["Name …"]:4
 ```
 
 | Screen | Button says | Goes to | Title in the row |
 |---|---|---|---|
-| Editor page 1 (new or saved recipe) | Cancel | the recipe, or the start screen for a recipe never saved | New recipe or Edit recipe, then "Page 1 of 3" |
+| Editor page 1 (new or saved recipe) | Back | the recipe, or the start screen for a recipe never saved | New recipe or Edit recipe, then "Page 1 of 3" |
 | Editor page 2 | Back | page 1 | Ingredients, then "Page 2 of 3" |
 | Editor page 3 | Back | page 2 | Steps, then "Page 3 of 3" |
 | Delete account | Cancel | Your account | Delete your account? |
 | Start times, Not found | Recipes | the start screen | the page's title |
 | Your account, Shopping list | Recipes | the start screen | the page's title |
-| Food rules, People | Your account | Your account | the page's title |
-| About this version | Your account, or Recipes when signed out | the account page, or the start screen | About this version |
-| Import | New recipe | New recipe | Import a recipe |
+| Food rules, People | Account | Your account | the page's title |
+| About this version | Account, or Recipes when signed out | the account page, or the start screen | About this version |
+| Import | New | New recipe | Import a recipe |
 | Contributed variation | Back | the recipe page, in that variation | the page's title |
 | Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps Share, Print and Edit |
 | Cooking mode, while the recipe loads | Back | the recipe page | none |
@@ -32,7 +32,7 @@ block-beta
 - **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. The visible word is also the name a screen reader reads.
 - **Look:** at least 44 px high, a 1 px edge in `--edge`, text in `--text`, no underline, and the keyboard focus ring of every link. The edge has at least 3:1 and the text at least 4.5:1 on `--bg` in both themes ([Theme](theme.md)).
 - **The title beside it:** on the pages with a title in the row, the `h1` grows to fill the row and wraps within its own space. "Page n of 3" is the first to wrap to the next line, and then sits at the right. A title whose longest word is wider than the space beside the button (320 px, "Boodschappenlijst") goes to the next line, rather than running out of the window.
-- **Cancel on page 1** still drops what was typed and not saved (`RecipeEditor.Close`). `BackLink` runs its `OnClick` before the link opens its address, and the [import](import.md) banner's close button puts the focus on it (`BackLink.FocusAsync`).
+- **Back on page 1** drops what was typed and not saved (`RecipeEditor.Close`). `BackLink` runs its `OnClick` before the link opens its address, and the [import](import.md) banner's close button puts the focus on it (`BackLink.FocusAsync`).
 - **Not back buttons:** the Cancel buttons inside forms and dialogs, the "Cancel" button at the bottom of a contributed variation, "Keep my account", the cooking page's step "Back" and the recipe page's "Back to 4" (servings) are other controls, styled on their own.
 - **"Recipe not found":** a page that fails to load shows its own back button at the top; `LoadState` has no extra "Back" link.
 
@@ -40,7 +40,7 @@ block-beta
 
 `Layout/AppTitle.razor` draws "RSipe" in the top bar as a link to the start screen (`href=""`, so `/app/`). It looks like a plain title: the accent colour, no underline, semibold. It is 44 px high and has the focus ring. On the start screen it has `aria-current="page"`. `index.html` has the same link in the static shell, so the header does not move when .NET takes over; a click before .NET starts loads `/app/`.
 
-It is a plain link, so a recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Cancel" on page 1 drops it.
+It is a plain link, so a recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it.
 
 ## "Loading…"
 

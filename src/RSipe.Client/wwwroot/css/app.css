@@ -255,7 +255,7 @@ h2 {
     justify-content: flex-end;
 }
 
-/* The recipe page's row holds four items; the smaller gap keeps "Bewerken" on the line at 390px. */
+/* The recipe page's row holds four items; the smaller gap keeps "Wijzig" on the line at 390px. */
 .page-top-tight {
     gap: 0.5rem;
 }

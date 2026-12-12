@@ -21,7 +21,7 @@ block-beta
 
 With "reduce motion" set in the system, the spoon and the sauce stand still, and "Preparing…" fades out and in once every 1.6 s, in the brighter text colour. On Windows, **Settings → Accessibility → Visual effects → Animation effects** off counts as "reduce motion": Edge, Chrome and Firefox all read it.
 
-The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a link at the bottom of the [account page](login.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Your account" and goes to the account page while someone is signed in, else "‹ Recipes" and goes to the start screen:
+The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a link at the bottom of the [account page](login.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Account" and goes to the account page while someone is signed in, else "‹ Recipes" and goes to the start screen:
 
 ```mermaid
 block-beta
@@ -29,7 +29,7 @@ block-beta
     theme["Theme button"] header["RSipe"]:2 account["List and account buttons"]
     update["New version, tap to update"]:4
     retry["Can't reach RSipe, retrying…"]:4
-    back["‹ Your account"] title["About this version"]:3
+    back["‹ Account"] title["About this version"]:3
     space appLabel["App version"] appValue["0.1.0+abc1234"] space
     space apiLabel["API version"] apiValue["0.1.0+abc1234 (from cache)"] space
     space startLabel["Start time"] startValue["n ms"] space

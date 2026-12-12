@@ -181,7 +181,7 @@ Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-
 
 ### 37. What does the back button look like?
 
-**Decision:** a rounded button with a chevron and a word, such as "‹ Recipes" or "‹ Cancel" (Roel, 2026-12-12).
+**Decision:** a rounded button with a chevron and a word, such as "‹ Recipes" or "‹ Back" (Roel, 2026-12-12). The words are short: see record 43.
 
 **Alternatives**
 - **A button with a chevron and a word (chosen):** the word says where the button goes. On a small phone it is too wide for some title and page count together, so the page count wraps to the next line first.
@@ -221,3 +221,13 @@ Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-
 - At the top left (as built).
 
 **Why:** it reads as the page loading, like "Preparing…" when the app starts. **Undo:** cheap, the app only.
+
+### 43. Which words go on the back buttons? (a later decision on 37)
+
+**Decision:** the shorter word wherever it is still true (Roel, 2026-12-12 13:24, from his change request): page 1 of the editor says "Back" (Dutch "Terug") instead of "Cancel"; the Food rules, People and About pages say "Account" instead of "Your account"; the Import page says "New" (Dutch "Nieuw") instead of "New recipe". "Recipes" and the other "Back" buttons stay, and Delete account keeps "Cancel", which says what happens. In Dutch the recipe page's Edit button says "Wijzig" instead of "Bewerken", also on the variation buttons that share the word. Source: the feature "Navigation: back button everywhere".
+
+**Alternatives**
+- **Short words (chosen):** the row has more room on a small phone, and the place is still clear. The recipe page's row fits on one line at 390 px in Dutch; at 360 px it is still half a pixel too wide, so Edit wraps there (measured 2026-12-12).
+- The longer words as built ("Cancel", "Your account", "New recipe", "Bewerken"): a little clearer, but wider.
+
+**Why:** Roel prefers short button labels in English and Dutch. **Undo:** cheap, the app only.

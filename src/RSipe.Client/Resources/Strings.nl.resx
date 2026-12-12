@@ -78,6 +78,12 @@
   <data name="Recipes" xml:space="preserve">
     <value>Recepten</value>
   </data>
+  <data name="Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nieuw</value>
+  </data>
   <data name="RecipesTitle" xml:space="preserve">
     <value>Recepten</value>
   </data>
@@ -718,7 +724,7 @@
     <value>Van een product (een doos of pak)</value>
   </data>
   <data name="Edit" xml:space="preserve">
-    <value>Bewerken</value>
+    <value>Wijzig</value>
   </data>
   <data name="TypeLabel" xml:space="preserve">
     <value>Soort</value>
