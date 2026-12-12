@@ -18,7 +18,7 @@
         @if (_fit < RecipeTypeOrder.All.Count)
         {
             <button type="button" class="chip chip-more" aria-expanded="@(_showAll ? "true" : "false")" aria-controls="more-types"
-                    aria-label="@Text["MoreTypes"]" @onclick="() => _showAll = !_showAll">…</button>
+                    aria-label="@Text["MoreTypes"]" @onclick="ToggleMore">…</button>
         }
     </div>
     <div class="chips" id="more-types" hidden="@(!_showAll)">
@@ -43,6 +43,7 @@
 
     private int _fit = FirstLine;
     private bool _showAll;
+    private bool _moreByHand;
     private bool _scriptReady;
     private bool _disposed;
 
@@ -91,17 +92,22 @@
             TypeRowScript.Stop();
     }
 
-    // The script measured the first line: it holds this many types now. A picked type that moved to the
-    // second line opens that line, as it does when the picker starts.
+    // The script measured the first line: it holds this many types now. The second line shows when a picked
+    // type is on it, or when "…" opened it by hand and there is still a second line.
     private void OnFit(int count)
     {
         if (_disposed)
             return;
 
         _fit = count;
-        if (HasPickedBeyond(count))
-            _showAll = true;
+        _showAll = HasPickedBeyond(count) || (_moreByHand && _showAll && count < RecipeTypeOrder.All.Count);
         _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleMore()
+    {
+        _showAll = !_showAll;
+        _moreByHand = true;
     }
 
     private bool HasPickedBeyond(int count) =>

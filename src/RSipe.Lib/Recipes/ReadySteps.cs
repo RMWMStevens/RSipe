@@ -8,7 +8,9 @@ namespace RSipe.Lib.Recipes;
 public static class ReadySteps
 {
     /// <summary>Every step, in minutes: 5 minutes up to 1 hour, 15 up to 2 hours, 30 up to 4 hours, whole hours up to 24 hours, whole days up to 7 days.</summary>
-    public static IReadOnlyList<int> All { get; } = Build();
+    public static IReadOnlyList<int> All => Steps;
+
+    private static readonly int[] Steps = Build();
 
     /// <summary>
     /// The steps for a list whose ready-in times run from <paramref name="shortest"/> to <paramref name="longest"/>
@@ -18,17 +20,18 @@ public static class ReadySteps
     /// </summary>
     public static IReadOnlyList<int> Between(int shortest, int longest)
     {
-        var low = Math.Max(0, IndexOfLast(step => step <= shortest));
-        var high = IndexOfFirst(step => step >= longest) is var found and >= 0 ? found : All.Count - 1;
+        var low = Math.Max(0, Array.FindLastIndex(Steps, step => step <= shortest));
+        var found = Array.FindIndex(Steps, step => step >= longest);
+        var high = found >= 0 ? found : Steps.Length - 1;
         if (high <= low)
         {
-            if (low < All.Count - 1)
+            if (low < Steps.Length - 1)
                 high = low + 1;
             else
                 low = high - 1;
         }
 
-        return All.Skip(low).Take(high - low + 1).ToArray();
+        return Steps[low..(high + 1)];
     }
 
     /// <summary>
@@ -65,28 +68,6 @@ public static class ReadySteps
         }
 
         return best;
-    }
-
-    private static int IndexOfLast(Func<int, bool> match)
-    {
-        for (var index = All.Count - 1; index >= 0; index--)
-        {
-            if (match(All[index]))
-                return index;
-        }
-
-        return -1;
-    }
-
-    private static int IndexOfFirst(Func<int, bool> match)
-    {
-        for (var index = 0; index < All.Count; index++)
-        {
-            if (match(All[index]))
-                return index;
-        }
-
-        return -1;
     }
 
     private static int[] Build()
