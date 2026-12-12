@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Shopping;
 
@@ -10,7 +11,8 @@ namespace RSipe.Lib.Shopping;
 /// <remarks>
 /// The text starts with a version, then the ingredient ids of the moved staples separated by commas
 /// (empty for none), then one record per recipe. Records are separated by the ASCII record separator
-/// (U+001E), the recipe id and the servings by the unit separator (U+001F).
+/// (U+001E), the recipe id and the servings by the unit separator (U+001F). The servings are a whole number, or
+/// a half with a full stop (<c>12.5</c> for half a batch of 25): an older release skips that record.
 /// </remarks>
 public static class ShoppingText
 {
@@ -27,7 +29,7 @@ public static class ShoppingText
         {
             text.Append(RecordSeparator)
                 .Append(Number(pick.RecipeId)).Append(FieldSeparator)
-                .Append(Number(pick.Servings));
+                .Append(ServingRules.ToStoredText(pick.Servings));
         }
 
         return text.ToString();
@@ -57,7 +59,7 @@ public static class ShoppingText
     {
         pick = null;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length != 2 || !TryNumber(fields[0], out var recipeId) || !TryNumber(fields[1], out var servings))
+        if (fields.Length != 2 || !TryNumber(fields[0], out var recipeId) || !ServingRules.TryParseStored(fields[1], out var servings))
             return false;
 
         pick = new ShoppingPick(recipeId, servings);

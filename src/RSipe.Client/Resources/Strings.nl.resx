@@ -538,7 +538,7 @@
     <value>De timer van stap {0} van {1} is klaar.</value>
   </data>
   <data name="StartCooking" xml:space="preserve">
-    <value>Begin met koken</value>
+    <value>Start</value>
   </data>
   <data name="CookingClose" xml:space="preserve">
     <value>Kookmodus sluiten</value>
@@ -559,7 +559,7 @@
     <value>Gebruik de knoppen Terug en Volgende om tussen de schermen te gaan. Zonder schermlezer kun je ook naar links vegen voor het volgende scherm en naar rechts voor het vorige.</value>
   </data>
   <data name="CookingFinish" xml:space="preserve">
-    <value>Klaar met koken</value>
+    <value>Klaar</value>
   </data>
   <data name="YieldPeople" xml:space="preserve">
     <value>personen</value>
@@ -1514,5 +1514,20 @@
   </data>
   <data name="ShopSectionOther" xml:space="preserve">
     <value>Overig</value>
+  </data>
+  <data name="BatchOne" xml:space="preserve">
+    <value>batch</value>
+  </data>
+  <data name="BatchMany" xml:space="preserve">
+    <value>batches</value>
+  </data>
+  <data name="FewerBatches" xml:space="preserve">
+    <value>Minder batches</value>
+  </data>
+  <data name="MoreBatches" xml:space="preserve">
+    <value>Meer batches</value>
+  </data>
+  <data name="PiecesAbout" xml:space="preserve">
+    <value>ongeveer {0}</value>
   </data>
 </root>

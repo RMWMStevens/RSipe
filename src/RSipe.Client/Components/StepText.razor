@@ -100,12 +100,16 @@
     [Parameter, EditorRequired]
     public int RecipeYield { get; set; }
 
+    /// <summary>What the recipe's yield counts: a recipe in pieces scales in whole batches without rounding.</summary>
+    [Parameter, EditorRequired]
+    public YieldUnit YieldUnit { get; set; }
+
     /// <summary>The servings on screen: the amounts are scaled to them.</summary>
     [Parameter, EditorRequired]
-    public int Servings { get; set; }
+    public decimal Servings { get; set; }
 
     // "3 + 1½": one amount for each line of the ingredient, in the list's order. A no-break space keeps
     // a number with its unit ("1 pinch") on one line.
     private string Amounts(StepPiece piece) =>
-        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, Servings), line.Unit).Replace(' ', NoBreakSpace)));
+        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, YieldUnit, Servings), line.Unit).Replace(' ', NoBreakSpace)));
 }

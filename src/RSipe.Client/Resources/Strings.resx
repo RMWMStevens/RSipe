@@ -538,7 +538,7 @@
     <value>Timer for step {0} of {1} is done.</value>
   </data>
   <data name="StartCooking" xml:space="preserve">
-    <value>Start cooking</value>
+    <value>Start</value>
   </data>
   <data name="CookingClose" xml:space="preserve">
     <value>Close cooking mode</value>
@@ -559,7 +559,7 @@
     <value>Use the Back and Next buttons to move between screens. Without a screen reader you can also swipe left for the next screen and right for the one before.</value>
   </data>
   <data name="CookingFinish" xml:space="preserve">
-    <value>Finish cooking</value>
+    <value>Finish</value>
   </data>
   <data name="YieldPeople" xml:space="preserve">
     <value>people</value>
@@ -1514,5 +1514,20 @@
   </data>
   <data name="ShopSectionOther" xml:space="preserve">
     <value>Other</value>
+  </data>
+  <data name="BatchOne" xml:space="preserve">
+    <value>batch</value>
+  </data>
+  <data name="BatchMany" xml:space="preserve">
+    <value>batches</value>
+  </data>
+  <data name="FewerBatches" xml:space="preserve">
+    <value>Fewer batches</value>
+  </data>
+  <data name="MoreBatches" xml:space="preserve">
+    <value>More batches</value>
+  </data>
+  <data name="PiecesAbout" xml:space="preserve">
+    <value>about {0}</value>
   </data>
 </root>

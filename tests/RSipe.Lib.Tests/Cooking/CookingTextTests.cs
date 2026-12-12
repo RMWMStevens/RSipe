@@ -178,6 +178,47 @@ public sealed class CookingTextTests
     }
 
     [Fact]
+    public void EncodeDecode_HalfABatch_KeepsTheHalfWithAFullStop()
+    {
+        var place = Place(7, CookingScreen.Ingredients) with { Servings = 12.5m };
+
+        var text = CookingText.Encode([place]);
+
+        Assert.Contains($"{Fields}12.5{Fields}", text, StringComparison.Ordinal);
+        AssertSame(place, Assert.Single(CookingText.Decode(text, Noon)));
+    }
+
+    [Fact]
+    public void Encode_WholeServings_HaveNoDecimalPart()
+    {
+        var text = CookingText.Encode([Place(7, CookingScreen.Ingredients) with { Servings = 50m }]);
+
+        Assert.Contains($"{Fields}50{Fields}", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Decode_AnOldRecordOffTheBatchValues_StaysAsKept()
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), "26", "I", "", "0");
+
+        Assert.Equal(26m, Assert.Single(CookingText.Decode($"v2{Records}{record}", Noon)).Servings);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("0.4")]
+    [InlineData("1001")]
+    [InlineData("-5")]
+    [InlineData("1e2")]
+    [InlineData("x")]
+    public void Decode_ServingsUnreadableOrOutOfRange_DropsTheRecord(string servings)
+    {
+        var record = string.Join(Fields, "7", "3", Noon.ToUnixTimeMilliseconds(), servings, "I", "", "0");
+
+        Assert.Empty(CookingText.Decode($"v2{Records}{record}", Noon));
+    }
+
+    [Fact]
     public void Encode_StartsWithTheVersion() =>
         Assert.StartsWith("v2", CookingText.Encode([Place(7, CookingScreen.Ingredients)]), StringComparison.Ordinal);
 }

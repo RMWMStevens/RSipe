@@ -4,10 +4,10 @@
    checkbox. A ticked line is struck through and muted, so its state shows by the box and the line. *@
 
 <p class="cook-servings">
-    <strong>@RecipeText.Yield(Text, Servings, Recipe.YieldUnit)</strong>
+    <strong>@RecipeText.ServingsWithPieces(Text, Recipe.YieldUnit, Recipe.YieldAmount, Servings)</strong>
     @if (Servings != Recipe.YieldAmount)
     {
-        @(" ")<span class="note">@Text["ScaledFrom", RecipeText.Yield(Text, Recipe.YieldAmount, Recipe.YieldUnit)]</span>
+        @(" ")<span class="note">@Text["ScaledFrom", RecipeText.ServingsText(Text, Recipe.YieldUnit, Recipe.YieldAmount, Recipe.YieldAmount)]</span>
     }
 </p>
 
@@ -30,7 +30,7 @@
                     <input type="checkbox" checked="@ticked" @onchange="() => OnToggle.InvokeAsync(position)" />
                     <span>
                         <RuleLine Check="Report.Check(position)">
-                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
                         </RuleLine>
                         <LineMark Line="Lines[position]" />
                     </span>
@@ -54,7 +54,7 @@
 
     /// <summary>The servings the amounts are scaled to.</summary>
     [Parameter]
-    public int Servings { get; set; }
+    public decimal Servings { get; set; }
 
     /// <summary>The positions of the ticked lines in <see cref="Lines"/>.</summary>
     [Parameter, EditorRequired]

@@ -23,7 +23,7 @@ block-beta
 
 - **On the recipe page**, under the servings, the outline button "Add to shopping list" adds the recipe at the servings shown. A line under it says what happened and links to the list: "On your shopping list for 4 people.", "Changed to 6 people on your shopping list." (the recipe was there with other servings), "Already on your shopping list for 6 people." (nothing changed), or "Your shopping list holds 20 recipes already. Remove one first.". A draft has no button. On a variation the list uses the recipe as written, and the line says so (see "Variations" below).
 - **The cart button** in the top bar sits next to the account button while someone is signed in. It shows how many recipes are on the list, and nothing for an empty list. Its label names the number for a screen reader ("Shopping list, 2 recipes").
-- **The recipes** have a servings stepper (− and +, from `RecipeRules.YieldMin` to `YieldMax`, 1 to 1000) and a remove button. The recipe name links to the recipe.
+- **The recipes** have a servings stepper (− and +, from `RecipeRules.YieldMin` to `YieldMax`, 1 to 1000) and a remove button. The recipe name links to the recipe. A recipe in pieces counts [batches](recipes.md#batches) instead: the stepper goes ½, 1, 2, 3 …, shows "2 batches (50 pieces)", and its buttons say "Fewer batches for Test cookies". The status line on the recipe page and the lines behind a tap name batches too ("Test cookies (2 batches): 500 g flour").
 - **The lines** are in sections in the order of the supermarket (`SupermarketSection`), with "Other" last for an ingredient without a section. Inside a section they sort by the ingredient's name in the app's language (the singular, even when the line shows a plural). The section headings exist in the app only. A tap on a line opens a list of the recipes behind it: "Pasta carbonara (6 people): 1½ onions".
 - **"You'll also need…"** holds the staples (salt, oil and the like: `IsStaple` in the catalogue). They are not on the list or in the exported text, as a cook has them. A tap on one moves it onto the list, in its section with its amount.
 - **Share list** opens the share sheet where the browser has one. **Copy list** puts the text on the clipboard. When the clipboard refuses, the text shows in a read-only field to copy by hand.
@@ -44,7 +44,7 @@ flowchart LR
 ```
 
 - A line is one catalogue ingredient (`Ingredient.Id`), across recipes and within one recipe: an onion in two recipes, or "2 onions" and "100 g onion" in one. An ingredient a cook typed into a recipe is in the catalogue too, without a section: its line shows under "Other".
-- Amounts are scaled with `Scaling.Scale`, as on the recipe page. A line marked "don't scale" stays as written.
+- Amounts are scaled with `Scaling.Scale`, as on the recipe page, so the sum of a recipe in batches uses the same amounts the page shows, also at half a batch. A line marked "don't scale" stays as written. A value kept before batches (26 pieces for a yield of 25) sums as the nearest batch value (`ServingRules.Fit`).
 - Units that mean the same add up: grams and kilograms, millilitres and litres, "piece" and no unit. Tablespoons, teaspoons and pinches add only with themselves. A different unit stays beside the first: "3½ onions + 100 g". The count comes first, then grams, millilitres, tablespoons, teaspoons and pinches.
 - 1000 g or more shows as kg and 1000 ml or more as l, rounded to 0.01. The name follows the first amount, so its plural does too ("3 onions + 100 g", "500 g chicken + 2 tbsp").
 - A line with no amount adds none. When no recipe gives an amount, the line shows the name alone.
@@ -54,7 +54,7 @@ The text for Share and Copy is one line per item in screen order, in the app's l
 
 ## What is kept on the device
 
-The list is plain text in `localStorage` (`rsipe.shopping`, `ShoppingText`): a version (`v1`), then the moved staples as ingredient ids, then one record per recipe with its id and servings, separated by the control characters RS (U+001E) and US (U+001F), as `CookingText` does. A damaged record is skipped and never takes the others along.
+The list is plain text in `localStorage` (`rsipe.shopping`, `ShoppingText`): a version (`v1`), then the moved staples as ingredient ids, then one record per recipe with its id and servings, separated by the control characters RS (U+001E) and US (U+001F), as `CookingText` does. The servings are a whole number, or a half with a full stop (`12.5` for half a batch of 25); the release before batches skips such a record and keeps the others. A damaged record is skipped and never takes the others along.
 
 - The list holds at most 20 recipes (`ShoppingList.Max`). The 21st is refused with a message.
 - Adding a recipe that is on the list sets its servings. Removing the last recipe also puts the moved staples back.
@@ -85,7 +85,7 @@ Colours are palette variables ([Theme](theme.md)), so contrast holds in both the
 
 ## Files
 
-- `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum` with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingLine` and `ShoppingResult`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`)
+- `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum` with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingLine` and `ShoppingResult`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`), `src/RSipe.Lib/Recipes/ServingRules.cs`, `src/RSipe.Lib/Recipes/Scaling.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`ToDetails` sends the section and staple flag)
 - `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`), `src/RSipe.Client/Services/BrowserShare.cs` (`SendTextAsync`, `Select`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.sendText`)
 - `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/RecipePage.razor` (the add button), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Components/LoadState.razor` (`FailedText`)

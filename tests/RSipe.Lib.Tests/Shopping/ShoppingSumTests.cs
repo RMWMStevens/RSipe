@@ -228,6 +228,59 @@ public sealed class ShoppingSumTests
         Assert.Equal(["olive oil", "salt"], result.Staples.Select(line => line.Ingredient.NameEn));
     }
 
+    private static RecipeIngredientLine[] CookieLines() =>
+    [
+        Line(Chicken, 250, Unit.Gram, SupermarketSection.MeatFishVegetarian),
+        Line(Milk, 113, Unit.Gram),
+        Line(Onion, 1, Unit.Piece),
+        Line(Salt, 1, Unit.Pinch, dontScale: true),
+    ];
+
+    [Fact]
+    public void Of_TwoBatchesOfACookieRecipe_SumsTheExactMultiples()
+    {
+        var result = Sum([Cookies(1, "Cookies", 25, 50, CookieLines())]);
+
+        Assert.Equal([new ShoppingAmount(500, Unit.Gram)], result.Lines.Single(line => line.Ingredient.Id == Chicken.Id).Amounts);
+        Assert.Equal([new ShoppingAmount(226, Unit.Gram)], result.Lines.Single(line => line.Ingredient.Id == Milk.Id).Amounts);
+        Assert.Equal([new ShoppingAmount(2, Unit.Piece)], result.Lines.Single(line => line.Ingredient.Id == Onion.Id).Amounts);
+        var part = Assert.Single(result.Lines.Single(line => line.Ingredient.Id == Onion.Id).Parts);
+        Assert.Equal(50m, part.Servings);
+        Assert.Equal(25, part.RecipeYield);
+    }
+
+    [Fact]
+    public void Of_HalfABatch_SumsHalfTheAmountsRoundedPerUnit()
+    {
+        var result = Sum([Cookies(1, "Cookies", 25, 12.5m, CookieLines())]);
+
+        Assert.Equal([new ShoppingAmount(125, Unit.Gram)], result.Lines.Single(line => line.Ingredient.Id == Chicken.Id).Amounts);
+        Assert.Equal([new ShoppingAmount(57, Unit.Gram)], result.Lines.Single(line => line.Ingredient.Id == Milk.Id).Amounts);
+        Assert.Equal([new ShoppingAmount(0.5m, Unit.Piece)], result.Lines.Single(line => line.Ingredient.Id == Onion.Id).Amounts);
+    }
+
+    [Fact]
+    public void Of_ServingsKeptBeforeBatches_SumAsTheNearestBatchValue()
+    {
+        var kept = Sum([Cookies(1, "Cookies", 25, 26, CookieLines())]);
+        var oneBatch = Sum([Cookies(1, "Cookies", 25, 25, CookieLines())]);
+
+        Assert.Equal(oneBatch.Lines.Select(line => line.Amounts), kept.Lines.Select(line => line.Amounts));
+        Assert.Equal(25m, kept.Lines[0].Parts[0].Servings);
+    }
+
+    [Fact]
+    public void Of_ABatchRecipeAndAPeopleRecipe_EachScalesItsOwnWay()
+    {
+        var result = Sum([
+            Cookies(1, "Cookies", 25, 50, Line(Milk, 113, Unit.Gram)),
+            Recipe(2, "Soup", 4, 8, Line(Milk, 113, Unit.Gram))]);
+
+        var parts = result.Lines.Single().Parts;
+        Assert.Equal([new ShoppingAmount(226, Unit.Gram)], parts[0].Amounts);
+        Assert.Equal([new ShoppingAmount(225, Unit.Gram)], parts[1].Amounts);
+    }
+
     [Fact]
     public void Of_NoRecipes_GivesNothing()
     {
