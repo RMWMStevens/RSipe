@@ -1,32 +1,51 @@
+@implements IDisposable
 @inject IStringLocalizer<Strings> Text
+@inject ILogger<TypePicker> Logger
 
-@* The recipe's types as toggle buttons, most common first. The first line shows the three most
-   common and a "…" button; the others wait on a second line until "…" is pressed. A recipe that
-   already has one of those types shows the second line at once. *@
+@* The recipe's types as toggle buttons, most common first. The first line shows as many as fit next to
+   a "…" button (js/type-row.js measures it); the others wait on a second line until "…" is pressed. A
+   recipe that already has one of those types shows the second line at once. Every chip keeps the room
+   of its check mark, so picking a type never moves another one behind "…". The hidden row at the end
+   holds a copy of each chip for the measuring. *@
 
-<div class="field" role="group" aria-labelledby="types-label" aria-describedby="@(Error is null ? null : "types-error")">
+<div class="field type-picker" role="group" aria-labelledby="types-label" aria-describedby="@(Error is null ? null : "types-error")">
     <span id="types-label" class="field-label">@Text["TypesField"] <span class="field-hint">@Text[HintKey]</span></span>
-    <div class="chips">
-        @foreach (var type in RecipeTypeOrder.All.Take(FirstLine))
+    <div id="types-row" class="chips">
+        @foreach (var type in RecipeTypeOrder.All.Take(_fit))
         {
             @Chip(type)
         }
-        <button type="button" class="chip chip-more" aria-expanded="@(_showAll ? "true" : "false")" aria-controls="more-types"
-                aria-label="@Text["MoreTypes"]" @onclick="() => _showAll = !_showAll">…</button>
+        @if (_fit < RecipeTypeOrder.All.Count)
+        {
+            <button type="button" class="chip chip-more" aria-expanded="@(_showAll ? "true" : "false")" aria-controls="more-types"
+                    aria-label="@Text["MoreTypes"]" @onclick="ToggleMore">…</button>
+        }
     </div>
     <div class="chips" id="more-types" hidden="@(!_showAll)">
-        @foreach (var type in RecipeTypeOrder.All.Skip(FirstLine))
+        @foreach (var type in RecipeTypeOrder.All.Skip(_fit))
         {
             @Chip(type)
         }
     </div>
     <FieldError Id="types-error" Message="@Error" />
+    <div id="types-measure" class="chips type-measure" aria-hidden="true" inert>
+        @foreach (var type in RecipeTypeOrder.All)
+        {
+            <span class="chip chip-type"><span class="chip-type-text" data-text="@RecipeText.Type(Text, type)">@RecipeText.Type(Text, type)</span></span>
+        }
+        <span class="chip chip-more">…</span>
+    </div>
 </div>
 
 @code {
+    // Shown until the script has measured, and when it does not load.
     private const int FirstLine = 3;
 
+    private int _fit = FirstLine;
     private bool _showAll;
+    private bool _moreByHand;
+    private bool _scriptReady;
+    private bool _disposed;
 
     [Parameter, EditorRequired]
     public RecipeTypes Value { get; set; }
@@ -42,17 +61,67 @@
     public string HintKey { get; set; } = "OneOrMore";
 
     protected override void OnInitialized() =>
-        _showAll = RecipeTypeOrder.All.Skip(FirstLine).Any(type => Value.HasFlag(type));
+        _showAll = HasPickedBeyond(_fit);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            await TypeRowScript.LoadAsync();
+            // The picker closed while the script loaded: Dispose has run, so nothing may start now.
+            if (_disposed)
+                return;
+
+            TypeRowScript.Observe("types-row", "types-measure", OnFit);
+            _scriptReady = true;
+        }
+        catch (Exception exception)
+        {
+            // Offline before the first load, or blocked: the picker keeps its first three types.
+            Logger.LogWarning(exception, "Type row script did not load, so the type picker shows {Count} types on its first line", FirstLine);
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        if (_scriptReady)
+            TypeRowScript.Stop();
+    }
+
+    // The script measured the first line: it holds this many types now. The second line shows when a picked
+    // type is on it, or when "…" opened it by hand and there is still a second line.
+    private void OnFit(int count)
+    {
+        if (_disposed)
+            return;
+
+        _fit = count;
+        _showAll = HasPickedBeyond(count) || (_moreByHand && _showAll && count < RecipeTypeOrder.All.Count);
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleMore()
+    {
+        _showAll = !_showAll;
+        _moreByHand = _showAll;
+    }
+
+    private bool HasPickedBeyond(int count) =>
+        RecipeTypeOrder.All.Skip(count).Any(type => Value.HasFlag(type));
 
     private RenderFragment Chip(RecipeTypes type) => __builder =>
     {
         var on = Value.HasFlag(type);
-        <button type="button" class="chip" aria-pressed="@(on ? "true" : "false")" @onclick="() => ToggleAsync(type)">
+        <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @onclick="() => ToggleAsync(type)">
             @if (on)
             {
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
             }
-            @RecipeText.Type(Text, type)
+            <span class="chip-type-text" data-text="@RecipeText.Type(Text, type)">@RecipeText.Type(Text, type)</span>
         </button>
     };
 

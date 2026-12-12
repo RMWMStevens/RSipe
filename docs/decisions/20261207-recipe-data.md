@@ -76,6 +76,8 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 
 **Alternatives:** not recorded, to fill in with Roel.
 
+**Update, 2026-12-12:** the editor no longer shows a fixed three types. It shows as many as fit on one line, then "…" (see [record 31 in cooking and using recipes](20261208-cooking-and-using-recipes.md#31-does-the-type-row-also-fill-one-line-in-the-recipe-editor)).
+
 **Why:** Roel wanted the common types first. The order of the rest (Dessert, Baking, Side, Snack, Basics, Drink) is open for Roel. **Undo:** screen layout only.
 
 ### 6. How does an author move a step?
@@ -257,6 +259,8 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 ### 28. Where does Import go?
 
 **Decision:** an outline "Import" button by the "New recipe" title, on new recipes only (Roel, 2026-12-11, from the autopilot question). The home page keeps only "+ New recipe", on the same line as "Recipes". Source: the feature "Import changes".
+
+**Update, 2026-12-12:** the home page button reads "New" (accessible name "New recipe"), next to the search and filter buttons (see [record 30 in cooking and using recipes](20261208-cooking-and-using-recipes.md#30-where-do-the-search-and-filter-buttons-go)).
 
 **Alternatives**
 - **Button by the title (chosen, recommended):** it opens the existing import page, whose back link returns to New recipe. An import replaces what was typed, as before.

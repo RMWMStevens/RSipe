@@ -264,6 +264,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         if (query.ReadyMax is { } minutes)
             found = found.Where(r => r.ReadyInMinutes != null && r.ReadyInMinutes <= minutes);
 
+        if (query.ReadyMin is { } shortest)
+            found = found.Where(r => r.ReadyInMinutes != null && r.ReadyInMinutes >= shortest);
+
         foreach (var ingredientId in query.With)
             found = found.Where(r => r.Ingredients.Any(line => line.IngredientId == ingredientId));
 

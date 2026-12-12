@@ -21,15 +21,36 @@
 }
 else
 {
+var filters = Search.Query.FilterCount;
+
 <div class="recipes" data-list-state="@(Store.IsFresh ? "fresh" : "cached")">
-    <div class="page-top">
+    <div class="page-top page-top-tight">
         <h1>@Text["RecipesTitle"]</h1>
         @if (!Store.SignedOut)
         {
-            <a class="button button-primary" href="recipes/new">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                @Text["NewRecipe"]
-            </a>
+            @* The visible word is "New"; the accessible name stays "New recipe", which starts with it (WCAG 2.5.3). *@
+            <div class="page-actions">
+                @if (HasSearch)
+                {
+                    <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
+                            aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="_searchButton">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+                    </button>
+                    <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")"
+                            aria-label="@(filters > 0 ? Text["FiltersOnCount", filters] : Text["Filters"])"
+                            aria-expanded="@(Search.PanelOpen ? "true" : "false")" aria-controls="filters" @onclick="TogglePanel" @ref="_filtersButton">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+                        @if (filters > 0)
+                        {
+                            <span class="button-badge" aria-hidden="true">@filters</span>
+                        }
+                    </button>
+                }
+                <a class="button button-primary" href="recipes/new" aria-label="@Text["NewRecipe"]">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    @Text["New"]
+                </a>
+            </div>
         }
     </div>
 
@@ -61,7 +82,8 @@ else
     }
     else
     {
-        <RecipeSearchBar Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" OnClearAll="ClearAll" OnSignedOut="RefreshAsync" />
+        <RecipeSearchBar @ref="_bar" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged"
+                         OnClearAll="ClearAll" OnSignedOut="RefreshAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="_filtersButton" />
 
         @if (!Searching)
         {
@@ -87,10 +109,17 @@ else
     private bool _failed;
     private bool _started;
     private bool _disposed;
+    private bool _focusSearch;
     private CancellationTokenSource? _pause;
+    private RecipeSearchBar? _bar;
+    private ElementReference _searchButton;
+    private ElementReference _filtersButton;
 
     // True while a search text or a filter is on: the page then shows the search results.
     private bool Searching => Search.Query.IsActive;
+
+    // The search and filter buttons go with the search bar: both show once there is a list to search.
+    private bool HasSearch => !Store.SignedOut && (Searching || Store.Recipes is { Count: > 0 });
 
     // Plain text from localStorage, so no JSON and no HTTP before the first render.
     protected override void OnInitialized()
@@ -110,6 +139,13 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_focusSearch && _bar is not null)
+        {
+            // The field has just opened: the member can type at once.
+            _focusSearch = false;
+            await _bar.FocusFieldAsync();
+        }
+
         if (!firstRender)
             return;
 
@@ -144,6 +180,41 @@ else
 
         StateHasChanged();
     }
+
+    // The search button: opens the field and puts the focus in it, or closes it and removes the search text,
+    // because a hidden field with a search on would filter the list with nothing on screen saying why.
+    private void ToggleSearch()
+    {
+        if (Search.SearchOpen)
+        {
+            CloseSearch();
+            return;
+        }
+
+        Search.SearchOpen = true;
+        _focusSearch = true;
+    }
+
+    // Escape in the empty field: it closes, and the focus goes back to the search button.
+    private async Task CloseSearchFromKeyAsync()
+    {
+        CloseSearch();
+        await _searchButton.FocusAsync();
+    }
+
+    private void CloseSearch()
+    {
+        Search.SearchOpen = false;
+        if (Search.Text.Length == 0)
+            return;
+
+        Search.Text = "";
+        OnQueryChanged();
+    }
+
+    private void TogglePanel() => Search.PanelOpen = !Search.PanelOpen;
+
+    private void ClosePanel() => Search.PanelOpen = false;
 
     // A search text or a filter changed: the search call goes out after a pause with no further change.
     private void OnQueryChanged()

@@ -34,7 +34,7 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Photos](features/photos.md) | A dish photo and a box photo per recipe: the editor fields, the resize in the browser, the upload and its checks, the files and the sweep, the photos on the recipe page, the list and the shared page | The dish photo feature's R1 to R15 |
 | [Backups](features/backups.md) | The nightly copy of the database and the photos to the home server, the 30 days, the alert when copies stop, and how to put a copy back | The nightly backups' R1 to R9 |
-| [Search and filters](features/search.md) | The search box and the filters panel on the recipe list, how a search is matched, the API parameters and the cooks list, and how fast it is | The search feature's R1 to R15 |
+| [Search and filters](features/search.md) | The search and filter buttons on the recipe list's title line, the filters panel with its ready-in slider and type row, how a search is matched, the API parameters and the cooks list, and how fast it is | The search feature's R1 to R15 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
 | [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
 | [Deployment](features/deployment.md) | The checks before a merge, the build and deploy on `main`, and the Cloudflare-only rule | R7 to R10 |

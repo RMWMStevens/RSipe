@@ -2,8 +2,9 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The search row of the start screen: the search field, the Filters button, the filters panel while
-   it is open, the filters that are on as chips while it is closed, and the status line. The page
+@* The search part of the start screen under the title line: the search field while it is open, the
+   filters panel while it is open, the filters that are on as chips while it is closed, and the status
+   line. The buttons that open the field and the panel are on the title line (the page). The page
    searches after each change (a pause after the last key). *@
 
 @{
@@ -11,30 +12,28 @@
 }
 
 <div class="search">
-    <div class="search-row" role="search">
-        <div class="search-field">
-            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
-            <input id="recipe-search" class="input search-input" type="text" inputmode="search" enterkeyhint="search"
-                   autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="@RecipeQuery.TextMax"
-                   aria-label="@Text["SearchLabel"]" placeholder="@Text["SearchPlaceholder"]"
-                   value="@State.Text" @oninput="OnInput" @ref="_input" />
-            @if (State.Text.Length > 0)
-            {
-                <button type="button" class="search-clear" aria-label="@Text["SearchClear"]" @onclick="ClearTextAsync">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                </button>
-            }
+    @if (State.SearchOpen)
+    {
+        <div role="search">
+            <div class="search-field">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+                <input id="recipe-search" class="input search-input" type="text" inputmode="search" enterkeyhint="search"
+                       autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="@RecipeQuery.TextMax"
+                       aria-label="@Text["SearchLabel"]" placeholder="@Text["SearchPlaceholder"]"
+                       value="@State.Text" @oninput="OnInput" @onkeydown="OnKey" @ref="_input" />
+                @if (State.Text.Length > 0)
+                {
+                    <button type="button" class="search-clear" aria-label="@Text["SearchClear"]" @onclick="ClearTextAsync">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </button>
+                }
+            </div>
         </div>
-        <button type="button" class="chip filters-button @(filters > 0 ? "filters-button-on" : "")" aria-expanded="@(State.PanelOpen ? "true" : "false")"
-                aria-controls="filters" @onclick="TogglePanel" @ref="_filtersButton">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-            @(filters > 0 ? Text["FiltersCount", filters] : Text["Filters"])
-        </button>
-    </div>
+    }
 
     @if (State.PanelOpen)
     {
-        <RecipeFilterPanel Query="Query" ResultCount="ResultCount" OnChanged="OnChanged" OnShow="ShowResults" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
+        <RecipeFilterPanel Query="Query" ResultCount="ResultCount" OnChanged="OnChanged" OnShow="ShowResultsAsync" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
     }
     else if (filters > 0)
     {
@@ -52,9 +51,9 @@
                 var picked = type;
                 <li>@Chip(RecipeText.Type(Text, picked), () => { State.Types &= ~picked; })</li>
             }
-            @if (State.ReadyMax is { } minutes)
+            @if (State.ReadyMin is not null || State.ReadyMax is not null)
             {
-                <li>@Chip((minutes == RecipeQuery.OneHour ? Text["FilterReadyHour"] : Text["FilterReady", minutes]), () => { State.ReadyMax = null; })</li>
+                <li>@Chip(RecipeText.ReadyRange(Text, State.ReadyMin, State.ReadyMax), () => { State.ReadyMin = null; State.ReadyMax = null; })</li>
             }
             @if (State.Fits)
             {
@@ -86,8 +85,19 @@
 @code {
     private ElementReference _input;
     private ElementReference _status;
-    private ElementReference _filtersButton;
     private bool _focusStatus;
+
+    /// <summary>The Filters button on the title line: the focus goes there when nothing is left to read in the status line.</summary>
+    [Parameter]
+    public ElementReference FiltersButton { get; set; }
+
+    /// <summary>"Show {n} recipes" was pressed: the page closes the panel, because its Filters button shows whether the panel is open.</summary>
+    [Parameter]
+    public EventCallback OnClosePanel { get; set; }
+
+    /// <summary>Escape in an empty search field: the page closes the field.</summary>
+    [Parameter]
+    public EventCallback OnCloseSearch { get; set; }
 
     /// <summary>
     /// The query now. The page passes a new object on each render, so this bar draws again when the
@@ -117,7 +127,14 @@
 
         _focusStatus = false;
         // With nothing on, the status line is empty and hidden: the focus goes to the Filters button.
-        await (Query.IsActive ? _status : _filtersButton).FocusAsync();
+        await (Query.IsActive ? _status : FiltersButton).FocusAsync();
+    }
+
+    /// <summary>Puts the focus in the search field, when it is open.</summary>
+    public async Task FocusFieldAsync()
+    {
+        if (State.SearchOpen)
+            await _input.FocusAsync();
     }
 
     private RenderFragment Chip(string label, Action remove) => __builder =>
@@ -149,6 +166,12 @@
         await OnChanged.InvokeAsync();
     }
 
+    private async Task OnKey(KeyboardEventArgs key)
+    {
+        if (key.Key == "Escape" && State.Text.Length == 0)
+            await OnCloseSearch.InvokeAsync();
+    }
+
     private async Task ClearTextAsync()
     {
         State.Text = "";
@@ -163,11 +186,15 @@
         await OnClearAll.InvokeAsync();
     }
 
-    // The no-match button goes away once the list is back: the focus goes to the search field.
+    // The no-match button goes away once the list is back: the focus goes to the search field, or to the
+    // Filters button when the field is closed.
     private async Task ClearEverythingAsync()
     {
         await OnClearAll.InvokeAsync();
-        await _input.FocusAsync();
+        if (State.SearchOpen)
+            await _input.FocusAsync();
+        else
+            await FiltersButton.FocusAsync();
     }
 
     private async Task RemoveAsync(Action remove)
@@ -178,12 +205,10 @@
         await OnChanged.InvokeAsync();
     }
 
-    private void TogglePanel() => State.PanelOpen = !State.PanelOpen;
-
-    // "Show {n} recipes": the panel closes, and the count gets the focus.
-    private void ShowResults()
+    // "Show {n} recipes": the page closes the panel (its Filters button shows it), and the count gets the focus.
+    private async Task ShowResultsAsync()
     {
-        State.PanelOpen = false;
         _focusStatus = true;
+        await OnClosePanel.InvokeAsync();
     }
 }

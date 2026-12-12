@@ -47,6 +47,8 @@ public sealed class SessionEndTests
         _search.Cook = new Cook(4, "Bas");
         _search.Types = RecipeTypes.Dinner;
         _search.ReadyMax = 30;
+        _search.ReadyMin = 15;
+        _search.SearchOpen = true;
         _search.Fits = true;
         _search.With.Add(new IngredientName(1, "kipfilet", null, null, null));
         _search.Without.Add(new IngredientName(2, "champignons", null, null, null));
@@ -61,6 +63,8 @@ public sealed class SessionEndTests
         Assert.Null(_search.Cook);
         Assert.Equal(RecipeTypes.None, _search.Types);
         Assert.Null(_search.ReadyMax);
+        Assert.Null(_search.ReadyMin);
+        Assert.False(_search.SearchOpen);
         Assert.False(_search.Fits);
         Assert.Empty(_search.With);
         Assert.Empty(_search.Without);

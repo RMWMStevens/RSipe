@@ -24,6 +24,31 @@ public static class RecipeText
 
     public static string Minutes(IStringLocalizer<Strings> text, int minutes) => text["Minutes", minutes];
 
+    /// <summary>A ready-in time of the slider: "45 min", "1 h 15 min", "5 h", "2 days".</summary>
+    public static string ReadyTime(IStringLocalizer<Strings> text, int minutes)
+    {
+        const int Hour = 60;
+        const int Day = 24 * Hour;
+        if (minutes < Hour)
+            return Minutes(text, minutes);
+        if (minutes >= 2 * Day && minutes % Day == 0)
+            return text["ReadyDays", minutes / Day];
+        return minutes % Hour == 0 ? text["ReadyHours", minutes / Hour] : text["ReadyHoursMinutes", minutes / Hour, minutes % Hour];
+    }
+
+    /// <summary>
+    /// The ready-in range as words: "Any time", "Up to 45 min" (only a longest time), "At least 1 h" (only a
+    /// shortest time), "15 min to 45 min", or "Exactly 30 min" when both are the same.
+    /// </summary>
+    public static string ReadyRange(IStringLocalizer<Strings> text, int? shortest, int? longest) => (shortest, longest) switch
+    {
+        (null, null) => text["ReadyAny"],
+        (null, { } max) => text["ReadyUpTo", ReadyTime(text, max)],
+        ({ } min, null) => text["ReadyAtLeast", ReadyTime(text, min)],
+        ({ } min, { } max) when min == max => text["ReadyExactly", ReadyTime(text, min)],
+        ({ } min, { } max) => text["ReadyBetween", ReadyTime(text, min), ReadyTime(text, max)],
+    };
+
     /// <summary>A timer's state in a row: the time left, "5:00 · Paused", or "Done".</summary>
     public static string TimerRowState(IStringLocalizer<Strings> text, StepTimer timer, DateTimeOffset now) => timer.State switch
     {

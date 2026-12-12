@@ -1,4 +1,5 @@
 @inject RecipeSearchState State
+@inject RecipeListStore Store
 @inject RecipeApi Recipes
 @inject AccountStore Account
 @inject AccountApi Accounts
@@ -6,7 +7,7 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The filters under the search row: whose recipes, type, ready-in time, the ingredients a recipe
+@* The filters under the title line: whose recipes, type, ready-in time, the ingredients a recipe
    must have or leave out, and the switch "Fits my food rules". It exists only while it is open, and
    loads the cooks, the catalogue and the food rules then, so a start that never opens it runs none of
    that (docs/fast-start.md). A change applies at once: the page searches after a short pause. *@
@@ -36,17 +37,10 @@
 
     <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
 
-    <fieldset class="field">
-        <legend class="field-label">@Text["ReadyField"]</legend>
-        <div class="chips">
-            @Choice("ready", State.ReadyMax is null, Text["ReadyAny"], () => PickReadyAsync(null))
-            @foreach (var minutes in RecipeQuery.ReadyChoices)
-            {
-                var limit = minutes;
-                @Choice("ready", State.ReadyMax == limit, limit == RecipeQuery.OneHour ? Text["ReadyHour"] : RecipeText.Minutes(Text, limit), () => PickReadyAsync(limit))
-            }
-        </div>
-    </fieldset>
+    @if (SliderSteps() is { } steps)
+    {
+        <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
+    }
 
     @* Only for a member who has an avoid rule or a diet: the filter has nothing to do without one. *@
     @if (FoodStore.Rules.HasAvoidRules || State.Fits)
@@ -186,9 +180,16 @@
         await OnChanged.InvokeAsync();
     }
 
-    private async Task PickReadyAsync(int? minutes)
+    // The slider's steps: from the shortest to the longest ready-in time among the member's recipes (the
+    // whole list on the device, not the search results, so the ends stay put while other filters change).
+    private IReadOnlyList<int>? SliderSteps() => ReadySteps.ForList(
+        (Store.Recipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value),
+        State.ReadyMin, State.ReadyMax);
+
+    private async Task PickReadyAsync((int? Min, int? Max) range)
     {
-        State.ReadyMax = minutes;
+        State.ReadyMin = range.Min;
+        State.ReadyMax = range.Max;
         await OnChanged.InvokeAsync();
     }
 }

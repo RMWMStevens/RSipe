@@ -1,6 +1,6 @@
 # Cooking and using recipes
 
-Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches" and "Small whole-app fixes", 2026-12-08 to 2026-12-11. Only Roel's decisions are here.
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters" and "Small whole-app fixes", 2026-12-08 to 2026-12-12. Only Roel's decisions are here.
 
 ## 1. What does a step timer do on a locked phone?
 
@@ -283,3 +283,46 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 - Not needed.
 
 **Why:** the first option keeps this feature small. **Undo:** nothing is built.
+
+## 28. Does the ready-in filter have one handle or two?
+
+**Decision:** two handles, a shortest and a longest time (Roel, 2026-12-12, from the autopilot question of the feature "Home page filters").
+
+**Alternatives**
+- **Two handles (chosen):** "15 min to 45 min". It matches the "min-max range" in his bug row. It needs one new optional value in the API, and older apps keep working.
+- One handle: "at most 45 min", the label as before. No API change.
+
+**Why:** it matches the "min-max range" in his bug row. **Undo:** cheap: drop the second handle. The API value can stay unused.
+
+## 29. How does the ready-in slider step?
+
+**Decision:** growing steps: 5 minutes up to 1 hour, 15 minutes up to 2 hours, 30 minutes up to 4 hours, then hours, then days (Roel, 2026-12-12, from the autopilot question).
+
+**Alternatives**
+- **Growing steps (chosen):** short times stay easy to set. Stops can be odd numbers like 35 or 70 minutes.
+- Only the times the recipes have: every move changes the result, but the stops are uneven.
+- Even 5-minute steps: simple, but a 2-day recipe squeezes the first hour into a few pixels.
+
+**Why:** short times stay easy to set when one long recipe is in the list. **Undo:** cheap: one list of steps.
+
+## 30. Where do the search and filter buttons go?
+
+**Decision:** on the title line, as two round icon buttons. "New recipe" becomes "New" and sits beside them (Roel, 2026-12-12, his own option next to the asked ones).
+
+**Alternatives**
+- **Title line, with "New" (chosen):** one line for the title, search, filters and New, so the list starts higher.
+- Own row under the title, right-aligned (the recommended option).
+- Title line with "New recipe" as a round + button on a phone.
+- Title line that wraps on a narrow phone.
+
+**Why:** the list starts higher. A screen reader still hears "New recipe". **Undo:** cheap: layout and one text.
+
+## 31. Does the type row also fill one line in the recipe editor?
+
+**Decision:** yes, in both places: the filters panel and the recipe editor show as many types as fit on one line, then a "…" button (Roel, 2026-12-12, from the autopilot question). This replaces the fixed three types of [record 5 in recipe data](20261207-recipe-data.md#5-how-are-recipe-types-shown-on-the-editor-page).
+
+**Alternatives**
+- **Both places (chosen):** the same look everywhere.
+- Filters panel only (the recommended option): the editor keeps three types and "…".
+
+**Why:** one look in both places. **Undo:** cheap: add a setting to the type picker so the editor keeps three.

@@ -25,7 +25,11 @@ public sealed class RecipeSearchState
     /// <summary>The "Fits my food rules" switch. Off at each start, like the other filters.</summary>
     public bool Fits { get; set; }
 
+    /// <summary>The longest ready-in time in minutes, or <see langword="null"/> for no longest time.</summary>
     public int? ReadyMax { get; set; }
+
+    /// <summary>The shortest ready-in time in minutes, or <see langword="null"/> for no shortest time.</summary>
+    public int? ReadyMin { get; set; }
 
     public List<IngredientName> With { get; } = [];
 
@@ -33,6 +37,9 @@ public sealed class RecipeSearchState
 
     /// <summary>True while the filters panel is open.</summary>
     public bool PanelOpen { get; set; }
+
+    /// <summary>True while the search field is open. It stays open after a visit to a recipe (Back), with its text.</summary>
+    public bool SearchOpen { get; set; }
 
     /// <summary>What the last search found, or <see langword="null"/> before the first answer.</summary>
     public IReadOnlyList<RecipeSummary>? Results { get; set; }
@@ -44,12 +51,12 @@ public sealed class RecipeSearchState
     public int Request { get; private set; }
 
     public RecipeQuery Query => new(
-        Text, Mine, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits);
+        Text, Mine, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin);
 
     /// <summary>Starts a new search: older answers still on their way are dropped.</summary>
     public int NextRequest() => ++Request;
 
-    /// <summary>Removes the search text and every filter, and the results. The panel stays as it is.</summary>
+    /// <summary>Removes the search text and every filter, and the results. The panel and the search field stay as they are.</summary>
     public void Clear()
     {
         Text = "";
@@ -58,6 +65,7 @@ public sealed class RecipeSearchState
         Types = RecipeTypes.None;
         Fits = false;
         ReadyMax = null;
+        ReadyMin = null;
         With.Clear();
         Without.Clear();
         Results = null;
@@ -65,10 +73,11 @@ public sealed class RecipeSearchState
         NextRequest();
     }
 
-    /// <summary>Forgets everything, the panel too.</summary>
+    /// <summary>Forgets everything, the panel and the search field too.</summary>
     public void Forget()
     {
         Clear();
         PanelOpen = false;
+        SearchOpen = false;
     }
 }
