@@ -1,6 +1,7 @@
 @inject IStringLocalizer<Strings> Text
 
-@* The ingredients that no step names yet, in plain text above the buttons on page 3 of the editor:
+@* The ingredients that no step names yet, in plain text above the Publish or Save button (page 3 of the editor, and the
+   page of a contributed variation):
    the ones of the open tab, a button for each other tab that misses some, and one line that says
    what the missing ones hold back. Nothing shows when every tab names every ingredient. Docs:
    docs/features/recipes.md, "Ingredient coverage". *@
@@ -48,7 +49,7 @@
 
     /// <summary>
     /// Counts the presses that were refused for missing ingredients, and is 0 while the author changes the steps
-    /// after one. A screen reader hears the line again each time the count goes up.
+    /// (on the contributed page, the variation's changes) after one. A screen reader hears the line again each time the count goes up.
     /// </summary>
     [Parameter]
     public int Alert { get; set; }

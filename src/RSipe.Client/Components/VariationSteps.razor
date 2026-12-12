@@ -66,7 +66,7 @@
     [Parameter]
     public IReadOnlyList<RuleError> Errors { get; set; } = [];
 
-    /// <summary>Called after a step text changes or a step goes: the page works out the missing ingredients again.</summary>
+    /// <summary>Called after a step text changes, or a step is replaced or goes: the page works out the missing ingredients again.</summary>
     [Parameter]
     public EventCallback OnChanged { get; set; }
 

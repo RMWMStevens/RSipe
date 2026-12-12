@@ -2102,7 +2102,7 @@ textarea.input {
 }
 
 /*
- * The ingredients no step names yet, as plain text above the buttons on page 3 of the editor.
+ * The ingredients no step names yet, as plain text above the buttons on page 3 of the editor and on the page of a contributed variation.
  * Docs: docs/features/recipes.md, "Ingredient coverage". Palette variables only, so both themes work.
  */
 .missing-ingredients {
