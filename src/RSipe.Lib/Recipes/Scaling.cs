@@ -28,7 +28,7 @@ public static class Scaling
     public static decimal Scale(decimal amount, Unit unit, int recipeYield, YieldUnit yieldUnit, decimal targetYield)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(recipeYield, 1);
-        ArgumentOutOfRangeException.ThrowIfLessThan(targetYield, ServingRules.HalfBatch);
+        ArgumentOutOfRangeException.ThrowIfLessThan(targetYield, ServingRules.MinServings);
 
         if (recipeYield == targetYield)
             return amount;

@@ -539,9 +539,9 @@ else
             return;
 
         // A value that was fitted (past the limits, between batch values, or written another way), or no
-        // number: the field must show what the amounts use. Blazor
-        // only writes a value that changed since its last render, so it renders the typed text once
-        // first. The field stays the same element, so it keeps the focus.
+        // number: the field must show what the amounts use. Blazor only writes a value that changed
+        // since its last render, so it renders the typed text once first. The field stays the same
+        // element, so it keeps the focus.
         _servingsShown = text;
         StateHasChanged();
         await Task.Yield();

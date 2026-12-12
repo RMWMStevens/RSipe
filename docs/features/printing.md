@@ -94,6 +94,6 @@ sequenceDiagram
 
 - `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/app.css` (`.print-button`, `.print-only`), `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/Components/FoodRuleBlock.razor`, `src/RSipe.Client/Components/RuleLine.razor` (the `no-print` class)
-- `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/StepList.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Client/Components/VariationCodeIcon.razor`, `src/RSipe.Client/Services/BrowserPrint.cs`
+- `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/StepList.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Client/Components/RecipeText.cs` (the servings line), `src/RSipe.Client/Components/VariationCodeIcon.razor`, `src/RSipe.Client/Services/BrowserPrint.cs`
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`Print`, `PrintFailed`, `PrintServes`, `PrintServesScaled`, `VariationPrint`)
 - `tests/js/app-print.test.mjs`, `tests/RSipe.App.Tests/ThemeTests.cs`

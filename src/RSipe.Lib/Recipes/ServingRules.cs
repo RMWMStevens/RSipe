@@ -14,7 +14,10 @@ namespace RSipe.Lib.Recipes;
 public static class ServingRules
 {
     /// <summary>The smallest number of batches: half a batch.</summary>
-    public const decimal HalfBatch = 0.5m;
+    private const decimal HalfBatch = 0.5m;
+
+    /// <summary>The smallest servings: half a batch of a recipe of 1 piece.</summary>
+    public const decimal MinServings = 0.5m;
 
     // A typed value below this goes to half a batch; from it up, to the nearest whole batch.
     private const decimal HalfBatchLimit = 0.75m;
@@ -95,5 +98,5 @@ public static class ServingRules
         && IsStorable(servings);
 
     /// <summary>True for servings from half a serving up to <see cref="RecipeRules.YieldMax"/>.</summary>
-    public static bool IsStorable(decimal servings) => servings is >= HalfBatch and <= RecipeRules.YieldMax;
+    public static bool IsStorable(decimal servings) => servings is >= MinServings and <= RecipeRules.YieldMax;
 }
