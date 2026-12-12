@@ -263,7 +263,7 @@ h2 {
     justify-content: flex-end;
 }
 
-/* The recipe page's row holds four items, so it has a smaller gap than the other rows. */
+/* The recipe page's row holds four items and the start screen's row holds the title and three buttons, so they have a smaller gap than the other rows. */
 .page-top-tight {
     gap: 0.5rem;
 }
@@ -558,7 +558,6 @@ h2 {
 }
 
 .recipes .page-top {
-    gap: 0.5rem;
     margin-bottom: 0;
 }
 

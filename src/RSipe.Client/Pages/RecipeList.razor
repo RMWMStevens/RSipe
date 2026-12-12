@@ -24,7 +24,7 @@ else
 var filters = Search.Query.FilterCount;
 
 <div class="recipes" data-list-state="@(Store.IsFresh ? "fresh" : "cached")">
-    <div class="page-top">
+    <div class="page-top page-top-tight">
         <h1>@Text["RecipesTitle"]</h1>
         @if (!Store.SignedOut)
         {
