@@ -246,21 +246,40 @@ h2 {
     text-decoration: none;
 }
 
-/* The title beside the back button takes the free space and wraps in it, so it stays beside the button. Only a title
-   whose longest word is wider than the space left (320px, "Boodschappenlijst") goes to the next line, rather than
-   running out of the window. */
+/* A back button, a title and perhaps a button at the end (Import). On the narrowest phones (320px) the title beside the
+   button takes the free space and wraps in it. Only a title whose longest word is wider than the space left
+   ("Boodschappenlijst") goes to the next line, rather than running out of the window. */
 .back-link + h1 {
-    flex: 1 1 8rem;
+    flex: 1 1 0;
     min-width: min-content;
 }
 
-/* "Page 1 of 3" at the end of the row: the first thing to wrap to the next line, then at the right. */
-.page-count {
+.page-top-action {
     margin-left: auto;
 }
 
-.page-top-end {
-    justify-content: flex-end;
+/* From 21rem the row is three columns, as the app header, so the title is in the middle of the page. The side columns
+   are equal, so a button at the end keeps the title centred. A title wider than the space between them wraps in its
+   own column and sits as near the middle as it fits. */
+@media (min-width: 21rem) {
+    .page-top:has(> .back-link + h1) {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, auto) 1fr;
+        gap: 0.5rem;
+    }
+
+    .page-top > .back-link {
+        justify-self: start;
+    }
+
+    .page-top > .back-link + h1 {
+        min-width: 0;
+        text-align: center;
+    }
+
+    .page-top > .page-top-action {
+        justify-self: end;
+    }
 }
 
 /* The recipe page's row holds four items and the start screen's row holds the title and three buttons, so they have a smaller gap than the other rows. */

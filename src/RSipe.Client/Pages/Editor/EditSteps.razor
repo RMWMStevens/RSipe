@@ -8,7 +8,6 @@
     {
         <h1>@Text["StepsTitle"]</h1>
     }
-    <span class="note page-count">@Text["PageOf", 3, 3]</span>
 </div>
 
 @if (!Ready)
@@ -106,6 +105,7 @@ else
     </div>
 
     <div class="actions">
+        <p class="note actions-note">@Text["PageOf", 3, 3]</p>
         @if (Editor.IsPublished)
         {
             <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="SaveAndCloseAsync">@Text["Save"]</button>

@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo" and "Navigation: back button everywhere", 2026-12-07 to 2026-12-12. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere" and "Editor top row: Import beside the title", 2026-12-07 to 2026-12-12. Only Roel's decisions are here.
 
 ## Install page
 
@@ -198,6 +198,8 @@ Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-
 - Only the editor's three pages: the other pages keep the title on its own row.
 - Only New recipe page 1: every other page keeps the title on its own row.
 
+**Update, 2026-12-12:** the title is in the middle of the row, not at its left (see record 44).
+
 **Why:** it saves a row on every page, and every page looks the same. **Undo:** cheap, the app only.
 
 ### 39. What does the top bar do when tapped?
@@ -231,3 +233,25 @@ Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-
 - The longer words as built ("Cancel", "Your account", "New recipe", "Bewerken"): a little clearer, but wider.
 
 **Why:** Roel prefers short button labels in English and Dutch. **Undo:** cheap, the app only.
+
+### 44. Where does the page title sit in the top row? (a later decision on 38)
+
+**Decision:** in the middle of the page, on every page with a back button and a title in its top row (Roel, 2026-12-12, from the autopilot question). Source: the feature "Editor top row: Import beside the title".
+
+**Alternatives**
+- **Centred on every such page (chosen, recommended):** the title's text is centred between two equal sides, so a button at the end keeps it in the middle. A long title beside a long back word sits as near the middle as it fits. At 320 px the title stays beside the button, to the left, so that a long word (Dutch "Boodschappenlijst") does not run out of the window.
+- Centred on the editor's pages only: the other pages keep the title left, so the pages differ.
+- Left, beside the back button (as built): it takes the free space and does not look centred.
+
+**Why:** the title looks centred, and every page keeps the same row (record 38). **Undo:** cheap, the app only.
+
+### 45. Where does the editor's page count go?
+
+**Decision:** above the bottom button, on all three editor pages: above Next on pages 1 and 2, above Publish or Save on page 3 (Roel, 2026-12-12, from the autopilot question). Source: the feature "Editor top row: Import beside the title".
+
+**Alternatives**
+- **Above the bottom button on every page (chosen):** the top row is the same on every page and the count still shows on all three.
+- Only on the pages without Import, at the end of the top row (recommended): the count stays where it was, but the rows of page 1 and pages 2 and 3 differ.
+- No count at all: the shortest, but a member no longer sees how far the editor goes.
+
+**Why:** the top row stays the same on every page. **Undo:** cheap, the app only.

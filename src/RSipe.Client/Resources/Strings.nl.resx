@@ -91,7 +91,7 @@
     <value>Nieuw recept</value>
   </data>
   <data name="ImportRecipe" xml:space="preserve">
-    <value>Importeren</value>
+    <value>Import.</value>
   </data>
   <data name="SignInComing" xml:space="preserve">
     <value>Inloggen komt binnenkort. Tot dan blijven de recepten dicht.</value>
