@@ -2,8 +2,10 @@
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 
-<h1>@Text["NotFoundTitle"]</h1>
-<p><a href="">@Text["Back"]</a></p>
+<div class="page-top">
+    <BackLink Href="" Text="@Text["Recipes"]" />
+    <h1>@Text["NotFoundTitle"]</h1>
+</div>
 
 @code {
     // The app can start on this page: then this is Blazor's first render.

@@ -16,7 +16,7 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-<div class="page-top no-print">
+<div class="page-top page-top-tight no-print">
     <BackLink Href="" Text="@Text["Recipes"]" />
     @if (_recipe is { IsDraft: false })
     {

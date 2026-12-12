@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout" and "Dish photo and box photo", 2026-12-07 to 2026-12-10. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo" and "Navigation: back button everywhere", 2026-12-07 to 2026-12-12. Only Roel's decisions are here.
 
 ## Install page
 
@@ -164,3 +164,70 @@ Source: the design questions and notes of the features "Install page", "Light mo
 - Dish photo only: the box photo stays in the plan as its own row for later, for example with the barcode scan. Less to build now.
 
 **Why:** small extra effort, same code. **Undo:** cheap.
+
+## Navigation
+
+Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-12. Records 36 and 39 are from rows of the plan's bug list (the options are the wish and the app as built); 37 is from the autopilot question, and 38 and 40 join a bug list row with the answer to the autopilot question; 43 is from Roel's wish for short button words, handed to the pull request as a change request (the options are the wish and the app as built).
+
+### 36. How does someone go back?
+
+**Decision:** a back button on every page that goes back (Roel, 2026-12-11).
+
+**Alternatives**
+- **A back button everywhere (chosen):** "Cancel" and "Back" stop being plain text.
+- Plain text links (as built): "Cancel" and "Back" as underlined text, and an underlined "‹ Recipes" on other pages.
+
+**Why:** Roel's choice; a button is easier to see and tap. **Undo:** cheap, the app only.
+
+### 37. What does the back button look like?
+
+**Decision:** a rounded button with a chevron and a word, such as "‹ Recipes" or "‹ Back" (Roel, 2026-12-12). The words are short: see record 43.
+
+**Alternatives**
+- **A button with a chevron and a word (chosen):** the word says where the button goes. On a small phone it is too wide for some title and page count together, so the page count wraps to the next line first.
+- A round button with only a chevron, the same kind as Share and Print (recommended): small enough to put the title beside it. A screen reader says where it goes.
+
+**Why:** the word says where the button goes, also for a first-time user. **Undo:** cheap, the app only.
+
+### 38. Where does the page title go?
+
+**Decision:** in the same row as the back button, on every page whose title sits right under it; the recipe page and cooking mode keep their title lower down (Roel, 2026-12-11 for New recipe, 2026-12-12 for the other pages).
+
+**Alternatives**
+- **Every such page (chosen, recommended):** the editor's three pages, Your account, Food rules, People, About, Shopping list, Import, a contributed variation, Delete account, Start times and Not found.
+- Only the editor's three pages: the other pages keep the title on its own row.
+- Only New recipe page 1: every other page keeps the title on its own row.
+
+**Why:** it saves a row on every page, and every page looks the same. **Undo:** cheap, the app only.
+
+### 39. What does the top bar do when tapped?
+
+**Decision:** "RSipe" in the top bar opens the start screen from every page (Roel, 2026-12-10, asked again 2026-12-11).
+
+**Alternatives**
+- **The logo "RSipe" as a link (chosen):** one tap home from anywhere.
+- Nothing (as built).
+- The whole bar as a link: the bar also holds the theme, shopping list and account buttons, which need their own taps.
+
+**Why:** one tap home from anywhere, without taking the other buttons' taps. **Undo:** cheap, the app only.
+
+### 40. Where does "Loading…" show?
+
+**Decision:** in the middle of the free space under the page's top row, on every page that shows it (Roel, 2026-12-11 for the wish, 2026-12-12 for the place).
+
+**Alternatives**
+- **The middle of the free space (chosen, recommended):** left to right and top to bottom, near where "Preparing…" shows when the app starts.
+- Centred left to right only, just under the top row: nothing moves far when the page fills in.
+- At the top left (as built).
+
+**Why:** it reads as the page loading, like "Preparing…" when the app starts. **Undo:** cheap, the app only.
+
+### 43. Which words go on the back buttons? (a later decision on 37)
+
+**Decision:** the shorter word wherever it is still true (Roel, 2026-12-12).
+
+**Alternatives**
+- **Short words (chosen):** "Back" on editor page 1, "Account" on Food rules, People and About, "New" on Import, Dutch "Wijzig" for Edit; Delete account keeps "Cancel", which says what happens. More room on a small phone, but page 1's "Back" still drops what was typed, as "Cancel" said; at 360 px in Dutch, Edit still wraps by half a pixel (measured 2026-12-12).
+- The longer words as built ("Cancel", "Your account", "New recipe", "Bewerken"): a little clearer, but wider.
+
+**Why:** Roel prefers short button labels in English and Dutch. **Undo:** cheap, the app only.

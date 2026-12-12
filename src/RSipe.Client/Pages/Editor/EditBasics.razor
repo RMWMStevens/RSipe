@@ -4,12 +4,16 @@
 
 @if (Ready)
 {
-    <ImportSummary Draft="Draft" OnClosed="() => _cancel.FocusAsync().AsTask()" />
+    <ImportSummary Draft="Draft" OnClosed="() => _cancel!.FocusAsync().AsTask()" />
 }
 
 <div class="page-top">
-    <a class="back-link" href="@CancelHref" @onclick="Cancel" @ref="_cancel">@Text["Cancel"]</a>
-    <span class="note">@Text["PageOf", 1, 3]</span>
+    <BackLink Href="@CancelHref" Text="@Text["Back"]" OnClick="Cancel" @ref="_cancel" />
+    @if (Ready)
+    {
+        <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
+    }
+    <span class="note page-count">@Text["PageOf", 1, 3]</span>
 </div>
 
 @if (!Ready)
@@ -18,14 +22,13 @@
 }
 else
 {
-    @* Import is another way to start a new recipe, so it sits by the title of a new one only. *@
-    <div class="page-top">
-        <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
-        @if (Id is null)
-        {
+    @* Import is another way to start a new recipe, so it sits under the top row of a new one only. *@
+    @if (Id is null)
+    {
+        <div class="page-top page-top-end">
             <a class="button button-outline" href="recipes/import">@Text["ImportRecipe"]</a>
-        }
-    </div>
+        </div>
+    }
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"
                    PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
 
@@ -120,10 +123,6 @@ else
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="NextAsync">@Text["NextIngredients"]</button>
-        @if (!Editor.IsPublished)
-        {
-            <p class="note actions-note">@Text["NextSavesDraft"]</p>
-        }
     </div>
 
     @if (Editor.Id is not null)
@@ -152,7 +151,7 @@ else
 
     private bool _confirmDelete;
 
-    private ElementReference _cancel;
+    private BackLink? _cancel;
 
     protected override bool ShowsField(string field) =>
         field is "name" or "description" or "types" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";

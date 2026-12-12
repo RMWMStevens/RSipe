@@ -7,7 +7,13 @@
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 
-<BackLink Href="account" Text="@Text["YourAccount"]" />
+<div class="page-top">
+    <BackLink Href="account" Text="@Text["Account"]" />
+    @if (Account.IsSignedIn)
+    {
+        <h1>@Text["PeopleTitle"]</h1>
+    }
+</div>
 
 @if (!Account.IsSignedIn)
 {
@@ -15,13 +21,10 @@
 }
 else if (!Account.IsAdmin || _notAdmin)
 {
-    <h1>@Text["PeopleTitle"]</h1>
     <p>@Text["AdminOnly"]</p>
 }
 else
 {
-    <h1>@Text["PeopleTitle"]</h1>
-
     <section class="account-section">
         <h2>@Text["InviteTitle"]</h2>
         <form class="invite-form" @onsubmit="InviteAsync" novalidate>

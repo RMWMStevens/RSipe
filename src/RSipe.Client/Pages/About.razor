@@ -7,16 +7,17 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The page has no sign-in check: opened by its address while signed out, it goes back to the start screen. *@
-@if (Account.IsSignedIn)
-{
-    <BackLink Href="account" Text="@Text["YourAccount"]" />
-}
-else
-{
-    <BackLink Href="" Text="@Text["Recipes"]" />
-}
-
-<h1>@Text["AboutTitle"]</h1>
+<div class="page-top">
+    @if (Account.IsSignedIn)
+    {
+        <BackLink Href="account" Text="@Text["Account"]" />
+    }
+    else
+    {
+        <BackLink Href="" Text="@Text["Recipes"]" />
+    }
+    <h1>@Text["AboutTitle"]</h1>
+</div>
 
 <dl class="facts">
     <dt>@Text["AppVersion"]</dt>

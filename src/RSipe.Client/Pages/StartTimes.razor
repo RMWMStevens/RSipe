@@ -3,7 +3,10 @@
 @inject StartTimeStore Store
 @inject IStringLocalizer<Strings> Text
 
-<h1>@Text["StartTimesTitle", StartTimeStore.Kept]</h1>
+<div class="page-top">
+    <BackLink Href="" Text="@Text["Recipes"]" />
+    <h1>@Text["StartTimesTitle", StartTimeStore.Kept]</h1>
+</div>
 
 @if (_startTimes.Count == 0)
 {
@@ -19,8 +22,6 @@ else
     </ol>
     <p>@Text["Median"]: <strong id="median">@($"{Median.Of(_startTimes):0} ms")</strong></p>
 }
-
-<p><a href="">@Text["Back"]</a></p>
 
 @code {
     private IReadOnlyList<double> _startTimes = [];

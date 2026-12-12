@@ -78,6 +78,12 @@
   <data name="Recipes" xml:space="preserve">
     <value>Recipes</value>
   </data>
+  <data name="Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New</value>
+  </data>
   <data name="RecipesTitle" xml:space="preserve">
     <value>Recipes</value>
   </data>
@@ -365,9 +371,6 @@
   </data>
   <data name="SearchButton" xml:space="preserve">
     <value>Search</value>
-  </data>
-  <data name="NewShort" xml:space="preserve">
-    <value>New</value>
   </data>
   <data name="FiltersOn" xml:space="preserve">
     <value>Filters on</value>
@@ -890,9 +893,6 @@
   </data>
   <data name="NextIngredients" xml:space="preserve">
     <value>Next: ingredients</value>
-  </data>
-  <data name="NextSavesDraft" xml:space="preserve">
-    <value>Next saves the recipe as a draft. Only you see a draft.</value>
   </data>
   <data name="DeleteRecipe" xml:space="preserve">
     <value>Delete recipe</value>
