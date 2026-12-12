@@ -30,5 +30,5 @@ public sealed class FailedCodeMails(TimeProvider clock)
     }
 
     public bool IsFailed(string id) =>
-        RandomName.HasShape(id) && _failedUntil.TryGetValue(id, out var until) && until > clock.GetUtcNow();
+        _failedUntil.TryGetValue(id, out var until) && until > clock.GetUtcNow();
 }

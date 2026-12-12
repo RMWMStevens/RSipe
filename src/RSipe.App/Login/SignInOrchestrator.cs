@@ -76,8 +76,9 @@ public sealed class SignInOrchestrator(
 
         if (!await budget.TryTakeAsync(database, SentMailKind.SignInCode, cancellationToken))
         {
+            // Not marked failed: a burst of requests passes the check at request time, so anyone could
+            // use up the budget on purpose and read from the marks which addresses are members.
             logger.LogWarning("Sign-in code {CodeId}: not mailed, the day's {MailsPerDay} mails are used up", codeId, MailBudget.PerDay);
-            failedMails.MarkFailed(requestId);
             return;
         }
 

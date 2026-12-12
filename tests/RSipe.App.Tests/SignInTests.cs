@@ -88,7 +88,7 @@ public sealed class SignInTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task CodeMailFailed_DaysMailsRunOutInTheBackground_ReportsFailedForThatRequestOnly()
+    public async Task CodeMailFailed_DaysMailsRunOutInTheBackground_ReportsNotFailed_SoABurstShowsNoMembers()
     {
         // The request-time check lets a request through while a mail is still queued, so the budget
         // can run out before the runner gets to it. This calls the runner's step directly.
@@ -101,8 +101,7 @@ public sealed class SignInTests : IAsyncLifetime
         }
 
         var client = _app.NewClient();
-        Assert.True(await client.CodeMailFailedAsync(requestId));
-        Assert.False(await client.CodeMailFailedAsync(RandomName.New()));
+        Assert.False(await client.CodeMailFailedAsync(requestId));
         Assert.Empty(_app.Mail.Sent);
     }
 

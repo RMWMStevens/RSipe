@@ -10,7 +10,7 @@ using RSipe.Lib.Accounts;
 namespace RSipe.App.Login;
 
 /// <summary>
-/// The login API: asking for a code and signing in with it (open to anyone), the signed-in member's
+/// The login API: asking for a code, asking whether its mail failed, and signing in with it (open to anyone), the signed-in member's
 /// account, and the admin's People page. Mapped only while <c>Login:Enabled</c> is on. The endpoints
 /// read the body, call <see cref="SignInOrchestrator"/> or <see cref="AccountOrchestrator"/>, and
 /// turn the outcome into a status code and the session cookie.

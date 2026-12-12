@@ -28,7 +28,9 @@ public sealed class SmtpMailSender : IMailSender
     private const string SendStep = "send";
 
     // MailKit applies the timeout to each step on its own (connect, each read and write), not to the whole mail.
-    private static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(15);
+    // Two timed-out connects then take 25 s, under Apache's ProxyTimeout of 30 s (deploy/rsipe-com-ssl.conf):
+    // an invite is mailed inside the admin's request, and Apache would cut a longer one before the app answers.
+    private static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(12);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
 
     private readonly IOptions<SmtpMailOptions> _options;

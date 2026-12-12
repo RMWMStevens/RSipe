@@ -77,15 +77,32 @@ public sealed class SmtpMailSenderTests
     [Fact]
     public async Task Send_ServerRefusesTheLogin_IsNotTriedAgain_AndHoldsNoServerText()
     {
-        var refusal = new SmtpCommandException(SmtpErrorCode.UnexpectedStatusCode, SmtpStatusCode.AuthenticationInvalidCredentials, $"535 no account for {Address}");
+        // MailKit 5.0.0 throws an AuthenticationException for a 535, with the server's text (and the address) in its message.
+        var refusal = new AuthenticationException(
+            $"535: 5.7.8 no account for {Address}",
+            new SmtpCommandException(SmtpErrorCode.UnexpectedStatusCode, SmtpStatusCode.AuthenticationInvalidCredentials, $"535 no account for {Address}"));
         var script = new Script { LoginFaults = { refusal } };
         var (sender, logs) = NewSender(script);
 
         var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
 
         Assert.Equal(["connect", "login"], script.Calls);
-        Assert.Contains("step login, attempt 1 of 2", exception.Message, StringComparison.Ordinal);
+        Assert.Equal("The mail could not be sent: the mail server refused the login (step login, attempt 1 of 2).", exception.Message);
+        Assert.Null(exception.InnerException);
         Assert.DoesNotContain("mia", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task Send_ServerBreaksOffTheConversation_IsNotTriedAgain()
+    {
+        var script = new Script { LoginFaults = { new SmtpProtocolException("the server said hi in Dutch to mia@example.com") } };
+        var (sender, logs) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal(["connect", "login"], script.Calls);
+        Assert.Equal("The mail could not be sent: the mail server broke off the SMTP conversation (step login, attempt 1 of 2).", exception.Message);
         Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
