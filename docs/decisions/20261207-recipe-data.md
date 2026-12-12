@@ -284,7 +284,7 @@ Source: the recipe-data features, "Small whole-app fixes" and "Editor top row: I
 
 ### 46. Where does Import go on New recipe, now that the page count leaves the top row? (a later decision on 41)
 
-**Decision:** at the end of the top row, where "Page 1 of 3" was (Roel, 2026-12-12, from his note). Source: the feature "Editor top row: Import beside the title".
+**Decision:** at the end of the top row, where "Page 1 of 3" was (Roel, 2026-12-12, from a note line; the options come from the design). Source: the feature "Editor top row: Import beside the title".
 
 **Alternatives**
 - **At the end of the top row (chosen):** the same small outline button, in the row of the back button and the title; it saves a line.
@@ -298,7 +298,7 @@ Source: the recipe-data features, "Small whole-app fixes" and "Editor top row: I
 
 **Alternatives**
 - **"Import." (chosen, Roel's own):** short enough for "Nieuw recept" to stay on one line from 390 px; the dot shows it is short for "Importeren".
-- "Import" (recommended): the same width, no dot.
+- "Import" (recommended): about the same width, no dot; "Nieuw recept" fits on one line from 375 px.
 - "Importeren" (as built): the full word, but the title wraps to two lines up to 390 px.
 - A round icon button: the narrowest, but an icon alone is harder to understand.
 

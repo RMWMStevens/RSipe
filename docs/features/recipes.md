@@ -90,12 +90,12 @@ A published recipe names every ingredient in at least one step. Page 3 of the ed
 ```mermaid
 block-beta
     columns 1
-    top["‹ Back · Steps · Page 3 of 3"]
+    top["‹ Back · Steps"]
     layout["Layout: (•) Prep first ( ) One list"]
     bar["Ingredient bar, pinned to the top while the steps scroll:<br/>2 ingredients not in a step yet<br/>[kippendij] [! ui] [knoflook]<br/>[! gember] [sojasaus] [rijst]<br/>(a '!' chip: danger colour and a thick edge; two rows at most, more scroll inside the bar)"]
     prep["Prep"]
     step1["① Snijd de kippendij en de knoflook fijn. (a tap on a chip puts its name at the cursor)"]
-    actions["[Publish] [Save as draft]"]
+    actions["Page 3 of 3<br/>[Publish] [Save as draft]"]
 ```
 
 - **The bar** has one chip per ingredient, once each: two lines of the same catalogue ingredient give one chip. The chips keep the order of the ingredient list and show the names the list shows (the app's language, the plural where the list shows one). A new ingredient shows its typed name. Without ingredients there is no bar. The summary line says "{n} ingredients not in a step yet", or "Every ingredient is in a step". A missing chip has a "!", a thicker edge and the danger colour, and its accessible name says it is not in a step yet, so colour is not the only sign. Every chip is a button of at least 44 px.
