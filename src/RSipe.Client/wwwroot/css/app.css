@@ -36,8 +36,8 @@
     --code-purple: #c9a8ff;
     --on-danger: #161616;
     --hand-line: #b9b2a8;
-    /* Only here: the spiral is pasta yellow on the sauce in both palettes, not the accent (3.9:1 on the sauce at opacity 0.9). */
-    --spiral: #f3d27a;
+    /* Only here: the spiral is golden yellow on the sauce in both palettes, not the accent (3.5:1 on the sauce at opacity 0.9). */
+    --spiral: #f2c14e;
     /* The opacity "Preparing…" pulses down to under "reduce motion". */
     --pulse-faintest: 0.55;
 

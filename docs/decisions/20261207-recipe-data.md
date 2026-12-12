@@ -48,6 +48,17 @@ Source: the recipe-data features, 2026-12-07 to 2026-12-11. Only decisions Roel 
 
 **Why:** Roel judged the mockup fine as drawn. **Undo:** screen layout only.
 
+**Later decision:** "About this version" leaves the start screen, also for a signed-out person, and goes to the very bottom of the account page (Roel, 2026-12-11 and 2026-12-12, feature "Small whole-app fixes"). The page still opens at its address.
+
+**Alternatives**
+- **Very bottom of the account page (chosen):** under "Delete my account", the same small centred link. Matches "bottom of the profile section" and stays out of the way.
+- A card with an arrow after "Food rules" and "People and invites": easier to find, but above signing out and "Your variations".
+- A link under the name, email and role: part of the top of the page.
+- Stay on the start screen, as built: takes space on the busiest screen.
+- Signed out: keep the link under the sign-in form (not chosen). Signed out, the start screen is the sign-in form, so it shows no link. The address, `/app/about`, still works to check a version after a deploy.
+
+**Why:** Roel wants it off the start screen. **Undo:** easy.
+
 ### 5. How are recipe types shown on the editor page?
 
 **Decision:** toggle buttons by how common they are (Roel's wish, 2026-12-07): Dinner, Lunch, Breakfast first, then a "..." button that shows the rest on a second line (shown by itself when the recipe already has one). The list and recipe page use the same order.

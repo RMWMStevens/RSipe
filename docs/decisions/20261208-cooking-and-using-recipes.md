@@ -159,6 +159,14 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 **Why:** not recorded. **Undo:** the select mode can be added later.
 
+**Later decision:** the header button, and the one on the recipe page, show a list icon, not a cart (Roel, 2026-12-11, feature "Small whole-app fixes").
+
+**Alternatives**
+- A cart: as built on 2026-12-10.
+- **A list icon (chosen):** a bulleted list, in every place the app drew the cart. Not a checklist icon: the page has no tick boxes.
+
+**Why:** the page is a list, not a shop. **Undo:** easy.
+
 ## 16. What does a diet setting do in food rules?
 
 **Decision:** a diet setting (none, vegetarian or vegan) on the food rules page, and a fitting variation is picked automatically. Vegetarian warns about meat and fish, vegan also about the rest. When the original recipe breaks the diet or an allergen rule and the recipe has a variation with the matching code (Vegan, Vegetarian, Gluten free, Dairy free), the page opens in that variation with a line "Shown as {name} for your food rules". The picker switches back, and a link that names a variation still wins (Roel, 2026-12-10, answer "Diet").

@@ -9,27 +9,26 @@ Members keep their recipes in RSipe: a name, a description, types, a yield, a so
 ```mermaid
 block-beta
     columns 3
-    theme["Theme button"] header["RSipe"] account["Cart and account buttons"]
+    theme["Theme button"] header["RSipe"] account["List and account buttons"]
     title["Recipes"]:2 new["+ New recipe (button)"]
     search["Search recipes"]:2 filters["Filters"]
     card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:3
     card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:3
     note["Newest first. Your drafts are listed too…"]:3
-    space about["About this version (link)"] space
 ```
 
 - Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules". An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
 - Under the title, a search box and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
 - "+ New recipe" sits on the title's line, also at 320 px. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
 - With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
-- "About this version" opens `/app/about`: the app's and the API's version and the start time, see [App start](app-start.md).
+- The start screen has no link to "About this version" (`/app/about`: the app's and the API's version and the start time, see [App start](app-start.md)). The link is at the bottom of the [account page](login.md#the-app).
 
 ### A recipe, `/app/recipes/{id}`
 
 ```mermaid
 block-beta
     columns 4
-    theme["Theme button"] header["RSipe"]:2 account["Cart and account buttons"]
+    theme["Theme button"] header["RSipe"]:2 account["List and account buttons"]
     back["‹ Recipes"] share["(share)"] print["(printer)"] edit["Edit (author only)"]
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
@@ -37,7 +36,7 @@ block-beta
     start["(play) Start cooking"]:4
     serves["Serves"] minus["−"] amount["6"] plus["+ people"]
     scaled["Scaled from 4 people. Back to 4"]:4
-    add["(cart) Add to shopping list"]:4
+    add["(list icon) Add to shopping list"]:4
     line1["900 g"] name1["chicken thighs, in cubes"]:3
     section["For the sauce"]:4
     line2["1½"] name2["onions, finely chopped"]:3

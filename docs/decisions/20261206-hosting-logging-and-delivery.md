@@ -126,6 +126,15 @@ Source: notes from 2026-12-06 to 2026-12-10 (first deploy, bug lists, start time
 
 **Why:** Roel wanted it "yellow again", like food. At 70% strength a yellow mixes with the sauce into ochre. A test now fails if a palette change dims the spiral. **Undo:** easy.
 
+**Later decision:** option B, golden yellow (Roel, 2026-12-11, from the same mockup; feature "Small whole-app fixes").
+
+**Alternatives**
+- A. Spaghetti yellow: pale pasta yellow, 3.9:1 on the sauce. Chosen on 2026-12-09.
+- **B. Golden yellow (chosen):** deeper yellow (`#f2c14e`) at 90% strength; 3.5:1 on the sauce, above the test's 3:1 floor.
+- C. As before 7 Dec: coral orange at 70% strength; 2.0:1.
+
+**Why:** Roel prefers the deeper yellow, and 3.5:1 still shows clearly on the sauce. **Undo:** easy.
+
 ### 14. What was wrong with the ingredient list that Roel checked?
 
 **Decision:** nothing in the data. Roel meant the middle field of the check list, not the aisle column. The list stays; only the wording of the check list changed (Roel, 2026-12-09). Roel had said chorizo seems like meat, a burger bun is bread, and hagelslag and muesli are breakfast spreads.
