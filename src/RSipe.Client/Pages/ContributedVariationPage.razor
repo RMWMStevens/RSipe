@@ -57,9 +57,9 @@ else
         <p class="notice notice-warning" role="status">@Text["CatalogueFailed"]</p>
     }
 
-    <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="StepsChanged" />
+    <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
-    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="StepsChanged" />
+    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" />
 
     <MissingIngredients Missing="@MissingNames()" ToPublish="false" Alert="_alert" />
 
@@ -112,11 +112,8 @@ else
     // A change to the variation puts it back to 0: the line is a plain note again.
     private int _alert;
 
-    private void StepsChanged()
-    {
-        _alert = 0;
-        StateHasChanged();
-    }
+    // The page renders again after the callback, as Blazor does for an EventCallback made from a method of the component.
+    private void VariationChanged() => _alert = 0;
 
     private void CountRefusal()
     {

@@ -174,14 +174,11 @@ else
             .Where(other => other.Count > 0 && other.Tab != OpenTab)];
 
     // Counts the presses that were refused for missing ingredients, for the alert of the missing list.
-    // A change to a step text or a step puts it back to 0: the line is a plain note again.
+    // Typing in a step, or removing or replacing one, puts it back to 0: the line is a plain note again.
     private int _alert;
 
-    private void StepsChanged()
-    {
-        _alert = 0;
-        StateHasChanged();
-    }
+    // The page renders again after the callback, as Blazor does for an EventCallback made from a method of the component.
+    private void StepsChanged() => _alert = 0;
 
     // After a refused save: when it was for missing ingredients, the missing list raises its alert again.
     private void CountRefusal()
