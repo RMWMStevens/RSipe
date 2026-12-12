@@ -1,0 +1,117 @@
+@using System.Globalization
+@inject IStringLocalizer<Strings> Text
+
+@* The ready-in filter: one track with two handles, the shortest and the longest time. They are two native
+   range inputs on top of each other, so a keyboard, a screen reader and a touch screen work as they do for
+   any slider. Each input counts steps of the list (Steps), not minutes, so the steps can grow. A handle at
+   its end means no limit on that side. A handle cannot pass the other: it stops at it. *@
+
+<fieldset class="field ready-slider">
+    <legend class="field-label">@Text["ReadyIn"] <span class="field-hint">@RecipeText.ReadyRange(Text, Min, Max)</span></legend>
+    <div class="range">
+        @* The coloured part between the handles: the bar up to the longest time in the accent colour, with the
+           bar up to the shortest time over it in the track colour. A style attribute would break the page's
+           content security policy, so the widths come from the two values. *@
+        <div class="range-track">
+            <progress class="range-fill range-fill-high" max="@Last" value="@High" aria-hidden="true"></progress>
+            <progress class="range-fill range-fill-low" max="@Last" value="@Low" aria-hidden="true"></progress>
+        </div>
+        @* A handle pushed past the other is refused (the state keeps its place), but Blazor does not put the old
+           value back on an input whose rendered value did not change. So a refusal gives the input a new key:
+           it is made again with the right value, and gets the focus back (OnAfterRenderAsync). *@
+        <input @key="@("low" + _lowResets)" id="ready-min" type="range" class="range-input @(LowOnTop ? "range-top" : "")" min="0" max="@Last" step="1"
+               aria-label="@Text["ReadyShortest"]" aria-valuetext="@(Low == 0 ? Text["ReadyNoShortest"] : RecipeText.ReadyRange(Text, Steps[Low], null))"
+               value="@Low" @oninput="OnLow" @ref="_lowInput" />
+        <input @key="@("high" + _highResets)" id="ready-max" type="range" class="range-input @(LowOnTop ? "" : "range-top")" min="0" max="@Last" step="1"
+               aria-label="@Text["ReadyLongest"]" aria-valuetext="@(High == Last ? Text["ReadyNoLongest"] : RecipeText.ReadyRange(Text, null, Steps[High]))"
+               value="@High" @oninput="OnHigh" @ref="_highInput" />
+    </div>
+    <div class="range-ends" aria-hidden="true">
+        <span>@RecipeText.ReadyTime(Text, Steps[0])</span>
+        <span>@RecipeText.ReadyTime(Text, Steps[Last])</span>
+    </div>
+</fieldset>
+
+@code {
+    // The handle that moved last stays on top where the two meet, so it can move back. At the left end the
+    // longest-time handle is on top and at the right end the shortest-time handle, so the other one can leave.
+    private bool _lowMovedLast;
+
+    // The number of refusals per input, as its key, and the input that must get the focus back after one.
+    private int _lowResets;
+    private int _highResets;
+    private ElementReference _lowInput;
+    private ElementReference _highInput;
+    private bool _refocusLow;
+    private bool _refocusHigh;
+
+    /// <summary>The times the track stops at, in minutes: at least two, in growing order.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<int> Steps { get; set; } = [];
+
+    /// <summary>The shortest time, or <see langword="null"/> for no shortest time.</summary>
+    [Parameter]
+    public int? Min { get; set; }
+
+    /// <summary>The longest time, or <see langword="null"/> for no longest time.</summary>
+    [Parameter]
+    public int? Max { get; set; }
+
+    /// <summary>The handles moved: the new shortest and longest time.</summary>
+    [Parameter]
+    public EventCallback<(int? Min, int? Max)> Changed { get; set; }
+
+    private int Last => Steps.Count - 1;
+
+    private int Low => Min is null ? 0 : ReadySteps.NearestIndex(Steps, Min);
+
+    private int High => Max is null ? Last : ReadySteps.NearestIndex(Steps, Max);
+
+    private bool LowOnTop => Low == High && Low != 0 && (Low == Last || _lowMovedLast);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_refocusLow)
+        {
+            _refocusLow = false;
+            await _lowInput.FocusAsync();
+        }
+
+        if (_refocusHigh)
+        {
+            _refocusHigh = false;
+            await _highInput.FocusAsync();
+        }
+    }
+
+    private Task OnLow(ChangeEventArgs change)
+    {
+        _lowMovedLast = true;
+        var typed = Parse(change);
+        var index = Math.Min(typed, High);
+        if (index != typed)
+        {
+            _lowResets++;
+            _refocusLow = true;
+        }
+
+        return Changed.InvokeAsync((index == 0 ? null : Steps[index], Max));
+    }
+
+    private Task OnHigh(ChangeEventArgs change)
+    {
+        _lowMovedLast = false;
+        var typed = Parse(change);
+        var index = Math.Max(typed, Low);
+        if (index != typed)
+        {
+            _highResets++;
+            _refocusHigh = true;
+        }
+
+        return Changed.InvokeAsync((Min, index == Last ? null : Steps[index]));
+    }
+
+    private int Parse(ChangeEventArgs change) =>
+        int.TryParse(change.Value?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var index) ? Math.Clamp(index, 0, Last) : 0;
+}

@@ -360,8 +360,14 @@
   <data name="Filters" xml:space="preserve">
     <value>Filters</value>
   </data>
-  <data name="FiltersCount" xml:space="preserve">
-    <value>Filters ({0})</value>
+  <data name="FiltersOnCount" xml:space="preserve">
+    <value>Filters, {0} on</value>
+  </data>
+  <data name="SearchButton" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="NewShort" xml:space="preserve">
+    <value>New</value>
   </data>
   <data name="FiltersOn" xml:space="preserve">
     <value>Filters on</value>
@@ -384,14 +390,41 @@
   <data name="AnyOfThese" xml:space="preserve">
     <value>(any of these)</value>
   </data>
-  <data name="ReadyField" xml:space="preserve">
-    <value>Ready in at most</value>
-  </data>
   <data name="ReadyAny" xml:space="preserve">
     <value>Any time</value>
   </data>
-  <data name="ReadyHour" xml:space="preserve">
-    <value>1 hour</value>
+  <data name="ReadyUpTo" xml:space="preserve">
+    <value>Up to {0}</value>
+  </data>
+  <data name="ReadyAtLeast" xml:space="preserve">
+    <value>At least {0}</value>
+  </data>
+  <data name="ReadyBetween" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="ReadyExactly" xml:space="preserve">
+    <value>Exactly {0}</value>
+  </data>
+  <data name="ReadyHours" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="ReadyHoursMinutes" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="ReadyDays" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="ReadyShortest" xml:space="preserve">
+    <value>Ready in, shortest time</value>
+  </data>
+  <data name="ReadyLongest" xml:space="preserve">
+    <value>Ready in, longest time</value>
+  </data>
+  <data name="ReadyNoShortest" xml:space="preserve">
+    <value>No shortest time</value>
+  </data>
+  <data name="ReadyNoLongest" xml:space="preserve">
+    <value>No longest time</value>
   </data>
   <data name="MustHave" xml:space="preserve">
     <value>Must have</value>
@@ -416,12 +449,6 @@
   </data>
   <data name="FilterBy" xml:space="preserve">
     <value>By {0}</value>
-  </data>
-  <data name="FilterReady" xml:space="preserve">
-    <value>{0} min or less</value>
-  </data>
-  <data name="FilterReadyHour" xml:space="preserve">
-    <value>1 hour or less</value>
   </data>
   <data name="FilterWith" xml:space="preserve">
     <value>With {0}</value>

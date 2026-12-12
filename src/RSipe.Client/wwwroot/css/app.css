@@ -212,6 +212,14 @@ h2 {
     margin: 0;
 }
 
+/* The buttons at the right of a title line: they stay together, and wrap under the title as a group on a very narrow screen. */
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+}
+
 .back-link {
     display: inline-flex;
     align-items: center;
@@ -312,6 +320,38 @@ h2 {
     margin-left: auto;
     border: 2px solid var(--accent);
     color: var(--accent);
+}
+
+/*
+ * The Search and Filters buttons on the start screen's title line. Pressed (the field or the panel is open), or
+ * with filters on, they get the thicker accent edge, like a picked chip; the padding stays 0, so the size
+ * stays 44px. The count of filters is a badge on the corner: accent background, with --on-accent text.
+ */
+.toolbar-button {
+    position: relative;
+}
+
+.toolbar-button[aria-expanded="true"],
+.toolbar-on {
+    border: 2px solid var(--accent);
+    background: var(--selected);
+}
+
+.button-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    box-sizing: border-box;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    color: var(--on-accent);
+    background: var(--accent);
 }
 
 /* Share comes before Print: it takes the free space, and Print follows it. */
@@ -469,6 +509,7 @@ h2 {
 }
 
 .recipes .page-top {
+    gap: 0.5rem;
     margin-bottom: 0;
 }
 
@@ -620,17 +661,9 @@ h2 {
     gap: 0.75rem;
 }
 
-/* Wraps under 330 px wide, so the field keeps room for its text at 320 px and at 200% zoom. */
-.search-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-}
-
+/* The open search field has its own line under the title line. */
 .search-field {
     position: relative;
-    flex: 1 1 12rem;
     min-width: 0;
 }
 
@@ -1811,31 +1844,193 @@ textarea.input {
     cursor: pointer;
 }
 
-/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. The Filters button, on or open, gets the thicker edge; its count shows it too. A picked tab has no check mark: its thicker edge and bold text show it. */
+/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. A picked tab has no check mark: its thicker edge and bold text show it. */
 .chip[aria-pressed="true"],
 .chip[role="tab"][aria-selected="true"],
-.choice-on,
-.filters-button-on,
-.filters-button[aria-expanded="true"] {
+.choice-on {
     border: 2px solid var(--accent);
     font-weight: 600;
     background: var(--selected);
 }
 
-/* The thicker edge of a picked tab, radio chip or Filters button does not make it wider. */
+/* The thicker edge of a picked tab or radio chip does not make it wider. */
 .chip[role="tab"][aria-selected="true"],
-.choice-on,
-.filters-button-on,
-.filters-button[aria-expanded="true"] {
+.choice-on {
     padding: 0 calc(0.875rem - 1px);
 }
 
-/* The Filters button next to the search field is a chip as tall and round as the field. */
-.filters-button {
-    min-height: 48px;
-    border-radius: 24px;
+/*
+ * A recipe type button. It is as wide picked as not picked, so picking one never pushes another behind
+ * the "…" button: the unpicked chip keeps the room of the check mark (14px and a 4px gap) as padding on
+ * both sides, the picked one spends it on the check mark. The text keeps the room of its bold form (the
+ * hidden copy in ::after), so the bold text of a picked chip does not make it wider either.
+ */
+.chip-type {
+    gap: 0.25rem;
+    padding: 0 calc(0.875rem + 9px);
+}
+
+.chip-type[aria-pressed="true"] {
+    padding: 0 calc(0.875rem - 1px);
+}
+
+.chip-type-text {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.chip-type-text::after {
+    content: attr(data-text);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
     font-weight: 600;
-    white-space: nowrap;
+}
+
+.type-picker {
+    position: relative;
+}
+
+/* A copy of each type button and "…" at their own widths, for js/type-row.js to measure. It takes no room and nobody sees or reaches it. */
+.type-measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    flex-wrap: nowrap;
+    width: max-content;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.type-measure .chip {
+    flex: none;
+}
+
+/* The ready-in slider: two range inputs on one track. Only the handles take taps. */
+.range {
+    position: relative;
+    height: 44px;
+}
+
+/* The track is inset by half a handle, where the handle's centre stops at each end. */
+.range-track {
+    position: absolute;
+    top: 20px;
+    right: 22px;
+    left: 22px;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--edge);
+}
+
+/* Two bars of the same size over the track: the longest time in the accent colour, and the shortest time over it in the track colour, so the accent shows between the handles. They are progress elements, because a style attribute would break the content security policy. */
+.range-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.range-fill::-webkit-progress-bar {
+    background: transparent;
+}
+
+.range-fill-high::-webkit-progress-value {
+    background: var(--accent);
+}
+
+.range-fill-high::-moz-progress-bar {
+    background: var(--accent);
+}
+
+.range-fill-low::-webkit-progress-value {
+    background: var(--edge);
+}
+
+.range-fill-low::-moz-progress-bar {
+    background: var(--edge);
+}
+
+.range-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.range-top {
+    z-index: 1;
+}
+
+.range-input::-webkit-slider-runnable-track {
+    height: 44px;
+    background: transparent;
+}
+
+.range-input::-moz-range-track {
+    height: 44px;
+    background: transparent;
+}
+
+/* A 44px touch area with a 24px handle in its middle; the focus ring is a second, wider circle in --focus. */
+.range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0 11px, transparent 12px);
+    cursor: grab;
+    pointer-events: auto;
+}
+
+.range-input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0 11px, transparent 12px);
+    cursor: grab;
+    pointer-events: auto;
+}
+
+.range-input:focus-visible {
+    outline: none;
+}
+
+.range-input:focus-visible::-webkit-slider-thumb {
+    background: radial-gradient(circle, var(--accent) 0 11px, var(--bg) 11px 14px, var(--focus) 14px 17px, transparent 18px);
+}
+
+.range-input:focus-visible::-moz-range-thumb {
+    background: radial-gradient(circle, var(--accent) 0 11px, var(--bg) 11px 14px, var(--focus) 14px 17px, transparent 18px);
+}
+
+.range-ends {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 0.875rem;
+    color: var(--muted);
 }
 
 /* A filter that is on: pressing it removes it. */

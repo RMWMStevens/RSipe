@@ -1,4 +1,5 @@
 @inject RecipeSearchState State
+@inject RecipeListStore Store
 @inject RecipeApi Recipes
 @inject AccountStore Account
 @inject AccountApi Accounts
@@ -36,17 +37,10 @@
 
     <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
 
-    <fieldset class="field">
-        <legend class="field-label">@Text["ReadyField"]</legend>
-        <div class="chips">
-            @Choice("ready", State.ReadyMax is null, Text["ReadyAny"], () => PickReadyAsync(null))
-            @foreach (var minutes in RecipeQuery.ReadyChoices)
-            {
-                var limit = minutes;
-                @Choice("ready", State.ReadyMax == limit, limit == RecipeQuery.OneHour ? Text["ReadyHour"] : RecipeText.Minutes(Text, limit), () => PickReadyAsync(limit))
-            }
-        </div>
-    </fieldset>
+    @if (SliderSteps() is { } steps)
+    {
+        <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
+    }
 
     @* Only for a member who has an avoid rule or a diet: the filter has nothing to do without one. *@
     @if (FoodStore.Rules.HasAvoidRules || State.Fits)
@@ -186,9 +180,29 @@
         await OnChanged.InvokeAsync();
     }
 
-    private async Task PickReadyAsync(int? minutes)
+    // The slider's steps: from the shortest to the longest ready-in time among the member's recipes (the
+    // whole list on the device, not the search results, so the ends stay put while other filters change),
+    // rounded out to steps. A limit that is on stays inside the ends. Null with fewer than two different
+    // times, unless a limit is on: then there is nothing to slide between.
+    private IReadOnlyList<int>? SliderSteps()
     {
-        State.ReadyMax = minutes;
+        var times = (Store.Recipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value).ToList();
+        var limitOn = State.ReadyMin is not null || State.ReadyMax is not null;
+        if (times.Distinct().Count() < 2 && !limitOn)
+            return null;
+
+        // A limit that is on stays one minute inside the ends, so its handle is never at an end, where it would mean "no limit".
+        if (State.ReadyMin is { } shortest)
+            times.AddRange([shortest - 1, shortest]);
+        if (State.ReadyMax is { } longest)
+            times.AddRange([longest, longest + 1]);
+        return ReadySteps.Between(times.Min(), times.Max());
+    }
+
+    private async Task PickReadyAsync((int? Min, int? Max) range)
+    {
+        State.ReadyMin = range.Min;
+        State.ReadyMax = range.Max;
         await OnChanged.InvokeAsync();
     }
 }

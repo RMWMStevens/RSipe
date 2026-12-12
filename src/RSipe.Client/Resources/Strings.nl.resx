@@ -360,8 +360,14 @@
   <data name="Filters" xml:space="preserve">
     <value>Filters</value>
   </data>
-  <data name="FiltersCount" xml:space="preserve">
-    <value>Filters ({0})</value>
+  <data name="FiltersOnCount" xml:space="preserve">
+    <value>Filters, {0} aan</value>
+  </data>
+  <data name="SearchButton" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="NewShort" xml:space="preserve">
+    <value>Nieuw</value>
   </data>
   <data name="FiltersOn" xml:space="preserve">
     <value>Filters aan</value>
@@ -384,14 +390,41 @@
   <data name="AnyOfThese" xml:space="preserve">
     <value>(een van deze)</value>
   </data>
-  <data name="ReadyField" xml:space="preserve">
-    <value>Klaar in maximaal</value>
-  </data>
   <data name="ReadyAny" xml:space="preserve">
     <value>Elke tijd</value>
   </data>
-  <data name="ReadyHour" xml:space="preserve">
-    <value>1 uur</value>
+  <data name="ReadyUpTo" xml:space="preserve">
+    <value>Tot {0}</value>
+  </data>
+  <data name="ReadyAtLeast" xml:space="preserve">
+    <value>Minstens {0}</value>
+  </data>
+  <data name="ReadyBetween" xml:space="preserve">
+    <value>{0} tot {1}</value>
+  </data>
+  <data name="ReadyExactly" xml:space="preserve">
+    <value>Precies {0}</value>
+  </data>
+  <data name="ReadyHours" xml:space="preserve">
+    <value>{0} u</value>
+  </data>
+  <data name="ReadyHoursMinutes" xml:space="preserve">
+    <value>{0} u {1} min</value>
+  </data>
+  <data name="ReadyDays" xml:space="preserve">
+    <value>{0} dagen</value>
+  </data>
+  <data name="ReadyShortest" xml:space="preserve">
+    <value>Klaar in, kortste tijd</value>
+  </data>
+  <data name="ReadyLongest" xml:space="preserve">
+    <value>Klaar in, langste tijd</value>
+  </data>
+  <data name="ReadyNoShortest" xml:space="preserve">
+    <value>Geen kortste tijd</value>
+  </data>
+  <data name="ReadyNoLongest" xml:space="preserve">
+    <value>Geen langste tijd</value>
   </data>
   <data name="MustHave" xml:space="preserve">
     <value>Moet bevatten</value>
@@ -416,12 +449,6 @@
   </data>
   <data name="FilterBy" xml:space="preserve">
     <value>Van {0}</value>
-  </data>
-  <data name="FilterReady" xml:space="preserve">
-    <value>{0} min of minder</value>
-  </data>
-  <data name="FilterReadyHour" xml:space="preserve">
-    <value>1 uur of minder</value>
   </data>
   <data name="FilterWith" xml:space="preserve">
     <value>Met {0}</value>
