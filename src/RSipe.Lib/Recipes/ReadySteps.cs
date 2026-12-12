@@ -31,7 +31,11 @@ public static class ReadySteps
         return All.Skip(low).Take(high - low + 1).ToArray();
     }
 
-    /// <summary>The position in <paramref name="steps"/> of the step nearest to <paramref name="minutes"/>; the first when <paramref name="minutes"/> is <see langword="null"/>.</summary>
+    /// <summary>
+    /// The position in <paramref name="steps"/> of the step nearest to <paramref name="minutes"/>; the first when
+    /// <paramref name="minutes"/> is <see langword="null"/>. A limit is a step already, so "nearest" is only a
+    /// guard for a limit that is not on the steps shown.
+    /// </summary>
     public static int NearestIndex(IReadOnlyList<int> steps, int? minutes)
     {
         if (minutes is not { } value || steps.Count == 0)

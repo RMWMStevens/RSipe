@@ -38,7 +38,7 @@ public static class RecipeText
 
     /// <summary>
     /// The ready-in range as words: "Any time", "Up to 45 min" (only a longest time), "At least 1 h" (only a
-    /// shortest time), "15 to 45 min", or "Exactly 30 min" when both are the same.
+    /// shortest time), "15 min to 45 min", or "Exactly 30 min" when both are the same.
     /// </summary>
     public static string ReadyRange(IStringLocalizer<Strings> text, int? shortest, int? longest) => (shortest, longest) switch
     {

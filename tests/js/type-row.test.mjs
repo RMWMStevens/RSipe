@@ -89,7 +89,7 @@ test('observe: a missing row or measuring row does nothing', () => {
     assert.deepEqual(counts, []);
 });
 
-test('measure: runs again after the chips changed', () => {
+test('measure: a wider row gives a new count', () => {
     const { env, row } = fakeBrowser();
     const counts = [];
     const script = create(env);

@@ -33,7 +33,7 @@ var filters = Search.Query.FilterCount;
                 @if (HasSearch)
                 {
                     <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
-                            aria-expanded="@(SearchVisible ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="_searchButton">
+                            aria-expanded="@(Search.SearchShown ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="_searchButton">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
                     </button>
                     <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")"
@@ -76,7 +76,7 @@ var filters = Search.Query.FilterCount;
     else
     {
         <RecipeSearchBar @ref="_bar" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged"
-                         OnClearAll="ClearAll" OnSignedOut="RefreshAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnPanelClosed="PanelClosed" FiltersButton="_filtersButton" />
+                         OnClearAll="ClearAll" OnSignedOut="RefreshAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnPanelClosed="ClosePanel" FiltersButton="_filtersButton" />
 
         @if (!Searching)
         {
@@ -113,9 +113,6 @@ var filters = Search.Query.FilterCount;
 
     // The search and filter buttons go with the search bar: both show once there is a list to search.
     private bool HasSearch => !Store.SignedOut && (Searching || Store.Recipes is { Count: > 0 });
-
-    // The search field is open, or a kept search text shows it.
-    private bool SearchVisible => Search.SearchOpen || Search.Text.Length > 0;
 
     // Plain text from localStorage, so no JSON and no HTTP before the first render.
     protected override void OnInitialized()
@@ -181,7 +178,7 @@ var filters = Search.Query.FilterCount;
     // because a hidden field with a search on would filter the list with nothing on screen saying why.
     private void ToggleSearch()
     {
-        if (SearchVisible)
+        if (Search.SearchShown)
         {
             CloseSearch();
             return;
@@ -210,10 +207,7 @@ var filters = Search.Query.FilterCount;
 
     private void TogglePanel() => Search.PanelOpen = !Search.PanelOpen;
 
-    // The panel closed itself: nothing to do but draw the Filters button again, which the callback does.
-    private void PanelClosed()
-    {
-    }
+    private void ClosePanel() => Search.PanelOpen = false;
 
     // A search text or a filter changed: the search call goes out after a pause with no further change.
     private void OnQueryChanged()

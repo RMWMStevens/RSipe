@@ -68,7 +68,7 @@ public sealed class ReadyStepsTests
     [InlineData(300, 300)]
     [InlineData(10080, 10080)]
     [InlineData(20000, 20000)]
-    public void Between_SameTimes_HasTwoSteps(int shortest, int longest)
+    public void Between_SameTimes_HasAtLeastTwoSteps(int shortest, int longest)
     {
         Assert.True(ReadySteps.Between(shortest, longest).Count >= 2);
     }

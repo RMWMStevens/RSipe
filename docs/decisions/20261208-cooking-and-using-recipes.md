@@ -289,7 +289,7 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 **Decision:** two handles, a shortest and a longest time (Roel, 2026-12-12, from the autopilot question of the feature "Home page filters").
 
 **Alternatives**
-- **Two handles (chosen):** "15 to 45 min". It matches the "min-max range" in his bug row. It needs one new optional value in the API, and older apps keep working.
+- **Two handles (chosen):** "15 min to 45 min". It matches the "min-max range" in his bug row. It needs one new optional value in the API, and older apps keep working.
 - One handle: "at most 45 min", the label as before. No API change.
 
 **Why:** it matches the "min-max range" in his bug row. **Undo:** cheap: drop the second handle. The API value can stay unused.
@@ -325,4 +325,4 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 - **Both places (chosen):** the same look everywhere.
 - Filters panel only (the recommended option): the editor keeps three types and "…".
 
-**Why:** one look in both places. **Undo:** cheap: one setting on the type picker.
+**Why:** one look in both places. **Undo:** cheap: add a setting to the type picker so the editor keeps three.

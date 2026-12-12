@@ -65,12 +65,7 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
-        {
-            // The chips may have changed (another language): measure again.
-            if (_scriptReady)
-                TypeRowScript.Measure();
             return;
-        }
 
         try
         {

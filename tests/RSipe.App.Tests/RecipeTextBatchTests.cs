@@ -7,7 +7,7 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
-/// <summary>The words for batches and pieces that the recipe page, cooking mode, print and the shopping list share.</summary>
+/// <summary>The words for batches and pieces that the recipe page, cooking mode, print and the shopping list share, and for the ready-in range.</summary>
 public sealed class RecipeTextBatchTests
 {
     private static readonly IStringLocalizer<Strings> English = new Words();
@@ -55,6 +55,27 @@ public sealed class RecipeTextBatchTests
     [InlineData(YieldUnit.People, 4, 6, "6")]
     public void StepperField_ShowsBatchesOrServings(YieldUnit unit, int recipeYield, double servings, string expected) =>
         Assert.Equal(expected, RecipeText.StepperField(unit, recipeYield, (decimal)servings));
+
+    [Theory]
+    [InlineData(5, "5 min")]
+    [InlineData(45, "45 min")]
+    [InlineData(60, "1 h")]
+    [InlineData(75, "1 h 15 min")]
+    [InlineData(300, "5 h")]
+    [InlineData(1440, "24 h")]
+    [InlineData(2880, "2 days")]
+    [InlineData(10080, "7 days")]
+    public void ReadyTime_MinutesHoursAndDays_ReadsTheShortestWords(int minutes, string expected) =>
+        Assert.Equal(expected, RecipeText.ReadyTime(English, minutes));
+
+    [Theory]
+    [InlineData(null, null, "Any time")]
+    [InlineData(null, 45, "Up to 45 min")]
+    [InlineData(60, null, "At least 1 h")]
+    [InlineData(15, 45, "15 min to 45 min")]
+    [InlineData(30, 30, "Exactly 30 min")]
+    public void ReadyRange_EachShape_SaysWhatIsOn(int? shortest, int? longest, string expected) =>
+        Assert.Equal(expected, RecipeText.ReadyRange(English, shortest, longest));
 
     /// <summary>The shipped English texts, read from <c>Strings.resx</c>.</summary>
     private sealed class Words : IStringLocalizer<Strings>

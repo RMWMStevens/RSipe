@@ -288,7 +288,7 @@ public sealed class SearchApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task WithoutReadyMin_TheListAnswersAsBefore()
+    public async Task ReadyMin_Missing_ListAnswersAsBefore()
     {
         await AddRecipeAsync(_basId, "Dertig", readyIn: 30);
         await AddRecipeAsync(_basId, "Geen tijd", readyIn: null);

@@ -230,7 +230,7 @@ public sealed class RecipeQueryTests
     [InlineData(null, 30)]
     [InlineData(15, null)]
     [InlineData(15, 30)]
-    public void ReadyRange_IsOneFilter(int? shortest, int? longest)
+    public void FilterCount_ReadyRange_IsOne(int? shortest, int? longest)
     {
         var query = RecipeQuery.Empty with { ReadyMin = shortest, ReadyMax = longest };
 

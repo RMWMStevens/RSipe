@@ -12,9 +12,9 @@
 }
 
 <div class="search">
-    @if (State.SearchOpen || State.Text.Length > 0)
+    @if (State.SearchShown)
     {
-        <div class="search-row" role="search">
+        <div role="search">
             <div class="search-field">
                 <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
                 <input id="recipe-search" class="input search-input" type="text" inputmode="search" enterkeyhint="search"
@@ -91,7 +91,7 @@
     [Parameter]
     public ElementReference FiltersButton { get; set; }
 
-    /// <summary>The panel closed itself ("Show {n} recipes"): the page draws again, because its Filters button shows whether the panel is open.</summary>
+    /// <summary>"Show {n} recipes" was pressed: the page closes the panel, because its Filters button shows whether the panel is open.</summary>
     [Parameter]
     public EventCallback OnPanelClosed { get; set; }
 
@@ -133,7 +133,7 @@
     /// <summary>Puts the focus in the search field, when it is open.</summary>
     public async Task FocusFieldAsync()
     {
-        if (State.SearchOpen || State.Text.Length > 0)
+        if (State.SearchShown)
             await _input.FocusAsync();
     }
 
@@ -205,11 +205,9 @@
         await OnChanged.InvokeAsync();
     }
 
-    // "Show {n} recipes": the panel closes, and the count gets the focus. The Filters button is the page's:
-    // the page draws again, so the button shows the panel closed.
+    // "Show {n} recipes": the page closes the panel (its Filters button shows it), and the count gets the focus.
     private async Task ShowResultsAsync()
     {
-        State.PanelOpen = false;
         _focusStatus = true;
         await OnPanelClosed.InvokeAsync();
     }

@@ -41,6 +41,9 @@ public sealed class RecipeSearchState
     /// <summary>True while the search field is open. A kept search text opens it too.</summary>
     public bool SearchOpen { get; set; }
 
+    /// <summary>True when the search field shows: it is open, or a search text is kept.</summary>
+    public bool SearchShown => SearchOpen || Text.Length > 0;
+
     /// <summary>What the last search found, or <see langword="null"/> before the first answer.</summary>
     public IReadOnlyList<RecipeSummary>? Results { get; set; }
 

@@ -94,7 +94,7 @@ export function create(env) {
             env.document.fonts?.ready?.then(measure);
         },
 
-        // Measures again, after the chips changed (another language).
+        // Measures now. The page does not call it (the observer does); the tests do.
         measure,
 
         // The picker closed.
@@ -108,4 +108,4 @@ const script = create({
     get ResizeObserver() { return globalThis.ResizeObserver; },
 });
 
-export const { observe, measure, stop } = script;
+export const { observe, stop } = script;

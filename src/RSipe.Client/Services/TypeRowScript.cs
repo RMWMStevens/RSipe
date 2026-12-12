@@ -29,10 +29,6 @@ internal static partial class TypeRowScript
     [JSImport("observe", Module)]
     public static partial void Observe(string rowId, string measureId, [JSMarshalAs<JSType.Function<JSType.Number>>] Action<int> onFit);
 
-    /// <summary>Measures again, after the chips changed.</summary>
-    [JSImport("measure", Module)]
-    public static partial void Measure();
-
     /// <summary>Stops watching, when the picker closes.</summary>
     [JSImport("stop", Module)]
     public static partial void Stop();
