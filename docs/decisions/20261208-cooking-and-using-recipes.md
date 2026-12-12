@@ -161,7 +161,7 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 ## 21. Which icon does the shopping list button show?
 
-**Decision:** a list icon, in every place the app drew the cart: the header button and the "Add to shopping list" button (Roel, 2026-12-11, from a note line). It replaces the cart of record 15. Source: the feature "Small whole-app fixes".
+**Decision:** a list icon, in every place the app drew the cart: the header button and the "Add to shopping list" button (Roel, 2026-12-11, from a plan row). It replaces the cart of record 15. Source: the feature "Small whole-app fixes".
 
 **Alternatives**
 - **A list icon (chosen):** a bulleted list. Not a checklist icon: the page has no tick boxes.
