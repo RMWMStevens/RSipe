@@ -340,7 +340,7 @@
     <value>Can't load the recipes right now.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>No recipes yet. Add the first one with "New recipe".</value>
+    <value>No recipes yet. Add the first one with "New".</value>
   </data>
   <data name="Draft" xml:space="preserve">
     <value>Draft</value>

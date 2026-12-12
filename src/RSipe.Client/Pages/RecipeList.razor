@@ -33,7 +33,7 @@ var filters = Search.Query.FilterCount;
                 @if (HasSearch)
                 {
                     <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
-                            aria-expanded="@(Search.SearchShown ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="_searchButton">
+                            aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="_searchButton">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
                     </button>
                     <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")"
@@ -178,7 +178,7 @@ var filters = Search.Query.FilterCount;
     // because a hidden field with a search on would filter the list with nothing on screen saying why.
     private void ToggleSearch()
     {
-        if (Search.SearchShown)
+        if (Search.SearchOpen)
         {
             CloseSearch();
             return;

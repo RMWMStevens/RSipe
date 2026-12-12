@@ -181,23 +181,10 @@
     }
 
     // The slider's steps: from the shortest to the longest ready-in time among the member's recipes (the
-    // whole list on the device, not the search results, so the ends stay put while other filters change),
-    // rounded out to steps. A limit that is on stays inside the ends. Null with fewer than two different
-    // times, unless a limit is on: then there is nothing to slide between.
-    private IReadOnlyList<int>? SliderSteps()
-    {
-        var times = (Store.Recipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value).ToList();
-        var limitOn = State.ReadyMin is not null || State.ReadyMax is not null;
-        if (times.Distinct().Count() < 2 && !limitOn)
-            return null;
-
-        // A limit that is on stays one minute inside the ends, so its handle is never at an end, where it would mean "no limit".
-        if (State.ReadyMin is { } shortest)
-            times.AddRange([shortest - 1, shortest]);
-        if (State.ReadyMax is { } longest)
-            times.AddRange([longest, longest + 1]);
-        return ReadySteps.Between(times.Min(), times.Max());
-    }
+    // whole list on the device, not the search results, so the ends stay put while other filters change).
+    private IReadOnlyList<int>? SliderSteps() => ReadySteps.ForList(
+        (Store.Recipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value),
+        State.ReadyMin, State.ReadyMax);
 
     private async Task PickReadyAsync((int? Min, int? Max) range)
     {

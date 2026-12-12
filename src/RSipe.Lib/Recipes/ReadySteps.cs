@@ -32,19 +32,35 @@ public static class ReadySteps
     }
 
     /// <summary>
-    /// The position in <paramref name="steps"/> of the step nearest to <paramref name="minutes"/>; the first when
-    /// <paramref name="minutes"/> is <see langword="null"/>. A limit is a step already, so "nearest" is only a
-    /// guard for a limit that is not on the steps shown.
+    /// The steps of the slider for a list with these ready-in <paramref name="times"/>, and the limits that are
+    /// on (<paramref name="shortest"/>, <paramref name="longest"/>; <see langword="null"/> for none). A limit that
+    /// is on stays one minute inside the ends, so its handle never sits on an end, where it would mean "no limit".
+    /// Returns <see langword="null"/> when there is nothing to slide between: fewer than two different times and
+    /// no limit on.
     /// </summary>
-    public static int NearestIndex(IReadOnlyList<int> steps, int? minutes)
+    public static IReadOnlyList<int>? ForList(IEnumerable<int> times, int? shortest, int? longest)
     {
-        if (minutes is not { } value || steps.Count == 0)
-            return 0;
+        var range = times.ToList();
+        if (range.Distinct().Count() < 2 && shortest is null && longest is null)
+            return null;
 
+        if (shortest is { } min)
+            range.AddRange([min - 1, min]);
+        if (longest is { } max)
+            range.AddRange([max, max + 1]);
+        return Between(range.Min(), range.Max());
+    }
+
+    /// <summary>
+    /// The position in <paramref name="steps"/> of the step nearest to <paramref name="minutes"/>. A limit is a
+    /// step already, so "nearest" is only a guard for a limit that is not on the steps shown.
+    /// </summary>
+    public static int NearestIndex(IReadOnlyList<int> steps, int minutes)
+    {
         var best = 0;
         for (var index = 1; index < steps.Count; index++)
         {
-            if (Math.Abs(steps[index] - value) < Math.Abs(steps[best] - value))
+            if (Math.Abs(steps[index] - minutes) < Math.Abs(steps[best] - minutes))
                 best = index;
         }
 

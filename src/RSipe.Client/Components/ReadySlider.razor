@@ -63,9 +63,9 @@
 
     private int Last => Steps.Count - 1;
 
-    private int Low => Min is null ? 0 : ReadySteps.NearestIndex(Steps, Min);
+    private int Low => Min is { } min ? ReadySteps.NearestIndex(Steps, min) : 0;
 
-    private int High => Max is null ? Last : ReadySteps.NearestIndex(Steps, Max);
+    private int High => Max is { } max ? ReadySteps.NearestIndex(Steps, max) : Last;
 
     private bool LowOnTop => Low == High && Low != 0 && (Low == Last || _lowMovedLast);
 

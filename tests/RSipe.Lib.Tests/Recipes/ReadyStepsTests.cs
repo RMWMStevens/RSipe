@@ -74,17 +74,49 @@ public sealed class ReadyStepsTests
     }
 
     [Theory]
-    [InlineData(null, 0)]
     [InlineData(10, 0)]
     [InlineData(20, 2)]
     [InlineData(22, 2)]
     [InlineData(23, 3)]
     [InlineData(500, 3)]
-    public void NearestIndex_IsTheClosestStep_AndZeroWithoutAValue(int? minutes, int expected)
+    public void NearestIndex_IsTheClosestStep(int minutes, int expected)
     {
         var steps = ReadySteps.Between(10, 25);
 
         Assert.Equal(new[] { 10, 15, 20, 25 }, steps);
         Assert.Equal(expected, ReadySteps.NearestIndex(steps, minutes));
+    }
+
+    [Fact]
+    public void ForList_OneTimeAndNoLimit_HasNothingToSlideBetween()
+    {
+        Assert.Null(ReadySteps.ForList([30, 30], null, null));
+        Assert.Null(ReadySteps.ForList([], null, null));
+    }
+
+    [Fact]
+    public void ForList_TwoTimes_RoundsTheEndsOutToSteps()
+    {
+        Assert.Equal(new[] { 10, 15, 20, 25, 30, 35, 40, 45, 50 }, ReadySteps.ForList([12, 48], null, null));
+    }
+
+    [Fact]
+    public void ForList_OneTimeAndALimit_StillGivesSteps()
+    {
+        var steps = ReadySteps.ForList([30], 30, null);
+
+        Assert.NotNull(steps);
+        Assert.Equal(new[] { 25, 30 }, steps);
+    }
+
+    [Fact]
+    public void ForList_ALimitOutsideTheData_StaysInsideTheEnds()
+    {
+        var steps = ReadySteps.ForList([30, 45], 20, 120)!;
+
+        Assert.Equal(15, steps[0]);
+        Assert.Equal(150, steps[^1]);
+        Assert.Equal(1, ReadySteps.NearestIndex(steps, 20));
+        Assert.Equal(steps.Count - 2, ReadySteps.NearestIndex(steps, 120));
     }
 }

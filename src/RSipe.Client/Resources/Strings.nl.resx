@@ -340,7 +340,7 @@
     <value>Kan de recepten nu niet laden.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>Nog geen recepten. Voeg het eerste toe met "Nieuw recept".</value>
+    <value>Nog geen recepten. Voeg het eerste toe met "Nieuw".</value>
   </data>
   <data name="Draft" xml:space="preserve">
     <value>Concept</value>

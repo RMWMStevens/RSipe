@@ -250,6 +250,8 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 
 **Decision:** an outline "Import" button by the "New recipe" title, on new recipes only (Roel, 2026-12-11, from the autopilot question). The home page keeps only "+ New recipe", on the same line as "Recipes". Source: the feature "Import changes".
 
+**Update, 2026-12-12:** the home page button reads "New" (accessible name "New recipe"), next to the search and filter buttons (see [record 30 in cooking and using recipes](20261208-cooking-and-using-recipes.md#30-where-do-the-search-and-filter-buttons-go)).
+
 **Alternatives**
 - **Button by the title (chosen, recommended):** it opens the existing import page, whose back link returns to New recipe. An import replaces what was typed, as before.
 - Link and Text tabs on page 1, in a folded section: no import page, but a longer first page.

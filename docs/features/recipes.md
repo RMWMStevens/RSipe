@@ -150,6 +150,7 @@ The check covers the recipe as a whole, and each variation as the cook reads it 
 #### Fast start
 
 `js/step-insert.js` loads with `JSHost.ImportAsync` when page 3 shows the recipe, not at the start of the app (see [Fast start](../fast-start.md), rule 7). If it does not load, a tap appends the name to the end of the last step, and the warning "Step insert script did not load" is logged.
+
 ## Who sees and changes what
 
 Every member sees every published recipe, and only its author changes it. The rules, with the test that holds each:

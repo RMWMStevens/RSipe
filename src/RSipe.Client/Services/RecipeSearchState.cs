@@ -38,11 +38,8 @@ public sealed class RecipeSearchState
     /// <summary>True while the filters panel is open.</summary>
     public bool PanelOpen { get; set; }
 
-    /// <summary>True while the search button has the field open. <see cref="SearchShown"/> also counts a kept search text.</summary>
+    /// <summary>True while the search field is open. It stays open after a visit to a recipe (Back), with its text.</summary>
     public bool SearchOpen { get; set; }
-
-    /// <summary>True when the search field shows: it is open, or a search text is kept.</summary>
-    public bool SearchShown => SearchOpen || Text.Length > 0;
 
     /// <summary>What the last search found, or <see langword="null"/> before the first answer.</summary>
     public IReadOnlyList<RecipeSummary>? Results { get; set; }

@@ -12,7 +12,7 @@
 }
 
 <div class="search">
-    @if (State.SearchShown)
+    @if (State.SearchOpen)
     {
         <div role="search">
             <div class="search-field">
@@ -133,7 +133,7 @@
     /// <summary>Puts the focus in the search field, when it is open.</summary>
     public async Task FocusFieldAsync()
     {
-        if (State.SearchShown)
+        if (State.SearchOpen)
             await _input.FocusAsync();
     }
 
