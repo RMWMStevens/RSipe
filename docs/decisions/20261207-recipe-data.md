@@ -1,6 +1,6 @@
 # Recipe data
 
-Source: the recipe-data features, 2026-12-07 to 2026-12-11. Only decisions Roel made are here.
+Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026-12-12. Only decisions Roel made are here.
 
 ## Recipes
 
@@ -48,16 +48,27 @@ Source: the recipe-data features, 2026-12-07 to 2026-12-11. Only decisions Roel 
 
 **Why:** Roel judged the mockup fine as drawn. **Undo:** screen layout only.
 
-**Later decision:** "About this version" leaves the start screen, also for a signed-out person, and goes to the very bottom of the account page (Roel, 2026-12-11 and 2026-12-12, feature "Small whole-app fixes"). The page still opens at its address.
+### 29. Where does "About this version" go?
+
+**Decision:** off the start screen, to the very bottom of the account page, under "Delete my account" (Roel, 2026-12-11, place picked 2026-12-12, from the autopilot question). It replaces the link at the bottom of the start screen of record 4. Source: the feature "Small whole-app fixes".
 
 **Alternatives**
-- **Very bottom of the account page (chosen):** under "Delete my account", the same small centred link. Matches "bottom of the profile section" and stays out of the way.
+- **Very bottom of the account page (chosen):** the same small centred link as before. Matches "bottom of the profile section" and stays out of the way.
 - A card with an arrow after "Food rules" and "People and invites": easier to find, but above signing out and "Your variations".
 - A link under the name, email and role: part of the top of the page.
 - Stay on the start screen, as built: takes space on the busiest screen.
-- Signed out: keep the link under the sign-in form (not chosen). Signed out, the start screen is the sign-in form, so it shows no link. The address, `/app/about`, still works to check a version after a deploy.
 
 **Why:** Roel wants it off the start screen. **Undo:** easy.
+
+### 30. Does a signed-out person still see a link to "About this version"?
+
+**Decision:** no link; the page still opens at its address, `/app/about` (Roel, 2026-12-12, from the autopilot question). Source: the feature "Small whole-app fixes".
+
+**Alternatives**
+- **No link (chosen):** signed out, the start screen is the sign-in form and shows only the form. The address still works, for example to check the version after a deploy.
+- Keep the link under the sign-in form while signed out.
+
+**Why:** Roel wants "About this version" off the start screen. **Undo:** easy.
 
 ### 5. How are recipe types shown on the editor page?
 

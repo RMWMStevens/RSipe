@@ -21,7 +21,6 @@ block-beta
 - Under the title, a search box and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
 - "+ New recipe" sits on the title's line, also at 320 px. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
 - With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
-- The start screen has no link to "About this version" (`/app/about`: the app's and the API's version and the start time, see [App start](app-start.md)). The link is at the bottom of the [account page](login.md#the-app).
 
 ### A recipe, `/app/recipes/{id}`
 

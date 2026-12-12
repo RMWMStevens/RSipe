@@ -1,6 +1,6 @@
 # Hosting, logging and delivery
 
-Source: notes from 2026-12-06 to 2026-12-10 (first deploy, bug lists, start time, logging, CI, docs). Only decisions Roel made are here.
+Source: notes from 2026-12-06 to 2026-12-11 (first deploy, bug lists, start time, logging, CI, docs; "Small whole-app fixes"). Only decisions Roel made are here.
 
 ## Where the app runs
 
@@ -126,11 +126,13 @@ Source: notes from 2026-12-06 to 2026-12-10 (first deploy, bug lists, start time
 
 **Why:** Roel wanted it "yellow again", like food. At 70% strength a yellow mixes with the sauce into ochre. A test now fails if a palette change dims the spiral. **Undo:** easy.
 
-**Later decision:** option B, golden yellow (Roel, 2026-12-11, from the same mockup; feature "Small whole-app fixes").
+### 35. Which colour is the spiral in the start animation, a second look?
+
+**Decision:** option B of record 13, golden yellow (Roel, 2026-12-11, from a note line, the same mockup). It replaces record 13's choice. Source: the feature "Small whole-app fixes".
 
 **Alternatives**
-- A. Spaghetti yellow: pale pasta yellow, 3.9:1 on the sauce. Chosen on 2026-12-09.
 - **B. Golden yellow (chosen):** deeper yellow (`#f2c14e`) at 90% strength; 3.5:1 on the sauce, above the test's 3:1 floor.
+- A. Spaghetti yellow: pale pasta yellow, 3.9:1 on the sauce. Chosen on 2026-12-09.
 - C. As before 7 Dec: coral orange at 70% strength; 2.0:1.
 
 **Why:** Roel prefers the deeper yellow, and 3.5:1 still shows clearly on the sauce. **Undo:** easy.

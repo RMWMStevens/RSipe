@@ -1,6 +1,6 @@
 # Cooking and using recipes
 
-Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes" and "Food rules per user", 2026-12-08 to 2026-12-10. Only Roel's decisions are here.
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user" and "Small whole-app fixes", 2026-12-08 to 2026-12-11. Only Roel's decisions are here.
 
 ## 1. What does a step timer do on a locked phone?
 
@@ -159,11 +159,13 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 **Why:** not recorded. **Undo:** the select mode can be added later.
 
-**Later decision:** the header button, and the one on the recipe page, show a list icon, not a cart (Roel, 2026-12-11, feature "Small whole-app fixes").
+## 21. Which icon does the shopping list button show?
+
+**Decision:** a list icon, in every place the app drew the cart: the header button and the "Add to shopping list" button (Roel, 2026-12-11, from a note line). It replaces the cart of record 15. Source: the feature "Small whole-app fixes".
 
 **Alternatives**
+- **A list icon (chosen):** a bulleted list. Not a checklist icon: the page has no tick boxes.
 - A cart: as built on 2026-12-10.
-- **A list icon (chosen):** a bulleted list, in every place the app drew the cart. Not a checklist icon: the page has no tick boxes.
 
 **Why:** the page is a list, not a shop. **Undo:** easy.
 

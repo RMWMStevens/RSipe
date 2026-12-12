@@ -21,12 +21,12 @@ block-beta
 
 With "reduce motion" set in the system, the spoon and the sauce stand still, and "Preparing…" fades out and in once every 1.6 s, in the brighter text colour. On Windows, **Settings → Accessibility → Visual effects → Animation effects** off counts as "reduce motion": Edge, Chrome and Firefox all read it.
 
-The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). The start screen has no link to "About this version", `/app/about`: the link is the last thing on the [account page](login.md#the-app). The page needs no sign-in, so its address works signed out too:
+The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a link at the bottom of the [account page](login.md#the-app). The page needs no sign-in, so its address works signed out too. Its back link reads "‹ Your account" and goes to the account page while someone is signed in, else "‹ Recipes" and goes to the start screen:
 
 ```mermaid
 block-beta
     columns 4
-    theme["Theme button"] header["RSipe"]:2 space
+    theme["Theme button"] header["RSipe"]:2 account["List and account buttons"]
     update["New version, tap to update"]:4
     retry["Can't reach RSipe, retrying…"]:4
     back["‹ Your account (link)"]:4
@@ -39,7 +39,6 @@ block-beta
 
 Every app page sits in a column of at most 40rem (640 px) in the middle of the window, with its text left-aligned; on a phone the column is the full width. The top bar has three columns: the theme button (see [Theme](theme.md)) on the left, "RSipe" centred in the middle, and on the right the [shopping list](shopping-list.md) button (a list icon) and the [account button](login.md#the-app) while someone is signed in, else a free spot of the same width. The static shell's top bar has the same columns without the buttons, so "RSipe" stays in place when Blazor takes over. The banners span the full width.
 
-- **The back link** reads "‹ Your account" and goes to the account page while someone is signed in, else "‹ Recipes" and goes to the start screen.
 - **App version:** the client's own build version.
 - **API version:** from the [health check](health.md). Until the API answers, it shows the answer cached on the device with "(from cache)", or "unknown" when there is none.
 - **Start time:** this start's time in ms, or "…" until it is recorded.
