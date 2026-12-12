@@ -37,7 +37,7 @@ public sealed class CookingPlaces
     /// this version of the recipe and this variation, the cook keeps the screen and the ticks; the servings
     /// are the new ones.
     /// </summary>
-    public CookingPlace Begin(int recipeId, int version, int servings, DateTimeOffset now, int variation)
+    public CookingPlace Begin(int recipeId, int version, decimal servings, DateTimeOffset now, int variation)
     {
         var place = Find(recipeId, version, now, variation) is { } kept
             ? kept with { Servings = servings, SavedAt = now }

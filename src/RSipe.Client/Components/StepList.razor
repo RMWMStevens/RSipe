@@ -18,7 +18,7 @@
             }
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
-                <StepText Pieces="Amounts[number]" Swaps="applied.Swaps" Strikes="Report.StrikesIn(step.Text)" RecipeYield="RecipeYield" Servings="Servings" />
+                <StepText Pieces="Amounts[number]" Swaps="applied.Swaps" Strikes="Report.StrikesIn(step.Text)" RecipeYield="RecipeYield" YieldUnit="YieldUnit" Servings="Servings" />
                 @if (applied.OwnStep && VariationName is { } variationName)
                 {
                     @(" ")<span class="note step-own">@variationName</span>
@@ -61,8 +61,12 @@
     [Parameter, EditorRequired]
     public RSipe.Lib.Food.FoodRuleReport Report { get; set; } = default!;
 
+    /// <summary>What the recipe's yield counts: a recipe in pieces scales in whole batches without rounding.</summary>
     [Parameter, EditorRequired]
-    public int Servings { get; set; }
+    public YieldUnit YieldUnit { get; set; }
+
+    [Parameter, EditorRequired]
+    public decimal Servings { get; set; }
 
     /// <summary>The recipe the steps belong to, for the timers.</summary>
     [Parameter, EditorRequired]

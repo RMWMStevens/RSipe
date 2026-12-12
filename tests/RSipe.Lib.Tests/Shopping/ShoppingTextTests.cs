@@ -50,6 +50,25 @@ public sealed class ShoppingTextTests
     }
 
     [Fact]
+    public void EncodeDecode_HalfABatch_KeepsTheHalfWithAFullStop()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 12.5m), new ShoppingPick(4, 50m)], []);
+
+        var text = ShoppingText.Encode(list);
+
+        Assert.Equal($"v1{RecordSeparator}{RecordSeparator}3{FieldSeparator}12.5{RecordSeparator}4{FieldSeparator}50", text);
+        Assert.Equal(list.Picks, ShoppingText.Decode(text).Picks);
+    }
+
+    [Fact]
+    public void Decode_ServingsUnreadableOrOutOfRange_LeaveTheRecordOut()
+    {
+        var text = string.Join(RecordSeparator, "v1", "", $"3{FieldSeparator}0.4", $"4{FieldSeparator}1001", $"5{FieldSeparator}1e1", $"6{FieldSeparator}0.5");
+
+        Assert.Equal([new ShoppingPick(6, 0.5m)], ShoppingText.Decode(text).Picks);
+    }
+
+    [Fact]
     public void Decode_ADamagedRecord_TakesNoOtherAlong()
     {
         var text = string.Join(RecordSeparator, "v1", "7,x,9", $"3{FieldSeparator}4", "broken", $"5{FieldSeparator}-1", $"8{FieldSeparator}2");
