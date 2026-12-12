@@ -61,7 +61,7 @@ public static class TelemetryExtensions
                     {
                         activity.SetTag("url.path", SharePaths.PublicRoute);
                     }
-                    else if (request.Path.StartsWithSegments(AccountPaths.Code, StringComparison.OrdinalIgnoreCase, out var id) && id.HasValue)
+                    else if (request.Path.StartsWithSegments(AccountPaths.Code, StringComparison.OrdinalIgnoreCase, out var rest) && rest.HasValue)
                     {
                         // Only the status call, not the POST to the code route itself.
                         activity.SetTag("url.path", AccountPaths.CodeStatusRoute);

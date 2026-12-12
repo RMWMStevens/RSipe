@@ -1,6 +1,6 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe" and "Read-only share links" and "Login mail retry", 2026-12-07 to 2026-12-12. Only Roel's decisions are here.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links" and "Login mail retry", 2026-12-07 to 2026-12-12. Only Roel's decisions are here.
 
 ## 1. Is the login switched on while it is built?
 
