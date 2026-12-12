@@ -12,9 +12,9 @@ namespace RSipe.Providers.Email;
 /// <summary>
 /// Sends each mail over its own SMTP connection with TLS from the first byte (port 465). RSipe sends
 /// at most a few mails a day, so a connection that stays open would buy nothing. When the connect or
-/// the login fails with a timeout or a network error, it tries once more after a second: a refusal
-/// by the server, and any failure from the send on, are not tried again, because the mail may have
-/// gone already. Every failure leaves as a <see cref="MailSendException"/> without the server's text.
+/// the login fails with a timeout or a network error, it tries once more after a second. A refusal
+/// by the server is not tried again: a second try gets the same answer. Nor is any failure from the
+/// send on: the mail may have gone already. Every failure leaves as a <see cref="MailSendException"/> without the server's text.
 /// </summary>
 public sealed class SmtpMailSender : IMailSender
 {
