@@ -246,8 +246,8 @@ h2 {
     text-decoration: none;
 }
 
-/* A back button, a title and perhaps a button at the end (Import). On the narrowest phones (320px) the title beside the
-   button takes the free space and wraps in it. Only a title whose longest word is wider than the space left
+/* A back button, a title and perhaps a button at the end (Import). On a narrow phone (under 22.5rem, 360px) the title
+   beside the button takes the free space and wraps in it. Only a title whose longest word is wider than the space left
    ("Boodschappenlijst") goes to the next line, rather than running out of the window. */
 .back-link + h1 {
     flex: 1 1 0;
@@ -258,10 +258,12 @@ h2 {
     margin-left: auto;
 }
 
-/* From 21rem the row is three columns, as the app header, so the title is in the middle of the page. The side columns
-   are equal, so a button at the end keeps the title centred. A title wider than the space between them wraps in its
-   own column and sits as near the middle as it fits. */
-@media (min-width: 21rem) {
+/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page, as "RSipe" is in the top
+   bar. The side columns are equal, so a button at the end keeps the title centred. A title wider than the space
+   between them wraps between its words in its own column and sits as near the middle as it fits. A single word wider
+   than the column does not wrap, so a narrower row keeps the flex row above: Dutch "Boodschappenlijst" ran past the
+   page's edge from 336 to 354px. */
+@media (min-width: 22.5rem) {
     .page-top:has(> .back-link + h1) {
         display: grid;
         grid-template-columns: 1fr minmax(0, auto) 1fr;

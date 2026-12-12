@@ -239,7 +239,7 @@ Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-
 **Decision:** in the middle of the page, on every page with a back button and a title in its top row (Roel, 2026-12-12, from the autopilot question). Source: the feature "Editor top row: Import beside the title".
 
 **Alternatives**
-- **Centred on every such page (chosen, recommended):** the title's text is centred between two equal sides, so a button at the end keeps it in the middle. A long title beside a long back word sits as near the middle as it fits. At 320 px the title stays beside the button, to the left, so that a long word (Dutch "Boodschappenlijst") does not run out of the window.
+- **Centred on every such page (chosen, recommended):** the title's text is centred between two equal sides, so a button at the end keeps it in the middle. A long title beside a long back word sits as near the middle as it fits. On phones narrower than 360 px the title stays beside the button, to the left, so that a long word (Dutch "Boodschappenlijst") does not run out of the window.
 - Centred on the editor's pages only: the other pages keep the title left, so the pages differ.
 - Left, beside the back button (as built): it takes the free space and does not look centred.
 
