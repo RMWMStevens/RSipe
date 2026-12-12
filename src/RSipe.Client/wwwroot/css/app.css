@@ -254,6 +254,7 @@ h2 {
     min-width: min-content;
 }
 
+/* The auto margin puts the button at the right end: in the flex row, and in the third column of the grid. */
 .page-top-action {
     margin-left: auto;
 }

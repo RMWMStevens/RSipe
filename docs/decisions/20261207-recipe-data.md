@@ -294,11 +294,11 @@ Source: the recipe-data features, "Small whole-app fixes" and "Editor top row: I
 
 ### 47. Which Dutch word goes on the Import button?
 
-**Decision:** "Import." with the dot, to show it is a short form (Roel, 2026-12-12, his own wording). Source: the feature "Editor top row: Import beside the title".
+**Decision:** "Import." with the dot, to show it is a short form (Roel, 2026-12-12, from the autopilot question; the wording is his own). Source: the feature "Editor top row: Import beside the title".
 
 **Alternatives**
-- **"Import." (chosen, Roel's own):** short enough for "Nieuw recept" to stay on one line from 390 px; the dot shows it is short for "Importeren".
-- "Import" (recommended): about the same width, no dot; "Nieuw recept" fits on one line from 375 px.
+- **"Import." (chosen, Roel's own):** short enough for "Nieuw recept" to stay on one line from 375 px (measured on the design mockup); the dot shows it is short for "Importeren".
+- "Import" (recommended): about the same width, no dot; "Nieuw recept" is on one line at 390 px and on two lines at 360 px.
 - "Importeren" (as built): the full word, but the title wraps to two lines up to 390 px.
 - A round icon button: the narrowest, but an icon alone is harder to understand.
 
