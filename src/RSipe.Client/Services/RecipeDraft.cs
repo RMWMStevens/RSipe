@@ -47,8 +47,7 @@ public sealed class RecipeDraft
     /// <summary>
     /// The ingredients of the recipe, once each in the order of the list, for the coverage check. The
     /// name is the one the list shows for the ingredient's first line, in <paramref name="language"/>
-    /// ("nl" or "en"): the chip's label, and the word a tap puts into a step. A line without an
-    /// ingredient or a name is left out.
+    /// ("nl" or "en"). A line without an ingredient or a name is left out.
     /// </summary>
     public List<(CoverageIngredient Ingredient, string Name)> CoverageEntries(string language)
     {
@@ -224,6 +223,10 @@ public sealed class RecipeDraft
         var missing = IngredientCoverage.Missing(entries.Select(entry => entry.Ingredient), Steps.Select(step => step.Text)).ToHashSet(StringComparer.Ordinal);
         return [.. entries.Select(entry => new CoverageChip(entry.Name, !missing.Contains(entry.Ingredient.Key)))];
     }
+
+    /// <summary>The coverage chips of each tab of page 3: the recipe first (tab 0), then each variation in order.</summary>
+    public List<List<CoverageChip>> CoverageByTab(string language) =>
+        [CoverageChips(language), .. Variations.Select(variation => CoverageChips(variation, language))];
 
     /// <summary>Puts the prep steps before the cook steps, each in their own order, as the prep-first layout lists them.</summary>
     public void OrderPrepFirst()

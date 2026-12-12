@@ -15,7 +15,7 @@
     </div>
     <div class="step-fields">
         <label class="field-label" for="step-@Step.Key">@Text["StepLabel", Number]</label>
-        <textarea id="step-@Step.Key" class="input" rows="2" maxlength="@RecipeRules.StepTextMax" data-step-text
+        <textarea id="step-@Step.Key" class="input" rows="2" maxlength="@RecipeRules.StepTextMax"
                   @bind="Step.Text" @bind:event="oninput" @bind:after="() => OnTextChanged.InvokeAsync()" @ref="_text"
                   aria-invalid="@(TextError is null ? null : "true")" aria-describedby="@(TextError is null ? null : $"step-{Step.Key}-text-error")"></textarea>
         <FieldError Id="@($"step-{Step.Key}-text-error")" Message="@TextError" />

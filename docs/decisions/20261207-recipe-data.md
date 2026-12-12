@@ -138,7 +138,7 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 
 ### 10. How does a tapped ingredient sit in a step?
 
-**Decision:** as its plain name, found again by matching names (Roel, 2026-12-08).
+**Decision:** as its plain name, found again by matching names (Roel, 2026-12-08). The tap itself is gone since [record 44](#44-what-happens-to-the-pinned-ingredient-bar-a-later-decision-on-10); the matching stays.
 
 **Alternatives**
 - **Plain name, matched (chosen, recommended):** tapping "ui" types "ui". A step uses every ingredient whose name (singular or plural, Dutch or English) appears as a whole word. Nothing extra is stored. "de kip" does not count for "kippendijen": that one stays red until the step names it.
@@ -146,6 +146,37 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 - Chip inside the text: needs a custom text editor, which often misbehaves with Android keyboards, and adds to the download.
 
 **Why:** simplest, and amounts in steps, swaps and warnings later find the same words. **Undo:** mostly cheap; a stored link could be added with a migration.
+
+### 44. What happens to the pinned ingredient bar? (a later decision on 10)
+
+**Decision:** the bar goes. A plain list of the missing ingredients sits above the buttons, with no tap to put a name in a step (Roel, 2026-12-12, from the autopilot question). This replaces the tap of record 10.
+
+**Alternatives**
+- **Remove the bar; plain list, no tap (chosen):** the list only names what is missing, so authors type each name themselves.
+- Remove the bar; the list has chips, and a tap types the name into a step (Claude's recommendation): faster to fix, but the list stays a row of buttons.
+- Keep a slim bar at the top with only the missing chips, as well as the list at the bottom: two places that say the same.
+
+**Why:** one calm place at the bottom. Roel's partner asked what she was doing wrong when she saw the red count (plan, bugs list, 10 Dec). **Undo:** medium; the bar and the tap script are in git history ([#30 (Ingredient coverage check in the recipe editor)](https://github.com/RMWMStevens/RSipe/pull/30)) and could come back.
+
+### 45. Can a draft still be saved with ingredients missing? (a later decision on 9)
+
+**Decision:** yes. Publish on a draft and Save on a published recipe stay refused, and "Save as draft" and "Next" still save (Roel, 2026-12-12, from the autopilot question). The line under the list names the refused button.
+
+**Alternatives**
+- **Drafts save; the line names the refused button (chosen, recommended):** a half-written recipe is never lost.
+- Block "Save as draft" on the Steps page too: only in the app, because the server cannot tell "Save as draft" from "Next".
+
+**Why:** a recipe in progress should never be lost. **Undo:** cheap.
+
+### 46. What does the list show when a recipe has variations? (a later decision on 9)
+
+**Decision:** the missing ingredients of the open tab, and one button for each other tab that still misses some; the button opens that tab (Roel, 2026-12-12, from the autopilot question).
+
+**Alternatives**
+- **The open tab's list plus a button per other tab that misses (chosen, recommended):** the area always says what holds back Publish or Save, because there is one button for all tabs.
+- Only the open tab's list: a complete tab shows nothing while the button is still refused.
+
+**Why:** Publish and Save are one button under all tabs. **Undo:** cheap.
 
 ## Ingredient amounts in steps
 

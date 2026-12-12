@@ -59,7 +59,9 @@ else
 
     <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
-    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" Blocked="Blocked" />
+    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="StateHasChanged" />
+
+    <MissingIngredients Missing="@MissingNames()" ToPublish="false" Blocked="Blocked" />
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
@@ -103,7 +105,12 @@ else
 
     private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
 
+    // True after a save was refused because the variation's steps leave an ingredient out.
     private bool Blocked => _errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients");
+
+    // The names the variation's steps leave out, once each, in the order of the ingredient list.
+    private List<string> MissingNames() =>
+        [.. _draft!.Draft.CoverageChips(_draft.Variation, RecipeText.Language).Where(chip => !chip.Named).Select(chip => chip.Name)];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

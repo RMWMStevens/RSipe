@@ -161,6 +161,45 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
+    public void CoverageByTab_TheRecipeThenEachVariation_NamesWhatEachTabsStepsLeaveOut()
+    {
+        var editor = Editor(Satay(
+            StepLayout.OneList,
+            [new("Mix the soy sauce and the rice.", null, false)],
+            LimeVariation("Fresh", new RecipeVariationStep("Squeeze the lime over it.", null, false, null, 0)),
+            LimeVariation("Sour")));
+
+        var tabs = editor.Draft!.CoverageByTab("en");
+
+        Assert.Equal(3, tabs.Count);
+        Assert.Equal(["chicken"], tabs[0].Where(chip => !chip.Named).Select(chip => chip.Name));
+        Assert.Equal(["chicken"], tabs[1].Where(chip => !chip.Named).Select(chip => chip.Name));
+        Assert.Equal(["chicken", "lime"], tabs[2].Where(chip => !chip.Named).Select(chip => chip.Name));
+    }
+
+    [Fact]
+    public void CoverageByTab_AnIngredientOnTwoLines_ShowsOnce()
+    {
+        var recipe = Satay(StepLayout.OneList, [new("Mix the rice.", null, false)]) with { Ingredients = [Line(Soy), Line(Chicken), Line(Soy, section: "Sauce")] };
+
+        var chips = Editor(recipe).Draft!.CoverageByTab("en")[0];
+
+        Assert.Equal(["soy sauce", "chicken"], chips.Select(chip => chip.Name));
+    }
+
+    [Fact]
+    public void CoverageByTab_TypingAMissingNameIntoAStep_LeavesTheList()
+    {
+        var editor = Editor(Satay(StepLayout.OneList, [new("Mix the soy sauce and the rice.", null, false)]));
+        var draft = editor.Draft!;
+        Assert.Equal(["chicken"], draft.CoverageByTab("en")[0].Where(chip => !chip.Named).Select(chip => chip.Name));
+
+        draft.Steps[0].Text += " Add the chicken.";
+
+        Assert.DoesNotContain(draft.CoverageByTab("en")[0], chip => !chip.Named);
+    }
+
+    [Fact]
     public void CopyFrom_LineThatAVariationChanges_KeepsTheChange()
     {
         var editor = Editor(Satay(StepLayout.OneList, [new("Cook.", null, false)], new RecipeVariation("Vegan", [new(VariationChangeKind.Replace, 1, Line(Tofu))], [])));

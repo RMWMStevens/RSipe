@@ -1,0 +1,56 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The ingredients that no step names yet, in plain text above the buttons on page 3 of the editor:
+   the ones of the open tab, a button for each other tab that misses some, and one line that says
+   what the missing ones hold back. Nothing shows when every tab names every ingredient. Docs:
+   docs/features/recipes.md, "Ingredient coverage". *@
+
+@if (Missing.Count > 0 || OtherTabs.Count > 0)
+{
+    <div class="missing-ingredients">
+        @if (Missing.Count > 0)
+        {
+            <p id="missing-heading" class="missing-heading">@Text["MissingHeading"]</p>
+            <ul class="missing-list" aria-labelledby="missing-heading">
+                @foreach (var name in Missing)
+                {
+                    <li>@name</li>
+                }
+            </ul>
+        }
+        @if (OtherTabs.Count > 0)
+        {
+            <ul class="missing-tabs">
+                @foreach (var other in OtherTabs)
+                {
+                    var tab = other.Tab;
+                    <li><button type="button" class="button button-outline" @onclick="() => OnOpenTab.InvokeAsync(tab)">@Text["MissingTab", other.Label, other.Count]</button></li>
+                }
+            </ul>
+        }
+        @* A new element for the alert: a screen reader announces an alert when it appears, not when a role is added to a line that was there. *@
+        <p @key="Blocked" class="note missing-line" role="@(Blocked ? "alert" : null)">@Text[ToPublish ? "MissingPublishLine" : "MissingSaveLine"]</p>
+    </div>
+}
+
+@code {
+    /// <summary>The names the open tab's steps leave out, once each, in the order of the ingredient list.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Missing { get; set; } = default!;
+
+    /// <summary>The other tabs that leave an ingredient out.</summary>
+    [Parameter]
+    public IReadOnlyList<MissingTab> OtherTabs { get; set; } = [];
+
+    /// <summary>True for a draft, where the missing ingredients hold back "Publish"; false for a published recipe, where they hold back "Save".</summary>
+    [Parameter]
+    public bool ToPublish { get; set; }
+
+    /// <summary>True after a press was refused for missing ingredients: a screen reader hears the line.</summary>
+    [Parameter]
+    public bool Blocked { get; set; }
+
+    /// <summary>Called with the number of the tab to open.</summary>
+    [Parameter]
+    public EventCallback<int> OnOpenTab { get; set; }
+}
