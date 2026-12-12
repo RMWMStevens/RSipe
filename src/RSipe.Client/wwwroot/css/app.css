@@ -261,8 +261,8 @@ h2 {
 /* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page, as "RSipe" is in the top
    bar. The side columns are equal, so a button at the end keeps the title centred. A title wider than the space
    between them wraps between its words in its own column and sits as near the middle as it fits. A single word wider
-   than the column does not wrap, so a narrower row keeps the flex row above: Dutch "Boodschappenlijst" ran past the
-   page's edge from 336 to 354px. */
+   than the column does not wrap, so a narrower row keeps the flex row above: a centred Dutch "Boodschappenlijst" would
+   run past the page's edge from 336 to 354px. */
 @media (min-width: 22.5rem) {
     .page-top:has(> .back-link + h1) {
         display: grid;
