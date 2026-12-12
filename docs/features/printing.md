@@ -13,7 +13,7 @@ block-beta
     notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:4
 ```
 
-- **The Print button** is on the recipe page, in the top row, for every signed-in member, not only the author: printing reads the recipe, it does not change it. It is a round 44 px button with a printer icon, named "Print" or "Afdrukken" (`aria-label` and `title`). The top row fits on one line at 360 px in both languages.
+- **The Print button** is on the recipe page, in the top row, for every signed-in member, not only the author: printing reads the recipe, it does not change it. It is a round 44 px button with a printer icon, named "Print" or "Afdrukken" (`aria-label` and `title`). The top row, with the [back button](navigation.md#the-back-button), fits on one line from 390 px in both languages, and at 360 px in English; in Dutch at 360 px "Wijzig" (Edit) goes to a second line, because the items are half a pixel too wide for the row (measured 2026-12-12).
 - **On paper:** the name (with "Draft" for a draft), the source as text without the address, the description, a row with the type, "Ready in" and the servings, the ingredient column, and the steps.
 - **The servings are the ones on screen.** A recipe scaled to 6 prints "For 6 people, scaled from 4 people", with the scaled amounts and the note above the steps: "The amounts in brackets are for 6 people. The rest is written for 4 people." (or "The steps are written for 4 people." when no step shows an amount, see [Amounts in steps](recipes.md#amounts-in-steps)). A recipe in pieces prints batches ([Batches](recipes.md#batches)): "For 2 batches (50 pieces), scaled from 1 batch (25 pieces)".
 - **The amounts in steps** print too: `StepList` is the same component, so the bold amount in brackets after a step's first mention of an ingredient is on paper at the servings on screen ([Amounts in steps](recipes.md#amounts-in-steps)). A step with no amount prints as written.
@@ -54,7 +54,7 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 2. **The chrome is hidden:** `.app-header`, `.banner`, `.timer-bar`, `#blazor-error-ui`, `.stepper`, `.step-timer`, `.cook-hints` (the swipe hint of [cooking mode](cooking-mode.md#what-the-cook-sees)), `.cook-progress` (its progress bar), `.recipe-photo` and `.source-photo` (the [photos](photos.md): they stay off paper) and `.no-print`. Every `button`, `.button` (a link that looks like one), `input`, `select` and `textarea` is hidden by its element or class, so a button a later feature adds is hidden too. It holds on every app page, so a print from another page is not a screenshot of the app either.
 3. **No focus ring.**
 4. **The layout** above, at 11 pt (every font size in `app.css` is in `rem`).
-5. **The recipe's facts in one row,** with the "Scaled from" note and the Back link hidden.
+5. **The recipe's facts in one row,** with the "Scaled from" note and the "Back to 4" link hidden.
 
 ## The Print button
 

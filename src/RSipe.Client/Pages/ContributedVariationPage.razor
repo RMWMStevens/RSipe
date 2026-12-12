@@ -13,28 +13,26 @@
 
 <div class="page-top">
     <BackLink Href="@RecipeAddress" Text="@Text["Back"]" />
+    @if (TopTitle is { } title)
+    {
+        <h1>@title</h1>
+    }
 </div>
 
 @if (_draft is null)
 {
     if (_isAuthor)
     {
-        <h1>@Text["ContributedAddTitle"]</h1>
         <p>@Text["ContributedAuthorNote"]</p>
         <p><a class="button button-outline" href="recipes/@Id/edit">@Text["Edit"]</a></p>
     }
-    else if (_gone)
-    {
-        <h1>@Text["ContributedNotAllowed"]</h1>
-    }
-    else
+    else if (!_gone)
     {
         <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
     }
 }
 else
 {
-    <h1>@Text[_draft.VariationId is null ? "ContributedAddTitle" : "ContributedChangeTitle"]</h1>
     <p class="note">@Text["ContributedFor", _recipeName]</p>
     <EditorNotices IsStale="_stale" Message="@_message" OnReload="LoadAsync" />
 
@@ -85,6 +83,13 @@ else
     private bool _gone;
     private bool _stale;
     private bool _busy;
+
+    // The title in the top row; none while the recipe loads or when the load failed (the load state says why).
+    private string? TopTitle => _draft is not null
+        ? Text[_draft.VariationId is null ? "ContributedAddTitle" : "ContributedChangeTitle"].Value
+        : _isAuthor ? Text["ContributedAddTitle"].Value
+        : _gone ? Text["ContributedNotAllowed"].Value
+        : null;
 
     [Parameter]
     public int Id { get; set; }

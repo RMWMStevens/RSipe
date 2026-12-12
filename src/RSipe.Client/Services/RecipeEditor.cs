@@ -6,8 +6,8 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Holds the recipe the editor works on, so its three pages share what was typed: Back and Next
-/// keep it, and only Cancel, the end of the editor or the end of a session drops it. One per app.
+/// Holds the recipe the editor works on, so its three pages share what was typed: Next, and Back
+/// on pages 2 and 3, keep it; only Back on page 1, the end of the editor or the end of a session drops it. One per app.
 /// </summary>
 public sealed class RecipeEditor
 {

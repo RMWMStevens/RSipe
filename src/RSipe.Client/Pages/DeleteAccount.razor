@@ -6,7 +6,13 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-<a class="back-link" href="account">@Text["Cancel"]</a>
+<div class="page-top">
+    <BackLink Href="account" Text="@Text["Cancel"]" />
+    @if (Account.IsSignedIn)
+    {
+        <h1>@Text["DeleteAccountQuestion"]</h1>
+    }
+</div>
 
 @if (!Account.IsSignedIn)
 {
@@ -14,8 +20,6 @@
 }
 else
 {
-    <h1>@Text["DeleteAccountQuestion"]</h1>
-
     <ul class="delete-facts">
         <li>@Text["DeleteFactName"]</li>
         <li>@Text["DeleteFactRecipes"]</li>

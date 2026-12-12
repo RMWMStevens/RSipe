@@ -61,7 +61,7 @@ block-beta
     - Close then goes one step back too (`BrowserHistory.Back`, the browser's `history.back`), so the recipe page is in the history once, and Back from it leaves for the page before it, not for cooking mode. The same goes for a recipe without steps, which sends the cook back to the recipe page.
     - When the page does not know it was opened from the recipe page, Close replaces the address with the recipe page instead. That is the case for a tab the browser restored (the page starts again and the history state is not read) and for a typed address.
     - For a restored tab the browser still has the recipe page's entry before it, so the phone's Back works, and the recipe page is in the history twice after Close. For a typed address, Back goes to the page that was open before it was typed.
-    - The "Back" link above a recipe that is still loading, or that failed to load, is a plain link to the recipe page: it adds an entry, which is accepted for a rare case.
+    - The "‹ Back" [back button](navigation.md#the-back-button) above a recipe that is still loading, or that failed to load, is a plain link to the recipe page: it adds an entry, which is accepted for a rare case.
 - **Focus:** each screen change moves the keyboard focus to the screen's heading, so a screen reader reads the new step.
 
 ## The timers are the same timers

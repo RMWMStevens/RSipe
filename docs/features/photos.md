@@ -19,7 +19,7 @@ A picked or removed photo is a pending change in the editor. It is sent after th
 | A new recipe or a draft | "Next" on page 1 and 2 (they save the draft), "Save as draft" and "Publish" on page 3 |
 | A published recipe | "Save" on page 3 only, after the recipe saved, so other members never see half an edit |
 
-"Cancel" drops the pending change. A photo call does not change the recipe's `version`, so the next save of the editor gets no 409 from it.
+"Back", the back button on page 1, drops the pending change. A photo call does not change the recipe's `version`, so the next save of the editor gets no 409 from it.
 
 When the photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("This photo can't be read. Pick a JPEG, PNG or WebP photo.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
 
