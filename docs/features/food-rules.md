@@ -6,14 +6,13 @@ A member says what they avoid or don't like: a diet, allergens and single ingred
 
 ```mermaid
 block-beta
-    columns 1
-    back["‹ Account"]
-    title["Food rules"]
-    diet["Diet: (•) None  ( ) Vegetarian  ( ) Vegan"]
-    allergens["Avoid, allergens: [ ] Gluten [x] Milk [ ] Eggs … (14 checkboxes)"]
-    avoid["Ingredients you avoid: Add an ingredient + chips"]
-    dislike["Don't like: Add an ingredient + chips"]
-    note["The warnings are an aid, not a guarantee. Only you see your food rules.   [ Save ]"]
+    columns 3
+    back["‹ Your account"] title["Food rules"]:2
+    diet["Diet: (•) None  ( ) Vegetarian  ( ) Vegan"]:3
+    allergens["Avoid, allergens: [ ] Gluten [x] Milk [ ] Eggs … (14 checkboxes)"]:3
+    avoid["Ingredients you avoid: Add an ingredient + chips"]:3
+    dislike["Don't like: Add an ingredient + chips"]:3
+    note["The warnings are an aid, not a guarantee. Only you see your food rules.   [ Save ]"]:3
 ```
 
 - **The page** is `/app/account/food-rules`, behind a card on the account page for every member. It loads the rules and the catalogue (`GET /api/v1/ingredients`) when it opens, and saves everything in one call.

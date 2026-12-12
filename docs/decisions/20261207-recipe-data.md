@@ -86,6 +86,16 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 
 **Why:** Roel wanted an easy step order without dragging. **Undo:** screen only.
 
+### 42. Does page 1 still explain that Next saves a draft?
+
+**Decision:** Next still saves a new recipe as a draft; the note under the button, "Next saves the recipe as a draft. Only you see a draft.", goes (Roel, 2026-12-11, from a note line). Source: the feature "Navigation: back button everywhere".
+
+**Alternatives**
+- **Remove the note (chosen):** less text on the page. The draft is still saved and still seen only by its author.
+- Keep the note (as built): it tells a new cook what Next does.
+
+**Why:** Roel's choice; less text on the page. **Undo:** cheap, the app only.
+
 ## Units
 
 ### 7. What happens to the plan row "Metric only, US units converted on import"?
@@ -254,6 +264,17 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 - A choice screen first ("type it yourself" or "import"): one more tap for every new recipe.
 
 **Why:** Import is another way to start a new recipe, so it belongs where a new recipe starts. **Undo:** cheap, the app only.
+
+### 41. Where does Import go now that the title sits in the top row? (a later decision on 28)
+
+**Decision:** the small "Import" button on its own line under the top row, at the right (Roel, 2026-12-12, from the autopilot question). It replaces the place by the title in record 28. Source: the feature "Navigation: back button everywhere".
+
+**Alternatives**
+- **Small button on its own line (chosen):** the same button as before, with its short label. It takes one line under the top row.
+- A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap; it takes one line too.
+- A round icon at the end of the top row: saves the line, but an icon alone is harder to understand, and the row wraps on a 320 px phone in Dutch.
+
+**Why:** Roel's choice; it keeps the short label and the button he knows. **Undo:** cheap, the app only.
 
 ## Recipe variations
 

@@ -64,19 +64,20 @@ block-beta
 ```mermaid
 block-beta
     columns 1
-    p1["Page 1: title (new recipe: with an Import button), name, description, types, yield (people, pieces or tins), source"]
-    p2["Page 2: ingredient lines and sections, each line: amount, unit, ingredient, note, don't scale"]
-    p3["Page 3: layout, steps with minutes, ready-in time, Publish or Save as draft"]
+    p1["Page 1: ‹ Cancel · title · Page 1 of 3, then (new recipe) an Import button, name, description, types, yield (people, pieces or tins), source"]
+    p2["Page 2: ‹ Back · Ingredients · Page 2 of 3, then ingredient lines and sections, each line: amount, unit, ingredient, note, don't scale"]
+    p3["Page 3: ‹ Back · Steps · Page 3 of 3, then layout, steps with minutes, ready-in time, Publish or Save as draft"]
     p1 --> p2
     p2 --> p3
 ```
 
 - **Types** are toggle buttons, most common first: Dinner, Lunch and Breakfast on the first line with a "…" button; Dessert, Baking, Side, Snack, Basics and Drink on a second line that shows after "…", or at once when the recipe has one of them.
-- **Next** saves a new recipe or a draft, so nothing typed is lost. After the first save of a new recipe, page 1's address becomes `/app/recipes/{id}/edit`, so the browser's Back from page 2 returns to it with what was typed. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
+- **The top row** of each page is the [back button](navigation.md#the-back-button), the page's title and "Page n of 3". On page 1 the button says "Cancel" and goes to the recipe, or to the start screen for a recipe never saved; on pages 2 and 3 it says "Back" and goes to the page before. When the row is too narrow, "Page n of 3" wraps to the next line.
+- **Next** saves a new recipe or a draft, so nothing typed is lost. Page 1 does not say so: there is no note under the button. After the first save of a new recipe, page 1's address becomes `/app/recipes/{id}/edit`, so the browser's Back from page 2 returns to it with what was typed. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
 - **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. Page 2 loads the catalogue each time it opens, so ingredients that other members' published recipes use show up (what the catalogue holds for a member: [Who sees and changes what](#who-sees-and-changes-what)). "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
 - **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number. The [ingredient bar](#ingredient-coverage) sits above the steps.
 - **Photos:** page 1 has a "Dish photo" field, and a "Box photo" field for a product recipe. A picked photo is sent right after the recipe saves, see [Photos](photos.md#when-a-photo-is-saved).
-- **Import:** the title of a new recipe has an "Import" button at its right, which opens the import page; the edit page of an existing recipe has none.
+- **Import:** a new recipe has a small "Import" button on its own line under the top row, at the right, which opens the import page; the edit page of an existing recipe has none.
 - **After an import** the editor starts with the imported recipe, a banner at the top of page 1 with a summary and the advice to put the steps in the author's own words (it has a close button), and a "Check this line" mark under the lines the import could not read: see [Recipe import](import.md). A recipe typed by hand shows none of these.
 - **Delete** on page 1, after a confirmation.
 - **Errors** show under their field, with an icon, before anything is sent: the editor runs the same rules as the server (`RecipeRules`). An error on another page shows at the top with a link to that page.
@@ -89,7 +90,7 @@ A published recipe names every ingredient in at least one step. Page 3 of the ed
 ```mermaid
 block-beta
     columns 1
-    top["‹ Ingredients · Steps 3 / 3"]
+    top["‹ Back · Steps · Page 3 of 3"]
     layout["Layout: (•) Prep first ( ) One list"]
     bar["Ingredient bar, pinned to the top while the steps scroll:<br/>2 ingredients not in a step yet<br/>[kippendij] [! ui] [knoflook]<br/>[! gember] [sojasaus] [rijst]<br/>(a '!' chip: danger colour and a thick edge; two rows at most, more scroll inside the bar)"]
     prep["Prep"]
