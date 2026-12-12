@@ -167,7 +167,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 
 ## Navigation
 
-Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-12. Records 36 and 39 are from rows of the plan's bug list (the options are the wish and the app as built); 37 is from the autopilot question, and 38 and 40 join a bug list row with the answer to the autopilot question.
+Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-12. Records 36 and 39 are from rows of the plan's bug list (the options are the wish and the app as built); 37 is from the autopilot question, and 38 and 40 join a bug list row with the answer to the autopilot question; 43 is from Roel's change request on the pull request (the options are the wish and the app as built).
 
 ### 36. How does someone go back?
 
@@ -224,10 +224,10 @@ Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-
 
 ### 43. Which words go on the back buttons? (a later decision on 37)
 
-**Decision:** the shorter word wherever it is still true (Roel, 2026-12-12 13:24, from his change request): page 1 of the editor says "Back" (Dutch "Terug") instead of "Cancel"; the Food rules, People and About pages say "Account" instead of "Your account"; the Import page says "New" (Dutch "Nieuw") instead of "New recipe". "Recipes" and the other "Back" buttons stay, and Delete account keeps "Cancel", which says what happens. In Dutch the recipe page's Edit button says "Wijzig" instead of "Bewerken", also on the variation buttons that share the word. Source: the feature "Navigation: back button everywhere".
+**Decision:** the shorter word wherever it is still true (Roel, 2026-12-12).
 
 **Alternatives**
-- **Short words (chosen):** the row has more room on a small phone, and the place is still clear. The recipe page's row fits on one line at 390 px in Dutch; at 360 px it is still half a pixel too wide, so Edit wraps there (measured 2026-12-12).
+- **Short words (chosen):** page 1 of the editor says "Back" (Dutch "Terug") instead of "Cancel"; the Food rules, People and About pages say "Account" instead of "Your account"; the Import page says "New" (Dutch "Nieuw") instead of "New recipe". "Recipes" and the other "Back" buttons stay, and Delete account keeps "Cancel", which says what happens. In Dutch the recipe page's Edit button says "Wijzig" instead of "Bewerken", also on the variation buttons that share the word. The row has more room on a small phone, and the place is still clear. On page 1, "Back" still drops what was typed and not saved, which "Cancel" said; "Back" on pages 2 and 3 keeps it. The recipe page's row fits on one line at 390 px in Dutch; at 360 px it is still half a pixel too wide, so Edit wraps there (measured 2026-12-12).
 - The longer words as built ("Cancel", "Your account", "New recipe", "Bewerken"): a little clearer, but wider.
 
 **Why:** Roel prefers short button labels in English and Dutch. **Undo:** cheap, the app only.
