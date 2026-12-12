@@ -11,7 +11,7 @@
 @if (Account.IsSignedIn)
 {
     <a class="shopping-button" href="shopping" aria-label="@Label" aria-current="@(OnShoppingPage ? "page" : null)">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" /><circle cx="9.5" cy="20" r="1.2" /><circle cx="17" cy="20" r="1.2" /></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
         @if (_count > 0)
         {
             @* A filled badge in the primary button's colours. The link's label holds the number for a screen reader. *@

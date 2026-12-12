@@ -36,8 +36,8 @@
     --code-purple: #c9a8ff;
     --on-danger: #161616;
     --hand-line: #b9b2a8;
-    /* Only here: the spiral is pasta yellow on the sauce in both palettes, not the accent (3.9:1 on the sauce at opacity 0.9). */
-    --spiral: #f3d27a;
+    /* Only here: the spiral is golden yellow on the sauce in both palettes, not the accent (3.5:1 on the sauce at opacity 0.9). */
+    --spiral: #f2c14e;
     /* The opacity "Preparing…" pulses down to under "reduce motion". */
     --pulse-faintest: 0.55;
 
@@ -722,17 +722,6 @@ h2 {
 .recipe-description {
     margin: 0;
     line-height: 1.5;
-}
-
-.about-link {
-    margin: 1.5rem 0 0;
-    text-align: center;
-}
-
-.about-link a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
 }
 
 .recipe-head {
@@ -1956,6 +1945,18 @@ html:has(.coverage-bar) {
     margin-top: 2rem;
     padding-top: 1rem;
     border-top: 1px solid var(--border);
+}
+
+/* The link at the very bottom of the account page, under the danger zone. */
+.about-link {
+    margin: 1.5rem 0 0;
+    text-align: center;
+}
+
+.about-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
 }
 
 .notice {

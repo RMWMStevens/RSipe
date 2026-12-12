@@ -9,7 +9,7 @@ The list lives on the device, in `localStorage`. It has no API, no table and no 
 ```mermaid
 block-beta
     columns 4
-    theme["Theme button"] header["RSipe"]:2 account["Cart (2) and account buttons"]
+    theme["Theme button"] header["RSipe"]:2 account["List (2) and account buttons"]
     back["‹ Recipes (link)"]:4
     title["Shopping list"]:4
     recipes["Recipes (2): name, − 6 people +, remove"]:4
@@ -22,7 +22,7 @@ block-beta
 ```
 
 - **On the recipe page**, under the servings, the outline button "Add to shopping list" adds the recipe at the servings shown. A line under it says what happened and links to the list: "On your shopping list for 4 people.", "Changed to 6 people on your shopping list." (the recipe was there with other servings), "Already on your shopping list for 6 people." (nothing changed), or "Your shopping list holds 20 recipes already. Remove one first.". A draft has no button. On a variation the list uses the recipe as written, and the line says so (see "Variations" below).
-- **The cart button** in the top bar sits next to the account button while someone is signed in. It shows how many recipes are on the list, and nothing for an empty list. Its label names the number for a screen reader ("Shopping list, 2 recipes").
+- **The shopping list button** in the top bar, a bulleted-list icon, sits next to the account button while someone is signed in. The "Add to shopping list" button draws the same icon. The button shows how many recipes are on the list, and nothing for an empty list. Its label names the number for a screen reader ("Shopping list, 2 recipes").
 - **The recipes** have a servings stepper (− and +, from `RecipeRules.YieldMin` to `YieldMax`, 1 to 1000) and a remove button. The recipe name links to the recipe. A recipe in pieces counts [batches](recipes.md#batches) instead: the stepper goes ½, 1, 2, 3 …, shows "2 batches (50 pieces)", and its buttons say "Fewer batches for Test cookies". The status line on the recipe page and the lines behind a tap name batches too ("Test cookies (2 batches): 500 g flour").
 - **The lines** are in sections in the order of the supermarket (`SupermarketSection`), with "Other" last for an ingredient without a section. Inside a section they sort by the ingredient's name in the app's language (the singular, even when the line shows a plural). The section headings exist in the app only. A tap on a line opens a list of the recipes behind it: "Pasta carbonara (6 people): 1½ onions".
 - **"You'll also need…"** holds the staples (salt, oil and the like: `IsStaple` in the catalogue). They are not on the list or in the exported text, as a cook has them. A tap on one moves it onto the list, in its section with its amount.
@@ -72,14 +72,14 @@ The list sums the recipe as written. On a variation's page the button adds the o
 
 The list follows [Fast start](../fast-start.md):
 
-1. Before the first render `ShoppingStore` is only resolved (by `AccountStore`, the cart button and the pages that inject it). Its constructor reads nothing from storage.
-2. The cart button reads the count after its first render, behind `Task.Yield()`. The first read of the stored text is plain text with no JSON.
+1. Before the first render `ShoppingStore` is only resolved (by `AccountStore`, the shopping list button and the pages that inject it). Its constructor reads nothing from storage.
+2. The shopping list button reads the count after its first render, behind `Task.Yield()`. The first read of the stored text is plain text with no JSON.
 3. The shopping page loads its recipes after its first render, behind `Task.Yield()`, in parallel with one call each.
 4. The sums need each line's section and staple flag, so `RecipeIngredientLine` carries `ShopSection` and `IsStaple`. They come with the existing `GET` call and add no request.
 
 ## Words and access
 
-All text is in both resource files (`Shopping…` keys, and `ShopSection{Name}` for each `SupermarketSection`; a test checks each section has its key in both languages). The buttons and the stepper are real buttons with a visible keyboard focus and 44 px targets. The cart count is not read twice: the button's label holds the number and the badge is hidden from a screen reader. The status lines on the recipe page and the notices on the shopping page are `role="status"`, and they stay in the page, visually hidden, while empty, so a screen reader announces the text that comes into them. A line's recipes open as a native `<details>`, so the keyboard and a screen reader work without script. The focus moves when the thing it was on leaves: after a moved staple to the staples heading (to "To buy" after the last one), after a removed recipe to the recipes heading (to the title after the last one), after Clear list to the title, and when the clipboard refuses to the text field, with its text selected.
+All text is in both resource files (`Shopping…` keys, and `ShopSection{Name}` for each `SupermarketSection`; a test checks each section has its key in both languages). The buttons and the stepper are real buttons with a visible keyboard focus and 44 px targets. The count on the shopping list button is not read twice: the button's label holds the number and the badge is hidden from a screen reader. The status lines on the recipe page and the notices on the shopping page are `role="status"`, and they stay in the page, visually hidden, while empty, so a screen reader announces the text that comes into them. A line's recipes open as a native `<details>`, so the keyboard and a screen reader work without script. The focus moves when the thing it was on leaves: after a moved staple to the staples heading (to "To buy" after the last one), after a removed recipe to the recipes heading (to the title after the last one), after Clear list to the title, and when the clipboard refuses to the text field, with its text selected.
 
 Colours are palette variables ([Theme](theme.md)), so contrast holds in both themes. The count badge uses `--accent` with `--on-accent`. An axe-core run on the page passed in dark and light at 390 and 1280 px.
 

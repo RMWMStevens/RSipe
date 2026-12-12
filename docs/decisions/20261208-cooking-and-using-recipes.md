@@ -1,6 +1,6 @@
 # Cooking and using recipes
 
-Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user" and "Recipe page: Start button and batches", 2026-12-08 to 2026-12-11. Only Roel's decisions are here.
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches" and "Small whole-app fixes", 2026-12-08 to 2026-12-11. Only Roel's decisions are here.
 
 ## 1. What does a step timer do on a locked phone?
 
@@ -158,6 +158,16 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 - Also tick on the recipe list: the button, plus a select mode on the recipe list to add several recipes at their own yield in one go. More screen work on the busiest screen.
 
 **Why:** not recorded. **Undo:** the select mode can be added later.
+
+## 27. Which icon does the shopping list button show?
+
+**Decision:** a list icon, in every place the app drew the cart: the header button and the "Add to shopping list" button (Roel, 2026-12-11, from his bug row; the options are complete). It replaces the cart of record 15. Source: the feature "Small whole-app fixes".
+
+**Alternatives**
+- **A list icon (chosen):** matches the page, which is a list.
+- A cart: as built on 2026-12-10. Reads as shopping, but the page is a list, not a shop.
+
+**Why:** Roel's pick. **Undo:** easy.
 
 ## 16. What does a diet setting do in food rules?
 
