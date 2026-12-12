@@ -94,9 +94,6 @@ export function create(env) {
             env.document.fonts?.ready?.then(measure);
         },
 
-        // Measures now. The page does not call it (the observer does); the tests do.
-        measure,
-
         // The picker closed.
         stop,
     };

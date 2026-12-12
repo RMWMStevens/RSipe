@@ -76,7 +76,7 @@ var filters = Search.Query.FilterCount;
     else
     {
         <RecipeSearchBar @ref="_bar" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged"
-                         OnClearAll="ClearAll" OnSignedOut="RefreshAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnPanelClosed="ClosePanel" FiltersButton="_filtersButton" />
+                         OnClearAll="ClearAll" OnSignedOut="RefreshAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="_filtersButton" />
 
         @if (!Searching)
         {

@@ -89,41 +89,29 @@ test('observe: a missing row or measuring row does nothing', () => {
     assert.deepEqual(counts, []);
 });
 
-test('measure: a wider row gives a new count', () => {
-    const { env, row } = fakeBrowser();
-    const counts = [];
-    const script = create(env);
-    script.observe('types-row', 'types-measure', count => counts.push(count));
-
-    row.clientWidth = 1000;
-    script.measure();
-
-    assert.deepEqual(counts, [2, 9]);
-});
-
 test('stop: disconnects, and nothing more is called', () => {
-    const { env, row, calls } = fakeBrowser();
+    const { env, row, calls, resize } = fakeBrowser();
     const counts = [];
     const script = create(env);
     script.observe('types-row', 'types-measure', count => counts.push(count));
 
     script.stop();
     row.clientWidth = 1000;
-    script.measure();
+    resize();
 
     assert.equal(calls.disconnected, 1);
     assert.deepEqual(counts, [2]);
 });
 
 test('a row that left the page is not measured', () => {
-    const { env, row } = fakeBrowser();
+    const { env, row, resize } = fakeBrowser();
     const counts = [];
     const script = create(env);
     script.observe('types-row', 'types-measure', count => counts.push(count));
 
     row.isConnected = false;
     row.clientWidth = 1000;
-    script.measure();
+    resize();
 
     assert.deepEqual(counts, [2]);
 });

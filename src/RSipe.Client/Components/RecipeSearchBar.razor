@@ -93,7 +93,7 @@
 
     /// <summary>"Show {n} recipes" was pressed: the page closes the panel, because its Filters button shows whether the panel is open.</summary>
     [Parameter]
-    public EventCallback OnPanelClosed { get; set; }
+    public EventCallback OnClosePanel { get; set; }
 
     /// <summary>Escape in an empty search field: the page closes the field.</summary>
     [Parameter]
@@ -209,6 +209,6 @@
     private async Task ShowResultsAsync()
     {
         _focusStatus = true;
-        await OnPanelClosed.InvokeAsync();
+        await OnClosePanel.InvokeAsync();
     }
 }

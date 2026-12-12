@@ -16,9 +16,9 @@
             <progress class="range-fill range-fill-high" max="@Last" value="@High" aria-hidden="true"></progress>
             <progress class="range-fill range-fill-low" max="@Last" value="@Low" aria-hidden="true"></progress>
         </div>
-        @* A handle pushed past the other is refused (the state keeps its place), but Blazor does not put the old
-           value back on an input whose rendered value did not change. So a refusal gives the input a new key:
-           it is made again with the right value, and gets the focus back (OnAfterRenderAsync). *@
+        @* A handle pushed past the other stops at it. When it already stood there, the rendered value does not
+           change, and Blazor does not put the old value back on the input. So the input gets a new key: it is
+           made again with the right value, and gets the focus back (OnAfterRenderAsync). *@
         <input @key="@("low" + _lowResets)" id="ready-min" type="range" class="range-input @(LowOnTop ? "range-top" : "")" min="0" max="@Last" step="1"
                aria-label="@Text["ReadyShortest"]" aria-valuetext="@(Low == 0 ? Text["ReadyNoShortest"] : RecipeText.ReadyRange(Text, Steps[Low], null))"
                value="@Low" @oninput="OnLow" @ref="_lowInput" />
