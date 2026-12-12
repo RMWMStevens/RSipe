@@ -51,5 +51,6 @@ It is a plain link, so a recipe being edited stays held, as with the other top b
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-count`, `.loading`, `.app-title`)
-- The pages in the table, in `src/RSipe.Client/Pages/`
+- `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor`, `DeleteAccount.razor`, `FoodRulesPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor`, `ShoppingPage.razor`, `StartTimes.razor`
+- `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditIngredients.razor`, `EditSteps.razor`
 - `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text)
