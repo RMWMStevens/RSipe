@@ -47,6 +47,7 @@ public static class LoginSetup
         services.Configure<LoginOptions>(builder.Configuration.GetSection(LoginOptions.Section));
         AddMailSender(builder, local);
         services.AddSingleton<MailBudget>();
+        services.AddSingleton<FailedCodeMails>();
         services.AddSingleton<BackgroundWork>();
         services.AddHostedService<BackgroundWorkService>();
         services.AddScoped<Sessions>();

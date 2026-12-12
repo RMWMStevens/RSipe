@@ -7,7 +7,8 @@
 @inject IStringLocalizer<Strings> Text
 
 @* Sign-in in two steps: the email address, then the code from the mail. After a sign-in the app
-   goes to the start screen. *@
+   goes to the start screen. After each request for a code, the form asks the server every 3 s, for
+   up to 90 s, whether the mail failed, and says so under the code field. *@
 
 @if (_sentTo is null)
 {
@@ -34,8 +35,9 @@ else
             <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
             <input id="sign-in-code" class="input input-code" inputmode="numeric" autocomplete="one-time-code" maxlength="@SignInRules.CodeLength"
                    @ref="_codeInput" @bind="_code" @bind:event="oninput"
-                   aria-invalid="@(_codeError is null ? null : "true")" aria-describedby="@(_codeError is null ? null : "sign-in-code-error")" />
+                   aria-invalid="@(_codeError is null ? null : "true")" aria-describedby="@CodeDescribedBy" />
             <FieldError Id="sign-in-code-error" Message="@_codeError" Announce />
+            <FieldError Id="sign-in-mail-error" Message="@_mailError" Announce />
         </div>
         <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SignInTitle"]</button>
     </form>
@@ -54,21 +56,36 @@ else
 }
 
 @code {
+    private static readonly TimeSpan MailCheckEvery = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan MailCheckFor = TimeSpan.FromSeconds(90);
+
     private readonly CancellationTokenSource _disposed = new();
+    private CancellationTokenSource? _mailCheck;
     private ElementReference _codeInput;
     private string _email = "";
     private string? _sentTo;
     private string _code = "";
     private string? _emailError;
     private string? _codeError;
+    private string? _mailError;
     private bool _busy;
     private bool _newCodeSent;
     private bool _focusCode;
     private int _wait;
 
+    // The messages under the code field, for the field's aria-describedby.
+    private string? CodeDescribedBy => (_codeError, _mailError) switch
+    {
+        (null, null) => null,
+        (not null, null) => "sign-in-code-error",
+        (null, not null) => "sign-in-mail-error",
+        _ => "sign-in-code-error sign-in-mail-error",
+    };
+
     public void Dispose()
     {
         _disposed.Cancel();
+        StopMailCheck();
         _disposed.Dispose();
     }
 
@@ -104,6 +121,7 @@ else
                 _codeError = null;
                 _focusCode = true;
                 StartWait(SignInRules.CodeInterval);
+                _ = CheckMailAsync(result.Value!.Id);
                 break;
             case ApiOutcome.Invalid:
                 _emailError = Text["EmailInvalid"];
@@ -130,6 +148,7 @@ else
                 _code = "";
                 _codeError = null;
                 StartWait(SignInRules.CodeInterval);
+                _ = CheckMailAsync(result.Value!.Id);
                 break;
             case ApiOutcome.TooMany:
                 _codeError = $"{Text["TooManyTries"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
@@ -158,6 +177,7 @@ else
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
+                StopMailCheck();
                 Account.SignedIn(result.Value!);
                 Navigation.NavigateTo("");
                 break;
@@ -178,10 +198,53 @@ else
 
     private void UseAnotherAddress()
     {
+        StopMailCheck();
         _sentTo = null;
         _code = "";
         _codeError = null;
+        _mailError = null;
         _newCodeSent = false;
+    }
+
+    // Asks every few seconds whether the mail of this request failed, and says so when it did. A
+    // newer request, a sign-in, "Use another address" and closing the form stop it.
+    private async Task CheckMailAsync(string requestId)
+    {
+        // The form may have closed during the request that led here: its token source is disposed then.
+        if (_disposed.IsCancellationRequested)
+            return;
+
+        StopMailCheck();
+        _mailError = null;
+        _mailCheck = CancellationTokenSource.CreateLinkedTokenSource(_disposed.Token);
+        var token = _mailCheck.Token;
+        try
+        {
+            for (var waited = TimeSpan.Zero; waited < MailCheckFor; waited += MailCheckEvery)
+            {
+                await Task.Delay(MailCheckEvery, token);
+                var answer = await Accounts.CodeMailFailedAsync(requestId);
+                token.ThrowIfCancellationRequested();
+                if (answer.Value is { Failed: true })
+                {
+                    _newCodeSent = false;
+                    _mailError = Text["CodeMailFailed"];
+                    StateHasChanged();
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer request, a sign-in, another address, or the form closed.
+        }
+    }
+
+    private void StopMailCheck()
+    {
+        _mailCheck?.Cancel();
+        _mailCheck?.Dispose();
+        _mailCheck = null;
     }
 
     // Counts down the seconds until the address may ask for a new code.
@@ -195,6 +258,9 @@ else
 
     private async Task CountDownAsync()
     {
+        if (_disposed.IsCancellationRequested)
+            return;
+
         try
         {
             while (_wait > 0)

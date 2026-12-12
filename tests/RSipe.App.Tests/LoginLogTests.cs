@@ -56,6 +56,9 @@ public sealed class LoginLogTests : IAsyncLifetime
             await client.VerifyAsync(Stranger, $"97000{i}");
         _app.Mail.Fail = true;
         await admin.PostAsync(AccountPaths.Invites, JsonContent.Create(new InviteRequest("Sam", Sam, MailLanguage.En), RSipeJsonContext.Default.InviteRequest), Token);
+        var failedRequest = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(AppFactory.AdminEmail));
+        await client.WaitForFailedMailAsync(failedRequest);
+        secrets.Add(failedRequest);
 
         var lines = _app.Logs.Lines;
         string[] events =

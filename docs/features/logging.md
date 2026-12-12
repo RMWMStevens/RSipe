@@ -66,9 +66,9 @@ The exporter reports its own failures only to an `EventSource` (`OpenTelemetry-E
 - The client address.
 - SQL parameter values. Only the experimental variable `OTEL_DOTNET_EXPERIMENTAL_EFCORE_ENABLE_TRACE_DB_QUERY_PARAMETERS` would add them, and nothing sets it.
 
-A [share link's](share-links.md#logs-and-traces) code is a secret too. The share logs name the recipe id and never the code, and the span of a request to `/r/{code}` gets the tag `url.path` set to `/r/{code}`, so the code is not in the trace. Apache's own access log holds the full path.
+A [share link's](share-links.md#logs-and-traces) code is a secret too. The share logs name the recipe id and never the code, and the span of a request to `/r/{code}` gets the tag `url.path` set to `/r/{code}`, so the code is not in the trace. The same holds for the request id in `GET /api/v1/auth/code/{id}` (the [sign-in](login.md#logging) mail check): its span gets `url.path` `/api/v1/auth/code/{id}`. Apache's own access log holds the full path.
 
-`TelemetryTests` checks the query string, the cookie, the `Authorization` header, the client address and the SQL parameter values. Bodies and other headers are left out by the ASP.NET Core instrumentation's defaults, which the app doesn't change.
+`TelemetryTests` checks the query string, the cookie, the `Authorization` header, the client address and the SQL parameter values, and that the span of `GET /api/v1/auth/code/{id}` shows the route in place of the request id. Bodies and other headers are left out by the ASP.NET Core instrumentation's defaults, which the app doesn't change.
 
 Every placeholder value of a log message is sent, so every log call follows this rule: **never log login codes, tokens, email addresses (log the user's id instead), allergies or photos.** The one exception is the login's Development mail sender, which writes the whole mail to the log: it runs only in Development and Testing, which export nothing (see [Login](login.md#logging)). A client error report can quote what a user typed, so its message is cut to 1,000 characters.
 

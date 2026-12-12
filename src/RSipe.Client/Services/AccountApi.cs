@@ -16,8 +16,13 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger)
 {
     public Task<ApiResult<Me>> MeAsync() => SendAsync(() => http.GetAsync(AccountPaths.Me), RSipeJsonContext.Default.Me);
 
-    public Task<ApiResult<bool>> AskCodeAsync(string email, MailLanguage language) =>
-        SendAsync<bool>(() => http.PostAsync(AccountPaths.Code, JsonContent.Create(new CodeRequest(email, language), RSipeJsonContext.Default.CodeRequest)), null);
+    /// <summary>Asks for a code. Ok carries the request id, for <see cref="CodeMailFailedAsync"/>.</summary>
+    public Task<ApiResult<CodeAccepted>> AskCodeAsync(string email, MailLanguage language) =>
+        SendAsync(() => http.PostAsync(AccountPaths.Code, JsonContent.Create(new CodeRequest(email, language), RSipeJsonContext.Default.CodeRequest)), RSipeJsonContext.Default.CodeAccepted);
+
+    /// <summary>Asks whether the mail of a code request failed.</summary>
+    public Task<ApiResult<CodeMailAnswer>> CodeMailFailedAsync(string requestId) =>
+        SendAsync(() => http.GetAsync(AccountPaths.CodeStatus(requestId)), RSipeJsonContext.Default.CodeMailAnswer);
 
     public Task<ApiResult<Me>> VerifyAsync(string email, string code, MailLanguage language) =>
         SendAsync(() => http.PostAsync(AccountPaths.Verify, JsonContent.Create(new VerifyRequest(email, code, language), RSipeJsonContext.Default.VerifyRequest)), RSipeJsonContext.Default.Me);

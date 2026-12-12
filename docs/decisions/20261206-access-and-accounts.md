@@ -1,6 +1,6 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe" and "Read-only share links", 2026-12-07 to 2026-12-10. Only Roel's decisions are here.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links" and "Login mail retry", 2026-12-07 to 2026-12-12. Only Roel's decisions are here.
 
 ## 1. Is the login switched on while it is built?
 
@@ -92,3 +92,14 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Yes, small script: a minus and plus stepper, with the same rounding as the app. More work, and a script to keep in step with the app's scaling.
 
 **Why:** simplest, and no script on the page. **Undo:** cheap, scaling can follow later.
+
+## 10. How does the sign-in page learn that the code mail could not be sent?
+
+**Decision:** the page asks the server whether the code mail failed, and the server answers only "failed" or "not failed" (Roel, 2026-12-12, from the autopilot question of the feature "Login mail retry").
+
+**Alternatives**
+- **Ask for failures only (chosen):** the code request returns a random id, and every 3 s, for up to 90 s, the page asks whether that mail failed. "Not failed" is also the answer for a stranger's address and an unknown id, a failure is kept 10 minutes in memory, and a mail dropped because the day's mails ran out is not reported (anyone could use the budget up on purpose and read the members from the answers).
+- Send during the request: the request waits for the mail (up to about 25 s) and answers 503 when it fails. The simplest code, but a member's answer then takes seconds and a stranger's milliseconds, so anyone could test whether an address is a member.
+- Hint only: after 60 s without a sign-in, the page says "No mail yet? Send a new code". No server change and nothing shown about members, but it does not say that the mail failed.
+
+**Why:** it tells the person about a real failure and keeps the login's rule that the answer does not show who is a member. **Undo:** cheap: the status call is new and kept in memory, so removing it changes no stored data.

@@ -10,6 +10,7 @@ using OpenTelemetry.Trace;
 using RSipe.App.Telemetry;
 using RSipe.App.Tests.Support;
 using RSipe.DAL;
+using RSipe.Lib.Accounts;
 using RSipe.Lib.Health;
 using RSipe.Lib.Versioning;
 
@@ -216,6 +217,29 @@ public sealed class TelemetryTests
         {
             Assert.DoesNotContain(exported, value => value.Contains(secret, StringComparison.Ordinal));
         }
+    }
+
+    [Fact]
+    public async Task Request_ForTheSignInMailCheck_SpanShowsTheRouteNotTheRequestId()
+    {
+        const string RequestId = "request-id-3f9a1c";
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory { LoginEnabled = true };
+        await factory.MigrateDatabaseAsync(Token);
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+        var traceId = ActivityTraceId.CreateRandom();
+
+        var context = await app.Server.SendAsync(context =>
+        {
+            context.Request.Headers.TraceParent = TraceParent(traceId);
+            context.Request.Method = HttpMethods.Get;
+            context.Request.Path = AccountPaths.CodeStatus(RequestId);
+        }, Token);
+
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+        var span = await capture.WaitForSpanAsync(span => IsServerSpan(span, traceId), Token);
+        Assert.Equal(AccountPaths.CodeStatusRoute, span.GetTagItem("url.path"));
+        Assert.DoesNotContain(TagValuesOf(span), value => value.Contains(RequestId, StringComparison.Ordinal));
     }
 
     // The request carries its own trace id, so the test finds its span among those of other tests.

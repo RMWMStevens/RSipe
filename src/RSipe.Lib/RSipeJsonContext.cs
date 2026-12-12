@@ -31,6 +31,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(GramsPerCup[]))]
 [JsonSerializable(typeof(ValidationProblemBody))]
 [JsonSerializable(typeof(CodeRequest))]
+[JsonSerializable(typeof(CodeAccepted))]
+[JsonSerializable(typeof(CodeMailAnswer))]
 [JsonSerializable(typeof(VerifyRequest))]
 [JsonSerializable(typeof(SignInFailure))]
 [JsonSerializable(typeof(Me))]

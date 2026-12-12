@@ -182,6 +182,7 @@ public sealed class SessionTests : IAsyncLifetime
         [
             ("GET", HealthResponse.Path),
             ("POST", AccountPaths.Code),
+            ("GET", AccountPaths.CodeStatusRoute),
             ("POST", AccountPaths.Verify),
             ("POST", ClientErrorEndpoints.Path),
             ("GET", DevelopmentSignIn.SignInPath),
