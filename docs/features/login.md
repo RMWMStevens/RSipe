@@ -229,7 +229,7 @@ rsipe.com went live with these steps, in this order. Step 7 is the check after t
 
 - `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Hosting/JsonBody.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.Providers.Email/`
-- `src/RSipe.Lib/Accounts/`, `src/RSipe.Lib/Mail/`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Accounts/`, `src/RSipe.Lib/Mail/`, `src/RSipe.Lib/Text/RandomName.cs` (the request id), `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.DAL/Entities/User.cs`, `Invite.cs`, `SignInCode.cs`, `Session.cs`, `SentMail.cs` and `SentMailKind.cs` in `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261208104203_AddLogin.cs`
 - `src/RSipe.Client/Services/AccountStore.cs`, `AccountState.cs`, `AccountApi.cs` and `ApiCall.cs` in `src/RSipe.Client/Services/`, `src/RSipe.Client/Components/SignInForm.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`, `src/RSipe.Client/Components/AccountText.cs`, `src/RSipe.Client/Layout/AccountButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Pages/DeleteAccount.razor`, `src/RSipe.Client/Pages/People.razor`
 - `tests/RSipe.App.Tests/SmtpMailSenderTests.cs`, `SignInTests.cs`, `SessionEndTests.cs`, `SessionTests.cs`, `PeopleTests.cs`, `LoginSwitchTests.cs`, `LoginLogTests.cs`, `LoginPartsTests.cs` and `Support/` in `tests/RSipe.App.Tests/`

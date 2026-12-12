@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 
 namespace RSipe.Lib.Text;
 
-/// <summary>A name that can't be guessed: 128 random bits from the system's cryptographic generator, as 22 base64url characters. Share codes and photo names use it.</summary>
+/// <summary>A name that can't be guessed: 128 random bits from the system's cryptographic generator, as 22 base64url characters. Share codes, photo names and sign-in request ids use it.</summary>
 public static class RandomName
 {
     /// <summary>The length of a name.</summary>

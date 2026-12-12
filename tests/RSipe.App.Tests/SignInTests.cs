@@ -92,12 +92,7 @@ public sealed class SignInTests : IAsyncLifetime
     {
         // The request-time check lets a request through while a mail is still queued, so the budget
         // can run out before the runner gets to it. This calls the runner's step directly.
-        await _app.WithDatabaseAsync(async database =>
-        {
-            for (var i = 0; i < MailBudget.PerDay; i++)
-                database.SentMails.Add(new SentMail { Kind = SentMailKind.Invite, SentAt = _app.Clock.GetUtcNow().UtcDateTime.AddHours(-1).AddMinutes(i) });
-            return await database.SaveChangesAsync(Token);
-        });
+        await UseUpTheDaysMailsAsync(TimeSpan.FromHours(1));
         var requestId = RandomName.New();
         using (var scope = _app.Services.CreateScope())
         {
@@ -379,12 +374,7 @@ public sealed class SignInTests : IAsyncLifetime
     [Fact]
     public async Task AskCode_TenMailsInADay_Returns429ForEveryAddress()
     {
-        await _app.WithDatabaseAsync(async database =>
-        {
-            for (var i = 0; i < MailBudget.PerDay; i++)
-                database.SentMails.Add(new SentMail { Kind = SentMailKind.Invite, SentAt = _app.Clock.GetUtcNow().UtcDateTime.AddHours(-23).AddMinutes(i) });
-            return await database.SaveChangesAsync(Token);
-        });
+        await UseUpTheDaysMailsAsync(TimeSpan.FromHours(23));
 
         var member = await _app.NewClient().AskCodeAsync(Mia);
         var stranger = await _app.NewClient().AskCodeAsync(Stranger);
@@ -396,6 +386,15 @@ public sealed class SignInTests : IAsyncLifetime
         _app.Clock.Advance(TimeSpan.FromHours(1));
         Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient().AskCodeAsync(Mia)).StatusCode);
     }
+
+    // Adds the day's mails, the first one <paramref name="firstAgo"/> ago and one more each minute after it.
+    private Task<int> UseUpTheDaysMailsAsync(TimeSpan firstAgo) =>
+        _app.WithDatabaseAsync(async database =>
+        {
+            for (var i = 0; i < MailBudget.PerDay; i++)
+                database.SentMails.Add(new SentMail { Kind = SentMailKind.Invite, SentAt = _app.Clock.GetUtcNow().UtcDateTime - firstAgo + TimeSpan.FromMinutes(i) });
+            return await database.SaveChangesAsync(Token);
+        });
 
     private static async Task AssertNewCodeNeededAsync(HttpResponseMessage response)
     {

@@ -38,6 +38,17 @@ public sealed class SmtpMailSenderTests
     }
 
     [Fact]
+    public async Task Send_DnsFailsOnce_LogsTheInnermostTypeAndTheSocketError()
+    {
+        var script = new Script { ConnectFaults = { new SocketException((int)SocketError.HostNotFound), null } };
+        var (sender, logs) = NewSender(script);
+
+        await sender.SendAsync(Mail, Token);
+
+        Assert.Contains(logs.Lines, line => line.Contains("the connection failed (SocketException, innermost SocketException, socket error HostNotFound)", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Send_LoginLosesTheConnectionOnce_TriesAgainAndSends()
     {
         var script = new Script { LoginFaults = { new IOException("reset"), null } };
@@ -183,6 +194,7 @@ public sealed class SmtpMailSenderTests
         Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
         Assert.InRange(took, TimeSpan.FromMilliseconds(600), TimeSpan.FromSeconds(10));
         Assert.Equal(2, accepted.Count);
+        Assert.Contains(logs.Lines, line => line.Contains("(SslHandshakeException, innermost TaskCanceledException, socket error none)", StringComparison.Ordinal));
         Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
