@@ -263,6 +263,51 @@ public sealed class SearchApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ReadyMin_30Minutes_Keeps30_AndDrops29AndEmpty()
+    {
+        await AddRecipeAsync(_basId, "Dertig", readyIn: 30);
+        await AddRecipeAsync(_basId, "Negenentwintig", readyIn: 29);
+        await AddRecipeAsync(_basId, "Geen tijd", readyIn: null);
+        await AddRecipeAsync(_basId, "Twee uur", readyIn: 120);
+
+        Assert.Equal(["Twee uur", "Dertig"], await NamesAsync("?readymin=30"));
+    }
+
+    [Fact]
+    public async Task ReadyMin_WithReady_GivesTheRange_ThatEndsIncluded()
+    {
+        await AddRecipeAsync(_basId, "Tien", readyIn: 10);
+        await AddRecipeAsync(_basId, "Vijftien", readyIn: 15);
+        await AddRecipeAsync(_basId, "Dertig", readyIn: 30);
+        await AddRecipeAsync(_basId, "Vijfenveertig", readyIn: 45);
+        await AddRecipeAsync(_basId, "Zestig", readyIn: 60);
+        await AddRecipeAsync(_basId, "Geen tijd", readyIn: null);
+
+        Assert.Equal(["Vijfenveertig", "Dertig", "Vijftien"], await NamesAsync("?readymin=15&ready=45"));
+        Assert.Equal(["Dertig"], await NamesAsync("?readymin=30&ready=30"));
+    }
+
+    [Fact]
+    public async Task WithoutReadyMin_TheListAnswersAsBefore()
+    {
+        await AddRecipeAsync(_basId, "Dertig", readyIn: 30);
+        await AddRecipeAsync(_basId, "Geen tijd", readyIn: null);
+
+        Assert.Equal(["Geen tijd", "Dertig"], await NamesAsync(""));
+        Assert.Equal(["Dertig"], await NamesAsync("?ready=30"));
+    }
+
+    [Fact]
+    public async Task ReadyMin_OverReady_Returns400_ThatNamesTheParameter()
+    {
+        var response = await _mia.GetAsync(new Uri(RecipePaths.Recipes + "?readymin=46&ready=45", UriKind.Relative), Token);
+        var body = await response.Content.ReadAsStringAsync(Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("readymin", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task With_TwoIngredients_NeedsBoth()
     {
         await AddRecipeAsync(_basId, "Kip en ui", ingredients: ["kipfilet", "ui"]);
@@ -356,6 +401,10 @@ public sealed class SearchApiTests : IAsyncLifetime
     [InlineData("?ready=0")]
     [InlineData("?ready=10081")]
     [InlineData("?ready=soon")]
+    [InlineData("?readymin=0")]
+    [InlineData("?readymin=10081")]
+    [InlineData("?readymin=soon")]
+    [InlineData("?readymin=31&ready=30")]
     [InlineData("?with=1,x")]
     [InlineData("?with=0")]
     [InlineData("?without=1,,2")]

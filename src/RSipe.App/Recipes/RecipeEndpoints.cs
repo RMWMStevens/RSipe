@@ -41,9 +41,10 @@ public static class RecipeEndpoints
     // text is never logged: only which parameter was wrong.
     private static async Task<IResult> ListAsync(
         HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken,
-        string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null, string? fits = null)
+        string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null, string? fits = null,
+        string? readymin = null)
     {
-        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, out var query, out var error))
+        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, out var query, out var error))
         {
             loggers.CreateLogger(LogCategory).LogWarning("Recipe list: search rejected, {Reason}", error);
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The search is not valid: " + error + ".");

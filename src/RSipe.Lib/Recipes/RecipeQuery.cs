@@ -17,6 +17,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="With">A recipe must have every one of these catalogue ingredients.</param>
 /// <param name="Without">A recipe must have none of these catalogue ingredients.</param>
 /// <param name="Fits">Leave out the recipes that break the caller's food rules (<see cref="RecipeSummary.BreaksRules"/>).</param>
+/// <param name="ReadyMin">A recipe matches when it is ready in at least this many minutes. A recipe without a ready-in time never matches a ready-in limit.</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -25,7 +26,8 @@ public sealed record RecipeQuery(
     int? ReadyMax,
     IReadOnlyList<int> With,
     IReadOnlyList<int> Without,
-    bool Fits = false)
+    bool Fits = false,
+    int? ReadyMin = null)
 {
     public const int TextMax = 100;
 
@@ -36,12 +38,6 @@ public sealed record RecipeQuery(
     public const int TextMin = 2;
 
     public const int IngredientsMax = 10;
-
-    /// <summary>The longest ready-in limit; the app shows it as "1 hour".</summary>
-    public const int OneHour = 60;
-
-    /// <summary>The ready-in limits the filter offers, in minutes.</summary>
-    public static readonly IReadOnlyList<int> ReadyChoices = [15, 30, 45, OneHour];
 
     /// <summary>No search and no filter: the whole list.</summary>
     public static RecipeQuery Empty { get; } = new("", false, null, RecipeTypes.None, null, [], []);
@@ -65,11 +61,11 @@ public sealed record RecipeQuery(
         }
     }
 
-    /// <summary>The number of filters that are on, as the chips show them. The search text is not a filter.</summary>
+    /// <summary>The number of filters that are on, as the chips show them: the ready-in range is one. The search text is not a filter.</summary>
     public int FilterCount =>
         (Mine || CookId is not null ? 1 : 0)
         + RecipeTypeOrder.Split(Types).Count()
-        + (ReadyMax is null ? 0 : 1)
+        + (ReadyMax is null && ReadyMin is null ? 0 : 1)
         + With.Count
         + Without.Count
         + (Fits ? 1 : 0);
@@ -80,11 +76,12 @@ public sealed record RecipeQuery(
     /// <summary>
     /// Reads the query-string values of <c>GET /api/v1/recipes</c>: <paramref name="by"/> is
     /// <c>mine</c> or a member id, the lists are ids and types are the flags as one number; <paramref name="fits"/>
-    /// is <c>1</c> (or <c>0</c>, which is the same as none). Returns false, with a short reason, for a value
-    /// that is too long, too many, out of range or malformed.
+    /// is <c>1</c> (or <c>0</c>, which is the same as none); <paramref name="ready"/> is the longest and
+    /// <paramref name="readyMin"/> the shortest ready-in time, and the shortest is not more than the longest.
+    /// Returns false, with a short reason, for a value that is too long, too many, out of range or malformed.
     /// </summary>
     public static bool TryParse(
-        string? text, string? by, string? types, string? ready, string? with, string? without, string? fits,
+        string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin,
         out RecipeQuery query, out string? error)
     {
         query = Empty;
@@ -129,17 +126,16 @@ public sealed record RecipeQuery(
             typeFlags = (RecipeTypes)number;
         }
 
-        int? readyMax = null;
-        if (!string.IsNullOrEmpty(ready))
+        if (!TryParseMinutes(ready, "ready", out var readyMax, out error)
+            || !TryParseMinutes(readyMin, "readymin", out var readyMinimum, out error))
         {
-            if (!int.TryParse(ready, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes)
-                || minutes is < 1 or > RecipeRules.ReadyInMax)
-            {
-                error = "ready is not a number of minutes from 1 to " + RecipeRules.ReadyInMax.ToString(CultureInfo.InvariantCulture);
-                return false;
-            }
+            return false;
+        }
 
-            readyMax = minutes;
+        if (readyMinimum > readyMax)
+        {
+            error = "readymin is more than ready";
+            return false;
         }
 
         if (!TryParseIds(with, out var withIds, out error, "with") || !TryParseIds(without, out var withoutIds, out error, "without"))
@@ -151,7 +147,7 @@ public sealed record RecipeQuery(
             return false;
         }
 
-        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1");
+        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum);
         return true;
     }
 
@@ -169,6 +165,8 @@ public sealed record RecipeQuery(
             parts.Add("types=" + ((int)Types).ToString(CultureInfo.InvariantCulture));
         if (ReadyMax is { } minutes)
             parts.Add("ready=" + minutes.ToString(CultureInfo.InvariantCulture));
+        if (ReadyMin is { } shortest)
+            parts.Add("readymin=" + shortest.ToString(CultureInfo.InvariantCulture));
         if (With.Count > 0)
             parts.Add("with=" + Ids(With));
         if (Without.Count > 0)
@@ -218,6 +216,23 @@ public sealed record RecipeQuery(
 
     private static bool TryParseId(string text, out int id) =>
         int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id) && id > 0;
+
+    private static bool TryParseMinutes(string? text, string name, out int? minutes, out string? error)
+    {
+        minutes = null;
+        error = null;
+        if (string.IsNullOrEmpty(text))
+            return true;
+
+        if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number is < 1 or > RecipeRules.ReadyInMax)
+        {
+            error = name + " is not a number of minutes from 1 to " + RecipeRules.ReadyInMax.ToString(CultureInfo.InvariantCulture);
+            return false;
+        }
+
+        minutes = number;
+        return true;
+    }
 
     private static bool TryParseIds(string? text, out IReadOnlyList<int> ids, out string? error, string name)
     {
