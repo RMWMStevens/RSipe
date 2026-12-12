@@ -76,6 +76,8 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 
 **Alternatives:** not recorded, to fill in with Roel.
 
+**Update, 2026-12-12:** the editor no longer shows a fixed three types. It shows as many as fit on one line, then "…" (see [record 31 in cooking and using recipes](20261208-cooking-and-using-recipes.md#31-does-the-type-row-also-fill-one-line-in-the-recipe-editor)).
+
 **Why:** Roel wanted the common types first. The order of the rest (Dessert, Baking, Side, Snack, Basics, Drink) is open for Roel. **Undo:** screen layout only.
 
 ### 6. How does an author move a step?

@@ -8,18 +8,17 @@ Members keep their recipes in RSipe: a name, a description, types, a yield, a so
 
 ```mermaid
 block-beta
-    columns 3
-    theme["Theme button"] header["RSipe"] account["List and account buttons"]
-    title["Recipes"]:2 new["+ New recipe (button)"]
-    search["Search recipes"]:2 filters["Filters"]
-    card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:3
-    card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:3
-    note["Newest first. Your drafts are listed too…"]:3
+    columns 4
+    theme["Theme button"] header["RSipe"]:2 account["List and account buttons"]
+    title["Recipes"] search["(search icon)"] filters["(filters icon)"] new["+ New"]
+    card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:4
+    card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:4
+    note["Newest first. Your drafts are listed too…"]:4
 ```
 
 - Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules". An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
-- Under the title, a search box and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
-- "+ New recipe" sits on the title's line, also at 320 px. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
+- On the title's line, a search button and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
+- "New" (accessible name "New recipe") sits on the title's line after the two buttons at 360 px; at 320 px the buttons may wrap under the title. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
 - With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 
 ### A recipe, `/app/recipes/{id}`
@@ -71,7 +70,7 @@ block-beta
     p2 --> p3
 ```
 
-- **Types** are toggle buttons, most common first: Dinner, Lunch and Breakfast on the first line with a "…" button; Dessert, Baking, Side, Snack, Basics and Drink on a second line that shows after "…", or at once when the recipe has one of them.
+- **Types** are toggle buttons, most common first: Dinner, Lunch, Breakfast, Dessert, Baking, Side, Snack, Basics, Drink. As many as fit on one line show first, then a "…" button. The rest sit on a second line that shows after "…", or at once when the recipe has one of them. The count follows the width of the line: `js/type-row.js` measures a hidden copy of the row (`ResizeObserver`), so a Dutch name or a wider window moves chips between the lines. A chip keeps room for its check mark, so picking a type moves no other one. The filters panel uses the same picker, see [Search and filters](search.md).
 - **Next** saves a new recipe or a draft, so nothing typed is lost. After the first save of a new recipe, page 1's address becomes `/app/recipes/{id}/edit`, so the browser's Back from page 2 returns to it with what was typed. A published recipe saves only with "Save" on page 3, so others never see half an edit. Back and Next keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Cancel drops it.
 - **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. Page 2 loads the catalogue each time it opens, so ingredients that other members' published recipes use show up (what the catalogue holds for a member: [Who sees and changes what](#who-sees-and-changes-what)). "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
 - **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number. The [ingredient bar](#ingredient-coverage) sits above the steps.
@@ -246,7 +245,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 
 | Call | Answer |
 |---|---|
-| `GET /api/v1/recipes` | The list: every published recipe and the caller's drafts, newest first, with only what the list shows. Optional parameters `q`, `by`, `types`, `ready`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api) |
+| `GET /api/v1/recipes` | The list: every published recipe and the caller's drafts, newest first, with only what the list shows. Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api) |
 | `GET /api/v1/recipes/cooks` | The members the "whose recipes" filter offers: id and name |
 | `GET /api/v1/recipes/{id}` | The whole recipe, or 404 for someone else's draft |
 | `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe |

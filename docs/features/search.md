@@ -1,29 +1,31 @@
 # Search and filters
 
-The start screen has a search box and a Filters button. Typing two or more letters or digits narrows the [recipe list](recipes.md) to the recipes that hold the words, in the name or in an ingredient. Filters narrow it by whose recipes, type, ready-in time and ingredients that must be in or out, and, for a member with a diet or an avoid rule, by whether a recipe fits their [food rules](food-rules.md). The server does the matching: `GET /api/v1/recipes` takes the search and the filters as query parameters. Nothing is stored on the device: a new start begins with no search.
+The start screen has a search button and a Filters button on the title line. The search button opens the search box, and the Filters button opens the panel. Typing two or more letters or digits narrows the [recipe list](recipes.md) to the recipes that hold the words, in the name or in an ingredient. Filters narrow it by whose recipes, type, ready-in time and ingredients that must be in or out, and, for a member with a diet or an avoid rule, by whether a recipe fits their [food rules](food-rules.md). The server does the matching: `GET /api/v1/recipes` takes the search and the filters as query parameters. Nothing is stored on the device: a new start begins with no search.
 
 ## What the user sees
 
 ```mermaid
 block-beta
-    columns 3
-    search["Search recipes: Name or ingredient (x clears)"]:2 filters["Filters (3)"]
-    chips["(Dinner x) (30 min or less x) (With chicken thigh x) Clear all"]:3
-    status["2 recipes"]:3
-    card1["Kippensoep · Dinner · 30 min · Bas"]:3
-    card2["Honey soy chicken · Dinner · 30 min · Cleo"]:3
+    columns 4
+    title["Recipes"] search["(search icon)"] filters["(filters icon, badge 3)"] new["+ New"]
+    box["Search recipes: Name or ingredient (x clears)"]:4
+    chips["(Dinner x) (Up to 30 min x) (With chicken thigh x) Clear all"]:4
+    status["2 recipes"]:4
+    card1["Kippensoep · Dinner · 30 min · Bas"]:4
+    card2["Honey soy chicken · Dinner · 30 min · Cleo"]:4
 ```
 
-- **Search box:** under the page title. The search runs 300 ms after the last key, so fast typing sends one call. Under two letters or digits (punctuation does not count) it is not a search and the normal list shows. The clear button empties the box and puts the focus back in it.
-- **Filters button:** opens the panel and shows how many filters are on, such as "Filters (3)". Each type, each ingredient and each of the other filters counts as one. `aria-expanded` follows the panel.
+- **Title line:** the title, a round search button, a round Filters button and the "New" button, on one line at 360 px in English and in Dutch. At 320 px the buttons may wrap under the title. The buttons have an icon and no text. "New" is the visible text of the button that makes a recipe, and its accessible name stays "New recipe". The search and Filters buttons show once the list has a recipe, or while a search is on.
+- **Search box:** closed at each start. The search button opens it on its own line under the title line and puts the focus in it (`aria-expanded` and `aria-controls` on the button follow it). Pressing the button again, or Escape in an empty box, closes it and puts the focus back on the button. Closing it empties the text, so the normal list shows again. A kept search text keeps the box open. The search runs 300 ms after the last key, so fast typing sends one call. Under two letters or digits (punctuation does not count) it is not a search and the normal list shows. The clear button empties the box and puts the focus back in it.
+- **Filters button:** opens the panel. With filters on it has a badge with their number and the accessible name "Filters, 3 on". Each type, each ingredient, the ready-in range and each of the other filters counts as one. `aria-expanded` follows the panel, also when "Show n recipes" closes it.
 - **The panel** has five filters, a food rules switch for some members, and two buttons:
 
 ```mermaid
 block-beta
     columns 1
     whose["Whose recipes: (Everyone) (Mine) (One cook) + a cook list"]
-    type["Type, any of these: (Dinner) (Lunch) (Breakfast) (…)"]
-    ready["Ready in at most: (Any time) (15 min) (30 min) (45 min) (1 hour)"]
+    type["Type, any of these: (Dinner) (Lunch) … as many as fit on one line, then (…)"]
+    ready["Ready in: two-handle slider, 5 min to 7 days, shows 'Any time'"]
     fits["[x] Fits my food rules (only with a diet or an avoid rule)"]
     with["Must have: Add an ingredient + chips"]
     without["Leave out: Add an ingredient + chips"]
@@ -32,14 +34,14 @@ block-beta
 ```
 
 - **Whose recipes:** Everyone; Mine (the member's recipes, drafts too); One cook (that member's published recipes). The cook list holds the members with at least one published recipe, without the member and without members who left. "One cook" shows only when there is a cook, and starts with the first one in the list.
-- **Type** is the editor's type picker, with the hint "(any of these)". A recipe matches when it has any of the chosen types.
-- **Ready in** keeps the recipes that are ready in at most 15, 30, 45 or 60 minutes. A recipe with no ready-in time drops out as soon as a limit is on.
+- **Type** is the editor's type picker, with the hint "(any of these)". A recipe matches when it has any of the chosen types. The first line holds as many types as fit, most common first, and a "…" button shows the rest on a second line (see [Recipes](recipes.md#the-editor) for how the width is measured). A chip keeps room for its check mark, so pressing a type never moves another one.
+- **Ready in** is a slider with two handles, a shortest and a longest time, and a summary under it: "Any time", "Up to 45 min", "At least 20 min", "20 min to 1 h 15 min" or "Exactly 45 min". The steps grow: 5 minutes up to 1 hour, 15 minutes up to 2 hours, 30 minutes up to 4 hours, hours up to a day, then days up to 7 (`ReadySteps`, `RSipe.Lib`, 46 steps). The slider's two ends come from the recipes on the device: the shortest and the longest ready-in time of the whole list, rounded out to a step. A handle at its end means no limit on that side. The handles cannot cross: a move past the other handle is refused and the focus stays. Each handle is a native range input, so the arrow keys, Home and End move it. A limit that is on stays on the slider when the list changes. The slider shows only when at least two different times exist, or a limit is on. A recipe with no ready-in time drops out as soon as a limit is on.
 - **Must have** and **Leave out** are pickers like the editor's ingredient field: they suggest catalogue names in either language that match the typed text, ignoring case and accents (the same name first, then names that start with it, then names that hold it), at most 6 at a time. A pick becomes a removable chip. Each list holds at most 10 ingredients, and an ingredient is never in both lists.
 - **Fits my food rules:** a switch under "Ready in", shown only to a member with a diet or an avoid rule. It has help text: a recipe with an ingredient that has no labels yet stays in the list. It counts as one filter, shows as a chip, and is off at each start.
 - **Show n recipes** closes the panel and moves the focus to the count. While the panel is open, the results update under it. **Clear all** removes the search and every filter.
-- **With the panel closed**, each filter is a chip under the search row. A chip removes its filter, and "Clear all" removes everything.
+- **With the panel closed**, each filter is a chip under the title line (and the search box, when it is open). A chip removes its filter, and "Clear all" removes everything; the ready-in range is one chip ("Up to 30 min") that removes both handles' limits. After "Clear all" the focus goes to the search box when it is open, else to the Filters button.
 - **The status line** under the search says "Searching…", "{n} recipes" or "1 recipe", "No recipes match", or "Can't search right now. Try again in a moment.". It is a live region, so a screen reader reads each change. With no recipe left, a button "Clear search and filters" shows the normal list again.
-- **Back** from a recipe shows the same search and results. `RecipeSearchState` holds them for the app session. They are forgotten when the session ends (sign-out, leaving RSipe, any 401 while a member was signed in) through `AccountStore.SignedOutAsync` (see [Login](login.md#the-app)), and on a new start.
+- **Back** from a recipe shows the same search and results, with the search box open when it was. `RecipeSearchState` holds them (and whether the box is open) for the app session. They are forgotten when the session ends (sign-out, leaving RSipe, any 401 while a member was signed in) through `AccountStore.SignedOutAsync` (see [Login](login.md#the-app)), and on a new start.
 
 ## How a search is matched
 
@@ -58,7 +60,8 @@ block-beta
 | `q` | text, at most 100 characters | The search text. Under two letters or digits (punctuation does not count) it is ignored, and only the first 10 different words count |
 | `by` | `mine`, or a member id | The member's own recipes, or that member's published recipes |
 | `types` | the type flags as one number | Any of these types. 0 or an unknown flag gives 400 |
-| `ready` | minutes, 1 to 10080 (the app sends 15, 30, 45 or 60) | Ready in at most this many minutes |
+| `ready` | minutes, 1 to 10080 | Ready in at most this many minutes |
+| `readymin` | minutes, 1 to 10080, not more than `ready` when both are given | Ready in at least this many minutes. Without it, nothing changes: older apps send `ready` only. A value over `ready` gives 400 |
 | `with` | up to 10 ingredient ids, comma separated | The recipe has every one |
 | `without` | up to 10 ingredient ids, comma separated | The recipe has none |
 | `fits` | `1` (or `0`, which is the same as leaving it out) | The recipe does not break the caller's [food rules](food-rules.md): the list leaves out the recipes with `breaksRules`. Without rules it changes nothing. Any other value gives 400 |
@@ -100,7 +103,7 @@ When a library of tens of thousands of recipes makes the scan slow, the next ste
 
 ## Fast start
 
-The start screen follows [Fast start](../fast-start.md). The search row is plain markup in the first render, and nothing is read or sent before it: no HTTP, no JSON, no `IJSRuntime`. The cooks, the catalogue and the food rules load when the panel opens, not before. A search runs after the first render, only when the member typed one.
+The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded through `JSHost.ImportAsync` as `StepInsertScript` is) and the ready-in slider exist only once the panel is open. The cooks, the catalogue and the food rules load when the panel opens, not before. A search runs after the first render, only when the member typed one.
 
 ## Failure
 
@@ -108,9 +111,9 @@ A failed search keeps the typed text and the filters, shows no recipe cards and 
 
 ## Files
 
-- `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `Cook.cs`, `IngredientMatch.cs`, `RecipePaths.cs` and `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `ReadySteps.cs`, `Cook.cs`, `IngredientMatch.cs`, `RecipePaths.cs` and `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.cs`
-- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Components/RecipeSearchBar.razor`, `RecipeFilterPanel.razor`, `IngredientFilterPicker.razor`, `TypePicker.razor`, `IngredientForm.razor`
-- `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `AccountStore.cs` (it calls `RecipeSearchState.Forget`)
-- `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `IngredientMatchTests.cs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `SessionEndTests.cs`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Components/RecipeSearchBar.razor`, `RecipeFilterPanel.razor`, `ReadySlider.razor`, `IngredientFilterPicker.razor`, `TypePicker.razor`, `IngredientForm.razor`, `RecipeText.cs`
+- `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `TypeRowScript.cs`, `AccountStore.cs` (it calls `RecipeSearchState.Forget`)
+- `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `ReadyStepsTests.cs`, `IngredientMatchTests.cs`, `tests/js/type-row.test.mjs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `SessionEndTests.cs`
