@@ -26,6 +26,7 @@ public static class LoginEndpoints
 
         var open = app.MapGroup("").AddEndpointFilter<JsonOnlyFilter>();
         open.MapPost(AccountPaths.Code, RequestCodeAsync);
+        open.MapGet(AccountPaths.CodeStatusRoute, CodeStatus);
         open.MapPost(AccountPaths.Verify, VerifyAsync);
 
         var member = app.MapGroup("").AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
@@ -47,7 +48,7 @@ public static class LoginEndpoints
         return app;
     }
 
-    // The same answer for every address: 202 without a body. Over a limit: 429 with Retry-After.
+    // The same answer for every address: 202 with a random request id. Over a limit: 429 with Retry-After.
     private static async Task<IResult> RequestCodeAsync(
         HttpContext context, SignInOrchestrator signIn, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
@@ -56,8 +57,15 @@ public static class LoginEndpoints
             return Invalid(loggers, "code request");
 
         var outcome = await signIn.RequestCodeAsync(EmailAddress.Normalize(request.Email!), request.Language, ClientKey(context), cancellationToken);
-        return outcome.RetryAfter is { } wait ? TooMany(context, wait) : TypedResults.Accepted((string?)null);
+        return outcome.RetryAfter is { } wait
+            ? TooMany(context, wait)
+            : TypedResults.Json(new CodeAccepted(outcome.RequestId!), RSipeJsonContext.Default.CodeAccepted, statusCode: StatusCodes.Status202Accepted);
     }
+
+    // Answers only whether the mail of this request failed. A mail that went, a stranger's request
+    // and an id nobody knows all answer false, so the answer shows nothing about who is a member.
+    private static IResult CodeStatus(string id, FailedCodeMails failedMails) =>
+        TypedResults.Json(new CodeMailAnswer(failedMails.IsFailed(id)), RSipeJsonContext.Default.CodeMailAnswer);
 
     private static async Task<IResult> VerifyAsync(
         HttpContext context, SignInOrchestrator signIn, ILoggerFactory loggers, CancellationToken cancellationToken)

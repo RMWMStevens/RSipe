@@ -20,6 +20,7 @@ public sealed class SignInOrchestrator(
     RequestLimits limits,
     MailBudget budget,
     BackgroundWork background,
+    FailedCodeMails failedMails,
     IMailSender mail,
     ILogger<SignInOrchestrator> logger)
 {
@@ -51,17 +52,19 @@ public sealed class SignInOrchestrator(
         if (addressWait is { } wait)
             return Refused(wait, $"the address asked for a code less than {SignInRules.CodeInterval.TotalMinutes} minute ago, or {CodesPerDay} times in 24 hours");
 
+        var requestId = FailedCodeMails.NewId();
         background.Enqueue((services, stoppingToken) =>
-            services.GetRequiredService<SignInOrchestrator>().MailCodeAsync(codeId, normalizedEmail, code, language, stoppingToken));
+            services.GetRequiredService<SignInOrchestrator>().MailCodeAsync(codeId, requestId, normalizedEmail, code, language, stoppingToken));
         logger.LogInformation("Sign-in code {CodeId} asked", codeId);
-        return CodeRequestOutcome.Accepted;
+        return CodeRequestOutcome.Accepted(requestId);
     }
 
     /// <summary>
     /// Mails the code when the address is a member, an open invite or the admin setting, and the
-    /// day's mails are not used up. Runs in the background, after the answer.
+    /// day's mails are not used up. Runs in the background, after the answer. A mail that does not go
+    /// is marked failed under <paramref name="requestId"/>, for the page to ask about.
     /// </summary>
-    public async Task MailCodeAsync(int codeId, string normalizedEmail, string code, MailLanguage language, CancellationToken cancellationToken)
+    public async Task MailCodeAsync(int codeId, string requestId, string normalizedEmail, string code, MailLanguage language, CancellationToken cancellationToken)
     {
         if (await FindRecipientAsync(normalizedEmail, cancellationToken) is not { } recipient)
         {
@@ -72,6 +75,7 @@ public sealed class SignInOrchestrator(
         if (!await budget.TryTakeAsync(database, SentMailKind.SignInCode, cancellationToken))
         {
             logger.LogWarning("Sign-in code {CodeId}: not mailed, the day's {MailsPerDay} mails are used up", codeId, MailBudget.PerDay);
+            failedMails.MarkFailed(requestId);
             return;
         }
 
@@ -83,6 +87,7 @@ public sealed class SignInOrchestrator(
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             logger.LogError(exception, "Sign-in code {CodeId}: the mail failed", codeId);
+            failedMails.MarkFailed(requestId);
         }
     }
 

@@ -92,3 +92,14 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Yes, small script: a minus and plus stepper, with the same rounding as the app. More work, and a script to keep in step with the app's scaling.
 
 **Why:** simplest, and no script on the page. **Undo:** cheap, scaling can follow later.
+
+## 10. How does the sign-in page learn that the code mail could not be sent?
+
+**Decision:** the page asks for failures only (Roel, 2026-12-12, from the autopilot question of the feature "Login mail retry"). The code request returns a random id. Every 3 s, for up to 90 s, the page asks whether that mail failed. The server answers only "failed" or "not failed", and "not failed" also for a stranger's address and for an id it does not know. It keeps a failure for 10 minutes, in memory.
+
+**Alternatives**
+- **Ask for failures only (chosen):** the answer to the code request still comes before the address is looked up, so every address gets the same answer in the same time. Whether an address is a member shows only when the mail to a member fails at that moment.
+- Send during the request: the request waits for the mail (up to about 31 s) and answers 503 when it fails. The simplest code, but a member's answer then takes seconds and a stranger's milliseconds, so anyone could test whether an address is a member. It drops the login's rule that every address gets the same answer.
+- Hint only: after 60 s without a sign-in, the page says "No mail yet? Send a new code". No server change and nothing shown about members, but it does not say that the mail failed.
+
+**Why:** it tells the person about a real failure and keeps the login's rule that the answer does not show who is a member. **Undo:** cheap: the status call is new and kept in memory, so removing it changes no stored data.

@@ -1,0 +1,240 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using MailKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using MimeKit;
+using RSipe.App.Tests.Support;
+using RSipe.Lib.Mail;
+using RSipe.Providers.Email;
+
+namespace RSipe.App.Tests;
+
+// The SMTP sender: one retry of the connect and login steps, no retry after that, and failures
+// that name the step and the attempt but never the server's text or an address.
+public sealed class SmtpMailSenderTests
+{
+    private const string Address = "mia@example.com";
+
+    private static readonly OutgoingMail Mail = new(Address, "123456 is your RSipe code", "Hi Mia");
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Send_ConnectTimesOutOnce_TriesAgainAndSends()
+    {
+        var script = new Script { ConnectFaults = { new TimeoutException(), null } };
+        var (sender, logs) = NewSender(script);
+
+        await sender.SendAsync(Mail, Token);
+
+        Assert.Equal(["connect", "connect", "login", "send", "disconnect"], script.Calls);
+        Assert.Equal(2, script.Clients);
+        Assert.Contains(logs.Lines, line => line.Contains("Warning", StringComparison.Ordinal) && line.Contains("attempt 1 of 2 failed at the connect step", StringComparison.Ordinal));
+        Assert.Contains(logs.Lines, line => line.Contains("Mail sent on attempt 2 of 2", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Send_LoginLosesTheConnectionOnce_TriesAgainAndSends()
+    {
+        var script = new Script { LoginFaults = { new IOException("reset"), null } };
+        var (sender, logs) = NewSender(script);
+
+        await sender.SendAsync(Mail, Token);
+
+        Assert.Equal(["connect", "login", "connect", "login", "send", "disconnect"], script.Calls);
+        Assert.Contains(logs.Lines, line => line.Contains("failed at the login step", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Send_ConnectTimesOutTwice_ThrowsAfterTwoTries_WithoutSending()
+    {
+        var script = new Script { ConnectFaults = { new TimeoutException(), new TimeoutException() } };
+        var (sender, logs) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal(["connect", "connect"], script.Calls);
+        Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
+        Assert.Null(exception.InnerException);
+        Assert.Equal(2, logs.Lines.Count(line => line.Contains("Warning", StringComparison.Ordinal) && line.Contains("failed at the connect step", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task Send_ServerRefusesTheLogin_IsNotTriedAgain_AndHoldsNoServerText()
+    {
+        var refusal = new SmtpCommandException(SmtpErrorCode.UnexpectedStatusCode, SmtpStatusCode.AuthenticationInvalidCredentials, $"535 no account for {Address}");
+        var script = new Script { LoginFaults = { refusal } };
+        var (sender, logs) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal(["connect", "login"], script.Calls);
+        Assert.Contains("step login, attempt 1 of 2", exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("mia", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task Send_CertificateIsNotTrusted_IsNotTriedAgain()
+    {
+        var untrusted = new SslHandshakeException("untrusted", new System.Security.Authentication.AuthenticationException("certificate"));
+        var script = new Script { ConnectFaults = { untrusted } };
+        var (sender, _) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal(["connect"], script.Calls);
+        Assert.Equal("The mail could not be sent: the TLS handshake failed (step connect, attempt 1 of 2).", exception.Message);
+    }
+
+    [Fact]
+    public async Task Send_TheSendTimesOut_IsNotTriedAgain_BecauseTheMailMayHaveGone()
+    {
+        var script = new Script { SendFault = new TimeoutException() };
+        var (sender, _) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal(["connect", "login", "send"], script.Calls);
+        Assert.Contains("step send, attempt 1 of 2", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Send_ServerRefusesTheMail_ThrowsWithTheCodesOnly()
+    {
+        var refusal = new SmtpCommandException(SmtpErrorCode.RecipientNotAccepted, SmtpStatusCode.MailboxUnavailable, $"550 {Address} is unknown");
+        var script = new Script { SendFault = refusal };
+        var (sender, _) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Contains("RecipientNotAccepted, SMTP status 550", exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("mia", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Send_ClosingFailsAfterTheMailWent_IsNotAFailure()
+    {
+        var script = new Script { DisconnectFault = new IOException("closed") };
+        var (sender, logs) = NewSender(script);
+
+        await sender.SendAsync(Mail, Token);
+
+        Assert.Equal(["connect", "login", "send", "disconnect"], script.Calls);
+        Assert.Contains(logs.Lines, line => line.Contains("closing the connection failed", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Send_TheCallerCancels_ThrowsTheCancellationAsItIs_WithoutATry()
+    {
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        var script = new Script { ConnectFaults = { new OperationCanceledException(cancel.Token) } };
+        var (sender, _) = NewSender(script);
+        await cancel.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sender.SendAsync(Mail, cancel.Token));
+
+        Assert.Equal(["connect"], script.Calls);
+    }
+
+    // A server that accepts the connection and never answers: the real MailKit client must give up
+    // after its timeout on each of the two tries, so a mail fails after about two times the timeout.
+    [Fact]
+    public async Task Send_ServerNeverAnswers_FailsAfterTwoTimeouts_WithTheStepAndNoAddress()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var accepted = new List<TcpClient>();
+        var accepting = Task.Run(async () =>
+        {
+            while (true)
+                accepted.Add(await listener.AcceptTcpClientAsync(Token));
+        }, Token);
+        var logs = new LogCapture();
+        var settings = new SmtpMailOptions { Host = "127.0.0.1", Port = ((IPEndPoint)listener.LocalEndpoint).Port, User = "u", Password = "p", From = "noreply@example.com" };
+        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new SmtpClient(), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(50));
+        var started = DateTime.UtcNow;
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        var took = DateTime.UtcNow - started;
+        listener.Stop();
+        foreach (var client in accepted)
+            client.Dispose();
+        await Assert.ThrowsAnyAsync<Exception>(() => accepting);
+        Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
+        Assert.InRange(took, TimeSpan.FromMilliseconds(600), TimeSpan.FromSeconds(10));
+        Assert.Equal(2, accepted.Count);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static (SmtpMailSender Sender, LogCapture Logs) NewSender(Script script)
+    {
+        var logs = new LogCapture();
+        var settings = new SmtpMailOptions { Host = "smtp.example.com", Port = 465, User = "u", Password = "p", From = "noreply@example.com" };
+        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new ScriptedClient(script), TimeSpan.FromSeconds(1), TimeSpan.Zero);
+        return (sender, logs);
+    }
+
+    private static ILogger<SmtpMailSender> NewLogger(LogCapture logs) =>
+        LoggerFactory.Create(builder => builder.AddProvider(logs)).CreateLogger<SmtpMailSender>();
+
+    // What each step does, in order of its calls: a fault is thrown, null goes through.
+    private sealed class Script
+    {
+        public List<string> Calls { get; } = [];
+
+        public int Clients { get; set; }
+
+        public Faults ConnectFaults { get; } = new();
+
+        public Faults LoginFaults { get; } = new();
+
+        public Exception? SendFault { get; set; }
+
+        public Exception? DisconnectFault { get; set; }
+    }
+
+    // The faults of one step, one for each call in turn: null lets the call through. Calls after the list go through.
+    private sealed class Faults : Queue<Exception?>
+    {
+        public void Add(Exception? fault) => Enqueue(fault);
+    }
+
+    private sealed class ScriptedClient : SmtpClient
+    {
+        private readonly Script _script;
+
+        public ScriptedClient(Script script)
+        {
+            _script = script;
+            script.Clients++;
+        }
+
+        public override Task ConnectAsync(string host, int port, SecureSocketOptions options, CancellationToken cancellationToken = default) =>
+            Step("connect", _script.ConnectFaults.TryDequeue(out var fault) ? fault : null);
+
+        public override Task AuthenticateAsync(Encoding encoding, ICredentials credentials, CancellationToken cancellationToken = default) =>
+            Step("login", _script.LoginFaults.TryDequeue(out var fault) ? fault : null);
+
+        // The sender ignores the result, which MailKit builds only from a real server's answer.
+        public override async Task<SendResult> SendAsync(FormatOptions options, ISendRequest request, CancellationToken cancellationToken = default)
+        {
+            await Step("send", _script.SendFault);
+            return null!;
+        }
+
+        public override Task DisconnectAsync(bool quit, CancellationToken cancellationToken = default) =>
+            Step("disconnect", _script.DisconnectFault);
+
+        private Task Step(string name, Exception? fault)
+        {
+            _script.Calls.Add(name);
+            return fault is null ? Task.CompletedTask : Task.FromException(fault);
+        }
+    }
+}

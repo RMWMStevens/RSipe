@@ -34,6 +34,35 @@ public static class LoginKit
     public static Task<HttpResponseMessage> AskCodeAsync(this HttpClient client, string email, MailLanguage language = MailLanguage.En) =>
         client.PostAsync(AccountPaths.Code, JsonContent.Create(new CodeRequest(email, language), RSipeJsonContext.Default.CodeRequest), Token);
 
+    /// <summary>Returns the request id in the 202 answer to a code request.</summary>
+    public static async Task<string> RequestIdOfAsync(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.CodeAccepted, Token))!.Id;
+    }
+
+    /// <summary>Asks whether the mail of a code request failed. Public: no session needed.</summary>
+    public static async Task<bool> CodeMailFailedAsync(this HttpClient client, string requestId)
+    {
+        var response = await client.GetAsync(AccountPaths.CodeStatus(requestId), Token);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.CodeMailAnswer, Token))!.Failed;
+    }
+
+    /// <summary>Waits until the mail of a request is marked failed, which the background runner does, or returns false after a few seconds.</summary>
+    public static async Task<bool> WaitForFailedMailAsync(this HttpClient client, string requestId)
+    {
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        while (DateTime.UtcNow < deadline)
+        {
+            if (await client.CodeMailFailedAsync(requestId))
+                return true;
+            await Task.Delay(20, Token);
+        }
+
+        return false;
+    }
+
     public static Task<HttpResponseMessage> VerifyAsync(this HttpClient client, string email, string code, MailLanguage language = MailLanguage.En) =>
         client.PostAsync(AccountPaths.Verify, JsonContent.Create(new VerifyRequest(email, code, language), RSipeJsonContext.Default.VerifyRequest), Token);
 

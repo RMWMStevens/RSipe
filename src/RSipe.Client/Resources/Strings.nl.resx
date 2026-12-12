@@ -144,6 +144,9 @@
   <data name="NewCodeSent" xml:space="preserve">
     <value>Er is een nieuwe code onderweg.</value>
   </data>
+  <data name="CodeMailFailed" xml:space="preserve">
+    <value>De mail met je code kon niet worden verstuurd. Kies "Stuur een nieuwe code" om het opnieuw te proberen.</value>
+  </data>
   <data name="UseAnotherAddress" xml:space="preserve">
     <value>Ander e-mailadres gebruiken</value>
   </data>

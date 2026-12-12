@@ -11,6 +11,11 @@ public static class AccountPaths
     public const string People = "/api/v1/people";
     public const string Invites = "/api/v1/people/invites";
 
+    /// <summary>The route of the question whether the mail of a code request failed.</summary>
+    public const string CodeStatusRoute = Code + "/{id}";
+
+    public static string CodeStatus(string id) => $"{Code}/{id}";
+
     public static string Invite(int id) => $"{Invites}/{id}";
 
     public static string SendInvite(int id) => $"{Invites}/{id}/send";

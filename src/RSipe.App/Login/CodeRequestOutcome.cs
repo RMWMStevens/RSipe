@@ -1,7 +1,7 @@
 namespace RSipe.App.Login;
 
-/// <summary>How a request for a code ended: accepted, or how long to wait (429).</summary>
-public sealed record CodeRequestOutcome(TimeSpan? RetryAfter)
+/// <summary>How a request for a code ended: accepted with a request id, or how long to wait (429).</summary>
+public sealed record CodeRequestOutcome(TimeSpan? RetryAfter, string? RequestId = null)
 {
-    public static readonly CodeRequestOutcome Accepted = new((TimeSpan?)null);
+    public static CodeRequestOutcome Accepted(string requestId) => new(null, requestId);
 }

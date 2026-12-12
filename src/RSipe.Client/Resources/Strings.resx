@@ -144,6 +144,9 @@
   <data name="NewCodeSent" xml:space="preserve">
     <value>A new code is on its way.</value>
   </data>
+  <data name="CodeMailFailed" xml:space="preserve">
+    <value>The mail with your code could not be sent. Choose "Send a new code" to try again.</value>
+  </data>
   <data name="UseAnotherAddress" xml:space="preserve">
     <value>Use another address</value>
   </data>
