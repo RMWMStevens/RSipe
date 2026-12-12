@@ -4,13 +4,15 @@ using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Mail;
+using RSipe.Lib.Text;
 
 namespace RSipe.App.Login;
 
 /// <summary>
 /// Sign-in with a mailed code. Every request for a code stores one, for any address, and only a
 /// member, an open invite or the admin setting gets the mail. So the answers, and their timing, are
-/// the same for every address: nobody learns from them who is a member.
+/// the same for every address: nobody learns from them who is a member, except that a failed mail to
+/// a member is reported (see <see cref="FailedCodeMails"/>).
 /// </summary>
 public sealed class SignInOrchestrator(
     RSipeDbContext database,
@@ -52,7 +54,7 @@ public sealed class SignInOrchestrator(
         if (addressWait is { } wait)
             return Refused(wait, $"the address asked for a code less than {SignInRules.CodeInterval.TotalMinutes} minute ago, or {CodesPerDay} times in 24 hours");
 
-        var requestId = FailedCodeMails.NewId();
+        var requestId = RandomName.New();
         background.Enqueue((services, stoppingToken) =>
             services.GetRequiredService<SignInOrchestrator>().MailCodeAsync(codeId, requestId, normalizedEmail, code, language, stoppingToken));
         logger.LogInformation("Sign-in code {CodeId} asked", codeId);

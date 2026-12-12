@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using RSipe.App.Login;
 using RSipe.App.Tests.Support;
 using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.Text;
 
 namespace RSipe.App.Tests;
 
@@ -65,9 +67,10 @@ public sealed class SignInTests : IAsyncLifetime
     {
         var client = _app.NewClient();
         _app.Mail.Fail = true;
-        var failing = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Mia));
         var stranger = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Stranger));
+        var failing = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Mia));
 
+        // The runner works in order, so once Mia's failure shows, the stranger's request is done.
         Assert.True(await client.WaitForFailedMailAsync(failing));
 
         Assert.False(await client.CodeMailFailedAsync(stranger));
@@ -85,6 +88,30 @@ public sealed class SignInTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CodeMailFailed_DaysMailsRunOutInTheBackground_ReportsFailedForThatRequestOnly()
+    {
+        // The request-time check lets a request through while a mail is still queued, so the budget
+        // can run out before the runner gets to it. This calls the runner's step directly.
+        await _app.WithDatabaseAsync(async database =>
+        {
+            for (var i = 0; i < MailBudget.PerDay; i++)
+                database.SentMails.Add(new SentMail { Kind = SentMailKind.Invite, SentAt = _app.Clock.GetUtcNow().UtcDateTime.AddHours(-1).AddMinutes(i) });
+            return await database.SaveChangesAsync(Token);
+        });
+        var requestId = RandomName.New();
+        using (var scope = _app.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<SignInOrchestrator>()
+                .MailCodeAsync(1, requestId, AppFactory.AdminEmail, "123456", MailLanguage.En, Token);
+        }
+
+        var client = _app.NewClient();
+        Assert.True(await client.CodeMailFailedAsync(requestId));
+        Assert.False(await client.CodeMailFailedAsync(RandomName.New()));
+        Assert.Empty(_app.Mail.Sent);
+    }
+
+    [Fact]
     public async Task CodeMailFailed_MailGoes_StrangerAndUnknownIds_ReportNotFailed()
     {
         var client = _app.NewClient();
@@ -95,12 +122,12 @@ public sealed class SignInTests : IAsyncLifetime
 
         Assert.False(await client.CodeMailFailedAsync(stranger));
         Assert.False(await client.CodeMailFailedAsync(member));
-        Assert.False(await client.CodeMailFailedAsync(FailedCodeMails.NewId()));
+        Assert.False(await client.CodeMailFailedAsync(RandomName.New()));
         Assert.False(await client.CodeMailFailedAsync(new string('x', 500)));
     }
 
     [Fact]
-    public async Task CodeMailFailed_ForgetsAFailureAfterTenMinutes()
+    public async Task CodeMailFailed_FailureOlderThanTenMinutes_ReportsNotFailed()
     {
         var client = _app.NewClient();
         _app.Mail.Fail = true;

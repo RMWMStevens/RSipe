@@ -129,6 +129,20 @@ public sealed class SmtpMailSenderTests
     }
 
     [Fact]
+    public async Task Send_ServerRefusesWhileTheCallerCancels_StillThrowsWithoutTheServerText()
+    {
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        var refusal = new SmtpCommandException(SmtpErrorCode.RecipientNotAccepted, SmtpStatusCode.MailboxUnavailable, $"550 {Address} is unknown");
+        var script = new Script { SendFault = refusal };
+        var (sender, _) = NewSender(script);
+        await cancel.CancelAsync();
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, cancel.Token));
+
+        Assert.DoesNotContain("mia", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Send_TheCallerCancels_ThrowsTheCancellationAsItIs_WithoutATry()
     {
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
@@ -163,9 +177,9 @@ public sealed class SmtpMailSenderTests
 
         var took = DateTime.UtcNow - started;
         listener.Stop();
+        await Assert.ThrowsAnyAsync<Exception>(() => accepting);
         foreach (var client in accepted)
             client.Dispose();
-        await Assert.ThrowsAnyAsync<Exception>(() => accepting);
         Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
         Assert.InRange(took, TimeSpan.FromMilliseconds(600), TimeSpan.FromSeconds(10));
         Assert.Equal(2, accepted.Count);

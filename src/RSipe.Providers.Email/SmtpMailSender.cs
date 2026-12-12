@@ -21,7 +21,7 @@ public sealed class SmtpMailSender : IMailSender
     public const string SenderName = "noreply | RSipe";
 
     /// <summary>One mail gets at most this many tries of the connect and login steps.</summary>
-    internal const int Attempts = 2;
+    private const int Attempts = 2;
 
     private const string ConnectStep = "connect";
     private const string LoginStep = "login";
@@ -131,9 +131,13 @@ public sealed class SmtpMailSender : IMailSender
     // attempt, and holds no text of the server or the address, which the server's reply often names.
     private MailSendException Failed(string step, int attempt, Failure failure, TimeSpan took, Exception exception)
     {
+        // The types, and the socket error when there is one, hold no address: they are what tells a
+        // DNS failure, a TCP timeout and a TLS stall apart.
+        var chain = Chain(exception).ToList();
         _logger.LogWarning(
-            "Mail attempt {Attempt} of {Attempts} failed at the {Step} step after {Milliseconds} ms: {Failure} ({ExceptionType})",
-            attempt, Attempts, step, (long)took.TotalMilliseconds, failure.Reason, exception.GetType().Name);
+            "Mail attempt {Attempt} of {Attempts} failed at the {Step} step after {Milliseconds} ms: {Failure} ({ExceptionType}, innermost {InnermostType}, socket error {SocketError})",
+            attempt, Attempts, step, (long)took.TotalMilliseconds, failure.Reason, exception.GetType().Name, chain[^1].GetType().Name,
+            chain.OfType<SocketException>().FirstOrDefault()?.SocketErrorCode.ToString() ?? "none");
         return new MailSendException($"The mail could not be sent: {failure.Reason} (step {step}, attempt {attempt} of {Attempts}).");
     }
 
@@ -143,10 +147,10 @@ public sealed class SmtpMailSender : IMailSender
     // when it is anywhere in the chain of inner exceptions.
     private static Failure? Describe(Exception exception, CancellationToken cancellationToken)
     {
-        if (cancellationToken.IsCancellationRequested)
+        var chain = Chain(exception).ToList();
+        if (cancellationToken.IsCancellationRequested && chain.Any(inner => inner is OperationCanceledException))
             return null;
 
-        var chain = Chain(exception).ToList();
         return exception switch
         {
             SmtpCommandException command => new($"the mail server refused it: {command.ErrorCode}, SMTP status {(int)command.StatusCode}", CanTryAgain: false),
