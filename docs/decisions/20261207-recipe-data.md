@@ -66,7 +66,7 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 
 **Alternatives**
 - **No link (chosen):** signed out, the start screen is the sign-in form and shows only the form. The address still works, for example to check the version after a deploy.
-- Keep the link under the sign-in form while signed out.
+- Keep the link under the sign-in form while signed out: easy to find before signing in, but the sign-in form is then no longer the only thing on the start screen.
 
 **Why:** Roel wants "About this version" off the start screen. **Undo:** easy.
 

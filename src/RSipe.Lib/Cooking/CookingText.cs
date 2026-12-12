@@ -11,7 +11,7 @@ namespace RSipe.Lib.Cooking;
 /// <remarks>
 /// The text starts with a version, then one record per recipe. Records are separated by the ASCII record
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, recipe version, saved at in
-/// milliseconds since 1 January 1970 UTC, servings, the screen (<c>I</c> for the ingredients, <c>O</c> for
+/// milliseconds since 1 January 1970 UTC, servings (a whole number, or a half with a full stop: <c>12.5</c> for half a batch of 25), the screen (<c>I</c> for the ingredients, <c>O</c> for
 /// the overview, <c>S</c> and the step's number for a step; the overview also has the number of the step the
 /// cook was on, 0 for none), the ticked ingredient positions, separated by commas, and the variation's
 /// number (0 for the recipe as written, negative for a variation another member added). Version <c>v1</c> has no variation field and reads as variation 0.
@@ -33,7 +33,7 @@ public static class CookingText
                 .Append(Number(place.RecipeId)).Append(FieldSeparator)
                 .Append(Number(place.Version)).Append(FieldSeparator)
                 .Append(Number(place.SavedAt.ToUnixTimeMilliseconds())).Append(FieldSeparator)
-                .Append(Number(place.Servings)).Append(FieldSeparator)
+                .Append(ServingRules.ToStoredText(place.Servings)).Append(FieldSeparator)
                 .Append(place.Screen.Kind switch
                 {
                     CookingScreenKind.Ingredients => "I",
@@ -82,7 +82,7 @@ public static class CookingText
             || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
             || !TryNumber(fields[1], out var version) || version > int.MaxValue
             || !TryNumber(fields[2], out var milliseconds) || milliseconds > DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()
-            || !TryNumber(fields[3], out var servings) || servings is < RecipeRules.YieldMin or > RecipeRules.YieldMax
+            || !ServingRules.TryParseStored(fields[3], out var servings)
             || !TryScreen(fields[4], out var screen)
             || !TryTicks(fields[5], out var ticked))
         {
@@ -93,7 +93,7 @@ public static class CookingText
         if (hasVariation && !RecipeVariations.TryParseNumber(fields[6], out variation))
             return false;
 
-        place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), (int)servings, screen, ticked, (int)variation);
+        place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), servings, screen, ticked, (int)variation);
         return true;
     }
 

@@ -31,7 +31,7 @@
                     <span class="step-number" aria-hidden="true">@number</span>
                     <div class="base-step-body">
                         <p class="base-step-text">
-                            <span class="visually-hidden">@Text["StepLabel", number]: </span><StepText Pieces="One(read?.Step.Text ?? step.Text)" Swaps="read?.Swaps ?? NoSwaps" RecipeYield="1" Servings="1" />
+                            <span class="visually-hidden">@Text["StepLabel", number]: </span><StepText Pieces="One(read?.Step.Text ?? step.Text)" Swaps="read?.Swaps ?? NoSwaps" RecipeYield="1" YieldUnit="YieldUnit.People" Servings="1" />
                         </p>
                         @if (read is null)
                         {

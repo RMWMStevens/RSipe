@@ -87,7 +87,7 @@ else
                     @* Above the text: "Leave out cumin", so the cook sees it before reading the step. *@
                     <p class="food-cook-leave-out" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
                 }
-                <p class="cook-step-text"><StepText Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" Servings="_servings" />
+                <p class="cook-step-text"><StepText Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                     @if (steps.Applied[step - 1].OwnStep && _applied?.VariationName is { } ownerName)
                     {
                         @(" ")<span class="note step-own">@ownerName</span>
@@ -137,7 +137,7 @@ else
     private int _variation;
     private int? _loadedFor;
     private ApiOutcome? _outcome;
-    private int _servings;
+    private decimal _servings;
     private CookingScreen _screen;
     private readonly SortedSet<int> _ticked = [];
     private ElementReference _heading;
@@ -250,7 +250,8 @@ else
         }
 
         var place = Cooking.Find(recipe.Id, recipe.Version, variation);
-        _servings = place?.Servings ?? recipe.YieldAmount;
+        // A place kept before batches may hold a value off the batch values (26 pieces): it shows as the nearest one.
+        _servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, place?.Servings ?? recipe.YieldAmount);
         _screen = place?.Screen.Valid(steps.Count) ?? CookingScreen.Ingredients;
         _ticked.Clear();
         foreach (var position in place?.Ticked ?? [])
@@ -294,7 +295,7 @@ else
             Cooking.Save(recipe.Id, recipe.Version, _servings, _screen, [.. _ticked], _variation);
     }
 
-    // The X: keeps the place. After "Start cooking" the recipe page is the entry before this one, so Close is
+    // The X: keeps the place. After "Start" the recipe page is the entry before this one, so Close is
     // the phone's Back: the recipe page stays in the history once. Else (a restored or typed address) the
     // page before this one is not known to be the recipe page, so the address is replaced.
     private void Close()
@@ -333,7 +334,7 @@ else
             Go(next);
     }
 
-    // "Finish cooking": the recipe is done, so its place and ticks go.
+    // "Finish": the recipe is done, so its place and ticks go.
     private void Finish()
     {
         if (_closing)

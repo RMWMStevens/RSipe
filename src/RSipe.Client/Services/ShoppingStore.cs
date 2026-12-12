@@ -32,7 +32,7 @@ public sealed class ShoppingStore(BrowserStorage storage)
     public int Count => Load().Picks.Count;
 
     /// <summary>Puts a recipe on the list at <paramref name="servings"/>, or changes its servings.</summary>
-    public ShoppingSet Set(int recipeId, int servings)
+    public ShoppingSet Set(int recipeId, decimal servings)
     {
         var result = Load().Set(recipeId, servings);
         if (result is ShoppingSet.Added or ShoppingSet.Changed)

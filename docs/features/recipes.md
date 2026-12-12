@@ -32,7 +32,7 @@ block-beta
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
-    start["(play) Start cooking"]:4
+    start["(play) Start"]:4
     serves["Serves"] minus["−"] amount["6"] plus["+ people"]
     scaled["Scaled from 4 people. Back to 4"]:4
     add["(list icon) Add to shopping list"]:4
@@ -54,8 +54,8 @@ block-beta
 - **Share** is a round button before Print, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. None of it is printed. See [Food rules](food-rules.md).
 - **Add to shopping list** is an outline button under the servings, on a published recipe only. It puts the recipe on the [shopping list](shopping-list.md) at the servings shown, and a status line says what happened. It is not printed.
-- **Start cooking:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
-- **Scaling** (below): the stepper starts at the recipe's yield each time the page opens.
+- **Start:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
+- **Scaling** (below): the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](#batches).
 
 ### The editor
 
@@ -292,7 +292,7 @@ Local runs and tests can sign in without a mail: the cookie `rsipe-dev-user` nam
 
 ## Scaling
 
-The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000. Each amount is multiplied by the new yield ÷ the recipe's yield and rounded by `Scaling` in `RSipe.Lib`:
+The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000, for people and tins; a recipe in pieces counts [batches](#batches). Each amount is multiplied by the new yield ÷ the recipe's yield and rounded by `Scaling` in `RSipe.Lib`:
 
 | Unit | Rounded to |
 |---|---|
@@ -301,6 +301,29 @@ The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000. Ea
 | tablespoon, teaspoon, pinch, pieces, no unit | a quarter, shown as ¼ ½ ¾ (3 tbsp × 1.5 = 4½ tbsp) |
 
 An amount above zero never rounds to zero: it shows the smallest step of its unit. Lines marked "don't scale" and lines without an amount stay as written. At the recipe's own yield the page shows the author's amounts. The steps keep their own text, except for the [amounts in brackets](#amounts-in-steps), which follow the servings. While scaled, a note above the steps says so. The ready-in time doesn't change.
+
+### Batches
+
+A recipe whose yield is in pieces ("25 pieces") counts batches instead: the yield the author wrote is one batch (`ServingRules.InBatches`, `RSipe.Lib`). The stepper on the recipe page and on the [shopping list](shopping-list.md) goes ½, 1, 2, 3 … batches, and the words after it show the pieces: "Makes − 2 + batches · 50 pieces", "Makes − ½ + batch · about 12 pieces". Recipes for people and for tins keep the stepper above. The editor, the database and the API don't change: the yield stays a whole number of pieces.
+
+```mermaid
+flowchart LR
+    stepper["Stepper: ½, 1, 2 … batches"] --> servings["Servings in pieces: 12.5, 25, 50 …"]
+    typed["Typed: ½, 0,5, 1.5, 26 …"] --> fit["ServingRules.Fit: the nearest batch value"]
+    kept["A value kept on the phone"] --> fit
+    fit --> servings
+    servings --> scale["Scaling.Scale(line, yield, unit, servings)"]
+    scale --> whole{"Whole batches, 2 or more?"}
+    whole -- yes --> exact["The author's amount × batches, no rounding"]
+    whole -- no --> round["Rounded per unit, as above"]
+```
+
+- **Batch values:** ½, then the whole numbers 1, 2, 3 … up to the largest n with n × yield ≤ 1000 pieces. A recipe of more than 500 pieces has ½ and 1 only. − at ½ and + at the largest value are disabled.
+- **Whole batches are exact:** 113 g for 2 batches is 226 g, not the 225 g the rounding gives, so a pack of 8 g vanilla sugar becomes 16 g, then 24 g. Half a batch rounds per unit as above (8 g → 4 g, 113 g → 57 g, 1 egg → ½). "Don't scale" lines stay as written.
+- **Servings** stay counted in pieces everywhere (`decimal`): 2 batches of 25 are 50, half a batch is 12.5. Half a batch of an odd yield shows "about 12 pieces" (rounded down), and no piece count when it is under 1 piece (half a batch of 1 piece).
+- **Typing** in the field (a text field with a decimal keyboard) takes "½", "0,5", "0.5", "1½" or a whole number. A value between batch values goes to the nearest one, a half going up (1.5 → 2), and anything below 0.75 goes to ½; a value past the end goes to the end (`ServingRules.Fit`).
+- **Kept values:** a shopping list entry or a cooking place from before batches may hold a value off the batch values (26 pieces for a yield of 25). It shows and sums as the nearest batch value (1 batch) and is written back at its next change.
+- **Texts:** "Scaled from 1 batch. Back to 1 batch", "The amounts in brackets are for 2 batches. The rest is written for 1 batch.", print "For 2 batches (50 pieces), scaled from 1 batch (25 pieces)", and the shopping list's lines in batches. "Batch" is also the Dutch word ("1 batch · 25 stuks").
 
 Amounts use the app's number format: "1,5" in Dutch, "1.5" in English (`AmountText`). The editor reads "1,5", "1.5", "½", "1½" and "1 1/2". Units show in the app's language (el and tl in Dutch, tbsp and tsp in English). An ingredient shows its name in the app's language, else the other one; with a plural in the catalogue it shows the plural for a counted amount other than 1 and for any weight or volume: "1 onion", "1½ onions", "500 g potatoes" (`IngredientText`).
 
@@ -326,7 +349,7 @@ sequenceDiagram
 - **First mention only.** The steps are read in the order the page numbers them (prep steps first in the prep-first layout, as `CookingSteps` orders them). The first step that names an ingredient shows its amount; later mentions, in the same step or a later one, show the text as written. So "the rest of the butter" is never read as a second full amount. An ingredient first named in a cook step shows its amount there.
 - **Several lines.** An ingredient on several lines (one catalogue ingredient, such as garlic in two sections) shows the amount of each line in the ingredient list's order, joined by " + ": "(3 + 1½)", "(50 g + 1 el)". It is not added up: a total is wrong when the step uses one portion. A line without an amount adds nothing. An ingredient with no amount at all shows no brackets, and its first mention is used up.
 - **Look.** The amount and unit are those of the ingredient list (`RecipeText.Amount`: the app's number format and units, also inside a step written in the other language), in bold (`strong.step-amount`, not the list's `amount` class, which is a column of fixed width), with the step's own colour for the brackets. The brackets are elements of their own: the step text is still encoded text with its line breaks (`white-space: pre-line`), and nothing in it becomes markup. Removing the brackets gives the step's text back exactly (`StepAmountsTests`): the stored text, or in a variation its swapped and cut text. A screen reader reads the amount in place.
-- **Scaling.** The amounts follow the servings stepper on the recipe page, and the servings picked for cooking mode, through `Scaling.Scale(line, …)`: a "don't scale" line stays as written. A change of servings scales the lines again; the matching runs once per load and per pick of a variation. While scaled, the note above the steps says "The amounts in brackets are for 6 people. The rest is written for 4 people.", or, when no step shows an amount, "The steps are written for 4 people."
+- **Scaling.** The amounts follow the servings stepper on the recipe page, and the servings picked for cooking mode, through `Scaling.Scale(line, …)` (also in [batches](#batches)): a "don't scale" line stays as written. A change of servings scales the lines again; the matching runs once per load and per pick of a variation. While scaled, the note above the steps says "The amounts in brackets are for 6 people. The rest is written for 4 people.", or, when no step shows an amount, "The steps are written for 4 people."
 - **Where.** The recipe page, the printed page (the same `StepList`) and the step screen of [cooking mode](cooking-mode.md). Not in the editor, which shows the raw text, and not in cooking mode's "All steps" rows, which are a label.
 - **Where it can be wrong.** Names of both languages count, so a Dutch "room" (cream) in an English step "bring to room temperature" shows the amount of the cream there, at its first mention. The author can reword the step. A number the author wrote before the name ("2 uien") is followed by the amount as well: "2 uien (2)".
 
@@ -405,7 +428,7 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)
 - The matching and the amounts in steps: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/Support/FactoryClients.cs`
-- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`), `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
+- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`, `ScalingTests`, `ServingRulesTests`), `tests/RSipe.App.Tests/RecipeTextBatchTests.cs`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
 - Contributed variations have their own files, listed in [Contributed variations](contributed-variations.md#files).
 - Variations: `src/RSipe.Lib/Recipes/` (`RecipeVariation*.cs`, `RecipeVariations.cs`, `Applied*.cs`, `StepSwap.cs`, `VariationText.cs`, `VariationCoverage.cs`, `CoverageChange.cs`, `VariationChangeKind.cs`, `VariationCode.cs`, `RecipeDiet.cs`), `src/RSipe.DAL/Entities/Variation*.cs`, `src/RSipe.DAL/Migrations/20261210052650_AddVariations.cs`; `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeIcon.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `LineMark.razor`; `src/RSipe.Client/Services/VariationDraft.cs`, `ChangeDraft.cs`, `VariationStepDraft.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Recipe variations" block, `--swap`, `--code-*`)
 - `tests/RSipe.Lib.Tests/Recipes/` (`RecipeVariationsTests`, `VariationTextTests`, `VariationCoverageTests`, `VariationRulesTests`, `RecipeDietTests`), `tests/RSipe.App.Tests/VariationApiTests.cs`, `VariationDraftTests.cs`, `VariationMigrationTests.cs`, `ThemeTests.cs`

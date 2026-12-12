@@ -6,7 +6,7 @@ namespace RSipe.Lib.Shopping;
 /// <summary>
 /// Adds up the ingredient lines of the recipes on the shopping list. Lines of the same catalogue
 /// ingredient add up, across recipes and within one. Each line is scaled to the picked servings first
-/// (<see cref="Scaling"/>), so a "don't scale" line keeps its written amount.
+/// (<see cref="Scaling"/>, the same amounts as the recipe page shows), so a "don't scale" line keeps its written amount.
 /// </summary>
 /// <remarks>
 /// Units that add up: g with kg, ml with l, and pieces with no unit (both are a count). A tablespoon, a
@@ -28,8 +28,10 @@ public static class ShoppingSum
     public static ShoppingResult Of(IEnumerable<ShoppingRecipe> recipes, IReadOnlySet<int> movedStaples, string language)
     {
         var entries = new Dictionary<int, Entry>();
-        foreach (var (recipe, servings) in recipes)
+        foreach (var (recipe, picked) in recipes)
         {
+            // A value kept before batches, such as 26 pieces for a recipe of 25, sums as the batch value nearest to it.
+            var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, picked);
             foreach (var line in recipe.Ingredients)
             {
                 if (!entries.TryGetValue(line.Ingredient.Id, out var entry))
@@ -37,7 +39,7 @@ public static class ShoppingSum
                     entries[line.Ingredient.Id] = entry = new Entry(line);
                 }
 
-                entry.Add(recipe, servings, Scaling.Scale(line, recipe.YieldAmount, servings), line.Unit);
+                entry.Add(recipe, servings, Scaling.Scale(line, recipe.YieldAmount, recipe.YieldUnit, servings), line.Unit);
             }
         }
 
@@ -67,7 +69,7 @@ public static class ShoppingSum
     {
         private readonly List<PartBuilder> _parts = [];
 
-        public void Add(RecipeDetails recipe, int servings, decimal? amount, Unit unit)
+        public void Add(RecipeDetails recipe, decimal servings, decimal? amount, Unit unit)
         {
             var part = _parts.Find(other => other.Recipe.Id == recipe.Id);
             if (part is null)
@@ -98,18 +100,18 @@ public static class ShoppingSum
                 first.ShopSection ?? SupermarketSection.Other,
                 first.IsStaple,
                 Amounts(sum),
-                [.. _parts.Select(part => new ShoppingPart(part.Recipe.Id, part.Recipe.Name, part.Servings, part.Recipe.YieldUnit, Amounts(part.Totals)))]);
+                [.. _parts.Select(part => new ShoppingPart(part.Recipe.Id, part.Recipe.Name, part.Servings, part.Recipe.YieldAmount, part.Recipe.YieldUnit, Amounts(part.Totals)))]);
         }
 
         private static ShoppingAmount[] Amounts(Dictionary<Unit, decimal> totals) =>
             [.. UnitOrder.Where(totals.ContainsKey).Select(unit => new ShoppingAmount(totals[unit], unit))];
     }
 
-    private sealed class PartBuilder(RecipeDetails recipe, int servings)
+    private sealed class PartBuilder(RecipeDetails recipe, decimal servings)
     {
         public RecipeDetails Recipe { get; } = recipe;
 
-        public int Servings { get; } = servings;
+        public decimal Servings { get; } = servings;
 
         public Dictionary<Unit, decimal> Totals { get; } = [];
     }

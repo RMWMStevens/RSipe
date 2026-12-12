@@ -47,6 +47,66 @@ public static class RecipeText
     public static string YieldUnitName(IStringLocalizer<Strings> text, YieldUnit unit, int amount) =>
         text[$"Yield{unit}{(amount == 1 ? "One" : "")}"];
 
+    /// <summary>The plural name of what the stepper counts: "people", "batches".</summary>
+    public static string UnitNameMany(IStringLocalizer<Strings> text, YieldUnit unit) =>
+        ServingRules.InBatches(unit) ? text["BatchMany"] : YieldUnitName(text, unit, 2);
+
+    /// <summary>"½ batch", "1 batch", "2 batches".</summary>
+    public static string Batches(IStringLocalizer<Strings> text, decimal batches) =>
+        $"{AmountText.Format(batches, Unit.None, CultureInfo.CurrentCulture)} {BatchName(text, batches)}";
+
+    // "batch" for ½ and 1, "batches" above.
+    private static string BatchName(IStringLocalizer<Strings> text, decimal batches) => text[batches > 1 ? "BatchMany" : "BatchOne"];
+
+    /// <summary>
+    /// The pieces that <paramref name="servings"/> are: "50 pieces", and "about 12 pieces" for half a batch of 25
+    /// (rounded down). Empty when it is under one piece.
+    /// </summary>
+    public static string Pieces(IStringLocalizer<Strings> text, decimal servings)
+    {
+        var whole = decimal.Floor(servings);
+        if (whole < 1)
+            return "";
+
+        var pieces = Yield(text, (int)whole, YieldUnit.Pieces);
+        return whole == servings ? pieces : text["PiecesAbout", pieces];
+    }
+
+    /// <summary>The servings as the cook counts them: "2 batches" for a recipe in batches, else "6 people".</summary>
+    public static string ServingsText(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings) =>
+        ServingRules.InBatches(unit)
+            ? Batches(text, ServingRules.BatchesOf(servings, recipeYield))
+            : Yield(text, (int)decimal.Round(servings), unit);
+
+    /// <summary>The same with the pieces for a recipe in batches: "2 batches (50 pieces)", "6 people".</summary>
+    public static string ServingsWithPieces(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings)
+    {
+        var servingsText = ServingsText(text, unit, recipeYield, servings);
+        var pieces = ServingRules.InBatches(unit) ? Pieces(text, servings) : "";
+        return pieces.Length == 0 ? servingsText : $"{servingsText} ({pieces})";
+    }
+
+    /// <summary>The words after the stepper's field: "people", "batch · about 12 pieces".</summary>
+    public static string StepperUnit(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings)
+    {
+        if (!ServingRules.InBatches(unit))
+            return YieldUnitName(text, unit, (int)decimal.Round(servings));
+
+        var batches = ServingRules.BatchesOf(servings, recipeYield);
+        var pieces = Pieces(text, servings);
+        var name = BatchName(text, batches);
+        return pieces.Length == 0 ? name : $"{name} · {pieces}";
+    }
+
+    /// <summary>What the stepper's field shows: "½" or "2" for batches, else the whole number.</summary>
+    public static string StepperField(YieldUnit unit, int recipeYield, decimal servings)
+    {
+        if (!ServingRules.InBatches(unit))
+            return decimal.Round(servings).ToString("0", CultureInfo.InvariantCulture);
+
+        return AmountText.Format(ServingRules.BatchesOf(servings, recipeYield), Unit.None, CultureInfo.InvariantCulture);
+    }
+
     /// <summary>The unit after an amount: "g", "el", "snufjes"; empty for pieces and no unit.</summary>
     public static string UnitAfter(IStringLocalizer<Strings> text, Unit unit, decimal? amount) => unit switch
     {

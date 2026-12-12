@@ -1540,17 +1540,6 @@ html:has(.cook) {
     color: var(--muted);
 }
 
-.about-link {
-    margin: 1.5rem 0 0;
-    text-align: center;
-}
-
-.about-link a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-}
-
 .account-facts dd {
     overflow-wrap: anywhere;
 }
@@ -1956,6 +1945,18 @@ html:has(.coverage-bar) {
     margin-top: 2rem;
     padding-top: 1rem;
     border-top: 1px solid var(--border);
+}
+
+/* The link at the very bottom of the account page, under the danger zone. */
+.about-link {
+    margin: 1.5rem 0 0;
+    text-align: center;
+}
+
+.about-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
 }
 
 .notice {
