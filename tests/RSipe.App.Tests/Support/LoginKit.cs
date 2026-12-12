@@ -49,18 +49,19 @@ public static class LoginKit
         return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.CodeMailAnswer, Token))!.Failed;
     }
 
-    /// <summary>Waits until the mail of a request is marked failed, which the background runner does, or returns false after a few seconds.</summary>
-    public static async Task<bool> WaitForFailedMailAsync(this HttpClient client, string requestId)
+    /// <summary>Waits until the mail of a request is marked failed, which the background runner does, and throws after a few seconds.</summary>
+    public static async Task WaitForFailedMailAsync(this HttpClient client, string requestId)
     {
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        var limit = TimeSpan.FromSeconds(10);
+        var deadline = DateTime.UtcNow + limit;
         while (DateTime.UtcNow < deadline)
         {
             if (await client.CodeMailFailedAsync(requestId))
-                return true;
+                return;
             await Task.Delay(20, Token);
         }
 
-        return false;
+        throw new TimeoutException($"The mail of request {requestId} was not marked failed within {limit.TotalSeconds} s.");
     }
 
     public static Task<HttpResponseMessage> VerifyAsync(this HttpClient client, string email, string code, MailLanguage language = MailLanguage.En) =>

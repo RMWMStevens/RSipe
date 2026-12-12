@@ -71,7 +71,7 @@ public sealed class SignInTests : IAsyncLifetime
         var failing = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Mia));
 
         // The runner works in order, so once Mia's failure shows, the stranger's request is done.
-        Assert.True(await client.WaitForFailedMailAsync(failing));
+        await client.WaitForFailedMailAsync(failing);
 
         Assert.False(await client.CodeMailFailedAsync(stranger));
     }
@@ -84,7 +84,7 @@ public sealed class SignInTests : IAsyncLifetime
 
         var id = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(AppFactory.AdminEmail));
 
-        Assert.True(await client.WaitForFailedMailAsync(id));
+        await client.WaitForFailedMailAsync(id);
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public sealed class SignInTests : IAsyncLifetime
         var client = _app.NewClient();
         _app.Mail.Fail = true;
         var id = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Mia));
-        Assert.True(await client.WaitForFailedMailAsync(id));
+        await client.WaitForFailedMailAsync(id);
 
         _app.Clock.Advance(FailedCodeMails.Lifetime + TimeSpan.FromSeconds(1));
 
