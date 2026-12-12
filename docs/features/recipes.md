@@ -99,9 +99,8 @@ block-beta
 
 - **The list** has the open tab's missing ingredients, once each: two lines of the same catalogue ingredient give one name. The names keep the order of the ingredient list and are the names the list shows (the app's language, the plural where the list shows one). A new ingredient shows its typed name. It is plain text (a heading and a `<ul>`): no chip, no button, no danger colour, and not pinned. A long name wraps. Without ingredients, or when every one is in a step, there is no list.
 - **It follows each key:** the step text binds to `oninput`, so a name leaves the list as soon as the author types it, and comes back when it is deleted. A variation's step fields tell the page through `OnChanged`, because the list is the page's.
-- **The line** under the list is in the grey of a note: "You can publish once every ingredient is in a step." on a draft, "You can save once every ingredient is in a step." on a published recipe. It shows from the start, while any tab misses an ingredient. Nothing but the names is stored: a step's ingredients are found by matching names.
-- **Other tabs:** with variations there is one button for each other tab (the original included) that still misses ingredients: "{tab}: {n} not in a step yet". It opens that tab and moves the focus to it. The area shows also when the open tab is complete, so it always says what holds back the button. A tab that misses one keeps its " !" mark.
-- **Publishing is blocked** while one is missing: "Publish" on a draft and "Save" on a published recipe stop and send nothing. The buttons stay enabled: a disabled button can't take focus and doesn't say why. After a refused press the line becomes `role="alert"` (a new element, so a screen reader announces it) and the page opens the first tab with an error. "Save as draft" and "Next" still save.
+- **The line** under the list is in the grey of a note: "You can publish once every ingredient is in a step." on a draft, "You can save once every ingredient is in a step." on a published recipe. It shows from the start, while any tab misses an ingredient.- **Other tabs:** with variations there is one button for each other tab (the original included) that still misses ingredients: "{tab}: {n} not in a step yet". It opens that tab and moves the focus to it. The area shows also when the open tab is complete, so it always says what holds back the button. A tab that misses one keeps its " !" mark.
+- **Publishing is blocked** while one is missing: "Publish" on a draft and "Save" on a published recipe stop and send nothing. The buttons stay enabled: a disabled button can't take focus and doesn't say why. After each refused press the line is a new element with `role="alert"`, so a screen reader announces it every time; a change to a step makes it a plain note again and the page opens the first tab with an error. "Save as draft" and "Next" still save.
 - **The page of a contributed variation** ([Contributed variations](contributed-variations.md)) shows the same list for its one variation, above its Save button, with the "save" line.
 
 #### Matching
@@ -131,7 +130,7 @@ sequenceDiagram
     participant API as /api/v1/recipes
     Cook->>Step: types "snijd de ui"
     Step->>Page: oninput
-    Page->>List: names from CoverageByTab (Missing(ingredients, steps))
+    Page->>List: names from MissingByTab (Missing(ingredients, steps))
     List-->>Cook: "ui" leaves the list
     Cook->>Page: Publish while "gember" is in the list
     Page-->>List: refused, nothing sent
@@ -420,12 +419,12 @@ The start screen follows [Fast start](../fast-start.md):
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
 - The recipe import's files are in [Recipe import](import.md#files).
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
-- `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs`, `CoverageChip.cs` and `MissingTab.cs` in `src/RSipe.Client/Services/`
+- `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs` and `MissingTab.cs` in `src/RSipe.Client/Services/`
 - `src/RSipe.Client/Components/MissingIngredients.razor`, `src/RSipe.Client/wwwroot/css/app.css` (the "missing-ingredients" block)
 - `src/RSipe.Client/Services/TypeRowScript.cs`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Components/TypePicker.razor` (the types row)
 - The matching and the amounts in steps: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/Support/FactoryClients.cs`
-- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`, `ScalingTests`, `ServingRulesTests`), `tests/RSipe.App.Tests/RecipeTextBatchTests.cs`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/RSipe.App.Tests/VariationDraftTests.cs` (`CoverageByTab`)
+- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`, `ScalingTests`, `ServingRulesTests`), `tests/RSipe.App.Tests/RecipeTextBatchTests.cs`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/RSipe.App.Tests/VariationDraftTests.cs` (`MissingByTab`)
 - Contributed variations have their own files, listed in [Contributed variations](contributed-variations.md#files).
 - Variations: `src/RSipe.Lib/Recipes/` (`RecipeVariation*.cs`, `RecipeVariations.cs`, `Applied*.cs`, `StepSwap.cs`, `VariationText.cs`, `VariationCoverage.cs`, `CoverageChange.cs`, `VariationChangeKind.cs`, `VariationCode.cs`, `RecipeDiet.cs`), `src/RSipe.DAL/Entities/Variation*.cs`, `src/RSipe.DAL/Migrations/20261210052650_AddVariations.cs`; `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeIcon.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `LineMark.razor`; `src/RSipe.Client/Services/VariationDraft.cs`, `ChangeDraft.cs`, `VariationStepDraft.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Recipe variations" block, `--swap`, `--code-*`)
 - `tests/RSipe.Lib.Tests/Recipes/` (`RecipeVariationsTests`, `VariationTextTests`, `VariationCoverageTests`, `VariationRulesTests`, `RecipeDietTests`), `tests/RSipe.App.Tests/VariationApiTests.cs`, `VariationDraftTests.cs`, `VariationMigrationTests.cs`, `ThemeTests.cs`

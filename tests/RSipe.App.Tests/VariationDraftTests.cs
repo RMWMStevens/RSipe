@@ -161,7 +161,7 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
-    public void CoverageByTab_TheRecipeThenEachVariation_NamesWhatEachTabsStepsLeaveOut()
+    public void MissingByTab_TheRecipeThenEachVariation_NamesWhatEachTabsStepsLeaveOut()
     {
         var editor = Editor(Satay(
             StepLayout.OneList,
@@ -169,34 +169,34 @@ public sealed class VariationDraftTests
             LimeVariation("Fresh", new RecipeVariationStep("Squeeze the lime over it.", null, false, null, 0)),
             LimeVariation("Sour")));
 
-        var tabs = editor.Draft!.CoverageByTab("en");
+        var tabs = editor.Draft!.MissingByTab("en");
 
         Assert.Equal(3, tabs.Count);
-        Assert.Equal(["chicken"], tabs[0].Where(chip => !chip.Named).Select(chip => chip.Name));
-        Assert.Equal(["chicken"], tabs[1].Where(chip => !chip.Named).Select(chip => chip.Name));
-        Assert.Equal(["chicken", "lime"], tabs[2].Where(chip => !chip.Named).Select(chip => chip.Name));
+        Assert.Equal(["chicken"], tabs[0]);
+        Assert.Equal(["chicken"], tabs[1]);
+        Assert.Equal(["chicken", "lime"], tabs[2]);
     }
 
     [Fact]
-    public void CoverageByTab_AnIngredientOnTwoLines_ShowsOnce()
+    public void MissingByTab_AnIngredientOnTwoLines_ShowsOnce()
     {
         var recipe = Satay(StepLayout.OneList, [new("Mix the rice.", null, false)]) with { Ingredients = [Line(Soy), Line(Chicken), Line(Soy, section: "Sauce")] };
 
-        var chips = Editor(recipe).Draft!.CoverageByTab("en")[0];
+        var missing = Editor(recipe).Draft!.MissingByTab("en")[0];
 
-        Assert.Equal(["soy sauce", "chicken"], chips.Select(chip => chip.Name));
+        Assert.Equal(["soy sauce", "chicken"], missing);
     }
 
     [Fact]
-    public void CoverageByTab_TypingAMissingNameIntoAStep_LeavesTheList()
+    public void MissingByTab_TypingAMissingNameIntoAStep_LeavesTheList()
     {
         var editor = Editor(Satay(StepLayout.OneList, [new("Mix the soy sauce and the rice.", null, false)]));
         var draft = editor.Draft!;
-        Assert.Equal(["chicken"], draft.CoverageByTab("en")[0].Where(chip => !chip.Named).Select(chip => chip.Name));
+        Assert.Equal(["chicken"], draft.MissingByTab("en")[0]);
 
         draft.Steps[0].Text += " Add the chicken.";
 
-        Assert.DoesNotContain(draft.CoverageByTab("en")[0], chip => !chip.Named);
+        Assert.Empty(draft.MissingByTab("en")[0]);
     }
 
     [Fact]

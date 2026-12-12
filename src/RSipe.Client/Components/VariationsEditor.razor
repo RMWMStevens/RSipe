@@ -187,6 +187,10 @@
     [Parameter]
     public EventCallback OnOpen { get; set; }
 
+    /// <summary>Called after a change of the variation was added, saved or removed, so the page can work out the missing ingredients again.</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
     /// <summary>True while a line picker or a change form is open: it holds typed text.</summary>
     public bool IsOpen => _picking || _form is not null;
 
@@ -289,7 +293,7 @@
     private void PickLine(ChangeEventArgs change) =>
         _pick = int.TryParse(change.Value?.ToString(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var at) ? at : _pick;
 
-    private void ConfirmPick(VariationDraft variation)
+    private async Task ConfirmPick(VariationDraft variation)
     {
         if (_pick < 0 || _pick >= Draft.Lines.Count)
             return;
@@ -299,6 +303,7 @@
         {
             variation.Changes.Add(new ChangeDraft(VariationChangeKind.LeaveOut, from, null));
             Close();
+            await OnChanged.InvokeAsync();
             return;
         }
 
@@ -332,18 +337,20 @@
             _form.Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null;
     }
 
-    private void SaveLine(LineDraft line)
+    private async Task SaveLine(LineDraft line)
     {
         if (_editing is { } change)
             change.To = line;
         else if (_active is { } variation)
             variation.Changes.Add(new ChangeDraft(_kind, _kind == VariationChangeKind.Replace ? _pending : null, line));
         Close();
+        await OnChanged.InvokeAsync();
     }
 
-    private void RemoveChange(VariationDraft variation, ChangeDraft change)
+    private async Task RemoveChange(VariationDraft variation, ChangeDraft change)
     {
         variation.Changes.Remove(change);
         Close();
+        await OnChanged.InvokeAsync();
     }
 }

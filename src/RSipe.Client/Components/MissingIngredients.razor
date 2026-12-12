@@ -28,8 +28,8 @@
                 }
             </ul>
         }
-        @* A new element for the alert: a screen reader announces an alert when it appears, not when a role is added to a line that was there. *@
-        <p @key="Blocked" class="note missing-line" role="@(Blocked ? "alert" : null)">@Text[ToPublish ? "MissingPublishLine" : "MissingSaveLine"]</p>
+        @* A new element for each refused press: a screen reader announces an alert when it appears, not when a role is added to a line that was there. *@
+        <p @key="Alert" class="note missing-line" role="@(Alert > 0 ? "alert" : null)">@Text[ToPublish ? "MissingPublishLine" : "MissingSaveLine"]</p>
     </div>
 }
 
@@ -46,9 +46,12 @@
     [Parameter]
     public bool ToPublish { get; set; }
 
-    /// <summary>True after a press was refused for missing ingredients: a screen reader hears the line.</summary>
+    /// <summary>
+    /// Counts the presses that were refused for missing ingredients, and is 0 while the author changes the steps
+    /// after one. A screen reader hears the line again each time the count goes up.
+    /// </summary>
     [Parameter]
-    public bool Blocked { get; set; }
+    public int Alert { get; set; }
 
     /// <summary>Called with the number of the tab to open.</summary>
     [Parameter]

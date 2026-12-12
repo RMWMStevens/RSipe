@@ -47,7 +47,7 @@
         </li>
     }
 </ol>
-<button type="button" class="button button-outline" @onclick="() => AddStep()">+ @Text["VariationAddStep", Label]</button>
+<button type="button" class="button button-outline" @onclick="AddStep">+ @Text["VariationAddStep", Label]</button>
 
 @code {
     private readonly Dictionary<int, ElementReference> _texts = [];
@@ -175,12 +175,11 @@
         await OnChanged.InvokeAsync();
     }
 
-    private VariationStepDraft AddStep()
+    private void AddStep()
     {
         var own = new VariationStepDraft(new StepDraft(), null, Draft.Steps.LastOrDefault());
         Variation.Steps.Add(own);
         _focusText = own.Step.Key;
-        return own;
     }
 
     private void MoveAfter(VariationStepDraft own, string? value)

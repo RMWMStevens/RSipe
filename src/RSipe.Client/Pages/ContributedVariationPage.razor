@@ -57,11 +57,11 @@ else
         <p class="notice notice-warning" role="status">@Text["CatalogueFailed"]</p>
     }
 
-    <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" />
+    <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="StepsChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
-    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="StateHasChanged" />
+    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="StepsChanged" />
 
-    <MissingIngredients Missing="@MissingNames()" ToPublish="false" Blocked="Blocked" />
+    <MissingIngredients Missing="@MissingNames()" ToPublish="false" Alert="_alert" />
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
@@ -105,12 +105,24 @@ else
 
     private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
 
-    // True after a save was refused because the variation's steps leave an ingredient out.
-    private bool Blocked => _errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients");
-
     // The names the variation's steps leave out, once each, in the order of the ingredient list.
-    private List<string> MissingNames() =>
-        [.. _draft!.Draft.CoverageChips(_draft.Variation, RecipeText.Language).Where(chip => !chip.Named).Select(chip => chip.Name)];
+    private List<string> MissingNames() => _draft!.Draft.MissingNames(_draft.Variation, RecipeText.Language);
+
+    // Counts the saves that were refused because the steps leave an ingredient out, for the alert of the missing list.
+    // A change to the variation puts it back to 0: the line is a plain note again.
+    private int _alert;
+
+    private void StepsChanged()
+    {
+        _alert = 0;
+        StateHasChanged();
+    }
+
+    private void CountRefusal()
+    {
+        if (_errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients"))
+            _alert++;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -194,7 +206,10 @@ else
         _stale = false;
         _errors = draft.Check(RecipeText.Language, out var save);
         if (_errors.Count > 0)
+        {
+            CountRefusal();
             return;
+        }
 
         _busy = true;
         try
@@ -220,6 +235,7 @@ else
                 break;
             case ApiOutcome.Invalid:
                 _errors = result.Errors;
+                CountRefusal();
                 break;
             case ApiOutcome.Conflict:
                 _stale = true;
