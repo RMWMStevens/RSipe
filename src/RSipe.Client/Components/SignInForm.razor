@@ -72,11 +72,9 @@ else
     private bool _newCodeSent;
     private bool _focusCode;
     private int _wait;
-    private bool _closed;
 
     public void Dispose()
     {
-        _closed = true;
         _disposed.Cancel();
         _disposed.Dispose();
         _mailCheck?.Dispose();
@@ -203,7 +201,8 @@ else
     // newer request, a sign-in, "Use another address" and closing the form stop it.
     private async Task CheckMailAsync(string requestId)
     {
-        if (_closed)
+        // The form may have closed during the request that led here: its token source is disposed then.
+        if (_disposed.IsCancellationRequested)
             return;
 
         StopMailCheck();
@@ -249,7 +248,7 @@ else
 
     private async Task CountDownAsync()
     {
-        if (_closed)
+        if (_disposed.IsCancellationRequested)
             return;
 
         try

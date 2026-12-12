@@ -63,8 +63,9 @@ public sealed class SignInOrchestrator(
 
     /// <summary>
     /// Mails the code when the address is a member, an open invite or the admin setting, and the
-    /// day's mails are not used up. Runs in the background, after the answer. A mail that does not go
-    /// is marked failed under <paramref name="requestId"/>, for the page to ask about.
+    /// day's mails are not used up. Runs in the background, after the answer. A mail that fails
+    /// after its retry is marked failed under <paramref name="requestId"/>, for the page to ask about.
+    /// A mail dropped because the day's mails are used up is not marked (see the check below).
     /// </summary>
     public async Task MailCodeAsync(int codeId, string requestId, string normalizedEmail, string code, MailLanguage language, CancellationToken cancellationToken)
     {
