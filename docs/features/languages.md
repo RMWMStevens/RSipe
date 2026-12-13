@@ -1,10 +1,10 @@
 # Languages
 
-RSipe shows its text in Dutch or English. The landing page and the app pick it with one rule: of the languages in the browser's settings, the first one that is Dutch or English decides, and a browser with neither gets English. So a browser set to German first and Dutch second gets Dutch. Requirements: R2 (the landing page), R3 (the app's text from resource files) and R7 (no .NET culture data).
+RSipe shows its text in Dutch or English. The landing page picks it with one rule: of the languages in the browser's settings, the first one that is Dutch or English decides, and a browser with neither gets English. So a browser set to German first and Dutch second gets Dutch. The app follows the same rule until someone picks a language on the [Settings page](settings.md#language): then that choice wins on that device. Requirements: R2 (the landing page), R3 (the app's text from resource files) and R7 (no .NET culture data).
 
 ## In the app
 
-1. `js/app.js` picks the language, in the head before the first paint. It goes through `navigator.languages` in order, and the first entry that is Dutch or English decides: `nl`, `en`, or one of them with a region (`nl-BE`, `en-US`), in any case. A list with neither gives `en`. When the browser has no list, it uses `navigator.language`. It sets `<html lang>` to `nl` or `en`.
+1. `js/app.js` picks the language, in the head before the first paint. A choice kept on this device (`rsipe.language` in `localStorage`: `nl` or `en`, from the [Settings page](settings.md#language)) wins; any other stored value counts as nothing stored. With nothing stored (Same as device), it goes through `navigator.languages` in order, and the first entry that is Dutch or English decides: `nl`, `en`, or one of them with a region (`nl-BE`, `en-US`), in any case. A list with neither gives `en`. When the browser has no list, it uses `navigator.language`. It sets `<html lang>` to `nl` or `en`. A new choice applies at the next start, so the Settings page reloads the app after a pick.
 2. `Program.cs` calls `AppCulture.Apply()` before anything else. It reads that language through `[JSImport]` (`rsipe.language()`), and sets the .NET culture, for the UI text and the formats, to the culture `AppCultures.For` returns.
 3. UI text comes from resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers. A feature may have a pair of its own, read with `IStringLocalizer<{Name}>`: the [import](import.md) has `ImportStrings.resx` and `ImportStrings.nl.resx`, and the [food rules](food-rules.md) have `FoodStrings.resx` and `FoodStrings.nl.resx`. The same rules hold for every pair.
 
@@ -34,14 +34,14 @@ These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`. 
 
 ## On the landing page
 
-The server picks Dutch or English from `Accept-Language`: of the languages that are Dutch or English, the one with the highest quality (`q=`) wins, and on a tie the first. See [Landing page](landing-page.md#how-the-language-is-picked).
+The server picks Dutch or English from `Accept-Language`, and can't read the device's choice from the Settings page: of the languages that are Dutch or English, the one with the highest quality (`q=`) wins, and on a tie the first. See [Landing page](landing-page.md#how-the-language-is-picked).
 
 This is the app's rule. A browser's `Accept-Language` "generally lists the same locales as the `navigator.languages` property, with decreasing q values" ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/languages)), so the first Dutch or English entry in the list also has the highest quality in the header. The rule lives in two places, `PrefersDutch` in `LandingPageExtensions.cs` and the top of `js/app.js`: a change to one needs the same change in the other.
 
 ## Tests
 
 - `tests/RSipe.App.Tests/ResourceFileTests.cs`: every `X.resx` under `src/` has an `X.nl.resx` with the same keys, and the other way round. Its message names each missing key and the file it is missing from. A third language needs a change here too, and in `PrefersDutch`.
-- `tests/js/app-language.test.mjs`: runs `js/app.js` in a fake browser for each case, and checks `<html lang>`. It needs only Node, with Node's own test runner and no packages. From the repo root: `node --test tests/js/*.test.mjs`. The `build` job in CI runs it.
+- `tests/js/app-language.test.mjs`: runs `js/app.js` in a fake browser for each case, with and without a stored choice, and checks `<html lang>` and `rsipe.languageChoice`. It needs only Node, with Node's own test runner and no packages. From the repo root: `node --test tests/js/*.test.mjs`. The `build` job in CI runs it.
 - `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/LandingPageTests.cs`: the landing page's cases.
 
 Some cases of the app's pick:
@@ -54,6 +54,9 @@ Some cases of the app's pick:
 | `nl-BE` | Dutch |
 | `de-DE` | English |
 | empty, with `navigator.language` `nl-NL` | Dutch |
+| `en-US`, with `nl` stored | Dutch |
+| `nl-NL`, with `en` stored | English |
+| `nl-NL`, with `de` stored | Dutch (an unknown value counts as nothing stored) |
 
 ## Text outside the resource files
 
@@ -68,6 +71,7 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 
 - `src/RSipe.Client/Resources/Strings.cs`, `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`, `src/RSipe.Client/Resources/ImportStrings.cs`, `src/RSipe.Client/Resources/ImportStrings.resx`, `src/RSipe.Client/Resources/ImportStrings.nl.resx`, `src/RSipe.Client/Resources/FoodStrings.cs`, `src/RSipe.Client/Resources/FoodStrings.resx`, `src/RSipe.Client/Resources/FoodStrings.nl.resx`
 - `src/RSipe.Client/Program.cs`, `src/RSipe.Client/AppCulture.cs`, `src/RSipe.Client/RSipe.Client.csproj`
+- `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Services/BrowserLanguage.cs`
 - `src/RSipe.Lib/Globalization/AppCultures.cs`, `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`
 - `src/RSipe.App/Sharing/SharePageText.cs`

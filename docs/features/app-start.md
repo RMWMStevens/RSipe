@@ -26,7 +26,7 @@ The start screen, the recipe list, replaces it at Blazor's first render: see [Re
 ```mermaid
 block-beta
     columns 4
-    theme["Theme button"] header["RSipe"]:2 account["List and account buttons"]
+    space header["RSipe"]:2 account["List and account buttons"]
     update["New version, tap to update"]:4
     retry["Can't reach RSipe, retrying…"]:4
     back["‹ Account"] title["About this version"]:3
@@ -36,7 +36,7 @@ block-beta
     space link["Start times (link)"]:2 space
 ```
 
-Every app page sits in a column of at most 40rem (640 px) in the middle of the window, with its text left-aligned (a title in a row with a back button is centred, see [Navigation](navigation.md#the-back-button)); on a phone the column is the full width. The top bar has three columns: the theme button (see [Theme](theme.md)) on the left, "RSipe" centred in the middle (a link to the start screen from every page, see [Navigation](navigation.md#the-rsipe-link)), and on the right the [shopping list](shopping-list.md) button (a list icon) and the [account button](login.md#the-app) while someone is signed in, else a free spot of the same width. The static shell's top bar has the same columns without the buttons, so "RSipe" stays in place when Blazor takes over. The banners span the full width.
+Every app page sits in a column of at most 40rem (640 px) in the middle of the window, with its text left-aligned (a title in a row with a back button is centred, see [Navigation](navigation.md#the-back-button)); on a phone the column is the full width. The top bar has three columns: an empty one on the left (the theme and language choices are on the [Settings page](settings.md)), "RSipe" centred in the middle (a link to the start screen from every page, see [Navigation](navigation.md#the-rsipe-link)), and on the right the [shopping list](shopping-list.md) button (a list icon) and the [account button](login.md#the-app) while someone is signed in, else a free spot of the same width. The static shell's top bar has the same columns without the buttons, so "RSipe" stays in place when Blazor takes over. The banners span the full width.
 
 - **App version:** the client's own build version.
 - **API version:** from the [health check](health.md). Until the API answers, it shows the answer cached on the device with "(from cache)", or "unknown" when there is none.
@@ -48,7 +48,7 @@ The start-times page, `/app/start-times`:
 ```mermaid
 block-beta
     columns 3
-    theme["Theme button"] header["RSipe"] space
+    space header["RSipe"] space
     back["‹ Recipes"] title["Last 5 start times"]:2
     space t1["1. n ms"] space
     space t2["2. n ms"] space
@@ -102,7 +102,7 @@ sequenceDiagram
 3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched.
 4. **Blazor starts.** The methods that run at start are compiled ahead of time; see [Fast start](../fast-start.md#partial-aot). `Program.cs` first sets the culture from the language `app.js` picked; see [Languages](languages.md). Before its first render, `MainLayout` has `ApiStatus` read the cached API version and `AccountStore` the cached member, and the start screen has `RecipeListStore` read the cached recipe list, all as plain text through `[JSImport]`.
 5. **The first render records the start time:** `performance.now()`, the time since navigation start. The page the app starts on records it, whichever that is: the start screen, a recipe, the editor, "About this version", start times or not found. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`, and sets `<html data-start-time>`: the start-time check in CI, the AOT recorder and the phone scripts read it there.
-6. **After the first render,** each behind `Task.Yield()` so the browser can show the first screen first: the start screen fetches the recipe list (see [Recipes](recipes.md#the-start-screen-and-fast-start)), `ApiStatus` starts the health checks (see [Retry banner](retry-banner.md)), `MainLayout` asks `GET /api/v1/me` who is signed in (see [Login](login.md#the-app)), the update banner subscribes (see [Update banner](update-banner.md)), `ThemeMenu` shows the theme button (see [Theme](theme.md)), `StepTimerBar` reads the timers kept on the device (see [Step timers](step-timers.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
+6. **After the first render,** each behind `Task.Yield()` so the browser can show the first screen first: the start screen fetches the recipe list (see [Recipes](recipes.md#the-start-screen-and-fast-start)), `ApiStatus` starts the health checks (see [Retry banner](retry-banner.md)), `MainLayout` asks `GET /api/v1/me` who is signed in (see [Login](login.md#the-app)), the update banner subscribes (see [Update banner](update-banner.md)), `StepTimerBar` reads the timers kept on the device (see [Step timers](step-timers.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
 7. **When the API answers**, the start screen shows the fresh list and keeps it for the next start, and `ApiStatus` stores the version.
 
 ## The service worker cache
@@ -136,7 +136,7 @@ The size of the first download of `/app` is checked in CI: see [Deployment](depl
 - `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/wwwroot/service-worker.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`, `src/RSipe.Client/wwwroot/icons/`
-- `src/RSipe.Client/Program.cs`, `src/RSipe.Client/App.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/ThemeMenu.razor`, `src/RSipe.Client/Layout/StepTimerBar.razor`
+- `src/RSipe.Client/Program.cs`, `src/RSipe.Client/App.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/StepTimerBar.razor`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/About.razor`, `src/RSipe.Client/Pages/StartTimes.razor`, `src/RSipe.Client/Pages/NotFound.razor`
 - `src/RSipe.Client/Services/StartTimeStore.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`
 - `src/RSipe.Lib/Statistics/Median.cs`

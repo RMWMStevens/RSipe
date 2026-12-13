@@ -1,5 +1,5 @@
 // Browser features .NET can't reach by itself: the service worker, localStorage, when the app comes
-// back to the foreground, the language picked from the browser, the theme, and printing. Loaded in the head,
+// back to the foreground, the language, the theme, and printing. Loaded in the head,
 // before Blazor, so the worker registers while .NET starts, and the theme is set before the first paint.
 (() => {
     'use strict';
@@ -13,17 +13,8 @@
     // The title of index.html: its <title> comes before this script.
     const appTitle = document.title;
 
-    // The UI text is Dutch for a Dutch browser and English for any other, as in the resource files.
-    // Same rule as the landing page on / (PrefersDutch in LandingPageExtensions.cs): the first language
-    // in the browser's list that is Dutch or English decides, with a region counting as its language,
-    // so German first and Dutch second gives Dutch. A list with neither gives English.
-    // tests/js/app-language.test.mjs tests it.
-    const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-    const preferred = languages.find(language => /^(nl|en)(-|$)/i.test(language)) ?? 'en';
-    document.documentElement.lang = preferred.slice(0, 2).toLowerCase();
-
     // localStorage throws in private mode, when it is full, or when the browser blocks it: the app
-    // then runs without what it keeps there.
+    // then runs without what it keeps there. The writes return whether they stored the value.
     function readStorage(key) {
         try {
             return window.localStorage.getItem(key);
@@ -36,18 +27,45 @@
     function writeStorage(key, value) {
         try {
             window.localStorage.setItem(key, value);
+            return true;
         } catch (error) {
             console.warn('RSipe could not write localStorage.', key, error);
+            return false;
         }
     }
 
     function removeStorage(key) {
         try {
             window.localStorage.removeItem(key);
+            return true;
         } catch (error) {
             console.warn('RSipe could not write localStorage.', key, error);
+            return false;
         }
     }
+
+    // The UI text is Dutch or English: the choice on the Settings page, or, with nothing stored, the
+    // language of the browser. Set here, before the first paint, so <html lang>, "Preparing…" and the
+    // .NET culture (AppCulture.cs) follow it from the start. A new pick applies at the next start,
+    // because .NET reads the culture once. tests/js/app-language.test.mjs tests it.
+    const languageKey = 'rsipe.language';
+    let languageChoice = validLanguage(readStorage(languageKey));
+
+    // 'nl' or 'en', or null for Same as device.
+    function validLanguage(value) {
+        return value === 'nl' || value === 'en' ? value : null;
+    }
+
+    // Same rule as the landing page on / (PrefersDutch in LandingPageExtensions.cs): the first language
+    // in the browser's list that is Dutch or English decides, with a region counting as its language,
+    // so German first and Dutch second gives Dutch. A list with neither gives English.
+    function deviceLanguage() {
+        const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+        const preferred = languages.find(language => /^(nl|en)(-|$)/i.test(language)) ?? 'en';
+        return preferred.slice(0, 2).toLowerCase();
+    }
+
+    document.documentElement.lang = languageChoice ?? deviceLanguage();
 
     // The theme: Light or Dark as picked on this device, or, with nothing stored, the same as the
     // device. Set here, before the first paint, so the static shell shows in the right colours.
@@ -213,6 +231,26 @@
             return document.documentElement.lang;
         },
 
+        // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserLanguage.cs).
+        languageChoice: {
+            // 'system' for Same as device, 'nl' or 'en'.
+            choice() {
+                return languageChoice ?? 'system';
+            },
+            // What Same as device gives: 'nl' or 'en'.
+            device: deviceLanguage,
+            // Keeps the pick on this device; it applies at the next start. Returns false when it could
+            // not keep it (no localStorage): the choice then stays as it was.
+            choose(choice) {
+                const picked = validLanguage(choice);
+                const kept = picked ? writeStorage(languageKey, picked) : removeStorage(languageKey);
+                if (kept) {
+                    languageChoice = picked;
+                }
+                return kept;
+            },
+        },
+
         // Called by .NET once, at the first render: the tools that measure a start read it here.
         markStart(milliseconds) {
             document.documentElement.dataset.startTime = String(Math.round(milliseconds));
@@ -228,7 +266,7 @@
             return (window.visualViewport?.scale ?? 1) > 1.01;
         },
 
-        // For the theme menu (Layout/ThemeMenu.razor, through Services/BrowserTheme.cs).
+        // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserTheme.cs).
         theme: {
             // 'system' for Same as device, 'light' or 'dark'.
             choice() {
