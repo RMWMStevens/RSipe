@@ -6,7 +6,7 @@ A member can share a published recipe with anyone: one read-only link per recipe
 
 ### The share panel
 
-Every member sees a round Share button before Print on a published recipe. A draft has none. It opens a panel: a sheet at the bottom of a phone, a card in the middle of a wide screen. The panel is a native `<dialog>` opened with `showModal()`, so the browser keeps the focus inside, closes it on Escape, and returns the focus to the Share button.
+Every member sees a round Share button before Print on a published recipe. A draft has none. It opens a panel: a sheet at the bottom of a phone, a card in the middle of a wide screen. The panel is a native `<dialog>` opened with `showModal()`, so the browser keeps the focus inside, closes it on Escape, and returns the focus to the Share button. It grows from 96% with a fade (200 ms) and its backdrop fades in; closing is at once ([Motion](motion.md)).
 
 ```mermaid
 block-beta

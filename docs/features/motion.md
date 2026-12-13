@@ -1,0 +1,58 @@
+# Motion
+
+Short, calm motion shows that something changed or where it came from: a new page fades in and rises a little, a cooking step slides in from the side it is on, a panel drops in, a dialog grows, a button gives when pressed. It is CSS only: no script, no library and no work at start. Nothing moves at the first render after start, and a panel that closes goes at once.
+
+## Where it moves
+
+| Place | Motion | Time |
+|---|---|---|
+| A new page (a link, "RSipe", Back) | fades in and rises 8 px | 200 ms |
+| Cooking mode as a page | fades in | 200 ms |
+| A cooking screen (Next, Back, swipe, All steps, a row of the overview) | slides in 24 px from the side it is on, with a fade | 200 ms |
+| The search field and the filter panel | drop in 8 px, with a fade | 150 ms |
+| The Share dialog and its backdrop; the theme menu | the dialog and the menu grow from 96%, with a fade; the backdrop fades | 200 ms |
+| The update and retry banners | fade in | 200 ms |
+| The timers bar | slides up from the bottom edge, when the first timer starts | 200 ms |
+| "Loading…" | invisible for 400 ms, then fades in | 200 ms |
+| A button, while pressed | shrinks to 97% | 100 ms |
+
+It stays still for: the start (the static shell and the first render), the recipe list and the search results while typing or filtering, ingredient suggestions, ticking off ingredients, the shopping list, the editor's lists, a done timer's alert, print and the landing page. Closing a panel, a dialog or a menu plays nothing.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[First render after start] -->|MainLayout reads the path| B[main has no page-motion class]
+    B --> C[Nothing animates]
+    D[A change of path] -->|router sets the body again| E[MainLayout sets page-motion on main]
+    E --> F[Each child of main is new: motion-page-enter plays]
+    G[A cooking screen changes] -->|Go sets the side| H[New key gives a new cook-screen element]
+    H --> I[motion-slide-from-end or from-start plays]
+```
+
+- **One set of values.** `css/app.css` has a `:root` block of its own (`--motion-*`): the times (100, 150 and 200 ms, and the 400 ms delay of "Loading…"), one easing, the distances (8 px, 24 px, 100% for the timers bar), and the two scales (0.96 and 0.97). It is not in the palette blocks, which `ThemeTests` compares. Every `motion-*` keyframe and every transition changes only `transform` and `opacity`, so the browser runs it apart from layout. `MotionCssTests` reads `css/app.css` and fails when one of these rules breaks.
+- **A rule plays when its element is inserted.** The search field, the filter panel, the theme menu, a banner and the timers bar are inserted by `@if`, so their animation plays when they open and nothing plays when they close. A native `<dialog>` plays its animation when it gets the `open` attribute.
+- **A page change.** `MainLayout` sets the class `page-motion` on `main` at the first change of the path after the first render. Before that the layout only remembers the path, which it reads after the first render, behind `Task.Yield()` ([Fast start](../fast-start.md), rule 5), so the start has no new work. `.app-main.page-motion > :not(.cook, dialog, .loading)` plays `motion-page-enter` on each child of `main`, so a section a page adds later (a recipe that has loaded) enters the same way. A change of the query or the hash on the same path (`?variation=2`, `#step-3`) keeps the page still. `FocusAfterStart` and Blazor's `FocusOnNavigate` still move the focus to the page's `h1`; the motion does not touch the focus.
+- **Why cooking mode only fades.** Its swipe arrows are `position: fixed`. A transform on their parent would make that parent their anchor until the animation ends, and the arrows would jump. The dialog is in the top layer, and "Loading…" has its own rule that starts after the page animation ends, for the same reason.
+- **Cooking screens.** `CookingPage` wraps the screen under the top row in `<div class="cook-screen" @key="_screen">`. A new key gives a new element, so the slide plays on each change. `Go` sets the side: `CookingScreen.IsAfter` says whether the new screen comes after the old one (the ingredients, then the steps in order, then the overview), and an earlier screen slides in from the start. The first screen after a load has no side and does not slide. `.cook` clips what is wider than the column by 8 px (`overflow-x: clip` with a padding and a negative margin that cancel out), so a slide never makes the page scroll sideways, and a focus ring (6 px) still shows.
+- **"Loading…"** is in the page from the start, as before, so a screen reader hears it at once. Under `.app-main.page-motion` its animation starts after 400 ms with the first frame at opacity 0, so a load that takes less than 400 ms never shows it. At the first render there is no `page-motion` class, so it shows at once.
+- **A press.** `button`, `.button` and `.back-link` (not a disabled one, a `.link-button` or a banner) get a transition of `transform`; while `:active` they scale to 97%.
+
+## Reduce motion
+
+With "reduce motion" set in the system (`prefers-reduced-motion: reduce`), the same block sets the distances to 0, the two scales to 1 and the base time to 150 ms. So every animation above becomes a plain fade of at most 150 ms, and a press does not shrink the button. "Loading…" keeps its 400 ms delay and its fade. No rule is written twice.
+
+## Accessibility
+
+- Nothing flashes: each change is one fade of at most 200 ms, from opacity 0.
+- Motion is never the only sign of a change: a new page has a new heading, a new cooking screen has a new heading with the step number, a panel has its button's `aria-expanded` (search, filters and the theme menu) or its own heading (the Share dialog), and the timers bar has its rows.
+- The focus goes where it went before the motion existed: the page's `h1` after a change of page (a page whose `h1` comes with its data, such as the recipe page, leaves the focus where it was, as before), and the new screen's heading in cooking mode.
+- Every press target keeps its size: the scale is only on `:active`.
+
+## Files
+
+- `src/RSipe.Client/wwwroot/css/app.css` (the "Motion" part at the end, and `.cook`)
+- `src/RSipe.Client/Layout/MainLayout.razor`
+- `src/RSipe.Client/Pages/CookingPage.razor`
+- `src/RSipe.Lib/Cooking/CookingScreen.cs` (`IsAfter`)
+- `tests/RSipe.App.Tests/MotionCssTests.cs`, `tests/RSipe.Lib.Tests/Cooking/CookingScreenTests.cs`

@@ -61,6 +61,8 @@
         if (!firstRender)
             return;
 
+        // Behind the yield, so the browser can show the first render first (docs/fast-start.md, rule 5).
+        await Task.Yield();
         _path = new Uri(Navigation.Uri).AbsolutePath;
         _rendered = true;
 
