@@ -1,4 +1,4 @@
-// The sums of compare-start.mjs, apart from Chrome, so compare-start.test.mjs can test them.
+// The sums of compare-start.mjs, apart from Chrome, so verdict.test.mjs can test them.
 
 /** A problem that stops the comparison; its message says what to fix. */
 export class MeasureError extends Error { }
