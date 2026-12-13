@@ -151,7 +151,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 - Keep 11 pt: easier to read from a distance while cooking, but fewer long recipes fit one page (not measured).
 - 9 pt: even more fits, but it is harder to read on the counter (not measured).
 
-**Why:** Roel's choice from the before and after pictures; his note asked for more use of the page. **Undo:** cheap, one value in the print stylesheet.
+**Why:** Roel's choice from the before and after pictures; his note asked for more use of the page. **Undo:** cheap, the print stylesheet only.
 
 ## Photos
 
