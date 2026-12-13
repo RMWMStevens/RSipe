@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace RSipe.Lib.Recipes;
 
 /// <summary>A recipe as the list shows it.</summary>
@@ -26,5 +28,7 @@ public sealed record RecipeSummary(
     DateTime? LastOpenedAt = null,
     DateTime? PinnedAt = null)
 {
+    /// <summary>True when the caller pinned the recipe. Not in the JSON: <see cref="PinnedAt"/> says it.</summary>
+    [JsonIgnore]
     public bool IsPinned => PinnedAt is not null;
 }
