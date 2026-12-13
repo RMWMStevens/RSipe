@@ -96,17 +96,24 @@ textarea,
     display: revert;
 }
 
-/* With a timers bar, the page is a column as high as the window (app.css); on paper it is a plain page. */
-#app:has(.timer-bar) {
+/* With a timers bar, and in cooking mode, the page is a column as high as the window (app.css); on paper it is a plain page. */
+#app:has(.timer-bar),
+#app:has(.cook) {
     display: block;
     min-height: 0;
 }
 
-.app-main {
+.app-main,
+#app:has(.cook) .app-main {
     display: flow-root;
     width: auto;
     max-width: none;
     margin: 0;
+    padding: 0;
+}
+
+/* Cooking mode's side padding keeps the text in a column on screen; on paper it uses the full width. */
+.app-main > .cook {
     padding: 0;
 }
 

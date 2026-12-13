@@ -1,6 +1,6 @@
 # Cooking and using recipes
 
-Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters" and "Small whole-app fixes", 2026-12-08 to 2026-12-12. Only Roel's decisions are here.
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters", "Small whole-app fixes" and "Cooking mode: full screen and swipe anywhere", 2026-12-08 to 2026-12-13. Only Roel's decisions are here.
 
 ## 1. What does a step timer do on a locked phone?
 
