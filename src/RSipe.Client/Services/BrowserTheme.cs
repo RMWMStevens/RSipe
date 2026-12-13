@@ -4,7 +4,7 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// The theme choice on this device, kept by js/app.js: <see cref="SameAsDevice"/>, <see cref="Light"/>
-/// or <see cref="Dark"/>. js/app.js applies it before the first paint; the theme menu reads and
+/// or <see cref="Dark"/>. js/app.js applies it before the first paint; the Settings page reads and
 /// changes it here.
 /// </summary>
 /// <remarks>
