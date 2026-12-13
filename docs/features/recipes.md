@@ -11,12 +11,13 @@ block-beta
     columns 4
     theme["Theme button"] header["RSipe"]:2 account["List and account buttons"]
     title["Recipes"] search["(search icon)"] filters["(filters icon)"] new["+ New"]
-    card1["Chicken satay with rice · Dinner · 40 min · Test cook"]:4
-    card2["Lentil soup [Draft] · Dinner · 45 min · You · only you see it"]:4
-    note["Newest first. Your drafts are listed too…"]:4
+    pinned["Pinned: (Thaise curry · 35 min) (Overnight oats · 10 min)"]:4
+    sort["2 recipes"]:2 sortbutton["(sort icon) Newest"]:2
+    card1["Chicken satay with rice · (clock) 40 min · Dinner · Test cook"]:4
+    card2["Lentil soup [Draft] · (clock) 45 min · Dinner"]:4
 ```
 
-- Every published recipe and the member's own drafts, newest first: by publish time, and by creation time for a draft. A card shows the name, the types, the ready-in time and the author, or "Draft" with "You · only you see it". A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules". An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
+- Every published recipe and the member's own drafts, in the order the member picked in the sort button (newest first until they pick another): see [Pins and views](pins-and-views.md). A card shows the name and a "Draft" badge for a draft. Its second line starts with a clock and the ready-in time, then the types, then the author, only for another member's recipe: the member's own recipes and drafts show no name. A recipe without a ready-in time starts with its types. A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules". An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
 - On the title's line, a search button and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
 - "New" (accessible name "New recipe") sits on the title's line after the two buttons at 360 px; at 320 px the buttons may wrap under the title. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
 - With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
@@ -27,7 +28,7 @@ block-beta
 block-beta
     columns 4
     theme["Theme button"] header["RSipe"]:2 account["List and account buttons"]
-    back["‹ Recipes"] share["(share)"] print["(printer)"] edit["Edit (author only)"]
+    back["‹ Recipes"] icons["(share) (printer) (pin)"]:2 edit["Edit (author only)"]
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
@@ -50,6 +51,8 @@ block-beta
 - **Ingredients** in the author's order, with a heading where the section changes.
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](#amounts-in-steps).
 - **Print** is a round printer button next to Edit, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
+- **Pin** is a round button after Print, for every member, also on a draft. It pins the recipe to the member's start screen, or unpins it, and shows a filled pin while pinned: see [Pins and views](pins-and-views.md). It is not printed. Opening the page also counts a view there.
+- **A draft** has the line "Only you see this draft. Publish shows it to everyone." under the title. It is not printed.
 - **Share** is a round button before Print, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. None of it is printed. See [Food rules](food-rules.md).
 - **Add to shopping list** is an outline button under the servings, on a published recipe only. It puts the recipe on the [shopping list](shopping-list.md) at the servings shown, and a status line says what happened. It is not printed.
@@ -254,7 +257,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 
 | Call | Answer |
 |---|---|
-| `GET /api/v1/recipes` | The list: every published recipe and the caller's drafts, newest first, with only what the list shows. Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api) |
+| `GET /api/v1/recipes` | The list: every published recipe and the caller's drafts, newest first, with only what the list shows, also when it was listed, its views, when the caller last opened it and when the caller pinned it ([Pins and views](pins-and-views.md)). Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api) |
 | `GET /api/v1/recipes/cooks` | The members the "whose recipes" filter offers: id and name |
 | `GET /api/v1/recipes/{id}` | The whole recipe, or 404 for someone else's draft |
 | `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe |
@@ -262,6 +265,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `POST /api/v1/recipes/{id}/publish` | Publishes: 200 with the recipe; again on a published recipe changes nothing |
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
 | `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names, short words, diet and allergens (`null` when not known), as [Who sees and changes what](#who-sees-and-changes-what) says |
+| `POST /api/v1/recipes/{id}/views`, `PUT` and `DELETE /api/v1/recipes/{id}/pin` | Count a view, pin and unpin for the caller, see [Pins and views](pins-and-views.md#api). `GET /api/v1/recipes/{id}` has `isPinned` |
 | `/api/v1/recipes/{id}/share` | The recipe's share link, see [Share links](share-links.md#api) |
 | `/api/v1/recipes/{id}/variations`, `/api/v1/recipes/variations` | Variations other members add to a recipe, and a member's own list, see [Contributed variations](contributed-variations.md#api) |
 | `/api/v1/recipes/{id}/photos/…` | The recipe's photos: `PUT` and `DELETE` on `…/photos/dish` and `…/photos/box`, `GET` on `…/photos/{name}`, see [Photos](photos.md#on-the-server). `GET /api/v1/recipes/{id}` has `dishPhoto` and `boxPhoto` (name and sizes, or `null`), and the list has `photoName` |
@@ -416,7 +420,7 @@ erDiagram
 
 The start screen follows [Fast start](../fast-start.md):
 
-1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators; its version `v2` has the card photo's name as the last field, and a list saved with another version is read as no list). No JSON, HTTP or `IJSRuntime`.
+1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators; its version `v3` has the card photo's name, then when the recipe was listed, its views, when the member last opened it and when they pinned it, and a list saved with another version is read as no list). The sort choice is kept in `rsipe.sort`, see [Pins and views](pins-and-views.md#sorting). No JSON, HTTP or `IJSRuntime`.
 2. The first render shows the first 10 cards of that list, what a phone screen holds, or, when the last answer was 401, the sign-in form or "sign-in is coming" (from the member kept on the device, see [Login](login.md#the-app)). With all 30 cached recipes drawn at once, a cached start on a phone was 31 ms slower than the build before recipes; with 10 it was 5 ms slower, within the noise (median of 10 starts each, Zenfone 9, 8 Dec 2026).
 3. After the first render, behind `Task.Yield()`, it draws the other cards, then fetches the list and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
 4. It stores the fresh list for the next start. A 401 stores "signed out", and forgets the member kept on the device. When the fetch fails, the cached list stays, and the page tries again once the [retry banner](retry-banner.md)'s health check reaches the API.
@@ -426,6 +430,7 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`
 - `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
+- The sort, pins and views have their own files, listed in [Pins and views](pins-and-views.md#files).
 - The share links have their own files, listed in [Share links](share-links.md#files).
 - The search and filters have their own files, listed in [Search and filters](search.md#files).
 - The photos have their own files, listed in [Photos](photos.md#files).
