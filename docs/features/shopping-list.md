@@ -9,7 +9,7 @@ The list lives on the device, in `localStorage`. It has no API, no table and no 
 ```mermaid
 block-beta
     columns 4
-    theme["Theme button"] header["RSipe"]:2 account["List (2) and account buttons"]
+    space header["RSipe"]:2 account["List (2) and account buttons"]
     back["‹ Recipes"] title["Shopping list"]:3
     recipes["Recipes (2): name, − 6 people +, remove"]:4
     export["Share list"]:2 copy["Copy list"]:2

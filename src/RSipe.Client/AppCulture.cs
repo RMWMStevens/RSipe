@@ -5,7 +5,7 @@ using RSipe.Lib.Globalization;
 namespace RSipe.Client;
 
 /// <summary>
-/// Sets the app's culture, Dutch or English, from the language js/app.js picked from the browser.
+/// Sets the app's culture, Dutch or English, from the language js/app.js picked: the choice kept on the device, else the browser's.
 /// The client has no culture data of its own (<c>InvariantGlobalization</c>), so Blazor can't do this.
 /// </summary>
 internal static partial class AppCulture

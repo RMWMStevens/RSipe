@@ -39,6 +39,20 @@ public sealed class ResourceFileTests
         }
     }
 
+    // The Settings page puts the device's language name in the place of {0}, in a span of its own language
+    // (WCAG 3.1.2): it splits the text at that one place.
+    [Theory]
+    [InlineData("Strings.resx")]
+    [InlineData("Strings.nl.resx")]
+    public void LanguageNow_HasExactlyOnePlaceholder(string file)
+    {
+        var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
+        var text = (string)XDocument.Load(path).Root!.Elements("data")
+            .Single(data => (string)data.Attribute("name")! == "LanguageNow").Element("value")!;
+
+        Assert.Equal(1, text.Split("{0}").Length - 1);
+    }
+
     // Each file reports the keys its partner lacks, so a key missing from either side shows once.
     private static IEnumerable<string> Problems(string root, string file)
     {

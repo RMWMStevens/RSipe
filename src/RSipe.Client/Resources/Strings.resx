@@ -51,8 +51,23 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>New version, tap to update</value>
   </data>
-  <data name="ThemeButton" xml:space="preserve">
-    <value>Theme: {0}</value>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageSameAsDevice" xml:space="preserve">
+    <value>Same as device</value>
+  </data>
+  <data name="LanguageNow" xml:space="preserve">
+    <value>Now {0}</value>
+  </data>
+  <data name="LanguageHelp" xml:space="preserve">
+    <value>The app restarts when you change the language.</value>
+  </data>
+  <data name="LanguageNotSaved" xml:space="preserve">
+    <value>Can't save this on this device.</value>
   </data>
   <data name="ThemeTitle" xml:space="preserve">
     <value>Theme</value>

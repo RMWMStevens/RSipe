@@ -23,7 +23,7 @@ block-beta
 | Delete account | Cancel | Your account | Delete your account? |
 | Start times, Not found | Recipes | the start screen | the page's title |
 | Your account, Shopping list | Recipes | the start screen | the page's title |
-| Food rules, People | Account | Your account | the page's title |
+| Food rules, Settings, People | Account | Your account | the page's title |
 | About this version | Account, or Recipes when signed out | the account page, or the start screen | About this version |
 | Import | New | New recipe | Import a recipe |
 | Contributed variation | Back | the recipe page, in that variation | the page's title |
@@ -56,6 +56,6 @@ After the first change of page, the text is invisible for its first 400 ms and t
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`, `.app-title`)
-- `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor`, `DeleteAccount.razor`, `FoodRulesPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor`, `ShoppingPage.razor`, `StartTimes.razor`
+- `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor`, `DeleteAccount.razor`, `FoodRulesPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor`, `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditIngredients.razor`, `EditSteps.razor`
 - `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text)

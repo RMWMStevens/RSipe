@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms" and "Print layout: steps beside the ingredients, tighter spacing", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Print layout: steps beside the ingredients, tighter spacing" and "Settings page: language and theme", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
 
 ## Install page
 
@@ -42,7 +42,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 - On "About this version": calmer, but hard to find. The build would wait for the recipes work.
 - On the account page: the page only exists once login is on, so nobody could use light mode until then.
 
-**Why:** it works on every screen right away. **Undo:** cheap; the move to a Settings page is already planned.
+**Why:** it works on every screen right away. **Undo:** cheap; the move to a Settings page is already planned. The move is record 57.
 
 ### 5. Which pages get light mode?
 
@@ -73,7 +73,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 
 **Alternatives:** not recorded, to fill in with Roel. The note names only the old rule (the browser's first language only), and says a manual language switch is not in the plan.
 
-**Why:** the install page and the app could give different languages for the same browser. **Undo:** cheap; a few lines of code.
+**Why:** the install page and the app could give different languages for the same browser. **Undo:** cheap; a few lines of code. Someone can now pick a language that differs from the browser's: record 58.
 
 ### 8. How is the language rule proven, and how much may the tests cost in CI?
 
@@ -95,6 +95,48 @@ Source: the design questions and notes of the features "Install page", "Light mo
 - Only the main texts: only the one main pair, as the note asked. A new text file needs its own line in the test.
 
 **Why:** it covers later files for free. **Undo:** cheap.
+
+### 57. Where does the way to the Settings page go, now that the theme button leaves the top bar? (a later decision on 4)
+
+**Decision:** the account page only: a "Settings" card next to Food rules (Roel, 2026-12-13, from the autopilot question). The theme button leaves the top bar, and the top bar's left column stays empty. Source: the feature "Settings page: language and theme", from the plan's bug rows of 8 and 10 Dec.
+
+**Alternatives**
+- **Account page only (chosen):** a calmer top bar. Signed-out people can't change the language or the theme.
+- A gear button in the top bar's left spot (recommended): on every screen, also signed out, so someone on the sign-in screen can switch to Dutch.
+- Both: two ways to the same page.
+
+**Why:** Roel's pick: a calmer top bar. **Undo:** cheap; a link in the top bar can be added later.
+
+### 58. Which language choices does the page offer? (a later decision on 7)
+
+**Decision:** "Same as device", "Nederlands" and "English", with "Same as device" (the rule of record 7) as the default (Roel, 2026-12-13, from the autopilot question). The two language names always show in their own language. Source: the feature "Settings page: language and theme".
+
+**Alternatives**
+- **Same as device, Nederlands, English (chosen, recommended):** the same shape as the theme choice, and someone can go back to following the browser.
+- Only Nederlands and English, the first one checked from the browser: simpler, but the app stops following the browser once someone picks.
+
+**Why:** the same shape as the theme choice. **Undo:** cheap.
+
+### 59. Where is the language choice kept?
+
+**Decision:** per device, in the browser, like the theme (Roel, 2026-12-13, from the autopilot question). Source: the feature "Settings page: language and theme".
+
+**Alternatives**
+- **Per device (chosen, recommended):** needs no server or database change. A second phone gets its own choice.
+- Per account: saved with the member on the server, so every device follows after sign-in. It needs a database column, an API call and a rule for signed-out screens.
+
+**Why:** the same as the theme (record 3), and no server change. **Undo:** a per-account choice can be added later, with a migration.
+
+### 60. What happens when a language change restarts the app while a recipe is not saved yet?
+
+**Decision:** the app always restarts at once, with no question first (Roel, 2026-12-13, from the autopilot question). A recipe that is open in the editor and not saved is lost. The page says "The app restarts when you change the language." above the choices. Source: the feature "Settings page: language and theme".
+
+**Alternatives**
+- **Always restart at once (chosen):** the simplest. Someone who changes the language halfway through typing a recipe loses what they typed.
+- Ask first when a recipe is not saved (recommended): no loss, one more screen to build.
+- Switch without a restart: every page follows at once. Not the standard route for Blazor WebAssembly, and more code and tests.
+
+**Why:** the simplest, for a rare action. **Undo:** cheap; the question can be added in front of the restart later.
 
 ## Printing
 

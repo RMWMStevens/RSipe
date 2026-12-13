@@ -1,0 +1,160 @@
+@page "/settings"
+@using System.Globalization
+@using RSipe.Lib.Globalization
+@implements IDisposable
+@inject AccountStore Account
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* The device's settings: the language and the theme, as radio buttons. Both are kept on the device
+   (localStorage), so they are per device, not per member. Docs: docs/features/settings.md. *@
+
+<div class="page-top">
+    <BackLink Href="account" Text="@Text["Account"]" />
+    @if (Account.IsSignedIn)
+    {
+        <h1>@Text["Settings"]</h1>
+    }
+</div>
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else if (_started)
+{
+    @* @key: after a pick that could not be kept, a new fieldset puts the checked button back on the stored choice. *@
+    <fieldset class="settings-group" aria-describedby="language-help" @key="_languageVersion">
+        <legend>@Text["LanguageTitle"]</legend>
+        <p id="language-help" class="note">@Text["LanguageHelp"]</p>
+        @Choice("language", _languageRows, 0, BrowserLanguage.SameAsDevice, _language, Text["LanguageSameAsDevice"], null, NowLanguage(), PickLanguage)
+        @Choice("language", _languageRows, 1, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, null, PickLanguage)
+        @Choice("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, null, PickLanguage)
+        @if (_languageError is not null)
+        {
+            <p class="notice notice-warning" role="alert">@_languageError</p>
+        }
+    </fieldset>
+
+    <fieldset class="settings-group">
+        <legend>@Text["ThemeTitle"]</legend>
+        @Choice("theme", _themeRows, 0, BrowserTheme.SameAsDevice, _theme, Text["ThemeSameAsDevice"], null, NowTheme(), PickTheme)
+        @Choice("theme", _themeRows, 1, BrowserTheme.Light, _theme, Text["ThemeLight"], null, null, PickTheme)
+        @Choice("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, null, PickTheme)
+    </fieldset>
+}
+
+@code {
+    private static readonly string[] LanguageChoices = [BrowserLanguage.SameAsDevice, BrowserLanguage.Dutch, BrowserLanguage.English];
+
+    // The radio buttons of each group, in the order of the choices.
+    private readonly ElementReference[] _languageRows = new ElementReference[LanguageChoices.Length];
+    private readonly ElementReference[] _themeRows = new ElementReference[LanguageChoices.Length];
+    private bool _started;
+    private bool _focusLanguage;
+    private string _language = BrowserLanguage.SameAsDevice;
+    private string _deviceLanguage = BrowserLanguage.English;
+    private string _theme = BrowserTheme.SameAsDevice;
+    private string _deviceTheme = BrowserTheme.Dark;
+    private string? _languageError;
+    private int _languageVersion;
+
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+
+    public void Dispose() => Account.Changed -= OnAccountChanged;
+
+    private void OnAccountChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // The app can start on this page: then this is Blazor's first render. The choices are read after it,
+    // behind Task.Yield(), so the first render runs no JS call (docs/fast-start.md, rules 2 and 5).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            // A refused pick drew the fieldset again, which dropped the focus: put it on the stored choice.
+            if (_focusLanguage)
+            {
+                _focusLanguage = false;
+                await _languageRows[Array.IndexOf(LanguageChoices, _language)].FocusAsync();
+            }
+
+            return;
+        }
+
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        _language = BrowserLanguage.Choice();
+        _deviceLanguage = BrowserLanguage.Device();
+        _theme = BrowserTheme.Choice();
+        _deviceTheme = BrowserTheme.Device();
+        _started = true;
+        StateHasChanged();
+    }
+
+    // The two language names are in their own language, so someone who can't read the app's language finds theirs.
+    private string LanguageName(string language) =>
+        Text[language == BrowserLanguage.Dutch ? "LanguageDutch" : "LanguageEnglish"];
+
+    // "Now Nederlands": the language name keeps its own language (WCAG 3.1.2), so it is a span with lang.
+    // The text around it comes from the resource file: {0} marks the name's place (ResourceFileTests checks that
+    // LanguageNow has exactly one).
+    private RenderFragment NowLanguage() => __builder =>
+    {
+        var parts = Text["LanguageNow", "\u0001"].Value.Split('\u0001');
+        @parts[0]<span lang="@_deviceLanguage">@LanguageName(_deviceLanguage)</span>@parts[1]
+    };
+
+    private RenderFragment NowTheme() => __builder =>
+    {
+        @Text[_deviceTheme == BrowserTheme.Light ? "ThemeNowLight" : "ThemeNowDark"]
+    };
+
+    // One radio row. rows[index] keeps its input, lang is the language of the label when it differs from the app's.
+    private RenderFragment Choice(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, RenderFragment? hint, Action<string> pick) => __builder =>
+    {
+        var isChecked = value == current;
+        <label class="theme-option @(isChecked ? "theme-option-checked" : null)">
+            <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="rows[index]"
+                   @onchange="() => pick(value)" />
+            @if (hint is null)
+            {
+                <span lang="@lang">@label</span>
+            }
+            else
+            {
+                <span class="theme-option-text">
+                    <span lang="@lang">@label</span>
+                    <span class="theme-hint">@hint</span>
+                </span>
+            }
+        </label>
+    };
+
+    private void PickTheme(string choice)
+    {
+        _theme = choice;
+        BrowserTheme.Choose(choice);
+    }
+
+    // The app reads its culture once, at the start, so a pick that gives another language than the one
+    // shown restarts the app. Without localStorage the restart would read nothing and undo the pick, so
+    // then the pick is refused with a line.
+    private void PickLanguage(string choice)
+    {
+        _languageError = null;
+        if (!BrowserLanguage.Choose(choice))
+        {
+            _languageError = Text["LanguageNotSaved"];
+            _languageVersion++;
+            _focusLanguage = true;
+            return;
+        }
+
+        _language = choice;
+        var shown = AppCultures.IsDutch(CultureInfo.CurrentUICulture.Name) ? BrowserLanguage.Dutch : BrowserLanguage.English;
+        var next = choice == BrowserLanguage.SameAsDevice ? BrowserLanguage.Device() : choice;
+        if (next != shown)
+            Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+    }
+}

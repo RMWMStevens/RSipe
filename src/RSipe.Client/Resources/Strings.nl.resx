@@ -51,8 +51,23 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>Nieuwe versie, tik om bij te werken</value>
   </data>
-  <data name="ThemeButton" xml:space="preserve">
-    <value>Thema: {0}</value>
+  <data name="Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="LanguageSameAsDevice" xml:space="preserve">
+    <value>Zelfde als apparaat</value>
+  </data>
+  <data name="LanguageNow" xml:space="preserve">
+    <value>Nu {0}</value>
+  </data>
+  <data name="LanguageHelp" xml:space="preserve">
+    <value>De app start opnieuw als je de taal wijzigt.</value>
+  </data>
+  <data name="LanguageNotSaved" xml:space="preserve">
+    <value>Kan dit niet bewaren op dit apparaat.</value>
   </data>
   <data name="ThemeTitle" xml:space="preserve">
     <value>Thema</value>
