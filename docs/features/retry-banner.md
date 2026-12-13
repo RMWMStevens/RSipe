@@ -1,6 +1,6 @@
 # Retry banner
 
-When the app can't reach the API, it keeps running from its cache and shows "Can't reach RSipe, retrying…" ("Kan RSipe niet bereiken, opnieuw proberen…"). The banner goes away as soon as the API answers again. Requirement: R10, the app's part.
+When the app can't reach the API, it keeps running from its cache and shows "Can't reach RSipe, retrying…" ("Kan RSipe niet bereiken, opnieuw proberen…"). The banner goes away as soon as the API answers again. Requirement: R10, the app's part. The banner fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md).
 
 ## How it works
 

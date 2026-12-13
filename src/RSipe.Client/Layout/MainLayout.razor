@@ -3,6 +3,7 @@
 @inject ApiStatus Api
 @inject AccountStore Account
 @inject AccountApi Accounts
+@inject NavigationManager Navigation
 
 @* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. *@
 <header class="app-header">
@@ -15,13 +16,61 @@
 </header>
 <UpdateBanner />
 <RetryBanner />
-<main class="app-main">
+<main class="@MainClass">
     @Body
 </main>
 <StepTimerBar />
 
 @code {
     private bool _accountFailed;
+
+    // Two classes on main (css/app.css, "Motion"), both set only after a change of path that follows the first
+    // render, so the start shows no animation, and the address is read only after the first render
+    // (docs/fast-start.md). app-moved stays, and delays "Loading…". page-motion plays the enter animation on
+    // what the new page shows, and goes PageMotionMs after the render that set it, so a section that a page
+    // adds later on a tap (an editor form) does not move. A section that arrives up to PageMotionMs minus the
+    // animation (--motion-base, 200 ms) after the render, such as a recipe from the server, plays it whole.
+    private const int PageMotionMs = 450;
+    private bool _rendered;
+    private bool _pageMotion;
+    private bool _pageMotionStarted;
+    private int _pageMotionNumber;
+    private string _path = "";
+
+    private string MainClass => (_pageMotionNumber, _pageMotion) switch
+    {
+        (0, _) => "app-main",
+        (_, false) => "app-main app-moved",
+        _ => "app-main app-moved page-motion",
+    };
+
+    // The router sets the body again on each change of address; a new query or hash on the same path (a
+    // variation, a step) keeps the page still.
+    protected override void OnParametersSet()
+    {
+        if (!_rendered)
+            return;
+
+        var path = new Uri(Navigation.Uri).AbsolutePath;
+        if (path != _path)
+        {
+            _path = path;
+            _pageMotion = true;
+            _pageMotionStarted = false;
+            _pageMotionNumber++;
+        }
+    }
+
+    // A change of path inside the time gives its own number, so only the last one ends the motion.
+    private async Task EndPageMotionAsync(int number)
+    {
+        await Task.Delay(PageMotionMs);
+        if (number == _pageMotionNumber)
+        {
+            _pageMotion = false;
+            StateHasChanged();
+        }
+    }
 
     // Before the first render, so the page shows the health answer and the member cached on the device.
     protected override void OnInitialized()
@@ -35,8 +84,20 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // The time runs from the render that brought the class, not from the change of address.
+        if (!firstRender && _pageMotion && !_pageMotionStarted)
+        {
+            _pageMotionStarted = true;
+            _ = EndPageMotionAsync(_pageMotionNumber);
+        }
+
         if (!firstRender)
             return;
+
+        // Behind the yield, so the browser can show the first render first (docs/fast-start.md, rule 5).
+        await Task.Yield();
+        _path = new Uri(Navigation.Uri).AbsolutePath;
+        _rendered = true;
 
         // Both start now; the account's task is awaited first, so an error in it is not lost while
         // the health checks retry.

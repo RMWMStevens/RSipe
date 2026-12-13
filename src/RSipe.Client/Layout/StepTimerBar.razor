@@ -12,7 +12,7 @@
 @if (Timers.Timers.Count > 0)
 {
     var now = StepTimerService.Now;
-    <section class="timer-bar" aria-label="@Text["TimersTitle"]">
+    <section class="@(_barEnters ? "timer-bar timer-bar-enter" : "timer-bar")" aria-label="@Text["TimersTitle"]">
         <ul class="timer-rows">
             @foreach (var timer in Timers.Timers)
             {
@@ -41,6 +41,13 @@
 @code {
     private string _announcement = "";
     private TimerKey[] _announced = [];
+
+    // The bar plays its enter animation (css/app.css, "Motion") when a tap on Start brings the first timer, not
+    // when the stored timers are read at the start of the app. The class is set when the bar is added and stays
+    // while it shows, so it does not start again on a later render.
+    private bool _startupDone;
+    private bool _hadTimers;
+    private bool _barEnters;
 
     protected override void OnInitialized()
     {
@@ -77,10 +84,16 @@
         // Moves this out of the first render's task, so the browser can show the first render first.
         await Task.Yield();
         await Timers.StartupAsync();
+        _startupDone = true;
     }
 
     private void OnChanged()
     {
+        var any = Timers.Timers.Count > 0;
+        if (any && !_hadTimers)
+            _barEnters = _startupDone;
+        _hadTimers = any;
+
         // Once a timer the text names is no longer done, the text is stale: clear it, so the next alert,
         // even for the same step, is a change that a screen reader announces.
         if (_announced.Any(key => Timers.Find(key) is not { State: TimerState.Done }))

@@ -71,6 +71,8 @@ The choice is per device, not per person. `tests/js/app-theme.test.mjs` runs `ap
 
 ## The theme menu
 
+The menu grows from the theme button's corner (96% to full size, with a fade, 200 ms) when it opens and goes at once when it closes ([Motion](motion.md)).
+
 ```mermaid
 block-beta
     columns 3
