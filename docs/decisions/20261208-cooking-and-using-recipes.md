@@ -401,11 +401,11 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 ## 37. How does the recipe page's top row fit the Pin button?
 
-**Decision:** Edit becomes a round pencil button with no text, like Share, Print and Pin, named "Edit" ("Bewerken" in Dutch). The order is Back, Edit, Share, Print, Pin (Roel, 2026-12-13, from the autopilot change request).
+**Decision:** Edit becomes a round pencil button with no text, like Share, Print and Pin, in the order Back, Edit, Share, Print, Pin (Roel, 2026-12-13, from the autopilot question). Its name is "Edit", in Dutch "Bewerken": that replaces [record 43](20261207-look-language-and-install.md#43-which-words-go-on-the-back-buttons-a-later-decision-on-37)'s "Wijzig" for this button only, because the pencil has no visible text to keep short; the other Edit buttons (variations) still say "Wijzig".
 
 **Alternatives**
-- **Icon-only Edit (chosen):** all five items fit on one line at 360 and 390 px in English and Dutch; at 320 px Pin wraps to a second line (measured in Edge, 2026-12-13).
-- A shorter back button: for example "Back" instead of "Recipes". It saves width, but the button then says less about where it goes.
-- Leave it: Edit goes to a second line at 360 px in both languages and at 390 px in Dutch (measured at the head of the pull request before this change).
+- **Icon-only Edit (chosen):** all five items fit on one line at 360 and 390 px in English and Dutch; at 320 px Pin wraps to a second line (Edge, Release publish, 2026-12-13).
+- A shorter back button, for example "Back" instead of "Recipes": saves width, but says less about where it goes.
+- Leave it: Edit goes to a second line at 360 px in both languages and at 390 px in Dutch (Edge, Release publish, commit `3501058`).
 
 **Why:** everything fits on one line, with the same round shape for every action. **Undo:** cheap: the markup of the row and one text string.

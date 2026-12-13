@@ -283,7 +283,7 @@ h2 {
     }
 }
 
-/* The recipe page's row holds four items and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
+/* The recipe page's row holds five items and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
 .page-top-tight {
     gap: 0.5rem;
 }
@@ -382,14 +382,6 @@ h2 {
     cursor: pointer;
 }
 
-/* A link that looks like a round button (the pencil in a recipe page's top row). */
-a.round-button,
-a.round-button:hover {
-    box-sizing: border-box;
-    color: var(--text);
-    text-decoration: none;
-}
-
 .round-button:disabled,
 .move-button:disabled {
     cursor: default;
@@ -411,9 +403,12 @@ a.round-button:hover {
     color: var(--accent);
 }
 
+/* Edit is a link, so it needs the button's box sizing, and no underline or hover colour of a link. */
 a.edit-button,
 a.edit-button:hover {
+    box-sizing: border-box;
     color: var(--accent);
+    text-decoration: none;
 }
 
 .print-button,
