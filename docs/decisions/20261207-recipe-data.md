@@ -1,6 +1,6 @@
 # Recipe data
 
-Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026-12-12. Only decisions Roel made are here.
+Source: the recipe-data features, "Small whole-app fixes" and "Editor top row: Import beside the title", 2026-12-07 to 2026-12-12. Only decisions Roel made are here.
 
 ## Recipes
 
@@ -309,7 +309,31 @@ Source: the recipe-data features and "Small whole-app fixes", 2026-12-07 to 2026
 - A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap; it takes one line too.
 - A round icon at the end of the top row: saves the line, but an icon alone is harder to understand, and the row wraps on a 320 px phone in Dutch.
 
+**Update, 2026-12-12:** the button is at the end of the top row (see record 49).
+
 **Why:** Roel's choice; it keeps the short label and the button he knows. **Undo:** cheap, the app only.
+
+### 49. Where does Import go on New recipe, now that the page count leaves the top row? (a later decision on 41)
+
+**Decision:** at the end of the top row, where "Page 1 of 3" was (Roel, 2026-12-12, from a note line; the options come from the design). Source: the feature "Editor top row: Import beside the title".
+
+**Alternatives**
+- **At the end of the top row (chosen):** the same small outline button, in the row of the back button and the title; it saves a line.
+- On its own line under the top row (as built): it takes a line of its own.
+
+**Why:** it saves a line and puts Import where the eye goes. **Undo:** cheap, the app only.
+
+### 50. Which Dutch word goes on the Import button?
+
+**Decision:** "Import." with the dot, to show it is a short form (Roel, 2026-12-12, from the autopilot question; the wording is his own). Source: the feature "Editor top row: Import beside the title".
+
+**Alternatives**
+- **"Import." (chosen, Roel's own):** short enough for "Nieuw recept" to stay on one line from 375 px (measured on the design mockup); the dot shows it is short for "Importeren".
+- "Import" (recommended): about the same width, no dot; "Nieuw recept" is on one line at 390 px and on two lines at 360 px.
+- "Importeren" (as built): the full word, but the title wraps to two lines up to 390 px.
+- A round icon button: the narrowest, but an icon alone is harder to understand.
+
+**Why:** short enough for the title to stay on one line on most phones. **Undo:** cheap, the app only.
 
 ## Recipe variations
 

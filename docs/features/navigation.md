@@ -1,6 +1,6 @@
 # Navigation
 
-Every page that goes back has the same back button at the top, with the page's title beside it. "RSipe" in the top bar is a link to the start screen from every page. A page that is still loading shows "Loading…" in the middle of the free space. Requirements: the navigation feature's R1 to R7.
+Every page that goes back has the same back button at the top, with the page's title in the middle of the same row. "RSipe" in the top bar is a link to the start screen from every page. A page that is still loading shows "Loading…" in the middle of the free space. Requirements: the navigation feature's R1 to R7.
 
 ## The back button
 
@@ -8,17 +8,18 @@ A rounded outline button with a chevron and a word, such as "‹ Recipes" or "�
 
 ```mermaid
 block-beta
-    columns 4
-    back["‹ Back"] title["New recipe"]:2 count["Page 1 of 3"]
-    import["Import (new recipe only)"]:4
-    name["Name …"]:4
+    columns 3
+    back["‹ Back"] title["New recipe"] import["Import (new recipe only)"]
+    name["Name …"]:3
+    count["Page 1 of 3"]:3
+    next["Next"]:3
 ```
 
 | Screen | Button says | Goes to | Title in the row |
 |---|---|---|---|
-| Editor page 1 (new or saved recipe) | Back | the recipe, or the start screen for a recipe never saved | New recipe or Edit recipe, then "Page 1 of 3" |
-| Editor page 2 | Back | page 1 | Ingredients, then "Page 2 of 3" |
-| Editor page 3 | Back | page 2 | Steps, then "Page 3 of 3" |
+| Editor page 1 (new or saved recipe) | Back | the recipe, or the start screen for a recipe never saved | New recipe or Edit recipe, and for a new recipe the Import button at the end |
+| Editor page 2 | Back | page 1 | Ingredients |
+| Editor page 3 | Back | page 2 | Steps |
 | Delete account | Cancel | Your account | Delete your account? |
 | Start times, Not found | Recipes | the start screen | the page's title |
 | Your account, Shopping list | Recipes | the start screen | the page's title |
@@ -31,7 +32,9 @@ block-beta
 
 - **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. The visible word is also the name a screen reader reads.
 - **Look:** at least 44 px high, a 1 px edge in `--edge`, text in `--text`, no underline, and the keyboard focus ring of every link. The edge has at least 3:1 and the text at least 4.5:1 on `--bg` in both themes ([Theme](theme.md)).
-- **The title beside it:** on the pages with a title in the row, the `h1` grows to fill the row and wraps within its own space. "Page n of 3" is the first to wrap to the next line, and then sits at the right. A title whose longest word is wider than the space beside the button (320 px, "Boodschappenlijst") goes to the next line, rather than running out of the window.
+- **The title in the middle:** a row that holds the back button and a title is three columns (`1fr`, the title, `1fr`), so the title is centred as in the top bar (`.page-top:has(> .back-link + h1)` in `app.css`). The title's text is centred, and the side columns are equal, so a button at the end (Import) keeps it in the middle of the page. A title wider than the space between two equal sides moves away from the wider of the two side items, and wraps between its words only when it is wider than the space left beside them. It never goes under the button. It sits right of the page's middle on every page except New recipe in Dutch, where "Import." is wider than "‹ Terug" and the title sits up to 3 px left of the middle at 360 to 375 px. The largest offset is 58 px (a row with nothing at the end: "Delete your account?" 45 px at 360 px, Dutch "Je account verwijderen?" 58 px at 360 to 412 px, "Last 5 start times" 38 px at 360 px; Edge on Windows, 13 Dec 2026). Measured with the Release build in Edge on 12 Dec 2026: at 390 px, the editor's titles are within 2 px of the middle in English, and in Dutch except "Recept bewerken" (9 px right of the middle), and "Nieuw recept" wraps to two lines at 360 px. Rows that do not hold a back button followed by a title (the recipe page, the cooking page while it loads, the start screen's title line) keep their own layout.
+- **Below 22.5 rem (360 px):** the row is a wrapping flex row instead: the title is beside the button, to the left, takes the free space and wraps in it. A title whose longest word is wider than the space beside the button (Dutch "Boodschappenlijst" beside "‹ Recepten") goes to the next line, rather than running out of the window. A centred title could not do this: a single long word does not wrap in its column, and a centred "Boodschappenlijst" runs past the side padding below 356 px and out of the window below 340 px (measured in Edge on Windows, 13 Dec 2026; a phone's font may differ by a few pixels). So below this width the title is not in the middle.
+- **Import** is at the end of the top row on page 1 of a new recipe only (`page-top-action`: the third column, or the right end of the flex row). The editor's page count is not in the row: see [the editor](recipes.md#the-editor).
 - **Back on page 1** drops what was typed and not saved (`RecipeEditor.Close`). `BackLink` runs its `OnClick` before the link opens its address, and the [import](import.md) banner's close button puts the focus on it (`BackLink.FocusAsync`).
 - **Not back buttons:** the Cancel buttons inside forms and dialogs, the "Cancel" button at the bottom of a contributed variation, "Keep my account", the cooking page's step "Back" and the recipe page's "Back to 4" (servings) are other controls, styled on their own.
 - **"Recipe not found":** a page that fails to load shows its own back button at the top; `LoadState` has no extra "Back" link.
@@ -50,7 +53,7 @@ It is a plain link, so a recipe being edited stays held, as with the other top b
 
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
-- `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-count`, `.loading`, `.app-title`)
+- `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`, `.app-title`)
 - `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor`, `DeleteAccount.razor`, `FoodRulesPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor`, `ShoppingPage.razor`, `StartTimes.razor`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditIngredients.razor`, `EditSteps.razor`
 - `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text)

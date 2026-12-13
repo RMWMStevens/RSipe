@@ -246,24 +246,44 @@ h2 {
     text-decoration: none;
 }
 
-/* The title beside the back button takes the free space and wraps in it, so it stays beside the button. Only a title
-   whose longest word is wider than the space left (320px, "Boodschappenlijst") goes to the next line, rather than
-   running out of the window. */
+/* A back button, a title and perhaps a button at the end (Import). On a narrow phone (under 22.5rem, 360px) the title
+   beside the button takes the free space and wraps in it. Only a title whose longest word is wider than the space left
+   ("Boodschappenlijst") goes to the next line, rather than running out of the window. */
 .back-link + h1 {
-    flex: 1 1 8rem;
+    flex: 1 1 0;
     min-width: min-content;
 }
 
-/* "Page 1 of 3" at the end of the row: the first thing to wrap to the next line, then at the right. */
-.page-count {
+/* The auto margin puts the button at the right end: in the flex row, and in the third column of the grid. */
+.page-top-action {
     margin-left: auto;
 }
 
-.page-top-end {
-    justify-content: flex-end;
+/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page, as "RSipe" is in the top
+   bar. The side columns are equal, so a button at the end keeps the title centred. A title wider than the space
+   between them moves away from the wider of the two side items (the back button, or Import) and wraps between
+   its words only when it is wider than the space left beside them. It never goes under the button and sits up to 58px
+   off the middle in the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
+   row above: a centred Dutch "Boodschappenlijst" runs past the side padding below 356px and out of the window below
+   340px (Edge on Windows). */
+@media (min-width: 22.5rem) {
+    .page-top:has(> .back-link + h1) {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, auto) 1fr;
+        gap: 0.5rem;
+    }
+
+    .page-top > .back-link {
+        justify-self: start;
+    }
+
+    .page-top > .back-link + h1 {
+        min-width: 0;
+        text-align: center;
+    }
 }
 
-/* The recipe page's row holds four items and the start screen's row holds the title and three buttons, so they have a smaller gap than the other rows. */
+/* The recipe page's row holds four items and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
 .page-top-tight {
     gap: 0.5rem;
 }

@@ -7,7 +7,6 @@
     {
         <h1>@Text["StepsTitle"]</h1>
     }
-    <span class="note page-count">@Text["PageOf", 3, 3]</span>
 </div>
 
 @if (!Ready)
@@ -108,6 +107,7 @@ else
     <MissingIngredients Missing="@missing[OpenTab]" OtherTabs="@OtherTabs(missing)" IsPublished="Editor.IsPublished" Alert="_alert" OnOpenTab="OpenTabAsync" />
 
     <div class="actions">
+        <p class="note actions-note">@Text["PageOf", 3, 3]</p>
         @if (Editor.IsPublished)
         {
             <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="SaveAndCloseAsync">@Text["Save"]</button>

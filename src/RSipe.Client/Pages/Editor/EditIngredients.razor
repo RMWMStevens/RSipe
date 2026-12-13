@@ -7,7 +7,6 @@
     {
         <h1>@Text["IngredientsTitle"]</h1>
     }
-    <span class="note page-count">@Text["PageOf", 2, 3]</span>
 </div>
 
 @if (!Ready)
@@ -121,6 +120,7 @@ else
     <VariationsEditor @ref="_variations" Draft="Draft" Catalogue="_catalogue" Errors="Errors" OnOpen="CloseForm" />
 
     <div class="actions">
+        <p class="note actions-note">@Text["PageOf", 2, 3]</p>
         <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="NextAsync">@Text["NextSteps"]</button>
     </div>
 }
