@@ -398,3 +398,14 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 **Alternatives:** not offered: these are Roel's own wishes.
 
 **Why:** no empty heading, both directions where they make sense, the most used choice on top, the pin as the last button. **Undo:** cheap: the menu list and markup.
+
+## 37. How does the recipe page's top row fit the Pin button?
+
+**Decision:** Edit becomes a round pencil button with no text, like Share, Print and Pin, named "Edit" ("Bewerken" in Dutch). The order is Back, Edit, Share, Print, Pin (Roel, 2026-12-13, from the autopilot change request).
+
+**Alternatives**
+- **Icon-only Edit (chosen):** all five items fit on one line at 360 and 390 px in English and Dutch; at 320 px Pin wraps to a second line (measured in Edge, 2026-12-13).
+- A shorter back button: for example "Back" instead of "Recipes". It saves width, but the button then says less about where it goes.
+- Leave it: Edit goes to a second line at 360 px in both languages and at 390 px in Dutch (measured at the head of the pull request before this change).
+
+**Why:** everything fits on one line, with the same round shape for every action. **Undo:** cheap: the markup of the row and one text string.

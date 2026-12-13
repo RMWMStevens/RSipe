@@ -27,7 +27,7 @@ block-beta
 | About this version | Account, or Recipes when signed out | the account page, or the start screen | About this version |
 | Import | New | New recipe | Import a recipe |
 | Contributed variation | Back | the recipe page, in that variation | the page's title |
-| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps Share, Print, Pin and Edit |
+| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps Edit (author only), Share, Print and Pin, all round buttons |
 | Cooking mode, while the recipe loads | Back | the recipe page | none |
 
 - **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. The visible word is also the name a screen reader reads.

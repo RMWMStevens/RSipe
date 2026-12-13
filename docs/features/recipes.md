@@ -28,7 +28,7 @@ block-beta
 block-beta
     columns 4
     theme["Theme button"] header["RSipe"]:2 account["List and account buttons"]
-    back["‹ Recipes"] icons["(share) (printer) (pin)"]:2 edit["Edit (author only)"]
+    back["‹ Recipes"] edit["(pencil, author only)"] icons["(share) (printer) (pin)"]:2
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
@@ -50,7 +50,8 @@ block-beta
 - **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
 - **Ingredients** in the author's order, with a heading where the section changes.
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](#amounts-in-steps).
-- **Print** is a round printer button in the top row, before Pin and Edit, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
+- **Edit** is a round pencil button next to the back button, for the author only, named "Edit" or "Bewerken" (`aria-label` and `title`). It opens the editor. It has no text, so the top row (Back, Edit, Share, Print, Pin) fits on one line at 360 and 390 px in both languages; at 320 px Pin wraps to a second line. It is not printed.
+- **Print** is a round printer button in the top row, before Pin, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
 - **Pin** is a round button after Print, for every member, also on a draft. It pins the recipe to the member's start screen, or unpins it, and shows a filled pin while pinned: see [Pins and views](pins-and-views.md). It is not printed. Opening the page also counts a view there.
 - **A draft** has the line "Only you see this draft. Publish shows it to everyone." under the title. It is not printed.
 - **Share** is a round button before Print, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.

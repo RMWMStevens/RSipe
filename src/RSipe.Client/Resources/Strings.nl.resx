@@ -1335,6 +1335,9 @@
   <data name="AccountVariationsTitle" xml:space="preserve">
     <value>Jouw varianten</value>
   </data>
+  <data name="EditButton" xml:space="preserve">
+    <value>Bewerken</value>
+  </data>
   <data name="ShareButton" xml:space="preserve">
     <value>Delen</value>
   </data>

@@ -382,6 +382,14 @@ h2 {
     cursor: pointer;
 }
 
+/* A link that looks like a round button (the pencil in a recipe page's top row). */
+a.round-button,
+a.round-button:hover {
+    box-sizing: border-box;
+    color: var(--text);
+    text-decoration: none;
+}
+
 .round-button:disabled,
 .move-button:disabled {
     cursor: default;
@@ -394,13 +402,24 @@ h2 {
     color: var(--danger);
 }
 
-/* The Share, Print and Pin buttons next to Edit: the accent edge matches Edit's. */
+/* The Edit, Share, Print and Pin buttons in a recipe page's top row: the same accent edge. Edit stays next to Back; the first of the other three takes the free space. */
+.edit-button,
+.print-button,
+.share-button,
+.pin-button {
+    border: 2px solid var(--accent);
+    color: var(--accent);
+}
+
+a.edit-button,
+a.edit-button:hover {
+    color: var(--accent);
+}
+
 .print-button,
 .share-button,
 .pin-button {
     margin-left: auto;
-    border: 2px solid var(--accent);
-    color: var(--accent);
 }
 
 /* Pinned: the thicker accent edge of a pressed button (as the Filters button), and a filled pin (the page draws it). */
