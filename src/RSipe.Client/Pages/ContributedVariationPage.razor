@@ -57,9 +57,11 @@ else
         <p class="notice notice-warning" role="status">@Text["CatalogueFailed"]</p>
     }
 
-    <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" />
+    <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
-    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" Blocked="Blocked" />
+    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" />
+
+    <MissingIngredients Missing="@_draft.Draft.MissingNames(_draft.Variation, RecipeText.Language)" IsPublished="true" Alert="_alert" />
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
@@ -103,7 +105,18 @@ else
 
     private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
 
-    private bool Blocked => _errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients");
+    // Counts the saves that were refused because the steps leave an ingredient out, for the alert of the missing list.
+    // A change to the variation puts it back to 0: the line is a plain note again.
+    private int _alert;
+
+    // The page renders again after the callback, as Blazor does for an EventCallback made from a method of the component.
+    private void VariationChanged() => _alert = 0;
+
+    private void CountRefusal()
+    {
+        if (_errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients"))
+            _alert++;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -187,7 +200,10 @@ else
         _stale = false;
         _errors = draft.Check(RecipeText.Language, out var save);
         if (_errors.Count > 0)
+        {
+            CountRefusal();
             return;
+        }
 
         _busy = true;
         try
@@ -213,6 +229,7 @@ else
                 break;
             case ApiOutcome.Invalid:
                 _errors = result.Errors;
+                CountRefusal();
                 break;
             case ApiOutcome.Conflict:
                 _stale = true;

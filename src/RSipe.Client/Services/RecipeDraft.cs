@@ -47,8 +47,7 @@ public sealed class RecipeDraft
     /// <summary>
     /// The ingredients of the recipe, once each in the order of the list, for the coverage check. The
     /// name is the one the list shows for the ingredient's first line, in <paramref name="language"/>
-    /// ("nl" or "en"): the chip's label, and the word a tap puts into a step. A line without an
-    /// ingredient or a name is left out.
+    /// ("nl" or "en"). A line without an ingredient or a name is left out.
     /// </summary>
     public List<(CoverageIngredient Ingredient, string Name)> CoverageEntries(string language)
     {
@@ -81,10 +80,10 @@ public sealed class RecipeDraft
     private List<CoverageIngredient?> LineIngredients(string language) => [.. Lines.Select(line => Entry(line, language)?.Ingredient)];
 
     /// <summary>
-    /// The coverage chips of a variation: its ingredients (the recipe's with its changes applied), and
-    /// whether a step of the variation names each. A replaced ingredient shows under the new name.
+    /// The ingredients of a variation (the recipe's with its changes applied) that no step of the
+    /// variation names, once each, in the order of the list. A replaced ingredient shows under the new name.
     /// </summary>
-    public List<CoverageChip> CoverageChips(VariationDraft variation, string language)
+    public List<string> MissingNames(VariationDraft variation, string language)
     {
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var line in Lines)
@@ -102,7 +101,7 @@ public sealed class RecipeDraft
         var baseLines = LineIngredients(language);
         var ingredients = VariationCoverage.Ingredients(baseLines, ToCoverageChanges(variation, language));
         var missing = VariationCoverage.Missing(ingredients, baseLines, VariationCoverage.StepTexts(ToRecipeSteps(), ToVariationSteps(variation))).ToHashSet(StringComparer.Ordinal);
-        return [.. ingredients.Select(ingredient => new CoverageChip(names.GetValueOrDefault(ingredient.Key, ingredient.Names[0]), !missing.Contains(ingredient.Key)))];
+        return [.. ingredients.Where(ingredient => missing.Contains(ingredient.Key)).Select(ingredient => names.GetValueOrDefault(ingredient.Key, ingredient.Names[0]))];
     }
 
     /// <summary>The changes of a variation for the coverage check.</summary>
@@ -217,13 +216,17 @@ public sealed class RecipeDraft
         }
     }
 
-    /// <summary>The coverage chips: each ingredient of the recipe, and whether a step names it.</summary>
-    public List<CoverageChip> CoverageChips(string language)
+    /// <summary>The ingredients of the recipe that no step names, once each, in the order of the list.</summary>
+    public List<string> MissingNames(string language)
     {
         var entries = CoverageEntries(language);
         var missing = IngredientCoverage.Missing(entries.Select(entry => entry.Ingredient), Steps.Select(step => step.Text)).ToHashSet(StringComparer.Ordinal);
-        return [.. entries.Select(entry => new CoverageChip(entry.Name, !missing.Contains(entry.Ingredient.Key)))];
+        return [.. entries.Where(entry => missing.Contains(entry.Ingredient.Key)).Select(entry => entry.Name)];
     }
+
+    /// <summary>The missing names of each tab of page 3: the recipe first (tab 0), then each variation in order.</summary>
+    public List<List<string>> MissingByTab(string language) =>
+        [MissingNames(language), .. Variations.Select(variation => MissingNames(variation, language))];
 
     /// <summary>Puts the prep steps before the cook steps, each in their own order, as the prep-first layout lists them.</summary>
     public void OrderPrepFirst()

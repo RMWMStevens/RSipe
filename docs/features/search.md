@@ -103,7 +103,7 @@ When a library of tens of thousands of recipes makes the scan slow, the next ste
 
 ## Fast start
 
-The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded through `JSHost.ImportAsync` as `StepInsertScript` is) and the ready-in slider exist only once the panel is open. The cooks, the catalogue and the food rules load when the panel opens, not before. A search runs after the first render, only when the member typed one.
+The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded through `JSHost.ImportAsync` as `PhotoScript` is) and the ready-in slider exist only once the panel is open. The cooks, the catalogue and the food rules load when the panel opens, not before. A search runs after the first render, only when the member typed one.
 
 ## Failure
 

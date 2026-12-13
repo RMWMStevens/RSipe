@@ -161,6 +161,45 @@ public sealed class VariationDraftTests
     }
 
     [Fact]
+    public void MissingByTab_TheRecipeThenEachVariation_NamesWhatEachTabsStepsLeaveOut()
+    {
+        var editor = Editor(Satay(
+            StepLayout.OneList,
+            [new("Mix the soy sauce and the rice.", null, false)],
+            LimeVariation("Fresh", new RecipeVariationStep("Squeeze the lime over it.", null, false, null, 0)),
+            LimeVariation("Sour")));
+
+        var tabs = editor.Draft!.MissingByTab("en");
+
+        Assert.Equal(3, tabs.Count);
+        Assert.Equal(["chicken"], tabs[0]);
+        Assert.Equal(["chicken"], tabs[1]);
+        Assert.Equal(["chicken", "lime"], tabs[2]);
+    }
+
+    [Fact]
+    public void MissingByTab_AnIngredientOnTwoLines_ShowsOnce()
+    {
+        var recipe = Satay(StepLayout.OneList, [new("Mix the rice.", null, false)]) with { Ingredients = [Line(Soy), Line(Chicken), Line(Soy, section: "Sauce")] };
+
+        var missing = Editor(recipe).Draft!.MissingByTab("en")[0];
+
+        Assert.Equal(["soy sauce", "chicken"], missing);
+    }
+
+    [Fact]
+    public void MissingByTab_TypingAMissingNameIntoAStep_LeavesTheList()
+    {
+        var editor = Editor(Satay(StepLayout.OneList, [new("Mix the soy sauce and the rice.", null, false)]));
+        var draft = editor.Draft!;
+        Assert.Equal(["chicken"], draft.MissingByTab("en")[0]);
+
+        draft.Steps[0].Text += " Add the chicken.";
+
+        Assert.Empty(draft.MissingByTab("en")[0]);
+    }
+
+    [Fact]
     public void CopyFrom_LineThatAVariationChanges_KeepsTheChange()
     {
         var editor = Editor(Satay(StepLayout.OneList, [new("Cook.", null, false)], new RecipeVariation("Vegan", [new(VariationChangeKind.Replace, 1, Line(Tofu))], [])));

@@ -113,7 +113,7 @@ The app's access log is not in this: Apache's own log holds the path of every re
 ## Files
 
 - `src/RSipe.DAL/Entities/ShareLink.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261209214042_AddShareLinks.cs`
-- `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/Text/TextCut.cs` (the preview cut, also used by the ingredient bar), `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Sharing/`, `src/RSipe.Lib/Text/TextCut.cs` (the preview cut), `src/RSipe.Lib/RSipeJsonContext.cs`
 - The photos on the page have their own files, listed in [Photos](photos.md#files).
 - `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `SharePageRenderer`, `SharePageText`), `src/RSipe.Lib/Text/RandomName.cs` (the code's generator and shape check), `src/RSipe.App/Login/RequestLimits.cs`, `src/RSipe.App/Login/LoginSetup.cs` (`RequestLimits` with the login off), `src/RSipe.App/Login/LoginEndpoints.cs` (`SiteUrl`, `ClientKey`, `SetRetryAfter`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`Visible`, `WithDetails`, `ToDetails`: who sees which recipe), `src/RSipe.Lib/Recipes/SourceLabel.cs` (the badge text), `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.Client/Components/ShareDialog.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Services/BrowserShare.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.dialog`, `rsipe.share`), `src/RSipe.Client/wwwroot/css/app.css` (the "share panel" block)

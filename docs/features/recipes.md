@@ -74,7 +74,7 @@ block-beta
 - **The top row** of each page is the [back button](navigation.md#the-back-button), the page's title and "Page n of 3". The button says "Back": on page 1 it goes to the recipe, or to the start screen for a recipe never saved, dropping what was typed and not saved; on pages 2 and 3 it goes to the page before. When the row is too narrow, "Page n of 3" wraps to the next line.
 - **Next** saves a new recipe or a draft, so nothing typed is lost. After the first save of a new recipe, page 1's address becomes `/app/recipes/{id}/edit`, so the browser's Back from page 2 returns to it with what was typed. A published recipe saves only with "Save" on page 3, so others never see half an edit. Next, and Back on pages 2 and 3, keep what was typed: `RecipeEditor` holds the recipe while the editor is open; Back on page 1 drops it.
 - **Page 2:** tap a line to change, move or remove it. "+ Section" starts a heading such as "For the sauce". A line moves past its neighbour, or into the next section at a section's edge. The ingredient field suggests catalogue names in either language that match the typed text, ignoring case and accents: the same name first, then names that start with it, then names that hold it. Page 2 loads the catalogue each time it opens, so ingredients that other members' published recipes use show up (what the catalogue holds for a member: [Who sees and changes what](#who-sees-and-changes-what)). "+ New ingredient" adds a new one to the catalogue when the recipe saves, in the app's language.
-- **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number. The [ingredient bar](#ingredient-coverage) sits above the steps.
+- **Page 3:** each step has a move control around its number: up above it, down below it. In the prep-first layout, moving the last prep step down makes it the first cook step, and back. "Ready in" shows the sum of the step durations until the author types another number. The [list of missing ingredients](#ingredient-coverage) sits above the buttons.
 - **Photos:** page 1 has a "Dish photo" field, and a "Box photo" field for a product recipe. A picked photo is sent right after the recipe saves, see [Photos](photos.md#when-a-photo-is-saved).
 - **Import:** a new recipe has a small "Import" button on its own line under the top row, at the right, which opens the import page; the edit page of an existing recipe has none.
 - **After an import** the editor starts with the imported recipe, a banner at the top of page 1 with a summary and the advice to put the steps in the author's own words (it has a close button), and a "Check this line" mark under the lines the import could not read: see [Recipe import](import.md). A recipe typed by hand shows none of these.
@@ -84,27 +84,29 @@ block-beta
 
 ### Ingredient coverage
 
-A published recipe names every ingredient in at least one step. Page 3 of the editor shows which ones the steps still miss, so the author can fix it while writing.
+A published recipe names every ingredient in at least one step. Page 3 of the editor lists the ones the steps still miss, right above the buttons, so the author can fix it before saving. When no ingredient is missing, nothing about it shows.
 
 ```mermaid
 block-beta
     columns 1
     top["‹ Back · Steps · Page 3 of 3"]
     layout["Layout: (•) Prep first ( ) One list"]
-    bar["Ingredient bar, pinned to the top while the steps scroll:<br/>2 ingredients not in a step yet<br/>[kippendij] [! ui] [knoflook]<br/>[! gember] [sojasaus] [rijst]<br/>(a '!' chip: danger colour and a thick edge; two rows at most, more scroll inside the bar)"]
     prep["Prep"]
-    step1["① Snijd de kippendij en de knoflook fijn. (a tap on a chip puts its name at the cursor)"]
+    step1["① Snijd de kippendij en de knoflook fijn."]
+    missing["Not in a step yet:<br/>• ui<br/>• gember<br/>[Vegan: 1 not in a step yet] (one button per other tab that misses, only with variations)<br/>You can publish once every ingredient is in a step."]
     actions["[Publish] [Save as draft]"]
 ```
 
-- **The bar** has one chip per ingredient, once each: two lines of the same catalogue ingredient give one chip. The chips keep the order of the ingredient list and show the names the list shows (the app's language, the plural where the list shows one). A new ingredient shows its typed name. Without ingredients there is no bar. The summary line says "{n} ingredients not in a step yet", or "Every ingredient is in a step". A missing chip has a "!", a thicker edge and the danger colour, and its accessible name says it is not in a step yet, so colour is not the only sign. Every chip is a button of at least 44 px.
-- **It follows each key:** the step text binds to `oninput`, so a chip turns normal as soon as the author types its name, and red again when it is deleted.
-- **A tap** puts the chip's name, as the chip shows it, at the cursor of the step field that last had the focus, with a space before it when a character that is not a space or "(" stands there, and after it when a letter or digit follows. The cursor ends right after the name, in the same field. Before any step field had the focus, the name goes to the end of the last step; with no step, into a new step. The chip cancels `mousedown`, so the field keeps the focus and a phone keeps its keyboard. Nothing but the name is stored: a step's ingredients are found by matching names.
-- **Publishing is blocked** while one is missing: "Publish" on a draft and "Save" on a published recipe stop, send nothing, and the summary line of the pinned bar says "Name every ingredient in a step before you publish: {names}.", with the first three names, each cut to 16 characters, and "(+n)" for the rest (the red chips show them all, and a long name wraps inside its chip). "Save as draft" and "Next" still save.
+- **The list** has the open tab's missing ingredients, once each: two lines of the same catalogue ingredient give one name. The names keep the order of the ingredient list and are the names the list shows (the app's language, the plural where the list shows one). A new ingredient shows its typed name. It is plain text (a bold line that names the list, and a `<ul>`): no chip, no button, no danger colour, and not pinned. A long name wraps. Without ingredients, or when every one is in a step, there is no list.
+- **It follows each key:** the step text binds to `oninput`, so a name leaves the list as soon as the author types it, and comes back when it is deleted. A variation's step fields tell the page through `OnChanged`, because the list is the page's.
+- **The line** under the list is in the grey of a note: "You can publish once every ingredient is in a step." on a draft, "You can save once every ingredient is in a step." on a published recipe. It shows from the start, while any tab misses an ingredient.
+- **Other tabs:** with variations there is one button for each other tab (the original included) that still misses ingredients: "{tab}: {n} not in a step yet". It opens that tab and moves the focus to it. The area shows also when the open tab is complete, so it always says what holds back the button. A tab that misses one keeps its " !" mark.
+- **Publishing is blocked** while one is missing: "Publish" on a draft and "Save" on a published recipe stop and send nothing. The buttons stay enabled: a disabled button can't take focus and doesn't say why. After each refused press the page opens the first tab with an error, and the line is a new element with `role="alert"`, so a screen reader announces it every time. Typing in a step, or removing or replacing one, makes it a plain note again. "Save as draft" and "Next" still save.
+- **The page of a contributed variation** ([Contributed variations](contributed-variations.md)) shows the same list for its one variation, above its Save button, with the "save" line. A change to its steps or its ingredients works out the list again and makes the line a plain note.
 
 #### Matching
 
-`IngredientMentions` in `RSipe.Lib` finds where a step names an ingredient. `IngredientCoverage.Missing` uses it to list the ingredients no step names, and the editor and the server both call that, so they agree. The [amounts in steps](#amounts-in-steps) use `IngredientMentions` too, so the bar and the amounts never disagree about what a step names.
+`IngredientMentions` in `RSipe.Lib` finds where a step names an ingredient. `IngredientCoverage.Missing` uses it to list the ingredients no step names, and the editor and the server both call that, so they agree. The [amounts in steps](#amounts-in-steps) use `IngredientMentions` too, so the list and the amounts never disagree about what a step names.
 
 - A step names an ingredient when one of its names stands in the step text as whole words: the name or the plural, in Dutch or English, from the catalogue; or the typed name of a new ingredient.
 - Case and accents don't count (`TextNormalizer`), and `’` counts as `'`.
@@ -124,22 +126,20 @@ block-beta
 sequenceDiagram
     actor Cook
     participant Page as Page 3
-    participant Bar as Ingredient bar
+    participant List as Missing list
     participant Step as Step field
-    participant Script as step-insert.js
     participant API as /api/v1/recipes
     Cook->>Step: types "snijd de ui"
     Step->>Page: oninput
-    Page->>Bar: chips from Missing(ingredients, steps)
-    Bar-->>Cook: the chip "ui" turns normal
-    Cook->>Bar: taps the chip "knoflook"
-    Bar->>Page: OnPick("knoflook")
-    Page->>Script: insert("knoflook")
-    Script->>Step: text with the name, then an input event
-    Cook->>Page: Publish while a chip is red
-    Page-->>Bar: blocked
-    Bar-->>Cook: "Name every ingredient in a step before you publish: gember."
-    Cook->>Page: Publish with every chip normal
+    Page->>List: names from MissingByTab (Missing(ingredients, steps))
+    List-->>Cook: "ui" leaves the list
+    Cook->>Page: Publish while "gember" is in the list
+    Page-->>List: refused, nothing sent
+    List-->>Cook: "You can publish once every ingredient is in a step." (an alert)
+    Cook->>Step: types "gember"
+    Step->>Page: oninput
+    Page->>List: the list is gone
+    Cook->>Page: Publish
     Page->>API: PUT, then POST /publish
     API->>API: CheckPublish and CheckCoverage
 ```
@@ -147,10 +147,6 @@ sequenceDiagram
 #### Scope
 
 The check covers the recipe as a whole, and each variation as the cook reads it ([Variations](#variations)). A step's ingredients are found by matching names, and nothing about it is stored.
-
-#### Fast start
-
-`js/step-insert.js` loads with `JSHost.ImportAsync` when page 3 shows the recipe, not at the start of the app (see [Fast start](../fast-start.md), rule 7). If it does not load, a tap appends the name to the end of the last step, and the warning "Step insert script did not load" is logged.
 
 ## Who sees and changes what
 
@@ -368,7 +364,7 @@ An author adds named variations to a recipe, such as "Vegan": a set of changes t
 - **The picker** is on the recipe page under the tiles when the recipe has variations: a radio group with the legend "Variation", "Original" and one choice per variation, each with the icon of its code. A recipe with no variations shows none of it, whatever its diet: no group, no button, no icon. The exception is a member who is not the author of a published recipe: they get the group with "+ Add your variation" ([Contributed variations](contributed-variations.md)). It starts at Original each time the page opens, unless the address names one (`/app/recipes/{id}?variation=2`; a number no variation has is Original), or the page opens one of the author's that fits the member's [food rules](food-rules.md#what-the-member-sees). A line under it sums up the changes: "tofu instead of chicken thighs, without fish sauce, plus lime". A pick replaces the history entry instead of adding one.
 - **Ingredients and steps** follow the pick. A replacement stands where the line it replaces stood, with "instead of {name}" after it. A left-out line is gone. An added line goes at the end of the section its own section names (at the end of the list when no line left in the variation has that section), and says "added". In a step, a replaced ingredient's name is swapped for the new one, in the same language and number. It has the swap colour and a dotted underline, and a hidden "(instead of {name})" for a screen reader. A left-out ingredient's name is dropped, with the article before it and, when the name stands next to another ingredient name, the "and" or comma between them: "Add the fish sauce and the lime." becomes "Add the lime." A word that starts a sentence or a line after a cut gets a capital, a sentence that was only the name goes with the punctuation mark after it (a full stop, comma, colon and so on), and a line that has nothing left (such as a bullet) goes, as do blank lines at the start of the step. A comma before the "and" goes too ("the rice, the onion, and the lime" without the lime is "the rice, the onion"), and a line break ends a list, so a cut never joins two lines. A joining word stays when anything else stands between it and the other name: "Add the lime (or the fish sauce)." becomes "Add the lime (or)." A step with no word left is not shown. A step that only the variation has (its own or a replacement) shows the variation's name after it, on the recipe page, in print and in cooking mode. The words around a swapped name stay as written, so "an onion" can become "an lime". The author can replace a step that reads badly after a swap. [Amounts in steps](#amounts-in-steps) follow the variation's lines.
 - **The editor, page 2:** a "Variations" part under the ingredients. A variation has a name, a code (a radio group of the six codes, each with its icon) and a list of changes: Replace (pick the base line, then fill in the new line with the line form and the catalogue picker), Leave out, Add. An added line takes the section picked above its form (a recipe with two or more sections). Renaming or removing a section moves the added lines in it too. Removing a variation asks first. Under the code choice a notice names the ingredients of the variation's result that the catalogue says do not fit the code; it only warns, the save still goes through ([Contributed variations](contributed-variations.md), "The app"). Removing a base line that a variation changes asks first too, names the variations, and removes those changes with it.
-- **The editor, page 3:** with a variation, tabs "Original" and one per variation, each with its icon (`role="tablist"`: one tab in the tab order, the arrow keys, Home and End move between them). A variation's tab has its own ingredient bar, the base steps as that variation reads them (swapped names marked, and a note on a step with nothing left) with "Replace step {n} for {name}", its own steps (an added step has "Comes after", which places it after a base step; in the prep-first layout the step takes the Prep or Cook group of the place it stands in, and a prep switch shows only where Prep meets Cook (after the last prep step, or before step 1 when no step is a prep step), where it decides the group and a prep step is listed before a cook step; steps after the same base step keep the order they were added in, and "Comes after" puts a step where it is chosen but does not reorder two steps after the same base step) and "Use the original" on a replacing step, which stands in the Prep or Cook group of the step it replaces. A tab whose variation misses an ingredient shows "!" with a hidden text. A blocked publish names the variation: the tab's bar says "Name every ingredient in a step of {name} before you publish: …", with the name cut to 16 characters like the ingredient names (the tab shows it in full). The author's variation name wraps on the recipe page and in the editor, and the cooking header cuts it with an ellipsis, so a long word never makes the page scroll sideways at 320 px. The "+ Step for {name} only" button adds a step that stays out of the original and the other variations.
+- **The editor, page 3:** with a variation, tabs "Original" and one per variation, each with its icon (`role="tablist"`: one tab in the tab order, the arrow keys, Home and End move between them). A variation's tab has the base steps as that variation reads them (swapped names marked, and a note on a step with nothing left) with "Replace step {n} for {name}", its own steps (an added step has "Comes after", which places it after a base step; in the prep-first layout the step takes the Prep or Cook group of the place it stands in, and a prep switch shows only where Prep meets Cook (after the last prep step, or before step 1 when no step is a prep step), where it decides the group and a prep step is listed before a cook step; steps after the same base step keep the order they were added in, and "Comes after" puts a step where it is chosen but does not reorder two steps after the same base step) and "Use the original" on a replacing step, which stands in the Prep or Cook group of the step it replaces. A tab whose variation misses an ingredient shows "!" with a hidden text. The [list of missing ingredients](#ingredient-coverage) above the buttons shows the open tab's missing names, and a button for each other tab that misses some. The author's variation name wraps on the recipe page and in the editor, and the cooking header cuts it with an ellipsis, so a long word never makes the page scroll sideways at 320 px. The "+ Step for {name} only" button adds a step that stays out of the original and the other variations.
 
 ```mermaid
 flowchart LR
@@ -415,7 +411,7 @@ The start screen follows [Fast start](../fast-start.md):
 
 ## Files
 
-- `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/Text/TextCut.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`
 - `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
 - The share links have their own files, listed in [Share links](share-links.md#files).
@@ -424,12 +420,12 @@ The start screen follows [Fast start](../fast-start.md):
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
 - The recipe import's files are in [Recipe import](import.md#files).
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
-- `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs`, `CoverageChip.cs` and `StepInsertScript.cs` in `src/RSipe.Client/Services/`
-- `src/RSipe.Client/wwwroot/js/step-insert.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "ingredient bar" block)
+- `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs` and `MissingTab.cs` in `src/RSipe.Client/Services/`
+- `src/RSipe.Client/Components/MissingIngredients.razor`, `src/RSipe.Client/wwwroot/css/app.css` (the "missing-ingredients" block)
 - `src/RSipe.Client/Services/TypeRowScript.cs`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Components/TypePicker.razor` (the types row)
 - The matching and the amounts in steps: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/Support/FactoryClients.cs`
-- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`, `ScalingTests`, `ServingRulesTests`), `tests/RSipe.App.Tests/RecipeTextBatchTests.cs`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/js/step-insert.test.mjs`
+- `tests/RSipe.Lib.Tests/Recipes/` (`IngredientMentionsTests`, `StepAmountsTests`, `ScalingTests`, `ServingRulesTests`), `tests/RSipe.App.Tests/RecipeTextBatchTests.cs`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/RSipe.App.Tests/VariationDraftTests.cs` (`MissingByTab`)
 - Contributed variations have their own files, listed in [Contributed variations](contributed-variations.md#files).
 - Variations: `src/RSipe.Lib/Recipes/` (`RecipeVariation*.cs`, `RecipeVariations.cs`, `Applied*.cs`, `StepSwap.cs`, `VariationText.cs`, `VariationCoverage.cs`, `CoverageChange.cs`, `VariationChangeKind.cs`, `VariationCode.cs`, `RecipeDiet.cs`), `src/RSipe.DAL/Entities/Variation*.cs`, `src/RSipe.DAL/Migrations/20261210052650_AddVariations.cs`; `src/RSipe.Client/Components/VariationPicker.razor`, `VariationCodeIcon.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `LineMark.razor`; `src/RSipe.Client/Services/VariationDraft.cs`, `ChangeDraft.cs`, `VariationStepDraft.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Recipe variations" block, `--swap`, `--code-*`)
 - `tests/RSipe.Lib.Tests/Recipes/` (`RecipeVariationsTests`, `VariationTextTests`, `VariationCoverageTests`, `VariationRulesTests`, `RecipeDietTests`), `tests/RSipe.App.Tests/VariationApiTests.cs`, `VariationDraftTests.cs`, `VariationMigrationTests.cs`, `ThemeTests.cs`

@@ -2,10 +2,8 @@
 
 @* The steps of one variation on page 3 of the editor: the steps of the recipe, each with a button that
    replaces it for this variation, and the steps that only this variation has, each after the step it
-   follows. The ingredient bar above shows the ingredients this variation has and whether its steps name
-   them. *@
-
-<IngredientBar Chips="Draft.CoverageChips(Variation, RecipeText.Language)" Blocked="Blocked" VariationName="@Label" OnPick="Pick" />
+   follows. A typed step text, or a step replaced or removed, reaches the page through OnChanged, because
+   the list of missing ingredients above the buttons is the page's. *@
 
 <h2>@Text["VariationStepsTitle", Label]</h2>
 <p class="note">@Text["VariationStepsHelp", Label]</p>
@@ -49,7 +47,7 @@
         </li>
     }
 </ol>
-<button type="button" class="button button-outline" @onclick="() => AddStep()">+ @Text["VariationAddStep", Label]</button>
+<button type="button" class="button button-outline" @onclick="AddStep">+ @Text["VariationAddStep", Label]</button>
 
 @code {
     private readonly Dictionary<int, ElementReference> _texts = [];
@@ -68,13 +66,9 @@
     [Parameter]
     public IReadOnlyList<RuleError> Errors { get; set; } = [];
 
-    /// <summary>True after a publish was refused for missing ingredients.</summary>
+    /// <summary>Called after a step text changes, or a step is replaced or goes: the page works out the missing ingredients again.</summary>
     [Parameter]
-    public bool Blocked { get; set; }
-
-    /// <summary>True once the step insert script runs: a tapped ingredient goes in at the cursor.</summary>
-    [Parameter]
-    public bool ScriptReady { get; set; }
+    public EventCallback OnChanged { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -111,8 +105,8 @@
         <div class="step-edit variation-step-edit">
             <div class="step-fields">
                 <label class="field-label" for="vstep-@step.Key">@label</label>
-                <textarea id="vstep-@step.Key" class="input" rows="2" maxlength="@RecipeRules.StepTextMax" data-step-text
-                          @bind="step.Text" @bind:event="oninput" @ref="_texts[step.Key]"
+                <textarea id="vstep-@step.Key" class="input" rows="2" maxlength="@RecipeRules.StepTextMax"
+                          @bind="step.Text" @bind:event="oninput" @bind:after="() => OnChanged.InvokeAsync()" @ref="_texts[step.Key]"
                           aria-invalid="@(textError is null ? null : "true")" aria-describedby="@(textError is null ? null : $"vstep-{step.Key}-text-error")"></textarea>
                 <FieldError Id="@($"vstep-{step.Key}-text-error")" Message="@textError" />
                 <div class="field-row">
@@ -166,43 +160,31 @@
     private string Label => RecipeText.VariationName(Text, Variation.Name);
 
     // The new step starts with the text as the variation reads it.
-    private void Replace(StepDraft step, AppliedStep? read)
+    private async Task Replace(StepDraft step, AppliedStep? read)
     {
         var copy = new StepDraft { Text = read?.Step.Text ?? step.Text, MinutesText = step.MinutesText, IsPrep = step.IsPrep };
         Variation.Steps.Add(new VariationStepDraft(copy, step, null));
         _focusText = copy.Key;
+        await OnChanged.InvokeAsync();
     }
 
-    private void Remove(VariationStepDraft own)
+    private async Task Remove(VariationStepDraft own)
     {
         _texts.Remove(own.Step.Key);
         Variation.Steps.Remove(own);
+        await OnChanged.InvokeAsync();
     }
 
-    private VariationStepDraft AddStep()
+    private void AddStep()
     {
         var own = new VariationStepDraft(new StepDraft(), null, Draft.Steps.LastOrDefault());
         Variation.Steps.Add(own);
         _focusText = own.Step.Key;
-        return own;
     }
 
     private void MoveAfter(VariationStepDraft own, string? value)
     {
         var number = int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
         own.After = number >= 1 && number <= Draft.Steps.Count ? Draft.Steps[number - 1] : null;
-    }
-
-    // A tap on an ingredient of the bar: its name goes in at the cursor of the step field that last had
-    // the focus; else at the end of the last step of the variation, or into a new step.
-    private void Pick(string name)
-    {
-        var last = Variation.Steps.LastOrDefault();
-        if (ScriptReady && StepInsertScript.Insert(name, last is null ? "" : $"vstep-{last.Step.Key}"))
-            return;
-
-        last ??= AddStep();
-        last.Step.AppendName(name);
-        _focusText = last.Step.Key;
     }
 }
