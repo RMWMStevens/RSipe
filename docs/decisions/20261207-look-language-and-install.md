@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms" and "Print layout: steps beside the ingredients, tighter spacing" and "Settings page: language and theme", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Print layout: steps beside the ingredients, tighter spacing" and "Settings page: language and theme", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
 
 ## Install page
 
@@ -109,7 +109,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 
 ### 58. Which language choices does the page offer? (a later decision on 7)
 
-**Decision:** "Same as device", "Nederlands" and "English", with "Same as device" (the rule of record 7) as the default (Roel, 2026-12-13, from the autopilot question). The two language names always show in their own language.
+**Decision:** "Same as device", "Nederlands" and "English", with "Same as device" (the rule of record 7) as the default (Roel, 2026-12-13, from the autopilot question). The two language names always show in their own language. Source: the feature "Settings page: language and theme".
 
 **Alternatives**
 - **Same as device, Nederlands, English (chosen, recommended):** the same shape as the theme choice, and someone can go back to following the browser.
@@ -119,7 +119,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 
 ### 59. Where is the language choice kept?
 
-**Decision:** per device, in the browser, like the theme (Roel, 2026-12-13, from the autopilot question).
+**Decision:** per device, in the browser, like the theme (Roel, 2026-12-13, from the autopilot question). Source: the feature "Settings page: language and theme".
 
 **Alternatives**
 - **Per device (chosen, recommended):** needs no server or database change. A second phone gets its own choice.
@@ -129,7 +129,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 
 ### 60. What happens when a language change restarts the app while a recipe is not saved yet?
 
-**Decision:** the app always restarts at once, with no question first (Roel, 2026-12-13, from the autopilot question). A recipe that is open in the editor and not saved is lost. The page says "The app restarts when you change the language." above the choices.
+**Decision:** the app always restarts at once, with no question first (Roel, 2026-12-13, from the autopilot question). A recipe that is open in the editor and not saved is lost. The page says "The app restarts when you change the language." above the choices. Source: the feature "Settings page: language and theme".
 
 **Alternatives**
 - **Always restart at once (chosen):** the simplest. Someone who changes the language halfway through typing a recipe loses what they typed.

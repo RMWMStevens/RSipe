@@ -57,6 +57,9 @@
   <data name="LanguageTitle" xml:space="preserve">
     <value>Taal</value>
   </data>
+  <data name="LanguageSameAsDevice" xml:space="preserve">
+    <value>Zelfde als apparaat</value>
+  </data>
   <data name="LanguageNow" xml:space="preserve">
     <value>Nu {0}</value>
   </data>

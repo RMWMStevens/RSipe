@@ -742,15 +742,6 @@ a.edit-button:hover {
     background: var(--selected);
 }
 
-/* Two classes, so these win over .theme-menu further down. */
-.theme-menu.sort-menu {
-    /* It grows from the sort button's corner, at the right (.theme-menu's own motion grows from the left). */
-    transform-origin: 100% 0;
-    left: auto;
-    right: 0;
-    width: 15rem;
-}
-
 .sort-menu .theme-option {
     min-height: 44px;
 }
@@ -2674,8 +2665,9 @@ main > .button-outline {
 }
 
 /*
- * The sort menu (Components/RecipeSortMenu.razor) and the radio rows of the Settings page
- * (Pages/SettingsPage.razor, .settings-group) share the rules down to .theme-hint.
+ * The sort menu (Components/RecipeSortMenu.razor) uses the rules down to .theme-hint: it opens under its button, at
+ * the right. The radio rows of the Settings page (Pages/SettingsPage.razor, .settings-group) use .theme-option and
+ * .theme-hint.
  */
 
 /* Under the menu, over the rest of the page, while the menu is open. */
@@ -2695,9 +2687,9 @@ main > .button-outline {
 .theme-menu {
     position: absolute;
     top: calc(100% + 0.5rem);
-    left: 0;
+    right: 0;
     z-index: 3;
-    width: 17rem;
+    width: 15rem;
     max-width: calc(100vw - 1rem);
     box-sizing: border-box;
     padding: 0.5rem;
@@ -2893,7 +2885,7 @@ main > .button-outline {
     }
 }
 
-/* The caption shows in the page language, which js/app.js sets from the browser language. */
+/* The caption shows in the page language, which js/app.js sets: the language kept on the device, else the browser's. */
 .start-caption {
     margin: 1.5rem 0 0;
     text-align: center;
@@ -3458,9 +3450,9 @@ html:lang(en) .start-caption span:lang(en) {
     animation: motion-fade-in var(--motion-base) var(--motion-ease);
 }
 
-/* The sort menu grows from its button's corner (.sort-menu sets the origin). */
+/* The sort menu grows from its button's corner, at the right. */
 .theme-menu {
-    transform-origin: 0 0;
+    transform-origin: 100% 0;
     animation: motion-grow-in var(--motion-base) var(--motion-ease);
 }
 

@@ -1,7 +1,7 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The sort button of the start screen, and the menu it opens: eight orders as radio buttons. The menu and its
-   rows use the .theme-menu and .theme-option rules of css/app.css, which the Settings page's rows use too. It runs
+   rows use the .theme-menu and .theme-option rules of css/app.css; the Settings page's rows share .theme-option. It runs
    no JS call, so it is in the first render with the pick the device kept (docs/fast-start.md). *@
 
 <div class="sort" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">

@@ -36,7 +36,7 @@ These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`. 
 
 The server picks Dutch or English from `Accept-Language`, and can't read the device's choice from the Settings page: of the languages that are Dutch or English, the one with the highest quality (`q=`) wins, and on a tie the first. See [Landing page](landing-page.md#how-the-language-is-picked).
 
-This is the app's rule. A browser's `Accept-Language` "generally lists the same locales as the `navigator.languages` property, with decreasing q values" ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/languages)), so the first Dutch or English entry in the list also has the highest quality in the header. The rule lives in two places, `PrefersDutch` in `LandingPageExtensions.cs` and the top of `js/app.js`: a change to one needs the same change in the other.
+This is the app's rule. A browser's `Accept-Language` "generally lists the same locales as the `navigator.languages` property, with decreasing q values" ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/languages)), so the first Dutch or English entry in the list also has the highest quality in the header. The rule lives in two places, `PrefersDutch` in `LandingPageExtensions.cs` and `deviceLanguage()` in `js/app.js`: a change to one needs the same change in the other.
 
 ## Tests
 
