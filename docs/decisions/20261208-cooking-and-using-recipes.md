@@ -346,3 +346,66 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 - Filters panel only (the recommended option): the editor keeps three types and "…".
 
 **Why:** one look in both places. **Undo:** cheap: add a setting to the type picker so the editor keeps three.
+
+## 32. Where do pinned recipes go?
+
+**Decision:** at the top of the app's start screen: a pin button on the recipe page and a "Pinned" row above the list, per member (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **Top of the app (chosen):** the pins are the member's own and are kept on the server.
+- The phone's home screen: a web app can't do it per member, only fixed shortcuts that are the same for everyone.
+- Both: the pinned row plus fixed shortcuts (New, Shopping list).
+
+**Why:** only the in-app version can hold a member's own recipes. **Undo:** cheap: remove the button and the row; the pins table can stay unused.
+
+## 33. Which ways can the list be sorted?
+
+**Decision:** seven: Newest, Oldest, Popular, Quickest, Slowest, A to Z and Recent (Roel, 2026-12-13, from the autopilot question). Record 36 changes this to eight options.
+
+**Alternatives**
+- **Seven (chosen, then changed by record 36):** A to Z and Recent cost little extra, and Recent uses the same view data as Popular.
+- Six, without Recent.
+- Only the five Roel named: Newest, Oldest, Popular, Quickest, Slowest.
+
+**Why:** A to Z and Recent cost little, and Recent uses the same view data as Popular. **Undo:** cheap: an option list.
+
+## 34. What counts as one view?
+
+**Decision:** once per member, recipe and day, also for a member's own recipes, and only opening the recipe page (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **Once per member per recipe per day (chosen):** a recipe cooked every week rises, opening it five times in one evening counts once, and it gives "Recent".
+- Once per member ever: most recipes soon tie in a small group.
+- Every opening: simplest, but going back and forth inflates it, and there is no "Recent".
+
+**Why:** it follows what people really use. **Undo:** medium: the stored rows can be counted another way later, but rows that were not stored can't come back.
+
+## 35. How does a card look, and a draft?
+
+**Decision:** a shorter draft line and a calmer card line: the ready-in time first, with a clock, then the types, then the author only for another member's recipe; a draft card shows only its "Draft" badge. A letter tile for a card without a photo is not made (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **Shorter draft line and calmer card line (chosen):** no taller cards.
+- A letter tile for cards without a photo.
+- None of these.
+
+**Why:** a calmer card without making every card taller. **Undo:** cheap: card markup and texts.
+
+## 36. What changed after the first answers?
+
+**Decision:** with nothing pinned, the whole Pinned block is hidden; every sort with a direction gets both directions, so the list has eight options: Recent, Newest (the default), Oldest, Popular, A to Z, Z to A, Time shortest first and Time longest first (instead of Quickest and Slowest); Recent is first in the sort menu; the pin button sits to the right of Print (Roel, 2026-12-13, his own wording).
+
+**Alternatives:** not offered: these are Roel's own wishes.
+
+**Why:** no empty heading, both directions where they make sense, the most used choice on top, the pin as the last button. **Undo:** cheap: the menu list and markup.
+
+## 39. How does the recipe page's top row fit the Pin button?
+
+**Decision:** Edit becomes a round pencil button with no text, like Share, Print and Pin, in the order Back, Edit, Share, Print, Pin (Roel, 2026-12-13, from the autopilot question). Its name is "Edit", in Dutch "Bewerken": that replaces [record 43](20261207-look-language-and-install.md#43-which-words-go-on-the-back-buttons-a-later-decision-on-37)'s "Wijzig" for this button only, because the pencil has no visible text to keep short; the other Edit buttons (variations) still say "Wijzig".
+
+**Alternatives**
+- **Icon-only Edit (chosen):** all five items fit on one line at 360 and 390 px in English and Dutch; at 320 px Pin wraps to a second line (Edge, Release publish, 2026-12-13).
+- A shorter back button, for example "Back" instead of "Recipes": saves width, but says less about where it goes.
+- Leave it: Edit goes to a second line at 360 px in both languages and at 390 px in Dutch (Edge, Release publish, commit `3501058`).
+
+**Why:** everything fits on one line, with the same round shape for every action. **Undo:** cheap: the markup of the row and one text string.

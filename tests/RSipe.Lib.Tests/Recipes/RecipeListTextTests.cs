@@ -1,17 +1,23 @@
+using System.Globalization;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Tests.Recipes;
 
 public sealed class RecipeListTextTests
 {
+    private static readonly DateTime Listed = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+    // The ticks of Listed, as a record holds them.
+    private static readonly string ListedTicks = Listed.Ticks.ToString(CultureInfo.InvariantCulture);
+
     [Fact]
     public void EncodeDecode_KeepsEveryField()
     {
         RecipeSummary[] recipes =
         [
-            new(7, "Chicken satay with rice", RecipeTypes.Dinner, 40, "Test cook", false, true),
-            new(3, "Lentil soup", RecipeTypes.Dinner | RecipeTypes.Lunch, null, null, true, true),
-            new(2, "Banana bread", RecipeTypes.Baking, 75, "Other cook", false, false),
+            new(7, "Chicken satay with rice", RecipeTypes.Dinner, 40, "Test cook", false, true, ListedAt: Listed),
+            new(3, "Lentil soup", RecipeTypes.Dinner | RecipeTypes.Lunch, null, null, true, true, ListedAt: Listed.AddDays(1), Views: 12, LastOpenedAt: Listed.AddDays(2), PinnedAt: Listed.AddDays(3)),
+            new(2, "Banana bread", RecipeTypes.Baking, 75, "Other cook", false, false, ListedAt: Listed.AddMinutes(1), Views: 1),
         ];
 
         var decoded = RecipeListText.Decode(RecipeListText.Encode(recipes));
@@ -31,7 +37,7 @@ public sealed class RecipeListTextTests
     [Fact]
     public void Encode_ControlCharacterInName_BecomesSpace()
     {
-        var decoded = RecipeListText.Decode(RecipeListText.Encode([new(1, "a\u001Eb\u001Fc", RecipeTypes.None, null, "x\ny", false, false)]));
+        var decoded = RecipeListText.Decode(RecipeListText.Encode([new(1, "a\u001Eb\u001Fc", RecipeTypes.None, null, "x\ny", false, false, ListedAt: Listed)]));
 
         Assert.Equal("a b c", Assert.Single(decoded!).Name);
         Assert.Equal("x y", decoded![0].AuthorName);
@@ -42,16 +48,39 @@ public sealed class RecipeListTextTests
     [InlineData("")]
     [InlineData(RecipeListText.SignedOut)]
     [InlineData("v0")]
-    [InlineData("v2\u001E1\u001Fname")]
-    [InlineData("v2\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F")]
-    [InlineData("v2\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F")]
-    // The copy a device kept before the photo field: no cache, so the start reads the fresh list.
+    [InlineData("v3\u001E1\u001Fname")]
+    // A record whose id is not a number, whose draft flag is not 0 or 1.
+    [InlineData("v3\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F")]
+    [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F\u001F1\u001F0\u001F\u001F")]
+    // A listed time that is missing or no number, a negative view count, a last opening or a pin time that is no number.
+    [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F\u001F0\u001F\u001F")]
+    [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001Fx\u001F0\u001F\u001F")]
+    [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F-1\u001F\u001F")]
+    [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001Fx\u001F")]
+    [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001Fx")]
+    // The copy a device kept before the photo field, and before the sort fields: no cache, so the start reads the fresh list.
     [InlineData("v1\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0")]
-    // A record without the photo field.
-    [InlineData("v2\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0")]
+    [InlineData("v2\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F")]
+    // A record with too few or too many fields.
+    [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F")]
+    [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F")]
     public void Decode_OtherText_ReturnsNull(string? text)
     {
         Assert.Null(RecipeListText.Decode(text));
+    }
+
+    [Fact]
+    public void Decode_ARecordOfV3_ReadsTheTimesAndTheViews()
+    {
+        var text = $"v3\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F";
+
+        var recipe = Assert.Single(RecipeListText.Decode(text)!);
+
+        Assert.Equal(Listed, recipe.ListedAt);
+        Assert.Equal(5, recipe.Views);
+        Assert.Equal(Listed, recipe.LastOpenedAt);
+        Assert.Null(recipe.PinnedAt);
+        Assert.False(recipe.IsPinned);
     }
 
     [Fact]
@@ -59,8 +88,8 @@ public sealed class RecipeListTextTests
     {
         RecipeSummary[] recipes =
         [
-            new(1, "With photo", RecipeTypes.Dinner, null, "Cook", false, true, PhotoName: "abcdefghijklmnopqrstuv"),
-            new(2, "Without", RecipeTypes.Dinner, null, "Cook", false, true),
+            new(1, "With photo", RecipeTypes.Dinner, null, "Cook", false, true, PhotoName: "abcdefghijklmnopqrstuv", ListedAt: Listed),
+            new(2, "Without", RecipeTypes.Dinner, null, "Cook", false, true, ListedAt: Listed),
         ];
 
         var decoded = RecipeListText.Decode(RecipeListText.Encode(recipes));

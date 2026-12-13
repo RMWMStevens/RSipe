@@ -10,9 +10,9 @@ block-beta
     title["Recipes"] search["(search icon)"] filters["(filters icon, badge 3)"] new["+ New"]
     box["Search recipes: Name or ingredient (x clears)"]:4
     chips["(Dinner x) (Up to 30 min x) (With chicken thigh x) Clear all"]:4
-    status["2 recipes"]:4
-    card1["Kippensoep · Dinner · 30 min · Bas"]:4
-    card2["Honey soy chicken · Dinner · 30 min · Cleo"]:4
+    status["2 recipes"]:3 sort["(sort icon) Newest"]
+    card1["Kippensoep · (clock) 30 min · Dinner · Bas"]:4
+    card2["Honey soy chicken · (clock) 30 min · Dinner · Cleo"]:4
 ```
 
 - **Title line** (the page's top row, see [Navigation](navigation.md)): the title, a round search button, a round Filters button and the "New" button, on one line at 360 px in English and in Dutch. At 320 px the buttons may wrap under the title. The buttons have an icon and no text. "New" is the visible text of the button that makes a recipe, and its accessible name stays "New recipe". The search and Filters buttons show once the list has a recipe, or while a search is on.
@@ -49,7 +49,7 @@ block-beta
 - The text is normalized as in [Recipes](recipes.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed; an accent typed as a letter plus a combining mark, a zero-width space and a soft hyphen are dropped) and split into words. A word is a run of letters and digits of any script; any other character, an emoji too, ends it. So "kip, curry", "kip,curry", "(Kip) curry!" and "kip-curry" all search for the words `kip` and `curry`, and "100%" for `100`. A text that has no words, such as "%%", is no search and lists every recipe. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order. Only the first 10 different words count, which keeps the query small: without that limit, a text of 41 one- and two-letter words took 87 ms at most (same method as in [Speed](#speed), 9 Dec 2026).
 - A recipe holds a word through the name text `Recipes.NameNormalized` or through an ingredient. The plurals have no normalized column, so the server reads the catalogue once per call and matches the words against the names and plurals in memory.
 - The filters and the words all have to match. "Must have" needs every listed ingredient, "Leave out" none of them.
-- A search lists the recipes that hold every word in their name first, then the others. Inside each group, newest first, as in the plain list. After the query, the server moves the name matches to the front in memory; it checks the name after normalizing it.
+- A search lists the recipes that hold every word in their name first, then the others. Inside each group, the order the member picked with the sort button (newest first by default), see [Pins and views](pins-and-views.md#sorting). The server answers newest first, and the device sorts. A search shows the sort button but no count of its own, because the status line already says how many recipes match. The server also moves the name matches to the front in memory, with the same word check (`RecipeSorter.HoldsEveryWord`) as the device; it checks the name after normalizing it. The Pinned row is hidden while a search or filter is on.
 - The list is always the recipes the member may see: published recipes and the member's own drafts. A draft of someone else never matches, whatever the search.
 
 ## API

@@ -30,6 +30,10 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<FoodRule> FoodRules => Set<FoodRule>();
 
+    public DbSet<RecipeView> RecipeViews => Set<RecipeView>();
+
+    public DbSet<RecipePin> RecipePins => Set<RecipePin>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // SHA-256 in hex.
@@ -130,6 +134,24 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             // The unique index gives a recipe one photo of each kind at most.
             photo.HasIndex(p => new { p.RecipeId, p.Kind }).IsUnique();
             photo.HasOne<Recipe>().WithMany(r => r.Photos).HasForeignKey(p => p.RecipeId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RecipeView>(view =>
+        {
+            // One row per member, recipe and day. The recipe comes first, so the index also serves a recipe's count.
+            view.HasIndex(v => new { v.RecipeId, v.UserId, v.Day }).IsUnique();
+            view.HasIndex(v => v.UserId);
+            view.HasOne<Recipe>().WithMany().HasForeignKey(v => v.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            view.HasOne<User>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RecipePin>(pin =>
+        {
+            // One pin per member and recipe. The recipe comes first, so the index also serves the delete with the recipe.
+            pin.HasIndex(p => new { p.RecipeId, p.UserId }).IsUnique();
+            pin.HasIndex(p => p.UserId);
+            pin.HasOne<Recipe>().WithMany().HasForeignKey(p => p.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            pin.HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<RecipeIngredient>(line =>

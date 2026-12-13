@@ -44,6 +44,7 @@ builder.Services.AddRSipeDatabase(connectionString);
 builder.AddRSipeLogin();
 builder.AddRSipePhotos(connectionString);
 builder.Services.AddScoped<RecipeOrchestrator>();
+builder.Services.AddScoped<RecipeActivityOrchestrator>();
 builder.Services.AddScoped<ContributionOrchestrator>();
 builder.Services.AddScoped<ShareOrchestrator>();
 builder.Services.AddScoped<FoodRulesOrchestrator>();

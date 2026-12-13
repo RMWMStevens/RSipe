@@ -18,6 +18,7 @@ builder.Services.AddSingleton<CookingStore>();
 builder.Services.AddSingleton<ShoppingStore>();
 builder.Services.AddSingleton<RecipeListStore>();
 builder.Services.AddSingleton<RecipeSearchState>();
+builder.Services.AddSingleton<RecipeSortChoice>();
 builder.Services.AddSingleton<FoodRulesStore>();
 builder.Services.AddSingleton<RecipeEditor>();
 builder.Services.AddSingleton<AccountStore>();

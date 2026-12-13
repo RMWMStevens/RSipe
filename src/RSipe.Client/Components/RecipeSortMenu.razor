@@ -1,0 +1,182 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The sort button of the start screen, and the menu it opens: eight orders as radio buttons. It works as the theme
+   menu does (Layout/ThemeMenu.razor) and shares its look in css/app.css. It runs no JS call, so it is in the first
+   render with the pick the device kept (docs/fast-start.md). Layout/ThemeMenu.razor has the same focus and keyboard
+   code: change them together. *@
+
+<div class="sort" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+    <button type="button" class="sort-button" @ref="_button" @onclick="Toggle"
+            aria-label="@Text["SortButton", Spoken(Value)]" aria-haspopup="dialog"
+            aria-expanded="@(_open ? "true" : "false")" aria-controls="@(_open ? MenuId : null)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4" /></svg>
+        @Label(Value)
+        @Arrow(Value)
+    </button>
+    @if (_open)
+    {
+        @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
+        <div class="theme-backdrop" @onclick="Close"></div>
+        <div id="@MenuId" class="theme-menu sort-menu" role="dialog" aria-label="@Text["SortLegend"]" @onkeydown="OnMenuKeyDown" @onkeyup="() => _arrowKeyDown = false">
+            <fieldset>
+                <legend>@Text["SortLegend"]</legend>
+                @for (var i = 0; i < Choices.Length; i++)
+                {
+                    var index = i;
+                    var choice = Choices[i];
+                    var isChecked = choice == Value;
+                    <label class="theme-option @(isChecked ? "theme-option-checked" : null)">
+                        <input type="radio" name="sort" value="@choice" checked="@isChecked" @ref="_options[index]" aria-label="@Spoken(choice)"
+                               @onclick="() => Pick(choice)" @onchange="() => Pick(choice)" />
+                        <span class="sort-option-text">@Label(choice) @Arrow(choice)</span>
+                    </label>
+                }
+            </fieldset>
+        </div>
+    }
+</div>
+
+@code {
+    private const string MenuId = "sort-menu";
+
+    // The order of the menu: the most used first.
+    private static readonly RecipeSortBy[] Choices =
+    [
+        RecipeSortBy.Recent, RecipeSortBy.Newest, RecipeSortBy.Oldest, RecipeSortBy.Popular,
+        RecipeSortBy.NameAscending, RecipeSortBy.NameDescending, RecipeSortBy.TimeAscending, RecipeSortBy.TimeDescending,
+    ];
+
+    private readonly ElementReference[] _options = new ElementReference[Choices.Length];
+    private ElementReference _button;
+    private bool _open;
+    private bool _focusInside;
+    private bool _arrowKeyDown;
+    private FocusTarget _focusAfterRender;
+
+    private enum FocusTarget
+    {
+        None,
+        CheckedOption,
+        Button,
+    }
+
+    /// <summary>The order in use.</summary>
+    [Parameter]
+    public RecipeSortBy Value { get; set; }
+
+    /// <summary>A pick: the page orders the list again.</summary>
+    [Parameter]
+    public EventCallback<RecipeSortBy> OnPick { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // After the render, so the element exists.
+        var target = _focusAfterRender;
+        _focusAfterRender = FocusTarget.None;
+        if (target == FocusTarget.CheckedOption)
+        {
+            await _options[Array.IndexOf(Choices, Value)].FocusAsync();
+        }
+        else if (target == FocusTarget.Button)
+        {
+            // After the key's other events: a focus move within Enter's keydown would send its
+            // keypress to the button, which would open the menu again.
+            await Task.Yield();
+            await _button.FocusAsync();
+        }
+    }
+
+    // What the button and the menu show.
+    private string Label(RecipeSortBy sort) => sort switch
+    {
+        RecipeSortBy.Recent => Text["SortRecent"],
+        RecipeSortBy.Newest => Text["SortNewest"],
+        RecipeSortBy.Oldest => Text["SortOldest"],
+        RecipeSortBy.Popular => Text["SortPopular"],
+        RecipeSortBy.NameAscending => Text["SortNameAscending"],
+        RecipeSortBy.NameDescending => Text["SortNameDescending"],
+        _ => Text["SortTime"],
+    };
+
+    // The words a screen reader says: the arrow of the two time orders is said in words. It starts with what the screen shows.
+    private string Spoken(RecipeSortBy sort) => sort switch
+    {
+        RecipeSortBy.TimeAscending => Text["SortTimeAscending"],
+        RecipeSortBy.TimeDescending => Text["SortTimeDescending"],
+        _ => Label(sort),
+    };
+
+    // The arrow after "Time": up for the shortest first, down for the longest first.
+    private static RenderFragment Arrow(RecipeSortBy sort) => __builder =>
+    {
+        if (sort == RecipeSortBy.TimeAscending)
+        {
+            <svg class="sort-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+        }
+        else if (sort == RecipeSortBy.TimeDescending)
+        {
+            <svg class="sort-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+        }
+    };
+
+    private void Toggle()
+    {
+        if (_open)
+        {
+            _open = false;
+            return;
+        }
+
+        _arrowKeyDown = false;
+        _open = true;
+        // Also after a tap: with the focus inside the menu, Tab away closes it, through OnFocusOutAsync.
+        _focusAfterRender = FocusTarget.CheckedOption;
+    }
+
+    // From the click and the change event of a radio button, whichever comes first: once the menu
+    // closes, the radio is gone and its other event never reaches Blazor. A tap, a click or Space
+    // picks and closes. The arrow keys move the pick through the radio buttons and each step applies,
+    // so the menu stays open until Enter or Escape.
+    private async Task Pick(RecipeSortBy choice)
+    {
+        if (choice != Value)
+            await OnPick.InvokeAsync(choice);
+
+        if (!_arrowKeyDown)
+            Close();
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (_open && args.Key == "Escape")
+            Close();
+    }
+
+    // Only inside the menu: Enter on the button opens and closes it with its click.
+    private void OnMenuKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key.StartsWith("Arrow", StringComparison.Ordinal))
+            _arrowKeyDown = true;
+        else if (args.Key == "Enter")
+            Close();
+    }
+
+    private void Close()
+    {
+        _open = false;
+        _focusAfterRender = FocusTarget.Button;
+    }
+
+    private void OnFocusIn() => _focusInside = true;
+
+    // Focus that leaves the wrapper (Tab away) closes the menu, so the open menu never covers the
+    // element with the focus. Focus that moves inside the wrapper sends focusout, then focusin:
+    // after the yield, focusin has run.
+    private async Task OnFocusOutAsync()
+    {
+        _focusInside = false;
+        await Task.Yield();
+        if (!_focusInside && _open)
+            _open = false;
+    }
+}

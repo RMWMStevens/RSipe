@@ -88,7 +88,7 @@ flowchart LR
 
 ## The list on the device
 
-The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name, and its version is `v2`. A list saved by an older app has version `v1` and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
+The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name (its version is `v3` now, [Pins and views](pins-and-views.md) adds four more fields). A list saved by an older app has another version and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
 
 ## Security and privacy
 
@@ -102,7 +102,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 
 ## Tests
 
-- `tests/RSipe.Lib.Tests/Photos/`: `JpegCheck` with synthetic JPEGs (each rule, each marker), the bundle and the paths. `tests/RSipe.Lib.Tests/Text/RandomNameTests.cs`: the random name and its shape check. `RecipeListTextTests` covers the `v2` list. Segments that are not allowed (an unknown marker, an APP0 that is not JFIF) break the `Metadata` rule.
+- `tests/RSipe.Lib.Tests/Photos/`: `JpegCheck` with synthetic JPEGs (each rule, each marker), the bundle and the paths. `tests/RSipe.Lib.Tests/Text/RandomNameTests.cs`: the random name and its shape check. `RecipeListTextTests` covers the list text. Segments that are not allowed (an unknown marker, an APP0 that is not JFIF) break the `Metadata` rule.
 - `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times; the sweep service itself (the rows it reads) is tested in `PhotoApiTests.cs`. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy. `PhotoSlotTests.cs`: the editor's state of a photo (pick, remove, what waits for the save).
 - `tests/js/photo.test.mjs`: the scaling, the quality steps, the metadata strip, the bundle and the upload call, with fakes for the browser. The canvas and the orientation tag are checked in the browser (Playwright, in the PR's verification).
 - `deploy/tests/test-backup.sh`: the photo backup.

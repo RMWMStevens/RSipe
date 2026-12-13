@@ -12,14 +12,15 @@ namespace RSipe.Lib.Recipes;
 /// The text starts with a version, then one record per recipe. Records are separated by the ASCII
 /// record separator (U+001E), fields by the unit separator (U+001F): id, name, types as a number,
 /// ready-in minutes or empty, author or empty, draft (1 or 0), mine (1 or 0), the name of the photo the
-/// card shows or empty. Names never hold
+/// card shows or empty, the listed time, the views, the last opening or empty, and the pin time or empty (the
+/// times as ticks of UTC). Names never hold
 /// control characters: the rules forbid them, and <see cref="Encode"/> turns any into a space.
 /// </remarks>
 public static class RecipeListText
 {
     private const char RecordSeparator = '\u001E';
     private const char FieldSeparator = '\u001F';
-    private const string Version = "v2";
+    private const string Version = "v3";
 
     /// <summary>
     /// The text for "no signed-in user", so the next start shows that at once. It holds no list, so
@@ -40,7 +41,11 @@ public static class RecipeListText
                 .Append(TextNormalizer.ReplaceControls(recipe.AuthorName)).Append(FieldSeparator)
                 .Append(recipe.IsDraft ? '1' : '0').Append(FieldSeparator)
                 .Append(recipe.IsMine ? '1' : '0').Append(FieldSeparator)
-                .Append(recipe.PhotoName);
+                .Append(recipe.PhotoName).Append(FieldSeparator)
+                .Append(recipe.ListedAt.Ticks.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
+                .Append(recipe.Views.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
+                .Append(recipe.LastOpenedAt?.Ticks.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
+                .Append(recipe.PinnedAt?.Ticks.ToString(CultureInfo.InvariantCulture));
         }
 
         return text.ToString();
@@ -63,12 +68,17 @@ public static class RecipeListText
         foreach (var record in records.AsSpan(1))
         {
             var fields = record.Split(FieldSeparator);
-            if (fields.Length != 8
+            if (fields.Length != 12
                 || !int.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id)
                 || !int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out var types)
                 || !TryParseOptional(fields[3], out var readyIn)
                 || fields[5] is not ("0" or "1")
-                || fields[6] is not ("0" or "1"))
+                || fields[6] is not ("0" or "1")
+                || !TryParseTime(fields[8], out var listedAt)
+                || listedAt is null
+                || !int.TryParse(fields[9], NumberStyles.None, CultureInfo.InvariantCulture, out var views)
+                || !TryParseTime(fields[10], out var lastOpenedAt)
+                || !TryParseTime(fields[11], out var pinnedAt))
             {
                 return null;
             }
@@ -81,10 +91,26 @@ public static class RecipeListText
                 fields[4].Length > 0 ? fields[4] : null,
                 fields[5] == "1",
                 fields[6] == "1",
-                PhotoName: fields[7].Length > 0 ? fields[7] : null));
+                PhotoName: fields[7].Length > 0 ? fields[7] : null,
+                ListedAt: listedAt.Value,
+                Views: views,
+                LastOpenedAt: lastOpenedAt,
+                PinnedAt: pinnedAt));
         }
 
         return recipes;
+    }
+
+    // Ticks of a UTC time, or empty for none.
+    private static bool TryParseTime(string text, out DateTime? value)
+    {
+        value = null;
+        if (text.Length == 0)
+            return true;
+        if (!long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var ticks) || ticks > DateTime.MaxValue.Ticks)
+            return false;
+        value = new DateTime(ticks, DateTimeKind.Utc);
+        return true;
     }
 
     private static bool TryParseOptional(string text, out int? value)

@@ -283,7 +283,7 @@ h2 {
     }
 }
 
-/* The recipe page's row holds four items and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
+/* The recipe page's row holds five items and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
 .page-top-tight {
     gap: 0.5rem;
 }
@@ -394,12 +394,38 @@ h2 {
     color: var(--danger);
 }
 
-/* The Share and Print buttons next to Edit: the accent edge matches Edit's. */
+/* The Edit, Share, Print and Pin buttons in a recipe page's top row: the same accent edge. Edit stays next to Back; the first of the other three takes the free space. */
+.edit-button,
 .print-button,
-.share-button {
-    margin-left: auto;
+.share-button,
+.pin-button {
     border: 2px solid var(--accent);
     color: var(--accent);
+}
+
+/* Edit is a link, so it needs the button's box sizing, and no underline or hover colour of a link. */
+a.edit-button,
+a.edit-button:hover {
+    box-sizing: border-box;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.print-button,
+.share-button,
+.pin-button {
+    margin-left: auto;
+}
+
+/* Pinned: the thicker accent edge of a pressed button (as the Filters button), and a filled pin (the page draws it). */
+.pin-button[aria-pressed="true"] {
+    border-width: 3px;
+    background: var(--selected);
+}
+
+/* Print comes before Pin and takes the free space (or Share does); Pin follows it. */
+.print-button + .pin-button {
+    margin-left: 0;
 }
 
 /*
@@ -652,8 +678,163 @@ h2 {
 }
 
 .recipe-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
     color: var(--muted);
     font-size: 0.9375rem;
+}
+
+/* The clock before the ready-in time on a card. */
+.meta-icon {
+    flex: none;
+}
+
+/*
+ * The line above the cards (Pages/RecipeList.razor): how many recipes there are, and the sort button, which opens a
+ * menu in the theme menu's look (Components/RecipeSortMenu.razor, the .theme-* rules below). Palette variables only.
+ */
+.list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: -0.25rem;
+}
+
+.list-count {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.sort {
+    position: relative;
+    margin-left: auto;
+}
+
+/* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */
+.sort:focus {
+    outline: none;
+}
+
+.sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Open: the thicker accent edge of a pressed button (as the Filters button); the padding keeps the size. */
+.sort-button[aria-expanded="true"] {
+    padding: 0 calc(0.875rem - 1px);
+    border: 2px solid var(--accent);
+    background: var(--selected);
+}
+
+/* Two classes, so these win over .theme-menu further down. */
+.theme-menu.sort-menu {
+    /* It grows from the sort button's corner, at the right (the theme menu's motion grows from the left). */
+    transform-origin: 100% 0;
+    left: auto;
+    right: 0;
+    width: 15rem;
+}
+
+.sort-menu .theme-option {
+    min-height: 44px;
+}
+
+.sort-option-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.sort-arrow {
+    flex: none;
+}
+
+/* The "Pinned" row: small cards that scroll sideways, a card on each snap point. */
+.pinned-title {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.pinned-row {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 0 0.5rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+}
+
+.pinned-row > li {
+    flex: none;
+    width: 9.5rem;
+    scroll-snap-align: start;
+}
+
+.pin-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0.625rem;
+    border-radius: 14px;
+    color: var(--text);
+    text-decoration: none;
+    background: var(--panel);
+}
+
+.pin-card:hover {
+    color: var(--text);
+    background: var(--border);
+}
+
+/* The row clips its content, so the ring goes inside the card. */
+.pin-card:focus-visible {
+    outline-offset: -3px;
+}
+
+.pin-card-photo {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--border);
+}
+
+/* A recipe without a photo: a plain tile, with no letter. */
+.pin-card-tile {
+    background: var(--selected);
+}
+
+.pin-card-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.pin-card .badge-draft {
+    align-self: flex-start;
 }
 
 /*

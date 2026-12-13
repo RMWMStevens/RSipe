@@ -1,0 +1,130 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Tests.Recipes;
+
+public sealed class RecipeSorterTests
+{
+    private static readonly DateTime Day = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+    private static RecipeSummary Recipe(
+        int id, string name, int minutesOld = 0, int? readyIn = null, int views = 0, int? openedMinutesAgo = null) =>
+        new(id, name, RecipeTypes.Dinner, readyIn, "Cook", false, false,
+            ListedAt: Day.AddMinutes(-minutesOld), Views: views, LastOpenedAt: openedMinutesAgo is { } ago ? Day.AddMinutes(-ago) : null);
+
+    private static int[] Ids(IEnumerable<RecipeSummary> recipes) => [.. recipes.Select(recipe => recipe.Id)];
+
+    [Fact]
+    public void Newest_IsNewestFirst_AndATieGoesToTheHigherId()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 30), Recipe(2, "B", minutesOld: 10), Recipe(3, "C", minutesOld: 20), Recipe(4, "D", minutesOld: 10)];
+
+        Assert.Equal([4, 2, 3, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest)));
+    }
+
+    [Fact]
+    public void Oldest_IsTheReverseOfNewest()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 30), Recipe(2, "B", minutesOld: 10), Recipe(3, "C", minutesOld: 20), Recipe(4, "D", minutesOld: 10)];
+
+        Assert.Equal(Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest)).Reverse(), Ids(RecipeSorter.Order(recipes, RecipeSortBy.Oldest)));
+    }
+
+    [Fact]
+    public void Popular_MostViewsFirst_NoViewsLast_TiesNewestFirst()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 10), Recipe(2, "B", minutesOld: 20, views: 3), Recipe(3, "C", minutesOld: 30, views: 7), Recipe(4, "D", minutesOld: 40, views: 3), Recipe(5, "E", minutesOld: 5)];
+
+        Assert.Equal([3, 2, 4, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Popular)));
+    }
+
+    [Fact]
+    public void Recent_LastOpenedFirst_NeverOpenedAfterThemNewestFirst()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 10), Recipe(2, "B", minutesOld: 20, openedMinutesAgo: 50), Recipe(3, "C", minutesOld: 30, openedMinutesAgo: 5), Recipe(4, "D", minutesOld: 5)];
+
+        Assert.Equal([3, 2, 4, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Recent)));
+    }
+
+    [Fact]
+    public void NameAscendingAndDescending_IgnoreCaseAndAccents()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "pannenkoeken"), Recipe(2, "Crème brûlée"), Recipe(3, "Zuurkool"), Recipe(4, "ananas taart"), Recipe(5, "Éclair")];
+
+        Assert.Equal([4, 2, 5, 1, 3], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameAscending)));
+        Assert.Equal([3, 1, 5, 2, 4], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameDescending)));
+    }
+
+    [Fact]
+    public void NameTie_IsNewestFirst()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "Soup", minutesOld: 30), Recipe(2, "SOUP", minutesOld: 10)];
+
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameAscending)));
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameDescending)));
+    }
+
+    [Fact]
+    public void Time_ShortestOrLongestFirst_NoTimeLastInBothDirections_TiesNewestFirst()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 10), Recipe(2, "B", minutesOld: 20, readyIn: 30), Recipe(3, "C", minutesOld: 30, readyIn: 90), Recipe(4, "D", minutesOld: 5, readyIn: 30), Recipe(5, "E", minutesOld: 2)];
+
+        Assert.Equal([4, 2, 3, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.TimeAscending)));
+        Assert.Equal([3, 4, 2, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.TimeDescending)));
+    }
+
+    [Fact]
+    public void SearchWords_TheNameMatchesComeFirst_AndTheSortOrdersEachGroup()
+    {
+        // "kip": ids 1 and 3 hold it in the name; 2 and 4 matched through an ingredient.
+        RecipeSummary[] recipes = [Recipe(1, "Kip curry", readyIn: 50), Recipe(2, "Rijstschotel", readyIn: 20), Recipe(3, "Kippensoep", readyIn: 30), Recipe(4, "Salade", readyIn: 10)];
+
+        var ordered = RecipeSorter.Order(recipes, RecipeSortBy.TimeAscending, ["kip"]);
+
+        Assert.Equal([3, 1, 4, 2], Ids(ordered));
+    }
+
+    [Fact]
+    public void SearchWords_EveryWordMustBeInTheName()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "Kip", minutesOld: 1), Recipe(2, "Kip curry", minutesOld: 2)];
+
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, ["kip", "curry"])));
+        Assert.Equal([1, 2], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, [])));
+    }
+
+    [Fact]
+    public void Order_DoesNotChangeTheInput_AndKeepsEveryRecipe()
+    {
+        RecipeSummary[] recipes = [Recipe(1, "B", minutesOld: 1), Recipe(2, "A", minutesOld: 2)];
+
+        var ordered = RecipeSorter.Order(recipes, RecipeSortBy.NameAscending);
+
+        Assert.Equal([1, 2], Ids(recipes));
+        Assert.Equal([2, 1], Ids(ordered));
+    }
+
+    [Theory]
+    [InlineData(RecipeSortBy.Recent)]
+    [InlineData(RecipeSortBy.Newest)]
+    [InlineData(RecipeSortBy.Oldest)]
+    [InlineData(RecipeSortBy.Popular)]
+    [InlineData(RecipeSortBy.NameAscending)]
+    [InlineData(RecipeSortBy.NameDescending)]
+    [InlineData(RecipeSortBy.TimeAscending)]
+    [InlineData(RecipeSortBy.TimeDescending)]
+    public void KeyAndParse_RoundTrip(RecipeSortBy sort)
+    {
+        Assert.Equal(sort, RecipeSorter.Parse(RecipeSorter.Key(sort)));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("nonsense")]
+    [InlineData("99")]
+    [InlineData("newest")]
+    public void Parse_NoneOrUnknownText_GivesNewest(string? text)
+    {
+        Assert.Equal(RecipeSortBy.Newest, RecipeSorter.Parse(text));
+    }
+}

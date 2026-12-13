@@ -68,7 +68,11 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 // The card shows the box photo of a product recipe that has one, else the dish photo.
                 r.SourceKind == SourceKind.Product && r.Photos.Any(p => p.Kind == PhotoKind.Box)
                     ? r.Photos.First(p => p.Kind == PhotoKind.Box).FileName
-                    : r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault()))
+                    : r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
+                r.PublishedAt ?? r.CreatedAt,
+                database.RecipeViews.Count(v => v.RecipeId == r.Id),
+                database.RecipeViews.Where(v => v.RecipeId == r.Id && v.UserId == me).Max(v => (DateTime?)v.LastOpenedAt),
+                database.RecipePins.Where(p => p.RecipeId == r.Id && p.UserId == me).Select(p => (DateTime?)p.PinnedAt).FirstOrDefault()))
             .ToArrayAsync(cancellationToken);
         if (words.Count == 0)
             return list;
@@ -76,13 +80,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         // The recipes whose name holds every word come first. A stable sort keeps each group newest
         // first. `NameNormalized` is the normalized name, so this check gives the same answer as the
         // name match in the query.
-        return list
-            .OrderBy(recipe =>
-            {
-                var name = TextNormalizer.Normalize(recipe.Name);
-                return words.All(word => name.Contains(word, StringComparison.Ordinal)) ? 0 : 1;
-            })
-            .ToArray();
+        return list.OrderBy(recipe => RecipeSorter.HoldsEveryWord(recipe.Name, words) ? 0 : 1).ToArray();
     }
 
     /// <summary>
@@ -103,9 +101,11 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     public async Task<RecipeResult> GetAsync(int id, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await LoadAsync(id, cancellationToken, tracking: false);
-        return recipe is null || !CanSee(recipe, me)
-            ? RecipeResult.Of(RecipeOutcome.NotFound)
-            : new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), []);
+        if (recipe is null || !CanSee(recipe, me))
+            return RecipeResult.Of(RecipeOutcome.NotFound);
+
+        var pinned = await database.RecipePins.AnyAsync(pin => pin.RecipeId == id && pin.UserId == me, cancellationToken);
+        return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin) with { IsPinned = pinned }, []);
     }
 
     /// <summary>Creates a draft for the caller.</summary>

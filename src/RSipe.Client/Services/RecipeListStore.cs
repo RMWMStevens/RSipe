@@ -45,6 +45,19 @@ public sealed class RecipeListStore(BrowserStorage storage)
         storage.Set(StorageKey, RecipeListText.Encode(recipes));
     }
 
+    /// <summary>
+    /// Changes one recipe of the list and keeps the copy on the device, so a pin or an opening shows at once when the
+    /// member goes back to the start screen, before the fresh list arrives. Does nothing while no list is known.
+    /// </summary>
+    public void Change(int id, Func<RecipeSummary, RecipeSummary> change)
+    {
+        if (Recipes is null)
+            return;
+
+        Recipes = [.. Recipes.Select(recipe => recipe.Id == id ? change(recipe) : recipe)];
+        storage.Set(StorageKey, RecipeListText.Encode(Recipes));
+    }
+
     /// <summary>Forgets the list: the next start shows that sign-in is needed, and no recipes.</summary>
     public void MarkSignedOut()
     {

@@ -2,7 +2,8 @@
 
 @* The theme button in the top bar, and the menu it opens: Same as device, Light or Dark. It shows
    after the first render, as FocusAfterStart does, so the first render runs no JS call for it
-   (docs/fast-start.md, rules 1 and 5). js/app.js applied the theme before the first paint already. *@
+   (docs/fast-start.md, rules 1 and 5). js/app.js applied the theme before the first paint already.
+   Components/RecipeSortMenu.razor has the same focus and keyboard code: change them together. *@
 
 @if (_started)
 {

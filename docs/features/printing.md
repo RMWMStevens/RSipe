@@ -1,6 +1,6 @@
 # Printing
 
-A recipe prints as a clean page: dark text on white, in the ingredients-beside-the-steps layout, without the app's top bar, banners or buttons. A round Print button next to Edit opens the browser's print dialog, where "Save as PDF" makes the PDF. The PDF is named after the recipe.
+A recipe prints as a clean page: dark text on white, in the ingredients-beside-the-steps layout, without the app's top bar, banners or buttons. A round Print button in the recipe page's top row opens the browser's print dialog, where "Save as PDF" makes the PDF. The PDF is named after the recipe.
 
 There is no API, no table and no migration. The print layout is a stylesheet, and the button calls the browser.
 
@@ -9,11 +9,11 @@ There is no API, no table and no migration. The print layout is a stylesheet, an
 ```mermaid
 block-beta
     columns 4
-    back["‹ Recipes"]:2 print["(printer)"] edit["Edit (author only)"]
+    back["‹ Recipes"] edit["(pencil, author only)"] print["(printer)"]:2
     notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:4
 ```
 
-- **The Print button** is on the recipe page, in the top row, for every signed-in member, not only the author: printing reads the recipe, it does not change it. It is a round 44 px button with a printer icon, named "Print" or "Afdrukken" (`aria-label` and `title`). The top row, with the [back button](navigation.md#the-back-button), fits on one line from 390 px in both languages, and at 360 px in English; in Dutch at 360 px "Wijzig" (Edit) goes to a second line, because the items are half a pixel too wide for the row (measured 2026-12-12).
+- **The Print button** is on the recipe page, in the top row, for every signed-in member, not only the author: printing reads the recipe, it does not change it. It is a round 44 px button with a printer icon, named "Print" or "Afdrukken" (`aria-label` and `title`). The top row holds the [back button](navigation.md#the-back-button), then, for the author, Edit, then Share (a published recipe), Print and [Pin](pins-and-views.md). Edit is a round pencil button like the others, so the row of an author's published recipe is one line at 360 and 390 px in English and Dutch; at 320 px the Pin button wraps to a second line (measured in Edge on a Release publish, 2026-12-13). Without Share (a draft) or without Edit (another member's recipe) the row is shorter.
 - **On paper:** the name (with "Draft" for a draft), the source as text without the address, the description, a row with the type, "Ready in" and the servings, the ingredient column, and the steps.
 - **The servings are the ones on screen.** A recipe scaled to 6 prints "For 6 people, scaled from 4 people", with the scaled amounts and the note above the steps: "The amounts in brackets are for 6 people. The rest is written for 4 people." (or "The steps are written for 4 people." when no step shows an amount, see [Amounts in steps](recipes.md#amounts-in-steps)). A recipe in pieces prints batches ([Batches](recipes.md#batches)): "For 2 batches (50 pieces), scaled from 1 batch (25 pieces)".
 - **The amounts in steps** print too: `StepList` is the same component, so the bold amount in brackets after a step's first mention of an ingredient is on paper at the servings on screen ([Amounts in steps](recipes.md#amounts-in-steps)). A step with no amount prints as written.

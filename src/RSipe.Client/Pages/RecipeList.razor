@@ -7,6 +7,7 @@
 @inject StartTimeStore StartTimes
 @inject AccountStore Account
 @inject RecipeSearchState Search
+@inject RecipeSortChoice SortChoice
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
@@ -87,12 +88,24 @@ var filters = Search.Query.FilterCount;
 
         @if (!Searching)
         {
-            @Cards(Store.Recipes!)
-            <p class="note">@Text["ListNote"]</p>
+            var pinned = Pinned(Store.Recipes!);
+            var rest = Ordered(Store.Recipes!, null).Where(recipe => !recipe.IsPinned).ToList();
+            @if (pinned.Count > 0)
+            {
+                @PinnedRow(pinned)
+            }
+            @if (rest.Count > 0)
+            {
+                @SortLine(rest.Count)
+                @* The pinned cards count toward the cards of the first render. *@
+                @Cards(rest, FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards))
+            }
         }
         else if (Search.Results is { Count: > 0 } found)
         {
-            @Cards(found)
+            @* The status line above says the count: it is a live region, so the line here has the button only. *@
+            @SortLine(null)
+            @Cards(Ordered(found, Search.Query.Words), FirstRenderCards)
         }
     }
 </div>
@@ -307,10 +320,78 @@ var filters = Search.Query.FilterCount;
             _ = InvokeAsync(SearchAsync);
     }
 
-    private RenderFragment Cards(IReadOnlyList<RecipeSummary> recipes) => __builder =>
+    // The list in the member's order.
+    private IReadOnlyList<RecipeSummary> Ordered(IReadOnlyList<RecipeSummary> recipes, IReadOnlyList<string>? words) =>
+        RecipeSorter.Order(recipes, SortChoice.Value, words);
+
+    // The pinned recipes, the latest pin first.
+    private static List<RecipeSummary> Pinned(IReadOnlyList<RecipeSummary> recipes) =>
+        [.. recipes.Where(recipe => recipe.IsPinned).OrderByDescending(recipe => recipe.PinnedAt).ThenByDescending(recipe => recipe.Id)];
+
+    private void OnSortPicked(RecipeSortBy sort)
+    {
+        SortChoice.Value = sort;
+        StateHasChanged();
+    }
+
+    // The line above the cards: how many there are, and the sort button.
+    private RenderFragment SortLine(int? count) => __builder =>
+    {
+        <div class="list-head">
+            @if (count is { } shown)
+            {
+                <p class="list-count">@(shown == 1 ? Text["RecipeCountOne"] : Text["RecipeCount", shown])</p>
+            }
+            <RecipeSortMenu Value="SortChoice.Value" OnPick="OnSortPicked" />
+        </div>
+    };
+
+    // The "Pinned" row: small cards that scroll sideways. It shows with no search and no filter on.
+    private RenderFragment PinnedRow(List<RecipeSummary> pinned) => __builder =>
+    {
+        <section class="pinned" aria-labelledby="pinned-title">
+            <h2 id="pinned-title" class="pinned-title">@Text["Pinned"]</h2>
+            <ul class="pinned-row">
+                @foreach (var recipe in _started ? pinned : pinned.Take(FirstRenderCards))
+                {
+                    @* No @key: the row keeps its first card in the first place. With a key, the card the row is snapped to
+                       moves to the end when a fresh list adds pins before it, and the row scrolls there. *@
+                    <li>
+                        <a class="pin-card" href="recipes/@recipe.Id">
+                            @if (recipe.PhotoName is { } photo)
+                            {
+                                <img class="pin-card-photo" src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="72" height="72" alt="" loading="lazy" decoding="async" />
+                            }
+                            else
+                            {
+                                <span class="pin-card-photo pin-card-tile" aria-hidden="true"></span>
+                            }
+                            <span class="pin-card-name">@recipe.Name</span>
+                            @if (recipe.IsDraft)
+                            {
+                                <span class="badge-draft">@Text["Draft"]</span>
+                            }
+                            @if (recipe.ReadyInMinutes is { } minutes)
+                            {
+                                <span class="recipe-card-meta">@ClockIcon@RecipeText.Minutes(Text, minutes)</span>
+                            }
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    };
+
+    private static readonly RenderFragment ClockIcon = __builder =>
+    {
+        <svg class="meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+    };
+
+    // firstRender: how many cards the first render draws (before _started); all of them after it.
+    private RenderFragment Cards(IReadOnlyList<RecipeSummary> recipes, int firstRender) => __builder =>
     {
         <ul class="recipe-list">
-            @foreach (var recipe in _started ? recipes : recipes.Take(FirstRenderCards))
+            @foreach (var recipe in _started ? recipes : recipes.Take(firstRender))
             {
                 <li @key="recipe.Id">
                     <a class="@(recipe.PhotoName is null ? "recipe-card" : "recipe-card has-photo")" href="recipes/@recipe.Id">
@@ -325,7 +406,10 @@ var filters = Search.Query.FilterCount;
                                 <span class="badge-draft">@Text["Draft"]</span>
                             }
                         </span>
-                        <span class="recipe-card-meta">@Meta(recipe)</span>
+                        @if (Meta(recipe) is { Length: > 0 } meta)
+                        {
+                            <span class="recipe-card-meta">@if (recipe.ReadyInMinutes is not null) { @ClockIcon }@meta</span>
+                        }
                         @if (recipe.BreaksRules)
                         {
                             @* A word and an icon, not colour alone. Docs: docs/features/food-rules.md. *@
@@ -349,22 +433,16 @@ var filters = Search.Query.FilterCount;
             _ = InvokeAsync(StateHasChanged);
     }
 
+    // The time (after its clock icon), the types, and the author of another member's recipe. Your own recipes and drafts have no name.
     private string Meta(RecipeSummary recipe)
     {
-        var parts = new List<string>(4);
-        if (recipe.Types != RecipeTypes.None)
-            parts.Add(RecipeText.Types(Text, recipe.Types));
+        var parts = new List<string>(3);
         if (recipe.ReadyInMinutes is { } minutes)
             parts.Add(RecipeText.Minutes(Text, minutes));
-        if (recipe.IsDraft)
-        {
-            parts.Add(Text["You"]);
-            parts.Add(Text["OnlyYouSeeIt"]);
-        }
-        else
-        {
+        if (recipe.Types != RecipeTypes.None)
+            parts.Add(RecipeText.Types(Text, recipe.Types));
+        if (!recipe.IsMine)
             parts.Add(RecipeText.Author(Text, recipe.AuthorName));
-        }
 
         return string.Join(" · ", parts);
     }

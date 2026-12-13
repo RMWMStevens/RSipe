@@ -19,4 +19,10 @@ public static class RecipePaths
     public static string Variation(int id, int variationId) => $"{Recipes}/{id}/variations/{variationId}";
 
     public static string Publish(int id) => $"{Recipes}/{id}/publish";
+
+    /// <summary>Counts the caller's opening of the recipe page (POST).</summary>
+    public static string Views(int id) => $"{Recipes}/{id}/views";
+
+    /// <summary>The caller's pin on the recipe: pin (PUT) or unpin (DELETE).</summary>
+    public static string Pin(int id) => $"{Recipes}/{id}/pin";
 }
