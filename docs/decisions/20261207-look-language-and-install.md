@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere" and "Editor top row: Import beside the title", 2026-12-07 to 2026-12-12. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title" and "Print layout: steps beside the ingredients, tighter spacing", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
 
 ## Install page
 
@@ -130,6 +130,28 @@ Source: the design questions and notes of the features "Install page", "Light mo
 - Leave it: simplest, but a silent failure.
 
 **Why:** on iOS 27 print does nothing in a Home Screen app (Apple's open bug report WebKit 327504, open since 13 Oct 2026: no print sheet, no error). Safari on the iPhone still prints. The plan said: if iPhone users report this, add a server-made PDF later. Roel has no Apple device, so the iPhone check is in the Apple device checks file. **Undo:** cheap.
+
+### 51. Where do the steps go on a printed recipe, when they run past the end of the ingredient list? (a later decision on 10)
+
+**Decision:** beside the ingredients, never under them. On a page without the ingredient list, the steps use the full width (Roel, 2026-12-12, from a note line). Source: the feature "Print layout: steps beside the ingredients, tighter spacing".
+
+**Alternatives** (not asked this time: the two others are the layouts of record 10)
+- **Steps beside the list, full width on a page without it (chosen):** the page reads as one layout. On a long recipe, page 2 uses the full width again once the list has ended.
+- Steps drop under the list at full width (layout B as first built): the long steps get wide lines, but the page reads as two layouts.
+- One column (layout A of record 10): prints the same everywhere, but the ingredients take much of the page.
+
+**Why:** Roel's note: "the steps showing under the ingredients if there are more steps than ingredients" is not wanted. **Undo:** cheap, one rule in the print stylesheet.
+
+### 52. How big is the text on a printed recipe, and how tight is the spacing? (a later decision on 10)
+
+**Decision:** 10 pt text, tighter spacing between lines and steps, and 10 mm page margins, as in the pictures Roel was shown (Roel, 2026-12-13, from the autopilot question). Source: the feature "Print layout: steps beside the ingredients, tighter spacing".
+
+**Alternatives**
+- **10 pt, as shown (chosen, recommended):** the usual size for a printed recipe. A recipe of 12 ingredients and 20 steps fits one page, and no test recipe gets more pages than before.
+- Keep 11 pt: easier to read from a distance while cooking, but fewer long recipes fit one page (not measured).
+- 9 pt: even more fits, but it is harder to read on the counter (not measured).
+
+**Why:** Roel's choice from the before and after pictures; his note asked for more use of the page. **Undo:** cheap, one value in the print stylesheet.
 
 ## Photos
 

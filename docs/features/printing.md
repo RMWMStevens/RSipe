@@ -29,12 +29,12 @@ block-beta
 flowchart LR
     subgraph p1["Page 1"]
         head["Name, source, description, facts"]
-        col["Ingredients: a column on the left, 32% wide"]
-        s1["Steps beside the column"]
+        col["Ingredients: a column on the left, 30% wide"]
+        s1["All steps in one block beside the column"]
     end
     subgraph p2["Page 2"]
         col2["The column carries on at the top left, while it lasts"]
-        s2["Steps beside it, then at full width below its end"]
+        s2["Steps beside it; with no column, at full width"]
     end
     head --> col
     head --> s1
@@ -42,7 +42,7 @@ flowchart LR
     s1 --> s2
 ```
 
-Each group of ingredient lines (the lines under one section heading, or all of them when there are no sections) is a float on the left, 32% wide, stacked under the group before it (`.ingredient-lines`; the section itself is `display: contents`). Each step is a flex block, so it does not wrap around the floats: a step that starts beside the column keeps that width to its end, and a step that starts below the column's end gets the full width, also on page 2 and later. Each group is a float of its own because Chrome moves a float that does not fit the rest of a page, but would fit a page of its own, to the next page whole: that is one group, not the whole column. A group longer than a page breaks across pages, so a column longer than a page carries on at the top of the next page and the steps stay beside it until it ends. The limit: a group that fits a page but not the rest of page 1 moves to page 2 whole in Chrome, which leaves the foot of the column on page 1 empty. The check kit's recipes B, D, E and F do not hit it.
+Each group of ingredient lines (the lines under one section heading, or all of them when there are no sections) is a float on the left, 30% wide with a gap of 1.25 rem, stacked under the group before it (`.ingredient-lines`; the section itself is `display: contents`). All the steps are one block (`.print-steps`, `display: flow-root`). A block with a formatting context of its own does not wrap around a float: it sits beside the column at one width, to its end. So no step runs under the ingredients, also below the column's last line. On a page where the column has ended, there is no float to sit beside and the steps get the full width. That last part is how Edge and Firefox 163 lay out a block that continues on a later page; no specification says it, so the print check tests it ([Checks](#checks)). Each group is a float of its own because Chrome moves a float that does not fit the rest of a page, but would fit a page of its own, to the next page whole: that is one group, not the whole column. A group longer than a page breaks across pages, so a column longer than a page carries on at the top of the next page and the steps stay beside it on that page. The limit: a group that fits a page but not the rest of page 1 moves to page 2 whole in Chrome, which leaves the foot of the column on page 1 empty. The check kit's recipes B, D, E and F do not hit it.
 
 A step and an ingredient line never break over two pages (`break-inside: avoid`). Firefox and Safari ignore `break-after: avoid`, so a heading is kept with its first line another way: the print-only copy of each heading ("Ingredients", an ingredient section, "Prep", "Cook", "Steps") sits inside the first item of its list, and the on-screen headings are hidden in print. `RecipePage.razor` and `StepList.razor` write both, `.print-only` and `.print-heading` show the copy on paper only.
 
@@ -53,7 +53,7 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 1. **A print palette** sets every variable of `css/app.css` to ink on white: text `#161616`, muted text `#5c5c5c`, rules `#8a8a8a`. `:root, :root[data-theme]` are listed together, so it has the same specificity as both theme blocks and wins by coming later. Dark, Light and Same as device all print the same. Nothing needs a background colour, because browsers drop backgrounds when printing. `ThemeTests` checks that it sets the same variables as the dark palette and that each text colour has at least 4.5:1 on white.
 2. **The chrome is hidden:** `.app-header`, `.banner`, `.timer-bar`, `#blazor-error-ui`, `.stepper`, `.step-timer`, `.cook-hints` (the swipe hint of [cooking mode](cooking-mode.md#what-the-cook-sees)), `.cook-progress` (its progress bar), `.recipe-photo` and `.source-photo` (the [photos](photos.md): they stay off paper) and `.no-print`. Every `button`, `.button` (a link that looks like one), `input`, `select` and `textarea` is hidden by its element or class, so a button a later feature adds is hidden too. It holds on every app page, so a print from another page is not a screenshot of the app either.
 3. **No focus ring.**
-4. **The layout** above, at 11 pt (every font size in `app.css` is in `rem`).
+4. **The layout** above, at 10 pt (every font size in `app.css` is in `rem`), with tighter spacing than the screen: less space between ingredient lines (a line height of 1.3), between steps (1.35, 0.375 rem apart), under the name and the facts row, and 20 px step numbers. `@page { margin: 10mm }` sets the page margins (Edge's PDF export takes it: the text starts 28.5 pt from the edge, measured 2026-12-13). The size lets a recipe of 12 ingredients and 20 steps fit one page ([decision 52](../decisions/20261207-look-language-and-install.md#52-how-big-is-the-text-on-a-printed-recipe-and-how-tight-is-the-spacing-a-later-decision-on-10)).
 5. **The recipe's facts in one row,** with the "Scaled from" note and the "Back to 4" link hidden.
 
 ## The Print button
@@ -88,7 +88,7 @@ sequenceDiagram
 - `tests/js/app-print.test.mjs` runs `print.start` and `print.setTitle` with a stubbed `window.print`, and the iOS rule (the notice only when `navigator.standalone` and no `beforeprint`).
 - `tests/RSipe.App.Tests/ThemeTests.cs` checks the print palette and that `index.html` links `print.css` for print only.
 - `ResourceFileTests` checks that the four texts are in both languages.
-- The print check (outside this repo, with the feature's notes) prints six synthetic recipes (A to F) from Edge and from Firefox's own print pipeline on A4 and Letter, reads the PDFs with pdf.js, and checks the page count, that every field and step is there once, that no step or line splits, that no page ends with a heading, and where each line starts.
+- The print check (outside this repo, with the feature's notes) prints 23 synthetic recipes from Edge and from Firefox's own print pipeline on A4 and Letter: six of different shapes (A to F), a matrix of 2, 4, 6 and 12 ingredients with 3, 8, 12 and 20 steps, and one with long steps. It reads the PDFs with pdf.js, and checks the page count, that every field and step is there once, that no step or line splits, that no page ends with a heading, that the column has no gap, and where each line starts: on a page with the ingredient column every step starts right of it, and on a page without it every step starts at the left margin. Run on a build of `main` first, it saves the page counts, and a run on a branch then checks that no recipe takes more pages than on `main`.
 
 ## Files
 
