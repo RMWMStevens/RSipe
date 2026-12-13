@@ -1082,17 +1082,19 @@ a.source-badge:hover {
 
 /*
  * With a timers bar, the page is a column as high as the window, so the bar sits at the bottom of a
- * short page, and stays at the bottom of the window on a long one, without covering content. Pages
- * without timers keep their normal layout.
+ * short page, and stays at the bottom of the window on a long one, without covering content. Cooking
+ * mode is a column as high as the window too (see "Cooking mode"). Other pages keep their normal layout.
  */
-#app:has(.timer-bar) {
+#app:has(.timer-bar),
+#app:has(.cook) {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
 }
 
-#app:has(.timer-bar) .app-main {
+#app:has(.timer-bar) .app-main,
+#app:has(.cook) .app-main {
     flex: 1 0 auto;
     box-sizing: border-box;
     width: 100%;
@@ -1151,15 +1153,28 @@ html:has(.cook) {
     overscroll-behavior-x: none;
 }
 
-/* The side padding and the negative margin cancel out: the screen that slides in is clipped 8px outside the column, so it never makes the page scroll sideways, and a focus ring (6px) still shows. */
-.cook {
+/*
+ * Cooking mode fills the page part of the window, edge to edge, between the app header and the timers
+ * bar (#app is a column of 100dvh, above): main has no padding and no 40rem limit, so a swipe
+ * anywhere in it reaches .cook, and .cook takes the height that is left, so Back and Next sit 1rem above
+ * its bottom. The side padding keeps the text in a 40rem column in the middle, at least 1rem from the
+ * edge. A screen taller than the window makes the page scroll, and the buttons follow the content.
+ * overflow-x: clip cuts the screen that slides in at the window's edge, so it never makes the page
+ * scroll sideways.
+ */
+.app-main:has(> .cook) {
     display: flex;
     flex-direction: column;
+    max-width: none;
+    padding: 0;
+}
+
+.cook {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     gap: 1rem;
-    min-height: 70vh;
-    min-height: 70dvh;
-    margin-inline: -0.5rem;
-    padding-inline: 0.5rem;
+    padding: 1rem max(1rem, calc((100% - 40rem) / 2));
     overflow-x: clip;
 }
 

@@ -1,6 +1,6 @@
 # Cooking and using recipes
 
-Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters" and "Small whole-app fixes", 2026-12-08 to 2026-12-12. Only Roel's decisions are here.
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters", "Small whole-app fixes" and "Cooking mode: full screen and swipe anywhere", 2026-12-08 to 2026-12-13. Only Roel's decisions are here.
 
 ## 1. What does a step timer do on a locked phone?
 
@@ -86,6 +86,26 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 - Text popup: a sentence that says swipe. Better for a first-time cook, but it would cover the step or need a dismiss.
 
 **Why:** the arrows cost nothing, and a cook who forgot the swipe sees them again (R15). **Undo:** not recorded.
+
+## 37. Where does a swipe turn the page in cooking mode?
+
+**Decision:** anywhere on the page, edge to edge: every spot between the app's top bar and the timers bar, below, beside and on the buttons, and the side strips on a phone held sideways (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **The page, edge to edge (chosen):** a change of the layout only. The top bar and the timers bar keep their own taps and scrolling.
+- The whole screen, with the top bar and the timers bar too: needs a listener on the whole page in the app's script, and a sideways drag over a timer row would turn the page.
+
+**Why:** the recommended option; it fixes the dead area below the buttons without new script. **Undo:** cheap: a style change.
+
+## 38. Does cooking mode keep the app's top bar?
+
+**Decision:** yes, the top bar with the theme, RSipe, the shopping list and the account stays (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **Keep it (chosen):** theme and shopping list stay one tap away.
+- Hide it in cooking mode: about 53 px more room for the step text, but the theme and the shopping list are out of reach until cooking mode closes.
+
+**Why:** the recommended option; the wish was only about the gap at the bottom of the screen. **Undo:** cheap: a style change.
 
 ## 9. What does the filter do about "My groups"?
 
