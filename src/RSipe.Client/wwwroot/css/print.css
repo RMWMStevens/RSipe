@@ -5,7 +5,7 @@
  * are hidden. A button or a link that looks like one is hidden by its element or class, so a button
  * a later feature adds is hidden too.
  * The recipe page is laid out as in the design: the ingredients as a column on the left, and all the steps
- * as one block beside it, to the column's end. A page without the column gives the steps the full width.
+ * as one block beside it, also below the column's end. A page without the column gives the steps the full width.
  * tests/RSipe.App.Tests/ThemeTests.cs checks that the palette sets the same variables as
  * css/app.css and that its text colours have enough contrast on white.
  */
