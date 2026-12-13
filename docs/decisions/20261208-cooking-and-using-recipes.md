@@ -340,14 +340,14 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 ## 33. Which ways can the list be sorted?
 
-**Decision:** eight: Recent, Newest (the default), Oldest, Popular, A to Z, Z to A, Time shortest first and Time longest first (Roel, 2026-12-13, from the autopilot question and his follow-up). The first answer was seven, with Quickest and Slowest; the follow-up put each direction in its own option and Recent first in the menu.
+**Decision:** seven: Newest, Oldest, Popular, Quickest, Slowest, A to Z and Recent (Roel, 2026-12-13, from the autopilot question). Record 36 changes this to eight options.
 
 **Alternatives**
-- **Seven, then eight with each direction (chosen):** A to Z and Recent cost little extra, and Recent uses the same view data as Popular.
+- **Seven (chosen):** A to Z and Recent cost little extra, and Recent uses the same view data as Popular.
 - Six, without Recent.
 - Only the five Roel named: Newest, Oldest, Popular, Quickest, Slowest.
 
-**Why:** both directions where they make sense, the most used choice on top. **Undo:** cheap: an option list.
+**Why:** A to Z and Recent cost little, and Recent uses the same view data as Popular. **Undo:** cheap: an option list.
 
 ## 34. What counts as one view?
 
@@ -373,7 +373,7 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 ## 36. What changed after the first answers?
 
-**Decision:** with nothing pinned, the whole Pinned block is hidden; every sort with a direction gets both directions (A to Z and Z to A, Time up and down); Recent is first in the sort menu; the pin button sits to the right of Print (Roel, 2026-12-13, his own wording).
+**Decision:** with nothing pinned, the whole Pinned block is hidden; every sort with a direction gets both directions, so the list has eight options: Recent, Newest (the default), Oldest, Popular, A to Z, Z to A, Time shortest first and Time longest first (instead of Quickest and Slowest); Recent is first in the sort menu; the pin button sits to the right of Print (Roel, 2026-12-13, his own wording).
 
 **Alternatives:** not offered: these are Roel's own wishes.
 

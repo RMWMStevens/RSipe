@@ -97,14 +97,15 @@ var filters = Search.Query.FilterCount;
             @if (rest.Count > 0)
             {
                 @SortLine(rest.Count)
-                @Cards(rest)
+                @* The pinned cards count toward the cards of the first render. *@
+                @Cards(rest, FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards))
             }
         }
         else if (Search.Results is { Count: > 0 } found)
         {
             @* The status line above says the count: it is a live region, so the line here has the button only. *@
             @SortLine(null)
-            @Cards(Ordered(found, Search.Query.Words))
+            @Cards(Ordered(found, Search.Query.Words), FirstRenderCards)
         }
     }
 </div>
@@ -118,10 +119,6 @@ var filters = Search.Query.FilterCount;
     // The pause after the last key or filter change before the search call goes out.
     private static readonly TimeSpan SearchPause = TimeSpan.FromMilliseconds(300);
 
-    private IReadOnlyList<RecipeSummary>? _ordered;
-    private IReadOnlyList<RecipeSummary>? _orderedFrom;
-    private RecipeSortBy _orderedBy;
-    private string _orderedWords = "";
     private bool _failed;
     private bool _started;
     private bool _disposed;
@@ -323,22 +320,9 @@ var filters = Search.Query.FilterCount;
             _ = InvokeAsync(SearchAsync);
     }
 
-    // The list in the member's order. The result is kept until the list, the order or the search words change, so a
-    // render that changes nothing of these does not sort again.
-    private IReadOnlyList<RecipeSummary> Ordered(IReadOnlyList<RecipeSummary> recipes, IReadOnlyList<string>? words)
-    {
-        var sort = SortChoice.Value;
-        var wordsKey = words is null ? "" : string.Join(' ', words);
-        if (_ordered is null || !ReferenceEquals(_orderedFrom, recipes) || _orderedBy != sort || _orderedWords != wordsKey)
-        {
-            _ordered = RecipeSorter.Order(recipes, sort, words);
-            _orderedFrom = recipes;
-            _orderedBy = sort;
-            _orderedWords = wordsKey;
-        }
-
-        return _ordered;
-    }
+    // The list in the member's order.
+    private IReadOnlyList<RecipeSummary> Ordered(IReadOnlyList<RecipeSummary> recipes, IReadOnlyList<string>? words) =>
+        RecipeSorter.Order(recipes, SortChoice.Value, words);
 
     // The pinned recipes, the latest pin first.
     private static List<RecipeSummary> Pinned(IReadOnlyList<RecipeSummary> recipes) =>
@@ -403,10 +387,11 @@ var filters = Search.Query.FilterCount;
         <svg class="meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
     };
 
-    private RenderFragment Cards(IReadOnlyList<RecipeSummary> recipes) => __builder =>
+    // firstRender: how many cards the first render draws (before _started); all of them after it.
+    private RenderFragment Cards(IReadOnlyList<RecipeSummary> recipes, int firstRender) => __builder =>
     {
         <ul class="recipe-list">
-            @foreach (var recipe in _started ? recipes : recipes.Take(FirstRenderCards))
+            @foreach (var recipe in _started ? recipes : recipes.Take(firstRender))
             {
                 <li @key="recipe.Id">
                     <a class="@(recipe.PhotoName is null ? "recipe-card" : "recipe-card has-photo")" href="recipes/@recipe.Id">

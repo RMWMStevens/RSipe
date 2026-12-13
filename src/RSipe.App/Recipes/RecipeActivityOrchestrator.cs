@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -50,22 +51,25 @@ public sealed class RecipeActivityOrchestrator(RSipeDbContext database, TimeProv
     /// Removes the caller's pin. It deletes only the caller's own row and gives the same answer when there is none,
     /// so a pin on a recipe the caller cannot see can still be removed.
     /// </summary>
-    public Task<int> UnpinAsync(int id, int me, CancellationToken cancellationToken) =>
-        database.RecipePins.Where(pin => pin.RecipeId == id && pin.UserId == me).ExecuteDeleteAsync(cancellationToken);
+    public async Task UnpinAsync(int id, int me, CancellationToken cancellationToken) =>
+        await database.RecipePins.Where(pin => pin.RecipeId == id && pin.UserId == me).ExecuteDeleteAsync(cancellationToken);
 
     private Task<bool> CanSeeAsync(int id, int me, CancellationToken cancellationToken) =>
         RecipeOrchestrator.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken);
 
     // Two calls of the same member at the same moment: the unique index lets one row in, and that row is the
-    // count. The recipe may also be gone between the check and the save; then nothing is stored.
+    // count. The recipe may also be gone between the check and the save; then nothing is stored. Both are a
+    // constraint error (SQLITE_CONSTRAINT, 19). Any other failure, such as a locked database, is an error.
     private async Task TrySaveAsync(CancellationToken cancellationToken)
     {
         try
         {
             await database.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintError })
         {
         }
     }
+
+    private const int SqliteConstraintError = 19;
 }

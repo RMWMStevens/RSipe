@@ -2,7 +2,8 @@
 
 @* The sort button of the start screen, and the menu it opens: eight orders as radio buttons. It works as the theme
    menu does (Layout/ThemeMenu.razor) and shares its look in css/app.css. It runs no JS call, so it is in the first
-   render with the pick the device kept (docs/fast-start.md). *@
+   render with the pick the device kept (docs/fast-start.md). Layout/ThemeMenu.razor has the same focus and keyboard
+   code: change them together. *@
 
 <div class="sort" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
     <button type="button" class="sort-button" @ref="_button" @onclick="Toggle"

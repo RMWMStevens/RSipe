@@ -80,7 +80,7 @@ All calls need a signed-in member (401 without one).
 
 ## Speed
 
-⚠️ UNCERTAIN: the list call now also counts the views of each recipe and looks up the caller's last opening and pin with subqueries. It is not measured on a large list yet (requires human review). The first render reads the list copy as before and draws at most 10 cards in the plain list and the Pinned row each.
+The list call also counts the views of each recipe and looks up the caller's last opening and pin, with three subqueries per recipe on the indexes of the two new tables. Measured on 13 Dec 2026 on a Release publish on the development PC, with the kit of the [search feature](search.md#speed) (2000 recipes of 15 lines, 10 members, no views or pins yet, 20 calls after a warm-up, medians of each run, builds alternated): the whole list took 12.3 to 12.8 ms on `main` (3 runs) and 16.1 to 20.0 ms on this branch (4 runs), and its answer grew from 336 to 483 KiB (about 80 bytes more per recipe). The first render reads the list copy as before and draws at most 10 cards in all, the Pinned row's cards first. The sort runs on the device, on each render, with no cache: a list of 30 recipes is cheap to order.
 
 ## Files
 
