@@ -8,7 +8,7 @@ namespace RSipe.Lib.Recipes;
 /// </summary>
 public static class RecipeSorter
 {
-    public const RecipeSortBy Default = RecipeSortBy.Newest;
+    private const RecipeSortBy Default = RecipeSortBy.Newest;
 
     /// <summary>
     /// Returns <paramref name="recipes"/> in the order of <paramref name="sort"/>. Recipes without the value
