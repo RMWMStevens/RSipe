@@ -114,7 +114,7 @@ else if (_started)
     private RenderFragment Choice(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, RenderFragment? hint, Action<string> pick) => __builder =>
     {
         var isChecked = value == current;
-        <label class="theme-option @(isChecked ? "theme-option-checked" : null)">
+        <label class="choice-option @(isChecked ? "choice-option-checked" : null)">
             <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="rows[index]"
                    @onchange="() => pick(value)" />
             @if (hint is null)
@@ -123,9 +123,9 @@ else if (_started)
             }
             else
             {
-                <span class="theme-option-text">
+                <span class="choice-option-text">
                     <span lang="@lang">@label</span>
-                    <span class="theme-hint">@hint</span>
+                    <span class="choice-hint">@hint</span>
                 </span>
             }
         </label>

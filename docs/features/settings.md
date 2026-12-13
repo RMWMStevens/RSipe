@@ -32,7 +32,7 @@ block-beta
 
 ## The page
 
-- **Layout:** the back button "Account" and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then two fieldsets, each with a legend ("Language", "Theme") and radio buttons. A row is at least 48 px high and uses the `.theme-option` rules of `css/app.css`, the same rows the [sort menu](pins-and-views.md) uses. The checked row has the `--selected` background and bold text. Palette variables only, so the contrast is the one in [Theme](theme.md#the-palettes).
+- **Layout:** the back button "Account" and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then two fieldsets, each with a legend ("Language", "Theme") and radio buttons. A row is at least 48 px high and uses the `.choice-option` rules of `css/app.css`, the same rows the [sort menu](pins-and-views.md) uses. The checked row has the `--selected` background and bold text. Palette variables only, so the contrast is the one in [Theme](theme.md#the-palettes).
 - **After the first render:** the page reads both choices after Blazor's first render, behind `Task.Yield()`, so a start on `/app/settings` runs no JS call before the first screen ([Fast start](../fast-start.md), rules 2 and 5). The fieldsets show after that read.
 - **The top bar** has an empty left column: the grid `88px 1fr 88px` keeps "RSipe" centred.
 - **Short words:** "Settings" ("Instellingen"), "Language" ("Taal"), "Theme" ("Thema"), the back button "Account".

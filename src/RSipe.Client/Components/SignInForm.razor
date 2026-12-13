@@ -46,10 +46,13 @@ else
         <button type="button" class="link-button" disabled="@(_wait > 0 || _busy)" @onclick="SendNewCodeAsync">
             @(_wait > 0 ? Text["SendNewCodeIn", _wait] : Text["SendNewCode"])
         </button>
-        @if (_newCodeSent)
-        {
-            <p class="note" role="status">@Text["NewCodeSent"]</p>
-        }
+        @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+        <div role="status">
+            @if (_newCodeSent)
+            {
+                <p class="note">@Text["NewCodeSent"]</p>
+            }
+        </div>
         <button type="button" class="link-button" @onclick="UseAnotherAddress">@Text["UseAnotherAddress"]</button>
     </div>
     <p class="note sign-in-text">@Text["StaySignedIn"]</p>

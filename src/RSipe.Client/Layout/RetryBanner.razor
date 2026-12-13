@@ -2,10 +2,13 @@
 @inject ApiStatus Api
 @inject IStringLocalizer<Strings> Text
 
-@if (Api.IsUnreachable)
-{
-    <div class="banner banner-retry" role="status">@Text["RetryBanner"]</div>
-}
+@* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+<div role="status">
+    @if (Api.IsUnreachable)
+    {
+        <div class="banner banner-retry">@Text["RetryBanner"]</div>
+    }
+</div>
 
 @code {
     protected override void OnInitialized() => Api.Changed += OnApiChanged;
