@@ -29,8 +29,15 @@ public sealed class RecipeActivityOrchestratorTests : IAsyncLifetime
             var created = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
             var recipe = new Recipe
             {
-                AuthorId = _member, Name = "Soup", NameNormalized = "soup", Types = RecipeTypes.Dinner, YieldAmount = 4,
-                CreatedAt = created, UpdatedAt = created, PublishedAt = created, Version = 1,
+                AuthorId = _member,
+                Name = "Soup",
+                NameNormalized = "soup",
+                Types = RecipeTypes.Dinner,
+                YieldAmount = 4,
+                CreatedAt = created,
+                UpdatedAt = created,
+                PublishedAt = created,
+                Version = 1,
             };
             database.Recipes.Add(recipe);
             await database.SaveChangesAsync(Token);
