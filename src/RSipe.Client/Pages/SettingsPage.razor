@@ -28,9 +28,9 @@ else if (_started)
     <fieldset class="settings-group" aria-describedby="language-help" @key="_languageVersion">
         <legend>@Text["LanguageTitle"]</legend>
         <p id="language-help" class="note">@Text["LanguageHelp"]</p>
-        @Choice("language", 0, BrowserLanguage.SameAsDevice, _language, Text["LanguageSameAsDevice"], null, NowLanguage(), PickLanguage)
-        @Choice("language", 1, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, null, PickLanguage)
-        @Choice("language", 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, null, PickLanguage)
+        @Choice("language", _languageRows, 0, BrowserLanguage.SameAsDevice, _language, Text["LanguageSameAsDevice"], null, NowLanguage(), PickLanguage)
+        @Choice("language", _languageRows, 1, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, null, PickLanguage)
+        @Choice("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, null, PickLanguage)
         @if (_languageError is not null)
         {
             <p class="notice notice-warning" role="alert">@_languageError</p>
@@ -39,18 +39,18 @@ else if (_started)
 
     <fieldset class="settings-group">
         <legend>@Text["ThemeTitle"]</legend>
-        @Choice("theme", 0, BrowserTheme.SameAsDevice, _theme, Text["ThemeSameAsDevice"], null, NowTheme(), PickTheme)
-        @Choice("theme", 1, BrowserTheme.Light, _theme, Text["ThemeLight"], null, null, PickTheme)
-        @Choice("theme", 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, null, PickTheme)
+        @Choice("theme", _themeRows, 0, BrowserTheme.SameAsDevice, _theme, Text["ThemeSameAsDevice"], null, NowTheme(), PickTheme)
+        @Choice("theme", _themeRows, 1, BrowserTheme.Light, _theme, Text["ThemeLight"], null, null, PickTheme)
+        @Choice("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, null, PickTheme)
     </fieldset>
 }
 
 @code {
-    private const int Choices = 3;
     private static readonly string[] LanguageChoices = [BrowserLanguage.SameAsDevice, BrowserLanguage.Dutch, BrowserLanguage.English];
 
-    // The radio buttons: the language group, then the theme group.
-    private readonly ElementReference[] _rows = new ElementReference[2 * Choices];
+    // The radio buttons of each group, in the order of the choices.
+    private readonly ElementReference[] _languageRows = new ElementReference[3];
+    private readonly ElementReference[] _themeRows = new ElementReference[3];
     private bool _started;
     private bool _focusLanguage;
     private string _language = BrowserLanguage.SameAsDevice;
@@ -76,7 +76,7 @@ else if (_started)
             if (_focusLanguage)
             {
                 _focusLanguage = false;
-                await _rows[Array.IndexOf(LanguageChoices, _language)].FocusAsync();
+                await _languageRows[Array.IndexOf(LanguageChoices, _language)].FocusAsync();
             }
 
             return;
@@ -97,10 +97,16 @@ else if (_started)
         Text[language == BrowserLanguage.Dutch ? "LanguageDutch" : "LanguageEnglish"];
 
     // "Now Nederlands": the language name keeps its own language (WCAG 3.1.2), so it is a span with lang.
-    // The text around it comes from the resource file: {0} marks the name's place.
+    // The text around it comes from the resource file: {0} marks the name's place. A text without {0} shows as it is.
     private RenderFragment NowLanguage() => __builder =>
     {
         var parts = Text["LanguageNow", "\u0001"].Value.Split('\u0001');
+        if (parts.Length != 2)
+        {
+            @Text["LanguageNow", LanguageName(_deviceLanguage)]
+            return;
+        }
+
         @parts[0]<span lang="@_deviceLanguage">@LanguageName(_deviceLanguage)</span>@parts[1]
     };
 
@@ -109,13 +115,12 @@ else if (_started)
         @Text[_deviceTheme == BrowserTheme.Light ? "ThemeNowLight" : "ThemeNowDark"]
     };
 
-    // One radio row. index is its place in the group, lang the language of the label when it differs from the app's.
-    private RenderFragment Choice(string group, int index, string value, string current, string label, string? lang, RenderFragment? hint, Action<string> pick) => __builder =>
+    // One radio row. rows[index] keeps its input, lang is the language of the label when it differs from the app's.
+    private RenderFragment Choice(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, RenderFragment? hint, Action<string> pick) => __builder =>
     {
         var isChecked = value == current;
-        var slot = (group == "language" ? 0 : Choices) + index;
         <label class="theme-option @(isChecked ? "theme-option-checked" : null)">
-            <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="_rows[slot]"
+            <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="rows[index]"
                    @onchange="() => pick(value)" />
             @if (hint is null)
             {

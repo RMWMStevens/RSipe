@@ -2666,8 +2666,8 @@ main > .button-outline {
 
 /*
  * The sort menu (Components/RecipeSortMenu.razor) uses the rules down to .theme-hint: it opens under its button, at
- * the right. The radio rows of the Settings page (Pages/SettingsPage.razor, .settings-group) use .theme-option and
- * .theme-hint.
+ * the right. The radio rows of the Settings page (Pages/SettingsPage.razor, .settings-group) use the .theme-option
+ * rules and .theme-hint.
  */
 
 /* Under the menu, over the rest of the page, while the menu is open. */
@@ -2747,7 +2747,7 @@ main > .button-outline {
     flex-direction: column;
 }
 
-/* "Now light" or "Now dark", under Same as device. */
+/* "Now light", "Now English" and so on, under Same as device. */
 .theme-hint {
     font-size: 0.875rem;
     font-weight: 400;
