@@ -1,5 +1,6 @@
-// Browser features .NET can't reach by itself: the service worker, localStorage, when the app comes
-// back to the foreground, the language, the theme, and printing. Loaded in the head,
+// Browser features .NET can't reach by itself: the service worker, localStorage, error reports to the
+// API, the start time, when the app comes back to the foreground, the language, the theme, whether the
+// page is zoomed in, printing, dialogs, the share sheet and the clipboard. Loaded in the head,
 // before Blazor, so the worker registers while .NET starts, and the theme is set before the first paint.
 (() => {
     'use strict';
@@ -125,9 +126,12 @@
     // it reaches the server's logs. Nothing runs for it until an error happens.
     const maxReports = 10;
     const versionTimeoutMs = 1000;
-    // The API's limits (ClientErrorEndpoints.cs): longer text is cut here, so the body stays under 16 KB.
+    // The API's limits (ClientErrorEndpoints.cs): longer text is cut here, so a report of mostly ASCII text
+    // stays under the API's 16 KB. The cuts count characters, so a report full of other text can still
+    // be refused with 413.
     const maxMessageLength = 1000;
     const maxStackLength = 8000;
+    const maxPathLength = 300;
     const reportedErrors = new Set();
 
     // The app's version, from .NET when it runs; null when .NET has not started or doesn't answer.
@@ -155,7 +159,7 @@
                     message: String(message).slice(0, maxMessageLength),
                     stack: stack ? String(stack).slice(0, maxStackLength) : null,
                     version,
-                    path: window.location.pathname,
+                    path: window.location.pathname.slice(0, maxPathLength),
                 }),
                 keepalive: true,
             }))
@@ -317,7 +321,8 @@
             },
         },
 
-        // For the share panel on the recipe page (Services/BrowserShare.cs). docs/features/share-links.md.
+        // The modal dialogs (the share panel and the delete dialog), and sharing and copying text (the
+        // share panel and the shopping list): Services/BrowserShare.cs. docs/features/share-links.md.
         dialog: {
             // A modal dialog: the browser makes the page behind it inert, keeps Tab inside, closes it on
             // Escape and puts the focus back on the button that opened it.

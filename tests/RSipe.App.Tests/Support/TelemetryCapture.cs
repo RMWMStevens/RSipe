@@ -29,6 +29,10 @@ public sealed class TelemetryCapture
 
     public LockedList<MetricSnapshot> Metrics { get; } = new();
 
+    /// <summary>Returns the value of the named attribute of a log record, or null when it has none.</summary>
+    public static object? AttributeOf(LogRecord log, string name) =>
+        log.Attributes?.FirstOrDefault(attribute => attribute.Key == name).Value;
+
     public void Configure(IWebHostBuilder builder)
     {
         builder.UseSetting(TelemetryExtensions.EndpointSetting, UnusedEndpoint);
