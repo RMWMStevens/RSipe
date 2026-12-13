@@ -1,0 +1,52 @@
+using RSipe.Lib.Text;
+
+namespace RSipe.Lib.Recipes;
+
+/// <summary>
+/// Orders the recipe list on the device, so a new pick re-orders at once, also offline, with no API
+/// call. The API's own order is newest first.
+/// </summary>
+public static class RecipeSorter
+{
+    public const RecipeSortBy Default = RecipeSortBy.Newest;
+
+    /// <summary>
+    /// Returns <paramref name="recipes"/> in the order of <paramref name="sort"/>. Recipes without the value
+    /// the order is about (no ready-in time, no view, never opened) come last, and ties are newest first. With
+    /// search <paramref name="words"/>, the recipes whose name holds every word come first, and the order
+    /// applies inside each group, as the server groups a search.
+    /// </summary>
+    public static List<RecipeSummary> Order(IEnumerable<RecipeSummary> recipes, RecipeSortBy sort, IReadOnlyList<string>? words = null)
+    {
+        var hasWords = words is { Count: > 0 };
+        var grouped = recipes.OrderBy(recipe => hasWords && !HoldsEveryWord(recipe.Name, words!) ? 1 : 0);
+        var ordered = sort switch
+        {
+            RecipeSortBy.Oldest => grouped.ThenBy(recipe => recipe.ListedAt).ThenBy(recipe => recipe.Id),
+            RecipeSortBy.Recent => grouped.ThenByDescending(recipe => recipe.LastOpenedAt),
+            RecipeSortBy.Popular => grouped.ThenByDescending(recipe => recipe.Views),
+            RecipeSortBy.NameAscending => grouped.ThenBy(recipe => TextNormalizer.Normalize(recipe.Name), StringComparer.Ordinal),
+            RecipeSortBy.NameDescending => grouped.ThenByDescending(recipe => TextNormalizer.Normalize(recipe.Name), StringComparer.Ordinal),
+            RecipeSortBy.TimeAscending => grouped.ThenBy(recipe => recipe.ReadyInMinutes is null).ThenBy(recipe => recipe.ReadyInMinutes),
+            RecipeSortBy.TimeDescending => grouped.ThenBy(recipe => recipe.ReadyInMinutes is null).ThenByDescending(recipe => recipe.ReadyInMinutes),
+            _ => grouped,
+        };
+
+        // Oldest is the reverse of this tie order, so it has its own above.
+        return (sort == RecipeSortBy.Oldest ? ordered : ordered.ThenByDescending(recipe => recipe.ListedAt).ThenByDescending(recipe => recipe.Id)).ToList();
+    }
+
+    /// <summary>True when the normalized name holds every one of the normalized search <paramref name="words"/>.</summary>
+    public static bool HoldsEveryWord(string name, IReadOnlyList<string> words)
+    {
+        var normalized = TextNormalizer.Normalize(name);
+        return words.All(word => normalized.Contains(word, StringComparison.Ordinal));
+    }
+
+    /// <summary>The text that keeps the pick on the device.</summary>
+    public static string Key(RecipeSortBy sort) => sort.ToString();
+
+    /// <summary>Returns the pick kept as <paramref name="text"/>, or <see cref="Default"/> for none or a text of another version.</summary>
+    public static RecipeSortBy Parse(string? text) =>
+        Enum.TryParse<RecipeSortBy>(text, ignoreCase: false, out var sort) && Enum.IsDefined(sort) ? sort : Default;
+}

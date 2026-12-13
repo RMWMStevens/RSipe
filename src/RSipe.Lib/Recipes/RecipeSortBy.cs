@@ -1,0 +1,28 @@
+namespace RSipe.Lib.Recipes;
+
+/// <summary>How the start screen orders the recipes. The member's pick is kept on the device.</summary>
+public enum RecipeSortBy
+{
+    /// <summary>The recipes the member opened last first; the ones never opened after them, newest first.</summary>
+    Recent,
+
+    /// <summary>The published date (the created date of a draft), newest first. The default.</summary>
+    Newest,
+
+    Oldest,
+
+    /// <summary>Most views first.</summary>
+    Popular,
+
+    /// <summary>By name, A to Z.</summary>
+    NameAscending,
+
+    /// <summary>By name, Z to A.</summary>
+    NameDescending,
+
+    /// <summary>The shortest ready-in time first.</summary>
+    TimeAscending,
+
+    /// <summary>The longest ready-in time first.</summary>
+    TimeDescending,
+}

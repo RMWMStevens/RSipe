@@ -5,6 +5,7 @@ namespace RSipe.Lib.Recipes;
 /// <summary>
 /// A whole recipe. <see cref="Version"/> goes back with the next save, to catch a stale save.
 /// <see cref="ContributedVariations"/> are the variations of other members that the caller may see, oldest first.
+/// <see cref="IsPinned"/> is true only in the answer of the read call, when the caller pinned the recipe.
 /// </summary>
 public sealed record RecipeDetails(
     int Id,
@@ -28,7 +29,8 @@ public sealed record RecipeDetails(
     IReadOnlyList<RecipeVariation> Variations,
     IReadOnlyList<ContributedVariation> ContributedVariations,
     PhotoInfo? DishPhoto = null,
-    PhotoInfo? BoxPhoto = null)
+    PhotoInfo? BoxPhoto = null,
+    bool IsPinned = false)
 {
     // A release that does not know variations sends no such list, and a client that is still open (it updates only
     // when the member taps the banner) reads it as an empty one.
