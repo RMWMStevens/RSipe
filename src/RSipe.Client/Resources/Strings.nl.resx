@@ -351,8 +351,41 @@
   <data name="Draft" xml:space="preserve">
     <value>Concept</value>
   </data>
-  <data name="ListNote" xml:space="preserve">
-    <value>Nieuwste eerst. Je concepten staan er ook tussen; niemand anders ziet ze tot je ze publiceert.</value>
+  <data name="SortButton" xml:space="preserve">
+    <value>Sorteren: {0}</value>
+  </data>
+  <data name="SortLegend" xml:space="preserve">
+    <value>Sorteren op</value>
+  </data>
+  <data name="SortRecent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="SortNewest" xml:space="preserve">
+    <value>Nieuwste</value>
+  </data>
+  <data name="SortOldest" xml:space="preserve">
+    <value>Oudste</value>
+  </data>
+  <data name="SortPopular" xml:space="preserve">
+    <value>Populair</value>
+  </data>
+  <data name="SortNameAscending" xml:space="preserve">
+    <value>A tot Z</value>
+  </data>
+  <data name="SortNameDescending" xml:space="preserve">
+    <value>Z tot A</value>
+  </data>
+  <data name="SortTime" xml:space="preserve">
+    <value>Tijd</value>
+  </data>
+  <data name="SortTimeAscending" xml:space="preserve">
+    <value>Tijd, kortste eerst</value>
+  </data>
+  <data name="SortTimeDescending" xml:space="preserve">
+    <value>Tijd, langste eerst</value>
+  </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>Vastgemaakt</value>
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Recepten zoeken</value>
@@ -489,11 +522,17 @@
   <data name="SearchFailed" xml:space="preserve">
     <value>Zoeken lukt nu niet. Probeer het zo nog eens.</value>
   </data>
-  <data name="You" xml:space="preserve">
-    <value>Jij</value>
+  <data name="Pin" xml:space="preserve">
+    <value>Vastmaken</value>
   </data>
-  <data name="OnlyYouSeeIt" xml:space="preserve">
-    <value>alleen jij ziet het</value>
+  <data name="Unpin" xml:space="preserve">
+    <value>Losmaken</value>
+  </data>
+  <data name="PinFailed" xml:space="preserve">
+    <value>Vastmaken of losmaken lukt nu niet. Probeer het zo nog eens.</value>
+  </data>
+  <data name="DraftPrivate" xml:space="preserve">
+    <value>Alleen jij ziet dit concept. Publiceren laat het aan iedereen zien.</value>
   </data>
   <data name="TypeDinner" xml:space="preserve">
     <value>Diner</value>

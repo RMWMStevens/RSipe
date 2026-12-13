@@ -13,6 +13,7 @@
 @inject StepTimerService Timers
 @inject CookingStore Cooking
 @inject ShoppingStore Shopping
+@inject RecipeListStore ListStore
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
@@ -29,6 +30,10 @@
         <button type="button" class="round-button print-button" aria-label="@Text["Print"]" title="@Text["Print"]" @onclick="PrintAsync">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z" /></svg>
         </button>
+        @* Pinned: a filled pin and a thicker edge, and the name says what a tap does. *@
+        <button type="button" class="round-button pin-button" aria-label="@Text[_pinned ? "Unpin" : "Pin"]" title="@Text[_pinned ? "Unpin" : "Pin"]" aria-pressed="@(_pinned ? "true" : "false")" @onclick="TogglePinAsync">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="@(_pinned ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
+        </button>
     }
     @if (_recipe is { IsMine: true })
     {
@@ -44,6 +49,10 @@
     @if (_printFailed)
     {
         <p class="notice notice-warning">@Text["PrintFailed"]</p>
+    }
+    @if (_pinFailed)
+    {
+        <p class="notice notice-warning">@Text["PinFailed"]</p>
     }
 </div>
 
@@ -67,6 +76,10 @@ else
                 <span class="badge-draft">@Text["Draft"]</span>
             }
         </h1>
+        @if (recipe.IsDraft)
+        {
+            <p class="note no-print">@Text["DraftPrivate"]</p>
+        }
         @if (recipe.DishPhoto is { } dish)
         {
             <img class="recipe-photo" src="@PhotoPaths.Image(recipe.Id, dish.Name)" width="@dish.Width" height="@dish.Height" alt="" decoding="async" />
@@ -280,8 +293,12 @@ else
     private decimal _servings;
     private string? _servingsShown;
     private int _loadedId;
+    private int _countedId;
     private string? _scrollToStep;
     private bool _printFailed;
+    private bool _pinned;
+    private bool _pinBusy;
+    private bool _pinFailed;
     private bool _disposed;
     private ShareDialog? _share;
     private string? _shoppingStatus;
@@ -324,6 +341,33 @@ else
     {
         if (_share is not null)
             await _share.OpenAsync();
+    }
+
+    // Pins or unpins at once and asks the server; when that fails, the button goes back and the status line says so.
+    private async Task TogglePinAsync()
+    {
+        if (_pinBusy || _recipe is null)
+            return;
+
+        _pinBusy = true;
+        _pinFailed = false;
+        var id = _recipe.Id;
+        var pin = !_pinned;
+        _pinned = pin;
+        var result = await (pin ? Recipes.PinAsync(id) : Recipes.UnpinAsync(id));
+        _pinBusy = false;
+        if (result.Outcome == ApiOutcome.Ok)
+        {
+            ListStore.Change(id, recipe => recipe with { PinnedAt = pin ? DateTime.UtcNow : null });
+            return;
+        }
+
+        // Another recipe may have opened meanwhile (a tap on the timers bar): its button is not this one.
+        if (_loadedId == id)
+        {
+            _pinned = !pin;
+            _pinFailed = true;
+        }
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen
@@ -459,12 +503,23 @@ else
 
         _outcome = result.Outcome;
         _recipe = result.Value;
+        _pinned = _recipe?.IsPinned ?? false;
+        _pinFailed = false;
         ApplyVariation();
         BrowserPrint.SetTitle(_recipe?.Name);
         // The stepper starts at the recipe's own yield each time the page opens.
         _servings = _recipe?.YieldAmount ?? 1;
         _scrollToStep = StepIdInAddress();
         StateHasChanged();
+
+        // One count per opening, after the page shows: a reload of the same recipe (a removed variation) is not
+        // another opening. The call is not retried and shows nothing when it fails.
+        if (_recipe is not null && _countedId != id)
+        {
+            _countedId = id;
+            ListStore.Change(id, listed => listed with { LastOpenedAt = DateTime.UtcNow });
+            _ = Recipes.CountViewAsync(id);
+        }
 
         // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
         // Start, or on the recipe's Start, can wake the audio and take the screen lock inside the tap.

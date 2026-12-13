@@ -351,8 +351,41 @@
   <data name="Draft" xml:space="preserve">
     <value>Draft</value>
   </data>
-  <data name="ListNote" xml:space="preserve">
-    <value>Newest first. Your drafts are listed too; nobody else sees them until you publish.</value>
+  <data name="SortButton" xml:space="preserve">
+    <value>Sort: {0}</value>
+  </data>
+  <data name="SortLegend" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="SortRecent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="SortNewest" xml:space="preserve">
+    <value>Newest</value>
+  </data>
+  <data name="SortOldest" xml:space="preserve">
+    <value>Oldest</value>
+  </data>
+  <data name="SortPopular" xml:space="preserve">
+    <value>Popular</value>
+  </data>
+  <data name="SortNameAscending" xml:space="preserve">
+    <value>A to Z</value>
+  </data>
+  <data name="SortNameDescending" xml:space="preserve">
+    <value>Z to A</value>
+  </data>
+  <data name="SortTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="SortTimeAscending" xml:space="preserve">
+    <value>Time, shortest first</value>
+  </data>
+  <data name="SortTimeDescending" xml:space="preserve">
+    <value>Time, longest first</value>
+  </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>Pinned</value>
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Search recipes</value>
@@ -489,11 +522,17 @@
   <data name="SearchFailed" xml:space="preserve">
     <value>Can't search right now. Try again in a moment.</value>
   </data>
-  <data name="You" xml:space="preserve">
-    <value>You</value>
+  <data name="Pin" xml:space="preserve">
+    <value>Pin</value>
   </data>
-  <data name="OnlyYouSeeIt" xml:space="preserve">
-    <value>only you see it</value>
+  <data name="Unpin" xml:space="preserve">
+    <value>Unpin</value>
+  </data>
+  <data name="PinFailed" xml:space="preserve">
+    <value>Can't pin or unpin right now. Try again in a moment.</value>
+  </data>
+  <data name="DraftPrivate" xml:space="preserve">
+    <value>Only you see this draft. Publish shows it to everyone.</value>
   </data>
   <data name="TypeDinner" xml:space="preserve">
     <value>Dinner</value>
