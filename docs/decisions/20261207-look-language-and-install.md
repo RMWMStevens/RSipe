@@ -133,7 +133,7 @@ Source: the design questions and notes of the features "Install page", "Light mo
 
 ### 51. Where do the steps go on a printed recipe, when they run past the end of the ingredient list? (a later decision on 10)
 
-**Decision:** beside the ingredients, never under them. On a page without the ingredient list, the steps use the full width (Roel, 2026-12-12, from a note line). Source: the feature "Print layout: steps beside the ingredients, tighter spacing".
+**Decision:** beside the ingredients, never under them (Roel, 2026-12-12, from a note line). On a page without the ingredient list, the steps use the full width, as the condition of record 10 about the empty left strip on page 2 asks. Source: the feature "Print layout: steps beside the ingredients, tighter spacing".
 
 **Alternatives** (not asked this time: the two others are the layouts of record 10)
 - **Steps beside the list, full width on a page without it (chosen):** the page reads as one layout. On a long recipe, page 2 uses the full width again once the list has ended.
