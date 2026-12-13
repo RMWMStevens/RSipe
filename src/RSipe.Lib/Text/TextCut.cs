@@ -1,6 +1,6 @@
 namespace RSipe.Lib.Text;
 
-/// <summary>Cuts text to a length for a place that has little room, such as a chip or a preview.</summary>
+/// <summary>Cuts text to a length for a place that has little room, such as a link preview.</summary>
 public static class TextCut
 {
     /// <summary>

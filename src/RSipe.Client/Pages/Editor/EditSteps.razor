@@ -1,6 +1,5 @@
 @page "/recipes/{Id:int}/edit/steps"
 @inherits EditorPage
-@inject ILogger<EditSteps> Logger
 
 <div class="page-top">
     <BackLink Href="@($"recipes/{Id}/edit/ingredients")" Text="@Text["Back"]" />
@@ -19,6 +18,9 @@ else
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
                    PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
 
+    @* The names each tab's steps leave out, made once per render: the tabs' "!" and the list above the buttons read them. *@
+    var missing = Draft.MissingByTab(RecipeText.Language);
+
     @if (Draft.Variations.Count > 0)
     {
         @* Tabs as the ARIA pattern has them: one tab in the tab order, the arrow keys, Home and End move between them. *@
@@ -31,7 +33,7 @@ else
                         <VariationCodeIcon Code="diet" />
                     }
                     @Text["Original"]
-                </span>@Missing(Draft.CoverageChips(RecipeText.Language))
+                </span>@Mark(missing[0])
             </button>
             @for (var position = 0; position < Draft.Variations.Count; position++)
             {
@@ -39,7 +41,7 @@ else
                 var variation = Draft.Variations[position];
                 <button type="button" id="steps-tab-@tab" class="chip" role="tab" aria-selected="@(_tab == tab ? "true" : "false")" aria-controls="steps-panel"
                         tabindex="@(_tab == tab ? 0 : -1)" @key="variation" @ref="_tabs[tab]" @onclick="() => _tab = tab" @onkeydown="key => TabKeyAsync(key, tab)">
-                    <span class="variation-name"><VariationCodeIcon Code="variation.Code" />@RecipeText.VariationName(Text, variation.Name)</span>@Missing(Draft.CoverageChips(variation, RecipeText.Language))
+                    <span class="variation-name"><VariationCodeIcon Code="variation.Code" />@RecipeText.VariationName(Text, variation.Name)</span>@Mark(missing[tab])
                 </button>
             }
         </div>
@@ -48,8 +50,7 @@ else
     <div id="steps-panel" role="@(Draft.Variations.Count > 0 ? "tabpanel" : null)" aria-labelledby="@(Draft.Variations.Count > 0 ? $"steps-tab-{_tab}" : null)">
     @if (CurrentVariation is { } current)
     {
-        <VariationSteps @key="current" Draft="Draft" Variation="current" Index="_tab - 1" Errors="Errors" ScriptReady="_scriptReady"
-                        Blocked="IsBlocked(VariationField(_tab - 1))" />
+        <VariationSteps @key="current" Draft="Draft" Variation="current" Index="_tab - 1" Errors="Errors" OnChanged="StepsChanged" />
     }
     else
     {
@@ -65,7 +66,6 @@ else
         </label>
     </fieldset>
     <FieldError Id="steps-error" Message="@ErrorFor("steps")" />
-    <IngredientBar Chips="Draft.CoverageChips(RecipeText.Language)" Blocked="BaseBlocked" OnPick="Pick" />
 
     @if (Draft.Layout == StepLayout.PrepFirst)
     {
@@ -104,6 +104,8 @@ else
     }
     </div>
 
+    <MissingIngredients Missing="@missing[OpenTab]" OtherTabs="@OtherTabs(missing)" IsPublished="Editor.IsPublished" Alert="_alert" OnOpenTab="OpenTabAsync" />
+
     <div class="actions">
         <p class="note actions-note">@Text["PageOf", 3, 3]</p>
         @if (Editor.IsPublished)
@@ -123,9 +125,6 @@ else
     private readonly Dictionary<int, StepCard> _cards = [];
     private (int Key, bool Up)? _focusMove;
     private int? _focusText;
-    private bool _scriptReady;
-    private bool _scriptFailed;
-    private bool _disposed;
 
     // 0 is the original recipe, 1 and up are the variations in the author's order.
     private int _tab;
@@ -153,19 +152,40 @@ else
         if (next < 0)
             return;
 
-        _tab = next;
-        if (_tabs.TryGetValue(next, out var element))
+        await OpenTabAsync(next);
+    }
+
+    private async Task OpenTabAsync(int tab)
+    {
+        _tab = tab;
+        if (_tabs.TryGetValue(tab, out var element))
             await element.FocusAsync();
     }
 
-    private static string VariationField(int index) => $"variations[{index}].steps.ingredients";
-
-    // True after a publish was refused because this field's steps leave an ingredient out.
-    private bool IsBlocked(string field) => Errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == field);
-
-    private bool BaseBlocked => IsBlocked("steps.ingredients");
-
     private VariationDraft? CurrentVariation => _tab >= 1 && _tab <= Draft.Variations.Count ? Draft.Variations[_tab - 1] : null;
+
+    // The tab that shows: the recipe's (0) unless _tab names a variation.
+    private int OpenTab => CurrentVariation is null ? 0 : _tab;
+
+    // The other tabs that leave an ingredient out, each with how many.
+    private List<MissingTab> OtherTabs(List<List<string>> missing) =>
+        [.. missing
+            .Select((names, tab) => new MissingTab(tab, tab == 0 ? Text["Original"].Value : RecipeText.VariationName(Text, Draft.Variations[tab - 1].Name), names.Count))
+            .Where(other => other.Count > 0 && other.Tab != OpenTab)];
+
+    // Counts the presses that were refused for missing ingredients, for the alert of the missing list.
+    // Typing in a step, or removing or replacing one, puts it back to 0: the line is a plain note again.
+    private int _alert;
+
+    // The page renders again after the callback, as Blazor does for an EventCallback made from a method of the component.
+    private void StepsChanged() => _alert = 0;
+
+    // After a refused save: when it was for missing ingredients, the missing list raises its alert again.
+    private void CountRefusal()
+    {
+        if (Errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps))
+            _alert++;
+    }
 
     protected override bool ShowsField(string field) =>
         field.StartsWith("steps", StringComparison.Ordinal) || IsVariationStepField(field) || IsWholeVariation(field) || field is "readyInMinutes" or "stepLayout";
@@ -174,9 +194,9 @@ else
     private static bool IsWholeVariation(string field) => field.StartsWith("variations[", StringComparison.Ordinal) && field.EndsWith(']');
 
     // A "!" with a hidden text for a tab whose ingredients are not all named by its steps.
-    private RenderFragment Missing(IReadOnlyList<CoverageChip> chips) => __builder =>
+    private RenderFragment Mark(IReadOnlyList<string> missing) => __builder =>
     {
-        if (chips.Any(chip => !chip.Named))
+        if (missing.Count > 0)
         {
             <span aria-hidden="true"> !</span>
             <span class="visually-hidden"> @Text["VariationTabMissing"]</span>
@@ -198,9 +218,6 @@ else
     {
         await base.OnAfterRenderAsync(firstRender);
 
-        if (Ready && !_scriptReady && !_scriptFailed)
-            await StartScriptAsync();
-
         if (_focusMove is { } move && _cards.TryGetValue(move.Key, out var moved))
         {
             _focusMove = null;
@@ -212,53 +229,6 @@ else
             _focusText = null;
             await added.FocusTextAsync();
         }
-    }
-
-    // The script loads when page 3 shows the recipe, so a start on another page loads nothing of it.
-    private async Task StartScriptAsync()
-    {
-        try
-        {
-            await StepInsertScript.LoadAsync();
-            // The author left the page while the script loaded: Dispose has run, so nothing may start now.
-            if (_disposed)
-                return;
-
-            StepInsertScript.Init();
-            _scriptReady = true;
-        }
-        catch (Exception exception)
-        {
-            // Offline before the first load, or blocked: a tapped ingredient goes to the end of the last step.
-            _scriptFailed = true;
-            Logger.LogWarning(exception, "Step insert script did not load, so a tapped ingredient goes to the end of the last step");
-        }
-    }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        _disposed = true;
-        if (_scriptReady)
-            StepInsertScript.Stop();
-    }
-
-    // A tap on an ingredient of the bar: its name goes in at the cursor of the step field that last had
-    // the focus. Else, or without the script, at the end of the last step, or into a new step.
-    private void Pick(string name)
-    {
-        var last = Draft.Steps.LastOrDefault();
-        if (_scriptReady && StepInsertScript.Insert(name, last is null ? "" : $"step-{last.Key}"))
-            return;
-
-        if (last is null)
-        {
-            AddStep(prep: false);
-            last = Draft.Steps[^1];
-        }
-
-        last.AppendName(name);
-        _focusText = last.Key;
     }
 
     private RenderFragment Steps(int start, int end) => __builder =>
@@ -274,7 +244,7 @@ else
                 <StepCard @key="step.Key" @ref="_cards[step.Key]" Step="step" Number="number + 1"
                           CanMoveUp="CanMoveUp(number)" CanMoveDown="CanMoveDown(number)"
                           OnMoveUp="() => Move(number, up: true)" OnMoveDown="() => Move(number, up: false)" OnRemove="() => Remove(number)"
-                          OnMinutesChanged="StateHasChanged" OnTextChanged="StateHasChanged"
+                          OnMinutesChanged="StateHasChanged" OnTextChanged="StepsChanged"
                           TextError="@ErrorFor($"steps[{number}].text")" MinutesError="@ErrorFor($"steps[{number}].durationMinutes")" />
             }
         </ol>
@@ -321,6 +291,7 @@ else
 
     private void Remove(int index)
     {
+        _alert = 0;
         _cards.Remove(Draft.Steps[index].Key);
         Draft.RemoveStep(Draft.Steps[index]);
     }
@@ -345,17 +316,25 @@ else
     private async Task SaveAndCloseAsync()
     {
         if (await SaveAsync(toPublish: false))
+        {
             Close();
-        else
-            ShowErrorTab();
+            return;
+        }
+
+        CountRefusal();
+        ShowErrorTab();
     }
 
     private async Task PublishAndCloseAsync()
     {
         if (await SaveAsync(toPublish: true) && await PublishAsync())
+        {
             Close();
-        else
-            ShowErrorTab();
+            return;
+        }
+
+        CountRefusal();
+        ShowErrorTab();
     }
 
     private void Close()

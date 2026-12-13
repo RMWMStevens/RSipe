@@ -6,7 +6,7 @@ namespace RSipe.Client.Services;
 /// js/type-row.js: how many recipe types fit on the first line of the type picker. The module loads
 /// when a picker shows, with <see cref="JSHost.ImportAsync"/>, so a start that shows no picker loads
 /// nothing of it (docs/fast-start.md, rule 7). Calls go through <c>[JSImport]</c>, as
-/// <see cref="StepInsertScript"/> does.
+/// <see cref="PhotoScript"/> does.
 /// </summary>
 internal static partial class TypeRowScript
 {

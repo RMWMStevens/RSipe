@@ -708,23 +708,17 @@
   <data name="RuleNeedsStep" xml:space="preserve">
     <value>Voeg minstens één stap toe om te publiceren.</value>
   </data>
-  <data name="CoverageBlocked" xml:space="preserve">
-    <value>Noem elk ingrediënt in een stap voordat je publiceert: {0}.</value>
+  <data name="MissingHeading" xml:space="preserve">
+    <value>Nog niet in een stap:</value>
   </data>
-  <data name="CoverageMissingOne" xml:space="preserve">
-    <value>1 ingrediënt nog niet in een stap</value>
+  <data name="MissingTab" xml:space="preserve">
+    <value>{0}: {1} nog niet in een stap</value>
   </data>
-  <data name="CoverageMissingMany" xml:space="preserve">
-    <value>{0} ingrediënten nog niet in een stap</value>
+  <data name="MissingPublishLine" xml:space="preserve">
+    <value>Je kunt publiceren zodra elk ingrediënt in een stap staat.</value>
   </data>
-  <data name="CoverageAllIn" xml:space="preserve">
-    <value>Elk ingrediënt staat in een stap</value>
-  </data>
-  <data name="CoverageList" xml:space="preserve">
-    <value>Ingrediënten: tik op een ingrediënt om het aan de stap toe te voegen</value>
-  </data>
-  <data name="CoverageChipMissing" xml:space="preserve">
-    <value>{0}, nog niet in een stap</value>
+  <data name="MissingSaveLine" xml:space="preserve">
+    <value>Je kunt opslaan zodra elk ingrediënt in een stap staat.</value>
   </data>
   <data name="RuleUnknownValue" xml:space="preserve">
     <value>Kies een van de opties.</value>
@@ -1064,9 +1058,6 @@
   </data>
   <data name="VariationNoSection" xml:space="preserve">
     <value>Geen kopje</value>
-  </data>
-  <data name="CoverageBlockedVariation" xml:space="preserve">
-    <value>Noem elk ingrediënt in een stap van {0} voordat je publiceert: {1}.</value>
   </data>
   <data name="Original" xml:space="preserve">
     <value>Origineel</value>
