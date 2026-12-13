@@ -258,6 +258,8 @@ Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-
 
 **Why:** Roel prefers short button labels in English and Dutch. **Undo:** cheap, the app only.
 
+The recipe page's Edit button is an icon with the name "Bewerken" in Dutch: see [record 39 of cooking and using recipes](20261208-cooking-and-using-recipes.md#39-how-does-the-recipe-pages-top-row-fit-the-pin-button).
+
 ### 47. Where does the page title sit in the top row? (a later decision on 38)
 
 **Decision:** in the middle of the page, on every page with a back button and a title in its top row (Roel, 2026-12-12, from the autopilot question). Source: the feature "Editor top row: Import beside the title".

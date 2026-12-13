@@ -399,7 +399,7 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 **Why:** no empty heading, both directions where they make sense, the most used choice on top, the pin as the last button. **Undo:** cheap: the menu list and markup.
 
-## 37. How does the recipe page's top row fit the Pin button?
+## 39. How does the recipe page's top row fit the Pin button?
 
 **Decision:** Edit becomes a round pencil button with no text, like Share, Print and Pin, in the order Back, Edit, Share, Print, Pin (Roel, 2026-12-13, from the autopilot question). Its name is "Edit", in Dutch "Bewerken": that replaces [record 43](20261207-look-language-and-install.md#43-which-words-go-on-the-back-buttons-a-later-decision-on-37)'s "Wijzig" for this button only, because the pencil has no visible text to keep short; the other Edit buttons (variations) still say "Wijzig".
 
