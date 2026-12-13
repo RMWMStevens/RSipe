@@ -730,6 +730,8 @@ h2 {
 
 /* Two classes, so these win over .theme-menu further down. */
 .theme-menu.sort-menu {
+    /* It grows from the sort button's corner, at the right (the theme menu's motion grows from the left). */
+    transform-origin: 100% 0;
     left: auto;
     right: 0;
     width: 15rem;
