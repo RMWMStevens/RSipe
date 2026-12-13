@@ -1,4 +1,5 @@
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.DAL.Entities;
 
@@ -39,6 +40,13 @@ public sealed class Ingredient
     /// for an ingredient with no value; a liquid has none, as a cup of it becomes ml.
     /// </summary>
     public int? GramsPerCup { get; set; }
+
+    /// <summary>
+    /// The shorter words cooks write for this ingredient, in both languages, separated by
+    /// <see cref="IngredientName.ShortNamesSeparator"/>: "boter" for roomboter. A step that says one of them counts
+    /// as naming the ingredient. Empty for an ingredient with none.
+    /// </summary>
+    public string? ShortNames { get; set; }
 
     /// <summary>True when a person checked the labels; the seed list counts as checked.</summary>
     public bool LabelsVerified { get; set; }

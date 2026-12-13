@@ -1,6 +1,6 @@
 # Recipe data
 
-Source: the recipe-data features, "Small whole-app fixes" and "Editor top row: Import beside the title", 2026-12-07 to 2026-12-12. Only decisions Roel made are here.
+Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Import beside the title" and "Editor: step spacing, Delete in the top row, ingredient synonyms", 2026-12-07 to 2026-12-13. Only decisions Roel made are here.
 
 ## Recipes
 
@@ -141,7 +141,7 @@ Source: the recipe-data features, "Small whole-app fixes" and "Editor top row: I
 **Decision:** as its plain name, found again by matching names (Roel, 2026-12-08). The tap itself is gone since [record 44](#44-what-happens-to-the-pinned-ingredient-bar-a-later-decision-on-10); the matching stays.
 
 **Alternatives**
-- **Plain name, matched (chosen, recommended):** tapping "ui" types "ui". A step uses every ingredient whose name (singular or plural, Dutch or English) appears as a whole word. Nothing extra is stored. "de kip" does not count for "kippendijen": that one stays red until the step names it.
+- **Plain name, matched (chosen, recommended):** tapping "ui" types "ui". A step uses every ingredient whose name (singular or plural, Dutch or English) appears as a whole word. Nothing extra is stored. "de kip" does not count for "kippendijen": that one stays red until the step names it. Short words count since [record 53](#53-which-shorter-words-count-as-naming-an-ingredient-in-a-step-a-later-decision-on-10): "de kip" now counts for "kippendijen".
 - Bracketed link, stored: types "[ui]", a stored link that follows a rename. Authors see brackets; needs a stable id per line and a change to saves.
 - Chip inside the text: needs a custom text editor, which often misbehaves with Android keyboards, and adds to the download.
 
@@ -177,6 +177,17 @@ Source: the recipe-data features, "Small whole-app fixes" and "Editor top row: I
 - Only the open tab's list: a complete tab shows nothing while the button is still refused.
 
 **Why:** Publish and Save are one button under all tabs. **Undo:** cheap.
+
+### 53. Which shorter words count as naming an ingredient in a step? (a later decision on 10)
+
+**Decision:** a list of short words for each catalogue ingredient, written by Claude and checked by Roel after the merge (Roel, 2026-12-13, from the autopilot question). Source: the feature "Editor: step spacing, Delete in the top row, ingredient synonyms", from Roel's bug row of 10 Dec ("boter" for roomboter, "kaas" for geraspte kaas). It changes the end of record 10: "de kip" now counts for "kippendijen".
+
+**Alternatives**
+- **A list of short words per ingredient (chosen, recommended):** exact, so "kaas" counts for geraspte kaas but not for pindakaas. It needs a new column and a migration.
+- The last word of a name of several words, plus a list for Dutch compounds: less to check, but wrong words count ("clove" for garlic clove, "leaf" for bay leaf, "butter" for peanut butter).
+- The last word only: no list, but "boter" still does not count for roomboter.
+
+**Why:** the catalogue's names follow no single pattern: compounds such as pindakaas are not kaas, and English "garlic clove" needs its first word. **Undo:** cheap for the matching; the column stays (additive).
 
 ## Ingredient amounts in steps
 

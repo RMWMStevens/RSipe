@@ -3,7 +3,7 @@ using System.Runtime.InteropServices.JavaScript;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// What the share panel and the shopping list need from the browser, through js/app.js: the modal dialog,
+/// What the share panel, the delete dialog and the shopping list need from the browser, through js/app.js: the modal dialog,
 /// the clipboard, and the phone's share sheet.
 /// </summary>
 /// <remarks>

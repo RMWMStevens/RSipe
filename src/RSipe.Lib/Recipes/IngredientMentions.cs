@@ -10,7 +10,8 @@ namespace RSipe.Lib.Recipes;
 /// Case and accents don't count, and a hyphen or apostrophe inside a word belongs to the word, so "ui"
 /// is not in "uit" or "lente-ui", and "paprika's" is one word. A name of several words matches as a
 /// phrase. Where names overlap, the longest wins: "rode ui" in a step is not also a mention of "ui".
-/// A name with no letter or digit (an emoji) can't be matched. <see cref="IngredientCoverage"/> and the
+/// An ingredient's short words ("boter" for "roomboter") name it the same way, but a name of an ingredient
+/// beats a short word that is the same words. A name with no letter or digit (an emoji) can't be matched. <see cref="IngredientCoverage"/> and the
 /// amounts shown in steps (<see cref="StepAmounts"/>) both use this, so they agree on what a step names.
 /// </remarks>
 public sealed class IngredientMentions
@@ -21,7 +22,7 @@ public sealed class IngredientMentions
 
     private IngredientMentions(IEnumerable<CoverageIngredient> ingredients)
     {
-        var phrases = new Dictionary<string, (string[] Words, List<int> Owners)>(StringComparer.Ordinal);
+        var phrases = new Dictionary<string, (string[] Words, List<int> Owners, List<int> ShortOwners)>(StringComparer.Ordinal);
         var indexOfKey = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var ingredient in ingredients)
         {
@@ -31,7 +32,8 @@ public sealed class IngredientMentions
             var owner = _keys.Count;
             _keys.Add(ingredient.Key);
             _matchable.Add(false);
-            foreach (var name in ingredient.Names)
+            foreach (var (name, isShort) in ingredient.Names.Select(name => (name, false))
+                         .Concat((ingredient.ShortNames ?? []).Select(name => (name, true))))
             {
                 var words = Words(name).Select(word => word.Text).ToArray();
                 if (words.Length == 0)
@@ -40,15 +42,21 @@ public sealed class IngredientMentions
                 _matchable[owner] = true;
                 var phrase = string.Join(' ', words);
                 if (!phrases.TryGetValue(phrase, out var known))
-                    phrases[phrase] = known = (words, []);
+                    phrases[phrase] = known = (words, [], []);
                 // An ingredient with the same name in both languages (broccoli) names the phrase twice.
-                if (!known.Owners.Contains(owner))
-                    known.Owners.Add(owner);
+                var owners = isShort ? known.ShortOwners : known.Owners;
+                if (!owners.Contains(owner))
+                    owners.Add(owner);
             }
         }
 
-        // The longest phrase first, so "rode ui" takes its words before "ui" can.
-        _longestFirst = [.. phrases.Values.OrderByDescending(phrase => phrase.Words.Length)];
+        // The longest phrase first, so "rode ui" takes its words before "ui" can. A phrase that is the name of an
+        // ingredient belongs to the ingredients that have it as a name: a short word of another ingredient does not
+        // take it ("ui" with "ui" and "rode ui" in the recipe). A phrase that is only a short word belongs to every
+        // ingredient that has it ("kaas" with "geraspte kaas" and "parmezaanse kaas").
+        _longestFirst = [.. phrases.Values
+            .Select(phrase => (phrase.Words, Owners: phrase.Owners.Count > 0 ? phrase.Owners : phrase.ShortOwners))
+            .OrderByDescending(phrase => phrase.Words.Length)];
     }
 
     /// <summary>

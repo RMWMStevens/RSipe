@@ -246,7 +246,7 @@ h2 {
     text-decoration: none;
 }
 
-/* A back button, a title and perhaps a button at the end (Import). On a narrow phone (under 22.5rem, 360px) the title
+/* A back button, a title and perhaps a button at the end (Import, or the bin). On a narrow phone (under 22.5rem, 360px) the title
    beside the button takes the free space and wraps in it. Only a title whose longest word is wider than the space left
    ("Boodschappenlijst") goes to the next line, rather than running out of the window. */
 .back-link + h1 {
@@ -261,7 +261,7 @@ h2 {
 
 /* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page, as "RSipe" is in the top
    bar. The side columns are equal, so a button at the end keeps the title centred. A title wider than the space
-   between them moves away from the wider of the two side items (the back button, or Import) and wraps between
+   between them moves away from the wider of the two side items (the back button, or Import or the bin) and wraps between
    its words only when it is wider than the space left beside them. It never goes under the button and sits up to 58px
    off the middle in the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
    row above: a centred Dutch "Boodschappenlijst" runs past the side padding below 356px and out of the window below
@@ -388,6 +388,12 @@ h2 {
     opacity: 0.35;
 }
 
+/* The bin in the top row of a saved recipe's editor page 1 (Pages/Editor/EditBasics.razor): edge and icon in the danger colour. */
+.round-button-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
 /* The Share and Print buttons next to Edit: the accent edge matches Edit's. */
 .print-button,
 .share-button {
@@ -461,6 +467,25 @@ h2 {
 
 .share-dialog p {
     margin: 0;
+}
+
+/* "Delete this recipe?" (Components/DeleteRecipeDialog.razor) is a share dialog with its padding on the inner element, so a tap
+   on the dimmed page is a click on the dialog itself and a tap inside it is not. */
+.delete-dialog {
+    padding: 0;
+}
+
+.delete-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem 1rem 1.75rem;
+}
+
+.delete-body h2 {
+    margin: 0;
+    font-size: 1.375rem;
+    overflow-wrap: anywhere;
 }
 
 .share-head {
@@ -2421,6 +2446,12 @@ main > .button-outline {
     margin-bottom: 1.25rem;
 }
 
+/* The space under an add button ("+ Prep step") that a heading or a field follows, on page 3 of the editor, whose content
+   sits in #steps-panel. It is the same 1.5rem as the space above page 2's "Variations" (.variations). */
+#steps-panel > .button-outline:has(+ h2, + .field) {
+    margin-bottom: 1.5rem;
+}
+
 #blazor-error-ui {
     display: none;
     position: fixed;
@@ -2888,6 +2919,7 @@ html:lang(en) .start-caption span:lang(en) {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    /* The same space as under an add button on page 3 (#steps-panel > .button-outline). */
     margin-top: 1.5rem;
 }
 

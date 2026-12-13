@@ -232,7 +232,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         VisibleIngredients(me)
             .AsNoTracking()
             .OrderBy(i => i.Id)
-            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet, i.Allergens))
+            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet, i.Allergens, i.ShortNames))
             .ToArrayAsync(cancellationToken);
 
     /// <summary>
@@ -550,7 +550,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             : CoverageIngredient.Of(NameOf(ingredient));
 
     internal static IngredientName NameOf(Ingredient ingredient) =>
-        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens);
+        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens, ingredient.ShortNames);
 
     // A stored line (of the recipe or of a variation's change) with the catalogue's section and staple flag.
     internal static RecipeIngredientLine LineOf(Ingredient ingredient, decimal? amount, Unit unit, string? section, string? note, bool dontScale) =>

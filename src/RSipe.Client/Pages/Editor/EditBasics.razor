@@ -12,13 +12,25 @@
     @if (Ready)
     {
         <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
-        @* Import is another way to start a new recipe, so it sits at the end of the top row of a new one only. *@
+        @* The end of the top row holds Import on a new recipe (another way to start it) and Delete on a saved one. *@
         @if (Id is null)
         {
             <a class="button button-outline page-top-action" href="recipes/import">@Text["ImportRecipe"]</a>
         }
+        else
+        {
+            <button type="button" class="round-button round-button-danger page-top-action" aria-label="@Text["DeleteRecipe"]" title="@Text["DeleteRecipe"]"
+                    aria-haspopup="dialog" disabled="@Busy" @onclick="AskDelete">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>
+            </button>
+        }
     }
 </div>
+
+@if (Ready && Id is not null)
+{
+    <DeleteRecipeDialog @ref="_deleteDialog" RecipeName="@Draft.Name" OnDelete="DeleteAsync" />
+}
 
 @if (!Ready)
 {
@@ -123,33 +135,18 @@ else
         <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="NextAsync">@Text["NextIngredients"]</button>
     </div>
 
-    @if (Editor.Id is not null)
-    {
-        <div class="danger-zone">
-            @if (!_confirmDelete)
-            {
-                <button type="button" class="button button-danger-outline" @onclick="() => _confirmDelete = true">@Text["DeleteRecipe"]</button>
-            }
-            else
-            {
-                <div class="notice notice-danger" role="alert">
-                    <p>@Text["DeleteConfirm", Draft.Name]</p>
-                    <div class="field-row">
-                        <button type="button" class="button button-danger" disabled="@Busy" @onclick="DeleteAsync">@Text["Delete"]</button>
-                        <button type="button" class="button button-outline" @onclick="() => _confirmDelete = false">@Text["KeepIt"]</button>
-                    </div>
-                </div>
-            }
-        </div>
-    }
 }
 
 @code {
     private static readonly SourceKind[] Kinds = [SourceKind.Own, SourceKind.Website, SourceKind.Product];
 
-    private bool _confirmDelete;
+    // True from the dialog's Delete until the answer: the bin can't ask again while the delete is on its way. It stays
+    // enabled, so the focus stays on it.
+    private bool _deleting;
 
     private BackLink? _cancel;
+
+    private DeleteRecipeDialog? _deleteDialog;
 
     protected override bool ShowsField(string field) =>
         field is "name" or "description" or "types" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";
@@ -177,8 +174,17 @@ else
         GoTo("/edit/ingredients");
     }
 
+    private void AskDelete()
+    {
+        // The bin is disabled while a save or a photo upload runs, so a delete never starts while one runs.
+        if (!_deleting)
+            _deleteDialog?.Open();
+    }
+
+    // The dialog closed already: on a failure the page shows the message at the top, as the editor's other messages.
     private async Task DeleteAsync()
     {
+        _deleting = true;
         var result = await Recipes.DeleteAsync(Editor.Id!.Value);
         if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
         {
@@ -187,7 +193,7 @@ else
             return;
         }
 
-        _confirmDelete = false;
+        _deleting = false;
         if (result.Outcome == ApiOutcome.SignedOut)
         {
             await EndSessionAsync();

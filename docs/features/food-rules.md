@@ -50,7 +50,7 @@ flowchart LR
 ```
 
 - **The fitting variation** (`FitVariation.Pick`): the code of a variation must match the rules (Vegan for a vegan diet; Vegetarian or Vegan for a vegetarian diet; Gluten free for avoided gluten; Dairy free for avoided milk), and its lines must give fewer avoided lines than the original. The first one in the author's order wins. Nothing is picked when the original has no avoided line. Only the author's variations are looked at: a variation that another member [contributed](contributed-variations.md) is never opened on its own, because the author did not make it. A member can still pick one by hand.
-- **Names in steps** (`FoodRuleReport.StrikesIn`): the same matching as the amounts in steps (`IngredientMentions`), over every shown ingredient, and only the names of avoided ones are struck. The longest name wins, so "coconut milk" is not struck for an avoided "milk". The match follows the catalogue names and plurals in either language.
+- **Names in steps** (`FoodRuleReport.StrikesIn`): the same matching as the amounts in steps (`IngredientMentions`), over every shown ingredient, and only the names of avoided ones are struck. The longest name wins, so "coconut milk" is not struck for an avoided "milk". The match follows the catalogue names and plurals in either language, and the ingredient's [short words](recipes.md#short-words) ("boter" for roomboter).
 
 ## On the device
 

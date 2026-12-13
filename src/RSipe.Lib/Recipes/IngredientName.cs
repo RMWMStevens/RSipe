@@ -6,6 +6,13 @@ namespace RSipe.Lib.Recipes;
 /// An ingredient of the catalogue, with its names in both languages and the strictest diet it fits
 /// (<c>null</c> when that is not known, as for an ingredient typed in a recipe), and its allergens
 /// (<c>null</c> when they are not known; <see cref="Ingredients.Allergens.None"/> when it has none).
+/// <paramref name="ShortNames"/> holds the shorter words cooks write for it, in both languages, separated by
+/// <see cref="ShortNamesSeparator"/> ("boter" for roomboter), or <c>null</c> for none. It is one string, so two
+/// copies of an ingredient are equal by value.
 /// </summary>
 public sealed record IngredientName(
-    int Id, string? NameNl, string? PluralNl, string? NameEn, string? PluralEn, DietLevel? Diet = null, Allergens? Allergens = null);
+    int Id, string? NameNl, string? PluralNl, string? NameEn, string? PluralEn, DietLevel? Diet = null, Allergens? Allergens = null, string? ShortNames = null)
+{
+    /// <summary>The character between the words of <see cref="ShortNames"/>.</summary>
+    public const char ShortNamesSeparator = ';';
+}

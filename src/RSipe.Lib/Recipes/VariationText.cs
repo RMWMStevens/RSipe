@@ -11,7 +11,9 @@ namespace RSipe.Lib.Recipes;
 /// Names are found by <see cref="IngredientMentions"/>, the same as the coverage check and the amounts in
 /// steps. A swap takes the name in the same form as the one in the step (the same language, singular or
 /// plural), a leading capital stays, and the step's own words around it stay. Where the new ingredient lacks
-/// that form, the same language comes first, then the other language.
+/// that form, the same language comes first, then the other language. A short word (see
+/// <see cref="CoverageIngredient.ShortNames"/>) is none of the four names, so it takes the name in the app's
+/// language, in the singular.
 /// </para>
 /// <para>
 /// A cut takes the article before the name (the, a, an, de, het, een) and one list separator next to it: a

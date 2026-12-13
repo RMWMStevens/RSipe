@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title" and "Print layout: steps beside the ingredients, tighter spacing", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms" and "Print layout: steps beside the ingredients, tighter spacing", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
 
 ## Install page
 
@@ -279,3 +279,38 @@ Source: the feature "Navigation: back button everywhere", 2026-12-10 to 2026-12-
 - No count at all: the shortest, but a member no longer sees how far the editor goes.
 
 **Why:** the top row stays the same on every page. **Undo:** cheap, the app only.
+
+### 54. What does the Delete button in the top row look like?
+
+**Decision:** a round bin icon button in the danger colour, read out as "Delete recipe" (Roel, 2026-12-13, from the autopilot question). It sits at the end of the top row of a saved recipe's first page, where Import sits on a new recipe. Source: the feature "Editor: step spacing, Delete in the top row, ingredient synonyms", from Roel's bug row of 13 Dec ("The Delete button should be in the spot of the Import button on new recipes").
+
+**Alternatives**
+- **A round bin icon button (chosen):** the Dutch title "Recept bewerken" stays on one line from 390 px; a bin is a known sign for delete.
+- The word "Delete" / "Verwijderen" (recommended): the clearest, but "Recept bewerken" takes two lines at 360 to 412 px.
+- "Delete" / "Wissen": the Dutch title is on one line only from 412 px.
+
+**Why:** the title stays on one line on most phones. **Undo:** cheap, the app only.
+
+### 55. Where does the question "Delete this recipe?" show?
+
+**Decision:** in a dialog over the dimmed page, like Share (Roel, 2026-12-13, from the autopilot question). Source: the feature "Editor: step spacing, Delete in the top row, ingredient synonyms".
+
+**Alternatives**
+- **A dialog over the dimmed page (chosen):** nothing on the page moves, and the focus stays inside the dialog until it is answered.
+- The same red notice right under the top row (recommended): reuses the old code, but the form moves down.
+
+**Why:** the question stands apart from the form. **Undo:** cheap, the app only.
+
+## Editor layout
+
+Source: the feature "Editor: step spacing, Delete in the top row, ingredient synonyms", 2026-12-13.
+
+### 56. How much space goes under an add button that a heading or a field follows?
+
+**Decision:** 24 px (1.5 rem) everywhere in the editor (Roel, 2026-12-13, from the autopilot question). Source: the feature "Editor: step spacing, Delete in the top row, ingredient synonyms", from Roel's bug row of 13 Dec ("The spacing between Prep (Prep Step button) and the next header Cook is too small"). On page 3 the buttons touched what followed them (0 px); page 2 already had 24 px.
+
+**Alternatives**
+- **24 px (chosen, recommended):** the same as page 2's "Variations" today, so only page 3 changes.
+- 32 px: more air, but page 2 grows too.
+
+**Why:** one value the editor already uses. **Undo:** cheap, the app only.

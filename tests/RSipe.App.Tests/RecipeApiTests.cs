@@ -452,6 +452,30 @@ public sealed class RecipeApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Publish_ShortWordOfACatalogueIngredient_CountsAsNamed()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var toast = await CreateAsync(cook, Draft("Toast") with
+        {
+            Types = RecipeTypes.Breakfast,
+            Ingredients = [new RecipeIngredientSave(20m, Unit.Gram, null, "roomboter", "nl", null, null, false)],
+            Steps = [new RecipeStep("Smelt de boter in de pan.", null, false)],
+        });
+
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(cook, toast.Id)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Ingredients_CatalogueCarriesTheShortWords()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+
+        var catalogue = (await cook.GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token))!;
+
+        Assert.Equal("boter", catalogue.Single(ingredient => ingredient.NameNl == "roomboter").ShortNames);
+    }
+
+    [Fact]
     public async Task Save_PublishedRecipeLosesANamedIngredient_Returns400AndKeepsTheRecipe()
     {
         var cook = _factory.CreateClientFor(Cook);

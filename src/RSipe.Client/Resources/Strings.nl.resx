@@ -891,8 +891,11 @@
   <data name="DeleteRecipe" xml:space="preserve">
     <value>Recept verwijderen</value>
   </data>
-  <data name="DeleteConfirm" xml:space="preserve">
-    <value>"{0}" verwijderen? Dit kan niet ongedaan worden.</value>
+  <data name="DeleteDialogTitle" xml:space="preserve">
+    <value>"{0}" verwijderen?</value>
+  </data>
+  <data name="DeleteDialogText" xml:space="preserve">
+    <value>Dit kan niet ongedaan worden.</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Verwijderen</value>

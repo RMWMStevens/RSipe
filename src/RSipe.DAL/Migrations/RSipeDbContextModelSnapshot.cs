@@ -240,6 +240,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("Section")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ShortNames")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NameEnNormalized")

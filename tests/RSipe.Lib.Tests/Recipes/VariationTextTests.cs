@@ -43,6 +43,16 @@ public sealed class VariationTextTests
     }
 
     [Fact]
+    public void Apply_SwappedShortWord_TakesTheNewNameInTheAppLanguage()
+    {
+        var butter = new IngredientName(9, "roomboter", null, "butter", null, ShortNames: "boter");
+
+        var step = Read("Smelt de boter in de pan.", [butter], [Replace(0, Lime)], "nl");
+
+        Assert.Equal("Smelt de limoen in de pan.", step!.Step.Text);
+    }
+
+    [Fact]
     public void Apply_SwappedDutchPluralName_TakesTheDutchPluralOfTheNewOne()
     {
         var step = Read("Snijd de uien fijn.", [Onion], [Replace(0, Lime)], "nl");

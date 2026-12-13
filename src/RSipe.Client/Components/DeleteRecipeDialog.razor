@@ -1,0 +1,40 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The question "Delete this recipe?" over page 1 of the editor: a modal dialog, with the Share dialog's look (css/app.css
+   .share-dialog). The native <dialog> keeps the focus inside, closes on Escape and gives the focus back to the bin button.
+   The focus starts on "Keep it", so Enter never deletes by accident. A tap on the dimmed page behind it also keeps the
+   recipe: the click lands on the dialog element itself, because the content sits in an inner element that stops the click.
+   docs/features/recipes.md, "The editor". *@
+
+<dialog id="@DialogId" class="share-dialog delete-dialog" role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-text" @onclick="Close">
+    <div class="delete-body" @onclick:stopPropagation="true">
+        <h2 id="delete-title">@Text["DeleteDialogTitle", RecipeName]</h2>
+        <p id="delete-text" class="note">@Text["DeleteDialogText"]</p>
+        <div class="share-actions">
+            <button type="button" class="button button-danger" @onclick="DeleteAsync">@Text["Delete"]</button>
+            <button type="button" class="button button-outline" autofocus @onclick="Close">@Text["KeepIt"]</button>
+        </div>
+    </div>
+</dialog>
+
+@code {
+    private const string DialogId = "delete-dialog";
+
+    [Parameter, EditorRequired]
+    public string RecipeName { get; set; } = "";
+
+    /// <summary>Called after the dialog closed, when the person chose Delete.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnDelete { get; set; }
+
+    /// <summary>Opens the question as a modal dialog.</summary>
+    public void Open() => BrowserShare.ShowDialog(DialogId);
+
+    private void Close() => BrowserShare.CloseDialog(DialogId);
+
+    private async Task DeleteAsync()
+    {
+        Close();
+        await OnDelete.InvokeAsync();
+    }
+}

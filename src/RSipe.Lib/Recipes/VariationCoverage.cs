@@ -28,7 +28,7 @@ public static class VariationCoverage
             switch (change.Kind)
             {
                 case VariationChangeKind.Replace when from >= 0 && change.To is { } to:
-                    slots[from] = slots[from] is { } original ? new CoverageIngredient(to.Key, [.. to.Names.Concat(original.Names).Distinct(StringComparer.Ordinal)]) : to;
+                    slots[from] = slots[from] is { } original ? to.WithNamesOf(original) : to;
                     break;
                 case VariationChangeKind.LeaveOut when from >= 0:
                     slots[from] = null;
@@ -80,5 +80,5 @@ public static class VariationCoverage
             .GroupBy(ingredient => ingredient.Key, StringComparer.Ordinal)
             .Select(group => group.Count() == 1
                 ? group.First()
-                : new CoverageIngredient(group.Key, [.. group.SelectMany(ingredient => ingredient.Names).Distinct(StringComparer.Ordinal)]))];
+                : group.Aggregate((merged, ingredient) => merged.WithNamesOf(ingredient)))];
 }
