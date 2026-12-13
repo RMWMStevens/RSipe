@@ -3114,7 +3114,7 @@ html:lang(en) .start-caption span:lang(en) {
     --motion-ease: cubic-bezier(0.2, 0, 0, 1);
     --motion-rise: 8px;
     --motion-slide: 24px;
-    --motion-bar-rise: 100%;
+    --motion-bar-from: 0.5;
     --motion-grow-from: 0.96;
     --motion-press-to: 0.97;
 }
@@ -3124,7 +3124,7 @@ html:lang(en) .start-caption span:lang(en) {
         --motion-base: 150ms;
         --motion-rise: 0px;
         --motion-slide: 0px;
-        --motion-bar-rise: 0%;
+        --motion-bar-from: 1;
         --motion-grow-from: 1;
         --motion-press-to: 1;
     }
@@ -3171,10 +3171,11 @@ html:lang(en) .start-caption span:lang(en) {
     }
 }
 
-@keyframes motion-slide-up {
+/* The timers bar grows up from its bottom edge. A slide from below the window would make the page scroll for 200 ms (a transform adds to the scroll height). */
+@keyframes motion-grow-up {
     from {
         opacity: 0;
-        transform: translateY(var(--motion-bar-rise));
+        transform: scaleY(var(--motion-bar-from));
     }
 }
 
@@ -3193,7 +3194,7 @@ html:lang(en) .start-caption span:lang(en) {
 }
 
 /* "Loading…": invisible for its first 400 ms, so a fast load never shows it. At the first render it shows at once. */
-.app-main.page-motion .loading {
+.app-main.app-moved .loading {
     animation: motion-fade-in var(--motion-base) var(--motion-ease) var(--motion-delay) backwards;
 }
 
@@ -3245,9 +3246,10 @@ html:lang(en) .start-caption span:lang(en) {
     animation: motion-fade-in var(--motion-base) var(--motion-ease);
 }
 
-/* The bar slides up when the first timer starts. A new row in a bar that is there already does not move. */
-.timer-bar {
-    animation: motion-slide-up var(--motion-base) var(--motion-ease);
+/* The bar grows up when a tap on Start brings the first timer (Layout/StepTimerBar.razor sets the class). A bar read at the start of the app, or a new row in a bar that is there already, does not move. */
+.timer-bar-enter {
+    transform-origin: 50% 100%;
+    animation: motion-grow-up var(--motion-base) var(--motion-ease);
 }
 
 /* A press: the button shrinks a little while it is down. */

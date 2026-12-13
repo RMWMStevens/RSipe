@@ -24,7 +24,7 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         // The first block is the dark palette, which ThemeTests compares with the light one.
         Assert.Single(motion);
         Assert.NotEqual(blocks[0], motion[0]);
-        foreach (var name in new[] { "quick", "short", "base", "delay", "ease", "rise", "slide", "bar-rise", "grow-from", "press-to" })
+        foreach (var name in new[] { "quick", "short", "base", "delay", "ease", "rise", "slide", "bar-from", "grow-from", "press-to" })
             Assert.Contains($"--motion-{name}:", motion[0], StringComparison.Ordinal);
     }
 

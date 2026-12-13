@@ -16,7 +16,7 @@
 </header>
 <UpdateBanner />
 <RetryBanner />
-<main class="@(_pageMotion ? "app-main page-motion" : "app-main")">
+<main class="@MainClass">
     @Body
 </main>
 <StepTimerBar />
@@ -24,12 +24,24 @@
 @code {
     private bool _accountFailed;
 
-    // The class page-motion (css/app.css, "Motion") plays the enter animation on what a page shows. It is set
-    // at the first change of path after the first render, so the start shows no animation, and the address
-    // is read only after the first render (docs/fast-start.md).
+    // Two classes on main (css/app.css, "Motion"), both set only after a change of path that follows the first
+    // render, so the start shows no animation, and the address is read only after the first render
+    // (docs/fast-start.md). app-moved stays, and delays "Loading…". page-motion plays the enter animation on
+    // what the new page shows, and goes again after PageMotionMs, a little longer than the animation, so a
+    // section that a page adds later on a tap (an editor form) does not move.
+    private const int PageMotionMs = 250;
     private bool _rendered;
+    private bool _moved;
     private bool _pageMotion;
+    private int _pageMotionNumber;
     private string _path = "";
+
+    private string MainClass => (_moved, _pageMotion) switch
+    {
+        (false, _) => "app-main",
+        (true, false) => "app-main app-moved",
+        _ => "app-main app-moved page-motion",
+    };
 
     // The router sets the body again on each change of address; a new query or hash on the same path (a
     // variation, a step) keeps the page still.
@@ -42,7 +54,20 @@
         if (path != _path)
         {
             _path = path;
+            _moved = true;
             _pageMotion = true;
+            _ = EndPageMotionAsync(++_pageMotionNumber);
+        }
+    }
+
+    // A change of path inside the time gives its own number, so only the last one ends the motion.
+    private async Task EndPageMotionAsync(int number)
+    {
+        await Task.Delay(PageMotionMs);
+        if (number == _pageMotionNumber)
+        {
+            _pageMotion = false;
+            StateHasChanged();
         }
     }
 
