@@ -3180,10 +3180,12 @@ html:lang(en) .start-caption span:lang(en) {
 }
 
 /*
- * A page change: after the first change of path (Layout/MainLayout.razor sets page-motion), each child
- * of main fades in and rises. A section a page adds later enters the same way. Not a dialog (it has its
- * own animation) and not "Loading…" (it has its own, below). Cooking mode only fades: its swipe arrows
- * are fixed, and a transform on their parent would move their anchor until the animation ends.
+ * A page change: Layout/MainLayout.razor sets page-motion on main at each change of path and takes it off
+ * 450 ms after the render that brought it. Each child of main that is there or arrives in that time fades in and rises (also a child that a
+ * page keeps for a new path, as the recipe page does between two recipes). A section a page adds later on a
+ * tap does not move. Not a dialog (it has its own animation) and not "Loading…" (it has its own, below).
+ * Cooking mode only fades: its swipe arrows are fixed, and a transform on their parent would move their
+ * anchor until the animation ends.
  */
 .app-main.page-motion > :not(.cook, dialog, .loading) {
     animation: motion-page-enter var(--motion-base) var(--motion-ease);

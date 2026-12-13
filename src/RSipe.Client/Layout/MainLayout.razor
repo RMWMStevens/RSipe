@@ -27,19 +27,20 @@
     // Two classes on main (css/app.css, "Motion"), both set only after a change of path that follows the first
     // render, so the start shows no animation, and the address is read only after the first render
     // (docs/fast-start.md). app-moved stays, and delays "Loading…". page-motion plays the enter animation on
-    // what the new page shows, and goes again after PageMotionMs, a little longer than the animation, so a
-    // section that a page adds later on a tap (an editor form) does not move.
-    private const int PageMotionMs = 250;
+    // what the new page shows, and goes PageMotionMs after the render that set it, so a section that a page
+    // adds later on a tap (an editor form) does not move. A section that arrives up to PageMotionMs minus the
+    // animation (--motion-base, 200 ms) after the render, such as a recipe from the server, plays it whole.
+    private const int PageMotionMs = 450;
     private bool _rendered;
-    private bool _moved;
     private bool _pageMotion;
+    private bool _pageMotionStarted;
     private int _pageMotionNumber;
     private string _path = "";
 
-    private string MainClass => (_moved, _pageMotion) switch
+    private string MainClass => (_pageMotionNumber, _pageMotion) switch
     {
-        (false, _) => "app-main",
-        (true, false) => "app-main app-moved",
+        (0, _) => "app-main",
+        (_, false) => "app-main app-moved",
         _ => "app-main app-moved page-motion",
     };
 
@@ -54,9 +55,9 @@
         if (path != _path)
         {
             _path = path;
-            _moved = true;
             _pageMotion = true;
-            _ = EndPageMotionAsync(++_pageMotionNumber);
+            _pageMotionStarted = false;
+            _pageMotionNumber++;
         }
     }
 
@@ -83,6 +84,13 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // The time runs from the render that brought the class, not from the change of address.
+        if (!firstRender && _pageMotion && !_pageMotionStarted)
+        {
+            _pageMotionStarted = true;
+            _ = EndPageMotionAsync(_pageMotionNumber);
+        }
+
         if (!firstRender)
             return;
 
