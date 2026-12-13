@@ -96,7 +96,8 @@ textarea,
     display: revert;
 }
 
-/* With a timers bar, and in cooking mode, the page is a column as high as the window (app.css); on paper it is a plain page. */
+/* With a timers bar, and in cooking mode, the page is a column as high as the window (app.css); on paper it is a plain page.
+   The second selector of the .app-main rule outranks .app-main:has(> .cook) of app.css, which sets display: flex. */
 #app:has(.timer-bar),
 #app:has(.cook) {
     display: block;
