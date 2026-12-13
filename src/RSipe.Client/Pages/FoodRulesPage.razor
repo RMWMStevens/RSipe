@@ -67,30 +67,20 @@ else
                         }
                     </div>
                 </fieldset>
-                @if (_catalogue is not null)
-                {
-                    <IngredientFilterPicker Id="avoid" Label="@Food["AvoidIngredients"]" Catalogue="_catalogue" Picked="_avoid"
-                                            PickedElsewhere="_dislike" Max="IngredientsLeft(_dislike)" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="Edited" />
-                }
+                <IngredientFilterPicker Id="avoid" Label="@Food["AvoidIngredients"]" Catalogue="_catalogue ?? []" Picked="_avoid"
+                                        PickedElsewhere="_dislike" Max="IngredientsLeft(_dislike)" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="Edited" />
             </section>
 
             <section class="food-group" aria-labelledby="dislike-title">
                 <h2 id="dislike-title">@Food["DislikeTitle"]</h2>
                 <p class="note">@Food["DislikeHelp"]</p>
-                @if (_catalogue is not null)
-                {
-                    <IngredientFilterPicker Id="dislike" Label="@Food["DislikeIngredients"]" Catalogue="_catalogue" Picked="_dislike"
-                                            PickedElsewhere="_avoid" Max="IngredientsLeft(_avoid)" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="Edited" />
-                }
+                <IngredientFilterPicker Id="dislike" Label="@Food["DislikeIngredients"]" Catalogue="_catalogue ?? []" Picked="_dislike"
+                                        PickedElsewhere="_avoid" Max="IngredientsLeft(_avoid)" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="Edited" />
             </section>
 
             @if (_catalogueFailed)
             {
                 <p class="notice notice-warning" role="status">@Food["FoodRulesIngredientsFailed"]</p>
-            }
-            else if (_catalogue is null)
-            {
-                <p class="note" role="status">@Text["Loading"]</p>
             }
 
             <p class="note">@Food["FoodRulesAid"]</p>

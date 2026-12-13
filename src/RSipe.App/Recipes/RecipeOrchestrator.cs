@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Food;
 using RSipe.DAL;
@@ -232,17 +233,17 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         VisibleIngredients(me)
             .AsNoTracking()
             .OrderBy(i => i.Id)
-            .Select(i => new IngredientName(i.Id, i.NameNl, i.PluralNl, i.NameEn, i.PluralEn, i.Diet, i.Allergens, i.ShortNames))
+            .Select(NameExpression)
             .ToArrayAsync(cancellationToken);
 
     /// <summary>
-    /// The grams in a cup of each ingredient that has a value, for the import's US units. Only
-    /// ingredients with checked labels count, so an ingredient someone else is still typing stays out.
+    /// The grams in a cup of each ingredient that has a value, for the import's US units. Only the seed file sets
+    /// the value, and a member's own ingredient never has one.
     /// </summary>
     public Task<GramsPerCup[]> ListGramsPerCupAsync(CancellationToken cancellationToken) =>
         database.Ingredients
             .AsNoTracking()
-            .Where(i => i.GramsPerCup != null && i.LabelsVerified)
+            .Where(i => i.GramsPerCup != null)
             .OrderBy(i => i.Id)
             .Select(i => new GramsPerCup(i.Id, i.GramsPerCup!.Value))
             .ToArrayAsync(cancellationToken);
@@ -463,12 +464,13 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .. RecipeRules.CheckVariationCoverage(
                 baseLines,
                 save.Steps,
-                [.. (save.Variations ?? []).Zip(targets, (variation, row) => (CoverageChangesOf(variation, row), variation.Steps))]),
+                [.. (save.Variations ?? []).Zip(targets, (variation, row) => (CoverageChangesOf(variation.Changes, row), variation.Steps))]),
         ];
     }
 
-    private static List<CoverageChange> CoverageChangesOf(RecipeVariationSave variation, IEnumerable<Ingredient?> targets) =>
-        [.. variation.Changes.Zip(targets, (change, target) => new CoverageChange(change.Kind, change.FromLine, target is null ? null : CoverageOf(target)))];
+    // The changes of a variation as the coverage check reads them: each with the ingredient its line was resolved to.
+    internal static List<CoverageChange> CoverageChangesOf(IEnumerable<RecipeVariationChangeSave> changes, IEnumerable<Ingredient?> targets) =>
+        [.. changes.Zip(targets, (change, target) => new CoverageChange(change.Kind, change.FromLine, target is null ? null : CoverageOf(target)))];
 
     private static void Apply(Recipe recipe, RecipeSave save, List<RecipeIngredient> lines, List<List<RecipeIngredient?>> targets)
     {
@@ -549,8 +551,13 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             ? CoverageIngredient.New(ingredient.NameNl ?? ingredient.NameEn ?? "")
             : CoverageIngredient.Of(NameOf(ingredient));
 
-    internal static IngredientName NameOf(Ingredient ingredient) =>
-        new(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens, ingredient.ShortNames);
+    // The names of an ingredient as the app sends them: one expression for the query and for a loaded row.
+    private static readonly Expression<Func<Ingredient, IngredientName>> NameExpression = ingredient =>
+        new IngredientName(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens, ingredient.ShortNames);
+
+    private static readonly Func<Ingredient, IngredientName> NameFunction = NameExpression.Compile();
+
+    internal static IngredientName NameOf(Ingredient ingredient) => NameFunction(ingredient);
 
     // A stored line (of the recipe or of a variation's change) with the catalogue's section and staple flag.
     internal static RecipeIngredientLine LineOf(Ingredient ingredient, decimal? amount, Unit unit, string? section, string? note, bool dontScale) =>

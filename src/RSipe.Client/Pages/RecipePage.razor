@@ -362,6 +362,13 @@ else
             return;
         }
 
+        // The session ended: forget the member as every other 401 does.
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
         // Another recipe may have opened meanwhile (a tap on the timers bar): its button is not this one.
         if (_loadedId == id)
         {

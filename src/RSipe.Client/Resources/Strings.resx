@@ -115,7 +115,7 @@
     <value>Sign in</value>
   </data>
   <data name="SignInIntro" xml:space="preserve">
-    <value>RSipe is for invited family and friends. Enter the email address your invite went to, and RSipe mails you a 6-digit code. No password needed.</value>
+    <value>RSipe is for invited family and friends. Enter the email address your invite went to, and RSipe mails you a {0}-digit code. No password needed.</value>
   </data>
   <data name="EmailField" xml:space="preserve">
     <value>Email address</value>
@@ -136,7 +136,7 @@
     <value>RSipe sent a 6-digit code to</value>
   </data>
   <data name="CodeSentAfter" xml:space="preserve">
-    <value>. The code works for 10 minutes.</value>
+    <value>. The code works for {0} minutes.</value>
   </data>
   <data name="CodeField" xml:space="preserve">
     <value>Code</value>

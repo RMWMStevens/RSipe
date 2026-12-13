@@ -13,9 +13,6 @@ namespace RSipe.Lib.Import;
 /// </summary>
 public sealed class IngredientLineParser
 {
-    // Words between the two numbers of a range, each with the space that follows it.
-    private static readonly string[] RangeWords = ["to ", "tot ", "or ", "of ", "à ", "á ", "a "];
-
     private readonly Dictionary<string, IngredientName> _byName = new(StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<int, int> _gramsPerCup;
 
@@ -202,7 +199,7 @@ public sealed class IngredientLineParser
     // word ("c. sugar", "T butter": a unit this parser does not know).
     private static bool LooksLikeLeftoverAmount(string name)
     {
-        if (name[0] is '+' or '×' or '/' or '.' or ')' or '-' or '–' or '—')
+        if (name[0] is '+' or '×' or '/' or '.' or ')' || IsDash(name[0]))
             return true;
         if (name.Length > 1 && name[0] is 'x' or 'X' && (char.IsAsciiDigit(name[1]) || name.Length > 2 && name[1] == ' ' && char.IsAsciiDigit(name[2])))
             return true;
@@ -220,17 +217,18 @@ public sealed class IngredientLineParser
         return TryReadUnitWord(name, ref index, out _);
     }
 
-    // Where a range separator at start ends: a dash, or one of RangeWords ("2 to 3 cups", "2 a 3").
-    // Returns -1 when there is none.
+    // Where a range separator at start ends: a dash, or one of the range words and the space after it
+    // ("2 to 3 cups", "2 a 3"). Returns -1 when there is none.
     private static int RangeSeparatorEnd(string text, int start)
     {
-        if (start < text.Length && text[start] is '-' or '–' or '—')
+        if (start < text.Length && LineScan.IsDash(text[start]))
             return start + 1;
 
-        foreach (var word in RangeWords)
+        foreach (var word in LineScan.AmountRangeWords)
         {
-            if (string.Compare(text, start, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0)
-                return start + word.Length - 1;
+            var spaceAt = start + word.Length;
+            if (spaceAt < text.Length && text[spaceAt] == ' ' && string.Compare(text, start, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0)
+                return spaceAt;
         }
 
         return -1;
@@ -330,7 +328,8 @@ public sealed class IngredientLineParser
         return false;
     }
 
-    // Letters, "(s)" after them, and a point that ends the word ("tsp.").
+    // Letters, "(s)" after them, a point that ends the word ("tsp."), and two letters with a point after each
+    // ("e.l.", "t.l.": the Dutch el and tl).
     private static bool TryReadWord(string text, ref int index, out string word)
     {
         var start = index;
@@ -341,6 +340,15 @@ public sealed class IngredientLineParser
         {
             word = "";
             return false;
+        }
+
+        if (end - start == 1 && end + 2 < text.Length && text[end] == '.' && char.IsLetter(text[end + 1]) && text[end + 2] == '.'
+            && (end + 3 == text.Length || text[end + 3] == ' '))
+        {
+            end += 3;
+            word = text[start..end];
+            index = end;
+            return true;
         }
 
         if (string.CompareOrdinal(text, end, "(s)", 0, 3) == 0)

@@ -11,8 +11,11 @@ public static class Secrets
 {
     private const int TokenBytes = 32;
 
+    private static readonly int CodeValues = (int)Math.Pow(10, SignInRules.CodeLength);
+
     /// <summary>Returns a code of <see cref="SignInRules.CodeLength"/> digits from a cryptographic random generator.</summary>
-    public static string NewCode() => RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6", CultureInfo.InvariantCulture);
+    public static string NewCode() =>
+        RandomNumberGenerator.GetInt32(0, CodeValues).ToString($"D{SignInRules.CodeLength}", CultureInfo.InvariantCulture);
 
     /// <summary>Returns a session token: 32 random bytes in base64url.</summary>
     public static string NewToken() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes));

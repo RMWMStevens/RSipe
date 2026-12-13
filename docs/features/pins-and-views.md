@@ -20,7 +20,7 @@ block-beta
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter the line has the sort button only: the status line above already says how many recipes match, and it is a live region.
 - **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft and the ready-in time. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below.
 - **Pin button:** on the recipe page, a round button after Print. It says "Pin" or "Unpin", and shows a filled pin while the recipe is pinned. A failed pin or unpin puts the button back and shows "Can't pin or unpin right now. Try again in a moment."
-- **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe. A draft card shows only its "Draft" badge, and the page of a draft says "Only you see this draft. Publish shows it to everyone."
+- **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe. A draft card has its "Draft" badge as well (a draft is always the member's own, so it has no author), and the page of a draft says "Only you see this draft. Publish shows it to everyone."
 
 ## Sorting
 
@@ -80,7 +80,7 @@ All calls need a signed-in member (401 without one).
 
 ## Speed
 
-The list call also counts the views of each recipe and looks up the caller's last opening and pin, with three subqueries per recipe on the indexes of the two new tables. Measured on 13 Dec 2026 on a Release publish on the development PC, with the kit of the [search feature](search.md#speed) (2000 recipes of 15 lines, 10 members, no views or pins yet, 20 calls after a warm-up, medians of each run, builds alternated): the whole list took 12.3 to 12.8 ms on `main` (3 runs) and 16.1 to 20.0 ms on this branch (4 runs), and its answer grew from 336 to 483 KiB (about 80 bytes more per recipe). The first render reads the list copy as before and draws at most 10 cards in all, the Pinned row's cards first. The sort runs on the device on each render, with no cache. Its time on a phone for a large list is not measured.
+The list call also counts the views of each recipe and looks up the caller's last opening and pin, with three subqueries per recipe on the indexes of the two new tables. Measured on 13 Dec 2026 on a Release publish on the development PC, with the kit of the [search feature](search.md#speed) (2000 recipes of 15 lines, 10 members, no views or pins yet, 20 calls after a warm-up, medians of each run, builds alternated): the whole list took 12.3 to 12.8 ms without the views and pins (3 runs) and 16.1 to 20.0 ms with them (4 runs), and its answer grew from 336 to 483 KiB (about 80 bytes more per recipe). The first render reads the list copy and draws at most 10 cards in all, the Pinned row's cards first. The sort runs on the device on each render, with no cache. Its time on a phone for a large list is not measured.
 
 ## Files
 

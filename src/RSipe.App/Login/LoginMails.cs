@@ -18,7 +18,7 @@ public static class LoginMails
 
             Je code om in te loggen bij RSipe is {code}.
 
-            De code werkt één keer, 10 minuten lang. Heb je geen code gevraagd? Negeer deze mail dan: zonder de code kan niemand inloggen.
+            De code werkt één keer, {SignInRules.CodeLifetimeMinutes} minuten lang. Heb je geen code gevraagd? Negeer deze mail dan: zonder de code kan niemand inloggen.
             """),
         _ => new(to, $"{code} is your RSipe code",
             $"""
@@ -26,7 +26,7 @@ public static class LoginMails
 
             Your code to sign in to RSipe is {code}.
 
-            It works once, for 10 minutes. Didn't ask for a code? Then ignore this mail: nobody can sign in without it.
+            It works once, for {SignInRules.CodeLifetimeMinutes} minutes. Didn't ask for a code? Then ignore this mail: nobody can sign in without it.
             """),
     };
 

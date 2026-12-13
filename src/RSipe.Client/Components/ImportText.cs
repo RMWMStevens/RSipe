@@ -17,7 +17,7 @@ public static class ImportText
     {
         var parts = new List<string> { $"{Count(words, "IngredientsCount", report.Ingredients)}, {Count(words, "StepsCount", report.Steps)}" };
         if (report.UsConverted > 0)
-            parts.Add(report.UsConverted == 1 ? words["ConvertedOne"] : words["ConvertedMany", report.UsConverted]);
+            parts.Add(Count(words, "Converted", report.UsConverted));
         if (toCheck > 0)
             parts.Add(Count(words, "Check", toCheck));
 

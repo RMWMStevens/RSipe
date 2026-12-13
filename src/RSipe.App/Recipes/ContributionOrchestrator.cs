@@ -102,7 +102,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
         var coverage = RecipeRules.CheckVariationCoverage(
             baseLines,
             baseSteps,
-            [(save.Changes.Zip(targets, (change, target) => new CoverageChange(change.Kind, change.FromLine, target is null ? null : RecipeOrchestrator.CoverageOf(target.Ingredient))).ToList(), save.Steps)]);
+            [(RecipeOrchestrator.CoverageChangesOf(save.Changes, targets.Select(target => target?.Ingredient)), save.Steps)]);
         if (coverage.Count > 0)
             return ContributionResult.Broken(coverage);
 

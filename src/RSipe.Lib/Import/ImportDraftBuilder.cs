@@ -42,8 +42,9 @@ public static class ImportDraftBuilder
 
             var parsed = parser.Parse(imported.Text);
             converted += parsed.UsConverted ? 1 : 0;
+            var cutBefore = cut;
             var name = parsed.Ingredient is null ? Fit(parsed.NewName, RecipeRules.IngredientNameMax, oneLine: true) : "";
-            var shortened = parsed.Ingredient is null && name.Length < TextNormalizer.ReplaceControls(parsed.NewName).Trim().Length;
+            var shortened = cut > cutBefore;
             var section = Fit(imported.Section, RecipeRules.SectionMax, oneLine: true);
             lines.Add(new ImportDraftLine(
                 parsed.Amount,

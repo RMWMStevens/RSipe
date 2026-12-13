@@ -13,7 +13,7 @@
 @if (_sentTo is null)
 {
     <h1>@Text["SignInTitle"]</h1>
-    <p class="sign-in-text">@Text["SignInIntro"]</p>
+    <p class="sign-in-text">@Text["SignInIntro", SignInRules.CodeLength]</p>
     <form class="sign-in-form" @onsubmit="AskCodeAsync" novalidate>
         <div class="field">
             <label class="field-label" for="sign-in-email">@Text["EmailField"]</label>
@@ -29,7 +29,7 @@
 else
 {
     <h1>@Text["CheckEmailTitle"]</h1>
-    <p class="sign-in-text">@Text["CodeSentBefore"] <strong class="sign-in-address">@_sentTo</strong>@Text["CodeSentAfter"]</p>
+    <p class="sign-in-text">@Text["CodeSentBefore"] <strong class="sign-in-address">@_sentTo</strong>@Text["CodeSentAfter", SignInRules.CodeLifetimeMinutes]</p>
     <form class="sign-in-form" @onsubmit="VerifyAsync" novalidate>
         <div class="field">
             <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
@@ -166,7 +166,7 @@ else
     private async Task VerifyAsync()
     {
         var code = _code.Trim();
-        if (code.Length != SignInRules.CodeLength || !code.All(char.IsAsciiDigit))
+        if (!SignInRules.IsValidCode(code))
         {
             _codeError = Text["CodeFormat"];
             return;

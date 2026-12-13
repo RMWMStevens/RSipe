@@ -42,7 +42,7 @@ public sealed class AccountOrchestrator(
         user.LeftAt = clock.GetUtcNow().UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
 
-        // The user row stays, so the database's cascade from the user never fires: the rules go by hand.
+        // The user row stays, so the database's cascade from the user never fires: the rules, pins and views go by hand.
         await database.FoodRules.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipePins.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipeViews.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
