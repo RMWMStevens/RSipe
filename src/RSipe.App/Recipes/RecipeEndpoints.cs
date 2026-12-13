@@ -26,6 +26,9 @@ public static class RecipeEndpoints
         recipes.MapPut("{id:int}", SaveAsync);
         recipes.MapPost("{id:int}/publish", PublishAsync);
         recipes.MapDelete("{id:int}", DeleteAsync);
+        recipes.MapPost("{id:int}/views", CountViewAsync);
+        recipes.MapPut("{id:int}/pin", PinAsync);
+        recipes.MapDelete("{id:int}/pin", UnpinAsync);
         recipes.MapGet("variations", MyVariationsAsync);
         recipes.MapPost("{id:int}/variations", AddVariationAsync);
         recipes.MapPut("{id:int}/variations/{variationId:int}", SaveVariationAsync);
@@ -88,6 +91,27 @@ public static class RecipeEndpoints
     {
         var outcome = await recipes.DeleteAsync(id, Members.Id(context.User), cancellationToken);
         return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Respond(RecipeResult.Of(outcome), id, "delete", loggers);
+    }
+
+    private static async Task<IResult> CountViewAsync(
+        int id, HttpContext context, RecipeActivityOrchestrator activity, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var outcome = await activity.CountViewAsync(id, Members.Id(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Refuse(outcome, [], id, "count view", loggers);
+    }
+
+    private static async Task<IResult> PinAsync(
+        int id, HttpContext context, RecipeActivityOrchestrator activity, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var outcome = await activity.PinAsync(id, Members.Id(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Refuse(outcome, [], id, "pin", loggers);
+    }
+
+    private static async Task<NoContent> UnpinAsync(
+        int id, HttpContext context, RecipeActivityOrchestrator activity, CancellationToken cancellationToken)
+    {
+        await activity.UnpinAsync(id, Members.Id(context.User), cancellationToken);
+        return TypedResults.NoContent();
     }
 
     private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(

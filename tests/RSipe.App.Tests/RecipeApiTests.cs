@@ -266,8 +266,10 @@ public sealed class RecipeApiTests : IAsyncLifetime
 
         Assert.Equal([otherPublished.Id, myDraft.Id, published.Id], list.Select(r => r.Id));
         Assert.DoesNotContain(list, r => r.Id == otherDraft.Id);
-        Assert.Equal(new RecipeSummary(myDraft.Id, "My draft", RecipeTypes.None, null, Cook, true, true), list[1]);
-        Assert.Equal(new RecipeSummary(otherPublished.Id, "Banana bread", RecipeTypes.Baking, 40, OtherCook, false, false), list[0]);
+        // The listed time is when the recipe was made (a draft) or published, so it is recent.
+        Assert.All(list, recipe => Assert.True(recipe.ListedAt > DateTime.UtcNow.AddMinutes(-10)));
+        Assert.Equal(new RecipeSummary(myDraft.Id, "My draft", RecipeTypes.None, null, Cook, true, true, ListedAt: list[1].ListedAt), list[1]);
+        Assert.Equal(new RecipeSummary(otherPublished.Id, "Banana bread", RecipeTypes.Baking, 40, OtherCook, false, false, ListedAt: list[0].ListedAt), list[0]);
     }
 
     [Fact]
