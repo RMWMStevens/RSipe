@@ -26,3 +26,4 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261207-recipe-data.md](20261207-recipe-data.md) | Recipes and ingredients, units, import, amounts in steps, variations |
 | [20261208-cooking-and-using-recipes.md](20261208-cooking-and-using-recipes.md) | Cooking mode, step timers, shopping list, food rules, search and filters, sorting and pinned recipes, the Start button and batches |
 | [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server |
+| [20261213-motion.md](20261213-motion.md) | Where the app moves, how a page change looks, closing, the stutter test |

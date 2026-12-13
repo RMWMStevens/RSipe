@@ -1,6 +1,6 @@
 # Update banner
 
-After a new deploy, an open app shows "New version, tap to update" ("Nieuwe versie, tik om bij te werken"). A tap switches to the new version, reloads the page and shows the new version number. Requirement: R4.
+After a new deploy, an open app shows "New version, tap to update" ("Nieuwe versie, tik om bij te werken"). A tap switches to the new version, reloads the page and shows the new version number. Requirement: R4. The banner fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md).
 
 ## How it works
 

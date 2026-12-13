@@ -38,6 +38,7 @@ RSipe has an install page at `/`, a health endpoint for the deploy and the app, 
 | [Pins and views](features/pins-and-views.md) | The sort button and its eight orders, the Pinned row, the Pin button on a recipe page, how a view is counted, the two tables, the API, and the list copy on the device | The home page sorting and pin feature's R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7 |
 | [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
+| [Motion](features/motion.md) | Where the app moves (a new page, a cooking step, a panel, a dialog, a banner, the timers bar, "Loading…", a press), how it is kept cheap, and reduce motion | The motion feature's R1 to R15 |
 | [Deployment](features/deployment.md) | The checks before a merge, the build and deploy on `main`, and the Cloudflare-only rule | R7 to R10 |
 | [Logging](features/logging.md) | Traces, logs and metrics to OpenObserve, the app's error reports, the uptime check and the alerts | The logging feature's R1 to R15 |
 
