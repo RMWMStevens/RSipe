@@ -49,8 +49,8 @@ else if (_started)
     private static readonly string[] LanguageChoices = [BrowserLanguage.SameAsDevice, BrowserLanguage.Dutch, BrowserLanguage.English];
 
     // The radio buttons of each group, in the order of the choices.
-    private readonly ElementReference[] _languageRows = new ElementReference[3];
-    private readonly ElementReference[] _themeRows = new ElementReference[3];
+    private readonly ElementReference[] _languageRows = new ElementReference[LanguageChoices.Length];
+    private readonly ElementReference[] _themeRows = new ElementReference[LanguageChoices.Length];
     private bool _started;
     private bool _focusLanguage;
     private string _language = BrowserLanguage.SameAsDevice;
@@ -97,16 +97,11 @@ else if (_started)
         Text[language == BrowserLanguage.Dutch ? "LanguageDutch" : "LanguageEnglish"];
 
     // "Now Nederlands": the language name keeps its own language (WCAG 3.1.2), so it is a span with lang.
-    // The text around it comes from the resource file: {0} marks the name's place. A text without {0} shows as it is.
+    // The text around it comes from the resource file: {0} marks the name's place (ResourceFileTests checks that
+    // LanguageNow has exactly one).
     private RenderFragment NowLanguage() => __builder =>
     {
         var parts = Text["LanguageNow", "\u0001"].Value.Split('\u0001');
-        if (parts.Length != 2)
-        {
-            @Text["LanguageNow", LanguageName(_deviceLanguage)]
-            return;
-        }
-
         @parts[0]<span lang="@_deviceLanguage">@LanguageName(_deviceLanguage)</span>@parts[1]
     };
 

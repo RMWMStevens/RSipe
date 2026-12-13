@@ -2665,9 +2665,9 @@ main > .button-outline {
 }
 
 /*
- * The sort menu (Components/RecipeSortMenu.razor) uses the rules down to .theme-hint: it opens under its button, at
- * the right. The radio rows of the Settings page (Pages/SettingsPage.razor, .settings-group) use the .theme-option
- * rules and .theme-hint.
+ * The sort menu (Components/RecipeSortMenu.razor) uses .theme-backdrop, .theme-menu (it opens under its button, at the
+ * right) and .theme-option with its -checked variant and input rule. The radio rows of the Settings page
+ * (Pages/SettingsPage.razor, .settings-group) use .theme-option too, plus .theme-option-text and .theme-hint.
  */
 
 /* Under the menu, over the rest of the page, while the menu is open. */
