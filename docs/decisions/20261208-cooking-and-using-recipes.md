@@ -343,7 +343,7 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 **Decision:** seven: Newest, Oldest, Popular, Quickest, Slowest, A to Z and Recent (Roel, 2026-12-13, from the autopilot question). Record 36 changes this to eight options.
 
 **Alternatives**
-- **Seven (chosen):** A to Z and Recent cost little extra, and Recent uses the same view data as Popular.
+- **Seven (chosen, then changed by record 36):** A to Z and Recent cost little extra, and Recent uses the same view data as Popular.
 - Six, without Recent.
 - Only the five Roel named: Newest, Oldest, Popular, Quickest, Slowest.
 

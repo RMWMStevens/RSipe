@@ -80,7 +80,7 @@ All calls need a signed-in member (401 without one).
 
 ## Speed
 
-The list call also counts the views of each recipe and looks up the caller's last opening and pin, with three subqueries per recipe on the indexes of the two new tables. Measured on 13 Dec 2026 on a Release publish on the development PC, with the kit of the [search feature](search.md#speed) (2000 recipes of 15 lines, 10 members, no views or pins yet, 20 calls after a warm-up, medians of each run, builds alternated): the whole list took 12.3 to 12.8 ms on `main` (3 runs) and 16.1 to 20.0 ms on this branch (4 runs), and its answer grew from 336 to 483 KiB (about 80 bytes more per recipe). The first render reads the list copy as before and draws at most 10 cards in all, the Pinned row's cards first. The sort runs on the device, on each render, with no cache: a list of 30 recipes is cheap to order.
+The list call also counts the views of each recipe and looks up the caller's last opening and pin, with three subqueries per recipe on the indexes of the two new tables. Measured on 13 Dec 2026 on a Release publish on the development PC, with the kit of the [search feature](search.md#speed) (2000 recipes of 15 lines, 10 members, no views or pins yet, 20 calls after a warm-up, medians of each run, builds alternated): the whole list took 12.3 to 12.8 ms on `main` (3 runs) and 16.1 to 20.0 ms on this branch (4 runs), and its answer grew from 336 to 483 KiB (about 80 bytes more per recipe). The first render reads the list copy as before and draws at most 10 cards in all, the Pinned row's cards first. The sort runs on the device on each render, with no cache. Its time on a phone for a large list is not measured.
 
 ## Files
 
@@ -90,4 +90,4 @@ The list call also counts the views of each recipe and looks up the caller's las
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `src/RSipe.Client/Components/RecipeSortMenu.razor`
 - `src/RSipe.Client/Services/RecipeSortChoice.cs`, `RecipeListStore.cs`, `RecipeApi.cs`
 - `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeSortChoiceTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeActivityOrchestratorTests.cs`, `RecipeSortChoiceTests.cs`, `RecipeListStoreTests.cs`

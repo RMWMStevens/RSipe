@@ -51,8 +51,8 @@ public sealed class RecipeActivityOrchestrator(RSipeDbContext database, TimeProv
     /// Removes the caller's pin. It deletes only the caller's own row and gives the same answer when there is none,
     /// so a pin on a recipe the caller cannot see can still be removed.
     /// </summary>
-    public async Task UnpinAsync(int id, int me, CancellationToken cancellationToken) =>
-        await database.RecipePins.Where(pin => pin.RecipeId == id && pin.UserId == me).ExecuteDeleteAsync(cancellationToken);
+    public Task UnpinAsync(int id, int me, CancellationToken cancellationToken) =>
+        database.RecipePins.Where(pin => pin.RecipeId == id && pin.UserId == me).ExecuteDeleteAsync(cancellationToken);
 
     private Task<bool> CanSeeAsync(int id, int me, CancellationToken cancellationToken) =>
         RecipeOrchestrator.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken);
