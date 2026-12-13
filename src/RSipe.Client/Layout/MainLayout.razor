@@ -3,6 +3,7 @@
 @inject ApiStatus Api
 @inject AccountStore Account
 @inject AccountApi Accounts
+@inject NavigationManager Navigation
 
 @* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. *@
 <header class="app-header">
@@ -15,13 +16,35 @@
 </header>
 <UpdateBanner />
 <RetryBanner />
-<main class="app-main">
+<main class="@(_pageMotion ? "app-main page-motion" : "app-main")">
     @Body
 </main>
 <StepTimerBar />
 
 @code {
     private bool _accountFailed;
+
+    // The class page-motion (css/app.css, "Motion") plays the enter animation on what a page shows. It is set
+    // at the first change of path after the first render, so the start shows no animation, and the address
+    // is read only after the first render (docs/fast-start.md).
+    private bool _rendered;
+    private bool _pageMotion;
+    private string _path = "";
+
+    // The router sets the body again on each change of address; a new query or hash on the same path (a
+    // variation, a step) keeps the page still.
+    protected override void OnParametersSet()
+    {
+        if (!_rendered)
+            return;
+
+        var path = new Uri(Navigation.Uri).AbsolutePath;
+        if (path != _path)
+        {
+            _path = path;
+            _pageMotion = true;
+        }
+    }
 
     // Before the first render, so the page shows the health answer and the member cached on the device.
     protected override void OnInitialized()
@@ -37,6 +60,9 @@
     {
         if (!firstRender)
             return;
+
+        _path = new Uri(Navigation.Uri).AbsolutePath;
+        _rendered = true;
 
         // Both start now; the account's task is awaited first, so an error in it is not lost while
         // the health checks retry.

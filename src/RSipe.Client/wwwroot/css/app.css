@@ -1126,12 +1126,16 @@ html:has(.cook) {
     overscroll-behavior-x: none;
 }
 
+/* The side padding and the negative margin cancel out: the screen that slides in is clipped 8px outside the column, so it never makes the page scroll sideways, and a focus ring (6px) still shows. */
 .cook {
     display: flex;
     flex-direction: column;
     gap: 1rem;
     min-height: 70vh;
     min-height: 70dvh;
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    overflow-x: clip;
 }
 
 .cook-top {
@@ -3092,4 +3096,165 @@ html:lang(en) .start-caption span:lang(en) {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
     gap: 0 0.75rem;
+}
+
+/*
+ * Motion. Short, calm, and only where it shows that something changed or where it came from. Docs:
+ * docs/features/motion.md. Every duration, distance and easing is a variable below, and every animation
+ * and transition here changes only transform and opacity, so the browser runs it without a layout
+ * (MotionCssTests checks both). A rule plays when its element is inserted, so nothing moves at the first
+ * render and a panel closes at once. Under "reduce motion" the distances are 0 and the scales 1, so each
+ * animation is a plain fade of at most 150 ms, and a press does not shrink the button.
+ */
+:root {
+    --motion-quick: 100ms;
+    --motion-short: 150ms;
+    --motion-base: 200ms;
+    --motion-delay: 400ms;
+    --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+    --motion-rise: 8px;
+    --motion-slide: 24px;
+    --motion-bar-rise: 100%;
+    --motion-grow-from: 0.96;
+    --motion-press-to: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --motion-base: 150ms;
+        --motion-rise: 0px;
+        --motion-slide: 0px;
+        --motion-bar-rise: 0%;
+        --motion-grow-from: 1;
+        --motion-press-to: 1;
+    }
+}
+
+@keyframes motion-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes motion-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(var(--motion-rise));
+    }
+}
+
+@keyframes motion-drop-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(-1 * var(--motion-rise)));
+    }
+}
+
+@keyframes motion-grow-in {
+    from {
+        opacity: 0;
+        transform: scale(var(--motion-grow-from));
+    }
+}
+
+@keyframes motion-slide-from-end {
+    from {
+        opacity: 0;
+        transform: translateX(var(--motion-slide));
+    }
+}
+
+@keyframes motion-slide-from-start {
+    from {
+        opacity: 0;
+        transform: translateX(calc(-1 * var(--motion-slide)));
+    }
+}
+
+@keyframes motion-slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(var(--motion-bar-rise));
+    }
+}
+
+/*
+ * A page change: after the first change of path (Layout/MainLayout.razor sets page-motion), each child
+ * of main fades in and rises. A section a page adds later enters the same way. Not a dialog (it has its
+ * own animation) and not "Loading…" (it has its own, below). Cooking mode only fades: its swipe arrows
+ * are fixed, and a transform on their parent would move their anchor until the animation ends.
+ */
+.app-main.page-motion > :not(.cook, dialog, .loading) {
+    animation: motion-page-enter var(--motion-base) var(--motion-ease);
+}
+
+.app-main.page-motion > .cook {
+    animation: motion-fade-in var(--motion-base) var(--motion-ease);
+}
+
+/* "Loading…": invisible for its first 400 ms, so a fast load never shows it. At the first render it shows at once. */
+.app-main.page-motion .loading {
+    animation: motion-fade-in var(--motion-base) var(--motion-ease) var(--motion-delay) backwards;
+}
+
+/* Cooking mode: a new screen slides in from the side it is on (Pages/CookingPage.razor). */
+.cook-screen {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.cook-screen-forward {
+    animation: motion-slide-from-end var(--motion-base) var(--motion-ease);
+}
+
+.cook-screen-back {
+    animation: motion-slide-from-start var(--motion-base) var(--motion-ease);
+}
+
+.search-field,
+.filter-panel {
+    animation: motion-drop-in var(--motion-short) var(--motion-ease);
+}
+
+/* The sheet grows from its bottom edge on a phone, the card from its middle. */
+.share-dialog[open] {
+    transform-origin: 50% 100%;
+    animation: motion-grow-in var(--motion-base) var(--motion-ease);
+}
+
+@media (min-width: 600px) {
+    .share-dialog[open] {
+        transform-origin: 50% 50%;
+    }
+}
+
+.share-dialog[open]::backdrop {
+    animation: motion-fade-in var(--motion-base) var(--motion-ease);
+}
+
+/* The menu grows from the theme button's corner. */
+.theme-menu {
+    transform-origin: 0 0;
+    animation: motion-grow-in var(--motion-base) var(--motion-ease);
+}
+
+/* Only a fade: a slide would push the page down bit by bit. */
+.banner {
+    animation: motion-fade-in var(--motion-base) var(--motion-ease);
+}
+
+/* The bar slides up when the first timer starts. A new row in a bar that is there already does not move. */
+.timer-bar {
+    animation: motion-slide-up var(--motion-base) var(--motion-ease);
+}
+
+/* A press: the button shrinks a little while it is down. */
+:is(button, .button, .back-link):not(:disabled, .link-button, .banner) {
+    transition: transform var(--motion-quick) var(--motion-ease);
+}
+
+:is(button, .button, .back-link):not(:disabled, .link-button, .banner):active {
+    transform: scale(var(--motion-press-to));
 }

@@ -54,6 +54,19 @@ public readonly record struct CookingScreen(CookingScreenKind Kind, int Step = 0
     public CookingScreen Previous() => Kind == CookingScreenKind.Step && Step > 1 ? ForStep(Step - 1) : Ingredients;
 
     /// <summary>
+    /// Whether this screen comes after <paramref name="other"/> in the row: the ingredients, then the steps in
+    /// order, then the overview. Cooking mode slides a new screen in from the side it is on.
+    /// </summary>
+    public bool IsAfter(CookingScreen other) => Position > other.Position;
+
+    private int Position => Kind switch
+    {
+        CookingScreenKind.Ingredients => 0,
+        CookingScreenKind.Step => Step,
+        _ => int.MaxValue,
+    };
+
+    /// <summary>
     /// This screen when the recipe has it, else the ingredients: for a kept place whose step is not
     /// in a recipe with <paramref name="stepCount"/> steps.
     /// </summary>

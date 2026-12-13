@@ -1,0 +1,114 @@
+using System.Text.RegularExpressions;
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+/// <summary>
+/// The motion rules in the client's css/app.css (docs/features/motion.md): one set of values in a :root block
+/// of its own, and only transform and opacity change, so the browser animates without a layout.
+/// </summary>
+public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<AppFactory>
+{
+    private static readonly string[] Allowed = ["opacity", "transform"];
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task MotionValues_AreInARootBlockOfTheirOwn_NotInThePalette()
+    {
+        var css = await CssAsync();
+
+        var blocks = RootBlock().Matches(css).Select(match => match.Groups["body"].Value).ToList();
+        var motion = blocks.Where(body => body.Contains("--motion-", StringComparison.Ordinal)).ToList();
+
+        // The first block is the dark palette, which ThemeTests compares with the light one.
+        Assert.Single(motion);
+        Assert.NotEqual(blocks[0], motion[0]);
+        foreach (var name in new[] { "quick", "short", "base", "delay", "ease", "rise", "slide", "bar-rise", "grow-from", "press-to" })
+            Assert.Contains($"--motion-{name}:", motion[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task MotionKeyframes_ChangeOnlyOpacityAndTransform()
+    {
+        var css = await CssAsync();
+
+        var names = Keyframes().Matches(css).Select(match => match.Groups["name"].Value).ToList();
+        Assert.NotEmpty(names);
+        foreach (Match keyframes in Keyframes().Matches(css))
+        {
+            var body = BodyAfter(css, keyframes.Index + keyframes.Length);
+            var properties = Property().Matches(body).Select(match => match.Groups["name"].Value).Distinct().ToList();
+            Assert.True(
+                properties.Count > 0 && properties.All(Allowed.Contains),
+                $"@keyframes {keyframes.Groups["name"].Value} sets {string.Join(", ", properties)}; only {string.Join(" and ", Allowed)} may change.");
+        }
+    }
+
+    [Fact]
+    public async Task Transitions_ChangeOnlyOpacityAndTransform()
+    {
+        var css = await CssAsync();
+
+        var transitions = Transition().Matches(css).Select(match => match.Groups["value"].Value).ToList();
+        Assert.NotEmpty(transitions);
+        foreach (var value in transitions)
+        {
+            foreach (var part in Regex.Replace(value, @"\([^)]*\)", "").Split(','))
+                Assert.True(Allowed.Contains(part.Trim().Split(' ')[0]), $"transition: {value}");
+        }
+    }
+
+    [Fact]
+    public async Task MotionAnimationsAndTransitions_TakeTheirTimeFromTheVariables()
+    {
+        var css = await CssAsync();
+
+        var declarations = Declaration().Matches(css).Select(match => match.Groups["value"].Value)
+            .Where(value => value.Contains("motion-", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(declarations);
+        foreach (var value in declarations)
+        {
+            var withoutVariables = Regex.Replace(value, @"var\([^)]*\)", "");
+            Assert.False(LiteralTime().IsMatch(withoutVariables), $"A time is written out in: {value}");
+        }
+    }
+
+    private async Task<string> CssAsync() =>
+        Comment().Replace(await factory.CreateClient().GetStringAsync(new Uri("/app/css/app.css", UriKind.Relative), Token), "");
+
+    // The text up to the brace that closes the block whose opening brace is just before <paramref name="start"/>.
+    private static string BodyAfter(string css, int start)
+    {
+        var depth = 1;
+        var index = start;
+        while (index < css.Length && depth > 0)
+        {
+            depth += css[index] switch { '{' => 1, '}' => -1, _ => 0 };
+            index++;
+        }
+
+        return css[start..(index - 1)];
+    }
+
+    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
+    private static partial Regex Comment();
+
+    [GeneratedRegex(@"(?m)^:root\s*\{(?<body>[^}]*)\}")]
+    private static partial Regex RootBlock();
+
+    [GeneratedRegex(@"@keyframes\s+(?<name>motion-[\w-]+)\s*\{")]
+    private static partial Regex Keyframes();
+
+    [GeneratedRegex(@"(?<![\w-])(?<name>[a-z-]+)\s*:\s*[^;{}]+;")]
+    private static partial Regex Property();
+
+    [GeneratedRegex(@"(?<![\w-])transition\s*:\s*(?<value>[^;]+);")]
+    private static partial Regex Transition();
+
+    [GeneratedRegex(@"(?<![\w-])(?:animation|transition)\s*:\s*(?<value>[^;]+);")]
+    private static partial Regex Declaration();
+
+    [GeneratedRegex(@"(?<![\w.-])\d*\.?\d+m?s\b")]
+    private static partial Regex LiteralTime();
+}
