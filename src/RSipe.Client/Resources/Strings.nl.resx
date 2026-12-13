@@ -949,7 +949,7 @@
     <value>"{0}" verwijderen?</value>
   </data>
   <data name="DeleteDialogText" xml:space="preserve">
-    <value>Dit kan niet ongedaan worden.</value>
+    <value>Dit kun je niet ongedaan maken.</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Verwijderen</value>

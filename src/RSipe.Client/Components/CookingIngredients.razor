@@ -13,7 +13,7 @@
 
 <FoodRuleBlock Report="Report" />
 
-@foreach (var group in IngredientGroup.Of([.. Lines.Select(applied => applied.Line)]))
+@foreach (var group in IngredientGroup.Of(Applied.PlainLines))
 {
     @if (group.Section is not null)
     {
@@ -32,7 +32,7 @@
                         <RuleLine Check="Report.Check(position)">
                             <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
                         </RuleLine>
-                        <LineMark Line="Lines[position]" />
+                        <LineMark Line="Applied.Lines[position]" />
                     </span>
                 </label>
             </li>
@@ -44,11 +44,11 @@
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
 
-    /// <summary>The ingredient lines as the variation shows them (the recipe's own for the original), in order.</summary>
+    /// <summary>The recipe as the variation shows it (the recipe's own for the original): its ingredient lines, in order.</summary>
     [Parameter, EditorRequired]
-    public IReadOnlyList<AppliedLine> Lines { get; set; } = default!;
+    public AppliedRecipe Applied { get; set; } = default!;
 
-    /// <summary>The member's food rules checked against <see cref="Lines"/>: the block above the lines, and a mark on each.</summary>
+    /// <summary>The member's food rules checked against the lines of <see cref="Applied"/>: the block above the lines, and a mark on each.</summary>
     [Parameter, EditorRequired]
     public RSipe.Lib.Food.FoodRuleReport Report { get; set; } = default!;
 
@@ -56,7 +56,7 @@
     [Parameter]
     public decimal Servings { get; set; }
 
-    /// <summary>The positions of the ticked lines in <see cref="Lines"/>.</summary>
+    /// <summary>The positions of the ticked lines in <see cref="AppliedRecipe.Lines"/>.</summary>
     [Parameter, EditorRequired]
     public ISet<int> Ticked { get; set; } = default!;
 

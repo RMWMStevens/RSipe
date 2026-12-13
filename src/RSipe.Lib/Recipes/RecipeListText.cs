@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using RSipe.Lib.Text;
+using static RSipe.Lib.Text.StoredText;
 
 namespace RSipe.Lib.Recipes;
 
@@ -18,8 +19,6 @@ namespace RSipe.Lib.Recipes;
 /// </remarks>
 public static class RecipeListText
 {
-    private const char RecordSeparator = '\u001E';
-    private const char FieldSeparator = '\u001F';
     private const string Version = "v3";
 
     /// <summary>

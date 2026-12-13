@@ -1,6 +1,7 @@
 @page "/recipes/new"
 @page "/recipes/{Id:int}/edit"
 @inherits EditorPage
+@inject RecipeListStore ListStore
 
 @if (Ready)
 {
@@ -21,7 +22,7 @@
         {
             <button type="button" class="round-button round-button-danger page-top-action" aria-label="@Text["DeleteRecipe"]" title="@Text["DeleteRecipe"]"
                     aria-haspopup="dialog" disabled="@Busy" @onclick="AskDelete">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>
+                <BinIcon Size="20" />
             </button>
         }
     }
@@ -132,7 +133,7 @@ else
 
     <div class="actions">
         <p class="note actions-note">@Text["PageOf", 1, 3]</p>
-        <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="NextAsync">@Text["NextIngredients"]</button>
+        <button type="button" class="button button-primary button-wide" disabled="@(Busy || _deleting)" @onclick="NextAsync">@Text["NextIngredients"]</button>
     </div>
 
 }
@@ -188,6 +189,7 @@ else
         var result = await Recipes.DeleteAsync(Editor.Id!.Value);
         if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
         {
+            ListStore.Remove(Editor.Id!.Value);
             Editor.Close();
             Navigation.NavigateTo("");
             return;

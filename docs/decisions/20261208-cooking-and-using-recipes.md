@@ -70,7 +70,7 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 ## 7. How does a cook move between steps by touch?
 
-**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (added after the first review round) (Roel, 2026-12-08).
+**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (Roel, 2026-12-08).
 
 **Alternatives:** not recorded, to fill in with Roel.
 - Dropped: a style rule that blocks panning, because it blocked panning along zoomed text.

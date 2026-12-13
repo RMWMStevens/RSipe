@@ -117,16 +117,11 @@ public static class IngredientSeed
     /// <summary>Reads seed rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
     public static IReadOnlyList<IngredientSeedRow> Parse(string csv, string source)
     {
-        var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
-        if (lines[^1].Length == 0)
-            lines.RemoveAt(lines.Count - 1);
-        if (lines.Count == 0 || lines[0] != string.Join(',', Header))
-            throw new InvalidDataException($"{source}: the first line must be '{string.Join(',', Header)}'.");
-
-        var rows = new List<IngredientSeedRow>(lines.Count - 1);
-        for (var index = 1; index < lines.Count; index++)
+        var lines = SeedCsv.Rows(csv, source, string.Join(',', Header));
+        var rows = new List<IngredientSeedRow>(lines.Count);
+        for (var index = 0; index < lines.Count; index++)
         {
-            var line = index + 1;
+            var line = index + 2;
             if (lines[index].Contains('"', StringComparison.Ordinal))
                 throw new InvalidDataException($"{source}, line {line}: holds a quote; fields are split on commas only.");
 

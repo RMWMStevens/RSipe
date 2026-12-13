@@ -40,24 +40,20 @@ public static class ShortNamesSeed
     /// <summary>Reads rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
     public static IReadOnlyList<ShortNamesSeedRow> Parse(string csv, string source)
     {
-        var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
-        if (lines[^1].Length == 0)
-            lines.RemoveAt(lines.Count - 1);
-        if (lines.Count == 0 || lines[0] != Header)
-            throw new InvalidDataException($"{source}: the first line must be '{Header}'.");
-
-        var rows = new List<ShortNamesSeedRow>(lines.Count - 1);
-        for (var index = 1; index < lines.Count; index++)
+        var lines = SeedCsv.Rows(csv, source, Header);
+        var rows = new List<ShortNamesSeedRow>(lines.Count);
+        for (var index = 0; index < lines.Count; index++)
         {
+            var line = index + 2;
             var fields = lines[index].Split(',');
             if (fields.Length != 3)
-                throw new InvalidDataException($"{source}, line {index + 1}: {fields.Length} fields instead of 3.");
+                throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of 3.");
             if (fields[0].Length == 0)
-                throw new InvalidDataException($"{source}, line {index + 1}: name_en is empty.");
+                throw new InvalidDataException($"{source}, line {line}: name_en is empty.");
 
             var words = fields[2].Split(IngredientName.ShortNamesSeparator);
             if (words.Any(word => word.Length == 0 || word != word.Trim()))
-                throw new InvalidDataException($"{source}, line {index + 1}: short_names must hold words separated by '{IngredientName.ShortNamesSeparator}', with no empty word and no space at the edges.");
+                throw new InvalidDataException($"{source}, line {line}: short_names must hold words separated by '{IngredientName.ShortNamesSeparator}', with no empty word and no space at the edges.");
 
             rows.Add(new ShortNamesSeedRow(fields[0], fields[1].Length == 0 ? null : fields[1], words));
         }

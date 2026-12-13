@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using Microsoft.Extensions.Localization;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Components;
@@ -10,7 +9,7 @@ namespace RSipe.App.Tests;
 /// <summary>The words for batches and pieces that the recipe page, cooking mode, print and the shopping list share, and for the ready-in range.</summary>
 public sealed class RecipeTextBatchTests
 {
-    private static readonly IStringLocalizer<Strings> English = new Words();
+    private static readonly IStringLocalizer<Strings> English = new EnglishWords();
 
     [Theory]
     [InlineData(0.5, "½ batch")]
@@ -76,18 +75,4 @@ public sealed class RecipeTextBatchTests
     [InlineData(30, 30, "Exactly 30 min")]
     public void ReadyRange_EachShape_SaysWhatIsOn(int? shortest, int? longest, string expected) =>
         Assert.Equal(expected, RecipeText.ReadyRange(English, shortest, longest));
-
-    /// <summary>The shipped English texts, read from <c>Strings.resx</c>.</summary>
-    private sealed class Words : IStringLocalizer<Strings>
-    {
-        private static readonly Dictionary<string, string> Texts = XDocument
-            .Load(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", "Strings.resx")).Root!.Elements("data")
-            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
-
-        public LocalizedString this[string name] => new(name, Texts[name]);
-
-        public LocalizedString this[string name, params object[] arguments] => new(name, string.Format(Texts[name], arguments));
-
-        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
-    }
 }

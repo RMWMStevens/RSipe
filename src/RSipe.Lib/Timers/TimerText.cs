@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
+using static RSipe.Lib.Text.StoredText;
 
 namespace RSipe.Lib.Timers;
 
@@ -13,14 +14,12 @@ namespace RSipe.Lib.Timers;
 /// The text starts with a version, then one record per timer. Records are separated by the ASCII record
 /// separator (U+001E), fields by the unit separator (U+001F): recipe id, step number, state (R, P or D),
 /// the end time in milliseconds since 1 January 1970 UTC (running and done timers, else empty), the time
-/// left in milliseconds (paused timers, else empty), alerted (1 or 0), the recipe's name and the variation's
+/// left in milliseconds (paused timers, else empty), alerted (1 or 0), the timer's name (the recipe's name, with the variation's name in brackets) and the variation's
 /// number (0 for the recipe as written, negative for a variation another member added). Names never hold control characters: <see cref="Encode"/> turns
 /// any into a space. Version <c>v1</c> has no variation field and reads as variation 0.
 /// </remarks>
 public static class TimerText
 {
-    private const char RecordSeparator = '\u001E';
-    private const char FieldSeparator = '\u001F';
     private const string Version = "v2";
     private const string VersionWithoutVariation = "v1";
 
@@ -107,9 +106,6 @@ public static class TimerText
                 return false;
         }
     }
-
-    private static bool TryNumber(string text, out long value) =>
-        long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
 
     private static bool TryTime(string text, out DateTimeOffset time)
     {

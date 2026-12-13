@@ -181,7 +181,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-One migration, `AddRecipes`, adds the tables. It only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
@@ -364,7 +364,7 @@ sequenceDiagram
 - **Look.** The amount and unit are those of the ingredient list (`RecipeText.Amount`: the app's number format and units, also inside a step written in the other language), in bold (`strong.step-amount`, not the list's `amount` class, which is a column of fixed width), with the step's own colour for the brackets. The brackets are elements of their own: the step text is still encoded text with its line breaks (`white-space: pre-line`), and nothing in it becomes markup. Removing the brackets gives the step's text back exactly (`StepAmountsTests`): the stored text, or in a variation its swapped and cut text. A screen reader reads the amount in place.
 - **Scaling.** The amounts follow the servings stepper on the recipe page, and the servings picked for cooking mode, through `Scaling.Scale(line, …)` (also in [batches](#batches)): a "don't scale" line stays as written. A change of servings scales the lines again; the matching runs once per load and per pick of a variation. While scaled, the note above the steps says "The amounts in brackets are for 6 people. The rest is written for 4 people.", or, when no step shows an amount, "The steps are written for 4 people."
 - **Where.** The recipe page, the printed page (the same `StepList`) and the step screen of [cooking mode](cooking-mode.md). Not in the editor, which shows the raw text, and not in cooking mode's "All steps" rows, which are a label.
-- **Where it can be wrong.** Names of both languages count, so a Dutch "room" (cream) in an English step "bring to room temperature" shows the amount of the cream there, at its first mention. The author can reword the step. A number the author wrote before the name ("2 uien") is followed by the amount as well: "2 uien (2)".
+- **Where it can be wrong.** Names of both languages count, and a name that is also another word counts too: "butter the tin" shows the amount of the butter there, at its first mention. The author can reword the step. A number the author wrote before the name ("2 uien") is followed by the amount as well: "2 uien (2)".
 
 ## Seed list
 
