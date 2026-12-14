@@ -32,7 +32,7 @@
 
     /// <summary>
     /// The names of ingredients the member avoids, as places in the whole step text: each is struck through,
-    /// and a screen reader hears "you avoid this". Left out of print. Docs: docs/features/food-rules.md.
+    /// and a screen reader hears "avoid". Left out of print. Docs: docs/features/food-rules.md.
     /// </summary>
     [Parameter]
     public IReadOnlyList<StepStrike> Strikes { get; set; } = [];
@@ -88,7 +88,7 @@
 
             if (strike is { } struck && struck.Start >= offset && Math.Min(struck.Start + struck.Length - offset, text.Length) == to)
             {
-                <span class="visually-hidden no-print"> (@Food["YouAvoidThis"])</span>
+                <span class="visually-hidden no-print"> (@Food["LineAvoid"])</span>
             }
         }
     };

@@ -1,0 +1,109 @@
+@using RSipe.Lib.Food
+@using RSipe.Lib.Ingredients
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The controls of a set of avoid rules: a diet, the allergens to avoid and the ingredients to avoid. The food rules page
+   and the extra rules of a group use them. Not a <form>: Enter in a picker's field would submit it, and Enter there only
+   picks the suggestion. Docs: docs/features/food-rules.md. *@
+
+<fieldset class="field">
+    <legend class="field-label">@Food["DietTitle"]</legend>
+    <div class="chips">
+        @DietChoice(null, Food["DietNone"])
+        @DietChoice(DietLevel.Vegetarian, Food["DietVegetarian"])
+        @DietChoice(DietLevel.Vegan, Food["DietVegan"])
+    </div>
+    <p class="note">@Food["DietHelp"]</p>
+</fieldset>
+
+<section class="food-group" aria-labelledby="@(IdPrefix)avoid-title">
+    @if (Nested)
+    {
+        <h3 id="@(IdPrefix)avoid-title">@Food["AvoidTitle"]</h3>
+    }
+    else
+    {
+        <h2 id="@(IdPrefix)avoid-title">@Food["AvoidTitle"]</h2>
+    }
+    <fieldset class="field">
+        <legend class="field-label">@Food["AvoidAllergens"]</legend>
+        <div class="food-allergens">
+            @foreach (var allergen in FoodRulesRules.SingleAllergens)
+            {
+                var one = allergen;
+                <label class="food-check">
+                    <input type="checkbox" checked="@Allergens.HasFlag(one)" @onchange="e => SetAllergenAsync(one, e.Value is true)" />
+                    @FoodText.Allergen(Food, one)
+                </label>
+            }
+        </div>
+    </fieldset>
+    <IngredientFilterPicker Id="@(IdPrefix + "avoid")" Label="@Food["AvoidIngredients"]" Catalogue="Catalogue" Picked="Avoid"
+                            PickedElsewhere="Other" Max="Max" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="OnEdited" />
+</section>
+
+@code {
+    /// <summary>Put before the ids and the radio group name, so two sets on one page keep their ids apart. Empty on the food rules page.</summary>
+    [Parameter]
+    public string IdPrefix { get; set; } = "";
+
+    /// <summary>True when the set sits under a heading of its own: its title is a level 3 heading, not level 2.</summary>
+    [Parameter]
+    public bool Nested { get; set; }
+
+    [Parameter]
+    public DietLevel? Diet { get; set; }
+
+    [Parameter]
+    public EventCallback<DietLevel?> DietChanged { get; set; }
+
+    [Parameter]
+    public Allergens Allergens { get; set; }
+
+    [Parameter]
+    public EventCallback<Allergens> AllergensChanged { get; set; }
+
+    /// <summary>The ingredients to avoid. The picker changes this list itself.</summary>
+    [Parameter, EditorRequired]
+    public List<IngredientName> Avoid { get; set; } = default!;
+
+    /// <summary>The ingredients another list of the page holds: this list can't hold them too.</summary>
+    [Parameter]
+    public IReadOnlyList<IngredientName> Other { get; set; } = [];
+
+    /// <summary>The most ingredients this list may hold.</summary>
+    [Parameter]
+    public int Max { get; set; } = FoodRulesRules.IngredientsMax;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IngredientName> Catalogue { get; set; } = default!;
+
+    /// <summary>Raised after every change of the diet, an allergen or the ingredients.</summary>
+    [Parameter]
+    public EventCallback OnEdited { get; set; }
+
+    private RenderFragment DietChoice(DietLevel? diet, string label) => __builder =>
+    {
+        var on = Diet == diet;
+        <label class="chip choice @(on ? "choice-on" : "")">
+            <input type="radio" name="@(IdPrefix)diet" checked="@on" @onchange="() => SetDietAsync(diet)" />
+            @if (on)
+            {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            }
+            @label
+        </label>
+    };
+
+    private async Task SetDietAsync(DietLevel? diet)
+    {
+        await DietChanged.InvokeAsync(diet);
+        await OnEdited.InvokeAsync();
+    }
+
+    private async Task SetAllergenAsync(Allergens allergen, bool on)
+    {
+        await AllergensChanged.InvokeAsync(on ? Allergens | allergen : Allergens & ~allergen);
+        await OnEdited.InvokeAsync();
+    }
+}

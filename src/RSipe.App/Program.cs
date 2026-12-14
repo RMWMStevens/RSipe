@@ -51,6 +51,7 @@ builder.Services.AddScoped<ContributionOrchestrator>();
 builder.Services.AddScoped<ShareOrchestrator>();
 builder.Services.AddScoped<FoodRulesOrchestrator>();
 builder.Services.AddScoped<GroupOrchestrator>();
+builder.Services.AddScoped<GroupFoodRulesOrchestrator>();
 builder.AddRSipeImport();
 builder.AddRSipeTranslation();
 

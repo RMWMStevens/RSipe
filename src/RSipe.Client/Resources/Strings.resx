@@ -1728,4 +1728,28 @@
   <data name="DeleteGroupConfirm" xml:space="preserve">
     <value>Delete the group "{0}" for everyone in it?</value>
   </data>
+  <data name="GroupFoodRulesTitle" xml:space="preserve">
+    <value>Extra food rules</value>
+  </data>
+  <data name="GroupFoodRulesHelp" xml:space="preserve">
+    <value>For people this group cooks for who don't use the app. Each member's own rules count too; they are not shown here.</value>
+  </data>
+  <data name="GroupFoodRulesSaved" xml:space="preserve">
+    <value>Extra food rules saved.</value>
+  </data>
+  <data name="GroupsDefaultTitle" xml:space="preserve">
+    <value>Check recipes against</value>
+  </data>
+  <data name="GroupsDefaultHelp" xml:space="preserve">
+    <value>Warnings, marks and the "Fits" filter use your own food rules and the rules of the group you pick, including those of its members. The app shows no names, but in a small group you may guess whose rule it is.</value>
+  </data>
+  <data name="GroupsDefaultOnlyMine" xml:space="preserve">
+    <value>Only my rules</value>
+  </data>
+  <data name="GroupsDefaultSetGroup" xml:space="preserve">
+    <value>Recipes are now checked against your rules and the rules of {0}.</value>
+  </data>
+  <data name="GroupsDefaultSetMine" xml:space="preserve">
+    <value>Recipes are now checked against only your rules.</value>
+  </data>
 </root>

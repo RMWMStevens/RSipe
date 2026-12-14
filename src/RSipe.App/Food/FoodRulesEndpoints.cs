@@ -19,8 +19,14 @@ public static class FoodRulesEndpoints
         var rules = endpoints.MapGroup(FoodRulePaths.FoodRules).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         rules.MapGet("", GetAsync);
         rules.MapPut("", SaveAsync);
+
+        endpoints.MapGroup(FoodRulePaths.CheckedFoodRules).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>()
+            .MapGet("", GetCheckedAsync);
         return endpoints;
     }
+
+    private static async Task<IResult> GetCheckedAsync(HttpContext context, FoodRulesOrchestrator rules, CancellationToken cancellationToken) =>
+        TypedResults.Json(await rules.GetCheckedAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.CheckedFoodRules);
 
     private static async Task<IResult> GetAsync(HttpContext context, FoodRulesOrchestrator rules, CancellationToken cancellationToken) =>
         TypedResults.Json(await rules.GetAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.FoodRules);

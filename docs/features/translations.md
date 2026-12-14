@@ -131,7 +131,7 @@ The choices behind this page are in [Recipe translations](../decisions/20261214-
 - `src/RSipe.Providers.Translation/MistralTranslator.cs`, `src/RSipe.Providers.Translation/MistralOptions.cs`, `src/RSipe.Providers.Translation/ServiceCollectionExtensions.cs`
 - `src/RSipe.App/Translations/TranslationOrchestrator.cs`, `src/RSipe.App/Translations/TranslationSweepService.cs`, `src/RSipe.App/Translations/TranslationWake.cs`, `src/RSipe.App/Translations/TranslationBudget.cs`, `src/RSipe.App/Translations/TranslationOptions.cs`, `src/RSipe.App/Translations/TranslationSetup.cs`, `src/RSipe.App/Translations/StoredTranslations.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Recipes/ContributionOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`
-- `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214105950_AddRecipeTranslations.cs`
+- `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214112927_AddRecipeTranslations.cs`
 - `src/RSipe.Client/Services/TranslationChoice.cs`, `src/RSipe.Client/Components/TranslationNotice.razor`
 - `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Components/RecipeCardList.razor`, `src/RSipe.Client/Pages/RecipeList.razor`
 - `tests/RSipe.Lib.Tests/Translation/RecipeTranslatorTests.cs`, `tests/RSipe.App.Tests/TranslationTests.cs`, `tests/RSipe.App.Tests/MistralTranslatorTests.cs`

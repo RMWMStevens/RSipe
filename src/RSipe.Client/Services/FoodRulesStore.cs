@@ -4,12 +4,15 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// The signed-in member's food rules, one per app, in memory only: never in <c>localStorage</c>, because
-/// the rules can hold health data (docs/features/food-rules.md). Loaded once per sign-in, on the first
-/// page that needs them; a page does not wait for them to start, it draws again when they arrive.
+/// the rules can hold health data (docs/features/food-rules.md). They are the member's own rules and the part of
+/// their default group (<see cref="Checked"/>): the group part is the rules of other people, so it stays in memory too.
+/// Loaded once per sign-in, on the first page that needs them; a page does not wait for them to start, it draws
+/// again when they arrive.
 /// </summary>
 /// <remarks>
 /// <see cref="AccountStore.SignedOutAsync"/> calls <see cref="Forget"/>, as it does for the other data
-/// of a member. An answer that was still on its way then is dropped.
+/// of a member. An answer that was still on its way then is dropped. A change to a group, its rules or the
+/// member's default group calls <see cref="Invalidate"/>, so the next page that needs the rules loads them again.
 /// </remarks>
 public sealed class FoodRulesStore
 {
@@ -20,8 +23,11 @@ public sealed class FoodRulesStore
     /// <summary>Raised when the rules arrive, are saved, or are forgotten.</summary>
     public event Action? Changed;
 
-    /// <summary>The rules, or <see cref="FoodRules.None"/> until <see cref="Loaded"/>.</summary>
-    public FoodRules Rules { get; private set; } = FoodRules.None;
+    /// <summary>The rules every check uses: the member's own and the part of their default group. Empty until <see cref="Loaded"/>.</summary>
+    public CheckedFoodRules Checked { get; private set; } = CheckedFoodRules.None;
+
+    /// <summary>The member's own rules only. A check reads <see cref="Checked"/>.</summary>
+    public FoodRules Mine => Checked.Mine;
 
     public bool Loaded { get; private set; }
 
@@ -48,20 +54,37 @@ public sealed class FoodRulesStore
     public void UnpickOriginal(int recipeId) => _originalPicked.Remove(recipeId);
 
     /// <summary>
-    /// The rules as the server saved them. They replace loaded rules when the member opens or saves the food rules page:
-    /// the picks of the original are dropped then, because new rules may fit another variation. A load still on its way
+    /// The rules as the server holds them. They replace loaded rules when the member opens the food rules page: the picks
+    /// of the original are dropped then, because new rules may fit another variation. A load still on its way
     /// is older than these rules, so its answer is dropped.
     /// </summary>
-    public void Set(FoodRules rules)
+    public void Set(CheckedFoodRules rules)
     {
         _originalPicked.Clear();
         Apply(rules);
     }
 
-    private void Apply(FoodRules rules)
+    /// <summary>
+    /// The member's own rules as the server saved them: like <see cref="Set(CheckedFoodRules)"/>, with the group part kept.
+    /// The group part holds the other people's rules and the group's, never the member's own, so it does not change.
+    /// </summary>
+    public void SetMine(FoodRules rules) => Set(new CheckedFoodRules(rules, Checked.Group));
+
+    /// <summary>
+    /// Marks the rules as old: the group part may have changed (the member's default group, a group's rules or its people).
+    /// The rules in use stay until the next load replaces them, so a page does not flash empty.
+    /// </summary>
+    public void Invalidate()
     {
         _generation++;
-        Rules = rules;
+        _loading = null;
+        Loaded = false;
+    }
+
+    private void Apply(CheckedFoodRules rules)
+    {
+        _generation++;
+        Checked = rules;
         Loaded = true;
         Changed?.Invoke();
     }
@@ -71,7 +94,7 @@ public sealed class FoodRulesStore
     {
         _generation++;
         _loading = null;
-        Rules = FoodRules.None;
+        Checked = CheckedFoodRules.None;
         Loaded = false;
         _originalPicked.Clear();
         Changed?.Invoke();
@@ -80,7 +103,7 @@ public sealed class FoodRulesStore
     private async Task LoadAsync(AccountApi api)
     {
         var generation = _generation;
-        var result = await api.FoodRulesAsync();
+        var result = await api.CheckedFoodRulesAsync();
         // Forgotten, or set by the rules page, while the call was on its way: the next member's load has its own task.
         if (generation != _generation)
             return;

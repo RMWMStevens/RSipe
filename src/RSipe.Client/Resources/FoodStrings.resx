@@ -19,7 +19,7 @@
     <value>Say what you avoid or don't like. RSipe warns you on a recipe, in cooking mode and in the recipe list.</value>
   </data>
   <data name="FoodRulesPrivate" xml:space="preserve">
-    <value>Only you see your food rules.</value>
+    <value>Only you see your food rules. When a person in one of your groups checks recipes against that group, your rules count in their checks. They don't see your name, but in a small group they may guess whose rules they are.</value>
   </data>
   <data name="FoodRulesAid" xml:space="preserve">
     <value>The warnings are an aid, not a guarantee: they are only as good as the labels of the ingredients. Read the package when it matters for your health.</value>
@@ -141,8 +141,8 @@
   <data name="LineDislike" xml:space="preserve">
     <value>don't like</value>
   </data>
-  <data name="YouAvoidThis" xml:space="preserve">
-    <value>you avoid this</value>
+  <data name="GroupFoodRulesLoadFailed" xml:space="preserve">
+    <value>The extra food rules could not be loaded right now.</value>
   </data>
   <data name="CookLeaveOut" xml:space="preserve">
     <value>Leave out {0}</value>
@@ -158,6 +158,15 @@
   </data>
   <data name="FitsHelp" xml:space="preserve">
     <value>Leaves out recipes with an ingredient you avoid. An ingredient with no labels yet does not hide a recipe.</value>
+  </data>
+  <data name="FitsFilterGroup" xml:space="preserve">
+    <value>Fits food rules: me and {0}</value>
+  </data>
+  <data name="FitsHelpGroup" xml:space="preserve">
+    <value>Leaves out recipes with an ingredient that you or the people in {0} avoid. An ingredient with no labels yet does not hide a recipe.</value>
+  </data>
+  <data name="ReasonGroup" xml:space="preserve">
+    <value>rule of group {0}</value>
   </data>
   <data name="LabelsTitle" xml:space="preserve">
     <value>Diet and allergens</value>

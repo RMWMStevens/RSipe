@@ -36,7 +36,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake 
     /// the visible recipes; the catalogue is read once per call and its names are matched in memory,
     /// because the plurals have no normalized column. A caller with food rules gets <see cref="RecipeSummary.BreaksRules"/>
     /// from the lines of the recipe as written (a variation's lines don't count), and <see cref="RecipeQuery.Fits"/> leaves
-    /// those recipes out. Both are done in SQL, with the one query that reads the rules.
+    /// those recipes out. Both are done in SQL, from the rules that <see cref="RuleLookup"/> reads.
     /// </remarks>
     public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
     {
