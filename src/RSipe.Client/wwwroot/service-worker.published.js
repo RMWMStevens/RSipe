@@ -11,7 +11,7 @@ self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall()));
 self.addEventListener('activate', event => event.waitUntil(onActivate()));
 self.addEventListener('fetch', onFetch);
-self.addEventListener('message', event => event.waitUntil(onMessage(event)));
+self.addEventListener('message', onMessage);
 
 const cacheNamePrefix = 'offline-cache-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
@@ -42,16 +42,20 @@ async function onInstall() {
 // page applies it by itself (js/update.js). Taking over deletes the old cache, which the lazy scripts of
 // another open window would need, so with more than one window open the worker stays waiting and tells
 // the page.
-async function onMessage(event) {
+function onMessage(event) {
     if (event.data?.type === 'SKIP_WAITING') {
         self.skipWaiting();
     } else if (event.data?.type === 'APPLY_IF_ALONE') {
-        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        if (windows.length <= 1) {
-            self.skipWaiting();
-        } else {
-            event.source?.postMessage({ type: 'NOT_APPLIED' });
-        }
+        event.waitUntil(applyIfAlone(event.source));
+    }
+}
+
+async function applyIfAlone(page) {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.length <= 1) {
+        self.skipWaiting();
+    } else {
+        page?.postMessage({ type: 'NOT_APPLIED' });
     }
 }
 

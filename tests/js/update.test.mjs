@@ -22,7 +22,7 @@ function fakeWorker(state = 'installed') {
 
 // Runs update.js once. waiting: a worker that waits at load. controller: false for the very first visit.
 function runUpdate({ waiting = null, controller = true, hidden = false, busyPage = false, timers = null, appliedAt = null } = {}) {
-    const clock = { now: 1_000_000, timeouts: [] };
+    const clock = { now: 1_000_000, timeouts: [], lastId: 0 };
     const listeners = {};
     const documentListeners = {};
     const workerListeners = {};
@@ -40,7 +40,11 @@ function runUpdate({ waiting = null, controller = true, hidden = false, busyPage
     const fetches = [];
     const page = vm.createContext({
         Date: { now: () => clock.now },
-        setTimeout: (callback, delay) => clock.timeouts.push({ callback, at: clock.now + delay }),
+        setTimeout: (callback, delay) => {
+            clock.timeouts.push({ id: ++clock.lastId, callback, at: clock.now + delay });
+            return clock.lastId;
+        },
+        clearTimeout: id => { clock.timeouts = clock.timeouts.filter(timeout => timeout.id !== id); },
         console: { ...console, warn() {}, error() {} },
         navigator: {
             serviceWorker: {
@@ -110,17 +114,16 @@ test('a version that arrives after the start applies at once, without the banner
     assert.equal(app.state.reloads, 1);
 });
 
-test('a version that waited when the page loaded is only offered by the banner, and a tap applies it (R1)', async () => {
+test('a version that waits at the start applies at once, without the banner (R1)', async () => {
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker });
-    await app.start();
-    app.tick(5000);
+    await app.flush();
+    assert.deepEqual(worker.messages, [], 'nothing before .NET has started');
 
-    assert.deepEqual(worker.messages, []);
-    assert.equal(app.banner.shown, 1);
+    app.page.rsipe.update.subscribe(app.banner);
 
-    app.page.rsipe.update.apply();
-    assert.deepEqual(worker.messages, ['SKIP_WAITING']);
+    assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
+    assert.equal(app.banner.shown, 0);
 });
 
 test('no new version: nothing is sent; the first visit has no controller and applies nothing', async () => {
@@ -233,11 +236,13 @@ test('something that starts between the apply and the takeover stops the reload;
     assert.equal(app.banner.shown, 1, 'the banner is the fallback');
 
     app.hide(true);
+    app.tick(1000);
     assert.equal(app.state.reloads, 0, 'still busy');
 
     app.state.busyPage = false;
     app.hide(false);
     app.hide(true);
+    app.tick(1000);
     assert.equal(app.state.reloads, 1);
 });
 
@@ -251,6 +256,14 @@ test('a version that waits after the early window applies when the page goes to 
     assert.equal(app.banner.shown, 1);
 
     app.hide(true);
+    app.tick(900);
+    assert.deepEqual(worker.messages, [], 'a page that unloads right after going hidden sends nothing');
+    app.hide(false);
+    app.tick(1000);
+    assert.deepEqual(worker.messages, [], 'back in the foreground within the second');
+
+    app.hide(true);
+    app.tick(1000);
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
     app.controllerChange();
     assert.equal(app.state.reloads, 1);
@@ -265,9 +278,11 @@ test('in the background, a busy page keeps the version waiting; coming back does
 
     app.state.busyPage = true;
     app.hide(true);
+    app.tick(1000);
     assert.deepEqual(worker.messages, []);
 
     app.hide(false);
+    app.tick(1000);
     assert.deepEqual(worker.messages, []);
     assert.equal(app.state.updates, 1, 'the check for a new version still runs');
 });
@@ -305,8 +320,10 @@ test('a worker that does not take over leaves the banner and starts no loop (R5)
     app.installNew(worker);
 
     app.hide(true);
+    app.tick(1000);
     app.hide(false);
     app.hide(true);
+    app.tick(1000);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE'], 'one request only');
     assert.equal(app.state.reloads, 0);

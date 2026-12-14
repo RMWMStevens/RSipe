@@ -14,6 +14,8 @@
     const earlyWindowMs = 10000;
     // At most one automatic apply per tab in this time: a version that never takes over cannot loop.
     const applyGapMs = 60000;
+    // How long a page stays hidden before it applies a version that waits (see the visibilitychange handler).
+    const hiddenApplyDelayMs = 1000;
     const appliedAtKey = 'rsipe.update-applied-at';
     // What the user starts doing in the app.
     const inputEvents = ['pointerdown', 'keydown', 'wheel'];
@@ -24,13 +26,8 @@
     const noTimersText = /^v\d+$/;
 
     let waitingWorker = null;
-    // The worker that waited when this page loaded. Only the banner offers it. Not documented, seen in local
-    // runs in Chrome (2026-12-14): a worker that waited at a reload did not take over when told at the start
-    // (1.5 s later neither), and then did not at a tap either; a tap alone worked. A version that arrives
-    // while the page is open does take over. Chrome also takes the waiting version into use by itself once
-    // every window of the app is closed.
-    let waitedAtLoad = null;
     let updateListener = null;
+    let hiddenTimer = null;
     let earlyWindowOpen = true;
     let writesInFlight = 0;
     // 'tap' or 'auto' from the moment the waiting worker is told to take over, until the page reloads.
@@ -103,7 +100,7 @@
     // Starts the automatic apply when it is allowed. The new worker takes over only when this is the only
     // window of the app (service-worker.published.js); then controllerchange reloads the page.
     function applyWhenAllowed() {
-        if (!waitingWorker || applyMode || waitingWorker.state !== 'installed' || waitingWorker === waitedAtLoad) {
+        if (!waitingWorker || applyMode || waitingWorker.state !== 'installed') {
             return;
         }
         if (!(earlyWindowOpen || document.visibilityState === 'hidden') || !isSafeToReload() || appliedRecently()) {
@@ -154,7 +151,6 @@
     function watchForUpdates(registration) {
         // A waiting worker while another one controls the page is a new version.
         if (registration.waiting && navigator.serviceWorker.controller) {
-            waitedAtLoad = registration.waiting;
             onWaiting(registration.waiting);
         }
 
@@ -171,12 +167,17 @@
         });
 
         document.addEventListener('visibilitychange', () => {
+            clearTimeout(hiddenTimer);
             if (document.visibilityState === 'visible') {
                 // An app left open on a phone only checks for a new worker on navigation, so check
                 // again each time it comes back to the foreground.
                 registration.update().catch(error => console.warn('RSipe could not check for a new version.', error));
             } else {
-                onPageHidden();
+                // A page that unloads (a reload, a link to another page) also goes hidden first. Not
+                // documented, seen in local runs in Chrome (2026-12-14): a worker told to take over at that
+                // moment never took over after that, not even at a tap on the banner. The timer is gone
+                // when the page unloads, so only a page that stays alive in the background applies.
+                hiddenTimer = setTimeout(onPageHidden, hiddenApplyDelayMs);
             }
         });
     }
