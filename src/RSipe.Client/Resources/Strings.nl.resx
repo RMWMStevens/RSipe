@@ -807,6 +807,27 @@
   <data name="SourceProduct" xml:space="preserve">
     <value>Van een product (een doos of pak)</value>
   </data>
+  <data name="RecipeLanguageField" xml:space="preserve">
+    <value>Taal van het recept</value>
+  </data>
+  <data name="VariationLanguageField" xml:space="preserve">
+    <value>Taal van de variatie</value>
+  </data>
+  <data name="RecipeLanguageNl" xml:space="preserve">
+    <value>Nederlands</value>
+  </data>
+  <data name="RecipeLanguageEn" xml:space="preserve">
+    <value>Engels</value>
+  </data>
+  <data name="RecipeLanguageAuto" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="RecipeLanguageHint" xml:space="preserve">
+    <value>De taal waarin je het schrijft. Nieuwe ingrediëntnamen worden in deze taal bewaard.</value>
+  </data>
+  <data name="VariationLanguageHint" xml:space="preserve">
+    <value>De taal waarin je deze variatie schrijft. Nieuwe ingrediëntnamen worden in deze taal bewaard.</value>
+  </data>
   <data name="Edit" xml:space="preserve">
     <value>Wijzig</value>
   </data>

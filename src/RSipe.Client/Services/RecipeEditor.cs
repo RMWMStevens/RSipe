@@ -1,4 +1,5 @@
 using System.Globalization;
+using RSipe.Client.Components;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
@@ -33,7 +34,7 @@ public sealed class RecipeEditor
 
     public void StartNew()
     {
-        Draft = new RecipeDraft();
+        Draft = new RecipeDraft { Language = RecipeText.Language };
         Id = null;
         Version = 0;
         IsPublished = false;
@@ -41,7 +42,10 @@ public sealed class RecipeEditor
         Box.Reset(null);
     }
 
-    /// <summary>Starts a new recipe that holds what an import found, dropping anything typed before.</summary>
+    /// <summary>
+    /// Starts a new recipe that holds what an import found, dropping anything typed before. The recipe's language is the
+    /// import's, or the app's when the import found none.
+    /// </summary>
     public void StartImported(ImportDraft imported)
     {
         StartNew();
@@ -63,6 +67,7 @@ public sealed class RecipeEditor
             SourceName = recipe.SourceName ?? "",
             SourceBrand = recipe.SourceBrand ?? "",
             SourceLink = recipe.SourceLink ?? "",
+            Language = LanguageOf(recipe),
         };
         draft.Lines.AddRange(recipe.Ingredients.Select(LineOf));
         draft.Steps.AddRange(recipe.Steps.Select(step => StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
@@ -84,6 +89,15 @@ public sealed class RecipeEditor
         Dish.Reset(recipe.DishPhoto);
         Box.Reset(recipe.BoxPhoto);
     }
+
+    /// <summary>
+    /// Returns the language the editor starts with: the recipe's. A recipe saved before the field existed has none: the first
+    /// value is a guess from its text, else the app's language, and the next save stores it.
+    /// </summary>
+    internal static string LanguageOf(RecipeDetails recipe) =>
+        recipe.Language
+        ?? RecipeLanguages.Guess([recipe.Name, recipe.Description ?? "", .. recipe.Steps.Select(step => step.Text)])
+        ?? RecipeText.Language;
 
     internal static LineDraft LineOf(RecipeIngredientLine line) => new()
     {
@@ -151,11 +165,8 @@ public sealed class RecipeEditor
         Box.Reset(null);
     }
 
-    /// <summary>
-    /// Returns the draft as a save, and the numbers that could not be read. The language names a new
-    /// ingredient's language ("nl" or "en").
-    /// </summary>
-    public (RecipeSave Save, IReadOnlyList<RuleError> Errors) ToSave(string language)
+    /// <summary>Returns the draft as a save, and the numbers that could not be read.</summary>
+    public (RecipeSave Save, IReadOnlyList<RuleError> Errors) ToSave()
     {
         var draft = Draft ?? throw new InvalidOperationException("The editor holds no recipe.");
         var errors = new List<RuleError>();
@@ -174,7 +185,7 @@ public sealed class RecipeEditor
 
         var lines = new List<RecipeIngredientSave>(draft.Lines.Count);
         for (var index = 0; index < draft.Lines.Count; index++)
-            lines.Add(LineSaveOf(draft.Lines[index], $"ingredients[{index}]", language, errors));
+            lines.Add(LineSaveOf(draft.Lines[index], $"ingredients[{index}]", draft.Language, errors));
 
         for (var index = 0; index < draft.Steps.Count; index++)
             CheckMinutes(draft.Steps[index], $"steps[{index}]", errors);
@@ -182,7 +193,7 @@ public sealed class RecipeEditor
 
         var variations = new List<RecipeVariationSave>(draft.Variations.Count);
         for (var index = 0; index < draft.Variations.Count; index++)
-            variations.Add(VariationSaveOf(draft, draft.Variations[index], $"variations[{index}]", language, errors));
+            variations.Add(VariationSaveOf(draft, draft.Variations[index], $"variations[{index}]", errors));
 
         var save = new RecipeSave(
             draft.Name,
@@ -199,7 +210,8 @@ public sealed class RecipeEditor
             Version,
             lines,
             steps,
-            variations);
+            variations,
+            draft.Language);
         return (save, errors);
     }
 
@@ -207,7 +219,7 @@ public sealed class RecipeEditor
     /// Returns one variation of <paramref name="draft"/> as a save. The numbers that could not be read go into
     /// <paramref name="errors"/>, named under <paramref name="field"/>, such as <c>variations[0]</c>.
     /// </summary>
-    internal static RecipeVariationSave VariationSaveOf(RecipeDraft draft, VariationDraft variation, string field, string language, List<RuleError> errors)
+    internal static RecipeVariationSave VariationSaveOf(RecipeDraft draft, VariationDraft variation, string field, List<RuleError> errors)
     {
         var changes = new List<RecipeVariationChangeSave>(variation.Changes.Count);
         for (var position = 0; position < variation.Changes.Count; position++)
@@ -216,7 +228,7 @@ public sealed class RecipeEditor
             changes.Add(new RecipeVariationChangeSave(
                 change.Kind,
                 change.From is null ? null : draft.Lines.IndexOf(change.From),
-                change.To is null ? null : LineSaveOf(change.To, $"{field}.changes[{position}].to", language, errors)));
+                change.To is null ? null : LineSaveOf(change.To, $"{field}.changes[{position}].to", draft.Language, errors)));
         }
 
         for (var position = 0; position < variation.Steps.Count; position++)

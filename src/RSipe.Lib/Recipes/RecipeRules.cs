@@ -45,6 +45,8 @@ public static class RecipeRules
             errors.Add(new("readyInMinutes", RecipeRule.OutOfRange));
         if (!Enum.IsDefined(recipe.StepLayout))
             errors.Add(new("stepLayout", RecipeRule.UnknownValue));
+        if (recipe.Language is not null && !RecipeLanguages.IsValid(recipe.Language))
+            errors.Add(new("language", RecipeRule.UnknownValue));
 
         CheckSource(errors, recipe);
         CheckIngredients(errors, recipe.Ingredients);
@@ -251,6 +253,8 @@ public static class RecipeRules
         CheckVariation(errors, "variations[0]", variation, lineCount, stepCount, names);
         if (variation is { Changes.Count: 0, Steps.Count: 0 })
             errors.Add(new("variations[0]", RecipeRule.NeedsChange));
+        if (save.Language is not null && !RecipeLanguages.IsValid(save.Language))
+            errors.Add(new("language", RecipeRule.UnknownValue));
         return errors;
     }
 
