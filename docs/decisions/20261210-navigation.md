@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms" and "Bug list 2026-12-13", 2026-12-10 to 2026-12-13. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13" and "Bug list 2026-12-14", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -144,3 +144,28 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Replaces** [record 2 of Printing](20261208-printing.md#2-what-does-the-print-button-look-like).
 
 **Replaces** [record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button).
+
+**Replaced by** [record 13](#13-where-does-the-edit-button-sit-on-the-recipe-page) (2026-12-14): Edit sits next to More at the right, not next to Back.
+
+## 13. Where does the Edit button sit on the recipe page?
+
+**Decision:** on an existing recipe, Edit sits right next to the More button at the right end of the top row, and Back is alone at the left (Roel, 2026-12-14, from a line of the plan's Bugs and changes table).
+
+**Alternatives**
+- **Edit next to More (chosen):** the two actions belong together, as in the mockup.
+- Edit next to Back (as built, [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin)): Back and Edit read as one group.
+
+**Why:** the actions belong together. **Undo:** cheap: a wrapper element and its style.
+
+**Replaces** [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), in part.
+
+## 14. Which pages block pull-to-refresh?
+
+**Decision:** the pages where a reload loses work or makes no sense block pull-to-refresh: cooking mode, the editor, a contributed variation, the import, the food rules, People (the invite form), and any page while the sign-in form shows. Roel left the choice per page to Claude (2026-12-14, from a line of the plan's Bugs and changes table).
+
+**Alternatives**
+- **Block per page (chosen):** a pull on a read page still shows the newest data; the CSS value `contain` keeps the overscroll glow.
+- Block everywhere: no accidental reload, but no pull to refresh a list either.
+- Keep everywhere: a pull loses the editor's text, the import's photo or the cook's place.
+
+**Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.

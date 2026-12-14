@@ -7,7 +7,7 @@
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 
-<div class="page-top">
+<div class="page-top no-pull-refresh">
     <BackLink Href="account" Text="@Text["Account"]" />
     @if (Account.IsSignedIn)
     {

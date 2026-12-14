@@ -20,16 +20,19 @@
 <div class="page-top page-top-tight no-print">
     @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState). *@
     <BackLink Href="@(FromFind ? "find" : "")" Text="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
-    @if (_recipe is { IsMine: true })
-    {
-        @* Icon only, like the other buttons in the row, so the row fits on one line at 360 px. *@
-        <a class="round-button edit-button" href="recipes/@Id/edit" aria-label="@Text["EditButton"]" title="@Text["EditButton"]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
-        </a>
-    }
     @if (_recipe is not null)
     {
-        <RecipeMoreMenu ShowShare="@(!_recipe.IsDraft)" Pinned="_pinned" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" />
+        @* Edit and More sit together at the right end; Back is alone at the left. *@
+        <div class="page-actions">
+            @if (_recipe.IsMine)
+            {
+                @* Icon only, like the other buttons in the row, so the row fits on one line at 360 px. *@
+                <a class="round-button edit-button" href="recipes/@Id/edit" aria-label="@Text["EditButton"]" title="@Text["EditButton"]">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+                </a>
+            }
+            <RecipeMoreMenu ShowShare="@(!_recipe.IsDraft)" Pinned="_pinned" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" />
+        </div>
     }
 </div>
 

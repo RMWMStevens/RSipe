@@ -50,6 +50,9 @@ public readonly record struct CookingScreen(CookingScreenKind Kind, int Step = 0
         _ => this,
     };
 
+    /// <summary>Where the X (and Back) on the overview goes: the step the cook was on, or the ingredients when there was none.</summary>
+    public CookingScreen LeaveOverview() => Step >= 1 ? ForStep(Step) : Ingredients;
+
     /// <summary>The screen before a step: step 1 goes back to the ingredients.</summary>
     public CookingScreen Previous() => Kind == CookingScreenKind.Step && Step > 1 ? ForStep(Step - 1) : Ingredients;
 

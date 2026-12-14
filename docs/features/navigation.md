@@ -53,11 +53,29 @@ It is a plain link, so a recipe being edited stays held, as with the other top b
 
 After the first change of page, the text is invisible for its first 400 ms and then fades in (200 ms), so a load that takes less than 400 ms never shows it. The text is in the page from the start, so a screen reader hears it at once. A "Loading…" on the page the app starts on shows at once. See [Motion](motion.md).
 
+## Pull-to-refresh
+
+The document scrolls, so a pull down from the top of a page makes Chrome on Android reload it. No page needs that to get fresh data (the update banner and the retry banner reload by themselves, the lists load fresh), and a reload loses what is only in memory. So some pages block it ([record 14](../decisions/20261210-navigation.md#14-which-pages-block-pull-to-refresh)):
+
+| Page | Pull-to-refresh | Why |
+|---|---|---|
+| Start screen, Find, recipe page, shopping list | kept | read pages: a pull shows the newest data |
+| Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
+| People | blocked | the invite form is lost |
+| Cooking mode | blocked | full screen and swipe-driven; a pull while scrolling up a long step restarts the app |
+| Editor (new, edit, ingredients, steps) | blocked | the unsaved typing is lost (`RecipeEditor` is memory only) |
+| Contributed variation (new, edit) | blocked | the form is in memory |
+| Import | blocked | the pasted text or photo is lost, and an AI call may run |
+| Food rules | blocked | a half-filled form |
+| Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the 20 mails a day |
+
+One rule in `app.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of the seven blocked pages. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
+
 ## Files
 
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
-- `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`, `.app-title`, `.app-mark`)
+- `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`, `.app-title`, `.app-mark`, and the pull-to-refresh rule next to `html:has(.cook)`)
 - `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor`, `DeleteAccount.razor`, `FindPage.razor`, `FoodRulesPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor`, `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditIngredients.razor`, `EditSteps.razor`
 - `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text)

@@ -1,6 +1,6 @@
 # Cooking mode
 
-Source: the features "Cooking mode" and "Cooking mode: full screen and swipe anywhere", 2026-12-08 to 2026-12-13. Only Roel's decisions are here.
+Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhere" and "Bug list 2026-12-14", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does cooking mode do about allergy warnings?
 
@@ -104,3 +104,33 @@ Source: the features "Cooking mode" and "Cooking mode: full screen and swipe any
 - Back to the page before the recipe page (as first built): "Start cooking" replaces the address, so the recipe page is in the history once. Simpler, but Back skips the recipe page.
 
 **Why:** Roel chose it over the build's own choice (replace the address). **Undo:** not recorded.
+
+## 11. Do the Back and Next buttons slide with the step?
+
+**Decision:** when the cook swipes or taps between screens, Back, Next and the progress bar stay in place, and only the screen between them slides (Roel, 2026-12-14, from a line of the plan's Bugs and changes table).
+
+**Alternatives**
+- **Buttons stay (chosen):** the progress bar stays too, as it shows where the cook is.
+- The whole screen slides (as built): the buttons move away and back.
+
+**Why:** moving buttons are hard to hit and look odd. **Undo:** cheap: the buttons go back inside the sliding element.
+
+## 12. What do Back and the X do on "All steps"?
+
+**Decision:** "All steps" adds a history entry at the same address. The phone's Back and the X on that screen return to cooking mode at the step the cook was on, with no entry left over. The X on a step or the ingredients still leaves cooking mode (Roel, 2026-12-14, from a line of the plan's Bugs and changes table).
+
+**Alternatives**
+- **Return to the step (chosen):** one extra history entry, taken away again when the cook leaves "All steps" any other way.
+- Leave to the recipe page (as built, [record 10](#10-what-does-the-phones-back-button-do-in-cooking-mode)): no entry, but leaving cooking mode from there is unexpected.
+
+**Why:** the cook did not mean to leave. **Undo:** cheap: one page's history code.
+
+## 13. Do Next and a swipe on the last step behave like the All steps button?
+
+**Decision:** yes: Next or a swipe on the last step opens the same screen and adds the same history entry, so Back and the X there return to the last step. Finish still leaves cooking mode (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Same as the All steps button (chosen, recommended):** one rule for one screen.
+- Only the All steps button adds the entry: Back on the screen reached from the last step leaves cooking mode, so one screen behaves two ways.
+
+**Why:** one rule is easier to learn. **Undo:** cheap.
