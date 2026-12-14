@@ -43,7 +43,7 @@ function readArguments(args) {
 
 // Chrome, like Edge, tests for an empty Windows password with a real sign-in at the start of every
 // new profile, which logs a failed sign-in (event 4625). This profile starts with the answer already
-// stored (see 20261209-launch-edge.mjs in the project notes). Other systems ignore the file.
+// stored, so Chrome does not test. Other systems ignore the file.
 function profileWithPasswordAnswer() {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'render-icons-'));
     const chromeTime = (BigInt(Date.now()) * 1000n + 11644473600000000n).toString();
@@ -120,8 +120,9 @@ async function main() {
     }
     const svg = fs.readFileSync(svgPath);
     const profile = profileWithPasswordAnswer();
-    const context = await startChrome(profile);
+    let context;
     try {
+        context = await startChrome(profile);
         const page = await context.newPage();
         const rendered = [];
         for (const icon of ICONS) {
@@ -133,12 +134,12 @@ async function main() {
             console.log(`wrote ${path.join(out, icon.file)} (${icon.size} x ${icon.size}, ${icon.png.length} bytes)`);
         }
     } finally {
-        await context.close();
+        await context?.close();
         fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     }
 }
 
 main().catch((error) => {
     console.error(error instanceof RenderError ? `render-icons: ${error.message}` : error);
-    process.exit(1);
+    process.exitCode = 1;
 });

@@ -36,16 +36,16 @@ public sealed partial class AppIconTests(AppFactory factory) : IClassFixture<App
     }
 
     [Theory]
-    [InlineData("/app/", "nl-NL", "/app/")]
-    [InlineData("/", "en-US", "/")]
-    [InlineData("/", "nl-NL", "/")]
-    public async Task Page_LinksOnlyIconsThatExist(string path, string acceptLanguage, string baseHref)
+    [InlineData("/app/", "en-US")]
+    [InlineData("/", "en-US")]
+    [InlineData("/", "nl-NL")]
+    public async Task Page_LinksOnlyIconsThatExist(string path, string acceptLanguage)
     {
         var client = factory.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.AcceptLanguage.ParseAdd(acceptLanguage);
         var html = await (await client.SendAsync(request, Token)).Content.ReadAsStringAsync(Token);
-        var pageBase = new Uri(factory.Server.BaseAddress, baseHref);
+        var pageBase = new Uri(factory.Server.BaseAddress, path);
 
         var links = IconLink().Matches(html).Select(match => match.Groups["url"].Value).Distinct().ToList();
 
