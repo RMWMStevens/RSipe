@@ -25,20 +25,20 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task PutAsync_Recipe_ComesBackWholeAndIsListed()
     {
-        var recipe = Details(5, version: 3, translated: new RecipeTranslated(null, Details(5, name: "Soep")));
+        var recipe = Details(5, version: 3, translated: new RecipeTranslated(null, Details(5, name: "Soep"))) with { ContentStamp = 4 };
 
         Assert.True(await _store.PutAsync(recipe, _store.Epoch));
 
         Assert.Equal(recipe.Name, (await _store.GetAsync(5))!.Name);
         Assert.Equal("Soep", (await _store.GetAsync(5))!.Translated!.English!.Name);
         var listed = await _store.ListAsync();
-        Assert.Equal(new RecipeCopyInfo(3, true), listed[5]);
+        Assert.Equal(new RecipeCopyInfo(3, true, ContentStamp: 4), listed[5]);
     }
 
     [Fact]
     public async Task ListAsync_CopyOfAnotherFormat_CountsAsOlderThanAnyVersion()
     {
-        await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "", "", "{}");
+        await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "", "", 2, "{}");
 
         var listed = await _store.ListAsync();
 
@@ -55,7 +55,7 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task GetAsync_DamagedCopy_IsNullAndGoesSoTheNextSyncFetchesItAgain()
     {
-        await _backend.PutAsync(5, 1, false, RecipeCopyStore.Format, "", "", "{not json");
+        await _backend.PutAsync(5, 1, false, RecipeCopyStore.Format, "", "", 0, "{not json");
 
         Assert.Null(await _store.GetAsync(5));
 

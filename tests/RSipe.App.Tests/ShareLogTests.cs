@@ -83,9 +83,10 @@ public sealed class ShareLogTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var span = await capture.WaitForSpanAsync(span => span.TraceId == traceId && span.Kind == ActivityKind.Server, Token);
-        Assert.Equal(SharePaths.PublicRoute, span.GetTagItem("url.path"));
+        var route = photo is null ? SharePaths.PublicRoute : PhotoPaths.SharedRoute;
+        Assert.Equal(route, span.GetTagItem("url.path"));
         // The route is the template of the endpoint, so it holds no secret either.
-        Assert.Equal(photo is null ? SharePaths.PublicRoute : SharePaths.PublicRoute + "/photo/{name}", span.GetTagItem("http.route"));
+        Assert.Equal(route, span.GetTagItem("http.route"));
         string[] secrets = photo is null ? [code] : [code, photo.Name];
         foreach (var secret in secrets)
         {

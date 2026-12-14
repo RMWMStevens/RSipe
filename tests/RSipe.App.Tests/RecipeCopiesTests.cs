@@ -89,7 +89,7 @@ public sealed class RecipeCopiesTests
     public async Task SyncAsync_ListNotFreshYet_DoesNothing()
     {
         // The list kept on the device is not the server's answer: no call, no delete.
-        await _backend.PutAsync(9, 1, false, RecipeCopyStore.Format, "", "", "{}");
+        await _backend.PutAsync(9, 1, false, RecipeCopyStore.Format, "", "", 0, "{}");
         var cached = new FakeStorage();
         cached.Set("rsipe.recipes", RecipeListText.Encode([Summary(1)]));
         var list = new RecipeListStore(cached);
@@ -251,14 +251,16 @@ public sealed class RecipeCopiesTests
     }
 
     // A recipe on the server and on the list with a dish photo and a box photo, each when it has one.
-    private void ServerHoldsPhotos(int id, string? dish, string? box = null, int version = 1)
+    // A photo change raises the stamp and leaves the version alone.
+    private void ServerHoldsPhotos(int id, string? dish, string? box = null, int version = 1, int stamp = 0)
     {
         _api.Recipes[id] = RecipeCopyStoreTests.Details(id, version) with
         {
             DishPhoto = dish is null ? null : new PhotoInfo(dish, 1600, 1200, 320, 240),
             BoxPhoto = box is null ? null : new PhotoInfo(box, 1600, 1200, 320, 240),
+            ContentStamp = stamp,
         };
-        var summary = Summary(id, version) with { PhotoName = box ?? dish };
+        var summary = Summary(id, version) with { PhotoName = box ?? dish, ContentStamp = stamp };
         _list.Update([.. (_list.Recipes ?? []).Where(listed => listed.Id != id), summary]);
     }
 
@@ -299,11 +301,25 @@ public sealed class RecipeCopiesTests
         ServerHoldsPhotos(1, "old1");
         await _copies.SyncAsync();
 
-        // A photo call does not change the version: only the list's card photo shows it.
-        ServerHoldsPhotos(1, "new1");
+        // A photo call does not change the version: only the stamp shows it.
+        ServerHoldsPhotos(1, "new1", stamp: 1);
         await _copies.SyncAsync();
 
         Assert.Equal([Path(1, "new1"), Path(1, "new1", true)], _backend.Photos.OrderBy(path => path, StringComparer.Ordinal).ToList());
+    }
+
+    [Fact]
+    public async Task SyncAsync_OnlyTheContentStampChanged_FetchesTheRecipeAgain()
+    {
+        ServerHoldsPhotos(1, "dish1");
+        await _copies.SyncAsync();
+        Assert.Equal(0, (await _store.ListAsync())[1].ContentStamp);
+
+        // A contributed variation changed: the version and the photos are the same, the stamp is not.
+        ServerHoldsPhotos(1, "dish1", stamp: 1);
+        await _copies.SyncAsync();
+
+        Assert.Equal(1, (await _store.ListAsync())[1].ContentStamp);
     }
 
     [Fact]

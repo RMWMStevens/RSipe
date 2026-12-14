@@ -94,17 +94,5 @@ public sealed class RecipeActivityOrchestratorTests : IAsyncLifetime
         Assert.Equal(0, await _app.WithDatabaseAsync(async verify => await verify.RecipePins.CountAsync(Token)));
     }
 
-    private RSipeDbContext NewContext(params IInterceptor[] interceptors) =>
-        new(new DbContextOptionsBuilder<RSipeDbContext>().UseSqlite(_app.ConnectionString).AddInterceptors(interceptors).Options);
-
-    // Runs an action right before the context saves.
-    private sealed class BeforeSave(Action action) : SaveChangesInterceptor
-    {
-        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
-            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
-        {
-            action();
-            return ValueTask.FromResult(result);
-        }
-    }
+    private RSipeDbContext NewContext(params IInterceptor[] interceptors) => _app.NewContext(interceptors);
 }

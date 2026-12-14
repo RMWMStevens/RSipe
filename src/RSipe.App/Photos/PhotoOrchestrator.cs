@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RSipe.App.Login;
+using RSipe.App.Hosting;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -13,7 +13,8 @@ namespace RSipe.App.Photos;
 /// The photo actions behind the API: who may add, replace, remove and read a recipe's photo, the
 /// checks of an upload, and the files and the row. A draft is seen only by its author, a published
 /// recipe by every member; only the author changes a photo. A photo change leaves the recipe's
-/// version alone, so the editor's next save is not stale.
+/// version alone, so the editor's next save is not stale, and raises its content stamp instead,
+/// so a device knows its offline copy is old.
 /// </summary>
 public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files, TimeProvider clock, RequestLimits limits)
 {
@@ -21,6 +22,10 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
     public const int UploadsPerHour = 30;
 
     private static readonly TimeSpan Window = TimeSpan.FromHours(1);
+
+    // One process writes the database, so a lock in memory makes look-then-add safe: without it, two first uploads of
+    // one kind both add the row, and the second hits the unique index.
+    private static readonly SemaphoreSlim PutLock = new(1, 1);
 
     /// <summary>
     /// Stores the photo of <paramref name="kind"/> for the recipe, replacing the one it has. The files
@@ -45,6 +50,37 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
         await files.WriteAsync(name, upload!.Large, upload.Small, cancellationToken);
         try
         {
+            return await StoreRowAsync(recipeId, kind, name, upload, cancellationToken);
+        }
+        catch
+        {
+            files.Delete(name);
+            throw;
+        }
+    }
+
+    /// <summary>Removes the recipe's photo of <paramref name="kind"/>. A recipe without one is fine: it ends the same.</summary>
+    public async Task<PhotoOutcome> RemoveAsync(int recipeId, PhotoKind kind, int me, CancellationToken cancellationToken)
+    {
+        var state = await RecipeStateAsync(recipeId, me, cancellationToken);
+        if (state.Refused is { } refused)
+            return refused;
+
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        if (await database.RecipePhotos.Where(p => p.RecipeId == recipeId && p.Kind == kind).ExecuteDeleteAsync(cancellationToken) > 0)
+            await database.RaiseContentStampAsync(recipeId, cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+        return PhotoOutcome.Ok;
+    }
+
+    // The row and the recipe's stamp are saved together, so a device never sees the new stamp with the old photo.
+    private async Task<PhotoResult> StoreRowAsync(int recipeId, PhotoKind kind, string name, PhotoUpload upload, CancellationToken cancellationToken)
+    {
+        await PutLock.WaitAsync(cancellationToken);
+        try
+        {
+            await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
             var row = await database.RecipePhotos.FirstOrDefaultAsync(p => p.RecipeId == recipeId && p.Kind == kind, cancellationToken);
             if (row is null)
             {
@@ -61,24 +97,14 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
             row.SmallBytes = upload.Small.Length;
             row.CreatedAt = clock.GetUtcNow().UtcDateTime;
             await database.SaveChangesAsync(cancellationToken);
+            await database.RaiseContentStampAsync(recipeId, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return new PhotoResult(PhotoOutcome.Ok, new PhotoInfo(name, row.Width, row.Height, row.SmallWidth, row.SmallHeight));
         }
-        catch
+        finally
         {
-            files.Delete(name);
-            throw;
+            PutLock.Release();
         }
-    }
-
-    /// <summary>Removes the recipe's photo of <paramref name="kind"/>. A recipe without one is fine: it ends the same.</summary>
-    public async Task<PhotoOutcome> RemoveAsync(int recipeId, PhotoKind kind, int me, CancellationToken cancellationToken)
-    {
-        var state = await RecipeStateAsync(recipeId, me, cancellationToken);
-        if (state.Refused is { } refused)
-            return refused;
-
-        await database.RecipePhotos.Where(p => p.RecipeId == recipeId && p.Kind == kind).ExecuteDeleteAsync(cancellationToken);
-        return PhotoOutcome.Ok;
     }
 
     /// <summary>

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -79,6 +80,13 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         await using var scope = Services.CreateAsyncScope();
         return await work(scope.ServiceProvider.GetRequiredService<RSipeDbContext>());
     }
+
+    /// <summary>
+    /// Returns a database context on the factory's file that the caller owns and disposes, with the
+    /// interceptors added, such as <see cref="BeforeSave"/>.
+    /// </summary>
+    public RSipeDbContext NewContext(params IInterceptor[] interceptors) =>
+        new(new DbContextOptionsBuilder<RSipeDbContext>().UseSqlite(ConnectionString).AddInterceptors(interceptors).Options);
 
     public override async ValueTask DisposeAsync()
     {

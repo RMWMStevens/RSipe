@@ -6,8 +6,6 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using RSipe.App.Health;
 using RSipe.App.Import;
-using RSipe.Lib.Accounts;
-using RSipe.Lib.Sharing;
 
 namespace RSipe.App.Telemetry;
 
@@ -53,19 +51,13 @@ public static class TelemetryExtensions
             .WithTracing(tracing => tracing
                 // Request spans: method, route, status code and duration. Query string values show
                 // as "Redacted"; headers, bodies and the client address stay out. The path of a
-                // share link holds its secret code, and the path of a sign-in mail check holds a
-                // request id, so their spans show the route instead.
+                // share link holds its secret code, the path of a sign-in mail check holds a
+                // request id, and the path of a photo holds its name (a draft photo's only guard),
+                // so their spans show the route instead.
                 .AddAspNetCoreInstrumentation(options => options.EnrichWithHttpRequest = (activity, request) =>
                 {
-                    if (request.Path.StartsWithSegments(SharePaths.Public, StringComparison.OrdinalIgnoreCase))
-                    {
-                        activity.SetTag("url.path", SharePaths.PublicRoute);
-                    }
-                    else if (request.Path.StartsWithSegments(AccountPaths.Code, StringComparison.OrdinalIgnoreCase, out var rest) && rest.HasValue)
-                    {
-                        // Only the status call, not the POST to the code route itself.
-                        activity.SetTag("url.path", AccountPaths.CodeStatusRoute);
-                    }
+                    if (SecretPaths.RouteOf(request.Path) is { } route)
+                        activity.SetTag("url.path", route);
                 })
                 // A span per SQL command, with the SQL text but not the parameter values: only the
                 // experimental variable OTEL_DOTNET_EXPERIMENTAL_EFCORE_ENABLE_TRACE_DB_QUERY_PARAMETERS
