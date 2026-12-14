@@ -1,6 +1,6 @@
 # Settings
 
-The Settings page holds the two choices a device keeps: the **language** (Same as device, Nederlands or English) and the **theme** (Same as device, Light or Dark). It is at `/app/settings`, and the only way in is the "Settings" card on the [account page](login.md), after Food rules. Both choices are per device, not per member: they live in the browser's `localStorage`. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules.
+The Settings page holds the two choices a device keeps: the **language** (Same as device, Nederlands or English) and the **theme** (Same as device, Light or Dark). It is at `/app/settings`, and the only way in is the "Settings" card on the [account page](accounts.md#the-app), after Food rules. Both choices are per device, not per member: they live in the browser's `localStorage`. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules.
 
 ```mermaid
 block-beta

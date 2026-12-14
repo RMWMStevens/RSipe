@@ -42,7 +42,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261207-language.md](20261207-language.md) | Dutch and English, the Settings page |
 | [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts |
 | [20261207-recipes.md](20261207-recipes.md) | Recipes and ingredients, the editor, the start screen |
-| [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT, the start animation |
+| [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT, the start animation, the wide-screen layout, a check of the ingredient list |
 | [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |
 | [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server, the database before go-live |
 | [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, photo import, units |

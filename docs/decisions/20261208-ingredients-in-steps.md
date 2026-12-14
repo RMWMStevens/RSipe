@@ -19,7 +19,7 @@ Source: the feature "Editor: step spacing, Delete in the top row, ingredient syn
 
 **Alternatives**
 - **Plain name, matched (chosen, recommended):** tapping "ui" types "ui". A step uses every ingredient whose name appears as a whole word.
-- Bracketed link, stored: types "[ui]", a stored link that follows a rename.
+- Bracketed link, stored: types "[ui]", a stored link that follows a rename. Needs a stable id per line.
 - Chip inside the text: needs a custom text editor, which often misbehaves with Android keyboards.
 
 **Why:** simplest; amounts, swaps and warnings later find the same words. **Undo:** mostly cheap; a stored link could be added with a migration.
@@ -102,6 +102,6 @@ Source: the feature "Editor: step spacing, Delete in the top row, ingredient syn
 - The last word of a name of several words, plus a list for Dutch compounds: less to check, but wrong words count ("clove" for garlic clove, "butter" for peanut butter).
 - The last word only: no list, but "boter" still does not count for roomboter.
 
-**Why:** the catalogue's names follow no single pattern: compounds such as pindakaas are not kaas,. **Undo:** cheap for the matching; the column stays.
+**Why:** the catalogue's names follow no single pattern: compounds such as pindakaas are not kaas, and English "garlic clove" needs its first word. **Undo:** cheap for the matching; the column stays.
 
 **Replaces** [record 2](#2-how-does-a-tapped-ingredient-sit-in-a-step).

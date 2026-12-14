@@ -23,7 +23,7 @@ flowchart TD
 - **No retry from the send on.** After the send started, the mail may have gone already, so a second try could deliver it twice. A failure while closing the connection after a good send is only logged.
 - **Every failure it knows is a `MailSendException`** that names the step (`connect`, `login` or `send`) and the attempt, such as "The mail could not be sent: the connection timed out (step connect, attempt 2 of 2)." It holds no text of the server and no address: the server's own reply often names the address, and would put it in the log. Any other exception, such as the caller's own cancellation, goes on unchanged.
 - **The budget counts one mail,** not one for each try: a retry happens before the mail is handed over (no `MAIL FROM` or `DATA` has gone), so it sends no mail. Whether Migadu counts a failed login or connect against its 20 a day is not checked.
-- A failed mail is logged and does not stop the background runner. For an invite the admin gets 503 and can send it again. For a code the page shows the alert above. The cause of the timeouts on rsipe.com is not known; the logging below records the step and the time of each try.
+- A failed mail is logged and does not stop the background runner. For an invite the admin gets 503 and can send it again. For a code the page shows the alert ([Login](login.md#sign-in)). The cause of the timeouts on rsipe.com is not known; the logging ([Login](login.md#logging)) records the step and the time of each try.
 
 ## Files
 

@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: the feature "Bug list 2026-12-13", 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
+Source: project notes, the feature "Bug list 2026-12-13" and the maintenance pass of 2026-12-14, 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
@@ -11,7 +11,7 @@ Source: the feature "Bug list 2026-12-13", 2026-12-06 to 2026-12-14. Only Roel's
 - a rollback drill on production: the CI test of the real deploy script with a fake service, plus the first real deploy, prove the same switch;
 - one big wiring PR: reviewed files are safer to install.
 
-**Why:** on the Free plan the deploy uses repository secrets; the real limit is on the server, because the deploy key can do nothing else.
+**Why:** on the Free plan the deploy uses repository secrets; the real limit is on the server, because the deploy key can do nothing else. A rollback moves only the code, so a migration must also work with the previous release.
 
 ## 2. Does the server carry its own .NET, or use Ubuntu's?
 

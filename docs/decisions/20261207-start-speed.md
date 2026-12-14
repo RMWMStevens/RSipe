@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: the feature "Small whole-app fixes", 2026-12-07 to 2026-12-11. Only Roel's decisions are here.
+Source: project notes and the feature "Small whole-app fixes", 2026-12-07 to 2026-12-11. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -47,7 +47,7 @@ Source: the feature "Small whole-app fixes", 2026-12-07 to 2026-12-11. Only Roel
 - no AOT (main): cached start about 715 ms, first download 2764 KiB;
 - full AOT: slower than partial (606 against 540 ms): its 14 MB of WebAssembly take about 95 ms longer to load.
 
-**Why:** a cached start of about 535 ms and a first download of 2363 KiB. Costs: accent sorting follows character codes and .NET cannot remove accents in the browser (its own functions can); the start list must be recorded again after bigger changes (a stale list is slower, not wrong); the recorder uses an AOT profiler that Microsoft does not document for apps. **Undo:** full AOT or no AOT still work.
+**Why:** a cached start of about 535 ms and a first download of 2363 KiB. Roel prefers a fast cached start; the start animation covers a slow first download. Costs: accent sorting follows character codes and .NET cannot remove accents in the browser (its own functions can); the start list must be recorded again after bigger changes (a stale list is slower, not wrong); the recorder uses an AOT profiler that Microsoft does not document for apps. **Undo:** full AOT or no AOT still work.
 
 **Replaces** [record 3](#3-how-big-may-the-first-download-be).
 

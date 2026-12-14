@@ -61,7 +61,7 @@ block-beta
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. None of it is printed. See [Food rules](food-rules.md).
 - **Add to shopping list** is an outline button under the servings, on a published recipe only. It puts the recipe on the [shopping list](shopping-list.md) at the servings shown, and a status line says what happened. It is not printed.
 - **Start:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
-- **Scaling** (below): the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](scaling.md#batches).
+- **Scaling** ([Scaling](scaling.md#scaling)): the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](scaling.md#batches).
 
 ### The More menu
 

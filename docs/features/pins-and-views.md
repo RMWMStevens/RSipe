@@ -59,7 +59,7 @@ A pin belongs to one member and one recipe. Pinning a recipe twice changes nothi
 | `RecipeViews` | `Id`, `RecipeId`, `UserId`, `Day` (a date), `LastOpenedAt` | One row per recipe, member and day (unique index on the three). Deleted with the recipe or the member. |
 | `RecipePins` | `Id`, `RecipeId`, `UserId`, `PinnedAt` | One row per recipe and member (unique index). Deleted with the recipe or the member. |
 
-The migration `AddRecipeViewsAndPins` only adds the two tables, so the release before it still runs on the new schema. An account's removal deletes that member's views and pins by hand, because the user row stays (see [Login](login.md)).
+The migration `AddRecipeViewsAndPins` only adds the two tables, so the release before it still runs on the new schema. An account's removal deletes that member's views and pins by hand, because the user row stays (see [Accounts](accounts.md#leaving)).
 
 ## API
 

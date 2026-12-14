@@ -11,7 +11,7 @@ Source: the features "Food rules per user" and "Bug list 2026-12-13", 2026-12-10
 - Diet setting, warnings only: warns and filters like an avoid rule, but the page always opens at Original.
 - No diet setting now: only rules on an ingredient or an allergen. The diet setting comes later with swaps.
 
-**Why:** recipes already know their diet from the catalogue. **Undo:** not recorded.
+**Why:** recipes already know their diet from the catalogue. Vegetarian: meat and fish; vegan: also the rest. **Undo:** not recorded.
 
 ## 2. What does a "dislike" rule do?
 
