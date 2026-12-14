@@ -1,14 +1,18 @@
 @inject IStringLocalizer<Strings> Text
 
 @* One person of a group on the group page, with a Remove button. The member themselves has none (they use "Leave group").
+   An invited person, who has not accepted yet, is marked "Invited", and Remove takes the invite back.
    With Focus set, the Remove button takes the keyboard focus once it is on the page, so the focus lands on the next row
    after a remove. *@
 
 <li class="group-row">
-    <span class="group-row-name">@Name @(IsMe ? Text["YouMarker"] : "")</span>
+    <span class="group-row-name">@Name @(IsMe ? Text["YouMarker"] : "")@if (Invited)
+    {
+        <span class="group-count"> · @Text["GroupInvitedMarker"]</span>
+    }</span>
     @if (!IsMe)
     {
-        <button type="button" class="button button-outline" disabled="@Busy" aria-label="@Text["GroupRemoveLabel", Name]" @onclick="OnRemove" @ref="_button">@Text["Remove"]</button>
+        <button type="button" class="button button-outline" disabled="@Busy" aria-label="@(Invited ? Text["GroupInviteBackLabel", Name] : Text["GroupRemoveLabel", Name])" @onclick="OnRemove" @ref="_button">@Text["Remove"]</button>
     }
 </li>
 
@@ -21,6 +25,10 @@
 
     [Parameter]
     public bool IsMe { get; set; }
+
+    /// <summary>True for a person who has not accepted the group yet.</summary>
+    [Parameter]
+    public bool Invited { get; set; }
 
     [Parameter]
     public bool Busy { get; set; }

@@ -39,6 +39,12 @@ public sealed class User
     public DietLevel? Diet { get; set; }
 
     /// <summary>
+    /// Whether the member's food rules count in the checks of the people in their groups. On by default; the member's
+    /// own checks always use their own rules.
+    /// </summary>
+    public bool ShareFoodRules { get; set; } = true;
+
+    /// <summary>
     /// The group whose food rules the member's checks count next to their own; empty for "only my rules". No foreign
     /// key: the code clears it when the member leaves that group or it is deleted, and a leftover id points to nothing,
     /// because ids are never reused and the checks also require the membership.

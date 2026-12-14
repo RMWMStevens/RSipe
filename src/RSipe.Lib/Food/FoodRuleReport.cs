@@ -15,11 +15,12 @@ public sealed class FoodRuleReport
     private readonly IngredientMentions? _mentions;
     private readonly Dictionary<string, IngredientName> _avoided = new(StringComparer.Ordinal);
 
-    private FoodRuleReport(IReadOnlyList<AppliedLine> lines, IReadOnlyList<LineCheck> checks, string? groupName = null)
+    private FoodRuleReport(IReadOnlyList<AppliedLine> lines, IReadOnlyList<LineCheck> checks, IReadOnlyList<string>? invited = null, IReadOnlyList<string>? notSharing = null)
     {
         Lines = [.. lines];
         Checks = checks;
-        GroupName = groupName;
+        Invited = invited ?? [];
+        NotSharing = notSharing ?? [];
         foreach (var (line, check) in lines.Zip(checks))
         {
             if (check.Status == FoodRuleStatus.Avoid)
@@ -31,8 +32,14 @@ public sealed class FoodRuleReport
             _mentions = IngredientMentions.Of(lines.Select(line => CoverageIngredient.Of(line.Line.Ingredient)));
     }
 
-    /// <summary>The name of the member's default group while the rules include its part, for "rule of group {name}"; else <see langword="null"/>.</summary>
-    public string? GroupName { get; }
+    /// <summary>The people of the member's default group who have not accepted the invite yet: their rules are not checked.</summary>
+    public IReadOnlyList<string> Invited { get; }
+
+    /// <summary>The people of the member's default group who do not share their rules: their rules are not checked.</summary>
+    public IReadOnlyList<string> NotSharing { get; }
+
+    /// <summary>True when the default group has a person whose rules are not checked: the page says so, also when no line is avoided.</summary>
+    public bool HasGaps => Invited.Count > 0 || NotSharing.Count > 0;
 
     /// <summary>The ingredient lines the check was made for.</summary>
     public IReadOnlyList<AppliedLine> Lines { get; }
@@ -72,7 +79,7 @@ public sealed class FoodRuleReport
 
     /// <summary>
     /// Returns the report for the member's own rules and the part of their default group, and the lines of one
-    /// variation. A line only the group avoids says so (<see cref="LineCheck.FromGroup"/>) and the report names the group.
+    /// variation. A line only the group avoids says whose rule it is (<see cref="LineCheck.Others"/>), and the report names the people who are not checked.
     /// </summary>
     public static FoodRuleReport Of(CheckedFoodRules rules, IReadOnlyList<AppliedLine> lines)
     {
@@ -80,8 +87,8 @@ public sealed class FoodRuleReport
             return Of(rules.Mine, lines);
 
         var merged = rules.Merged;
-        return merged.HasRules
-            ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, line.Line.Ingredient))], group.GroupName)
+        return merged.HasRules || group.Invited.Count > 0 || group.NotSharing.Count > 0
+            ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, group, line.Line.Ingredient))], group.Invited, group.NotSharing)
             : None;
     }
 }

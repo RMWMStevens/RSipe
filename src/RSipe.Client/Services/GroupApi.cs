@@ -32,6 +32,19 @@ public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger)
     public Task<ApiResult<bool>> RemoveMemberAsync(int id, int userId) =>
         SendAsync<bool>(() => http.DeleteAsync(GroupPaths.Member(id, userId)), null);
 
+    /// <summary>The groups the member is invited to and has not accepted.</summary>
+    public Task<ApiResult<GroupInvitation[]>> InvitationsAsync() =>
+        SendAsync(() => http.GetAsync(GroupPaths.Invitations), RSipeJsonContext.Default.GroupInvitationArray);
+
+    /// <summary>Accepts the invite to a group. A 404 is <see cref="ApiOutcome.NotFound"/>: no such invite.</summary>
+    public Task<ApiResult<GroupSummary>> AcceptAsync(int id) =>
+        SendAsync(() => http.PostAsync(GroupPaths.Accept(id), content: null), RSipeJsonContext.Default.GroupSummary);
+
+    /// <summary>The food rules of the other people of a group, as the member's checks see them.</summary>
+    public Task<ApiResult<GroupFoodRulePart>> PeopleFoodRulesAsync(int id) =>
+        SendAsync(() => http.GetAsync(GroupPaths.PeopleFoodRules(id)), RSipeJsonContext.Default.GroupFoodRulePart);
+
+    /// <summary>Leaves a group, or declines the invite to it.</summary>
     public Task<ApiResult<bool>> LeaveAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(GroupPaths.Mine(id)), null);
 
     public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(GroupPaths.Group(id)), null);

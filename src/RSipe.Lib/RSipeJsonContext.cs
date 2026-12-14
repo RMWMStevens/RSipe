@@ -50,6 +50,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(GroupRequest))]
 [JsonSerializable(typeof(AddMemberRequest))]
 [JsonSerializable(typeof(GroupMemberName[]))]
+[JsonSerializable(typeof(GroupInvitation[]))]
+[JsonSerializable(typeof(GroupFoodRulePart))]
 [JsonSerializable(typeof(CheckedFoodRules))]
 [JsonSerializable(typeof(GroupFoodRulesSave))]
 [JsonSerializable(typeof(DefaultGroup))]

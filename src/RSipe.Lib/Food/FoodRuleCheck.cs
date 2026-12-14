@@ -32,15 +32,53 @@ public static class FoodRuleCheck
     /// Returns what the member's rules and their default group say about <paramref name="ingredient"/>, where
     /// <paramref name="merged"/> is <see cref="FoodRuleMerge.Merge"/> of <paramref name="mine"/> and the group part. An
     /// avoid by the member's own rules is reported as it is for the member alone. An avoid that only the group makes
-    /// has <see cref="LineCheck.FromGroup"/> and no reasons: they would show the rules of the group's members.
+    /// has <see cref="LineCheck.Others"/>: the people (or the group) whose rule it is, and why.
     /// </summary>
-    public static LineCheck Of(FoodRules mine, FoodRules merged, IngredientName ingredient)
+    public static LineCheck Of(FoodRules mine, FoodRules merged, GroupFoodRulePart group, IngredientName ingredient)
     {
         var own = Of(mine, ingredient);
         if (own.Status == FoodRuleStatus.Avoid)
             return own;
 
         var all = Of(merged, ingredient);
-        return all.Status == FoodRuleStatus.Avoid ? new LineCheck(FoodRuleStatus.Avoid, false, Allergens.None, false, FromGroup: true) : all;
+        if (all.Status != FoodRuleStatus.Avoid)
+            return all;
+
+        var others = OthersAvoiding(group, ingredient);
+        // The merge avoids it, so someone does; a part with no per-person rules still names the group.
+        return new LineCheck(FoodRuleStatus.Avoid, false, Allergens.None, false, others.Count > 0 ? others : [new OtherReason(OtherReasonKind.GroupRule, Allergens.None, [group.GroupName])]);
+    }
+
+    // Why each person of the group, and the group itself, avoids the ingredient; people with the same reason share one entry.
+    private static List<OtherReason> OthersAvoiding(GroupFoodRulePart group, IngredientName ingredient)
+    {
+        var found = new List<(OtherReasonKind Kind, Allergens Allergen, List<string> Who)>();
+        void Add(OtherReasonKind kind, Allergens allergen, string who)
+        {
+            var at = found.FindIndex(reason => reason.Kind == kind && reason.Allergen == allergen);
+            if (at < 0)
+                found.Add((kind, allergen, [who]));
+            else
+                found[at].Who.Add(who);
+        }
+
+        foreach (var person in group.People)
+        {
+            var check = Of(person.Rules, ingredient);
+            if (check.Status != FoodRuleStatus.Avoid)
+                continue;
+
+            if (check.Named)
+                Add(OtherReasonKind.Rule, Allergens.None, person.Name);
+            foreach (var allergen in FoodRulesRules.SingleAllergens.Where(allergen => check.Allergens.HasFlag(allergen)))
+                Add(OtherReasonKind.Allergen, allergen, person.Name);
+            if (check.BreaksDiet)
+                Add(OtherReasonKind.Diet, Allergens.None, person.Name);
+        }
+
+        if (Of(group.Extra, ingredient).Status == FoodRuleStatus.Avoid)
+            Add(OtherReasonKind.GroupRule, Allergens.None, group.GroupName);
+
+        return [.. found.Select(reason => new OtherReason(reason.Kind, reason.Allergen, reason.Who))];
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using RSipe.App.Food;
 using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.Lib;
@@ -8,8 +9,9 @@ namespace RSipe.App.Groups;
 
 /// <summary>
 /// The groups API under <c>/api/v1/groups</c> and the member names list at <c>/api/v1/members</c>. Every call needs a
-/// signed-in member, and no route says who the caller is. A group is read and changed only by its members; anyone else
-/// gets 404. A refused call is logged with the group id only: never a name, and never who called.
+/// signed-in member, and no route says who the caller is. A group is read and changed only by the members who accepted
+/// it; anyone else, an invited person included, gets 404. An invited person only reads their invitations and accepts
+/// or declines one. A refused call is logged with the group id only: never a name, and never who called.
 /// </summary>
 public static class GroupEndpoints
 {
@@ -26,6 +28,9 @@ public static class GroupEndpoints
         groups.MapPost("{id:int}/members", AddMemberAsync);
         groups.MapDelete("{id:int}/members/{userId:int}", RemoveMemberAsync);
         groups.MapDelete("{id:int}/members/me", LeaveAsync);
+        groups.MapPost("{id:int}/members/me/accept", AcceptAsync);
+        groups.MapGet("invitations", InvitationsAsync);
+        groups.MapGet("{id:int}/people-food-rules", GetPeopleFoodRulesAsync);
         groups.MapGet("{id:int}/food-rules", GetFoodRulesAsync);
         groups.MapPut("{id:int}/food-rules", SaveFoodRulesAsync);
         groups.MapGet("default", GetDefaultAsync);
@@ -39,6 +44,17 @@ public static class GroupEndpoints
 
     private static async Task<IResult> ListAsync(HttpContext context, GroupOrchestrator groups, CancellationToken cancellationToken) =>
         TypedResults.Json(await groups.ListAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.GroupSummaryArray);
+
+    private static async Task<IResult> InvitationsAsync(HttpContext context, GroupOrchestrator groups, CancellationToken cancellationToken) =>
+        TypedResults.Json(await groups.InvitationsAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.GroupInvitationArray);
+
+    private static async Task<IResult> AcceptAsync(int id, HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        Respond(await groups.AcceptAsync(id, Members.Id(context.User), cancellationToken), id, "accept", loggers);
+
+    private static async Task<IResult> GetPeopleFoodRulesAsync(int id, HttpContext context, FoodRulesOrchestrator food, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        await food.GetGroupPartAsync(Members.Id(context.User), id, cancellationToken) is { } part
+            ? TypedResults.Json(part, RSipeJsonContext.Default.GroupFoodRulePart)
+            : NotFound(id, "read people food rules", loggers);
 
     private static async Task<IResult> MemberNamesAsync(GroupOrchestrator groups, CancellationToken cancellationToken) =>
         TypedResults.Json(await groups.MemberNamesAsync(cancellationToken), RSipeJsonContext.Default.GroupMemberNameArray);

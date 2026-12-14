@@ -98,7 +98,7 @@ public sealed class GroupsApiTests : IAsyncLifetime
     public async Task EveryGroupCall_ByANonMember_Returns404()
     {
         var group = await CreateAsync(_mia, "Home");
-        Assert.Equal(HttpStatusCode.OK, (await AddAsync(_mia, group.Id, _basId)).StatusCode);
+        await GroupKit.JoinAsync(_mia, _bas, group.Id, _basId, Token);
 
         // Cleo is not in it.
         Assert.Equal(HttpStatusCode.NotFound, (await _cleo.GetAsync(GroupPaths.Group(group.Id), Token)).StatusCode);
@@ -119,7 +119,7 @@ public sealed class GroupsApiTests : IAsyncLifetime
     public async Task Rename_ChangesTheName_ForEveryMember()
     {
         var group = await CreateAsync(_mia, "Home");
-        await AddAsync(_mia, group.Id, _basId);
+        await GroupKit.JoinAsync(_mia, _bas, group.Id, _basId, Token);
 
         var response = await _bas.PutAsJsonAsync(GroupPaths.Group(group.Id), new GroupRequest(" Family "), RSipeJsonContext.Default.GroupRequest, Token);
 
@@ -130,7 +130,7 @@ public sealed class GroupsApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AddMember_TwiceChangesNothing_AndTheMemberShowsByName()
+    public async Task AddMember_TwiceChangesNothing_AndTheInvitedShowsByNameAsNotAccepted()
     {
         var group = await CreateAsync(_mia, "Home");
 
@@ -140,8 +140,12 @@ public sealed class GroupsApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.Equal(["Bas", "Mia"], await MemberNamesOfAsync(_mia, group.Id));
+        Assert.Equal([new GroupMemberName(_basId, "Bas", false), new GroupMemberName(_miaId, "Mia")],
+            (await _mia.GetFromJsonAsync(GroupPaths.Group(group.Id), RSipeJsonContext.Default.GroupSummary, Token))!.Members);
         Assert.Equal(2, await _app.WithDatabaseAsync(database => database.GroupMembers.CountAsync(Token)));
-        // The group is on Bas's list now.
+        // The group is not on Bas's list until he accepts.
+        Assert.Empty(await ListAsync(_bas));
+        await GroupKit.AcceptAsync(_bas, group.Id, Token);
         Assert.Equal([group.Id], (await ListAsync(_bas)).Select(row => row.Id));
     }
 
@@ -180,7 +184,7 @@ public sealed class GroupsApiTests : IAsyncLifetime
     public async Task Leave_TheLastMemberTakesTheGroupWithThem()
     {
         var group = await CreateAsync(_mia, "Home");
-        await AddAsync(_mia, group.Id, _basId);
+        await GroupKit.JoinAsync(_mia, _bas, group.Id, _basId, Token);
 
         Assert.Equal(HttpStatusCode.NoContent, (await _mia.DeleteAsync(GroupPaths.Mine(group.Id), Token)).StatusCode);
         Assert.Equal(["Bas"], await MemberNamesOfAsync(_bas, group.Id));
@@ -195,7 +199,7 @@ public sealed class GroupsApiTests : IAsyncLifetime
     public async Task Delete_RemovesTheGroupAndItsMembers_ForAnyMember()
     {
         var group = await CreateAsync(_mia, "Home");
-        await AddAsync(_mia, group.Id, _basId);
+        await GroupKit.JoinAsync(_mia, _bas, group.Id, _basId, Token);
         var other = await CreateAsync(_mia, "Other");
 
         Assert.Equal(HttpStatusCode.NoContent, (await _bas.DeleteAsync(GroupPaths.Group(group.Id), Token)).StatusCode);

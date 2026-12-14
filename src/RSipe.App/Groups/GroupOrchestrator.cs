@@ -8,17 +8,19 @@ using RSipe.Lib.Text;
 namespace RSipe.App.Groups;
 
 /// <summary>
-/// The group actions behind the API. A group is read and changed only by its members: anyone else gets
-/// <see cref="GroupOutcome.NotFound"/>, as for someone else's draft. Any member may rename the group, add and
-/// remove members and delete it; a group with no member left is deleted. See docs/features/groups.md.
+/// The group actions behind the API. A group is read and changed only by the members who accepted it: anyone else,
+/// an invited person included, gets <see cref="GroupOutcome.NotFound"/>, as for someone else's draft. Any such member
+/// may rename the group, invite and remove people and delete it; a group with no accepted member left is deleted.
+/// An invited person sees only the invitation (<see cref="InvitationsAsync"/>) and may accept or decline it.
+/// See docs/features/groups.md.
 /// </summary>
 public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider clock, ILogger<GroupOrchestrator> logger)
 {
-    /// <summary>The caller's groups by name, each with its members by name.</summary>
+    /// <summary>The caller's groups by name, each with its members by name. An invite is not a group yet.</summary>
     public async Task<GroupSummary[]> ListAsync(int me, CancellationToken cancellationToken)
     {
         var groups = await database.Groups.AsNoTracking()
-            .Where(group => database.GroupMembers.Any(row => row.GroupId == group.Id && row.UserId == me))
+            .Where(group => database.GroupMembers.Any(row => row.GroupId == group.Id && row.UserId == me && row.AcceptedAt != null))
             .Select(group => new { group.Id, group.Name })
             .ToArrayAsync(cancellationToken);
         var members = await MembersOfAsync(groups.Select(group => group.Id).ToArray(), cancellationToken);
@@ -41,7 +43,52 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     public async Task<GroupResult> GetAsync(int id, int me, CancellationToken cancellationToken) =>
         await SummaryAsync(id, me, cancellationToken) is { } group ? new GroupResult(GroupOutcome.Ok, group) : GroupResult.NotFound;
 
-    /// <summary>Creates a group with the caller as its only member.</summary>
+    /// <summary>
+    /// The groups the caller is invited to and has not accepted, by name. Each shows the names of the people who accepted
+    /// it and nothing else of the group.
+    /// </summary>
+    public async Task<GroupInvitation[]> InvitationsAsync(int me, CancellationToken cancellationToken)
+    {
+        var invites = await database.GroupMembers.AsNoTracking()
+            .Where(row => row.UserId == me && row.AcceptedAt == null)
+            .Join(database.Groups, row => row.GroupId, group => group.Id, (row, group) => new { group.Id, group.Name })
+            .ToArrayAsync(cancellationToken);
+        var ids = invites.Select(invite => invite.Id).ToArray();
+        var accepted = await database.GroupMembers.AsNoTracking()
+            .Where(row => ids.Contains(row.GroupId) && row.AcceptedAt != null)
+            .Join(database.Users, row => row.UserId, user => user.Id, (row, user) => new { row.GroupId, Member = new GroupMemberName(user.Id, user.DisplayName) })
+            .ToArrayAsync(cancellationToken);
+        return [.. invites
+            .Select(invite => new GroupInvitation(
+                invite.Id,
+                invite.Name,
+                [.. Sorted([.. accepted.Where(row => row.GroupId == invite.Id).Select(row => row.Member)]).Select(member => member.Name)]))
+            .OrderBy(invite => TextNormalizer.Normalize(invite.Name), StringComparer.Ordinal)
+            .ThenBy(invite => invite.GroupId)];
+    }
+
+    /// <summary>
+    /// Accepts the caller's invite: they become a full member. A caller with no default group checks against this one
+    /// from now on, as after creating a group. A caller who is already in the group stays as they are; one who is not
+    /// invited gets <see cref="GroupOutcome.NotFound"/>.
+    /// </summary>
+    public async Task<GroupResult> AcceptAsync(int id, int me, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var found = await database.GroupMembers.Where(row => row.GroupId == id && row.UserId == me)
+            .ExecuteUpdateAsync(set => set.SetProperty(row => row.AcceptedAt, row => row.AcceptedAt ?? now), cancellationToken);
+        if (found == 0)
+            return GroupResult.NotFound;
+
+        await database.Users.Where(user => user.Id == me && user.DefaultGroupId == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, (int?)id), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        logger.LogInformation("Group {GroupId}: user {UserId} accepted the invite", id, me);
+        return await GetAsync(id, me, cancellationToken);
+    }
+
+    /// <summary>Creates a group with the caller as its only member, who has accepted it.</summary>
     public async Task<GroupResult> CreateAsync(int me, GroupRequest request, CancellationToken cancellationToken)
     {
         if (!GroupRules.IsValidName(request.Name))
@@ -52,7 +99,7 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         var group = new Group { Name = GroupRules.Clean(request.Name), CreatedAt = now };
         database.Groups.Add(group);
         await database.SaveChangesAsync(cancellationToken);
-        database.GroupMembers.Add(new GroupMember { GroupId = group.Id, UserId = me, AddedAt = now });
+        database.GroupMembers.Add(new GroupMember { GroupId = group.Id, UserId = me, AddedAt = now, AcceptedAt = now });
         await database.SaveChangesAsync(cancellationToken);
         // The first group a member creates becomes the one their checks use; a member who has one keeps it.
         await database.Users.Where(user => user.Id == me && user.DefaultGroupId == null)
@@ -76,8 +123,9 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     }
 
     /// <summary>
-    /// Adds a member to the group. A member who is in it already stays as they are; a member who does not exist,
-    /// or left the app, is <see cref="GroupOutcome.Invalid"/>.
+    /// Invites a person to the group: they are invited until they accept, and count for nothing before. A person who is in
+    /// it already, or invited already, stays as they are; a person who does not exist, or left the app, is
+    /// <see cref="GroupOutcome.Invalid"/>.
     /// </summary>
     public async Task<GroupResult> AddMemberAsync(int id, int me, int userId, CancellationToken cancellationToken)
     {
@@ -86,24 +134,28 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (!await database.Users.AnyAsync(user => user.Id == userId && user.LeftAt == null, cancellationToken))
             return GroupResult.Invalid("member");
 
-        if (!await IsMemberAsync(id, userId, cancellationToken))
+        if (!await database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId, cancellationToken))
         {
             database.GroupMembers.Add(new GroupMember { GroupId = id, UserId = userId, AddedAt = clock.GetUtcNow().UtcDateTime });
-            // Two adds of the same member at the same moment: the unique index lets one row in, and that row is the member.
+            // Two invites of the same person at the same moment: the unique index lets one row in, and that row is the invite.
             await database.SaveIgnoringConstraintAsync(cancellationToken);
-            logger.LogInformation("Group {GroupId}: user {UserId} added a member", id, me);
+            logger.LogInformation("Group {GroupId}: user {UserId} invited a member", id, me);
         }
 
         return await GetAsync(id, me, cancellationToken);
     }
 
     /// <summary>
-    /// Takes a member out of the group, the caller included (that is leaving). A person who is not in the group gives
-    /// the same answer. The last member to go takes the group with them.
+    /// Takes a member out of the group, the caller included (that is leaving), or takes an invite back. A person who is
+    /// not in the group gives the same answer. An invited caller may remove only their own row (that is declining). The
+    /// last member to go takes the group, and its invites, with them.
     /// </summary>
     public async Task<GroupOutcome> RemoveMemberAsync(int id, int me, int userId, CancellationToken cancellationToken)
     {
-        if (!await IsMemberAsync(id, me, cancellationToken))
+        // An invited caller may only take out their own row: that is declining.
+        var allowed = await IsMemberAsync(id, me, cancellationToken)
+            || (userId == me && await database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == me, cancellationToken));
+        if (!allowed)
             return GroupOutcome.NotFound;
 
         await database.GroupMembers.Where(row => row.GroupId == id && row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
@@ -162,16 +214,18 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         await DeleteEmptyGroupsAsync(database, cancellationToken);
     }
 
+    // A group with no accepted member is empty: it goes with its invites.
     private static Task<int> DeleteEmptyGroupsAsync(RSipeDbContext database, CancellationToken cancellationToken) =>
-        database.Groups.Where(group => !database.GroupMembers.Any(row => row.GroupId == group.Id)).ExecuteDeleteAsync(cancellationToken);
+        database.Groups.Where(group => !database.GroupMembers.Any(row => row.GroupId == group.Id && row.AcceptedAt != null)).ExecuteDeleteAsync(cancellationToken);
 
+    // True for a member who accepted the group; an invited person is not a member yet.
     private Task<bool> IsMemberAsync(int id, int userId, CancellationToken cancellationToken) =>
-        database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId, cancellationToken);
+        database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId && row.AcceptedAt != null, cancellationToken);
 
     private async Task<GroupSummary?> SummaryAsync(int id, int me, CancellationToken cancellationToken)
     {
         var group = await database.Groups.AsNoTracking()
-            .Where(row => row.Id == id && database.GroupMembers.Any(member => member.GroupId == id && member.UserId == me))
+            .Where(row => row.Id == id && database.GroupMembers.Any(member => member.GroupId == id && member.UserId == me && member.AcceptedAt != null))
             .Select(row => new { row.Id, row.Name })
             .FirstOrDefaultAsync(cancellationToken);
         if (group is null)
@@ -186,7 +240,7 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     {
         var rows = await database.GroupMembers.AsNoTracking()
             .Where(row => groupIds.Contains(row.GroupId))
-            .Join(database.Users, row => row.UserId, user => user.Id, (row, user) => new { row.GroupId, Member = new GroupMemberName(user.Id, user.DisplayName) })
+            .Join(database.Users, row => row.UserId, user => user.Id, (row, user) => new { row.GroupId, Member = new GroupMemberName(user.Id, user.DisplayName, row.AcceptedAt != null) })
             .ToArrayAsync(cancellationToken);
         return rows
             .GroupBy(row => row.GroupId)

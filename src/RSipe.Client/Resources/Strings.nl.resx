@@ -1660,7 +1660,7 @@
     <value>Groepen</value>
   </data>
   <data name="GroupsIntro" xml:space="preserve">
-    <value>Een groep is een groepje mensen met wie je kookt. Hun recepten staan op je startscherm. De recepten van alle anderen vind je met "Recepten zoeken".</value>
+    <value>Een groep is een groepje mensen met wie je kookt. Hun recepten staan op je startscherm. De recepten van alle anderen vind je met "Recepten zoeken". Iemand die je toevoegt, doet mee zodra die de uitnodiging accepteert.</value>
   </data>
   <data name="GroupsEmpty" xml:space="preserve">
     <value>Je zit nog in geen enkele groep.</value>
@@ -1711,7 +1711,7 @@
     <value>Die persoon zit niet meer in RSipe.</value>
   </data>
   <data name="GroupAdded" xml:space="preserve">
-    <value>{0} is toegevoegd.</value>
+    <value>{0} is uitgenodigd. Die doet mee na het accepteren.</value>
   </data>
   <data name="GroupRemoved" xml:space="preserve">
     <value>{0} is verwijderd.</value>
@@ -1735,7 +1735,7 @@
     <value>Extra voedselregels</value>
   </data>
   <data name="GroupFoodRulesHelp" xml:space="preserve">
-    <value>Voor mensen waar deze groep voor kookt en die de app niet gebruiken. De eigen regels van elk lid tellen ook mee; die zie je hier niet.</value>
+    <value>Voor mensen waar deze groep voor kookt en die de app niet gebruiken. De eigen regels van elk lid dat ze deelt tellen ook mee.</value>
   </data>
   <data name="GroupFoodRulesSaved" xml:space="preserve">
     <value>Extra voedselregels opgeslagen.</value>
@@ -1754,5 +1754,53 @@
   </data>
   <data name="GroupsDefaultSetMine" xml:space="preserve">
     <value>Recepten worden nu alleen tegen je eigen regels gecontroleerd.</value>
+  </data>
+  <data name="GroupInvitationsTitle" xml:space="preserve">
+    <value>Uitnodigingen</value>
+  </data>
+  <data name="GroupInvitationWith" xml:space="preserve">
+    <value>Met: {0}</value>
+  </data>
+  <data name="GroupAcceptLabel" xml:space="preserve">
+    <value>Accepteer de uitnodiging voor {0}</value>
+  </data>
+  <data name="GroupDeclineLabel" xml:space="preserve">
+    <value>Weiger de uitnodiging voor {0}</value>
+  </data>
+  <data name="GroupAccept" xml:space="preserve">
+    <value>Accepteren</value>
+  </data>
+  <data name="GroupDecline" xml:space="preserve">
+    <value>Weigeren</value>
+  </data>
+  <data name="GroupAccepted" xml:space="preserve">
+    <value>Je zit nu in {0}.</value>
+  </data>
+  <data name="GroupDeclined" xml:space="preserve">
+    <value>Uitnodiging geweigerd.</value>
+  </data>
+  <data name="GroupInvitationOne" xml:space="preserve">
+    <value>1 uitnodiging</value>
+  </data>
+  <data name="GroupInvitationMany" xml:space="preserve">
+    <value>{0} uitnodigingen</value>
+  </data>
+  <data name="GroupInvitedMarker" xml:space="preserve">
+    <value>Uitgenodigd</value>
+  </data>
+  <data name="GroupInviteBackLabel" xml:space="preserve">
+    <value>Trek de uitnodiging van {0} in</value>
+  </data>
+  <data name="GroupInviteBackStatus" xml:space="preserve">
+    <value>De uitnodiging van {0} is ingetrokken.</value>
+  </data>
+  <data name="GroupPeopleRulesTitle" xml:space="preserve">
+    <value>Voedselregels van de anderen hier</value>
+  </data>
+  <data name="GroupPeopleRulesHelp" xml:space="preserve">
+    <value>Wat je controles gebruiken van de mensen die deze groep hebben geaccepteerd en hun voedselregels delen. Zij zien hetzelfde van jou.</value>
+  </data>
+  <data name="GroupPeopleRulesNone" xml:space="preserve">
+    <value>Niemand hier deelt voedselregels.</value>
   </data>
 </root>

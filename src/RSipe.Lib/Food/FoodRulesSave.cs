@@ -9,8 +9,10 @@ namespace RSipe.Lib.Food;
 /// <param name="AvoidAllergens">The allergens to avoid, as flags.</param>
 /// <param name="AvoidIngredients">Catalogue ingredient ids to avoid.</param>
 /// <param name="DislikeIngredients">Catalogue ingredient ids the member does not like.</param>
+/// <param name="ShareWithGroups">Whether the rules count in the checks of the member's groups; <see langword="null"/> keeps the stored choice, so an older client never switches it back on.</param>
 public sealed record FoodRulesSave(
     DietLevel? Diet,
     Allergens AvoidAllergens,
     IReadOnlyList<int> AvoidIngredients,
-    IReadOnlyList<int> DislikeIngredients);
+    IReadOnlyList<int> DislikeIngredients,
+    bool? ShareWithGroups = null);

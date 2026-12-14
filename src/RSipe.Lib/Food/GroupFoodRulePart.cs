@@ -4,13 +4,17 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Lib.Food;
 
 /// <summary>
-/// What a member's default group adds to the member's own food rules in their checks: the extra rules set on the
-/// group, and the diet, allergens and avoided ingredients of the other members. It never says which member a rule
-/// comes from. Only the member's own checks read it, from <c>GET /api/v1/me/checked-food-rules</c>.
+/// What a member's default group adds to the member's own food rules in their checks. Only people who accepted the
+/// group and share their rules are in it, and the group's own extra rules. It comes in two forms: the merge of all of
+/// them (<paramref name="Diet"/>, <paramref name="AvoidAllergens"/>, <paramref name="AvoidIngredients"/>, for clients
+/// that do not name people), and the same rules per person and for the group (<see cref="People"/>, <see cref="Extra"/>),
+/// so a warning can say whose rule it is. A member who has not accepted yet, or who does not share, is only a name in
+/// <see cref="Invited"/> or <see cref="NotSharing"/>: no rule of theirs is in any field. Only the member's own checks
+/// read it, from <c>GET /api/v1/me/checked-food-rules</c>.
 /// </summary>
 /// <param name="GroupId">The default group.</param>
 /// <param name="GroupName">The name of the group: warnings say "rule of group {name}".</param>
-/// <param name="Diet">The strictest diet of the group's extra rules and its other members; <see langword="null"/> for none.</param>
+/// <param name="Diet">The strictest diet of the group's extra rules and its other people; <see langword="null"/> for none.</param>
 /// <param name="AvoidAllergens">The allergens to avoid, as flags.</param>
 /// <param name="AvoidIngredients">Catalogue ingredients to avoid.</param>
 public sealed record GroupFoodRulePart(
@@ -18,4 +22,17 @@ public sealed record GroupFoodRulePart(
     string GroupName,
     DietLevel? Diet,
     Allergens AvoidAllergens,
-    IReadOnlyList<IngredientName> AvoidIngredients);
+    IReadOnlyList<IngredientName> AvoidIngredients)
+{
+    /// <summary>The extra rules of the group itself.</summary>
+    public FoodRules Extra { get; init; } = FoodRules.None;
+
+    /// <summary>The rules of each person who accepted the group and shares them, by name.</summary>
+    public IReadOnlyList<GroupPersonRules> People { get; init; } = [];
+
+    /// <summary>The names of the people who accepted the group and do not share their rules.</summary>
+    public IReadOnlyList<string> NotSharing { get; init; } = [];
+
+    /// <summary>The names of the people who have not accepted the invite yet.</summary>
+    public IReadOnlyList<string> Invited { get; init; } = [];
+}

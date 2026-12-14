@@ -57,6 +57,14 @@ else
                 <p class="notice notice-warning" role="status">@Food["FoodRulesIngredientsFailed"]</p>
             }
 
+            <div class="field">
+                <label class="food-check">
+                    <input type="checkbox" checked="@_share" aria-describedby="share-help" @onchange="e => { _share = e.Value is true; Edited(); }" />
+                    @Food["ShareWithGroupsLabel"]
+                </label>
+                <p id="share-help" class="note">@Food["ShareWithGroupsHelp"]</p>
+            </div>
+
             <p class="note">@Food["FoodRulesAid"]</p>
             <p><strong>@Food["FoodRulesPrivate"]</strong></p>
 
@@ -71,6 +79,7 @@ else
     private IReadOnlyList<IngredientName>? _catalogue;
     private DietLevel? _diet;
     private Allergens _allergens;
+    private bool _share = true;
     private readonly List<IngredientName> _avoid = [];
     private readonly List<IngredientName> _dislike = [];
     private bool _loaded;
@@ -136,6 +145,7 @@ else
     {
         _diet = rules.Diet;
         _allergens = rules.AvoidAllergens;
+        _share = rules.ShareWithGroups;
         _avoid.Clear();
         _avoid.AddRange(rules.AvoidIngredients);
         _dislike.Clear();
@@ -158,7 +168,7 @@ else
         _saved = null;
         _error = null;
         var result = await Accounts.SaveFoodRulesAsync(new FoodRulesSave(
-            _diet, _allergens, [.. _avoid.Select(ingredient => ingredient.Id)], [.. _dislike.Select(ingredient => ingredient.Id)]));
+            _diet, _allergens, [.. _avoid.Select(ingredient => ingredient.Id)], [.. _dislike.Select(ingredient => ingredient.Id)], _share));
         _busy = false;
         if (_disposed)
             return;

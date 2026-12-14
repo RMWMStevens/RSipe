@@ -49,6 +49,36 @@ else
 
     <FieldError Id="groups-error" Message="@_error" Announce />
 
+    @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+    <div role="status">
+        @if (_inviteStatus is not null)
+        {
+            <p class="notice">@_inviteStatus</p>
+        }
+    </div>
+
+    @if (_invitations is { Length: > 0 })
+    {
+        <section class="account-section" aria-labelledby="group-invitations-title">
+            <h2 id="group-invitations-title">@Text["GroupInvitationsTitle"]</h2>
+            <ul class="group-rows">
+                @foreach (var invitation in _invitations)
+                {
+                    <li @key="invitation.GroupId" class="group-row group-invite">
+                        <span class="group-invite-text">
+                            <span class="group-row-name">@invitation.Name</span>
+                            <span class="group-count">@Text["GroupInvitationWith", string.Join(", ", invitation.AcceptedNames)]</span>
+                        </span>
+                        <span class="person-actions">
+                            <button type="button" class="button button-primary" disabled="@_busy" aria-label="@Text["GroupAcceptLabel", invitation.Name]" @onclick="() => AcceptAsync(invitation)">@Text["GroupAccept"]</button>
+                            <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["GroupDeclineLabel", invitation.Name]" @onclick="() => DeclineAsync(invitation)">@Text["GroupDecline"]</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
     @if (_groups is null)
     {
         <p class="note" role="status">@(_loadFailed ? Text["AccountFailed"] : Text["Loading"])</p>
@@ -103,6 +133,10 @@ else
 @code {
     private GroupSummary[]? _groups;
 
+    // The groups the member is invited to; none while the list is not loaded.
+    private GroupInvitation[]? _invitations;
+    private string? _inviteStatus;
+
     // The group the member's checks use next to their own rules; null while it is not loaded, and its GroupId null for "only my rules".
     private DefaultGroup? _default;
     private string? _defaultStatus;
@@ -152,17 +186,68 @@ else
         _loadFailed = false;
         var list = Groups.ListAsync();
         var current = Groups.DefaultAsync();
-        await Task.WhenAll(list, current);
-        if (list.Result.Outcome == ApiOutcome.SignedOut || current.Result.Outcome == ApiOutcome.SignedOut)
+        var invitations = Groups.InvitationsAsync();
+        await Task.WhenAll(list, current, invitations);
+        if (list.Result.Outcome == ApiOutcome.SignedOut || current.Result.Outcome == ApiOutcome.SignedOut || invitations.Result.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
             return;
         }
 
-        _loadFailed = list.Result.Value is null || current.Result.Value is null;
+        _loadFailed = list.Result.Value is null || current.Result.Value is null || invitations.Result.Value is null;
         _groups = _loadFailed ? null : list.Result.Value;
         _default = current.Result.Value;
+        _invitations = invitations.Result.Value;
         StateHasChanged();
+    }
+
+    private async Task AcceptAsync(GroupInvitation invitation)
+    {
+        _error = null;
+        _inviteStatus = null;
+        _busy = true;
+        var result = await Groups.AcceptAsync(invitation.GroupId);
+        _busy = false;
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            // A first group becomes the member's default, and the group's rules join the checks: they are read again.
+            FoodStore.Invalidate();
+            _inviteStatus = Text["GroupAccepted", invitation.Name];
+        }
+        else if (result.Outcome != ApiOutcome.NotFound)
+        {
+            _error = Text["AccountFailed"];
+        }
+
+        // Also after a 404: the invite is gone, so the lists show it.
+        await LoadAsync();
+    }
+
+    private async Task DeclineAsync(GroupInvitation invitation)
+    {
+        _error = null;
+        _inviteStatus = null;
+        _busy = true;
+        var result = await Groups.LeaveAsync(invitation.GroupId);
+        _busy = false;
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        if (result.IsOk)
+            _inviteStatus = Text["GroupDeclined"];
+        else if (result.Outcome != ApiOutcome.NotFound)
+            _error = Text["AccountFailed"];
+
+        await LoadAsync();
     }
 
     private RenderFragment DefaultChoice(DefaultGroup current, int? id, string label) => __builder =>

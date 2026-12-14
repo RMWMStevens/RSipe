@@ -2160,6 +2160,40 @@ html:has(.cook, .sign-in-form, .no-pull-refresh) {
     overflow-wrap: anywhere;
 }
 
+/* An invitation: the group and who is in it, with Accept and Decline. The buttons wrap under the text on a narrow screen. */
+.group-invite {
+    flex-wrap: wrap;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+}
+
+.group-invite-text {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.group-invite .person-actions {
+    margin-top: 0;
+}
+
+/* One person's rules on the group page: the name, then what they avoid. */
+.group-person {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.625rem 1rem;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.group-gaps {
+    margin: 0 0 1.5rem;
+    padding-left: 1.25rem;
+    color: var(--muted);
+}
+
 /* The editor. */
 
 .field {

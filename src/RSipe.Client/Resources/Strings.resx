@@ -1660,7 +1660,7 @@
     <value>Groups</value>
   </data>
   <data name="GroupsIntro" xml:space="preserve">
-    <value>A group is a set of people you cook with. Their recipes show on your start screen. Find lists everyone else.</value>
+    <value>A group is a set of people you cook with. Their recipes show on your start screen. Find lists everyone else. Someone you add joins after they accept.</value>
   </data>
   <data name="GroupsEmpty" xml:space="preserve">
     <value>You are in no group yet.</value>
@@ -1711,7 +1711,7 @@
     <value>That person is not in RSipe any more.</value>
   </data>
   <data name="GroupAdded" xml:space="preserve">
-    <value>{0} is added.</value>
+    <value>{0} is invited. They join when they accept.</value>
   </data>
   <data name="GroupRemoved" xml:space="preserve">
     <value>{0} is removed.</value>
@@ -1735,7 +1735,7 @@
     <value>Extra food rules</value>
   </data>
   <data name="GroupFoodRulesHelp" xml:space="preserve">
-    <value>For people this group cooks for who don't use the app. Each member's own rules count too; they are not shown here.</value>
+    <value>For people this group cooks for who don't use the app. The own rules of each member who shares them count too.</value>
   </data>
   <data name="GroupFoodRulesSaved" xml:space="preserve">
     <value>Extra food rules saved.</value>
@@ -1754,5 +1754,53 @@
   </data>
   <data name="GroupsDefaultSetMine" xml:space="preserve">
     <value>Recipes are now checked against only your rules.</value>
+  </data>
+  <data name="GroupInvitationsTitle" xml:space="preserve">
+    <value>Invitations</value>
+  </data>
+  <data name="GroupInvitationWith" xml:space="preserve">
+    <value>With: {0}</value>
+  </data>
+  <data name="GroupAcceptLabel" xml:space="preserve">
+    <value>Accept the invitation to {0}</value>
+  </data>
+  <data name="GroupDeclineLabel" xml:space="preserve">
+    <value>Decline the invitation to {0}</value>
+  </data>
+  <data name="GroupAccept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="GroupDecline" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="GroupAccepted" xml:space="preserve">
+    <value>You are now in {0}.</value>
+  </data>
+  <data name="GroupDeclined" xml:space="preserve">
+    <value>Invitation declined.</value>
+  </data>
+  <data name="GroupInvitationOne" xml:space="preserve">
+    <value>1 invitation</value>
+  </data>
+  <data name="GroupInvitationMany" xml:space="preserve">
+    <value>{0} invitations</value>
+  </data>
+  <data name="GroupInvitedMarker" xml:space="preserve">
+    <value>Invited</value>
+  </data>
+  <data name="GroupInviteBackLabel" xml:space="preserve">
+    <value>Take back the invitation of {0}</value>
+  </data>
+  <data name="GroupInviteBackStatus" xml:space="preserve">
+    <value>The invitation of {0} is taken back.</value>
+  </data>
+  <data name="GroupPeopleRulesTitle" xml:space="preserve">
+    <value>Food rules of the others here</value>
+  </data>
+  <data name="GroupPeopleRulesHelp" xml:space="preserve">
+    <value>What your checks use of the people who accepted this group and share their food rules. Each of them sees the same of you.</value>
+  </data>
+  <data name="GroupPeopleRulesNone" xml:space="preserve">
+    <value>Nobody here shares food rules.</value>
   </data>
 </root>
