@@ -2,7 +2,7 @@
 
 A recipe written in Dutch can be read in English, and the other way round. A machine translates the text members write in or for a recipe into the other language in the background. A reader whose app language differs from the recipe's language sees the translation at once, with the note "Machine translated · Show original". A reader in the recipe's own language sees the original, with no note.
 
-Only Dutch and English are covered. The app's own texts, the ingredient catalogue (it has both names), and the names of sources and brands are not translated.
+Only Dutch and English are covered. The app's own texts, the ingredient catalogue (it has both names), and the names of sources and brands are not translated. The direction of a translation is the recipe's [language](recipe-data.md#recipe-language), which its author sets: a recipe with no language (one saved before the field existed) is not translated until its next save.
 
 ## What the reader sees
 
@@ -14,13 +14,13 @@ flowchart LR
     Translated -->|Show original| Original2["The original + 'Show translation'"]
 ```
 
-- **Recipe page:** the name, description, section headings, line notes, steps, the author's variations and the contributed variations come in the reader's language. The note sits under the description, with a button "Show original" that switches the page to the original and back ("Show translation"). The choice is kept per recipe for the app session (`TranslationChoice`) and ends with it. Print uses what the page shows.
+- **Recipe page:** the name, description, section headings, line notes, steps, the author's variations and the contributed variations come in the reader's language. The note sits under the description, with a button "Show original" that switches the page to the original and back ("Show translation"). The choice is kept per recipe for the app session (`TranslationChoice`) and ends with it. Print uses what the page shows; the button is not printed ([Printing](printing.md)).
 - **Cooking mode and shopping list:** both follow the choice made for the recipe. Cooking mode has the same note and button on the ingredients screen, under the ingredients. The shopping page uses the recipe's name in the same language.
 - **Recipe list:** a card shows the recipe's name in the reader's language when a translation exists. The search also matches that name (see [Search and filters](search.md)).
 - **A text that changed after the translation:** until the sweep has translated the new text, the reader sees the original text, and the other texts stay translated.
 - **Contributed variations:** a variation keeps its own language. A Dutch variation of an English recipe reads Dutch to a Dutch reader and is translated for an English reader. The editor of a contributed variation shows the original texts, because the fit check works on them (see [Contributed variations](contributed-variations.md)).
 - **Share page:** `/r/{code}` shows the translation when the browser's language (the `Accept-Language` header) is the other language. A line under the description says "Machine translated" with a link "Show original" (`?original=1`). The original view says "Original text" with a link "Show translation". The page has no script. See [Share links](share-links.md).
-- **Member-added ingredient names:** an ingredient that a member added with one name gets the other language's name too. Nothing marks it, because the note on the page covers it.
+- **Member-added ingredient names:** an ingredient that a member added with one name gets the other language's name too. It is a name in the catalogue, so it shows in the ingredient list and the shopping list of a reader in that language, and nothing marks it: the note on the page covers it.
 
 ## How it works
 
@@ -38,12 +38,12 @@ sequenceDiagram
     API-->>Sweep: Wake
     Sweep->>Sweep: Wait 30 s (a run of saves is one sweep)
     Sweep->>Orch: Sweep
-    Orch->>DB: Recipes with TranslatedVersion != Version
+    Orch->>DB: Recipes with a language and TranslatedVersion != Version
     loop each recipe, longest untried first
         Orch->>Orch: Hash each text, keep the translations that still match
-        Orch->>Mistral: One call: the changed texts, the glossary, the ingredient names
-        Mistral-->>Orch: Language, translated texts, names, token counts
-        Orch->>DB: Store the rows, set Language and TranslatedVersion
+        Orch->>Mistral: One call: the language, the changed texts, the glossary, the ingredient names
+        Mistral-->>Orch: Translated texts, names, token counts
+        Orch->>DB: Store the rows, set TranslatedVersion
     end
     Member->>API: A reader opens the recipe
     API->>DB: Read the rows
@@ -51,24 +51,24 @@ sequenceDiagram
 ```
 
 - **One sweep does all the work.** `TranslationSweepService` runs the first sweep a minute after the start and then every 10 minutes. A publish, a save and a saved contributed variation wake it, and it waits 30 seconds first. The sweep also translates recipes that were published before the feature, and tries again after a failure.
-- **What is waiting:** a published recipe whose `TranslatedVersion` is not its `Version`, and a contributed variation whose `TranslatedFor` is not its `UpdatedAt`. A draft is never translated. The ones tried longest ago go first, so one recipe that keeps failing does not starve the rest.
+- **What is waiting:** a published recipe with a language whose `TranslatedVersion` is not its `Version`, and a contributed variation whose `TranslatedFor` is not its `UpdatedAt` (its language is its own, else its recipe's). A draft is never translated. The ones tried longest ago go first, so one recipe that keeps failing does not starve the rest.
 - **One call per recipe or variation.** The call holds only the texts without a stored translation of their original. Every text has a key (`name`, `description`, `step:2`, `line:1:note`, `line:1:section`, and `v:0:step:1` and so on for the author's variations) and a fingerprint (the first 8 bytes of the SHA-256 of the original text, 16 hex characters). A stored row (`TextTranslations`) keeps the key, the fingerprint and the translation. After an edit only the texts with another fingerprint go to the provider, and a text that moved to another position keeps its translation. A text that was removed loses its row.
-- **The provider detects the language** of the recipe (`Recipes.Language`: Dutch, English, or Other; empty until the first sweep) and translates to the other one. A recipe in another language gets no translation, and is not asked again until it is edited. When the detected language differs from the stored one, every text is translated again.
-- **What the call carries:** the glossary of the recipe's catalogue ingredient names in both languages (up to 100), so "kippendij" stays "chicken thigh". It also carries the names of ingredients that have one name only, that nobody has verified and that the sweep has not named before. The sweep fills only an empty language slot, marks the ingredient with `MachineName`, and leaves out a name that another ingredient already has.
+- **A change of the recipe's language** deletes the recipe's stored translations at once (a contributed variation's too, when its own language changes), because they were made the other way round. The next sweep translates every text again.
+- **What the call carries:** the language of the texts, the glossary of the recipe's catalogue ingredient names in both languages (up to 100), so "kippendij" stays "chicken thigh", and the names of ingredients that have one name only, that nobody has verified and that the sweep has not named before. The sweep fills only an empty language slot, marks the ingredient with `MachineName`, and leaves out a name that another ingredient already has.
 - **The reader's copy:** `RecipeDetails.Translated` holds a full copy of the recipe in Dutch and in English. A copy exists only for the language the recipe is not in. In a copy, each text with a stored translation whose fingerprint matches the current original is swapped. The client picks `recipe.In(language)`. The API sends both languages whatever the reader's language is, so a language switch or an offline copy needs no new fetch.
-- **The list:** `RecipeSummary` carries the language and the translated name (when its fingerprint matches). The list text kept on the device (`RecipeListText`) has version `v4`, with these two fields. A device with an older version rebuilds its list at the next load.
+- **The list:** `RecipeSummary` carries the language and the translated name (when its fingerprint matches). The list text kept on the device (`RecipeListText`) has version `v5`, with these two fields. A device with an older version rebuilds its list at the next load.
 - **Search:** a recipe matches when the search text is in its name, or in the normalized translated name. A rename deletes the stored name translation at once, so the old translated name stops matching.
 
 ### Failures and cost
 
 - **A failure leaves the original showing.** The sweep logs the cause (`Unauthorized`, `CreditUsedUp`, `RateLimited`, `BadAnswer`, `Unavailable`) as a warning, with no recipe text. A bad answer (not the JSON asked for) skips that recipe and goes on. The other failures stop the sweep, and the next one tries again.
 - **Daily cap:** `Translation:DailyCap` calls per UTC day (200 by default). The count is kept in memory, so a restart starts it again. The prepaid credit is the other limit.
-- **Logs:** each call logs the number of texts, the language, and the input and output token counts. A recipe's text is never logged.
+- **Logs:** each call logs the number of texts and names, and the input and output token counts. A recipe's text is never logged.
 - **No key, no translation:** without `Translation__ApiKey` the app runs, the sweep logs one warning at the start and ends, and readers see the originals.
 
 ### The provider
 
-`src/RSipe.Providers.Translation/` is one project behind `ITranslator` (`RSipe.Lib`). `MistralTranslator` posts one JSON request to `https://api.eu.mistral.ai/v1/chat/completions` with the model `mistral-small-2603` (Mistral Small 4), temperature 0 and `response_format` `json_object`, and a bearer key. The answer must be JSON with the language, the texts and the names. Keys the call did not ask for, blank texts and texts over 4000 characters are dropped, and control characters except a line break are removed. HTTP 401 and 403 give `Unauthorized`, 402 `CreditUsedUp`, 429 `RateLimited`, and other errors, a timeout (90 s) or a network error `Unavailable`. The key is never logged.
+`src/RSipe.Providers.Translation/` is one project behind `ITranslator` (`RSipe.Lib`). `MistralTranslator` posts one JSON request to `https://api.eu.mistral.ai/v1/chat/completions` with the model `mistral-small-2603` (Mistral Small 4), temperature 0 and `response_format` `json_object`, and a bearer key. The request holds the language of the texts, the texts, the glossary and the names. The answer must be JSON with the texts and the names. Keys the call did not ask for, blank texts and texts over 4000 characters are dropped, and control characters except a line break are removed. HTTP 401 and 403 give `Unauthorized`, 402 `CreditUsedUp`, 429 `RateLimited`, and other errors, a timeout (90 s) or a network error `Unavailable`. The key is never logged.
 
 Settings, under `Translation`:
 
@@ -82,7 +82,7 @@ Settings, under `Translation`:
 | `SweepMinutes` | 10 | The time between sweeps |
 | `WakeDelaySeconds` | 30 | The wait after a publish or a save |
 
-Mistral's prices at the time of writing: $0.15 per 1M input tokens and $0.60 per 1M output tokens, and 1.1 times that on the EU endpoint. The logged token counts show the real cost.
+Mistral's list prices for Mistral Small 4 are $0.15 per 1M input tokens and $0.60 per 1M output tokens, and regional inference (`api.eu.mistral.ai`) costs 1.1 times the list price (docs.mistral.ai/inference/pricing and docs.mistral.ai/inference/regional-inference, read 14 Dec 2026). The logged token counts show the real cost.
 
 ## Data
 
@@ -91,12 +91,12 @@ erDiagram
     Recipe ||--o{ TextTranslation : has
     Contribution ||--o{ TextTranslation : has
     Recipe {
-        TextLanguage Language
+        string Language
         int TranslatedVersion
         datetime TranslationTriedAt
     }
     Contribution {
-        TextLanguage Language
+        string Language
         datetime TranslatedFor
         datetime TranslationTriedAt
     }
@@ -117,11 +117,10 @@ erDiagram
 ## Not here yet
 
 - Corrections: a member who improves a translated text. They come in a later feature.
-- A member's own choice of a recipe's language. Now the provider detects it.
 
 ## Decisions
 
-The choices behind this page are in [Recipes and ingredients](../decisions/20261207-recipe-data.md#recipe-translations).
+The choices behind this page are in [Recipe translations](../decisions/20261214-translations.md). The recipe's language is record 13 of [Recipes and ingredients](../decisions/20261207-recipes.md#13-who-sets-the-language-of-a-recipe).
 
 ## Files
 
@@ -131,7 +130,7 @@ The choices behind this page are in [Recipes and ingredients](../decisions/20261
 - `src/RSipe.Providers.Translation/MistralTranslator.cs`, `src/RSipe.Providers.Translation/MistralOptions.cs`, `src/RSipe.Providers.Translation/ServiceCollectionExtensions.cs`
 - `src/RSipe.App/Translations/TranslationOrchestrator.cs`, `src/RSipe.App/Translations/TranslationSweepService.cs`, `src/RSipe.App/Translations/TranslationWake.cs`, `src/RSipe.App/Translations/TranslationBudget.cs`, `src/RSipe.App/Translations/TranslationOptions.cs`, `src/RSipe.App/Translations/TranslationSetup.cs`, `src/RSipe.App/Translations/StoredTranslations.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Recipes/ContributionOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`
-- `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214045041_AddRecipeTranslations.cs`
+- `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214102537_AddRecipeTranslations.cs`
 - `src/RSipe.Client/Services/TranslationChoice.cs`, `src/RSipe.Client/Components/TranslationNotice.razor`
-- `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor`
+- `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Components/RecipeCardList.razor`, `src/RSipe.Client/Pages/RecipeList.razor`
 - `tests/RSipe.Lib.Tests/Translation/RecipeTranslatorTests.cs`, `tests/RSipe.App.Tests/TranslationTests.cs`, `tests/RSipe.App.Tests/MistralTranslatorTests.cs`

@@ -9,8 +9,8 @@
 {
     var original = Choice.ShowsOriginal(Source);
     <p class="note translation-note">
-        @Text[original ? "OriginalNotice" : "TranslatedNotice"] ·
-        <button type="button" class="link-button no-print" @onclick="Toggle">@Text[original ? "ShowTranslation" : "ShowOriginal"]</button>
+        @Text[original ? "OriginalNotice" : "TranslatedNotice"]
+        <span class="no-print">· <button type="button" class="link-button" @onclick="Toggle">@Text[original ? "ShowTranslation" : "ShowOriginal"]</button></span>
     </p>
 }
 

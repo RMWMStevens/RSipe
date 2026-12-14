@@ -63,6 +63,10 @@ The list is plain text in `localStorage` (`rsipe.shopping`, `ShoppingText`): a v
 
 The list belongs to one window, as the [cooking places](cooking-mode-details.md#the-place-is-kept) do: a window writes the whole list at its next change.
 
+## Translated recipes
+
+The recipe name shows in the reader's language, as the recipe page shows it, and follows the choice made there ("Show original"). The ingredient names are the catalogue's, in the reader's language; a member-added ingredient has its other-language name from the translation sweep. See [Translations](translations.md).
+
 ## Variations
 
 The list sums the recipe as written. On a variation's page the button adds the original and the line under it says "The list uses the recipe as written, not the variation." The list holds no variation, so a recipe that has one is not summed in its changed form.

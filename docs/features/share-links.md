@@ -87,6 +87,10 @@ A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`,
 
 `RequireMemberFilter` guards the member calls and `JsonOnlyFilter` the body (see [Security headers](security-headers.md#calls-from-other-sites)). `ShareEndpoints` reads the request and turns the outcome of `ShareOrchestrator` into a status code. The public page's limits are kept in `ShareOrchestrator` too. The URL in an answer is built from the request's host and scheme, so it is `https://rsipe.com/r/{code}` on the server.
 
+### Translated recipes
+
+A visitor whose browser prefers the other language than the recipe's gets the machine translation, with a line "Machine translated" and a link "Show original" (`?original=1`); the original view says "Original text" with a link "Show translation". `ShareEndpoints` reads the browser's language and `?original=1`, and `ShareOrchestrator` adds the translated copies (`RecipeDetails.Translated`) to the recipe `SharePageRenderer` draws. The page stays free of script. See [Translations](translations.md).
+
 ### Limits
 
 The public page needs no login, so it has limits of its own (`RequestLimits`, the same in-memory counter [Login](login.md#limits) uses, per client key):
