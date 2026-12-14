@@ -35,6 +35,13 @@ public sealed class User
     /// <summary>When the member left, on their own or through an admin.</summary>
     public DateTime? LeftAt { get; set; }
 
-    /// <summary>The member's diet, Vegetarian or Vegan; empty for none. Private to the member, like their <see cref="FoodRule"/> rows.</summary>
+    /// <summary>The member's diet, Vegetarian or Vegan; empty for none. Private to the member, like their <see cref="FoodRule"/> rows; it counts, without a name, in the checks of a groupmate.</summary>
     public DietLevel? Diet { get; set; }
+
+    /// <summary>
+    /// The group whose food rules the member's checks count next to their own; empty for "only my rules". No foreign
+    /// key: the code clears it when the member leaves that group or it is deleted, and a leftover id points to nothing,
+    /// because ids are never reused and the checks also require the membership.
+    /// </summary>
+    public int? DefaultGroupId { get; set; }
 }

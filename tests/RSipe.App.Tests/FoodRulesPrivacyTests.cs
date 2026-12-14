@@ -1,9 +1,12 @@
 using System.Diagnostics;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using OpenTelemetry;
 using RSipe.App.Security;
 using RSipe.App.Tests.Support;
+using RSipe.Lib;
 using RSipe.Lib.Food;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
@@ -41,6 +44,36 @@ public sealed class FoodRulesPrivacyTests
         // A 400 logs the name of the broken rule and nothing else.
         Assert.Contains(lines, line => line.Contains("Food rules: save rejected, InBothLists", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, line => line.Contains("maybe", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task GroupRules_SavedReadMergedAndRejected_LogNothingOfTheRules_OrOfTheGroupsName()
+    {
+        await using var app = new AppFactory();
+        await app.MigrateDatabaseAsync(Token);
+        var mia = app.CreateClientFor("Mia");
+        var bas = app.CreateClientFor("Bas");
+        await bas.ListAsync();
+        var milk = await app.IngredientIdAsync("melk");
+        var mushrooms = await app.IngredientIdAsync("champignons");
+        await bas.SetRulesAsync(DietLevel.Vegan, Allergens.Gluten, [mushrooms], []);
+        var group = (await (await mia.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest("Secret kitchen"), RSipeJsonContext.Default.GroupRequest, Token))
+            .Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!;
+        await mia.PostAsJsonAsync(GroupPaths.MembersOf(group.Id), new AddMemberRequest(await app.UserIdAsync("Bas")), RSipeJsonContext.Default.AddMemberRequest, Token);
+        await mia.PutAsJsonAsync(GroupPaths.FoodRules(group.Id), new GroupFoodRulesSave(DietLevel.Vegetarian, Allergens.Milk | Allergens.Eggs, [milk]), RSipeJsonContext.Default.GroupFoodRulesSave, Token);
+        await mia.GetAsync(GroupPaths.FoodRules(group.Id), Token);
+        await mia.GetAsync(FoodRulePaths.CheckedFoodRules, Token);
+        await mia.ListAsync("?fits=1");
+
+        var rejected = await mia.PutAsJsonAsync(GroupPaths.FoodRules(group.Id), new GroupFoodRulesSave(DietLevel.Fish, Allergens.Milk, [milk]), RSipeJsonContext.Default.GroupFoodRulesSave, Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+        var lines = app.Logs.Lines;
+        // What the group's rules and the members' rules say, and the group's name, never reach a log.
+        foreach (var secret in new[] { "Milk", "Eggs", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "Secret kitchen", "Fish" })
+            Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
+        // A 400 logs the name of the broken rule, and the id of the group.
+        Assert.Contains(lines, line => line.Contains("save food rules rejected, UnknownDiet", StringComparison.Ordinal));
     }
 
     [Fact]

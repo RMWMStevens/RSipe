@@ -54,6 +54,9 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         await database.SaveChangesAsync(cancellationToken);
         database.GroupMembers.Add(new GroupMember { GroupId = group.Id, UserId = me, AddedAt = now });
         await database.SaveChangesAsync(cancellationToken);
+        // The first group a member creates becomes the one their checks use; a member who has one keeps it.
+        await database.Users.Where(user => user.Id == me && user.DefaultGroupId == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, (int?)group.Id), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("Group {GroupId} created by user {UserId}", group.Id, me);
         return new GroupResult(GroupOutcome.Created, await SummaryAsync(group.Id, me, cancellationToken));
@@ -104,8 +107,35 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
             return GroupOutcome.NotFound;
 
         await database.GroupMembers.Where(row => row.GroupId == id && row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        // A member who is out of the group does not check against it.
+        await database.Users.Where(user => user.Id == userId && user.DefaultGroupId == id)
+            .ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, (int?)null), cancellationToken);
         await DeleteEmptyGroupsAsync(database, cancellationToken);
         logger.LogInformation("Group {GroupId}: user {UserId} took a member out", id, me);
+        return GroupOutcome.Ok;
+    }
+
+    /// <summary>
+    /// The group the caller checks recipes against next to their own rules: <see langword="null"/> for "only my rules",
+    /// also when the saved group is not one of theirs.
+    /// </summary>
+    public async Task<DefaultGroup> GetDefaultAsync(int me, CancellationToken cancellationToken)
+    {
+        var id = await database.Users.AsNoTracking().Where(user => user.Id == me).Select(user => user.DefaultGroupId).FirstOrDefaultAsync(cancellationToken);
+        return new DefaultGroup(id is { } group && await IsMemberAsync(group, me, cancellationToken) ? group : null);
+    }
+
+    /// <summary>
+    /// Saves the caller's default group, or "only my rules" for <see langword="null"/>. A group the caller is not
+    /// in is <see cref="GroupOutcome.NotFound"/>, as for every group call.
+    /// </summary>
+    public async Task<GroupOutcome> SetDefaultAsync(int me, int? groupId, CancellationToken cancellationToken)
+    {
+        if (groupId is { } id && !await IsMemberAsync(id, me, cancellationToken))
+            return GroupOutcome.NotFound;
+
+        await database.Users.Where(user => user.Id == me).ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, groupId), cancellationToken);
+        logger.LogInformation("User {UserId} changed the default group", me);
         return GroupOutcome.Ok;
     }
 
@@ -115,7 +145,8 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (!await IsMemberAsync(id, me, cancellationToken))
             return GroupOutcome.NotFound;
 
-        // The database deletes the group's member rows with it.
+        // The database deletes the group's member rows and food rules with it; the members' default group is cleared by hand.
+        await database.Users.Where(user => user.DefaultGroupId == id).ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, (int?)null), cancellationToken);
         await database.Groups.Where(group => group.Id == id).ExecuteDeleteAsync(cancellationToken);
         logger.LogInformation("Group {GroupId} deleted by user {UserId}", id, me);
         return GroupOutcome.Ok;

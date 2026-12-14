@@ -11,11 +11,14 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// The client's copy of the food rules: loaded once per sign-in, in memory only, and an answer that was on its
-/// way when the member signed out is dropped, so it never reaches the next member on the device.
+/// way when the member signed out is dropped, so it never reaches the next member on the device. The copy holds the
+/// member's own rules and the part of their default group.
 /// </summary>
 public sealed class FoodRulesStoreTests
 {
-    private static readonly FoodRules Rules = new(DietLevel.Vegan, Allergens.Milk, [new IngredientName(1, "boter", null, null, null)], []);
+    private static readonly FoodRules Mine = new(DietLevel.Vegan, Allergens.Milk, [new IngredientName(1, "boter", null, null, null)], []);
+    private static readonly GroupFoodRulePart Part = new(4, "Home", DietLevel.Vegetarian, Allergens.Peanuts, [new IngredientName(2, "gehakt", null, null, null)]);
+    private static readonly CheckedFoodRules Loaded = new(Mine, Part);
 
     [Fact]
     public async Task EnsureLoadedAsync_LoadsOnce_AndRaisesChanged()
@@ -29,8 +32,9 @@ public sealed class FoodRulesStoreTests
         await store.EnsureLoadedAsync(Api(handler));
 
         Assert.True(store.Loaded);
-        Assert.Equal((DietLevel.Vegan, Allergens.Milk), (store.Rules.Diet, store.Rules.AvoidAllergens));
-        Assert.Equal("boter", Assert.Single(store.Rules.AvoidIngredients).NameNl);
+        Assert.Equal((DietLevel.Vegan, Allergens.Milk), (store.Mine.Diet, store.Mine.AvoidAllergens));
+        Assert.Equal("boter", Assert.Single(store.Mine.AvoidIngredients).NameNl);
+        Assert.Equal("Home", store.Checked.Group!.GroupName);
         Assert.Equal(1, handler.Calls);
         Assert.Equal(1, changed);
     }
@@ -75,7 +79,8 @@ public sealed class FoodRulesStoreTests
         await loading;
 
         Assert.False(store.Loaded);
-        Assert.False(store.Rules.HasRules);
+        Assert.False(store.Mine.HasRules);
+        Assert.Null(store.Checked.Group);
     }
 
     [Fact]
@@ -84,7 +89,7 @@ public sealed class FoodRulesStoreTests
         var gate = new TaskCompletionSource();
         var handler = new Handler(HttpStatusCode.OK) { Gate = gate.Task };
         var store = new FoodRulesStore();
-        var newRules = new FoodRules(null, Allergens.Eggs, [], []);
+        var newRules = new CheckedFoodRules(new FoodRules(null, Allergens.Eggs, [], []), null);
 
         var loading = store.EnsureLoadedAsync(Api(handler));
         store.Set(newRules);
@@ -92,8 +97,53 @@ public sealed class FoodRulesStoreTests
         await loading;
 
         Assert.True(store.Loaded);
-        Assert.Equal(Allergens.Eggs, store.Rules.AvoidAllergens);
-        Assert.Empty(store.Rules.AvoidIngredients);
+        Assert.Equal(Allergens.Eggs, store.Mine.AvoidAllergens);
+        Assert.Empty(store.Mine.AvoidIngredients);
+        Assert.Null(store.Checked.Group);
+    }
+
+    [Fact]
+    public void SetMine_ReplacesTheOwnRules_AndKeepsTheGroupPart()
+    {
+        var store = new FoodRulesStore();
+        store.Set(Loaded);
+
+        store.SetMine(new FoodRules(null, Allergens.Eggs, [], []));
+
+        Assert.Equal(Allergens.Eggs, store.Mine.AvoidAllergens);
+        Assert.Equal("Home", store.Checked.Group!.GroupName);
+        Assert.Equal(Allergens.Eggs | Allergens.Peanuts, store.Checked.Merged.AvoidAllergens);
+    }
+
+    [Fact]
+    public async Task Invalidate_KeepsTheRulesInUse_AndTheNextEnsureLoadedReadsThemAgain()
+    {
+        var handler = new Handler(HttpStatusCode.OK);
+        var store = new FoodRulesStore();
+        await store.EnsureLoadedAsync(Api(handler));
+
+        store.Invalidate();
+        Assert.False(store.Loaded);
+        Assert.Equal("Home", store.Checked.Group!.GroupName);
+
+        await store.EnsureLoadedAsync(Api(handler));
+        Assert.True(store.Loaded);
+        Assert.Equal(2, handler.Calls);
+    }
+
+    [Fact]
+    public async Task Invalidate_WhileTheCallIsOnItsWay_DropsTheOldAnswer()
+    {
+        var gate = new TaskCompletionSource();
+        var handler = new Handler(HttpStatusCode.OK) { Gate = gate.Task };
+        var store = new FoodRulesStore();
+
+        var loading = store.EnsureLoadedAsync(Api(handler));
+        store.Invalidate();
+        gate.SetResult();
+        await loading;
+
+        Assert.False(store.Loaded);
     }
 
     [Fact]
@@ -114,13 +164,13 @@ public sealed class FoodRulesStoreTests
     public void PickOriginal_IsKept_UntilTheRulesAreSetAgain_OrTheMemberIsForgotten()
     {
         var store = new FoodRulesStore();
-        store.Set(Rules);
+        store.Set(Loaded);
 
         store.PickOriginal(7);
         Assert.True(store.PickedOriginal(7));
         Assert.False(store.PickedOriginal(8));
 
-        store.Set(Rules);
+        store.Set(Loaded);
         Assert.False(store.PickedOriginal(7));
 
         store.PickOriginal(7);
@@ -158,7 +208,7 @@ public sealed class FoodRulesStoreTests
         var store = new FoodRulesStore();
         store.PickOriginal(7);
 
-        store.Set(Rules);
+        store.Set(Loaded);
 
         Assert.False(store.PickedOriginal(7));
     }
@@ -181,7 +231,7 @@ public sealed class FoodRulesStoreTests
                 await Gate;
 
             return Status == HttpStatusCode.OK
-                ? new HttpResponseMessage(Status) { Content = JsonContent.Create(Rules, RSipeJsonContext.Default.FoodRules) }
+                ? new HttpResponseMessage(Status) { Content = JsonContent.Create(Loaded, RSipeJsonContext.Default.CheckedFoodRules) }
                 : new HttpResponseMessage(Status);
         }
     }

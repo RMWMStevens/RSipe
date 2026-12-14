@@ -15,9 +15,15 @@ public static class FoodText
     public static string AllergenNames(IStringLocalizer<FoodStrings> text, Allergens allergens) =>
         string.Join(", ", FoodRulesRules.SingleAllergens.Where(allergen => allergens.HasFlag(allergen)).Select(allergen => Allergen(text, allergen).ToLower(CultureInfo.CurrentUICulture)));
 
-    /// <summary>Why a line is avoided, for the block: "your rule", "milk", "your diet", joined by commas.</summary>
-    public static string Reason(IStringLocalizer<FoodStrings> text, LineCheck check)
+    /// <summary>
+    /// Why a line is avoided, for the block: "your rule", "milk", "your diet", joined by commas. A line only the
+    /// member's default group avoids says "rule of group {name}", and nothing about what the rule is.
+    /// </summary>
+    public static string Reason(IStringLocalizer<FoodStrings> text, LineCheck check, string? groupName)
     {
+        if (check.FromGroup)
+            return text["ReasonGroup", groupName ?? ""];
+
         var parts = new List<string>(3);
         if (check.Named)
             parts.Add(text["ReasonRule"]);

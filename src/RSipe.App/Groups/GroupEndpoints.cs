@@ -26,6 +26,10 @@ public static class GroupEndpoints
         groups.MapPost("{id:int}/members", AddMemberAsync);
         groups.MapDelete("{id:int}/members/{userId:int}", RemoveMemberAsync);
         groups.MapDelete("{id:int}/members/me", LeaveAsync);
+        groups.MapGet("{id:int}/food-rules", GetFoodRulesAsync);
+        groups.MapPut("{id:int}/food-rules", SaveFoodRulesAsync);
+        groups.MapGet("default", GetDefaultAsync);
+        groups.MapPut("default", SetDefaultAsync);
 
         endpoints.MapGroup(GroupPaths.Members).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>()
             .MapGet("", MemberNamesAsync);
@@ -77,6 +81,47 @@ public static class GroupEndpoints
 
     private static async Task<IResult> DeleteAsync(int id, HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken) =>
         NoContent(await groups.DeleteAsync(id, Members.Id(context.User), cancellationToken), id, "delete", loggers);
+
+    private static async Task<IResult> GetFoodRulesAsync(int id, HttpContext context, GroupFoodRulesOrchestrator rules, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        RespondRules(await rules.GetAsync(id, Members.Id(context.User), cancellationToken), id, "read food rules", loggers);
+
+    private static async Task<IResult> SaveFoodRulesAsync(int id, HttpContext context, GroupFoodRulesOrchestrator rules, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.GroupFoodRulesSave, cancellationToken);
+        return save is null
+            ? BodyRejected(loggers, id, "food rules")
+            : RespondRules(await rules.SaveAsync(id, Members.Id(context.User), save, cancellationToken), id, "save food rules", loggers);
+    }
+
+    private static async Task<IResult> GetDefaultAsync(HttpContext context, GroupOrchestrator groups, CancellationToken cancellationToken) =>
+        TypedResults.Json(await groups.GetDefaultAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.DefaultGroup);
+
+    private static async Task<IResult> SetDefaultAsync(HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.DefaultGroup, cancellationToken);
+        if (request is null)
+            return BodyRejected(loggers, null, "a default group");
+
+        var me = Members.Id(context.User);
+        return await groups.SetDefaultAsync(me, request.GroupId, cancellationToken) == GroupOutcome.Ok
+            ? TypedResults.Json(await groups.GetDefaultAsync(me, cancellationToken), RSipeJsonContext.Default.DefaultGroup)
+            : NotFound(request.GroupId, "set default", loggers);
+    }
+
+    private static IResult RespondRules(GroupFoodRulesResult result, int id, string action, ILoggerFactory loggers)
+    {
+        switch (result.Outcome)
+        {
+            case GroupOutcome.Ok:
+                return TypedResults.Json(result.Rules, RSipeJsonContext.Default.FoodRules);
+            case GroupOutcome.Invalid:
+                // Only the name of the broken rule is logged, never a value.
+                loggers.CreateLogger(LogCategory).LogWarning("Group {GroupId}: {Action} rejected, {Rule}", id, action, result.Problem);
+                return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The food rules are not valid: " + result.Problem + ".");
+            default:
+                return NotFound(id, action, loggers);
+        }
+    }
 
     private static IResult Respond(GroupResult result, int? id, string action, ILoggerFactory loggers)
     {

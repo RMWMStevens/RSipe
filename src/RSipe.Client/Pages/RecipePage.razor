@@ -451,7 +451,7 @@ else
         _shownForRules = false;
         if (number is null && !FoodStore.PickedOriginal(recipe.Id) && FoodStore.Loaded)
         {
-            var fitting = FitVariation.Pick(FoodStore.Rules, recipe, RecipeText.Language);
+            var fitting = FitVariation.Pick(FoodStore.Checked.Merged, recipe, RecipeText.Language);
             if (fitting != RecipeVariations.Original)
             {
                 number = fitting;
@@ -461,7 +461,7 @@ else
 
         _variation = RecipeVariations.Pick(number, recipe);
         _applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
-        _report = FoodRuleReport.Of(FoodStore.Rules, _applied.Lines);
+        _report = FoodRuleReport.Of(FoodStore.Checked, _applied.Lines);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         // Matched once per pick: a change of servings only scales the amounts again.
         _amounts = StepAmounts.Of([.. _steps.Steps.Select(step => step.Text)], _applied.PlainLines);

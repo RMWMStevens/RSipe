@@ -1,6 +1,6 @@
 # Food rules
 
-A member says what they avoid or don't like: a diet, allergens and single ingredients. RSipe then warns on a recipe, in cooking mode and on the recipe list, and can pick a fitting variation. Only the member sees their rules. The warnings are an aid, not a guarantee: they are only as good as the labels of the catalogue ingredients.
+A member says what they avoid or don't like: a diet, allergens and single ingredients. RSipe then warns on a recipe, in cooking mode and on the recipe list, and can pick a fitting variation. Only the member sees their rules, but they also count, without a name, in the checks of a person in one of their [groups](groups.md#food-rules-of-a-group) who checks recipes against that group. The warnings are an aid, not a guarantee: they are only as good as the labels of the catalogue ingredients.
 
 ## What the member sees
 
@@ -12,13 +12,14 @@ block-beta
     allergens["Avoid, allergens: [ ] Gluten [x] Milk [ ] Eggs … (14 checkboxes)"]:3
     avoid["Ingredients you avoid: Add an ingredient + chips"]:3
     dislike["Don't like: Add an ingredient + chips"]:3
-    note["The warnings are an aid, not a guarantee. Only you see your food rules.   [ Save ]"]:3
+    note["The warnings are an aid, not a guarantee. Only you see your food rules. When a person in one of your groups checks recipes against that group, your rules count in their checks. They don't see your name, but in a small group they may guess whose rules they are.   [ Save ]"]:3
 ```
 
-- **The page** is `/app/account/food-rules`, behind a card on the account page for every member. It loads the rules and the catalogue (`GET /api/v1/ingredients`) when it opens, and saves everything in one call.
+- **The page** is `/app/account/food-rules`, behind a card on the account page for every member. It loads the rules and the catalogue (`GET /api/v1/ingredients`) when it opens, and saves everything in one call. The [group page](groups.md#the-pages) uses the same controls (`FoodRuleFields`).
+- **A default group:** the checks below use the member's rules and the rules of their default group together. A warning from a rule that is not the member's reads "rule of group {name}". How it is built is in [Groups](groups.md#food-rules-of-a-group).
 - **Diet:** None, Vegetarian or Vegan. Vegetarian avoids fish and meat; Vegan avoids everything that is not vegan.
 - **Avoid:** any of the 14 EU allergens, and catalogue ingredients. **Don't like:** catalogue ingredients only. An ingredient is in at most one list, and the two lists hold at most 50 ingredients together; a full list says so and offers no more.
-- **The recipe page** shows, above the ingredients, a collapsible block for the picked variation. It starts open while a line is avoided. Its lines are "Leave out: cumin (your rule), butter (milk)", "Check: pesto. Their labels are not known yet." and, quietly, "You don't like: mushrooms". Each line of the list has a word before it: "avoid" (and the line is struck through), "check" or "don't like" (no strike-through). In a step, the name of an avoided ingredient is struck through, with a hidden "(you avoid this)" for a screen reader. A member with no rules sees no block and no strike-through.
+- **The recipe page** shows, above the ingredients, a collapsible block for the picked variation. It starts open while a line is avoided. Its lines are "Leave out: cumin (your rule), butter (milk)", "Check: pesto. Their labels are not known yet." and, quietly, "You don't like: mushrooms". Each line of the list has a word before it: "avoid" (and the line is struck through), "check" or "don't like" (no strike-through). In a step, the name of an avoided ingredient is struck through, with a hidden "(avoid)" for a screen reader. A member with no rules sees no block and no strike-through.
 - **A fitting variation** opens on its own when the page opens without `?variation=` in the address, the original has an avoided line, and one of the author's variations fits. A line under the picker says "Shown as Vegan for your food rules". Picking Original, or removing a variation the member contributed (the page then shows Original), keeps Original for that recipe, also when the page opens again (coming back from cooking mode or a timer), until the member picks a variation, opens or saves the food rules page, or the session ends: `FoodRulesStore` holds the pick in memory. Cooking mode and the timers follow the variation shown, as for any pick.
 - **Cooking mode** shows the same block and marks on the ingredients screen, and above the text of a step that names an avoided ingredient: "Leave out cumin". Ticking a struck line works as for any line.
 - **The recipe list** marks a card with a warning icon and "Breaks your food rules". The filters panel has a switch "Fits my food rules" for a member with a diet or an avoid rule. On, the list leaves out the marked recipes. It is a chip, counts as one filter, is `fits=1` in the API, and is off at each start like the other filters.
@@ -55,24 +56,26 @@ flowchart LR
 
 ## On the device
 
-The rules live in memory only (`FoodRulesStore`), never in `localStorage`: they can hold health data. The store loads them once per sign-in, on the first page that needs them (a recipe, cooking mode, the filters panel or the rules page). A page does not wait for them to start: it draws the marks when they arrive. `AccountStore.SignedOutAsync` forgets them, and an answer that was still on its way when the member signed out is dropped. The device copy of the recipe list does not hold `BreaksRules`, so the card mark comes with the fresh list.
+The rules live in memory only (`FoodRulesStore`), never in `localStorage`: they can hold health data. The store holds `Checked`: the member's own rules and the group part (`Checked.Merged` is what the checks use). It loads them once per sign-in, on the first page that needs them (a recipe, cooking mode, the filters panel or the rules page), and again after a change to a group (`Invalidate`). A page does not wait for them to start: it draws the marks when they arrive. `AccountStore.SignedOutAsync` forgets them, and an answer that was still on its way when the member signed out is dropped. The device copy of the recipe list does not hold `BreaksRules`, so the card mark comes with the fresh list.
 
 ## API
 
-Both calls need a signed-in member (401 without) and always act on the caller: no route takes a user id.
+All calls need a signed-in member (401 without) and always act on the caller: no route takes a user id.
 
 | Call | Answer |
 |---|---|
+| `GET /api/v1/me/checked-food-rules` | `{mine, group}`: `mine` is the rules as below, `group` is `null` or `{groupId, groupName, diet, avoidAllergens, avoidIngredients}` of the default group, with no member named. The client reads this one |
 | `GET /api/v1/me/food-rules` | `{diet, avoidAllergens, avoidIngredients, dislikeIngredients}`: the diet is `null`, `Vegetarian` or `Vegan`; the allergens are flags such as `"Gluten, Milk"`; the ingredients are `IngredientName`s |
 | `PUT /api/v1/me/food-rules` | Replaces everything in one transaction: `{diet, avoidAllergens, avoidIngredients: [ids], dislikeIngredients: [ids]}`. 200 with the saved rules |
 
 A save answers 400 with ProblemDetails for: a body sent as JSON that does not read as food rules (such as text that is not JSON), or a body without a content type; a diet other than none, Vegetarian or Vegan; an allergen flag that is not one of the 14; a missing or `null` ingredient list; more than 50 ingredient rules; a repeated ingredient; an ingredient in both lists; an id that is not in the catalogue the member can see (an id the member already has in their rules is allowed, so a rule on an ingredient that became hidden can still be saved). Nothing is saved on a 400. The server logs only the name of the broken rule (`Food rules: save rejected, InBothLists`). `JsonOnlyFilter` answers 415 to a body with another content type, such as a form (see [Security headers](security-headers.md#calls-from-other-sites)).
 
-`GET /api/v1/recipes` marks each summary with `breaksRules`, and `fits=1` leaves the marked ones out, see [Search and filters](search.md#api). `breaksRules` looks at the lines of the recipe as written (not at the lines a variation adds), and is `true` when a line has an avoided ingredient, an avoided allergen the ingredient is known to have, or a diet the member's diet does not allow. An ingredient with no labels breaks nothing, so the filter keeps its recipe. `IngredientName` carries `allergens` (`null` when not known) in the recipe details, in the variation changes and in `GET /api/v1/ingredients`.
+`GET /api/v1/recipes` marks each summary with `breaksRules`, and `fits=1` leaves the marked ones out, see [Search and filters](search.md#api). With a default group the mark uses the merged rules (`RuleLookup`). `breaksRules` looks at the lines of the recipe as written (not at the lines a variation adds), and is `true` when a line has an avoided ingredient, an avoided allergen the ingredient is known to have, or a diet the member's diet does not allow. An ingredient with no labels breaks nothing, so the filter keeps its recipe. `IngredientName` carries `allergens` (`null` when not known) in the recipe details, in the variation changes and in `GET /api/v1/ingredients`.
 
 ## Privacy
 
-- **Logs, spans, metrics:** none holds a rule, an allergen, the diet or the value of `fits`. The SQL text of a span (parameter values are not exported) does show the shape of a query, and that shape follows the rules: whether the caller has a diet, avoids an allergen or avoids ingredients (and how many), whether a list call used `fits`, and how many rows a save writes. Only the operator reads spans. Making the text the same for every member was left out: a save writes one row per rule, so a count would show anyway. The span of a list call shows its query string as `Redacted` ([Logging](logging.md#what-is-never-sent)). `FoodRulesPrivacyTests` checks the logs, spans and metrics of a save, a read, a list with `fits=1` and a rejected save. Apache's own access log for rsipe.com may hold the query string of a list call, so `fits=1`: its `CustomLog` line on the server is not checked yet (see [Search](search.md#api)).
+- **Logs, spans, metrics:** none holds a rule, an allergen, the diet or the value of `fits`. The SQL text of a span (parameter values are not exported) does show the shape of a query, and that shape follows the rules: whether the caller has a diet, avoids an allergen or avoids ingredients (and how many), whether a list call used `fits`, and how many rows a save writes. Only the operator reads spans. Making the text the same for every member was left out: a save writes one row per rule, so a count would show anyway. The span of a list call shows its query string as `Redacted` ([Logging](logging.md#what-is-never-sent)). `FoodRulesPrivacyTests` checks the logs, spans and metrics of a save, a read, a list with `fits=1` and a rejected save, and the logs of the group calls. Apache's own access log for rsipe.com may hold the query string of a list call, so `fits=1`: its `CustomLog` line on the server is not checked yet (see [Search](search.md#api)).
+- **Groups:** a member's rules count, with no name, in the checks of a person in one of their groups who checks against it. In a group of two that person can tell whose they are. The group part is never stored or logged.
 - **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Accounts](accounts.md#leaving). The "Delete your account?" page says so ("Your food rules and diet are deleted.").
 - **Backups:** the nightly copies of the database hold the rules for up to 30 days ([Backups](backups.md)).
 
@@ -86,10 +89,11 @@ Every text is in Dutch and English, in `FoodStrings.resx` and `FoodStrings.nl.re
 
 ## Not here yet
 
-Rules for a group, a maximum spice level, swaps from the catalogue, a "check the label" note for mixes such as a spice mix, ranking by dislike, a dislike on an allergen, and a mark that looks at the lines a variation adds.
+A group's dislikes, a maximum spice level, swaps from the catalogue, a "check the label" note for mixes such as a spice mix, ranking by dislike, a dislike on an allergen, and a mark that looks at the lines a variation adds.
 
 ## Files
 
+- The files for a group's rules are listed in [Groups](groups.md#files)
 - `src/RSipe.Lib/Food/`, `src/RSipe.Lib/Recipes/IngredientName.cs`, `RecipeSummary.cs`, `RecipeQuery.cs`
 - `src/RSipe.DAL/Entities/FoodRule.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210222952_AddFoodRules.cs`
 - `src/RSipe.App/Food/`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Recipes/RecipeEndpoints.cs` (`fits`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`

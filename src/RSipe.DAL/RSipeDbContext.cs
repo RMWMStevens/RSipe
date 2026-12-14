@@ -38,6 +38,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
 
+    public DbSet<GroupFoodRule> GroupFoodRules => Set<GroupFoodRule>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // SHA-256 in hex.
@@ -168,6 +170,19 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             member.HasIndex(m => m.UserId);
             member.HasOne<Group>().WithMany().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
             member.HasOne<User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<GroupFoodRule>(rule =>
+        {
+            // Like the member's own rules: an ingredient is in at most one rule of a group, and an allergen too.
+            rule.HasIndex(r => new { r.GroupId, r.IngredientId }).IsUnique().HasFilter("\"IngredientId\" IS NOT NULL");
+            rule.HasIndex(r => new { r.GroupId, r.Allergen }).IsUnique().HasFilter("\"Allergen\" IS NOT NULL");
+            // Kind 3 is an allergen rule, 1 an ingredient rule: each row holds exactly what its kind needs.
+            rule.ToTable(table => table.HasCheckConstraint(
+                "CK_GroupFoodRules_Kind",
+                "(\"Kind\" = 3 AND \"Allergen\" IS NOT NULL AND \"IngredientId\" IS NULL) OR (\"Kind\" = 1 AND \"IngredientId\" IS NOT NULL AND \"Allergen\" IS NULL)"));
+            rule.HasOne<Group>().WithMany().HasForeignKey(r => r.GroupId).OnDelete(DeleteBehavior.Cascade);
+            rule.HasOne<Ingredient>().WithMany().HasForeignKey(r => r.IngredientId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<RecipeIngredient>(line =>
