@@ -41,7 +41,7 @@ block-beta
 
 ## The "RSipe" link
 
-`Layout/AppTitle.razor` draws "RSipe" in the top bar as a link to the start screen (`href=""`, so `/app/`). It looks like a plain title: the accent colour, no underline, semibold. It is 44 px high and has the focus ring. On the start screen it has `aria-current="page"`. `index.html` has the same link in the static shell, so the header does not move when .NET takes over; a click before .NET starts loads `/app/`.
+`Layout/AppTitle.razor` draws "RSipe" in the top bar as a link to the start screen (`href=""`, so `/app/`), with the app logo (28 px) on its left, inside the link. The logo is decorative (`alt=""`), so the link's name stays "RSipe". It looks like a plain title: the accent colour, no underline, semibold. It is 44 px high and has the focus ring. On the start screen it has `aria-current="page"`. `index.html` has the same link in the static shell, so the header does not move when .NET takes over; a click before .NET starts loads `/app/`.
 
 It is a plain link, so a recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it.
 
@@ -55,7 +55,7 @@ After the first change of page, the text is invisible for its first 400 ms and t
 
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
-- `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`, `.app-title`)
+- `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`, `.app-title`, `.app-mark`)
 - `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor`, `DeleteAccount.razor`, `FoodRulesPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor`, `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditIngredients.razor`, `EditSteps.razor`
 - `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text)

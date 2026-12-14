@@ -56,6 +56,13 @@ header {
     text-align: center;
 }
 
+/* The logo above the name. It is decorative. */
+.logo {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 22%;
+}
+
 h1 {
     font-size: 3rem;
     line-height: 1.1;

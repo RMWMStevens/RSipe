@@ -1,0 +1,8 @@
+{
+  "name": "rsipe-render-icons",
+  "private": true,
+  "description": "Draws the RSipe app icons (PNG) from logo.svg in Google Chrome.",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
