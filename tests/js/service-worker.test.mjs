@@ -40,7 +40,7 @@ function runWorker(windowUrls) {
 }
 
 test('a tap (SKIP_WAITING) takes over whatever windows are open', async () => {
-    const worker = runWorker([`${scope}`, `${scope}recipes`]);
+    const worker = runWorker([scope, `${scope}recipes`]);
 
     const replies = await worker.message('SKIP_WAITING');
 

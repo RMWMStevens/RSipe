@@ -337,6 +337,37 @@ test('a worker that does not take over leaves the banner and starts no loop (R5)
     assert.equal(app.state.reloads, 1, 'a late takeover still reloads');
 });
 
+test('the wait for a takeover adds nothing after a refusal or a tap (R5, R6)', async () => {
+    const refused = runUpdate();
+    await refused.start();
+    refused.installNew(fakeWorker('installing'));
+    refused.fromWorker('NOT_APPLIED');
+    refused.tick(5000);
+    assert.equal(refused.banner.shown, 1, 'the refusal showed it once');
+
+    const tapped = runUpdate({ busyPage: false });
+    await tapped.start();
+    const worker = fakeWorker('installing');
+    tapped.installNew(worker);
+    tapped.page.rsipe.update.apply();
+    tapped.tick(5000);
+    assert.deepEqual(worker.messages, ['APPLY_IF_ALONE', 'SKIP_WAITING']);
+    assert.equal(tapped.banner.shown, 0, 'a tap in the first seconds leaves the banner out');
+});
+
+test('a page that went hidden before .NET started waits for the banner to be ready (R4)', async () => {
+    const worker = fakeWorker();
+    const app = runUpdate({ waiting: worker, hidden: true });
+    await app.flush();
+    app.input('pointerdown');
+    app.hide(true);
+    app.tick(1000);
+    assert.deepEqual(worker.messages, [], 'nobody could show the banner yet');
+
+    app.page.rsipe.update.subscribe(app.banner);
+    assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
+});
+
 test('when another window of the app is open the worker refuses and the banner shows (R3)', async () => {
     const app = runUpdate();
     await app.start();

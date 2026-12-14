@@ -103,7 +103,7 @@
     // Starts the automatic apply when it is allowed. The new worker takes over only when this is the only
     // window of the app (service-worker.published.js); then controllerchange reloads the page.
     function applyWhenAllowed() {
-        if (!waitingWorker || applyMode || waitingWorker.state !== 'installed') {
+        if (!waitingWorker || !updateListener || applyMode || waitingWorker.state !== 'installed') {
             return;
         }
         if (!(earlyWindowOpen || document.visibilityState === 'hidden') || !isSafeToReload() || appliedRecently()) {
@@ -112,7 +112,7 @@
         applyMode = 'auto';
         rememberApply();
         waitingWorker.postMessage({ type: 'APPLY_IF_ALONE' });
-        // A worker that does not know the message (an older version) never answers: then the banner shows.
+        // A worker that never answers (it stopped, or a rolled-back version does not know the message) leaves the banner.
         setTimeout(() => {
             if (applyMode === 'auto') {
                 showBanner();
