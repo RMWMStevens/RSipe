@@ -95,7 +95,7 @@ public sealed partial class SharePageTests : IAsyncLifetime
         Assert.DoesNotContain("onclick", html, StringComparison.OrdinalIgnoreCase);
         // Its links are the stylesheet, the icon and the source's own link: none to the app or an edit page.
         Assert.Equal(
-            ["/app/icons/rsipe-192.png", "/css/share.css", "https://example.com/satay"],
+            ["/app/icons/rsipe-logo-192.png", "/css/share.css", "https://example.com/satay"],
             Hrefs(html).Order(StringComparer.Ordinal).ToArray());
         Assert.DoesNotContain($"/recipes/{_recipe.Id}", html, StringComparison.Ordinal);
     }
@@ -195,7 +195,8 @@ public sealed partial class SharePageTests : IAsyncLifetime
         var html = await _app.Visitor().GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
 
         Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("<img", html, StringComparison.OrdinalIgnoreCase);
+        // The page's own <img> is the logo in the header; the one in the description stays text.
+        Assert.DoesNotContain("<img src=x", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; &quot;soup&quot;", html, StringComparison.Ordinal);
         Assert.Equal(name, ShareKit.Meta(html, "og:title"));
     }
@@ -209,7 +210,7 @@ public sealed partial class SharePageTests : IAsyncLifetime
         Assert.Equal("Sweet and spicy chicken with a quick peanut sauce.", ShareKit.Meta(html, "description"));
         Assert.Equal("Chicken satay with rice", ShareKit.Meta(html, "og:title"));
         Assert.Equal("Sweet and spicy chicken with a quick peanut sauce.", ShareKit.Meta(html, "og:description"));
-        Assert.Equal("http://localhost/app/icons/rsipe-512.png", ShareKit.Meta(html, "og:image"));
+        Assert.Equal("http://localhost/app/icons/rsipe-logo-512.png", ShareKit.Meta(html, "og:image"));
         Assert.Equal(_link.Url, ShareKit.Meta(html, "og:url"));
         Assert.Equal("article", ShareKit.Meta(html, "og:type"));
         Assert.Equal("RSipe", ShareKit.Meta(html, "og:site_name"));

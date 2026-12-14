@@ -14,7 +14,12 @@ namespace RSipe.App.Sharing;
 /// </summary>
 public static class SharePageRenderer
 {
-    private const string AppIcon = "/app/icons/rsipe-512.png";
+    private const string AppIcon = "/app/icons/rsipe-logo-512.png";
+    private const string SmallIcon = "/app/icons/rsipe-logo-192.png";
+
+    // The logo, which is decorative, and the name. SmallIcon is also the page's favicon, so it loads once.
+    private const string Header = "<header class=\"site-header\"><span class=\"brand\"><img class=\"brand-mark\" src=\"" + SmallIcon
+        + "\" alt=\"\" width=\"28\" height=\"28\">RSipe</span></header>\n";
     private const int DescriptionMax = 200;
 
     /// <summary>The recipe page, with the tags chat apps read for a preview.</summary>
@@ -28,7 +33,7 @@ public static class SharePageRenderer
         var top = recipe.DishPhoto ?? recipe.BoxPhoto;
         var topUrl = top is null ? $"{siteUrl}{AppIcon}" : $"{siteUrl}{PhotoPaths.Shared(code, top.Name)}";
         Head(html, text, $"{recipe.Name} · RSipe", description, preview: new Preview(recipe.Name, pageUrl, topUrl, top is not null));
-        html.Append("<body>\n<header class=\"site-header\"><span class=\"brand\">RSipe</span></header>\n<main>\n<article>\n");
+        html.Append("<body>\n").Append(Header).Append("<main>\n<article>\n");
         html.Append("<div class=\"recipe-head\">\n<h1>").Append(Encode(recipe.Name)).Append("</h1>\n");
         if (top is not null)
         {
@@ -59,7 +64,7 @@ public static class SharePageRenderer
     {
         var html = new StringBuilder();
         Head(html, text, $"{title} · RSipe", message, preview: null);
-        html.Append("<body>\n<header class=\"site-header\"><span class=\"brand\">RSipe</span></header>\n<main class=\"notice\">\n");
+        html.Append("<body>\n").Append(Header).Append("<main class=\"notice\">\n");
         if (gone)
         {
             // A broken link.
@@ -93,7 +98,7 @@ public static class SharePageRenderer
         }
 
         html.Append("<link rel=\"stylesheet\" href=\"/css/share.css\">\n");
-        html.Append("<link rel=\"icon\" type=\"image/png\" href=\"/app/icons/rsipe-192.png\">\n</head>\n");
+        html.Append("<link rel=\"icon\" type=\"image/png\" href=\"").Append(SmallIcon).Append("\">\n</head>\n");
     }
 
     private static void Meta(StringBuilder html, string property, string content) =>
