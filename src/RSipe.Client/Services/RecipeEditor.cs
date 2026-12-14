@@ -67,8 +67,7 @@ public sealed class RecipeEditor
             SourceName = recipe.SourceName ?? "",
             SourceBrand = recipe.SourceBrand ?? "",
             SourceLink = recipe.SourceLink ?? "",
-            // A recipe saved before the field existed has none: the app's language is the first value, and the next save stores it.
-            Language = recipe.Language ?? RecipeText.Language,
+            Language = LanguageOf(recipe),
         };
         draft.Lines.AddRange(recipe.Ingredients.Select(LineOf));
         draft.Steps.AddRange(recipe.Steps.Select(step => StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
@@ -90,6 +89,15 @@ public sealed class RecipeEditor
         Dish.Reset(recipe.DishPhoto);
         Box.Reset(recipe.BoxPhoto);
     }
+
+    /// <summary>
+    /// Returns the language the editor starts with: the recipe's. A recipe saved before the field existed has none: the first
+    /// value is a guess from its text, else the app's language, and the next save stores it.
+    /// </summary>
+    internal static string LanguageOf(RecipeDetails recipe) =>
+        recipe.Language
+        ?? RecipeLanguages.Guess([recipe.Name, recipe.Description ?? "", .. recipe.Steps.Select(step => step.Text)])
+        ?? RecipeText.Language;
 
     internal static LineDraft LineOf(RecipeIngredientLine line) => new()
     {
@@ -185,7 +193,7 @@ public sealed class RecipeEditor
 
         var variations = new List<RecipeVariationSave>(draft.Variations.Count);
         for (var index = 0; index < draft.Variations.Count; index++)
-            variations.Add(VariationSaveOf(draft, draft.Variations[index], $"variations[{index}]", draft.Language, errors));
+            variations.Add(VariationSaveOf(draft, draft.Variations[index], $"variations[{index}]", errors));
 
         var save = new RecipeSave(
             draft.Name,
@@ -211,7 +219,7 @@ public sealed class RecipeEditor
     /// Returns one variation of <paramref name="draft"/> as a save. The numbers that could not be read go into
     /// <paramref name="errors"/>, named under <paramref name="field"/>, such as <c>variations[0]</c>.
     /// </summary>
-    internal static RecipeVariationSave VariationSaveOf(RecipeDraft draft, VariationDraft variation, string field, string language, List<RuleError> errors)
+    internal static RecipeVariationSave VariationSaveOf(RecipeDraft draft, VariationDraft variation, string field, List<RuleError> errors)
     {
         var changes = new List<RecipeVariationChangeSave>(variation.Changes.Count);
         for (var position = 0; position < variation.Changes.Count; position++)
@@ -220,7 +228,7 @@ public sealed class RecipeEditor
             changes.Add(new RecipeVariationChangeSave(
                 change.Kind,
                 change.From is null ? null : draft.Lines.IndexOf(change.From),
-                change.To is null ? null : LineSaveOf(change.To, $"{field}.changes[{position}].to", language, errors)));
+                change.To is null ? null : LineSaveOf(change.To, $"{field}.changes[{position}].to", draft.Language, errors)));
         }
 
         for (var position = 0; position < variation.Steps.Count; position++)

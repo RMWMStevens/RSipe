@@ -44,6 +44,17 @@ public sealed class RecipeLanguageDraftTests
         Assert.Equal(RecipeText.Language, editor.ToSave().Save.Language);
     }
 
+    [Theory]
+    [InlineData("Cut the onion and put it in the pan. Cook until the onion is soft and add the salt.", "en")]
+    [InlineData("Snijd de ui en doe hem in de pan. Bak tot de ui zacht is en voeg het zout toe.", "nl")]
+    public void Load_ARecipeWithoutALanguage_GuessesItFromItsSteps(string step, string expected)
+    {
+        var editor = new RecipeEditor();
+        editor.Load(Recipe(null) with { Steps = [new RecipeStep(step, null, false)] });
+
+        Assert.Equal(expected, editor.Draft!.Language);
+    }
+
     [Fact]
     public void StartNew_StartsWithTheAppsLanguage()
     {

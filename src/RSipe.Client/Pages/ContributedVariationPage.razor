@@ -35,7 +35,7 @@ else
 {
     <p class="note">@Text["ContributedFor", _recipeName]</p>
     <EditorNotices IsStale="_stale" Message="@_message" OnReload="LoadAsync" />
-    <LanguageChoice Name="variation-language" Value="@_draft.Draft.Language" ValueChanged="code => _draft.Draft.Language = code ?? _draft.Draft.Language" Hint="@Text["VariationLanguageHint"].Value" />
+    <LanguageChoice Name="variation-language" ForVariation="true" Value="@_draft.Draft.Language" ValueChanged="code => _draft.Draft.Language = code ?? _draft.Draft.Language" Hint="@Text["VariationLanguageHint"].Value" />
 
     @if (_existing is { NeedsUpdate: true })
     {

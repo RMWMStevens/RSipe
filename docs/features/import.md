@@ -76,7 +76,7 @@ A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `R
 
 ### What the JSON-LD reader accepts
 
-`RecipeJsonLd` reads every `<script type="application/ld+json">` block and takes the first recipe it finds: a single object, an `@graph`, a top-level list, or a publisher given as a reference. It reads the name, description, yield (text, number or list), time (`totalTime`, else `prepTime` plus `cookTime`; ISO 8601, such as `PT1H30M`), the `publisher` as the source name (the author is not read), ingredients, and steps (plain strings, `HowToStep`, or `HowToSection` with the section name put in front of its first step). HTML entities and tags in the text are cleaned. A block that is not valid JSON is skipped. A recipe with no ingredient and no step is not a recipe.
+`RecipeJsonLd` reads every `<script type="application/ld+json">` block and takes the first recipe it finds: a single object, an `@graph`, a top-level list, or a publisher given as a reference. It reads the name, description, yield (text, number or list), time (`totalTime`, else `prepTime` plus `cookTime`; ISO 8601, such as `PT1H30M`), the `publisher` as the source name (the author is not read), `inLanguage` (text, a `Language` object or a list: the first Dutch or English one), ingredients, and steps (plain strings, `HowToStep`, or `HowToSection` with the section name put in front of its first step). HTML entities and tags in the text are cleaned. A block that is not valid JSON is skipped. A recipe with no ingredient and no step is not a recipe.
 
 The description of the page is put in the draft's description (at most 2,000 characters). The source of the draft is "Website", with the page's address as the link and the site's name, or the host when the page gives no name.
 

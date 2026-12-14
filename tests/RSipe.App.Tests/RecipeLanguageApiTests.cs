@@ -182,7 +182,7 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Save_AnIngredientWithBothNames_IsNeverMoved()
+    public async Task Save_ASeedIngredient_IsNeverMoved()
     {
         var client = _factory.CreateClientFor(Cook);
         var created = await CreateAsync(client, Recipe("nl", "ui", lineLanguage: "nl"));
@@ -191,6 +191,42 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
         await PutAsync(client, created, Recipe("en", "ui", lineLanguage: "nl"));
 
         Assert.Equal(("ui", "onion"), await NamesAsync(ingredient.Id));
+    }
+
+    [Fact]
+    public async Task Save_ANameOnlyAVariationUses_MovesToTheNewLanguage()
+    {
+        var client = _factory.CreateClientFor(Cook);
+        var withVariation = Recipe("en") with
+        {
+            Variations =
+            [
+                new RecipeVariationSave(
+                    "Coconut",
+                    [new RecipeVariationChangeSave(VariationChangeKind.Add, null, new RecipeIngredientSave(200m, Unit.Gram, null, "pandanblad", "en", null, null, false))],
+                    [new RecipeVariationStep("Add the pandanblad.", null, false, null, -1)]),
+            ],
+        };
+        var created = await CreateAsync(client, withVariation);
+        var id = created.Variations[0].Changes[0].To!.Ingredient.Id;
+        Assert.Equal((null, "pandanblad"), await NamesAsync(id));
+
+        await PutAsync(client, created, withVariation with { Language = "nl" });
+
+        Assert.Equal(("pandanblad", null), await NamesAsync(id));
+    }
+
+    [Fact]
+    public async Task Save_WithoutALanguage_ANewIngredientTakesTheStoredLanguageNotTheLines()
+    {
+        var client = _factory.CreateClientFor(Cook);
+        var created = await CreateAsync(client, Recipe("nl"));
+
+        await PutAsync(client, created, Recipe(null, "pandanblad", lineLanguage: "en"));
+
+        var saved = await GetAsync(client, created.Id);
+        Assert.Equal("nl", saved.Language);
+        Assert.Equal(("pandanblad", null), await NamesAsync(saved.Ingredients[0].Ingredient.Id));
     }
 
     [Fact]

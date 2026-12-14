@@ -3,8 +3,8 @@
 @* The language of a recipe or a variation, as radio buttons: Dutch or English. With Auto, a first button lets the import
    read the language itself: it holds the value null. Name is the group's name, so two groups on a page stay apart. *@
 
-<fieldset class="field">
-    <legend class="field-label">@Text["RecipeLanguageField"]</legend>
+<fieldset class="field" aria-describedby="@(Hint is null ? null : HintId)">
+    <legend class="field-label">@Text[ForVariation ? "VariationLanguageField" : "RecipeLanguageField"]</legend>
     @if (Auto)
     {
         <label class="radio">
@@ -21,7 +21,7 @@
     }
     @if (Hint is not null)
     {
-        <p class="field-hint">@Hint</p>
+        <p class="field-hint" id="@HintId">@Hint</p>
     }
 </fieldset>
 
@@ -44,6 +44,12 @@
 
     [Parameter]
     public string? Hint { get; set; }
+
+    /// <summary>True on the page of a contributed variation: the legend then says the choice is the variation's.</summary>
+    [Parameter]
+    public bool ForVariation { get; set; }
+
+    private string HintId => $"{Name}-hint";
 
     private Task PickAsync(string? code) => ValueChanged.InvokeAsync(code);
 }

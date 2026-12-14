@@ -124,7 +124,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         var now = DateTime.UtcNow;
         var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1 };
         Apply(recipe, save, lines, targets);
-        await MoveMisfiledNamesAsync(0, recipe.Language, lines, cancellationToken);
+        await MoveMisfiledNamesAsync(0, recipe.Language, [.. lines, .. targets.SelectMany(row => row).OfType<RecipeIngredient>()], cancellationToken);
         database.Recipes.Add(recipe);
         await database.SaveChangesAsync(cancellationToken);
 
@@ -170,7 +170,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         }
 
         Apply(recipe, save, lines, targets);
-        await MoveMisfiledNamesAsync(recipe.Id, recipe.Language, lines, cancellationToken);
+        await MoveMisfiledNamesAsync(recipe.Id, recipe.Language, [.. lines, .. targets.SelectMany(row => row).OfType<RecipeIngredient>()], cancellationToken);
         // A box photo belongs to a product recipe: with another source it goes (its files wait for the sweep).
         if (save.SourceKind != SourceKind.Product && recipe.Photos.Find(p => p.Kind == PhotoKind.Box) is { } boxPhoto)
             database.RecipePhotos.Remove(boxPhoto);

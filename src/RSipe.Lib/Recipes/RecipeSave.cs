@@ -5,8 +5,8 @@ namespace RSipe.Lib.Recipes;
 /// started from; a create ignores it. <see cref="Variations"/> is the recipe's whole list of variations,
 /// in the author's order. A save of a recipe that has variations must send it: without it (a client from
 /// before variations existed) the server refuses the save, so it can't drop them. <see cref="Language"/> is the language
-/// the recipe is written in, <c>nl</c> or <c>en</c>. A save without it keeps the stored one, and a new ingredient then
-/// takes the language its own line names.
+/// the recipe is written in, <c>nl</c> or <c>en</c>. A save without it keeps the stored one. A new ingredient then
+/// takes the stored language, or the language its own line names when the recipe has none.
 /// </summary>
 public sealed record RecipeSave(
     string Name,

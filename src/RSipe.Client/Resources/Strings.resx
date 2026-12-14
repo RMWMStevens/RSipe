@@ -810,6 +810,9 @@
   <data name="RecipeLanguageField" xml:space="preserve">
     <value>Language of the recipe</value>
   </data>
+  <data name="VariationLanguageField" xml:space="preserve">
+    <value>Language of the variation</value>
+  </data>
   <data name="RecipeLanguageNl" xml:space="preserve">
     <value>Dutch</value>
   </data>
