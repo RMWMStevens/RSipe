@@ -97,9 +97,10 @@ function candidates() {
 
 test('the rule marks the controls of the app and names every class it covers', () => {
     const selectors = ruleSelectors();
-    for (const selector of ['button', '.food-block summary','[role="tab"]', '[role="option"]', '.button', '.chip', '.nav-card', '.recipe-card']) {
+    for (const selector of ['button', '.food-block summary', '[role="tab"]', '[role="option"]', '.button', '.chip', '.nav-card', '.recipe-card']) {
         assert.ok(selectors.includes(selector), `the rule should list ${selector}`);
     }
+    assert.ok(!selectors.includes('summary'), 'a bare summary would also cover the shopping list lines, which hold ingredient text');
     const css = appCss.replace(/\/\*[\s\S]*?\*\//g, '');
     const block = css.match(/\{([^{}]*--press-control: 1;[^{}]*)\}/)[1];
     for (const declaration of ['-webkit-user-select: none', 'user-select: none', '-webkit-tap-highlight-color: transparent', '-webkit-touch-callout: none']) {
