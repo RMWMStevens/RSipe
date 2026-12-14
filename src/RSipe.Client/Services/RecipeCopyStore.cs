@@ -12,11 +12,7 @@ namespace RSipe.Client.Services;
 /// <param name="DishPhoto">The name of the dish photo the copy names, or null.</param>
 /// <param name="BoxPhoto">The name of the box photo the copy names, or null.</param>
 /// <param name="ContentStamp">The recipe's <see cref="RecipeDetails.ContentStamp"/> when the copy was made.</param>
-public sealed record RecipeCopyInfo(int Version, bool Translated, string? DishPhoto = null, string? BoxPhoto = null, int ContentStamp = 0)
-{
-    /// <summary>The photo a card shows, by the rule of <see cref="RecipeSummary.PhotoName"/>: the box photo, else the dish photo.</summary>
-    public string? CardPhoto => BoxPhoto ?? DishPhoto;
-}
+public sealed record RecipeCopyInfo(int Version, bool Translated, string? DishPhoto = null, string? BoxPhoto = null, int ContentStamp = 0);
 
 /// <summary>What <see cref="RecipeCopyStore.KeepPhotoAsync"/> did.</summary>
 public enum PhotoKeep
@@ -75,9 +71,8 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
                 && int.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out var recipeVersion))
             {
                 // A copy of another format is as good as an old one: version -1 is lower than any recipe's.
-                var stamp = 0;
                 copies[recipeId] = format == Format.ToString(CultureInfo.InvariantCulture)
-                    && rest is [_, _, var stampText] && int.TryParse(stampText, NumberStyles.None, CultureInfo.InvariantCulture, out stamp)
+                    && rest is [_, _, var stampText] && int.TryParse(stampText, NumberStyles.None, CultureInfo.InvariantCulture, out var stamp)
                     ? new RecipeCopyInfo(recipeVersion, translated == "1", PhotoAt(rest, 0), PhotoAt(rest, 1), stamp)
                     : new RecipeCopyInfo(-1, false);
             }

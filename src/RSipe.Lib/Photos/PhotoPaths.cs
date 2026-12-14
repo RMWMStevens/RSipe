@@ -6,10 +6,10 @@ namespace RSipe.Lib.Photos;
 /// <summary>The paths of the photo calls, for the server and the client.</summary>
 public static class PhotoPaths
 {
-    /// <summary>The route of a stored photo as a log or trace names it, without the recipe's id or the photo's name.</summary>
+    /// <summary>The route a trace shows in place of a stored photo's path, without the recipe's id or the photo's name.</summary>
     public const string ImageRoute = RecipePaths.Recipes + "/{id}/photos/{name}";
 
-    /// <summary>The route of a photo on the shared page as a log or trace names it, without the code or the name.</summary>
+    /// <summary>The route of a photo on the shared page, without the code or the name. A trace shows it in place of the path.</summary>
     public const string SharedRoute = SharePaths.PublicRoute + "/photo/{name}";
 
     /// <summary>The route segment of a kind: <c>dish</c> or <c>box</c>.</summary>

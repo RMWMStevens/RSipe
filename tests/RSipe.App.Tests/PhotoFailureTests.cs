@@ -14,7 +14,7 @@ namespace RSipe.App.Tests;
 /// What a photo upload does when the row can't be saved or another upload comes at the same moment, and what the
 /// daily sweep does when it fails. The orchestrator is called directly, because the API can't make these moments.
 /// </summary>
-public sealed class PhotoPutTests : IAsyncLifetime
+public sealed class PhotoFailureTests : IAsyncLifetime
 {
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
 
@@ -84,7 +84,7 @@ public sealed class PhotoPutTests : IAsyncLifetime
         var firstPut = Task.Run(() => PutAsync(first), Token);
         await firstIsSaving.Task.WaitAsync(Limit, Token);
         var secondPut = Task.Run(() => PutAsync(second), Token);
-        // Without a lock, the second upload now looks for the row, finds none and adds its own. With one, it waits.
+        // Without the upload's transaction, the second upload now looks for the row, finds none and adds its own. With it, the second waits at BEGIN IMMEDIATE.
         await Task.Delay(300, Token);
         release.Set();
         var results = await Task.WhenAll(firstPut, secondPut);

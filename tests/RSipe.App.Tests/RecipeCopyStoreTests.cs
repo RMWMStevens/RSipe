@@ -140,9 +140,7 @@ public sealed class RecipeCopyStoreTests
         var listed = await _store.ListAsync();
 
         Assert.Equal(new RecipeCopyInfo(1, false, "dishdishdishdishdishdi", "boxboxboxboxboxboxbox"), listed[5]);
-        Assert.Equal("boxboxboxboxboxboxbox", listed[5].CardPhoto);
         Assert.Equal(new RecipeCopyInfo(1, false), listed[6]);
-        Assert.Null(listed[6].CardPhoto);
     }
 
     private static PhotoInfo Photo(string name) => new(name, 1600, 1200, 320, 240);
