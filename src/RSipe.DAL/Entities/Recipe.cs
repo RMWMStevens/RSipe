@@ -1,5 +1,4 @@
 using RSipe.Lib.Recipes;
-using RSipe.Lib.Translation;
 
 namespace RSipe.DAL.Entities;
 
@@ -61,7 +60,7 @@ public sealed class Recipe
     /// <summary>The <see cref="Version"/> the translation sweep last finished; the sweep picks up a published recipe when it differs.</summary>
     public int? TranslatedVersion { get; set; }
 
-    /// <summary>When the sweep last tried to translate the recipe, so one that keeps failing does not starve the others. UTC.</summary>
+    /// <summary>When the sweep last failed to translate the recipe: it waits an hour before the next try, and a save clears it. UTC.</summary>
     public DateTime? TranslationTriedAt { get; set; }
 
     public List<RecipeIngredient> Ingredients { get; set; } = [];

@@ -21,7 +21,7 @@ namespace RSipe.App.Recipes;
 /// It reads and writes through <see cref="RSipeDbContext"/> directly: EF Core is the repository here,
 /// and the tests run it on a real SQLite file.
 /// </remarks>
-public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake? wake = null)
+public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake wake)
 {
     /// <summary>
     /// The recipes <paramref name="query"/> asks for, from the published recipes and the caller's own
@@ -90,7 +90,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
         // The recipes whose name holds every word come first. A stable sort keeps each group newest
         // first. `NameNormalized` is the normalized name, so this check gives the same answer as the
         // name match in the query.
-        return list.OrderBy(recipe => RecipeSorter.HoldsEveryWord(recipe.Name, words) ? 0 : 1).ToArray();
+        return list.OrderBy(recipe => RecipeSorter.NameHolds(recipe, words) ? 0 : 1).ToArray();
     }
 
     // The machine translation of each name, where one is stored and made from the name as it is now (the fingerprint is not in SQL).
@@ -136,9 +136,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
             return RecipeResult.Of(RecipeOutcome.NotFound);
 
         var pinned = await database.RecipePins.AnyAsync(pin => pin.RecipeId == id && pin.UserId == me, cancellationToken);
-        var details = ToDetails(recipe, me, admin);
-        var translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken);
-        return new RecipeResult(RecipeOutcome.Ok, details with { IsPinned = pinned, Translated = translated }, []);
+        // The pin goes in first: the translated copies are made from these details.
+        var details = ToDetails(recipe, me, admin) with { IsPinned = pinned };
+        return new RecipeResult(RecipeOutcome.Ok, details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) }, []);
     }
 
     /// <summary>Creates a draft for the caller.</summary>
@@ -214,13 +214,14 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
             database.RecipePhotos.Remove(boxPhoto);
         recipe.Version++;
         recipe.UpdatedAt = DateTime.UtcNow;
+        recipe.TranslationTriedAt = null;
         ContributionRefresh.Run(recipe.Contributions, lines, save.Steps, recipe.UpdatedAt);
         if (!await TrySaveAsync(cancellationToken))
             return RecipeResult.Of(RecipeOutcome.Stale);
 
         await transaction.CommitAsync(cancellationToken);
         // Only a published recipe is translated; the sweep ignores a draft.
-        wake?.Wake();
+        wake.Wake();
         return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), []);
     }
 
@@ -248,9 +249,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
             recipe.PublishedAt = now;
             recipe.UpdatedAt = now;
             recipe.Version++;
+            recipe.TranslationTriedAt = null;
             if (!await TrySaveAsync(cancellationToken))
                 return RecipeResult.Of(RecipeOutcome.Stale);
-            wake?.Wake();
+            wake.Wake();
         }
 
         return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), []);
@@ -520,8 +522,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
         var toDutch = language == RecipeLanguages.Dutch;
         foreach (var ingredient in lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Select(line => line.Ingredient).Where(i => i.Id != 0 && !i.LabelsVerified).DistinctBy(i => i.Id))
         {
-            var inDutch = ingredient.NameNl is not null;
-            if (inDutch == (ingredient.NameEn is not null) || inDutch == toDutch)
+            // The name the translation service made is not the member's: the member's own name is the one that may sit in the wrong slot.
+            var inDutch = ingredient.NameNl is not null && ingredient.MachineNameLanguage != RecipeLanguages.Dutch;
+            var inEnglish = ingredient.NameEn is not null && ingredient.MachineNameLanguage != RecipeLanguages.English;
+            if (inDutch == inEnglish || inDutch == toDutch)
                 continue;
 
             var id = ingredient.Id;
@@ -536,6 +540,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
             if (taken || used)
                 continue;
 
+            // The machine name sat in the slot the name moves to, so the move replaces it, and the next sweep makes it again.
+            ingredient.MachineNameLanguage = null;
             if (toDutch)
             {
                 (ingredient.NameNl, ingredient.PluralNl, ingredient.NameNlNormalized) = (ingredient.NameEn, ingredient.PluralEn, ingredient.NameEnNormalized);

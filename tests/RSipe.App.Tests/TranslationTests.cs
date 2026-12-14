@@ -220,10 +220,92 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.Null((await GetAsync(_reader, recipe.Id)).Translated);
         Assert.Contains(_app.Logs.Lines, line => line.Contains("CreditUsedUp", StringComparison.Ordinal) && line.StartsWith("Warning", StringComparison.Ordinal));
 
+        // A recipe that failed waits an hour: an immediate sweep makes no call, and a sweep an hour later tries again.
         _fake.Fail = null;
+        Assert.True(await SweepAsync());
+        Assert.Single(_fake.Calls);
+        await TheTriedTimeWasAnHourAgoAsync();
         Assert.True(await SweepAsync());
         Assert.NotNull((await GetAsync(_reader, recipe.Id)).Translated);
     }
+
+    [Fact]
+    public async Task Sweep_AfterAFailureAndASave_TriesAtOnce()
+    {
+        var recipe = await PublishAsync(_author);
+        _fake.Fail = TranslationFailure.Unavailable;
+        await SweepAsync();
+
+        _fake.Fail = null;
+        await SaveAsync(_author, recipe.Id, Satay("Peanut chicken satay") with { Version = recipe.Version });
+        await SweepAsync();
+
+        Assert.Equal("[nl] Peanut chicken satay", (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!.Name);
+    }
+
+    [Fact]
+    public async Task Sweep_ATextTheAnswerLeftOut_IsAskedForAtALaterSweep()
+    {
+        var recipe = await PublishAsync(_author);
+        _fake.LeaveOut.Add("step:0");
+
+        await SweepAsync();
+
+        var first = (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!;
+        Assert.Equal("[nl] Chicken satay with rice", first.Name);
+        Assert.Equal("Mix the chicken thigh with the ketjap manis.", first.Steps[0].Text);
+        Assert.Contains(_app.Logs.Lines, line => line.Contains("left 1 texts untranslated", StringComparison.Ordinal));
+
+        _fake.LeaveOut.Clear();
+        await TheTriedTimeWasAnHourAgoAsync();
+        await SweepAsync();
+
+        Assert.Equal(new[] { "step:0" }, _fake.Calls[1].Texts.Keys);
+        Assert.Equal("[nl] Mix the chicken thigh with the ketjap manis.", (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!.Steps[0].Text);
+    }
+
+    [Fact]
+    public async Task Sweep_WhenTheLanguageChangesWhileTheProviderWorks_StoresNothingFromThatCall()
+    {
+        var recipe = await PublishAsync(_author);
+        _fake.DuringCall = async () =>
+        {
+            _fake.DuringCall = null;
+            await SaveAsync(_author, recipe.Id, Satay(language: "nl") with { Version = recipe.Version });
+        };
+
+        await SweepAsync();
+        Assert.Null((await GetAsync(_reader, recipe.Id)).Translated);
+
+        await SweepAsync();
+        var translated = (await GetAsync(_reader, recipe.Id)).Translated!;
+        Assert.Null(translated.Dutch);
+        Assert.Equal("[en] Chicken satay with rice", translated.English!.Name);
+        Assert.Equal(TextLanguage.Dutch, _fake.Calls[1].From);
+    }
+
+    [Fact]
+    public async Task Sweep_AMachineAnswerWithALineBreak_KeepsItOnlyWhereTheEditorAllowsOne()
+    {
+        _fake.Known["Chicken satay with rice"] = "Kippensaté\nmet rijst";
+        _fake.Known["Mix the chicken thigh with the ketjap manis."] = "Meng de kip\nmet de ketjap.";
+        var recipe = await PublishAsync(_author);
+
+        await SweepAsync();
+
+        var translated = (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!;
+        Assert.Equal("Kippensaté met rijst", translated.Name);
+        Assert.Equal("Meng de kip\nmet de ketjap.", translated.Steps[0].Text);
+    }
+
+    private async Task TheTriedTimeWasAnHourAgoAsync() =>
+        await _app.WithDatabaseAsync(async database =>
+        {
+            var longAgo = (DateTime?)DateTime.UtcNow.AddHours(-2);
+            await database.Recipes.ExecuteUpdateAsync(set => set.SetProperty(r => r.TranslationTriedAt, longAgo), Token);
+            await database.Contributions.ExecuteUpdateAsync(set => set.SetProperty(c => c.TranslationTriedAt, longAgo), Token);
+            return 0;
+        });
 
     [Fact]
     public async Task Sweep_ABadAnswerForOneRecipe_GoesOnWithTheNext()
@@ -284,7 +366,7 @@ public sealed class TranslationTests : IAsyncLifetime
 
         Assert.Equal("dragon fruit powder", Assert.Single(_fake.Calls[0].Names).Name);
         var named = await _app.WithDatabaseAsync(database => database.Ingredients.SingleAsync(i => i.NameEn == "dragon fruit powder", Token));
-        Assert.Equal(("[nl] dragon fruit powder", true), (named.NameNl, named.MachineName));
+        Assert.Equal(("[nl] dragon fruit powder", true), (named.NameNl, named.MachineNameLanguage == "nl"));
         Assert.Equal(TextNormalizer.Normalize("[nl] dragon fruit powder"), named.NameNlNormalized);
 
         // A person gave it another Dutch name: an edit does not ask for a name again, and never replaces theirs.
@@ -366,6 +448,104 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.Contains($"href=\"{path}\">Toon vertaling</a>", original, StringComparison.Ordinal);
         Assert.Contains("<h1>Chicken satay with rice</h1>", english, StringComparison.Ordinal);
         Assert.DoesNotContain("translat", english, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task SharePage_WithTheAuthorSwitchOff_NamesNoAuthorInTheTranslation()
+    {
+        var recipe = await PublishAsync(_author);
+        var link = await _author.MakeLinkAsync(recipe.Id, showAuthor: false);
+        await SweepAsync();
+
+        var dutch = await _app.Visitor("nl").GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        Assert.Contains("[nl] Chicken satay with rice", dutch, StringComparison.Ordinal);
+        Assert.DoesNotContain(ShareKit.Cook, dutch, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Get_ForAReaderWhoPinnedARecipe_KeepsThePinInTheTranslatedCopies()
+    {
+        var recipe = await PublishAsync(_author);
+        await SweepAsync();
+        Assert.Equal(HttpStatusCode.NoContent, (await _reader.PutAsync(RecipePaths.Pin(recipe.Id), null, Token)).StatusCode);
+
+        var read = await GetAsync(_reader, recipe.Id);
+
+        Assert.True(read.IsPinned);
+        Assert.True(read.Translated!.Dutch!.IsPinned);
+    }
+
+    [Fact]
+    public async Task Save_WhenAContributedVariationChangesLanguage_DeletesItsTranslations()
+    {
+        var recipe = await PublishAsync(_author);
+        var bo = _app.CreateClientFor(Contributor);
+        var save = new ContributedVariationSave(
+            recipe.Version,
+            "Extra pittig",
+            [new(VariationChangeKind.Add, null, new RecipeIngredientSave(1m, Unit.Piece, null, "chilipeper", "nl", null, null, false))],
+            [new RecipeVariationStep("Voeg de chilipeper toe.", null, false, null, 1)],
+            Language: "nl");
+        var added = await bo.PostAsync(RecipePaths.Variations(recipe.Id), JsonContent.Create(save, RSipeJsonContext.Default.ContributedVariationSave), Token);
+        var variation = (await added.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ContributedVariation, Token))!;
+        await SweepAsync();
+        Assert.True(await _app.WithDatabaseAsync(database => database.TextTranslations.AnyAsync(t => t.ContributionId == variation.Id, Token)));
+
+        var again = await bo.PutAsync(
+            RecipePaths.Variation(recipe.Id, variation.Id),
+            JsonContent.Create(save with { Language = "en", Version = recipe.Version }, RSipeJsonContext.Default.ContributedVariationSave),
+            Token);
+
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        Assert.False(await _app.WithDatabaseAsync(database => database.TextTranslations.AnyAsync(t => t.ContributionId == variation.Id, Token)));
+    }
+
+    [Fact]
+    public async Task Save_AfterTheLanguageIsCorrected_MovesTheMemberNameAndReplacesTheMachineName()
+    {
+        // Written in Dutch, saved as English: "kip" sits in the English slot, and the sweep adds a machine Dutch name next to it.
+        var save = Satay() with
+        {
+            Ingredients = [.. Satay().Ingredients, new RecipeIngredientSave(1m, Unit.Piece, null, "kip", "en", null, null, false)],
+            Steps = [.. Satay().Steps, new RecipeStep("Add the kip.", null, false)],
+        };
+        var recipe = await PublishAsync(_author, save);
+        await SweepAsync();
+        var line = recipe.Ingredients[^1];
+        var before = await _app.WithDatabaseAsync(database => database.Ingredients.SingleAsync(i => i.NameEn == "kip", Token));
+        Assert.Equal(("[nl] kip", "nl"), (before.NameNl, before.MachineNameLanguage));
+
+        var corrected = save with
+        {
+            Language = "nl",
+            Version = recipe.Version,
+            Ingredients = [.. save.Ingredients.SkipLast(1), new RecipeIngredientSave(1m, Unit.Piece, line.Ingredient.Id, null, null, null, null, false)],
+        };
+        await SaveAsync(_author, recipe.Id, corrected);
+
+        var after = await _app.WithDatabaseAsync(database => database.Ingredients.SingleAsync(i => i.Id == before.Id, Token));
+        Assert.Equal(("kip", null, null), (after.NameNl, after.NameEn, after.MachineNameLanguage));
+    }
+
+    [Fact]
+    public void Budget_StartsAgainAtTheNextUtcDay()
+    {
+        var clock = new SettableClock(new DateTimeOffset(2026, 12, 14, 23, 59, 0, TimeSpan.Zero));
+        var budget = new TranslationBudget(clock, Microsoft.Extensions.Options.Options.Create(new TranslationOptions { DailyCap = 1 }));
+
+        Assert.True(budget.TryTake());
+        Assert.False(budget.TryTake());
+        clock.Now = clock.Now.AddMinutes(2);
+
+        Assert.True(budget.TryTake());
+    }
+
+    private sealed class SettableClock(DateTimeOffset now) : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = now;
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     [Fact]

@@ -179,9 +179,11 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (recipe is null)
             return null;
 
+        // The author goes first: the translated copies are made from these details.
         var details = RecipeOrchestrator.ToDetails(recipe, me: 0);
-        details = details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) };
-        return link.ShowAuthor ? details : details with { AuthorName = null };
+        if (!link.ShowAuthor)
+            details = details with { AuthorName = null };
+        return details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) };
     }
 
     // Returns null when the caller can't see the recipe, else whether it is published.

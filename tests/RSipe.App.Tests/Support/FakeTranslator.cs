@@ -14,19 +14,29 @@ public sealed class FakeTranslator : ITranslator
 
     public Dictionary<string, string> Known { get; } = [];
 
+    /// <summary>Keys the fake leaves out of its answer, as a model that skips a text does.</summary>
+    public HashSet<string> LeaveOut { get; } = [];
+
+    /// <summary>Runs while a call is under way, before the answer: what a member can do while the provider works.</summary>
+    public Func<Task>? DuringCall { get; set; }
+
     public int InputTokens { get; set; } = 120;
 
     public int OutputTokens { get; set; } = 80;
 
-    public Task<TranslationResult> TranslateAsync(TranslationRequest request, CancellationToken cancellationToken)
+    public async Task<TranslationResult> TranslateAsync(TranslationRequest request, CancellationToken cancellationToken)
     {
         Calls.Add(request);
         if (Fail is { } failure)
             throw new TranslationException(failure, "The fake translator was told to fail");
 
+        if (DuringCall is { } during)
+            await during();
+
         var target = request.From.Target();
-        var texts = request.Texts.ToDictionary(pair => pair.Key, pair => Known.GetValueOrDefault(pair.Value) ?? $"[{target.Code()}] {pair.Value}");
+        var texts = request.Texts.Where(pair => !LeaveOut.Contains(pair.Key))
+            .ToDictionary(pair => pair.Key, pair => Known.GetValueOrDefault(pair.Value) ?? $"[{target.Code()}] {pair.Value}");
         var names = request.Names.ToDictionary(name => name.Key, name => $"[{name.From.Target().Code()}] {name.Name}");
-        return Task.FromResult(new TranslationResult(texts, names, new TranslationUsage(InputTokens, OutputTokens)));
+        return new TranslationResult(texts, names, new TranslationUsage(InputTokens, OutputTokens));
     }
 }

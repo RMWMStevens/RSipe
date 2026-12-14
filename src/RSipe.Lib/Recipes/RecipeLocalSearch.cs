@@ -18,7 +18,7 @@ public static class RecipeLocalSearch
         if (words.Count == 0 || query.FilterCount > 0)
             return [];
 
-        return [.. recipes.Where(recipe => RecipeSorter.HoldsEveryWord(recipe.Name, words))];
+        return [.. recipes.Where(recipe => RecipeSorter.NameHolds(recipe, words))];
     }
 
     /// <summary>
@@ -33,7 +33,7 @@ public static class RecipeLocalSearch
         return
         [
             .. recipes.Where(recipe =>
-                (words.Count == 0 || RecipeSorter.HoldsEveryWord(recipe.Name, words))
+                (words.Count == 0 || RecipeSorter.NameHolds(recipe, words))
                 && (query.Types == RecipeTypes.None || (recipe.Types & query.Types) != RecipeTypes.None)
                 && (query.ReadyMax is not { } longest || recipe.ReadyInMinutes <= longest)
                 && (query.ReadyMin is not { } shortest || recipe.ReadyInMinutes >= shortest)),

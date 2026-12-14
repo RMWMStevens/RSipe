@@ -37,6 +37,16 @@ public sealed class RecipeLocalSearchTests
     }
 
     [Fact]
+    public void NameMatches_AlsoHoldTheTranslatedName()
+    {
+        RecipeSummary[] list = [.. Recipes, Recipe(5, "Chicken satay") with { Language = "en", TranslatedName = "Kippensaté" }];
+
+        Assert.Equal([5], Ids(RecipeLocalSearch.NameMatches(list, Query("kippensate"))));
+        Assert.Equal([1, 5], Ids(RecipeLocalSearch.NameMatches(list, Query("kippen"))));
+        Assert.Equal([5], Ids(RecipeLocalSearch.Offline(list, Query("satay"))));
+    }
+
+    [Fact]
     public void NameMatches_AreNone_UnderTheTwoLetterRule()
     {
         Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query("k")));

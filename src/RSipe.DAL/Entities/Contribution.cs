@@ -1,5 +1,4 @@
 using RSipe.Lib.Recipes;
-using RSipe.Lib.Translation;
 
 namespace RSipe.DAL.Entities;
 
@@ -44,7 +43,7 @@ public sealed class Contribution
     /// <summary>The <see cref="UpdatedAt"/> the translation sweep last finished.</summary>
     public DateTime? TranslatedFor { get; set; }
 
-    /// <summary>When the sweep last tried to translate it. UTC.</summary>
+    /// <summary>When the sweep last failed to translate it: it waits an hour before the next try, and a save clears it. UTC.</summary>
     public DateTime? TranslationTriedAt { get; set; }
 
     public List<ContributionChange> Changes { get; set; } = [];

@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using RSipe.App.Security;
+using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.Lib.Mail;
 using RSipe.Lib.Translation;
@@ -107,7 +108,15 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         builder.UseStaticWebAssets();
         builder.ConfigureTestServices(services => services.AddSingleton<ILoggerProvider>(Logs));
         if (Translator is not null)
-            builder.ConfigureTestServices(services => services.AddSingleton(Translator));
+        {
+            // The tests run the sweep themselves, so the timed one stays out of their way.
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddSingleton(Translator);
+                foreach (var hosted in services.Where(d => d.ImplementationType == typeof(TranslationSweepService)).ToList())
+                    services.Remove(hosted);
+            });
+        }
 
         if (!LoginEnabled)
             return;

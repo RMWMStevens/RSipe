@@ -1,6 +1,6 @@
 # Translations
 
-A recipe written in Dutch can be read in English, and the other way round. A machine translates the text members write in or for a recipe into the other language in the background. A reader whose app language differs from the recipe's language sees the translation at once, with the note "Machine translated · Show original". A reader in the recipe's own language sees the original, with no note.
+A recipe written in Dutch can be read in English, and the other way round. A machine translates the text members write in or for a recipe into the other language in the background. A reader whose app language differs from the recipe's language sees the translation at once, with the note "Machine translated · Show original". A reader in the recipe's own language sees the original, with no note, unless a contributed variation is in the other language: its translation then shows, with the note.
 
 Only Dutch and English are covered. The app's own texts, the ingredient catalogue (it has both names), and the names of sources and brands are not translated. The direction of a translation is the recipe's [language](recipe-data.md#recipe-language), which its author sets: a recipe with no language (one saved before the field existed) is not translated until its next save.
 
@@ -51,17 +51,18 @@ sequenceDiagram
 ```
 
 - **One sweep does all the work.** `TranslationSweepService` runs the first sweep a minute after the start and then every 10 minutes. A publish, a save and a saved contributed variation wake it, and it waits 30 seconds first. The sweep also translates recipes that were published before the feature, and tries again after a failure.
-- **What is waiting:** a published recipe with a language whose `TranslatedVersion` is not its `Version`, and a contributed variation whose `TranslatedFor` is not its `UpdatedAt` (its language is its own, else its recipe's). A draft is never translated. The ones tried longest ago go first, so one recipe that keeps failing does not starve the rest.
+- **What is waiting:** a published recipe with a language whose `TranslatedVersion` is not its `Version`, and a contributed variation whose `TranslatedFor` is not its `UpdatedAt` (its language is its own, else its recipe's). A draft is never translated. One that failed waits an hour for its next try (`TranslationTriedAt`), and a save clears the wait, so a recipe that always fails cannot use the daily cap.
 - **One call per recipe or variation.** The call holds only the texts without a stored translation of their original. Every text has a key (`name`, `description`, `step:2`, `line:1:note`, `line:1:section`, and `v:0:step:1` and so on for the author's variations) and a fingerprint (the first 8 bytes of the SHA-256 of the original text, 16 hex characters). A stored row (`TextTranslations`) keeps the key, the fingerprint and the translation. After an edit only the texts with another fingerprint go to the provider, and a text that moved to another position keeps its translation. A text that was removed loses its row.
 - **A change of the recipe's language** deletes the recipe's stored translations at once (a contributed variation's too, when its own language changes), because they were made the other way round. The next sweep translates every text again.
 - **What the call carries:** the language of the texts, the glossary of the recipe's catalogue ingredient names in both languages (up to 100), so "kippendij" stays "chicken thigh", and the names of ingredients that have one name only, that nobody has verified and that the sweep has not named before. The sweep fills only an empty language slot, marks the ingredient with `MachineName`, and leaves out a name that another ingredient already has.
-- **The reader's copy:** `RecipeDetails.Translated` holds a full copy of the recipe in Dutch and in English. A copy exists only for the language the recipe is not in. In a copy, each text with a stored translation whose fingerprint matches the current original is swapped. The client picks `recipe.In(language)`. The API sends both languages whatever the reader's language is, so a language switch or an offline copy needs no new fetch.
+- **Line breaks:** only a description and a step keep a line break from the answer, as in the editor. In every other text and in an ingredient name, a line break becomes a space.
+- **The reader's copy:** `RecipeDetails.Translated` holds a full copy of the recipe in Dutch and in English. A copy exists for a language only when something in it is translated: the recipe itself, when it is in the other language, or a contributed variation that is. In a copy, each text with a stored translation whose fingerprint matches the current original is swapped. The client picks `recipe.In(language)`. The API sends both languages whatever the reader's language is, so a language switch or an offline copy needs no new fetch.
 - **The list:** `RecipeSummary` carries the language and the translated name (when its fingerprint matches). The list text kept on the device (`RecipeListText`) has version `v5`, with these two fields. A device with an older version rebuilds its list at the next load.
 - **Search:** a recipe matches when the search text is in its name, or in the normalized translated name. A rename deletes the stored name translation at once, so the old translated name stops matching.
 
 ### Failures and cost
 
-- **A failure leaves the original showing.** The sweep logs the cause (`Unauthorized`, `CreditUsedUp`, `RateLimited`, `BadAnswer`, `Unavailable`) as a warning, with no recipe text. A bad answer (not the JSON asked for) skips that recipe and goes on. The other failures stop the sweep, and the next one tries again.
+- **A failure leaves the original showing.** The sweep logs the cause (`Unauthorized`, `CreditUsedUp`, `RateLimited`, `BadAnswer`, `Unavailable`) as a warning, with no recipe text. A bad answer (not the JSON asked for) skips that recipe and goes on. A text the answer leaves out counts as a failed try: the others are stored, and the next try asks for the missing text only. When the author saves another language while the provider works, the answer is dropped, because it went the wrong way round. The other failures stop the sweep, and the next one tries again.
 - **Daily cap:** `Translation:DailyCap` calls per UTC day (200 by default). The count is kept in memory, so a restart starts it again. The prepaid credit is the other limit.
 - **Logs:** each call logs the number of texts and names, and the input and output token counts. A recipe's text is never logged.
 - **No key, no translation:** without `Translation__ApiKey` the app runs, the sweep logs one warning at the start and ends, and readers see the originals.
@@ -110,9 +111,9 @@ erDiagram
     }
 ```
 
-- `TextTranslations` has two unique indexes: `(RecipeId, Key)` for a recipe's rows (`ContributionId` empty) and `(ContributionId, Key)` for a contributed variation's rows. Both cascade on delete. `TextNormalized` is filled for a recipe's name only.
-- `Ingredients.MachineName` marks a name that a machine made. A person's name is never replaced.
-- The migration `AddRecipeTranslations` only adds: new nullable columns, a `MachineName` column that defaults to false, and the new table. See [Migrations](../migrations.md).
+- `TextTranslations` has two unique indexes: `(RecipeId, Key)` for a recipe's rows (`ContributionId` empty) and `(ContributionId, Key)` for a contributed variation's rows, and a plain index on `RecipeId` for reads of all of a recipe's rows and for the cascade. Both owners cascade on delete. `TextNormalized` is filled for a recipe's name only.
+- `Ingredients.MachineNameLanguage` (`nl` or `en`) names the slot that a machine filled. A person's name is never replaced. When a save moves a misfiled name to the other slot ([Recipe language](recipe-data.md#recipe-language)), the machine name in that slot is replaced, and the next sweep makes it again.
+- The migration `AddRecipeTranslations` only adds: new nullable columns and the new table. See [Migrations](../migrations.md).
 
 ## Not here yet
 
@@ -130,7 +131,7 @@ The choices behind this page are in [Recipe translations](../decisions/20261214-
 - `src/RSipe.Providers.Translation/MistralTranslator.cs`, `src/RSipe.Providers.Translation/MistralOptions.cs`, `src/RSipe.Providers.Translation/ServiceCollectionExtensions.cs`
 - `src/RSipe.App/Translations/TranslationOrchestrator.cs`, `src/RSipe.App/Translations/TranslationSweepService.cs`, `src/RSipe.App/Translations/TranslationWake.cs`, `src/RSipe.App/Translations/TranslationBudget.cs`, `src/RSipe.App/Translations/TranslationOptions.cs`, `src/RSipe.App/Translations/TranslationSetup.cs`, `src/RSipe.App/Translations/StoredTranslations.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Recipes/ContributionOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`
-- `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214102537_AddRecipeTranslations.cs`
+- `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214105950_AddRecipeTranslations.cs`
 - `src/RSipe.Client/Services/TranslationChoice.cs`, `src/RSipe.Client/Components/TranslationNotice.razor`
 - `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Components/RecipeCardList.razor`, `src/RSipe.Client/Pages/RecipeList.razor`
 - `tests/RSipe.Lib.Tests/Translation/RecipeTranslatorTests.cs`, `tests/RSipe.App.Tests/TranslationTests.cs`, `tests/RSipe.App.Tests/MistralTranslatorTests.cs`

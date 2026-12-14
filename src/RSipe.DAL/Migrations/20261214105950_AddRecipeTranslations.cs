@@ -23,12 +23,11 @@ namespace RSipe.DAL.Migrations
                 type: "TEXT",
                 nullable: true);
 
-            migrationBuilder.AddColumn<bool>(
-                name: "MachineName",
+            migrationBuilder.AddColumn<string>(
+                name: "MachineNameLanguage",
                 table: "Ingredients",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: false);
+                type: "TEXT",
+                nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "TranslatedFor",
@@ -80,6 +79,11 @@ namespace RSipe.DAL.Migrations
                 filter: "\"ContributionId\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_TextTranslations_RecipeId",
+                table: "TextTranslations",
+                column: "RecipeId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_TextTranslations_RecipeId_Key",
                 table: "TextTranslations",
                 columns: new[] { "RecipeId", "Key" },
@@ -102,7 +106,7 @@ namespace RSipe.DAL.Migrations
                 table: "Recipes");
 
             migrationBuilder.DropColumn(
-                name: "MachineName",
+                name: "MachineNameLanguage",
                 table: "Ingredients");
 
             migrationBuilder.DropColumn(

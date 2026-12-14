@@ -401,9 +401,11 @@ else
         ListStore.Change(recipe.Id, listed => listed with { PinnedAt = pinnedAt });
 
         // RecipeDetails has no publish time: the pin time stands in until the fresh list replaces this summary.
-        if (pin && !recipe.IsMine)
-            ListStore.AddIfMissing(new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, recipe.AuthorName, recipe.IsDraft, recipe.IsMine,
-                PhotoName: (recipe.BoxPhoto ?? recipe.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt));
+        // The name is the original, with the translated one beside it, as the list carries it.
+        if (pin && !recipe.IsMine && _source is { } source)
+            ListStore.AddIfMissing(new RecipeSummary(source.Id, source.Name, source.Types, source.ReadyInMinutes, source.AuthorName, source.IsDraft, source.IsMine,
+                PhotoName: (source.BoxPhoto ?? source.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt,
+                Language: source.Language, TranslatedName: recipe.Name != source.Name ? recipe.Name : null));
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen

@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261214102537_AddRecipeTranslations")]
+    [Migration("20261214105950_AddRecipeTranslations")]
     partial class AddRecipeTranslations
     {
         /// <inheritdoc />
@@ -270,8 +270,8 @@ namespace RSipe.DAL.Migrations
                     b.Property<bool>("LabelsVerified")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("MachineName")
-                        .HasColumnType("INTEGER");
+                    b.Property<string>("MachineNameLanguage")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("NameEn")
                         .HasMaxLength(80)
@@ -774,6 +774,8 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
 
                     b.HasIndex("ContributionId", "Key")
                         .IsUnique()

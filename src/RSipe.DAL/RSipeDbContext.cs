@@ -114,6 +114,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             translation.Property(t => t.Key).HasMaxLength(40);
             translation.Property(t => t.SourceHash).HasMaxLength(16);
             // One translation per text: SQLite treats an empty ContributionId as distinct in a unique index, so each owner has its own filtered index.
+            translation.HasIndex(t => t.RecipeId);
             translation.HasIndex(t => new { t.RecipeId, t.Key }).IsUnique().HasFilter("\"ContributionId\" IS NULL");
             translation.HasIndex(t => new { t.ContributionId, t.Key }).IsUnique().HasFilter("\"ContributionId\" IS NOT NULL");
             translation.HasOne<Recipe>().WithMany().HasForeignKey(t => t.RecipeId).OnDelete(DeleteBehavior.Cascade);
