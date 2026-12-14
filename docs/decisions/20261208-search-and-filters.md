@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters" and "Bug list 2026-12-13", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13" and "Bug list 2026-12-14", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -119,3 +119,13 @@ Source: the features "Search box and basic filters", "Home page filters" and "Bu
 - Remove them and show only the failure line, as before.
 
 **Why:** the purpose is offline use. **Undo:** cheap.
+
+## 12. Where is the sort button while a search runs?
+
+**Decision:** the status line ("Searching…", "1 recipe") and the sort button share one line. A long status wraps before it touches the button (Roel, 2026-12-14, from a line of the plan's Bugs and changes table).
+
+**Alternatives**
+- **One line (chosen):** the button never jumps down while the member types.
+- Two lines (as built): the status above, the button under it.
+
+**Why:** the button jumped down while typing. **Undo:** cheap: layout only.

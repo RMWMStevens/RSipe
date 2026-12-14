@@ -8,10 +8,10 @@ There is no API, no table and no migration. The print layout is a stylesheet, an
 
 ```mermaid
 block-beta
-    columns 3
-    back["‹ Recipes"] edit["(pencil, author only)"] more["(⋮ More)"]
-    menu["Share (published only) · Print · Pin"]:3
-    notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:3
+    columns 4
+    back["‹ Recipes"]:2 edit["(pencil, author only)"] more["(⋮ More)"]
+    menu["Share (published only) · Print · Pin"]:4
+    notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:4
 ```
 
 - **The Print row** is in the More menu on the recipe page, for every signed-in member, not only the author: printing reads the recipe, it does not change it. The row is at least 44 px high, with a printer icon and the word "Print" or "Afdrukken". The top row holds the [back button](navigation.md#the-back-button), then, for the author, Edit, then the round More button, which opens [the menu](recipes.md#the-more-menu) of Share (a published recipe), Print and [Pin](pins-and-views.md). The menu closes after the pick, and the focus is back on the More button when the print dialog opens. The row is one line at 320, 360 and 390 px in English and Dutch.

@@ -23,6 +23,15 @@ public sealed class CookingStore(BrowserStorage storage)
     /// </summary>
     public const string FromRecipePage = "cooking-from-recipe";
 
+    /// <summary>
+    /// The history entry state of "All steps", which adds an entry with the cooking address on top of the cook's entry, so the
+    /// phone's Back button and the X return to the step. This one sits on a cook's entry that <see cref="FromRecipePage"/> marks.
+    /// </summary>
+    public const string OverviewFromRecipePage = "cooking-overview-from-recipe";
+
+    /// <summary>The state of the "All steps" entry on a cook's entry that no recipe page is known to be before.</summary>
+    public const string OverviewNotFromRecipePage = "cooking-overview";
+
     private CookingPlaces? _places;
 
     // The recipe whose cooking mode is open, or null, and the variation it shows (0 is the original).

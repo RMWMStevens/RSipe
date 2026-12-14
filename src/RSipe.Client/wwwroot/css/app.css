@@ -86,13 +86,12 @@ body {
 }
 
 /*
- * Three columns, as in the static shell: an empty one, "RSipe" in the middle, and the buttons at
- * the end (the shopping list and the account), each side wide enough for two buttons so the title
- * stays in the middle.
+ * Two columns: "RSipe" at the start and the buttons at the end (the shopping list and the account).
+ * The static shell has the same link without the buttons, so "RSipe" does not move when Blazor takes over.
  */
 .app-header {
     display: grid;
-    grid-template-columns: 88px 1fr 88px;
+    grid-template-columns: 1fr auto;
     grid-auto-rows: minmax(44px, auto);
     align-items: center;
     padding: 0.25rem 0.5rem;
@@ -103,18 +102,20 @@ body {
     border-bottom: 1px solid var(--border);
 }
 
-/* A link to the start screen that looks like a plain title, with a target of 44px. */
+/*
+ * A link to the start screen that looks like a plain title, with a target of 44px. The header's 8px
+ * and the link's 8px put the logo 16px from the edge, where the page's content starts on a phone (.app-main).
+ */
 .app-title,
 .app-title:hover {
     display: flex;
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
     align-items: center;
-    justify-content: center;
-    justify-self: center;
+    justify-self: start;
     box-sizing: border-box;
     min-height: 44px;
-    padding: 0 0.75rem;
+    padding: 0 0.75rem 0 0.5rem;
     color: var(--accent);
     text-decoration: none;
 }
@@ -270,11 +271,11 @@ h2 {
     margin-left: auto;
 }
 
-/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page, as "RSipe" is in the top
-   bar. The side columns are equal, so a button at the end keeps the title centred. A title wider than the space
-   between them moves away from the wider of the two side items (the back button, or Import or the bin) and wraps between
-   its words only when it is wider than the space left beside them. It never goes under the button and sits up to 58px
-   off the middle in the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
+/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page. The side columns are
+   equal, so a button at the end keeps the title centred. A title wider than the space between them moves away from
+   the wider of the two side items (the back button, or Import or the bin) and wraps between its words only when it
+   is wider than the space left beside them. It never goes under the button and sits up to 58px off the middle in
+   the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
    row above: a centred Dutch "Boodschappenlijst" runs past the side padding below 356px and out of the window below
    340px (Edge on Windows). */
 @media (min-width: 22.5rem) {
@@ -405,7 +406,7 @@ h2 {
     color: var(--danger);
 }
 
-/* The Edit and More buttons in a recipe page's top row: the same accent edge. Edit stays next to Back; More takes the free space, so it is at the right end. */
+/* The Edit and More buttons in a recipe page's top row: the same accent edge. Both are in .page-actions, at the right end. */
 .edit-button,
 .more-button {
     border: 2px solid var(--accent);
@@ -956,6 +957,40 @@ a.edit-button:hover {
     gap: 0.75rem;
 }
 
+/*
+ * The status line ("Searching…", "3 recipes") and, while a search has results, the sort button at its end on the same
+ * line (Components/RecipeSearchBar.razor). The text wraps inside its own column, and the button's top stays on the first
+ * line. The row is always a flex box, so the live region keeps its parent when the button comes and goes. While the
+ * status is empty (it is out of the flow) the row has no height, and its negative top margin takes back the .search gap
+ * the row would add.
+ */
+.search-status-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.search-status-row:has(.sort) {
+    margin-bottom: -0.25rem;
+}
+
+.search-status-row:has(.search-status:empty) {
+    margin-top: -0.75rem;
+}
+
+.search-status {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+}
+
+.search-status-row:has(.sort) .search-status {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+
 /* The open search field has its own line under the title line. */
 .search-field {
     position: relative;
@@ -1063,6 +1098,16 @@ a.edit-button:hover {
     font-size: 1.75rem;
     line-height: 1.2;
     overflow-wrap: anywhere;
+}
+
+/* Blazor drops the space between the name and the badge, so the badge has its own gap (as the pinned mark has). */
+.recipe-head .badge-draft {
+    margin-left: 0.5rem;
+}
+
+/* The head's gap is the only space around the "Only you see this draft" line: a flex item's own margins would add to it. */
+.recipe-head > .note {
+    margin: 0;
 }
 
 .recipe-description {
@@ -1393,6 +1438,16 @@ html:has(.timer-bar) {
 /* A sideways swipe changes the screen (CookingPage.razor): a desktop browser must not take it as its Back swipe. Panning a zoomed page still works. */
 html:has(.cook) {
     overscroll-behavior-x: none;
+}
+
+/*
+ * No pull-to-refresh where a reload loses work or makes no sense: cooking mode (a swipe screen), the pages with a form
+ * in memory (the editor, a contributed variation, the import, the food rules, People's invite form; marked
+ * .no-pull-refresh on their top row) and the sign-in form (its code step, and a new code costs a mail). `contain` stops
+ * the refresh and keeps the overscroll glow. The other pages keep the browser's pull. Docs: docs/features/navigation.md.
+ */
+html:has(.cook, .sign-in-form, .no-pull-refresh) {
+    overscroll-behavior-y: contain;
 }
 
 /*
@@ -1730,7 +1785,8 @@ html:has(.cook) {
     background: var(--selected);
 }
 
-/* 1px, not 3px: the button sits 4px under the top of the window, so a ring further out is cut off. */
+/* 1px, not 3px: the button and the title link sit 4px under the top of the window, so a ring further out is cut off. */
+.app-title:focus-visible,
 .account-button:focus-visible,
 .shopping-button:focus-visible {
     outline-offset: 1px;
@@ -1739,7 +1795,7 @@ html:has(.cook) {
 /* The header's end cell: the shopping list button, then the account button. */
 .header-end {
     display: flex;
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
     align-items: center;
     justify-content: flex-end;

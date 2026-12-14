@@ -37,7 +37,7 @@ A light page of the recipe: the name, the dish photo (else the box photo) under 
 
 - **Language:** Dutch for a browser that prefers Dutch, else English, as on the [landing page](languages.md#on-the-landing-page). The words come from `SharePageText`, which has the same text as the app's resource files; `ShareStyleTests` checks that. The types, yield and amount texts are built by `RecipeWords` in `RSipe.Lib`, the same code the app uses, each with its own word lookup.
 - **Colours:** `css/share.css` has the app's light palette and, under `prefers-color-scheme: dark`, the dark one. The values are the app's own; `ShareStyleTests` checks they match [the theme](theme.md#the-palettes).
-- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-logo-192.png` (the favicon, and the logo left of "RSipe" in the page's header, a decorative image) and the recipe's photos from `/r/{code}/photo/…`, and nothing else. The source badge links to the website or product page, and only for an `http` or `https` link.
+- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-logo-192.png` (the favicon, and the logo left of "RSipe" at the left of the page's header, a decorative image) and the recipe's photos from `/r/{code}/photo/…`, and nothing else. The source badge links to the website or product page, and only for an `http` or `https` link.
 - **A stopped, renewed or unknown code** shows the same short page, with status 404: nobody can tell a stopped link from a wrong one.
 
 ### What a chat app shows

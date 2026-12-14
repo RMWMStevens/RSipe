@@ -69,7 +69,10 @@
     }
 
     @* Always in the page, so a screen reader announces a change of its text (WCAG 4.1.3). *@
-    <p id="search-status" class="note search-status" role="status" tabindex="-1" @ref="_status">@StatusText(Query)</p>
+    <div class="search-status-row">
+        <p id="search-status" class="note search-status" role="status" tabindex="-1" @ref="_status">@StatusText(Query)</p>
+        @ChildContent
+    </div>
 
     @if (Query.IsActive && ResultCount == 0 && !State.Failed)
     {
@@ -116,6 +119,10 @@
     /// <summary>The search failed and the page shows the recipes of the list on the device: their names, and the filters a summary can check.</summary>
     [Parameter]
     public bool DeviceShown { get; set; }
+
+    /// <summary>What sits at the end of the status line, on the same line: the page's sort button, while a search has results.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
     public EventCallback OnChanged { get; set; }
