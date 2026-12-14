@@ -114,7 +114,7 @@ public sealed class RecipeSorterTests
     [InlineData(RecipeSortBy.TimeDescending)]
     public void KeyAndParse_RoundTrip(RecipeSortBy sort)
     {
-        Assert.Equal(sort, RecipeSorter.Parse(RecipeSorter.Key(sort)));
+        Assert.Equal(sort, RecipeSorter.Parse(RecipeSorter.Key(sort), RecipeSortBy.Newest));
     }
 
     [Theory]
@@ -125,6 +125,6 @@ public sealed class RecipeSorterTests
     [InlineData("newest")]
     public void Parse_NoneOrUnknownText_GivesNewest(string? text)
     {
-        Assert.Equal(RecipeSortBy.Newest, RecipeSorter.Parse(text));
+        Assert.Equal(RecipeSortBy.Newest, RecipeSorter.Parse(text, RecipeSortBy.Newest));
     }
 }

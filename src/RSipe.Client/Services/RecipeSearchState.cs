@@ -5,19 +5,21 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// The search text and filters of the start screen, and the results they gave, so Back from a recipe
 /// shows the same results. One per app, in memory only: a new start begins empty, and a sign-out
-/// forgets it, because the next member on the device must not see it.
+/// forgets it, because the next member on the device must not see it. The Find page has its own
+/// (<see cref="FindSearchState"/>).
 /// </summary>
 /// <remarks>
 /// <see cref="AccountStore.SignedOutAsync"/> calls <see cref="Forget"/>, as it does for the other data
 /// of a member, so no page has to remember to clear it.
 /// </remarks>
-public sealed class RecipeSearchState
+public class RecipeSearchState
 {
     public string Text { get; set; } = "";
 
-    public bool Mine { get; set; }
+    /// <summary>Which recipes the searches start from: the start screen's own and pinned ones.</summary>
+    public virtual RecipeScope Scope => RecipeScope.Home;
 
-    /// <summary>The cook picked in "whose recipes", with the name the chip shows.</summary>
+    /// <summary>The cook picked on the Find page, with the name the chip shows.</summary>
     public Cook? Cook { get; set; }
 
     public RecipeTypes Types { get; set; }
@@ -51,7 +53,7 @@ public sealed class RecipeSearchState
     public int Request { get; private set; }
 
     public RecipeQuery Query => new(
-        Text, Mine, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin);
+        Text, false, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin, Scope);
 
     /// <summary>Starts a new search: older answers still on their way are dropped.</summary>
     public int NextRequest() => ++Request;
@@ -60,7 +62,6 @@ public sealed class RecipeSearchState
     public void Clear()
     {
         Text = "";
-        Mine = false;
         Cook = null;
         Types = RecipeTypes.None;
         Fits = false;
@@ -74,7 +75,7 @@ public sealed class RecipeSearchState
     }
 
     /// <summary>Forgets everything, the panel and the search field too.</summary>
-    public void Forget()
+    public virtual void Forget()
     {
         Clear();
         PanelOpen = false;

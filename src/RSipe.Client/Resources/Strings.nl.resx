@@ -361,7 +361,16 @@
     <value>Kan de recepten nu niet laden.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>Nog geen recepten. Voeg het eerste toe met "Nieuw".</value>
+    <value>Nog geen eigen recepten. Voeg er een toe met "Nieuw", of zoek recepten van anderen.</value>
+  </data>
+  <data name="FindRecipes" xml:space="preserve">
+    <value>Recepten zoeken</value>
+  </data>
+  <data name="FindNeedsConnection" xml:space="preserve">
+    <value>Recepten zoeken heeft een verbinding nodig. Het laadt vanzelf als je weer online bent.</value>
+  </data>
+  <data name="NoOtherRecipes" xml:space="preserve">
+    <value>Geen ander lid heeft nog een recept gepubliceerd.</value>
   </data>
   <data name="Draft" xml:space="preserve">
     <value>Concept</value>
@@ -423,14 +432,8 @@
   <data name="FiltersOn" xml:space="preserve">
     <value>Filters aan</value>
   </data>
-  <data name="WhoseRecipes" xml:space="preserve">
-    <value>Van wie</value>
-  </data>
   <data name="WhoEveryone" xml:space="preserve">
     <value>Iedereen</value>
-  </data>
-  <data name="WhoMine" xml:space="preserve">
-    <value>Van mij</value>
   </data>
   <data name="WhoCook" xml:space="preserve">
     <value>Eén kok</value>

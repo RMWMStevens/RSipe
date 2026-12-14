@@ -1,21 +1,18 @@
 @page "/"
 @using RSipe.Lib.Photos
-@implements IDisposable
+@inherits RecipeSearchPage
 @inject RecipeListStore Store
-@inject RecipeApi Recipes
-@inject ApiStatus Api
-@inject StartTimeStore StartTimes
 @inject AccountStore Account
-@inject RecipeSearchState Search
-@inject RecipeSortChoice SortChoice
+@inject RecipeSearchState HomeSearch
+@inject FindSearchState Find
+@inject RecipeSortChoice HomeSort
 @inject IStringLocalizer<Strings> Text
-@inject IStringLocalizer<FoodStrings> Food
 
-@* The start screen. Its first render shows the list kept on the device, read as plain text
-   (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
+@* The start screen: the member's own recipes (drafts too) and the ones they pinned. Its first render shows the list kept on the device,
+   read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
-   the recipes of the list on the device that match. *@
+   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of other members (FindPage.razor). *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {
@@ -35,12 +32,12 @@ var filters = Search.Query.FilterCount;
                 @if (HasSearch)
                 {
                     <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
-                            aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="_searchButton">
+                            aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
                     </button>
                     <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")"
                             aria-label="@(filters > 0 ? Text["FiltersOnCount", filters] : Text["Filters"])"
-                            aria-expanded="@(Search.PanelOpen ? "true" : "false")" aria-controls="filters" @onclick="TogglePanel" @ref="_filtersButton">
+                            aria-expanded="@(Search.PanelOpen ? "true" : "false")" aria-controls="filters" @onclick="TogglePanel" @ref="FiltersButton">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
                         @if (filters > 0)
                         {
@@ -69,7 +66,7 @@ var filters = Search.Query.FilterCount;
     }
     else if (Store.Recipes is null && !Searching)
     {
-        @if (_failed)
+        @if (ListFailed)
         {
             <p class="note" role="alert">@Text["ListFailed"]</p>
         }
@@ -86,8 +83,8 @@ var filters = Search.Query.FilterCount;
     {
         @* Until the server answers, and after it failed: the recipes of the list on the device that match. *@
         var device = Searching && Search.Results is null ? DeviceMatches() : [];
-        <RecipeSearchBar @ref="_bar" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count > 0"
-                         OnClearAll="ClearAll" OnSignedOut="RefreshAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="_filtersButton" />
+        <RecipeSearchBar @ref="Bar" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count > 0"
+                         OnClearAll="ClearAll" OnSignedOut="LoadListAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="FiltersButton" />
 
         @if (!Searching)
         {
@@ -99,86 +96,61 @@ var filters = Search.Query.FilterCount;
             }
             @if (rest.Count > 0)
             {
-                @SortLine(rest.Count)
+                <RecipeListHead Count="rest.Count" Sort="HomeSort.Value" OnPick="OnSortPicked" />
                 @* The pinned cards count toward the cards of the first render. *@
-                @Cards(rest, FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards))
+                <RecipeCardList Recipes="rest" Started="Started" FirstRender="FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards)" />
             }
         }
         else if ((Search.Results ?? device) is { Count: > 0 } found)
         {
             @* The status line above says the count: it is a live region, so the line here has the button only. *@
-            @SortLine(null)
-            @Cards(Ordered(found, Search.Query.Words), FirstRenderCards)
+            <RecipeListHead Sort="HomeSort.Value" OnPick="OnSortPicked" />
+            <RecipeCardList Recipes="Ordered(found, Search.Query.Words)" Started="Started" FirstRender="FirstRenderCards" />
         }
+    }
+
+    @if (ShowFind)
+    {
+        @* A search text goes along, so a recipe that is not in "my recipes" is one tap away. *@
+        <a class="button button-primary button-wide" href="find" @onclick="CarryTextToFind">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+            @Text["FindRecipes"]
+        </a>
     }
 </div>
 }
 
 @code {
-    // The first render draws only the cards a phone screen holds, so a long list doesn't slow the
-    // start (docs/fast-start.md, rule 1); the rest follow right after it.
-    private const int FirstRenderCards = 10;
+    protected override RecipeSearchState Search => HomeSearch;
 
-    // The pause after the last key or filter change before the search call goes out.
-    private static readonly TimeSpan SearchPause = TimeSpan.FromMilliseconds(300);
+    protected override RecipeSortChoice SortChoice => HomeSort;
 
-    private bool _failed;
-    private bool _started;
-    private bool _disposed;
-    private bool _focusSearch;
-    private CancellationTokenSource? _pause;
-    private RecipeSearchBar? _bar;
-    private ElementReference _searchButton;
-    private ElementReference _filtersButton;
-
-    // True while a search text or a filter is on: the page then shows the search results.
-    private bool Searching => Search.Query.IsActive;
+    protected override IReadOnlyList<RecipeSummary>? DeviceRecipes => Store.Recipes;
 
     // The search and filter buttons go with the search bar: both show once there is a list to search.
     private bool HasSearch => !Store.SignedOut && (Searching || Store.Recipes is { Count: > 0 });
+
+    // The Find button shows once the list is known, also when it is empty or failed, and during a search.
+    private bool ShowFind => !Store.SignedOut && (Store.Recipes is not null || Searching || ListFailed);
 
     // Plain text from localStorage, so no JSON and no HTTP before the first render.
     protected override void OnInitialized()
     {
         Store.ReadCache();
-        Api.Changed += OnApiChanged;
+        base.OnInitialized();
         Account.Changed += OnAccountChanged;
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
-        _disposed = true;
-        CancelPause();
-        Api.Changed -= OnApiChanged;
+        base.Dispose();
         Account.Changed -= OnAccountChanged;
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task LoadListAsync()
     {
-        if (_focusSearch && _bar is not null)
-        {
-            // The field has just opened: the member can type at once.
-            _focusSearch = false;
-            await _bar.FocusFieldAsync();
-        }
-
-        if (!firstRender)
-            return;
-
-        // The app can start on this page: then this is Blazor's first render.
-        StartTimes.RecordOnce();
-        // Lets the browser show the first screen before the other cards, the HTTP and the JSON work.
-        await Task.Yield();
-        _started = true;
-        StateHasChanged();
-        // A search kept from before (Back from a recipe) is asked again, so it is fresh.
-        await Task.WhenAll(RefreshAsync(), Searching ? SearchAsync() : Task.CompletedTask);
-    }
-
-    private async Task RefreshAsync()
-    {
-        var result = await Recipes.ListAsync();
-        _failed = false;
+        var result = await Recipes.ListAsync(RecipeQuery.Home);
+        ListFailed = false;
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
@@ -190,179 +162,35 @@ var filters = Search.Query.FilterCount;
                     Store.MarkSignedOut();
                 break;
             default:
-                _failed = true;
+                ListFailed = true;
                 break;
         }
 
         StateHasChanged();
     }
 
-    // The search button: opens the field and puts the focus in it, or closes it and removes the search text,
-    // because a hidden field with a search on would filter the list with nothing on screen saying why.
-    private void ToggleSearch()
+    protected override async Task<bool> OnSessionEndedAsync()
     {
-        if (Search.SearchOpen)
-        {
-            CloseSearch();
-            return;
-        }
-
-        Search.SearchOpen = true;
-        _focusSearch = true;
+        await LoadListAsync();
+        return Store.SignedOut;
     }
 
-    // Escape in the empty field: it closes, and the focus goes back to the search button.
-    private async Task CloseSearchFromKeyAsync()
+    // The search text typed here goes to the Find page, with its field open, so the member sees it there.
+    private void CarryTextToFind()
     {
-        CloseSearch();
-        await _searchButton.FocusAsync();
-    }
-
-    private void CloseSearch()
-    {
-        Search.SearchOpen = false;
-        if (Search.Text.Length == 0)
+        if (HomeSearch.Text.Length == 0)
             return;
 
-        Search.Text = "";
-        OnQueryChanged();
+        Find.Text = HomeSearch.Text;
+        Find.SearchOpen = true;
+        Find.Results = null;
+        Find.Failed = false;
+        Find.NextRequest();
     }
-
-    private void TogglePanel() => Search.PanelOpen = !Search.PanelOpen;
-
-    private void ClosePanel() => Search.PanelOpen = false;
-
-    // A search text or a filter changed: the search call goes out after a pause with no further change.
-    private void OnQueryChanged()
-    {
-        CancelPause();
-        // Drops an answer that is still on its way for the older query.
-        Search.NextRequest();
-        Search.Failed = false;
-        if (!Searching)
-        {
-            Search.Results = null;
-            return;
-        }
-
-        // A search text alone: the device's name matches show at once, so the answer to an older text goes.
-        if (Search.Query.FilterCount == 0)
-        {
-            Search.Results = null;
-        }
-
-        var pause = _pause = new CancellationTokenSource();
-        _ = SearchAfterPauseAsync(pause.Token);
-    }
-
-    private async Task SearchAfterPauseAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await Task.Delay(SearchPause, cancellationToken);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-
-        await SearchAsync();
-    }
-
-    private async Task SearchAsync()
-    {
-        var request = Search.NextRequest();
-        var result = await Recipes.ListAsync(Search.Query);
-        // A newer search or a clear came after this one: its answer is the one that counts.
-        if (request != Search.Request)
-            return;
-
-        switch (result.Outcome)
-        {
-            case ApiOutcome.Ok:
-                Search.Results = result.Value;
-                Search.Failed = false;
-                break;
-            case ApiOutcome.SignedOut:
-                // The session ended: the plain list call gets the same 401 and signs the page out.
-                await RefreshAsync();
-                if (request != Search.Request)
-                    return;
-                // When that call is not a 401, the session is back: the search shows its failure until the
-                // member changes the query or the health check answers again (`OnApiChanged`).
-                Search.Failed = !Store.SignedOut;
-                Search.Results = null;
-                break;
-            default:
-                // No cards of an older query under the new chips.
-                Search.Results = null;
-                Search.Failed = true;
-                break;
-        }
-
-        if (!_disposed)
-            StateHasChanged();
-    }
-
-    private void ClearAll()
-    {
-        CancelPause();
-        Search.Clear();
-    }
-
-    private void CancelPause()
-    {
-        _pause?.Cancel();
-        _pause?.Dispose();
-        _pause = null;
-    }
-
-    // Loads the list again, and the search, when the API answers after it could not be reached.
-    private void OnApiChanged()
-    {
-        if (Api.IsUnreachable)
-            return;
-
-        if (_failed)
-            _ = InvokeAsync(RefreshAsync);
-        if (Search.Failed && Searching)
-            _ = InvokeAsync(SearchAsync);
-    }
-
-    // The recipes of the list on the device that match the search: their names while the server has not answered, and,
-    // after a failed search, also the filters a summary can check. Only reads the list: nothing is stored or called.
-    private IReadOnlyList<RecipeSummary> DeviceMatches()
-    {
-        if (Store.Recipes is not { } recipes)
-            return [];
-
-        return Search.Failed ? RecipeLocalSearch.Offline(recipes, Search.Query) : RecipeLocalSearch.NameMatches(recipes, Search.Query);
-    }
-
-    // The list in the member's order.
-    private IReadOnlyList<RecipeSummary> Ordered(IReadOnlyList<RecipeSummary> recipes, IReadOnlyList<string>? words) =>
-        RecipeSorter.Order(recipes, SortChoice.Value, words);
 
     // The pinned recipes, the latest pin first.
     private static List<RecipeSummary> Pinned(IReadOnlyList<RecipeSummary> recipes) =>
         [.. recipes.Where(recipe => recipe.IsPinned).OrderByDescending(recipe => recipe.PinnedAt).ThenByDescending(recipe => recipe.Id)];
-
-    private void OnSortPicked(RecipeSortBy sort)
-    {
-        SortChoice.Value = sort;
-    }
-
-    // The line above the cards: how many there are, and the sort button.
-    private RenderFragment SortLine(int? count) => __builder =>
-    {
-        <div class="list-head">
-            @if (count is { } shown)
-            {
-                <p class="list-count">@(shown == 1 ? Text["RecipeCountOne"] : Text["RecipeCount", shown])</p>
-            }
-            <RecipeSortMenu Value="SortChoice.Value" OnPick="OnSortPicked" />
-        </div>
-    };
 
     // The "Pinned" row: small cards that scroll sideways. It shows with no search and no filter on.
     private RenderFragment PinnedRow(List<RecipeSummary> pinned) => __builder =>
@@ -370,7 +198,7 @@ var filters = Search.Query.FilterCount;
         <section class="pinned" aria-labelledby="pinned-title">
             <h2 id="pinned-title" class="pinned-title">@Text["Pinned"]</h2>
             <ul class="pinned-row">
-                @foreach (var recipe in _started ? pinned : pinned.Take(FirstRenderCards))
+                @foreach (var recipe in Started ? pinned : pinned.Take(FirstRenderCards))
                 {
                     @* No @key: the row keeps its first card in the first place. With a key, the card the row is snapped to
                        moves to the end when a fresh list adds pins before it, and the row scrolls there. *@
@@ -391,7 +219,12 @@ var filters = Search.Query.FilterCount;
                             }
                             @if (recipe.ReadyInMinutes is { } minutes)
                             {
-                                <span class="recipe-card-meta">@ClockIcon@RecipeText.Minutes(Text, minutes)</span>
+                                <span class="recipe-card-meta">@RecipeCardList.ClockIcon@RecipeText.Minutes(Text, minutes)</span>
+                            }
+                            @if (!recipe.IsMine)
+                            {
+                                @* A pinned recipe of another member: whose it is. *@
+                                <span class="recipe-card-meta">@RecipeText.Author(Text, recipe.AuthorName)</span>
                             }
                         </a>
                     </li>
@@ -400,68 +233,12 @@ var filters = Search.Query.FilterCount;
         </section>
     };
 
-    private static readonly RenderFragment ClockIcon = __builder =>
-    {
-        <svg class="meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-    };
-
-    // firstRender: how many cards the first render draws (before _started); all of them after it.
-    private RenderFragment Cards(IReadOnlyList<RecipeSummary> recipes, int firstRender) => __builder =>
-    {
-        <ul class="recipe-list">
-            @foreach (var recipe in _started ? recipes : recipes.Take(firstRender))
-            {
-                <li @key="recipe.Id">
-                    <a class="@(recipe.PhotoName is null ? "recipe-card" : "recipe-card has-photo")" href="recipes/@recipe.Id">
-                        @if (recipe.PhotoName is { } photo)
-                        {
-                            <img class="recipe-card-photo" src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="72" height="72" alt="" loading="lazy" decoding="async" />
-                        }
-                        <span class="recipe-card-title">
-                            <span class="recipe-card-name">@recipe.Name</span>
-                            @if (recipe.IsDraft)
-                            {
-                                <span class="badge-draft">@Text["Draft"]</span>
-                            }
-                        </span>
-                        @if (Meta(recipe) is { Length: > 0 } meta)
-                        {
-                            <span class="recipe-card-meta">@if (recipe.ReadyInMinutes is not null) { @ClockIcon }@meta</span>
-                        }
-                        @if (recipe.BreaksRules)
-                        {
-                            @* A word and an icon, not colour alone. Docs: docs/features/food-rules.md. *@
-                            <span class="food-card-mark">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
-                                @Food["BreaksRules"]
-                            </span>
-                        }
-                    </a>
-                </li>
-            }
-        </ul>
-    };
-
     // Loads the list after a sign-in, and shows the sign-in form or "sign-in is coming" once known.
     private void OnAccountChanged()
     {
-        if (Account.IsSignedIn && (Store.SignedOut || _failed))
-            _ = InvokeAsync(RefreshAsync);
+        if (Account.IsSignedIn && (Store.SignedOut || ListFailed))
+            _ = InvokeAsync(LoadListAsync);
         else
             _ = InvokeAsync(StateHasChanged);
-    }
-
-    // The time (after its clock icon), the types, and the author of another member's recipe. Your own recipes and drafts have no name.
-    private string Meta(RecipeSummary recipe)
-    {
-        var parts = new List<string>(3);
-        if (recipe.ReadyInMinutes is { } minutes)
-            parts.Add(RecipeText.Minutes(Text, minutes));
-        if (recipe.Types != RecipeTypes.None)
-            parts.Add(RecipeText.Types(Text, recipe.Types));
-        if (!recipe.IsMine)
-            parts.Add(RecipeText.Author(Text, recipe.AuthorName));
-
-        return string.Join(" · ", parts);
     }
 }

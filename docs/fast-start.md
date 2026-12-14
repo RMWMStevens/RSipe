@@ -57,7 +57,7 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 - `src/RSipe.Client/wwwroot/RSipe.Client.lib.module.js`
 - `tools/record-aot-profile/record-aot-profile.mjs`, `tools/measure-start/compare-start.mjs`
 - `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`, `src/RSipe.Client/Services/StartTimeStore.cs`, `src/RSipe.Client/Services/RecipeListStore.cs`, `src/RSipe.Client/Services/AccountStore.cs`
-- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Lib/Recipes/RecipeListText.cs`, `src/RSipe.Lib/Text/StoredText.cs` (the separators and the number reader the stored texts of the list, the timers, the cooking place and the shopping list share)
+- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipeSearchPage.cs`, `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeListHead.razor`, `src/RSipe.Lib/Recipes/RecipeListText.cs`, `src/RSipe.Lib/Text/StoredText.cs` (the separators and the number reader the stored texts of the list, the timers, the cooking place and the shopping list share)
 - `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`, `src/RSipe.Client/Layout/StepTimerBar.razor`
 - `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/wwwroot/js/step-timers.js`
 - `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Pages/CookingPage.razor`

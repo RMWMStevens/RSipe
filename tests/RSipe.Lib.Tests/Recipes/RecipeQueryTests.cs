@@ -70,6 +70,45 @@ public sealed class RecipeQueryTests
         Assert.Equal("?by=mine", (RecipeQuery.Empty with { Mine = true }).ToQueryString());
     }
 
+    [Theory]
+    [InlineData(RecipeScope.Home, "?by=home")]
+    [InlineData(RecipeScope.Others, "?by=others")]
+    [InlineData(RecipeScope.All, "")]
+    public void ToQueryString_ThenTryParse_KeepsTheScope(RecipeScope scope, string expected)
+    {
+        var query = RecipeQuery.Empty with { Scope = scope };
+
+        Assert.Equal(expected, query.ToQueryString());
+        var values = System.Web.HttpUtility.ParseQueryString(expected);
+        Assert.True(RecipeQuery.TryParse(null, values["by"], null, null, null, null, null, null, out var read, out var error), error);
+        Assert.Equal(scope, read.Scope);
+        Assert.False(read.Mine);
+        Assert.Null(read.CookId);
+    }
+
+    [Fact]
+    public void FilterCount_HomeScope_IsZero_AndTheQueryIsNotActive()
+    {
+        Assert.Equal(0, RecipeQuery.Home.FilterCount);
+        Assert.False(RecipeQuery.Home.IsActive);
+        Assert.Equal("?by=home", RecipeQuery.Home.ToQueryString());
+        Assert.Equal("?by=others", RecipeQuery.Others.ToQueryString());
+    }
+
+    [Fact]
+    public void ToQueryString_OthersWithACook_IsByTheCook()
+    {
+        // The server reads a member id as that cook's published recipes, so the Find page's "One cook" needs no second value.
+        Assert.Equal("?by=7", (RecipeQuery.Others with { CookId = 7 }).ToQueryString());
+    }
+
+    [Fact]
+    public void TryParse_ByNotAKnownWord_FailsWithAReason()
+    {
+        Assert.False(RecipeQuery.TryParse(null, "everyone", null, null, null, null, null, null, out _, out var error));
+        Assert.Contains("home", error, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Words_AreNormalized_AndWithoutRepeats()
     {

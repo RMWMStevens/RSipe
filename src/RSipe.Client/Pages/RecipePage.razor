@@ -18,7 +18,8 @@
 @inject IStringLocalizer<Strings> Text
 
 <div class="page-top page-top-tight no-print">
-    <BackLink Href="" Text="@Text["Recipes"]" />
+    @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState). *@
+    <BackLink Href="@(FromFind ? "find" : "")" Text="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
     @if (_recipe is { IsMine: true })
     {
         @* Icon only, like the other buttons in the row, so the row fits on one line at 360 px. *@
@@ -129,7 +130,7 @@ else
 
     <RecipeLabelRow Lines="_applied!.PlainLines" />
 
-    <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
+    <VariationPicker Recipe="recipe" Selected="_variation" FromFind="FromFind" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
     @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
     <div class="no-print" role="status">
         @if (_shownForRules && _applied?.VariationName is { } shownName)
@@ -308,6 +309,12 @@ else
     [SupplyParameterFromQuery(Name = "variation")]
     public string? VariationInAddress { get; set; }
 
+    // "find" in an address from a card of the Find page (?from=find): the Back button goes there.
+    [SupplyParameterFromQuery(Name = "from")]
+    public string? FromAddress { get; set; }
+
+    private bool FromFind => FromAddress == "find";
+
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
     protected override void OnInitialized()
@@ -353,7 +360,7 @@ else
         _pinBusy = false;
         if (result.Outcome == ApiOutcome.Ok)
         {
-            ListStore.Change(id, recipe => recipe with { PinnedAt = pin ? DateTime.UtcNow : null });
+            KeepListInStep(pin);
             return;
         }
 
@@ -372,6 +379,27 @@ else
             _pinned = !pin;
             _pinFailed = true;
         }
+    }
+
+    // The start screen holds the member's own recipes and the ones they pinned: a pin of another member's recipe adds it to the list kept
+    // on the device (the fresh list follows when the start screen opens), and its unpin takes it out, so the list is right at once.
+    private void KeepListInStep(bool pin)
+    {
+        var recipe = _recipe;
+        if (recipe is null)
+            return;
+
+        var pinnedAt = pin ? DateTime.UtcNow : (DateTime?)null;
+        ListStore.Change(recipe.Id, listed => listed with { PinnedAt = pinnedAt });
+        if (recipe.IsMine)
+            return;
+
+        // RecipeDetails has no publish time: the pin time stands in until the fresh list replaces this summary.
+        if (pin)
+            ListStore.AddIfMissing(new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, recipe.AuthorName, recipe.IsDraft, recipe.IsMine,
+                PhotoName: (recipe.BoxPhoto ?? recipe.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt));
+        else
+            ListStore.Remove(recipe.Id);
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen

@@ -19,7 +19,8 @@ namespace RSipe.Lib.Recipes;
 /// </remarks>
 public static class RecipeListText
 {
-    private const string Version = "v3";
+    // Another version reads as no list. v3 held every visible recipe, v4 holds the start screen's own and pinned ones, so a v3 copy is never shown there.
+    private const string Version = "v4";
 
     /// <summary>
     /// The text for "no signed-in user", so the next start shows that at once. It holds no list, so

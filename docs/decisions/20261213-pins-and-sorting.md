@@ -1,6 +1,6 @@
 # Pins, sorting and views
 
-Source: the features "Home page sorting and pins" and "Bug list 2026-12-13", 2026-12-13 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Home page sorting and pins", "Bug list 2026-12-13" and "My recipes and Find recipes", 2026-12-13 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. Where do pinned recipes go?
 
@@ -77,3 +77,14 @@ Source: the features "Home page sorting and pins" and "Bug list 2026-12-13", 202
 - Fix it in the maintenance PR: delete views older than 12 months in the background runner, count Popular over those 12 months, with a test and a record.
 
 **Why:** every opening of a recipe page is one `RecipeViews` row per member, recipe and day, and no row is ever deleted, while the privacy page says data has a set retention. The period and the Popular sort are product choices that need their own record. **Undo:** cheap: nothing is built yet.
+
+## 8. Do pinned recipes of other members stay on the start screen's Pinned row?
+
+**Decision:** yes: a recipe of another member that the member pinned stays on the start screen, in the Pinned row and in the list, with its author's name (Roel, 2026-12-14, from a question). Source: the feature "My recipes and Find recipes".
+
+**Alternatives**
+- **Pinned row on the start screen, also with the pins of other members (chosen):** the start screen holds the member's own recipes and every recipe they pinned.
+- Only the member's own pins on the start screen: a pinned recipe of someone else is found through Find.
+- No Pinned row on the start screen, and a Pinned row on the Find page instead.
+
+**Why:** pinning keeps someone else's recipe at hand. **Undo:** easy: the start screen's query and the list copy on the device.
