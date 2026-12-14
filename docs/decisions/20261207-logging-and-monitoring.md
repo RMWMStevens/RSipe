@@ -76,7 +76,7 @@ Source: project notes and chats, 2026-12-07 to 2026-12-14. Only Roel's decisions
 **Decision:** yes, the log stays as it is, search text and `fits=1` included (Roel, 2026-12-14, from a chat question).
 
 **Alternatives**
-- **Keep it (chosen):** rsipe.com's `CustomLog` uses the `combined` format, which logs the whole request line, so a search (`?q=…`) and `fits=1` are in `/var/log/{admin-panel}/rsipe.com_access_log` on the server.
+- **Keep it (chosen):** both `CustomLog` lines of rsipe.com's vhost use the `combined` format, which logs the whole request line, so a search (`?q=…`) and `fits=1` are in `/var/log/{admin-panel}/rsipe.com_access_log` on the server.
 - Leave the query string out for rsipe.com: a log format of its own in the vhost. One more server setting outside the repo, and less to go on when a request goes wrong.
 
 **Why:** the log stays on Roel's own server; the app's logs and OpenObserve already keep the query string out. **Undo:** easy: a log format of its own, used by both `CustomLog` lines of the vhost file, and an Apache reload.
