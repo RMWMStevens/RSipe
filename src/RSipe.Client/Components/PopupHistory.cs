@@ -33,7 +33,10 @@ public sealed class PopupHistory : IDisposable
         if (_address is not null)
             return;
 
-        _address = _navigation.Uri;
+        // Without the #fragment: Blazor scrolls to the element of a fragment when it pushes such an address.
+        var uri = _navigation.Uri;
+        var fragment = uri.IndexOf('#');
+        _address = fragment < 0 ? uri : uri[..fragment];
         _navigation.NavigateTo(_address, new NavigationOptions { HistoryEntryState = State });
     }
 

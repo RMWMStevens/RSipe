@@ -262,18 +262,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Lang="@TextLang" Steps="prep" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="prep" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Lang="@TextLang" Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Lang="@TextLang" Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
             }
         </section>
     }
@@ -338,6 +338,8 @@ else
 
     // The `lang` of the recipe's own text: the author's language when the original shows, none for a translated copy.
     private string? TextLang => _source is { } source && _recipe is { } shown ? RecipeText.LangOf(source, shown) : null;
+
+    private string? VariationLang => _source is { } source && _recipe is { } shown ? RecipeText.VariationLang(source, shown, _variation) : null;
 
     protected override void OnInitialized()
     {

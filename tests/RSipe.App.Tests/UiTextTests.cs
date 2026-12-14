@@ -18,6 +18,7 @@ public sealed class UiTextTests
     [
         ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
         ("ImportSummary.razor", "@if (Draft.Import is { } report && !Draft.ImportBannerClosed)"),
+        ("VariationPicker.razor", "@if (Recipe.Variations.Count > 0 || Recipe.ContributedVariations.Count > 0)"),
     ];
 
     // A screen reader does not announce a status region that enters the page together with its text
@@ -105,8 +106,8 @@ public sealed class UiTextTests
             Assert.Contains($"Text[\"{key}\"]", page);
     }
 
-    // The header of the @if, else if or else block that holds nothing but the region starting at the line at index,
-    // or null. A region with a text that depends on a condition (a "?" in its line) is in the page for both
+    // The header of the @if or else if block that holds the region starting at the line at index, or of the else
+    // block that holds nothing else, or null. A region with a text that depends on a condition (a "?" in its line) is in the page for both
     // texts, so it is fine. The closest line with less indent is the block's "{".
     private static string? IfHeaderAbove(string[] lines, int index)
     {
@@ -126,6 +127,11 @@ public sealed class UiTextTests
         var oneLine = lines[index].Contains("</", StringComparison.Ordinal);
         if (oneLine && lines[index].Contains(" ? ", StringComparison.Ordinal))
             return null;
+
+        // An @if or an else if with a region in it is flagged also when other elements sit beside the region.
+        // A bare else is a page body (a loaded page), so it counts only when the region is its only content.
+        if (header != "else")
+            return header;
 
         var blockIndent = Indent(lines[open]);
         var topLevel = 0;

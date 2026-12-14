@@ -232,7 +232,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, shown as by "former member". Your drafts, food rules, pins, opened recipes and group memberships are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, shown as by "former member". Your drafts, food rules, pins, the record of recipes you opened and your group memberships are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account…</value>

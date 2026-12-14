@@ -81,4 +81,4 @@ The migration `AddLogin` only adds columns (each nullable or with a constant def
 
 - `src/RSipe.Client/Services/AccountStore.cs`, `AccountState.cs`, `AccountApi.cs` and `ApiCall.cs` in `src/RSipe.Client/Services/`, `src/RSipe.Client/Components/SignInForm.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`, `src/RSipe.Client/Components/AccountText.cs`, `src/RSipe.Client/Layout/AccountButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Pages/DeleteAccount.razor`, `src/RSipe.Client/Pages/People.razor`
 - `src/RSipe.DAL/Entities/User.cs`, `Invite.cs`, `SignInCode.cs`, `Session.cs`, `SentMail.cs` and `SentMailKind.cs` in `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261208104203_AddLogin.cs`
-- `tests/RSipe.App.Tests/PeopleTests.cs`, `SessionEndTests.cs` (what the device forgets at a session end)
+- `tests/RSipe.App.Tests/PeopleTests.cs`, `SessionEndTests.cs` (what the device forgets at a session end), `UiTextTests.cs` (the delete page's texts)

@@ -23,7 +23,7 @@
 @if (_recipe is null || _steps is null)
 {
     <div class="page-top">
-        <BackLink Href="@($"recipes/{Id}{RecipeText.VariationQuery(VariationNumber ?? RecipeVariations.Original)}")" Text="@Text["Back"]" />
+        <BackLink Href="@($"recipes/{Id}{RecipeText.WithFromFind(RecipeText.VariationQuery(VariationNumber ?? RecipeVariations.Original), FromFind)}")" Text="@Text["Back"]" />
     </div>
     <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
 }
@@ -53,7 +53,7 @@ else
                 <span class="cook-variation"> · <span class="variation-name">@if (_applied.Code is { } code)
                 {
                     <VariationCodeIcon Code="code" />
-                }@variationName</span></span>
+                }<span lang="@VariationLang">@variationName</span></span></span>
             }</span>
             @if (_screen.Kind != CookingScreenKind.Overview)
             {
@@ -99,7 +99,7 @@ else
                         @* Above the text: "Leave out cumin", so the cook sees it before reading the step. *@
                         <p class="food-cook-leave-out" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
                     }
-                    <p class="cook-step-text"><StepText Lang="@TextLang" Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <p class="cook-step-text"><StepText Lang="@(steps.Applied[step - 1].OwnStep ? VariationLang : TextLang)" Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                         @if (steps.Applied[step - 1].OwnStep && _applied?.VariationName is { } ownerName)
                         {
                             @(" ")<span class="note step-own">@ownerName</span>
@@ -161,6 +161,8 @@ else
 
     // The `lang` of the recipe's own text: the author's language when the original shows, none for a translated copy.
     private string? TextLang => _source is { } source && _recipe is { } shown ? RecipeText.LangOf(source, shown) : null;
+
+    private string? VariationLang => _source is { } source && _recipe is { } shown ? RecipeText.VariationLang(source, shown, _variation) : null;
 
     private CookingSteps? _steps;
     private StepAmounts? _amounts;

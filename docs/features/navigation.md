@@ -55,7 +55,7 @@ After the first change of page, the text is invisible for its first 400 ms and t
 
 ## Status regions
 
-A text that appears after the page has rendered (a failed load, "Scaled from 4 people", a result) is announced by a screen reader only when its `role="status"` region was in the page first (WCAG 4.1.3). So the region is always rendered and the `@if` sits inside it: `<div role="status">@if (failed) { <p>…</p> }</div>`. A region that renders in the same pass as the page and only goes away later (the import summary, the "needs an update" notice of a contributed variation) stays inside its `@if`. `UiTextTests.StatusRegion_NeverStartsInsideAnIf` reads the `.razor` files and fails on any other region that is the only content of an `@if`, `else if` or `else` block, so the flaw does not come back.
+A text that appears after the page has rendered (a failed load, "Scaled from 4 people", a result) is announced by a screen reader only when its `role="status"` region was in the page first (WCAG 4.1.3). So the region is always rendered and the `@if` sits inside it: `<div role="status">@if (failed) { <p>…</p> }</div>`. A region that renders in the same pass as the page and only goes away later (the import summary, the "needs an update" notice of a contributed variation) stays inside its `@if`. `UiTextTests.StatusRegion_NeverStartsInsideAnIf` reads the `.razor` files and fails on any other region inside an `@if` or `else if` block, or that is the only content of an `else` block (a page body), unless its text depends on a condition on the same line (`?`). So the flaw does not come back.
 
 ## Pull-to-refresh
 

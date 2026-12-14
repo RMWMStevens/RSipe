@@ -30,6 +30,23 @@ public static class RecipeText
     /// </summary>
     public static string? NameLang(string shown, string? original, string? written) => shown == original ? LangFor(written) : null;
 
+    /// <summary>
+    /// The <c>lang</c> value for the own text of the picked variation (its name and its own steps). A contributed variation
+    /// has the language its maker wrote it in, so it follows <see cref="NameLang"/>. The recipe's own variations are
+    /// in the recipe's language: <see cref="LangOf"/>.
+    /// </summary>
+    public static string? VariationLang(RecipeDetails source, RecipeDetails shown, int number)
+    {
+        if (number < 0 && shown.ContributedVariations.FirstOrDefault(contributed => contributed.Number == number) is { } picked)
+        {
+            return source.ContributedVariations.FirstOrDefault(original => original.Id == picked.Id) is { } found
+                ? NameLang(picked.Variation.Name, found.Variation.Name, found.Language)
+                : null;
+        }
+
+        return LangOf(source, shown);
+    }
+
     public static string Type(IStringLocalizer<Strings> text, RecipeTypes type) => text[$"Type{type}"];
 
     /// <summary>"Breakfast, Lunch", most common type first.</summary>
