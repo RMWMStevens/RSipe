@@ -221,26 +221,16 @@ public sealed class GroupConsentTests : IAsyncLifetime
     [Fact]
     public async Task RemovingAPerson_LeavesAGroupWithNoAcceptedMemberElsewhereAlone()
     {
-        // A group no action touched, with only an invited row: a sweep over all groups would delete it.
-        var untouched = await _app.WithDatabaseAsync(async database =>
-        {
-            var group = new Group { Name = "Untouched", CreatedAt = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc) };
-            database.Groups.Add(group);
-            await database.SaveChangesAsync(Token);
-            database.GroupMembers.Add(new GroupMember { GroupId = group.Id, UserId = _eId, AddedAt = group.CreatedAt });
-            await database.SaveChangesAsync(Token);
-            return group.Id;
-        });
+        var untouched = await AddInvitedOnlyGroupAsync();
 
         Assert.Equal(HttpStatusCode.NoContent, (await _a.DeleteAsync(GroupPaths.Member(_home, _cId), Token)).StatusCode);
 
         Assert.True(await _app.WithDatabaseAsync(database => database.Groups.AnyAsync(group => group.Id == untouched, Token)));
     }
 
-    [Fact]
-    public async Task LeavingTheApp_DeletesOnlyTheGroupsLeftWithoutAcceptedMember()
-    {
-        var untouched = await _app.WithDatabaseAsync(async database =>
+    // A group no action touches, with only an invited row (Eli): a sweep over all groups would delete it.
+    private Task<int> AddInvitedOnlyGroupAsync() =>
+        _app.WithDatabaseAsync(async database =>
         {
             var group = new Group { Name = "Untouched", CreatedAt = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc) };
             database.Groups.Add(group);
@@ -249,6 +239,11 @@ public sealed class GroupConsentTests : IAsyncLifetime
             await database.SaveChangesAsync(Token);
             return group.Id;
         });
+
+    [Fact]
+    public async Task LeavingTheApp_DeletesOnlyTheGroupsLeftWithoutAcceptedMember()
+    {
+        var untouched = await AddInvitedOnlyGroupAsync();
         var onlyBas = await CreateAsync(_b, "Only Bas");
 
         Assert.Equal(HttpStatusCode.NoContent, (await _b.DeleteAsync(AccountPaths.Me, Token)).StatusCode);
