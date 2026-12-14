@@ -12,8 +12,8 @@ public sealed class UiTextTests
 {
     private static readonly string Resources = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources");
 
-    // The regions that stay inside an @if: each renders in the same pass as the rest of its component, and its text
-    // does not appear later (a summary, a notice that shows with the page), so an always-present wrapper adds nothing.
+    // The regions that stay inside an @if: each renders in the same pass as the controls or text it belongs to, so it
+    // is in the page before its text changes, and an always-present wrapper adds nothing.
     private static readonly HashSet<(string File, string Header)> RendersWithThePage =
     [
         ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),

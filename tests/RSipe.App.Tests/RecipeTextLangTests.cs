@@ -72,7 +72,7 @@ public sealed class RecipeTextLangTests
     }
 
     [Fact]
-    public void VariationLang_ATranslatedName_HasNone_AndSoHasAVariationMissingFromTheOriginal()
+    public void VariationLang_ATranslatedName_HasNone_AVariationMissingFromTheOriginal_HasNone()
     {
         var source = Recipe("en", Contributed(7, "Extra pittig", "nl"));
         var translated = source with { ContributedVariations = [Contributed(7, "Extra spicy", "nl")] };
