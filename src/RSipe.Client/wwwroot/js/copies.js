@@ -1,19 +1,24 @@
 // The browser side of the offline recipe copies: an IndexedDB database that keeps the full text of each
 // recipe on the start screen, so the recipe page, cooking mode and the shopping list work without a
-// connection. .NET decides what to keep (Services/RecipeCopies.cs); this file only stores and reads
-// texts. An ES module that .NET imports on first use with JSHost.ImportAsync
+// connection. .NET decides what to keep (Services/RecipeCopies.cs); this file only stores and reads what .NET asks
+// for: the texts, and the photos it fetches. An ES module that .NET imports on first use with JSHost.ImportAsync
 // (Services/BrowserRecipeCopies.cs), so a start that has no copy to keep or read loads nothing of it
 // (docs/fast-start.md, rule 7).
 //
-// Two stores, so listing the copies never reads their texts: `meta` holds { id, version, translated, format },
-// `details` holds the recipe's JSON text under its id. A copy is written in one transaction over both, so
-// it is whole or not there at all (the browser undoes a write that fails, for example on a full disk).
-// A failed call rejects; .NET catches it, reports it once and stops using the copies.
+// Two stores, so listing the copies never reads their texts: `meta` holds { id, version, translated, format, dish, box }
+// (the names of the two photos, or ''), `details` holds the recipe's JSON text under its id. A copy is written in one
+// transaction over both, so it is whole or not there at all (the browser undoes a write that fails, for example on a
+// full disk). A failed call rejects; .NET catches it, reports it once and stops using the copies.
+//
+// The photos of those recipes are files in the Cache API, in the cache `rsipe-photos`, each under the path of the API call
+// that returns it. The service worker (service-worker.published.js) answers that call from this cache first, so no <img>
+// knows about it. The cache has the same name there.
 
 const DB_NAME = 'rsipe-copies';
 const DB_VERSION = 1;
 const META = 'meta';
 const DETAILS = 'details';
+const PHOTOS = 'rsipe-photos';
 
 let opening = null;
 
@@ -63,14 +68,14 @@ function finished(transaction) {
 }
 
 /**
- * The copies that are kept, as one line per recipe: the id, the version, 1 when the copy holds a translation, and the format of its
- * text, separated by tabs.
+ * The copies that are kept, as one line per recipe: the id, the version, 1 when the copy holds a translation, the format of its
+ * text, and the names of the dish and box photo (empty when there is none), separated by tabs.
  * @returns {Promise<string>}
  */
 export async function list() {
     const db = await open();
     const rows = await result(db.transaction(META, 'readonly').objectStore(META).getAll());
-    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}`).join('\n');
+    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}\t${row.dish ?? ''}\t${row.box ?? ''}`).join('\n');
 }
 
 /**
@@ -90,13 +95,15 @@ export async function get(id) {
  * @param {number} version
  * @param {boolean} translated
  * @param {number} format
+ * @param {string} dish The name of the dish photo, or ''.
+ * @param {string} box The name of the box photo, or ''.
  * @param {string} json
  * @returns {Promise<void>}
  */
-export async function put(id, version, translated, format, json) {
+export async function put(id, version, translated, format, dish, box, json) {
     const db = await open();
     const transaction = db.transaction([META, DETAILS], 'readwrite');
-    transaction.objectStore(META).put({ id, version, translated, format });
+    transaction.objectStore(META).put({ id, version, translated, format, dish, box });
     transaction.objectStore(DETAILS).put(json, id);
     await finished(transaction);
 }
@@ -124,4 +131,67 @@ export async function clear() {
     transaction.objectStore(META).clear();
     transaction.objectStore(DETAILS).clear();
     await finished(transaction);
+}
+
+/**
+ * Deletes every kept photo. A photo that is still on its way goes into the cache object it opened before, which no name reaches
+ * any more, so it can't outlive the call.
+ * @returns {Promise<void>}
+ */
+export async function clearPhotos() {
+    // No Cache API: nothing was ever kept.
+    if (globalThis.caches)
+        await globalThis.caches.delete(PHOTOS);
+}
+
+function photoCache() {
+    if (!globalThis.caches)
+        throw new Error('The Cache API is not available in this browser.');
+
+    return globalThis.caches.open(PHOTOS);
+}
+
+/**
+ * The photos that are kept, as one path per line (for example /api/v1/recipes/5/photos/{name}/small).
+ * @returns {Promise<string>}
+ */
+export async function listPhotos() {
+    const cache = await photoCache();
+    return (await cache.keys()).map(request => new URL(request.url).pathname).join('\n');
+}
+
+/**
+ * Fetches a photo and keeps it as the answer to its own path. Only a 200 is kept.
+ * @param {string} path
+ * @returns {Promise<number>} The HTTP status of the call, or 0 when it could not be made or its body did not arrive (no
+ * connection). A browser that refuses to store the photo rejects instead.
+ */
+export async function keepPhoto(path) {
+    // Opened before the call, so a clearPhotos() while the photo is on its way deletes the cache this one goes into.
+    const cache = await photoCache();
+    let response;
+    let body;
+    try {
+        response = await fetch(path, { credentials: 'same-origin' });
+        if (response.status !== 200)
+            return response.status;
+
+        // The body is read here, so a connection that drops while it arrives is a failed call, not a refused store.
+        body = await response.blob();
+    } catch {
+        return 0;
+    }
+
+    await cache.put(path, new Response(body, { headers: response.headers }));
+    return 200;
+}
+
+/**
+ * Deletes a kept photo.
+ * @param {string} path
+ * @returns {Promise<void>}
+ */
+export async function removePhoto(path) {
+    const cache = await photoCache();
+    await cache.delete(path);
 }

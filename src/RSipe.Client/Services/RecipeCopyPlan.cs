@@ -8,8 +8,9 @@ namespace RSipe.Client.Services;
 public sealed record RecipeCopyPlan(IReadOnlyList<int> Fetch, IReadOnlyList<int> Delete)
 {
     /// <summary>
-    /// Compares the fresh list with the kept copies. A copy is old when its version is lower than the list's, or when the list has a
-    /// translated name and the copy holds no translation yet (a translation does not change the version). A copy that is newer than
+    /// Compares the fresh list with the kept copies. A copy is old when its version is lower than the list's, when the list has a
+    /// translated name and the copy holds no translation yet (a translation does not change the version), or when the list's card
+    /// photo is another one than the copy names (a photo change does not change the version either). A copy that is newer than
     /// the list (just saved on this device) stays.
     /// </summary>
     public static RecipeCopyPlan Of(IReadOnlyList<RecipeSummary> list, IReadOnlyDictionary<int, RecipeCopyInfo> kept)
@@ -19,7 +20,8 @@ public sealed record RecipeCopyPlan(IReadOnlyList<int> Fetch, IReadOnlyList<int>
         {
             if (!kept.TryGetValue(recipe.Id, out var copy)
                 || copy.Version < recipe.Version
-                || (recipe.TranslatedName is not null && !copy.Translated))
+                || (recipe.TranslatedName is not null && !copy.Translated)
+                || recipe.PhotoName != copy.CardPhoto)
             {
                 fetch.Add(recipe.Id);
             }

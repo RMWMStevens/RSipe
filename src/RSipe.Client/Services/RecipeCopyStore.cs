@@ -9,7 +9,26 @@ namespace RSipe.Client.Services;
 /// <summary>What the device knows of a kept copy without reading it.</summary>
 /// <param name="Version">The recipe's <see cref="RecipeDetails.Version"/> when the copy was made.</param>
 /// <param name="Translated">True when the copy holds the machine translation (<see cref="RecipeDetails.Translated"/>).</param>
-public sealed record RecipeCopyInfo(int Version, bool Translated);
+/// <param name="DishPhoto">The name of the dish photo the copy names, or null.</param>
+/// <param name="BoxPhoto">The name of the box photo the copy names, or null.</param>
+public sealed record RecipeCopyInfo(int Version, bool Translated, string? DishPhoto = null, string? BoxPhoto = null)
+{
+    /// <summary>The photo a card shows, by the rule of <see cref="RecipeSummary.PhotoName"/>: the box photo, else the dish photo.</summary>
+    public string? CardPhoto => BoxPhoto ?? DishPhoto;
+}
+
+/// <summary>What <see cref="RecipeCopyStore.KeepPhotoAsync"/> did.</summary>
+public enum PhotoKeep
+{
+    /// <summary>The photo is kept.</summary>
+    Kept,
+
+    /// <summary>The API has no such photo for this member (it was replaced, or the recipe is gone or hidden): go on with the next one.</summary>
+    Gone,
+
+    /// <summary>Not kept, and the others would fail too: no connection, the session ended, the browser refused, or the member signed out.</summary>
+    Stop,
+}
 
 /// <summary>
 /// The full copies of the recipes on the start screen, kept on the device so they open without a connection. One per app.
@@ -19,17 +38,22 @@ public sealed record RecipeCopyInfo(int Version, bool Translated);
 /// the list already uses it. A write is whole or not there. After the first failure of the browser (a full disk, a private window that
 /// refuses storage, a clear that fails) <see cref="IsBroken"/> is true: one error report goes to the API (without the error bar), and every
 /// later call does nothing, so the app keeps working online and no copy is read that should be gone. Nothing here runs before the first render.
+/// The photos are files in the Cache API and the bulk of the storage, so a refusal of those only stops the photos
+/// (<see cref="PhotosBroken"/>): the copies of the texts stay in use.
 /// </remarks>
 public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCopyStore> logger)
 {
     /// <summary>
-    /// The format of a copy's text. Raise it whenever <see cref="RecipeDetails"/> changes, as the list's text does with its version:
-    /// a copy of another format counts as old, so the next sync fetches the recipe again.
+    /// The format of a copy's text and its record. Raise it whenever <see cref="RecipeDetails"/> or the record changes, as the list's text
+    /// does with its version: a copy of another format counts as old, so the next sync fetches the recipe again.
     /// </summary>
-    public const int Format = 1;
+    public const int Format = 2;
 
     /// <summary>True after the browser refused a call: the copies are not used until the app restarts.</summary>
     public bool IsBroken { get; private set; }
+
+    /// <summary>True after the browser refused to keep, list, remove or clear a photo: no photo is kept or removed until the app restarts.</summary>
+    public bool PhotosBroken { get; private set; }
 
     /// <summary>
     /// Grows each time the copies are cleared. A job that reads it before it starts, and gives it back to <see cref="PutAsync"/>,
@@ -45,19 +69,21 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         foreach (var line in (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             var fields = line.Split('\t');
-            if (fields is [var id, var version, var translated, var format]
+            if (fields is [var id, var version, var translated, var format, .. var photos]
                 && int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var recipeId)
                 && int.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out var recipeVersion))
             {
                 // A copy of another format is as good as an old one: version -1 is lower than any recipe's.
                 copies[recipeId] = format == Format.ToString(CultureInfo.InvariantCulture)
-                    ? new RecipeCopyInfo(recipeVersion, translated == "1")
+                    ? new RecipeCopyInfo(recipeVersion, translated == "1", PhotoAt(photos, 0), PhotoAt(photos, 1))
                     : new RecipeCopyInfo(-1, false);
             }
         }
 
         return copies;
     }
+
+    private static string? PhotoAt(string[] photos, int index) => photos.Length > index && photos[index].Length > 0 ? photos[index] : null;
 
     /// <summary>The kept copy of the recipe, or <see langword="null"/> when there is none, it can't be read, or the browser refuses.</summary>
     public async Task<RecipeDetails?> GetAsync(int id)
@@ -91,10 +117,42 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         var json = JsonSerializer.Serialize(recipe, RSipeJsonContext.Default.RecipeDetails);
         return await TryAsync(async () =>
         {
-            await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, Format, json);
+            await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, Format, recipe.DishPhoto?.Name ?? "", recipe.BoxPhoto?.Name ?? "", json);
             return true;
         });
     }
+
+    /// <summary>The paths of the kept photos. Empty when none are kept, or when the browser refuses.</summary>
+    public async Task<IReadOnlySet<string>> ListPhotosAsync()
+    {
+        var text = await TryAsync(backend.ListPhotosAsync, photos: true);
+        return (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+    }
+
+    /// <summary>
+    /// Fetches the photo and keeps it. Says to stop the photos of this sync (<see cref="PhotoKeep.Stop"/>) when the copies were
+    /// cleared since <paramref name="epoch"/> was read, when the call failed or the session ended, and when the browser refuses.
+    /// </summary>
+    public async Task<PhotoKeep> KeepPhotoAsync(string path, int epoch)
+    {
+        if (epoch != Epoch)
+            return PhotoKeep.Stop;
+
+        // Status 0 is also what a call that was not made gives.
+        return await TryAsync(() => backend.KeepPhotoAsync(path), photos: true) switch
+        {
+            200 => epoch == Epoch ? PhotoKeep.Kept : PhotoKeep.Stop,
+            404 => PhotoKeep.Gone,
+            _ => PhotoKeep.Stop,
+        };
+    }
+
+    public async Task RemovePhotoAsync(string path) =>
+        await TryAsync(async () =>
+        {
+            await backend.RemovePhotoAsync(path);
+            return true;
+        }, photos: true);
 
     public async Task RemoveAsync(int id) =>
         await TryAsync(async () =>
@@ -104,12 +162,23 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         });
 
     /// <summary>
-    /// Deletes every copy: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>). Runs also after the browser refused.
-    /// A clear that fails ends the use of the copies, because some may be left.
+    /// Deletes every copy and every kept photo: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>). Runs also after
+    /// the browser refused. A clear of the copies that fails ends the use of the copies, because some may be left; one of the photos
+    /// ends the use of the photos.
     /// </summary>
     public async Task ClearAsync()
     {
         Epoch++;
+        // The photos first: a photo that is on its way goes into the cache that this deletes.
+        try
+        {
+            await backend.ClearPhotosAsync();
+        }
+        catch (Exception exception)
+        {
+            BreakPhotos(exception);
+        }
+
         try
         {
             await backend.ClearAsync();
@@ -120,10 +189,11 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         }
     }
 
-    // Runs one call of the browser. The first failure ends the use of the copies and goes to the error report, once.
-    private async Task<T?> TryAsync<T>(Func<Task<T>> call)
+    // Runs one call of the browser. The first failure ends the use of the copies (or, for a photo call, of the photos) and goes to
+    // the error report, once. With the copies broken, the photos stop too: which photos to keep follows from the copies.
+    private async Task<T?> TryAsync<T>(Func<Task<T>> call, bool photos = false)
     {
-        if (IsBroken)
+        if (IsBroken || (photos && PhotosBroken))
             return default;
 
         try
@@ -132,7 +202,11 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         }
         catch (Exception exception)
         {
-            Break(exception);
+            if (photos)
+                BreakPhotos(exception);
+            else
+                Break(exception);
+
             return default;
         }
     }
@@ -143,9 +217,22 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
             return;
 
         IsBroken = true;
-        const string Message = "The browser refused the offline recipe copies; the app goes on without them";
-        logger.LogWarning(exception, Message);
+        Report("The browser refused the offline recipe copies; the app goes on without them", exception);
+    }
+
+    private void BreakPhotos(Exception exception)
+    {
+        if (PhotosBroken)
+            return;
+
+        PhotosBroken = true;
+        Report("The browser refused the offline photos; the app goes on without them", exception);
+    }
+
+    private void Report(string message, Exception exception)
+    {
+        logger.LogWarning(exception, "{Problem}", message);
         // Not a Critical log: that one shows the error bar, and nothing is wrong for the member.
-        backend.Report($"{Message}: {exception.Message}", exception.ToString());
+        backend.Report($"{message}: {exception.Message}", exception.ToString());
     }
 }

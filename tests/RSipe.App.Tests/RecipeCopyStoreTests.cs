@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
@@ -37,7 +38,7 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task ListAsync_CopyOfAnotherFormat_CountsAsOlderThanAnyVersion()
     {
-        await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "{}");
+        await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "", "", "{}");
 
         var listed = await _store.ListAsync();
 
@@ -54,7 +55,7 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task GetAsync_DamagedCopy_IsNullAndGoesSoTheNextSyncFetchesItAgain()
     {
-        await _backend.PutAsync(5, 1, false, RecipeCopyStore.Format, "{not json");
+        await _backend.PutAsync(5, 1, false, RecipeCopyStore.Format, "", "", "{not json");
 
         Assert.Null(await _store.GetAsync(5));
 
@@ -128,5 +129,101 @@ public sealed class RecipeCopyStoreTests
         Assert.True(_store.IsBroken);
         Assert.Single(_backend.Reports);
         Assert.Null(await _store.GetAsync(3));
+    }
+
+    [Fact]
+    public async Task PutAsync_RecipeWithPhotos_ListsTheirNames()
+    {
+        await _store.PutAsync(Details(5) with { DishPhoto = Photo("dishdishdishdishdishdi"), BoxPhoto = Photo("boxboxboxboxboxboxbox") }, _store.Epoch);
+        await _store.PutAsync(Details(6), _store.Epoch);
+
+        var listed = await _store.ListAsync();
+
+        Assert.Equal(new RecipeCopyInfo(1, false, "dishdishdishdishdishdi", "boxboxboxboxboxboxbox"), listed[5]);
+        Assert.Equal("boxboxboxboxboxboxbox", listed[5].CardPhoto);
+        Assert.Equal(new RecipeCopyInfo(1, false), listed[6]);
+        Assert.Null(listed[6].CardPhoto);
+    }
+
+    private static PhotoInfo Photo(string name) => new(name, 1600, 1200, 320, 240);
+
+    [Theory]
+    [InlineData(200, PhotoKeep.Kept)]
+    [InlineData(404, PhotoKeep.Gone)]
+    [InlineData(401, PhotoKeep.Stop)]
+    [InlineData(403, PhotoKeep.Stop)]
+    [InlineData(503, PhotoKeep.Stop)]
+    [InlineData(0, PhotoKeep.Stop)]
+    public async Task KeepPhotoAsync_Status_SaysWhetherToGoOn(int status, PhotoKeep expected)
+    {
+        _backend.PhotoStatus = status;
+
+        Assert.Equal(expected, await _store.KeepPhotoAsync("/api/v1/recipes/1/photos/a", _store.Epoch));
+        Assert.Equal(status == 200 ? ["/api/v1/recipes/1/photos/a"] : [], await _store.ListPhotosAsync());
+    }
+
+    [Fact]
+    public async Task KeepPhotoAsync_ClearedSinceTheEpochWasRead_CallsNothing()
+    {
+        var epoch = _store.Epoch;
+        await _store.ClearAsync();
+
+        Assert.Equal(PhotoKeep.Stop, await _store.KeepPhotoAsync("/api/v1/recipes/1/photos/a", epoch));
+        Assert.Empty(_backend.PhotoCalls);
+    }
+
+    [Fact]
+    public async Task ClearAsync_PhotosAreKeptToo_AllGo()
+    {
+        await _store.KeepPhotoAsync("/api/v1/recipes/1/photos/a", _store.Epoch);
+
+        await _store.ClearAsync();
+
+        Assert.Empty(_backend.Photos);
+    }
+
+    [Fact]
+    public async Task ClearAsync_PhotosCantBeCleared_StopsOnlyThePhotosAndStillClearsTheCopies()
+    {
+        await _store.PutAsync(Details(1), _store.Epoch);
+        _backend.PhotosFailing = true;
+
+        await _store.ClearAsync();
+
+        Assert.True(_store.PhotosBroken);
+        Assert.False(_store.IsBroken);
+        Assert.Empty(_backend.Ids);
+        Assert.Single(_backend.Reports);
+        Assert.Contains("photos", _backend.Reports[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task KeepPhotoAsync_BrowserRefuses_ReportsOnceStopsThePhotosAndKeepsTheTextCopies()
+    {
+        await _store.PutAsync(Details(1), _store.Epoch);
+        _backend.PhotosFailing = true;
+
+        Assert.Equal(PhotoKeep.Stop, await _store.KeepPhotoAsync("/api/v1/recipes/1/photos/a", _store.Epoch));
+        Assert.Equal(PhotoKeep.Stop, await _store.KeepPhotoAsync("/api/v1/recipes/1/photos/b", _store.Epoch));
+        Assert.Empty(await _store.ListPhotosAsync());
+        await _store.RemovePhotoAsync("/api/v1/recipes/1/photos/a");
+
+        Assert.True(_store.PhotosBroken);
+        Assert.False(_store.IsBroken);
+        Assert.Single(_backend.Reports);
+        Assert.Contains("photos", _backend.Reports[0], StringComparison.Ordinal);
+        Assert.Equal("Soup", (await _store.GetAsync(1))!.Name);
+        Assert.DoesNotContain(_log.Lines, line => line.StartsWith("Critical", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task KeepPhotoAsync_TextCopiesBroken_KeepsNoPhoto()
+    {
+        _backend.Failing = true;
+        await _store.PutAsync(Details(1), _store.Epoch);
+        _backend.Failing = false;
+
+        Assert.Equal(PhotoKeep.Stop, await _store.KeepPhotoAsync("/api/v1/recipes/1/photos/a", _store.Epoch));
+        Assert.Empty(_backend.PhotoCalls);
     }
 }

@@ -2,7 +2,10 @@
 // offline use and fast starts. How it differs from the template:
 // 1. A new version waits until the app sends SKIP_WAITING, after a tap on the update banner.
 // 2. Asset URLs resolve against the site root, because the asset list names them app/_framework/...
-// 3. Only requests under /app/ go through the cache.
+// 3. Only requests under /app/ go through the cache, and the photos of recipes (below).
+//
+// A photo of a recipe that the app kept for offline use (js/copies.js, cache `rsipe-photos`) is answered from there, else from
+// the network. A photo's path holds its random name, which changes with the photo, so a kept answer is never stale.
 
 self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall()));
@@ -19,6 +22,10 @@ const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
 const offlineAssetsInclude = [/\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.blat$/, /\.dat$/, /\.webmanifest$/];
 // The worker itself never goes in its own cache.
 const offlineAssetsExclude = [/(^|\/)service-worker\.js$/];
+
+const photoCacheName = 'rsipe-photos';
+// /api/v1/recipes/{id}/photos/{name} and .../{name}/small
+const photoPath = /^\/api\/v1\/recipes\/\d+\/photos\/[\w-]+(\/small)?$/;
 
 const siteRoot = new URL('/', self.origin);
 const scopeUrl = new URL('/app/', self.origin).href;
@@ -45,12 +52,28 @@ async function onActivate() {
 
 function onFetch(event) {
     const request = event.request;
-    // Anything outside the app, such as /api, goes to the network without the worker.
-    if (request.method !== 'GET' || !request.url.startsWith(scopeUrl)) {
+    if (request.method !== 'GET') {
+        return;
+    }
+
+    const url = new URL(request.url);
+    if (url.origin === self.origin && photoPath.test(url.pathname)) {
+        event.respondWith(photoFromCacheOrNetwork(request));
+        return;
+    }
+
+    // Anything else outside the app, such as /api, goes to the network without the worker.
+    if (!request.url.startsWith(scopeUrl)) {
         return;
     }
 
     event.respondWith(fromCacheOrNetwork(request));
+}
+
+async function photoFromCacheOrNetwork(request) {
+    // `ignoreVary`: an <img> sends other Accept headers than the fetch() that kept the photo.
+    const cachedResponse = await caches.open(photoCacheName).then(cache => cache.match(request.url, { ignoreVary: true }), () => undefined);
+    return cachedResponse || fetch(request);
 }
 
 async function fromCacheOrNetwork(request) {
