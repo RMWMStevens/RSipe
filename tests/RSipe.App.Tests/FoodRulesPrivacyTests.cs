@@ -60,6 +60,13 @@ public sealed class FoodRulesPrivacyTests
         var group = (await (await mia.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest("Secret kitchen"), RSipeJsonContext.Default.GroupRequest, Token))
             .Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!;
         await mia.PostAsJsonAsync(GroupPaths.MembersOf(group.Id), new AddMemberRequest(await app.UserIdAsync("Bas")), RSipeJsonContext.Default.AddMemberRequest, Token);
+        // The invite, the accept, a refused accept, the group page's list and the sharing choice all run before the logs are read.
+        await bas.GetAsync(GroupPaths.Invitations, Token);
+        await GroupKit.AcceptAsync(bas, group.Id, Token);
+        await mia.PostAsync(GroupPaths.Accept(group.Id + 100), content: null, Token);
+        await mia.GetAsync(GroupPaths.PeopleFoodRules(group.Id), Token);
+        await bas.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Gluten, [mushrooms], [], ShareWithGroups: false));
+        await mia.GetAsync(GroupPaths.PeopleFoodRules(group.Id), Token);
         await mia.PutAsJsonAsync(GroupPaths.FoodRules(group.Id), new GroupFoodRulesSave(DietLevel.Vegetarian, Allergens.Milk | Allergens.Eggs, [milk]), RSipeJsonContext.Default.GroupFoodRulesSave, Token);
         await mia.GetAsync(GroupPaths.FoodRules(group.Id), Token);
         await mia.GetAsync(FoodRulePaths.CheckedFoodRules, Token);

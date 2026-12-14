@@ -54,6 +54,8 @@ Source: the features "Food rules per user" and "Bug list 2026-12-13", 2026-12-10
 
 **Why:** no group exists in the code yet. **Undo:** group rules are planned with the Groups row.
 
+**Replaced by** [record 5 of Groups](20261214-groups.md#5-what-are-a-groups-food-rules) (2026-12-14): a member's checks also use the rules of their default group.
+
 ## 6. What shows when the food rules fail to load?
 
 **Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question).

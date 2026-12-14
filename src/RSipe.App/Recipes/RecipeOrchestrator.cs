@@ -294,10 +294,11 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake 
             .Select(i => new GramsPerCup(i.Id, i.GramsPerCup!.Value))
             .ToArrayAsync(cancellationToken);
 
-    // The members who share a group with the caller, not the caller.
+    // The members who share a group with the caller, not the caller. Both have accepted the group: an invite counts for nothing.
     private IQueryable<int> Groupmates(int me) =>
         database.GroupMembers
-            .Where(other => other.UserId != me && database.GroupMembers.Any(mine => mine.UserId == me && mine.GroupId == other.GroupId))
+            .Where(other => other.UserId != me && other.AcceptedAt != null
+                && database.GroupMembers.Any(mine => mine.UserId == me && mine.GroupId == other.GroupId && mine.AcceptedAt != null))
             .Select(other => other.UserId);
 
     // The visible recipes that keep to the filters of the query (not its search text): the start screen's (the

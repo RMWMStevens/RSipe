@@ -11,7 +11,23 @@ public sealed class GroupFoodRulesTests
 {
     private static GroupFoodRulePart Part(
         DietLevel? diet = null, Allergens allergens = Allergens.None, params IngredientName[] avoid) =>
-        new(7, "Home", diet, allergens, avoid);
+        new(7, "Home", diet, allergens, avoid) { Extra = Rules(diet, allergens, avoid) };
+
+    private static GroupPersonRules Person(string name, DietLevel? diet = null, Allergens allergens = Allergens.None, params IngredientName[] avoid) =>
+        new(name.Length, name, diet, allergens, avoid);
+
+    // The part of a group with these people and extra rules, with the merged fields the server builds.
+    private static GroupFoodRulePart PartOf(IngredientName[] extraAvoid, string[]? invited = null, string[]? notSharing = null, params GroupPersonRules[] people) =>
+        new(7, "Home",
+            people.Aggregate((DietLevel?)null, (strictest, person) => FoodRuleMerge.Strictest(strictest, person.Diet)),
+            people.Aggregate(Allergens.None, (all, person) => all | person.AvoidAllergens),
+            [.. extraAvoid.Concat(people.SelectMany(person => person.AvoidIngredients)).DistinctBy(ingredient => ingredient.Id)])
+        {
+            Extra = Rules(avoid: extraAvoid),
+            People = people,
+            Invited = invited ?? [],
+            NotSharing = notSharing ?? [],
+        };
 
     [Theory]
     [InlineData(null, null, null)]
@@ -78,24 +94,97 @@ public sealed class GroupFoodRulesTests
     }
 
     [Fact]
-    public void Of_ALineOnlyTheGroupAvoids_IsFromTheGroup_WithNoReasons()
+    public void Of_ALineOnlyTheGroupAvoids_IsFromTheGroup_WithNoReasonOfTheMember()
     {
         var checkedRules = new CheckedFoodRules(Rules(allergens: Allergens.Milk), Part(DietLevel.Vegetarian, Allergens.Peanuts, Cumin));
 
         var report = FoodRuleReport.Of(checkedRules, [Applied(Rice), Applied(Chicken), Applied(Cumin)]);
 
-        Assert.Equal("Home", report.GroupName);
         Assert.Equal(FoodRuleStatus.Fits, report.Check(0).Status);
         foreach (var position in new[] { 1, 2 })
         {
             var check = report.Check(position);
             Assert.Equal(FoodRuleStatus.Avoid, check.Status);
-            Assert.True(check.FromGroup);
+            Assert.NotEmpty(check.Others!);
             Assert.False(check.BreaksDiet);
             Assert.False(check.Named);
             Assert.Equal(Allergens.None, check.Allergens);
+            Assert.Equal("GroupRule:None:Home", Reasons(report, position).Single());
         }
     }
+
+    [Fact]
+    public void Of_ALineAPersonAvoids_NamesThePerson_AndWhy()
+    {
+        var anna = Person("Anna", allergens: Allergens.Milk);
+        var ben = Person("Ben", DietLevel.Vegan, Allergens.None, Cumin);
+        var part = PartOf([Mushroom], people: [anna, ben]);
+
+        var report = FoodRuleReport.Of(new CheckedFoodRules(FoodRules.None, part), [Applied(Butter), Applied(Cumin), Applied(Chicken), Applied(Mushroom), Applied(Rice)]);
+
+        // Butter has milk, and is no vegan food either.
+        Assert.Equal(["Allergen:Milk:Anna", "Diet:None:Ben"], Reasons(report, 0));
+        Assert.Equal(["Rule:None:Ben"], Reasons(report, 1));
+        Assert.Equal(["Diet:None:Ben"], Reasons(report, 2));
+        Assert.Equal(["GroupRule:None:Home"], Reasons(report, 3));
+        Assert.Equal(FoodRuleStatus.Fits, report.Check(4).Status);
+    }
+
+    [Fact]
+    public void Of_ALineSeveralPeopleAvoidForTheSameReason_ListsThemTogether()
+    {
+        var part = PartOf([], people: [Person("Anna", allergens: Allergens.Milk), Person("Ben", allergens: Allergens.Milk | Allergens.Gluten), Person("Cleo", allergens: Allergens.Gluten)]);
+
+        var report = FoodRuleReport.Of(new CheckedFoodRules(FoodRules.None, part), [Applied(Butter), Applied(Bread)]);
+
+        Assert.Equal(["Allergen:Milk:Anna,Ben"], Reasons(report, 0));
+        Assert.Equal(["Allergen:Gluten:Ben,Cleo"], Reasons(report, 1));
+    }
+
+    [Fact]
+    public void Of_ALineTheMemberAvoidsToo_NamesNoPerson()
+    {
+        var part = PartOf([], people: [Person("Anna", allergens: Allergens.Milk)]);
+
+        var check = FoodRuleReport.Of(new CheckedFoodRules(Rules(allergens: Allergens.Milk), part), [Applied(Butter)]).Check(0);
+
+        Assert.True(check.Others is null or { Count: 0 });
+        Assert.Equal(Allergens.Milk, check.Allergens);
+    }
+
+    [Fact]
+    public void Of_PeopleWhoAreNotChecked_AreGaps_AlsoWhenNoLineIsAvoided()
+    {
+        var part = PartOf([], ["Ben"], ["Cleo"]);
+
+        var report = FoodRuleReport.Of(new CheckedFoodRules(FoodRules.None, part), [Applied(Butter)]);
+
+        Assert.True(report.IsEmpty);
+        Assert.True(report.HasGaps);
+        Assert.Equal(["Ben"], report.Invited);
+        Assert.Equal(["Cleo"], report.NotSharing);
+    }
+
+    [Fact]
+    public void CheckedRules_AsJson_KeepThePeopleAndTheGaps_AndAnOlderMineSharesByDefault()
+    {
+        var part = PartOf([Mushroom], ["Ben"], ["Cleo"], Person("Anna", DietLevel.Vegetarian, Allergens.Milk, Cumin));
+
+        var json = JsonSerializer.Serialize(new CheckedFoodRules(FoodRules.None, part), RSipeJsonContext.Default.CheckedFoodRules);
+        var back = JsonSerializer.Deserialize(json, RSipeJsonContext.Default.CheckedFoodRules)!.Group!;
+        var older = JsonSerializer.Deserialize("""{"mine":{"diet":null,"avoidAllergens":0,"avoidIngredients":[],"dislikeIngredients":[]},"group":null}""", RSipeJsonContext.Default.CheckedFoodRules)!;
+
+        Assert.Equal(["Anna"], back.People.Select(person => person.Name));
+        Assert.Equal([Cumin.Id], back.People[0].AvoidIngredients.Select(ingredient => ingredient.Id));
+        Assert.Equal([Mushroom.Id], back.Extra.AvoidIngredients.Select(ingredient => ingredient.Id));
+        Assert.Equal(["Ben"], back.Invited);
+        Assert.Equal(["Cleo"], back.NotSharing);
+        Assert.True(older.Mine.ShareWithGroups);
+    }
+
+    // "Kind:Allergen:who,who" for each reason of the line at this position.
+    private static string[] Reasons(FoodRuleReport report, int position) =>
+        [.. report.Check(position).Others!.Select(reason => $"{reason.Kind}:{reason.Allergen}:{string.Join(",", reason.Who)}")];
 
     [Fact]
     public void Of_ALineTheMemberAvoidsToo_ReadsAsForTheMemberAlone()
@@ -107,7 +196,7 @@ public sealed class GroupFoodRulesTests
 
         var check = report.Check(0);
         Assert.Equal(FoodRuleStatus.Avoid, check.Status);
-        Assert.False(check.FromGroup);
+        Assert.True(check.Others is null or { Count: 0 });
         Assert.Equal(Allergens.Milk, check.Allergens);
     }
 
@@ -119,7 +208,7 @@ public sealed class GroupFoodRulesTests
         var check = FoodRuleReport.Of(checkedRules, [Applied(Mushroom)]).Check(0);
 
         Assert.Equal(FoodRuleStatus.Avoid, check.Status);
-        Assert.True(check.FromGroup);
+        Assert.NotEmpty(check.Others!);
     }
 
     [Fact]
@@ -140,7 +229,7 @@ public sealed class GroupFoodRulesTests
         var report = FoodRuleReport.Of(new CheckedFoodRules(FoodRules.None, Part()), [Applied(Chicken)]);
 
         Assert.True(report.IsEmpty);
-        Assert.Null(report.GroupName);
+        Assert.False(report.HasGaps);
     }
 
     [Fact]

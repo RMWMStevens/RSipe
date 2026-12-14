@@ -13,4 +13,7 @@ public sealed class GroupMember
     public int UserId { get; set; }
 
     public DateTime AddedAt { get; set; }
+
+    /// <summary>When the member accepted the group. Empty means invited: the row counts for nothing until then.</summary>
+    public DateTime? AcceptedAt { get; set; }
 }

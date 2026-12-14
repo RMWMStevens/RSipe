@@ -1,0 +1,60 @@
+@using RSipe.Lib.Food
+@using RSipe.Lib.Ingredients
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The food rules of the other people of a group, as the member's checks use them: only people who accepted the group and
+   share their rules, with what they avoid. Everyone else is a name under "Not checked". Docs: docs/features/groups.md, "Food rules of a group". *@
+
+@if (Part.People.Count == 0)
+{
+    <p class="note">@Text["GroupPeopleRulesNone"]</p>
+}
+else
+{
+    <ul class="group-rows">
+        @foreach (var person in Part.People)
+        {
+            <li @key="person.UserId" class="group-person">
+                <span class="group-row-name">@person.Name</span>
+                <span class="note">@Summary(person)</span>
+            </li>
+        }
+    </ul>
+}
+
+@if (Part.Invited.Count > 0 || Part.NotSharing.Count > 0)
+{
+    <ul class="group-gaps">
+        @foreach (var name in Part.Invited)
+        {
+            <li>@Food["BlockNotChecked", Food["BlockInvited", name]]</li>
+        }
+        @foreach (var name in Part.NotSharing)
+        {
+            <li>@Food["BlockNotChecked", Food["BlockNotSharing", name]]</li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public GroupFoodRulePart Part { get; set; } = default!;
+
+    // "Vegetarian; avoids milk, gluten, butter", or "no food rules".
+    private string Summary(GroupPersonRules person)
+    {
+        var parts = new List<string>(2);
+        if (person.Diet is { } diet)
+            parts.Add(diet == DietLevel.Vegan ? Food["DietVegan"] : Food["DietVegetarian"]);
+
+        var avoided = new List<string>();
+        if (person.AvoidAllergens != Allergens.None)
+            avoided.Add(FoodText.AllergenNames(Food, person.AvoidAllergens));
+        avoided.AddRange(person.AvoidIngredients.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)));
+        if (avoided.Count > 0)
+            parts.Add(Food["PersonRulesAvoids", string.Join(", ", avoided)]);
+
+        return parts.Count == 0 ? Food["PersonRulesNone"] : string.Join("; ", parts);
+    }
+}

@@ -25,6 +25,7 @@ public sealed class GroupListsTests : IAsyncLifetime
     private readonly AppFactory _app = new() { LoginEnabled = true };
     private HttpClient _mia = null!;
     private HttpClient _bas = null!;
+    private HttpClient _dirk = null!;
     private int _miaId;
     private int _basId;
     private int _cleoId;
@@ -55,9 +56,10 @@ public sealed class GroupListsTests : IAsyncLifetime
         await AddRecipeAsync(_dirkId, "Dirk 1");
 
         _home = await CreateAsync(_mia, "Home");
-        await AddAsync(_mia, _home, _basId);
+        await GroupKit.JoinAsync(_mia, _bas, _home, _basId, Token);
         _family = await CreateAsync(_mia, "Family");
-        await AddAsync(_mia, _family, _dirkId);
+        _dirk = _app.ClientWithSession(await _app.SignInAsync(Dirk));
+        await GroupKit.JoinAsync(_mia, _dirk, _family, _dirkId, Token);
         Assert.Equal(HttpStatusCode.NoContent, (await _mia.PutAsync(RecipePaths.Pin(cleoPinned), null, Token)).StatusCode);
     }
 
@@ -86,9 +88,6 @@ public sealed class GroupListsTests : IAsyncLifetime
     private static async Task<int> CreateAsync(HttpClient client, string name) =>
         (await (await client.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest(name), RSipeJsonContext.Default.GroupRequest, Token))
             .Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!.Id;
-
-    private static Task<HttpResponseMessage> AddAsync(HttpClient client, int group, int userId) =>
-        client.PostAsJsonAsync(GroupPaths.MembersOf(group), new AddMemberRequest(userId), RSipeJsonContext.Default.AddMemberRequest, Token);
 
     private static async Task<string[]> NamesAsync(HttpClient client, string query) =>
         [.. (await client.GetFromJsonAsync(RecipePaths.Recipes + query, RSipeJsonContext.Default.RecipeSummaryArray, Token))!.Select(recipe => recipe.Name).Order()];
@@ -148,7 +147,7 @@ public sealed class GroupListsTests : IAsyncLifetime
     public async Task Home_GroupmateInTwoSharedGroups_CountsOnce()
     {
         // Bas is in "Family" now too: Dirk is his groupmate through it, and Mia is one through two groups.
-        await AddAsync(_mia, _family, _basId);
+        await GroupKit.JoinAsync(_mia, _bas, _family, _basId, Token);
 
         var home = await NamesAsync(_bas, "?by=home");
         Assert.Contains("Dirk 1", home);
@@ -159,10 +158,10 @@ public sealed class GroupListsTests : IAsyncLifetime
     [Fact]
     public async Task DeleteMe_MemberOfGroups_DropsOutAndDeletesEmptyGroups()
     {
-        var dirk = _app.ClientWithSession(await _app.SignInAsync(Dirk));
+        var dirk = _dirk;
         var alone = await CreateAsync(dirk, "Alone");
         var shared = await CreateAsync(dirk, "Shared");
-        await AddAsync(dirk, shared, _cleoId);
+        await GroupKit.JoinAsync(dirk, _app.ClientWithSession(await _app.SignInAsync(Cleo)), shared, _cleoId, Token);
 
         Assert.Equal(HttpStatusCode.NoContent, (await dirk.DeleteAsync(AccountPaths.Me, Token)).StatusCode);
 

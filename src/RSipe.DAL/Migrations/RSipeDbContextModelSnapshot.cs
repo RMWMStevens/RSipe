@@ -263,6 +263,9 @@ namespace RSipe.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("AddedAt")
                         .HasColumnType("TEXT");
 
@@ -858,6 +861,9 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShareFoodRules")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");

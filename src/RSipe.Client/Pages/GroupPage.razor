@@ -66,11 +66,20 @@ else
         <ul class="group-rows">
             @foreach (var member in _group.Members)
             {
-                <GroupMemberRow @key="member.Id" Name="@member.Name" IsMe="@(member.Id == Account.Me?.Id)" Busy="_busy" Focus="@(member.Id == _focusId)"
+                <GroupMemberRow @key="member.Id" Name="@member.Name" IsMe="@(member.Id == Account.Me?.Id)" Invited="@(!member.Accepted)" Busy="_busy" Focus="@(member.Id == _focusId)"
                                 OnRemove="() => RemoveAsync(member)" />
             }
         </ul>
     </section>
+
+    @if (_people is not null)
+    {
+        <section class="account-section" aria-labelledby="group-people-rules-title">
+            <h2 id="group-people-rules-title">@Text["GroupPeopleRulesTitle"]</h2>
+            <p class="note">@Text["GroupPeopleRulesHelp"]</p>
+            <GroupPeopleRules Part="_people" />
+        </section>
+    }
 
     <section class="account-section" aria-labelledby="group-rules-title">
         <h2 id="group-rules-title">@Text["GroupFoodRulesTitle"]</h2>
@@ -134,7 +143,7 @@ else
     </section>
 
     <section class="account-section">
-        @if (_group.Members.Length == 1)
+        @if (_group.Members.Count(member => member.Accepted) == 1)
         {
             <p class="note">@Text["LeaveGroupLast"]</p>
         }
@@ -159,6 +168,9 @@ else
 @code {
     private GroupSummary? _group;
     private GroupMemberName[]? _names;
+
+    // What the checks use of the other people here, and who is not checked; null when it did not load.
+    private GroupFoodRulePart? _people;
 
     // The group's extra food rules, as the form holds them until Save. The catalogue is null when it did not load.
     private IReadOnlyList<IngredientName>? _catalogue;
@@ -229,8 +241,9 @@ else
         var names = Groups.MemberNamesAsync();
         var extra = Groups.FoodRulesAsync(Id);
         var catalogue = Recipes.IngredientsAsync();
-        await Task.WhenAll(group, names, extra, catalogue);
-        if (new[] { group.Result.Outcome, names.Result.Outcome, extra.Result.Outcome, catalogue.Result.Outcome }.Contains(ApiOutcome.SignedOut))
+        var people = Groups.PeopleFoodRulesAsync(Id);
+        await Task.WhenAll(group, names, extra, catalogue, people);
+        if (new[] { group.Result.Outcome, names.Result.Outcome, extra.Result.Outcome, catalogue.Result.Outcome, people.Result.Outcome }.Contains(ApiOutcome.SignedOut))
         {
             await Account.SessionEndedAsync();
             return;
@@ -242,6 +255,7 @@ else
         {
             Show(group.Result.Value!);
             _names = names.Result.Value;
+            _people = people.Result.Value;
             _catalogue = catalogue.Result.Value;
             _extraFailed = extra.Result.Value is null;
             if (extra.Result.Value is { } rules)
@@ -322,6 +336,7 @@ else
         {
             Show(group);
             _status = Text["GroupAdded", person.Name];
+            await RefreshPeopleAsync();
         }
         else if (result?.Outcome == ApiOutcome.Invalid)
         {
@@ -355,9 +370,18 @@ else
         }
 
         Show(fresh.Value);
-        _status = Text["GroupRemoved", person.Name];
+        _status = person.Accepted ? Text["GroupRemoved", person.Name] : Text["GroupInviteBackStatus", person.Name];
         _focusId = next?.Id;
         _focusSearch = next is null;
+        await RefreshPeopleAsync();
+    }
+
+    // The invited and the people who share change with the members: read them again. A failed call keeps what is shown.
+    private async Task RefreshPeopleAsync()
+    {
+        var result = await Groups.PeopleFoodRulesAsync(Id);
+        if (result.Value is { } part)
+            _people = part;
     }
 
     private async Task LeaveAsync()

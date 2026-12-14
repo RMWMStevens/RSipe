@@ -19,7 +19,7 @@
     <value>Geef aan wat je vermijdt of niet lekker vindt. RSipe waarschuwt je bij een recept, in kookmodus en in de receptenlijst.</value>
   </data>
   <data name="FoodRulesPrivate" xml:space="preserve">
-    <value>Alleen jij ziet je voedselregels. Controleert iemand uit een van je groepen recepten tegen die groep, dan tellen je regels mee in die controle. Je naam zien ze niet, maar in een kleine groep kunnen ze raden van wie de regels zijn.</value>
+    <value>Alleen jij kunt je voedselregels wijzigen. Niemand ziet ze voordat je een groep accepteert. In een groep die je hebt geaccepteerd zien de anderen je regels met je naam, zolang de schakelaar hierboven aan staat.</value>
   </data>
   <data name="FoodRulesAid" xml:space="preserve">
     <value>De waarschuwingen zijn een hulpmiddel, geen garantie: ze zijn zo goed als de labels van de ingrediënten. Lees de verpakking als het om je gezondheid gaat.</value>
@@ -167,6 +167,36 @@
   </data>
   <data name="ReasonGroup" xml:space="preserve">
     <value>regel van groep {0}</value>
+  </data>
+  <data name="ReasonAllergenOf" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ReasonRuleOf" xml:space="preserve">
+    <value>regel van {0}</value>
+  </data>
+  <data name="ReasonDietOf" xml:space="preserve">
+    <value>dieet van {0}</value>
+  </data>
+  <data name="BlockNotChecked" xml:space="preserve">
+    <value>Niet gecontroleerd: {0}</value>
+  </data>
+  <data name="BlockInvited" xml:space="preserve">
+    <value>{0} heeft de uitnodiging nog niet geaccepteerd</value>
+  </data>
+  <data name="BlockNotSharing" xml:space="preserve">
+    <value>{0} deelt geen voedselregels</value>
+  </data>
+  <data name="ShareWithGroupsLabel" xml:space="preserve">
+    <value>Deel mijn voedselregels met mijn groepen</value>
+  </data>
+  <data name="ShareWithGroupsHelp" xml:space="preserve">
+    <value>Aan: de mensen in de groepen die je hebt geaccepteerd zien je regels in hun waarschuwingen, met je naam, bijvoorbeeld "melk: Anna". Uit: je regels tellen in niemands controle mee, en zij zien dat je niet deelt.</value>
+  </data>
+  <data name="PersonRulesNone" xml:space="preserve">
+    <value>geen voedselregels</value>
+  </data>
+  <data name="PersonRulesAvoids" xml:space="preserve">
+    <value>vermijdt {0}</value>
   </data>
   <data name="LabelsTitle" xml:space="preserve">
     <value>Dieet en allergenen</value>

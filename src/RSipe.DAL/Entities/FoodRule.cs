@@ -5,8 +5,9 @@ namespace RSipe.DAL.Entities;
 
 /// <summary>
 /// One of a member's food rules: an ingredient to avoid or not to like, or one allergen to avoid. The
-/// member's diet is <see cref="User.Diet"/>. Only the member sees their rules. They also count, without a name, in the
-/// checks of a groupmate who checks recipes against a shared group (<c>GroupRuleSource</c>).
+/// member's diet is <see cref="User.Diet"/>. Only the member changes their rules. While the member shares them
+/// (<see cref="User.ShareFoodRules"/>), they also count, with the member's name, in the checks of the people in a group
+/// both accepted (<c>GroupRuleSource</c>).
 /// </summary>
 public sealed class FoodRule
 {

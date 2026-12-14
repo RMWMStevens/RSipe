@@ -17,12 +17,13 @@ public static class FoodText
 
     /// <summary>
     /// Why a line is avoided, for the block: "your rule", "milk", "your diet", joined by commas. A line only the
-    /// member's default group avoids says "rule of group {name}", and nothing about what the rule is.
+    /// member's default group avoids says whose rule it is: "milk: Anna, Ben", "Ben's rule", "Ben's diet", or
+    /// "rule of group {name}" for the group's own rule.
     /// </summary>
-    public static string Reason(IStringLocalizer<FoodStrings> text, LineCheck check, string? groupName)
+    public static string Reason(IStringLocalizer<FoodStrings> text, LineCheck check)
     {
-        if (check.FromGroup)
-            return text["ReasonGroup", groupName ?? ""];
+        if (check.Others is { Count: > 0 } others)
+            return string.Join(", ", others.Select(reason => Other(text, reason)));
 
         var parts = new List<string>(3);
         if (check.Named)
@@ -34,6 +35,14 @@ public static class FoodText
 
         return string.Join(", ", parts);
     }
+
+    private static string Other(IStringLocalizer<FoodStrings> text, OtherReason reason) => reason.Kind switch
+    {
+        OtherReasonKind.Allergen => text["ReasonAllergenOf", AllergenNames(text, reason.Allergen), string.Join(", ", reason.Who)],
+        OtherReasonKind.Rule => string.Join(", ", reason.Who.Select(who => text["ReasonRuleOf", who].Value)),
+        OtherReasonKind.Diet => string.Join(", ", reason.Who.Select(who => text["ReasonDietOf", who].Value)),
+        _ => text["ReasonGroup", string.Join(", ", reason.Who)],
+    };
 
     /// <summary>The label before a line that does not fit: "avoid", "check" or "don't like".</summary>
     public static string Label(IStringLocalizer<FoodStrings> text, FoodRuleStatus status) => status switch

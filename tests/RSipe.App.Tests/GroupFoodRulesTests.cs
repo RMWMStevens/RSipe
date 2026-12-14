@@ -55,9 +55,9 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
         await _mia.SetRulesAsync(allergens: Allergens.Gluten);
         await _bas.SetRulesAsync(DietLevel.Vegetarian);
         _home = (await CreateAsync(_mia, "Home")).Id;
-        await AddAsync(_mia, _home, _basId);
+        await GroupKit.JoinAsync(_mia, _bas, _home, _basId, Token);
         _family = (await CreateAsync(_mia, "Family")).Id;
-        await AddAsync(_mia, _family, dirkId);
+        await GroupKit.JoinAsync(_mia, _app.ClientWithSession(await _app.SignInAsync(Dirk)), _family, dirkId, Token);
         await SaveExtraAsync(_mia, _home, new GroupFoodRulesSave(null, Allergens.Peanuts, [_mince]));
     }
 
@@ -66,9 +66,6 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
     private static async Task<GroupSummary> CreateAsync(HttpClient client, string name) =>
         (await (await client.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest(name), RSipeJsonContext.Default.GroupRequest, Token))
             .Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!;
-
-    private static Task<HttpResponseMessage> AddAsync(HttpClient client, int group, int userId) =>
-        client.PostAsJsonAsync(GroupPaths.MembersOf(group), new AddMemberRequest(userId), RSipeJsonContext.Default.AddMemberRequest, Token);
 
     private static Task<HttpResponseMessage> PutExtraAsync(HttpClient client, int group, GroupFoodRulesSave save) =>
         client.PutAsJsonAsync(GroupPaths.FoodRules(group), save, RSipeJsonContext.Default.GroupFoodRulesSave, Token);
@@ -198,17 +195,20 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Default_TheFirstGroupACreatorMakes_IsTheirDefault_AndBeingAddedChangesNothing()
+    public async Task Default_TheFirstGroupACreatorMakesOrAccepts_IsTheirDefault_AndLaterOnesChangeNothing()
     {
         // Mia made Home first, then Family.
         Assert.Equal(_home, (await DefaultOfAsync(_mia)).GroupId);
-        // Bas is in Home, and has no default.
-        Assert.Null((await DefaultOfAsync(_bas)).GroupId);
-        // The group Bas creates is his default; an add to Family does not change it.
-        var basGroup = await CreateAsync(_bas, "Bas group");
-        Assert.Equal(basGroup.Id, (await DefaultOfAsync(_bas)).GroupId);
-        await AddAsync(_mia, _family, _basId);
-        Assert.Equal(basGroup.Id, (await DefaultOfAsync(_bas)).GroupId);
+        // Bas accepted Home and had no default: Home is his default, as for a first group he creates.
+        Assert.Equal(_home, (await DefaultOfAsync(_bas)).GroupId);
+        // A group Bas creates, and a later accept, do not change the default he has.
+        await CreateAsync(_bas, "Bas group");
+        Assert.Equal(_home, (await DefaultOfAsync(_bas)).GroupId);
+        await GroupKit.JoinAsync(_mia, _bas, _family, _basId, Token);
+        Assert.Equal(_home, (await DefaultOfAsync(_bas)).GroupId);
+        // The first group Cleo creates is her default.
+        var cleoGroup = await CreateAsync(_cleo, "Cleo group");
+        Assert.Equal(cleoGroup.Id, (await DefaultOfAsync(_cleo)).GroupId);
     }
 
     [Fact]
@@ -268,7 +268,7 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Checked_WithADefaultGroup_HoldsMyRulesAndTheGroupPart_WithNoMemberNamed()
+    public async Task Checked_WithADefaultGroup_HoldsMyRulesAndTheGroupPart_WithTheAcceptedPeopleNamed()
     {
         var checkedRules = await CheckedOfAsync(_mia);
 
@@ -281,11 +281,17 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
         Assert.Equal(Allergens.Peanuts, part.AvoidAllergens);
         Assert.Equal(["gehakt"], part.AvoidIngredients.Select(ingredient => ingredient.NameNl));
 
-        // The answer has the group's name, and nothing that names a member or an id of one.
+        // The same rules per person and for the group: B's diet is B's, the allergen and the mince are the group's.
+        Assert.Equal(["Bas"], part.People.Select(person => person.Name));
+        Assert.Equal(DietLevel.Vegetarian, part.People[0].Diet);
+        Assert.Equal(Allergens.Peanuts, part.Extra.AvoidAllergens);
+        Assert.Equal(["gehakt"], part.Extra.AvoidIngredients.Select(ingredient => ingredient.NameNl));
+        Assert.Empty(part.Invited);
+        Assert.Empty(part.NotSharing);
+
+        // Someone who is not in the group is not in the answer.
         var json = await (await _mia.GetAsync(FoodRulePaths.CheckedFoodRules, Token)).Content.ReadAsStringAsync(Token);
-        Assert.DoesNotContain("Bas", json, StringComparison.Ordinal);
         Assert.DoesNotContain("Cleo", json, StringComparison.Ordinal);
-        Assert.DoesNotContain("userid", json, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -328,7 +334,7 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
     {
         Assert.Empty(await MarkedAsync(_cleo));
 
-        Assert.Equal(HttpStatusCode.OK, (await AddAsync(_mia, _home, _cleoId)).StatusCode);
+        await GroupKit.JoinAsync(_mia, _cleo, _home, _cleoId, Token);
         await SetDefaultAsync(_cleo, _home);
 
         // Home's extra rules and B's diet mark the mince; A's gluten marks the bread.

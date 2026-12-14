@@ -15,8 +15,8 @@ public sealed record GroupFoodRulesResult(GroupOutcome Outcome, FoodRules? Rules
 
 /// <summary>
 /// The extra food rules of a group, for the people it cooks for who don't use the app: a diet, allergens and
-/// ingredients to avoid. Only the group's members read or save them; anyone else gets
-/// <see cref="GroupOutcome.NotFound"/>. Any member may save. Nothing here logs a rule, an allergen or the diet.
+/// ingredients to avoid. Only the members who accepted the group read or save them; anyone else, an invited person
+/// included, gets <see cref="GroupOutcome.NotFound"/>. Any such member may save. Nothing here logs a rule, an allergen or the diet.
 /// See docs/features/groups.md.
 /// </summary>
 public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRulesOrchestrator food)
@@ -77,6 +77,7 @@ public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRule
             []);
     }
 
+    // Only a member who accepted the group; an invited person gets NotFound, like anyone else.
     private Task<bool> IsMemberAsync(int id, int userId, CancellationToken cancellationToken) =>
-        database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId, cancellationToken);
+        database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId && row.AcceptedAt != null, cancellationToken);
 }

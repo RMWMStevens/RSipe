@@ -11,11 +11,13 @@ namespace RSipe.Lib.Food;
 /// <param name="AvoidAllergens">The allergens to avoid, as flags.</param>
 /// <param name="AvoidIngredients">Catalogue ingredients to avoid.</param>
 /// <param name="DislikeIngredients">Catalogue ingredients the member does not like: a quiet note, never a warning.</param>
+/// <param name="ShareWithGroups">Whether the member's rules count in the checks of the people in their groups. Only a member's own rules say it; it stays on for a group's extra rules.</param>
 public sealed record FoodRules(
     DietLevel? Diet,
     Allergens AvoidAllergens,
     IReadOnlyList<IngredientName> AvoidIngredients,
-    IReadOnlyList<IngredientName> DislikeIngredients)
+    IReadOnlyList<IngredientName> DislikeIngredients,
+    bool ShareWithGroups = true)
 {
     /// <summary>No diet and no rules.</summary>
     public static FoodRules None { get; } = new(null, Allergens.None, [], []);

@@ -3,6 +3,7 @@
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject RecipeApi Recipes
+@inject GroupApi Groups
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -32,7 +33,10 @@ else
     </dl>
 
     <a class="nav-card" href="account/groups">
-        @Text["GroupsTitle"]
+        <span>@Text["GroupsTitle"]@if (_invitations > 0)
+        {
+            <span class="group-count"> · @(_invitations == 1 ? Text["GroupInvitationOne"] : Text["GroupInvitationMany", _invitations])</span>
+        }</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </a>
 
@@ -94,6 +98,8 @@ else
     private string? _error;
     private MyVariation[]? _variations;
     private bool _variationsAsked;
+    private int _invitations;
+    private bool _invitationsAsked;
 
     protected override void OnInitialized() => Account.Changed += OnChanged;
 
@@ -105,7 +111,25 @@ else
         if (firstRender)
             StartTimes.RecordOnce();
 
-        await LoadVariationsAsync();
+        await Task.WhenAll(LoadVariationsAsync(), LoadInvitationsAsync());
+    }
+
+    // Once, as soon as a member is signed in: an invite has no mail, so the Groups card says when one waits. A failed call leaves the card as it is.
+    private async Task LoadInvitationsAsync()
+    {
+        if (_invitationsAsked || !Account.IsSignedIn)
+            return;
+
+        _invitationsAsked = true;
+        var result = await Groups.InvitationsAsync();
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        _invitations = result.Value?.Length ?? 0;
+        StateHasChanged();
     }
 
     // The recipe at the variation.
