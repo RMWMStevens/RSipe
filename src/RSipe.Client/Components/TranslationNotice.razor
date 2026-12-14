@@ -1,0 +1,31 @@
+@using RSipe.Lib.Recipes
+@inject IStringLocalizer<Strings> Text
+@inject TranslationChoice Choice
+
+@* Says that the texts are machine translated, with a button to read the original and back. Nothing when no text
+   of the recipe is translated into the reader's language. The button is not printed. *@
+
+@if (Source.IsTranslatedFor(RecipeText.Language))
+{
+    var original = Choice.ShowsOriginal(Source);
+    <p class="note translation-note">
+        @Text[original ? "OriginalNotice" : "TranslatedNotice"]
+        <span class="no-print">· <button type="button" class="link-button" @onclick="Toggle">@Text[original ? "ShowTranslation" : "ShowOriginal"]</button></span>
+    </p>
+}
+
+@code {
+    // The recipe as the API sent it, with its translated copies.
+    [Parameter, EditorRequired]
+    public RecipeDetails Source { get; set; } = default!;
+
+    // Called after the choice changed: the page shows the recipe again.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private async Task Toggle()
+    {
+        Choice.Toggle(Source);
+        await OnChanged.InvokeAsync();
+    }
+}

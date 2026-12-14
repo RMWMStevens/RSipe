@@ -63,3 +63,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-diet-and-allergen-icons.md](20261214-diet-and-allergen-icons.md) | The diet and allergen row: where it shows, which diets, the chips |
 | [20261214-docs-and-decision-records.md](20261214-docs-and-decision-records.md) | Size limits for docs pages and decision records, the sweep of the project notes |
 | [20261214-groups.md](20261214-groups.md) | Groups: where their recipes show, who changes a group, adding people, offline copies, a group's food rules, the default group |
+| [20261214-translations.md](20261214-translations.md) | Recipe translations: the service, when a reader sees it, corrections, what is translated |

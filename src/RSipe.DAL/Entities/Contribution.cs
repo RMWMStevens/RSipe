@@ -36,9 +36,15 @@ public sealed class Contribution
 
     /// <summary>
     /// The language its maker wrote it in: <c>nl</c> or <c>en</c>. A new variation starts with its recipe's language.
-    /// It names the language of a new ingredient's name. Empty for one made before the field existed.
+    /// It names the language of a new ingredient's name and the language it is translated from. Empty for one made before the field existed.
     /// </summary>
     public string? Language { get; set; }
+
+    /// <summary>The <see cref="UpdatedAt"/> the translation sweep last finished.</summary>
+    public DateTime? TranslatedFor { get; set; }
+
+    /// <summary>When the sweep last failed to translate it: it waits an hour before the next try, and a save clears it. UTC.</summary>
+    public DateTime? TranslationTriedAt { get; set; }
 
     public List<ContributionChange> Changes { get; set; } = [];
 

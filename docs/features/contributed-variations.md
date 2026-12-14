@@ -52,6 +52,7 @@ erDiagram
 ```
 
 - `ContributedVariations.Language` (`nl` or `en`, added by `AddRecipeLanguage`) is the language its maker wrote it in. A save without one keeps the variation's language, else takes the recipe's. A new ingredient in the variation is saved in that language ([Recipe language](recipe-data.md#recipe-language)). It is empty for a variation made before the field existed.
+- A variation is machine translated into the other language by the translation sweep (`ContributedVariations.TranslatedFor` is the `UpdatedAt` it was last translated for, `TranslationTriedAt` when the last try failed). A reader in the other language sees its name, steps and notes translated; the variation's own editor shows the original text, because the fit check works on it. See [Translations](translations.md).
 - A change points at the recipe's line by position (`FromLine`), and a step at the recipe's step by position (`ReplacesStep` or `AfterStep`, -1 for before the first step), as the author's variations do.
 - Each change also keeps a copy of the line it points at (`WasIngredientId`, `WasAmount`, `WasUnit`), and each step a copy of the step's text (`WasText`). The check below compares the recipe with these copies.
 - Deleting the recipe deletes its contributed variations. A member who leaves keeps theirs: the row of the member stays, only the name and address go.

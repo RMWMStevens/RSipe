@@ -88,7 +88,7 @@ flowchart LR
 
 ## The list on the device
 
-The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name (its version is `v4` now, [Pins and views](pins-and-views.md) adds four more fields). A list saved by an older app has another version and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
+The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name (its version is `v5` now, [Pins and views](pins-and-views.md) adds four more fields and [Translations](translations.md) two). A list saved by an older app has another version and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
 
 ## Security and privacy
 

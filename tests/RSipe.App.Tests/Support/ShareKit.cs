@@ -17,7 +17,7 @@ public static class ShareKit
     /// The satay recipe: one section, a website source with a link, both step layouts' groups, and all four
     /// ingredients named in a step, as publishing needs. The ingredients are in the seed list.
     /// </summary>
-    public static RecipeSave Satay(string name = "Chicken satay with rice", SourceKind source = SourceKind.Website, string? description = "Sweet and spicy chicken with a quick peanut sauce.") => new(
+    public static RecipeSave Satay(string name = "Chicken satay with rice", SourceKind source = SourceKind.Website, string? description = "Sweet and spicy chicken with a quick peanut sauce.", string? language = null) => new(
         name,
         description,
         RecipeTypes.Dinner | RecipeTypes.Lunch,
@@ -39,7 +39,8 @@ public static class ShareKit
         [
             new RecipeStep("Mix the chicken thigh with the ketjap manis.", 15, true),
             new RecipeStep("Cook the rice with the onion and the salt.", 12, false),
-        ]);
+        ],
+        Language: language);
 
     /// <summary>Creates a recipe as <paramref name="client"/> and publishes it.</summary>
     public static async Task<RecipeDetails> CreatePublishedAsync(HttpClient client, RecipeSave? save = null)

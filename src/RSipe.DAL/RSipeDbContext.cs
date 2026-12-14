@@ -39,6 +39,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
 
     public DbSet<GroupFoodRule> GroupFoodRules => Set<GroupFoodRule>();
+    public DbSet<TextTranslation> TextTranslations => Set<TextTranslation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -107,6 +108,19 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             ingredient.HasIndex(i => i.NameEnNormalized).IsUnique();
             ingredient.ToTable(table => table.HasCheckConstraint(
                 "CK_Ingredients_HasName", "\"NameNl\" IS NOT NULL OR \"NameEn\" IS NOT NULL"));
+        });
+
+        modelBuilder.Entity<TextTranslation>(translation =>
+        {
+            translation.Property(t => t.Key).HasMaxLength(40);
+            translation.Property(t => t.SourceHash).HasMaxLength(16);
+            // A filtered index cannot serve a read of all of a recipe's rows, or the cascade from the recipe.
+            translation.HasIndex(t => t.RecipeId);
+            // One translation per text: SQLite treats an empty ContributionId as distinct in a unique index, so each owner has its own filtered index.
+            translation.HasIndex(t => new { t.RecipeId, t.Key }).IsUnique().HasFilter("\"ContributionId\" IS NULL");
+            translation.HasIndex(t => new { t.ContributionId, t.Key }).IsUnique().HasFilter("\"ContributionId\" IS NOT NULL");
+            translation.HasOne<Recipe>().WithMany().HasForeignKey(t => t.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            translation.HasOne<Contribution>().WithMany().HasForeignKey(t => t.ContributionId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Recipe>(recipe =>

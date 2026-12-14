@@ -13,14 +13,14 @@ namespace RSipe.Lib.Recipes;
 /// The text starts with a version, then one record per recipe. Records are separated by the ASCII
 /// record separator (U+001E), fields by the unit separator (U+001F): id, name, types as a number,
 /// ready-in minutes or empty, author or empty, draft (1 or 0), mine (1 or 0), the name of the photo the
-/// card shows or empty, the listed time, the views, the last opening or empty, and the pin time or empty (the
-/// times as ticks of UTC). Names never hold
+/// card shows or empty, the listed time, the views, the last opening or empty, the pin time or empty (the
+/// times as ticks of UTC), the language the recipe is written in (<c>nl</c>, <c>en</c> or empty) and the machine translation of its name or empty. Names never hold
 /// control characters: the rules forbid them, and <see cref="Encode"/> turns any into a space.
 /// </remarks>
 public static class RecipeListText
 {
-    // Another version reads as no list. v3 held every visible recipe, v4 holds the start screen's recipes, so a v3 copy is never shown there.
-    private const string Version = "v4";
+    // Another version reads as no list. v3 held every visible recipe, v4 the start screen's recipes, v5 adds the language and the translated name.
+    private const string Version = "v5";
 
     /// <summary>
     /// The text for "no signed-in user", so the next start shows that at once. It holds no list, so
@@ -45,7 +45,9 @@ public static class RecipeListText
                 .Append(recipe.ListedAt.Ticks.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
                 .Append(recipe.Views.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
                 .Append(recipe.LastOpenedAt?.Ticks.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
-                .Append(recipe.PinnedAt?.Ticks.ToString(CultureInfo.InvariantCulture));
+                .Append(recipe.PinnedAt?.Ticks.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
+                .Append(recipe.Language).Append(FieldSeparator)
+                .Append(TextNormalizer.ReplaceControls(recipe.TranslatedName));
         }
 
         return text.ToString();
@@ -68,7 +70,8 @@ public static class RecipeListText
         foreach (var record in records.AsSpan(1))
         {
             var fields = record.Split(FieldSeparator);
-            if (fields.Length != 12
+            if (fields.Length != 14
+                || fields[12] is not ("" or "nl" or "en")
                 || !int.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id)
                 || !int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out var types)
                 || !TryParseOptional(fields[3], out var readyIn)
@@ -95,7 +98,9 @@ public static class RecipeListText
                 ListedAt: listedAt.Value,
                 Views: views,
                 LastOpenedAt: lastOpenedAt,
-                PinnedAt: pinnedAt));
+                PinnedAt: pinnedAt,
+                Language: fields[12].Length > 0 ? fields[12] : null,
+                TranslatedName: fields[13].Length > 0 ? fields[13] : null));
         }
 
         return recipes;

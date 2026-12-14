@@ -36,7 +36,7 @@ block-beta
 - A tie falls back to newest first (the later `Id` first). Oldest uses the earlier `Id` first.
 - With search words, the recipes that hold every word in their name come first, then the sort applies inside each group, see [Search and filters](search.md#how-a-search-is-matched).
 - The server answers newest first, with the data the sort needs. `RecipeSorter` (in the Lib) orders on the device, so a pick needs no call. The pick is in `localStorage` under `rsipe.sort`, as the option's name, and an unknown or missing value means Newest. The Find page keeps its own pick under `rsipe.find-sort` (`FindSortChoice`), and an unknown or missing value there means Popular. Signing out keeps both: they hold no personal data.
-- The list copy on the device (`RecipeListText`, version `v4`: the start screen's recipes, the member's own, the pinned ones and those of their groupmates) holds each recipe's listed time, views, last opening and pin time, so the first render sorts without HTTP or JSON, see [Fast start](../fast-start.md).
+- The list copy on the device (`RecipeListText`, version `v5`: the start screen's recipes, the member's own, the pinned ones and those of their groupmates) holds each recipe's listed time, views, last opening and pin time, so the first render sorts without HTTP or JSON, see [Fast start](../fast-start.md).
 
 ## Views
 

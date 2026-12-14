@@ -20,7 +20,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
@@ -94,15 +94,15 @@ erDiagram
 
 ## Recipe language
 
-A recipe has a language, Dutch or English (`Recipes.Language`: `nl` or `en`), that its author sets: on page 1 of the [editor](recipe-editor.md#the-editor) and on the [import page](import.md#what-the-user-sees). A recipe saved before the field existed has none until its next save: the editor then starts with a guess from its text (`RecipeLanguages.Guess`), else the app's language. A [contributed variation](contributed-variations.md#data) has a language of its own (`ContributedVariations.Language`), which starts as its recipe's.
+A recipe has a language, Dutch or English (`Recipes.Language`: `nl` or `en`), that its author sets: on page 1 of the [editor](recipe-editor.md#the-editor) and on the [import page](import.md#what-the-user-sees). A recipe saved before the field existed has none until its next save: the editor then starts with a guess from its text (`RecipeLanguages.Guess`), else the app's language. A [contributed variation](contributed-variations.md#data) has a language of its own (`ContributedVariations.Language`), which starts as its recipe's. The language is also the one a recipe is [machine translated](translations.md) from: a recipe with none is not translated, and a save that changes it deletes the recipe's stored translations.
 
 - **The API** carries it as `language` in the save and in the recipe (and the contributed variation's save and answer). A value other than `nl` or `en` gets 400 `language`. A save without it (a client from before the field) keeps the stored language. A new ingredient then takes the stored language, or the language its own line names (`newIngredientLanguage`) when the recipe has none.
 - **A new ingredient's name** is saved in the slot of the recipe's language (the variation's, for a contributed variation), not of the language of the app it was typed in. A name that equals an existing ingredient's name in either language reuses that ingredient, as before.
-- **A name in the wrong slot moves.** A member-added ingredient has one name. When a save of a recipe uses one whose name sits in the other slot than the recipe's language, the name moves to the recipe's slot (`RecipeOrchestrator.MoveMisfiledNamesAsync`). It stays when another recipe, variation or contributed variation uses the ingredient, because the slot may be right there, or when another ingredient already has that name in the slot. An ingredient with two names, and the seed list, never move. Nothing moves in bulk: a recipe without a language moves its names when it is saved with one.
+- **A name in the wrong slot moves.** A member-added ingredient has one name (a name made by the [translation sweep](translations.md) does not count as a name). When a save of a recipe uses one whose name sits in the other slot than the recipe's language, the name moves to the recipe's slot and replaces a machine-made name there (`RecipeOrchestrator.MoveMisfiledNamesAsync`). It stays when another recipe, variation or contributed variation uses the ingredient, because the slot may be right there, or when another ingredient already has that name in the slot. An ingredient with two names, and the seed list, never move. Nothing moves in bulk: a recipe without a language moves its names when it is saved with one.
 
 ```mermaid
 flowchart TD
-    Save["Save of a recipe with a language"] --> One{"Ingredient added by a member, with one name?"}
+    Save["Save of a recipe with a language"] --> One{"Ingredient added by a member, with one name (not counting a machine-made one)?"}
     One -->|no| Keep["Stays"]
     One -->|yes| Slot{"Name in the other slot than the recipe's language?"}
     Slot -->|no| Keep

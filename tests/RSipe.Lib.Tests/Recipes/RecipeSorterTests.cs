@@ -14,6 +14,18 @@ public sealed class RecipeSorterTests
     private static int[] Ids(IEnumerable<RecipeSummary> recipes) => [.. recipes.Select(recipe => recipe.Id)];
 
     [Fact]
+    public void Order_WithSearchWords_PutsARecipeWhoseTranslatedNameHoldsTheWordFirst()
+    {
+        RecipeSummary[] recipes =
+        [
+            Recipe(1, "Rice pudding", minutesOld: 5),
+            Recipe(2, "Chicken satay", minutesOld: 30) with { Language = "en", TranslatedName = "Kippensaté" },
+        ];
+
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, ["kippensate"])));
+    }
+
+    [Fact]
     public void Newest_IsNewestFirst_AndATieGoesToTheHigherId()
     {
         RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 30), Recipe(2, "B", minutesOld: 10), Recipe(3, "C", minutesOld: 20), Recipe(4, "D", minutesOld: 10)];

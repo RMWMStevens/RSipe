@@ -47,6 +47,12 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("RecipeId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("TranslatedFor")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TranslationTriedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
@@ -300,6 +306,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<bool>("LabelsVerified")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("MachineNameLanguage")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("NameEn")
                         .HasMaxLength(80)
                         .HasColumnType("TEXT");
@@ -441,6 +450,12 @@ namespace RSipe.DAL.Migrations
 
                     b.Property<int>("StepLayout")
                         .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TranslatedVersion")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("TranslationTriedAt")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Types")
                         .HasColumnType("INTEGER");
@@ -763,6 +778,50 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("RecipeId");
 
                     b.ToTable("Steps", (string)null);
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.TextTranslation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ContributionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SourceHash")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TextNormalized")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.HasIndex("ContributionId", "Key")
+                        .IsUnique()
+                        .HasFilter("\"ContributionId\" IS NOT NULL");
+
+                    b.HasIndex("RecipeId", "Key")
+                        .IsUnique()
+                        .HasFilter("\"ContributionId\" IS NULL");
+
+                    b.ToTable("TextTranslations");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.User", b =>
@@ -1121,6 +1180,20 @@ namespace RSipe.DAL.Migrations
                 {
                     b.HasOne("RSipe.DAL.Entities.Recipe", null)
                         .WithMany("Steps")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.TextTranslation", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Contribution", null)
+                        .WithMany()
+                        .HasForeignKey("ContributionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
+                        .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

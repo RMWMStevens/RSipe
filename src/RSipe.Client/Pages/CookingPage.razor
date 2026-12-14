@@ -10,6 +10,7 @@
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
+@inject TranslationChoice Translations
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
@@ -75,6 +76,7 @@ else
                 case CookingScreenKind.Ingredients:
                     <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
                     <CookingIngredients Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
+                    <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
                     break;
 
                 case CookingScreenKind.Step:
@@ -147,6 +149,9 @@ else
 
 @code {
     private RecipeDetails? _recipe;
+
+    // The recipe as the API sent it, with its translated copies; _recipe is the one shown.
+    private RecipeDetails? _source;
     private CookingSteps? _steps;
     private StepAmounts? _amounts;
     private AppliedRecipe? _applied;
@@ -266,11 +271,14 @@ else
             return;
 
         _outcome = result.Outcome;
-        if (result.Value is not { } recipe)
+        if (result.Value is not { } source)
         {
             StateHasChanged();
             return;
         }
+
+        _source = source;
+        var recipe = Translations.View(source);
 
         var variation = RecipeVariations.Pick(variationNumber, recipe);
         // Before a possible Close: it goes back to the recipe page at this variation.
@@ -316,6 +324,21 @@ else
 
         // Also when the app starts here and no tap came before: the script loads, and the lock is asked for.
         await Timers.CookingOpenAsync(true);
+    }
+
+    // The reader switched between the translation and the original: the same recipe and place, other texts.
+    private void TranslationChanged()
+    {
+        if (_source is not { } source)
+            return;
+
+        var recipe = Translations.View(source);
+        var applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
+        _recipe = recipe;
+        _applied = applied;
+        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
+        _steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
+        _amounts = StepAmounts.Of([.. _steps.Steps.Select(step => step.Text)], applied.PlainLines);
     }
 
     private void Go(CookingScreen screen)

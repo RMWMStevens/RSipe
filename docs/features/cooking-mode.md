@@ -75,6 +75,10 @@ block-beta
 
 All text is in both resource files. Real buttons, links and checkboxes. Targets are 44 to 56 px (44 for Close and All steps), with a visible keyboard focus. The labels hold the visible text: Back and Next are "Back" and "Step 3". The progress bar is a native `<progress>` with a label, with no inline style (the CSP allows none). Colours are palette variables, so contrast holds in both themes ([Theme](theme.md)). At 320 px wide and at 200% zoom nothing scrolls sideways.
 
+## Translated recipes
+
+Cooking mode shows the recipe in the reader's language when a machine translation exists, and follows the choice made on the recipe page ("Show original"). The ingredients screen has the same note and button. See [Translations](translations.md).
+
 ## Not here yet
 
 Ticks on steps (the kept text and the overview's number circles leave room for them), reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that was not loaded.

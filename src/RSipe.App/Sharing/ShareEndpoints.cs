@@ -116,7 +116,9 @@ public static class ShareEndpoints
         switch (opened.Outcome)
         {
             case ShareOpenOutcome.Found:
-                return Html(SharePageRenderer.Recipe(opened.Recipe!, code, LoginEndpoints.SiteUrl(context.Request), text), StatusCodes.Status200OK);
+                return Html(
+                    SharePageRenderer.Recipe(opened.Recipe!, code, LoginEndpoints.SiteUrl(context.Request), text, showOriginal: context.Request.Query.ContainsKey("original")),
+                    StatusCodes.Status200OK);
             case ShareOpenOutcome.TooMany:
                 return TooMany(context, loggers, opened.Wait, text);
             default:

@@ -13,6 +13,8 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Views">The views of the recipe by all members, all time (one per member per day).</param>
 /// <param name="LastOpenedAt">When the caller last opened the recipe page, or null when never. UTC.</param>
 /// <param name="PinnedAt">When the caller pinned the recipe, or null when it is not pinned. UTC.</param>
+/// <param name="Language">The language the recipe is written in (<c>nl</c> or <c>en</c>), or null when it is not known or is neither.</param>
+/// <param name="TranslatedName">The name in the other language, made by machine, or null.</param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -26,8 +28,16 @@ public sealed record RecipeSummary(
     DateTime ListedAt = default,
     int Views = 0,
     DateTime? LastOpenedAt = null,
-    DateTime? PinnedAt = null)
+    DateTime? PinnedAt = null,
+    string? Language = null,
+    string? TranslatedName = null)
 {
+    /// <summary>
+    /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name
+    /// when the recipe is written in the other language and has one, else the name.
+    /// </summary>
+    public string NameIn(string language) => TranslatedName is not null && Language is { } written && written != language ? TranslatedName : Name;
+
     /// <summary>True when the caller pinned the recipe. Not in the JSON: <see cref="PinnedAt"/> says it.</summary>
     [JsonIgnore]
     public bool IsPinned => PinnedAt is not null;

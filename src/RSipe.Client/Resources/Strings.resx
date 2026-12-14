@@ -1641,6 +1641,18 @@
   <data name="PiecesAbout" xml:space="preserve">
     <value>about {0}</value>
   </data>
+  <data name="TranslatedNotice" xml:space="preserve">
+    <value>Machine translated</value>
+  </data>
+  <data name="ShowOriginal" xml:space="preserve">
+    <value>Show original</value>
+  </data>
+  <data name="OriginalNotice" xml:space="preserve">
+    <value>Original text</value>
+  </data>
+  <data name="ShowTranslation" xml:space="preserve">
+    <value>Show translation</value>
+  </data>
   <data name="GroupsTitle" xml:space="preserve">
     <value>Groups</value>
   </data>

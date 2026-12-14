@@ -12,6 +12,7 @@
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
+@inject TranslationChoice Translations
 @inject ShoppingStore Shopping
 @inject RecipeListStore ListStore
 @inject NavigationManager Navigation
@@ -86,6 +87,7 @@ else
         {
             <p class="recipe-description">@recipe.Description</p>
         }
+        <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
         @if (_applied?.VariationName is { } variationName)
         {
             <p class="print-only print-variation">
@@ -276,6 +278,9 @@ else
 
 @code {
     private RecipeDetails? _recipe;
+
+    // The recipe as the API sent it, with its translated copies; _recipe is the one shown.
+    private RecipeDetails? _source;
     private AppliedRecipe? _applied;
     private CookingSteps? _steps;
     private StepAmounts? _amounts;
@@ -396,9 +401,11 @@ else
         ListStore.Change(recipe.Id, listed => listed with { PinnedAt = pinnedAt });
 
         // RecipeDetails has no publish time: the pin time stands in until the fresh list replaces this summary.
-        if (pin && !recipe.IsMine)
-            ListStore.AddIfMissing(new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, recipe.AuthorName, recipe.IsDraft, recipe.IsMine,
-                PhotoName: (recipe.BoxPhoto ?? recipe.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt));
+        // The name is the original, with the translated one beside it, as the list carries it.
+        if (pin && !recipe.IsMine && _source is { } source)
+            ListStore.AddIfMissing(new RecipeSummary(source.Id, source.Name, source.Types, source.ReadyInMinutes, source.AuthorName, source.IsDraft, source.IsMine,
+                PhotoName: (source.BoxPhoto ?? source.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt,
+                Language: source.Language, TranslatedName: recipe.Name != source.Name ? recipe.Name : null));
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen
@@ -417,6 +424,7 @@ else
         if (_loadedId != 0 && _loadedId != Id)
         {
             _recipe = null;
+            _source = null;
             _printFailed = false;
             _pinFailed = false;
             _shoppingStatus = null;
@@ -534,7 +542,8 @@ else
             return;
 
         _outcome = result.Outcome;
-        _recipe = result.Value;
+        _source = result.Value;
+        _recipe = _source is null ? null : Translations.View(_source);
         _pinned = _recipe?.IsPinned ?? false;
         _pinFailed = false;
         ApplyVariation();
@@ -557,6 +566,17 @@ else
         // Start, or on the recipe's Start, can wake the audio and take the screen lock inside the tap.
         if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0) || recipe.ContributedVariations.Any(contributed => contributed.Variation.Steps.Count > 0)))
             await Timers.PrepareAsync();
+    }
+
+    // The reader switched between the translation and the original: the same recipe, variation and servings, other texts.
+    private void TranslationChanged()
+    {
+        if (_source is not { } source)
+            return;
+
+        _recipe = Translations.View(source);
+        ApplyVariation();
+        BrowserPrint.SetTitle(_recipe.Name);
     }
 
     // The rules arrived, or were forgotten: check the lines again, and open the variation that fits them.

@@ -20,6 +20,7 @@
     <ProjectReference Include="..\RSipe.DAL\RSipe.DAL.csproj" />
     <ProjectReference Include="..\RSipe.Lib\RSipe.Lib.csproj" />
     <ProjectReference Include="..\RSipe.Providers.Email\RSipe.Providers.Email.csproj" />
+    <ProjectReference Include="..\RSipe.Providers.Translation\RSipe.Providers.Translation.csproj" />
   </ItemGroup>
 
 </Project>

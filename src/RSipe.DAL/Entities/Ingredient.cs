@@ -48,6 +48,12 @@ public sealed class Ingredient
     /// </summary>
     public string? ShortNames { get; set; }
 
+    /// <summary>
+    /// The language (<c>nl</c> or <c>en</c>) of the name that the translation service made, or null when a person gave every name
+    /// (a member-added ingredient has one name). A name a person gave is never replaced: the sweep fills only an empty language.
+    /// </summary>
+    public string? MachineNameLanguage { get; set; }
+
     /// <summary>True when a person checked the labels; the seed list counts as checked.</summary>
     public bool LabelsVerified { get; set; }
 }

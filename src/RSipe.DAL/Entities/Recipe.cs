@@ -52,9 +52,16 @@ public sealed class Recipe
 
     /// <summary>
     /// The language the author wrote the recipe in: <c>nl</c> or <c>en</c> (<see cref="RecipeLanguages"/>). It names the
-    /// language of a new ingredient's name. Empty for a recipe saved before the field existed, until its next save.
+    /// language of a new ingredient's name and the language the recipe is translated from. Empty for a recipe saved before the
+    /// field existed, until its next save.
     /// </summary>
     public string? Language { get; set; }
+
+    /// <summary>The <see cref="Version"/> the translation sweep last finished; the sweep picks up a published recipe when it differs.</summary>
+    public int? TranslatedVersion { get; set; }
+
+    /// <summary>When the sweep last failed to translate the recipe: it waits an hour before the next try, and a save clears it. UTC.</summary>
+    public DateTime? TranslationTriedAt { get; set; }
 
     public List<RecipeIngredient> Ingredients { get; set; } = [];
 

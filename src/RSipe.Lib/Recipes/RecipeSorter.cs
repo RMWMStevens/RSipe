@@ -17,7 +17,7 @@ public static class RecipeSorter
     public static List<RecipeSummary> Order(IEnumerable<RecipeSummary> recipes, RecipeSortBy sort, IReadOnlyList<string>? words = null)
     {
         var hasWords = words is { Count: > 0 };
-        var grouped = recipes.OrderBy(recipe => hasWords && !HoldsEveryWord(recipe.Name, words!) ? 1 : 0);
+        var grouped = recipes.OrderBy(recipe => hasWords && !NameHolds(recipe, words!) ? 1 : 0);
         var ordered = sort switch
         {
             RecipeSortBy.Oldest => grouped.ThenBy(recipe => recipe.ListedAt).ThenBy(recipe => recipe.Id),
@@ -40,6 +40,10 @@ public static class RecipeSorter
         var normalized = TextNormalizer.Normalize(name);
         return words.All(word => normalized.Contains(word, StringComparison.Ordinal));
     }
+
+    /// <summary>True when the recipe's name, or the machine translation of it, holds every search word.</summary>
+    public static bool NameHolds(RecipeSummary recipe, IReadOnlyList<string> words) =>
+        HoldsEveryWord(recipe.Name, words) || (recipe.TranslatedName is { } translated && HoldsEveryWord(translated, words));
 
     /// <summary>The text that keeps the pick on the device.</summary>
     public static string Key(RecipeSortBy sort) => sort.ToString();

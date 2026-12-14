@@ -4,6 +4,7 @@
 @inject AccountStore Account
 @inject RecipeApi Recipes
 @inject ShoppingStore Shopping
+@inject TranslationChoice Translations
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 
@@ -247,7 +248,7 @@ else
         {
             if (results[index] is { Outcome: ApiOutcome.Ok, Value: { IsDraft: false } recipe })
             {
-                loaded[picks[index].RecipeId] = recipe;
+                loaded[picks[index].RecipeId] = Translations.View(recipe);
             }
             else
             {
