@@ -88,8 +88,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake 
             return list;
 
         // The recipes whose name holds every word come first. A stable sort keeps each group newest
-        // first. `NameNormalized` is the normalized name, so this check gives the same answer as the
-        // name match in the query.
+        // first. The check also covers the translated name, as the query's `TextNormalized` match does.
         return list.OrderBy(recipe => RecipeSorter.NameHolds(recipe, words) ? 0 : 1).ToArray();
     }
 

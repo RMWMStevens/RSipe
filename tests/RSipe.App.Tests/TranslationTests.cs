@@ -224,7 +224,7 @@ public sealed class TranslationTests : IAsyncLifetime
         _fake.Fail = null;
         Assert.True(await SweepAsync());
         Assert.Single(_fake.Calls);
-        await TheTriedTimeWasAnHourAgoAsync();
+        await TheTriedTimeWasHoursAgoAsync();
         Assert.True(await SweepAsync());
         Assert.NotNull((await GetAsync(_reader, recipe.Id)).Translated);
     }
@@ -257,7 +257,7 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.Contains(_app.Logs.Lines, line => line.Contains("left 1 texts untranslated", StringComparison.Ordinal));
 
         _fake.LeaveOut.Clear();
-        await TheTriedTimeWasAnHourAgoAsync();
+        await TheTriedTimeWasHoursAgoAsync();
         await SweepAsync();
 
         Assert.Equal(new[] { "step:0" }, _fake.Calls[1].Texts.Keys);
@@ -298,7 +298,7 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.Equal("Meng de kip\nmet de ketjap.", translated.Steps[0].Text);
     }
 
-    private async Task TheTriedTimeWasAnHourAgoAsync() =>
+    private async Task TheTriedTimeWasHoursAgoAsync() =>
         await _app.WithDatabaseAsync(async database =>
         {
             var longAgo = (DateTime?)DateTime.UtcNow.AddHours(-2);
@@ -381,6 +381,24 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.Empty(_fake.Calls[1].Names);
         var kept = await _app.WithDatabaseAsync(database => database.Ingredients.SingleAsync(i => i.Id == named.Id, Token));
         Assert.Equal("drakenfruitpoeder", kept.NameNl);
+    }
+
+    [Fact]
+    public async Task Sweep_AMachineIngredientNameWithALineBreak_IsStoredOnOneLine()
+    {
+        _fake.Known["dragon fruit powder"] = "drakenfruit\npoeder";
+        var save = Satay();
+        save = save with
+        {
+            Ingredients = [.. save.Ingredients, new RecipeIngredientSave(1m, Unit.Tablespoon, null, "dragon fruit powder", "en", null, null, false)],
+            Steps = [.. save.Steps, new RecipeStep("Stir in the dragon fruit powder.", null, false)],
+        };
+        await PublishAsync(_author, save);
+
+        await SweepAsync();
+
+        var named = await _app.WithDatabaseAsync(database => database.Ingredients.SingleAsync(i => i.NameEn == "dragon fruit powder", Token));
+        Assert.Equal("drakenfruit poeder", named.NameNl);
     }
 
     [Fact]

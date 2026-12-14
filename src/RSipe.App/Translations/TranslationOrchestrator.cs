@@ -213,6 +213,7 @@ public sealed class TranslationOrchestrator(
         Forget(rows, unit.Texts, hashes);
 
         // A text the answer left out is asked for again at a later sweep: the stored ones keep their translation.
+        // An ingredient name it left out is not: the next save of the recipe asks for it again.
         var complete = result.Texts.Count >= pending.Count;
         if (!complete)
             logger.LogWarning("Translation of {Unit} left {Missing} texts untranslated", unit.Label, pending.Count - result.Texts.Count);

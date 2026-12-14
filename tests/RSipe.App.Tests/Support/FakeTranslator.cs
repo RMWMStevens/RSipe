@@ -36,7 +36,7 @@ public sealed class FakeTranslator : ITranslator
         var target = request.From.Target();
         var texts = request.Texts.Where(pair => !LeaveOut.Contains(pair.Key))
             .ToDictionary(pair => pair.Key, pair => Known.GetValueOrDefault(pair.Value) ?? $"[{target.Code()}] {pair.Value}");
-        var names = request.Names.ToDictionary(name => name.Key, name => $"[{name.From.Target().Code()}] {name.Name}");
+        var names = request.Names.ToDictionary(name => name.Key, name => Known.GetValueOrDefault(name.Name) ?? $"[{name.From.Target().Code()}] {name.Name}");
         return new TranslationResult(texts, names, new TranslationUsage(InputTokens, OutputTokens));
     }
 }

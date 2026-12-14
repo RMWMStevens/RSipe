@@ -10,7 +10,7 @@ public static class RecipeLocalSearch
     /// <summary>
     /// The recipes whose name holds every search word, for a query with a search text and no filter; none for any
     /// other query, because a filter cannot be checked here before the server answers. The server's first group
-    /// is the same set (<see cref="RecipeSorter.HoldsEveryWord"/>), so its answer only adds cards below these.
+    /// is the same set (<see cref="RecipeSorter.NameHolds"/>), so its answer only adds cards below these.
     /// </summary>
     public static List<RecipeSummary> NameMatches(IReadOnlyList<RecipeSummary> recipes, RecipeQuery query)
     {
