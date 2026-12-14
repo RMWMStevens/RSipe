@@ -140,4 +140,4 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - One limit of 15 to 20 seconds on every call: could cut off an AI import, not measured.
 - Leave as is: with a filter on, no card shows for up to 100 seconds.
 
-**Why:** the wait hid the device's matches. **Undo:** easy: one constant, `RecipeApi.ListTimeout`.
+**Why:** the wait hid the device's matches. **Undo:** easy: one property, `RecipeApi.ListTimeout`.
