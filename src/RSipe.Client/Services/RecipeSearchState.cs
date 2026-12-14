@@ -16,7 +16,7 @@ public class RecipeSearchState
 {
     public string Text { get; set; } = "";
 
-    /// <summary>Which recipes the searches start from: the start screen's own and pinned ones.</summary>
+    /// <summary>Which recipes the searches start from: the start screen's recipes.</summary>
     public virtual RecipeScope Scope => RecipeScope.Home;
 
     /// <summary>The cook picked on the Find page, with the name the chip shows.</summary>

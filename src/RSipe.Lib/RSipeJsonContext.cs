@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Food;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Health;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
@@ -44,4 +45,9 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(PhotoInfo))]
 [JsonSerializable(typeof(FoodRules))]
 [JsonSerializable(typeof(FoodRulesSave))]
+[JsonSerializable(typeof(GroupSummary))]
+[JsonSerializable(typeof(GroupSummary[]))]
+[JsonSerializable(typeof(GroupRequest))]
+[JsonSerializable(typeof(AddMemberRequest))]
+[JsonSerializable(typeof(GroupMemberName[]))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;

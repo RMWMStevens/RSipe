@@ -361,7 +361,7 @@
     <value>Can't load the recipes right now.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>No recipes of your own yet. Add one with "New", or find recipes of other members.</value>
+    <value>No recipes of your own yet. Add one with "New", or find recipes from other people.</value>
   </data>
   <data name="FindRecipes" xml:space="preserve">
     <value>Find recipes</value>
@@ -370,7 +370,7 @@
     <value>Finding recipes needs a connection. It loads by itself when you are back online.</value>
   </data>
   <data name="NoOtherRecipes" xml:space="preserve">
-    <value>No other member has published a recipe yet.</value>
+    <value>No recipes from people outside your groups yet.</value>
   </data>
   <data name="Draft" xml:space="preserve">
     <value>Draft</value>
@@ -1619,5 +1619,80 @@
   </data>
   <data name="PiecesAbout" xml:space="preserve">
     <value>about {0}</value>
+  </data>
+  <data name="GroupsTitle" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="GroupsIntro" xml:space="preserve">
+    <value>A group is a set of people you cook with. Their recipes show on your start screen. Find lists everyone else.</value>
+  </data>
+  <data name="GroupsEmpty" xml:space="preserve">
+    <value>You are in no group yet.</value>
+  </data>
+  <data name="NewGroup" xml:space="preserve">
+    <value>New group</value>
+  </data>
+  <data name="GroupNameLabel" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="GroupNameInvalid" xml:space="preserve">
+    <value>Give the group a name of 1 to {0} characters.</value>
+  </data>
+  <data name="CreateGroup" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="GroupCountOne" xml:space="preserve">
+    <value>1 person</value>
+  </data>
+  <data name="GroupCountMany" xml:space="preserve">
+    <value>{0} people</value>
+  </data>
+  <data name="GroupNotFound" xml:space="preserve">
+    <value>This group is not there any more.</value>
+  </data>
+  <data name="GroupPeopleTitle" xml:space="preserve">
+    <value>People in this group</value>
+  </data>
+  <data name="GroupRemoveLabel" xml:space="preserve">
+    <value>Remove {0} from the group</value>
+  </data>
+  <data name="GroupAddTitle" xml:space="preserve">
+    <value>Add people</value>
+  </data>
+  <data name="GroupAddSearch" xml:space="preserve">
+    <value>Search people</value>
+  </data>
+  <data name="GroupAddLabel" xml:space="preserve">
+    <value>Add {0} to the group</value>
+  </data>
+  <data name="GroupNoOneToAdd" xml:space="preserve">
+    <value>Everyone is in this group already.</value>
+  </data>
+  <data name="GroupNoOneFound" xml:space="preserve">
+    <value>No one found.</value>
+  </data>
+  <data name="GroupMemberGone" xml:space="preserve">
+    <value>That person is not in RSipe any more.</value>
+  </data>
+  <data name="GroupAdded" xml:space="preserve">
+    <value>{0} is added.</value>
+  </data>
+  <data name="GroupRemoved" xml:space="preserve">
+    <value>{0} is removed.</value>
+  </data>
+  <data name="GroupRenamed" xml:space="preserve">
+    <value>Name saved.</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>Leave group</value>
+  </data>
+  <data name="LeaveGroupLast" xml:space="preserve">
+    <value>You are the last person in this group. Leaving deletes it.</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Delete group</value>
+  </data>
+  <data name="DeleteGroupConfirm" xml:space="preserve">
+    <value>Delete the group "{0}" for everyone in it?</value>
   </data>
 </root>
