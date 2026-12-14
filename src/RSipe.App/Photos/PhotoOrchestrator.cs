@@ -23,10 +23,6 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
 
     private static readonly TimeSpan Window = TimeSpan.FromHours(1);
 
-    // One process writes the database, so a lock in memory makes look-then-add safe: without it, two first uploads of
-    // one kind both add the row, and the second hits the unique index.
-    private static readonly SemaphoreSlim PutLock = new(1, 1);
-
     /// <summary>
     /// Stores the photo of <paramref name="kind"/> for the recipe, replacing the one it has. The files
     /// come first and the row after, so a row never names a file that is not there. The old files stay
@@ -74,37 +70,31 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
         return PhotoOutcome.Ok;
     }
 
-    // The row and the recipe's stamp are saved together, so a device never sees the new stamp with the old photo.
+    // The row and the recipe's stamp are saved together, so a device never sees the new stamp with the old photo. SQLite starts
+    // the transaction with BEGIN IMMEDIATE, so a second upload waits until this one ends and then finds the row: look-then-add
+    // is safe, and two first uploads of one kind do not both add a row.
     private async Task<PhotoResult> StoreRowAsync(int recipeId, PhotoKind kind, string name, PhotoUpload upload, CancellationToken cancellationToken)
     {
-        await PutLock.WaitAsync(cancellationToken);
-        try
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var row = await database.RecipePhotos.FirstOrDefaultAsync(p => p.RecipeId == recipeId && p.Kind == kind, cancellationToken);
+        if (row is null)
         {
-            await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-            var row = await database.RecipePhotos.FirstOrDefaultAsync(p => p.RecipeId == recipeId && p.Kind == kind, cancellationToken);
-            if (row is null)
-            {
-                row = new RecipePhoto { RecipeId = recipeId, Kind = kind };
-                database.RecipePhotos.Add(row);
-            }
+            row = new RecipePhoto { RecipeId = recipeId, Kind = kind };
+            database.RecipePhotos.Add(row);
+        }
 
-            row.FileName = name;
-            row.Width = upload.Width;
-            row.Height = upload.Height;
-            row.Bytes = upload.Large.Length;
-            row.SmallWidth = upload.SmallWidth;
-            row.SmallHeight = upload.SmallHeight;
-            row.SmallBytes = upload.Small.Length;
-            row.CreatedAt = clock.GetUtcNow().UtcDateTime;
-            await database.SaveChangesAsync(cancellationToken);
-            await database.RaiseContentStampAsync(recipeId, cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return new PhotoResult(PhotoOutcome.Ok, new PhotoInfo(name, row.Width, row.Height, row.SmallWidth, row.SmallHeight));
-        }
-        finally
-        {
-            PutLock.Release();
-        }
+        row.FileName = name;
+        row.Width = upload.Width;
+        row.Height = upload.Height;
+        row.Bytes = upload.Large.Length;
+        row.SmallWidth = upload.SmallWidth;
+        row.SmallHeight = upload.SmallHeight;
+        row.SmallBytes = upload.Small.Length;
+        row.CreatedAt = clock.GetUtcNow().UtcDateTime;
+        await database.SaveChangesAsync(cancellationToken);
+        await database.RaiseContentStampAsync(recipeId, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return new PhotoResult(PhotoOutcome.Ok, new PhotoInfo(name, row.Width, row.Height, row.SmallWidth, row.SmallHeight));
     }
 
     /// <summary>
