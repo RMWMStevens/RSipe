@@ -14,9 +14,12 @@ namespace RSipe.App.Translations;
 /// whose original has the fingerprint of a stored translation reuses it, also at another position. Never logs a recipe's text.
 /// </summary>
 public sealed class TranslationOrchestrator(
-    RSipeDbContext database, ITranslator translator, TranslationBudget budget, TimeProvider clock, ILogger<TranslationOrchestrator> logger)
+    RSipeDbContext database, TranslationBudget budget, TimeProvider clock, ILogger<TranslationOrchestrator> logger, ITranslator? translator = null)
 {
     private const int GlossaryMax = 100;
+
+    // The app starts without a provider (no key): the container then gives no translator, and the sweep never runs.
+    private ITranslator Provider => translator ?? throw new InvalidOperationException("No translation provider is set up: set Translation__ApiKey");
 
     // What a recipe or a contributed variation holds for the sweep.
     private sealed record Unit(
@@ -163,7 +166,7 @@ public sealed class TranslationOrchestrator(
             TranslationResult result;
             try
             {
-                result = await translator.TranslateAsync(
+                result = await Provider.TranslateAsync(
                     new TranslationRequest(pending.ToDictionary(key => key, key => unit.Texts[key], StringComparer.Ordinal), glossary, names), cancellationToken);
             }
             catch (TranslationException exception)

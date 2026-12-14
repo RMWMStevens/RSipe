@@ -368,6 +368,19 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.DoesNotContain("translat", english, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task Start_InDevelopmentWithoutAKey_ChecksEveryServiceAndHasNoTranslator()
+    {
+        // Development checks that every service can be built when the host starts.
+        await using var app = new AppFactory { EnvironmentName = "Development" };
+        await app.MigrateDatabaseAsync(Token);
+
+        using var response = await app.CreateClient().GetAsync(new Uri("/api/v1/health", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Null(app.Services.GetService<ITranslator>());
+    }
+
     private Task<TextLanguage?> LanguageOfAsync(int recipeId) =>
         _app.WithDatabaseAsync(database => database.Recipes.Where(r => r.Id == recipeId).Select(r => r.Language).SingleAsync(Token));
 }
