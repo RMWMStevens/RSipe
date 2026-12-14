@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", and the maintenance pass of 2026-12-14. Dates: 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, and "Seen nearby: CI, tools and tests". Dates: 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
@@ -155,3 +155,35 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - No branch runs: both proven after the merge.
 
 **Why:** a change in `.github/` gets one full branch run by the docs' own rule. **Undo:** not applicable (a check, not a setting).
+
+## 16. How does CI lock the restore without stopping Dependabot?
+
+**Decision:** the commands lock the restore (`--locked-mode` in `ci.yml`, `RestoreLockedMode` in `publish-app.sh`), and `Directory.Build.props` no longer does when `GITHUB_ACTIONS` is true (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Lock in the commands (chosen):** CI stays as strict. Dependabot's updater also runs as an Actions job, so it can change lock files again.
+- Skip only for Dependabot: GitHub does not document which variable its updater sets, so it may not work.
+- Leave it: its weekly NuGet run failed 12 times with `NU1004` (2026-12-14), so each patch is bumped by hand.
+
+**Why:** the weekly NuGet PR opens again. **Undo:** easy, put the line back.
+
+## 17. How do we find why the .NET Test step grew from 109 s to 247 s?
+
+**Decision:** profile the tests per class once on the PC with xUnit's own `-result-xml`, and change nothing in CI (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Profile locally once (chosen):** no package, no CI minutes. A shared test host is proposed afterwards for Roel to pick.
+- A TRX report in CI: needs the package `Microsoft.Testing.Extensions.TrxReport` and makes each run longer.
+- Drop it.
+
+**Why:** the test host start cost shows locally. **Undo:** easy, nothing in CI changes.
+
+## 18. Should CI's Build skip the WebAssembly relink?
+
+**Decision:** no, it stays (Roel, 2026-12-14, from the autopilot question). The relink takes about 20 s in Build.
+
+**Alternatives**
+- **Drop the idea (chosen).**
+- Set `InvariantGlobalization` and `RunAOTCompilation` for publish only: saves the 20 s.
+
+**Why:** tests and dev builds would then behave differently from the published app. **Undo:** easy, it can be built later.
