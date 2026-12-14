@@ -78,6 +78,76 @@ public sealed partial class SharePageTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Page_ShowsTheDietAndAllergenRow_InEnglish()
+    {
+        var html = await PageAsync();
+
+        // The satay holds chicken thigh (meat), and kecap manis (gluten, soybeans).
+        Assert.Contains("<div class=\"label-row\" role=\"group\" aria-label=\"Diet and allergens\">", html, StringComparison.Ordinal);
+        Assert.Matches("<li class=\"label-chip label-diet\"><svg [^>]*aria-hidden=\"true\"><path d=\"[^\"]+\"/></svg> Meat</li>", html);
+        Assert.Matches("<li class=\"label-chip\"><svg [^>]*aria-hidden=\"true\"><path d=\"[^\"]+\"/></svg> Gluten</li>", html);
+        Assert.Matches("<li class=\"label-chip\"><svg [^>]*aria-hidden=\"true\"><path d=\"[^\"]+\"/></svg> Soybeans</li>", html);
+        Assert.DoesNotContain("Not known yet", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("No allergens listed", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_ShowsTheDietAndAllergenRow_InDutch()
+    {
+        var html = await PageAsync("nl");
+
+        Assert.Contains("aria-label=\"Dieet en allergenen\"", html, StringComparison.Ordinal);
+        Assert.Contains(" Vlees</li>", html, StringComparison.Ordinal);
+        Assert.Contains(" Soja</li>", html, StringComparison.Ordinal);
+        Assert.Contains(" Gluten</li>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_OfARecipeWithAnIngredientOfUnknownLabels_NamesItAndShowsNoDiet()
+    {
+        var save = ShareKit.Satay("Dragon fruit onions") with
+        {
+            Ingredients =
+            [
+                new RecipeIngredientSave(1m, Unit.Piece, null, "onion", "en", null, null, false),
+                new RecipeIngredientSave(2m, Unit.Gram, null, "dragon fruit powder", "en", null, null, false),
+            ],
+            Steps = [new RecipeStep("Cook the onion with the dragon fruit powder.", null, false)],
+        };
+        var recipe = await ShareKit.CreatePublishedAsync(_author, save);
+        var link = await _author.MakeLinkAsync(recipe.Id);
+
+        var html = await _app.Visitor().GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        Assert.Contains("<p class=\"note label-unknown\">Not known yet: dragon fruit powder</p>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("label-diet", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<ul class=\"label-chips\">", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("No allergens listed", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_OfAVeganRecipeWithNoAllergens_SaysSo()
+    {
+        var save = ShareKit.Satay("Onions and salt") with
+        {
+            Ingredients =
+            [
+                new RecipeIngredientSave(1m, Unit.Piece, null, "onion", "en", null, null, false),
+                new RecipeIngredientSave(null, Unit.None, null, "salt", "en", null, null, false),
+            ],
+            Steps = [new RecipeStep("Cook the onion with the salt.", null, false)],
+        };
+        var recipe = await ShareKit.CreatePublishedAsync(_author, save);
+        var link = await _author.MakeLinkAsync(recipe.Id);
+
+        var html = await _app.Visitor().GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        Assert.Contains(" Vegan</li>", html, StringComparison.Ordinal);
+        Assert.Contains("<li class=\"label-chip label-none\">No allergens listed</li>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Not known yet", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Page_WithLoginOff_Works()
     {
         // _app has no login setting: the page and its limits need none.

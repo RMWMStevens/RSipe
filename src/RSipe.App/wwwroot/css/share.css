@@ -190,6 +190,45 @@ span.source-badge {
     font-weight: 600;
 }
 
+/* The diet and allergen row: an icon and its word in the text colour; the edge uses --muted, which is 3:1 or more on the page. */
+.label-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.label-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.label-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--muted);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    background: var(--panel);
+}
+
+.label-diet {
+    font-weight: 600;
+}
+
+.label-icon {
+    flex: none;
+}
+
+.label-unknown {
+    margin: 0;
+}
+
 .ingredient-lines {
     margin: 0;
     padding: 0;

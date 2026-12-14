@@ -35,7 +35,7 @@ block-beta
 ```
 
 - **Start:** a wide button on the recipe page, under the tiles, for a recipe with at least one step in the picked variation. The recipe page's servings carry over: cooking mode shows the amounts for them. To cook for another number of people, go back, change the servings and tap Start again.
-- **Ingredients:** the lines as on the recipe page (same order, same section headings), scaled to the servings, with "Scaled from" when they differ. A recipe in pieces counts [batches](recipes.md#batches): the line above the list reads "2 batches (50 pieces)" and "Scaled from 1 batch". Each line is a checkbox of at least 48 px. A ticked line is struck through and muted, so its state shows by the box and the line, not by colour alone.
+- **Ingredients:** the diet and allergen row of the picked variation ([Diet and allergen icons](diet-and-allergen-icons.md)) is under the servings line, above the food rules block. The step screens and the overview don't have it. Then the lines as on the recipe page (same order, same section headings), scaled to the servings, with "Scaled from" when they differ. A recipe in pieces counts [batches](recipes.md#batches): the line above the list reads "2 batches (50 pieces)" and "Scaled from 1 batch". Each line is a checkbox of at least 48 px. A ticked line is struck through and muted, so its state shows by the box and the line, not by colour alone.
 - **A step:** "Prep" or "Cook" (for a prep-first recipe) and "Step 4 of 7" above the text, a progress bar, and the text at 1.625 rem (26 px at 100%), with its line breaks. Where the step names an ingredient for the first time in the recipe, its amount follows the name in brackets and bold, scaled to the servings ([Amounts in steps](recipes.md#amounts-in-steps)); "first" is the recipe's first, not the first on the open screen, so a step looks the same here as on the recipe page. The numbers are those of the recipe page, where the prep steps come first. A step of 1 minute or more shows its [step timer](step-timers.md), larger. Back and Next are buttons of 56 px that name the step they go to. Back on step 1 goes to the ingredients, and Next on the last step opens the overview.
 - **Swipe:** a swipe moves between screens. The buttons stay: they are the way without a gesture.
     - A swipe to the left on the ingredients or a step does the same as Next. A swipe to the right on a step does the same as Back. On the ingredients, which have no screen before them, a right swipe does nothing. The overview is not in the row of steps, so a swipe there does nothing.
@@ -140,7 +140,7 @@ All text is in both resource files. Real buttons, links and checkboxes. Targets 
 
 ## Not here yet
 
-Ticks on steps (the kept text and the overview's number circles leave room for them), allergen icons, reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that was not loaded.
+Ticks on steps (the kept text and the overview's number circles leave room for them), reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that was not loaded.
 
 ## Files
 
@@ -149,6 +149,7 @@ Ticks on steps (the kept text and the overview's number circles leave room for t
 - `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingSwipe`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`, `src/RSipe.Lib/Recipes/ServingRules.cs`, `src/RSipe.Lib/Recipes/Scaling.cs`
 - `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`, `src/RSipe.Client/Components/CookingOverview.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Lib/Recipes/StepAmounts.cs`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Components/RecipeText.cs` (`TimerRowState`)
+- Diet and allergen row: `src/RSipe.Client/Components/RecipeLabelRow.razor` (see [Diet and allergen icons](diet-and-allergen-icons.md))
 - Food rules: `src/RSipe.Client/Components/FoodRuleBlock.razor`, `RuleLine.razor`, `src/RSipe.Client/Services/FoodRulesStore.cs`, `src/RSipe.Lib/Food/`
 - `src/RSipe.Client/Services/AccountStore.cs` (clears the places at a session end), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Cooking mode" block), `src/RSipe.Client/wwwroot/css/print.css` (cooking mode on paper), `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`

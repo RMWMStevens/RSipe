@@ -1,0 +1,53 @@
+@using RSipe.Lib.Food
+@using RSipe.Lib.Ingredients
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The diet and allergens of the recipe as shown: one diet icon with its word, one chip per allergen, and a
+   line naming the ingredients whose labels are not known. Every icon has its word beside it, so no meaning
+   is in a colour or a picture alone. The row is a fact of the recipe: it is the same for every reader and
+   never reads the food rules. It follows the lines it gets, so it follows the picked variation.
+   Docs: docs/features/diet-and-allergen-icons.md. *@
+
+@if (!_labels.IsEmpty)
+{
+    <div class="label-row" role="group" aria-label="@Food["LabelsTitle"]">
+        @* With no unknown ingredient every diet is known, so a row with no chip has an unknown line only. *@
+        @if (_labels.Diet is not null || _labels.Allergens != Allergens.None)
+        {
+            <ul class="label-chips">
+                @if (_labels.Diet is { } diet)
+                {
+                    <li class="label-chip label-diet" data-diet="@diet">
+                        <LabelIcon Path="@LabelIcons.Diet(diet)" />
+                        @Food[$"LabelDiet{diet}"]
+                    </li>
+                }
+                @foreach (var allergen in FoodRulesRules.SingleAllergens.Where(flag => _labels.Allergens.HasFlag(flag)))
+                {
+                    <li class="label-chip" data-allergen="@allergen">
+                        <LabelIcon Path="@LabelIcons.Allergen(allergen)" />
+                        @FoodText.Allergen(Food, allergen)
+                    </li>
+                }
+                @if (_labels.Allergens == Allergens.None && _labels.Unknown.Count == 0)
+                {
+                    <li class="label-chip label-none">@Food["LabelsNoAllergens"]</li>
+                }
+            </ul>
+        }
+        @if (_labels.Unknown.Count > 0)
+        {
+            <p class="note label-unknown">@Food["LabelsUnknown", string.Join(", ", _labels.Unknown.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)))]</p>
+        }
+    </div>
+}
+
+@code {
+    private RecipeLabels _labels = RecipeLabels.Of([]);
+
+    /// <summary>The ingredient lines shown now: the picked variation's.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RecipeIngredientLine> Lines { get; set; } = default!;
+
+    protected override void OnParametersSet() => _labels = RecipeLabels.Of(Lines.Select(line => line.Ingredient));
+}
