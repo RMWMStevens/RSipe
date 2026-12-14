@@ -36,7 +36,7 @@ const output = path.join(repoRoot, 'src', 'RSipe.Client', 'AotProfile', 'startup
 // With --check <list file>, it records nothing: it only checks that the recipe page renders with that list.
 const checkFile = process.argv[2] === '--check' ? path.resolve(process.argv[3] ?? '') : null;
 if (checkFile && !(fs.existsSync(checkFile) && fs.statSync(checkFile).isFile())) {
-    console.error('record-aot-profile: usage: node record-aot-profile.mjs --check <list file>');
+    console.error(`record-aot-profile: usage: node record-aot-profile.mjs --check <list file> (${process.argv[3] ? `${checkFile} is not a file` : 'no file given'})`);
     process.exit(1);
 }
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rsipe-aot-profile-'));
