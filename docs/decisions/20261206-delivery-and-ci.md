@@ -65,16 +65,18 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 7. Should the repo be public, to get free build minutes?
 
-**Decision:** the repo stays private for now (Roel, 2026-12-08). He reopened "public", then picked the lower-CI route ([record 8](#8-how-much-ci-should-run)).
+**Decision:** private for now (Roel, 2026-12-08). He reopened "public", then picked less CI ([record 8](#8-how-much-ci-should-run)).
 
 **Alternatives**
-- **Private on Free, less CI (chosen):** the $12 of Free compute is a hard limit; at the 7 and 8 December pace (arithmetic) it runs out around 11 or 12 December.
-- Public: free, unlimited runners; the server's map becomes public for good and the 206 ingredients go public unchecked.
-- Private with a payment method: about $66 for a 30-day month, $54 above Free.
+- **Private on Free, less CI (chosen):** Free's $12 of compute is a hard limit; at the pace of 7 and 8 Dec (arithmetic) it runs out around 11 or 12 Dec.
+- Public: free, unlimited runners; the server's map and the 206 unchecked ingredients go public for good.
+- Private, paid usage: about $66 a 30-day month, $54 above Free.
 - Private, GitHub Pro: about $4 a month, $6 more compute.
-- A runner on {home-server}: no Actions charge, but a bad package would run next to the backups.
+- Runner on {home-server}: no Actions charge; a bad package runs beside the backups.
 
-**Why:** on 2026-12-08 RSipe had used 739 billed minutes, about 37% of Free's $12. ⚠️ UNCERTAIN: whether blocked usage resets on the 1st is not in the docs (requires human review). **Undo:** going public is not fully reversible; staying private is.
+**Why:** 739 billed minutes used by 2026-12-08, about 37% of Free's $12. ⚠️ UNCERTAIN: a reset of blocked usage on the 1st is undocumented (requires human review). **Undo:** going public can't be fully undone.
+
+**Replaced by** [record 16](#16-should-the-repo-go-public-later-if-build-minutes-run-short) (2026-12-14): for good.
 
 ## 8. How much CI should run?
 
@@ -155,3 +157,15 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - No branch runs: both proven after the merge.
 
 **Why:** a change in `.github/` gets one full branch run by the docs' own rule. **Undo:** not applicable (a check, not a setting).
+
+## 16. Should the repo go public later, if build minutes run short?
+
+**Decision:** no, RSipe stays private, also when build minutes run short (Roel, 2026-12-14, from a chat message).
+
+**Alternatives**
+- **Stay private (chosen):** CI has to fit in Free's $12 a month, with the savings of [record 8](#8-how-much-ci-should-run), [record 12](#12-which-ci-savings-come-first), [record 13](#13-should-a-change-only-in-tools-start-a-ci-run) and [record 14](#14-can-a-branch-run-be-cheaper-than-the-full-build).
+- Go public when minutes run short: free runners, but the server's map and the unchecked ingredient list become public for good, as [record 7](#7-should-the-repo-be-public-to-get-free-build-minutes) says.
+
+**Why:** Roel, 2026-12-14: "I won't make RSipe public, drop that suggestion." **Undo:** going public later is possible but can't be fully undone.
+
+**Replaces** [record 7](#7-should-the-repo-be-public-to-get-free-build-minutes).
