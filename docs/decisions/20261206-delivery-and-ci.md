@@ -65,18 +65,18 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 7. Should the repo be public, to get free build minutes?
 
-**Decision:** the repo stays private for now (Roel, 2026-12-08). He reopened "public", then picked the lower-CI route ([record 8](#8-how-much-ci-should-run)).
+**Decision:** the repo stays private for now (Roel, 2026-12-08). He then picked less CI ([record 8](#8-how-much-ci-should-run)).
 
 **Alternatives**
-- **Private on Free, less CI (chosen):** the $12 of Free compute is a hard limit; at the 7 and 8 December pace (arithmetic) it runs out around 11 or 12 December.
-- Public: free, unlimited runners; the server's map becomes public for good and the 206 ingredients go public unchecked.
-- Private with a payment method: about $66 for a 30-day month, $54 above Free.
-- Private, GitHub Pro: about $4 a month, $6 more compute.
-- A runner on {home-server}: no Actions charge, but a bad package would run next to the backups.
+- **Private on Free, less CI (chosen):** Free's $12 of compute is a hard limit; at the 7 to 8 December pace it would run out by 11 or 12 December.
+- Public: free runners; the server's map and the 206 unchecked ingredients go public for good.
+- A payment method: about $66 a 30-day month, $54 above Free.
+- GitHub Pro: $4 a month for $6 more compute.
+- A runner on {home-server}: free, but a bad package runs next to the backups.
 
-**Why:** on 2026-12-08 RSipe had used 739 billed minutes, about 37% of Free's $12. ⚠️ UNCERTAIN: whether blocked usage resets on the 1st is not in the docs (requires human review). **Undo:** going public is not fully reversible; staying private is.
+**Why:** by 2026-12-08 RSipe had used 739 billed minutes, 37% of Free's $12. ⚠️ UNCERTAIN: the docs don't say whether blocked usage resets on the 1st (requires human review). **Undo:** going public can't be fully undone; staying private can.
 
-**Replaced by** [record 16](#16-should-the-repo-go-public-later-if-build-minutes-run-short) (2026-12-14): private for good, not "for now".
+**Replaced by** [record 16](#16-should-the-repo-go-public-later-if-build-minutes-run-short) (2026-12-14): private for good.
 
 ## 8. How much CI should run?
 
