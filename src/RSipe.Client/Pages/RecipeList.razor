@@ -83,8 +83,15 @@ var filters = Search.Query.FilterCount;
     {
         @* Until the server answers, and after it failed: the recipes of the list on the device that match. *@
         var device = Searching && Search.Results is null ? DeviceMatches() : [];
+        var found = Searching ? Search.Results ?? device : null;
         <RecipeSearchBar @ref="Bar" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count > 0"
-                         OnClearAll="ClearAll" OnSignedOut="LoadListAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="FiltersButton" />
+                         OnClearAll="ClearAll" OnSignedOut="LoadListAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="FiltersButton">
+            @* The status line above says the count, so the sort button sits at its end, on the same line. *@
+            @if (found is { Count: > 0 })
+            {
+                <RecipeSortMenu Value="HomeSort.Value" OnPick="OnSortPicked" />
+            }
+        </RecipeSearchBar>
 
         @if (!Searching)
         {
@@ -101,10 +108,8 @@ var filters = Search.Query.FilterCount;
                 <RecipeCardList Recipes="rest" Started="Started" FirstRender="FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards)" />
             }
         }
-        else if ((Search.Results ?? device) is { Count: > 0 } found)
+        else if (found is { Count: > 0 })
         {
-            @* The status line above says the count: it is a live region, so the line here has the button only. *@
-            <RecipeListHead Sort="HomeSort.Value" OnPick="OnSortPicked" />
             <RecipeCardList Recipes="Ordered(found, Search.Query.Words)" Started="Started" FirstRender="FirstRenderCards" />
         }
     }

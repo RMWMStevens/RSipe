@@ -24,6 +24,14 @@ public sealed class CookingScreenTests
     }
 
     [Fact]
+    public void LeaveOverview_FromAStep_IsThatStep() =>
+        Assert.Equal(CookingScreen.ForStep(3), CookingScreen.Overview(3).LeaveOverview());
+
+    [Fact]
+    public void LeaveOverview_WithNoStep_IsTheIngredients() =>
+        Assert.Equal(CookingScreen.Ingredients, CookingScreen.Overview().LeaveOverview());
+
+    [Fact]
     public void Valid_AStepThatIsNotInTheRecipe_IsTheIngredients()
     {
         Assert.Equal(CookingScreen.ForStep(3), CookingScreen.ForStep(3).Valid(3));

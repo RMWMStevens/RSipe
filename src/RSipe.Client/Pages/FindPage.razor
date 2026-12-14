@@ -56,7 +56,13 @@
     else
     {
         <RecipeSearchBar @ref="Bar" State="Search" SliderRecipes="FindSearch.All" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" DeviceShown="false"
-                         OnClearAll="ClearAll" OnSignedOut="LoadListAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="FiltersButton" />
+                         OnClearAll="ClearAll" OnSignedOut="LoadListAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="FiltersButton">
+            @* The status line above says the count, so the sort button sits at its end, on the same line. *@
+            @if (Searching && Search.Results is { Count: > 0 })
+            {
+                <RecipeSortMenu Value="FindSort.Value" OnPick="OnSortPicked" />
+            }
+        </RecipeSearchBar>
 
         @if (!Searching)
         {
@@ -66,8 +72,6 @@
         }
         else if (Search.Results is { Count: > 0 } found)
         {
-            @* The status line above says the count: it is a live region, so the line here has the button only. *@
-            <RecipeListHead Sort="FindSort.Value" OnPick="OnSortPicked" />
             <RecipeCardList Recipes="Ordered(found, Search.Query.Words)" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
         }
     }
