@@ -15,7 +15,7 @@ block-beta
     menu["Sort by: Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:4
 ```
 
-- **Sort button:** a pill under the title line, at the right edge of the list's count line. It shows an icon, the current order and, for the two time orders, an arrow. Its accessible name is "Sort: Newest". A tap opens a menu of eight radio options (the `.popup-menu` and `.choice-option` rules of `css/app.css`; the [Settings page](settings.md) rows share the `.choice-option` rules). Arrow keys move through the options, Enter, Escape or a tap closes it, and the focus goes back to the button.
+- **Sort button:** a pill under the title line, at the right edge of the list's count line. It shows an icon, the current order and, for the two time orders, an arrow. Its accessible name is "Sort: Newest". A tap opens a menu of eight radio options (the `.popup-menu` and `.choice-option` rules of `css/app.css`; the [Settings page](settings.md) rows share the `.choice-option` rules). Arrow keys move through the options, Enter, Escape or a tap closes it, and the focus goes back to the button. The open, close and focus code is shared with the [More menu](recipes.md#the-more-menu) in `Components/PopupMenuBase.cs`; `RecipeSortMenu.razor` keeps the arrow-key and Enter rules.
 - **Sorting** (below) is on the device, and the pick is kept across visits.
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter there is no count line: the status line says how many recipes match (it is a live region) and holds the sort button at its end, on the same line ([Search](search.md#what-the-user-sees)).
 - **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft, the ready-in time and, for a recipe of another member, the author's name. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below. A recipe of another member that the member pinned stays on the start screen, in this row, even though the rest of the list holds only the member's own recipes and those of their groupmates.
@@ -89,7 +89,7 @@ The list call also counts the views of each recipe and looks up the caller's las
 - `src/RSipe.Lib/Recipes/RecipeSortBy.cs`, `RecipeSorter.cs`, `RecipeSummary.cs`, `RecipeListText.cs`, `RecipeScope.cs`, `RecipePaths.cs`, `RecipeDetails.cs`
 - `src/RSipe.DAL/Entities/RecipeView.cs`, `RecipePin.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261213173655_AddRecipeViewsAndPins.cs`
 - `src/RSipe.App/Recipes/RecipeActivityOrchestrator.cs`, `RecipeEndpoints.cs`, `RecipeOrchestrator.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`
-- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `src/RSipe.Client/Components/RecipeSortMenu.razor`, `RecipeMoreMenu.razor`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `src/RSipe.Client/Components/RecipeSortMenu.razor`, `RecipeMoreMenu.razor`, `PopupMenuBase.cs`
 - `src/RSipe.Client/Services/RecipeSortChoice.cs`, `FindSortChoice.cs`, `RecipeListStore.cs`, `RecipeApi.cs`
 - `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
 - `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeActivityOrchestratorTests.cs`, `RecipeSortChoiceTests.cs`, `RecipeListStoreTests.cs`

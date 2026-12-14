@@ -77,7 +77,7 @@ block-beta
     space:2 menu["(share) Share · (printer) Print · (pin) Pin"]:2
 ```
 
-`Components/RecipeMoreMenu.razor` is a disclosure: a button with `aria-expanded` and `aria-controls`, and a list of buttons under it. It is not an ARIA `menu`, so Tab moves through the rows and there are no arrow-key rules. It uses the sort menu's popover (`.popup-menu`, `.menu-backdrop`) and runs no script call, so it is in the first render.
+`Components/RecipeMoreMenu.razor` is a disclosure: a button with `aria-expanded` and `aria-controls`, and a list of buttons under it. It is not an ARIA `menu`, so Tab moves through the rows and there are no arrow-key rules. It uses the sort menu's popover (`.popup-menu`, `.menu-backdrop`) and runs no script call, so it is in the first render. The open, close and focus code (Escape, a tap outside, Tab away, the focus on the first row and back on the button) is in `Components/PopupMenuBase.cs`, which this menu and the [sort menu](pins-and-views.md#sorting) inherit; each menu only says which element gets the focus when it opens.
 
 - **Rows**, in this order: Share (a published recipe only), Print, and Pin or Unpin. Each is at least 44 px high, with its icon and its word (`ShareButton`, `Print`, `Pin` or `Unpin`). Share opens the [share panel](share-links.md), Print the [print dialog](printing.md), and Pin pins or unpins ([Pins and views](pins-and-views.md)). The menu closes after a pick. The notices "Can't print…" and "Can't pin or unpin…" stay under the top row.
 - **Focus:** Enter or Space on the button opens the menu and puts the focus on its first row. Escape, a tap outside it or a pick closes it and puts the focus back on the button; Tab away closes it. A pick moves the focus to the button before it starts the action, so the share panel, a native `<dialog>`, gives the focus back to a button that exists.
@@ -102,7 +102,7 @@ The start screen follows [Fast start](../fast-start.md):
 - The photos have their own files, listed in [Photos](photos.md#files).
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
 - The recipe import's files are in [Recipe import](import.md#files).
-- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/` (`RecipeMoreMenu.razor` is the More menu)
+- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/` (`RecipeMoreMenu.razor` is the More menu, `PopupMenuBase.cs` its open and close code)
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs` and `MissingTab.cs` in `src/RSipe.Client/Services/`
 
 - The editor has its own files, listed in [Recipe editor](recipe-editor.md#files); the data and API in [Recipe data and API](recipe-data.md#files); the scaling in [Scaling and amounts in steps](scaling.md#files); the variations in [Variations](variations.md#files).

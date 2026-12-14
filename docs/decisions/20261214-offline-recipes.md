@@ -1,6 +1,6 @@
 # Offline recipes
 
-Source: the feature "My recipes, Find recipes and offline recipes", 2026-12-14. Only Roel's decisions are here.
+Source: the features "My recipes, Find recipes and offline recipes" and "Seen nearby: client and app code tidy", 2026-12-14. Only Roel's decisions are here.
 
 ## 1. Does the device keep the recipes for use without a connection?
 
@@ -35,3 +35,24 @@ Source: the feature "My recipes, Find recipes and offline recipes", 2026-12-14. 
 - No photos offline: text only.
 
 **Why:** the same photos offline as online. **Undo:** easy: delete the large files.
+
+## 4. Does a start that is signed out clear the offline copies again?
+
+**Decision:** no, when the device kept "signed out" after a clean clear. A start with a 401 then makes no clear (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Skip after a clean clear (chosen):** "signed out" is stored only then. A failed clear or an unknown state still clears.
+- Measure the cost on the Zenfone first.
+- Leave as is: the clear loads `copies.js` and opens IndexedDB at each signed-out start, and finds nothing. Safest, and rare.
+
+**Why:** nothing writes copies while signed out. **Undo:** easy: drop the stored flag.
+
+## 5. What does the app show for an offline copy in an older format?
+
+**Decision:** nothing: the copy counts as missing, and the usual "No connection, try again" shows (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Treat it as missing (chosen):** the next sync replaces the copy.
+- Keep showing it with empty fields.
+
+**Why:** never show a recipe with parts missing. The sync already checks the format. **Undo:** easy: one check in `RecipeCopyStore.GetAsync`.

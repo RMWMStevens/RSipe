@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13" and "Bug list 2026-12-14", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14" and "Seen nearby: client and app code tidy", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -169,3 +169,14 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Keep everywhere: a pull loses the editor's text, the import's photo or the cook's place.
 
 **Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.
+
+## 15. Where is the shared code of the More and sort menus built?
+
+**Decision:** in the "Seen nearby: client and app code tidy" PR, as one base class, `PopupMenuBase`. The UI tidy-up's Back fix builds on it (Roel, 2026-12-14, from the autopilot question). It shares the open, close and focus code of the menus of [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin).
+
+**Alternatives**
+- **Here, the UI PR builds on it (chosen):** Back is added once for both menus.
+- Move the base class to the UI PR.
+- Drop the base class: about 45 duplicated lines in each menu stay.
+
+**Why:** one place for Back. **Undo:** easy.
