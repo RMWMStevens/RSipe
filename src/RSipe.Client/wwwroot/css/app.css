@@ -405,7 +405,7 @@ h2 {
     color: var(--danger);
 }
 
-/* The Edit and More buttons in a recipe page's top row: the same accent edge. Edit stays next to Back; More takes the free space, so it is at the right end. */
+/* The Edit and More buttons in a recipe page's top row: the same accent edge. Both are in .page-actions, at the right end. */
 .edit-button,
 .more-button {
     border: 2px solid var(--accent);
@@ -956,6 +956,35 @@ a.edit-button:hover {
     gap: 0.75rem;
 }
 
+/*
+ * The status line ("Searching…", "3 recipes") and, while a search has results, the sort button at its end on the same
+ * line (Components/RecipeSearchBar.razor). The text wraps inside its own column, and the button's top stays on the first
+ * line. With no button the row is not a box, so the status keeps its place in the .search column.
+ */
+.search-status-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: -0.25rem;
+}
+
+.search-status-row:not(:has(.sort)) {
+    display: contents;
+}
+
+.search-status {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+}
+
+.search-status-row:has(.sort) .search-status {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+
 /* The open search field has its own line under the title line. */
 .search-field {
     position: relative;
@@ -1063,6 +1092,16 @@ a.edit-button:hover {
     font-size: 1.75rem;
     line-height: 1.2;
     overflow-wrap: anywhere;
+}
+
+/* Blazor drops the space between the name and the badge, so the badge has its own gap (as the pinned mark has). */
+.recipe-head .badge-draft {
+    margin-left: 0.5rem;
+}
+
+/* The head's gap is the only space around the "Only you see this draft" line: a flex item's own margins would add to it. */
+.recipe-head > .note {
+    margin: 0;
 }
 
 .recipe-description {
@@ -1393,6 +1432,16 @@ html:has(.timer-bar) {
 /* A sideways swipe changes the screen (CookingPage.razor): a desktop browser must not take it as its Back swipe. Panning a zoomed page still works. */
 html:has(.cook) {
     overscroll-behavior-x: none;
+}
+
+/*
+ * No pull-to-refresh where a reload loses work or makes no sense: cooking mode (a swipe screen), the pages with a form
+ * in memory (the editor, a contributed variation, the import, the food rules, marked .no-pull-refresh on their top row)
+ * and the sign-in form (its code step, and a new code costs a mail). `contain` stops the refresh and keeps the
+ * overscroll glow. The other pages keep the browser's pull. Docs: docs/features/navigation.md.
+ */
+html:has(.cook, .sign-in-form, .no-pull-refresh) {
+    overscroll-behavior-y: contain;
 }
 
 /*

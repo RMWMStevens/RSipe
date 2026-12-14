@@ -8,7 +8,7 @@
     <ImportSummary Draft="Draft" OnClosed="() => _cancel!.FocusAsync().AsTask()" />
 }
 
-<div class="page-top">
+<div class="page-top no-pull-refresh">
     <BackLink Href="@CancelHref" Text="@Text["Back"]" OnClick="Cancel" @ref="_cancel" />
     @if (Ready)
     {
