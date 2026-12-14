@@ -25,7 +25,6 @@
 
     let waitingWorker = null;
     let updateListener = null;
-    let bannerWanted = false;
     let earlyWindowOpen = true;
     let writesInFlight = 0;
     // 'tap' or 'auto' from the moment the waiting worker is told to take over, until the page reloads.
@@ -89,7 +88,6 @@
     }
 
     function showBanner() {
-        bannerWanted = true;
         if (updateListener) {
             updateListener.invokeMethodAsync('OnUpdateReady')
                 .catch(error => console.error('RSipe: OnUpdateReady failed.', error));
@@ -111,13 +109,23 @@
         waitingWorker.postMessage({ type: 'APPLY_IF_ALONE' });
     }
 
-    // A new version is ready. When it applies at once, the banner stays away.
-    function onWaiting(worker) {
-        waitingWorker = worker;
+    // A new version is ready. It applies by itself or, when it may not, the banner shows. Both wait
+    // until .NET has rendered and subscribed (rsipe.update.subscribe). In a local run in Chrome, a
+    // worker told to take over while the page was still loading its files never took over, also not
+    // when told again later.
+    function decide() {
+        if (!waitingWorker || !updateListener) {
+            return;
+        }
         applyWhenAllowed();
         if (!applyMode) {
             showBanner();
         }
+    }
+
+    function onWaiting(worker) {
+        waitingWorker = worker;
+        decide();
     }
 
     function onPageHidden() {
@@ -188,9 +196,7 @@
             // Called by .NET once the banner is on screen; a version that waits already is announced at once.
             subscribe(listener) {
                 updateListener = listener;
-                if (bannerWanted) {
-                    showBanner();
-                }
+                decide();
             },
             // A tap on the banner: applies whatever the page is doing, the user chose it.
             apply() {

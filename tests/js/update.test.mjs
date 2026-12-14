@@ -69,6 +69,11 @@ function runUpdate({ waiting = null, controller = true, hidden = false, busyPage
     return {
         page, state, banner, registration, fetches, local, session, controllerChange: () => workerListeners.controllerchange(),
         flush: () => new Promise(resolve => setImmediate(resolve)),
+        // The app has started: the worker is registered and .NET subscribed the banner (UpdateBanner.razor).
+        async start() {
+            await new Promise(resolve => setImmediate(resolve));
+            page.rsipe.update.subscribe(banner);
+        },
         tick(ms) {
             clock.now += ms;
             clock.timeouts.filter(timeout => timeout.at <= clock.now).forEach(timeout => timeout.callback());
@@ -92,6 +97,8 @@ test('a version that waits at the start applies at once, without the banner (R1)
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker });
     await app.flush();
+    assert.deepEqual(worker.messages, [], 'nothing before .NET has started');
+
     app.page.rsipe.update.subscribe(app.banner);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
@@ -104,19 +111,18 @@ test('a version that waits at the start applies at once, without the banner (R1)
 
 test('no new version: nothing is sent; the first visit has no controller and applies nothing', async () => {
     const none = runUpdate();
-    await none.flush();
-    none.page.rsipe.update.subscribe(none.banner);
+    await none.start();
     assert.equal(none.banner.shown, 0);
 
     const worker = fakeWorker();
     const first = runUpdate({ waiting: worker, controller: false });
-    await first.flush();
+    await first.start();
     assert.deepEqual(worker.messages, []);
 });
 
 test('a version that arrives inside the early window applies at once (R2)', async () => {
     const app = runUpdate();
-    await app.flush();
+    await app.start();
     const worker = fakeWorker('installing');
 
     app.tick(9000);
@@ -133,8 +139,7 @@ test('after the first input, or after 10 s, a new version shows the banner inste
         app => app.tick(10000),
     ]) {
         const app = runUpdate();
-        await app.flush();
-        app.page.rsipe.update.subscribe(app.banner);
+        await app.start();
         end(app);
         const worker = fakeWorker('installing');
 
@@ -152,8 +157,7 @@ for (const [name, options] of [
     test(`never applies by itself with ${name}; the banner shows (R3)`, async () => {
         const worker = fakeWorker();
         const app = runUpdate({ waiting: worker, ...options });
-        await app.flush();
-        app.page.rsipe.update.subscribe(app.banner);
+        await app.start();
 
         assert.deepEqual(worker.messages, []);
         assert.equal(app.banner.shown, 1);
@@ -162,7 +166,7 @@ for (const [name, options] of [
 
 test('never applies while a call that changes data has not answered (R3)', async () => {
     const app = runUpdate();
-    await app.flush();
+    await app.start();
     const save = app.page.fetch('/api/v1/recipes', { method: 'POST' });
     app.page.fetch('/api/v1/recipes');
     const worker = fakeWorker('installing');
@@ -180,11 +184,11 @@ test('never applies while a call that changes data has not answered (R3)', async
 
 test('a failed call that changes data stops counting too (R3)', async () => {
     const app = runUpdate();
-    await app.flush();
+    await app.start();
     const save = app.page.fetch('/api/v1/recipes', { method: 'PUT' });
     app.fetches[0].reject(new Error('offline'));
     await assert.rejects(save);
-    await app.flush();
+    await app.start();
     const worker = fakeWorker('installing');
 
     app.installNew(worker);
@@ -195,7 +199,7 @@ test('a failed call that changes data stops counting too (R3)', async () => {
 test('a timer text with no timer in it does not hold the update back (R3)', async () => {
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker, timers: 'v2' });
-    await app.flush();
+    await app.start();
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
 });
@@ -203,8 +207,7 @@ test('a timer text with no timer in it does not hold the update back (R3)', asyn
 test('something that starts between the apply and the takeover stops the reload; it reloads in the background (R3)', async () => {
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker });
-    await app.flush();
-    app.page.rsipe.update.subscribe(app.banner);
+    await app.start();
 
     app.state.busyPage = true;
     app.controllerChange();
@@ -222,8 +225,7 @@ test('something that starts between the apply and the takeover stops the reload;
 
 test('a version that waits after the early window applies when the page goes to the background (R4)', async () => {
     const app = runUpdate();
-    await app.flush();
-    app.page.rsipe.update.subscribe(app.banner);
+    await app.start();
     app.input('pointerdown');
     const worker = fakeWorker('installing');
     app.installNew(worker);
@@ -238,7 +240,7 @@ test('a version that waits after the early window applies when the page goes to 
 
 test('in the background, a busy page keeps the version waiting; coming back does not apply it (R4)', async () => {
     const app = runUpdate();
-    await app.flush();
+    await app.start();
     app.input('pointerdown');
     const worker = fakeWorker('installing');
     app.installNew(worker);
@@ -254,7 +256,7 @@ test('in the background, a busy page keeps the version waiting; coming back does
 
 test('a version that reaches installed while the page is in the background applies at once (R4)', async () => {
     const app = runUpdate({ hidden: true });
-    await app.flush();
+    await app.start();
     app.input('pointerdown');
     const worker = fakeWorker('installing');
 
@@ -266,22 +268,20 @@ test('a version that reaches installed while the page is in the background appli
 test('at most one automatic apply per minute in a tab (R5)', async () => {
     const recent = fakeWorker();
     const blocked = runUpdate({ waiting: recent, appliedAt: 30_000 });
-    await blocked.flush();
-    blocked.page.rsipe.update.subscribe(blocked.banner);
+    await blocked.start();
     assert.deepEqual(recent.messages, []);
     assert.equal(blocked.banner.shown, 1);
 
     const old = fakeWorker();
     const allowed = runUpdate({ waiting: old, appliedAt: 61_000 });
-    await allowed.flush();
+    await allowed.start();
     assert.deepEqual(old.messages, ['APPLY_IF_ALONE']);
 });
 
 test('a worker that does not take over leaves the banner and starts no loop (R5)', async () => {
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker });
-    await app.flush();
-    app.page.rsipe.update.subscribe(app.banner);
+    await app.start();
 
     app.hide(true);
     app.hide(false);
@@ -295,8 +295,7 @@ test('a worker that does not take over leaves the banner and starts no loop (R5)
 test('when another window of the app is open the worker refuses and the banner shows (R3)', async () => {
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker });
-    await app.flush();
-    app.page.rsipe.update.subscribe(app.banner);
+    await app.start();
 
     app.fromWorker('NOT_APPLIED');
 
@@ -308,8 +307,7 @@ test('when another window of the app is open the worker refuses and the banner s
 test('a tap applies whatever the page is doing (R6)', async () => {
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker, busyPage: true, timers: timersText });
-    await app.flush();
-    app.page.rsipe.update.subscribe(app.banner);
+    await app.start();
     assert.equal(app.banner.shown, 1);
 
     app.page.rsipe.update.apply();
@@ -322,7 +320,7 @@ test('a tap applies whatever the page is doing (R6)', async () => {
 test('a tap after the worker took over already reloads at once (R6)', async () => {
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker, busyPage: true });
-    await app.flush();
+    await app.start();
     worker.become('activated');
 
     app.page.rsipe.update.apply();
@@ -332,7 +330,7 @@ test('a tap after the worker took over already reloads at once (R6)', async () =
 
 test('a takeover that no apply of this window asked for does not reload it', async () => {
     const app = runUpdate({ busyPage: true });
-    await app.flush();
+    await app.start();
 
     app.controllerChange();
 
@@ -341,7 +339,7 @@ test('a takeover that no apply of this window asked for does not reload it', asy
 
 test('the fetch wrapper hands the call on as it is', async () => {
     const app = runUpdate();
-    await app.flush();
+    await app.start();
     const request = app.page.fetch('/api/v1/health', { method: 'GET' });
 
     assert.equal(app.fetches[0].url, '/api/v1/health');

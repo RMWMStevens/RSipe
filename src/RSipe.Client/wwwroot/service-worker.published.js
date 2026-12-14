@@ -44,11 +44,11 @@ async function onInstall() {
 // the page.
 async function onMessage(event) {
     if (event.data?.type === 'SKIP_WAITING') {
-        await self.skipWaiting();
+        self.skipWaiting();
     } else if (event.data?.type === 'APPLY_IF_ALONE') {
         const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
         if (windows.length <= 1) {
-            await self.skipWaiting();
+            self.skipWaiting();
         } else {
             event.source?.postMessage({ type: 'NOT_APPLIED' });
         }
