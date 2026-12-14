@@ -128,30 +128,16 @@ public sealed class SharePageText
 
     public string this[string key, object argument] => string.Format(Culture, _words[key], argument);
 
-    private string Type(RecipeTypes type) => this[$"Type{type}"];
-
     /// <summary>"Dinner, Lunch", most common type first.</summary>
-    public string Types(RecipeTypes types) => string.Join(", ", RecipeTypeOrder.Split(types).Select(Type));
+    public string Types(RecipeTypes types) => RecipeWords.Types(Word, types);
+
+    private string Word(string key) => this[key];
 
     public string Minutes(int minutes) => this["Minutes", minutes];
 
     /// <summary>"4 people", "1 tin", "24 pieces".</summary>
-    public string Yield(int amount, YieldUnit unit) =>
-        $"{amount.ToString(Culture)} {this[$"Yield{unit}{(amount == 1 ? "One" : "")}"]}";
+    public string Yield(int amount, YieldUnit unit) => RecipeWords.Yield(Word, Culture, amount, unit);
 
     /// <summary>The amount and unit of a line, such as "4½ tbsp", or empty for a line without an amount.</summary>
-    public string Amount(decimal? amount, Unit unit)
-    {
-        if (amount is not { } value)
-            return "";
-
-        var number = AmountText.Format(value, unit, Culture);
-        var after = unit switch
-        {
-            Unit.None or Unit.Piece => "",
-            Unit.Pinch => this[value == 1 ? "UnitPinch" : "UnitPinches"],
-            _ => this[$"Unit{unit}"],
-        };
-        return after.Length == 0 ? number : $"{number} {after}";
-    }
+    public string Amount(decimal? amount, Unit unit) => RecipeWords.Amount(Word, Culture, amount, unit);
 }

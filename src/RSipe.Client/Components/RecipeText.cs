@@ -15,8 +15,10 @@ public static class RecipeText
     public static string Type(IStringLocalizer<Strings> text, RecipeTypes type) => text[$"Type{type}"];
 
     /// <summary>"Breakfast, Lunch", most common type first.</summary>
-    public static string Types(IStringLocalizer<Strings> text, RecipeTypes types) =>
-        string.Join(", ", RecipeTypeOrder.Split(types).Select(type => Type(text, type)));
+    public static string Types(IStringLocalizer<Strings> text, RecipeTypes types) => RecipeWords.Types(Words(text), types);
+
+    // The lookup the shared recipe words (RecipeWords, also used by the share page) take.
+    private static Func<string, string> Words(IStringLocalizer<Strings> text) => key => text[key];
 
     /// <summary>The author's name, or "former member" for someone who left.</summary>
     public static string Author(IStringLocalizer<Strings> text, string? authorName) =>
@@ -67,10 +69,10 @@ public static class RecipeText
 
     /// <summary>"4 people", "1 tin", "24 pieces".</summary>
     public static string Yield(IStringLocalizer<Strings> text, int amount, YieldUnit unit) =>
-        $"{amount.ToString(CultureInfo.CurrentCulture)} {YieldUnitName(text, unit, amount)}";
+        RecipeWords.Yield(Words(text), CultureInfo.CurrentCulture, amount, unit);
 
     public static string YieldUnitName(IStringLocalizer<Strings> text, YieldUnit unit, int amount) =>
-        text[$"Yield{unit}{(amount == 1 ? "One" : "")}"];
+        RecipeWords.YieldUnitName(Words(text), unit, amount);
 
     /// <summary>The plural name of what the stepper counts: "people", "batches".</summary>
     public static string UnitNameMany(IStringLocalizer<Strings> text, YieldUnit unit) =>
@@ -133,26 +135,15 @@ public static class RecipeText
     }
 
     /// <summary>The unit after an amount: "g", "el", "snufjes"; empty for pieces and no unit.</summary>
-    public static string UnitAfter(IStringLocalizer<Strings> text, Unit unit, decimal? amount) => unit switch
-    {
-        Unit.None or Unit.Piece => "",
-        Unit.Pinch => text[amount is null or 1 ? "UnitPinch" : "UnitPinches"],
-        _ => text[$"Unit{unit}"],
-    };
+    public static string UnitAfter(IStringLocalizer<Strings> text, Unit unit, decimal? amount) =>
+        RecipeWords.UnitAfter(Words(text), unit, amount);
 
     /// <summary>The unit's name in the editor's unit list: "g", "tbsp", "pieces", "no unit".</summary>
     public static string UnitChoice(IStringLocalizer<Strings> text, Unit unit) => text[$"UnitChoice{unit}"];
 
     /// <summary>The amount and unit of a line, such as "4½ el", or empty for a line without an amount.</summary>
-    public static string Amount(IStringLocalizer<Strings> text, decimal? amount, Unit unit)
-    {
-        if (amount is not { } value)
-            return "";
-
-        var number = AmountText.Format(value, unit, CultureInfo.CurrentCulture);
-        var after = UnitAfter(text, unit, value);
-        return after.Length == 0 ? number : $"{number} {after}";
-    }
+    public static string Amount(IStringLocalizer<Strings> text, decimal? amount, Unit unit) =>
+        RecipeWords.Amount(Words(text), CultureInfo.CurrentCulture, amount, unit);
 
     /// <summary>The query of a recipe's address at a variation: <c>?variation=2</c> (or <c>?variation=-12</c> for a contributed one), and none for the original.</summary>
     public static string VariationQuery(int variation) =>

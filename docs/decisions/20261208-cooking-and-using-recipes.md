@@ -409,3 +409,23 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 - Leave it: Edit goes to a second line at 360 px in both languages and at 390 px in Dutch (Edge, Release publish, commit `3501058`).
 
 **Why:** everything fits on one line, with the same round shape for every action. **Undo:** cheap: the markup of the row and one text string.
+
+## 61. How long are the recipe views kept?
+
+**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). The finding: every opening of a recipe page is one `RecipeViews` row per member, recipe and day, and no row is ever deleted, while the privacy page says data has a set retention.
+
+**Alternatives**
+- **Design it first (chosen):** pick the period, the cleanup job and how Popular counts, then build it.
+- Fix it in the maintenance PR: delete views older than 12 months in the background runner, count Popular over those 12 months, with a test and a record.
+
+**Why:** the period and the Popular sort are product choices that need their own record. **Undo:** cheap: nothing is built yet.
+
+## 62. What shows when the food rules fail to load?
+
+**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). The finding: when `GET /api/v1/me/food-rules` fails, every page acts as if the member has no rules, so a member who avoids milk sees butter with no warning.
+
+**Alternatives**
+- **Design it first (chosen):** decide where the notice with Try again shows (recipe page, cooking mode, shopping list), its text in both languages and its look.
+- Fix it in the maintenance PR: a load-failed state in the store and one warning line with Try again on the recipe page and the cooking page, with the look left to Claude.
+
+**Why:** it adds a notice to several pages, so its look is a design question. **Undo:** cheap: nothing is built yet.
