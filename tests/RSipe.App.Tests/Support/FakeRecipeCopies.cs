@@ -8,7 +8,7 @@ namespace RSipe.App.Tests.Support;
 /// </summary>
 internal sealed class FakeRecipeCopies : IRecipeCopyBackend
 {
-    private readonly Dictionary<int, (int Version, bool Translated, int Format, string Dish, string Box, string Json)> _copies = [];
+    private readonly Dictionary<int, (int Version, bool Translated, int Format, string Dish, string Box, int Stamp, string Json)> _copies = [];
     private readonly HashSet<string> _photos = [];
 
     public bool Failing { get; set; }
@@ -37,13 +37,13 @@ internal sealed class FakeRecipeCopies : IRecipeCopyBackend
     public void Report(string message, string? stack) => Reports.Add(message);
 
     public Task<string> ListAsync() =>
-        Run(() => string.Join('\n', _copies.Select(copy => $"{copy.Key}\t{copy.Value.Version}\t{(copy.Value.Translated ? 1 : 0)}\t{copy.Value.Format}\t{copy.Value.Dish}\t{copy.Value.Box}")));
+        Run(() => string.Join('\n', _copies.Select(copy => $"{copy.Key}\t{copy.Value.Version}\t{(copy.Value.Translated ? 1 : 0)}\t{copy.Value.Format}\t{copy.Value.Dish}\t{copy.Value.Box}\t{copy.Value.Stamp}")));
 
     public Task<string?> GetAsync(int id, int format) =>
         Run(() => _copies.TryGetValue(id, out var copy) && copy.Format == format ? copy.Json : null);
 
-    public Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, string json) =>
-        Run(() => _copies[id] = (version, translated, format, dishPhoto, boxPhoto, json));
+    public Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, int contentStamp, string json) =>
+        Run(() => _copies[id] = (version, translated, format, dishPhoto, boxPhoto, contentStamp, json));
 
     public Task RemoveAsync(int id) => Run(() => _copies.Remove(id));
 

@@ -52,7 +52,7 @@
     <value>Vegetarisch</value>
   </data>
   <data name="DietVegan" xml:space="preserve">
-    <value>Veganistisch</value>
+    <value>Vegan</value>
   </data>
   <data name="AvoidTitle" xml:space="preserve">
     <value>Vermijden</value>

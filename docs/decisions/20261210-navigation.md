@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14" and "Seen nearby: client and app code tidy", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14" "Seen nearby: UI and accessibility" and "Seen nearby: client and app code tidy", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -170,13 +170,24 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.
 
-## 15. Where is the shared code of the More and sort menus built?
+## 15. What does the phone's Back button do while a popup menu is open?
 
-**Decision:** in the "Seen nearby: client and app code tidy" PR, as one base class, `PopupMenuBase`. The UI tidy-up's Back fix builds on it (Roel, 2026-12-14, from the autopilot question). It shares the open, close and focus code of the menus of [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin).
+**Decision:** Back closes the More menu and the sort menu and stays on the page. Roel picked "try first, then fix" (2026-12-14, from the autopilot question).
 
 **Alternatives**
-- **Here, the UI PR builds on it (chosen):** Back is added once for both menus.
+- **Try on the Zenfone, then give both menus a history entry (chosen):** the same way cooking mode's "All steps" works, with no script call to open a menu.
+- Only the More menu: the sort menu keeps leaving the page.
+- Leave Back as it is: Back leaves the page with a menu open.
+
+**Why:** Back should close an open popup, and the history entry adds no script call at start. **Undo:** cheap: code only.
+
+## 16. Where is the shared code of the More and sort menus built?
+
+**Decision:** in the "Seen nearby: client and app code tidy" PR, as one base class, `PopupMenuBase`. It holds the open, close, focus and Back code of the menus of [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin) and [record 15](#15-what-does-the-phones-back-button-do-while-a-popup-menu-is-open) (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **In this PR (chosen):** Back is kept once for both menus.
 - Move the base class to the UI PR.
-- Drop the base class: about 45 duplicated lines in each menu stay.
+- Drop the base class: about 45 duplicated lines stay in each menu.
 
 **Why:** one place for Back. **Undo:** easy.

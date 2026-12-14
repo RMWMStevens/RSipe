@@ -9,7 +9,7 @@
 @{
     var offset = 0;
 }
-@foreach (var piece in Pieces)
+<span lang="@Lang">@foreach (var piece in Pieces)
 {
     @Plain(piece.Text, offset)
     @if (piece.Lines.Count > 0)
@@ -18,10 +18,14 @@
         @(" (")<strong class="step-amount">@Amounts(piece)</strong>@(")")
     }
     offset += piece.Text.Length;
-}
+}</span>
 
 @code {
     private const char NoBreakSpace = (char)0x00A0;
+
+    /// <summary>The <c>lang</c> of the text, when it is in a language other than the app's.</summary>
+    [Parameter]
+    public string? Lang { get; set; }
 
     /// <summary>
     /// The words a variation swapped into the text, as places in the whole step text: each shows in its own

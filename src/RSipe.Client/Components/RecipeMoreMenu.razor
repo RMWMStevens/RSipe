@@ -3,8 +3,8 @@
 
 @* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, and Pin
    or Unpin. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
-   rows. The menu is the sort menu's popover (.popup-menu, .menu-backdrop). The open, close and focus code is in
-   PopupMenuBase. *@
+   rows. The menu is the sort menu's popover (.popup-menu, .menu-backdrop). The open, close, focus and Back code is in
+   PopupMenuBase: while the menu is open it has its own history entry, so the phone's Back button closes it. *@
 
 <div class="more" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
     <button type="button" class="round-button more-button" @ref="Button" @onclick="Toggle"
@@ -66,7 +66,7 @@
     // gives the focus back to the element that had it when it opened: the row is gone by then, so the button must have it.
     private async Task PickAsync(EventCallback action)
     {
-        IsOpen = false;
+        Dismiss();
         await Task.Yield();
         await Button.FocusAsync();
         await action.InvokeAsync();

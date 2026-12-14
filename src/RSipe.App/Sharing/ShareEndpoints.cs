@@ -102,7 +102,7 @@ public static class ShareEndpoints
     }
 
     private static ShareLinkInfo Info(ShareLink link, HttpRequest request) =>
-        new($"{LoginEndpoints.SiteUrl(request)}{SharePaths.Page(link.Code)}", link.ShowAuthor);
+        new($"{RequestInfo.SiteUrl(request)}{SharePaths.Page(link.Code)}", link.ShowAuthor);
 
     // The public page. Every answer says no-store, so a stopped link is gone from every cache at
     // once. A client over a limit gets 429 before any lookup.
@@ -112,12 +112,12 @@ public static class ShareEndpoints
         context.Response.Headers.CacheControl = SecurityHeadersMiddleware.NoStore;
         var text = LandingPageExtensions.PrefersDutch(context.Request) ? SharePageText.Dutch : SharePageText.English;
 
-        var opened = await shares.OpenAsync(code, LoginEndpoints.ClientKey(context), cancellationToken);
+        var opened = await shares.OpenAsync(code, RequestInfo.ClientKey(context), cancellationToken);
         switch (opened.Outcome)
         {
             case ShareOpenOutcome.Found:
                 return Html(
-                    SharePageRenderer.Recipe(opened.Recipe!, code, LoginEndpoints.SiteUrl(context.Request), text, showOriginal: context.Request.Query.ContainsKey("original")),
+                    SharePageRenderer.Recipe(opened.Recipe!, code, RequestInfo.SiteUrl(context.Request), text, showOriginal: context.Request.Query.ContainsKey("original")),
                     StatusCodes.Status200OK);
             case ShareOpenOutcome.TooMany:
                 return TooMany(context, loggers, opened.Wait, text);
@@ -130,7 +130,7 @@ public static class ShareEndpoints
     private static IResult TooMany(HttpContext context, ILoggerFactory loggers, TimeSpan wait, SharePageText text)
     {
         loggers.CreateLogger(LogCategory).LogInformation("Share page: limit reached");
-        LoginEndpoints.SetRetryAfter(context, wait);
+        RequestInfo.SetRetryAfter(context, wait);
         return Html(SharePageRenderer.TooMany(text), StatusCodes.Status429TooManyRequests);
     }
 

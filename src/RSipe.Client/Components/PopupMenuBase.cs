@@ -4,13 +4,15 @@ using Microsoft.AspNetCore.Components.Web;
 namespace RSipe.Client.Components;
 
 /// <summary>
-/// The open, close and focus code of a popup menu: a button that opens a .popup-menu with a backdrop. The page's markup
+/// The open, close, focus and Back code of a popup menu: a button that opens a .popup-menu with a backdrop. The page's markup
 /// puts <see cref="Button"/> on the button, calls <see cref="Toggle"/> from its click, <see cref="Close"/> from the
-/// backdrop's click, and the focus and key handlers on the wrapper. It runs no JS call, so a menu is in the first render
-/// (docs/fast-start.md).
+/// backdrop's click, and the focus and key handlers on the wrapper. While the menu is open it has a history entry
+/// (<see cref="PopupHistory"/>), so the phone's Back button closes it. Opening runs no JS call, so a menu is in the first
+/// render (docs/fast-start.md).
 /// </summary>
-public abstract class PopupMenuBase : ComponentBase
+public abstract class PopupMenuBase : ComponentBase, IDisposable
 {
+    private PopupHistory _history = default!;
     private bool _focusInside;
     private FocusTarget _focusAfterRender;
 
@@ -25,7 +27,10 @@ public abstract class PopupMenuBase : ComponentBase
     protected ElementReference Button;
 
     /// <summary>True while the menu is open.</summary>
-    protected bool IsOpen { get; set; }
+    protected bool IsOpen { get; private set; }
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
 
     /// <summary>Puts the focus on the menu's first row when it opens.</summary>
     protected abstract ValueTask FocusFirstAsync();
@@ -34,6 +39,10 @@ public abstract class PopupMenuBase : ComponentBase
     protected virtual void OnOpening()
     {
     }
+
+    protected override void OnInitialized() => _history = new PopupHistory(Navigation, BackClosed);
+
+    public void Dispose() => _history.Dispose();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -57,12 +66,13 @@ public abstract class PopupMenuBase : ComponentBase
     {
         if (IsOpen)
         {
-            IsOpen = false;
+            Dismiss();
             return;
         }
 
         OnOpening();
         IsOpen = true;
+        _history.Open();
         // Also after a tap: with the focus inside the menu, Tab away closes it, through OnFocusOutAsync.
         _focusAfterRender = FocusTarget.First;
     }
@@ -70,8 +80,15 @@ public abstract class PopupMenuBase : ComponentBase
     /// <summary>Closes the menu and puts the focus on the button.</summary>
     protected void Close()
     {
-        IsOpen = false;
+        Dismiss();
         _focusAfterRender = FocusTarget.Button;
+    }
+
+    /// <summary>Closes the menu and takes its history entry off, and leaves the focus where it is.</summary>
+    protected void Dismiss()
+    {
+        IsOpen = false;
+        _history.Close();
     }
 
     protected void OnKeyDown(KeyboardEventArgs args)
@@ -93,7 +110,15 @@ public abstract class PopupMenuBase : ComponentBase
         await Task.Yield();
         if (!_focusInside && IsOpen)
         {
-            IsOpen = false;
+            Dismiss();
         }
+    }
+
+    // The phone's Back button took the menu's history entry: the menu closes and the focus goes back to its button.
+    private void BackClosed()
+    {
+        IsOpen = false;
+        _focusAfterRender = FocusTarget.Button;
+        InvokeAsync(StateHasChanged);
     }
 }

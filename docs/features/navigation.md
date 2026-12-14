@@ -53,6 +53,10 @@ It is a plain link, so a recipe being edited stays held, as with the other top b
 
 After the first change of page, the text is invisible for its first 400 ms and then fades in (200 ms), so a load that takes less than 400 ms never shows it. The text is in the page from the start, so a screen reader hears it at once. A "Loading…" on the page the app starts on shows at once. See [Motion](motion.md).
 
+## Status regions
+
+A text that appears after the page has rendered (a failed load, "Scaled from 4 people", a result) is announced by a screen reader only when its `role="status"` region was in the page first (WCAG 4.1.3). So the region is always rendered and the `@if` sits inside it: `<div role="status">@if (failed) { <p>…</p> }</div>`. A region that renders in the same pass as the controls or text it belongs to, so it is in the page before its text changes, stays inside its `@if`: the import summary, the "needs an update" notice of a contributed variation and the summary of the variation picker. `UiTextTests.StatusRegion_NeverStartsInsideAnIf` reads the `.razor` files and fails on any other region inside an `@if` or `else if` block, or that is the only content of an `else` block (a loaded page's content), unless its text depends on a condition on the same line (`?`). So the flaw does not come back.
+
 ## Pull-to-refresh
 
 The document scrolls, so a pull down from the top of a page makes Chrome on Android reload it. No page needs that to get fresh data (the update banner and the retry banner reload by themselves, the lists load fresh), and a reload loses what is only in memory. So some pages block it ([record 14](../decisions/20261210-navigation.md#14-which-pages-block-pull-to-refresh)):
@@ -78,4 +82,4 @@ One rule in `app.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overs
 - `src/RSipe.Client/wwwroot/css/app.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`, `.app-title`, `.app-mark`, and the pull-to-refresh rule next to `html:has(.cook)`)
 - `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor`, `DeleteAccount.razor`, `FindPage.razor`, `FoodRulesPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor`, `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditIngredients.razor`, `EditSteps.razor`
-- `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text)
+- `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text), `tests/RSipe.App.Tests/UiTextTests.cs` (the status regions)

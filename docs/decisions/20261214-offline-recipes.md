@@ -1,6 +1,6 @@
 # Offline recipes
 
-Source: the features "My recipes, Find recipes and offline recipes" and "Seen nearby: client and app code tidy", 2026-12-14. Only Roel's decisions are here.
+Source: the features "My recipes, Find recipes and offline recipes", "Seen nearby: server, photos and telemetry" and "Seen nearby: client and app code tidy", 2026-12-14. Only Roel's decisions are here.
 
 ## 1. Does the device keep the recipes for use without a connection?
 
@@ -36,7 +36,18 @@ Source: the features "My recipes, Find recipes and offline recipes" and "Seen ne
 
 **Why:** the same photos offline as online. **Undo:** easy: delete the large files.
 
-## 4. Does a start that is signed out clear the offline copies again?
+## 4. How does a copy on another device learn of a photo or a contributed variation change?
+
+**Decision:** a new recipe counter, `ContentStamp`, raised by those changes and compared by the sync (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **New stamp (chosen):** one field with one job. It needs an additive migration, and each device fetches its copies once.
+- Reuse `UpdatedAt`: no migration, but the contributed-variation refresh reads it as "changed since".
+- Leave it and record it: a copy keeps old variations until the recipe is opened online or the author saves.
+
+**Why:** raising `Version` itself would break the editor after its own photo upload and the contributors' saves (409), cost a paid translation per change and drop the cooking places. **Undo:** easy: stop using the stamp; the column stays.
+
+## 5. Does a start that is signed out clear the offline copies again?
 
 **Decision:** no, when the device kept "signed out" after a clean clear. A start with a 401 then makes no clear (Roel, 2026-12-14, from the autopilot question).
 
@@ -47,7 +58,7 @@ Source: the features "My recipes, Find recipes and offline recipes" and "Seen ne
 
 **Why:** nothing writes copies while signed out. **Undo:** easy: drop the stored flag.
 
-## 5. What does the app show for an offline copy in an older format?
+## 6. What does the app show for an offline copy in an older format?
 
 **Decision:** nothing: the copy counts as missing, and the usual "No connection, try again" shows (Roel, 2026-12-14, from the autopilot question).
 

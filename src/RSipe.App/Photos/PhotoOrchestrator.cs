@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RSipe.App.Login;
+using RSipe.App.Hosting;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -13,7 +13,8 @@ namespace RSipe.App.Photos;
 /// The photo actions behind the API: who may add, replace, remove and read a recipe's photo, the
 /// checks of an upload, and the files and the row. A draft is seen only by its author, a published
 /// recipe by every member; only the author changes a photo. A photo change leaves the recipe's
-/// version alone, so the editor's next save is not stale.
+/// version alone, so the editor's next save is not stale, and raises its content stamp instead,
+/// so a device knows its offline copy is old.
 /// </summary>
 public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files, TimeProvider clock, RequestLimits limits)
 {
@@ -45,23 +46,7 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
         await files.WriteAsync(name, upload!.Large, upload.Small, cancellationToken);
         try
         {
-            var row = await database.RecipePhotos.FirstOrDefaultAsync(p => p.RecipeId == recipeId && p.Kind == kind, cancellationToken);
-            if (row is null)
-            {
-                row = new RecipePhoto { RecipeId = recipeId, Kind = kind };
-                database.RecipePhotos.Add(row);
-            }
-
-            row.FileName = name;
-            row.Width = upload.Width;
-            row.Height = upload.Height;
-            row.Bytes = upload.Large.Length;
-            row.SmallWidth = upload.SmallWidth;
-            row.SmallHeight = upload.SmallHeight;
-            row.SmallBytes = upload.Small.Length;
-            row.CreatedAt = clock.GetUtcNow().UtcDateTime;
-            await database.SaveChangesAsync(cancellationToken);
-            return new PhotoResult(PhotoOutcome.Ok, new PhotoInfo(name, row.Width, row.Height, row.SmallWidth, row.SmallHeight));
+            return await StoreRowAsync(recipeId, kind, name, upload, cancellationToken);
         }
         catch
         {
@@ -77,8 +62,39 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
         if (state.Refused is { } refused)
             return refused;
 
-        await database.RecipePhotos.Where(p => p.RecipeId == recipeId && p.Kind == kind).ExecuteDeleteAsync(cancellationToken);
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        if (await database.RecipePhotos.Where(p => p.RecipeId == recipeId && p.Kind == kind).ExecuteDeleteAsync(cancellationToken) > 0)
+            await database.RaiseContentStampAsync(recipeId, cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
         return PhotoOutcome.Ok;
+    }
+
+    // The row and the recipe's stamp are saved together, so a device never sees the new stamp with the old photo. SQLite starts
+    // the transaction with BEGIN IMMEDIATE, so a second upload waits until this one ends and then finds the row: look-then-add
+    // is safe, and two first uploads of one kind do not both add a row.
+    private async Task<PhotoResult> StoreRowAsync(int recipeId, PhotoKind kind, string name, PhotoUpload upload, CancellationToken cancellationToken)
+    {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var row = await database.RecipePhotos.FirstOrDefaultAsync(p => p.RecipeId == recipeId && p.Kind == kind, cancellationToken);
+        if (row is null)
+        {
+            row = new RecipePhoto { RecipeId = recipeId, Kind = kind };
+            database.RecipePhotos.Add(row);
+        }
+
+        row.FileName = name;
+        row.Width = upload.Width;
+        row.Height = upload.Height;
+        row.Bytes = upload.Large.Length;
+        row.SmallWidth = upload.SmallWidth;
+        row.SmallHeight = upload.SmallHeight;
+        row.SmallBytes = upload.Small.Length;
+        row.CreatedAt = clock.GetUtcNow().UtcDateTime;
+        await database.SaveChangesAsync(cancellationToken);
+        await database.RaiseContentStampAsync(recipeId, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return new PhotoResult(PhotoOutcome.Ok, new PhotoInfo(name, row.Width, row.Height, row.SmallWidth, row.SmallHeight));
     }
 
     /// <summary>

@@ -3,8 +3,9 @@
 
 @* The sort button of the start screen, and the menu it opens: eight orders as radio buttons. The menu and its
    rows use the .popup-menu and .choice-option rules of css/app.css; the Settings page's rows share the .choice-option rules.
-   The open, close and focus code is in PopupMenuBase; it runs no JS call, so the menu is in the first render with the
-   pick the device kept (docs/fast-start.md). *@
+   The open, close, focus and Back code is in PopupMenuBase (while the menu is open it has its own history entry, so the
+   phone's Back button closes it); opening runs no JS call, so the menu is in the first render with the pick the device
+   kept (docs/fast-start.md). *@
 
 <div class="sort" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
     <button type="button" class="sort-button" @ref="Button" @onclick="Toggle"
