@@ -1,0 +1,5 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The line a page shows when it opened a recipe from the copy kept on the device, because the API could not be reached
+   (RecipeCopies.GetAsync). The page puts it in a live region, so a screen reader reads it when it appears. *@
+<p class="notice note no-print">@Text["OfflineCopy"]</p>

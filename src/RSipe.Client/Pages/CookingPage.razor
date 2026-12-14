@@ -2,7 +2,7 @@
 @using RSipe.Lib.Cooking
 @using RSipe.Lib.Food
 @implements IDisposable
-@inject RecipeApi Recipes
+@inject RecipeCopies Copies
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
@@ -60,6 +60,11 @@ else
                 <button type="button" class="button button-outline" @onclick="() => Go(CookingScreen.Overview(step))">@Text["CookingAllSteps"]</button>
             }
         </div>
+        @if (_fromCopy)
+        {
+            @* The page has just loaded and moves the focus to its heading, so a screen reader reads this line there. *@
+            <OfflineCopyNotice />
+        }
 
         @* The progress bar and the Back and Next row stay in place when the screen changes: only the screen between
            them slides. The same elements are patched, because they are not under the keyed wrapper. *@
@@ -161,6 +166,9 @@ else
     private int _variation;
     private int? _loadedFor;
     private ApiOutcome? _outcome;
+
+    // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
+    private bool _fromCopy;
     private decimal _servings;
     private CookingScreen _screen;
 
@@ -265,12 +273,13 @@ else
         _loadedFor = variationNumber;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
-        var result = await Recipes.GetAsync(id);
+        var result = await Copies.GetAsync(id);
         // The page closed, or another recipe or variation was asked for while this one loaded: that one wins.
         if (_disposed || id != Id || variationNumber != VariationNumber)
             return;
 
         _outcome = result.Outcome;
+        _fromCopy = result.FromCopy;
         if (result.Value is not { } source)
         {
             StateHasChanged();

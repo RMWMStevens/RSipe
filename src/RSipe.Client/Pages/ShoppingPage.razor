@@ -2,7 +2,7 @@
 @using RSipe.Lib.Shopping
 @implements IDisposable
 @inject AccountStore Account
-@inject RecipeApi Recipes
+@inject RecipeCopies Copies
 @inject ShoppingStore Shopping
 @inject TranslationChoice Translations
 @inject StartTimeStore StartTimes
@@ -19,6 +19,10 @@
 
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div role="status">
+    @if (_fromCopy)
+    {
+        <OfflineCopyNotice />
+    }
     @if (_gone > 0)
     {
         <p class="notice notice-warning">@Text[_gone == 1 ? "ShoppingGoneOne" : "ShoppingGoneMany", _gone]</p>
@@ -161,6 +165,9 @@ else
     private ShoppingResult? _result;
     private ApiOutcome? _outcome;
     private int _gone;
+
+    // True when a recipe on the list is the copy kept on the device, because the API could not be reached.
+    private bool _fromCopy;
     private string? _status;
     private bool _showText;
     private bool _confirmClear;
@@ -225,7 +232,8 @@ else
         _outcome = null;
         StateHasChanged();
         var picks = Shopping.Picks.ToArray();
-        var results = await Task.WhenAll(picks.Select(pick => Recipes.GetAsync(pick.RecipeId)));
+        var results = await Task.WhenAll(picks.Select(pick => Copies.GetAsync(pick.RecipeId)));
+        _fromCopy = results.Any(result => result.FromCopy);
 
         if (results.Any(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound)))
         {

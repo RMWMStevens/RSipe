@@ -20,6 +20,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     protected RecipeApi Recipes { get; set; } = default!;
 
     [Inject]
+    protected RecipeCopies Copies { get; set; } = default!;
+
+    [Inject]
     protected StartTimeStore StartTimes { get; set; } = default!;
 
     [Inject]
@@ -176,7 +179,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 case ApiOutcome.Ok:
                     Editor.Saved(result.Value!);
                     // The recipe is saved either way; a photo that failed keeps the page, with "Try again".
-                    return await ApplyPhotosAsync();
+                    var photosDone = await ApplyPhotosAsync();
+                    // The copy on the device follows the save and the photo change that came with it.
+                    _ = Copies.RefreshAsync(result.Value!.Id);
+                    return photosDone;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     break;
@@ -213,6 +219,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
         try
         {
             await ApplyPhotosAsync();
+            _ = Copies.RefreshAsync(Editor.Id!.Value);
         }
         finally
         {
@@ -291,6 +298,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
             {
                 case ApiOutcome.Ok:
                     Editor.Saved(result.Value!);
+                    _ = Copies.RefreshAsync(result.Value!.Id);
                     return true;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;

@@ -1,0 +1,257 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Tests.Support;
+using RSipe.Client.Services;
+using RSipe.Lib;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.App.Tests;
+
+/// <summary>The sync of the offline copies with the start screen's list, and what a page gets when the API can't be reached.</summary>
+public sealed class RecipeCopiesTests
+{
+    private readonly FakeRecipeCopies _backend = new();
+    private readonly Api _api = new();
+    private readonly RecipeListStore _list = new(new FakeStorage());
+    private readonly RecipeCopyStore _store;
+    private readonly RecipeCopies _copies;
+
+    public RecipeCopiesTests()
+    {
+        _store = new RecipeCopyStore(_backend, NullLogger<RecipeCopyStore>.Instance);
+        var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
+        _copies = new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance), _store, _list);
+    }
+
+    private static RecipeSummary Summary(int id, int version = 1) =>
+        new(id, $"Recipe {id}", RecipeTypes.Dinner, null, "Cook", false, true, Version: version);
+
+    private void ServerHolds(params (int Id, int Version)[] recipes)
+    {
+        foreach (var (id, version) in recipes)
+            _api.Recipes[id] = RecipeCopyStoreTests.Details(id, version);
+        _list.Update([.. recipes.Select(recipe => Summary(recipe.Id, recipe.Version))]);
+    }
+
+    [Fact]
+    public async Task SyncAsync_FirstStart_KeepsACopyOfEachRecipeOnTheList()
+    {
+        ServerHolds((1, 1), (2, 1), (3, 5));
+
+        await _copies.SyncAsync();
+
+        Assert.Equal([1, 2, 3], _backend.Ids);
+        Assert.Equal(3, _api.Fetched.Count);
+    }
+
+    [Fact]
+    public async Task SyncAsync_SecondRun_FetchesNothingAndAChangedVersionFetchesOne()
+    {
+        ServerHolds((1, 1), (2, 1));
+        await _copies.SyncAsync();
+        _api.Fetched.Clear();
+
+        await _copies.SyncAsync();
+        Assert.Empty(_api.Fetched);
+
+        ServerHolds((1, 1), (2, 2));
+        await _copies.SyncAsync();
+
+        Assert.Equal([2], _api.Fetched);
+        Assert.Equal(2, (await _store.ListAsync())[2].Version);
+    }
+
+    [Fact]
+    public async Task SyncAsync_RecipeLeftTheList_DeletesItsCopy()
+    {
+        ServerHolds((1, 1), (2, 1));
+        await _copies.SyncAsync();
+
+        _list.Update([Summary(1)]);
+        await _copies.SyncAsync();
+
+        Assert.Equal([1], _backend.Ids);
+    }
+
+    [Fact]
+    public async Task SyncAsync_ListNotFreshYet_DoesNothing()
+    {
+        // The list kept on the device is not the server's answer: no call, no delete.
+        await _backend.PutAsync(9, 1, false, "{}");
+        var cached = new FakeStorage();
+        cached.Set("rsipe.recipes", RecipeListText.Encode([Summary(1)]));
+        var list = new RecipeListStore(cached);
+        list.ReadCache();
+        var copies = new RecipeCopies(new RecipeApi(new HttpClient(_api) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance), _store, list);
+
+        await copies.SyncAsync();
+
+        Assert.Empty(_api.Fetched);
+        Assert.Equal([9], _backend.Ids);
+    }
+
+    [Fact]
+    public async Task SyncAsync_ApiFails_StopsAtTheFirstFailedCall()
+    {
+        ServerHolds((1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1));
+        _api.Mode = ApiMode.Offline;
+
+        await _copies.SyncAsync();
+
+        // Three calls run at once; the others never start.
+        Assert.True(_api.Calls <= 3);
+        Assert.Empty(_backend.Ids);
+    }
+
+    [Fact]
+    public async Task SyncAsync_SignedOutDuringTheRun_WritesNothingAfterTheClear()
+    {
+        ServerHolds((1, 1), (2, 1), (3, 1));
+        _api.OnFirstCall = () => _store.ClearAsync().GetAwaiter().GetResult();
+
+        await _copies.SyncAsync();
+
+        Assert.Empty(_backend.Ids);
+    }
+
+    [Fact]
+    public async Task SyncAsync_BrowserRefuses_KeepsTheAppWorkingOnline()
+    {
+        ServerHolds((1, 1), (2, 1));
+        _backend.Failing = true;
+
+        await _copies.SyncAsync();
+        var online = await _copies.GetAsync(1);
+
+        Assert.True(_store.IsBroken);
+        Assert.Equal(ApiOutcome.Ok, online.Outcome);
+        Assert.False(online.FromCopy);
+    }
+
+    [Fact]
+    public async Task GetAsync_ApiAnswers_GivesTheRecipeAndKeepsItWhenItIsOnTheList()
+    {
+        ServerHolds((1, 1));
+        _api.Recipes[2] = RecipeCopyStoreTests.Details(2);
+
+        var onList = await _copies.GetAsync(1);
+        var notOnList = await _copies.GetAsync(2);
+        await Task.Yield();
+
+        Assert.False(onList.FromCopy);
+        Assert.False(notOnList.FromCopy);
+        Assert.Equal([1], _backend.Ids);
+    }
+
+    [Fact]
+    public async Task GetAsync_ApiCantBeReached_GivesTheCopyWithTheListsPinState()
+    {
+        ServerHolds((1, 1));
+        await _copies.SyncAsync();
+        _list.Change(1, listed => listed with { PinnedAt = DateTime.UtcNow });
+        _api.Mode = ApiMode.Offline;
+
+        var result = await _copies.GetAsync(1);
+
+        Assert.Equal(ApiOutcome.Ok, result.Outcome);
+        Assert.True(result.FromCopy);
+        Assert.Equal("Soup", result.Value!.Name);
+        Assert.True(result.Value.IsPinned);
+    }
+
+    [Fact]
+    public async Task GetAsync_ServerUnavailable_GivesTheCopy()
+    {
+        ServerHolds((1, 1));
+        await _copies.SyncAsync();
+        _api.Mode = ApiMode.Unavailable;
+
+        Assert.True((await _copies.GetAsync(1)).FromCopy);
+    }
+
+    [Fact]
+    public async Task GetAsync_NoCopy_ShowsTheUsualFailure()
+    {
+        _api.Mode = ApiMode.Offline;
+
+        var result = await _copies.GetAsync(7);
+
+        Assert.Equal(ApiOutcome.Failed, result.Outcome);
+        Assert.False(result.FromCopy);
+    }
+
+    [Theory]
+    [InlineData(ApiMode.SignedOut, ApiOutcome.SignedOut)]
+    [InlineData(ApiMode.NotFound, ApiOutcome.NotFound)]
+    public async Task GetAsync_ApiAnswersNoOrGone_NeverGivesTheCopy(ApiMode mode, ApiOutcome expected)
+    {
+        ServerHolds((1, 1));
+        await _copies.SyncAsync();
+        _api.Mode = mode;
+
+        var result = await _copies.GetAsync(1);
+
+        Assert.Equal(expected, result.Outcome);
+        Assert.False(result.FromCopy);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_AfterASave_ReplacesTheCopy()
+    {
+        ServerHolds((1, 1));
+        await _copies.SyncAsync();
+        _api.Recipes[1] = RecipeCopyStoreTests.Details(1, version: 2, name: "Saved");
+
+        await _copies.RefreshAsync(1);
+        _api.Mode = ApiMode.Offline;
+
+        Assert.Equal("Saved", (await _copies.GetAsync(1)).Value!.Name);
+    }
+
+    public enum ApiMode { Online, Offline, Unavailable, SignedOut, NotFound }
+
+    // The recipe API in memory: GET /api/v1/recipes/{id}.
+    private sealed class Api : HttpMessageHandler
+    {
+        public Dictionary<int, RecipeDetails> Recipes { get; } = [];
+
+        public List<int> Fetched { get; } = [];
+
+        public ApiMode Mode { get; set; }
+
+        public int Calls { get; private set; }
+
+        public Action? OnFirstCall { get; set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            if (OnFirstCall is { } first)
+            {
+                OnFirstCall = null;
+                first();
+            }
+
+            var id = int.Parse(request.RequestUri!.Segments[^1], System.Globalization.CultureInfo.InvariantCulture);
+            switch (Mode)
+            {
+                case ApiMode.Offline:
+                    throw new HttpRequestException("No connection.");
+                case ApiMode.Unavailable:
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+                case ApiMode.SignedOut:
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
+                case ApiMode.NotFound:
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            }
+
+            if (!Recipes.TryGetValue(id, out var recipe))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+
+            Fetched.Add(id);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeDetails) });
+        }
+    }
+}

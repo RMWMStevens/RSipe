@@ -193,6 +193,7 @@ else
         if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
         {
             ListStore.Remove(id);
+            _ = Copies.RemoveAsync(id);
             Editor.Close();
             Navigation.NavigateTo("");
             return;
