@@ -68,7 +68,7 @@ public static partial class ClientErrorLogger
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
-            // Logging must never throw; the console logger has shown the error already.
+            // The console logger has shown the error already; ReportHandled never throws on a JS failure.
             ReportHandled(formatter(state, exception), exception?.ToString());
         }
     }

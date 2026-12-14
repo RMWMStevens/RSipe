@@ -401,7 +401,7 @@
         },
 
         errors: {
-            // Called by .NET for each unhandled .NET error (Services/ClientErrorLogger.cs).
+            // Called by .NET for each unhandled .NET error and each handled failure (Services/ClientErrorLogger.cs).
             report(kind, message, stack) {
                 reportError(kind, message, stack);
             },
