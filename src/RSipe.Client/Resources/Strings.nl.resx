@@ -370,7 +370,7 @@
     <value>Recepten zoeken heeft een verbinding nodig. Het laadt vanzelf als je weer online bent.</value>
   </data>
   <data name="NoOtherRecipes" xml:space="preserve">
-    <value>Geen ander lid heeft nog een recept gepubliceerd.</value>
+    <value>Nog geen recepten van mensen buiten je groepen.</value>
   </data>
   <data name="Draft" xml:space="preserve">
     <value>Concept</value>

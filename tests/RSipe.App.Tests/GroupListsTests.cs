@@ -88,7 +88,7 @@ public sealed class GroupListsTests : IAsyncLifetime
             .Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!.Id;
 
     private static Task<HttpResponseMessage> AddAsync(HttpClient client, int group, int userId) =>
-        client.PostAsJsonAsync(GroupPaths.Group(group) + "/members", new AddMemberRequest(userId), RSipeJsonContext.Default.AddMemberRequest, Token);
+        client.PostAsJsonAsync(GroupPaths.MembersOf(group), new AddMemberRequest(userId), RSipeJsonContext.Default.AddMemberRequest, Token);
 
     private static async Task<string[]> NamesAsync(HttpClient client, string query) =>
         [.. (await client.GetFromJsonAsync(RecipePaths.Recipes + query, RSipeJsonContext.Default.RecipeSummaryArray, Token))!.Select(recipe => recipe.Name).Order()];
@@ -126,14 +126,14 @@ public sealed class GroupListsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ACallWithoutBy_StillGivesEveryVisibleRecipe()
+    public async Task List_WithoutBy_GivesEveryVisibleRecipe()
     {
         // The 7 published recipes and Mia's own draft; not Bas's draft.
         Assert.Equal(8, (await NamesAsync(_mia, "")).Length);
     }
 
     [Fact]
-    public async Task LeavingAGroup_MovesItsMembersRecipesFromHomeToFind_OnTheNextCall()
+    public async Task Leave_OneGroup_MovesItsMembersRecipesFromHomeToFind()
     {
         Assert.Contains("Dirk 1", await NamesAsync(_mia, "?by=home"));
 
@@ -145,7 +145,7 @@ public sealed class GroupListsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AGroupmateInTwoSharedGroups_CountsOnce()
+    public async Task Home_GroupmateInTwoSharedGroups_CountsOnce()
     {
         // Bas is in "Family" now too: Dirk is his groupmate through it, and Mia is one through two groups.
         await AddAsync(_mia, _family, _basId);
@@ -157,7 +157,7 @@ public sealed class GroupListsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AMemberWhoLeavesTheApp_DropsOutOfEveryGroup_AndAGroupLeftEmptyIsDeleted()
+    public async Task DeleteMe_MemberOfGroups_DropsOutAndDeletesEmptyGroups()
     {
         var dirk = _app.ClientWithSession(await _app.SignInAsync(Dirk));
         var alone = await CreateAsync(dirk, "Alone");
@@ -179,7 +179,7 @@ public sealed class GroupListsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TheAdminRemovingAMember_TakesThemOutOfTheirGroups_Too()
+    public async Task RemoveMember_ByAdmin_TakesThemOutOfTheirGroups()
     {
         var admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
 

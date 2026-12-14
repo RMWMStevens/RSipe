@@ -8,7 +8,9 @@ public static class GroupPaths
 
     public static string Group(int id) => $"{Groups}/{id}";
 
-    public static string Member(int groupId, int userId) => $"{Groups}/{groupId}/members/{userId}";
+    public static string MembersOf(int groupId) => $"{Groups}/{groupId}/members";
 
-    public static string Mine(int groupId) => $"{Groups}/{groupId}/members/me";
+    public static string Member(int groupId, int userId) => $"{MembersOf(groupId)}/{userId}";
+
+    public static string Mine(int groupId) => $"{MembersOf(groupId)}/me";
 }

@@ -45,7 +45,7 @@ public sealed class GroupsApiTests : IAsyncLifetime
     }
 
     private static Task<HttpResponseMessage> AddAsync(HttpClient client, int group, int userId) =>
-        client.PostAsJsonAsync(GroupPaths.Group(group) + "/members", new AddMemberRequest(userId), RSipeJsonContext.Default.AddMemberRequest, Token);
+        client.PostAsJsonAsync(GroupPaths.MembersOf(group), new AddMemberRequest(userId), RSipeJsonContext.Default.AddMemberRequest, Token);
 
     private static async Task<GroupSummary[]> ListAsync(HttpClient client) =>
         (await client.GetFromJsonAsync(GroupPaths.Groups, RSipeJsonContext.Default.GroupSummaryArray, Token))!;
@@ -95,7 +95,7 @@ public sealed class GroupsApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AGroupIsReadAndChangedByItsMembersOnly_AnyoneElseGets404()
+    public async Task EveryGroupCall_ByANonMember_Returns404()
     {
         var group = await CreateAsync(_mia, "Home");
         Assert.Equal(HttpStatusCode.OK, (await AddAsync(_mia, group.Id, _basId)).StatusCode);

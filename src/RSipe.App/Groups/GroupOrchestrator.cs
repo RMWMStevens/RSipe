@@ -1,5 +1,5 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Hosting;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Groups;
@@ -14,8 +14,6 @@ namespace RSipe.App.Groups;
 /// </summary>
 public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider clock, ILogger<GroupOrchestrator> logger)
 {
-    private const int SqliteConstraintError = 19;
-
     /// <summary>The caller's groups by name, each with its members by name.</summary>
     public async Task<GroupSummary[]> ListAsync(int me, CancellationToken cancellationToken)
     {
@@ -169,14 +167,5 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         [.. names.OrderBy(name => TextNormalizer.Normalize(name.Name), StringComparer.Ordinal).ThenBy(name => name.Id)];
 
     // Two adds of the same member at the same moment: the unique index lets one row in, and that row is the member.
-    private async Task TrySaveAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await database.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintError })
-        {
-        }
-    }
+    private Task TrySaveAsync(CancellationToken cancellationToken) => database.SaveIgnoringConstraintAsync(cancellationToken);
 }

@@ -8,11 +8,11 @@
 @inject RecipeSortChoice HomeSort
 @inject IStringLocalizer<Strings> Text
 
-@* The start screen: the member's own recipes (drafts too) and the ones they pinned. Its first render shows the list kept on the device,
+@* The start screen: the member's own recipes (drafts too), the ones they pinned and the published ones of their groupmates. Its first render shows the list kept on the device,
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
-   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of other members (FindPage.razor). *@
+   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of members outside the groups (FindPage.razor). *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {

@@ -1,5 +1,5 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Hosting;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 
@@ -58,18 +58,6 @@ public sealed class RecipeActivityOrchestrator(RSipeDbContext database, TimeProv
         RecipeOrchestrator.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken);
 
     // Two calls of the same member at the same moment: the unique index lets one row in, and that row is the
-    // count. The recipe may also be gone between the check and the save; then nothing is stored. Both are a
-    // constraint error (SQLITE_CONSTRAINT, 19). Any other failure, such as a locked database, is an error.
-    private async Task TrySaveAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await database.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintError })
-        {
-        }
-    }
-
-    private const int SqliteConstraintError = 19;
+    // count. The recipe may also be gone between the check and the save; then nothing is stored.
+    private Task TrySaveAsync(CancellationToken cancellationToken) => database.SaveIgnoringConstraintAsync(cancellationToken);
 }

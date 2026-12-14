@@ -370,7 +370,7 @@
     <value>Finding recipes needs a connection. It loads by itself when you are back online.</value>
   </data>
   <data name="NoOtherRecipes" xml:space="preserve">
-    <value>No other member has published a recipe yet.</value>
+    <value>No recipes from people outside your groups yet.</value>
   </data>
   <data name="Draft" xml:space="preserve">
     <value>Draft</value>

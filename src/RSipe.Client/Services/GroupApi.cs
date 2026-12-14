@@ -26,7 +26,7 @@ public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger)
         SendAsync(() => http.PutAsync(GroupPaths.Group(id), JsonContent.Create(new GroupRequest(name), RSipeJsonContext.Default.GroupRequest)), RSipeJsonContext.Default.GroupSummary);
 
     public Task<ApiResult<GroupSummary>> AddMemberAsync(int id, int userId) =>
-        SendAsync(() => http.PostAsync(GroupPaths.Group(id) + "/members", JsonContent.Create(new AddMemberRequest(userId), RSipeJsonContext.Default.AddMemberRequest)), RSipeJsonContext.Default.GroupSummary);
+        SendAsync(() => http.PostAsync(GroupPaths.MembersOf(id), JsonContent.Create(new AddMemberRequest(userId), RSipeJsonContext.Default.AddMemberRequest)), RSipeJsonContext.Default.GroupSummary);
 
     public Task<ApiResult<bool>> RemoveMemberAsync(int id, int userId) =>
         SendAsync<bool>(() => http.DeleteAsync(GroupPaths.Member(id, userId)), null);
