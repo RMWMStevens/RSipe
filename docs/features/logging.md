@@ -66,7 +66,7 @@ The exporter reports its own failures only to an `EventSource` (`OpenTelemetry-E
 - The client address.
 - SQL parameter values. Only the experimental variable `OTEL_DOTNET_EXPERIMENTAL_EFCORE_ENABLE_TRACE_DB_QUERY_PARAMETERS` would add them, and nothing sets it.
 
-A [share link's](share-links.md#logs-and-traces) code is a secret too. The share logs name the recipe id and never the code, and the span of a request to `/r/{code}` gets the tag `url.path` set to `/r/{code}`, so the code is not in the trace. The same holds for the request id in `GET /api/v1/auth/code/{id}` (the [sign-in](login.md#logging) mail check): its span gets `url.path` `/api/v1/auth/code/{id}`. Apache's own access log holds the full path.
+A [share link's](share-links.md#logs-and-traces) code is a secret too. The share logs name the recipe id and never the code, and the span of a request to `/r/{code}` gets the tag `url.path` set to `/r/{code}`, so the code is not in the trace. The same holds for the request id in `GET /api/v1/auth/code/{id}` (the [sign-in](login.md#logging) mail check): its span gets `url.path` `/api/v1/auth/code/{id}`. Apache's own access log holds the full path. It also holds the query string, so the search text of a Find search and `fits=1` ([record 8 of Logging and monitoring](../decisions/20261207-logging-and-monitoring.md#8-may-apaches-access-log-for-rsipecom-keep-the-query-string)).
 
 `TelemetryTests` checks the query string, the cookie, the `Authorization` header, the client address and the SQL parameter values, and that the span of `GET /api/v1/auth/code/{id}` shows the route in place of the request id. Bodies and other headers are left out by the ASP.NET Core instrumentation's defaults, which the app doesn't change.
 

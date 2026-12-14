@@ -1,6 +1,6 @@
 # Logging and monitoring
 
-Source: project notes, 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
+Source: project notes and chats, 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. Where do the app's logs and traces go?
 
@@ -79,4 +79,4 @@ Source: project notes, 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
 - **Keep it (chosen):** rsipe.com's `CustomLog` uses the `combined` format, which logs the whole request line, so a Find search (`?q=…`) and `fits=1` are in `/var/log/{admin-panel}/rsipe.com_access_log` on the server.
 - Leave the query string out for rsipe.com: a log format of its own in the vhost. One more server setting outside the repo, and less to go on when a request goes wrong.
 
-**Why:** the log stays on Roel's own server; the app's logs and OpenObserve already keep the query string out. **Undo:** easy: one log format line in the vhost.
+**Why:** the log stays on Roel's own server; the app's logs and OpenObserve already keep the query string out. **Undo:** easy: a log format of its own, used by both `CustomLog` lines of the vhost file, and an Apache reload.
