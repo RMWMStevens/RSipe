@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Recipes;
@@ -15,7 +16,7 @@ namespace RSipe.App.Recipes;
 /// version it was made on, and another version is refused as stale. These actions never change the recipe's own
 /// version: only the author's save does.
 /// </remarks>
-public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes)
+public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes, TranslationWake? wake = null)
 {
     /// <summary>Adds a variation to the recipe, credited to <paramref name="me"/>.</summary>
     public Task<ContributionResult> AddAsync(int recipeId, ContributedVariationSave save, int me, bool admin, CancellationToken cancellationToken) =>
@@ -128,6 +129,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
         existing.Steps.AddRange(save.Steps.Select((step, position) => ToStep(step, position, steps)));
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        wake?.Wake();
 
         var wire = ContributionMapper.ToWire(existing, me, admin, ContributionMapper.LinesOf(lines), [.. steps.Select(step => step.Text)]);
         return new ContributionResult(variationId is null ? RecipeOutcome.Created : RecipeOutcome.Ok, wire, []);

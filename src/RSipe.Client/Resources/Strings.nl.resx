@@ -1608,4 +1608,16 @@
   <data name="PiecesAbout" xml:space="preserve">
     <value>ongeveer {0}</value>
   </data>
+  <data name="TranslatedNotice" xml:space="preserve">
+    <value>Automatisch vertaald</value>
+  </data>
+  <data name="ShowOriginal" xml:space="preserve">
+    <value>Toon origineel</value>
+  </data>
+  <data name="OriginalNotice" xml:space="preserve">
+    <value>Originele tekst</value>
+  </data>
+  <data name="ShowTranslation" xml:space="preserve">
+    <value>Toon vertaling</value>
+  </data>
 </root>

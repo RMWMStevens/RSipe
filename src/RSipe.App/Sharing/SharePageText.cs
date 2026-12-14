@@ -70,6 +70,10 @@ public sealed class SharePageText
         ["ShareGoneText"] = "The recipe is no longer shared through it. Ask the person who sent it for a new link.",
         ["ShareTooManyTitle"] = "Too many requests",
         ["ShareTooManyText"] = "Please try again in a while.",
+        ["TranslatedNotice"] = "Machine translated",
+        ["ShowOriginal"] = "Show original",
+        ["OriginalNotice"] = "Original text",
+        ["ShowTranslation"] = "Show translation",
     };
 
     public static IReadOnlyDictionary<string, string> DutchWords { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -117,6 +121,10 @@ public sealed class SharePageText
         ["ShareGoneText"] = "Het recept wordt niet meer via deze link gedeeld. Vraag de afzender om een nieuwe link.",
         ["ShareTooManyTitle"] = "Te veel verzoeken",
         ["ShareTooManyText"] = "Probeer het over een tijdje opnieuw.",
+        ["TranslatedNotice"] = "Automatisch vertaald",
+        ["ShowOriginal"] = "Toon origineel",
+        ["OriginalNotice"] = "Originele tekst",
+        ["ShowTranslation"] = "Toon vertaling",
     };
 
     // After the word lists: static members start in the order they are written.

@@ -17,9 +17,16 @@ public static class SharePageRenderer
     private const string AppIcon = "/app/icons/rsipe-512.png";
     private const int DescriptionMax = 200;
 
-    /// <summary>The recipe page, with the tags chat apps read for a preview.</summary>
-    public static string Recipe(RecipeDetails recipe, string code, string siteUrl, SharePageText text)
+    /// <summary>
+    /// The recipe page, with the tags chat apps read for a preview. A reader whose language differs from the recipe's gets the machine
+    /// translation when one exists, with a link to the original (<paramref name="showOriginal"/> shows the original, with a link back).
+    /// </summary>
+    public static string Recipe(RecipeDetails recipe, string code, string siteUrl, SharePageText text, bool showOriginal = false)
     {
+        var translatable = recipe.IsTranslatedFor(text.Language);
+        if (translatable && !showOriginal)
+            recipe = recipe.In(text.Language);
+
         var html = new StringBuilder();
         var description = Description(recipe, text);
         var pageUrl = $"{siteUrl}{SharePaths.Page(code)}";
@@ -39,6 +46,14 @@ public static class SharePageRenderer
         Source(html, recipe, text, code, withBoxPhoto: recipe.DishPhoto is not null);
         if (!string.IsNullOrEmpty(recipe.Description))
             html.Append("<p class=\"description\">").Append(Encode(recipe.Description)).Append("</p>\n");
+        if (translatable)
+        {
+            html.Append("<p class=\"note translation-note\">")
+                .Append(Encode(text[showOriginal ? "OriginalNotice" : "TranslatedNotice"])).Append(" · <a href=\"")
+                .Append(showOriginal ? Encode(SharePaths.Page(code)) : "?original=1").Append("\">")
+                .Append(Encode(text[showOriginal ? "ShowTranslation" : "ShowOriginal"])).Append("</a></p>\n");
+        }
+
         html.Append("</div>\n");
 
         Tiles(html, recipe, text);

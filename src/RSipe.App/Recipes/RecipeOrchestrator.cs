@@ -1,12 +1,14 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Food;
+using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
+using RSipe.Lib.Translation;
 
 namespace RSipe.App.Recipes;
 
@@ -19,7 +21,7 @@ namespace RSipe.App.Recipes;
 /// It reads and writes through <see cref="RSipeDbContext"/> directly: EF Core is the repository here,
 /// and the tests run it on a real SQLite file.
 /// </remarks>
-public sealed class RecipeOrchestrator(RSipeDbContext database)
+public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake? wake = null)
 {
     /// <summary>
     /// The recipes <paramref name="query"/> asks for, from the published recipes and the caller's own
@@ -50,7 +52,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             {
                 var word = words[index];
                 var ids = matching[index];
-                found = found.Where(r => r.NameNormalized.Contains(word) || r.Ingredients.Any(line => ids.Contains(line.IngredientId)));
+                found = found.Where(r => r.NameNormalized.Contains(word)
+                    || r.Ingredients.Any(line => ids.Contains(line.IngredientId))
+                    || database.TextTranslations.Any(t => t.RecipeId == r.Id && t.ContributionId == null && t.TextNormalized != null && t.TextNormalized.Contains(word)));
             }
         }
 
@@ -73,8 +77,11 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 r.PublishedAt ?? r.CreatedAt,
                 database.RecipeViews.Count(v => v.RecipeId == r.Id),
                 database.RecipeViews.Where(v => v.RecipeId == r.Id && v.UserId == me).Max(v => (DateTime?)v.LastOpenedAt),
-                database.RecipePins.Where(p => p.RecipeId == r.Id && p.UserId == me).Select(p => (DateTime?)p.PinnedAt).FirstOrDefault()))
+                database.RecipePins.Where(p => p.RecipeId == r.Id && p.UserId == me).Select(p => (DateTime?)p.PinnedAt).FirstOrDefault(),
+                r.Language == TextLanguage.Dutch ? "nl" : r.Language == TextLanguage.English ? "en" : null,
+                null))
             .ToArrayAsync(cancellationToken);
+        list = await WithTranslatedNamesAsync(list, cancellationToken);
         if (words.Count == 0)
             return list;
 
@@ -82,6 +89,26 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         // first. `NameNormalized` is the normalized name, so this check gives the same answer as the
         // name match in the query.
         return list.OrderBy(recipe => RecipeSorter.HoldsEveryWord(recipe.Name, words) ? 0 : 1).ToArray();
+    }
+
+    // The machine translation of each name, where one is stored and made from the name as it is now (the fingerprint is not in SQL).
+    private async Task<RecipeSummary[]> WithTranslatedNamesAsync(RecipeSummary[] list, CancellationToken cancellationToken)
+    {
+        if (list.Length == 0)
+            return list;
+
+        var ids = list.Where(recipe => recipe.Language is not null).Select(recipe => recipe.Id).ToList();
+        var stored = await database.TextTranslations.AsNoTracking()
+            .Where(t => t.ContributionId == null && t.Key == "name" && ids.Contains(t.RecipeId))
+            .Select(t => new { t.RecipeId, t.SourceHash, t.Text })
+            .ToListAsync(cancellationToken);
+        var byRecipe = stored.ToDictionary(row => row.RecipeId);
+        return
+        [
+            .. list.Select(recipe => byRecipe.TryGetValue(recipe.Id, out var row) && row.SourceHash == TextHash.Of(recipe.Name)
+                ? recipe with { TranslatedName = row.Text }
+                : recipe),
+        ];
     }
 
     /// <summary>
@@ -106,7 +133,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             return RecipeResult.Of(RecipeOutcome.NotFound);
 
         var pinned = await database.RecipePins.AnyAsync(pin => pin.RecipeId == id && pin.UserId == me, cancellationToken);
-        return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin) with { IsPinned = pinned }, []);
+        var details = ToDetails(recipe, me, admin);
+        var translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken);
+        return new RecipeResult(RecipeOutcome.Ok, details with { IsPinned = pinned, Translated = translated }, []);
     }
 
     /// <summary>Creates a draft for the caller.</summary>
@@ -167,7 +196,11 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
                 return RecipeResult.Broken(uncovered);
         }
 
+        var renamed = recipe.Name != save.Name.Trim();
         Apply(recipe, save, lines, targets);
+        // The old translated name must not find the recipe in a search while the sweep makes the new one.
+        if (renamed)
+            await database.TextTranslations.Where(t => t.RecipeId == id && t.ContributionId == null && t.Key == "name").ExecuteDeleteAsync(cancellationToken);
         // A box photo belongs to a product recipe: with another source it goes (its files wait for the sweep).
         if (save.SourceKind != SourceKind.Product && recipe.Photos.Find(p => p.Kind == PhotoKind.Box) is { } boxPhoto)
             database.RecipePhotos.Remove(boxPhoto);
@@ -178,6 +211,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             return RecipeResult.Of(RecipeOutcome.Stale);
 
         await transaction.CommitAsync(cancellationToken);
+        // Only a published recipe is translated; the sweep ignores a draft.
+        wake?.Wake();
         return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), []);
     }
 
@@ -207,6 +242,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             recipe.Version++;
             if (!await TrySaveAsync(cancellationToken))
                 return RecipeResult.Of(RecipeOutcome.Stale);
+            wake?.Wake();
         }
 
         return new RecipeResult(RecipeOutcome.Ok, ToDetails(recipe, me, admin), []);
@@ -340,7 +376,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         : recipe.AuthorId != me ? RecipeResult.Of(RecipeOutcome.NotAuthor)
         : null;
 
-    private async Task<Recipe?> LoadAsync(int id, CancellationToken cancellationToken, bool tracking)
+    internal async Task<Recipe?> LoadAsync(int id, CancellationToken cancellationToken, bool tracking)
     {
         var query = WithDetails(database.Recipes)
             .Include(r => r.Variations).ThenInclude(variation => variation.Changes).ThenInclude(change => change.Ingredient)

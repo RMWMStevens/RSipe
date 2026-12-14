@@ -6,6 +6,7 @@ namespace RSipe.Lib.Recipes;
 /// A whole recipe. <see cref="Version"/> goes back with the next save, to catch a stale save.
 /// <see cref="ContributedVariations"/> are the variations of other members that the caller may see, oldest first.
 /// <see cref="IsPinned"/> is true only in the answer of the read call, when the caller pinned the recipe.
+/// <see cref="Translated"/> is set only in the answer of the read call and on the share page, and only for a published recipe.
 /// </summary>
 public sealed record RecipeDetails(
     int Id,
@@ -30,8 +31,18 @@ public sealed record RecipeDetails(
     IReadOnlyList<ContributedVariation> ContributedVariations,
     PhotoInfo? DishPhoto = null,
     PhotoInfo? BoxPhoto = null,
-    bool IsPinned = false)
+    bool IsPinned = false,
+    RecipeTranslated? Translated = null)
 {
+    /// <summary>
+    /// Returns the recipe as a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) reads it: the translated copy, or the
+    /// recipe itself when nothing is translated into that language.
+    /// </summary>
+    public RecipeDetails In(string language) => (language == "nl" ? Translated?.Dutch : Translated?.English) ?? this;
+
+    /// <summary>True when a reader in <paramref name="language"/> gets a translated copy.</summary>
+    public bool IsTranslatedFor(string language) => !ReferenceEquals(In(language), this);
+
     // A release that does not know variations sends no such list, and a client that is still open (it updates only
     // when the member taps the banner) reads it as an empty one.
     public IReadOnlyList<RecipeVariation> Variations { get; init; } = Variations ?? [];

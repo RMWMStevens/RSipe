@@ -1,4 +1,5 @@
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Translation;
 
 namespace RSipe.DAL.Entities;
 
@@ -33,6 +34,15 @@ public sealed class Contribution
     /// Only a save of the variation clears it, also once the recipe fits it again.
     /// </summary>
     public DateTime? NeedsUpdateSince { get; set; }
+
+    /// <summary>The language of its texts, as the translation service detected it; empty until it has looked at them.</summary>
+    public TextLanguage? Language { get; set; }
+
+    /// <summary>The <see cref="UpdatedAt"/> the translation sweep last finished.</summary>
+    public DateTime? TranslatedFor { get; set; }
+
+    /// <summary>When the sweep last tried to translate it. UTC.</summary>
+    public DateTime? TranslationTriedAt { get; set; }
 
     public List<ContributionChange> Changes { get; set; } = [];
 

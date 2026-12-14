@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RSipe.App.Login;
 using RSipe.App.Photos;
 using RSipe.App.Recipes;
+using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Photos;
@@ -179,6 +180,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
             return null;
 
         var details = RecipeOrchestrator.ToDetails(recipe, me: 0);
+        details = details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) };
         return link.ShowAuthor ? details : details with { AuthorName = null };
     }
 

@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using RSipe.App.Security;
 using RSipe.DAL;
 using RSipe.Lib.Mail;
+using RSipe.Lib.Translation;
 
 namespace RSipe.App.Tests.Support;
 
@@ -42,6 +43,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     /// <summary>Switches the login on, with <see cref="AdminEmail"/> as the admin setting.</summary>
     public bool LoginEnabled { get; init; }
+
+    /// <summary>A translation service for the app to use, such as <see cref="FakeTranslator"/>. Without one the app translates nothing.</summary>
+    public ITranslator? Translator { get; init; }
 
     /// <summary>More settings, as <c>Section:Key</c>.</summary>
     public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
@@ -102,6 +106,8 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         // from its build output, as a publish puts them under wwwroot/app.
         builder.UseStaticWebAssets();
         builder.ConfigureTestServices(services => services.AddSingleton<ILoggerProvider>(Logs));
+        if (Translator is not null)
+            builder.ConfigureTestServices(services => services.AddSingleton(Translator));
 
         if (!LoginEnabled)
             return;

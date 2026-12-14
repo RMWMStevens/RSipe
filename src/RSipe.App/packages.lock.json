@@ -335,6 +335,12 @@
           "RSipe.Lib": "[0.1.0, )"
         }
       },
+      "rsipe.providers.translation": {
+        "type": "Project",
+        "dependencies": {
+          "RSipe.Lib": "[0.1.0, )"
+        }
+      },
       "MailKit": {
         "type": "CentralTransitive",
         "requested": "[5.0.0, )",

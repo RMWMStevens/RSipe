@@ -10,6 +10,7 @@ using RSipe.App.Recipes;
 using RSipe.App.Security;
 using RSipe.App.Sharing;
 using RSipe.App.Telemetry;
+using RSipe.App.Translations;
 using RSipe.DAL;
 
 const long MaxRequestBodyBytes = 1024 * 1024;
@@ -49,6 +50,7 @@ builder.Services.AddScoped<ContributionOrchestrator>();
 builder.Services.AddScoped<ShareOrchestrator>();
 builder.Services.AddScoped<FoodRulesOrchestrator>();
 builder.AddRSipeImport();
+builder.AddRSipeTranslation();
 
 var app = builder.Build();
 

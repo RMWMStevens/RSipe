@@ -1,6 +1,7 @@
 @page "/recipes/{Id:int}/variations/new"
 @page "/recipes/{Id:int}/variations/{VariationId:int}/edit"
 @inject RecipeApi Recipes
+@inject TranslationChoice Translations
 @inject AccountStore Account
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
@@ -148,7 +149,8 @@ else
         _outcome = result.Outcome;
         if (result.Value is { } recipe)
         {
-            _recipeName = recipe.Name;
+            // The name as the reader reads the recipe; the editor below keeps the original texts, as the fit check works on them.
+            _recipeName = Translations.View(recipe).Name;
             _isAuthor = recipe.IsMine && VariationId is null;
             _existing = VariationId is { } id ? recipe.ContributedVariations.FirstOrDefault(variation => variation.Id == id && variation.CanManage) : null;
             if (!_isAuthor && VariationId is not null && _existing is null)
