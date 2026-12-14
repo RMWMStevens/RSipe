@@ -12,17 +12,22 @@ const photo = await import(`data:text/javascript;base64,${Buffer.from(source).to
 const { BUNDLE_TYPE, LARGE_BYTES, LARGE_EDGE, SMALL_BYTES, SMALL_EDGE, create, fitSize, packBundle, stripMetadata } = photo;
 
 // A synthetic JPEG with the markers of a real one: JFIF, a table, a frame, one scan with a stuffed byte and a restart marker.
+// A typed array, because building a scan of 800 KB with spread and Array.from takes seconds.
 function jpeg({ width = 640, height = 480, scanBytes = 64, extra = [] } = {}) {
-    const bytes = [0xFF, 0xD8,
+    const head = [0xFF, 0xD8,
         0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
         ...extra,
         0xFF, 0xDB, 0x00, 0x43, 0x00, ...new Array(64).fill(1),
         0xFF, 0xC0, 0x00, 0x11, 0x08, height >> 8, height & 255, width >> 8, width & 255, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x00, 0x03, 0x11, 0x00,
         0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x00, 0x3F, 0x00,
-        0xFF, 0x00, 0xFF, 0xD0,
-        ...Array.from({ length: scanBytes }, (_, index) => (index % 200) + 1),
-        0xFF, 0xD9];
-    return Uint8Array.from(bytes);
+        0xFF, 0x00, 0xFF, 0xD0];
+    const bytes = new Uint8Array(head.length + scanBytes + 2);
+    bytes.set(head);
+    for (let index = 0; index < scanBytes; index++) {
+        bytes[head.length + index] = (index % 200) + 1;
+    }
+    bytes.set([0xFF, 0xD9], head.length + scanBytes);
+    return bytes;
 }
 
 const exif = [0xFF, 0xE1, 0x00, 0x08,0x45, 0x78, 0x69, 0x66, 0x00, 0x00];
@@ -169,7 +174,8 @@ test('prepare shrinks the picture when no quality makes it fit', async () => {
 });
 
 test('prepare gives up with "!" when the picture never fits', async () => {
-    const { env } = fakeBrowser({ sizes: () => LARGE_BYTES * 10, image: { width: 400, height: 300 } });
+    // One byte over the large cap in the scan alone: over the cap at every size and quality, and over the small cap too.
+    const { env } = fakeBrowser({ sizes: () => LARGE_BYTES + 1, image: { width: 400, height: 300 } });
 
     assert.equal(await create(env).prepare('photo-input'), '!');
 });
