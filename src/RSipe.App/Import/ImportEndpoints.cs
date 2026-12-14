@@ -53,7 +53,7 @@ public static class ImportEndpoints
         if (limits.TryCount(key, LinksPerHour, LimitWindow) is { } wait)
         {
             loggers.CreateLogger(LogCategory).LogInformation("Import link: over the hourly limit");
-            LoginEndpoints.SetRetryAfter(context, wait);
+            RequestInfo.SetRetryAfter(context, wait);
             return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
         }
 

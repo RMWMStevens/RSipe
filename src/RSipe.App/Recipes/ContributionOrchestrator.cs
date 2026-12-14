@@ -14,7 +14,7 @@ namespace RSipe.App.Recipes;
 /// <remarks>
 /// A contributed variation points at the recipe's lines and steps by position, so an add or a save names the recipe
 /// version it was made on, and another version is refused as stale. These actions never change the recipe's own
-/// version: only the author's save does.
+/// version: only the author's save does. They raise the recipe's content stamp, so a device knows its offline copy is old.
 /// </remarks>
 public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes, TranslationWake wake)
 {
@@ -40,6 +40,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
 
         database.Contributions.Remove(contribution);
         await database.SaveChangesAsync(cancellationToken);
+        await database.RaiseContentStampAsync(recipeId, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return RecipeOutcome.Ok;
     }
@@ -134,6 +135,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
         existing.Steps.Clear();
         existing.Steps.AddRange(save.Steps.Select((step, position) => ToStep(step, position, steps)));
         await database.SaveChangesAsync(cancellationToken);
+        await database.RaiseContentStampAsync(recipeId, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         wake.Wake();
 

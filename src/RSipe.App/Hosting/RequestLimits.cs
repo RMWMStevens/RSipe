@@ -1,4 +1,4 @@
-namespace RSipe.App.Login;
+namespace RSipe.App.Hosting;
 
 /// <summary>
 /// Counts calls per key (a client address, or a member for the link import) in memory, over a sliding

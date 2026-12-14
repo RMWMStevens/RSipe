@@ -20,7 +20,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
@@ -52,6 +52,7 @@ erDiagram
         datetime UpdatedAt
         datetime PublishedAt "empty: draft"
         int Version "concurrency token"
+        int ContentStamp "photo and contributed variation changes"
         string Language "nl or en; empty: not set yet"
     }
     RecipeIngredients {
@@ -117,7 +118,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 
 | Call | Answer |
 |---|---|
-| `GET /api/v1/recipes` | The list, newest first, with only what the list shows, also when it was listed, its views, when the caller last opened it and when the caller pinned it ([Pins and views](pins-and-views.md)). Without `by` it holds every published recipe and the caller's drafts; `by=home` holds the caller's own recipes, the ones they pinned and the published ones of members who share a [group](groups.md#the-lists) with them (the start screen), and `by=others` the published recipes of members who share no group with them (the [Find page](find.md)). Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api), and `version`, the recipe's version, which the device compares with its [offline copies](offline-recipes.md) |
+| `GET /api/v1/recipes` | The list, newest first, with only what the list shows, also when it was listed, its views, when the caller last opened it and when the caller pinned it ([Pins and views](pins-and-views.md)). Without `by` it holds every published recipe and the caller's drafts; `by=home` holds the caller's own recipes, the ones they pinned and the published ones of members who share a [group](groups.md#the-lists) with them (the start screen), and `by=others` the published recipes of members who share no group with them (the [Find page](find.md)). Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api), and `version` and `contentStamp`, which the device compares with its [offline copies](offline-recipes.md#the-sync) (the stamp goes up with each photo and contributed variation change, the version with each save) |
 | `GET /api/v1/recipes/cooks` | The members the Cook filter of the [Find page](find.md) offers: id and name, without the members of the caller's [groups](groups.md#the-lists) |
 | `GET /api/v1/recipes/{id}` | The whole recipe, or 404 for someone else's draft |
 | `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe |

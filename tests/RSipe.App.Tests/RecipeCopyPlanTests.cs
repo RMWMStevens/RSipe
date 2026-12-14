@@ -46,16 +46,16 @@ public sealed class RecipeCopyPlanTests
     }
 
     [Theory]
-    [InlineData("new", "old", null, true)]
-    [InlineData("new", null, null, true)]
-    [InlineData(null, "old", null, true)]
-    [InlineData("box", "dish", "box", false)]
-    [InlineData("dish", "dish", null, false)]
-    [InlineData(null, null, null, false)]
-    public void Of_CardPhotoOfTheListIsNotTheCopys_FetchesTheCopyAgain(string? listed, string? dish, string? box, bool fetched)
+    [InlineData(2, 1, true)]
+    [InlineData(1, 1, false)]
+    [InlineData(1, 3, false)]
+    [InlineData(0, 0, false)]
+    public void Of_ContentStampOfTheListIsHigherThanTheCopys_FetchesTheCopyAgain(int listed, int copyStamp, bool fetched)
     {
-        var summary = Summary(1) with { PhotoName = listed };
-        var plan = RecipeCopyPlan.Of([summary], new Dictionary<int, RecipeCopyInfo> { [1] = new(1, false, dish, box) });
+        // A photo or contributed variation change raises the stamp and leaves the version alone. A copy with a higher stamp
+        // was just made on this device, after the list was read: it stays.
+        var summary = Summary(1) with { ContentStamp = listed };
+        var plan = RecipeCopyPlan.Of([summary], new Dictionary<int, RecipeCopyInfo> { [1] = new(1, false, ContentStamp: copyStamp) });
 
         Assert.Equal(fetched, plan.Fetch.Contains(1));
     }

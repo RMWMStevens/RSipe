@@ -70,6 +70,23 @@ public sealed class ResourceFileTests
         Assert.DoesNotContain("6", text);
     }
 
+    // The editor shows these after the recipe itself is saved, so each must say the recipe is saved.
+    [Theory]
+    [InlineData("Strings.resx", "PhotoRefused", "is saved")]
+    [InlineData("Strings.resx", "PhotoNotSent", "is saved")]
+    [InlineData("Strings.resx", "PhotoTooMany", "is saved")]
+    [InlineData("Strings.nl.resx", "PhotoRefused", "is opgeslagen")]
+    [InlineData("Strings.nl.resx", "PhotoNotSent", "is opgeslagen")]
+    [InlineData("Strings.nl.resx", "PhotoTooMany", "is opgeslagen")]
+    public void PhotoMessagesAfterASave_SayTheRecipeIsSaved(string file, string key, string saved)
+    {
+        var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
+        var text = (string)XDocument.Load(path).Root!.Elements("data")
+            .Single(data => (string)data.Attribute("name")! == key).Element("value")!;
+
+        Assert.Contains(saved, text);
+    }
+
     // Each file reports the keys its partner lacks, so a key missing from either side shows once.
     private static IEnumerable<string> Problems(string root, string file)
     {

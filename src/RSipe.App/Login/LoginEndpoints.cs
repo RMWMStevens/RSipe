@@ -1,7 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using System.Net;
-using System.Net.Sockets;
 using System.Security.Claims;
 using RSipe.App.Hosting;
 using RSipe.App.Security;
@@ -57,7 +55,7 @@ public static class LoginEndpoints
         if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !Enum.IsDefined(request.Language))
             return Invalid(loggers, "code request");
 
-        var outcome = await signIn.RequestCodeAsync(EmailAddress.Normalize(request.Email!), request.Language, ClientKey(context), cancellationToken);
+        var outcome = await signIn.RequestCodeAsync(EmailAddress.Normalize(request.Email!), request.Language, RequestInfo.ClientKey(context), cancellationToken);
         return outcome.RetryAfter is { } wait
             ? TooMany(context, wait)
             : TypedResults.Json(new CodeAccepted(outcome.RequestId!), RSipeJsonContext.Default.CodeAccepted, statusCode: StatusCodes.Status202Accepted);
@@ -75,7 +73,7 @@ public static class LoginEndpoints
         if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !SignInRules.IsValidCode(request.Code) || !Enum.IsDefined(request.Language))
             return Invalid(loggers, "sign-in");
 
-        var outcome = await signIn.VerifyAsync(EmailAddress.Normalize(request.Email!), request.Code, request.Language, ClientKey(context), cancellationToken);
+        var outcome = await signIn.VerifyAsync(EmailAddress.Normalize(request.Email!), request.Code, request.Language, RequestInfo.ClientKey(context), cancellationToken);
         if (outcome.RetryAfter is { } wait)
             return TooMany(context, wait);
         if (outcome.Me is not { } me)
@@ -128,12 +126,12 @@ public static class LoginEndpoints
         if (request is null || !SignInRules.IsValidName(request.Name?.Trim()) || !EmailAddress.IsValid(request.Email?.Trim()) || !Enum.IsDefined(request.Language))
             return Invalid(loggers, "invite");
 
-        var result = await accounts.InviteAsync(Members.Id(context.User), request, SiteUrl(context.Request), cancellationToken);
+        var result = await accounts.InviteAsync(Members.Id(context.User), request, RequestInfo.SiteUrl(context.Request), cancellationToken);
         return Respond(context, result, StatusCodes.Status201Created);
     }
 
     private static async Task<IResult> SendAgainAsync(int id, HttpContext context, AccountOrchestrator accounts, CancellationToken cancellationToken) =>
-        Respond(context, await accounts.SendAgainAsync(id, Members.Id(context.User), SiteUrl(context.Request), cancellationToken), StatusCodes.Status200OK);
+        Respond(context, await accounts.SendAgainAsync(id, Members.Id(context.User), RequestInfo.SiteUrl(context.Request), cancellationToken), StatusCodes.Status200OK);
 
     private static async Task<IResult> WithdrawAsync(int id, HttpContext context, AccountOrchestrator accounts, CancellationToken cancellationToken) =>
         await accounts.WithdrawAsync(id, Members.Id(context.User), cancellationToken) ? TypedResults.NoContent() : TypedResults.NotFound();
@@ -164,40 +162,13 @@ public static class LoginEndpoints
 
     private static IResult TooMany(HttpContext context, TimeSpan wait)
     {
-        SetRetryAfter(context, wait);
+        RequestInfo.SetRetryAfter(context, wait);
         return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
     }
-
-    // Whole seconds, rounded up, at least 1.
-    internal static void SetRetryAfter(HttpContext context, TimeSpan wait) =>
-        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
 
     private static IResult Invalid(ILoggerFactory loggers, string what)
     {
         loggers.CreateLogger(LogCategory).LogInformation("Body rejected: not a valid {What} in JSON", what);
         return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: $"The body is not a valid {what} in JSON.");
     }
-
-    /// <summary>
-    /// The key the per-client limits count by: the address Apache passes on. Behind Cloudflare that is the
-    /// visitor's, which Apache takes from CF-Connecting-IP (docs/features/login.md, Go-live steps). An IPv6 address
-    /// counts by its /64 network, because one connection usually gets a whole /64.
-    /// </summary>
-    internal static string ClientKey(HttpContext context)
-    {
-        var address = context.Connection.RemoteIpAddress;
-        if (address is null)
-            return "unknown";
-        if (address.IsIPv4MappedToIPv6)
-            address = address.MapToIPv4();
-        if (address.AddressFamily != AddressFamily.InterNetworkV6)
-            return address.ToString();
-
-        var network = address.GetAddressBytes();
-        Array.Clear(network, 8, 8);
-        return $"{new IPAddress(network)}/64";
-    }
-
-    // Apache keeps the Host and sends X-Forwarded-Proto, so on the server this is https://rsipe.com.
-    internal static string SiteUrl(HttpRequest request) => $"{request.Scheme}://{request.Host}";
 }

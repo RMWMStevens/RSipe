@@ -51,6 +51,13 @@ public sealed class Recipe
     public int Version { get; set; }
 
     /// <summary>
+    /// Goes up by one when a photo or a contributed variation of the recipe changes: changes that leave <see cref="Version"/> alone,
+    /// so the editor's next save is not stale. A device compares it with its offline copy's, to tell the copy is old. Not a
+    /// concurrency token.
+    /// </summary>
+    public int ContentStamp { get; set; }
+
+    /// <summary>
     /// The language the author wrote the recipe in: <c>nl</c> or <c>en</c> (<see cref="RecipeLanguages"/>). It names the
     /// language of a new ingredient's name and the language the recipe is translated from. Empty for a recipe saved before the
     /// field existed, until its next save.

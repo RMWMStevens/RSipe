@@ -1,3 +1,4 @@
+using RSipe.App.Hosting;
 using RSipe.App.Login;
 using RSipe.App.Tests.Support;
 using RSipe.Lib.Accounts;

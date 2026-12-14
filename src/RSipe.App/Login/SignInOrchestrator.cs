@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using RSipe.App.Hosting;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;

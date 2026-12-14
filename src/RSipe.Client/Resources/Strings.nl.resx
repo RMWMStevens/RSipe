@@ -1491,6 +1491,9 @@
   <data name="PhotoNotSent" xml:space="preserve">
     <value>Het recept is opgeslagen, maar de foto is niet verstuurd.</value>
   </data>
+  <data name="PhotoRefused" xml:space="preserve">
+    <value>Het recept is opgeslagen, maar de server heeft de foto geweigerd. Kies een andere foto en sla opnieuw op.</value>
+  </data>
   <data name="PhotoTooMany" xml:space="preserve">
     <value>Het recept is opgeslagen. Je hebt het afgelopen uur veel foto's verstuurd: probeer het later opnieuw.</value>
   </data>
