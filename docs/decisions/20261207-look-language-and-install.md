@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Print layout: steps beside the ingredients, tighter spacing" and "Settings page: language and theme", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Print layout: steps beside the ingredients, tighter spacing" "Settings page: language and theme" and "App logo", 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
 
 ## Install page
 
@@ -358,3 +358,20 @@ Source: the feature "Editor: step spacing, Delete in the top row, ingredient syn
 - 32 px: more air, but page 2 grows too.
 
 **Why:** one value the editor already uses. **Undo:** cheap, the app only.
+
+## App logo
+
+Source: the feature "App logo", 2026-12-14.
+
+### 61. Which logo does RSipe use?
+
+**Decision:** option 5, an R whose bowl is a spiral, near-black `#161616` on yellow `#F5C518` (Roel, 2026-12-14, "for now"). It is the app icon, the favicon, the install page's icon and the mark next to the name "RSipe" in the top bar, on the install page and on the shared recipe page. The accent of the app stays blue.
+
+**Alternatives**
+- **5. R lettermark with a spiral bowl on yellow (chosen):** `#161616` on `#F5C518` is 11.1:1.
+- 1. Fusilli on blue: yellow `#F5C518` on blue `#1B5CC8` is 3.78:1.
+- 2. Fusilli on near-black: 11.1:1, but the square merges with a dark card.
+- 3. Fork with a spiral on blue: white on `#1B5CC8` is 6.16:1.
+- 4. Pot with spiral steam on green: white on `#1E7B4F` is 5.25:1.
+
+**Why:** Roel's pick from five concepts drawn on 2026-12-14; none uses orange or cream. **Undo:** cheap: swap `tools/render-icons/logo.svg`, run the script, and use new file names (Chrome on Android fetches an icon again only at a new URL).

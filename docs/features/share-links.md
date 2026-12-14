@@ -37,12 +37,12 @@ A light page of the recipe: the name, the dish photo (else the box photo) under 
 
 - **Language:** Dutch for a browser that prefers Dutch, else English, as on the [landing page](languages.md#on-the-landing-page). The words come from `SharePageText`, which has the same text as the app's resource files; `ShareStyleTests` checks that.
 - **Colours:** `css/share.css` has the app's light palette and, under `prefers-color-scheme: dark`, the dark one. The values are the app's own; `ShareStyleTests` checks they match [the theme](theme.md#the-palettes).
-- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-192.png` and the recipe's photos from `/r/{code}/photo/…`, and nothing else. The source badge links to the website or product page, and only for an `http` or `https` link.
+- **No script and no inline style.** The page loads `/css/share.css`, `/app/icons/rsipe-logo-192.png` (the favicon, and the logo left of "RSipe" in the page's header, a decorative image) and the recipe's photos from `/r/{code}/photo/…`, and nothing else. The source badge links to the website or product page, and only for an `http` or `https` link.
 - **A stopped, renewed or unknown code** shows the same short page, with status 404: nobody can tell a stopped link from a wrong one.
 
 ### What a chat app shows
 
-The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the dish photo, else the box photo, else the app icon, `/app/icons/rsipe-512.png`), `og:url`, `og:type`, `og:site_name` and `twitter:card` (`summary_large_image` when the recipe has a photo, else `summary`). Without a photo the preview shows RSipe's name and icon, with the recipe's name.
+The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the dish photo, else the box photo, else the app icon, `/app/icons/rsipe-logo-512.png`), `og:url`, `og:type`, `og:site_name` and `twitter:card` (`summary_large_image` when the recipe has a photo, else `summary`). Without a photo the preview shows RSipe's name and icon, with the recipe's name.
 
 ```mermaid
 sequenceDiagram
@@ -54,7 +54,7 @@ sequenceDiagram
     Chat->>Bot: Asks for a preview
     Bot->>App: HEAD or GET /r/{code}
     App-->>Bot: HTML with og: tags, Cache-Control no-store
-    Bot->>App: GET the og:image: the photo, else /app/icons/rsipe-512.png
+    Bot->>App: GET the og:image: the photo, else /app/icons/rsipe-logo-512.png
     App-->>Bot: The image
     Bot-->>Chat: Title, description, image
     Chat-->>Cook: Preview card

@@ -29,7 +29,7 @@ flowchart LR
     LibTests[RSipe.Lib.Tests] --> Lib
 ```
 
-`tools/` holds two scripts that open the app in Chrome: `record-aot-profile/` records the client's list of start methods for [partial AOT](fast-start.md#partial-aot), and `measure-start/` compares the start time of two builds for the [start-time check](features/deployment.md#start-time-check).
+`tools/` holds three scripts that open Chrome: `record-aot-profile/` records the client's list of start methods for [partial AOT](fast-start.md#partial-aot), `measure-start/` compares the start time of two builds for the [start-time check](features/deployment.md#start-time-check), and `render-icons/` draws the app icons from the logo SVG (run by hand, never in CI; [Theme](features/theme.md#colours-outside-the-variables)).
 
 `tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's own test runner, without installing anything. See [Languages](features/languages.md#tests).
 

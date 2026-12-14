@@ -34,12 +34,13 @@ updates:
         patterns:
           - "OpenTelemetry.*"
 
-  # Playwright, which drives Chrome in both tools: one PR for both folders, so they keep the same
+  # Playwright, which drives Chrome in the three tools: one PR for all folders, so they keep the same
   # version.
   - package-ecosystem: npm
     directories:
       - /tools/measure-start
       - /tools/record-aot-profile
+      - /tools/render-icons
     schedule:
       interval: weekly
     groups:
