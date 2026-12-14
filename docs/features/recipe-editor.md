@@ -112,7 +112,7 @@ The check covers the recipe as a whole, and each variation as the cook reads it 
 - `src/RSipe.Client/Components/MissingIngredients.razor`, `src/RSipe.Client/wwwroot/css/app.css` (the "missing-ingredients" block)
 - `src/RSipe.Client/Services/TypeRowScript.cs`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Components/TypePicker.razor` (the types row)
 - The short words: `src/RSipe.DAL/Seed/20261213-short-names.csv`, `ShortNamesSeed.cs`, `ShortNamesSeedRow.cs`, `src/RSipe.DAL/Migrations/20261213115942_AddIngredientShortNames.cs`; `tests/RSipe.App.Tests/ShortNamesSeedTests.cs`, `tests/RSipe.Lib.Tests/Recipes/ShortNamesTests.cs`
-- The delete dialog: `src/RSipe.Client/Components/DeleteRecipeDialog.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `src/RSipe.Client/Services/BrowserShare.cs`, `src/RSipe.Client/wwwroot/js/app.js`
+- The delete dialog: `src/RSipe.Client/Components/DeleteRecipeDialog.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `src/RSipe.Client/Services/BrowserDialog.cs`, `src/RSipe.Client/wwwroot/js/app.js`
 - The matching: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `CoverageIngredient.cs`
 - `tests/RSipe.Lib.Tests/Recipes/IngredientMentionsTests`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/RSipe.App.Tests/VariationDraftTests.cs` (`MissingByTab`)
 - The language choice: `src/RSipe.Client/Components/LanguageChoice.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeDraft.cs`; `tests/RSipe.App.Tests/RecipeLanguageDraftTests.cs`

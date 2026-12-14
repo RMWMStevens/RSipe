@@ -26,8 +26,7 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         var members = await MembersOfAsync(groups.Select(group => group.Id).ToArray(), cancellationToken);
         return [.. groups
             .Select(group => new GroupSummary(group.Id, group.Name, members[group.Id].ToArray()))
-            .OrderBy(group => TextNormalizer.Normalize(group.Name), StringComparer.Ordinal)
-            .ThenBy(group => group.Id)];
+            .OrderByName(group => group.Name, group => group.Id)];
     }
 
     /// <summary>Every active member's id and display name, for the picker that adds people to a group. Never an email address.</summary>
@@ -63,8 +62,7 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
                 invite.Id,
                 invite.Name,
                 [.. Sorted([.. accepted.Where(row => row.GroupId == invite.Id).Select(row => row.Member)]).Select(member => member.Name)]))
-            .OrderBy(invite => TextNormalizer.Normalize(invite.Name), StringComparer.Ordinal)
-            .ThenBy(invite => invite.GroupId)];
+            .OrderByName(invite => invite.Name, invite => invite.GroupId)];
     }
 
     /// <summary>
@@ -251,7 +249,6 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
             .ToLookup(pair => pair.Key, pair => pair.member);
     }
 
-    // By the normalized name, so "Émile" sorts with the E names.
     private static GroupMemberName[] Sorted(GroupMemberName[] names) =>
-        [.. names.OrderBy(name => TextNormalizer.Normalize(name.Name), StringComparer.Ordinal).ThenBy(name => name.Id)];
+        [.. names.OrderByName(name => name.Name, name => name.Id)];
 }

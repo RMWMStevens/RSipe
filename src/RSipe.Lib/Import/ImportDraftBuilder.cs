@@ -86,11 +86,11 @@ public static class ImportDraftBuilder
             lines,
             steps,
             new ImportReport(lines.Count, steps.Count, converted, cut),
-            LanguageOf(recipe));
+            DraftLanguage(recipe));
     }
 
     // The page's own word first, then a guess from the text. Null when neither decides: the editor takes the app's language.
-    private static string? LanguageOf(ImportedRecipe recipe) =>
+    private static string? DraftLanguage(ImportedRecipe recipe) =>
         RecipeLanguages.FromTag(recipe.Language)
         ?? RecipeLanguages.Guess([recipe.Name, recipe.Description ?? "", .. recipe.Ingredients.Select(line => line.Text), .. recipe.Steps]);
 }

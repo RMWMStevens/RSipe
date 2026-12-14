@@ -126,8 +126,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake 
                 && database.Recipes.Any(r => r.AuthorId == u.Id && r.PublishedAt != null))
             .Select(u => new Cook(u.Id, u.DisplayName))
             .ToArrayAsync(cancellationToken);
-        // By the normalized name, so "Émile" sorts with the E names.
-        return cooks.OrderBy(cook => TextNormalizer.Normalize(cook.Name), StringComparer.Ordinal).ThenBy(cook => cook.Id).ToArray();
+        return cooks.OrderByName(cook => cook.Name, cook => cook.Id).ToArray();
     }
 
     public async Task<RecipeResult> GetAsync(int id, int me, bool admin, CancellationToken cancellationToken)

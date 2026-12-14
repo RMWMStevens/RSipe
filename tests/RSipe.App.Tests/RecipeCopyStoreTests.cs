@@ -46,6 +46,19 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
+    public async Task GetAsync_CopyOfAnotherFormat_IsNull()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(Details(5), RSipe.Lib.RSipeJsonContext.Default.RecipeDetails);
+        await _backend.PutAsync(5, 9, false, RecipeCopyStore.Format + 1, "", "", 0, json);
+
+        Assert.Null(await _store.GetAsync(5));
+
+        // Not damaged and not a refusal: the copy stays for the next sync to replace.
+        Assert.False(_store.IsBroken);
+        Assert.Equal([5], _backend.Ids);
+    }
+
+    [Fact]
     public async Task GetAsync_NoCopy_IsNull()
     {
         Assert.Null(await _store.GetAsync(5));

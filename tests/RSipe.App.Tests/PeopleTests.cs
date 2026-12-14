@@ -41,8 +41,10 @@ public sealed class PeopleTests : IAsyncLifetime
 
         var people = await _admin.GetFromJsonAsync(AccountPaths.People, RSipeJsonContext.Default.PeopleList, Token);
         var invite = Assert.Single(people!.Invites);
-        Assert.Equal(("Ans", Ans, MailLanguage.Nl), (invite.Name, invite.Email, invite.Language));
+        Assert.Equal(("Ans", Ans), (invite.Name, invite.Email));
         Assert.Equal(DateTimeKind.Utc, invite.CreatedAt.Kind);
+        var stored = await _app.WithDatabaseAsync(database => database.Invites.SingleAsync(row => row.Id == invite.Id, Token));
+        Assert.Equal(MailLanguage.Nl, stored.Language);
         Assert.Equal(["Admin", "Mia"], people.Members.Select(member => member.Name));
     }
 
@@ -94,8 +96,8 @@ public sealed class PeopleTests : IAsyncLifetime
         var response = await InviteAsync("Ans", Ans, MailLanguage.En);
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        var people = await _admin.GetFromJsonAsync(AccountPaths.People, RSipeJsonContext.Default.PeopleList, Token);
-        Assert.Null(Assert.Single(people!.Invites).LastSentAt);
+        var stored = await _app.WithDatabaseAsync(database => database.Invites.SingleAsync(Token));
+        Assert.Null(stored.LastSentAt);
     }
 
     [Fact]

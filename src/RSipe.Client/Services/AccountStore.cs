@@ -7,11 +7,13 @@ namespace RSipe.Client.Services;
 /// one. The header, the start screen and the account pages read it.
 /// </summary>
 /// <remarks>
-/// The copy is plain text in <c>localStorage</c> (<c>rsipe.account</c>): <c>off</c>, <c>out</c>, or
+/// The copy is plain text in <c>localStorage</c> (<c>rsipe.account</c>): <c>off</c>, <c>out</c> (signed out, the offline
+/// copies cleared cleanly), <c>out-uncleared</c> (signed out, a clear failed), or
 /// <c>in</c>, the role and the name on three lines. So the first render can read it without JSON
 /// (docs/fast-start.md, rules 3 and 6). The email address stays in memory only.
 /// <para>
-/// <see cref="SignedOutAsync"/> is the one place where the app forgets a member's data on the device,
+/// <see cref="SignedOutAsync"/> is the one place where the app forgets a member's data on the device
+/// (<see cref="LoginOffAsync"/> runs the same code for a member who was signed in),
 /// so the next member on it sees nothing of the last one's: the recipe list (it holds drafts), the
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data) and
@@ -26,9 +28,14 @@ public sealed class AccountStore(
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
     private const string SignedOutText = "out";
+    private const string SignedOutUnclearedText = "out-uncleared";
     private const string SignedInText = "in";
 
     private bool _read;
+
+    // True when the offline copies are known to be clear: the device says "out" (stored only after a clean clear), or this
+    // session's clear was clean. A new sign-in resets it.
+    private bool _copiesCleared;
 
     /// <summary>Raised when <see cref="State"/> or the signed-in member changes.</summary>
     public event Action? Changed;
@@ -64,6 +71,10 @@ public sealed class AccountStore(
                 break;
             case SignedOutText:
                 State = AccountState.SignedOut;
+                _copiesCleared = true;
+                break;
+            case SignedOutUnclearedText:
+                State = AccountState.SignedOut;
                 break;
             default:
                 var lines = text?.Split('\n', 3);
@@ -80,6 +91,7 @@ public sealed class AccountStore(
 
     public void SignedIn(Me me)
     {
+        _copiesCleared = false;
         Me = me;
         Name = me.Name;
         Role = me.Role;
@@ -92,6 +104,18 @@ public sealed class AccountStore(
     /// </summary>
     public async Task SignedOutAsync()
     {
+        await ForgetAsync();
+
+        Me = null;
+        Name = null;
+        Role = UserRole.Member;
+        Set(AccountState.SignedOut, _copiesCleared ? SignedOutText : SignedOutUnclearedText);
+    }
+
+    // The offline copies are cleared unless the device kept "signed out" after a clean clear: nothing writes copies while
+    // signed out, so a start in that state needs no clear, and loads no module and opens no database for it.
+    private async Task ForgetAsync()
+    {
         recipeList.MarkSignedOut();
         editor.Close();
         search.Forget();
@@ -100,12 +124,11 @@ public sealed class AccountStore(
         cooking.Clear();
         shopping.Clear();
         await timers.ClearAsync();
-        await copies.ClearAsync();
-
-        Me = null;
-        Name = null;
-        Role = UserRole.Member;
-        Set(AccountState.SignedOut, SignedOutText);
+        if (!_copiesCleared)
+        {
+            await copies.ClearAsync();
+            _copiesCleared = !copies.IsBroken && !copies.PhotosBroken;
+        }
     }
 
     /// <summary>
@@ -122,8 +145,18 @@ public sealed class AccountStore(
         return true;
     }
 
-    public void LoginOff()
+    /// <summary>
+    /// For a 404 on <c>/api/v1/me</c>: the login is off on the server. A member who was signed in on this device is forgotten
+    /// as <see cref="SignedOutAsync"/> does; from any other state nothing is left to forget.
+    /// </summary>
+    public async Task LoginOffAsync()
     {
+        if (IsSignedIn)
+        {
+            await ForgetAsync();
+            Role = UserRole.Member;
+        }
+
         Me = null;
         Name = null;
         Set(AccountState.Off, OffText);

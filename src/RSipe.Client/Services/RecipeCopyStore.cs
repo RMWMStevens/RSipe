@@ -83,10 +83,13 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
 
     private static string? PhotoAt(string[] photos, int index) => photos.Length > index && photos[index].Length > 0 ? photos[index] : null;
 
-    /// <summary>The kept copy of the recipe, or <see langword="null"/> when there is none, it can't be read, or the browser refuses.</summary>
+    /// <summary>
+    /// The kept copy of the recipe, or <see langword="null"/> when there is none, it has another <see cref="Format"/> (left from an older
+    /// app version, until the next sync replaces it), it can't be read, or the browser refuses.
+    /// </summary>
     public async Task<RecipeDetails?> GetAsync(int id)
     {
-        var text = await TryAsync(() => backend.GetAsync(id));
+        var text = await TryAsync(() => backend.GetAsync(id, Format));
         if (text is null)
             return null;
 
@@ -160,7 +163,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         });
 
     /// <summary>
-    /// Deletes every copy and every kept photo: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>). Runs also after
+    /// Deletes every copy and every kept photo: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>), except a signed-out start after a clean clear. Runs also after
     /// the browser refused. A clear of the copies that fails ends the use of the copies, because some may be left; one of the photos
     /// ends the use of the photos.
     /// </summary>

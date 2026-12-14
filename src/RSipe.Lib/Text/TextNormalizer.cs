@@ -70,6 +70,13 @@ public static class TextNormalizer
     }
 
     /// <summary>
+    /// Orders by the normalized name, so "Émile" sorts with the E names, then by id, so equal names have a fixed order.
+    /// Runs in memory: <see cref="Normalize(string)"/> has no SQL translation.
+    /// </summary>
+    public static IOrderedEnumerable<T> OrderByName<T>(this IEnumerable<T> items, Func<T, string> name, Func<T, int> id) =>
+        items.OrderBy(item => Normalize(name(item)), StringComparer.Ordinal).ThenBy(id);
+
+    /// <summary>
     /// True for a character that has no place in a name: a combining accent (so "e" and U+0301 from a
     /// pasted or decomposed "é" give "e", as the precomposed letter does), a soft hyphen, a zero-width
     /// space and a byte order mark. Only the combining marks of the Latin accents (U+0300 to U+036F)
