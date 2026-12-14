@@ -40,7 +40,7 @@ public sealed class ContributedDraftTests
     {
         var draft = ContributedDraft.Of(Satay(contributed: [Existing()]), Existing());
 
-        var (save, unreadable) = draft.ToSave("en");
+        var (save, unreadable) = draft.ToSave();
 
         Assert.Empty(unreadable);
         Assert.Equal(3, save.Version);

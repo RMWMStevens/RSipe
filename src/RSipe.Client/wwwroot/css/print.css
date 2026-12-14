@@ -208,6 +208,17 @@ a.source-badge:hover {
     background: none;
 }
 
+/* The diet and allergen row under the rule: black on white, tighter. */
+.label-row {
+    margin: 0 0 0.5rem;
+}
+
+.label-chip {
+    padding: 0 0.5rem;
+    font-size: 1rem;
+    background: none;
+}
+
 .tile dt {
     font-size: 1rem;
 }

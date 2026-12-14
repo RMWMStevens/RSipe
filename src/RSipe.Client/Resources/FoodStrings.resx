@@ -159,4 +159,25 @@
   <data name="FitsHelp" xml:space="preserve">
     <value>Leaves out recipes with an ingredient you avoid. An ingredient with no labels yet does not hide a recipe.</value>
   </data>
+  <data name="LabelsTitle" xml:space="preserve">
+    <value>Diet and allergens</value>
+  </data>
+  <data name="LabelDietVegan" xml:space="preserve">
+    <value>Vegan</value>
+  </data>
+  <data name="LabelDietVegetarian" xml:space="preserve">
+    <value>Vegetarian</value>
+  </data>
+  <data name="LabelDietFish" xml:space="preserve">
+    <value>Pescatarian</value>
+  </data>
+  <data name="LabelDietMeat" xml:space="preserve">
+    <value>Meat</value>
+  </data>
+  <data name="LabelsNoAllergens" xml:space="preserve">
+    <value>No allergens listed</value>
+  </data>
+  <data name="LabelsUnknown" xml:space="preserve">
+    <value>Not known yet: {0}</value>
+  </data>
 </root>

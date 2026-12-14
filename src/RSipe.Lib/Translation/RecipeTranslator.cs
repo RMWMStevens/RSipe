@@ -6,7 +6,7 @@ namespace RSipe.Lib.Translation;
 public sealed record StoredText(string Hash, string Text);
 
 /// <summary>The stored translations of a recipe or of one contributed variation, by key, with the language of its original.</summary>
-/// <param name="Language">The detected language of the original; null while it is not known.</param>
+/// <param name="Language">The language of the original; null when the recipe has none (then nothing of it is translated).</param>
 public sealed record StoredTexts(TextLanguage? Language, IReadOnlyDictionary<string, StoredText> Rows)
 {
     public static StoredTexts None { get; } = new(null, new Dictionary<string, StoredText>());

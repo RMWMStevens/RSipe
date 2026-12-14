@@ -161,7 +161,8 @@ try {
     // and cached. The app runs as Production with the login off (see startApp).
     await page.route('**/api/v1/health', route => route.fulfill({ json: { status: 'ok', version: '0.0.0' } }));
     await page.route('**/api/v1/me', route => route.fulfill({ json: { id: 1, name: 'Test cook', email: 'cook@example.com', role: 'Member' } }));
-    await page.route('**/api/v1/recipes', route => route.fulfill({ json: recipes }));
+    // By path: the start screen asks for `?by=home`.
+    await page.route(url => url.pathname === '/api/v1/recipes', route => route.fulfill({ json: recipes }));
 
     await startOnce(page, problems, started.origin, 'first visit');
     // The worker takes over the page from the next load on.

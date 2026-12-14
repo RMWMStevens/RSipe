@@ -8,7 +8,7 @@
    vegetarian icon when all the recipe's ingredients are. A member who is not the author sees a link to add
    a variation, and one who made the picked variation (or the admin) Edit and Remove (after a question). A recipe with no
    variations and nothing to add shows nothing of it. The pick is the page's: cooking mode, print and the
-   timers follow it. Docs: docs/features/recipes.md, "Variations", and docs/features/contributed-variations.md. *@
+   timers follow it. Docs: docs/features/variations.md and docs/features/contributed-variations.md. *@
 
 @if (Recipe.Variations.Count > 0 || Recipe.ContributedVariations.Count > 0 || CanAdd)
 {
@@ -62,12 +62,12 @@
             <div class="field-row field-wrap">
                 @if (Chosen is { CanManage: true } picked)
                 {
-                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit">@Text["Edit"]</a>
+                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))">@Text["Edit"]</a>
                     <button type="button" class="button button-danger-outline" @onclick="() => _askRemove = true">@Text["VariationRemove"]</button>
                 }
                 @if (CanAdd)
                 {
-                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/new">+ @Text["VariationAddMine"]</a>
+                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/new@(RecipeText.WithFromFind("", FromFind))">+ @Text["VariationAddMine"]</a>
                 }
             </div>
         }
@@ -95,6 +95,10 @@
 
     [Parameter]
     public EventCallback<int> OnPick { get; set; }
+
+    /// <summary>True when the recipe page was opened from the Find page: the links to the variation editor carry it, so Back there still goes to Find.</summary>
+    [Parameter]
+    public bool FromFind { get; set; }
 
     /// <summary>Called after the picked contributed variation was removed, so the page loads the recipe again.</summary>
     [Parameter]

@@ -1,14 +1,14 @@
 # Deployment
 
-A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/` or Markdown files starts no CI run. The [start-time check](#start-time-check) runs only on demand. rsipe.com [answers only Cloudflare](#only-cloudflare), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
+A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/`, Markdown files or `tools/` starts no CI run. The [start-time check](#start-time-check) runs only on demand. rsipe.com [answers only Cloudflare](#only-cloudflare), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
 This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
 ## On GitHub Actions
 
-`ci.yml` has two jobs. It runs on a push to `main`, and on any branch when started by hand (`gh workflow run ci.yml --ref <branch>`). It never runs on a pull request, because each run costs Actions minutes on GitHub Free. A push that changes only `docs/` or Markdown files starts no run: no Markdown file is a build input.
+`ci.yml` has two jobs. It runs on a push to `main`, and on any branch when started by hand (`gh workflow run ci.yml --ref <branch>`). It never runs on a pull request, because each run costs Actions minutes on GitHub Free. A push that changes only `docs/`, Markdown files or `tools/` starts no run: none of them is a build input (no project, test or script reads `tools/`), so the push builds and deploys nothing new. A push that also changes another file still runs. A run by hand has a `checks` choice: `full` (the default) or `linux`, the [light run](#light-run-or-full-run).
 
-1. **build**, on `main` and on a branch it is started on. First `shellcheck` on every shell script, the Node tests of the client's scripts in `tests/js/` (the runner's own Node and Node's own test runner, so nothing is installed), the tests of the deploy script against fake releases, the [tests of the backup scripts](backups.md#tests) with the runner's own `sqlite3`, a test of the Apache directives in a local Apache, a test of the Cloudflare range check (`deploy/tests/test-check-cloudflare-ips.sh`), and `systemd-analyze verify` on every unit in `deploy/` (`deploy/tests/test-units.sh`). Then it sets up the .NET SDK named in `global.json`, installs the `wasm-tools` workload set of the same version, and restores locked (when the restore fails, one error line names the SDK and the command that regenerates the lock files; see [The .NET SDK](../architecture.md#the-net-sdk)). Then `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. The checks share one job, because GitHub rounds each job up to a whole minute.
+1. **build**, on `main` and on a branch it is started on. First `shellcheck` on every shell script, the Node tests of the client's scripts in `tests/js/` (the runner's own Node and Node's own test runner, so nothing is installed), the tests of the deploy script against fake releases, the [tests of the backup scripts](backups.md#tests) with the runner's own `sqlite3`, a test of the Apache directives in a local Apache, a test of the Cloudflare range check (`deploy/tests/test-check-cloudflare-ips.sh`), and `systemd-analyze verify` on every unit in `deploy/` (`deploy/tests/test-units.sh`). Then it sets up the .NET SDK named in `global.json`, installs the `wasm-tools` workload set of the same version, and restores locked (when the restore fails, one error line names the SDK and the command that regenerates the lock files; see [The .NET SDK](../architecture.md#the-net-sdk)). Then `dotnet format --verify-no-changes`, a Release build, the tests, and the tests of the size check. It then publishes `RSipe.App` for `linux-x64` with `.github/scripts/publish-app.sh`, without a .NET runtime of its own, checks that, and checks the download size of `/app` (below). The publish compiles the client's start methods ahead of time with the `wasm-tools` workload; see [partial AOT](../fast-start.md#partial-aot). It builds the EF Core migration bundle and runs it once against a new database file. On `main` it packs the release as a tarball, kept for 1 day. A light run (`checks=linux`, on a branch) does only the first part, from `shellcheck` to the systemd units, and skips the Node tests and everything from "Set up .NET" on. The checks share one job, because GitHub rounds each job up to a whole minute.
 2. **deploy**, only on `main` and only when the repository variable `DEPLOY_ENABLED` is `true`: sends the tarball to the server over SSH, then checks `https://rsipe.com/api/v1/health` for this commit's version.
 
 The build job has no access to any secret.
@@ -30,11 +30,23 @@ Then, for what the PR changes:
 - a shell script: the `shellcheck` line of `ci.yml`;
 - the client or its build: the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"`, then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
 - `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists (the build job runs `deploy/tests/test-check-cloudflare-ips.sh`, the script's own test);
-- `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and the migration bundle's run: `gh workflow run ci.yml --ref <branch>`.
+- `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and, for a migration or model change, the migration bundle's run. Which run: see below.
 
-A Dependabot PR is never a draft and no chat made it: it gets one CI run on its branch, started by hand, before the merge.
+### Light run or full run
 
-The build on `main` runs every check again. When one fails there, the deploy job does not run, so the server keeps the release it has.
+| The PR changes | Run on the branch | Command |
+|---|---|---|
+| `deploy/` (its shell scripts, units, Apache file and tests), with no change in `src/RSipe.DAL` or `.github/` (other changes are checked on the PC) | light: `shellcheck` and the tests of `deploy/`, nothing .NET (about 1 billed minute) | `gh workflow run ci.yml --ref <branch> -f checks=linux` |
+| a migration or model in `src/RSipe.DAL` | full: the migration bundle needs the build | `gh workflow run ci.yml --ref <branch>` |
+| `.github/` (workflows or scripts, `.github/scripts/*.sh` too: the light run does not run their tests) | full | same |
+| `deploy/` and any of the above | full: it includes every light check | same |
+
+A Dependabot PR is never a draft and no chat made it. By what it changes:
+
+- NuGet, .NET SDK or GitHub Actions (workflow files): a full run on its branch, started by hand, before the merge.
+- npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome; `record-aot-profile` has no tests).
+
+On `main` a run always does every step, whatever `checks` says, because the deploy job needs the release. The build on `main` runs every check again. When one fails there, the deploy job does not run, so the server keeps the release it has.
 
 ## On the server
 

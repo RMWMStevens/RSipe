@@ -25,7 +25,9 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
 {
     /// <summary>
     /// The recipes <paramref name="query"/> asks for, from the published recipes and the caller's own
-    /// drafts: all of them for an empty query. Newest first: by publish time, and by creation time for
+    /// drafts: all of them for an empty query, or, by <see cref="RecipeQuery.Scope"/>, the start screen's
+    /// (own, pinned and the published ones of members who share a group with the caller) or the published ones of
+    /// members in none of the caller's groups. Newest first: by publish time, and by creation time for
     /// a draft. With a search text, the recipes whose name holds every word come first.
     /// </summary>
     /// <remarks>
@@ -78,7 +80,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
                 database.RecipeViews.Count(v => v.RecipeId == r.Id),
                 database.RecipeViews.Where(v => v.RecipeId == r.Id && v.UserId == me).Max(v => (DateTime?)v.LastOpenedAt),
                 database.RecipePins.Where(p => p.RecipeId == r.Id && p.UserId == me).Select(p => (DateTime?)p.PinnedAt).FirstOrDefault(),
-                r.Language == TextLanguage.Dutch ? "nl" : r.Language == TextLanguage.English ? "en" : null,
+                r.Language,
                 null))
             .ToArrayAsync(cancellationToken);
         list = await WithTranslatedNamesAsync(list, cancellationToken);
@@ -112,13 +114,14 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
     }
 
     /// <summary>
-    /// The members the "whose recipes" filter offers: with at least one published recipe, without the
-    /// caller and without members who left, by name.
+    /// The members the Find page's Cook filter offers: with at least one published recipe, without the
+    /// caller, the members of the caller's groups (their recipes are on the start screen) and members who left, by name.
     /// </summary>
     public async Task<Cook[]> CooksAsync(int me, CancellationToken cancellationToken)
     {
+        var groupmates = Groupmates(me);
         var cooks = await database.Users.AsNoTracking()
-            .Where(u => u.Id != me && u.LeftAt == null && u.DisplayName != ""
+            .Where(u => u.Id != me && u.LeftAt == null && u.DisplayName != "" && !groupmates.Contains(u.Id)
                 && database.Recipes.Any(r => r.AuthorId == u.Id && r.PublishedAt != null))
             .Select(u => new Cook(u.Id, u.DisplayName))
             .ToArrayAsync(cancellationToken);
@@ -145,13 +148,14 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, targets, lineErrors) = await ResolveAsync(save, me, cancellationToken);
+        var (lines, targets, lineErrors) = await ResolveAsync(save, save.Language, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
         var now = DateTime.UtcNow;
         var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1 };
         Apply(recipe, save, lines, targets);
+        await MoveMisfiledNamesAsync(0, recipe.Language, lines, targets, cancellationToken);
         database.Recipes.Add(recipe);
         await database.SaveChangesAsync(cancellationToken);
 
@@ -184,7 +188,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, targets, lineErrors) = await ResolveAsync(save, me, cancellationToken);
+        var (lines, targets, lineErrors) = await ResolveAsync(save, save.Language ?? recipe.Language, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
@@ -197,9 +201,13 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
         }
 
         var renamed = recipe.Name != save.Name.Trim();
+        var languageBefore = recipe.Language;
         Apply(recipe, save, lines, targets);
-        // The old translated name must not find the recipe in a search while the sweep makes the new one.
-        if (renamed)
+        await MoveMisfiledNamesAsync(recipe.Id, recipe.Language, lines, targets, cancellationToken);
+        // A translation made the other way round is wrong. The old translated name must not find the recipe in a search while the sweep makes the new one.
+        if (recipe.Language != languageBefore)
+            await database.TextTranslations.Where(t => t.RecipeId == id && t.ContributionId == null).ExecuteDeleteAsync(cancellationToken);
+        else if (renamed)
             await database.TextTranslations.Where(t => t.RecipeId == id && t.ContributionId == null && t.Key == "name").ExecuteDeleteAsync(cancellationToken);
         // A box photo belongs to a product recipe: with another source it goes (its files wait for the sweep).
         if (save.SourceKind != SourceKind.Product && recipe.Photos.Find(p => p.Kind == PhotoKind.Box) is { } boxPhoto)
@@ -284,11 +292,22 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
             .Select(i => new GramsPerCup(i.Id, i.GramsPerCup!.Value))
             .ToArrayAsync(cancellationToken);
 
-    // The visible recipes that keep to the filters of the query (not its search text): all of them,
-    // or only the caller's, or only one cook's published ones.
-    private static IQueryable<Recipe> Filter(IQueryable<Recipe> visible, int me, RecipeQuery query)
+    // The members who share a group with the caller, not the caller.
+    private IQueryable<int> Groupmates(int me) =>
+        database.GroupMembers
+            .Where(other => other.UserId != me && database.GroupMembers.Any(mine => mine.UserId == me && mine.GroupId == other.GroupId))
+            .Select(other => other.UserId);
+
+    // The visible recipes that keep to the filters of the query (not its search text): the start screen's (the
+    // caller's own, the ones they pinned and the published ones of their groupmates), the published ones of members
+    // in none of the caller's groups, only the caller's, only one cook's published ones, or all of them.
+    private IQueryable<Recipe> Filter(IQueryable<Recipe> visible, int me, RecipeQuery query)
     {
-        var found = query.Mine ? visible.Where(r => r.AuthorId == me)
+        var groupmates = Groupmates(me);
+        var found = query.Scope == RecipeScope.Home
+                ? visible.Where(r => r.AuthorId == me || database.RecipePins.Any(p => p.RecipeId == r.Id && p.UserId == me) || (r.PublishedAt != null && groupmates.Contains(r.AuthorId)))
+            : query.Scope == RecipeScope.Others ? visible.Where(r => r.AuthorId != me && r.PublishedAt != null && !groupmates.Contains(r.AuthorId))
+            : query.Mine ? visible.Where(r => r.AuthorId == me)
             : query.CookId is { } cook ? visible.Where(r => r.AuthorId == cook && r.PublishedAt != null)
             : visible;
 
@@ -392,7 +411,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
     // each variation's change. Targets holds, for each variation and each of its changes, the resolved line
     // (null for a leave-out). A new ingredient typed in two places is one ingredient.
     private async Task<(List<RecipeIngredient> Lines, List<List<RecipeIngredient?>> Targets, List<RuleError> Errors)> ResolveAsync(
-        RecipeSave save, int me, CancellationToken cancellationToken)
+        RecipeSave save, string? language, int me, CancellationToken cancellationToken)
     {
         var saves = new List<RecipeIngredientSave>(save.Ingredients);
         var fields = Enumerable.Range(0, save.Ingredients.Count).Select(index => $"ingredients[{index}]").ToList();
@@ -409,7 +428,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
             }
         }
 
-        var (resolved, errors) = await ResolveLinesAsync(saves, fields, me, cancellationToken);
+        var (resolved, errors) = await ResolveLinesAsync(saves, fields, language, me, cancellationToken);
         if (errors.Count > 0)
             return ([], [], errors);
 
@@ -421,9 +440,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
     }
 
     // Finds each line's catalogue ingredient: by id, or by name for a new one. A new name reuses an
-    // ingredient with the same normalized name in either language, else becomes a new ingredient.
+    // ingredient with the same normalized name in either language, else becomes a new ingredient in the
+    // language of the recipe (or variation), or the language its line names when there is none.
     internal async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors)> ResolveLinesAsync(
-        IReadOnlyList<RecipeIngredientSave> saves, IReadOnlyList<string> fields, int me, CancellationToken cancellationToken)
+        IReadOnlyList<RecipeIngredientSave> saves, IReadOnlyList<string> fields, string? language, int me, CancellationToken cancellationToken)
     {
         var ids = saves.Where(s => s.IngredientId is not null).Select(s => s.IngredientId!.Value).Distinct().ToArray();
         var byId = await VisibleIngredients(me).Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, cancellationToken);
@@ -465,7 +485,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
                 var normalized = TextNormalizer.Normalize(name);
                 if (!byName.TryGetValue(normalized, out ingredient!))
                 {
-                    ingredient = save.NewIngredientLanguage == "nl"
+                    ingredient = (language ?? save.NewIngredientLanguage) == RecipeLanguages.Dutch
                         ? new Ingredient { NameNl = name, NameNlNormalized = normalized }
                         : new Ingredient { NameEn = name, NameEnNormalized = normalized };
                     byName[normalized] = ingredient;
@@ -485,6 +505,48 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
         }
 
         return (lines, errors);
+    }
+
+    // A member-added ingredient has one name. One typed in the app's language instead of the recipe's sits in the wrong slot:
+    // "pompoenpitten" typed in the English app is in the English slot. When the recipe's language is the other one, the name
+    // moves to that slot, unless another recipe, variation or contributed variation uses the ingredient (it may be right there) or
+    // another ingredient has that name in the slot already. recipeId is 0 for a recipe that is not saved yet.
+    private async Task MoveMisfiledNamesAsync(
+        int recipeId, string? language, IEnumerable<RecipeIngredient> lines, IEnumerable<IEnumerable<RecipeIngredient?>> targets, CancellationToken cancellationToken)
+    {
+        if (!RecipeLanguages.IsValid(language))
+            return;
+
+        var toDutch = language == RecipeLanguages.Dutch;
+        foreach (var ingredient in lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Select(line => line.Ingredient).Where(i => i.Id != 0 && !i.LabelsVerified).DistinctBy(i => i.Id))
+        {
+            var inDutch = ingredient.NameNl is not null;
+            if (inDutch == (ingredient.NameEn is not null) || inDutch == toDutch)
+                continue;
+
+            var id = ingredient.Id;
+            var normalized = (inDutch ? ingredient.NameNlNormalized : ingredient.NameEnNormalized)!;
+            var taken = toDutch
+                ? await database.Ingredients.AnyAsync(i => i.Id != id && i.NameNlNormalized == normalized, cancellationToken)
+                : await database.Ingredients.AnyAsync(i => i.Id != id && i.NameEnNormalized == normalized, cancellationToken);
+            var used = await database.Recipes.AnyAsync(
+                r => (r.Id != recipeId && (r.Ingredients.Any(line => line.IngredientId == id) || r.Variations.Any(v => v.Changes.Any(change => change.IngredientId == id))))
+                    || r.Contributions.Any(c => c.Changes.Any(change => change.IngredientId == id || change.WasIngredientId == id)),
+                cancellationToken);
+            if (taken || used)
+                continue;
+
+            if (toDutch)
+            {
+                (ingredient.NameNl, ingredient.PluralNl, ingredient.NameNlNormalized) = (ingredient.NameEn, ingredient.PluralEn, ingredient.NameEnNormalized);
+                (ingredient.NameEn, ingredient.PluralEn, ingredient.NameEnNormalized) = (null, null, null);
+            }
+            else
+            {
+                (ingredient.NameEn, ingredient.PluralEn, ingredient.NameEnNormalized) = (ingredient.NameNl, ingredient.PluralNl, ingredient.NameNlNormalized);
+                (ingredient.NameNl, ingredient.PluralNl, ingredient.NameNlNormalized) = (null, null, null);
+            }
+        }
     }
 
     // The coverage errors of a recipe to publish: the recipe's own, then one per variation that has an
@@ -518,6 +580,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
         recipe.YieldUnit = save.YieldUnit;
         recipe.ReadyInMinutes = save.ReadyInMinutes;
         recipe.StepLayout = save.StepLayout;
+        recipe.Language = save.Language ?? recipe.Language;
         recipe.SourceKind = save.SourceKind;
         recipe.SourceName = save.SourceKind is SourceKind.Website or SourceKind.Product ? Blank(save.SourceName) : null;
         recipe.SourceBrand = save.SourceKind is SourceKind.Product ? Blank(save.SourceBrand) : null;
@@ -629,7 +692,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
                         : new RecipeIngredientSave(change.Amount, change.Unit, change.IngredientId, null, null, change.Section, change.Note, change.DontScale)))],
                 StepsOf(variation),
                 variation.Code))
-            .ToArray());
+            .ToArray(),
+        recipe.Language);
 
     private static RecipeVariationStep[] StepsOf(Variation variation) =>
         [.. variation.Steps.OrderBy(step => step.Position)
@@ -671,7 +735,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake?
             .ToArray(),
         ContributionMapper.Of(recipe, me, admin),
         PhotoOf(recipe, PhotoKind.Dish),
-        recipe.SourceKind == SourceKind.Product ? PhotoOf(recipe, PhotoKind.Box) : null);
+        recipe.SourceKind == SourceKind.Product ? PhotoOf(recipe, PhotoKind.Box) : null,
+        Language: recipe.Language);
 
     private static PhotoInfo? PhotoOf(Recipe recipe, PhotoKind kind) =>
         recipe.Photos.Find(p => p.Kind == kind) is { } photo ? new PhotoInfo(photo.FileName, photo.Width, photo.Height, photo.SmallWidth, photo.SmallHeight) : null;

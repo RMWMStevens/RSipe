@@ -200,7 +200,7 @@ public sealed class SessionTests : IAsyncLifetime
         var client = _app.NewClient();
         foreach (var (method, route) in endpoints.Except(open))
         {
-            using var request = new HttpRequestMessage(new HttpMethod(method), route.Replace("{id:int}", "1", StringComparison.Ordinal).Replace("{variationId:int}", "1", StringComparison.Ordinal));
+            using var request = new HttpRequestMessage(new HttpMethod(method), route.Replace("{id:int}", "1", StringComparison.Ordinal).Replace("{variationId:int}", "1", StringComparison.Ordinal).Replace("{userId:int}", "1", StringComparison.Ordinal));
             var response = await client.SendAsync(request, Token);
             Assert.True(response.StatusCode == HttpStatusCode.Unauthorized, $"{method} {route} answered {(int)response.StatusCode}");
         }

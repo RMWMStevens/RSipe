@@ -19,7 +19,8 @@ namespace RSipe.Lib.Recipes;
 /// </remarks>
 public static class RecipeListText
 {
-    private const string Version = "v4";
+    // Another version reads as no list. v3 held every visible recipe, v4 the start screen's recipes, v5 adds the language and the translated name.
+    private const string Version = "v5";
 
     /// <summary>
     /// The text for "no signed-in user", so the next start shows that at once. It holds no list, so

@@ -86,13 +86,12 @@ body {
 }
 
 /*
- * Three columns, as in the static shell: an empty one, "RSipe" in the middle, and the buttons at
- * the end (the shopping list and the account), each side wide enough for two buttons so the title
- * stays in the middle.
+ * Two columns: "RSipe" at the start and the buttons at the end (the shopping list and the account).
+ * The static shell has the same link without the buttons, so "RSipe" does not move when Blazor takes over.
  */
 .app-header {
     display: grid;
-    grid-template-columns: 88px 1fr 88px;
+    grid-template-columns: 1fr auto;
     grid-auto-rows: minmax(44px, auto);
     align-items: center;
     padding: 0.25rem 0.5rem;
@@ -103,18 +102,20 @@ body {
     border-bottom: 1px solid var(--border);
 }
 
-/* A link to the start screen that looks like a plain title, with a target of 44px. */
+/*
+ * A link to the start screen that looks like a plain title, with a target of 44px. The header's 8px
+ * and the link's 8px put the logo 16px from the edge, where the page's content starts on a phone (.app-main).
+ */
 .app-title,
 .app-title:hover {
     display: flex;
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
     align-items: center;
-    justify-content: center;
-    justify-self: center;
+    justify-self: start;
     box-sizing: border-box;
     min-height: 44px;
-    padding: 0 0.75rem;
+    padding: 0 0.75rem 0 0.5rem;
     color: var(--accent);
     text-decoration: none;
 }
@@ -270,11 +271,11 @@ h2 {
     margin-left: auto;
 }
 
-/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page, as "RSipe" is in the top
-   bar. The side columns are equal, so a button at the end keeps the title centred. A title wider than the space
-   between them moves away from the wider of the two side items (the back button, or Import or the bin) and wraps between
-   its words only when it is wider than the space left beside them. It never goes under the button and sits up to 58px
-   off the middle in the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
+/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page. The side columns are
+   equal, so a button at the end keeps the title centred. A title wider than the space between them moves away from
+   the wider of the two side items (the back button, or Import or the bin) and wraps between its words only when it
+   is wider than the space left beside them. It never goes under the button and sits up to 58px off the middle in
+   the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
    row above: a centred Dutch "Boodschappenlijst" runs past the side padding below 356px and out of the window below
    340px (Edge on Windows). */
 @media (min-width: 22.5rem) {
@@ -294,7 +295,7 @@ h2 {
     }
 }
 
-/* The recipe page's row holds five items and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
+/* The recipe page's row holds up to three items (Back, Edit, More) and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
 .page-top-tight {
     gap: 0.5rem;
 }
@@ -405,11 +406,9 @@ h2 {
     color: var(--danger);
 }
 
-/* The Edit, Share, Print and Pin buttons in a recipe page's top row: the same accent edge. Edit stays next to Back; the first of the other three takes the free space. */
+/* The Edit and More buttons in a recipe page's top row: the same accent edge. Edit stays next to Back; More takes the free space, so it is at the right end. */
 .edit-button,
-.print-button,
-.share-button,
-.pin-button {
+.more-button {
     border: 2px solid var(--accent);
     color: var(--accent);
 }
@@ -422,21 +421,45 @@ a.edit-button:hover {
     text-decoration: none;
 }
 
-.print-button,
-.share-button,
-.pin-button {
-    margin-left: auto;
-}
-
-/* Pinned: the thicker accent edge of a pressed button (as the Filters button), and a filled pin (the page draws it). */
-.pin-button[aria-pressed="true"] {
-    border-width: 3px;
+/* The More button and its menu (Components/RecipeMoreMenu.razor; its wrapper .more shares the .sort rules). Open: the
+   background of a pressed button (as the sort button); the edge is the accent one already. */
+.more-button[aria-expanded="true"] {
     background: var(--selected);
 }
 
-/* Print comes before Pin and takes the free space (or Share does); Pin follows it. */
-.print-button + .pin-button {
-    margin-left: 0;
+.more-menu {
+    display: flex;
+    flex-direction: column;
+}
+
+/* One action: its icon and its word, at least 44px high. */
+.more-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 1.0625rem;
+    text-align: left;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.more-row:hover {
+    background: var(--selected);
+}
+
+/* The mark after the name of a pinned recipe (on paper it is hidden by .no-print). */
+.pinned-mark {
+    margin-left: 0.375rem;
+    vertical-align: -0.1em;
+    color: var(--accent);
 }
 
 /*
@@ -464,11 +487,6 @@ a.edit-button:hover {
     padding: 0 5px;
     border-radius: 10px;
     line-height: 20px;
-}
-
-/* Share comes before Print: it takes the free space, and Print follows it. */
-.share-button + .print-button {
-    margin-left: 0;
 }
 
 /* The share panel (Components/ShareDialog.razor): a sheet at the bottom of a phone, a card on a wide screen. */
@@ -719,13 +737,15 @@ a.edit-button:hover {
     font-size: 0.9375rem;
 }
 
-.sort {
+.sort,
+.more {
     position: relative;
     margin-left: auto;
 }
 
 /* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */
-.sort:focus {
+.sort:focus,
+.more:focus {
     outline: none;
 }
 
@@ -1099,6 +1119,46 @@ a.source-badge:hover {
 .tile dd {
     margin: 0.125rem 0 0;
     font-weight: 600;
+}
+
+/* The diet and allergen row: an icon and its word in one neutral colour, so colour carries no meaning. */
+.label-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0 0 1.25rem;
+}
+
+.label-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.label-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    background: var(--panel);
+}
+
+.label-diet {
+    font-weight: 600;
+}
+
+.label-icon {
+    flex: none;
+}
+
+.label-unknown {
+    margin: 0;
 }
 
 .recipe-section {
@@ -1671,7 +1731,8 @@ html:has(.cook) {
     background: var(--selected);
 }
 
-/* 1px, not 3px: the button sits 4px under the top of the window, so a ring further out is cut off. */
+/* 1px, not 3px: the button and the title link sit 4px under the top of the window, so a ring further out is cut off. */
+.app-title:focus-visible,
 .account-button:focus-visible,
 .shopping-button:focus-visible {
     outline-offset: 1px;
@@ -1680,7 +1741,7 @@ html:has(.cook) {
 /* The header's end cell: the shopping list button, then the account button. */
 .header-end {
     display: flex;
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
     align-items: center;
     justify-content: flex-end;
@@ -1995,6 +2056,54 @@ html:has(.cook) {
 
 .person-actions .button {
     flex: 1 1 8rem;
+}
+
+/* The groups pages. A group is a link card like `.nav-card`; the people of a group are rows with a button. */
+.group-new {
+    margin: 0 0 1.5rem;
+}
+
+.group-form {
+    margin: 0 0 1.5rem;
+}
+
+.group-list,
+.group-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.group-list .nav-card {
+    margin: 0;
+}
+
+.group-name {
+    overflow-wrap: anywhere;
+}
+
+.group-count {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.group-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0.375rem 1rem;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.group-row-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 /* The editor. */
@@ -2350,7 +2459,7 @@ textarea.input {
 
 /*
  * The ingredients no step names yet, as plain text above the buttons on page 3 of the editor and on the page of a contributed variation.
- * Docs: docs/features/recipes.md, "Ingredient coverage". Palette variables only, so both themes work.
+ * Docs: docs/features/recipe-editor.md, "Ingredient coverage". Palette variables only, so both themes work.
  */
 .missing-ingredients {
     margin: 1.5rem 0 0;
@@ -2681,8 +2790,8 @@ main > .button-outline {
 }
 
 /*
- * The sort menu (Components/RecipeSortMenu.razor) uses .menu-backdrop, .popup-menu (it opens under its button, at the
- * right) and .choice-option with its -checked variant and input rule. The radio rows of the Settings page
+ * The sort menu (Components/RecipeSortMenu.razor) and the More menu (Components/RecipeMoreMenu.razor) use .menu-backdrop and
+ * .popup-menu (it opens under its button, at the right). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
  * (Pages/SettingsPage.razor, .settings-group) use .choice-option too, plus .choice-option-text and .choice-hint.
  */
 
@@ -2942,7 +3051,7 @@ html:lang(en) .start-caption span:lang(en) {
 /*
  * Recipe variations. The picker on the recipe page and the tabs on page 3 of the editor are chips
  * (a picked one has a thicker edge and bold text). A name a variation swapped into a step takes
- * --swap with a dotted underline, and a hidden text says what it replaces. Docs: docs/features/recipes.md.
+ * --swap with a dotted underline, and a hidden text says what it replaces. Docs: docs/features/variations.md.
  */
 .variation-picker {
     min-width: 0;
@@ -3466,7 +3575,7 @@ html:lang(en) .start-caption span:lang(en) {
     animation: motion-fade-in var(--motion-base) var(--motion-ease);
 }
 
-/* The sort menu grows from its button's corner, at the right. */
+/* A popup menu (sort, More) grows from its button's corner, at the right. */
 .popup-menu {
     transform-origin: 100% 0;
     animation: motion-grow-in var(--motion-base) var(--motion-ease);

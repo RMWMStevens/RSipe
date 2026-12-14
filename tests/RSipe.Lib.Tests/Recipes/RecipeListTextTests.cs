@@ -48,25 +48,27 @@ public sealed class RecipeListTextTests
     [InlineData("")]
     [InlineData(RecipeListText.SignedOut)]
     [InlineData("v0")]
-    [InlineData("v4\u001E1\u001Fname")]
+    [InlineData("v5\u001E1\u001Fname")]
     // A record whose id is not a number, whose draft flag is not 0 or 1.
-    [InlineData("v4\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F")]
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F")]
+    [InlineData("v5\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F")]
     // A listed time that is missing or no number, a negative view count, a last opening or a pin time that is no number.
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F\u001F0\u001F\u001F\u001F\u001F")]
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001Fx\u001F0\u001F\u001F\u001F\u001F")]
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F-1\u001F\u001F\u001F\u001F")]
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001Fx\u001F\u001F\u001F")]
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001Fx\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F\u001F0\u001F\u001F\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001Fx\u001F0\u001F\u001F\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F-1\u001F\u001F\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001Fx\u001F\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001Fx\u001F\u001F")]
     // A language that is not nl, en or empty.
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001Fde\u001Fnaam")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001Fde\u001Fnaam")]
     // The copy a device kept before the photo field, before the sort fields, and before the language: no cache, so the start reads the fresh list.
     [InlineData("v1\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0")]
     [InlineData("v2\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F")]
+    // The copy of the app that listed every recipe on the start screen, and the start screen's set before the language: valid records, but not read.
     [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F")]
+    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F")]
     // A record with too few or too many fields.
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F")]
-    [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F")]
     public void Decode_OtherText_ReturnsNull(string? text)
     {
         Assert.Null(RecipeListText.Decode(text));
@@ -88,9 +90,9 @@ public sealed class RecipeListTextTests
     }
 
     [Fact]
-    public void Decode_ARecordOfV4_ReadsTheTimesAndTheViews()
+    public void Decode_ARecordOfV5_ReadsTheTimesAndTheViews()
     {
-        var text = $"v4\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F\u001F\u001F";
+        var text = $"v5\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F\u001F\u001F";
 
         var recipe = Assert.Single(RecipeListText.Decode(text)!);
 

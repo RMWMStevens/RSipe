@@ -142,9 +142,9 @@ public sealed class RecipeTranslatorTests
     }
 
     [Fact]
-    public void Build_ARecipeInNeitherLanguage_ReturnsNull()
+    public void Build_ARecipeWithNoLanguage_ReturnsNull()
     {
-        var own = new StoredTexts(TextLanguage.Other, new Dictionary<string, StoredText> { ["name"] = Stored("Chicken satay", "ignored") });
+        var own = new StoredTexts(null, new Dictionary<string, StoredText> { ["name"] = Stored("Chicken satay", "ignored") });
 
         Assert.Null(RecipeTranslator.Build(Satay(), own, new Dictionary<int, StoredTexts>()));
     }
@@ -221,10 +221,10 @@ public sealed class RecipeTranslatorTests
 
     [Theory]
     [InlineData("nl", TextLanguage.Dutch)]
-    [InlineData("EN", TextLanguage.English)]
-    [InlineData("de", TextLanguage.Other)]
-    [InlineData(null, TextLanguage.Other)]
-    public void Parse_ReadsTheLanguageCode(string? code, TextLanguage expected)
+    [InlineData("en", TextLanguage.English)]
+    [InlineData("de", null)]
+    [InlineData(null, null)]
+    public void Parse_ReadsTheLanguageCode(string? code, TextLanguage? expected)
     {
         Assert.Equal(expected, TextLanguages.Parse(code));
     }

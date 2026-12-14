@@ -16,6 +16,17 @@ public sealed class RecipeSortChoiceTests
     }
 
     [Fact]
+    public void Value_FindNothingKept_IsPopular_AndItsPickIsApartFromTheStartScreens()
+    {
+        Assert.Equal(RecipeSortBy.Popular, new FindSortChoice(_storage).Value);
+
+        new FindSortChoice(_storage).Value = RecipeSortBy.NameAscending;
+
+        Assert.Equal(RecipeSortBy.NameAscending, new FindSortChoice(_storage).Value);
+        Assert.Equal(RecipeSortBy.Newest, new RecipeSortChoice(_storage).Value);
+    }
+
+    [Fact]
     public void Value_KeepsThePickAcrossARestart()
     {
         new RecipeSortChoice(_storage).Value = RecipeSortBy.TimeDescending;

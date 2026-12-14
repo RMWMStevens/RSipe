@@ -29,7 +29,9 @@ internal static class StoredTranslations
             language,
             rows.Where(row => row.ContributionId == contribution).ToDictionary(row => row.Key, row => new StoredText(row.SourceHash, row.Text), StringComparer.Ordinal));
 
-        var contributed = recipe.Contributions.ToDictionary(contribution => contribution.Id, contribution => Of(contribution.Id, contribution.Language));
-        return RecipeTranslator.Build(details, Of(null, recipe.Language), contributed);
+        // A variation made before it had a language takes its recipe's.
+        var contributed = recipe.Contributions.ToDictionary(
+            contribution => contribution.Id, contribution => Of(contribution.Id, TextLanguages.Parse(contribution.Language ?? recipe.Language)));
+        return RecipeTranslator.Build(details, Of(null, TextLanguages.Parse(recipe.Language)), contributed);
     }
 }

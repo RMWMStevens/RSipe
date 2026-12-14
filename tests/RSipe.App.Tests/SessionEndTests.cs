@@ -28,6 +28,7 @@ public sealed class SessionEndTests
     private readonly CookingStore _cooking;
     private readonly ShoppingStore _shopping;
     private readonly RecipeSearchState _search = new();
+    private readonly FindSearchState _find = new();
     private readonly FoodRulesStore _food = new();
     private readonly AccountStore _account;
 
@@ -37,13 +38,14 @@ public sealed class SessionEndTests
         _timers = new StepTimerService(_storage, NullLogger<StepTimerService>.Instance);
         _cooking = new CookingStore(_storage);
         _shopping = new ShoppingStore(_storage);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _food, _shopping);
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping);
     }
 
     private void FillSearch()
     {
         _search.Text = "kip";
-        _search.Mine = true;
+        _find.Text = "dal";
+        _find.All = [new RecipeSummary(5, "Ben's lentil dal", RecipeTypes.Dinner, 30, "Ben", false, false)];
         _search.Cook = new Cook(4, "Bas");
         _search.Types = RecipeTypes.Dinner;
         _search.ReadyMax = 30;
@@ -59,7 +61,8 @@ public sealed class SessionEndTests
     private void AssertSearchForgotten()
     {
         Assert.Equal("", _search.Text);
-        Assert.False(_search.Mine);
+        Assert.Equal("", _find.Text);
+        Assert.Null(_find.All);
         Assert.Null(_search.Cook);
         Assert.Equal(RecipeTypes.None, _search.Types);
         Assert.Null(_search.ReadyMax);

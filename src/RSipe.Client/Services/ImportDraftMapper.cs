@@ -18,6 +18,7 @@ public static class ImportDraftMapper
         draft.YieldText = imported.YieldAmount.ToString(CultureInfo.InvariantCulture);
         // "Ready in" follows the steps unless a number is typed; the import's own time is typed for the author.
         draft.ReadyInText = imported.ReadyInMinutes?.ToString(CultureInfo.InvariantCulture) ?? "";
+        draft.Language = imported.Language ?? draft.Language;
         draft.Source = imported.SourceKind;
         draft.SourceName = imported.SourceName;
         draft.SourceLink = imported.SourceLink;

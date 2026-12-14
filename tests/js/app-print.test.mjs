@@ -1,4 +1,4 @@
-// Tests the print button's script and the tab title in src/RSipe.Client/wwwroot/js/app.js: it runs the
+// Tests the print script and the tab title in src/RSipe.Client/wwwroot/js/app.js: it runs the
 // real file in a fake browser. Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

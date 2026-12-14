@@ -32,6 +32,10 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("CreatorId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -42,6 +46,12 @@ namespace RSipe.DAL.Migrations
 
                     b.Property<int>("RecipeId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("TranslatedFor")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TranslationTriedAt")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
@@ -189,6 +199,50 @@ namespace RSipe.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.Group", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Groups");
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.GroupMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("GroupId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("GroupMembers");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Ingredient", b =>
                 {
                     b.Property<int>("Id")
@@ -211,6 +265,9 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("LabelsVerified")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("MachineName")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("NameEn")
@@ -317,6 +374,10 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -350,6 +411,12 @@ namespace RSipe.DAL.Migrations
 
                     b.Property<int>("StepLayout")
                         .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TranslatedVersion")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("TranslationTriedAt")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Types")
                         .HasColumnType("INTEGER");
@@ -674,6 +741,48 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("Steps", (string)null);
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.TextTranslation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ContributionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SourceHash")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TextNormalized")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContributionId", "Key")
+                        .IsUnique()
+                        .HasFilter("\"ContributionId\" IS NOT NULL");
+
+                    b.HasIndex("RecipeId", "Key")
+                        .IsUnique()
+                        .HasFilter("\"ContributionId\" IS NULL");
+
+                    b.ToTable("TextTranslations");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -889,6 +998,21 @@ namespace RSipe.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.GroupMember", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RSipe.DAL.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Invite", b =>
                 {
                     b.HasOne("RSipe.DAL.Entities.User", null)
@@ -998,6 +1122,20 @@ namespace RSipe.DAL.Migrations
                 {
                     b.HasOne("RSipe.DAL.Entities.Recipe", null)
                         .WithMany("Steps")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.TextTranslation", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Contribution", null)
+                        .WithMany()
+                        .HasForeignKey("ContributionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
+                        .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

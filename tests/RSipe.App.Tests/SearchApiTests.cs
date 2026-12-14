@@ -237,6 +237,79 @@ public sealed class SearchApiTests : IAsyncLifetime
         Assert.Empty(await SearchAsync("?by=99999"));
     }
 
+    private Task PinAsync(int user, int recipe) =>
+        _app.WithDatabaseAsync(async database =>
+        {
+            database.RecipePins.Add(new RecipePin { RecipeId = recipe, UserId = user, PinnedAt = Start.AddMinutes(++_minute) });
+            await database.SaveChangesAsync(Token);
+            return 0;
+        });
+
+    [Fact]
+    public async Task By_Home_GivesOwnRecipesDraftsIncluded_AndThePinnedOnesOfOthers()
+    {
+        await AddRecipeAsync(_miaId, "Mia publiceerde");
+        await AddRecipeAsync(_miaId, "Mia concept", published: false);
+        var pinned = await AddRecipeAsync(_basId, "Bas vastgezet");
+        await AddRecipeAsync(_basId, "Bas niet vastgezet");
+        await AddRecipeAsync(_basId, "Bas concept", published: false);
+        await AddRecipeAsync(_cleoId, "Cleo publiceerde");
+        await PinAsync(_miaId, pinned);
+        // Another member's pin is not Mia's.
+        await PinAsync(_cleoId, await AddRecipeAsync(_basId, "Bas vastgezet door Cleo"));
+
+        Assert.Equal(["Bas vastgezet", "Mia concept", "Mia publiceerde"], (await NamesAsync("?by=home")).Order().ToArray());
+    }
+
+    [Fact]
+    public async Task By_Home_WithASearchOrAFilter_StaysInsideTheHomeSet()
+    {
+        await AddRecipeAsync(_miaId, "Pasta van Mia", RecipeTypes.Dinner);
+        await AddRecipeAsync(_miaId, "Ontbijt van Mia", RecipeTypes.Breakfast);
+        await PinAsync(_miaId, await AddRecipeAsync(_basId, "Pasta van Bas", RecipeTypes.Dinner));
+        await AddRecipeAsync(_basId, "Pasta niet vastgezet", RecipeTypes.Dinner);
+        await AddRecipeAsync(_cleoId, "Pasta van Cleo", RecipeTypes.Dinner);
+
+        Assert.Equal(["Pasta van Bas", "Pasta van Mia"], (await NamesAsync("?by=home&q=pasta")).Order().ToArray());
+        Assert.Equal(["Ontbijt van Mia"], await NamesAsync($"?by=home&types={(int)RecipeTypes.Breakfast}"));
+        Assert.Empty(await SearchAsync("?by=home&q=cleo"));
+    }
+
+    [Fact]
+    public async Task By_Others_GivesThePublishedRecipesOfOtherMembersOnly()
+    {
+        await AddRecipeAsync(_miaId, "Mia publiceerde");
+        await AddRecipeAsync(_miaId, "Mia concept", published: false);
+        await PinAsync(_miaId, await AddRecipeAsync(_basId, "Bas vastgezet"));
+        await AddRecipeAsync(_basId, "Bas concept", published: false);
+        await AddRecipeAsync(_cleoId, "Cleo publiceerde");
+
+        Assert.Equal(["Bas vastgezet", "Cleo publiceerde"], (await NamesAsync("?by=others")).Order().ToArray());
+        Assert.Equal(["Cleo publiceerde"], await NamesAsync("?by=others&q=cleo"));
+        Assert.Empty(await SearchAsync("?by=others&q=mia"));
+    }
+
+    [Fact]
+    public async Task WithoutBy_StillGivesEveryVisibleRecipe_ForAnAppThatIsStillCachedOnAPhone()
+    {
+        await AddRecipeAsync(_miaId, "Mia publiceerde");
+        await AddRecipeAsync(_miaId, "Mia concept", published: false);
+        await AddRecipeAsync(_basId, "Bas publiceerde");
+        await AddRecipeAsync(_basId, "Bas concept", published: false);
+
+        Assert.Equal(["Bas publiceerde", "Mia concept", "Mia publiceerde"], (await NamesAsync("")).Order().ToArray());
+    }
+
+    [Theory]
+    [InlineData("?by=everyone")]
+    [InlineData("?by=home,others")]
+    public async Task By_AnUnknownValue_IsRefused(string query)
+    {
+        var response = await _mia.GetAsync(RecipePaths.Recipes + query, Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task Types_TwoTypes_GiveTheUnion()
     {

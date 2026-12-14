@@ -28,16 +28,17 @@ public sealed class TranslationOrchestrator(
         int? ContributionId,
         Dictionary<string, string> Texts,
         List<Ingredient> Ingredients,
-        TextLanguage? Language);
+        TextLanguage Language);
 
     /// <summary>
-    /// Translates every recipe and contributed variation that is waiting, the ones tried longest ago first. Returns false when it
-    /// stopped before the end: the daily cap, the credit, the key or the rate limit stopped it, and the next sweep tries again.
+    /// Translates every recipe and contributed variation that is waiting, the ones tried longest ago first. A recipe with no language
+    /// (one saved before the field existed) waits for its next save. Returns false when it stopped before the end: the daily cap, the
+    /// credit, the key or the rate limit stopped it, and the next sweep tries again.
     /// </summary>
     public async Task<bool> SweepAsync(CancellationToken cancellationToken)
     {
         var recipeIds = await database.Recipes.AsNoTracking()
-            .Where(r => r.PublishedAt != null && r.TranslatedVersion != r.Version)
+            .Where(r => r.PublishedAt != null && r.Language != null && r.TranslatedVersion != r.Version)
             .OrderBy(r => r.TranslationTriedAt).ThenBy(r => r.Id)
             .Select(r => r.Id)
             .ToListAsync(cancellationToken);
@@ -48,7 +49,8 @@ public sealed class TranslationOrchestrator(
         }
 
         var contributionIds = await database.Contributions.AsNoTracking()
-            .Where(c => c.TranslatedFor != c.UpdatedAt && database.Recipes.Any(r => r.Id == c.RecipeId && r.PublishedAt != null))
+            .Where(c => c.TranslatedFor != c.UpdatedAt
+                && database.Recipes.Any(r => r.Id == c.RecipeId && r.PublishedAt != null && (r.Language != null || c.Language != null)))
             .OrderBy(c => c.TranslationTriedAt).ThenBy(c => c.Id)
             .Select(c => c.Id)
             .ToListAsync(cancellationToken);
@@ -66,7 +68,7 @@ public sealed class TranslationOrchestrator(
     {
         database.ChangeTracker.Clear();
         var recipe = await new RecipeOrchestrator(database).LoadAsync(id, cancellationToken, tracking: false);
-        if (recipe is null || recipe.PublishedAt is null)
+        if (recipe is null || recipe.PublishedAt is null || TextLanguages.Parse(recipe.Language) is not { } language)
             return true;
 
         var details = RecipeOrchestrator.ToDetails(recipe, me: 0);
@@ -74,12 +76,12 @@ public sealed class TranslationOrchestrator(
             .Concat(recipe.Variations.SelectMany(variation => variation.Changes).Select(change => change.Ingredient).OfType<Ingredient>())
             .DistinctBy(ingredient => ingredient.Id)
             .ToList();
-        var unit = new Unit($"recipe {id}", id, null, RecipeTexts.Of(details), ingredients, recipe.Language);
+        var unit = new Unit($"recipe {id}", id, null, RecipeTexts.Of(details), ingredients, language);
         var version = recipe.Version;
         return await RunAsync(
             unit,
-            (language, now) => database.Recipes.Where(r => r.Id == id).ExecuteUpdateAsync(
-                set => set.SetProperty(r => r.Language, language).SetProperty(r => r.TranslatedVersion, version).SetProperty(r => r.TranslationTriedAt, now),
+            now => database.Recipes.Where(r => r.Id == id).ExecuteUpdateAsync(
+                set => set.SetProperty(r => r.TranslatedVersion, version).SetProperty(r => r.TranslationTriedAt, now),
                 cancellationToken),
             now => database.Recipes.Where(r => r.Id == id).ExecuteUpdateAsync(set => set.SetProperty(r => r.TranslationTriedAt, now), cancellationToken),
             cancellationToken);
@@ -97,14 +99,19 @@ public sealed class TranslationOrchestrator(
         if (contribution is null)
             return true;
 
+        // A variation made before it had a language takes its recipe's.
+        var recipeLanguage = await database.Recipes.AsNoTracking().Where(r => r.Id == contribution.RecipeId).Select(r => r.Language).SingleOrDefaultAsync(cancellationToken);
+        if (TextLanguages.Parse(contribution.Language ?? recipeLanguage) is not { } language)
+            return true;
+
         var variation = ContributionMapper.ToWire(contribution, me: 0, admin: false, [], []).Variation;
         var ingredients = contribution.Changes.Select(change => change.Ingredient).OfType<Ingredient>().DistinctBy(ingredient => ingredient.Id).ToList();
-        var unit = new Unit($"recipe {contribution.RecipeId} variation {id}", contribution.RecipeId, id, RecipeTexts.Of(variation), ingredients, contribution.Language);
+        var unit = new Unit($"recipe {contribution.RecipeId} variation {id}", contribution.RecipeId, id, RecipeTexts.Of(variation), ingredients, language);
         var updatedAt = contribution.UpdatedAt;
         return await RunAsync(
             unit,
-            (language, now) => database.Contributions.Where(c => c.Id == id).ExecuteUpdateAsync(
-                set => set.SetProperty(c => c.Language, language).SetProperty(c => c.TranslatedFor, updatedAt).SetProperty(c => c.TranslationTriedAt, now),
+            now => database.Contributions.Where(c => c.Id == id).ExecuteUpdateAsync(
+                set => set.SetProperty(c => c.TranslatedFor, updatedAt).SetProperty(c => c.TranslationTriedAt, now),
                 cancellationToken),
             now => database.Contributions.Where(c => c.Id == id).ExecuteUpdateAsync(set => set.SetProperty(c => c.TranslationTriedAt, now), cancellationToken),
             cancellationToken);
@@ -112,7 +119,7 @@ public sealed class TranslationOrchestrator(
 
     private async Task<bool> RunAsync(
         Unit unit,
-        Func<TextLanguage?, DateTime, Task<int>> markDone,
+        Func<DateTime, Task<int>> markDone,
         Func<DateTime, Task<int>> markTried,
         CancellationToken cancellationToken)
     {
@@ -126,105 +133,70 @@ public sealed class TranslationOrchestrator(
             .Take(GlossaryMax)
             .Select(ingredient => new GlossaryEntry(ingredient.NameNl!, ingredient.NameEn!))
             .ToList();
-        var language = unit.Language;
 
-        // A second pass happens only when the language turned out to be another one than stored: then every text is translated again.
-        for (var pass = 0; pass < 2; pass++)
+        // A text whose original has a stored translation keeps it; a text that stands at another position now, or that was translated
+        // before, reuses the translation of its fingerprint.
+        var byHash = rows.GroupBy(row => row.SourceHash).ToDictionary(group => group.Key, group => group.First().Text, StringComparer.Ordinal);
+        var current = rows.ToDictionary(row => row.Key, StringComparer.Ordinal);
+        var pending = unit.Texts.Keys
+            .Where(key => !(current.TryGetValue(key, out var row) && row.SourceHash == hashes[key]))
+            .ToList();
+        foreach (var key in pending.ToList())
         {
-            var known = language is TextLanguage.Dutch or TextLanguage.English;
-            var current = rows.ToDictionary(row => row.Key, StringComparer.Ordinal);
-            var pending = unit.Texts.Keys
-                .Where(key => !known || !(current.TryGetValue(key, out var row) && row.SourceHash == hashes[key]))
-                .ToList();
-
-            // A text that stands at another position now, or that was translated before, keeps its translation.
-            if (known)
+            if (byHash.TryGetValue(hashes[key], out var reused))
             {
-                var byHash = rows.GroupBy(row => row.SourceHash).ToDictionary(group => group.Key, group => group.First().Text, StringComparer.Ordinal);
-                foreach (var key in pending.ToList())
-                {
-                    if (byHash.TryGetValue(hashes[key], out var reused))
-                    {
-                        Store(unit, rows, key, hashes[key], reused);
-                        pending.Remove(key);
-                    }
-                }
+                Store(unit, rows, key, hashes[key], reused);
+                pending.Remove(key);
             }
-
-            if (pending.Count == 0 && names.Count == 0)
-            {
-                Forget(rows, unit.Texts, hashes);
-                return await FinishAsync(unit, language, markDone, markTried, cancellationToken);
-            }
-
-            if (!budget.TryTake())
-            {
-                logger.LogWarning("Translation of {Unit} waits: the daily cap of calls is reached", unit.Label);
-                return false;
-            }
-
-            TranslationResult result;
-            try
-            {
-                result = await Provider.TranslateAsync(
-                    new TranslationRequest(pending.ToDictionary(key => key, key => unit.Texts[key], StringComparer.Ordinal), glossary, names), cancellationToken);
-            }
-            catch (TranslationException exception)
-            {
-                await markTried(clock.GetUtcNow().UtcDateTime);
-                logger.LogWarning(exception, "Translation of {Unit} failed: {Failure}", unit.Label, exception.Failure);
-                // A bad answer is about this recipe: go on with the next. The other failures hit every recipe: stop and try at the next sweep.
-                return exception.Failure == TranslationFailure.BadAnswer;
-            }
-
-            logger.LogInformation(
-                "Translated {Unit}: {Texts} texts asked, {Done} translated, {Names} names, language {Language}, {InputTokens} tokens in, {OutputTokens} out",
-                unit.Label, pending.Count, result.Texts.Count, result.Names.Count, result.Language, result.Usage.InputTokens, result.Usage.OutputTokens);
-            await NameIngredientsAsync(result.Names, cancellationToken);
-            names = [];
-
-            if (pending.Count == 0)
-                return await FinishAsync(unit, language, markDone, markTried, cancellationToken);
-
-            var detected = result.Language;
-            if (language is { } before && before != detected && pending.Count < unit.Texts.Count)
-            {
-                // It was another language: what was stored is the wrong way round. Start again with every text.
-                database.TextTranslations.RemoveRange(rows);
-                rows.Clear();
-                language = detected;
-                continue;
-            }
-
-            language = detected;
-            if (detected == TextLanguage.Other)
-            {
-                database.TextTranslations.RemoveRange(rows);
-                rows.Clear();
-            }
-            else
-            {
-                foreach (var (key, text) in result.Texts)
-                    Store(unit, rows, key, hashes[key], text);
-                if (result.Texts.Count < pending.Count)
-                    logger.LogWarning("Translation of {Unit} left {Missing} texts untranslated", unit.Label, pending.Count - result.Texts.Count);
-                Forget(rows, unit.Texts, hashes);
-            }
-
-            return await FinishAsync(unit, language, markDone, markTried, cancellationToken);
         }
 
-        return true;
+        if (pending.Count == 0 && names.Count == 0)
+        {
+            Forget(rows, unit.Texts, hashes);
+            return await FinishAsync(unit, markDone, markTried, cancellationToken);
+        }
+
+        if (!budget.TryTake())
+        {
+            logger.LogWarning("Translation of {Unit} waits: the daily cap of calls is reached", unit.Label);
+            return false;
+        }
+
+        TranslationResult result;
+        try
+        {
+            result = await Provider.TranslateAsync(
+                new TranslationRequest(unit.Language, pending.ToDictionary(key => key, key => unit.Texts[key], StringComparer.Ordinal), glossary, names),
+                cancellationToken);
+        }
+        catch (TranslationException exception)
+        {
+            await markTried(clock.GetUtcNow().UtcDateTime);
+            logger.LogWarning(exception, "Translation of {Unit} failed: {Failure}", unit.Label, exception.Failure);
+            // A bad answer is about this recipe: go on with the next. The other failures hit every recipe: stop and try at the next sweep.
+            return exception.Failure == TranslationFailure.BadAnswer;
+        }
+
+        logger.LogInformation(
+            "Translated {Unit}: {Texts} texts asked, {Done} translated, {Names} names, {InputTokens} tokens in, {OutputTokens} out",
+            unit.Label, pending.Count, result.Texts.Count, result.Names.Count, result.Usage.InputTokens, result.Usage.OutputTokens);
+        await NameIngredientsAsync(result.Names, cancellationToken);
+
+        foreach (var (key, text) in result.Texts)
+            Store(unit, rows, key, hashes[key], text);
+        if (result.Texts.Count < pending.Count)
+            logger.LogWarning("Translation of {Unit} left {Missing} texts untranslated", unit.Label, pending.Count - result.Texts.Count);
+        Forget(rows, unit.Texts, hashes);
+        return await FinishAsync(unit, markDone, markTried, cancellationToken);
     }
 
     // Saves the work, then marks the recipe or variation as done. A write that fails (the recipe was deleted meanwhile, a name is taken) is logged and skipped.
-    private async Task<bool> FinishAsync(
-        Unit unit, TextLanguage? language, Func<TextLanguage?, DateTime, Task<int>> markDone, Func<DateTime, Task<int>> markTried, CancellationToken cancellationToken)
+    private async Task<bool> FinishAsync(Unit unit, Func<DateTime, Task<int>> markDone, Func<DateTime, Task<int>> markTried, CancellationToken cancellationToken)
     {
         try
         {
             await database.SaveChangesAsync(cancellationToken);
-            await markDone(language, clock.GetUtcNow().UtcDateTime);
+            await markDone(clock.GetUtcNow().UtcDateTime);
         }
         catch (DbUpdateException exception)
         {

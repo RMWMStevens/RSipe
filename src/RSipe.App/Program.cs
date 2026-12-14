@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using RSipe.App.ClientErrors;
 using RSipe.App.Food;
+using RSipe.App.Groups;
 using RSipe.App.Health;
 using RSipe.App.Hosting;
 using RSipe.App.Import;
@@ -49,6 +50,7 @@ builder.Services.AddScoped<RecipeActivityOrchestrator>();
 builder.Services.AddScoped<ContributionOrchestrator>();
 builder.Services.AddScoped<ShareOrchestrator>();
 builder.Services.AddScoped<FoodRulesOrchestrator>();
+builder.Services.AddScoped<GroupOrchestrator>();
 builder.AddRSipeImport();
 builder.AddRSipeTranslation();
 
@@ -72,6 +74,7 @@ app.MapClientErrorEndpoint();
 app.MapHealthEndpoint();
 app.MapRecipeEndpoints();
 app.MapFoodRulesEndpoints();
+app.MapGroupEndpoints();
 app.MapShareEndpoints();
 app.MapPhotoEndpoints();
 app.MapImportEndpoints();

@@ -1,0 +1,65 @@
+# Food rules
+
+Source: the features "Food rules per user" and "Bug list 2026-12-13", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
+
+## 1. What does a diet setting do in food rules?
+
+**Decision:** a diet setting (none, vegetarian or vegan) on the food rules page, and a fitting variation is picked automatically. When the original recipe breaks the diet or an allergen rule and the recipe has a variation with the matching code (Vegan, Vegetarian, Gluten free, Dairy free), the page opens in it with the line "Shown as {name} for your food rules". The picker switches back, and a link that names a variation still wins (Roel, 2026-12-10).
+
+**Alternatives**
+- **Diet + pick a fitting variation (chosen):** the page may open in a variation the cook did not pick; the line says so.
+- Diet setting, warnings only: warns and filters like an avoid rule, but the page always opens at Original.
+- No diet setting now: only rules on an ingredient or an allergen. The diet setting comes later with swaps.
+
+**Why:** recipes already know their diet from the catalogue. Vegetarian: meat and fish; vegan: also the rest. **Undo:** not recorded.
+
+## 2. What does a "dislike" rule do?
+
+**Decision:** a quiet note. Both kinds of rule are stored. A disliked ingredient gets a quiet mark on the recipe page and in cooking mode ("You don't like mushrooms"), with no strike-through, and the filter ignores it. Ranking by dislikes comes with "Who's eating" (Roel, 2026-12-10, answer "Dislike").
+
+**Alternatives**
+- **A quiet note (chosen):** a dislike does not change the recipe list yet.
+- Avoid only for now: only avoid rules; dislike is added when "Who's eating" can rank by it. No dislike rule until then.
+- Same as avoid: one kind of rule; every rule warns, strikes through and counts for the filter. A dislike would look as strong as an allergy.
+
+**Why:** ranking exists only once "Who's eating" suggestions are built (Could, Not started). **Undo:** ranking by dislikes comes with "Who's eating".
+
+## 3. What happens with an ingredient that has no allergen or diet labels?
+
+**Decision:** warn with "check", and keep the recipe in the filter. The recipe page and cooking mode show "Check {name}: no allergen labels yet". The "Fits my food rules" filter hides only known conflicts, and its help text says unlabelled ingredients are not checked (Roel, 2026-12-10, answer "No labels").
+
+**Alternatives**
+- **Warn "check", filter keeps it (chosen):** an unlabelled ingredient can stay in a filtered list.
+- Warn "check", filter hides it: safer for allergies, but new recipes with a new ingredient drop out of the filtered list until someone labels it.
+- Ignore unlabelled: only known labels count, no extra warning.
+
+**Why:** a new ingredient typed in by a member has no labels until someone sets them. All 206 seed ingredients are labelled (81 with an allergen, 125 with none, none unknown, measured on a migrated database). **Undo:** not recorded.
+
+## 4. How do food rules show on the recipe list?
+
+**Decision:** a recipe that breaks an avoid rule or the diet gets a small warning icon with text on its list card. A "Fits my food rules" switch in Filters hides those recipes. It is off at each start, like the other filters, and shows only when the member has an avoid rule (Roel, 2026-12-10, answer "List").
+
+**Alternatives**
+- **Mark + optional filter (chosen):** conflicting recipes stay visible unless the member turns the switch on.
+- Filter only: no mark on the cards; the switch in Filters, off at each start. No warning on the cards.
+- Filter on by default: for a member with rules, the list starts with the filter on, shown as a chip that can be removed. Conflicting recipes are out of sight until it is turned off.
+
+**Why:** filters on the recipe list last for the app session only. **Undo:** not recorded.
+
+## 5. Are food rules per member or per group?
+
+**Decision:** per member only. Group rules come with the Groups row (Roel, through the autopilot notes, 2026-12-10).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** no group exists in the code yet. **Undo:** group rules are planned with the Groups row.
+
+## 6. What shows when the food rules fail to load?
+
+**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Design it first (chosen):** decide where the notice with Try again shows (recipe page, cooking mode, shopping list), its text in both languages and its look.
+- Fix it in the maintenance PR: a load-failed state in the store and one warning line with Try again on the recipe page and the cooking page, with the look left to Claude.
+
+**Why:** when `GET /api/v1/me/food-rules` fails, every page acts as if the member has no rules, so a member who avoids milk sees butter with no warning. The fix adds a notice to several pages, so its look is a design question. **Undo:** cheap: nothing is built yet.

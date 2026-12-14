@@ -51,8 +51,12 @@ public sealed class Recipe
     /// <summary>Goes up by one on every change, so a save from an older version is refused.</summary>
     public int Version { get; set; }
 
-    /// <summary>The language the texts are written in, as the translation service detected it; empty until it has looked at the recipe.</summary>
-    public TextLanguage? Language { get; set; }
+    /// <summary>
+    /// The language the author wrote the recipe in: <c>nl</c> or <c>en</c> (<see cref="RecipeLanguages"/>). It names the
+    /// language of a new ingredient's name and the language the recipe is translated from. Empty for a recipe saved before the
+    /// field existed, until its next save.
+    /// </summary>
+    public string? Language { get; set; }
 
     /// <summary>The <see cref="Version"/> the translation sweep last finished; the sweep picks up a published recipe when it differs.</summary>
     public int? TranslatedVersion { get; set; }

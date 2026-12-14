@@ -1,0 +1,31 @@
+# Find recipes
+
+The start screen lists "my recipes" only: the member's own recipes, the ones they pinned and those of the people in their [groups](groups.md) (see [Recipes](recipes.md#the-start-screen-and-fast-start)). A "Find recipes" button under its list opens the Find page, `/find`, which lists the published recipes of everyone else: the members who share no group with the member. It uses the same [search and filters](search.md) as the start screen, over its own list.
+
+```mermaid
+flowchart LR
+    Home["Start screen: my recipes and my groups'"] -->|"Find recipes button"| Find["Find page: recipes of everyone else"]
+    Find -->|"Back: Recipes"| Home
+    Find -->|"a card, ?from=find"| Recipe["Recipe page"]
+    Recipe -->|"Back: Find recipes"| Find
+    Home -->|"a card"| Recipe
+    Recipe -->|"Back: Recipes"| Home
+```
+
+- **Title line:** Back "Recipes" (to the start screen), the title "Find recipes", and the search and Filters buttons, which show once the list has a recipe or a search is on. There is no "New" button.
+- **The list:** the published recipes of members who share no group with the member, loaded from the server with `by=others` each time the page opens ([API](search.md#api)). Nothing of it is kept on the device. The cards, the count line and the sort button are the start screen's (`RecipeCardList`, `RecipeListHead`), with the author on every card. There is no Pinned row.
+- **Sort:** its own pick, kept in `localStorage` under `rsipe.find-sort`, and "Popular" until the member picks another. The start screen keeps `rsipe.sort` and starts on "Newest". See [Pins and views](pins-and-views.md#sorting).
+- **Cook filter:** the first group of the Filters panel, with the chips Everyone and One cook. "One cook" shows a list of the members with at least one published recipe (`GET /api/v1/recipes/cooks`: without the member, without the members of the member's groups, whose recipes are on the start screen, and without members who left), starts with the first one, and shows only when there is a cook. It counts as one filter. The panel loads the cooks only on the Find page. The other filters work as on the start screen.
+- **Search:** its own state (`FindSearchState`) and the same search box and 300 ms pause. With no list on the device it has no name matches before the server answers: the cards of the last answer stay until the server does. A failed search shows "Can't search right now. Try again in a moment." and no cards, and runs again when the retry banner's health check reaches the API.
+- **From the start screen:** a search text typed there goes along when the member presses the button: the Find page opens its search box with it.
+- **No connection:** the page shows "Finding recipes needs a connection. It loads by itself when you are back online." instead of a list, and loads the list by itself when the health check reaches the API again (`ApiStatus.Changed`). With no published recipe from outside the member's groups it says "No recipes from people outside your groups yet."
+- **A 401** ends the session as on every recipe call (`AccountStore.SessionEndedAsync`) and goes to the start screen, which shows the sign-in form.
+- **Back from a recipe:** a card links to `recipes/{id}?from=find`, and the recipe page then shows Back "Find recipes" to `find` ([Navigation](navigation.md#the-back-button)). The Find page shows its search, filters and results as they were, because `FindSearchState` is one per app, in memory. The start screen's search is kept apart. A sign-out forgets both.
+- **Pinning:** a recipe of another member that the member pins on its page (opened from Find too) shows on the start screen, see [Pins and views](pins-and-views.md#pins).
+
+## Files
+
+- `src/RSipe.Lib/Recipes/RecipeScope.cs`
+- `src/RSipe.Client/Pages/FindPage.razor`, `RecipeSearchPage.cs` (shared with the start screen)
+- `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeListHead.razor`, `RecipeFilterPanel.razor` (its Cook group)
+- `src/RSipe.Client/Services/FindSearchState.cs`, `FindSortChoice.cs`

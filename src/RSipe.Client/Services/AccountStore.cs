@@ -20,7 +20,7 @@ namespace RSipe.Client.Services;
 /// </remarks>
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
-    CookingStore cooking, RecipeSearchState search, FoodRulesStore foodRules, ShoppingStore shopping)
+    CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -94,6 +94,7 @@ public sealed class AccountStore(
         recipeList.MarkSignedOut();
         editor.Close();
         search.Forget();
+        find.Forget();
         foodRules.Forget();
         cooking.Clear();
         shopping.Clear();

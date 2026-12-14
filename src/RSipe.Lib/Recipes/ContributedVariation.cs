@@ -9,6 +9,7 @@ namespace RSipe.Lib.Recipes;
 /// </summary>
 /// <param name="CreatorName">Null for a creator who left: the app shows "former member".</param>
 /// <param name="IsMine">True for the caller's own variation.</param>
+/// <param name="Language">The language its maker wrote it in, <c>nl</c> or <c>en</c>; null for one made before the field existed.</param>
 /// <param name="CanManage">True for its creator and for the admin: they edit and remove it.</param>
 /// <param name="NeedsUpdate">
 /// True after the author's save left a line or step it points at gone or different (<see cref="ContributedFit"/>), an
@@ -22,7 +23,8 @@ public sealed record ContributedVariation(
     bool CanManage,
     bool NeedsUpdate,
     RecipeVariation Variation,
-    IReadOnlyList<ContributedProblem> Problems)
+    IReadOnlyList<ContributedProblem> Problems,
+    string? Language = null)
 {
     /// <summary>
     /// Returns the variation without the changes and steps named in <see cref="Problems"/>: each of them would stand on

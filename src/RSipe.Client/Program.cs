@@ -19,7 +19,9 @@ builder.Services.AddSingleton<ShoppingStore>();
 builder.Services.AddSingleton<TranslationChoice>();
 builder.Services.AddSingleton<RecipeListStore>();
 builder.Services.AddSingleton<RecipeSearchState>();
+builder.Services.AddSingleton<FindSearchState>();
 builder.Services.AddSingleton<RecipeSortChoice>();
+builder.Services.AddSingleton<FindSortChoice>();
 builder.Services.AddSingleton<FoodRulesStore>();
 builder.Services.AddSingleton<RecipeEditor>();
 builder.Services.AddSingleton<AccountStore>();
@@ -28,5 +30,6 @@ builder.Services.AddScoped<ApiStatus>();
 builder.Services.AddScoped<RecipeApi>();
 builder.Services.AddScoped<ImportApi>();
 builder.Services.AddScoped<AccountApi>();
+builder.Services.AddScoped<GroupApi>();
 
 await builder.Build().RunAsync();

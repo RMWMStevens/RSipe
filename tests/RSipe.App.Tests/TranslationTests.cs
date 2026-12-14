@@ -40,6 +40,11 @@ public sealed class TranslationTests : IAsyncLifetime
         return await scope.ServiceProvider.GetRequiredService<TranslationOrchestrator>().SweepAsync(Token);
     }
 
+    // The satay recipe, written in English unless said otherwise: a recipe is translated from the language its author chose.
+    private static RecipeSave Satay(string name = "Chicken satay with rice", string? language = "en") => ShareKit.Satay(name, language: language);
+
+    private static Task<RecipeDetails> PublishAsync(HttpClient client, RecipeSave? save = null) => ShareKit.CreatePublishedAsync(client, save ?? Satay());
+
     private static async Task<RecipeDetails> GetAsync(HttpClient client, int id) =>
         (await client.GetFromJsonAsync(RecipePaths.Recipe(id), RSipeJsonContext.Default.RecipeDetails, Token))!;
 
@@ -55,7 +60,7 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_PublishedRecipe_GivesReadersInTheOtherLanguageTheTranslatedTexts()
     {
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         Assert.Null((await GetAsync(_reader, recipe.Id)).Translated);
 
         Assert.True(await SweepAsync());
@@ -76,7 +81,7 @@ public sealed class TranslationTests : IAsyncLifetime
         var call = Assert.Single(_fake.Calls);
         Assert.Equal("Chicken satay with rice", call.Texts["name"]);
         Assert.Contains(call.Glossary, entry => entry.English == "onion");
-        Assert.Equal(TextLanguage.English, await LanguageOfAsync(recipe.Id));
+        Assert.Equal(TextLanguage.English, call.From);
     }
 
     [Fact]
@@ -92,7 +97,7 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_AgainWithoutAnEdit_MakesNoCall()
     {
-        await ShareKit.CreatePublishedAsync(_author);
+        await PublishAsync(_author);
         await SweepAsync();
 
         await SweepAsync();
@@ -103,9 +108,9 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_AfterAnEdit_TranslatesOnlyTheTextThatChanged()
     {
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         await SweepAsync();
-        var save = ShareKit.Satay() with
+        var save = Satay() with
         {
             Version = recipe.Version,
             Steps = [recipe.Steps[0], new RecipeStep("Cook the rice with the onion and the salt, covered.", 12, false)],
@@ -124,10 +129,10 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_StepsInAnotherOrder_KeepTheirTranslations()
     {
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         await SweepAsync();
 
-        await SaveAsync(_author, recipe.Id, ShareKit.Satay() with { Version = recipe.Version, Steps = [recipe.Steps[1], recipe.Steps[0]] });
+        await SaveAsync(_author, recipe.Id, Satay() with { Version = recipe.Version, Steps = [recipe.Steps[1], recipe.Steps[0]] });
         await SweepAsync();
 
         Assert.Single(_fake.Calls);
@@ -139,10 +144,10 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Get_BeforeTheSweepCatchesUpWithAnEdit_ShowsTheOriginalForTheTextThatChanged()
     {
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         await SweepAsync();
 
-        await SaveAsync(_author, recipe.Id, ShareKit.Satay() with
+        await SaveAsync(_author, recipe.Id, Satay() with
         {
             Version = recipe.Version,
             Steps = [new RecipeStep("Mix the chicken thigh with the ketjap manis, well.", 15, true), recipe.Steps[1]],
@@ -156,8 +161,7 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_ADutchRecipe_GivesAnEnglishCopy_AndTheListCarriesBothNames()
     {
-        _fake.Language = TextLanguage.Dutch;
-        var recipe = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Kip saté met rijst"));
+        var recipe = await PublishAsync(_author, Satay("Kip saté met rijst", "nl"));
         await SweepAsync();
 
         var read = await GetAsync(_reader, recipe.Id);
@@ -171,45 +175,43 @@ public sealed class TranslationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Sweep_ARecipeInAnotherLanguage_GetsNoTranslationAndIsNotAskedAgain()
+    public async Task Sweep_ARecipeWithNoLanguage_WaitsForItsNextSave()
     {
-        _fake.Language = TextLanguage.Other;
-        var recipe = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Hühnchen-Satay"));
+        var recipe = await PublishAsync(_author, Satay(language: null));
 
         await SweepAsync();
-        await SweepAsync();
 
+        Assert.Empty(_fake.Calls);
         Assert.Null((await GetAsync(_reader, recipe.Id)).Translated);
+
+        await SaveAsync(_author, recipe.Id, Satay(language: "en") with { Version = recipe.Version });
+        await SweepAsync();
+
         Assert.Single(_fake.Calls);
-        Assert.Equal(TextLanguage.Other, await LanguageOfAsync(recipe.Id));
-        Assert.Equal(0, await _app.WithDatabaseAsync(database => database.TextTranslations.CountAsync(Token)));
+        Assert.Equal("[nl] Chicken satay with rice", (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!.Name);
     }
 
     [Fact]
-    public async Task Sweep_WhenTheLanguageTurnsOutToBeAnother_TranslatesEveryTextAgain()
+    public async Task Sweep_WhenTheAuthorChangesTheLanguage_TranslatesEveryTextAgainTheOtherWayRound()
     {
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         await SweepAsync();
-        _fake.Language = TextLanguage.Dutch;
 
-        await SaveAsync(_author, recipe.Id, ShareKit.Satay() with
-        {
-            Version = recipe.Version,
-            Steps = [recipe.Steps[0], new RecipeStep("Kook de rijst met de onion en de salt.", 12, false)],
-        });
+        await SaveAsync(_author, recipe.Id, Satay(language: "nl") with { Version = recipe.Version });
         await SweepAsync();
 
         var translated = (await GetAsync(_reader, recipe.Id)).Translated!;
         Assert.Null(translated.Dutch);
         Assert.Equal("[en] Chicken satay with rice", translated.English!.Name);
         Assert.Equal("[en] Mix the chicken thigh with the ketjap manis.", translated.English.Steps[0].Text);
-        Assert.Equal(TextLanguage.Dutch, await LanguageOfAsync(recipe.Id));
+        Assert.Equal(TextLanguage.Dutch, _fake.Calls[1].From);
+        Assert.Equal(_fake.Calls[1].Texts.Count, _fake.Calls[0].Texts.Count);
     }
 
     [Fact]
     public async Task Sweep_ProviderFailure_LeavesTheOriginalLogsTheCauseAndTriesAgainLater()
     {
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         _fake.Fail = TranslationFailure.CreditUsedUp;
 
         var finished = await SweepAsync();
@@ -226,8 +228,8 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_ABadAnswerForOneRecipe_GoesOnWithTheNext()
     {
-        await ShareKit.CreatePublishedAsync(_author);
-        await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Second satay"));
+        await PublishAsync(_author);
+        await PublishAsync(_author, Satay("Second satay"));
         _fake.Fail = TranslationFailure.BadAnswer;
 
         var finished = await SweepAsync();
@@ -242,8 +244,8 @@ public sealed class TranslationTests : IAsyncLifetime
         await using var app = new AppFactory { Translator = _fake, Settings = new Dictionary<string, string?> { ["Translation:DailyCap"] = "1" } };
         await app.MigrateDatabaseAsync(Token);
         var author = app.CreateClientFor(ShareKit.Cook);
-        var first = await ShareKit.CreatePublishedAsync(author);
-        var second = await ShareKit.CreatePublishedAsync(author, ShareKit.Satay("Second satay"));
+        var first = await PublishAsync(author);
+        var second = await PublishAsync(author, Satay("Second satay"));
 
         await using var scope = app.Services.CreateAsyncScope();
         var finished = await scope.ServiceProvider.GetRequiredService<TranslationOrchestrator>().SweepAsync(Token);
@@ -258,7 +260,7 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_LogsTheTokenCountsAndNeverTheRecipeText()
     {
-        await ShareKit.CreatePublishedAsync(_author);
+        await PublishAsync(_author);
 
         await SweepAsync();
 
@@ -270,13 +272,13 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_AMemberAddedIngredient_GetsTheOtherLanguagesName_AndAPersonsNameIsKept()
     {
-        var save = ShareKit.Satay();
+        var save = Satay();
         save = save with
         {
             Ingredients = [.. save.Ingredients, new RecipeIngredientSave(1m, Unit.Tablespoon, null, "dragon fruit powder", "en", null, null, false)],
             Steps = [.. save.Steps, new RecipeStep("Stir in the dragon fruit powder.", null, false)],
         };
-        var recipe = await ShareKit.CreatePublishedAsync(_author, save);
+        var recipe = await PublishAsync(_author, save);
 
         await SweepAsync();
 
@@ -303,13 +305,13 @@ public sealed class TranslationTests : IAsyncLifetime
     public async Task Search_FindsARecipeByItsTranslatedName_AndNotByTheOldOneAfterARename()
     {
         _fake.Known["Chicken satay with rice"] = "Kippensaté met rijst";
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         Assert.Empty(await ListAsync(_reader, "rijst"));
 
         await SweepAsync();
         Assert.Single(await ListAsync(_reader, "rijst"));
 
-        await SaveAsync(_author, recipe.Id, ShareKit.Satay("Peanut chicken") with { Version = recipe.Version });
+        await SaveAsync(_author, recipe.Id, Satay("Peanut chicken") with { Version = recipe.Version });
         Assert.Empty(await ListAsync(_reader, "rijst"));
         Assert.Single(await ListAsync(_reader, "peanut"));
     }
@@ -317,22 +319,20 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_AContributedVariationInAnotherLanguage_IsTranslatedForTheOtherReaders()
     {
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         var bo = _app.CreateClientFor(Contributor);
         var save = new ContributedVariationSave(
             recipe.Version,
             "Extra pittig",
             [new(VariationChangeKind.Add, null, new RecipeIngredientSave(1m, Unit.Piece, null, "chilipeper", "nl", null, "fijngesneden", false))],
-            [new RecipeVariationStep("Voeg de chilipeper toe.", null, false, null, 1)]);
+            [new RecipeVariationStep("Voeg de chilipeper toe.", null, false, null, 1)],
+            Language: "nl");
         var added = await bo.PostAsync(RecipePaths.Variations(recipe.Id), JsonContent.Create(save, RSipeJsonContext.Default.ContributedVariationSave), Token);
         Assert.Equal(HttpStatusCode.Created, added.StatusCode);
 
         await using (var scope = _app.Services.CreateAsyncScope())
         {
-            var orchestrator = scope.ServiceProvider.GetRequiredService<TranslationOrchestrator>();
-            Assert.True(await orchestrator.TranslateRecipeAsync(recipe.Id, Token));
-            _fake.Language = TextLanguage.Dutch;
-            Assert.True(await orchestrator.SweepAsync(Token));
+            Assert.True(await scope.ServiceProvider.GetRequiredService<TranslationOrchestrator>().SweepAsync(Token));
         }
 
         var translated = (await GetAsync(_reader, recipe.Id)).Translated!;
@@ -349,7 +349,7 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public async Task SharePage_ForAReaderInTheOtherLanguage_ShowsTheTranslationWithAWayToTheOriginal()
     {
-        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        var recipe = await PublishAsync(_author);
         var link = await _author.MakeLinkAsync(recipe.Id);
         await SweepAsync();
         var path = ShareKit.PathOf(link);
@@ -380,7 +380,4 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Null(app.Services.GetService<ITranslator>());
     }
-
-    private Task<TextLanguage?> LanguageOfAsync(int recipeId) =>
-        _app.WithDatabaseAsync(database => database.Recipes.Where(r => r.Id == recipeId).Select(r => r.Language).SingleAsync(Token));
 }

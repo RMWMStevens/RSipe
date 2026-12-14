@@ -35,8 +35,11 @@ public sealed class Contribution
     /// </summary>
     public DateTime? NeedsUpdateSince { get; set; }
 
-    /// <summary>The language of its texts, as the translation service detected it; empty until it has looked at them.</summary>
-    public TextLanguage? Language { get; set; }
+    /// <summary>
+    /// The language its maker wrote it in: <c>nl</c> or <c>en</c>. A new variation starts with its recipe's language.
+    /// It names the language of a new ingredient's name and the language it is translated from. Empty for one made before the field existed.
+    /// </summary>
+    public string? Language { get; set; }
 
     /// <summary>The <see cref="UpdatedAt"/> the translation sweep last finished.</summary>
     public DateTime? TranslatedFor { get; set; }

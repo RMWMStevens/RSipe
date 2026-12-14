@@ -14,6 +14,7 @@ public sealed class MistralTranslatorTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private static TranslationRequest Request() => new(
+        TextLanguage.English,
         new Dictionary<string, string> { ["name"] = "Chicken satay", ["step:0"] = "Mix the chicken thigh." },
         [new GlossaryEntry("kippendij", "chicken thigh")],
         [new NameToTranslate("ing:9", "dragon fruit", TextLanguage.English)]);
@@ -40,7 +41,7 @@ public sealed class MistralTranslatorTests
         {
             sent = request;
             body = request.Content!.ReadAsStringAsync(Token).Result;
-            return Json(Answer("""{"language":"en","texts":{"name":"Kipsaté"},"names":{}}"""));
+            return Json(Answer("""{"texts":{"name":"Kipsaté"},"names":{}}"""));
         });
 
         await translator.TranslateAsync(Request(), Token);
@@ -56,6 +57,7 @@ public sealed class MistralTranslatorTests
         var messages = root.GetProperty("messages");
         Assert.Equal("system", messages[0].GetProperty("role").GetString());
         using var input = JsonDocument.Parse(messages[1].GetProperty("content").GetString()!);
+        Assert.Equal("en", input.RootElement.GetProperty("from").GetString());
         Assert.Equal("Chicken satay", input.RootElement.GetProperty("texts").GetProperty("name").GetString());
         Assert.Equal("chicken thigh", input.RootElement.GetProperty("glossary")[0].GetProperty("en").GetString());
         Assert.Equal("en", input.RootElement.GetProperty("names").GetProperty("ing:9").GetProperty("from").GetString());
@@ -64,14 +66,13 @@ public sealed class MistralTranslatorTests
     }
 
     [Fact]
-    public async Task Translate_ReadsLanguageTextsNamesAndTokens()
+    public async Task Translate_ReadsTextsNamesAndTokens()
     {
         var translator = Translator(_ => Json(Answer(
-            """{"language":"en","texts":{"name":"Kipsaté","step:0":"Meng de kippendij."},"names":{"ing:9":"drakenfruit"}}""")));
+            """{"texts":{"name":"Kipsaté","step:0":"Meng de kippendij."},"names":{"ing:9":"drakenfruit"}}""")));
 
         var result = await translator.TranslateAsync(Request(), Token);
 
-        Assert.Equal(TextLanguage.English, result.Language);
         Assert.Equal("Kipsaté", result.Texts["name"]);
         Assert.Equal("Meng de kippendij.", result.Texts["step:0"]);
         Assert.Equal("drakenfruit", result.Names["ing:9"]);
@@ -83,7 +84,7 @@ public sealed class MistralTranslatorTests
     {
         var tooLong = new string('x', MistralTranslator.TextMax + 1);
         var translator = Translator(_ => Json(Answer(
-            $$$"""{"language":"en","texts":{"name":"Kipsaté","other":"x","step:0":"  "},"names":{"ing:9":"{{{tooLong}}}","ing:1":"y"}}""")));
+            $$$"""{"texts":{"name":"Kipsaté","other":"x","step:0":"  "},"names":{"ing:9":"{{{tooLong}}}","ing:1":"y"}}""")));
 
         var result = await translator.TranslateAsync(Request(), Token);
 
@@ -94,22 +95,11 @@ public sealed class MistralTranslatorTests
     [Fact]
     public async Task Translate_DropsControlCharactersButKeepsLineBreaks()
     {
-        var translator = Translator(_ => Json(Answer("""{"language":"nl","texts":{"name":"A\u0007b\nc"},"names":{}}""")));
+        var translator = Translator(_ => Json(Answer("""{"texts":{"name":"A\u0007b\nc"},"names":{}}""")));
 
         var result = await translator.TranslateAsync(Request(), Token);
 
         Assert.Equal("Ab\nc", result.Texts["name"]);
-    }
-
-    [Fact]
-    public async Task Translate_ATextInAnotherLanguage_HasNoTexts()
-    {
-        var translator = Translator(_ => Json(Answer("""{"language":"other","texts":{"name":"Hühnchen"},"names":{}}""")));
-
-        var result = await translator.TranslateAsync(Request(), Token);
-
-        Assert.Equal(TextLanguage.Other, result.Language);
-        Assert.Empty(result.Texts);
     }
 
     [Theory]

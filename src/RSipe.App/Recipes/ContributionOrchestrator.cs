@@ -94,7 +94,8 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
         if (errors.Count > 0)
             return ContributionResult.Broken(errors);
 
-        var (targets, lineErrors) = await ResolveAsync(save, me, cancellationToken);
+        var language = save.Language ?? existing?.Language ?? recipe.Language;
+        var (targets, lineErrors) = await ResolveAsync(save, language, me, cancellationToken);
         if (lineErrors.Count > 0)
             return ContributionResult.Broken(lineErrors);
 
@@ -119,8 +120,12 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
             recipe.Contributions.Add(existing);
         }
 
+        // A translation made the other way round is wrong.
+        if (existing.Id != 0 && existing.Language != language)
+            await database.TextTranslations.Where(t => t.ContributionId == existing.Id).ExecuteDeleteAsync(cancellationToken);
         existing.Name = save.Name.Trim();
         existing.Code = save.Code;
+        existing.Language = language;
         existing.UpdatedAt = now;
         existing.NeedsUpdateSince = null;
         existing.Changes.Clear();
@@ -137,7 +142,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
 
     // The catalogue ingredient of the new line of each change, null for a leave-out; a new ingredient typed twice is one ingredient.
     private async Task<(List<RecipeIngredient?> Targets, List<RuleError> Errors)> ResolveAsync(
-        ContributedVariationSave save, int me, CancellationToken cancellationToken)
+        ContributedVariationSave save, string? language, int me, CancellationToken cancellationToken)
     {
         var saves = new List<RecipeIngredientSave>();
         var fields = new List<string>();
@@ -150,7 +155,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
             }
         }
 
-        var (resolved, errors) = await recipes.ResolveLinesAsync(saves, fields, me, cancellationToken);
+        var (resolved, errors) = await recipes.ResolveLinesAsync(saves, fields, language, me, cancellationToken);
         if (errors.Count > 0)
             return ([], errors);
 

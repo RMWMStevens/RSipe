@@ -1,0 +1,13 @@
+@* One icon of the diet and allergen row: line art in the text colour, hidden from a screen reader because
+   its word is written beside it. The paths are in RSipe.Lib (LabelIcons), so the shared page draws the
+   same pictures. Docs: docs/features/diet-and-allergen-icons.md. *@
+
+<svg class="label-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="@Path" />
+</svg>
+
+@code {
+    /// <summary>The path data from <see cref="LabelIcons"/>.</summary>
+    [Parameter, EditorRequired]
+    public string Path { get; set; } = default!;
+}

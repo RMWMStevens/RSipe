@@ -36,6 +36,7 @@ else
 {
     <p class="note">@Text["ContributedFor", _recipeName]</p>
     <EditorNotices IsStale="_stale" Message="@_message" OnReload="LoadAsync" />
+    <LanguageChoice Name="variation-language" ForVariation="true" Value="@_draft.Draft.Language" ValueChanged="code => _draft.Draft.Language = code ?? _draft.Draft.Language" Hint="@Text["VariationLanguageHint"].Value" />
 
     @if (_existing is { NeedsUpdate: true })
     {
@@ -101,8 +102,14 @@ else
     [Parameter]
     public int? VariationId { get; set; }
 
+    // "find" when the recipe page was opened from the Find page (?from=find): the way back to the recipe keeps it.
+    [SupplyParameterFromQuery(Name = "from")]
+    public string? FromAddress { get; set; }
+
+    private bool FromFind => FromAddress == "find";
+
     // Back and Cancel return to the recipe, on the variation that is being changed (an add has none).
-    private string RecipeAddress => VariationId is { } id ? $"recipes/{Id}{RecipeText.VariationQuery(ContributedVariation.NumberOf(id))}" : $"recipes/{Id}";
+    private string RecipeAddress => $"recipes/{Id}{RecipeText.WithFromFind(VariationId is { } id ? RecipeText.VariationQuery(ContributedVariation.NumberOf(id)) : "", FromFind)}";
 
     private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
 
@@ -227,7 +234,7 @@ else
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                Navigation.NavigateTo($"recipes/{Id}{RecipeText.VariationQuery(result.Value!.Number)}");
+                Navigation.NavigateTo($"recipes/{Id}{RecipeText.WithFromFind(RecipeText.VariationQuery(result.Value!.Number), FromFind)}");
                 break;
             case ApiOutcome.Invalid:
                 _errors = result.Errors;

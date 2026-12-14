@@ -6,6 +6,7 @@ namespace RSipe.Lib.Recipes;
 /// A whole recipe. <see cref="Version"/> goes back with the next save, to catch a stale save.
 /// <see cref="ContributedVariations"/> are the variations of other members that the caller may see, oldest first.
 /// <see cref="IsPinned"/> is true only in the answer of the read call, when the caller pinned the recipe.
+/// <see cref="Language"/> is the language the author wrote it in, <c>nl</c> or <c>en</c>; empty for a recipe saved before the field existed.
 /// <see cref="Translated"/> is set only in the answer of the read call and on the share page, and only for a published recipe.
 /// </summary>
 public sealed record RecipeDetails(
@@ -32,6 +33,7 @@ public sealed record RecipeDetails(
     PhotoInfo? DishPhoto = null,
     PhotoInfo? BoxPhoto = null,
     bool IsPinned = false,
+    string? Language = null,
     RecipeTranslated? Translated = null)
 {
     /// <summary>
