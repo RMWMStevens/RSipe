@@ -72,7 +72,7 @@ A member's link makes the server call another address, so the fetch is built not
 
 ### The limit
 
-A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Text import has no limit: it costs the server nothing.
+A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Text import has no limit: it costs the server nothing.
 
 ### What the JSON-LD reader accepts
 

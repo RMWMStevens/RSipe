@@ -66,7 +66,7 @@ The exporter reports its own failures only to an `EventSource` (`OpenTelemetry-E
 - The client address.
 - SQL parameter values. Only the experimental variable `OTEL_DOTNET_EXPERIMENTAL_EFCORE_ENABLE_TRACE_DB_QUERY_PARAMETERS` would add them, and nothing sets it.
 
-A [share link's](share-links.md#logs-and-traces) code is a secret too. The share logs name the recipe id and never the code, and the span of a request to `/r/{code}` gets the tag `url.path` set to `/r/{code}`, so the code is not in the trace. The same holds for the request id in `GET /api/v1/auth/code/{id}` (the [sign-in](login.md#logging) mail check): its span gets `url.path` `/api/v1/auth/code/{id}`. Apache's own access log holds the full path.
+A [share link's](share-links.md#logs-and-traces) code is a secret too. The share logs name the recipe id and never the code, and the span of a request to `/r/{code}` gets the tag `url.path` set to `/r/{code}`, so the code is not in the trace. A photo's name is secret too: it is the only guard of a draft's photo. The span of a member's photo request (`/api/v1/recipes/{id}/photos/{name}`, with `/small`) gets `url.path` set to that route, and a photo on the shared page to `/r/{code}/photo/{name}`. The paths are in `SecretPaths`; `TelemetryTests` and `ShareLogTests` check the spans. The same holds for the request id in `GET /api/v1/auth/code/{id}` (the [sign-in](login.md#logging) mail check): its span gets `url.path` `/api/v1/auth/code/{id}`. Apache's own access log holds the full path.
 
 `TelemetryTests` checks the query string, the cookie, the `Authorization` header, the client address and the SQL parameter values, and that the span of `GET /api/v1/auth/code/{id}` shows the route in place of the request id. Bodies and other headers are left out by the ASP.NET Core instrumentation's defaults, which the app doesn't change.
 
@@ -117,7 +117,7 @@ The checks run in this order. Only valid reports count toward the limit, so junk
 |---|---|
 | 403 | `Sec-Fetch-Site` is there and is not `same-origin`. Browsers send it; a request without it, from an old browser or a script, passes |
 | 415 | The body is not `application/json`. A form on another site can't send JSON without a CORS check, which fails |
-| 413 | The body is over 16 KB |
+| 413 | The body is over 16 KB, also one sent in chunks with no length (`RequestBody.ReadWithinAsync` reads at most the limit plus one byte; the photo upload uses it too) |
 | 400 | The JSON is not a report: `kind` must be `dotnet`, `error` or `rejection`, and `message` must not be empty |
 | 429 | More than 20 reports in the current minute, for all senders together |
 | 204 | Logged. Fields longer than these are cut: message 1,000, stack 8,000, version 100 and path 300 characters |
