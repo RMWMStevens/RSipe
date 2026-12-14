@@ -370,7 +370,7 @@
     <value>Recepten zoeken heeft een verbinding nodig. Het laadt vanzelf als je weer online bent.</value>
   </data>
   <data name="NoOtherRecipes" xml:space="preserve">
-    <value>Geen ander lid heeft nog een recept gepubliceerd.</value>
+    <value>Nog geen recepten van mensen buiten je groepen.</value>
   </data>
   <data name="Draft" xml:space="preserve">
     <value>Concept</value>
@@ -806,6 +806,27 @@
   </data>
   <data name="SourceProduct" xml:space="preserve">
     <value>Van een product (een doos of pak)</value>
+  </data>
+  <data name="RecipeLanguageField" xml:space="preserve">
+    <value>Taal van het recept</value>
+  </data>
+  <data name="VariationLanguageField" xml:space="preserve">
+    <value>Taal van de variatie</value>
+  </data>
+  <data name="RecipeLanguageNl" xml:space="preserve">
+    <value>Nederlands</value>
+  </data>
+  <data name="RecipeLanguageEn" xml:space="preserve">
+    <value>Engels</value>
+  </data>
+  <data name="RecipeLanguageAuto" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="RecipeLanguageHint" xml:space="preserve">
+    <value>De taal waarin je het schrijft. Nieuwe ingrediëntnamen worden in deze taal bewaard.</value>
+  </data>
+  <data name="VariationLanguageHint" xml:space="preserve">
+    <value>De taal waarin je deze variatie schrijft. Nieuwe ingrediëntnamen worden in deze taal bewaard.</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Wijzig</value>
@@ -1619,5 +1640,80 @@
   </data>
   <data name="PiecesAbout" xml:space="preserve">
     <value>ongeveer {0}</value>
+  </data>
+  <data name="GroupsTitle" xml:space="preserve">
+    <value>Groepen</value>
+  </data>
+  <data name="GroupsIntro" xml:space="preserve">
+    <value>Een groep is een groepje mensen met wie je kookt. Hun recepten staan op je startscherm. De recepten van alle anderen vind je met "Recepten zoeken".</value>
+  </data>
+  <data name="GroupsEmpty" xml:space="preserve">
+    <value>Je zit nog in geen enkele groep.</value>
+  </data>
+  <data name="NewGroup" xml:space="preserve">
+    <value>Nieuwe groep</value>
+  </data>
+  <data name="GroupNameLabel" xml:space="preserve">
+    <value>Naam van de groep</value>
+  </data>
+  <data name="GroupNameInvalid" xml:space="preserve">
+    <value>Geef de groep een naam van 1 tot {0} tekens.</value>
+  </data>
+  <data name="CreateGroup" xml:space="preserve">
+    <value>Maak aan</value>
+  </data>
+  <data name="GroupCountOne" xml:space="preserve">
+    <value>1 persoon</value>
+  </data>
+  <data name="GroupCountMany" xml:space="preserve">
+    <value>{0} personen</value>
+  </data>
+  <data name="GroupNotFound" xml:space="preserve">
+    <value>Deze groep bestaat niet meer.</value>
+  </data>
+  <data name="GroupPeopleTitle" xml:space="preserve">
+    <value>Mensen in deze groep</value>
+  </data>
+  <data name="GroupRemoveLabel" xml:space="preserve">
+    <value>Haal {0} uit de groep</value>
+  </data>
+  <data name="GroupAddTitle" xml:space="preserve">
+    <value>Mensen toevoegen</value>
+  </data>
+  <data name="GroupAddSearch" xml:space="preserve">
+    <value>Zoek mensen</value>
+  </data>
+  <data name="GroupAddLabel" xml:space="preserve">
+    <value>Voeg {0} toe aan de groep</value>
+  </data>
+  <data name="GroupNoOneToAdd" xml:space="preserve">
+    <value>Iedereen zit al in deze groep.</value>
+  </data>
+  <data name="GroupNoOneFound" xml:space="preserve">
+    <value>Niemand gevonden.</value>
+  </data>
+  <data name="GroupMemberGone" xml:space="preserve">
+    <value>Die persoon zit niet meer in RSipe.</value>
+  </data>
+  <data name="GroupAdded" xml:space="preserve">
+    <value>{0} is toegevoegd.</value>
+  </data>
+  <data name="GroupRemoved" xml:space="preserve">
+    <value>{0} is verwijderd.</value>
+  </data>
+  <data name="GroupRenamed" xml:space="preserve">
+    <value>Naam opgeslagen.</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>Verlaat groep</value>
+  </data>
+  <data name="LeaveGroupLast" xml:space="preserve">
+    <value>Je bent de laatste in deze groep. Als je weggaat, wordt de groep verwijderd.</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Verwijder groep</value>
+  </data>
+  <data name="DeleteGroupConfirm" xml:space="preserve">
+    <value>De groep "{0}" voor iedereen verwijderen?</value>
   </data>
 </root>

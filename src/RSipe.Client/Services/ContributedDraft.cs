@@ -1,3 +1,4 @@
+using RSipe.Client.Components;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
@@ -38,7 +39,8 @@ public sealed class ContributedDraft
     /// <summary>Starts a draft over <paramref name="recipe"/>: a new variation, or <paramref name="existing"/> to change.</summary>
     public static ContributedDraft Of(RecipeDetails recipe, ContributedVariation? existing)
     {
-        var draft = new RecipeDraft { Layout = recipe.StepLayout };
+        // The variation's language: its own, else the recipe's (see RecipeEditor.LanguageOf).
+        var draft = new RecipeDraft { Layout = recipe.StepLayout, Language = existing?.Language ?? RecipeEditor.LanguageOf(recipe) };
         draft.Lines.AddRange(recipe.Ingredients.Select(RecipeEditor.LineOf));
         draft.Steps.AddRange(recipe.Steps.Select(step => RecipeEditor.StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
         var variation = existing is null ? new VariationDraft { Code = VariationCode.Other } : RecipeEditor.VariationOf(existing.Fitting(), draft);
@@ -49,16 +51,13 @@ public sealed class ContributedDraft
         return new ContributedDraft(draft, variation, recipe.Id, recipe.Version, existing?.Id, [.. taken]);
     }
 
-    /// <summary>
-    /// Returns the draft as a save, and the numbers that could not be read. The language names a new
-    /// ingredient's language ("nl" or "en").
-    /// </summary>
-    public (ContributedVariationSave Save, IReadOnlyList<RuleError> Errors) ToSave(string language)
+    /// <summary>Returns the draft as a save, and the numbers that could not be read.</summary>
+    public (ContributedVariationSave Save, IReadOnlyList<RuleError> Errors) ToSave()
     {
         var errors = new List<RuleError>();
 
-        var variation = RecipeEditor.VariationSaveOf(Draft, Variation, "variations[0]", language, errors);
-        return (new ContributedVariationSave(Version, variation.Name, variation.Changes, variation.Steps, variation.Code), errors);
+        var variation = RecipeEditor.VariationSaveOf(Draft, Variation, "variations[0]", errors);
+        return (new ContributedVariationSave(Version, variation.Name, variation.Changes, variation.Steps, variation.Code, Draft.Language), errors);
     }
 
     /// <summary>
@@ -67,7 +66,7 @@ public sealed class ContributedDraft
     /// </summary>
     public IReadOnlyList<RuleError> Check(string language, out ContributedVariationSave save)
     {
-        var (made, unreadable) = ToSave(language);
+        var (made, unreadable) = ToSave();
         save = made;
         var rules = RecipeRules.CheckContributed(made, Draft.Lines.Count, Draft.Steps.Count, TakenNames);
         var coverage = Draft.CheckVariationCoverage(language);

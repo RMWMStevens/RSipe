@@ -45,6 +45,7 @@ else
                        maxlength="@RecipeRules.SourceLinkMax" @bind="_link" aria-describedby="@Described("link-hint")" aria-invalid="@Invalid" />
                 <p class="field-hint" id="link-hint">@Words["LinkHint"]</p>
             </div>
+            <LanguageChoice Name="import-language-link" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
             <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Label</button>
         </form>
     </div>
@@ -55,6 +56,7 @@ else
             <textarea id="import-text" class="input" rows="12" @bind="_text" aria-describedby="@Described("text-hint")" aria-invalid="@Invalid"></textarea>
             <p class="field-hint" id="text-hint">@Words["TextHint"]</p>
         </div>
+        <LanguageChoice Name="import-language-text" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="ImportAsync">@Label</button>
     </div>
 
@@ -73,6 +75,9 @@ else
     private Way _tab = Way.Link;
     private string _link = "";
     private string _text = "";
+
+    // The language the member picked; null (Automatic) lets the import read it from the page or guess it from the text.
+    private string? _language;
     private string? _error;
     private bool _busy;
     private bool _signedOut;
@@ -178,7 +183,7 @@ else
                 return;
 
             var draft = ImportDraftBuilder.Build(recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams));
-            Editor.StartImported(draft);
+            Editor.StartImported(_language is { } picked ? draft with { Language = picked } : draft);
             Navigation.NavigateTo("recipes/new");
         }
         finally

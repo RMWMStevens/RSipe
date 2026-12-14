@@ -384,8 +384,8 @@ else
         }
     }
 
-    // The start screen holds the member's own recipes and the ones they pinned: a pin of another member's recipe adds it to the list kept
-    // on the device (the fresh list follows when the start screen opens), and its unpin takes it out, so the list is right at once.
+    // A pin of another member's recipe adds it to the list kept on the device (the fresh list follows when the start screen opens).
+    // An unpin only clears the pin time: the recipe of a groupmate stays on the start screen, and the fresh list drops any other.
     private void KeepListInStep(bool pin)
     {
         var recipe = _recipe;
@@ -394,15 +394,11 @@ else
 
         var pinnedAt = pin ? DateTime.UtcNow : (DateTime?)null;
         ListStore.Change(recipe.Id, listed => listed with { PinnedAt = pinnedAt });
-        if (recipe.IsMine)
-            return;
 
         // RecipeDetails has no publish time: the pin time stands in until the fresh list replaces this summary.
-        if (pin)
+        if (pin && !recipe.IsMine)
             ListStore.AddIfMissing(new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, recipe.AuthorName, recipe.IsDraft, recipe.IsMine,
                 PhotoName: (recipe.BoxPhoto ?? recipe.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt));
-        else
-            ListStore.Remove(recipe.Id);
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen

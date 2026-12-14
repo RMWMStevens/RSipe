@@ -1,0 +1,171 @@
+@page "/account/groups"
+@using RSipe.Lib.Groups
+@implements IDisposable
+@inject AccountStore Account
+@inject GroupApi Groups
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* The member's groups: a list with "New group". A group's people see each other's recipes on their start screens.
+   Docs: docs/features/groups.md. *@
+
+<div class="page-top">
+    <BackLink Href="account" Text="@Text["Account"]" />
+    @if (Account.IsSignedIn)
+    {
+        <h1>@Text["GroupsTitle"]</h1>
+    }
+</div>
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else
+{
+    <p>@Text["GroupsIntro"]</p>
+
+    @if (_creating)
+    {
+        <form class="group-form" @onsubmit="CreateAsync" novalidate>
+            <div class="field">
+                <label class="field-label" for="group-new-name">@Text["GroupNameLabel"]</label>
+                <input id="group-new-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput" @ref="_nameInput"
+                       aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-new-name-error")" />
+                <FieldError Id="group-new-name-error" Message="@_nameError" Announce />
+            </div>
+            <div class="person-actions">
+                <button type="submit" class="button button-primary" disabled="@_busy">@Text["CreateGroup"]</button>
+                <button type="button" class="button button-outline" @onclick="StopCreating">@Text["Back"]</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <button type="button" class="button button-primary button-wide group-new" @onclick="StartCreating">@Text["NewGroup"]</button>
+    }
+
+    <FieldError Id="groups-error" Message="@_error" Announce />
+
+    @if (_groups is null)
+    {
+        <p class="note" role="status">@(_loadFailed ? Text["AccountFailed"] : Text["Loading"])</p>
+        @if (_loadFailed)
+        {
+            <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+        }
+    }
+    else if (_groups.Length == 0)
+    {
+        <p class="note">@Text["GroupsEmpty"]</p>
+    }
+    else
+    {
+        <ul class="group-list">
+            @foreach (var group in _groups)
+            {
+                <li @key="group.Id">
+                    <a class="nav-card" href="account/groups/@group.Id">
+                        <span class="group-name">@group.Name <span class="group-count">· @Count(group)</span></span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    private GroupSummary[]? _groups;
+    private bool _loadFailed;
+    private bool _creating;
+    private bool _focusName;
+    private bool _busy;
+    private bool _loadStarted;
+    private string _name = "";
+    private string? _nameError;
+    private string? _error;
+    private ElementReference _nameInput;
+
+    protected override void OnInitialized() => Account.Changed += OnChanged;
+
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The app can start on this page: then this is Blazor's first render.
+        if (firstRender)
+            StartTimes.RecordOnce();
+
+        if (_focusName)
+        {
+            _focusName = false;
+            await _nameInput.FocusAsync();
+        }
+
+        // Once, as soon as a member is signed in.
+        if (_loadStarted || !Account.IsSignedIn)
+            return;
+
+        _loadStarted = true;
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    private string Count(GroupSummary group) =>
+        group.Members.Length == 1 ? Text["GroupCountOne"] : Text["GroupCountMany", group.Members.Length];
+
+    private async Task LoadAsync()
+    {
+        _loadFailed = false;
+        var result = await Groups.ListAsync();
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        _groups = result.Value;
+        _loadFailed = result.Value is null;
+        StateHasChanged();
+    }
+
+    private void StartCreating()
+    {
+        _creating = true;
+        _focusName = true;
+        _name = "";
+        _nameError = null;
+    }
+
+    private void StopCreating() => _creating = false;
+
+    private async Task CreateAsync()
+    {
+        _error = null;
+        var name = GroupRules.Clean(_name);
+        _nameError = GroupRules.IsValidName(name) ? null : Text["GroupNameInvalid", GroupRules.NameMax].Value;
+        if (_nameError is not null)
+            return;
+
+        _busy = true;
+        var result = await Groups.CreateAsync(name);
+        _busy = false;
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        if (result.Value is null)
+        {
+            _error = result.Outcome == ApiOutcome.Invalid ? Text["GroupNameInvalid", GroupRules.NameMax] : Text["AccountFailed"];
+            return;
+        }
+
+        Navigation.NavigateTo($"account/groups/{result.Value.Id}");
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+}

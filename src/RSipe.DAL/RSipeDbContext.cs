@@ -34,6 +34,10 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<RecipePin> RecipePins => Set<RecipePin>();
 
+    public DbSet<Group> Groups => Set<Group>();
+
+    public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // SHA-256 in hex.
@@ -112,6 +116,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             recipe.Property(r => r.SourceBrand).HasMaxLength(RecipeRules.SourceNameMax);
             recipe.Property(r => r.SourceLink).HasMaxLength(RecipeRules.SourceLinkMax);
             recipe.Property(r => r.Version).IsConcurrencyToken();
+            recipe.Property(r => r.Language).HasMaxLength(RecipeLanguages.CodeMax);
             recipe.HasOne(r => r.Author).WithMany().HasForeignKey(r => r.AuthorId).OnDelete(DeleteBehavior.Restrict);
             recipe.HasMany(r => r.Ingredients).WithOne().HasForeignKey(line => line.RecipeId).OnDelete(DeleteBehavior.Cascade);
             recipe.HasMany(r => r.Steps).WithOne().HasForeignKey(step => step.RecipeId).OnDelete(DeleteBehavior.Cascade);
@@ -152,6 +157,17 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             pin.HasIndex(p => p.UserId);
             pin.HasOne<Recipe>().WithMany().HasForeignKey(p => p.RecipeId).OnDelete(DeleteBehavior.Cascade);
             pin.HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Group>(group => group.Property(g => g.Name).HasMaxLength(Group.NameMax));
+
+        modelBuilder.Entity<GroupMember>(member =>
+        {
+            // One row per group and member. The group comes first, so the index also serves the delete with the group.
+            member.HasIndex(m => new { m.GroupId, m.UserId }).IsUnique();
+            member.HasIndex(m => m.UserId);
+            member.HasOne<Group>().WithMany().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
+            member.HasOne<User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<RecipeIngredient>(line =>
@@ -195,6 +211,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
         {
             contribution.ToTable("ContributedVariations");
             contribution.Property(c => c.Name).HasMaxLength(RecipeRules.VariationNameMax);
+            contribution.Property(c => c.Language).HasMaxLength(RecipeLanguages.CodeMax);
             contribution.HasOne<Recipe>().WithMany(r => r.Contributions).HasForeignKey(c => c.RecipeId).OnDelete(DeleteBehavior.Cascade);
             contribution.HasOne(c => c.Creator).WithMany().HasForeignKey(c => c.CreatorId).OnDelete(DeleteBehavior.Restrict);
             contribution.HasMany(c => c.Changes).WithOne().HasForeignKey(change => change.ContributionId).OnDelete(DeleteBehavior.Cascade);

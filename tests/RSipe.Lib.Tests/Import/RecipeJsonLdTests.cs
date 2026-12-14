@@ -190,4 +190,20 @@ public sealed class RecipeJsonLdTests
 
         Assert.Equal("Line break", recipe.Name);
     }
+
+    [Theory]
+    [InlineData("\"inLanguage\":\"nl-NL\"", "nl")]
+    [InlineData("\"inLanguage\":\"en\"", "en")]
+    [InlineData("\"inLanguage\":[\"de\",\"en-GB\"]", "en")]
+    [InlineData("\"inLanguage\":{\"@type\":\"Language\",\"name\":\"Dutch\"}", "nl")]
+    [InlineData("\"inLanguage\":{\"@type\":\"Language\",\"name\":\"Nederlands\",\"alternateName\":\"nl\"}", "nl")]
+    [InlineData("\"inLanguage\":\"de\"", null)]
+    [InlineData("\"inLanguage\":7", null)]
+    [InlineData("\"name\":\"Soep\"", null)]
+    public void TryRead_InLanguage_GivesTheAppsCodeOrNull(string property, string? expected)
+    {
+        var recipe = Read($$"""{"@type":"Recipe",{{property}},"recipeIngredient":["1 ui"]}""");
+
+        Assert.Equal(expected, recipe.Language);
+    }
 }

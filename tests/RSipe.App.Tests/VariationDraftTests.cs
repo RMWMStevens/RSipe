@@ -29,7 +29,7 @@ public sealed class VariationDraftTests
         return editor;
     }
 
-    private static (RecipeSave Save, IReadOnlyList<RuleError> Errors) Save(RecipeEditor editor) => editor.ToSave("en");
+    private static (RecipeSave Save, IReadOnlyList<RuleError> Errors) Save(RecipeEditor editor) => editor.ToSave();
 
     private static IReadOnlyList<RecipeVariationSave> Variations(RecipeEditor editor) => Save(editor).Save.Variations ?? throw new InvalidOperationException("The save has no variations.");
 

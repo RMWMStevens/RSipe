@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Import;
@@ -175,7 +176,30 @@ public static class RecipeJsonLd
             SourceName: Publisher(node, nodes) ?? HostOf(link),
             SourceLink: link,
             ingredients,
-            steps);
+            steps,
+            Language: node.TryGetProperty("inLanguage", out var language) ? LanguageOf(language) : null);
+    }
+
+    // The language of "inLanguage": a text ("en-US"), a Language object (its name) or a list of them (the first that is Dutch or English).
+    private static string? LanguageOf(JsonElement value)
+    {
+        switch (value.ValueKind)
+        {
+            case JsonValueKind.String:
+                return RecipeLanguages.FromTag(value.GetString());
+            case JsonValueKind.Array:
+                return value.EnumerateArray().Select(LanguageOf).FirstOrDefault(code => code is not null);
+            case JsonValueKind.Object:
+                foreach (var property in new[] { "alternateName", "name" })
+                {
+                    if (value.TryGetProperty(property, out var name) && name.ValueKind == JsonValueKind.String && RecipeLanguages.FromTag(name.GetString()) is { } code)
+                        return code;
+                }
+
+                return null;
+            default:
+                return null;
+        }
     }
 
     // The ingredient lines: an array of strings, or one string with a line per ingredient.

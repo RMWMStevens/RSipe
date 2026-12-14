@@ -18,7 +18,7 @@ block-beta
 - **Sort button:** a pill under the title line, at the right edge of the list's count line. It shows an icon, the current order and, for the two time orders, an arrow. Its accessible name is "Sort: Newest". A tap opens a menu of eight radio options (the `.popup-menu` and `.choice-option` rules of `css/app.css`; the [Settings page](settings.md) rows share the `.choice-option` rules). Arrow keys move through the options, Enter, Escape or a tap closes it, and the focus goes back to the button.
 - **Sorting** (below) is on the device, and the pick is kept across visits.
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter there is no count line: the status line says how many recipes match (it is a live region) and holds the sort button at its end, on the same line ([Search](search.md#what-the-user-sees)).
-- **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft, the ready-in time and, for a recipe of another member, the author's name. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below. A recipe of another member that the member pinned stays on the start screen, in this row, even though the rest of the list holds only the member's own recipes.
+- **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft, the ready-in time and, for a recipe of another member, the author's name. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below. A recipe of another member that the member pinned stays on the start screen, in this row, even though the rest of the list holds only the member's own recipes and those of their groupmates.
 - **Pin row:** on the recipe page, the last row of the [More menu](recipes.md#the-more-menu). It says "Pin" with an empty pin, or "Unpin" with a filled pin while the recipe is pinned; it has no `aria-pressed`, because its word says what a tap does. While the recipe is pinned, a small filled pin in the accent colour (6.6 / 5.4 on `--bg`, see [Theme](theme.md)) follows the name in the heading, with the accessible text "Pinned"; it is not printed. The mark shows and goes at once on a pin or unpin. A failed pin or unpin puts the state back, the mark too, and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the state back and ends the session ([Accounts](accounts.md#the-app)).
 - **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe (on the start screen only during a search, when the Pinned row is hidden; on the Find page every card). A draft card has its "Draft" badge as well (a draft is always the member's own, so it has no author), and the page of a draft says "Only you see this draft. Publish shows it to everyone."
 
@@ -36,7 +36,7 @@ block-beta
 - A tie falls back to newest first (the later `Id` first). Oldest uses the earlier `Id` first.
 - With search words, the recipes that hold every word in their name come first, then the sort applies inside each group, see [Search and filters](search.md#how-a-search-is-matched).
 - The server answers newest first, with the data the sort needs. `RecipeSorter` (in the Lib) orders on the device, so a pick needs no call. The pick is in `localStorage` under `rsipe.sort`, as the option's name, and an unknown or missing value means Newest. The Find page keeps its own pick under `rsipe.find-sort` (`FindSortChoice`), and an unknown or missing value there means Popular. Signing out keeps both: they hold no personal data.
-- The list copy on the device (`RecipeListText`, version `v4`: the start screen's recipes, the member's own and the pinned ones) holds each recipe's listed time, views, last opening and pin time, so the first render sorts without HTTP or JSON, see [Fast start](../fast-start.md).
+- The list copy on the device (`RecipeListText`, version `v4`: the start screen's recipes, the member's own, the pinned ones and those of their groupmates) holds each recipe's listed time, views, last opening and pin time, so the first render sorts without HTTP or JSON, see [Fast start](../fast-start.md).
 
 ## Views
 
@@ -52,7 +52,7 @@ A view is one opening of a recipe page by a member. The page sends `POST /api/v1
 
 A pin belongs to one member and one recipe. Pinning a recipe twice changes nothing and keeps the first pin time. Other members never see a member's pins: the list holds only the caller's pin time. A member can pin a published recipe or their own draft. Unpinning removes only the caller's own pin, and answers 204 also when there was none.
 
-A pin of another member's recipe keeps it on the start screen: `GET /api/v1/recipes?by=home` returns the caller's own recipes and every recipe they pinned. The recipe page keeps the list copy on the device in step (`KeepListInStep` in `RecipePage.razor`): a pin of another member's recipe adds it with `RecipeListStore.AddIfMissing`, so it shows on the start screen at once, and an unpin of another member's recipe takes it out (`RecipeListStore.Remove`). The fresh list follows when the start screen opens. An unpin of the member's own recipe only clears its pin time.
+A pin of another member's recipe keeps it on the start screen: `GET /api/v1/recipes?by=home` returns the caller's own recipes, every recipe they pinned and the published recipes of their [group](groups.md#the-lists) members. The recipe page keeps the list copy on the device in step (`KeepListInStep` in `RecipePage.razor`): a pin of another member's recipe adds it with `RecipeListStore.AddIfMissing`, so it shows on the start screen at once. An unpin only clears the pin time: the recipe of a groupmate stays on the start screen, and the fresh list that follows when the start screen opens drops any other.
 
 ## Data
 
@@ -72,13 +72,13 @@ All calls need a signed-in member (401 without one).
 | `POST /api/v1/recipes/{id}/views` | Counts a view for the caller: 204, or 404 when the recipe is not visible to the caller. |
 | `PUT /api/v1/recipes/{id}/pin` | Pins the recipe for the caller: 204, or 404 when it is not visible. |
 | `DELETE /api/v1/recipes/{id}/pin` | Unpins it: 204. |
-| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's) and `pinnedAt` (the caller's). `by=home` lists the caller's own recipes and the ones they pinned, see [Search and filters](search.md#api). |
+| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's) and `pinnedAt` (the caller's). `by=home` lists the caller's own recipes, the ones they pinned and those of their group members, see [Search and filters](search.md#api). |
 | `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`. |
 
 ## Failure
 
 - A view that cannot be sent is lost: the page does not retry it. The list on the device gets the new last opening at once, so "Recent" is right until the next list answer.
-- A pin or an unpin that fails (offline, a server error) puts the state back and says so. A pin or an unpin made on the recipe page changes the list copy on the device at once, so the start screen is right when the member goes back.
+- A pin or an unpin that fails (offline, a server error) puts the state back and says so. A pin made on the recipe page adds the recipe to the list copy on the device at once, and an unpin clears its pin time there.
 
 ## Speed
 

@@ -56,6 +56,8 @@ else
         <FieldError Id="description-error" Message="@ErrorFor("description")" />
     </div>
 
+    <LanguageChoice Name="recipe-language" Value="@Draft.Language" ValueChanged="code => Draft.Language = code ?? Draft.Language" Hint="@Text["RecipeLanguageHint"].Value" />
+
     <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="@(Busy || _deleting)" />
 
     <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
@@ -150,7 +152,7 @@ else
     private DeleteRecipeDialog? _deleteDialog;
 
     protected override bool ShowsField(string field) =>
-        field is "name" or "description" or "types" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";
+        field is "name" or "description" or "language" or "types" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";
 
     private string? Invalid(string field) => ErrorFor(field) is null ? null : "true";
 

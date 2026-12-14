@@ -29,6 +29,9 @@ public sealed class RecipeDraft
 
     public string SourceLink { get; set; } = "";
 
+    /// <summary>The language the recipe is written in: <c>nl</c> or <c>en</c>. A new ingredient's name is saved in it.</summary>
+    public string Language { get; set; } = RecipeLanguages.English;
+
     /// <summary>What an import put in the draft, or <see langword="null"/> for a recipe typed by hand.</summary>
     public ImportReport? Import { get; set; }
 

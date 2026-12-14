@@ -54,7 +54,8 @@ internal static class ContributionMapper
             isMine || admin,
             needsUpdate,
             variation,
-            needsUpdate && (isMine || admin) ? ProblemsOf(changes, steps, lines, texts) : []);
+            needsUpdate && (isMine || admin) ? ProblemsOf(changes, steps, lines, texts) : [],
+            contribution.Language);
     }
 
     /// <summary>Returns a stored step of a contributed variation as the rules and the API read it.</summary>

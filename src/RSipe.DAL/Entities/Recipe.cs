@@ -50,6 +50,12 @@ public sealed class Recipe
     /// <summary>Goes up by one on every change, so a save from an older version is refused.</summary>
     public int Version { get; set; }
 
+    /// <summary>
+    /// The language the author wrote the recipe in: <c>nl</c> or <c>en</c> (<see cref="RecipeLanguages"/>). It names the
+    /// language of a new ingredient's name. Empty for a recipe saved before the field existed, until its next save.
+    /// </summary>
+    public string? Language { get; set; }
+
     public List<RecipeIngredient> Ingredients { get; set; } = [];
 
     public List<Step> Steps { get; set; } = [];

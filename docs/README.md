@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, a health endpoint, the recipe API and the app at `/app`. The app lists the member's own and pinned recipes, with a Find page for those of other members, shows one scaled to another yield with a timer on each step, and cooks it one step per screen in cooking mode. A recipe can have variations (the author's, and ones other members add), a photo, a read-only share link at `/r/{code}` and a clean print page. A three-page editor adds recipes, and an import reads a recipe from a link or pasted text. Invited people sign in with a mailed code. Recipes show diet and allergen icons. A member can set food rules, search and filter the list, pin and sort recipes, and keep a shopping list. The app has a dark and a light theme and Dutch and English text (Settings page).
+RSipe has an install page at `/`, a health endpoint, the recipe API and the app at `/app`. The app lists the member's own, pinned and group recipes, with a Find page for the rest, shows one scaled to another yield with a timer on each step, and cooks it one step per screen in cooking mode. A recipe can have variations (the author's, and ones other members add), a photo, a read-only share link at `/r/{code}` and a clean print page. A three-page editor adds recipes, and an import reads a recipe from a link or pasted text. Invited people sign in with a mailed code. Recipes show diet and allergen icons. A member can set food rules, search and filter the list, pin and sort recipes, and keep a shopping list. The app has a dark and a light theme and Dutch and English text (Settings page).
 
 ## Pages
 
@@ -31,6 +31,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Recipe import](features/import.md) | "Import" on a new recipe: a link or pasted text, the safe fetch, how a line, a US amount and a step are read, the summary, and the grams-per-cup column | The recipe import's R1 to R12, and the import changes' R1 to R7 |
 | [Login](features/login.md) | Sign-in with a mailed code, sessions, limits, deny by default, the API, the switch, the settings and the go-live steps | The login feature's R1 to R18 |
 | [Accounts](features/accounts.md) | The sign-in form, the account page, the People page and invites, leaving, and the tables | The login feature's R1 to R18 |
+| [Groups](features/groups.md) | The Groups pages and how the lists follow them | The groups feature's R1 to R8 |
 | [Login mail](features/mail.md) | The code mail and the invite mail, and the sender with its one retry | The login feature's R1 to R18 |
 | [Step timers](features/step-timers.md) | A timer on each step with a duration, several at once, the timers bar, the chime, the screen kept on, and the background | The step timers feature's R1 to R11 |
 | [Cooking mode](features/cooking-mode.md) | "Start": the ingredients to tick off, one large step per screen, swipe anywhere with a fading hint, the overview, and the Back button | The cooking mode feature's R1 to R15, and the full-screen change's R1 to R5 |
@@ -43,8 +44,8 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Photos](features/photos.md) | A dish photo and a box photo per recipe: the editor fields, the resize, the upload, the files and the sweep, and where photos show | The dish photo feature's R1 to R15 |
 | [Backups](features/backups.md) | The nightly copy of the database and the photos to the home server, the alert when copies stop, and how to put a copy back | The nightly backups' R1 to R9 |
 | [Search and filters](features/search.md) | The search and filter buttons, the filters panel, how a search is matched, the name matches on the device, the API parameters | The search feature's R1 to R15 |
-| [Search speed](features/search-speed.md) | Search timings and query plans | The search feature |
-| [Find recipes](features/find.md) | The Find page: recipes of other members, its Cook filter and sort | The my recipes and Find recipes feature's R1 to R9 |
+| [Search speed](features/search-speed.md) | Timings and query plans | The search feature |
+| [Find recipes](features/find.md) | The Find page: recipes outside the groups, its Cook filter and sort | The my recipes and Find recipes feature's R1 to R9 |
 | [Pins and views](features/pins-and-views.md) | The sort button and its eight orders, the Pinned row (also pins of others' recipes), the Pin row, how a view is counted, the tables and the API | The home page sorting and pin feature's R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7, and the settings page feature's R4 to R7 |
 | [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
@@ -66,7 +67,6 @@ R1 to R11 are the requirements of the walking skeleton, the first deploy. They, 
 ## Conventions
 
 - A PR that changes RSipe updates these pages in the same PR, so they always describe `main`.
-- `CLAUDE.md` in the repo root gives Claude Code this rule, with the check to run before a PR.
 - A page starts with what the feature does for the user, in one or two sentences. Then how it works, then the files involved as paths, such as `src/RSipe.Client/Services/ApiStatus.cs`.
 - Diagrams are in Mermaid, which GitHub draws: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, and `block-beta` for wireframes.
 - Plain English, short sentences. Describe the code as it is now, without its history.

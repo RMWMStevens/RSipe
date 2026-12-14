@@ -87,7 +87,7 @@ sequenceDiagram
 | Must have, Leave out, Fits my food rules | not applied: a summary has no ingredients, and the food rule flag is not kept on the device |
 
   The status line says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [retry banner](retry-banner.md)'s health check reaches the API again (`OnApiChanged`; it runs at the start and when the app comes back to the foreground), or the query changes, the search runs again and the server's answer replaces the device's cards.
-- **What the matches cover:** the device's list is "my recipes", so only the server finds an unpinned recipe of another member.
+- **What the matches cover:** the device's list is the start screen's, so only the server finds the others.
 
 ## API
 
@@ -96,7 +96,7 @@ sequenceDiagram
 | Parameter | Value | Meaning |
 |---|---|---|
 | `q` | text, at most 100 characters | The search text. Ignored under two letters or digits; only the first 10 different words count |
-| `by` | `home`, `others`, `mine`, or a member id | `home`: own recipes (drafts too) and pinned ones. `others`: published recipes of other members. `mine`: own recipes. A member id: that member's published recipes. No `by`: every recipe the member may see (old cached apps use it). Any other word gives 400 |
+| `by` | `home`, `others`, `mine`, or a member id | `home`: own recipes (drafts too), pinned ones and the published ones of [group](groups.md#the-lists) members. `others`: published recipes of the rest. `mine`: own recipes. A member id: that member's published recipes. No `by`: every recipe the member may see (old cached apps use it). Any other word gives 400 |
 | `types` | the type flags as one number | Any of these types. 0 or an unknown flag gives 400 |
 | `ready` | minutes, 1 to 10080 | Ready in at most this many minutes |
 | `readymin` | minutes, 1 to 10080, not more than `ready` when both are given | Ready in at least this many minutes. Without it, nothing changes: older apps send `ready` only. A value over `ready` gives 400 |
@@ -104,7 +104,7 @@ sequenceDiagram
 | `without` | up to 10 ingredient ids, comma separated | The recipe has none |
 | `fits` | `1` (or `0`, which is the same as leaving it out) | The recipe does not break the caller's [food rules](food-rules.md): the list leaves out the recipes with `breaksRules`. Without rules it changes nothing. Any other value gives 400 |
 
-`GET /api/v1/recipes/cooks` lists the members of the cook filter: `[{"id":3,"name":"Bas"}]`, by name. Like every recipe call it needs a signed-in member.
+`GET /api/v1/recipes/cooks` lists the members of the cook filter: `[{"id":3,"name":"Bas"}]`, by name.
 
 A value that is out of range, too long, too many or malformed answers 400 with ProblemDetails that names the parameter, such as "The search is not valid: ready is not a number of minutes from 1 to 10080." A repeated id in a list counts once. The server does not check that an ingredient is not in both `with` and `without`: such a query matches nothing. The server logs only the reason, as a warning like the other 400s (`Recipe list: search rejected, by is not mine, home, others or a member id`). The search text is in no app log and not in OpenObserve: the span shows the query string as `Redacted` ([Logging](logging.md#what-is-never-sent)), and `SearchApiTests` checks that no app log line holds it. Apache's own access log for rsipe.com may hold the query string of each request: its `CustomLog` line on the server is not checked yet.
 
