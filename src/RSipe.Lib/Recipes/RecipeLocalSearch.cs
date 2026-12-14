@@ -23,7 +23,7 @@ public static class RecipeLocalSearch
 
     /// <summary>
     /// For a search the server could not answer: the recipes that hold every search word in their name (all of them
-    /// with no search text), and keep to the filters a summary can check: Type (any of them), Ready in and Mine.
+    /// with no search text), and keep to the filters a summary can check: Type (any of them) and Ready in.
     /// A recipe without a ready-in time drops out when a limit is on, as on the server. The filters that
     /// <see cref="HasUncheckedFilters"/> names are not applied.
     /// </summary>
@@ -34,7 +34,6 @@ public static class RecipeLocalSearch
         [
             .. recipes.Where(recipe =>
                 (words.Count == 0 || RecipeSorter.HoldsEveryWord(recipe.Name, words))
-                && (!query.Mine || recipe.IsMine)
                 && (query.Types == RecipeTypes.None || (recipe.Types & query.Types) != RecipeTypes.None)
                 && (query.ReadyMax is not { } longest || recipe.ReadyInMinutes <= longest)
                 && (query.ReadyMin is not { } shortest || recipe.ReadyInMinutes >= shortest)),
@@ -46,5 +45,5 @@ public static class RecipeLocalSearch
     /// Must have and Leave out (no ingredients) and Fits my food rules (the flag is not kept on the device).
     /// </summary>
     public static bool HasUncheckedFilters(RecipeQuery query) =>
-        (query.CookId is not null && !query.Mine) || query.With.Count > 0 || query.Without.Count > 0 || query.Fits;
+        query.CookId is not null || query.With.Count > 0 || query.Without.Count > 0 || query.Fits;
 }

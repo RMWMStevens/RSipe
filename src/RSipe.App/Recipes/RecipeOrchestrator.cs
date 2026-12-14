@@ -86,7 +86,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     }
 
     /// <summary>
-    /// The members the "whose recipes" filter offers: with at least one published recipe, without the
+    /// The members the Find page's Cook filter offers: with at least one published recipe, without the
     /// caller and without members who left, by name.
     /// </summary>
     public async Task<Cook[]> CooksAsync(int me, CancellationToken cancellationToken)

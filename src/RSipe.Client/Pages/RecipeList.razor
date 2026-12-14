@@ -12,7 +12,7 @@
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
-   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of other members (Find.razor). *@
+   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of other members (FindPage.razor). *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {
@@ -66,7 +66,7 @@ var filters = Search.Query.FilterCount;
     }
     else if (Store.Recipes is null && !Searching)
     {
-        @if (_failed)
+        @if (ListFailed)
         {
             <p class="note" role="alert">@Text["ListFailed"]</p>
         }
@@ -121,21 +121,17 @@ var filters = Search.Query.FilterCount;
 }
 
 @code {
-    private bool _failed;
-
     protected override RecipeSearchState Search => HomeSearch;
 
     protected override RecipeSortChoice SortChoice => HomeSort;
 
     protected override IReadOnlyList<RecipeSummary>? DeviceRecipes => Store.Recipes;
 
-    protected override bool NeedsListAgain => _failed;
-
     // The search and filter buttons go with the search bar: both show once there is a list to search.
     private bool HasSearch => !Store.SignedOut && (Searching || Store.Recipes is { Count: > 0 });
 
     // The Find button shows once the list is known, also when it is empty or failed, and during a search.
-    private bool ShowFind => !Store.SignedOut && (Store.Recipes is not null || Searching || _failed);
+    private bool ShowFind => !Store.SignedOut && (Store.Recipes is not null || Searching || ListFailed);
 
     // Plain text from localStorage, so no JSON and no HTTP before the first render.
     protected override void OnInitialized()
@@ -154,7 +150,7 @@ var filters = Search.Query.FilterCount;
     protected override async Task LoadListAsync()
     {
         var result = await Recipes.ListAsync(RecipeQuery.Home);
-        _failed = false;
+        ListFailed = false;
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
@@ -166,14 +162,14 @@ var filters = Search.Query.FilterCount;
                     Store.MarkSignedOut();
                 break;
             default:
-                _failed = true;
+                ListFailed = true;
                 break;
         }
 
         StateHasChanged();
     }
 
-    protected override async Task<bool> SignedOutAfterSearchAsync()
+    protected override async Task<bool> OnSessionEndedAsync()
     {
         await LoadListAsync();
         return Store.SignedOut;
@@ -240,7 +236,7 @@ var filters = Search.Query.FilterCount;
     // Loads the list after a sign-in, and shows the sign-in form or "sign-in is coming" once known.
     private void OnAccountChanged()
     {
-        if (Account.IsSignedIn && (Store.SignedOut || _failed))
+        if (Account.IsSignedIn && (Store.SignedOut || ListFailed))
             _ = InvokeAsync(LoadListAsync);
         else
             _ = InvokeAsync(StateHasChanged);

@@ -8,8 +8,6 @@ namespace RSipe.Lib.Recipes;
 /// </summary>
 public static class RecipeSorter
 {
-    private const RecipeSortBy Default = RecipeSortBy.Newest;
-
     /// <summary>
     /// Returns <paramref name="recipes"/> in the order of <paramref name="sort"/>. Recipes without the value
     /// the order is about (no ready-in time, no view, never opened) come last, and ties are newest first. With
@@ -45,9 +43,6 @@ public static class RecipeSorter
 
     /// <summary>The text that keeps the pick on the device.</summary>
     public static string Key(RecipeSortBy sort) => sort.ToString();
-
-    /// <summary>Returns the pick kept as <paramref name="text"/>, or <see cref="Default"/> for none or a text of another version.</summary>
-    public static RecipeSortBy Parse(string? text) => Parse(text, Default);
 
     /// <summary>Returns the pick kept as <paramref name="text"/>, or <paramref name="fallback"/> for none or a text of another version.</summary>
     public static RecipeSortBy Parse(string? text, RecipeSortBy fallback) =>

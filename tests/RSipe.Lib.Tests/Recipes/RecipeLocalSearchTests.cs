@@ -69,12 +69,6 @@ public sealed class RecipeLocalSearchTests
     }
 
     [Fact]
-    public void Offline_Mine_KeepsTheMemberOwnRecipes()
-    {
-        Assert.Equal([1, 3], Ids(RecipeLocalSearch.Offline(Recipes, Query(mine: true))));
-    }
-
-    [Fact]
     public void Offline_ReadyLimit_DropsARecipeWithoutATime()
     {
         Assert.Equal([1, 2, 3], Ids(RecipeLocalSearch.Offline(Recipes, Query(readyMax: 60))));

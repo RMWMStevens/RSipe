@@ -59,7 +59,7 @@ public sealed class RecipeListStoreTests
         store.AddIfMissing(pinned with { Name = "Changed" });
 
         Assert.Equal([1, 2], store.Recipes!.Select(recipe => recipe.Id));
-        Assert.Equal("Stew", store.Recipes[1].Name);
+        Assert.Equal("Stew", store.Recipes![1].Name);
         var restarted = new RecipeListStore(_storage);
         restarted.ReadCache();
         Assert.True(restarted.Recipes![1].IsPinned);

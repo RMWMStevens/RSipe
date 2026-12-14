@@ -16,7 +16,7 @@ public sealed class RecipeSortChoiceTests
     }
 
     [Fact]
-    public void Find_NothingKept_IsPopular_AndItsPickIsApartFromTheStartScreens()
+    public void Value_FindNothingKept_IsPopular_AndItsPickIsApartFromTheStartScreens()
     {
         Assert.Equal(RecipeSortBy.Popular, new FindSortChoice(_storage).Value);
 

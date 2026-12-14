@@ -7,7 +7,7 @@
 @inject IStringLocalizer<Strings> Text
 
 @* Find recipes: the published recipes of other members, from the server (nothing of it is kept on the device). It has the
-   start screen's search, sort and filters, with its own state, and a Cook filter instead of "whose recipes".
+   start screen's search, sort and filters, with its own state, and a Cook filter.
    Docs: docs/features/search.md, "Find recipes". *@
 
 @{
@@ -40,7 +40,7 @@
 
     @if (FindSearch.All is null && !Searching)
     {
-        @if (_failed)
+        @if (ListFailed)
         {
             <p class="note" role="alert">@Text["FindNeedsConnection"]</p>
         }
@@ -74,8 +74,6 @@
 </div>
 
 @code {
-    private bool _failed;
-
     protected override RecipeSearchState Search => FindSearch;
 
     protected override RecipeSortChoice SortChoice => FindSort;
@@ -83,25 +81,23 @@
     // Find keeps no list on the device, so there are no name matches before the server answers: the cards of the last answer stay until it does.
     protected override IReadOnlyList<RecipeSummary>? DeviceRecipes => null;
 
-    protected override bool NeedsListAgain => _failed;
-
     // The search and filter buttons go with the search bar: both show once there is a list to search.
     private bool HasSearch => Searching || FindSearch.All is { Count: > 0 };
 
     protected override async Task LoadListAsync()
     {
         var result = await Recipes.ListAsync(RecipeQuery.Others);
-        _failed = false;
+        ListFailed = false;
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
                 FindSearch.All = result.Value!;
                 break;
             case ApiOutcome.SignedOut:
-                await SignedOutAfterSearchAsync();
+                await OnSessionEndedAsync();
                 return;
             default:
-                _failed = true;
+                ListFailed = true;
                 break;
         }
 
@@ -110,7 +106,7 @@
     }
 
     // The session ended, or nobody is signed in: the start screen has the sign-in form.
-    protected override async Task<bool> SignedOutAfterSearchAsync()
+    protected override async Task<bool> OnSessionEndedAsync()
     {
         await Account.SessionEndedAsync();
         Navigation.NavigateTo("", replace: true);

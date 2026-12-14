@@ -87,7 +87,7 @@ public sealed class RecipeQueryTests
     }
 
     [Fact]
-    public void Scope_IsNotAFilter_AndDoesNotMakeAQueryActive()
+    public void FilterCount_HomeScope_IsZero_AndTheQueryIsNotActive()
     {
         Assert.Equal(0, RecipeQuery.Home.FilterCount);
         Assert.False(RecipeQuery.Home.IsActive);

@@ -11,7 +11,7 @@ block-beta
     pinnedtitle["Pinned"]:4
     pin1["Thaise curry (clock) 35 min"]:2 pin2["Overnight oats (clock) 10 min"]:2
     count["12 recipes"]:3 sort["(sort icon) Newest"]
-    card1["Chicken satay with rice · (clock) 40 min · Dinner · Test cook"]:4
+    card1["Chicken satay with rice · (clock) 40 min · Dinner"]:4
     menu["Sort by: Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:4
 ```
 
@@ -20,7 +20,7 @@ block-beta
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter the line has the sort button only: the status line above already says how many recipes match, and it is a live region.
 - **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft, the ready-in time and, for a recipe of another member, the author's name. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below. A recipe of another member that the member pinned stays on the start screen, in this row, even though the rest of the list holds only the member's own recipes.
 - **Pin row:** on the recipe page, the last row of the [More menu](recipes.md#the-more-menu). It says "Pin" with an empty pin, or "Unpin" with a filled pin while the recipe is pinned; it has no `aria-pressed`, because its word says what a tap does. While the recipe is pinned, a small filled pin in the accent colour (6.6 / 5.4 on `--bg`, see [Theme](theme.md)) follows the name in the heading, with the accessible text "Pinned"; it is not printed. The mark shows and goes at once on a pin or unpin. A failed pin or unpin puts the state back, the mark too, and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the state back and ends the session ([Login](login.md#the-app)).
-- **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe (a pinned one on the start screen, any one on the Find page). A draft card has its "Draft" badge as well (a draft is always the member's own, so it has no author), and the page of a draft says "Only you see this draft. Publish shows it to everyone."
+- **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe (on the start screen only during a search, when the Pinned row is hidden; on the Find page every card). A draft card has its "Draft" badge as well (a draft is always the member's own, so it has no author), and the page of a draft says "Only you see this draft. Publish shows it to everyone."
 
 ## Sorting
 

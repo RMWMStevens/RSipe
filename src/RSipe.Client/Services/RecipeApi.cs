@@ -16,11 +16,11 @@ namespace RSipe.Client.Services;
 /// </summary>
 public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
 {
-    /// <summary>The recipe list, or the recipes <paramref name="query"/> asks for.</summary>
-    public Task<ApiResult<RecipeSummary[]>> ListAsync(RecipeQuery? query = null) =>
-        SendAsync(() => http.GetAsync(RecipePaths.Recipes + query?.ToQueryString()), RSipeJsonContext.Default.RecipeSummaryArray);
+    /// <summary>The recipes <paramref name="query"/> asks for.</summary>
+    public Task<ApiResult<RecipeSummary[]>> ListAsync(RecipeQuery query) =>
+        SendAsync(() => http.GetAsync(RecipePaths.Recipes + query.ToQueryString()), RSipeJsonContext.Default.RecipeSummaryArray);
 
-    /// <summary>The members the "whose recipes" filter offers.</summary>
+    /// <summary>The members the Find page's Cook filter offers.</summary>
     public Task<ApiResult<Cook[]>> CooksAsync() =>
         SendAsync(() => http.GetAsync(RecipePaths.Cooks), RSipeJsonContext.Default.CookArray);
 

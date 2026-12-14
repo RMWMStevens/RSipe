@@ -11,7 +11,7 @@ block-beta
     box["Search recipes: Name or ingredient (x clears)"]:4
     chips["(Dinner x) (Up to 30 min x) (With chicken thigh x) Clear all"]:4
     status["2 recipes"]:3 sort["(sort icon) Newest"]
-    card1["Kippensoep · (clock) 30 min · Dinner · Bas"]:4
+    card1["Kippensoep · (clock) 30 min · Dinner"]:4
     card2["Honey soy chicken · (clock) 30 min · Dinner · Cleo"]:4
 ```
 

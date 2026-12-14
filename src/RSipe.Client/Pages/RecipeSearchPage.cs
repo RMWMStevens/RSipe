@@ -58,9 +58,9 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
 
     protected abstract Task LoadListAsync();
 
-    /// <summary>A search got a 401: the page signs out as it does for its list call.</summary>
+    /// <summary>A call for the list or a search got a 401: the page ends the session as it does for its list call.</summary>
     /// <returns>True when the member is signed out now.</returns>
-    protected abstract Task<bool> SignedOutAfterSearchAsync();
+    protected abstract Task<bool> OnSessionEndedAsync();
 
     protected override void OnInitialized() => Api.Changed += OnApiChanged;
 
@@ -179,7 +179,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
                 break;
             case ApiOutcome.SignedOut:
                 // The session ended: the page's own list call gets the same 401 and signs the page out.
-                var signedOut = await SignedOutAfterSearchAsync();
+                var signedOut = await OnSessionEndedAsync();
                 if (request != Search.Request)
                     return;
                 // When that call is not a 401, the session is back: the search shows its failure until the
@@ -211,8 +211,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         _pause = null;
     }
 
-    /// <summary>Loads the list again, when the API answers after it could not be reached.</summary>
-    protected virtual bool NeedsListAgain => false;
+    /// <summary>True when the last call for the list failed: the page loads it again once the API answers.</summary>
+    protected bool ListFailed { get; set; }
 
     // Loads the list again, and the search, when the API answers after it could not be reached.
     private void OnApiChanged()
@@ -220,7 +220,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         if (Api.IsUnreachable)
             return;
 
-        if (NeedsListAgain)
+        if (ListFailed)
             _ = InvokeAsync(LoadListAsync);
         if (Search.Failed && Searching)
             _ = InvokeAsync(SearchAsync);

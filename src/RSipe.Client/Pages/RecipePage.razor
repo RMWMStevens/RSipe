@@ -128,7 +128,7 @@ else
         </p>
     </div>
 
-    <VariationPicker Recipe="recipe" Selected="_variation" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
+    <VariationPicker Recipe="recipe" Selected="_variation" FromFind="FromFind" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
     @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
     <div class="no-print" role="status">
         @if (_shownForRules && _applied?.VariationName is { } shownName)
@@ -392,6 +392,7 @@ else
         if (recipe.IsMine)
             return;
 
+        // RecipeDetails has no publish time: the pin time stands in until the fresh list replaces this summary.
         if (pin)
             ListStore.AddIfMissing(new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, recipe.AuthorName, recipe.IsDraft, recipe.IsMine,
                 PhotoName: (recipe.BoxPhoto ?? recipe.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt));
