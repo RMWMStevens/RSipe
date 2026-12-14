@@ -24,6 +24,9 @@
   <data name="TabText" xml:space="preserve">
     <value>Text</value>
   </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Automatic reads the language of the page, or guesses it from the text. You can change it in the editor.</value>
+  </data>
   <data name="LinkLabel" xml:space="preserve">
     <value>Link to the recipe</value>
   </data>

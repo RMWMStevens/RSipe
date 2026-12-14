@@ -20,7 +20,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
@@ -52,6 +52,7 @@ erDiagram
         datetime UpdatedAt
         datetime PublishedAt "empty: draft"
         int Version "concurrency token"
+        string Language "nl or en; empty: not set yet"
     }
     RecipeIngredients {
         int Position
@@ -91,6 +92,25 @@ erDiagram
 - **Enums** are stored as numbers: a value keeps its number for good. The API writes them as names.
 - **Units:** g, kg, ml, l, tablespoon, teaspoon, pieces, pinch, and no unit.
 
+## Recipe language
+
+A recipe has a language, Dutch or English (`Recipes.Language`: `nl` or `en`), that its author sets: on page 1 of the [editor](recipe-editor.md#the-editor) and on the [import page](import.md#what-the-user-sees). A recipe saved before the field existed has none until its next save: the editor then starts with a guess from its text (`RecipeLanguages.Guess`), else the app's language. A [contributed variation](contributed-variations.md#data) has a language of its own (`ContributedVariations.Language`), which starts as its recipe's.
+
+- **The API** carries it as `language` in the save and in the recipe (and the contributed variation's save and answer). A value other than `nl` or `en` gets 400 `language`. A save without it (a client from before the field) keeps the stored language. A new ingredient then takes the stored language, or the language its own line names (`newIngredientLanguage`) when the recipe has none.
+- **A new ingredient's name** is saved in the slot of the recipe's language (the variation's, for a contributed variation), not of the language of the app it was typed in. A name that equals an existing ingredient's name in either language reuses that ingredient, as before.
+- **A name in the wrong slot moves.** A member-added ingredient has one name. When a save of a recipe uses one whose name sits in the other slot than the recipe's language, the name moves to the recipe's slot (`RecipeOrchestrator.MoveMisfiledNamesAsync`). It stays when another recipe, variation or contributed variation uses the ingredient, because the slot may be right there, or when another ingredient already has that name in the slot. An ingredient with two names, and the seed list, never move. Nothing moves in bulk: a recipe without a language moves its names when it is saved with one.
+
+```mermaid
+flowchart TD
+    Save["Save of a recipe with a language"] --> One{"Ingredient added by a member, with one name?"}
+    One -->|no| Keep["Stays"]
+    One -->|yes| Slot{"Name in the other slot than the recipe's language?"}
+    Slot -->|no| Keep
+    Slot -->|yes| Used{"Used by another recipe, variation or contributed variation, or the name is taken in the slot?"}
+    Used -->|yes| Keep
+    Used -->|no| Move["Name moves to the recipe's slot"]
+```
+
 ## API
 
 Every call needs a signed-in member: without one it answers 401. Errors are JSON ProblemDetails.
@@ -113,7 +133,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 
 - **Rights:** only the author saves, publishes or deletes (403 for others; 404 when it is someone else's draft). A group filter, `RequireMemberFilter`, answers 401 for every call in the group, so a new endpoint can't forget it. `JsonOnlyFilter` answers 415 to a body that is not JSON (see [Security headers](security-headers.md#calls-from-other-sites)); the photo upload is the one other body, with a content type of its own.
 - **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` (or `ContributionOrchestrator` for a contributed variation, see [Contributed variations](contributed-variations.md#api)) and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`. The body of a create or a save is limited to 1 MiB, by the app (`Program.cs`) and by Apache. The rules for the text of a recipe do not add up to that limit: a recipe with 10 variations that each hold 50 steps of 2000 characters is over it, and a save of it is refused with 413 before the rules run. Real recipes are a few KB, so the limit and the rules are left as they are.
-- **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once run one after the other (each opens a write transaction first), and the second gets 409 from the version check. A line names a catalogue ingredient by id, or a new one by name and language: the server reuses an ingredient with the same normalized name in either language.
+- **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once run one after the other (each opens a write transaction first), and the second gets 409 from the version check. A line names a catalogue ingredient by id, or a new one by name: the server reuses an ingredient with the same normalized name in either language, else saves the name in the [recipe's language](#recipe-language).
 - **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because every start of the app without a signed-in member makes one.
 - **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line (a required name, source name, brand or new ingredient name that is empty after normalizing, such as one of only zero-width spaces, soft hyphens or loose accent marks, counts as empty); description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
 - **Publishing** also needs at least one type, one ingredient and one step, and every ingredient named in a step (`steps.ingredients`, `NeedsIngredientsInSteps`: see [Ingredient coverage](recipe-editor.md#ingredient-coverage)). A published recipe keeps to that on every save.
@@ -148,6 +168,8 @@ The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `
 
 ## Files
 
-- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`
+- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`, `src/RSipe.DAL/Migrations/20261214084507_AddRecipeLanguage.cs`
+- `src/RSipe.Lib/Recipes/RecipeLanguages.cs` (the codes, the page's tag, the guess from a text), `RecipeSave.cs`, `RecipeDetails.cs`, `RecipeRules.cs`
+- `tests/RSipe.App.Tests/RecipeLanguageApiTests.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeLanguagesTests.cs`
 - `src/RSipe.App/Recipes/`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`, `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/IngredientSeedTests.cs`, `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/Support/FactoryClients.cs`
