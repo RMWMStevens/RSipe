@@ -232,7 +232,7 @@
     <value>Je account verwijderen</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, als van "oud-lid". Je concepten worden verwijderd.</value>
+    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, als van "oud-lid". Je concepten, voedselregels, wat je vastmaakte, de lijst van recepten die je opende en je groepslidmaatschappen worden verwijderd.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Mijn account verwijderen…</value>
@@ -251,6 +251,12 @@
   </data>
   <data name="DeleteFactFoodRules" xml:space="preserve">
     <value>Je voedselregels en dieet worden verwijderd.</value>
+  </data>
+  <data name="DeleteFactPins" xml:space="preserve">
+    <value>Wat je vastmaakte en de lijst van recepten die je opende, worden verwijderd. De recepten zelf blijven.</value>
+  </data>
+  <data name="DeleteFactGroups" xml:space="preserve">
+    <value>Je verlaat al je groepen. Een groep waar niemand anders in zit, wordt verwijderd.</value>
   </data>
   <data name="DeleteFactSignOut" xml:space="preserve">
     <value>Je wordt op al je apparaten uitgelogd.</value>
@@ -1162,7 +1168,7 @@
     <value>Varianten</value>
   </data>
   <data name="VariationsHelp" xml:space="preserve">
-    <value>Een variant past een paar ingrediënten en stappen van het recept aan, zoals een veganistische versie. De stappen van een variant staan op de volgende pagina.</value>
+    <value>Een variant past een paar ingrediënten en stappen van het recept aan, zoals een vegan versie. De stappen van een variant staan op de volgende pagina.</value>
   </data>
   <data name="VariationUnnamed" xml:space="preserve">
     <value>Variant zonder naam</value>
@@ -1690,7 +1696,7 @@
     <value>Mensen in deze groep</value>
   </data>
   <data name="GroupRemoveLabel" xml:space="preserve">
-    <value>Haal {0} uit de groep</value>
+    <value>Verwijderen: {0} uit de groep</value>
   </data>
   <data name="GroupAddTitle" xml:space="preserve">
     <value>Mensen toevoegen</value>
@@ -1699,7 +1705,7 @@
     <value>Zoek mensen</value>
   </data>
   <data name="GroupAddLabel" xml:space="preserve">
-    <value>Voeg {0} toe aan de groep</value>
+    <value>Toevoegen: {0} aan de groep</value>
   </data>
   <data name="GroupNoOneToAdd" xml:space="preserve">
     <value>Iedereen zit al in deze groep.</value>

@@ -187,6 +187,28 @@ public sealed partial class SharePageTests : IAsyncLifetime
         Assert.DoesNotContain("chicken thigh,", html, StringComparison.Ordinal);
     }
 
+    // WCAG 3.1.2: the recipe's own text says its language when that is not the page's. The labels stay in the page's language.
+    [Theory]
+    [InlineData("en", "nl", true)]
+    [InlineData("nl", "nl", false)]
+    [InlineData(null, "nl", false)]
+    [InlineData("nl", "en", true)]
+    public async Task Page_RecipeTextInAnotherLanguage_CarriesALangAttribute(string? written, string reader, bool marked)
+    {
+        var recipe = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay(language: written));
+        var link = await _author.MakeLinkAsync(recipe.Id);
+
+        var html = await _app.Visitor(reader).GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        Assert.Equal(marked, html.Contains($"<h1 lang=\"{written}\">", StringComparison.Ordinal));
+        Assert.Equal(marked, html.Contains($"<span lang=\"{written}\">Mix the chicken thigh", StringComparison.Ordinal));
+        Assert.Equal(marked, html.Contains($"<span class=\"note\" lang=\"{written}\">in cubes</span>", StringComparison.Ordinal));
+        Assert.Equal(marked, html.Contains($"<h3 lang=\"{written}\">For the sauce</h3>", StringComparison.Ordinal));
+        Assert.Contains($"<html lang=\"{reader}\">", html, StringComparison.Ordinal);
+        // The duration is in the page's language: it stays outside the step's span.
+        Assert.Contains(marked ? "manis.</span> <span class=\"note\">· 15" : "manis. <span class=\"note\">· 15", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Page_WithNoLanguageOrAnotherOne_IsInEnglish()
     {

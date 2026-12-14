@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13" and "Bug list 2026-12-14", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14" and "Seen nearby: UI and accessibility", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -169,3 +169,14 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Keep everywhere: a pull loses the editor's text, the import's photo or the cook's place.
 
 **Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.
+
+## 15. What does the phone's Back button do while a popup menu is open?
+
+**Decision:** Back closes the More menu and the sort menu and stays on the page. Roel picked "try first, then fix" (2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Try on the Zenfone, then give both menus a history entry (chosen):** the same way cooking mode's "All steps" works, with no script call to open a menu.
+- Only the More menu: the sort menu keeps leaving the page.
+- Leave Back as it is: Back leaves the page with a menu open.
+
+**Why:** Back should close an open popup, and the history entry adds no script call at start. **Undo:** cheap: code only.

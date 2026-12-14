@@ -52,10 +52,13 @@ else
                                         PickedElsewhere="_avoid" Max="IngredientsLeft(_avoid)" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="Edited" />
             </section>
 
-            @if (_catalogueFailed)
-            {
-                <p class="notice notice-warning" role="status">@Food["FoodRulesIngredientsFailed"]</p>
-            }
+            @* Always in the page, so a screen reader announces the text when it appears. *@
+            <div role="status">
+                @if (_catalogueFailed)
+                {
+                    <p class="notice notice-warning">@Food["FoodRulesIngredientsFailed"]</p>
+                }
+            </div>
 
             <div class="field">
                 <label class="food-check">

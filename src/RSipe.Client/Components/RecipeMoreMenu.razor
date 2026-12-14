@@ -1,8 +1,11 @@
+@implements IDisposable
 @inject IStringLocalizer<Strings> Text
+@inject NavigationManager Navigation
 
 @* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, and Pin
    or Unpin. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
-   rows. The menu is the sort menu's popover (.popup-menu, .menu-backdrop). It runs no JS call, so it is in the first
+   rows. The menu is the sort menu's popover (.popup-menu, .menu-backdrop). While it is open it has its own history
+   entry, so the phone's Back button closes it (PopupHistory). Opening runs no JS call, so it is in the first
    render (docs/fast-start.md). *@
 
 <div class="more" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
@@ -70,6 +73,20 @@
     [Parameter]
     public EventCallback OnPin { get; set; }
 
+    private PopupHistory _history = default!;
+
+    protected override void OnInitialized() => _history = new PopupHistory(Navigation, BackClosed);
+
+    public void Dispose() => _history.Dispose();
+
+    // The phone's Back button took the menu's history entry: the menu closes and the focus goes back to its button.
+    private void BackClosed()
+    {
+        _open = false;
+        _focusAfterRender = FocusTarget.Button;
+        InvokeAsync(StateHasChanged);
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         // After the render, so the element exists.
@@ -93,10 +110,12 @@
         if (_open)
         {
             _open = false;
+            _history.Close();
             return;
         }
 
         _open = true;
+        _history.Open();
         // Also after a tap: with the focus inside the menu, Tab away closes it, through OnFocusOutAsync.
         _focusAfterRender = FocusTarget.FirstRow;
     }
@@ -106,6 +125,7 @@
     private async Task PickAsync(EventCallback action)
     {
         _open = false;
+        _history.Close();
         await Task.Yield();
         await _button.FocusAsync();
         await action.InvokeAsync();
@@ -122,6 +142,7 @@
     private void Close()
     {
         _open = false;
+        _history.Close();
         _focusAfterRender = FocusTarget.Button;
     }
 
@@ -137,6 +158,7 @@
         if (!_focusInside && _open)
         {
             _open = false;
+            _history.Close();
         }
     }
 }

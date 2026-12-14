@@ -84,9 +84,15 @@ else
     <section class="account-section" aria-labelledby="group-rules-title">
         <h2 id="group-rules-title">@Text["GroupFoodRulesTitle"]</h2>
         <p class="note">@Text["GroupFoodRulesHelp"]</p>
+        @* Always in the page, so a screen reader announces the text when it appears. *@
+        <div role="status">
+            @if (_extraFailed)
+            {
+                <p class="notice notice-warning">@Food["GroupFoodRulesLoadFailed"]</p>
+            }
+        </div>
         @if (_extraFailed)
         {
-            <p class="notice notice-warning" role="status">@Food["GroupFoodRulesLoadFailed"]</p>
             <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
         }
         else
@@ -95,10 +101,12 @@ else
             <div class="food-form">
                 <FoodRuleFields IdPrefix="group-" Nested @bind-Diet="_extraDiet" @bind-Allergens="_extraAllergens" Avoid="_extraAvoid"
                                 Catalogue="_catalogue ?? []" OnEdited="ExtraEdited" />
-                @if (_catalogue is null)
-                {
-                    <p class="notice notice-warning" role="status">@Food["FoodRulesIngredientsFailed"]</p>
-                }
+                <div role="status">
+                    @if (_catalogue is null)
+                    {
+                        <p class="notice notice-warning">@Food["FoodRulesIngredientsFailed"]</p>
+                    }
+                </div>
 
                 <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveExtraAsync">@Text["Save"]</button>
                 @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). *@

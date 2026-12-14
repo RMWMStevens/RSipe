@@ -5,6 +5,7 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// The browser's history. Close in cooking mode goes back when the cook came from the recipe page (two entries
 /// from "All steps"), so that page is in the history once and the phone's Back button leaves cooking mode for it.
+/// An open popup menu that closes without Back takes its history entry off the same way (<c>PopupHistory</c>).
 /// Through <c>[JSImport]</c>, as <see cref="StartTimeStore"/> reads the clock.
 /// </summary>
 internal static partial class BrowserHistory
