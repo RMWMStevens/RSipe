@@ -423,13 +423,3 @@ Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Impo
 - No check: nothing helps the creator.
 
 **Why:** the code (Vegan, Vegetarian, Gluten free, Dairy free) is the creator's free choice, and auto-apply later trusts it; this covers the author's variations too. The check reads the catalogue's diet and, for Gluten free and Dairy free, the gluten and milk allergen tags. **Undo:** cheap.
-
-### 63. Do the app and the share page share their recipe words?
-
-**Decision:** yes: the types text, the yield text and the amount text of a line are written once, in `RSipe.Lib` (`RecipeWords`), and the app and the share page both call it with their own word lookup (Roel, 2026-12-14, from the autopilot question).
-
-**Alternatives**
-- **Fix it in the maintenance PR (chosen):** one copy of the logic; the two word lists stay apart, because the server does not load the app's resource files. The existing tests of both pages cover it.
-- Design it first: a row in the plan's Bugs and changes table, and decide the shape of the shared code before building.
-
-**Why:** a change in one copy could leave the other behind. **Undo:** cheap: inline the three helpers again.

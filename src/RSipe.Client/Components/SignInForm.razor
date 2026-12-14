@@ -29,7 +29,7 @@
 else
 {
     <h1>@Text["CheckEmailTitle"]</h1>
-    <p class="sign-in-text">@Text["CodeSentBefore"] <strong class="sign-in-address">@_sentTo</strong>@Text["CodeSentAfter", SignInRules.CodeLifetimeMinutes]</p>
+    <p class="sign-in-text">@Text["CodeSentBefore", SignInRules.CodeLength] <strong class="sign-in-address">@_sentTo</strong>@Text["CodeSentAfter", SignInRules.CodeLifetimeMinutes]</p>
     <form class="sign-in-form" @onsubmit="VerifyAsync" novalidate>
         <div class="field">
             <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
@@ -168,7 +168,7 @@ else
         var code = _code.Trim();
         if (!SignInRules.IsValidCode(code))
         {
-            _codeError = Text["CodeFormat"];
+            _codeError = Text["CodeFormat", SignInRules.CodeLength];
             return;
         }
 

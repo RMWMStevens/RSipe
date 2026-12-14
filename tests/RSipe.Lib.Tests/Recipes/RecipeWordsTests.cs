@@ -20,7 +20,7 @@ public sealed class RecipeWordsTests
     [InlineData(1, YieldUnit.People, "1 YieldPeopleOne")]
     [InlineData(4, YieldUnit.People, "4 YieldPeople")]
     [InlineData(24, YieldUnit.Pieces, "24 YieldPieces")]
-    public void Yield_UsesTheSingularKeyForOne(int amount, YieldUnit unit, string expected)
+    public void Yield_EachAmount_UsesTheSingularKeyOnlyForOne(int amount, YieldUnit unit, string expected)
     {
         Assert.Equal(expected, RecipeWords.Yield(Key, English, amount, unit));
     }
@@ -31,7 +31,7 @@ public sealed class RecipeWordsTests
     [InlineData(2, Unit.Pinch, "2 UnitPinches")]
     [InlineData(3, Unit.Piece, "3")]
     [InlineData(3, Unit.None, "3")]
-    public void Amount_PutsTheUnitWordAfterTheNumber(int amount, Unit unit, string expected)
+    public void Amount_EachUnit_AddsItsWordOrNoneForPiecesAndNoUnit(int amount, Unit unit, string expected)
     {
         Assert.Equal(expected, RecipeWords.Amount(Key, English, amount, unit));
     }

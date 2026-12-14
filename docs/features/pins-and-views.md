@@ -15,11 +15,11 @@ block-beta
     menu["Sort by: Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:4
 ```
 
-- **Sort button:** a pill under the title line, at the right edge of the list's count line. It shows an icon, the current order and, for the two time orders, an arrow. Its accessible name is "Sort: Newest". A tap opens a menu of eight radio options (the `.popup-menu` and `.choice-option` rules of `css/app.css`; the [Settings page](settings.md) rows share the `.theme-option` rules). Arrow keys move through the options, Enter, Escape or a tap closes it, and the focus goes back to the button.
+- **Sort button:** a pill under the title line, at the right edge of the list's count line. It shows an icon, the current order and, for the two time orders, an arrow. Its accessible name is "Sort: Newest". A tap opens a menu of eight radio options (the `.popup-menu` and `.choice-option` rules of `css/app.css`; the [Settings page](settings.md) rows share the `.choice-option` rules). Arrow keys move through the options, Enter, Escape or a tap closes it, and the focus goes back to the button.
 - **Sorting** (below) is on the device, and the pick is kept across visits.
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter the line has the sort button only: the status line above already says how many recipes match, and it is a live region.
 - **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft and the ready-in time. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below.
-- **Pin button:** on the recipe page, a round button after Print. It says "Pin" or "Unpin", and shows a filled pin while the recipe is pinned. A failed pin or unpin puts the button back and shows "Can't pin or unpin right now. Try again in a moment."
+- **Pin button:** on the recipe page, a round button after Print. It says "Pin" or "Unpin", and shows a filled pin while the recipe is pinned. A failed pin or unpin puts the button back and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the button back and ends the session ([Login](login.md#the-app)).
 - **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe. A draft card has its "Draft" badge as well (a draft is always the member's own, so it has no author), and the page of a draft says "Only you see this draft. Publish shows it to everyone."
 
 ## Sorting

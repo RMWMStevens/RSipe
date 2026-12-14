@@ -133,7 +133,7 @@
     <value>Kijk in je mail</value>
   </data>
   <data name="CodeSentBefore" xml:space="preserve">
-    <value>RSipe heeft een code van 6 cijfers gestuurd naar</value>
+    <value>RSipe heeft een code van {0} cijfers gestuurd naar</value>
   </data>
   <data name="CodeSentAfter" xml:space="preserve">
     <value>. De code werkt {0} minuten.</value>
@@ -151,7 +151,7 @@
     <value>Deze code werkt niet meer. Stuur een nieuwe code.</value>
   </data>
   <data name="CodeFormat" xml:space="preserve">
-    <value>Vul de 6 cijfers uit de mail in.</value>
+    <value>Vul de {0} cijfers uit de mail in.</value>
   </data>
   <data name="NoMailHint" xml:space="preserve">
     <value>Geen mail? Kijk in je spammap. Een nieuwe code vervangt de oude.</value>

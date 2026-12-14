@@ -355,12 +355,14 @@ Source: notes from 2026-12-06 to 2026-12-11 (first deploy, bug lists, start time
 
 **Why:** wireframes show structure and text, no colours, because the app's colours were still changing. **Undo:** easy.
 
+## Code standards
+
 ### 64. Braces after an if: change the rule or the code?
 
-**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). The finding: the repo's standards allow an `if` without braces only for return, break, continue and throw, but more than 100 lines in the repo (about 20 in the files of the pass) hold other single statements.
+**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). Source: the maintenance pass of 2026-12-14.
 
 **Alternatives**
 - **Design it first (chosen):** decide whether the rule changes to match the code, or one clean-up PR adds the braces everywhere.
 - Fix it in the maintenance PR: add braces to the 20 lines in the files the pass covers only, which leaves the rest of the repo mixed.
 
-**Why:** the choice is between a rule and over 100 lines of code, so it needs one decision for the whole repo. **Undo:** cheap: nothing is built yet.
+**Why:** the repo's standards allow an `if` without braces only for return, break, continue and throw, but more than 100 lines in the repo (about 20 in the files of the pass) hold other single statements. The choice is between a rule and over 100 lines of code, so it needs one decision for the whole repo. **Undo:** cheap: nothing is built yet.

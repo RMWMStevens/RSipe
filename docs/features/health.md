@@ -23,7 +23,7 @@ Each failed check logs a warning that names the case.
 
 `version` is the app's build version: `VersionPrefix` from `Directory.Build.props`, a `+`, and the first 7 characters of the commit sha (`AppVersion.Of`). The raw JSON writes the `+` as `\u002B`, because System.Text.Json escapes it by default; a JSON parser reads `+`. So a check parses the JSON, for example with `jq -r .version`.
 
-The endpoint needs no login, on purpose: the deploy script, the app and the uptime check call it without one.
+The endpoint needs no login, on purpose: the deploy script, the CI deploy job, the app and the uptime check call it without one.
 
 ## Who calls it
 

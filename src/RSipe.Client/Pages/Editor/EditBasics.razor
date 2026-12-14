@@ -56,7 +56,7 @@ else
         <FieldError Id="description-error" Message="@ErrorFor("description")" />
     </div>
 
-    <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="Busy" />
+    <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="@(Busy || _deleting)" />
 
     <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
 
@@ -123,7 +123,7 @@ else
                    aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
             <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
         </div>
-        <PhotoField Slot="Editor.Box" RecipeId="Editor.Id" Title="@Text["BoxPhoto"]" InputId="box-photo" Disabled="Busy" />
+        <PhotoField Slot="Editor.Box" RecipeId="Editor.Id" Title="@Text["BoxPhoto"]" InputId="box-photo" Disabled="@(Busy || _deleting)" />
     }
 
     @if (Draft.Source != SourceKind.Product && Editor.Box.Current is not null)
@@ -186,10 +186,11 @@ else
     private async Task DeleteAsync()
     {
         _deleting = true;
-        var result = await Recipes.DeleteAsync(Editor.Id!.Value);
+        var id = Editor.Id!.Value;
+        var result = await Recipes.DeleteAsync(id);
         if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
         {
-            ListStore.Remove(Editor.Id!.Value);
+            ListStore.Remove(id);
             Editor.Close();
             Navigation.NavigateTo("");
             return;

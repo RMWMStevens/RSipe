@@ -133,7 +133,7 @@
     <value>Check your email</value>
   </data>
   <data name="CodeSentBefore" xml:space="preserve">
-    <value>RSipe sent a 6-digit code to</value>
+    <value>RSipe sent a {0}-digit code to</value>
   </data>
   <data name="CodeSentAfter" xml:space="preserve">
     <value>. The code works for {0} minutes.</value>
@@ -151,7 +151,7 @@
     <value>This code doesn't work any more. Send a new code.</value>
   </data>
   <data name="CodeFormat" xml:space="preserve">
-    <value>Enter the 6 digits from the mail.</value>
+    <value>Enter the {0} digits from the mail.</value>
   </data>
   <data name="NoMailHint" xml:space="preserve">
     <value>No mail? Look in your spam folder. A new code replaces the old one.</value>

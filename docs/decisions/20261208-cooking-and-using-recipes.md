@@ -412,20 +412,20 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 ## 61. How long are the recipe views kept?
 
-**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). The finding: every opening of a recipe page is one `RecipeViews` row per member, recipe and day, and no row is ever deleted, while the privacy page says data has a set retention.
+**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). Source: the maintenance pass of 2026-12-14.
 
 **Alternatives**
 - **Design it first (chosen):** pick the period, the cleanup job and how Popular counts, then build it.
 - Fix it in the maintenance PR: delete views older than 12 months in the background runner, count Popular over those 12 months, with a test and a record.
 
-**Why:** the period and the Popular sort are product choices that need their own record. **Undo:** cheap: nothing is built yet.
+**Why:** every opening of a recipe page is one `RecipeViews` row per member, recipe and day, and no row is ever deleted, while the privacy page says data has a set retention. The period and the Popular sort are product choices that need their own record. **Undo:** cheap: nothing is built yet.
 
 ## 62. What shows when the food rules fail to load?
 
-**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). The finding: when `GET /api/v1/me/food-rules` fails, every page acts as if the member has no rules, so a member who avoids milk sees butter with no warning.
+**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). Source: the maintenance pass of 2026-12-14.
 
 **Alternatives**
 - **Design it first (chosen):** decide where the notice with Try again shows (recipe page, cooking mode, shopping list), its text in both languages and its look.
 - Fix it in the maintenance PR: a load-failed state in the store and one warning line with Try again on the recipe page and the cooking page, with the look left to Claude.
 
-**Why:** it adds a notice to several pages, so its look is a design question. **Undo:** cheap: nothing is built yet.
+**Why:** when `GET /api/v1/me/food-rules` fails, every page acts as if the member has no rules, so a member who avoids milk sees butter with no warning. The fix adds a notice to several pages, so its look is a design question. **Undo:** cheap: nothing is built yet.

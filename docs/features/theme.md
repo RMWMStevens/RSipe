@@ -29,7 +29,7 @@ All palette colours are CSS variables at the top of `css/app.css` (the print pal
 | `--hand-line` | `#b9b2a8` | `#8c8478` | the outline of the hand in the start animation | shapes only |
 | `--spiral` | `#f2c14e` | the same | the spiral in the start animation, at opacity 0.9 | 3.5 on the sauce, as drawn |
 | `--shadow` | `rgba(0, 0, 0, 0.5)` | `rgba(0, 0, 0, 0.15)` | the shadow above the error bar and under the sort menu | shapes only |
-| `--backdrop` | `rgba(0, 0, 0, 0.6)` | `rgba(0, 0, 0, 0.4)` | the dimmed page behind the share dialog | shapes only |
+| `--backdrop` | `rgba(0, 0, 0, 0.6)` | `rgba(0, 0, 0, 0.6)` | the dimmed page behind the share and delete dialogs | shapes only |
 | `--pulse-faintest` | `0.55` | `0.65` | how far "Preparing…" fades under "reduce motion" | see below |
 
 The "check" word of a food rule is `--warning` on the page and on `--panel` (14.9 / 9.5 on `--bg`, 13.0 / 10.3 on `--panel`). A recipe card under the mouse and the suggestion list have `--border` behind them: text 10.7 / 12.5, muted text 5.0 / 4.6, the "Draft" badge 7.5 / 4.7, and "+ New ingredient" in `--accent-hover` 6.2 / 5.8 (7.1 / 6.7 when it is the active suggestion). A picked type button also shows a check mark and bold text, and the "Draft" badge is text, so no meaning rests on colour alone.

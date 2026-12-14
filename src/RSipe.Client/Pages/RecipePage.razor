@@ -365,6 +365,8 @@ else
         // The session ended: forget the member as every other 401 does.
         if (result.Outcome == ApiOutcome.SignedOut)
         {
+            if (_loadedId == id)
+                _pinned = !pin;
             await Account.SessionEndedAsync();
             return;
         }
