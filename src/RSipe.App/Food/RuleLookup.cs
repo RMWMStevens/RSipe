@@ -15,8 +15,8 @@ namespace RSipe.App.Food;
 internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients)
 {
     /// <summary>
-    /// Reads what the recipe list needs of the caller's rules, in one query. A caller with no diet and
-    /// no avoid rule gives an empty lookup.
+    /// Reads what the recipe list needs of the caller's rules: their own in one query, and the part of their default
+    /// group (<see cref="GroupRuleSource"/>). A caller with no diet and no avoid rule gives an empty lookup.
     /// </summary>
     public static async Task<RuleLookup> ReadAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
     {

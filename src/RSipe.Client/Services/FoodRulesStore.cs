@@ -26,7 +26,7 @@ public sealed class FoodRulesStore
     /// <summary>The rules every check uses: the member's own and the part of their default group. Empty until <see cref="Loaded"/>.</summary>
     public CheckedFoodRules Checked { get; private set; } = CheckedFoodRules.None;
 
-    /// <summary>The member's own rules only, for the food rules page. A check reads <see cref="Checked"/>.</summary>
+    /// <summary>The member's own rules only. A check reads <see cref="Checked"/>.</summary>
     public FoodRules Mine => Checked.Mine;
 
     public bool Loaded { get; private set; }

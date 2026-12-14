@@ -1729,7 +1729,7 @@
     <value>Check recipes against</value>
   </data>
   <data name="GroupsDefaultHelp" xml:space="preserve">
-    <value>Warnings, marks and the "Fits" filter use your own food rules and the rules of the group you pick, including those of its members. Nobody sees whose rule it is.</value>
+    <value>Warnings, marks and the "Fits" filter use your own food rules and the rules of the group you pick, including those of its members. The app shows no names, but in a small group you may guess whose rule it is.</value>
   </data>
   <data name="GroupsDefaultOnlyMine" xml:space="preserve">
     <value>Only my rules</value>

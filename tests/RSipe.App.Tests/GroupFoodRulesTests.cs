@@ -1,11 +1,13 @@
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Tests.Support;
+using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
@@ -101,6 +103,40 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
         Assert.Equal(["gehakt"], asBas.AvoidIngredients.Select(ingredient => ingredient.NameNl));
         Assert.Null(asBas.Diet);
         Assert.Empty(asBas.DislikeIngredients);
+    }
+
+    [Fact]
+    public async Task ExtraRules_SavedByAMemberWhoCannotSeeAnIngredient_KeepTheRuleOnIt()
+    {
+        // Bas has a draft with a new ingredient that no published recipe uses: only Bas sees it in the catalogue.
+        var draftIngredient = await _app.WithDatabaseAsync(async database =>
+        {
+            var ingredient = new Ingredient { NameNl = "geheim", NameNlNormalized = "geheim", LabelsVerified = false };
+            var now = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+            database.Recipes.Add(new Recipe
+            {
+                AuthorId = _basId,
+                Name = "Bas draft",
+                NameNormalized = "bas draft",
+                Types = RecipeTypes.Dinner,
+                YieldAmount = 4,
+                CreatedAt = now,
+                UpdatedAt = now,
+                Version = 1,
+                Ingredients = { new RecipeIngredient { Ingredient = ingredient, Position = 0 } },
+            });
+            await database.SaveChangesAsync(Token);
+            return ingredient.Id;
+        });
+        await SaveExtraAsync(_bas, _home, new GroupFoodRulesSave(null, Allergens.Peanuts, [_mince, draftIngredient]));
+        Assert.Equal(["gehakt"], (await ExtraOfAsync(_mia, _home)).AvoidIngredients.Select(ingredient => ingredient.NameNl));
+
+        await SaveExtraAsync(_mia, _home, new GroupFoodRulesSave(DietLevel.Vegetarian, Allergens.Eggs, []));
+
+        var asBas = await ExtraOfAsync(_bas, _home);
+        Assert.Equal(["geheim"], asBas.AvoidIngredients.Select(ingredient => ingredient.NameNl));
+        Assert.Equal(Allergens.Eggs, asBas.AvoidAllergens);
+        Assert.Equal(DietLevel.Vegetarian, asBas.Diet);
     }
 
     [Fact]

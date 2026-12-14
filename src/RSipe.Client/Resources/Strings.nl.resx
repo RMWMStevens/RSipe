@@ -1729,7 +1729,7 @@
     <value>Controleer recepten tegen</value>
   </data>
   <data name="GroupsDefaultHelp" xml:space="preserve">
-    <value>Waarschuwingen, markeringen en het filter "Past" gebruiken je eigen voedselregels en de regels van de groep die je kiest, ook die van de leden. Niemand ziet van wie een regel is.</value>
+    <value>Waarschuwingen, markeringen en het filter "Past" gebruiken je eigen voedselregels en de regels van de groep die je kiest, ook die van de leden. De app toont geen namen, maar in een kleine groep kun je raden van wie een regel is.</value>
   </data>
   <data name="GroupsDefaultOnlyMine" xml:space="preserve">
     <value>Alleen mijn regels</value>

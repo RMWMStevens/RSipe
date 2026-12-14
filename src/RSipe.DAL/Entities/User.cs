@@ -35,7 +35,7 @@ public sealed class User
     /// <summary>When the member left, on their own or through an admin.</summary>
     public DateTime? LeftAt { get; set; }
 
-    /// <summary>The member's diet, Vegetarian or Vegan; empty for none. Private to the member, like their <see cref="FoodRule"/> rows.</summary>
+    /// <summary>The member's diet, Vegetarian or Vegan; empty for none. Private to the member, like their <see cref="FoodRule"/> rows; it counts, without a name, in the checks of a groupmate.</summary>
     public DietLevel? Diet { get; set; }
 
     /// <summary>

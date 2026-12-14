@@ -19,7 +19,7 @@
     <value>Geef aan wat je vermijdt of niet lekker vindt. RSipe waarschuwt je bij een recept, in kookmodus en in de receptenlijst.</value>
   </data>
   <data name="FoodRulesPrivate" xml:space="preserve">
-    <value>Alleen jij ziet je voedselregels. Controleert iemand uit een van je groepen recepten tegen die groep, dan tellen je regels mee in die controle, zonder je naam.</value>
+    <value>Alleen jij ziet je voedselregels. Controleert iemand uit een van je groepen recepten tegen die groep, dan tellen je regels mee in die controle. Je naam zien ze niet, maar in een kleine groep kunnen ze raden van wie de regels zijn.</value>
   </data>
   <data name="FoodRulesAid" xml:space="preserve">
     <value>De waarschuwingen zijn een hulpmiddel, geen garantie: ze zijn zo goed als de labels van de ingrediënten. Lees de verpakking als het om je gezondheid gaat.</value>
@@ -141,8 +141,8 @@
   <data name="LineDislike" xml:space="preserve">
     <value>lust ik niet</value>
   </data>
-  <data name="YouAvoidThis" xml:space="preserve">
-    <value>je vermijdt dit</value>
+  <data name="GroupFoodRulesLoadFailed" xml:space="preserve">
+    <value>De extra voedselregels konden nu niet worden geladen.</value>
   </data>
   <data name="CookLeaveOut" xml:space="preserve">
     <value>Laat {0} weg</value>

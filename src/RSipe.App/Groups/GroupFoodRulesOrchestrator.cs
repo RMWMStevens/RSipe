@@ -32,7 +32,7 @@ public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRule
 
     /// <summary>
     /// Replaces the extra rules of the group with <paramref name="save"/>. An ingredient counts when the caller may see
-    /// it in the catalogue, as in the member's own rules; one that only someone's draft uses does not.
+    /// it in the catalogue; one that only someone's draft uses does not, and a rule already on such an ingredient is kept.
     /// </summary>
     public async Task<GroupFoodRulesResult> SaveAsync(int id, int me, GroupFoodRulesSave save, CancellationToken cancellationToken)
     {
@@ -46,9 +46,15 @@ public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRule
         if ((await food.VisibleNamesAsync(me, ids, cancellationToken)).Length != ids.Count)
             return new GroupFoodRulesResult(GroupOutcome.Invalid, Problem: FoodRuleProblem.UnknownIngredient);
 
+        // A rule on an ingredient the caller may not see (another member's draft ingredient) stays: the caller never saw it, so their save does not remove it.
+        var heldIds = await database.GroupFoodRules.Where(rule => rule.GroupId == id && rule.IngredientId != null).Select(rule => rule.IngredientId!.Value).ToListAsync(cancellationToken);
+        var visibleHeld = (await food.VisibleNamesAsync(me, heldIds, cancellationToken)).Select(name => name.Id).ToList();
+        if (ids.Count + heldIds.Count - visibleHeld.Count > FoodRulesRules.IngredientsMax)
+            return new GroupFoodRulesResult(GroupOutcome.Invalid, Problem: FoodRuleProblem.TooMany);
+
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         await database.Groups.Where(group => group.Id == id).ExecuteUpdateAsync(set => set.SetProperty(group => group.Diet, save.Diet), cancellationToken);
-        await database.GroupFoodRules.Where(rule => rule.GroupId == id).ExecuteDeleteAsync(cancellationToken);
+        await database.GroupFoodRules.Where(rule => rule.GroupId == id && (rule.IngredientId == null || visibleHeld.Contains(rule.IngredientId.Value))).ExecuteDeleteAsync(cancellationToken);
         database.GroupFoodRules.AddRange(ids.Select(ingredient => new GroupFoodRule { GroupId = id, Kind = FoodRuleKind.AvoidIngredient, IngredientId = ingredient }));
         database.GroupFoodRules.AddRange(FoodRulesRules.SingleAllergens
             .Where(allergen => save.AvoidAllergens.HasFlag(allergen))
