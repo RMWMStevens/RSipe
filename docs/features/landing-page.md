@@ -4,7 +4,7 @@
 
 ## What it shows
 
-The page has four views. One small script picks the one that fits the device, before the first paint. Every view has the same header ("RSipe", "Recipes for family and friends.") and footer ("RSipe is still being built, and is invite-only.").
+The page has four views. One small script picks the one that fits the device, before the first paint. Every view has the same header (the logo, 96 px, above "RSipe" and "Recipes for family and friends."; the logo is decorative, `alt=""`, and is the 512 icon of the app, which the page's CSP allows as `img-src 'self'`) and footer ("RSipe is still being built, and is invite-only.").
 
 Android, once Chrome offers its install dialog:
 
@@ -81,7 +81,7 @@ On Android in Chrome, the menu steps show first, and the Install button takes th
 
 ## Installing from `/`
 
-`/` links the app's manifest (`/app/manifest.webmanifest`), so Chrome on Android offers to install the app from `/`. The manifest's `start_url` and `scope` stay `/app/`: the installed app opens `/app/`, and links to the rest of rsipe.com stay in the browser. `/` also links the app's icon as its icon and as `apple-touch-icon`.
+`/` links the app's manifest (`/app/manifest.webmanifest`), so Chrome on Android offers to install the app from `/`. The manifest's `start_url` and `scope` stay `/app/`: the installed app opens `/app/`, and links to the rest of rsipe.com stay in the browser. `/` also links the app's 192 icon (`/app/icons/rsipe-logo-192.png`) as its icon and as `apple-touch-icon`.
 
 ## Pre-download
 

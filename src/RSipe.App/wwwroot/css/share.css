@@ -70,9 +70,19 @@ a:focus-visible {
 }
 
 .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     font-size: 1.375rem;
     font-weight: 600;
     color: var(--accent);
+}
+
+/* The logo left of the name. It is decorative. */
+.brand-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 22%;
 }
 
 main {
