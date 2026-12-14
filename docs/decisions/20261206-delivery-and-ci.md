@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: project notes, the feature "Bug list 2026-12-13" and the maintenance pass of 2026-12-14, 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
+Source: project notes, the feature "Bug list 2026-12-13" and the maintenance pass of 2026-12-14. Dates: 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 

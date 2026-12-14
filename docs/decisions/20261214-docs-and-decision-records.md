@@ -11,7 +11,7 @@ Source: the feature "Size scan and decisions into docs/decisions", on 2026-12-14
 - 15,000 hard, like notes: every page at or under 15,000, which also trims or splits 9 more pages that were 3 to 8% over.
 - Only the two worst: split recipes.md and login.md, with no written limit.
 
-**Why:** a trim alone saves only 5 to 10%, because the text is mostly exact UI facts. Sizes are from the design read of 2026-12-14. **Undo:** cheap: one line in `CLAUDE.md`.
+**Why:** a trim alone saves only 5 to 10%, because the text is mostly exact UI facts. The sizes and counts are those of the question, measured on `main` at `c744dbd`. **Undo:** cheap: one line in `CLAUDE.md`.
 
 ## 2. What happens to the long decision pages?
 
@@ -22,7 +22,7 @@ Source: the feature "Size scan and decisions into docs/decisions", on 2026-12-14
 - Trim only: the same trim and marks, the 7 pages stay about 20 KB each.
 - Mark replaced only: the text stays; only the 4 records that a later one replaces get a mark.
 
-**Why:** records were up to 2,043 characters (design read), with repeated source lines, quoted chats and back-story, and four pages held many topics against the README's "one page per topic". A trim keeps every number, date, option and decision. **Undo:** git history holds the old pages.
+**Why:** records were up to 2,043 characters (also on `c744dbd`), with repeated source lines, quoted chats and back-story, and four pages held many topics against the README's "one page per topic". A trim keeps every number, date, option and decision. **Undo:** git history holds the old pages.
 
 ## 3. Which decisions from the notes become records?
 

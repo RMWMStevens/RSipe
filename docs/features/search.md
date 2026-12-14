@@ -93,7 +93,7 @@ sequenceDiagram
 
 ## API
 
-`GET /api/v1/recipes` answers the whole list without parameters (see [Recipes](recipes.md)). All parameters are optional and are combined with AND. The answer is the same list of summaries.
+`GET /api/v1/recipes` answers the whole list without parameters (see [Recipe data and API](recipe-data.md#api)). All parameters are optional and are combined with AND. The answer is the same list of summaries.
 
 | Parameter | Value | Meaning |
 |---|---|---|
