@@ -1,6 +1,6 @@
 # Recipe editor
 
-A three-page editor adds and changes recipes. Before a recipe is published, a check makes sure that every ingredient is named in a step. The recipe list and the recipe page are in [Recipes](recipes.md); the rules, the data and the API in [Recipe data and API](recipe-data.md).
+A three-page editor adds and changes recipes. Before a recipe is published, a check makes sure that every ingredient is named in a step. The recipe list and the recipe page are in [Recipes](recipes.md); the rules and the data in [Recipe data](recipe-data.md), and the API in [Recipe API](recipe-api.md).
 
 ## The editor
 
