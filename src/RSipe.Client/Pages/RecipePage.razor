@@ -5,6 +5,7 @@
 @using RSipe.Lib.Shopping
 @implements IDisposable
 @inject RecipeApi Recipes
+@inject RecipeCopies Copies
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
@@ -46,6 +47,10 @@
     @if (_pinFailed)
     {
         <p class="notice notice-warning">@Text["PinFailed"]</p>
+    }
+    @if (_fromCopy)
+    {
+        <OfflineCopyNotice />
     }
 </div>
 
@@ -303,6 +308,9 @@ else
     private bool _pinned;
     private bool _pinBusy;
     private bool _pinFailed;
+
+    // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
+    private bool _fromCopy;
     private bool _disposed;
     private ShareDialog? _share;
     private string? _shoppingStatus;
@@ -405,7 +413,11 @@ else
         if (pin && !recipe.IsMine && _source is { } source)
             ListStore.AddIfMissing(new RecipeSummary(source.Id, source.Name, source.Types, source.ReadyInMinutes, source.AuthorName, source.IsDraft, source.IsMine,
                 PhotoName: (source.BoxPhoto ?? source.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt,
-                Language: source.Language, TranslatedName: recipe.Name != source.Name ? recipe.Name : null));
+                Language: source.Language, TranslatedName: recipe.Name != source.Name ? recipe.Name : null, Version: source.Version));
+
+        // A recipe that joined the start screen gets its copy now; a pinned recipe of another member that left it loses its copy at the next fresh list.
+        if (pin)
+            _ = Copies.SyncAsync();
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen
@@ -535,13 +547,14 @@ else
         _loadedId = id;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
-        var result = await Recipes.GetAsync(id);
+        var result = await Copies.GetAsync(id);
         // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins. A page that
         // was closed meanwhile must not set the title of the page that replaced it.
         if (id != Id || _disposed)
             return;
 
         _outcome = result.Outcome;
+        _fromCopy = result.FromCopy;
         _source = result.Value;
         _recipe = _source is null ? null : Translations.View(_source);
         _pinned = _recipe?.IsPinned ?? false;
@@ -554,12 +567,14 @@ else
         StateHasChanged();
 
         // One count per opening, after the page shows: a reload of the same recipe (a removed variation) is not
-        // another opening. The call is not retried and shows nothing when it fails.
+        // another opening. The call is not retried and shows nothing when it fails. A recipe opened from its copy
+        // is not counted: the API can't be reached.
         if (_recipe is not null && _countedId != id)
         {
             _countedId = id;
             ListStore.Change(id, listed => listed with { LastOpenedAt = DateTime.UtcNow });
-            _ = Recipes.CountViewAsync(id);
+            if (!result.FromCopy)
+                _ = Recipes.CountViewAsync(id);
         }
 
         // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's

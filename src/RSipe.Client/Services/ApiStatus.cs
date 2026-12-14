@@ -17,7 +17,7 @@ namespace RSipe.Client.Services;
 /// When the app is down, Apache answers with an HTML page and 503, or Cloudflare with its own 502
 /// page, so only a 200 with the health JSON counts as reachable.
 /// </remarks>
-public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, ILogger<ApiStatus> logger) : IDisposable
+public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, ILogger<ApiStatus> logger) : IDisposable
 {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
@@ -39,7 +39,8 @@ public sealed class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntim
 
     public bool HealthIsFresh { get; private set; }
 
-    public bool IsUnreachable { get; private set; }
+    // Virtual only so a test can replace it.
+    public virtual bool IsUnreachable { get; private set; }
 
     /// <summary>
     /// Reads the answer cached on the device, so the first render can show it. Does nothing once an

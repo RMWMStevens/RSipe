@@ -81,7 +81,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake 
                 database.RecipeViews.Where(v => v.RecipeId == r.Id && v.UserId == me).Max(v => (DateTime?)v.LastOpenedAt),
                 database.RecipePins.Where(p => p.RecipeId == r.Id && p.UserId == me).Select(p => (DateTime?)p.PinnedAt).FirstOrDefault(),
                 r.Language,
-                null))
+                null,
+                r.Version))
             .ToArrayAsync(cancellationToken);
         list = await WithTranslatedNamesAsync(list, cancellationToken);
         if (words.Count == 0)

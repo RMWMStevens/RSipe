@@ -2,7 +2,7 @@
 @using RSipe.Lib.Cooking
 @using RSipe.Lib.Food
 @implements IDisposable
-@inject RecipeApi Recipes
+@inject RecipeCopies Copies
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
@@ -58,6 +58,12 @@ else
             @if (_screen.Kind != CookingScreenKind.Overview)
             {
                 <button type="button" class="button button-outline" @onclick="() => Go(CookingScreen.Overview(step))">@Text["CookingAllSteps"]</button>
+            }
+        </div>
+        <div role="status">
+            @if (_fromCopy)
+            {
+                <OfflineCopyNotice />
             }
         </div>
 
@@ -161,6 +167,9 @@ else
     private int _variation;
     private int? _loadedFor;
     private ApiOutcome? _outcome;
+
+    // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
+    private bool _fromCopy;
     private decimal _servings;
     private CookingScreen _screen;
 
@@ -265,12 +274,13 @@ else
         _loadedFor = variationNumber;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
-        var result = await Recipes.GetAsync(id);
+        var result = await Copies.GetAsync(id);
         // The page closed, or another recipe or variation was asked for while this one loaded: that one wins.
         if (_disposed || id != Id || variationNumber != VariationNumber)
             return;
 
         _outcome = result.Outcome;
+        _fromCopy = result.FromCopy;
         if (result.Value is not { } source)
         {
             StateHasChanged();

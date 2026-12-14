@@ -2,7 +2,7 @@
 
 "Start" on a recipe opens cooking mode: one screen at a time, in large text, for a cook at the stove. First the ingredients to tick off, then one screen per step with its timer, then an overview of all steps. The screen stays on while the cook uses it.
 
-Cooking mode lives in the app on the device. It reads the recipe through the existing `GET` call, so it has no API, no table and no migration.
+Cooking mode lives in the app on the device. It reads the recipe through the existing `GET` call, or, when that can't be reached, the copy kept on the device ([Offline recipes](offline-recipes.md)), so it has no API, no table and no migration.
 
 How the timers, the screen lock, a variation, the food rules and the kept place work is in [Cooking mode details](cooking-mode-details.md).
 
@@ -81,7 +81,7 @@ Cooking mode shows the recipe in the reader's language when a machine translatio
 
 ## Not here yet
 
-Ticks on steps (the kept text and the overview's number circles leave room for them), reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that was not loaded.
+Ticks on steps (the kept text and the overview's number circles leave room for them), reading steps aloud, a free kitchen timer, cooking mode shared between devices, and offline use of a recipe that has no copy on the device ([Offline recipes](offline-recipes.md)).
 
 ## Files
 

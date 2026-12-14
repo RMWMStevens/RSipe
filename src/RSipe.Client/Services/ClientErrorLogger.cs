@@ -6,9 +6,9 @@ using RSipe.Lib.Versioning;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Hands each unhandled .NET error to js/app.js, which reports it to the API. Blazor logs an
-/// unhandled error as <see cref="LogLevel.Critical"/>, and that log is what shows the error bar
-/// ("Something went wrong").
+/// Hands each unhandled .NET error, and each handled failure passed to <see cref="ReportHandled"/>, to js/app.js, which
+/// reports it to the API. Blazor logs an unhandled error as <see cref="LogLevel.Critical"/>, and that log is what shows
+/// the error bar ("Something went wrong").
 /// </summary>
 /// <remarks>
 /// <see cref="AddClientErrorReporting"/> filters the logs to Critical, so logging calls below that
@@ -28,6 +28,22 @@ public static partial class ClientErrorLogger
     /// </summary>
     [JSInvokable]
     public static string ClientVersion() => AppVersion.Of(typeof(ClientErrorLogger).Assembly);
+
+    /// <summary>
+    /// Sends a report for a failure the app handles itself, such as a browser that refuses storage. Unlike a Critical log it does
+    /// not show the error bar.
+    /// </summary>
+    public static void ReportHandled(string message, string? stack)
+    {
+        try
+        {
+            Report("dotnet", message, stack);
+        }
+        catch (System.Runtime.InteropServices.JavaScript.JSException)
+        {
+            // Reporting must never throw.
+        }
+    }
 
     [JSImport("globalThis.rsipe.errors.report")]
     private static partial void Report(string kind, string message, string? stack);
@@ -52,14 +68,8 @@ public static partial class ClientErrorLogger
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
-            try
-            {
-                Report("dotnet", formatter(state, exception), exception?.ToString());
-            }
-            catch (System.Runtime.InteropServices.JavaScript.JSException)
-            {
-                // Logging must never throw; the console logger has shown the error already.
-            }
+            // The console logger has shown the error already; ReportHandled never throws on a JS failure.
+            ReportHandled(formatter(state, exception), exception?.ToString());
         }
     }
 }

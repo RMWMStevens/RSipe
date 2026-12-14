@@ -72,13 +72,13 @@ All calls need a signed-in member (401 without one).
 | `POST /api/v1/recipes/{id}/views` | Counts a view for the caller: 204, or 404 when the recipe is not visible to the caller. |
 | `PUT /api/v1/recipes/{id}/pin` | Pins the recipe for the caller: 204, or 404 when it is not visible. |
 | `DELETE /api/v1/recipes/{id}/pin` | Unpins it: 204. |
-| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's) and `pinnedAt` (the caller's). `by=home` lists the caller's own recipes, the ones they pinned and those of their group members, see [Search and filters](search.md#api). |
+| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's), `pinnedAt` (the caller's) and `version` (the recipe's, for the [offline copies](offline-recipes.md)). `by=home` lists the caller's own recipes, the ones they pinned and those of their group members, see [Search and filters](search.md#api). |
 | `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`. |
 
 ## Failure
 
 - A view that cannot be sent is lost: the page does not retry it. The list on the device gets the new last opening at once, so "Recent" is right until the next list answer.
-- A pin or an unpin that fails (offline, a server error) puts the state back and says so. A pin made on the recipe page adds the recipe to the list copy on the device at once, and an unpin clears its pin time there.
+- A pin or an unpin that fails (offline, a server error) puts the state back and says so. A pin made on the recipe page adds the recipe to the list copy on the device at once, and an unpin clears its pin time there. A pin also starts the sync of the [offline copies](offline-recipes.md#the-sync), so the pinned recipe gets its copy. A copy shown with no connection takes its pin state from that list.
 
 ## Speed
 

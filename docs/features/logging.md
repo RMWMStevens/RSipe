@@ -80,7 +80,7 @@ The app reports its errors to `POST /api/v1/client-errors`. The endpoint logs ea
 
 | Kind | What | Caught by |
 |---|---|---|
-| `dotnet` | An unhandled .NET error: the one that shows "Something went wrong". Blazor logs it as `Critical` | `ClientErrorLogger`, a logger that gets only `Critical` logs and hands them to `js/app.js` |
+| `dotnet` | An unhandled .NET error: the one that shows "Something went wrong". Blazor logs it as `Critical` | `ClientErrorLogger`, a logger that gets only `Critical` logs and hands them to `js/app.js`. A failure the app handles itself, such as a browser that refuses the [offline copies](offline-recipes.md), is also kind `dotnet`, sent by `ClientErrorLogger.ReportHandled` without a Critical log and without the error bar |
 | `error` | An uncaught JavaScript error | A `window` `error` listener in `js/app.js` |
 | `rejection` | A rejected promise nothing handled | A `window` `unhandledrejection` listener in `js/app.js`. A start where .NET fails to load shows up here: Blazor 10 leaves "Failed to start platform" unhandled |
 
@@ -92,7 +92,7 @@ sequenceDiagram
     participant API as POST /api/v1/client-errors
     participant OO as OpenObserve
 
-    Page->>JS: An uncaught error, or .NET logs a Critical error
+    Page->>JS: An uncaught error, .NET logs a Critical error, or .NET reports a handled failure
     JS->>JS: Seen this start already, or 10 sent? Then stop
     JS->>NET: DotNet.invokeMethodAsync ClientVersion (at most 1 s)
     NET-->>JS: 0.1.0+abc1234, or nothing when .NET is not running
@@ -105,7 +105,7 @@ sequenceDiagram
 - Each distinct error is reported once per start, and at most 10 per start. A failed send is dropped with a console warning.
 - `js/app.js` cuts the message to 1,000, the stack to 8,000 and the path to 300 characters before it sends, so a report of mostly ASCII text, such as a long .NET exception, fits in the 16 KB the endpoint takes. The cuts count characters, so a report with much other text can still get 413, and is lost with a console warning.
 - The path is `location.pathname`, without query string or hash.
-- Nothing runs for it at start unless an error happens: `js/app.js` only adds two listeners, and a filter keeps every log below `Critical` away from `ClientErrorLogger`. The version is asked for only when an error is reported.
+- Nothing runs for it at start unless an error happens: `js/app.js` only adds two listeners, and a filter keeps every log below `Critical` away from `ClientErrorLogger`. `ReportHandled` runs only when something fails. The version is asked for only when an error is reported.
 - An error in the client's `Program.cs` before the host is built shows the error bar, but is not reported: Blazor catches it itself.
 - `tests/js/app-errors.test.mjs` runs `js/app.js` in a fake browser in CI and checks the once-per-start rule, the limit of 10, the cuts and the version.
 

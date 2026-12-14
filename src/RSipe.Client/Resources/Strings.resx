@@ -90,6 +90,9 @@
   <data name="RetryBanner" xml:space="preserve">
     <value>Can't reach RSipe, retrying…</value>
   </data>
+  <data name="OfflineCopy" xml:space="preserve">
+    <value>No connection: this is the copy kept on this device.</value>
+  </data>
   <data name="Recipes" xml:space="preserve">
     <value>Recipes</value>
   </data>

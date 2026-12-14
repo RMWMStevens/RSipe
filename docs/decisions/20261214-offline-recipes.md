@@ -1,0 +1,37 @@
+# Offline recipes
+
+Source: the feature "My recipes, Find recipes and offline recipes", 2026-12-14. Only Roel's decisions are here.
+
+## 1. Does the device keep the recipes for use without a connection?
+
+**Decision:** yes: the device downloads a full copy of the recipes on the start screen, so they open without a connection (Roel, 2026-12-14, from a note line at the hand-over).
+
+**Alternatives**
+- **Download them (chosen):** nothing to ask for: the recipes are there when the signal is not.
+- Not recorded, to fill in with Roel.
+
+**Why:** use recipes later, in a kitchen or a shop with no signal. **Undo:** easy: remove the sync. The copies go at sign-out.
+
+## 2. Which recipes does the device keep?
+
+**Decision:** the member's own recipes and the ones they pinned (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Own and pinned (chosen, recommended):** one rule that matches the start screen.
+- Also the last 20 recipes opened from others, with a disconnected icon on the Find cards that are not kept: more to keep and a second rule.
+- Only the member's own: a pinned recipe of someone else needs a connection.
+
+**Why:** one simple rule. **Undo:** easy: one rule of the sync.
+
+**Replaced in part by** [record 4 of Groups](20261214-groups.md#4-do-offline-copies-include-the-recipes-of-my-groups) (2026-12-14): the copies also hold the recipes of the member's groups.
+
+## 3. Do the offline copies include photos?
+
+**Decision:** yes, the small and the large file of the dish photo and the box photo (Roel, 2026-12-14, from the autopilot question). The photos are built in a later change.
+
+**Alternatives**
+- **Small and large (chosen):** the same photos as online. Up to about 270 MB for 300 recipes, worst case.
+- Small only (the recommended option): about 36 MB for 300 recipes, worst case. The recipe page shows a smaller photo.
+- No photos offline: text only.
+
+**Why:** the same photos offline as online. **Undo:** easy: delete the large files.

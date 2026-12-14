@@ -2,6 +2,7 @@
 @using RSipe.Lib.Photos
 @inherits RecipeSearchPage
 @inject RecipeListStore Store
+@inject RecipeCopies Copies
 @inject AccountStore Account
 @inject RecipeSearchState HomeSearch
 @inject FindSearchState Find
@@ -160,6 +161,8 @@ var filters = Search.Query.FilterCount;
         {
             case ApiOutcome.Ok:
                 Store.Update(result.Value!);
+                // After the list shows: the device keeps a copy of each recipe on it, for use without a connection.
+                _ = Copies.SyncAsync();
                 break;
             case ApiOutcome.SignedOut:
                 // The session on the device ended, so the member cached there is out of date.

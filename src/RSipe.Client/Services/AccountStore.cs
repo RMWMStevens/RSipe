@@ -15,12 +15,13 @@ namespace RSipe.Client.Services;
 /// so the next member on it sees nothing of the last one's: the recipe list (it holds drafts), the
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data) and
-/// the shopping list (it holds recipe ids).
+/// the shopping list (it holds recipe ids) and the offline copies of recipes (they hold drafts).
 /// </para>
 /// </remarks>
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
-    CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping)
+    CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
+    RecipeCopyStore copies)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -99,6 +100,7 @@ public sealed class AccountStore(
         cooking.Clear();
         shopping.Clear();
         await timers.ClearAsync();
+        await copies.ClearAsync();
 
         Me = null;
         Name = null;
