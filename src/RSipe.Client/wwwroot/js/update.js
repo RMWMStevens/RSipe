@@ -101,7 +101,8 @@
     }
 
     // Starts the automatic apply when it is allowed. The new worker takes over only when this is the only
-    // window of the app (service-worker.published.js); then controllerchange reloads the page.
+    // window of the app (service-worker.published.js); then controllerchange reloads the page. Only after
+    // .NET subscribed: the banner is the fallback when the worker stays silent.
     function applyWhenAllowed() {
         if (!waitingWorker || !updateListener || applyMode || waitingWorker.state !== 'installed') {
             return;
