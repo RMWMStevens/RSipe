@@ -115,7 +115,9 @@ public sealed class SessionEndTests
         _account.SignedIn(me);
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
         FillSearch();
-        _food.Set(new FoodRules(DietLevel.Vegan, Allergens.Milk, [new IngredientName(1, "boter", null, null, null)], []));
+        _food.Set(new CheckedFoodRules(
+            new FoodRules(DietLevel.Vegan, Allergens.Milk, [new IngredientName(1, "boter", null, null, null)], []),
+            new GroupFoodRulePart(4, "Home", DietLevel.Vegetarian, Allergens.Peanuts, [])));
         _editor.StartNew();
         _editor.Draft!.Name = "Half typed";
         _storage.Set(TimersKey, TimerText.Encode(
@@ -134,7 +136,8 @@ public sealed class SessionEndTests
         Assert.Empty(TimerText.Decode(_storage.Get(TimersKey)));
         AssertSearchForgotten();
         Assert.False(_food.Loaded);
-        Assert.False(_food.Rules.HasRules);
+        Assert.False(_food.Mine.HasRules);
+        Assert.Null(_food.Checked.Group);
     }
 
     [Fact]

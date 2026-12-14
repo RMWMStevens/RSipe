@@ -45,8 +45,9 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger)
 
     public Task<ApiResult<bool>> RemoveAsync(int userId) => SendAsync<bool>(() => http.DeleteAsync(AccountPaths.Member(userId)), null);
 
-    /// <summary>The caller's food rules.</summary>
-    public Task<ApiResult<FoodRules>> FoodRulesAsync() => SendAsync(() => http.GetAsync(FoodRulePaths.FoodRules), RSipeJsonContext.Default.FoodRules);
+    /// <summary>The caller's food rules and the part of their default group, for the checks.</summary>
+    public Task<ApiResult<CheckedFoodRules>> CheckedFoodRulesAsync() =>
+        SendAsync(() => http.GetAsync(FoodRulePaths.CheckedFoodRules), RSipeJsonContext.Default.CheckedFoodRules);
 
     /// <summary>Replaces the caller's food rules. A 400 is <see cref="ApiOutcome.Invalid"/>.</summary>
     public Task<ApiResult<FoodRules>> SaveFoodRulesAsync(FoodRulesSave save) =>

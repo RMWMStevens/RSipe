@@ -20,7 +20,7 @@
         <ul class="food-block-lines">
             @if (avoided.Count > 0)
             {
-                <li>@Food["BlockLeaveOut", string.Join(", ", avoided.Select(pair => $"{Name(pair.Line)} ({FoodText.Reason(Food, pair.Check)})"))]</li>
+                <li>@Food["BlockLeaveOut", string.Join(", ", avoided.Select(pair => $"{Name(pair.Line)} ({FoodText.Reason(Food, pair.Check, Report.GroupName)})"))]</li>
             }
             @if (check.Count > 0)
             {

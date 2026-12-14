@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
+using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
 
 namespace RSipe.Client.Services;
@@ -38,6 +39,22 @@ public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger)
     /// <summary>Every active member's id and name, to pick the people to add.</summary>
     public Task<ApiResult<GroupMemberName[]>> MemberNamesAsync() =>
         SendAsync(() => http.GetAsync(GroupPaths.Members), RSipeJsonContext.Default.GroupMemberNameArray);
+
+    /// <summary>The extra food rules of a group, with no dislikes.</summary>
+    public Task<ApiResult<FoodRules>> FoodRulesAsync(int id) =>
+        SendAsync(() => http.GetAsync(GroupPaths.FoodRules(id)), RSipeJsonContext.Default.FoodRules);
+
+    /// <summary>Replaces the extra food rules of a group. A 400 is <see cref="ApiOutcome.Invalid"/>.</summary>
+    public Task<ApiResult<FoodRules>> SaveFoodRulesAsync(int id, GroupFoodRulesSave save) =>
+        SendAsync(() => http.PutAsync(GroupPaths.FoodRules(id), JsonContent.Create(save, RSipeJsonContext.Default.GroupFoodRulesSave)), RSipeJsonContext.Default.FoodRules);
+
+    /// <summary>The group the member checks recipes against next to their own rules.</summary>
+    public Task<ApiResult<DefaultGroup>> DefaultAsync() =>
+        SendAsync(() => http.GetAsync(GroupPaths.Default), RSipeJsonContext.Default.DefaultGroup);
+
+    /// <summary>Saves the default group, or "only my rules" for <see langword="null"/>.</summary>
+    public Task<ApiResult<DefaultGroup>> SetDefaultAsync(int? id) =>
+        SendAsync(() => http.PutAsync(GroupPaths.Default, JsonContent.Create(new DefaultGroup(id), RSipeJsonContext.Default.DefaultGroup)), RSipeJsonContext.Default.DefaultGroup);
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>

@@ -27,7 +27,7 @@ public sealed class AccountOrchestrator(
     /// <summary>
     /// Clears the member's name and email address and keeps the row, so their published recipes
     /// and the variations they added show "former member". Ends their sessions, and deletes their codes, invites, drafts,
-    /// food rules, pins, views and group memberships (so the view counts of other recipes drop a little, and a group they were the last member of is gone), and clears their diet. Returns <see langword="false"/> when there is no such member.
+    /// food rules, pins, views and group memberships (so the view counts of other recipes drop a little, and a group they were the last member of is gone), and clears their diet and default group. Returns <see langword="false"/> when there is no such member.
     /// </summary>
     public async Task<bool> RemoveAsync(int userId, CancellationToken cancellationToken)
     {
@@ -40,6 +40,7 @@ public sealed class AccountOrchestrator(
         user.DisplayName = "";
         user.Email = null;
         user.Diet = null;
+        user.DefaultGroupId = null;
         user.LeftAt = clock.GetUtcNow().UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
 

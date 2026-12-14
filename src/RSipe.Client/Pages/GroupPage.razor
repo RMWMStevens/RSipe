@@ -1,15 +1,20 @@
 @page "/account/groups/{Id:int}"
+@using RSipe.Lib.Food
 @using RSipe.Lib.Groups
+@using RSipe.Lib.Ingredients
 @using RSipe.Lib.Text
 @implements IDisposable
 @inject AccountStore Account
 @inject GroupApi Groups
+@inject RecipeApi Recipes
+@inject FoodRulesStore FoodStore
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
-@* One group: rename it, see and remove its people, add people from the names of all members, leave it, delete it. Any member
-   of the group may do all of it. Docs: docs/features/groups.md. *@
+@* One group: rename it, see and remove its people, set its extra food rules, add people from the names of all members, leave
+   it, delete it. Any member of the group may do all of it. Docs: docs/features/groups.md. *@
 
 <div class="page-top">
     <BackLink Href="account/groups" Text="@Text["GroupsTitle"]" />
@@ -65,6 +70,32 @@ else
                                 OnRemove="() => RemoveAsync(member)" />
             }
         </ul>
+    </section>
+
+    <section class="account-section" aria-labelledby="group-rules-title">
+        <h2 id="group-rules-title">@Text["GroupFoodRulesTitle"]</h2>
+        <p class="note">@Text["GroupFoodRulesHelp"]</p>
+        @if (_extraFailed)
+        {
+            <p class="notice notice-warning" role="status">@Food["FoodRulesLoadFailed"]</p>
+            <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+        }
+        else
+        {
+            @* Not a <form>: Enter in a picker's field would submit it, and Enter there only picks the suggestion. *@
+            <div class="food-form">
+                <FoodRuleFields IdPrefix="group-" Nested @bind-Diet="_extraDiet" @bind-Allergens="_extraAllergens" Avoid="_extraAvoid"
+                                Catalogue="_catalogue ?? []" OnEdited="ExtraEdited" />
+                @if (_catalogue is null)
+                {
+                    <p class="notice notice-warning" role="status">@Food["FoodRulesIngredientsFailed"]</p>
+                }
+
+                <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveExtraAsync">@Text["Save"]</button>
+                @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). *@
+                <p class="@(_extraError is null ? "note" : "notice notice-warning")" role="status">@(_extraError ?? _extraSaved)</p>
+            </div>
+        }
     </section>
 
     <section class="account-section" aria-labelledby="group-add-title">
@@ -128,6 +159,15 @@ else
 @code {
     private GroupSummary? _group;
     private GroupMemberName[]? _names;
+
+    // The group's extra food rules, as the form holds them until Save. The catalogue is null when it did not load.
+    private IReadOnlyList<IngredientName>? _catalogue;
+    private DietLevel? _extraDiet;
+    private Allergens _extraAllergens;
+    private readonly List<IngredientName> _extraAvoid = [];
+    private bool _extraFailed;
+    private string? _extraSaved;
+    private string? _extraError;
     private bool _notFound;
     private bool _loadFailed;
     private bool _loadStarted;
@@ -184,10 +224,13 @@ else
     private async Task LoadAsync()
     {
         _loadFailed = false;
+        _extraFailed = false;
         var group = Groups.GetAsync(Id);
         var names = Groups.MemberNamesAsync();
-        await Task.WhenAll(group, names);
-        if (group.Result.Outcome == ApiOutcome.SignedOut || names.Result.Outcome == ApiOutcome.SignedOut)
+        var extra = Groups.FoodRulesAsync(Id);
+        var catalogue = Recipes.IngredientsAsync();
+        await Task.WhenAll(group, names, extra, catalogue);
+        if (new[] { group.Result.Outcome, names.Result.Outcome, extra.Result.Outcome, catalogue.Result.Outcome }.Contains(ApiOutcome.SignedOut))
         {
             await Account.SessionEndedAsync();
             return;
@@ -199,9 +242,45 @@ else
         {
             Show(group.Result.Value!);
             _names = names.Result.Value;
+            _catalogue = catalogue.Result.Value;
+            _extraFailed = extra.Result.Value is null;
+            if (extra.Result.Value is { } rules)
+                FillExtra(rules);
         }
 
         StateHasChanged();
+    }
+
+    private void FillExtra(FoodRules rules)
+    {
+        _extraDiet = rules.Diet;
+        _extraAllergens = rules.AvoidAllergens;
+        _extraAvoid.Clear();
+        _extraAvoid.AddRange(rules.AvoidIngredients);
+    }
+
+    // A change after a save: the "saved" line is out of date.
+    private void ExtraEdited()
+    {
+        _extraSaved = null;
+        _extraError = null;
+    }
+
+    private async Task SaveExtraAsync()
+    {
+        _status = null;
+        _error = null;
+        ExtraEdited();
+        var result = await RunAsync(() => Groups.SaveFoodRulesAsync(Id, new GroupFoodRulesSave(_extraDiet, _extraAllergens, [.. _extraAvoid.Select(ingredient => ingredient.Id)])));
+        if (result?.Value is { } rules)
+        {
+            FillExtra(rules);
+            _extraSaved = Text["GroupFoodRulesSaved"];
+        }
+        else if (result?.Outcome == ApiOutcome.Invalid)
+        {
+            _extraError = Food["FoodRulesInvalid"];
+        }
     }
 
     // The group as the server has it now. The name field is not reset while a name is being typed.
@@ -312,7 +391,11 @@ else
             case ApiOutcome.NotFound:
                 _notFound = true;
                 return null;
-            case ApiOutcome.Ok or ApiOutcome.Invalid:
+            case ApiOutcome.Ok:
+                // The group part of the checks may have changed (its people, name or rules): the next page reads it again.
+                FoodStore.Invalidate();
+                return result;
+            case ApiOutcome.Invalid:
                 return result;
             default:
                 _error = Text["AccountFailed"];

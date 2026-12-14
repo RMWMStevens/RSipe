@@ -27,4 +27,20 @@ public static class FoodRuleCheck
             ? new LineCheck(FoodRuleStatus.Dislike, false, Allergens.None, false)
             : LineCheck.Fits;
     }
+
+    /// <summary>
+    /// Returns what the member's rules and their default group say about <paramref name="ingredient"/>, where
+    /// <paramref name="merged"/> is <see cref="FoodRuleMerge.Merge"/> of <paramref name="mine"/> and the group part. An
+    /// avoid by the member's own rules is reported as it is for the member alone. An avoid that only the group makes
+    /// has <see cref="LineCheck.FromGroup"/> and no reasons: they would show the rules of the group's members.
+    /// </summary>
+    public static LineCheck Of(FoodRules mine, FoodRules merged, IngredientName ingredient)
+    {
+        var own = Of(mine, ingredient);
+        if (own.Status == FoodRuleStatus.Avoid)
+            return own;
+
+        var all = Of(merged, ingredient);
+        return all.Status == FoodRuleStatus.Avoid ? new LineCheck(FoodRuleStatus.Avoid, false, Allergens.None, false, FromGroup: true) : all;
+    }
 }

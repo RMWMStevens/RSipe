@@ -3,12 +3,13 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject GroupApi Groups
+@inject FoodRulesStore FoodStore
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* The member's groups: a list with "New group". A group's people see each other's recipes on their start screens.
-   Docs: docs/features/groups.md. *@
+@* The member's groups: a list with "New group", and the choice of the group their recipe checks use next to their own
+   food rules. A group's people see each other's recipes on their start screens. Docs: docs/features/groups.md. *@
 
 <div class="page-top">
     <BackLink Href="account" Text="@Text["Account"]" />
@@ -73,11 +74,38 @@ else
                 </li>
             }
         </ul>
+
+        @if (_default is { } current)
+        {
+            <fieldset class="field group-default">
+                <legend class="field-label">@Text["GroupsDefaultTitle"]</legend>
+                <div class="chips">
+                    @DefaultChoice(current, null, Text["GroupsDefaultOnlyMine"])
+                    @foreach (var group in _groups)
+                    {
+                        @DefaultChoice(current, group.Id, group.Name)
+                    }
+                </div>
+                <p class="note">@Text["GroupsDefaultHelp"]</p>
+            </fieldset>
+        }
+
+        @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+        <div role="status">
+            @if (_defaultStatus is not null)
+            {
+                <p class="notice">@_defaultStatus</p>
+            }
+        </div>
     }
 }
 
 @code {
     private GroupSummary[]? _groups;
+
+    // The group the member's checks use next to their own rules; null while it is not loaded, and its GroupId null for "only my rules".
+    private DefaultGroup? _default;
+    private string? _defaultStatus;
     private bool _loadFailed;
     private bool _creating;
     private bool _focusName;
@@ -119,16 +147,60 @@ else
     private async Task LoadAsync()
     {
         _loadFailed = false;
-        var result = await Groups.ListAsync();
-        if (result.Outcome == ApiOutcome.SignedOut)
+        var list = Groups.ListAsync();
+        var current = Groups.DefaultAsync();
+        await Task.WhenAll(list, current);
+        if (list.Result.Outcome == ApiOutcome.SignedOut || current.Result.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
             return;
         }
 
-        _groups = result.Value;
-        _loadFailed = result.Value is null;
+        _groups = list.Result.Value;
+        _default = current.Result.Value;
+        _loadFailed = list.Result.Value is null;
         StateHasChanged();
+    }
+
+    private RenderFragment DefaultChoice(DefaultGroup current, int? id, string label) => __builder =>
+    {
+        var on = current.GroupId == id;
+        <label class="chip choice @(on ? "choice-on" : "")">
+            <input type="radio" name="group-default" checked="@on" disabled="@_busy" @onchange="() => SetDefaultAsync(id)" />
+            @if (on)
+            {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            }
+            @label
+        </label>
+    };
+
+    private async Task SetDefaultAsync(int? id)
+    {
+        _error = null;
+        _defaultStatus = null;
+        _busy = true;
+        var result = await Groups.SetDefaultAsync(id);
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                return;
+            case ApiOutcome.Ok:
+                _default = result.Value;
+                // The checks of the recipe pages read the group's rules again the next time they open.
+                FoodStore.Invalidate();
+                _defaultStatus = id is { } group
+                    ? Text["GroupsDefaultSetGroup", _groups!.First(row => row.Id == group).Name]
+                    : Text["GroupsDefaultSetMine"];
+                break;
+            default:
+                // A group that is gone: show the lists as they are now.
+                _error = Text["AccountFailed"];
+                await LoadAsync();
+                break;
+        }
     }
 
     private void StartCreating()
@@ -164,6 +236,8 @@ else
             return;
         }
 
+        // A first group becomes the member's default: the checks read the rules again.
+        FoodStore.Invalidate();
         Navigation.NavigateTo($"account/groups/{result.Value.Id}");
     }
 

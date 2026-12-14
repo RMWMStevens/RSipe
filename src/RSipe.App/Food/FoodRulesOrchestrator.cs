@@ -4,6 +4,7 @@ using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Food;
 
@@ -28,6 +29,31 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
             rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, rule) => all | rule.Allergen!.Value),
             [.. rules.Where(rule => rule.Kind == FoodRuleKind.AvoidIngredient).Select(rule => names[rule.IngredientId!.Value])],
             [.. rules.Where(rule => rule.Kind == FoodRuleKind.DislikeIngredient).Select(rule => names[rule.IngredientId!.Value])]);
+    }
+
+    /// <summary>
+    /// Returns the caller's own rules and the part of their default group, for the checks (see <see cref="GroupRuleSource"/>).
+    /// A rule's ingredient the caller may not see is left out of the group part: no recipe they can open has it.
+    /// </summary>
+    public async Task<CheckedFoodRules> GetCheckedAsync(int me, CancellationToken cancellationToken)
+    {
+        var mine = await GetAsync(me, cancellationToken);
+        if (await GroupRuleSource.ReadAsync(database, me, cancellationToken) is not { } group)
+            return new CheckedFoodRules(mine, null);
+
+        var names = await VisibleNamesAsync(me, group.AvoidIngredients, cancellationToken);
+        return new CheckedFoodRules(mine, new GroupFoodRulePart(group.GroupId, group.GroupName, group.Diet, group.Allergens, names));
+    }
+
+    /// <summary>
+    /// Returns the names of the catalogue ingredients in <paramref name="ids"/> that <paramref name="me"/> may see,
+    /// in the order of the ids. An ingredient that only someone's draft uses is not shown to others.
+    /// </summary>
+    internal async Task<IngredientName[]> VisibleNamesAsync(int me, IReadOnlyCollection<int> ids, CancellationToken cancellationToken)
+    {
+        var found = (await recipes.VisibleIngredients(me).AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id)).ToListAsync(cancellationToken))
+            .ToDictionary(ingredient => ingredient.Id, RecipeOrchestrator.NameOf);
+        return [.. ids.Where(found.ContainsKey).Select(id => found[id])];
     }
 
     /// <summary>

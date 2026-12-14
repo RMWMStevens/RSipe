@@ -42,34 +42,8 @@ else
     {
         @* Not a <form>: Enter in a picker's field would submit it, and Enter there only picks the suggestion. *@
         <div class="food-form">
-            <fieldset class="field">
-                <legend class="field-label">@Food["DietTitle"]</legend>
-                <div class="chips">
-                    @DietChoice(null, Food["DietNone"])
-                    @DietChoice(DietLevel.Vegetarian, Food["DietVegetarian"])
-                    @DietChoice(DietLevel.Vegan, Food["DietVegan"])
-                </div>
-                <p class="note">@Food["DietHelp"]</p>
-            </fieldset>
-
-            <section class="food-group" aria-labelledby="avoid-title">
-                <h2 id="avoid-title">@Food["AvoidTitle"]</h2>
-                <fieldset class="field">
-                    <legend class="field-label">@Food["AvoidAllergens"]</legend>
-                    <div class="food-allergens">
-                        @foreach (var allergen in FoodRulesRules.SingleAllergens)
-                        {
-                            var one = allergen;
-                            <label class="food-check">
-                                <input type="checkbox" checked="@_allergens.HasFlag(one)" @onchange="e => SetAllergen(one, e.Value is true)" />
-                                @FoodText.Allergen(Food, one)
-                            </label>
-                        }
-                    </div>
-                </fieldset>
-                <IngredientFilterPicker Id="avoid" Label="@Food["AvoidIngredients"]" Catalogue="_catalogue ?? []" Picked="_avoid"
-                                        PickedElsewhere="_dislike" Max="IngredientsLeft(_dislike)" FullText="@Food["FoodRulesLimit", FoodRulesRules.IngredientsMax]" OnChanged="Edited" />
-            </section>
+            <FoodRuleFields @bind-Diet="_diet" @bind-Allergens="_allergens" Avoid="_avoid" Other="_dislike" Max="IngredientsLeft(_dislike)"
+                            Catalogue="_catalogue ?? []" OnEdited="Edited" />
 
             <section class="food-group" aria-labelledby="dislike-title">
                 <h2 id="dislike-title">@Food["DislikeTitle"]</h2>
@@ -129,7 +103,7 @@ else
     private async Task LoadAsync()
     {
         _failed = false;
-        var rules = Accounts.FoodRulesAsync();
+        var rules = Accounts.CheckedFoodRulesAsync();
         var catalogue = Recipes.IngredientsAsync();
         await Task.WhenAll(rules, catalogue);
         if (_disposed)
@@ -147,7 +121,7 @@ else
         {
             // The store keeps what the server holds; the form works on its own copy until Save.
             FoodStore.Set(loaded);
-            Fill(loaded);
+            Fill(loaded.Mine);
             _loaded = true;
         }
         else
@@ -171,31 +145,6 @@ else
     // The two lists share the limit: what the other one holds is not left for this one.
     private static int IngredientsLeft(List<IngredientName> other) => FoodRulesRules.IngredientsMax - other.Count;
 
-    private RenderFragment DietChoice(DietLevel? diet, string label) => __builder =>
-    {
-        var on = _diet == diet;
-        <label class="chip choice @(on ? "choice-on" : "")">
-            <input type="radio" name="diet" checked="@on" @onchange="() => SetDiet(diet)" />
-            @if (on)
-            {
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-            }
-            @label
-        </label>
-    };
-
-    private void SetDiet(DietLevel? diet)
-    {
-        _diet = diet;
-        Edited();
-    }
-
-    private void SetAllergen(Allergens allergen, bool on)
-    {
-        _allergens = on ? _allergens | allergen : _allergens & ~allergen;
-        Edited();
-    }
-
     // A change after a save: the "saved" line is out of date.
     private void Edited()
     {
@@ -217,7 +166,7 @@ else
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                FoodStore.Set(result.Value!);
+                FoodStore.SetMine(result.Value!);
                 Fill(result.Value!);
                 _saved = Food["FoodRulesSaved"];
                 break;

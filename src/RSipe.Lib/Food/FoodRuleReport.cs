@@ -15,10 +15,11 @@ public sealed class FoodRuleReport
     private readonly IngredientMentions? _mentions;
     private readonly Dictionary<string, IngredientName> _avoided = new(StringComparer.Ordinal);
 
-    private FoodRuleReport(IReadOnlyList<AppliedLine> lines, IReadOnlyList<LineCheck> checks)
+    private FoodRuleReport(IReadOnlyList<AppliedLine> lines, IReadOnlyList<LineCheck> checks, string? groupName = null)
     {
         Lines = [.. lines];
         Checks = checks;
+        GroupName = groupName;
         foreach (var (line, check) in lines.Zip(checks))
         {
             if (check.Status == FoodRuleStatus.Avoid)
@@ -29,6 +30,9 @@ public sealed class FoodRuleReport
         if (_avoided.Count > 0)
             _mentions = IngredientMentions.Of(lines.Select(line => CoverageIngredient.Of(line.Line.Ingredient)));
     }
+
+    /// <summary>The name of the member's default group while the rules include its part, for "rule of group {name}"; else <see langword="null"/>.</summary>
+    public string? GroupName { get; }
 
     /// <summary>The ingredient lines the check was made for.</summary>
     public IReadOnlyList<AppliedLine> Lines { get; }
@@ -65,4 +69,19 @@ public sealed class FoodRuleReport
     /// <summary>Returns the report for <paramref name="rules"/> and the lines of one variation.</summary>
     public static FoodRuleReport Of(FoodRules rules, IReadOnlyList<AppliedLine> lines) =>
         rules.HasRules ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) : None;
+
+    /// <summary>
+    /// Returns the report for the member's own rules and the part of their default group, and the lines of one
+    /// variation. A line only the group avoids says so (<see cref="LineCheck.FromGroup"/>) and the report names the group.
+    /// </summary>
+    public static FoodRuleReport Of(CheckedFoodRules rules, IReadOnlyList<AppliedLine> lines)
+    {
+        if (rules.Group is not { } group)
+            return Of(rules.Mine, lines);
+
+        var merged = rules.Merged;
+        return merged.HasRules
+            ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, line.Line.Ingredient))], group.GroupName)
+            : None;
+    }
 }

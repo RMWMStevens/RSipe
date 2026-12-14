@@ -202,6 +202,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Diet")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -210,6 +213,42 @@ namespace RSipe.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Groups");
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.GroupFoodRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Allergen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("IngredientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IngredientId");
+
+                    b.HasIndex("GroupId", "Allergen")
+                        .IsUnique()
+                        .HasFilter("\"Allergen\" IS NOT NULL");
+
+                    b.HasIndex("GroupId", "IngredientId")
+                        .IsUnique()
+                        .HasFilter("\"IngredientId\" IS NOT NULL");
+
+                    b.ToTable("GroupFoodRules", t =>
+                        {
+                            t.HasCheckConstraint("CK_GroupFoodRules_Kind", "(\"Kind\" = 3 AND \"Allergen\" IS NOT NULL AND \"IngredientId\" IS NULL) OR (\"Kind\" = 1 AND \"IngredientId\" IS NOT NULL AND \"Allergen\" IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.GroupMember", b =>
@@ -735,6 +774,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("DefaultGroupId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("Diet")
                         .HasColumnType("INTEGER");
 
@@ -939,6 +981,20 @@ namespace RSipe.DAL.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.GroupFoodRule", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
+                        .WithMany()
+                        .HasForeignKey("IngredientId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.GroupMember", b =>

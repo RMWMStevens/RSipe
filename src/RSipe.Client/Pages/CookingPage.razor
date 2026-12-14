@@ -273,7 +273,7 @@ else
 
         _recipe = recipe;
         _applied = applied;
-        _report = FoodRuleReport.Of(FoodStore.Rules, applied.Lines);
+        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
         _steps = steps;
         // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
         _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], applied.PlainLines);
@@ -361,7 +361,7 @@ else
     private void OnFoodRulesChanged() => _ = InvokeAsync(() =>
     {
         if (_applied is { } applied)
-            _report = FoodRuleReport.Of(FoodStore.Rules, applied.Lines);
+            _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
         StateHasChanged();
     });
 

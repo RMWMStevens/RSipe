@@ -37,4 +37,11 @@ public sealed class User
 
     /// <summary>The member's diet, Vegetarian or Vegan; empty for none. Private to the member, like their <see cref="FoodRule"/> rows.</summary>
     public DietLevel? Diet { get; set; }
+
+    /// <summary>
+    /// The group whose food rules the member's checks count next to their own; empty for "only my rules". No foreign
+    /// key: the code clears it when the member leaves that group or it is deleted, and a leftover id points to nothing,
+    /// because ids are never reused and the checks also require the membership.
+    /// </summary>
+    public int? DefaultGroupId { get; set; }
 }

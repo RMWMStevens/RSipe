@@ -31,7 +31,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Recipe import](features/import.md) | "Import" on a new recipe: a link or pasted text, the safe fetch, how a line, a US amount and a step are read, the summary, and the grams-per-cup column | The recipe import's R1 to R12, and the import changes' R1 to R7 |
 | [Login](features/login.md) | Sign-in with a mailed code, sessions, limits, deny by default, the API, the switch, the settings and the go-live steps | The login feature's R1 to R18 |
 | [Accounts](features/accounts.md) | The sign-in form, the account page, the People page and invites, leaving, and the tables | The login feature's R1 to R18 |
-| [Groups](features/groups.md) | The Groups pages and how the lists follow them | The groups feature's R1 to R8 |
+| [Groups](features/groups.md) | The Groups pages, lists and food rules | The groups feature's R1 to R16 |
 | [Login mail](features/mail.md) | The code mail and the invite mail, and the sender with its one retry | The login feature's R1 to R18 |
 | [Step timers](features/step-timers.md) | A timer on each step with a duration, several at once, the timers bar, the chime, the screen kept on, and the background | The step timers feature's R1 to R11 |
 | [Cooking mode](features/cooking-mode.md) | "Start": the ingredients to tick off, one large step per screen, swipe anywhere with a fading hint, the overview, and the Back button | The cooking mode feature's R1 to R15, and the full-screen change's R1 to R5 |

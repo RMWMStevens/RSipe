@@ -1,0 +1,75 @@
+using Microsoft.EntityFrameworkCore;
+using RSipe.App.Food;
+using RSipe.DAL;
+using RSipe.DAL.Entities;
+using RSipe.Lib.Food;
+using RSipe.Lib.Ingredients;
+
+namespace RSipe.App.Groups;
+
+/// <summary>The outcome of reading or saving a group's extra food rules: the rules, or the rule the save breaks.</summary>
+public sealed record GroupFoodRulesResult(GroupOutcome Outcome, FoodRules? Rules = null, FoodRuleProblem? Problem = null)
+{
+    public static GroupFoodRulesResult NotFound { get; } = new(GroupOutcome.NotFound);
+}
+
+/// <summary>
+/// The extra food rules of a group, for the people it cooks for who don't use the app: a diet, allergens and
+/// ingredients to avoid. Only the group's members read or save them; anyone else gets
+/// <see cref="GroupOutcome.NotFound"/>. Any member may save. Nothing here logs a rule, an allergen or the diet.
+/// See docs/features/groups.md.
+/// </summary>
+public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRulesOrchestrator food)
+{
+    /// <summary>Returns the extra rules of the group, as the <see cref="FoodRules"/> shape with no dislikes.</summary>
+    public async Task<GroupFoodRulesResult> GetAsync(int id, int me, CancellationToken cancellationToken)
+    {
+        if (!await IsMemberAsync(id, me, cancellationToken))
+            return GroupFoodRulesResult.NotFound;
+
+        return new GroupFoodRulesResult(GroupOutcome.Ok, await ReadAsync(id, me, cancellationToken));
+    }
+
+    /// <summary>
+    /// Replaces the extra rules of the group with <paramref name="save"/>. An ingredient counts when the caller may see
+    /// it in the catalogue, as in the member's own rules; one that only someone's draft uses does not.
+    /// </summary>
+    public async Task<GroupFoodRulesResult> SaveAsync(int id, int me, GroupFoodRulesSave save, CancellationToken cancellationToken)
+    {
+        if (!await IsMemberAsync(id, me, cancellationToken))
+            return GroupFoodRulesResult.NotFound;
+
+        if (FoodRulesRules.Check(save.AsFoodRulesSave()) is { } problem)
+            return new GroupFoodRulesResult(GroupOutcome.Invalid, Problem: problem);
+
+        var ids = save.AvoidIngredients.ToList();
+        if ((await food.VisibleNamesAsync(me, ids, cancellationToken)).Length != ids.Count)
+            return new GroupFoodRulesResult(GroupOutcome.Invalid, Problem: FoodRuleProblem.UnknownIngredient);
+
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        await database.Groups.Where(group => group.Id == id).ExecuteUpdateAsync(set => set.SetProperty(group => group.Diet, save.Diet), cancellationToken);
+        await database.GroupFoodRules.Where(rule => rule.GroupId == id).ExecuteDeleteAsync(cancellationToken);
+        database.GroupFoodRules.AddRange(ids.Select(ingredient => new GroupFoodRule { GroupId = id, Kind = FoodRuleKind.AvoidIngredient, IngredientId = ingredient }));
+        database.GroupFoodRules.AddRange(FoodRulesRules.SingleAllergens
+            .Where(allergen => save.AvoidAllergens.HasFlag(allergen))
+            .Select(allergen => new GroupFoodRule { GroupId = id, Kind = FoodRuleKind.AvoidAllergen, Allergen = allergen }));
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return new GroupFoodRulesResult(GroupOutcome.Ok, await ReadAsync(id, me, cancellationToken));
+    }
+
+    private async Task<FoodRules> ReadAsync(int id, int me, CancellationToken cancellationToken)
+    {
+        var diet = await database.Groups.AsNoTracking().Where(group => group.Id == id).Select(group => group.Diet).FirstOrDefaultAsync(cancellationToken);
+        var rules = await database.GroupFoodRules.AsNoTracking().Where(rule => rule.GroupId == id).OrderBy(rule => rule.Id).ToListAsync(cancellationToken);
+        var names = await food.VisibleNamesAsync(me, [.. rules.Where(rule => rule.IngredientId is not null).Select(rule => rule.IngredientId!.Value)], cancellationToken);
+        return new FoodRules(
+            diet,
+            rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, rule) => all | rule.Allergen!.Value),
+            names,
+            []);
+    }
+
+    private Task<bool> IsMemberAsync(int id, int userId, CancellationToken cancellationToken) =>
+        database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId, cancellationToken);
+}

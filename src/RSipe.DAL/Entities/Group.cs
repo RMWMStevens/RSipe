@@ -1,4 +1,5 @@
 using RSipe.Lib.Groups;
+using RSipe.Lib.Ingredients;
 
 namespace RSipe.DAL.Entities;
 
@@ -17,4 +18,10 @@ public sealed class Group
     public string Name { get; set; } = "";
 
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>
+    /// The extra diet of the group, Vegetarian or Vegan; empty for none. With its <see cref="GroupFoodRule"/> rows it
+    /// covers people the group cooks for who don't use the app.
+    /// </summary>
+    public DietLevel? Diet { get; set; }
 }

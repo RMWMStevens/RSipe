@@ -10,6 +10,7 @@ namespace RSipe.App.Food;
 /// <summary>
 /// The rules of the caller that the recipe list needs to mark and filter recipes in SQL: the diet, the
 /// avoided allergens and the avoided ingredients (not the disliked ones: the list shows no mark for those).
+/// They are the caller's own rules and the part of their default group (<see cref="GroupRuleSource"/>).
 /// </summary>
 internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients)
 {
@@ -27,10 +28,19 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
             select new { user.Diet, Kind = rule == null ? null : (FoodRuleKind?)rule.Kind, IngredientId = rule == null ? null : rule.IngredientId, Allergen = rule == null ? null : rule.Allergen })
             .ToListAsync(cancellationToken);
 
-        return new RuleLookup(
-            rows.FirstOrDefault()?.Diet,
-            rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, row) => all | row.Allergen!.Value),
-            [.. rows.Where(row => row.Kind == FoodRuleKind.AvoidIngredient).Select(row => row.IngredientId!.Value)]);
+        var diet = rows.FirstOrDefault()?.Diet;
+        var allergens = rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, row) => all | row.Allergen!.Value);
+        var ingredients = rows.Where(row => row.Kind == FoodRuleKind.AvoidIngredient).Select(row => row.IngredientId!.Value).ToList();
+
+        // The member's default group adds its part: the same merge as the client's checks (FoodRuleMerge).
+        if (await GroupRuleSource.ReadAsync(database, me, cancellationToken) is { } group)
+        {
+            diet = FoodRuleMerge.Strictest(diet, group.Diet);
+            allergens |= group.Allergens;
+            ingredients = [.. ingredients.Union(group.AvoidIngredients)];
+        }
+
+        return new RuleLookup(diet, allergens, [.. ingredients]);
     }
 
     /// <summary>The caller has no diet and no avoid rule: no recipe breaks anything.</summary>

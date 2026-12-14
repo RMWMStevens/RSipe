@@ -1716,4 +1716,28 @@
   <data name="DeleteGroupConfirm" xml:space="preserve">
     <value>De groep "{0}" voor iedereen verwijderen?</value>
   </data>
+  <data name="GroupFoodRulesTitle" xml:space="preserve">
+    <value>Extra voedselregels</value>
+  </data>
+  <data name="GroupFoodRulesHelp" xml:space="preserve">
+    <value>Voor mensen waar deze groep voor kookt en die de app niet gebruiken. De eigen regels van elk lid tellen ook mee; die zie je hier niet.</value>
+  </data>
+  <data name="GroupFoodRulesSaved" xml:space="preserve">
+    <value>Extra voedselregels opgeslagen.</value>
+  </data>
+  <data name="GroupsDefaultTitle" xml:space="preserve">
+    <value>Controleer recepten tegen</value>
+  </data>
+  <data name="GroupsDefaultHelp" xml:space="preserve">
+    <value>Waarschuwingen, markeringen en het filter "Past" gebruiken je eigen voedselregels en de regels van de groep die je kiest, ook die van de leden. Niemand ziet van wie een regel is.</value>
+  </data>
+  <data name="GroupsDefaultOnlyMine" xml:space="preserve">
+    <value>Alleen mijn regels</value>
+  </data>
+  <data name="GroupsDefaultSetGroup" xml:space="preserve">
+    <value>Recepten worden nu gecontroleerd tegen je regels en de regels van {0}.</value>
+  </data>
+  <data name="GroupsDefaultSetMine" xml:space="preserve">
+    <value>Recepten worden nu alleen tegen je eigen regels gecontroleerd.</value>
+  </data>
 </root>
