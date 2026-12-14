@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the feature "Small whole-app fixes", 2026-12-07 to 2026-12-11. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes" and "Seen nearby: CI, tools and tests", 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -108,3 +108,14 @@ Source: project notes and the feature "Small whole-app fixes", 2026-12-07 to 202
 **Why:** Roel prefers the deeper yellow, and 3.5:1 still shows clearly on the sauce. **Undo:** easy.
 
 **Replaces** [record 7](#7-which-colour-is-the-spiral-in-the-start-animation).
+
+## 10. What should we do about the AOT start list that crashes the recipe page?
+
+**Decision:** find the cause and work around it, and add a check to the recorder (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Find it, work around it, add the check (chosen):** the recording taps a recipe card, and the recorder refuses a list that crashes the page. Result: the list is recorded again.
+- Only the check: the old list stays and gets staler as `main` moves on.
+- Leave it.
+
+**Why:** a stale list costs start time. **Undo:** easy, put the old list back.
