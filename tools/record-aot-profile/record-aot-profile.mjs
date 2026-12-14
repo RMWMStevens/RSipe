@@ -2,7 +2,9 @@
 // src/RSipe.Client/AotProfile/startup.aotprofile. Publish then compiles those methods ahead of time
 // (partial AOT; see RSipe.Client.csproj).
 //
-// Run it after bigger code changes and after a .NET update, then commit the new list:
+// Run it after bigger code changes and after a .NET update. Before you commit the new list, publish
+// and run .github/scripts/check-download-size.sh: a list that grows the first download over its
+// budget needs a budget decision first (docs/fast-start.md, "partial AOT"):
 //   cd tools/record-aot-profile
 //   npm ci
 //   node record-aot-profile.mjs
@@ -33,6 +35,10 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const output = path.join(repoRoot, 'src', 'RSipe.Client', 'AotProfile', 'startup.aotprofile');
 // With --check <list file>, it records nothing: it only checks that the recipe page renders with that list.
 const checkFile = process.argv[2] === '--check' ? path.resolve(process.argv[3] ?? '') : null;
+if (checkFile && !(fs.existsSync(checkFile) && fs.statSync(checkFile).isFile())) {
+    console.error('record-aot-profile: usage: node record-aot-profile.mjs --check <list file>');
+    process.exit(1);
+}
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rsipe-aot-profile-'));
 const copy = path.join(work, 'repo');
 const publishFolder = path.join(work, 'publish');
@@ -74,6 +80,16 @@ function copyRepo() {
 // A process that ends by a signal, such as .NET aborting on an error at start, keeps exitCode null.
 const ended = app => app.exitCode !== null || app.signalCode !== null;
 
+// Windows keeps the files of a running process locked, so wait for it to end.
+async function stopApp(app) {
+    if (ended(app)) {
+        return;
+    }
+    const exited = new Promise(resolve => app.once('exit', resolve));
+    app.kill();
+    await exited;
+}
+
 async function startApp(folder) {
     const origin = `http://127.0.0.1:${await freePort()}`;
     const log = fs.openSync(appLog, 'a');
@@ -102,6 +118,7 @@ async function startApp(folder) {
         }
         await new Promise(resolve => setTimeout(resolve, 250));
     }
+    await stopApp(app);
     fail(`the app did not answer on ${origin} within 20 s:\n${fs.readFileSync(appLog, 'utf8')}`);
 }
 
@@ -196,23 +213,24 @@ async function checkRecipePage(list) {
         fail('dotnet publish with the new list failed (see above).');
     }
     const started = await startApp(checkFolder);
-    const { page, problems } = await newPage(browser);
     try {
-        await startOnce(page, problems, started.origin, 'first visit');
-        await page.click('.recipe-card');
-        await waitFor(page, problems, 'the recipe page (tap on a card)', () => document.querySelector('h1')?.textContent?.startsWith('Recept'));
-        await page.goto(`${started.origin}/app/recipes/2`);
-        await waitFor(page, problems, 'the recipe page (its address)', () => document.querySelector('h1')?.textContent === 'Recept 2');
-    } catch (error) {
-        if (!(error instanceof RecordingError)) {
-            throw error;
+        const { page, problems } = await newPage(browser);
+        try {
+            await startOnce(page, problems, started.origin, 'first visit');
+            await page.click('.recipe-card');
+            await waitFor(page, problems, 'the recipe page (tap on a card)', () => document.querySelector('.recipe-head h1'));
+            await page.goto(`${started.origin}/app/recipes/2`);
+            await waitFor(page, problems, 'the recipe page (its address)', () => document.querySelector('.recipe-head h1')?.textContent === 'Recept 2');
+        } catch (error) {
+            if (!(error instanceof RecordingError)) {
+                throw error;
+            }
+            fail(`the recipe page does not render with this list, so it is not saved (docs/fast-start.md, "partial AOT"). ${error.message}`);
+        } finally {
+            await page.close();
         }
-        fail(`the recipe page does not render with this list, so it is not saved (docs/fast-start.md, "partial AOT"). ${error.message}`);
     } finally {
-        await page.close();
-        const exited = new Promise(resolve => started.app.once('exit', resolve));
-        started.app.kill();
-        await exited;
+        await stopApp(started.app);
     }
 }
 
@@ -252,7 +270,7 @@ async function record() {
     // Then a recipe page, by a tap on a card (a new page load would start the runtime again and lose
     // the recording). A list without the recipe page's methods crashes it, see docs/fast-start.md.
     await page.click('.recipe-card');
-    await waitFor(page, problems, 'the recipe page', () => document.querySelector('h1')?.textContent?.startsWith('Recept'));
+    await waitFor(page, problems, 'the recipe page', () => document.querySelector('.recipe-head h1'));
 
     const bytes = await page.evaluate(async () => {
         const runtime = globalThis.getDotnetRuntime(0);
@@ -273,7 +291,7 @@ async function record() {
     await checkRecipePage(list);
 
     fs.writeFileSync(output, list);
-    console.log(`Saved ${(list.length / 1024).toFixed(0)} KiB to ${path.relative(repoRoot, output)}. Commit it.`);
+    console.log(`Saved ${(list.length / 1024).toFixed(0)} KiB to ${path.relative(repoRoot, output)}. Run the publish and the size check before you commit it.`);
 }
 
 try {
@@ -290,11 +308,8 @@ try {
     process.exitCode = 1;
 } finally {
     await browser?.close().catch(error => console.warn(`record-aot-profile: closing Chrome failed: ${error.message}`));
-    if (app && !ended(app)) {
-        // Windows keeps the files of a running process locked, so wait for it to end.
-        const exited = new Promise(resolve => app.once('exit', resolve));
-        app.kill();
-        await exited;
+    if (app) {
+        await stopApp(app);
     }
     fs.rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

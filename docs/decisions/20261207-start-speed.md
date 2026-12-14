@@ -114,8 +114,19 @@ Source: project notes and the features "Small whole-app fixes" and "Seen nearby:
 **Decision:** find the cause and work around it, and add a check to the recorder (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
-- **Find it, work around it, add the check (chosen):** the recording taps a recipe card, and the recorder refuses a list that crashes the page. The new list was not committed: on the Zenfone it was 541 ms against 562 ms for the old list (a gain inside the spread), and the first download grew from 2,850 to 3,049 KiB, over the 2,900 KiB budget.
+- **Find it, work around it, add the check (chosen):** the recording taps a recipe card, and the recorder refuses a list that crashes the page.
 - Only the check: the old list stays and gets staler as `main` moves on.
 - Leave it.
 
 **Why:** a stale list costs start time. **Undo:** easy, put the old list back.
+
+## 11. Should the fresh AOT start list go in, if it is over the download budget?
+
+**Decision:** decide from the Zenfone numbers (Roel, 2026-12-14 23:09, "Zenfone should be back"). They gave no gain, so the old list stays.
+
+**Alternatives**
+- **Measure on the Zenfone, then decide (chosen):** new list 541 ms against 562 ms for the old list (A B B A, 5 starts each, inside the spread); first download 3,049 KiB against 2,850 KiB, over the 2,900 KiB budget.
+- Keep the old list without measuring.
+- Use the new list and raise the budget to 3,100 KiB.
+
+**Why:** no measured gain, and the budget would break. **Undo:** easy: record again, then change the budget in `check-download-size.sh`, `ci.yml` and the docs.

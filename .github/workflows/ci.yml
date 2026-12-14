@@ -38,7 +38,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # A newer run on a branch cancels the older one. A run on main never is cancelled: it would skip
+  # A newer run on a branch cancels the older one. A run on main is never cancelled: it would skip
   # its deploy.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 

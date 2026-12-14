@@ -15,8 +15,7 @@ const noop = () => {};
 //   document:  fields for the default document (documentElement, addEventListener, querySelector).
 //   stored:    the localStorage values, or null for a browser that blocks localStorage.
 //   globals:   the page's other globals. One with the name of a default replaces that default.
-//   before:    called with the page before app.js runs, for what the globals can't set.
-export function runApp({ navigator = { language: 'en' }, document = {}, stored = {}, globals = {}, before = noop } = {}) {
+export function runApp({ navigator = { language: 'en' }, document = {}, stored = {}, globals = {} } = {}) {
     const values = new Map(Object.entries(stored ?? {}));
     const warnings = [];
     const page = vm.createContext({
@@ -32,7 +31,6 @@ export function runApp({ navigator = { language: 'en' }, document = {}, stored =
         page.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
     }
     page.window = page;
-    before(page);
     vm.runInContext(appScript, page, { filename: 'app.js' });
     return { page, values, warnings };
 }

@@ -27,6 +27,7 @@ dotnet test RSipe.slnx -c Release --no-build
 Then, for what the PR changes:
 
 - the client's scripts: `node --test tests/js/*.test.mjs`;
+- `tools/`: `node --test` in each changed tool folder, and for `tools/chrome-profile.mjs` also `node --test chrome-profile.test.mjs` in `tools/` (`start-time.yml` runs both for `measure-start`);
 - a shell script: the `shellcheck` line of `ci.yml`;
 - the client or its build: the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"`, then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
 - `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists (the build job runs `deploy/tests/test-check-cloudflare-ips.sh`, the script's own test);
@@ -44,7 +45,7 @@ Then, for what the PR changes:
 A Dependabot PR is never a draft and no chat made it. By what it changes:
 
 - NuGet, .NET SDK or GitHub Actions (workflow files): a full run on its branch, started by hand, before the merge.
-- npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome; `record-aot-profile` has no tests). A change to the shared `tools/chrome-profile.mjs` also runs `node --test chrome-profile.test.mjs` in `tools/`.
+- npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome; `record-aot-profile` has no tests).
 
 A NuGet Dependabot PR gets its lock files from Dependabot itself: its restore is not locked, because locked mode is set only in the commands of `ci.yml` and `publish-app.sh`. When its SDK differs from `global.json`, its lock files may need the regeneration of [The .NET SDK](../architecture.md#the-net-sdk).
 
