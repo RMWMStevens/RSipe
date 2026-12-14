@@ -271,10 +271,11 @@ h2 {
     margin-left: auto;
 }
 
-/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page. The side columns are equal, so a button at the end keeps the title centred. A title wider than the space
-   between them moves away from the wider of the two side items (the back button, or Import or the bin) and wraps between
-   its words only when it is wider than the space left beside them. It never goes under the button and sits up to 58px
-   off the middle in the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
+/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page. The side columns are
+   equal, so a button at the end keeps the title centred. A title wider than the space between them moves away from
+   the wider of the two side items (the back button, or Import or the bin) and wraps between its words only when it
+   is wider than the space left beside them. It never goes under the button and sits up to 58px off the middle in
+   the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
    row above: a centred Dutch "Boodschappenlijst" runs past the side padding below 356px and out of the window below
    340px (Edge on Windows). */
 @media (min-width: 22.5rem) {
