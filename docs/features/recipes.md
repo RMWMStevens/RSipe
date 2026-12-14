@@ -50,15 +50,31 @@ block-beta
 - **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
 - **Ingredients** in the author's order, with a heading where the section changes.
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](#amounts-in-steps).
-- **Edit** is a round pencil button next to the back button, for the author only, named "Edit" or "Bewerken" (`aria-label` and `title`). It opens the editor. It has no text, so the top row (Back, Edit, Share, Print, Pin) fits on one line at 360 and 390 px in both languages; at 320 px Pin wraps to a second line. It is not printed.
-- **Print** is a round printer button in the top row, before Pin, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
-- **Pin** is a round button after Print, for every member, also on a draft. It pins the recipe to the member's start screen, or unpins it, and shows a filled pin while pinned: see [Pins and views](pins-and-views.md). It is not printed. Opening the page also counts a view there.
+- **Edit** is a round pencil button next to the back button, for the author only, named "Edit" or "Bewerken" (`aria-label` and `title`). It opens the editor. It has no text, so the top row (Back, Edit, More) fits on one line at 320, 360 and 390 px in both languages. It is not printed.
+- **More** is a round button with three vertical dots at the right end of the top row, for every member, once the recipe has loaded. It opens a menu with Share, Print and Pin (or Unpin): see [The More menu](#the-more-menu). It is not printed.
+- **Print** is a row of the More menu, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
+- **Pin** is a row of the More menu, for every member, also on a draft. It pins the recipe to the member's start screen, or unpins it: see [Pins and views](pins-and-views.md). While the recipe is pinned, a small filled pin follows its name in the heading. It is not printed. Opening the page also counts a view there.
 - **A draft** has the line "Only you see this draft. Publish shows it to everyone." under the title. It is not printed.
-- **Share** is a round button before Print, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
+- **Share** is the first row of the More menu, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. None of it is printed. See [Food rules](food-rules.md).
 - **Add to shopping list** is an outline button under the servings, on a published recipe only. It puts the recipe on the [shopping list](shopping-list.md) at the servings shown, and a status line says what happened. It is not printed.
 - **Start:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
 - **Scaling** (below): the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](#batches).
+
+### The More menu
+
+```mermaid
+block-beta
+    columns 3
+    back["‹ Recipes"] edit["(pencil, author only)"] more["(⋮)"]
+    space:2 menu["(share) Share · (printer) Print · (pin) Pin"]
+```
+
+`Components/RecipeMoreMenu.razor` is a disclosure: a button with `aria-expanded` and `aria-controls`, and a list of buttons under it. It is not an ARIA `menu`, so Tab moves through the rows and there are no arrow-key rules. It uses the sort menu's popover (`.popup-menu`, `.menu-backdrop`) and runs no script call, so it is in the first render.
+
+- **Rows**, in this order: Share (a published recipe only), Print, and Pin or Unpin. Each is at least 44 px high, with its icon and its word (the strings of the old buttons). A row does what its button did: it opens the [share panel](share-links.md), the [print dialog](printing.md) or pins or unpins ([Pins and views](pins-and-views.md)). The menu closes after a pick. The notices "Can't print…" and "Can't pin or unpin…" stay under the top row.
+- **Focus:** Enter or Space on the button opens the menu and puts the focus on its first row. Escape, a tap outside it or a pick closes it and puts the focus back on the button; Tab away closes it. A pick moves the focus to the button before it starts the action, so the share panel, a native `<dialog>`, gives the focus back to a button that exists.
+- **Pinned:** the pin row says "Unpin" with a filled pin while the recipe is pinned, and "Pin" with an empty one when not. The state also shows without the menu: a small filled pin in the accent colour follows the recipe's name in the heading, with the accessible text "Pinned" ("Vastgemaakt"), and it is not printed.
 
 ### The editor
 
@@ -438,7 +454,7 @@ The start screen follows [Fast start](../fast-start.md):
 - The photos have their own files, listed in [Photos](photos.md#files).
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
 - The recipe import's files are in [Recipe import](import.md#files).
-- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/` (`RecipeMoreMenu.razor` is the More menu)
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs` and `MissingTab.cs` in `src/RSipe.Client/Services/`
 - `src/RSipe.Client/Components/MissingIngredients.razor`, `src/RSipe.Client/wwwroot/css/app.css` (the "missing-ingredients" block)
 - `src/RSipe.Client/Services/TypeRowScript.cs`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Components/TypePicker.razor` (the types row)

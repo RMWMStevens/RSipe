@@ -83,7 +83,9 @@ var filters = Search.Query.FilterCount;
     }
     else
     {
-        <RecipeSearchBar @ref="_bar" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged"
+        @* Until the server answers, and after it failed: the recipes of the list on the device that match. *@
+        var device = Searching && Search.Results is null ? DeviceMatches() : [];
+        <RecipeSearchBar @ref="_bar" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count > 0"
                          OnClearAll="ClearAll" OnSignedOut="RefreshAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="_filtersButton" />
 
         @if (!Searching)
@@ -101,7 +103,7 @@ var filters = Search.Query.FilterCount;
                 @Cards(rest, FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards))
             }
         }
-        else if (Search.Results is { Count: > 0 } found)
+        else if ((Search.Results ?? device) is { Count: > 0 } found)
         {
             @* The status line above says the count: it is a live region, so the line here has the button only. *@
             @SortLine(null)
@@ -242,6 +244,10 @@ var filters = Search.Query.FilterCount;
             return;
         }
 
+        // A search text alone: the device's name matches show at once, so the answer to an older text goes.
+        if (Search.Query.FilterCount == 0)
+            Search.Results = null;
+
         var pause = _pause = new CancellationTokenSource();
         _ = SearchAfterPauseAsync(pause.Token);
     }
@@ -318,6 +324,16 @@ var filters = Search.Query.FilterCount;
             _ = InvokeAsync(RefreshAsync);
         if (Search.Failed && Searching)
             _ = InvokeAsync(SearchAsync);
+    }
+
+    // The recipes of the list on the device that match the search: their names while the server has not answered, and,
+    // after a failed search, also the filters a summary can check. Only reads the list: nothing is stored or called.
+    private IReadOnlyList<RecipeSummary> DeviceMatches()
+    {
+        if (Store.Recipes is not { } recipes)
+            return [];
+
+        return Search.Failed ? RecipeLocalSearch.Offline(recipes, Search.Query) : RecipeLocalSearch.NameMatches(recipes, Search.Query);
     }
 
     // The list in the member's order.

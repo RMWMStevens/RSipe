@@ -110,6 +110,10 @@
     [Parameter]
     public int? ResultCount { get; set; }
 
+    /// <summary>The search failed and the page shows the recipes of the list on the device: their names, and the filters a summary can check.</summary>
+    [Parameter]
+    public bool DeviceShown { get; set; }
+
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
@@ -150,7 +154,13 @@
         if (!query.IsActive)
             return "";
         if (State.Failed)
-            return Text["SearchFailed"];
+        {
+            if (!DeviceShown)
+                return Text["SearchFailed"];
+
+            return Text[RecipeLocalSearch.HasUncheckedFilters(query) ? "SearchNamesOnlyFiltersOff" : "SearchNamesOnly"];
+        }
+
         return ResultCount switch
         {
             null => Text["Searching"],

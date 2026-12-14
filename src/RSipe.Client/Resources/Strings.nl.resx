@@ -537,6 +537,15 @@
   <data name="SearchFailed" xml:space="preserve">
     <value>Zoeken lukt nu niet. Probeer het zo nog eens.</value>
   </data>
+  <data name="SearchNamesOnly" xml:space="preserve">
+    <value>Alleen op naam zoeken</value>
+  </data>
+  <data name="SearchNamesOnlyFiltersOff" xml:space="preserve">
+    <value>Alleen op naam zoeken. Sommige filters staan uit.</value>
+  </data>
+  <data name="MoreMenu" xml:space="preserve">
+    <value>Meer</value>
+  </data>
   <data name="Pin" xml:space="preserve">
     <value>Vastmaken</value>
   </data>

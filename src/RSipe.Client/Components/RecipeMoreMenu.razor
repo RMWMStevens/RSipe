@@ -1,0 +1,138 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, and Pin
+   or Unpin. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
+   rows. The menu is the sort menu's popover (.popup-menu, .menu-backdrop). It runs no JS call, so it is in the first
+   render (docs/fast-start.md). *@
+
+<div class="more" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+    <button type="button" class="round-button more-button" @ref="_button" @onclick="Toggle"
+            aria-label="@Text["MoreMenu"]" title="@Text["MoreMenu"]"
+            aria-expanded="@(_open ? "true" : "false")" aria-controls="@(_open ? MenuId : null)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
+    </button>
+    @if (_open)
+    {
+        @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
+        <div class="menu-backdrop" @onclick="Close"></div>
+        <div id="@MenuId" class="popup-menu more-menu">
+            @if (ShowShare)
+            {
+                <button type="button" class="more-row" @ref="_share" aria-haspopup="dialog" @onclick="() => PickAsync(OnShare)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
+                    @Text["ShareButton"]
+                </button>
+            }
+            <button type="button" class="more-row" @ref="_print" @onclick="() => PickAsync(OnPrint)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z" /></svg>
+                @Text["Print"]
+            </button>
+            @* A filled pin while the recipe is pinned, and the word says what the row does. *@
+            <button type="button" class="more-row" @onclick="() => PickAsync(OnPin)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Pinned ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
+                @Text[Pinned ? "Unpin" : "Pin"]
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private const string MenuId = "more-menu";
+
+    private ElementReference _button;
+    private ElementReference _share;
+    private ElementReference _print;
+    private bool _open;
+    private bool _focusInside;
+    private FocusTarget _focusAfterRender;
+
+    private enum FocusTarget
+    {
+        None,
+        FirstRow,
+        Button,
+    }
+
+    /// <summary>True for a published recipe: a draft has no Share.</summary>
+    [Parameter]
+    public bool ShowShare { get; set; }
+
+    /// <summary>True while the recipe is pinned: the row says Unpin and shows a filled pin.</summary>
+    [Parameter]
+    public bool Pinned { get; set; }
+
+    [Parameter]
+    public EventCallback OnShare { get; set; }
+
+    [Parameter]
+    public EventCallback OnPrint { get; set; }
+
+    [Parameter]
+    public EventCallback OnPin { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // After the render, so the element exists.
+        var target = _focusAfterRender;
+        _focusAfterRender = FocusTarget.None;
+        if (target == FocusTarget.FirstRow)
+        {
+            await (ShowShare ? _share : _print).FocusAsync();
+        }
+        else if (target == FocusTarget.Button)
+        {
+            // After the key's other events: a focus move within Enter's keydown would send its
+            // keypress to the button, which would open the menu again.
+            await Task.Yield();
+            await _button.FocusAsync();
+        }
+    }
+
+    private void Toggle()
+    {
+        if (_open)
+        {
+            _open = false;
+            return;
+        }
+
+        _open = true;
+        // Also after a tap: with the focus inside the menu, Tab away closes it, through OnFocusOutAsync.
+        _focusAfterRender = FocusTarget.FirstRow;
+    }
+
+    // Closes the menu, puts the focus on the button, then runs the action. The share panel is a modal dialog that
+    // gives the focus back to the element that had it when it opened: the row is gone by then, so the button must have it.
+    private async Task PickAsync(EventCallback action)
+    {
+        _open = false;
+        await Task.Yield();
+        await _button.FocusAsync();
+        await action.InvokeAsync();
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (_open && args.Key == "Escape")
+            Close();
+    }
+
+    private void Close()
+    {
+        _open = false;
+        _focusAfterRender = FocusTarget.Button;
+    }
+
+    private void OnFocusIn() => _focusInside = true;
+
+    // Focus that leaves the wrapper (Tab away) closes the menu, so the open menu never covers the
+    // element with the focus. Focus that moves inside the wrapper sends focusout, then focusin:
+    // after the yield, focusin has run.
+    private async Task OnFocusOutAsync()
+    {
+        _focusInside = false;
+        await Task.Yield();
+        if (!_focusInside && _open)
+            _open = false;
+    }
+}

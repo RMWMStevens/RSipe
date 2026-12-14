@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Print layout: steps beside the ingredients, tighter spacing" and "Settings page: language and theme", 2026-12-07 to 2026-12-13. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Print layout: steps beside the ingredients, tighter spacing", "Settings page: language and theme" and "Bug list 2026-12-13", 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
 
 ## Install page
 
@@ -160,6 +160,8 @@ Source: the design questions and notes of the features "Install page", "Light mo
 - Text button under the steps: a wide "Print or save as PDF" button. Room for a clear label, but people find it only after scrolling past the steps.
 
 **Why:** on a 390 px phone the top row has about 358 px; Dutch text buttons need about 394 px (estimated, not measured). **Undo:** cheap.
+
+Later: Print is a row of the More menu ([record 65](#65-how-does-the-recipe-pages-top-row-fit-share-print-and-pin-a-later-decision-on-11-and-39)).
 
 ### 12. What happens in the iPhone or iPad Home Screen app, where printing does nothing?
 
@@ -344,6 +346,24 @@ The recipe page's Edit button is an icon with the name "Bewerken" in Dutch: see 
 - The same red notice right under the top row (recommended): reuses the old code, but the form moves down.
 
 **Why:** the question stands apart from the form. **Undo:** cheap, the app only.
+
+### 65. How does the recipe page's top row fit Share, Print and Pin? (a later decision on 11 and 39)
+
+**Decision:** a round More button with three vertical dots opens a menu with Share, Print and Pin; Edit stays visible next to Back (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Source: the feature "Bug list 2026-12-13". The name is "More" ("Meer"): short words on buttons, see [record 43](#43-which-words-go-on-the-back-buttons-a-later-decision-on-37). The menu is a disclosure (a button and a list of buttons), not an ARIA `menu` with arrow keys.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the row held five buttons, and at 320 px Pin wrapped to a second line ([record 39](20261208-cooking-and-using-recipes.md#39-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** cheap: the four buttons come back in one client change.
+
+### 66. How does a pinned recipe show on its page?
+
+**Decision:** the menu row says "Unpin" with a filled pin, and a small filled pin follows the recipe's name in the heading (Roel, 2026-12-14, from the autopilot question). Source: the feature "Bug list 2026-12-13". The mark is not printed and has the accessible text "Pinned".
+
+**Alternatives**
+- **A mark by the name, as well as "Unpin" in the menu (chosen):** the state shows without opening the menu.
+- Only in the menu, with "Unpin" and a filled pin, and nothing else on the page (recommended).
+
+**Why:** once Pin is inside a closed menu, the button no longer shows the state. **Undo:** cheap: remove the mark.
 
 ## Editor layout
 

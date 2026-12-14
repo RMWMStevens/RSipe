@@ -1,12 +1,12 @@
 # Share links
 
-A member can share a published recipe with anyone: one read-only link per recipe, made from the Share button on the recipe page. The link opens a light page at `rsipe.com/r/{code}` that needs no account, no app and no script, and shows a preview in chat apps. Requirements: the share links feature's R1 to R14.
+A member can share a published recipe with anyone: one read-only link per recipe, made from the Share row of the More menu on the recipe page. The link opens a light page at `rsipe.com/r/{code}` that needs no account, no app and no script, and shows a preview in chat apps. Requirements: the share links feature's R1 to R14.
 
 ## What the user sees
 
 ### The share panel
 
-Every member sees a round Share button before Print on a published recipe. A draft has none. It opens a panel: a sheet at the bottom of a phone, a card in the middle of a wide screen. The panel is a native `<dialog>` opened with `showModal()`, so the browser keeps the focus inside, closes it on Escape, and returns the focus to the Share button. It grows from 96% with a fade (200 ms) and its backdrop fades in; closing is at once ([Motion](motion.md)).
+Every member sees a Share row, the first row of the [More menu](recipes.md#the-more-menu), on a published recipe. A draft has none. It opens a panel: a sheet at the bottom of a phone, a card in the middle of a wide screen. The panel is a native `<dialog>` opened with `showModal()`, so the browser keeps the focus inside, closes it on Escape, and returns the focus to the element that had it when it opened. The menu has closed by then, so the page first closes it and puts the focus on the More button: that is where the focus returns. It grows from 96% with a fade (200 ms) and its backdrop fades in; closing is at once ([Motion](motion.md)).
 
 ```mermaid
 block-beta

@@ -1,6 +1,6 @@
 # Cooking and using recipes
 
-Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters", "Small whole-app fixes" and "Cooking mode: full screen and swipe anywhere", 2026-12-08 to 2026-12-13. Only Roel's decisions are here.
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters", "Small whole-app fixes", "Cooking mode: full screen and swipe anywhere" and "Bug list 2026-12-13", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does a step timer do on a locked phone?
 
@@ -410,6 +410,8 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 
 **Why:** everything fits on one line, with the same round shape for every action. **Undo:** cheap: the markup of the row and one text string.
 
+Later: Share, Print and Pin moved into a More menu, so the row is Back, Edit and More ([record 65](20261207-look-language-and-install.md#65-how-does-the-recipe-pages-top-row-fit-share-print-and-pin-a-later-decision-on-11-and-39)).
+
 ## 61. How long are the recipe views kept?
 
 **Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question). Source: the maintenance pass of 2026-12-14.
@@ -429,3 +431,33 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 - Fix it in the maintenance PR: a load-failed state in the store and one warning line with Try again on the recipe page and the cooking page, with the look left to Claude.
 
 **Why:** when `GET /api/v1/me/food-rules` fails, every page acts as if the member has no rules, so a member who avoids milk sees butter with no warning. The fix adds a notice to several pages, so its look is a design question. **Undo:** cheap: nothing is built yet.
+
+## 67. What does a search show before the server answers?
+
+**Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Source: the feature "Bug list 2026-12-13". Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely." The device matches names only, with the server's own name rule, so its cards are the server's first group.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the device holds the names already, so nothing shows "Searching…" for a round trip, and an offline member can still find a recipe. **Undo:** cheap: the client only.
+
+## 68. Which filters apply to the device's matches?
+
+**Decision:** online, the device shows its name matches only for a search text with no filter on; with a filter on, the page waits for the server. When the server fails or the device is offline, the device's matches are narrowed by the filters a summary can check (Type, Ready in, Mine); One cook, Must have, Leave out and Fits my food rules are off, and the status line says "Searching names only" (Roel, 2026-12-14, from the autopilot question, with the correction he invited). Source: the feature "Bug list 2026-12-13".
+
+**Alternatives**
+- **Text only while online; the checkable filters when offline (chosen):** no card shows and then goes, and an offline member still gets Type, Ready in and Mine.
+- Text only, with any filter on wait for the server (recommended).
+- Also apply the checkable filters while online, and wait with the others.
+- Ignore the filters, so the server's answer removes what a filter drops (Roel's first pick: "I think then 3 makes the most sense but you may correct me here").
+
+**Why:** the purpose is offline use; ignoring the filters while online makes cards show and then vanish. **Undo:** cheap: the client only.
+
+## 69. What does a failed search show?
+
+**Decision:** the device's name matches stay, with the line "Searching names only" ("Alleen op naam zoeken"), and "Some filters are off." when a filter that cannot be checked is on (Roel, 2026-12-14, from the autopilot question). Source: the feature "Bug list 2026-12-13". With no match, or no list on the device, the line stays "Can't search right now. Try again in a moment."
+
+**Alternatives**
+- **Keep the device's name matches with a line that says they are names on this device (chosen, recommended).**
+- Remove them and show only the failure line, as before.
+
+**Why:** the purpose is offline use. **Undo:** cheap.

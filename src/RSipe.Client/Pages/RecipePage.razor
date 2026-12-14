@@ -26,21 +26,9 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
         </a>
     }
-    @if (_recipe is { IsDraft: false })
-    {
-        <button type="button" class="round-button share-button" aria-label="@Text["ShareButton"]" title="@Text["ShareButton"]" aria-haspopup="dialog" @onclick="OpenShareAsync">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
-        </button>
-    }
     @if (_recipe is not null)
     {
-        <button type="button" class="round-button print-button" aria-label="@Text["Print"]" title="@Text["Print"]" @onclick="PrintAsync">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z" /></svg>
-        </button>
-        @* Pinned: a filled pin and a thicker edge, and the name says what a tap does. *@
-        <button type="button" class="round-button pin-button" aria-label="@Text[_pinned ? "Unpin" : "Pin"]" title="@Text[_pinned ? "Unpin" : "Pin"]" aria-pressed="@(_pinned ? "true" : "false")" @onclick="TogglePinAsync">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="@(_pinned ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
-        </button>
+        <RecipeMoreMenu ShowShare="@(!_recipe.IsDraft)" Pinned="_pinned" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" />
     }
 </div>
 
@@ -71,6 +59,11 @@ else
     <div class="recipe-head">
         <h1>
             @recipe.Name
+            @if (_pinned)
+            {
+                @* Not printed. The name is the accessible text, so a screen reader says "Pinned" after the recipe's name. *@
+                <svg class="pinned-mark no-print" role="img" aria-label="@Text["Pinned"]" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
+            }
             @if (recipe.IsDraft)
             {
                 <span class="badge-draft">@Text["Draft"]</span>

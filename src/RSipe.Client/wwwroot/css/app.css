@@ -285,7 +285,7 @@ h2 {
     }
 }
 
-/* The recipe page's row holds five items and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
+/* The recipe page's row holds up to three items (Back, Edit, More) and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
 .page-top-tight {
     gap: 0.5rem;
 }
@@ -396,11 +396,9 @@ h2 {
     color: var(--danger);
 }
 
-/* The Edit, Share, Print and Pin buttons in a recipe page's top row: the same accent edge. Edit stays next to Back; the first of the other three takes the free space. */
+/* The Edit and More buttons in a recipe page's top row: the same accent edge. Edit stays next to Back; More takes the free space, so it is at the right end. */
 .edit-button,
-.print-button,
-.share-button,
-.pin-button {
+.more-button {
     border: 2px solid var(--accent);
     color: var(--accent);
 }
@@ -413,21 +411,56 @@ a.edit-button:hover {
     text-decoration: none;
 }
 
-.print-button,
-.share-button,
-.pin-button {
+/* The More button and its menu (Components/RecipeMoreMenu.razor). The menu is the sort menu's popover. Open: the
+   background of a pressed button (as the sort button); the edge is the accent one already. */
+.more {
+    position: relative;
     margin-left: auto;
 }
 
-/* Pinned: the thicker accent edge of a pressed button (as the Filters button), and a filled pin (the page draws it). */
-.pin-button[aria-pressed="true"] {
-    border-width: 3px;
+/* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */
+.more:focus {
+    outline: none;
+}
+
+.more-button[aria-expanded="true"] {
     background: var(--selected);
 }
 
-/* Print comes before Pin and takes the free space (or Share does); Pin follows it. */
-.print-button + .pin-button {
-    margin-left: 0;
+.more-menu {
+    display: flex;
+    flex-direction: column;
+}
+
+/* One action: its icon and its word, at least 44px high. */
+.more-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 1.0625rem;
+    text-align: left;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.more-row:hover {
+    background: var(--selected);
+}
+
+/* The mark after the name of a pinned recipe (on paper it is hidden by .no-print). */
+.pinned-mark {
+    flex: none;
+    margin-left: 0.375rem;
+    vertical-align: -0.1em;
+    color: var(--accent);
 }
 
 /*
@@ -455,11 +488,6 @@ a.edit-button:hover {
     padding: 0 5px;
     border-radius: 10px;
     line-height: 20px;
-}
-
-/* Share comes before Print: it takes the free space, and Print follows it. */
-.share-button + .print-button {
-    margin-left: 0;
 }
 
 /* The share panel (Components/ShareDialog.razor): a sheet at the bottom of a phone, a card on a wide screen. */
