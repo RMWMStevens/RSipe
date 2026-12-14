@@ -103,3 +103,13 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Hint only: after 60 s without a sign-in, the page says "No mail yet? Send a new code". No server change and nothing shown about members, but it does not say that the mail failed.
 
 **Why:** it tells the person about a real failure and keeps the login's rule that the answer does not show who is a member. **Undo:** cheap: the status call is new and kept in memory, so removing it changes no stored data.
+
+## 63. Do the app and the share page share their recipe words?
+
+**Decision:** yes: the types text, the yield text and the amount text of a line are written once, in `RSipe.Lib` (`RecipeWords`), and the app and the share page both call it with their own word lookup (Roel, 2026-12-14, from the autopilot question). Source: the maintenance pass of 2026-12-14.
+
+**Alternatives**
+- **Fix it in the maintenance PR (chosen):** one copy of the logic; the two word lists stay apart, because the server does not load the app's resource files. The existing tests of both pages cover it.
+- Design it first: a row in the plan's Bugs and changes table, and decide the shape of the shared code before building.
+
+**Why:** a change in one copy could leave the other behind. **Undo:** cheap: inline the three helpers again.

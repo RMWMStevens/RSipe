@@ -25,7 +25,7 @@
     <value>The warnings are an aid, not a guarantee: they are only as good as the labels of the ingredients. Read the package when it matters for your health.</value>
   </data>
   <data name="FoodRulesLoadFailed" xml:space="preserve">
-    <value>Your food rules could not be loaded right now. Try again later.</value>
+    <value>Your food rules could not be loaded right now.</value>
   </data>
   <data name="FoodRulesInvalid" xml:space="preserve">
     <value>These food rules could not be saved. Check them and try again.</value>

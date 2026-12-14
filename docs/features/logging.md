@@ -70,7 +70,7 @@ A [share link's](share-links.md#logs-and-traces) code is a secret too. The share
 
 `TelemetryTests` checks the query string, the cookie, the `Authorization` header, the client address and the SQL parameter values, and that the span of `GET /api/v1/auth/code/{id}` shows the route in place of the request id. Bodies and other headers are left out by the ASP.NET Core instrumentation's defaults, which the app doesn't change.
 
-Every placeholder value of a log message is sent, so every log call follows this rule: **never log login codes, tokens, email addresses (log the user's id instead), allergies or photos.** The one exception is the login's Development mail sender, which writes the whole mail to the log: it runs only in Development and Testing, which export nothing (see [Login](login.md#logging)). A client error report can quote what a user typed, so its message is cut to 1,000 characters.
+Every placeholder value of a log message is sent, so every log call follows this rule: **never log login codes, tokens, email addresses (log the user's id instead), allergies or photos.** The one exception is the login's Development mail sender, which writes the whole mail to the log: it runs only in Development and Testing, which export nothing (see [Login](login.md#logging)). A client error report can quote what a user typed, and the rule above cannot prevent that. The cuts (message 1,000 and stack 8,000 characters) only limit how much of it reaches the logs.
 
 The [photo](photos.md#security-and-privacy) logs (category `RSipe.App.Photos`) name the recipe's id and the action, and for a refusal the broken rule. They never hold a photo's name, its bytes or a share code; `PhotoApiTests` and `SharePhotoTests` check the lines.
 
@@ -103,7 +103,7 @@ sequenceDiagram
 ```
 
 - Each distinct error is reported once per start, and at most 10 per start. A failed send is dropped with a console warning.
-- `js/app.js` cuts the message to 1,000 and the stack to 8,000 characters before it sends, so a long .NET exception still fits in the 16 KB the endpoint takes.
+- `js/app.js` cuts the message to 1,000, the stack to 8,000 and the path to 300 characters before it sends, so a report of mostly ASCII text, such as a long .NET exception, fits in the 16 KB the endpoint takes. The cuts count characters, so a report with much other text can still get 413, and is lost with a console warning.
 - The path is `location.pathname`, without query string or hash.
 - Nothing runs for it at start unless an error happens: `js/app.js` only adds two listeners, and a filter keeps every log below `Critical` away from `ClientErrorLogger`. The version is asked for only when an error is reported.
 - An error in the client's `Program.cs` before the host is built shows the error bar, but is not reported: Blazor catches it itself.
@@ -140,14 +140,14 @@ A deploy restarts the app in a few seconds, so it gives no "down". Uptime Kuma r
 
 OpenObserve runs as its own service, `deploy/openobserve.service`, next to the app:
 
-- It listens on `127.0.0.1` only: HTTP on 5090 and gRPC on 5091. Its default ports, 5080 and 5081, are taken by other sites on the server.
+- It listens on `127.0.0.1` only: HTTP on 5090 and gRPC on 5091. Its default ports, 5080 and 5081, are reserved for {other-site} and rsepi.com in the server's port plan.
 - `MemoryMax=512M`; OpenObserve sizes its caches from that limit too.
 - It keeps 30 days of data.
 - It sends nothing out: no heartbeat to its makers (`ZO_TELEMETRY=false`), no GeoIP download and no AI model prices from GitHub. Its Synthetics and Profiling modules are off.
 - systemd makes its user (`DynamicUser`) and its data folder, `/var/lib/openobserve`. The admin login sits in `/etc/openobserve/root.env`, readable by root only.
 - It is a single binary that Ubuntu doesn't update. Updates are a step by hand.
 
-`deploy/openobserve/` holds what is made in OpenObserve after the install: the two alerts (`error-alert.json`, `no-data-alert.json`), their messages (`ntfy-template.json`, `ntfy-no-data-template.json`) and the dashboard (`dashboard.json`). The destination, with the ntfy topic, is made on the server only, so the topic stays out of the repo.
+`deploy/openobserve/` holds what is made in OpenObserve after the install: the two alerts (`error-alert.json`, `no-data-alert.json`), their messages (`ntfy-template.json`, `ntfy-no-data-template.json`) and the dashboard (`dashboard.json`). The destination, with the ntfy topic, is made on the server only, so the topic stays out of the repo. Name it `ntfy` and give it the template `rsipe-ntfy`: the error alert names no template, so it uses the destination's, and the no-data alert sets its own (`rsipe-ntfy-no-data`).
 
 ### Opening OpenObserve
 
@@ -164,14 +164,15 @@ ssh -N -L 5090:127.0.0.1:5090 {user}@{server}
 ## Adding telemetry to a feature
 
 - An event worth counting is a log line with placeholders, for example `logger.LogInformation("Login code sent to user {UserId}", user.Id)`. The rule above applies.
-- The first `HttpClient` call adds `.AddSource("System.Net.Http")` to the tracing in `TelemetryExtensions.cs`: .NET fills that source itself. A call to an address a user typed does not use that source, because its span holds the whole address, query included. The [recipe import](import.md#logging-and-telemetry) makes its own span with the scheme and the host only.
+- The first `HttpClient` call to a fixed address adds `.AddSource("System.Net.Http")` to the tracing in `TelemetryExtensions.cs`: .NET fills that source itself. A call to an address a user typed does not use that source, because its span holds the whole address, query included. The [recipe import](import.md#logging-and-telemetry) makes its own span with the scheme and the host only.
 - A new route shows up in the dashboard's per-route panels by itself.
 
 ## Files
 
 - `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/Telemetry/StartLog.cs`
-- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`
-- `src/RSipe.App/Program.cs`, `Directory.Packages.props`
+- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`, `src/RSipe.App/ClientErrors/ClientErrorJsonContext.cs`
+- `src/RSipe.App/Health/HealthEndpoints.cs` (its `Version` is the version `StartLog` logs and the telemetry reports)
+- `src/RSipe.App/Program.cs`, `Directory.Packages.props`, `.github/dependabot.yml` (the OpenTelemetry hold)
 - `src/RSipe.Client/Services/ClientErrorLogger.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/wwwroot/js/app.js`
 - `deploy/rsipe-com.service`, `deploy/openobserve.service`, `deploy/openobserve/`, `deploy/tests/test-units.sh`
-- `tests/RSipe.App.Tests/TelemetryTests.cs`, `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/RSipe.App.Tests/Support/TelemetryCapture.cs`, `tests/js/app-errors.test.mjs`
+- `tests/RSipe.App.Tests/TelemetryTests.cs`, `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/RSipe.App.Tests/Support/TelemetryCapture.cs`, `tests/RSipe.App.Tests/Support/LockedList.cs`, `tests/js/app-errors.test.mjs`

@@ -259,6 +259,7 @@ footer {
 
 .phone-hint svg {
     flex: none;
+    color: #5b9dff;
     width: 1.75rem;
     height: 1.75rem;
 }

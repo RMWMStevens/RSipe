@@ -8,9 +8,9 @@ There is no API, no table and no migration. The print layout is a stylesheet, an
 
 ```mermaid
 block-beta
-    columns 4
-    back["‹ Recipes"] edit["(pencil, author only)"] print["(printer)"]:2
-    notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:4
+    columns 5
+    back["‹ Recipes"] edit["(pencil, author only)"] share["(share, published only)"] print["(printer)"] pin["(pin)"]
+    notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:5
 ```
 
 - **The Print button** is on the recipe page, in the top row, for every signed-in member, not only the author: printing reads the recipe, it does not change it. It is a round 44 px button with a printer icon, named "Print" or "Afdrukken" (`aria-label` and `title`). The top row holds the [back button](navigation.md#the-back-button), then, for the author, Edit, then Share (a published recipe), Print and [Pin](pins-and-views.md). Edit is a round pencil button like the others, so the row of an author's published recipe is one line at 360 and 390 px in English and Dutch; at 320 px the Pin button wraps to a second line (measured in Edge on a Release publish, 2026-12-13). Without Share (a draft) or without Edit (another member's recipe) the row is shorter.
@@ -87,7 +87,7 @@ sequenceDiagram
 
 - `tests/js/app-print.test.mjs` runs `print.start` and `print.setTitle` with a stubbed `window.print`, and the iOS rule (the notice only when `navigator.standalone` and no `beforeprint`).
 - `tests/RSipe.App.Tests/ThemeTests.cs` checks the print palette and that `index.html` links `print.css` for print only.
-- `ResourceFileTests` checks that the four texts are in both languages.
+- `ResourceFileTests` checks that every text, the print texts too, is in both languages.
 - The print check (outside this repo, with the feature's notes) prints 23 synthetic recipes from Edge and from Firefox's own print pipeline on A4 and Letter: six of different shapes (A to F), a matrix of 2, 4, 6 and 12 ingredients with 3, 8, 12 and 20 steps, and one with long steps. It reads the PDFs with pdf.js, and checks the page count, that every field and step is there once, that no step or line splits, that no page ends with a heading, that the column has no gap, and where each line starts: on a page with the ingredient column every step starts right of it, and on a page without it every step starts at the left margin. Run on a build of `main` first, it saves the page counts, and a run on a branch then checks that no recipe takes more pages than on `main`.
 
 ## Files

@@ -1,7 +1,7 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The sort button of the start screen, and the menu it opens: eight orders as radio buttons. The menu and its
-   rows use the .theme-menu and .theme-option rules of css/app.css; the Settings page's rows share the .theme-option rules. It runs
+   rows use the .popup-menu and .choice-option rules of css/app.css; the Settings page's rows share the .choice-option rules. It runs
    no JS call, so it is in the first render with the pick the device kept (docs/fast-start.md). *@
 
 <div class="sort" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
@@ -15,8 +15,8 @@
     @if (_open)
     {
         @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
-        <div class="theme-backdrop" @onclick="Close"></div>
-        <div id="@MenuId" class="theme-menu sort-menu" role="dialog" aria-label="@Text["SortLegend"]" @onkeydown="OnMenuKeyDown" @onkeyup="() => _arrowKeyDown = false">
+        <div class="menu-backdrop" @onclick="Close"></div>
+        <div id="@MenuId" class="popup-menu sort-menu" role="dialog" aria-label="@Text["SortLegend"]" @onkeydown="OnMenuKeyDown" @onkeyup="() => _arrowKeyDown = false">
             <fieldset>
                 <legend>@Text["SortLegend"]</legend>
                 @for (var i = 0; i < Choices.Length; i++)
@@ -24,7 +24,7 @@
                     var index = i;
                     var choice = Choices[i];
                     var isChecked = choice == Value;
-                    <label class="theme-option @(isChecked ? "theme-option-checked" : null)">
+                    <label class="choice-option @(isChecked ? "choice-option-checked" : null)">
                         <input type="radio" name="sort" value="@choice" checked="@isChecked" @ref="_options[index]" aria-label="@Spoken(choice)"
                                @onclick="() => Pick(choice)" @onchange="() => Pick(choice)" />
                         <span class="sort-option-text">@Label(choice) @Arrow(choice)</span>

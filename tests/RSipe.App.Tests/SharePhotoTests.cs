@@ -41,7 +41,7 @@ public sealed class SharePhotoTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Page_WithoutPhotos_PreviewsTheAppIcon_AsBefore()
+    public async Task Page_WithoutPhotos_PreviewsTheAppIcon()
     {
         var recipe = await ShareKit.CreatePublishedAsync(_author);
         var link = await _author.MakeLinkAsync(recipe.Id);

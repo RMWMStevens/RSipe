@@ -125,7 +125,7 @@ export function create(env) {
             const held = sentinel;
             sentinel = null;
             if (held) {
-                held.release().catch(() => { });
+                held.release().catch(error => env.warn('RSipe could not let the screen lock go.', error));
             }
             return;
         }

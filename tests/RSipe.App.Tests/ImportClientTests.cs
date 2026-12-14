@@ -1,8 +1,13 @@
 using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.Client.Components;
 using RSipe.Client.Resources;
 using RSipe.Client.Services;
+using RSipe.Lib;
 using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 
@@ -100,6 +105,37 @@ public sealed class ImportClientTests
         editor.StartImported(Imported(readyIn: null));
 
         Assert.False(editor.Draft!.ImportBannerClosed);
+    }
+
+    private static ImportApi ApiAnswering(HttpStatusCode status, string body) =>
+        new(new HttpClient(new Answer(status, body)) { BaseAddress = new Uri("https://example.com") }, NullLogger<ImportApi>.Instance);
+
+    [Fact]
+    public async Task Link_BadRequestWithAReason_IsInvalidWithThatReason()
+    {
+        var body = JsonSerializer.Serialize(new LinkImportAnswer(null, LinkImportReason.NoRecipe), RSipeJsonContext.Default.LinkImportAnswer);
+
+        var result = await ApiAnswering(HttpStatusCode.BadRequest, body).LinkAsync("https://example.com/p");
+
+        Assert.Equal(ApiOutcome.Invalid, result.Outcome);
+        Assert.Equal(LinkImportReason.NoRecipe, result.Value!.Reason);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("not json")]
+    public async Task Link_BadRequestWithoutAReason_Fails(string body)
+    {
+        var result = await ApiAnswering(HttpStatusCode.BadRequest, body).LinkAsync("https://example.com/p");
+
+        Assert.Equal(ApiOutcome.Failed, result.Outcome);
+    }
+
+    // A stand-in server: every call gets the same status and JSON body.
+    private sealed class Answer(HttpStatusCode status, string body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
     }
 
     /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>

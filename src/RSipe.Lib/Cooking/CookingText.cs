@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using RSipe.Lib.Recipes;
+using static RSipe.Lib.Text.StoredText;
 
 namespace RSipe.Lib.Cooking;
 
@@ -19,8 +20,6 @@ namespace RSipe.Lib.Cooking;
 /// </remarks>
 public static class CookingText
 {
-    private const char RecordSeparator = '\u001E';
-    private const char FieldSeparator = '\u001F';
     private const string Version = "v2";
     private const string VersionWithoutVariation = "v1";
 
@@ -144,7 +143,4 @@ public static class CookingText
     }
 
     private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
-
-    private static bool TryNumber(string text, out long value) =>
-        long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
 }

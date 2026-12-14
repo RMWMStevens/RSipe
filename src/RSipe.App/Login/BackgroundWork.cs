@@ -3,8 +3,8 @@ using System.Threading.Channels;
 namespace RSipe.App.Login;
 
 /// <summary>
-/// The app's one background runner: work that should not hold up the answer, such as mailing a
-/// sign-in code. <see cref="BackgroundWorkService"/> runs one piece at a time, in order, each in its
+/// The queue of the login's background work: work that should not hold up the answer, such as mailing a
+/// sign-in code (the photo sweep has its own service). <see cref="BackgroundWorkService"/> runs one piece at a time, in order, each in its
 /// own DI scope.
 /// </summary>
 public sealed class BackgroundWork

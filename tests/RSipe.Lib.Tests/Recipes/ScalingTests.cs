@@ -21,21 +21,21 @@ public sealed class ScalingTests
     [InlineData(2, Unit.Pinch, 4, 5, 2.5)]
     public void Scale_RoundsToTheUnitsStep(double amount, Unit unit, int from, int to, double expected)
     {
-        Assert.Equal((decimal)expected, Scaling.Scale((decimal)amount, unit, from, to));
+        Assert.Equal((decimal)expected, Scaling.Scale((decimal)amount, unit, from, YieldUnit.People, to));
     }
 
     [Fact]
     public void Scale_AmountsFrom24To36_RoundPerUnit()
     {
-        Assert.Equal(375m, Scaling.Scale(250m, Unit.Gram, 24, 36));
-        Assert.Equal(3m, Scaling.Scale(2m, Unit.Piece, 24, 36));
+        Assert.Equal(375m, Scaling.Scale(250m, Unit.Gram, 24, YieldUnit.People, 36));
+        Assert.Equal(3m, Scaling.Scale(2m, Unit.Piece, 24, YieldUnit.People, 36));
     }
 
     [Fact]
     public void Scale_GramsAboveHundred_RoundToFive()
     {
-        Assert.Equal(105m, Scaling.Scale(70m, Unit.Gram, 2, 3));
-        Assert.Equal(100m, Scaling.Scale(67m, Unit.Gram, 2, 3));
+        Assert.Equal(105m, Scaling.Scale(70m, Unit.Gram, 2, YieldUnit.People, 3));
+        Assert.Equal(100m, Scaling.Scale(67m, Unit.Gram, 2, YieldUnit.People, 3));
     }
 
     [Theory]
@@ -45,13 +45,13 @@ public sealed class ScalingTests
     [InlineData(0.1, Unit.Piece, 0.25)]
     public void Scale_SmallAmount_NeverRoundsToZero(double amount, Unit unit, double expected)
     {
-        Assert.Equal((decimal)expected, Scaling.Scale((decimal)amount, unit, 10, 1));
+        Assert.Equal((decimal)expected, Scaling.Scale((decimal)amount, unit, 10, YieldUnit.People, 1));
     }
 
     [Fact]
     public void Scale_SameYield_KeepsAuthorsAmount()
     {
-        Assert.Equal(1.33m, Scaling.Scale(1.33m, Unit.Tablespoon, 4, 4));
+        Assert.Equal(1.33m, Scaling.Scale(1.33m, Unit.Tablespoon, 4, YieldUnit.People, 4));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class ScalingTests
     {
         var pinch = new RecipeIngredientLine(1m, Unit.Pinch, new IngredientName(1, "zout", null, "salt", null), null, null, DontScale: true);
 
-        Assert.Equal(1m, Scaling.Scale(pinch, 4, 8));
+        Assert.Equal(1m, Scaling.Scale(pinch, 4, YieldUnit.People, 8));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class ScalingTests
     {
         var toTaste = new RecipeIngredientLine(null, Unit.None, new IngredientName(1, "zout", null, "salt", null), null, "to taste", false);
 
-        Assert.Null(Scaling.Scale(toTaste, 4, 8));
+        Assert.Null(Scaling.Scale(toTaste, 4, YieldUnit.People, 8));
     }
 
     [Theory]
@@ -94,7 +94,7 @@ public sealed class ScalingTests
     public void Scale_PeopleRecipeAtWholeMultiple_StillRounds()
     {
         Assert.Equal(225m, Scaling.Scale(113m, Unit.Gram, 4, YieldUnit.People, 8m));
-        Assert.Equal(225m, Scaling.Scale(150m, Unit.Gram, 4, 6m));
+        Assert.Equal(225m, Scaling.Scale(150m, Unit.Gram, 4, YieldUnit.People, 6m));
     }
 
     [Fact]
@@ -110,6 +110,6 @@ public sealed class ScalingTests
     [Fact]
     public void Scale_YieldBelowOne_Throws()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Scaling.Scale(1m, Unit.Gram, 0, 4));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Scaling.Scale(1m, Unit.Gram, 0, YieldUnit.People, 4));
     }
 }

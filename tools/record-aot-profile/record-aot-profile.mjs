@@ -63,6 +63,9 @@ function copyRepo() {
     }
 }
 
+// A process that ends by a signal, such as .NET aborting on an error at start, keeps exitCode null.
+const ended = app => app.exitCode !== null || app.signalCode !== null;
+
 async function startApp() {
     const origin = `http://127.0.0.1:${await freePort()}`;
     const log = fs.openSync(appLog, 'a');
@@ -83,8 +86,8 @@ async function startApp() {
     });
     fs.closeSync(log);
     for (let attempt = 0; attempt < 80; attempt++) {
-        if (app.exitCode !== null) {
-            fail(`the app stopped with exit code ${app.exitCode}:\n${fs.readFileSync(appLog, 'utf8')}`);
+        if (ended(app)) {
+            fail(`the app stopped (${app.exitCode ?? app.signalCode}):\n${fs.readFileSync(appLog, 'utf8')}`);
         }
         if (await fetch(`${origin}/app/`).then(response => response.ok, () => false)) {
             return { app, origin };
@@ -191,7 +194,7 @@ try {
     process.exitCode = 1;
 } finally {
     await browser?.close().catch(error => console.warn(`record-aot-profile: closing Chrome failed: ${error.message}`));
-    if (app && app.exitCode === null) {
+    if (app && !ended(app)) {
         // Windows keeps the files of a running process locked, so wait for it to end.
         const exited = new Promise(resolve => app.once('exit', resolve));
         app.kill();

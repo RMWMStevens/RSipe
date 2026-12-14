@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using RSipe.Lib.Recipes;
+using static RSipe.Lib.Text.StoredText;
 
 namespace RSipe.Lib.Shopping;
 
@@ -16,8 +17,6 @@ namespace RSipe.Lib.Shopping;
 /// </remarks>
 public static class ShoppingText
 {
-    private const char RecordSeparator = '\u001E';
-    private const char FieldSeparator = '\u001F';
     private const string Version = "v1";
 
     public static string Encode(ShoppingList list)

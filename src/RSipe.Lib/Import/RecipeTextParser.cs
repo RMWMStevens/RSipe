@@ -247,15 +247,15 @@ public static class RecipeTextParser
         foreach (var word in StripMarkup(line).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             // "4 - 6" reads as "4-6". A dash anywhere else ("personen - 30") stays a word of its own.
-            if (words.Count >= 2 && words[^1] is "-" or "–" or "—" && char.IsAsciiDigit(words[^2][^1]) && char.IsAsciiDigit(word[0]))
+            if (words.Count >= 2 && LineScan.IsDash(words[^1]) && char.IsAsciiDigit(words[^2][^1]) && char.IsAsciiDigit(word[0]))
             {
                 words[^2] += words[^1] + word;
                 words.RemoveAt(words.Count - 1);
                 continue;
             }
 
-            // "4 tot 6" reads as "4-6" too.
-            if (words.Count >= 2 && words[^1] is "tot" or "to" or "à" or "á" or "or" or "of" && char.IsAsciiDigit(words[^2][^1]) && char.IsAsciiDigit(word[0]))
+            // "4 tot 6" and "4 a 6" read as "4-6" too.
+            if (words.Count >= 2 && LineScan.AmountRangeWords.Contains(words[^1]) && char.IsAsciiDigit(words[^2][^1]) && char.IsAsciiDigit(word[0]))
             {
                 words[^2] += "-" + word;
                 words.RemoveAt(words.Count - 1);
@@ -266,7 +266,7 @@ public static class RecipeTextParser
         }
 
         // A dash on its own is no word for the limit.
-        if (words.Count(word => word is not ("-" or "–" or "—")) > 5)
+        if (words.Count(word => !LineScan.IsDash(word)) > 5)
             return false;
 
         for (var index = 0; index < words.Count; index++)
@@ -286,14 +286,14 @@ public static class RecipeTextParser
     }
 
     private static bool IsYieldPart(string word) =>
-        word is "-" or "–" or "—" || TryNumber(word, out _) || YieldFiller.Contains(word.Trim(Marks)) || YieldWords.Contains(word.Trim(Marks))
+        LineScan.IsDash(word) || TryNumber(word, out _) || YieldFiller.Contains(word.Trim(Marks)) || YieldWords.Contains(word.Trim(Marks))
         || IngredientHeadings.Contains(TextNormalizer.Normalize(word.Trim(Marks)));
 
     // A number or a range such as "4-6", which reads as its lower number, like a range in an ingredient line.
     private static bool TryNumber(string word, out int number)
     {
         var text = word.Trim(Marks);
-        var dash = text.IndexOfAny(['-', '–', '—']);
+        var dash = text.AsSpan().IndexOfAny('-', '–', '—');
         if (dash > 0)
             text = text[..dash];
         return int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out number) && number is >= 1 and <= 1000;

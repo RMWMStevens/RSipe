@@ -27,7 +27,7 @@
                 {
                     @if (minutes >= 1)
                     {
-                        @(" ")<StepTimerControl RecipeId="RecipeId" RecipeName="@RecipeName" Variation="Variation" Step="number" Minutes="minutes" />
+                        @(" ")<StepTimerControl RecipeId="RecipeId" TimerName="@TimerName" Variation="Variation" Step="number" Minutes="minutes" />
                     }
                     @(" ")<span class="note step-duration @(minutes >= 1 ? "print-only" : null)">· @RecipeText.Minutes(Text, minutes)</span>
                 }
@@ -74,7 +74,7 @@
 
     /// <summary>The name a timer of these steps shows: the recipe's, with the variation's after it.</summary>
     [Parameter, EditorRequired]
-    public string RecipeName { get; set; } = "";
+    public string TimerName { get; set; } = "";
 
     /// <summary>The variation the steps belong to: 0 for the original recipe.</summary>
     [Parameter]

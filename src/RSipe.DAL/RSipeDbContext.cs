@@ -195,8 +195,6 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
         {
             contribution.ToTable("ContributedVariations");
             contribution.Property(c => c.Name).HasMaxLength(RecipeRules.VariationNameMax);
-            contribution.HasIndex(c => c.RecipeId);
-            contribution.HasIndex(c => c.CreatorId);
             contribution.HasOne<Recipe>().WithMany(r => r.Contributions).HasForeignKey(c => c.RecipeId).OnDelete(DeleteBehavior.Cascade);
             contribution.HasOne(c => c.Creator).WithMany().HasForeignKey(c => c.CreatorId).OnDelete(DeleteBehavior.Restrict);
             contribution.HasMany(c => c.Changes).WithOne().HasForeignKey(change => change.ContributionId).OnDelete(DeleteBehavior.Cascade);

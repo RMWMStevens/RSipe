@@ -258,6 +258,18 @@ public sealed class RecipeTextParserTests
     }
 
     [Theory]
+    [InlineData("4 tot 6 personen", 4)]
+    [InlineData("4 a 6 personen", 4)]
+    [InlineData("4-6 personen", 4)]
+    public void Parse_YieldRangeAsTheFirstLine_ReadsTheLowerNumber(string yieldLine, int expected)
+    {
+        var recipe = RecipeTextParser.Parse($"{yieldLine}\nPannenkoeken\n250 g bloem\nMeng alles.");
+
+        Assert.Equal(expected, recipe.YieldAmount);
+        Assert.Equal("Pannenkoeken", recipe.Name);
+    }
+
+    [Theory]
     [InlineData("Lasagne voor 6 personen:\n500 g gehakt\n1 ui\nBereiding:\nBak het gehakt.")]
     [InlineData("Lasagne voor 6 personen\n500 g gehakt\n1 ui\nBereiding:\nBak het gehakt.")]
     [InlineData("Lasagne voor 6 personen\n500 g gehakt\n1 ui\nBak het gehakt in de pan.")]

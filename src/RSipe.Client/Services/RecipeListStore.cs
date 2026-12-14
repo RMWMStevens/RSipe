@@ -58,6 +58,19 @@ public sealed class RecipeListStore(BrowserStorage storage)
         storage.Set(StorageKey, RecipeListText.Encode(Recipes));
     }
 
+    /// <summary>
+    /// Takes one recipe out of the list and keeps the copy on the device, so a deleted recipe is not on the
+    /// start screen before the fresh list arrives. Does nothing while no list is known.
+    /// </summary>
+    public void Remove(int id)
+    {
+        if (Recipes is null)
+            return;
+
+        Recipes = [.. Recipes.Where(recipe => recipe.Id != id)];
+        storage.Set(StorageKey, RecipeListText.Encode(Recipes));
+    }
+
     /// <summary>Forgets the list: the next start shows that sign-in is needed, and no recipes.</summary>
     public void MarkSignedOut()
     {

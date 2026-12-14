@@ -34,7 +34,8 @@ readonly PHOTOS_DIR="${COPIES_DIR}/photos"
 readonly PUSH_URL_FILE="${HOME}/kuma-push-url"
 readonly FIRST_HOUR=3
 readonly KEEP_DAYS=30
-readonly KEEP_PHOTO_DAYS=30
+# Every kept database copy must find its photos, so the photos are kept as long as the copies.
+readonly KEEP_PHOTO_DAYS=$KEEP_DAYS
 # The largest copy it takes, in KiB: 1 GiB. The server could send without end, and the disk is
 # shared with everything else on {home-server}.
 readonly MAX_COPY_KIB=1048576
@@ -58,10 +59,9 @@ fetch() {
     local error check migrations
     rm -f -- "$incoming"
 
-    # Past the limit, ssh can't write on: it stops, and the fetch fails.
-    ulimit -S -f "$MAX_COPY_KIB"
-    if ! error="$(ssh -C -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
-        -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS" send 2>&1 > "$incoming")"; then
+    # The size limit is for this ssh only. Past it, ssh can't write on, and the fetch fails.
+    if ! error="$( (ulimit -S -f "$MAX_COPY_KIB"; exec ssh -C -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
+        -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS" send 2>&1 > "$incoming") )"; then
         if (( $(stat -c %s -- "$incoming") >= MAX_COPY_KIB * 1024 )); then
             fail "the fetched copy reached the limit of ${MAX_COPY_KIB} KiB, so it was not kept. When the" \
                 "database really is that large, raise MAX_COPY_KIB in /usr/local/bin/rsipe-com-backup-pull"

@@ -115,7 +115,7 @@
     <value>Inloggen</value>
   </data>
   <data name="SignInIntro" xml:space="preserve">
-    <value>RSipe is voor uitgenodigde familie en vrienden. Vul het e-mailadres in waar je uitnodiging naartoe ging, dan mailt RSipe je een code van 6 cijfers. Een wachtwoord heb je niet nodig.</value>
+    <value>RSipe is voor uitgenodigde familie en vrienden. Vul het e-mailadres in waar je uitnodiging naartoe ging, dan mailt RSipe je een code van {0} cijfers. Een wachtwoord heb je niet nodig.</value>
   </data>
   <data name="EmailField" xml:space="preserve">
     <value>E-mailadres</value>
@@ -133,10 +133,10 @@
     <value>Kijk in je mail</value>
   </data>
   <data name="CodeSentBefore" xml:space="preserve">
-    <value>RSipe heeft een code van 6 cijfers gestuurd naar</value>
+    <value>RSipe heeft een code van {0} cijfers gestuurd naar</value>
   </data>
   <data name="CodeSentAfter" xml:space="preserve">
-    <value>. De code werkt 10 minuten.</value>
+    <value>. De code werkt {0} minuten.</value>
   </data>
   <data name="CodeField" xml:space="preserve">
     <value>Code</value>
@@ -151,7 +151,7 @@
     <value>Deze code werkt niet meer. Stuur een nieuwe code.</value>
   </data>
   <data name="CodeFormat" xml:space="preserve">
-    <value>Vul de 6 cijfers uit de mail in.</value>
+    <value>Vul de {0} cijfers uit de mail in.</value>
   </data>
   <data name="NoMailHint" xml:space="preserve">
     <value>Geen mail? Kijk in je spammap. Een nieuwe code vervangt de oude.</value>
@@ -949,7 +949,7 @@
     <value>"{0}" verwijderen?</value>
   </data>
   <data name="DeleteDialogText" xml:space="preserve">
-    <value>Dit kan niet ongedaan worden.</value>
+    <value>Dit kun je niet ongedaan maken.</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Verwijderen</value>

@@ -11,8 +11,14 @@ public static class SignInRules
 
     public static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(10);
 
+    /// <summary>The minutes a code works, for the texts that say so.</summary>
+    public static int CodeLifetimeMinutes => (int)CodeLifetime.TotalMinutes;
+
     /// <summary>How long to wait before the same address may ask for a new code.</summary>
     public static readonly TimeSpan CodeInterval = TimeSpan.FromMinutes(1);
+
+    /// <summary>Returns <see langword="true"/> for text of exactly <see cref="CodeLength"/> ASCII digits.</summary>
+    public static bool IsValidCode(string? code) => code is { Length: CodeLength } && code.All(char.IsAsciiDigit);
 
     /// <summary>
     /// Returns <see langword="true"/> for a name of 1 to <see cref="NameMax"/> characters on one line,

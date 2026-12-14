@@ -58,7 +58,7 @@ The recipe photos are plain files in `~/app/data/photos` on the server ([Photos]
 4. **The stamp** `~/copies/.photos-{yyyy-MM-dd}` says today's photos are done. A failed photo fetch writes none, so the next hourly run tries again, without fetching the database copy again. Stamps older than 3 days are deleted.
 5. **The alert** needs both: Kuma gets its push only when today's database copy and today's photos are there (or, before 03:00, yesterday's). A failed photo fetch stops the push, so the alert comes at about {time}, as for a failed database copy.
 
-When the server still has the send script from before the photos, the photo fetch fails with a message that says to install the new `rsipe-com-backup-send` there. Install the send script first, then the pull script: the new send script still serves `send` as before.
+When the server still has an older send script without the `photos` command, the photo fetch fails with a message that says to install the new `rsipe-com-backup-send` there. Install the send script first, then the pull script: the new send script serves `send` (the database) as well as `photos`.
 
 ## The alert
 

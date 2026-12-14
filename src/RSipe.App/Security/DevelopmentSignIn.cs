@@ -37,7 +37,7 @@ public static class DevelopmentSignIn
         {
             var displayName = string.IsNullOrWhiteSpace(name) ? DefaultName : name.Trim();
             if (!SignInRules.IsValidName(displayName))
-                return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The name must be 1 to 80 characters, on one line.");
+                return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: $"The name must be 1 to {SignInRules.NameMax} characters, on one line.");
 
             context.Response.Cookies.Append(CookieName, displayName, CookieOptions());
             return Results.Redirect("/app/");

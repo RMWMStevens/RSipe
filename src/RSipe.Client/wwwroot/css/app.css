@@ -22,6 +22,7 @@
     --pan: #3d3d3d;
     --pan-inside: #292929;
     --shadow: rgba(0, 0, 0, 0.5);
+    --backdrop: rgba(0, 0, 0, 0.6);
     --edge: #8a8a8a;
     --field: #1c1c1c;
     --selected: #1d2a40;
@@ -62,6 +63,7 @@
     --pan: #bdbdbd;
     --pan-inside: #cfcfcf;
     --shadow: rgba(0, 0, 0, 0.15);
+    --backdrop: rgba(0, 0, 0, 0.6);
     --edge: #767676;
     --field: #f3f3f3;
     --selected: #dbe7fb;
@@ -489,7 +491,7 @@ a.edit-button:hover {
 }
 
 .share-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--backdrop);
 }
 
 @media (min-width: 600px) {
@@ -701,7 +703,7 @@ a.edit-button:hover {
 
 /*
  * The line above the cards (Pages/RecipeList.razor): how many recipes there are, and the sort button, which opens a
- * menu with the .theme-menu and .theme-option rules below (Components/RecipeSortMenu.razor). Palette variables only.
+ * menu with the .popup-menu and .choice-option rules below (Components/RecipeSortMenu.razor). Palette variables only.
  */
 .list-head {
     display: flex;
@@ -751,7 +753,7 @@ a.edit-button:hover {
     background: var(--selected);
 }
 
-.sort-menu .theme-option {
+.sort-menu .choice-option {
     min-height: 44px;
 }
 
@@ -2417,13 +2419,15 @@ textarea.input {
     border-top: 1px solid var(--border);
 }
 
-/* The link at the very bottom of the account page, under the danger zone. */
+/* The link at the very bottom of the account page, under the danger zone. .link-row is a row with one link
+   (About's "Start times"): the same 44px touch target. */
 .about-link {
     margin: 1.5rem 0 0;
     text-align: center;
 }
 
-.about-link a {
+.about-link a,
+.link-row a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -2669,18 +2673,21 @@ main > .button-outline {
 
 /* The text colour, not the accent: the accent on this background stays under 4.5:1 contrast. */
 #blazor-error-ui .reload {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     margin-left: 0.5rem;
     color: inherit;
 }
 
 /*
- * The sort menu (Components/RecipeSortMenu.razor) uses .theme-backdrop, .theme-menu (it opens under its button, at the
- * right) and .theme-option with its -checked variant and input rule. The radio rows of the Settings page
- * (Pages/SettingsPage.razor, .settings-group) use .theme-option too, plus .theme-option-text and .theme-hint.
+ * The sort menu (Components/RecipeSortMenu.razor) uses .menu-backdrop, .popup-menu (it opens under its button, at the
+ * right) and .choice-option with its -checked variant and input rule. The radio rows of the Settings page
+ * (Pages/SettingsPage.razor, .settings-group) use .choice-option too, plus .choice-option-text and .choice-hint.
  */
 
 /* Under the menu, over the rest of the page, while the menu is open. */
-.theme-backdrop {
+.menu-backdrop {
     position: fixed;
     inset: 0;
     z-index: 2;
@@ -2688,12 +2695,12 @@ main > .button-outline {
 
 /* Safari on an iPhone sends a tap's click only to an element that looks clickable. */
 @media (hover: none) {
-    .theme-backdrop {
+    .menu-backdrop {
         cursor: pointer;
     }
 }
 
-.theme-menu {
+.popup-menu {
     position: absolute;
     top: calc(100% + 0.5rem);
     right: 0;
@@ -2711,7 +2718,7 @@ main > .button-outline {
     box-shadow: 0 4px 16px var(--shadow);
 }
 
-.theme-menu fieldset {
+.popup-menu fieldset {
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -2719,14 +2726,14 @@ main > .button-outline {
     border: 0;
 }
 
-.theme-menu legend {
+.popup-menu legend {
     padding: 0.5rem 0.5rem 0.25rem;
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--muted);
 }
 
-.theme-option {
+.choice-option {
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -2738,12 +2745,12 @@ main > .button-outline {
     cursor: pointer;
 }
 
-.theme-option-checked {
+.choice-option-checked {
     font-weight: 600;
     background: var(--selected);
 }
 
-.theme-option input {
+.choice-option input {
     flex: none;
     width: 20px;
     height: 20px;
@@ -2751,13 +2758,13 @@ main > .button-outline {
     accent-color: var(--accent);
 }
 
-.theme-option-text {
+.choice-option-text {
     display: flex;
     flex-direction: column;
 }
 
 /* "Now light", "Now English" and so on, under Same as device. */
-.theme-hint {
+.choice-hint {
     font-size: 0.875rem;
     font-weight: 400;
     color: var(--muted);
@@ -3460,7 +3467,7 @@ html:lang(en) .start-caption span:lang(en) {
 }
 
 /* The sort menu grows from its button's corner, at the right. */
-.theme-menu {
+.popup-menu {
     transform-origin: 100% 0;
     animation: motion-grow-in var(--motion-base) var(--motion-ease);
 }

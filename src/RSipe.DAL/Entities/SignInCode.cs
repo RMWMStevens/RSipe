@@ -2,8 +2,8 @@ namespace RSipe.DAL.Entities;
 
 /// <summary>
 /// A sign-in code. Every request for a code adds one, also for an address that is no member, so a
-/// sign-in answers the same for every address; only a member's address gets the mail. Only the
-/// newest code of an address works.
+/// sign-in answers the same for every address; only the address of a member, an open invite or the admin gets
+/// the mail. Only the newest code of an address works.
 /// </summary>
 public sealed class SignInCode
 {

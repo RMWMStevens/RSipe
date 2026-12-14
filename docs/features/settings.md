@@ -32,7 +32,7 @@ block-beta
 
 ## The page
 
-- **Layout:** the back button "Account" and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then two fieldsets, each with a legend ("Language", "Theme") and radio buttons. A row is at least 48 px high and uses the `.theme-option` rules of `css/app.css`, the same rows the [sort menu](pins-and-views.md) uses. The checked row has the `--selected` background and bold text. Palette variables only, so the contrast is the one in [Theme](theme.md#the-palettes).
+- **Layout:** the back button "Account" and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then two fieldsets, each with a legend ("Language", "Theme") and radio buttons. A row is at least 48 px high and uses the `.choice-option` rules of `css/app.css`, the same rows the [sort menu](pins-and-views.md) uses. The checked row has the `--selected` background and bold text. Palette variables only, so the contrast is the one in [Theme](theme.md#the-palettes).
 - **After the first render:** the page reads both choices after Blazor's first render, behind `Task.Yield()`, so a start on `/app/settings` runs no JS call before the first screen ([Fast start](../fast-start.md), rules 2 and 5). The fieldsets show after that read.
 - **The top bar** has an empty left column: the grid `88px 1fr 88px` keeps "RSipe" centred.
 - **Short words:** "Settings" ("Instellingen"), "Language" ("Taal"), "Theme" ("Thema"), the back button "Account".
@@ -63,13 +63,13 @@ sequenceDiagram
 2. **Kept per device.** The choice is `nl` or `en` under `rsipe.language` in `localStorage`; Same as device removes the key. `js/app.js` reads it in the head, before the first paint, so `<html lang>`, the caption under the start animation and the .NET culture (`AppCulture.cs`) follow it from the start. An unknown stored value counts as nothing stored.
 3. **A pick restarts the app.** Blazor WebAssembly reads the culture once, at start, so a pick reloads the app on the Settings page, with no question first ([Microsoft's sample](https://learn.microsoft.com/aspnet/core/blazor/globalization-localization#dynamically-set-the-client-side-culture-by-user-preference) does the same with `forceLoad: true`). Every text, format, unit and ingredient name then shows in the new language. A recipe that is open in the editor and not saved is lost (decision 60 in [the records](../decisions/20261207-look-language-and-install.md)); a line above the choices says the app restarts.
 4. **No restart when nothing changes.** A pick that gives the language already shown, such as Same as device on an English device after English, is stored and does not reload. The page compares the new language with the culture the app runs in.
-5. **Without `localStorage`** (blocked, or private mode) the language follows the browser as before. A pick shows "Can't save this on this device." ("Kan dit niet bewaren op dit apparaat.") and does not restart, because the restart would read nothing and undo the pick. The fieldset is drawn again (`@key`), so the checked button goes back to the stored choice, and the focus moves to it.
+5. **Without `localStorage`** (blocked, or private mode) the language follows the browser. A pick shows "Can't save this on this device." ("Kan dit niet bewaren op dit apparaat.") and does not restart, because the restart would read nothing and undo the pick. The fieldset is drawn again (`@key`), so the checked button goes back to the stored choice, and the focus moves to it.
 6. **The sign-in code mail** follows the app's language (`SignInForm.razor` sends the current UI culture), so after a sign-out a code asked for on the device arrives in the chosen language. The invite mail uses the language the admin picks on People.
 7. **Not covered:** `/` (the install page) and `/r/{code}` (a shared recipe) are built on the server from `Accept-Language`, so they can't read the device's choice and keep following the browser. The fallback page stays in both languages.
 
 ## Theme
 
-The three choices and how the theme is applied are in [Theme](theme.md#choosing-the-theme). On this page a pick applies at once, without a reload, and is stored under `rsipe.theme`; Same as device removes the key and follows the device while the app is open. It says "Now light" or "Now dark", read when the page opens. A choice stored before the Settings page existed is kept. Without `localStorage`, a pick lasts until the app closes.
+The three choices and how the theme is applied are in [Theme](theme.md#choosing-the-theme). On this page a pick applies at once, without a reload, and is stored under `rsipe.theme`; Same as device removes the key and follows the device while the app is open. It says "Now light" or "Now dark", read when the page opens. Without `localStorage`, a pick lasts until the app closes.
 
 ## Checks
 

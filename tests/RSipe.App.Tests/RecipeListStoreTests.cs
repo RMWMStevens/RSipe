@@ -31,6 +31,35 @@ public sealed class RecipeListStoreTests
     }
 
     [Fact]
+    public void Remove_OneOfTwoRecipes_TakesItOut_AndKeepsTheCopyOnTheDevice()
+    {
+        var store = new RecipeListStore(_storage);
+        store.Update(
+        [
+            new RecipeSummary(1, "Soup", RecipeTypes.Dinner, 30, "Cook", false, false, ListedAt: Listed),
+            new RecipeSummary(2, "Stew", RecipeTypes.Dinner, 60, "Cook", false, false, ListedAt: Listed),
+        ]);
+
+        store.Remove(2);
+
+        Assert.Equal([1], store.Recipes!.Select(recipe => recipe.Id));
+        var restarted = new RecipeListStore(_storage);
+        restarted.ReadCache();
+        Assert.Equal([1], restarted.Recipes!.Select(recipe => recipe.Id));
+    }
+
+    [Fact]
+    public void Remove_NoListKnown_DoesNothing()
+    {
+        var store = new RecipeListStore(_storage);
+
+        store.Remove(2);
+
+        Assert.Null(store.Recipes);
+        Assert.Null(_storage.Get("rsipe.recipes"));
+    }
+
+    [Fact]
     public void Change_NoListKnown_DoesNothing()
     {
         var store = new RecipeListStore(_storage);

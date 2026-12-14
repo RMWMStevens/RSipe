@@ -154,4 +154,4 @@ Text `#ececec` on `#161616`, muted text `#a3a3a3`, panels `#232323`, and the acc
 - `src/RSipe.App/Hosting/LandingPageExtensions.cs`
 - `src/RSipe.App/wwwroot/index.html`, `src/RSipe.App/wwwroot/index.nl.html`
 - `src/RSipe.App/wwwroot/css/landing.css`, `src/RSipe.App/wwwroot/js/landing.js`
-- `tests/RSipe.App.Tests/LandingPageTests.cs`
+- `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/js/landing.test.mjs` (the view pick: iPhone, iPad, a Mac with a touch screen, Android, PC, the installed app)

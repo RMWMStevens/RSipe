@@ -1,6 +1,4 @@
 @page "/settings"
-@using System.Globalization
-@using RSipe.Lib.Globalization
 @implements IDisposable
 @inject AccountStore Account
 @inject StartTimeStore StartTimes
@@ -48,9 +46,13 @@ else if (_started)
 @code {
     private static readonly string[] LanguageChoices = [BrowserLanguage.SameAsDevice, BrowserLanguage.Dutch, BrowserLanguage.English];
 
-    // The radio buttons of each group, in the order of the choices.
+    // Same as device, Light and Dark.
+    private const int ThemeChoiceCount = 3;
+
+    // The radio buttons of each group, in the order of the choices. Only the language rows are read (the focus after a
+    // refused pick); Choice keeps every row it draws, so the theme group gets an array of its own size.
     private readonly ElementReference[] _languageRows = new ElementReference[LanguageChoices.Length];
-    private readonly ElementReference[] _themeRows = new ElementReference[LanguageChoices.Length];
+    private readonly ElementReference[] _themeRows = new ElementReference[ThemeChoiceCount];
     private bool _started;
     private bool _focusLanguage;
     private string _language = BrowserLanguage.SameAsDevice;
@@ -114,7 +116,7 @@ else if (_started)
     private RenderFragment Choice(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, RenderFragment? hint, Action<string> pick) => __builder =>
     {
         var isChecked = value == current;
-        <label class="theme-option @(isChecked ? "theme-option-checked" : null)">
+        <label class="choice-option @(isChecked ? "choice-option-checked" : null)">
             <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="rows[index]"
                    @onchange="() => pick(value)" />
             @if (hint is null)
@@ -123,9 +125,9 @@ else if (_started)
             }
             else
             {
-                <span class="theme-option-text">
+                <span class="choice-option-text">
                     <span lang="@lang">@label</span>
-                    <span class="theme-hint">@hint</span>
+                    <span class="choice-hint">@hint</span>
                 </span>
             }
         </label>
@@ -152,7 +154,7 @@ else if (_started)
         }
 
         _language = choice;
-        var shown = AppCultures.IsDutch(CultureInfo.CurrentUICulture.Name) ? BrowserLanguage.Dutch : BrowserLanguage.English;
+        var shown = RecipeText.Language == "nl" ? BrowserLanguage.Dutch : BrowserLanguage.English;
         var next = choice == BrowserLanguage.SameAsDevice ? BrowserLanguage.Device() : choice;
         if (next != shown)
             Navigation.NavigateTo(Navigation.Uri, forceLoad: true);

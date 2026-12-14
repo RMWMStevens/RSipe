@@ -2,10 +2,13 @@
 @inject IJSRuntime JS
 @inject IStringLocalizer<Strings> Text
 
-@if (_updateReady)
-{
-    <button type="button" class="banner banner-update" @onclick="ApplyUpdateAsync">@Text["UpdateBanner"]</button>
-}
+@* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+<div role="status">
+    @if (_updateReady)
+    {
+        <button type="button" class="banner banner-update" @onclick="ApplyUpdateAsync">@Text["UpdateBanner"]</button>
+    }
+</div>
 
 @code {
     private DotNetObjectReference<UpdateBanner>? _reference;
