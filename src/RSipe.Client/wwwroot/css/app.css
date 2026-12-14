@@ -86,8 +86,8 @@ body {
 }
 
 /*
- * Two columns, as in the static shell: "RSipe" at the start, and the buttons at the end (the
- * shopping list and the account). The static shell has no buttons, so "RSipe" stays in place.
+ * Two columns: "RSipe" at the start and the buttons at the end (the shopping list and the account).
+ * The static shell has the same link without the buttons, so "RSipe" does not move when Blazor takes over.
  */
 .app-header {
     display: grid;
@@ -104,7 +104,7 @@ body {
 
 /*
  * A link to the start screen that looks like a plain title, with a target of 44px. The header's 8px
- * and the link's 8px put the logo 16px from the edge, where the page's content starts (.app-main).
+ * and the link's 8px put the logo 16px from the edge, where the page's content starts on a phone (.app-main).
  */
 .app-title,
 .app-title:hover {
