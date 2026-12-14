@@ -114,7 +114,7 @@ Source: project notes and the features "Small whole-app fixes" and "Seen nearby:
 **Decision:** find the cause and work around it, and add a check to the recorder (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
-- **Find it, work around it, add the check (chosen):** the recording taps a recipe card, and the recorder refuses a list that crashes the page. Result: the list is recorded again.
+- **Find it, work around it, add the check (chosen):** the recording taps a recipe card, and the recorder refuses a list that crashes the page. The new list was not committed: on the Zenfone it was 541 ms against 562 ms for the old list (a gain inside the spread), and the first download grew from 2,850 to 3,049 KiB, over the 2,900 KiB budget.
 - Only the check: the old list stays and gets staler as `main` moves on.
 - Leave it.
 
