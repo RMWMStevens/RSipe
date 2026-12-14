@@ -4,7 +4,7 @@
    .share-dialog). The native <dialog> keeps the focus inside, closes on Escape and gives the focus back to the bin button.
    The focus starts on "Keep it", so Enter never deletes by accident. A tap on the dimmed page behind it also keeps the
    recipe: the click lands on the dialog element itself, because the content sits in an inner element that stops the click.
-   docs/features/recipes.md, "The editor". *@
+   docs/features/recipe-editor.md, "The editor". *@
 
 <dialog id="@DialogId" class="share-dialog delete-dialog" role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-text" @onclick="Close">
     <div class="delete-body" @onclick:stopPropagation="true">

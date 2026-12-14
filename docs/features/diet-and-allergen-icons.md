@@ -34,7 +34,7 @@ block-beta
 | Allergens | The union of the allergens of the ingredients that have them known. |
 | Unknown | The ingredients whose diet or allergens are `null`, each once (by id), in order of first use. |
 
-`RecipeDiet.Of`, which gives the leaf of the Original button in the [variation picker](recipes.md#variations), calls `RecipeLabels.Of`, so there is one rule for the diet.
+`RecipeDiet.Of`, which gives the leaf of the Original button in the [variation picker](variations.md#what-the-cook-and-the-author-see), calls `RecipeLabels.Of`, so there is one rule for the diet.
 
 ```mermaid
 flowchart LR
@@ -71,4 +71,4 @@ The words are in `FoodStrings.resx` and `FoodStrings.nl.resx`: `LabelsTitle`, `L
 - `src/RSipe.Client/Resources/FoodStrings.resx`, `src/RSipe.Client/Resources/FoodStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/app.css` (`.label-row`), `src/RSipe.Client/wwwroot/css/print.css`
 - `src/RSipe.App/Sharing/SharePageRenderer.cs`, `src/RSipe.App/Sharing/SharePageText.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `tests/RSipe.Lib.Tests/Recipes/RecipeLabelsTests.cs`, `tests/RSipe.Lib.Tests/Recipes/LabelIconsTests.cs`, `tests/RSipe.App.Tests/SharePageTests.cs`, `tests/RSipe.App.Tests/ShareStyleTests.cs`, `tests/RSipe.App.Tests/FoodStringsTests.cs`
-- Decisions: `docs/decisions/20261207-recipe-data.md`, "Diet and allergen icons"
+- Decisions: `docs/decisions/20261214-diet-and-allergen-icons.md`

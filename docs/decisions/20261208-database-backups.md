@@ -1,6 +1,6 @@
 # Database backups
 
-Source: the features "Backup before each migration" and "Nightly backups off the VPS", 2026-12-08 (autopilot questions, options complete).
+Source: the features "Backup before each migration" and "Nightly backups off the VPS", on 2026-12-08. Only Roel's decisions are here.
 
 ## 1. How does a restore of the pre-migration copy reach Roel?
 
@@ -14,13 +14,21 @@ Source: the features "Backup before each migration" and "Nightly backups off the
 
 ## 2. Where do the nightly copies of the database go, off the server?
 
-**Decision:** the home server {home-server} (Roel, 2026-12-08). The product plan already said so.
+**Decision:** the home server {home-server} (Roel, 2026-12-08), as the product plan already said.
 
 **Alternatives** (prices read 2026-12-08)
-- **Home server {home-server} (chosen):** €0. {home-server} fetches a checked copy over SSH each night; the server holds no key to it. Alerts reuse the monitoring and phone push of the logging feature. A power or internet cut at home stops the copies, with no alert while {home-server} itself is down. Roel does a few steps on {home-server}: a script, cron, a key.
-- Backblaze B2: $0 up to 10 GB (under 1.5 GB needed), no card, Amsterdam region. The server uploads an encrypted copy each night with a key that cannot delete; Object Lock keeps each copy 30 days and can never be turned off. New account; the decryption key goes in the password manager. Alert only when an upload fails.
-- Cloudflare R2: $0 up to 10 GB, EU jurisdiction, bucket lock keeps each copy 30 days. Likely needs a card or PayPal even for the free tier (community reports; Cloudflare's docs do not say); no hard spending cap.
+- **Home server {home-server} (chosen):** €0. {home-server} fetches a checked copy over SSH each night; the server holds no key to it. A power or internet cut at home stops the copies, with no alert while {home-server} is down.
+- Backblaze B2: $0 up to 10 GB (under 1.5 GB needed), no card, Amsterdam region. Encrypted nightly upload with a key that cannot delete; Object Lock keeps each copy 30 days. Alert only when an upload fails.
+- Cloudflare R2: $0 up to 10 GB, EU jurisdiction, bucket lock keeps each copy 30 days. Likely needs a card or PayPal even for the free tier (community reports); no hard spending cap.
 
 All three stop a broken-into server from deleting older copies.
 
 **Why:** €0, already the plan, and the server holds no key to it. **Undo:** cheap; the copies are plain files.
+
+## 3. Is the database treated as real data before go-live?
+
+**Decision:** build as if the database already holds important data (additive migrations, backups, restore steps, no destructive shortcuts); the data in it now does not matter, and Roel empties the database before go-live and starts anew. With that wipe, the migrations may be replaced by one baseline migration of the stable state, as its own piece of work (Roel, 2026-12-08, from a note line).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the work is right after go-live and the habit is there. **Undo:** not recorded.
