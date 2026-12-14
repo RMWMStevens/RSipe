@@ -59,7 +59,7 @@ jobs:
 
       - name: Test the comparison
         working-directory: tools/measure-start
-        run: node --test
+        run: node --test verdict.test.mjs ../chrome-profile.test.mjs
 
       # The SDK and the wasm-tools workload set of the PR's global.json, as in ci.yml. Both builds
       # are published from the repo root, so the PR's global.json picks the SDK for both.

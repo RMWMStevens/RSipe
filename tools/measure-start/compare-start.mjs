@@ -22,6 +22,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { launchChrome } from '../chrome-profile.mjs';
 import { MeasureError, median, verdict } from './verdict.mjs';
 
 const MAX_SLOWER_PERCENT = 10;
@@ -189,8 +190,7 @@ async function measureRun(name, publishFolder, options, warmUpStarts) {
     try {
         running = await startApp(publishFolder, options.db, path.join(work, 'app.log'));
         try {
-            context = await chromium.launchPersistentContext(path.join(work, 'profile'), {
-                channel: 'chrome',
+            context = await launchChrome(chromium, {
                 locale: 'nl-NL',
                 viewport: { width: 412, height: 915 },
                 // Headless Chrome reports a light device, and the app follows the device: dark draws
