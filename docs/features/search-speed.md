@@ -27,7 +27,7 @@ Measured on 14 Dec 2026 with `20261214-time-search.mjs` (a newer copy of the 8 D
 | `by=others` (1121 recipes) | 23 (29) | 22 (28) |
 | one cook, types, ready in, must have, leave out | 12 to 31 (17 to 39) | 12 to 32 (17 to 39) |
 
-The translated names add 0 to 12 ms to the medians. In 4 of the 9 runs, one to three calls took 0.3 to 1.5 s, each time on other shapes: most likely noise from other work on the PC (not proven). The same publish without `contentStamp` measured the same medians (whole list 49 to 54 ms). The field adds about 5% to a list answer (577 to 608 KiB for the whole list), before compression.
+The translated names add 0 to 12 ms to the medians. In 4 of the 9 runs, one to three calls took 0.3 to 1.5 s, each time on other shapes: most likely noise from other work on the PC (not proven). A publish of `main`, which has no `contentStamp`, measured the same medians (whole list 49 to 54 ms). The field adds about 5% to a list answer (577 to 608 KiB for the whole list), before compression.
 
 ⚠️ UNCERTAIN: the whole list and the 100-character texts have medians of 44 to 73 ms and, in some runs, a slowest call over the 100 ms budget, against 4 to 13 ms medians on 8 Dec. The cause is not measured here: the list now holds the views, the pin and the stored names per recipe, and 1909 recipes is an answer 2 times as big as before. The start screen asks `by=home`, which stays at 20 ms (requires human review).
 
