@@ -91,7 +91,7 @@ The start screen follows [Fast start](../fast-start.md):
 2. The first render shows the first 10 cards of that list (the Pinned row's cards count toward the 10), what a phone screen holds, or, when the last answer was 401, the sign-in form or "sign-in is coming" (from the member kept on the device, see [Accounts](accounts.md#the-app)). With all 30 cached recipes drawn at once, a cached start on a phone was 31 ms slower than the build before recipes; with 10 it was 5 ms slower, within the noise (median of 10 starts each, Zenfone 9, 8 Dec 2026).
 3. After the first render, behind `Task.Yield()`, it draws the other cards, then fetches the list (`by=home`) and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
 4. It stores the fresh list for the next start. A 401 stores "signed out", and forgets the member kept on the device. When the fetch fails, the cached list stays, and the page tries again once the [retry banner](retry-banner.md)'s health check reaches the API.
-5. After a fresh list it starts the sync of the [offline copies](offline-recipes.md): a full copy of each recipe on the list, for use without a connection. The recipe page reads the copy when its call fails.
+5. After a fresh list it starts the sync of the [offline copies](offline-recipes.md): a full copy of each recipe on the list, and then its photos, for use without a connection. The recipe page reads the copy when its call fails; the service worker answers the photos from the kept files.
 
 ## Files
 

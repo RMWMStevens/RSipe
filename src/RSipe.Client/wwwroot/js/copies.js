@@ -5,15 +5,20 @@
 // (Services/BrowserRecipeCopies.cs), so a start that has no copy to keep or read loads nothing of it
 // (docs/fast-start.md, rule 7).
 //
-// Two stores, so listing the copies never reads their texts: `meta` holds { id, version, translated, format },
-// `details` holds the recipe's JSON text under its id. A copy is written in one transaction over both, so
-// it is whole or not there at all (the browser undoes a write that fails, for example on a full disk).
-// A failed call rejects; .NET catches it, reports it once and stops using the copies.
+// Two stores, so listing the copies never reads their texts: `meta` holds { id, version, translated, format, dish, box }
+// (the names of the two photos, or ''), `details` holds the recipe's JSON text under its id. A copy is written in one
+// transaction over both, so it is whole or not there at all (the browser undoes a write that fails, for example on a
+// full disk). A failed call rejects; .NET catches it, reports it once and stops using the copies.
+//
+// The photos of those recipes are files in the Cache API, in the cache `rsipe-photos`, each under the path of the API call
+// that returns it. The service worker (service-worker.published.js) answers that call from this cache first, so no <img>
+// knows about it. The cache has the same name there.
 
 const DB_NAME = 'rsipe-copies';
 const DB_VERSION = 1;
 const META = 'meta';
 const DETAILS = 'details';
+const PHOTOS = 'rsipe-photos';
 
 let opening = null;
 
@@ -63,14 +68,14 @@ function finished(transaction) {
 }
 
 /**
- * The copies that are kept, as one line per recipe: the id, the version, 1 when the copy holds a translation, and the format of its
- * text, separated by tabs.
+ * The copies that are kept, as one line per recipe: the id, the version, 1 when the copy holds a translation, the format of its
+ * text, and the names of the dish and box photo (empty when there is none), separated by tabs.
  * @returns {Promise<string>}
  */
 export async function list() {
     const db = await open();
     const rows = await result(db.transaction(META, 'readonly').objectStore(META).getAll());
-    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}`).join('\n');
+    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}\t${row.dish ?? ''}\t${row.box ?? ''}`).join('\n');
 }
 
 /**
@@ -90,13 +95,15 @@ export async function get(id) {
  * @param {number} version
  * @param {boolean} translated
  * @param {number} format
+ * @param {string} dish The name of the dish photo, or ''.
+ * @param {string} box The name of the box photo, or ''.
  * @param {string} json
  * @returns {Promise<void>}
  */
-export async function put(id, version, translated, format, json) {
+export async function put(id, version, translated, format, dish, box, json) {
     const db = await open();
     const transaction = db.transaction([META, DETAILS], 'readwrite');
-    transaction.objectStore(META).put({ id, version, translated, format });
+    transaction.objectStore(META).put({ id, version, translated, format, dish, box });
     transaction.objectStore(DETAILS).put(json, id);
     await finished(transaction);
 }
@@ -115,13 +122,64 @@ export async function remove(id) {
 }
 
 /**
- * Deletes every copy.
+ * Deletes every copy and every kept photo.
  * @returns {Promise<void>}
  */
 export async function clear() {
+    // The cache goes first, without waiting: a photo that is still on its way goes into the cache object it opened before,
+    // which no name reaches any more, so it can't outlive the sign-out.
+    const photos = globalThis.caches ? globalThis.caches.delete(PHOTOS) : Promise.resolve();
     const db = await open();
     const transaction = db.transaction([META, DETAILS], 'readwrite');
     transaction.objectStore(META).clear();
     transaction.objectStore(DETAILS).clear();
-    await finished(transaction);
+    await Promise.all([finished(transaction), photos]);
+}
+
+function photoCache() {
+    if (!globalThis.caches)
+        throw new Error('The Cache API is not available in this browser.');
+
+    return globalThis.caches.open(PHOTOS);
+}
+
+/**
+ * The photos that are kept, as one path per line (for example /api/v1/recipes/5/photos/{name}/small).
+ * @returns {Promise<string>}
+ */
+export async function listPhotos() {
+    const cache = await photoCache();
+    return (await cache.keys()).map(request => new URL(request.url).pathname).join('\n');
+}
+
+/**
+ * Fetches a photo and keeps it as the answer to its own path. Only a 200 is kept.
+ * @param {string} path
+ * @returns {Promise<number>} The HTTP status of the call, or 0 when it could not be made (no connection). A browser that
+ * refuses to store the photo rejects instead.
+ */
+export async function keepPhoto(path) {
+    // Opened before the call, so a clear() while the photo is on its way deletes the cache this one goes into.
+    const cache = await photoCache();
+    let response;
+    try {
+        response = await fetch(path, { credentials: 'same-origin' });
+    } catch {
+        return 0;
+    }
+
+    if (response.status === 200)
+        await cache.put(path, response);
+
+    return response.status;
+}
+
+/**
+ * Deletes a kept photo.
+ * @param {string} path
+ * @returns {Promise<void>}
+ */
+export async function removePhoto(path) {
+    const cache = await photoCache();
+    await cache.delete(path);
 }

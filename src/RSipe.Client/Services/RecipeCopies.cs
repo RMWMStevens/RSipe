@@ -4,12 +4,13 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Keeps a full copy of every recipe on the start screen on the device, and gives the recipe page, cooking mode and the
-/// shopping list that copy when the API can't be reached (docs/features/offline-recipes.md). Scoped like <see cref="RecipeApi"/>.
+/// Keeps a full copy of every recipe on the start screen on the device, and then their photos, and gives the recipe page,
+/// cooking mode and the shopping list that copy when the API can't be reached (docs/features/offline-recipes.md). Scoped like
+/// <see cref="RecipeApi"/>.
 /// </summary>
 /// <remarks>
 /// Nothing here runs before the first render: the sync starts when the start screen has its fresh list, and a copy is
-/// read only after a call failed.
+/// read only after a call failed. The photos are shown from the cache by the service worker, not by this class.
 /// </remarks>
 public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, RecipeListStore list, ApiStatus status)
 {
@@ -105,6 +106,27 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
 
     private bool IsOnStartScreen(int id) => list.Recipes?.Any(listed => listed.Id == id) == true;
 
+    // After the copies: keeps the photos of the recipes on the list, one at a time, and deletes the others. Stops at the first
+    // photo that can't be kept, and when another sync is waiting: a pin should not wait for the photos of the last start.
+    private async Task KeepPhotosAsync(IReadOnlyList<RecipeSummary> listed, int epoch)
+    {
+        if (epoch != store.Epoch || store.IsBroken || store.PhotosBroken)
+            return;
+
+        var plan = PhotoCopyPlan.Of(listed, await store.ListAsync(), await store.ListPhotosAsync());
+        if (epoch != store.Epoch || store.IsBroken || store.PhotosBroken)
+            return;
+
+        foreach (var path in plan.Delete)
+            await store.RemovePhotoAsync(path);
+
+        foreach (var path in plan.Fetch)
+        {
+            if (_again || epoch != store.Epoch || store.IsBroken || store.PhotosBroken || await store.KeepPhotoAsync(path, epoch) == PhotoKeep.Stop)
+                return;
+        }
+    }
+
     private async Task SyncOnceAsync()
     {
         if (!list.IsFresh || list.Recipes is not { } listed || store.IsBroken)
@@ -118,6 +140,9 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
         var queue = new ConcurrentQueue<int>(plan.Fetch);
         var stopped = false;
         await Task.WhenAll(Enumerable.Range(0, FetchesAtOnce).Select(_ => WorkAsync()));
+
+        if (!stopped)
+            await KeepPhotosAsync(listed, epoch);
 
         // Takes the next recipe until none is left, the member signed out, the browser refused or a call failed:
         // a failed call means the API is not there, so the others would fail too.

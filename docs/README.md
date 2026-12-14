@@ -46,7 +46,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Search and filters](features/search.md) | The search and filter buttons, the filters panel, how a search is matched, the name matches on the device, the API parameters | The search feature's R1 to R15 |
 | [Search speed](features/search-speed.md) | Timings and query plans | Search feature |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, its Cook filter and sort | The my recipes and Find recipes feature's R1 to R9 |
-| [Offline recipes](features/offline-recipes.md) | Copies of the start screen's recipes on the device, the sync, and reading them with no connection | The offline recipes' R10 to R15 |
+| [Offline recipes](features/offline-recipes.md) | Copies of the start screen's recipes and their photos on the device, the sync, and reading them with no connection | The offline recipes' R10 to R18 |
 | [Pins and views](features/pins-and-views.md) | The sort button and its eight orders, the Pinned row (also pins of others' recipes), the Pin row, how a view is counted, tables and API | The home page sorting and pin feature's R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7, and the settings page feature's R4 to R7 |
 | [Translations](features/translations.md) | Machine translation between Dutch and English: what readers see, the sweep | The translations' R1 to R13 |
