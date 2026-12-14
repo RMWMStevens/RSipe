@@ -1,6 +1,6 @@
 // The service worker of the published app, after the Blazor PWA template. It caches the app for
 // offline use and fast starts. How it differs from the template:
-// 1. A new version waits until the app sends SKIP_WAITING, after a tap on the update banner.
+// 1. A new version waits until the app sends SKIP_WAITING (a tap on the update banner) or APPLY_IF_ALONE (js/update.js).
 // 2. Asset URLs resolve against the site root, because the asset list names them app/_framework/...
 // 3. Only requests under /app/ go through the cache, and the photos of recipes (below).
 //
@@ -11,11 +11,7 @@ self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall()));
 self.addEventListener('activate', event => event.waitUntil(onActivate()));
 self.addEventListener('fetch', onFetch);
-self.addEventListener('message', event => {
-    if (event.data?.type === 'SKIP_WAITING') {
-        self.skipWaiting();
-    }
-});
+self.addEventListener('message', event => event.waitUntil(onMessage(event)));
 
 const cacheNamePrefix = 'offline-cache-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
@@ -40,6 +36,23 @@ async function onInstall() {
         .map(asset => new Request(new URL(asset.url, siteRoot).href, { integrity: asset.hash, cache: 'no-cache' }));
     const cache = await caches.open(cacheName);
     await cache.addAll(assetsRequests);
+}
+
+// SKIP_WAITING: the user tapped the update banner, so the new version takes over. APPLY_IF_ALONE: the
+// page applies it by itself (js/update.js). Taking over deletes the old cache, which the lazy scripts of
+// another open window would need, so with more than one window open the worker stays waiting and tells
+// the page.
+async function onMessage(event) {
+    if (event.data?.type === 'SKIP_WAITING') {
+        await self.skipWaiting();
+    } else if (event.data?.type === 'APPLY_IF_ALONE') {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        if (windows.length <= 1) {
+            await self.skipWaiting();
+        } else {
+            event.source?.postMessage({ type: 'NOT_APPLIED' });
+        }
+    }
 }
 
 async function onActivate() {

@@ -1442,9 +1442,10 @@ html:has(.cook) {
 
 /*
  * No pull-to-refresh where a reload loses work or makes no sense: cooking mode (a swipe screen), the pages with a form
- * in memory (the editor, a contributed variation, the import, the food rules, People's invite form; marked
- * .no-pull-refresh on their top row) and the sign-in form (its code step, and a new code costs a mail). `contain` stops
+ * in memory (the editor, a contributed variation, the import, the food rules, People's invite form, the groups pages;
+ * marked .no-pull-refresh on their top row) and the sign-in form (its code step, and a new code costs a mail). `contain` stops
  * the refresh and keeps the overscroll glow. The other pages keep the browser's pull. Docs: docs/features/navigation.md.
+ * An automatic app update also waits on these pages (js/update.js, docs/features/app-updates.md).
  */
 html:has(.cook, .sign-in-form, .no-pull-refresh) {
     overscroll-behavior-y: contain;

@@ -1,14 +1,10 @@
-// Browser features .NET can't reach by itself: the service worker, localStorage, error reports to the
-// API, the start time, when the app comes back to the foreground, the language, the theme, whether the
-// page is zoomed in, printing, dialogs, the share sheet and the clipboard. Loaded in the head,
-// before Blazor, so the worker registers while .NET starts, and the theme is set before the first paint.
+// Browser features .NET can't reach by itself: localStorage, error reports to the API, the start time,
+// when the app comes back to the foreground, the language, the theme, whether the page is zoomed in,
+// printing, dialogs, the share sheet and the clipboard. Loaded in the head, before Blazor, so the theme
+// is set before the first paint. The service worker and the app updates are in update.js.
 (() => {
     'use strict';
 
-    const scope = '/app/';
-    let waitingWorker = null;
-    let updateListener = null;
-    let updateRequested = false;
     // How long a print has to show a beforeprint event, in an iPhone or iPad Home Screen app.
     const printNoticeDelayMs = 1000;
     // The title of index.html: its <title> comes before this script.
@@ -181,54 +177,6 @@
     // Also a start where .NET fails to load: Blazor 10 leaves "Failed to start platform" unhandled.
     window.addEventListener('unhandledrejection', event => reportThrown('rejection', event.reason));
 
-    function announceUpdate(worker) {
-        waitingWorker = worker;
-        if (updateListener) {
-            callDotNet(updateListener, 'OnUpdateReady');
-        }
-    }
-
-    function watchForUpdates(registration) {
-        // A waiting worker while another one controls the page is a new version.
-        if (registration.waiting && navigator.serviceWorker.controller) {
-            announceUpdate(registration.waiting);
-        }
-
-        registration.addEventListener('updatefound', () => {
-            const installing = registration.installing;
-            if (!installing) {
-                return;
-            }
-            installing.addEventListener('statechange', () => {
-                if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-                    announceUpdate(installing);
-                }
-            });
-        });
-
-        // An app left open on a phone only checks for a new worker on navigation, so check
-        // again each time it comes back to the foreground.
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                registration.update().catch(error => console.warn('RSipe could not check for a new version.', error));
-            }
-        });
-    }
-
-    if ('serviceWorker' in navigator) {
-        // Reload once the new worker has taken over, but only after a tap on the banner.
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (updateRequested) {
-                updateRequested = false;
-                window.location.reload();
-            }
-        });
-
-        navigator.serviceWorker.register('service-worker.js', { scope, updateViaCache: 'none' })
-            .then(watchForUpdates)
-            .catch(error => console.warn('RSipe runs without offline use: the service worker did not register.', error));
-    }
-
     window.rsipe = {
         // The language picked above, for the .NET culture (AppCulture.cs).
         language() {
@@ -374,29 +322,6 @@
                         callDotNet(listener, 'OnVisibleAsync');
                     }
                 });
-            },
-        },
-
-        update: {
-            // Called by .NET once the banner is on screen; a worker that waits already is announced at once.
-            subscribe(listener) {
-                updateListener = listener;
-                if (waitingWorker) {
-                    callDotNet(listener, 'OnUpdateReady');
-                }
-            },
-            apply() {
-                if (!waitingWorker) {
-                    return;
-                }
-                // A tap in another window of the app activated this worker already, so no
-                // controllerchange will follow here.
-                if (waitingWorker.state !== 'installed') {
-                    window.location.reload();
-                    return;
-                }
-                updateRequested = true;
-                waitingWorker.postMessage({ type: 'SKIP_WAITING' });
             },
         },
 

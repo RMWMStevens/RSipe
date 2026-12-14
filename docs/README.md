@@ -39,7 +39,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Printing](features/printing.md) | The Print row, the layout with the ingredients beside the steps, the palette, the PDF's file name | The print layout's R1 to R11, and the print steps-beside change's R1 to R5 (its R1 and R2 replace the print layout's R12) |
 | [Share links](features/share-links.md) | The Share row and panel, the read-only page at `/r/{code}` for people without an account, the chat preview, limits, the code kept out of logs | The share links feature's R1 to R14 |
 | [Shopping list](features/shopping-list.md) | "Add to shopping list", the shopping page with lines summed by section, staples, Share and Copy, the list on the device | The shopping list feature's R1 to R13 |
-| [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
+| [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Photos](features/photos.md) | A dish photo and a box photo per recipe: the editor fields, resize, upload, files, sweep, and where they show | The dish photo feature's R1 to R15 |
 | [Backups](features/backups.md) | The nightly copy of the database and photos to the home server, the alert when it stops, putting a copy back | The nightly backups' R1 to R9 |

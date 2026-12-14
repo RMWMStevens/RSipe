@@ -1,0 +1,74 @@
+# App updates
+
+After a deploy, a new version of the app applies by itself, when that disturbs nobody: at a start where nothing was touched yet, or when the app goes to the background. When it cannot, the app shows "New version, tap to update" ("Nieuwe versie, tik om bij te werken"), and a tap applies it. Requirement: R4 (the banner); the automatic apply is a feature of its own ([record 1](../decisions/20261214-app-updates.md#1-does-a-new-version-apply-by-itself)). The banner fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md).
+
+## How it works
+
+Each build writes `service-worker-assets.js`: the list of app files with their hashes, and a version. The service worker imports that file, so after a deploy the browser finds a new worker.
+
+```mermaid
+sequenceDiagram
+    participant JS as js/update.js
+    participant Browser
+    participant New as New service worker
+    participant Server as rsipe.com
+    participant Banner as UpdateBanner (.NET)
+
+    Note over Server: A deploy puts a new version live
+    JS->>Browser: registration.update(), when the app is back in the foreground
+    Browser->>Server: GET service-worker.js and service-worker-assets.js
+    Server-->>Browser: A new asset list
+    Browser->>New: Install the new worker
+    New->>Server: Download the new app files
+    New->>New: Cache them in offline-cache-{new version}
+    Note over New: Installed, waits
+    Browser-->>JS: statechange: installed, while the old worker controls the page
+    alt early window or background, and safe to reload
+        JS->>New: postMessage APPLY_IF_ALONE
+        New->>New: only one window of the app? skipWaiting(), activate, delete older caches
+        Browser-->>JS: controllerchange
+        JS->>Browser: location.reload(), if still safe
+    else otherwise
+        JS->>Banner: OnUpdateReady()
+        Note over Banner: "New version, tap to update"
+        Banner->>JS: rsipe.update.apply(), after a tap
+        JS->>New: postMessage SKIP_WAITING
+        Browser-->>JS: controllerchange
+        JS->>Browser: location.reload()
+    end
+    Note over JS,Server: The page loads from the new cache and shows the new version
+```
+
+1. **The browser looks for a new worker** when the app loads. `js/update.js` also calls `registration.update()` each time the app comes back to the foreground, because an app left open on a phone would otherwise only check on a navigation. The worker is registered with `updateViaCache: 'none'`, and the server sends the worker files with `Cache-Control: no-cache`, so each check reaches the server.
+2. **The new worker installs** next to the old one. It downloads the new files into its own cache, `offline-cache-{version}`. Then it waits: it does not take over by itself. A plain reload does not change that, because the old page still counts as a client.
+3. **`js/update.js` sees the waiting worker:** one that already waits when the page loads, or one that reaches `installed` while the old worker controls the page.
+4. **It applies by itself, or shows the banner.** See the two parts below.
+5. **A tap** calls `rsipe.update.apply`, which sends `{ type: 'SKIP_WAITING' }`. The worker calls `skipWaiting()`, becomes active and deletes the caches of older versions. The page reloads on `controllerchange`, whatever it is doing: the user chose it. The new worker serves the new files, and "About this version" shows the new app version.
+
+## When it applies by itself
+
+Both of these must hold ([records 2 to 4](../decisions/20261214-app-updates.md)):
+
+- **The early window is open, or the page is in the background.** The early window runs from the page load until the first `pointerdown`, `keydown` or `wheel`, or until 10 s after the load, whichever comes first. So a start where nothing was touched applies the update at once, before anything can be lost. A version that arrives later waits until the page becomes hidden (the user switches away or locks the phone), then reloads unseen on the same URL. Scroll position and search text are lost. Coming back to the app does not start a new window: a version that still waits stays behind the banner until the next time the page goes to the background, or the next start.
+- **It is safe to reload** (`isSafeToReload` in `js/update.js`). Not safe: a page with input that lives only in memory (`.cook`, `.sign-in-form` or `.no-pull-refresh` on the page: cooking mode, the sign-in form, the editor, a contributed variation, the import, the food rules, People, the groups pages; the same marks as pull-to-refresh, see [Navigation](navigation.md#pull-to-refresh)); a step timer on the device (`rsipe.timers` holds one: running, paused or done); a call that changes data that has not answered yet (`js/update.js` wraps `window.fetch` to count them: saves, photo uploads, the import). The editor's draft and a pending photo live on the editor's pages, which carry the mark.
+
+Two more rules:
+
+- **Only one window.** `APPLY_IF_ALONE` makes the worker take over only when it finds one window of the app (`clients.matchAll`). With more, taking over would delete the cache that the other window's lazy scripts (`copies.js`, `photo.js`, `step-timers.js`, `type-row.js`) still load from. The worker answers `NOT_APPLIED` and the banner shows.
+- **No loop.** At most one automatic apply per tab per 60 s (`sessionStorage` key `rsipe.update-applied-at`). A worker that never takes over leaves the banner and starts nothing again.
+
+When the worker took over but something started before the reload, the page does not reload. The banner shows, and the page reloads when it goes to the background and is safe, or at a tap.
+
+The banner stays away while an automatic apply is on its way, so it does not flash before the reload. The offline cache names and the clean-up on activate are unchanged, and the kept recipes (IndexedDB `rsipe-copies`, cache `rsipe-photos`) are not touched by an update ([Offline recipes](offline-recipes.md)).
+
+⚠️ UNCERTAIN: whether a reload that starts while the app is hidden on Android completes before Chrome freezes the page, or runs on return and shows the start animation once (requires human review). Nothing is lost either way.
+
+## Files
+
+- `src/RSipe.Client/wwwroot/js/update.js` (registration, the early window, `isSafeToReload`, `rsipe.update`), `tests/js/update.test.mjs`
+- `src/RSipe.Client/wwwroot/index.html` (loads `update.js` after `app.js`)
+- `src/RSipe.Client/Layout/UpdateBanner.razor`
+- `src/RSipe.Client/wwwroot/service-worker.published.js` (`SKIP_WAITING`, `APPLY_IF_ALONE`)
+- `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/GroupPage.razor` (`no-pull-refresh`)
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`UpdateBanner`)
+- `src/RSipe.App/Hosting/ClientHostingExtensions.cs`, `tests/RSipe.App.Tests/ClientHostingTests.cs` (`Cache-Control` of the worker files)
