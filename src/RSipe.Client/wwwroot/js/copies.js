@@ -1,7 +1,7 @@
 // The browser side of the offline recipe copies: an IndexedDB database that keeps the full text of each
 // recipe on the start screen, so the recipe page, cooking mode and the shopping list work without a
-// connection. .NET decides what to keep (Services/RecipeCopies.cs); this file only stores and reads
-// texts. An ES module that .NET imports on first use with JSHost.ImportAsync
+// connection. .NET decides what to keep (Services/RecipeCopies.cs); this file only stores and reads what .NET asks
+// for: the texts, and the photos it fetches. An ES module that .NET imports on first use with JSHost.ImportAsync
 // (Services/BrowserRecipeCopies.cs), so a start that has no copy to keep or read loads nothing of it
 // (docs/fast-start.md, rule 7).
 //
@@ -122,18 +122,26 @@ export async function remove(id) {
 }
 
 /**
- * Deletes every copy and every kept photo.
+ * Deletes every copy.
  * @returns {Promise<void>}
  */
 export async function clear() {
-    // The cache goes first, without waiting: a photo that is still on its way goes into the cache object it opened before,
-    // which no name reaches any more, so it can't outlive the sign-out.
-    const photos = globalThis.caches ? globalThis.caches.delete(PHOTOS) : Promise.resolve();
     const db = await open();
     const transaction = db.transaction([META, DETAILS], 'readwrite');
     transaction.objectStore(META).clear();
     transaction.objectStore(DETAILS).clear();
-    await Promise.all([finished(transaction), photos]);
+    await finished(transaction);
+}
+
+/**
+ * Deletes every kept photo. A photo that is still on its way goes into the cache object it opened before, which no name reaches
+ * any more, so it can't outlive the call.
+ * @returns {Promise<void>}
+ */
+export async function clearPhotos() {
+    // No Cache API: nothing was ever kept.
+    if (globalThis.caches)
+        await globalThis.caches.delete(PHOTOS);
 }
 
 function photoCache() {
@@ -155,23 +163,27 @@ export async function listPhotos() {
 /**
  * Fetches a photo and keeps it as the answer to its own path. Only a 200 is kept.
  * @param {string} path
- * @returns {Promise<number>} The HTTP status of the call, or 0 when it could not be made (no connection). A browser that
- * refuses to store the photo rejects instead.
+ * @returns {Promise<number>} The HTTP status of the call, or 0 when it could not be made or its body did not arrive (no
+ * connection). A browser that refuses to store the photo rejects instead.
  */
 export async function keepPhoto(path) {
-    // Opened before the call, so a clear() while the photo is on its way deletes the cache this one goes into.
+    // Opened before the call, so a clearPhotos() while the photo is on its way deletes the cache this one goes into.
     const cache = await photoCache();
     let response;
+    let body;
     try {
         response = await fetch(path, { credentials: 'same-origin' });
+        if (response.status !== 200)
+            return response.status;
+
+        // The body is read here, so a connection that drops while it arrives is a failed call, not a refused store.
+        body = await response.blob();
     } catch {
         return 0;
     }
 
-    if (response.status === 200)
-        await cache.put(path, response);
-
-    return response.status;
+    await cache.put(path, new Response(body, { headers: response.headers }));
+    return 200;
 }
 
 /**

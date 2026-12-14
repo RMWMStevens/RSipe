@@ -46,13 +46,19 @@ internal sealed class FakeRecipeCopies : IRecipeCopyBackend
 
     public Task RemoveAsync(int id) => Run(() => _copies.Remove(id));
 
-    public Task ClearAsync() => Run(() =>
-    {
-        _copies.Clear();
-        _photos.Clear();
-    });
+    public Task ClearAsync() => Run(_copies.Clear);
 
-    public Task<string> ListPhotosAsync() => RunPhoto(() => string.Join('\n', _photos));
+    public Task ClearPhotosAsync() => RunPhoto(_photos.Clear);
+
+    /// <summary>How many photo fetches had been made each time the kept photos were listed: one entry per run of the photo phase.</summary>
+    public List<int> FetchesAtEachList { get; } = [];
+
+    public Task<string> ListPhotosAsync() =>
+        RunPhoto(() =>
+        {
+            FetchesAtEachList.Add(PhotoCalls.Count);
+            return string.Join('\n', _photos);
+        });
 
     public Task<int> KeepPhotoAsync(string path) =>
         RunPhoto(() =>
@@ -79,6 +85,13 @@ internal sealed class FakeRecipeCopies : IRecipeCopyBackend
         return Failing ? Task.FromException<T>(new InvalidOperationException("The browser refuses to store.")) : Task.FromResult(func());
     }
 
+    // The photo calls fail only with PhotosFailing: a full disk for the photos is not one for the texts.
     private Task<T> RunPhoto<T>(Func<T> func) =>
-        PhotosFailing ? Task.FromException<T>(new InvalidOperationException("The browser refuses to keep photos.")) : Run(func);
+        PhotosFailing ? Task.FromException<T>(new InvalidOperationException("The browser refuses to keep photos.")) : Task.FromResult(func());
+
+    private Task RunPhoto(Action action) => RunPhoto(() =>
+    {
+        action();
+        return true;
+    });
 }

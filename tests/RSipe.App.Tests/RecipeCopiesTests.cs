@@ -362,6 +362,28 @@ public sealed class RecipeCopiesTests
     }
 
     [Fact]
+    public async Task SyncAsync_CalledDuringThePhotos_StopsThePhotosAndRunsAgain()
+    {
+        ServerHoldsPhotos(1, "dish1");
+        ServerHoldsPhotos(2, "dish2");
+        var queued = Task.CompletedTask;
+        // The first photo call: a pin asks for a sync while the photos run.
+        _backend.OnPhotoCall = () =>
+        {
+            _backend.OnPhotoCall = null;
+            queued = _copies.SyncAsync();
+        };
+
+        await _copies.SyncAsync();
+        await queued;
+
+        // The first run stopped after one photo, and the queued run started then; it kept the rest and fetched none twice.
+        Assert.Equal([0, 1], _backend.FetchesAtEachList);
+        Assert.Equal(4, _backend.Photos.Count);
+        Assert.Equal(4, _backend.PhotoCalls.Distinct().Count());
+    }
+
+    [Fact]
     public async Task SyncAsync_SignedOutDuringThePhotos_KeepsNothingAfterTheClear()
     {
         ServerHoldsPhotos(1, "dish1");

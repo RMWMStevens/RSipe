@@ -34,9 +34,12 @@ function fakeCaches() {
 
 const path = '/api/v1/recipes/5/photos/abcdefghijklmnopqrstuv/small';
 
+// What fetch gives: a status, the headers and a body that arrives with blob().
+const answer = (status, { body = async () => new Blob(['jpeg']) } = {}) => ({ status, headers: new Headers({ 'Content-Type': 'image/jpeg' }), blob: body });
+
 test('keepPhoto keeps a 200 under its path and lists it', async () => {
     globalThis.caches = fakeCaches();
-    globalThis.fetch = async () => ({ status: 200 });
+    globalThis.fetch = async () => answer(200);
 
     assert.equal(await copies.keepPhoto(path), 200);
 
@@ -46,7 +49,7 @@ test('keepPhoto keeps a 200 under its path and lists it', async () => {
 test('keepPhoto keeps nothing for another status and gives the status back', async () => {
     globalThis.caches = fakeCaches();
     for (const status of [401, 403, 404, 503]) {
-        globalThis.fetch = async () => ({ status });
+        globalThis.fetch = async () => answer(status);
         assert.equal(await copies.keepPhoto(path), status);
     }
 
@@ -61,10 +64,18 @@ test('keepPhoto gives 0 when the call can not be made', async () => {
     assert.equal(await copies.listPhotos(), '');
 });
 
+test('keepPhoto gives 0, not a refusal, when the connection drops while the body arrives', async () => {
+    globalThis.caches = fakeCaches();
+    globalThis.fetch = async () => answer(200, { body: async () => { throw new TypeError('network error'); } });
+
+    assert.equal(await copies.keepPhoto(path), 0);
+    assert.equal(await copies.listPhotos(), '');
+});
+
 test('keepPhoto rejects when the browser refuses to store', async () => {
     globalThis.caches = fakeCaches();
     globalThis.caches.refuse = true;
-    globalThis.fetch = async () => ({ status: 200 });
+    globalThis.fetch = async () => answer(200);
 
     await assert.rejects(copies.keepPhoto(path), /quota/);
 });
@@ -78,7 +89,7 @@ test('the photo functions reject when there is no Cache API', async () => {
 
 test('removePhoto deletes one photo and leaves the others', async () => {
     globalThis.caches = fakeCaches();
-    globalThis.fetch = async () => ({ status: 200 });
+    globalThis.fetch = async () => answer(200);
     const other = '/api/v1/recipes/5/photos/abcdefghijklmnopqrstuv';
     await copies.keepPhoto(path);
     await copies.keepPhoto(other);
@@ -88,16 +99,27 @@ test('removePhoto deletes one photo and leaves the others', async () => {
     assert.equal(await copies.listPhotos(), other);
 });
 
-test('a photo that is on its way when the cache is deleted does not come back', async () => {
+test('clearPhotos deletes every kept photo, also when there is no Cache API', async () => {
     globalThis.caches = fakeCaches();
-    let answer;
-    globalThis.fetch = () => new Promise(resolve => { answer = resolve; });
+    globalThis.fetch = async () => answer(200);
+    await copies.keepPhoto(path);
+
+    await copies.clearPhotos();
+    assert.equal(globalThis.caches.stores.has('rsipe-photos'), false);
+
+    globalThis.caches = undefined;
+    await copies.clearPhotos();
+});
+
+test('a photo that is on its way when the photos are cleared does not come back', async () => {
+    globalThis.caches = fakeCaches();
+    let arrive;
+    globalThis.fetch = () => new Promise(resolve => { arrive = resolve; });
     const pending = copies.keepPhoto(path);
     await new Promise(resolve => setImmediate(resolve));
 
-    // What clear() does to the photos, without the database part.
-    await globalThis.caches.delete('rsipe-photos');
-    answer({ status: 200 });
+    await copies.clearPhotos();
+    arrive(answer(200));
     await pending;
 
     assert.equal(globalThis.caches.stores.has('rsipe-photos'), false);

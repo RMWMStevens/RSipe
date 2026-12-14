@@ -52,7 +52,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     /// <summary>True after the browser refused a call: the copies are not used until the app restarts.</summary>
     public bool IsBroken { get; private set; }
 
-    /// <summary>True after the browser refused to keep or list a photo: no photo is kept or removed until the app restarts.</summary>
+    /// <summary>True after the browser refused to keep, list, remove or clear a photo: no photo is kept or removed until the app restarts.</summary>
     public bool PhotosBroken { get; private set; }
 
     /// <summary>
@@ -130,7 +130,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     }
 
     /// <summary>
-    /// Fetches the photo and keeps it. Stops the member's photos for good (<see cref="PhotoKeep.Stop"/>) when the copies were
+    /// Fetches the photo and keeps it. Says to stop the photos of this sync (<see cref="PhotoKeep.Stop"/>) when the copies were
     /// cleared since <paramref name="epoch"/> was read, when the call failed or the session ended, and when the browser refuses.
     /// </summary>
     public async Task<PhotoKeep> KeepPhotoAsync(string path, int epoch)
@@ -142,7 +142,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         return await TryAsync(() => backend.KeepPhotoAsync(path), photos: true) switch
         {
             200 => epoch == Epoch ? PhotoKeep.Kept : PhotoKeep.Stop,
-            403 or 404 => PhotoKeep.Gone,
+            404 => PhotoKeep.Gone,
             _ => PhotoKeep.Stop,
         };
     }
@@ -162,12 +162,23 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         });
 
     /// <summary>
-    /// Deletes every copy: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>). Runs also after the browser refused.
-    /// A clear that fails ends the use of the copies, because some may be left.
+    /// Deletes every copy and every kept photo: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>). Runs also after
+    /// the browser refused. A clear of the copies that fails ends the use of the copies, because some may be left; one of the photos
+    /// ends the use of the photos.
     /// </summary>
     public async Task ClearAsync()
     {
         Epoch++;
+        // The photos first: a photo that is on its way goes into the cache that this deletes.
+        try
+        {
+            await backend.ClearPhotosAsync();
+        }
+        catch (Exception exception)
+        {
+            BreakPhotos(exception);
+        }
+
         try
         {
             await backend.ClearAsync();

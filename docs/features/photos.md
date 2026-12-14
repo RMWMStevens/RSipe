@@ -92,7 +92,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 
 ## Kept for offline use
 
-The device keeps the small and the large file of each photo of the recipes on the start screen, in the Cache API (cache `rsipe-photos`), each under its own API path. The service worker answers a GET of such a path from that cache first, so the cards, the recipe page and the box photo next to the badge show their photos with no connection, and no `<img>` knows about it. A photo's name changes with the photo, so a kept file is never old. What is kept, when it is fetched and deleted, and what a full disk does: [Offline recipes](offline-recipes.md#photos).
+The device keeps the small and the large file of the photos of the recipes on the start screen, in the Cache API, and the service worker answers a GET of a photo from there first, so the cards and the recipe page show them with no connection. What is kept, when, and what a full disk does: [Offline recipes](offline-recipes.md#photos).
 
 ## Security and privacy
 

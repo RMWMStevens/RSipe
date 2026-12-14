@@ -149,9 +149,9 @@ public sealed class RecipeCopyStoreTests
 
     [Theory]
     [InlineData(200, PhotoKeep.Kept)]
-    [InlineData(403, PhotoKeep.Gone)]
     [InlineData(404, PhotoKeep.Gone)]
     [InlineData(401, PhotoKeep.Stop)]
+    [InlineData(403, PhotoKeep.Stop)]
     [InlineData(503, PhotoKeep.Stop)]
     [InlineData(0, PhotoKeep.Stop)]
     public async Task KeepPhotoAsync_Status_SaysWhetherToGoOn(int status, PhotoKeep expected)
@@ -180,6 +180,21 @@ public sealed class RecipeCopyStoreTests
         await _store.ClearAsync();
 
         Assert.Empty(_backend.Photos);
+    }
+
+    [Fact]
+    public async Task ClearAsync_PhotosCantBeCleared_StopsOnlyThePhotosAndStillClearsTheCopies()
+    {
+        await _store.PutAsync(Details(1), _store.Epoch);
+        _backend.PhotosFailing = true;
+
+        await _store.ClearAsync();
+
+        Assert.True(_store.PhotosBroken);
+        Assert.False(_store.IsBroken);
+        Assert.Empty(_backend.Ids);
+        Assert.Single(_backend.Reports);
+        Assert.Contains("photos", _backend.Reports[0], StringComparison.Ordinal);
     }
 
     [Fact]

@@ -22,8 +22,11 @@ public interface IRecipeCopyBackend
 
     Task RemoveAsync(int id);
 
-    /// <summary>Deletes every copy and every kept photo.</summary>
+    /// <summary>Deletes every copy.</summary>
     Task ClearAsync();
+
+    /// <summary>Deletes every kept photo.</summary>
+    Task ClearPhotosAsync();
 
     /// <summary>The paths of the kept photos, one per line.</summary>
     Task<string> ListPhotosAsync();
@@ -82,6 +85,12 @@ public sealed partial class BrowserRecipeCopies : IRecipeCopyBackend
         await Clear();
     }
 
+    public async Task ClearPhotosAsync()
+    {
+        await LoadAsync();
+        await ClearPhotos();
+    }
+
     public async Task<string> ListPhotosAsync()
     {
         await LoadAsync();
@@ -122,6 +131,9 @@ public sealed partial class BrowserRecipeCopies : IRecipeCopyBackend
 
     [JSImport("clear", Module)]
     private static partial Task Clear();
+
+    [JSImport("clearPhotos", Module)]
+    private static partial Task ClearPhotos();
 
     [JSImport("listPhotos", Module)]
     private static partial Task<string> ListPhotos();
