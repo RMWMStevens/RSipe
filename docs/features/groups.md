@@ -81,7 +81,7 @@ erDiagram
 
 - `src/RSipe.DAL/Entities/Group.cs`, `GroupMember.cs`, `RSipeDbContext.cs`, `Migrations/*_AddGroups.cs`
 - `src/RSipe.Lib/Groups/` (`GroupRules`, `GroupPaths` and the bodies), `RSipeJsonContext.cs`
-- `src/RSipe.App/Groups/GroupOrchestrator.cs`, `GroupEndpoints.cs`, `GroupOutcome.cs`
+- `src/RSipe.App/Groups/GroupOrchestrator.cs`, `GroupEndpoints.cs`, `GroupOutcome.cs`, `src/RSipe.App/Hosting/DatabaseExtensions.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`Groupmates`, `Filter`, `CooksAsync`), `src/RSipe.App/Login/AccountOrchestrator.cs` (`RemoveAsync`)
 - `src/RSipe.Client/Pages/GroupsPage.razor`, `GroupPage.razor`, `Pages/AccountPage.razor`
 - `src/RSipe.Client/Components/GroupMemberRow.razor`, `Services/GroupApi.cs`

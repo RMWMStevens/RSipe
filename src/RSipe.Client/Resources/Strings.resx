@@ -361,7 +361,7 @@
     <value>Can't load the recipes right now.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>No recipes of your own yet. Add one with "New", or find recipes of other members.</value>
+    <value>No recipes of your own yet. Add one with "New", or find recipes from other people.</value>
   </data>
   <data name="FindRecipes" xml:space="preserve">
     <value>Find recipes</value>

@@ -86,7 +86,8 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (!await IsMemberAsync(id, userId, cancellationToken))
         {
             database.GroupMembers.Add(new GroupMember { GroupId = id, UserId = userId, AddedAt = clock.GetUtcNow().UtcDateTime });
-            await TrySaveAsync(cancellationToken);
+            // Two adds of the same member at the same moment: the unique index lets one row in, and that row is the member.
+            await database.SaveIgnoringConstraintAsync(cancellationToken);
             logger.LogInformation("Group {GroupId}: user {UserId} added a member", id, me);
         }
 
@@ -165,7 +166,4 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     // By the normalized name, so "Émile" sorts with the E names.
     private static GroupMemberName[] Sorted(GroupMemberName[] names) =>
         [.. names.OrderBy(name => TextNormalizer.Normalize(name.Name), StringComparer.Ordinal).ThenBy(name => name.Id)];
-
-    // Two adds of the same member at the same moment: the unique index lets one row in, and that row is the member.
-    private Task TrySaveAsync(CancellationToken cancellationToken) => database.SaveIgnoringConstraintAsync(cancellationToken);
 }
