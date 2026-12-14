@@ -412,8 +412,9 @@ else
 
     // Leaves cooking mode (the X on the ingredients or a step, "Finish", a recipe with no steps), keeping the place. After
     // "Start" the recipe page is the entry before this one, so Close is the phone's Back: the recipe page stays in the
-    // history once. On "All steps" there is one more entry on top, so it goes back two. Else (a restored or typed
-    // address) the page before this one is not known to be the recipe page, so the address is replaced.
+    // history once. On "All steps" after "Start" there is one more entry on top, so it goes back two. On "All steps" with
+    // another entry it pops that entry, then replaces the cook's entry. Else (a restored or typed address, or a reload on
+    // "All steps") the page before this one is not known to be the recipe page, so the address is replaced.
     private void Close()
     {
         // A second tap before the first one has left the page would go back once more.
