@@ -238,6 +238,27 @@ public sealed class GroupConsentTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task LeavingTheApp_DeletesOnlyTheGroupsLeftWithoutAcceptedMember()
+    {
+        var untouched = await _app.WithDatabaseAsync(async database =>
+        {
+            var group = new Group { Name = "Untouched", CreatedAt = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc) };
+            database.Groups.Add(group);
+            await database.SaveChangesAsync(Token);
+            database.GroupMembers.Add(new GroupMember { GroupId = group.Id, UserId = _eId, AddedAt = group.CreatedAt });
+            await database.SaveChangesAsync(Token);
+            return group.Id;
+        });
+        var onlyBas = await CreateAsync(_b, "Only Bas");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _b.DeleteAsync(AccountPaths.Me, Token)).StatusCode);
+
+        Assert.True(await _app.WithDatabaseAsync(database => database.Groups.AnyAsync(group => group.Id == untouched, Token)));
+        Assert.False(await _app.WithDatabaseAsync(database => database.Groups.AnyAsync(group => group.Id == onlyBas, Token)));
+        Assert.True(await _app.WithDatabaseAsync(database => database.Groups.AnyAsync(group => group.Id == _home, Token)));
+    }
+
+    [Fact]
     public async Task Accept_ByANonInvitedMember_Returns404_AndLeavesTheGroupAsItWas()
     {
         Assert.Equal(HttpStatusCode.NotFound, (await _e.PostAsync(GroupPaths.Accept(_home), content: null, Token)).StatusCode);
