@@ -1,0 +1,115 @@
+# Delivery, CI and code standards
+
+Source: the feature "Bug list 2026-12-13", 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
+
+## 1. How does a release reach the server?
+
+**Decision:** every push to main builds, tests and publishes the app, then deploys over SSH with a key that can only run the deploy script. The script unpacks the release into its own folder, runs the database migration, switches to it and checks the health call; if the check fails, it switches back (Roel, 2026-12-06 and 2026-12-07).
+
+**Alternatives:** not recorded, to fill in with Roel. The note names three rejected routes:
+- a GitHub environment "production": not available on the Free plan for a private repo;
+- a rollback drill on production: the CI test of the real deploy script with a fake service, plus the first real deploy, prove the same switch;
+- one big wiring PR: reviewed files are safer to install.
+
+**Why:** on the Free plan the deploy uses repository secrets; the real limit is on the server, because the deploy key can do nothing else.
+
+## 2. Does the server carry its own .NET, or use Ubuntu's?
+
+**Decision:** Ubuntu's ASP.NET Core 10 runtime; the release is "framework-dependent" (it does not carry .NET itself). Roel, 2026-12-07: "I actually want to do the runtime install and auto-updating like you mentioned sooner rather than later". Changed from the first deploy, which carried its own runtime.
+
+**Alternatives** (from the plan's table; no question was recorded)
+- **Ubuntu's runtime (chosen):** release 24 MB, tarball about 23 MiB, deploy job 17 s. Ubuntu installs .NET security fixes by itself and restarts the app (fixes reached Ubuntu 0 to 13 days after Microsoft, median 4 days, for 10.0.7 to 10.0.15).
+- Own runtime in each release: every release and the migration tool carry .NET. Release 129 MB on disk, tarball 111 MiB, deploy job 45 to 62 s. .NET security fixes arrive only with a new deploy.
+
+**Why:** smaller releases and automatic security fixes. **Undo:** possible, per the plan's undo steps.
+
+## 3. Should the repo have a docs folder?
+
+**Decision:** yes, a folder with one page per feature or class, with wireframes and sequence diagrams in Mermaid (a text-based diagram format), always updated in the same PR as the change. Only in this project for now. Roel, 2026-12-07: "For other repos leave this out for now until I'm happy with the shape here."
+
+**Alternatives:** not recorded, to fill in with Roel. The note says Roel's reference point is a wiki that publishes a folder of the repo; on GitHub the closest is the repo's folder view, which renders Markdown with Mermaid.
+
+**Why:** wireframes show structure and text, no colours, because the app's colours were still changing. **Undo:** easy.
+
+## 4. Which .NET SDK does the build use?
+
+**Decision:** pin SDK 10.0.404 (Roel, 2026-12-08). CI had failed since that day because each run installed the newest .NET 10 SDK, and SDK 10.0.405 (out that day) changes three package versions in the lock files.
+
+**Alternatives**
+- **Pin 10.0.404 (chosen):** CI installs exactly that SDK and the matching workload. No lock file changes, so CI is green at once. The runner image and Roel's PC already have it. The 10.0.16 patch reaches the client with the first SDK update PR.
+- Pin 10.0.405: the PR regenerates the lock files. Roel's PC then needs SDK 10.0.405, which winget did not offer yet: Microsoft's installer with an admin prompt, or RSipe builds on the PC stop.
+- Keep the newest SDK: no pin; regenerate the lock files and make the error say what to run. Each .NET release (about monthly) breaks every PR and main until a lock file PR merges.
+
+**Why:** Microsoft's advice for lock files is to pin the SDK exactly. **Undo:** easy.
+
+## 5. How do new .NET patches reach the build?
+
+**Decision:** a Dependabot PR (Roel, 2026-12-08).
+
+**Alternatives**
+- **Dependabot PR (chosen):** Dependabot checks weekly for a new .NET 10 SDK (major versions ignored) and opens a PR. Its CI fails at the locked restore, with a message that says what to run, until a chat pushes the regenerated lock files to it. The PC needs the new SDK before it merges.
+- By hand: a chat moves the SDK when asked. A patch can go unnoticed for a while.
+
+**Why:** with the pin, a new patch reaches CI and the app only through a PR. A workflow that regenerates lock files and pushes them was not an option: it needs a write token on PR code and adds CI minutes. **Undo:** easy.
+
+## 6. What about lock files changed by a Windows publish?
+
+**Decision:** caught by CI (Roel, 2026-12-08). The earlier drift came from a win-x64 publish on Roel's PC for the start-time measurement: a restore rewrites the lock files without a word, and a chat committed them with other work.
+
+**Alternatives**
+- **Caught by CI (chosen):** CI's locked restore already fails on such a PR; the new error line says what to run, and the measurement note says to publish from a throwaway worktree. No code beyond the error line.
+- Script puts them back: the publish script keeps a copy of each lock file for another runtime and puts it back afterwards (about 10 lines). More code.
+- Windows in lock files: add win-x64 to the runtimes of the App and Lib projects. CI restores one more runtime; the extra time is not measured.
+
+**Why:** the cheapest route that still stops the problem. **Undo:** easy.
+
+## 7. Should the repo be public, to get free build minutes?
+
+**Decision:** the repo stays private for now (Roel, 2026-12-08). He reopened "public", then picked the lower-CI route ([record 8](#8-how-much-ci-should-run)).
+
+**Alternatives**
+- **Private on Free, less CI (chosen):** the $12 of Free compute is a hard limit; at the 7 and 8 December pace (arithmetic) it runs out around 11 or 12 December.
+- Public: free, unlimited runners; the server's map becomes public for good and the 206 ingredients go public unchecked.
+- Private with a payment method: about $66 for a 30-day month, $54 above Free.
+- Private, GitHub Pro: about $4 a month, $6 more compute.
+- A runner on {home-server}: no Actions charge, but a bad package would run next to the backups.
+
+**Why:** on 2026-12-08 RSipe had used 739 billed minutes, about 37% of Free's $12. ⚠️ UNCERTAIN: whether blocked usage resets on the 1st is not in the docs (requires human review). **Undo:** going public is not fully reversible; staying private is.
+
+## 8. How much CI should run?
+
+**Decision:** as little CI as possible while still working (Roel, 2026-12-08). CI runs only on a push to main and by hand, never on a PR. The start-time check runs only when a PR gets the label "start-time". Before a PR leaves draft, the chat runs the build checks on the PC.
+
+**Alternatives:** not recorded, to fill in with Roel. The note names two rejected routes:
+- CI on every PR, as before: 429 of the 739 minutes came from CI on PRs and 184 from the start-time check on PRs (the chat's own split, 2026-12-08);
+- CI once a PR leaves draft (not taken): still about 5 minutes per PR on top of the build on main.
+
+**Why:** the build on main already stops a broken deploy. The cost: a problem shows after the merge, not before. The start-time check had run 24 times at about 7.2 minutes each. **Undo:** easy.
+
+**Replaces** [record 6 of Start speed and the start animation](20261207-start-speed.md#6-should-every-pr-have-a-start-time-check).
+
+## 9. How should a known package warning be fixed?
+
+**Decision:** bump the package, never suppress the warning. Roel, 2026-12-10: "fix it". The warning (a high-severity denial-of-service advisory in an ASP.NET Core package, published 2026-12-10) made CI fail on main and every branch.
+
+**Alternatives:** not recorded, to fill in with Roel. The note says a suppression "stays a stopgap and is not wanted".
+
+**Why:** the patched version 10.0.16 exists. **Undo:** easy.
+
+## 10. Braces after an if: change the rule or the code?
+
+**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Design it first (chosen):** decide whether the rule changes to match the code, or one clean-up PR adds the braces everywhere.
+- Fix it in the maintenance PR: add braces to the 20 lines in the files the pass covers only, which leaves the rest of the repo mixed.
+
+**Why:** the repo's standards allow an `if` without braces only for return, break, continue and throw, but more than 100 lines in the repo (about 20 in the files of the pass) hold other single statements. The choice is between a rule and over 100 lines of code, so it needs one decision for the whole repo. **Undo:** cheap: nothing is built yet.
+
+## 11. Should code check non-nullable parameters for null?
+
+**Decision:** no. No `ArgumentNullException.ThrowIfNull` or similar where nullable reference types already warn; a value is checked once where it enters the code, as `Program.cs` does for the connection string (Roel, 2026-12-07, from a note line). It was removed in all 7 places.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the compiler already warns about null for these parameters. **Undo:** not recorded.

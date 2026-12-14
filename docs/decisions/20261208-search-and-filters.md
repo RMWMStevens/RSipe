@@ -1,0 +1,121 @@
+# Search and filters
+
+Source: the features "Search box and basic filters", "Home page filters" and "Bug list 2026-12-13", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
+
+## 1. What does the filter do about "My groups"?
+
+**Decision:** leave it out now. The filter has Everyone, Mine and One cook. The Groups feature adds "My groups" once groups exist (Roel, 2026-12-08).
+
+**Alternatives**
+- **Leave it out now (chosen):** keeps the work at size S. The filter is not complete until Groups is built.
+- Wait for Groups: hold the whole feature until the Groups row is designed and built. The filter ships complete, but later.
+- Build groups here: add a minimal group table (name and members, no food rules) and "My groups". Grows the work from S to about M and overlaps the Groups row.
+
+**Why:** at that time groups did not exist: the plan row "Groups" was Not started and the database had no group table. **Undo:** Groups adds the option later.
+
+## 2. Where do the filters show on the start screen?
+
+**Decision:** a panel that opens under the search row, as drawn in the mockup (4 phone screens: search with results, panel open, chips for active filters, "No recipes match"). Not a separate page and not a pop-up window. Roel approved the mockup, 2026-12-08.
+
+**Alternatives**
+- **Panel under the search row (chosen):** the panel pushes the list down and the results show right below it. No pop-up and no focus trap (keyboard users stuck inside it).
+- Filters on their own page: the Filters button opens a page with the same controls and a "Show n recipes" button back to the list.
+- Pop-up window: rejected, as it needs a focus trap.
+
+**Why:** the results show right under the filters. **Undo:** not recorded.
+
+## 3. How is the typed text split into words?
+
+**Decision:** the text is split into words of letters and digits, and every other character ends a word. So "kip, curry" and "kip,curry" both find kip and curry. A text with no words (for example "%%") is no search and lists everything. Case, accents, extra spaces, tabs and non-breaking spaces are ignored. Roel, 2026-12-09: trim punctuation, assume users slip, handle the cheap slips.
+
+**Alternatives**
+- **Split at every non-letter (chosen):** covers a slip with a space and a slip without one.
+- Trim only the ends of each space-separated word: "kip," becomes "kip", but "kip,curry" (no space) stays one word, and that slip is common.
+- Fuzzy matching, spelling correction, stemming: not added. Roel asked to be told before any such thing is built; they are listed for him in the note.
+
+**Why:** each word is part of the typed text, so whatever the old search found, the new one still finds. **Undo:** not recorded.
+
+## 4. How does the ingredient filter work?
+
+**Decision:** the picker offers catalogue ingredients only. "Must have" means all the picked ingredients, and "leave out" means none of the picked ones. Words typed in the search box cover word matches. From Roel's plan text ("required or excluded with a picker").
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** not recorded. **Undo:** not recorded.
+
+## 5. Does the ready-in filter have one handle or two?
+
+**Decision:** two handles, a shortest and a longest time (Roel, 2026-12-12, from the autopilot question of the feature "Home page filters").
+
+**Alternatives**
+- **Two handles (chosen):** "15 min to 45 min". It matches the "min-max range" in his bug row. It needs one new optional value in the API, and older apps keep working.
+- One handle: "at most 45 min", the label as before. No API change.
+
+**Why:** it matches the "min-max range" in his bug row. **Undo:** cheap: drop the second handle. The API value can stay unused.
+
+## 6. How does the ready-in slider step?
+
+**Decision:** growing steps: 5 minutes up to 1 hour, 15 minutes up to 2 hours, 30 minutes up to 4 hours, then hours, then days (Roel, 2026-12-12, from the autopilot question).
+
+**Alternatives**
+- **Growing steps (chosen):** short times stay easy to set. Stops can be odd numbers like 35 or 70 minutes.
+- Only the times the recipes have: every move changes the result, but the stops are uneven.
+- Even 5-minute steps: simple, but a 2-day recipe squeezes the first hour into a few pixels.
+
+**Why:** short times stay easy to set when one long recipe is in the list. **Undo:** cheap: one list of steps.
+
+## 7. Where do the search and filter buttons go?
+
+**Decision:** on the title line, as two round icon buttons. "New recipe" becomes "New" and sits beside them (Roel, 2026-12-12, his own option next to the asked ones).
+
+**Alternatives**
+- **Title line, with "New" (chosen):** one line for the title, search, filters and New, so the list starts higher.
+- Own row under the title, right-aligned (the recommended option).
+- Title line with "New recipe" as a round + button on a phone.
+- Title line that wraps on a narrow phone.
+
+**Why:** the list starts higher. A screen reader still hears "New recipe". **Undo:** cheap: layout and one text.
+
+**Replaces** [record 10 of Recipe import and units](20261208-import-and-units.md#10-where-does-import-go).
+
+## 8. Does the type row also fill one line in the recipe editor?
+
+**Decision:** yes, in both places: the filters panel and the recipe editor show as many types as fit on one line, then a "…" button (Roel, 2026-12-12, from the autopilot question).
+
+**Alternatives**
+- **Both places (chosen):** the same look everywhere.
+- Filters panel only (the recommended option): the editor keeps three types and "…".
+
+**Why:** one look in both places. **Undo:** cheap: add a setting to the type picker so the editor keeps three.
+
+**Replaces** [record 5 of Recipes and the editor](20261207-recipes.md#5-how-are-recipe-types-shown-on-the-editor-page).
+
+## 9. What does a search show before the server answers?
+
+**Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely."
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the device holds the names already, so nothing shows "Searching…" for a round trip, and an offline member can still find a recipe. **Undo:** cheap: the client only.
+
+## 10. Which filters apply to the device's matches?
+
+**Decision:** online, the device shows its name matches only for a search text with no filter on; with a filter on, the page waits for the server. When the server fails or the device is offline, the matches are narrowed by the filters a summary can check (Type, Ready in, Mine). One cook, Must have, Leave out and Fits my food rules are off, and the status line says "Searching names only" (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Text only while online; the checkable filters when offline (chosen):** no card shows and then goes.
+- Text only, with any filter on wait for the server (recommended).
+- Also apply the checkable filters while online, and wait with the others.
+- Ignore the filters, so the server's answer removes what a filter drops (Roel's first pick).
+
+**Why:** the purpose is offline use; ignoring the filters while online makes cards show and then vanish. **Undo:** cheap: the client only.
+
+## 11. What does a failed search show?
+
+**Decision:** the device's name matches stay, with the line "Searching names only" ("Alleen op naam zoeken"), and "Some filters are off." when a filter that cannot be checked is on (Roel, 2026-12-14, from the autopilot question). With no match, or no list on the device, the line stays "Can't search right now. Try again in a moment."
+
+**Alternatives**
+- **Keep the device's name matches with a line that says they are names on this device (chosen, recommended).**
+- Remove them and show only the failure line, as before.
+
+**Why:** the purpose is offline use. **Undo:** cheap.

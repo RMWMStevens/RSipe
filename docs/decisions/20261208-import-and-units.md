@@ -1,0 +1,153 @@
+# Recipe import and units
+
+Source: the features "Recipe import", "Import changes" and "Navigation: back button everywhere", 2026-12-08 to 2026-12-12. Only Roel's decisions are here.
+
+## 1. What happens to the plan row "Metric only, US units converted on import"?
+
+**Decision:** close the row and move "convert US units" to whichever import is built first (Roel, 2026-12-08).
+
+**Alternatives**
+- **Close, move to import (chosen, recommended):** no code now; the conversion becomes a requirement of the first import.
+- Convert while typing: the amount field reads "2 cups", "8 oz" or "1 lb" and stores ml or g; "350°F" in a step gets a button to "175°C". No plan row asks for it.
+- Converter only, no caller: nothing uses it until an import exists.
+- Wait for the first import: the row stays "Not started" and is handed over again later.
+
+**Why:** recipes are already metric only (grams, kilograms, millilitres, litres, spoons, pieces, pinch, no unit) and every import row in the plan is Should or Could, so a converter now has no caller. **Undo:** nothing was built.
+
+## 2. What does a cup of a dry ingredient become?
+
+**Decision:** grams where the catalogue knows the weight, else millilitres (Roel, 2026-12-08). No converter is built now; this moved to the first import ([record 3](#3-how-are-us-units-converted-on-import)).
+
+**Alternatives**
+- **Grams where known (chosen):** a catalogue column "grams per cup" for about 20 dry ingredients, checked by Roel like the allergens; others fall back to ml. More data to keep right.
+- Millilitres (the recommended option): 1 cup = 240 ml, half a cup = 120 ml, for every ingredient. "240 ml flour" reads odd to a Dutch cook.
+- Decide with the import: nothing settled now.
+
+**Why:** Dutch recipes weigh flour and sugar, so grams are better for baking. **Undo:** cheap; one column and one import rule.
+
+## 3. How are US units converted on import?
+
+**Decision:** the first import converts them (Roel, 2026-12-08, [record 2](#2-what-does-a-cup-of-a-dry-ingredient-become)). Cups and fluid ounces become ml; ounces and pounds become grams; US tablespoons and teaspoons become the Dutch ones. A liquid cup is 235 ml; a stick of butter is 115 g (113 exactly). Temperatures change from °F to °C, rounded to the nearest 5 (350 °F becomes 175 °C). The allowed units stay metric: a save with a cup unit is refused.
+
+**Alternatives:** not recorded, to fill in with Roel. [record 2](#2-what-does-a-cup-of-a-dry-ingredient-become) showed 240 ml for a cup; the build uses 235 ml for a liquid cup (the note gives no reason).
+
+**Why:** a dry cup follows [record 2](#2-what-does-a-cup-of-a-dry-ingredient-become). **Undo:** cheap; one conversion function.
+
+## 4. How is recipe import split into releases?
+
+**Decision:** two releases (Roel, 2026-12-10). Release 1: Import screen, link import, text import with headings, line parser, US units and grams per cup, no AI. Release 2: the Mistral AI provider for photos and text the parser cannot split. The app's git log holds no commit for release 2 yet.
+
+**Alternatives**
+- **Two releases (chosen, recommended):** release 1 is useful alone and smaller to review.
+- One release: one review, but large, and it waits on the Mistral account.
+- Three releases (link, text, AI): the Import screen and line parser land in the first and get changed twice.
+
+**Why:** 5 of 5 recipe sites that could be fetched carry structured data (Albert Heijn blocks every fetch), so link and text import work without AI. **Undo:** cheap.
+
+## 5. How does photo import read the picture?
+
+**Decision:** Mistral on the EU endpoint (Roel, 2026-12-10). Settings: Mistral Small 4, training off, zero data retention requested, about EUR 10 of credits with auto recharge off, EUR 5 monthly limit on the key. If Small 4 is not on the EU endpoint, the build asks again.
+
+**Alternatives**
+- **Mistral, EU endpoint (chosen, recommended):** processed in the EU and EFTA only; 10% dearer.
+- Mistral, global endpoint: 10% cheaper, no promise where the photo is processed.
+- No AI, Lens then paste: the app explains Google Lens "copy text" in Google Photos, then text import. No cost, no photo leaves the phone, but more taps, and handwriting works only as well as Lens reads it.
+
+**Why:** Mistral has no free API tier any more and keeps inputs 30 days unless zero data retention is granted. A photo costs about $0.0005 (estimate). The photo is shrunk in the browser, sent once, never stored or logged. **Undo:** cheap; the AI part can be removed alone.
+
+## 6. Does the app make imported steps the author's own words?
+
+**Decision:** a notice, and the AI rewrites where it already runs (Roel, 2026-12-10).
+
+**Alternatives**
+- **Notice, AI rewrites (chosen, recommended):** for photos and messy text the AI rewrites the steps. Link and pasted text keep the text; editor page 3 shows "Imported steps: put them in your own words before you publish" (since 2026-12-11 the note is in the page 1 banner, [record 9](#9-what-happens-to-the-own-words-note-on-page-3)). Nothing is blocked.
+- Block until edited: publishing waits until every imported step is changed. Safest on copyright, annoying for Roel's own notes.
+- Notice only: weakest protection.
+
+**Why:** the plan says imported text is rewritten (ingredients are free facts; step text and photos can be protected). **Undo:** cheap.
+
+## 7. Under which name does the app fetch a recipe link?
+
+**Decision:** its own honest name, "RSipe/1.0 (+https://rsipe.com)" (Roel, 2026-12-10).
+
+**Alternatives**
+- **Honest name (chosen, recommended):** a refusing site gets "This site doesn't allow it: copy the recipe text and paste it". Jumbo and Albert Heijn links need the paste route.
+- Claim to be Chrome: Jumbo and allrecipes work, but it goes around a bot check the site did not allow; Albert Heijn still fails.
+
+**Why:** measured 2026-12-09 from Roel's PC: Jumbo and allrecipes refuse a fetch that says it is a server; Albert Heijn refuses both. **Undo:** cheap; one setting.
+
+## 8. What form does the import summary take?
+
+**Decision:** a banner that stays until it is closed (Roel, 2026-12-11, from the autopilot question).
+
+**Alternatives**
+- **Banner that stays (chosen, recommended):** a bar at the top of editor page 1, in the update banner's colours, with a close button. The count of lines to check stays in view and falls as lines are checked.
+- Toast that fades after about 6 seconds: the count and the note that text was cut are lost.
+- Banner on all three editor pages until closed: more room taken on pages that do not need it.
+
+**Why:** the old summary had the same border as the fields under it, so it looked like a disabled field; a banner is clearly a message, and nothing is lost when the author looks away. **Undo:** cheap, the app only.
+
+## 9. What happens to the "own words" note on page 3?
+
+**Decision:** it moves into the banner (Roel, 2026-12-11, from the autopilot question).
+
+**Alternatives**
+- **Merge into the banner (chosen):** page 3's note goes; its sentence ends the banner on page 1. One import message.
+- Same banner style on page 3 as well (the recommended option): the note stays where the steps are.
+- Leave it as it is: the same field-like box stays on page 3.
+
+**Why:** one message about the import instead of two. **Undo:** cheap, the app only.
+
+## 10. Where does Import go?
+
+**Decision:** an outline "Import" button by the "New recipe" title, on new recipes only (Roel, 2026-12-11, from the autopilot question).
+
+**Alternatives**
+- **Button by the title (chosen, recommended):** it opens the existing import page, whose back link returns to New recipe.
+- Link and Text tabs on page 1, in a folded section: no import page, but a longer first page.
+- A choice screen first ("type it yourself" or "import"): one more tap for every new recipe.
+
+**Why:** Import is another way to start a new recipe, so it belongs where a new recipe starts. **Undo:** cheap, the app only.
+
+**Replaced by** [record 11](#11-where-does-import-go-now-that-the-title-sits-in-the-top-row) (2026-12-12): Import moves to its own line under the top row.
+
+**Replaced by** [record 7 of Search and filters](20261208-search-and-filters.md#7-where-do-the-search-and-filter-buttons-go) (2026-12-12): the home page button reads "New", next to the search and filter buttons.
+
+## 11. Where does Import go now that the title sits in the top row?
+
+**Decision:** the small "Import" button on its own line under the top row, at the right (Roel, 2026-12-12, from the autopilot question).
+
+**Alternatives**
+- **Small button on its own line (chosen):** the same button as before, with its short label. It takes one line under the top row.
+- A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap; it takes one line too.
+- A round icon at the end of the top row: saves the line, but an icon alone is harder to understand, and the row wraps on a 320 px phone in Dutch.
+
+**Why:** Roel's choice; it keeps the short label and the button he knows. **Undo:** cheap, the app only.
+
+**Replaces** [record 10](#10-where-does-import-go).
+
+**Replaced by** [record 12](#12-where-does-import-go-on-new-recipe-now-that-the-page-count-leaves-the-top-row) (2026-12-12): Import sits at the end of the top row.
+
+## 12. Where does Import go on New recipe, now that the page count leaves the top row?
+
+**Decision:** at the end of the top row, where "Page 1 of 3" was (Roel, 2026-12-12, from a note line; the options come from the design).
+
+**Alternatives**
+- **At the end of the top row (chosen):** the same small outline button, in the row of the back button and the title; it saves a line.
+- On its own line under the top row (as built): it takes a line of its own.
+
+**Why:** it saves a line and puts Import where the eye goes. **Undo:** cheap, the app only.
+
+**Replaces** [record 11](#11-where-does-import-go-now-that-the-title-sits-in-the-top-row).
+
+## 13. Which Dutch word goes on the Import button?
+
+**Decision:** "Import." with the dot, to show it is a short form (Roel, 2026-12-12, from the autopilot question; the wording is his own).
+
+**Alternatives**
+- **"Import." (chosen, Roel's own):** short enough for "Nieuw recept" to stay on one line from 375 px (measured on the design mockup); the dot shows it is short for "Importeren".
+- "Import" (recommended): about the same width, no dot; "Nieuw recept" is on one line at 390 px and on two lines at 360 px.
+- "Importeren" (as built): the full word, but the title wraps to two lines up to 390 px.
+- A round icon button: the narrowest, but an icon alone is harder to understand.
+
+**Why:** short enough for the title to stay on one line on most phones. **Undo:** cheap, the app only.

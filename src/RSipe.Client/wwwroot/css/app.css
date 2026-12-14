@@ -2369,7 +2369,7 @@ textarea.input {
 
 /*
  * The ingredients no step names yet, as plain text above the buttons on page 3 of the editor and on the page of a contributed variation.
- * Docs: docs/features/recipes.md, "Ingredient coverage". Palette variables only, so both themes work.
+ * Docs: docs/features/recipe-editor.md, "Ingredient coverage". Palette variables only, so both themes work.
  */
 .missing-ingredients {
     margin: 1.5rem 0 0;
@@ -2961,7 +2961,7 @@ html:lang(en) .start-caption span:lang(en) {
 /*
  * Recipe variations. The picker on the recipe page and the tabs on page 3 of the editor are chips
  * (a picked one has a thicker edge and bold text). A name a variation swapped into a step takes
- * --swap with a dotted underline, and a hidden text says what it replaces. Docs: docs/features/recipes.md.
+ * --swap with a dotted underline, and a hidden text says what it replaces. Docs: docs/features/variations.md.
  */
 .variation-picker {
     min-width: 0;

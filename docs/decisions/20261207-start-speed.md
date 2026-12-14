@@ -1,0 +1,110 @@
+# Start speed and the start animation
+
+Source: the feature "Small whole-app fixes", 2026-12-07 to 2026-12-11. Only Roel's decisions are here.
+
+## 1. What should the start animation do when the system asks for less motion?
+
+**Decision:** a soft pulse (Roel, 2026-12-07). In Firefox the animation stood still because Windows "Animation effects" is off on Roel's PC, and a cached start there took 248 to 262 ms, so it was on screen about 160 ms.
+
+**Alternatives**
+- **Soft pulse under reduce motion (chosen):** the spoon stays still, the "Preparing..." text fades slowly in and out (opacity only). A few lines of CSS.
+- No code change: works as designed; to see it move, turn Animation effects on in Windows. Showing it longer would slow every start, against the 0.5 s start target.
+- Always stir, ignoring the system setting: not advised, people who get dizzy from motion turn that setting on.
+
+**Why:** the pulse changes only opacity, which runs off the main thread (busy at start). The faintest opacity is 0.55: 0.5 gave 4.52:1 contrast, on the 4.5:1 limit; 0.55 gives 5.16:1 (WCAG formula, 2026-12-07). **Undo:** a few lines of CSS.
+
+## 2. How are the app pages laid out on a wide screen?
+
+**Decision:** a centred column of at most 640 px for every app page; text stays left-aligned (Roel, 2026-12-07).
+
+**Alternatives**
+- **Centred column, all pages (chosen):** a phone looks the same as now; later pages such as recipes get the same readable width.
+- Centre only the About block: Start times and Not found stay on the left.
+- Centre the text too: the label and value columns lose their straight left edge.
+
+**Why:** one readable width for all pages. **Undo:** easy.
+
+## 3. How big may the first download be?
+
+**Decision:** 2900 KiB, compressed, counted over every file of the app (Roel, 2026-12-07). The check fails the build above it. The first idea was 2 MB, but the empty .NET 10 template alone is over it.
+
+**Alternatives:** not recorded, to fill in with Roel. Measured and rejected on 2026-12-07:
+- the app as it was, 2762 KiB: leaves about 5% before the check fails;
+- ignore time zone data, 2696 KiB: local time shows UTC;
+- ignore language data, 1685 KiB (the only one under 2 MB): a Dutch browser gets English text and dates;
+- the strongest trimming, 2666 KiB: the app does not start;
+- a check that only reports and never fails: not taken (Roel).
+
+**Why:** the budget catches growth, such as a heavy library loaded at start. **Undo:** one number.
+
+**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT and no language data; the stack then measured 2369 KiB in CI, so 2900 KiB stayed.
+
+## 4. How does the app reach a fast cached start?
+
+**Decision:** partial AOT and no .NET language data; the app sets the Dutch and English formats itself (Roel, 2026-12-07).
+
+**Alternatives:** not recorded, to fill in with Roel. Measured on the Zenfone:
+- no AOT (main): cached start about 715 ms, first download 2764 KiB;
+- full AOT: slower than partial (606 against 540 ms): its 14 MB of WebAssembly take about 95 ms longer to load.
+
+**Why:** a cached start of about 535 ms and a first download of 2363 KiB. Costs: accent sorting follows character codes and .NET cannot remove accents in the browser (its own functions can); the start list must be recorded again after bigger changes (a stale list is slower, not wrong); the recorder uses an AOT profiler that Microsoft does not document for apps. **Undo:** full AOT or no AOT still work.
+
+**Replaces** [record 3](#3-how-big-may-the-first-download-be).
+
+## 5. Is the start fast enough to keep Blazor?
+
+**Decision:** yes. The target is met within the measurement noise, so the frontend choice (Blazor WebAssembly) is not revisited (Roel, 2026-12-07).
+
+**Alternatives:** not recorded, to fill in with Roel. The skeleton note says the plan would revisit the frontend choice if the target was missed after tuning.
+
+**Why:** after tuning, the Pixel 9 Pro gave a median of 505 ms for 5 cached starts (installed app, closing and opening it), against 799 ms before and a target under 500 ms. The same build varies by 20 to 30 ms between batches on the Zenfone. ⚠️ UNCERTAIN: the Pixel 9 Pro is a fast phone, so a pass there says nothing about a slower device (requires human review).
+
+## 6. Should every PR have a start-time check?
+
+**Decision:** yes, once a PR leaves draft and again on pushes after that; a draft gets no run. It fails when the PR's median cached start is more than 10% slower than main's (Roel, 2026-12-07, to save Actions minutes).
+
+**Alternatives:** not recorded, to fill in with Roel. The note names two rejected routes:
+- measure 3 starts instead of 10: saves about 1.5 of 6 to 7 minutes, but a median of 3 is too noisy for a 10% limit;
+- put the check inside the build job: a noisy result would turn the build red, and a rerun repeats the whole build.
+
+**Why:** both builds are measured on the same runner, in turns, so noise stays low; an absolute limit would be flaky on shared runners. A red check is Roel's call, not a block. **Undo:** easy.
+
+**Replaced by** [record 8 of Delivery, CI and code standards](20261206-delivery-and-ci.md#8-how-much-ci-should-run) (2026-12-08): the start-time check runs only when a PR gets the label "start-time".
+
+## 7. Which colour is the spiral in the start animation?
+
+**Decision:** option A, spaghetti yellow (Roel, 2026-12-09, from a mockup). The spiral had turned blue when the app got its blue palette on 2026-12-07.
+
+**Alternatives**
+- **A. Spaghetti yellow (chosen):** pale pasta yellow at 90% strength; 3.9:1 contrast on the sauce, clear in both themes.
+- B. Golden yellow: deeper yellow at 90% strength; 3.5:1 on the sauce.
+- C. As before 7 Dec: the old colour exactly, at 70% strength; shows coral orange, not yellow; 2.0:1 on the sauce.
+
+**Why:** Roel wanted it "yellow again", like food. At 70% strength a yellow mixes with the sauce into ochre. A test now fails if a palette change dims the spiral. **Undo:** easy.
+
+**Replaced by** [record 9](#9-should-the-spiral-change-to-golden-yellow) (2026-12-11): the spiral is golden yellow (option B of this record).
+
+## 8. What was wrong with the ingredient list that Roel checked?
+
+**Decision:** nothing in the data. Roel meant the middle field of the check list, not the aisle column. The list stays; only the wording of the check list changed (Roel, 2026-12-09).
+
+**Alternatives**
+- **The check list's middle field (chosen):** "Allergens" in "chorizo, allergens, ..." had been read as a group. Clearer wording, so the allergen check can be done again.
+- The aisle column: chorizo moves to meat; every row's aisle is checked against a web shop and fixed in a new migration. More work; the 14 aisles stay.
+- The allergen values: keep only what the plain product always contains, in a new migration. Brand-specific allergens (soy and milk in chorizo, sesame in the bun) would go.
+- A food-type column: a separate group per ingredient next to the aisle. It needs its own design, so the row goes to the ideas inbox.
+
+**Why:** it was a misreading, so it needs no code. **Undo:** easy.
+
+## 9. Should the spiral change to golden yellow?
+
+**Decision:** yes, option B of [record 7](#7-which-colour-is-the-spiral-in-the-start-animation), golden yellow (Roel, 2026-12-11, from his bug row; the options are those of [record 7](#7-which-colour-is-the-spiral-in-the-start-animation)'s mockup).
+
+**Alternatives**
+- **B. Golden yellow (chosen):** deeper yellow (`#f2c14e`) at 90% strength; 3.5:1 on the sauce, above the test's 3:1 floor.
+- A. Spaghetti yellow: pale pasta yellow, 3.9:1 on the sauce. Chosen on 2026-12-09.
+- C. As before 7 Dec: coral orange at 70% strength; 2.0:1.
+
+**Why:** Roel prefers the deeper yellow, and 3.5:1 still shows clearly on the sauce. **Undo:** easy.
+
+**Replaces** [record 7](#7-which-colour-is-the-spiral-in-the-start-animation).
