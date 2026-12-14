@@ -29,7 +29,7 @@ public sealed class TextNormalizerTests
 
         var ordered = people.OrderByName(person => person.Name, person => person.Id).Select(person => person.Id);
 
-        // "E with an accent, mile" sorts as "emile", after "bob" and before "zoe"; the two "bob" names are told apart by id.
+        // "Émile" sorts as "emile", after "bob" and before "zoe"; the two "bob" names are told apart by id.
         Assert.Equal([4, 2, 5, 3, 1], ordered);
     }
 

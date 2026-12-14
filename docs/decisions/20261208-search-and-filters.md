@@ -130,9 +130,9 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Why:** the button jumped down while typing. **Undo:** cheap: layout only.
 
-## 13. How should a search that gets no answer end?
+## 13. How should a recipe list call that gets no answer end?
 
-**Decision:** a search call that gets no answer within 10 seconds ends as a failure, and the usual failure shows: the device's matches and "Try again" (Roel, 2026-12-14, from the autopilot question).
+**Decision:** a recipe list call (a search, and the start screen's and the Find page's lists) that gets no answer within 10 seconds ends as a failure, and the usual failure shows: the device's matches and "Try again" (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **10 seconds on the recipe list call only (chosen):** the same limit as the health check. It covers searches and the two list loads. Other calls keep the browser's 100 seconds.
