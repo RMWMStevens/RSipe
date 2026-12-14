@@ -18,7 +18,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Without">A recipe must have none of these catalogue ingredients.</param>
 /// <param name="Fits">Leave out the recipes that break the caller's food rules (<see cref="RecipeSummary.BreaksRules"/>).</param>
 /// <param name="ReadyMin">A recipe matches when it is ready in at least this many minutes. A recipe without a ready-in time never matches a ready-in limit.</param>
-/// <param name="Scope">Which recipes the query starts from: every visible one, the start screen's (<see cref="RecipeScope.Home"/>) or other members' (<see cref="RecipeScope.Others"/>). Not a filter: it is not counted.</param>
+/// <param name="Scope">Which recipes the query starts from: every visible one, the start screen's (<see cref="RecipeScope.Home"/>) or those of members outside the caller's groups (<see cref="RecipeScope.Others"/>). Not a filter: it is not counted.</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -44,10 +44,10 @@ public sealed record RecipeQuery(
     /// <summary>No search and no filter: the whole list.</summary>
     public static RecipeQuery Empty { get; } = new("", false, null, RecipeTypes.None, null, [], []);
 
-    /// <summary>No search and no filter, on the start screen's recipes: the member's own and the ones they pinned.</summary>
+    /// <summary>No search and no filter, on the start screen's recipes: the member's own, the ones they pinned and their groupmates'.</summary>
     public static RecipeQuery Home { get; } = Empty with { Scope = RecipeScope.Home };
 
-    /// <summary>No search and no filter, on other members' published recipes: the Find page's list.</summary>
+    /// <summary>No search and no filter, on the published recipes of members outside the caller's groups: the Find page's list.</summary>
     public static RecipeQuery Others { get; } = Empty with { Scope = RecipeScope.Others };
 
     /// <summary>

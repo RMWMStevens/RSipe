@@ -8,10 +8,10 @@ namespace RSipe.Client.Services;
 /// </summary>
 public sealed class FindSearchState : RecipeSearchState
 {
-    /// <summary>Which recipes the searches start from: other members' published ones.</summary>
+    /// <summary>Which recipes the searches start from: the published ones of members outside the caller's groups.</summary>
     public override RecipeScope Scope => RecipeScope.Others;
 
-    /// <summary>The last list of every recipe of other members, or <see langword="null"/> before the first answer. Not kept on the device.</summary>
+    /// <summary>The last list of every recipe of members outside the groups, or <see langword="null"/> before the first answer. Not kept on the device.</summary>
     public IReadOnlyList<RecipeSummary>? All { get; set; }
 
     public override void Forget()

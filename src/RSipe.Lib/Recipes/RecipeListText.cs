@@ -19,7 +19,7 @@ namespace RSipe.Lib.Recipes;
 /// </remarks>
 public static class RecipeListText
 {
-    // Another version reads as no list. v3 held every visible recipe, v4 holds the start screen's own and pinned ones, so a v3 copy is never shown there.
+    // Another version reads as no list. v3 held every visible recipe, v4 holds the start screen's recipes, so a v3 copy is never shown there.
     private const string Version = "v4";
 
     /// <summary>
