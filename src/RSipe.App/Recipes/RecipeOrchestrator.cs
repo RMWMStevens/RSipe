@@ -24,7 +24,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     /// <summary>
     /// The recipes <paramref name="query"/> asks for, from the published recipes and the caller's own
     /// drafts: all of them for an empty query, or, by <see cref="RecipeQuery.Scope"/>, the start screen's
-    /// (own and pinned) or other members' published ones. Newest first: by publish time, and by creation time for
+    /// (own, pinned and the published ones of members who share a group with the caller) or the published ones of
+    /// members in none of the caller's groups. Newest first: by publish time, and by creation time for
     /// a draft. With a search text, the recipes whose name holds every word come first.
     /// </summary>
     /// <remarks>
@@ -87,12 +88,13 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 
     /// <summary>
     /// The members the Find page's Cook filter offers: with at least one published recipe, without the
-    /// caller and without members who left, by name.
+    /// caller, the members of the caller's groups (their recipes are on the start screen) and members who left, by name.
     /// </summary>
     public async Task<Cook[]> CooksAsync(int me, CancellationToken cancellationToken)
     {
+        var groupmates = Groupmates(me);
         var cooks = await database.Users.AsNoTracking()
-            .Where(u => u.Id != me && u.LeftAt == null && u.DisplayName != ""
+            .Where(u => u.Id != me && u.LeftAt == null && u.DisplayName != "" && !groupmates.Contains(u.Id)
                 && database.Recipes.Any(r => r.AuthorId == u.Id && r.PublishedAt != null))
             .Select(u => new Cook(u.Id, u.DisplayName))
             .ToArrayAsync(cancellationToken);
@@ -249,13 +251,21 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .Select(i => new GramsPerCup(i.Id, i.GramsPerCup!.Value))
             .ToArrayAsync(cancellationToken);
 
+    // The members who share a group with the caller, not the caller.
+    private IQueryable<int> Groupmates(int me) =>
+        database.GroupMembers
+            .Where(other => other.UserId != me && database.GroupMembers.Any(mine => mine.UserId == me && mine.GroupId == other.GroupId))
+            .Select(other => other.UserId);
+
     // The visible recipes that keep to the filters of the query (not its search text): the start screen's (the
-    // caller's own and the ones they pinned), other members' published ones, only the caller's, only one cook's
-    // published ones, or all of them.
+    // caller's own, the ones they pinned and the published ones of their groupmates), the published ones of members
+    // in none of the caller's groups, only the caller's, only one cook's published ones, or all of them.
     private IQueryable<Recipe> Filter(IQueryable<Recipe> visible, int me, RecipeQuery query)
     {
-        var found = query.Scope == RecipeScope.Home ? visible.Where(r => r.AuthorId == me || database.RecipePins.Any(p => p.RecipeId == r.Id && p.UserId == me))
-            : query.Scope == RecipeScope.Others ? visible.Where(r => r.AuthorId != me && r.PublishedAt != null)
+        var groupmates = Groupmates(me);
+        var found = query.Scope == RecipeScope.Home
+                ? visible.Where(r => r.AuthorId == me || database.RecipePins.Any(p => p.RecipeId == r.Id && p.UserId == me) || (r.PublishedAt != null && groupmates.Contains(r.AuthorId)))
+            : query.Scope == RecipeScope.Others ? visible.Where(r => r.AuthorId != me && r.PublishedAt != null && !groupmates.Contains(r.AuthorId))
             : query.Mine ? visible.Where(r => r.AuthorId == me)
             : query.CookId is { } cook ? visible.Where(r => r.AuthorId == cook && r.PublishedAt != null)
             : visible;

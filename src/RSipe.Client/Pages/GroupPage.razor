@@ -1,0 +1,324 @@
+@page "/account/groups/{Id:int}"
+@using RSipe.Lib.Groups
+@using RSipe.Lib.Text
+@implements IDisposable
+@inject AccountStore Account
+@inject GroupApi Groups
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* One group: rename it, see and remove its people, add people from the names of all members, leave it, delete it. Any member
+   of the group may do all of it. Docs: docs/features/groups.md. *@
+
+<div class="page-top">
+    <BackLink Href="account/groups" Text="@Text["GroupsTitle"]" />
+    @if (Account.IsSignedIn && _group is not null)
+    {
+        <h1>@_group.Name</h1>
+    }
+</div>
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else if (_notFound)
+{
+    <p>@Text["GroupNotFound"]</p>
+}
+else if (_group is null)
+{
+    <p class="note" role="status">@(_loadFailed ? Text["AccountFailed"] : Text["Loading"])</p>
+    @if (_loadFailed)
+    {
+        <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+    }
+}
+else
+{
+    <form class="group-form" @onsubmit="RenameAsync" novalidate>
+        <div class="field">
+            <label class="field-label" for="group-name">@Text["GroupNameLabel"]</label>
+            <input id="group-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput"
+                   aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-name-error")" />
+            <FieldError Id="group-name-error" Message="@_nameError" Announce />
+        </div>
+        <button type="submit" class="button button-outline" disabled="@_busy">@Text["Save"]</button>
+    </form>
+
+    @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+    <div role="status">
+        @if (_status is not null)
+        {
+            <p class="notice">@_status</p>
+        }
+    </div>
+    <FieldError Id="group-error" Message="@_error" Announce />
+
+    <section class="account-section" aria-labelledby="group-people-title">
+        <h2 id="group-people-title">@Text["GroupPeopleTitle"]</h2>
+        <ul class="group-rows">
+            @foreach (var member in _group.Members)
+            {
+                <GroupMemberRow @key="member.Id" Name="@member.Name" IsMe="@(member.Id == Account.Me?.Id)" Busy="_busy" Focus="@(member.Id == _focusId)"
+                                OnRemove="() => RemoveAsync(member)" />
+            }
+        </ul>
+    </section>
+
+    <section class="account-section" aria-labelledby="group-add-title">
+        <h2 id="group-add-title">@Text["GroupAddTitle"]</h2>
+        @if (_names is null)
+        {
+            <p class="note">@Text["Loading"]</p>
+        }
+        else if (Candidates.Count == 0 && _search.Length == 0)
+        {
+            <p class="note">@Text["GroupNoOneToAdd"]</p>
+        }
+        else
+        {
+            <div class="field">
+                <label class="field-label" for="group-search">@Text["GroupAddSearch"]</label>
+                <input id="group-search" class="input" type="search" autocomplete="off" @bind="_search" @bind:event="oninput" @ref="_searchInput" />
+            </div>
+            @if (Candidates.Count == 0)
+            {
+                <p class="note">@Text["GroupNoOneFound"]</p>
+            }
+            else
+            {
+                <ul class="group-rows">
+                    @foreach (var person in Candidates)
+                    {
+                        <li @key="person.Id" class="group-row">
+                            <span class="group-row-name">@person.Name</span>
+                            <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["GroupAddLabel", person.Name]" @onclick="() => AddAsync(person)">@Text["Add"]</button>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </section>
+
+    <section class="account-section">
+        @if (_group.Members.Length == 1)
+        {
+            <p class="note">@Text["LeaveGroupLast"]</p>
+        }
+        <button type="button" class="button button-outline button-wide" disabled="@_busy" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
+        @if (_confirmDelete)
+        {
+            <div class="person-confirm" role="group" aria-label="@Text["DeleteGroup"]">
+                <span>@Text["DeleteGroupConfirm", _group.Name]</span>
+                <span class="person-actions">
+                    <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAsync">@Text["Delete"]</button>
+                    <button type="button" class="button button-outline" @onclick="() => _confirmDelete = false">@Text["Back"]</button>
+                </span>
+            </div>
+        }
+        else
+        {
+            <button type="button" class="button button-danger-outline button-wide" @onclick="() => _confirmDelete = true">@Text["DeleteGroup"]</button>
+        }
+    </section>
+}
+
+@code {
+    private GroupSummary? _group;
+    private GroupMemberName[]? _names;
+    private bool _notFound;
+    private bool _loadFailed;
+    private bool _loadStarted;
+    private bool _busy;
+    private bool _confirmDelete;
+    private string _name = "";
+    private string _search = "";
+    private string? _nameError;
+    private string? _status;
+    private string? _error;
+    private int? _focusId;
+    private bool _focusSearch;
+    private ElementReference _searchInput;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnInitialized() => Account.Changed += OnChanged;
+
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The app can start on this page: then this is Blazor's first render.
+        if (firstRender)
+            StartTimes.RecordOnce();
+
+        if (_focusSearch)
+        {
+            _focusSearch = false;
+            await _searchInput.FocusAsync();
+        }
+
+        // Once, as soon as a member is signed in.
+        if (_loadStarted || !Account.IsSignedIn)
+            return;
+
+        _loadStarted = true;
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    // The people who are not in the group yet, whose name holds the search text, ignoring case and accents.
+    private List<GroupMemberName> Candidates
+    {
+        get
+        {
+            var search = TextNormalizer.Normalize(_search.Trim());
+            return [.. (_names ?? []).Where(person => _group!.Members.All(member => member.Id != person.Id)
+                && TextNormalizer.Normalize(person.Name).Contains(search, StringComparison.Ordinal))];
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _loadFailed = false;
+        var group = Groups.GetAsync(Id);
+        var names = Groups.MemberNamesAsync();
+        await Task.WhenAll(group, names);
+        if (group.Result.Outcome == ApiOutcome.SignedOut || names.Result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        _notFound = group.Result.Outcome == ApiOutcome.NotFound;
+        _loadFailed = !_notFound && (group.Result.Value is null || names.Result.Value is null);
+        if (!_loadFailed && !_notFound)
+        {
+            Show(group.Result.Value!);
+            _names = names.Result.Value;
+        }
+
+        StateHasChanged();
+    }
+
+    // The group as the server has it now. The name field is not reset while a name is being typed.
+    private void Show(GroupSummary group)
+    {
+        if (_group is null || _name == _group.Name)
+            _name = group.Name;
+        _group = group;
+    }
+
+    private async Task RenameAsync()
+    {
+        _status = null;
+        _error = null;
+        var name = GroupRules.Clean(_name);
+        _nameError = GroupRules.IsValidName(name) ? null : Text["GroupNameInvalid", GroupRules.NameMax].Value;
+        if (_nameError is not null)
+            return;
+
+        var result = await RunAsync(() => Groups.RenameAsync(Id, name));
+        if (result?.Value is { } group)
+        {
+            _group = group;
+            _name = group.Name;
+            _status = Text["GroupRenamed"];
+        }
+        else if (result?.Outcome == ApiOutcome.Invalid)
+        {
+            _nameError = Text["GroupNameInvalid", GroupRules.NameMax];
+        }
+    }
+
+    private async Task AddAsync(GroupMemberName person)
+    {
+        _status = null;
+        _error = null;
+        var result = await RunAsync(() => Groups.AddMemberAsync(Id, person.Id));
+        if (result?.Value is { } group)
+        {
+            Show(group);
+            _status = Text["GroupAdded", person.Name];
+        }
+        else if (result?.Outcome == ApiOutcome.Invalid)
+        {
+            _error = Text["GroupMemberGone"];
+            await LoadAsync();
+        }
+    }
+
+    // After a remove, the focus goes to the Remove button of the next row, else of the one before it, else to the search field.
+    private async Task RemoveAsync(GroupMemberName person)
+    {
+        _status = null;
+        _error = null;
+        var members = _group!.Members;
+        var index = Array.FindIndex(members, member => member.Id == person.Id);
+        var meId = Account.Me?.Id;
+        var next = members.Skip(index + 1).Concat(members.Take(index).Reverse()).FirstOrDefault(member => member.Id != meId && member.Id != person.Id);
+        // Off first, so the next row can take the focus once more, also when it took it for an earlier remove.
+        _focusId = null;
+        var result = await RunAsync(() => Groups.RemoveMemberAsync(Id, person.Id));
+        if (result?.IsOk != true)
+            return;
+
+        var fresh = await Groups.GetAsync(Id);
+        if (fresh.Value is null)
+        {
+            _notFound = fresh.Outcome == ApiOutcome.NotFound;
+            if (!_notFound)
+                _error = Text["AccountFailed"];
+            return;
+        }
+
+        Show(fresh.Value);
+        _status = Text["GroupRemoved", person.Name];
+        _focusId = next?.Id;
+        _focusSearch = next is null;
+    }
+
+    private async Task LeaveAsync()
+    {
+        _status = null;
+        _error = null;
+        if ((await RunAsync(() => Groups.LeaveAsync(Id)))?.IsOk == true)
+            Navigation.NavigateTo("account/groups");
+    }
+
+    private async Task DeleteAsync()
+    {
+        _status = null;
+        _error = null;
+        if ((await RunAsync(() => Groups.DeleteAsync(Id)))?.IsOk == true)
+            Navigation.NavigateTo("account/groups");
+    }
+
+    // Runs one call while the buttons are off. A 401 ends the session and a 404 shows that the group is gone: both
+    // return null. A refused value (400) returns the result, for the caller to explain. Any other failure shows the error line.
+    private async Task<ApiResult<T>?> RunAsync<T>(Func<Task<ApiResult<T>>> call)
+    {
+        _busy = true;
+        var result = await call();
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                return null;
+            case ApiOutcome.NotFound:
+                _notFound = true;
+                return null;
+            case ApiOutcome.Ok or ApiOutcome.Invalid:
+                return result;
+            default:
+                _error = Text["AccountFailed"];
+                return result;
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+}

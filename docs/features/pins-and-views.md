@@ -52,7 +52,7 @@ A view is one opening of a recipe page by a member. The page sends `POST /api/v1
 
 A pin belongs to one member and one recipe. Pinning a recipe twice changes nothing and keeps the first pin time. Other members never see a member's pins: the list holds only the caller's pin time. A member can pin a published recipe or their own draft. Unpinning removes only the caller's own pin, and answers 204 also when there was none.
 
-A pin of another member's recipe keeps it on the start screen: `GET /api/v1/recipes?by=home` returns the caller's own recipes and every recipe they pinned. The recipe page keeps the list copy on the device in step (`KeepListInStep` in `RecipePage.razor`): a pin of another member's recipe adds it with `RecipeListStore.AddIfMissing`, so it shows on the start screen at once, and an unpin of another member's recipe takes it out (`RecipeListStore.Remove`). The fresh list follows when the start screen opens. An unpin of the member's own recipe only clears its pin time.
+A pin of another member's recipe keeps it on the start screen: `GET /api/v1/recipes?by=home` returns the caller's own recipes, every recipe they pinned and the published recipes of their [group](groups.md#the-lists) members. The recipe page keeps the list copy on the device in step (`KeepListInStep` in `RecipePage.razor`): a pin of another member's recipe adds it with `RecipeListStore.AddIfMissing`, so it shows on the start screen at once, and an unpin of another member's recipe takes it out (`RecipeListStore.Remove`). The fresh list follows when the start screen opens. An unpin of the member's own recipe only clears its pin time.
 
 ## Data
 
@@ -72,7 +72,7 @@ All calls need a signed-in member (401 without one).
 | `POST /api/v1/recipes/{id}/views` | Counts a view for the caller: 204, or 404 when the recipe is not visible to the caller. |
 | `PUT /api/v1/recipes/{id}/pin` | Pins the recipe for the caller: 204, or 404 when it is not visible. |
 | `DELETE /api/v1/recipes/{id}/pin` | Unpins it: 204. |
-| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's) and `pinnedAt` (the caller's). `by=home` lists the caller's own recipes and the ones they pinned, see [Search and filters](search.md#api). |
+| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's) and `pinnedAt` (the caller's). `by=home` lists the caller's own recipes, the ones they pinned and those of their group members, see [Search and filters](search.md#api). |
 | `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`. |
 
 ## Failure

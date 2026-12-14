@@ -8,7 +8,7 @@ Every member sees every published recipe, and only its author changes it. The ru
 
 | What | Rule | Test |
 |---|---|---|
-| The list | Without `by`, every published recipe and the caller's own drafts (an app version cached on a phone asks this). `by=home`: the caller's own recipes and the ones they pinned. `by=others`: the published recipes of other members | `RecipeApiTests.List_ShowsPublishedRecipesAndOwnDraftsNewestFirst`, `SearchApiTests` |
+| The list | Without `by`, every published recipe and the caller's own drafts (an app version cached on a phone asks this). `by=home`: the caller's own recipes, the ones they pinned and the published ones of members who share a [group](groups.md#the-lists) with the caller. `by=others`: the published recipes of members who share none | `RecipeApiTests.List_ShowsPublishedRecipesAndOwnDraftsNewestFirst`, `SearchApiTests` |
 | A recipe | Any published recipe; someone else's draft is 404 | `Get_PublishedRecipe_OthersSeeItButNotAsTheirs`, `Get_SomeoneElsesDraft_Returns404` |
 | Save, publish, delete | Only the author: 403 for a published recipe of someone else, 404 for their draft | `OtherUser_CantSavePublishOrDeletePublishedRecipe`, `OtherUser_SomeoneElsesDraft_GetsNotFoundForEveryChange` |
 | The catalogue | Ingredients with checked labels (the seed list counts as checked), the ingredients of any published recipe (also those a [contributed variation](contributed-variations.md#rules) brings in), and those of the caller's own recipes. A new ingredient typed in someone else's draft is hidden until a published recipe uses it, and a deleted draft takes it out of sight again. A new name that matches a hidden ingredient reuses its row: only the name is shared, never the draft. A save that names a hidden ingredient by id gets `UnknownValue`, the same as an id that does not exist | `Ingredients_NewOneInADraft_IsHiddenFromOthersUntilAPublishedRecipeUsesIt`, `Create_HiddenIngredientId_Returns400ForOthersButNotForTheAuthor` |
@@ -98,7 +98,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | Call | Answer |
 |---|---|
 | `GET /api/v1/recipes` | The list, newest first, with only what the list shows, also when it was listed, its views, when the caller last opened it and when the caller pinned it ([Pins and views](pins-and-views.md)). Without `by` it holds every published recipe and the caller's drafts; `by=home` holds the caller's own recipes and the ones they pinned (the start screen), and `by=others` the published recipes of other members (the [Find page](find.md)). Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api) |
-| `GET /api/v1/recipes/cooks` | The members the Cook filter of the [Find page](find.md) offers: id and name |
+| `GET /api/v1/recipes/cooks` | The members the Cook filter of the [Find page](find.md) offers: id and name, without the members of the caller's [groups](groups.md#the-lists) |
 | `GET /api/v1/recipes/{id}` | The whole recipe, or 404 for someone else's draft |
 | `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe |
 | `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |

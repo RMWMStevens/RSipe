@@ -1,0 +1,48 @@
+@inject IStringLocalizer<Strings> Text
+
+@* One person of a group on the group page, with a Remove button. The member themselves has none (they use "Leave group").
+   With Focus set, the Remove button takes the keyboard focus once it is on the page, so the focus lands on the next row
+   after a remove. *@
+
+<li class="group-row">
+    <span class="group-row-name">@Name @(IsMe ? Text["YouMarker"] : "")</span>
+    @if (!IsMe)
+    {
+        <button type="button" class="button button-outline" disabled="@Busy" aria-label="@Text["GroupRemoveLabel", Name]" @onclick="OnRemove" @ref="_button">@Text["Remove"]</button>
+    }
+</li>
+
+@code {
+    private ElementReference _button;
+    private bool _focused;
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    public bool IsMe { get; set; }
+
+    [Parameter]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    public bool Focus { get; set; }
+
+    [Parameter]
+    public EventCallback OnRemove { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!Focus)
+            _focused = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Focus || _focused || IsMe)
+            return;
+
+        _focused = true;
+        await _button.FocusAsync();
+    }
+}

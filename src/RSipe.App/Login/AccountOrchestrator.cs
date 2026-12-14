@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Groups;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;
@@ -26,7 +27,7 @@ public sealed class AccountOrchestrator(
     /// <summary>
     /// Clears the member's name and email address and keeps the row, so their published recipes
     /// and the variations they added show "former member". Ends their sessions, and deletes their codes, invites, drafts,
-    /// food rules, pins and views (so the view counts of other recipes drop a little), and clears their diet. Returns <see langword="false"/> when there is no such member.
+    /// food rules, pins, views and group memberships (so the view counts of other recipes drop a little, and a group they were the last member of is gone), and clears their diet. Returns <see langword="false"/> when there is no such member.
     /// </summary>
     public async Task<bool> RemoveAsync(int userId, CancellationToken cancellationToken)
     {
@@ -42,10 +43,11 @@ public sealed class AccountOrchestrator(
         user.LeftAt = clock.GetUtcNow().UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
 
-        // The user row stays, so the database's cascade from the user never fires: the rules, pins and views go by hand.
+        // The user row stays, so the database's cascade from the user never fires: the rules, pins, views and group memberships go by hand.
         await database.FoodRules.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipePins.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipeViews.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        await GroupOrchestrator.RemoveMemberFromAllAsync(database, userId, cancellationToken);
         var sessions = await database.Sessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         // The database deletes a draft's ingredient lines, steps and variations with it.
         var drafts = await database.Recipes.Where(row => row.AuthorId == userId && row.PublishedAt == null).ExecuteDeleteAsync(cancellationToken);

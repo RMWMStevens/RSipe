@@ -29,5 +29,6 @@ builder.Services.AddScoped<ApiStatus>();
 builder.Services.AddScoped<RecipeApi>();
 builder.Services.AddScoped<ImportApi>();
 builder.Services.AddScoped<AccountApi>();
+builder.Services.AddScoped<GroupApi>();
 
 await builder.Build().RunAsync();
