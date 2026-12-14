@@ -12,7 +12,7 @@ const photo = await import(`data:text/javascript;base64,${Buffer.from(source).to
 const { BUNDLE_TYPE, LARGE_BYTES, LARGE_EDGE, SMALL_BYTES, SMALL_EDGE, create, fitSize, packBundle, stripMetadata } = photo;
 
 // A synthetic JPEG with the markers of a real one: JFIF, a table, a frame, one scan with a stuffed byte and a restart marker.
-// The scan is filled in a typed array: a big scan made with spread and Array.from took seconds.
+// A typed array, because building a scan of 800 KB with spread and Array.from takes seconds.
 function jpeg({ width = 640, height = 480, scanBytes = 64, extra = [] } = {}) {
     const head = [0xFF, 0xD8,
         0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,

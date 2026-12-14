@@ -36,7 +36,7 @@ Then, for what the PR changes:
 
 | The PR changes | Run on the branch | Command |
 |---|---|---|
-| only `deploy/` (its shell scripts, units, Apache file and tests) | light: `shellcheck` and the tests of `deploy/`, nothing .NET (about 1 billed minute) | `gh workflow run ci.yml --ref <branch> -f checks=linux` |
+| `deploy/` (its shell scripts, units, Apache file and tests), with no change in `src/RSipe.DAL` or `.github/` (other changes are checked on the PC) | light: `shellcheck` and the tests of `deploy/`, nothing .NET (about 1 billed minute) | `gh workflow run ci.yml --ref <branch> -f checks=linux` |
 | a migration or model in `src/RSipe.DAL` | full: the migration bundle needs the build | `gh workflow run ci.yml --ref <branch>` |
 | `.github/` (workflows or scripts, `.github/scripts/*.sh` too: the light run does not run their tests) | full | same |
 | `deploy/` and any of the above | full: it includes every light check | same |
@@ -44,7 +44,7 @@ Then, for what the PR changes:
 A Dependabot PR is never a draft and no chat made it. By what it changes:
 
 - NuGet, .NET SDK or GitHub Actions (workflow files): a full run on its branch, started by hand, before the merge.
-- npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome).
+- npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome; `record-aot-profile` has no tests).
 
 On `main` a run always does every step, whatever `checks` says, because the deploy job needs the release. The build on `main` runs every check again. When one fails there, the deploy job does not run, so the server keeps the release it has.
 

@@ -7,13 +7,13 @@ name: CI
 #
 #   gh workflow run ci.yml --ref <branch>
 #
-# That run builds everything. A change that touches only deploy/ or a shell script can use the light
-# run instead, which skips the Node tests and the .NET steps (about 1 billed minute, not 8 to 11):
+# That run builds everything. A change only in deploy/ can use the light run instead, which runs only
+# shellcheck and the tests of deploy/ (about 1 billed minute, not 6 to 11):
 #
 #   gh workflow run ci.yml --ref <branch> -f checks=linux
 #
 # The light run is for a branch only: a run on main always does every step, because the deploy job
-# needs the release. When to use which: docs/features/deployment.md, "Checks before a merge".
+# needs the release. When to use which: docs/features/deployment.md, "Light run or full run".
 #
 # A push that changes only files in docs/, Markdown files or tools/ starts no run: none of them is
 # a build input, so it builds and deploys nothing new. (start-time.yml has its own trigger for
