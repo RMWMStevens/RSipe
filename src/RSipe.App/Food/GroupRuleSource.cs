@@ -90,7 +90,7 @@ internal static class GroupRuleSource
             .ToListAsync(cancellationToken);
 
         var people = sharing
-            .OrderBy(person => TextNormalizer.Normalize(person.DisplayName), StringComparer.Ordinal).ThenBy(person => person.Id)
+            .OrderByName(person => person.DisplayName, person => person.Id)
             .Select(person =>
             {
                 var rules = memberRules.Where(rule => rule.UserId == person.Id).ToList();
@@ -114,7 +114,6 @@ internal static class GroupRuleSource
             Names(others.Where(person => !person.Accepted), person => person.DisplayName, person => person.Id));
     }
 
-    // By the normalized name, so "Émile" sorts with the E names.
     private static string[] Names<T>(IEnumerable<T> people, Func<T, string> name, Func<T, int> id) =>
-        [.. people.OrderBy(person => TextNormalizer.Normalize(name(person)), StringComparer.Ordinal).ThenBy(id).Select(name)];
+        [.. people.OrderByName(name, id).Select(name)];
 }

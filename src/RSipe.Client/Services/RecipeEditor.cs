@@ -67,7 +67,7 @@ public sealed class RecipeEditor
             SourceName = recipe.SourceName ?? "",
             SourceBrand = recipe.SourceBrand ?? "",
             SourceLink = recipe.SourceLink ?? "",
-            Language = LanguageOf(recipe),
+            Language = StartLanguage(recipe),
         };
         draft.Lines.AddRange(recipe.Ingredients.Select(LineOf));
         draft.Steps.AddRange(recipe.Steps.Select(step => StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
@@ -94,7 +94,7 @@ public sealed class RecipeEditor
     /// Returns the language the editor starts with: the recipe's. A recipe saved before the field existed has none: the first
     /// value is a guess from its text, else the app's language, and the next save stores it.
     /// </summary>
-    internal static string LanguageOf(RecipeDetails recipe) =>
+    internal static string StartLanguage(RecipeDetails recipe) =>
         recipe.Language
         ?? RecipeLanguages.Guess([recipe.Name, recipe.Description ?? "", .. recipe.Steps.Select(step => step.Text)])
         ?? RecipeText.Language;

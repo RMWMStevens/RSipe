@@ -39,7 +39,8 @@ internal sealed class FakeRecipeCopies : IRecipeCopyBackend
     public Task<string> ListAsync() =>
         Run(() => string.Join('\n', _copies.Select(copy => $"{copy.Key}\t{copy.Value.Version}\t{(copy.Value.Translated ? 1 : 0)}\t{copy.Value.Format}\t{copy.Value.Dish}\t{copy.Value.Box}")));
 
-    public Task<string?> GetAsync(int id) => Run(() => _copies.TryGetValue(id, out var copy) ? copy.Json : null);
+    public Task<string?> GetAsync(int id, int format) =>
+        Run(() => _copies.TryGetValue(id, out var copy) && copy.Format == format ? copy.Json : null);
 
     public Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, string json) =>
         Run(() => _copies[id] = (version, translated, format, dishPhoto, boxPhoto, json));

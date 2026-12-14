@@ -1,18 +1,20 @@
+@inherits PopupMenuBase
 @inject IStringLocalizer<Strings> Text
 
 @* The sort button of the start screen, and the menu it opens: eight orders as radio buttons. The menu and its
-   rows use the .popup-menu and .choice-option rules of css/app.css; the Settings page's rows share the .choice-option rules. It runs
-   no JS call, so it is in the first render with the pick the device kept (docs/fast-start.md). *@
+   rows use the .popup-menu and .choice-option rules of css/app.css; the Settings page's rows share the .choice-option rules.
+   The open, close and focus code is in PopupMenuBase; it runs no JS call, so the menu is in the first render with the
+   pick the device kept (docs/fast-start.md). *@
 
 <div class="sort" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
-    <button type="button" class="sort-button" @ref="_button" @onclick="Toggle"
+    <button type="button" class="sort-button" @ref="Button" @onclick="Toggle"
             aria-label="@Text["SortButton", Spoken(Value)]" aria-haspopup="dialog"
-            aria-expanded="@(_open ? "true" : "false")" aria-controls="@(_open ? MenuId : null)">
+            aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? MenuId : null)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4" /></svg>
         @Label(Value)
         @Arrow(Value)
     </button>
-    @if (_open)
+    @if (IsOpen)
     {
         @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
@@ -46,18 +48,7 @@
     ];
 
     private readonly ElementReference[] _options = new ElementReference[Choices.Length];
-    private ElementReference _button;
-    private bool _open;
-    private bool _focusInside;
     private bool _arrowKeyDown;
-    private FocusTarget _focusAfterRender;
-
-    private enum FocusTarget
-    {
-        None,
-        CheckedOption,
-        Button,
-    }
 
     /// <summary>The order in use.</summary>
     [Parameter]
@@ -67,23 +58,9 @@
     [Parameter]
     public EventCallback<RecipeSortBy> OnPick { get; set; }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        // After the render, so the element exists.
-        var target = _focusAfterRender;
-        _focusAfterRender = FocusTarget.None;
-        if (target == FocusTarget.CheckedOption)
-        {
-            await _options[Array.IndexOf(Choices, Value)].FocusAsync();
-        }
-        else if (target == FocusTarget.Button)
-        {
-            // After the key's other events: a focus move within Enter's keydown would send its
-            // keypress to the button, which would open the menu again.
-            await Task.Yield();
-            await _button.FocusAsync();
-        }
-    }
+    protected override ValueTask FocusFirstAsync() => _options[Array.IndexOf(Choices, Value)].FocusAsync();
+
+    protected override void OnOpening() => _arrowKeyDown = false;
 
     // What the button and the menu show.
     private string Label(RecipeSortBy sort) => sort switch
@@ -118,20 +95,6 @@
         }
     };
 
-    private void Toggle()
-    {
-        if (_open)
-        {
-            _open = false;
-            return;
-        }
-
-        _arrowKeyDown = false;
-        _open = true;
-        // Also after a tap: with the focus inside the menu, Tab away closes it, through OnFocusOutAsync.
-        _focusAfterRender = FocusTarget.CheckedOption;
-    }
-
     // From the click and the change event of a radio button, whichever comes first: once the menu
     // closes, the radio is gone and its other event never reaches Blazor. A tap, a click or Space
     // picks and closes. The arrow keys move the pick through the radio buttons and each step applies,
@@ -145,12 +108,6 @@
             Close();
     }
 
-    private void OnKeyDown(KeyboardEventArgs args)
-    {
-        if (_open && args.Key == "Escape")
-            Close();
-    }
-
     // Only inside the menu: Enter on the button opens and closes it with its click.
     private void OnMenuKeyDown(KeyboardEventArgs args)
     {
@@ -158,24 +115,5 @@
             _arrowKeyDown = true;
         else if (args.Key == "Enter")
             Close();
-    }
-
-    private void Close()
-    {
-        _open = false;
-        _focusAfterRender = FocusTarget.Button;
-    }
-
-    private void OnFocusIn() => _focusInside = true;
-
-    // Focus that leaves the wrapper (Tab away) closes the menu, so the open menu never covers the
-    // element with the focus. Focus that moves inside the wrapper sends focusout, then focusin:
-    // after the yield, focusin has run.
-    private async Task OnFocusOutAsync()
-    {
-        _focusInside = false;
-        await Task.Yield();
-        if (!_focusInside && _open)
-            _open = false;
     }
 }
