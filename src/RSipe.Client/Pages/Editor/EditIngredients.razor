@@ -18,10 +18,13 @@ else
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
                    PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
     <p class="note">@YieldNote</p>
-    @if (_catalogueFailed)
-    {
-        <p class="notice notice-warning" role="status">@Text["CatalogueFailed"]</p>
-    }
+    @* Always in the page, so a screen reader announces the text when it appears. *@
+    <div role="status">
+        @if (_catalogueFailed)
+        {
+            <p class="notice notice-warning">@Text["CatalogueFailed"]</p>
+        }
+    </div>
     <FieldError Id="ingredients-error" Message="@ErrorFor("ingredients")" />
 
     @foreach (var group in Groups())

@@ -68,7 +68,7 @@ else
 
     <div class="recipe-head">
         <h1>
-            @recipe.Name
+            <span lang="@TextLang">@recipe.Name</span>
             @if (_pinned)
             {
                 @* Not printed. The name is the accessible text, so a screen reader says "Pinned" after the recipe's name. *@
@@ -90,7 +90,7 @@ else
         <SourceBadge Recipe="recipe" />
         @if (!string.IsNullOrEmpty(recipe.Description))
         {
-            <p class="recipe-description">@recipe.Description</p>
+            <p class="recipe-description" lang="@TextLang">@recipe.Description</p>
         }
         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
         @if (_applied?.VariationName is { } variationName)
@@ -140,7 +140,7 @@ else
 
     <RecipeLabelRow Lines="_applied!.PlainLines" />
 
-    <VariationPicker Recipe="recipe" Selected="_variation" FromFind="FromFind" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
+    <VariationPicker Recipe="recipe" Source="_source"Selected="_variation" FromFind="FromFind" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" OnSessionEnded="ShowSignedOut" />
     @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
     <div class="no-print" role="status">
         @if (_shownForRules && _applied?.VariationName is { } shownName)
@@ -172,13 +172,16 @@ else
             <button type="button" class="round-button" aria-label="@Text[inBatches ? "MoreBatches" : "More"]" disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, _servings, 1))" @onclick="() => SetServings(ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, _servings, 1))">+</button>
             <span>@RecipeText.StepperUnit(Text, recipe.YieldUnit, recipe.YieldAmount, _servings)</span>
         </div>
-        @if (scaled)
-        {
-            <p class="note no-print" role="status">
-                @Text["ScaledFrom", writtenFor]
-                <button type="button" class="link-button" @onclick="() => SetServings(recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
-            </p>
-        }
+        @* Always in the page, so a screen reader announces "Scaled from" when the first step is made. *@
+        <div class="no-print" role="status">
+            @if (scaled)
+            {
+                <p class="note">
+                    @Text["ScaledFrom", writtenFor]
+                    <button type="button" class="link-button" @onclick="() => SetServings(recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
+                </p>
+            }
+        </div>
 
         @if (!recipe.IsDraft)
         {
@@ -202,7 +205,7 @@ else
         {
             @if (group.Section is not null)
             {
-                <h3 class="ingredient-section">@group.Section</h3>
+                <h3 class="ingredient-section" lang="@TextLang">@group.Section</h3>
             }
             <ul class="ingredient-lines">
                 @for (var index = 0; index < group.Lines.Count; index++)
@@ -219,11 +222,11 @@ else
                             }
                             @if (group.Section is not null)
                             {
-                                <span class="print-only print-heading print-section">@group.Section</span>
+                                <span class="print-only print-heading print-section" lang="@TextLang">@group.Section</span>
                             }
                         }
                         <RuleLine Check="_report.Check(group.Start + index)">
-                            <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, recipe.YieldUnit, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                            <IngredientLineText Amount="Scaling.Scale(line, recipe.YieldAmount, recipe.YieldUnit, _servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@TextLang" />
                         </RuleLine>
                         <LineMark Line="_applied.Lines[group.Start + index]" />
                     </li>
@@ -259,18 +262,18 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Steps="prep" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <StepList Lang="@TextLang" Steps="prep"Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <StepList Lang="@TextLang" Steps="cook"Start="prep.Length + 1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                <StepList Lang="@TextLang" Steps="ordered.Applied"Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
             }
         </section>
     }
@@ -333,6 +336,9 @@ else
 
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
+    // The `lang` of the recipe's own text: the author's language when the original shows, none for a translated copy.
+    private string? TextLang => _source is { } source && _recipe is { } shown ? RecipeText.LangOf(source, shown) : null;
+
     protected override void OnInitialized()
     {
         FoodStore.Changed += OnFoodRulesChanged;
@@ -380,12 +386,13 @@ else
             return;
         }
 
-        // The session ended: forget the member as every other 401 does.
+        // The session ended: forget the member as every other 401 does, and leave the recipe for the sign-in form.
         if (result.Outcome == ApiOutcome.SignedOut)
         {
             if (_loadedId == id)
                 _pinned = !pin;
-            await Account.SessionEndedAsync();
+            if (await Account.SessionEndedAsync() && _loadedId == id)
+                ShowSignedOut();
             return;
         }
 
@@ -395,6 +402,17 @@ else
             _pinned = !pin;
             _pinFailed = true;
         }
+    }
+
+    // A 401 on a call made from the page (a pin, a variation's Remove) ends the member's session: the page shows
+    // what it shows for a 401 on load ("You are signed out", or the sign-in form), not the recipe.
+    private void ShowSignedOut()
+    {
+        _recipe = null;
+        _source = null;
+        _pinFailed = false;
+        _outcome = ApiOutcome.SignedOut;
+        BrowserPrint.SetTitle(null);
     }
 
     // A pin of another member's recipe adds it to the list kept on the device (the fresh list follows when the start screen opens).
@@ -610,7 +628,7 @@ else
         Cooking.Begin(recipe.Id, recipe.Version, _servings, _variation);
         var screen = Timers.CookingOpenAsync(true);
         // A new history entry on top of this page: the phone's Back button and Close both come back here.
-        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{RecipeText.VariationQuery(_variation)}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
+        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{RecipeText.WithFromFind(RecipeText.VariationQuery(_variation), FromFind)}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
         await screen;
     }
 

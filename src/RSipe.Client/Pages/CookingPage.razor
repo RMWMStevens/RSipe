@@ -48,7 +48,7 @@ else
             <button type="button" class="round-button" aria-label="@Text["CookingClose"]" @onclick="OnCloseButton">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
-            <span class="cook-recipe">@recipe.Name@if (_applied?.VariationName is { } variationName)
+            <span class="cook-recipe"><span lang="@TextLang">@recipe.Name</span>@if (_applied?.VariationName is { } variationName)
             {
                 <span class="cook-variation"> · <span class="variation-name">@if (_applied.Code is { } code)
                 {
@@ -81,7 +81,7 @@ else
             {
                 case CookingScreenKind.Ingredients:
                     <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
-                    <CookingIngredients Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
+                    <CookingIngredients Lang="@TextLang" Recipe="recipe"Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
                     <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
                     break;
 
@@ -99,7 +99,7 @@ else
                         @* Above the text: "Leave out cumin", so the cook sees it before reading the step. *@
                         <p class="food-cook-leave-out" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
                     }
-                    <p class="cook-step-text"><StepText Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <p class="cook-step-text"><StepText Lang="@TextLang" Pieces="_amounts![step]"Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                         @if (steps.Applied[step - 1].OwnStep && _applied?.VariationName is { } ownerName)
                         {
                             @(" ")<span class="note step-own">@ownerName</span>
@@ -119,7 +119,7 @@ else
 
                 default:
                     <h1 tabindex="-1" @ref="_heading">@Text["CookingAllSteps"]</h1>
-                    <CookingOverview Recipe="recipe" Steps="steps" Current="step" Variation="_variation" IngredientCount="_applied!.Lines.Count" TickedCount="_ticked.Count" OnGo="Go" />
+                    <CookingOverview Lang="@TextLang" Recipe="recipe"Steps="steps" Current="step" Variation="_variation" IngredientCount="_applied!.Lines.Count" TickedCount="_ticked.Count" OnGo="Go" />
                     break;
             }
         </div>
@@ -158,6 +158,10 @@ else
 
     // The recipe as the API sent it, with its translated copies; _recipe is the one shown.
     private RecipeDetails? _source;
+
+    // The `lang` of the recipe's own text: the author's language when the original shows, none for a translated copy.
+    private string? TextLang => _source is { } source && _recipe is { } shown ? RecipeText.LangOf(source, shown) : null;
+
     private CookingSteps? _steps;
     private StepAmounts? _amounts;
     private AppliedRecipe? _applied;
@@ -201,6 +205,12 @@ else
     // Read as text: the binder throws for a value that is not a number, such as a damaged link.
     [SupplyParameterFromQuery(Name = "variation")]
     public string? VariationInAddress { get; set; }
+
+    // "find" in an address that came from a recipe opened from the Find page (?from=find): Close then goes back to a recipe page with it.
+    [SupplyParameterFromQuery(Name = "from")]
+    public string? FromAddress { get; set; }
+
+    private bool FromFind => FromAddress == "find";
 
     private string ScreenClass => _slide is null ? "cook-screen" : $"cook-screen cook-screen-{_slide}";
 
@@ -472,7 +482,7 @@ else
             ReplaceWithRecipePage();
     }
 
-    private void ReplaceWithRecipePage() => Navigation.NavigateTo($"recipes/{Id}{RecipeText.VariationQuery(_variation)}", replace: true);
+    private void ReplaceWithRecipePage() => Navigation.NavigateTo($"recipes/{Id}{RecipeText.WithFromFind(RecipeText.VariationQuery(_variation), FromFind)}", replace: true);
 
     // A swipe: where the finger went from the touch start. Only one finger counts, so a pinch is not a swipe.
     private void SwipeStart(TouchEventArgs e) =>

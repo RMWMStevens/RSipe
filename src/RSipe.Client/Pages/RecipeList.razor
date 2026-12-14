@@ -220,7 +220,7 @@ var filters = Search.Query.FilterCount;
                             {
                                 <span class="pin-card-photo pin-card-tile" aria-hidden="true"></span>
                             }
-                            <span class="pin-card-name">@recipe.NameIn(RecipeText.Language)</span>
+                            <span class="pin-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
                             @if (recipe.IsDraft)
                             {
                                 <span class="badge-draft">@Text["Draft"]</span>

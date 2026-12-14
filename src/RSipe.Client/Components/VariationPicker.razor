@@ -34,7 +34,7 @@
                         <input type="radio" name="variation" checked="@(Selected == number)" @onchange="() => OnPick.InvokeAsync(number)" />
                         <span class="variation-name">
                             <VariationCodeIcon Code="Recipe.Variations[position].Code" />
-                            @Recipe.Variations[position].Name
+                            <span lang="@OwnLang(position)">@Recipe.Variations[position].Name</span>
                         </span>
                     </label>
                 }
@@ -45,7 +45,7 @@
                         <input type="radio" name="variation" checked="@(Selected == number)" @onchange="() => OnPick.InvokeAsync(number)" />
                         <span class="variation-name">
                             <VariationCodeIcon Code="contributed.Variation.Code" />
-                            @contributed.Variation.Name
+                            <span lang="@ContributedLang(contributed)">@contributed.Variation.Name</span>
                             <span class="note variation-by">@Text["VariationBy", RecipeText.Author(Text, contributed.CreatorName)]</span>
                             @if (contributed.NeedsUpdate)
                             {
@@ -89,6 +89,10 @@
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
 
+    /// <summary>The recipe as the API sent it. A name that still equals the one in it is in the language the recipe, or the variation, was written in.</summary>
+    [Parameter]
+    public RecipeDetails? Source { get; set; }
+
     /// <summary>The picked variation: 0 for the original recipe, 1 and up for the author's, a negative number for a contributed one.</summary>
     [Parameter]
     public int Selected { get; set; }
@@ -103,6 +107,10 @@
     /// <summary>Called after the picked contributed variation was removed, so the page loads the recipe again.</summary>
     [Parameter]
     public EventCallback OnRemoved { get; set; }
+
+    /// <summary>Called when the remove got a 401 and the member was signed out, so the page leaves the recipe for the sign-in form.</summary>
+    [Parameter]
+    public EventCallback OnSessionEnded { get; set; }
 
     private bool _askRemove;
     private bool _busy;
@@ -129,7 +137,8 @@
             var result = await Recipes.RemoveVariationAsync(Recipe.Id, variation.Id);
             if (result.Outcome == ApiOutcome.SignedOut)
             {
-                await Account.SessionEndedAsync();
+                if (await Account.SessionEndedAsync())
+                    await OnSessionEnded.InvokeAsync();
                 return;
             }
 
@@ -145,6 +154,17 @@
             _busy = false;
         }
     }
+
+    // The `lang` of the name of the author's variation at this position, when it is in a language other than the app's.
+    private string? OwnLang(int position) => Source is { } source && position < source.Variations.Count
+        ? RecipeText.NameLang(Recipe.Variations[position].Name, source.Variations[position].Name, source.Language)
+        : null;
+
+    // The same for a contributed variation, which has the language its maker wrote it in.
+    private string? ContributedLang(ContributedVariation shown) =>
+        Source?.ContributedVariations.FirstOrDefault(original => original.Id == shown.Id) is { } found
+            ? RecipeText.NameLang(shown.Variation.Name, found.Variation.Name, found.Language)
+            : null;
 
     // Anyone but the author adds a variation to a published recipe.
     private bool CanAdd => !Recipe.IsMine && !Recipe.IsDraft;

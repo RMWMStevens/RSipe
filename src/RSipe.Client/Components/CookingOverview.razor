@@ -37,7 +37,7 @@
                 <button type="button" class="@(current ? "cook-row cook-current" : "cook-row")" aria-current="@(current ? "step" : null)"
                         @onclick="() => OnGo.InvokeAsync(CookingScreen.ForStep(step))">
                     <span class="step-number">@step</span>
-                    <span class="cook-row-text">@FirstLine(Steps[step].Text)</span>
+                    <span class="cook-row-text" lang="@Lang">@FirstLine(Steps[step].Text)</span>
                     @if (state is not null)
                     {
                         <span class="cook-row-state">@state</span>
@@ -49,6 +49,10 @@
 }
 
 @code {
+    /// <summary>The <c>lang</c> of the steps' text, when it is in a language other than the app's.</summary>
+    [Parameter]
+    public string? Lang { get; set; }
+
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
 

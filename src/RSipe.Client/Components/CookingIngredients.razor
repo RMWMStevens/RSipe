@@ -19,7 +19,7 @@
 {
     @if (group.Section is not null)
     {
-        <h2 class="ingredient-section">@group.Section</h2>
+        <h2 class="ingredient-section" lang="@Lang">@group.Section</h2>
     }
     <ul class="cook-lines">
         @for (var index = 0; index < group.Lines.Count; index++)
@@ -32,7 +32,7 @@
                     <input type="checkbox" checked="@ticked" @onchange="() => OnToggle.InvokeAsync(position)" />
                     <span>
                         <RuleLine Check="Report.Check(position)">
-                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" />
+                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang"/>
                         </RuleLine>
                         <LineMark Line="Applied.Lines[position]" />
                     </span>
@@ -43,6 +43,10 @@
 }
 
 @code {
+    /// <summary>The <c>lang</c> of the recipe's own text (section names, notes), when it is in a language other than the app's.</summary>
+    [Parameter]
+    public string? Lang { get; set; }
+
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
 

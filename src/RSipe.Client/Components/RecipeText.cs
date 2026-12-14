@@ -12,6 +12,24 @@ public static class RecipeText
     /// <summary>The app's language: "nl" or "en", as AppCulture set it.</summary>
     public static string Language => CultureInfo.CurrentUICulture.Name == "nl" ? "nl" : "en";
 
+    /// <summary>
+    /// The <c>lang</c> value for text written in <paramref name="written"/> (WCAG 3.1.2, Language of Parts): that language
+    /// when it is not the app's, else <see langword="null"/>. Also <see langword="null"/> for a recipe with no language.
+    /// </summary>
+    public static string? LangFor(string? written) => RecipeLanguages.IsValid(written) && written != Language ? written : null;
+
+    /// <summary>
+    /// The <c>lang</c> value for the text of a recipe on screen. A translated copy is in the app's language, so it gets none.
+    /// The original (<paramref name="shown"/> is <paramref name="source"/>) is in the language its author wrote it in.
+    /// </summary>
+    public static string? LangOf(RecipeDetails source, RecipeDetails shown) => ReferenceEquals(source, shown) ? LangFor(source.Language) : null;
+
+    /// <summary>
+    /// The <c>lang</c> value for one name. A name that is still the original's is in the language it was written in.
+    /// A name that differs from the original is its translation, in the app's language.
+    /// </summary>
+    public static string? NameLang(string shown, string? original, string? written) => shown == original ? LangFor(written) : null;
+
     public static string Type(IStringLocalizer<Strings> text, RecipeTypes type) => text[$"Type{type}"];
 
     /// <summary>"Breakfast, Lunch", most common type first.</summary>

@@ -31,8 +31,12 @@ public static class SharePageRenderer
     public static string Recipe(RecipeDetails recipe, string code, string siteUrl, SharePageText text, bool showOriginal = false)
     {
         var translatable = recipe.IsTranslatedFor(text.Language);
-        if (translatable && !showOriginal)
+        var translated = translatable && !showOriginal;
+        if (translated)
             recipe = recipe.In(text.Language);
+
+        // The recipe's text is in the page's language when it is the translation; else in the language the author wrote it in.
+        var lang = translated ? "" : LangAttribute(recipe.Language, text.Language);
 
         var html = new StringBuilder();
         var description = Description(recipe, text);
@@ -43,7 +47,7 @@ public static class SharePageRenderer
         var topUrl = top is null ? $"{siteUrl}{AppIcon}" : $"{siteUrl}{PhotoPaths.Shared(code, top.Name)}";
         Head(html, text, $"{recipe.Name} · RSipe", description, preview: new Preview(recipe.Name, pageUrl, topUrl, top is not null));
         html.Append("<body>\n").Append(Header).Append("<main>\n<article>\n");
-        html.Append("<div class=\"recipe-head\">\n<h1>").Append(Encode(recipe.Name)).Append("</h1>\n");
+        html.Append("<div class=\"recipe-head\">\n<h1").Append(lang).Append('>').Append(Encode(recipe.Name)).Append("</h1>\n");
         if (top is not null)
         {
             html.Append("<img class=\"share-photo\" src=\"").Append(Encode(PhotoPaths.Shared(code, top.Name))).Append("\" width=\"")
@@ -52,7 +56,7 @@ public static class SharePageRenderer
 
         Source(html, recipe, text, code, withBoxPhoto: recipe.DishPhoto is not null);
         if (!string.IsNullOrEmpty(recipe.Description))
-            html.Append("<p class=\"description\">").Append(Encode(recipe.Description)).Append("</p>\n");
+            html.Append("<p class=\"description\"").Append(lang).Append('>').Append(Encode(recipe.Description)).Append("</p>\n");
         if (translatable)
         {
             html.Append("<p class=\"note translation-note\">")
@@ -65,8 +69,8 @@ public static class SharePageRenderer
 
         Tiles(html, recipe, text);
         Labels(html, recipe, text);
-        Ingredients(html, recipe, text);
-        Steps(html, recipe, text);
+        Ingredients(html, recipe, text, lang);
+        Steps(html, recipe, text, lang);
         html.Append("</article>\n</main>\n<footer>").Append(Encode(text["ShareFooter"])).Append("</footer>\n</body>\n</html>\n");
         return html.ToString();
     }
@@ -236,14 +240,19 @@ public static class SharePageRenderer
         html.Append("<li class=\"").Append(classes).Append("\"><svg class=\"label-icon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"")
             .Append(iconPath).Append("\"/></svg> ").Append(Encode(word)).Append("</li>\n");
 
-    private static void Ingredients(StringBuilder html, RecipeDetails recipe, SharePageText text)
+    // ` lang="en"` for text written in a language other than the page's (WCAG 3.1.2, Language of Parts), else nothing.
+    // A recipe with no language gets none.
+    private static string LangAttribute(string? written, string pageLanguage) =>
+        RecipeLanguages.IsValid(written) && written != pageLanguage ? $" lang=\"{written}\"" : "";
+
+    private static void Ingredients(StringBuilder html, RecipeDetails recipe, SharePageText text, string lang)
     {
         html.Append("<section aria-labelledby=\"ingredients-title\">\n<h2 id=\"ingredients-title\">")
             .Append(Encode(text["IngredientsTitle"])).Append("</h2>\n");
         foreach (var group in IngredientGroup.Of(recipe.Ingredients))
         {
             if (group.Section is not null)
-                html.Append("<h3>").Append(Encode(group.Section)).Append("</h3>\n");
+                html.Append("<h3").Append(lang).Append('>').Append(Encode(group.Section)).Append("</h3>\n");
 
             html.Append("<ul class=\"ingredient-lines\">\n");
             foreach (var line in group.Lines)
@@ -253,7 +262,7 @@ public static class SharePageRenderer
                     html.Append("<strong class=\"amount\">").Append(Encode(amount)).Append("</strong> ");
                 html.Append(Encode(IngredientText.Name(line.Ingredient, line.Amount, line.Unit, text.Language)));
                 if (!string.IsNullOrEmpty(line.Note))
-                    html.Append(", <span class=\"note\">").Append(Encode(line.Note)).Append("</span>");
+                    html.Append(", <span class=\"note\"").Append(lang).Append('>').Append(Encode(line.Note)).Append("</span>");
                 html.Append("</li>\n");
             }
 
@@ -263,7 +272,7 @@ public static class SharePageRenderer
         html.Append("</section>\n");
     }
 
-    private static void Steps(StringBuilder html, RecipeDetails recipe, SharePageText text)
+    private static void Steps(StringBuilder html, RecipeDetails recipe, SharePageText text, string lang)
     {
         if (recipe.Steps.Count == 0)
             return;
@@ -276,19 +285,19 @@ public static class SharePageRenderer
             var prep = ordered.Steps.Take(ordered.PrepCount).ToArray();
             var cook = ordered.Steps.Skip(ordered.PrepCount).ToArray();
             if (prep.Length > 0)
-                StepList(html, text, text["Prep"], prep, start: 1);
+                StepList(html, text, text["Prep"], prep, start: 1, lang);
             if (cook.Length > 0)
-                StepList(html, text, text["Cook"], cook, start: prep.Length + 1);
+                StepList(html, text, text["Cook"], cook, start: prep.Length + 1, lang);
         }
         else
         {
-            StepList(html, text, heading: null, ordered.Steps, start: 1);
+            StepList(html, text, heading: null, ordered.Steps, start: 1, lang);
         }
 
         html.Append("</section>\n");
     }
 
-    private static void StepList(StringBuilder html, SharePageText text, string? heading, IReadOnlyList<RecipeStep> steps, int start)
+    private static void StepList(StringBuilder html, SharePageText text, string? heading, IReadOnlyList<RecipeStep> steps, int start, string lang)
     {
         if (heading is not null)
             html.Append("<h3>").Append(Encode(heading)).Append("</h3>\n");
@@ -296,7 +305,12 @@ public static class SharePageRenderer
         html.Append("<ol class=\"step-list\" start=\"").Append(start).Append("\">\n");
         foreach (var step in steps)
         {
-            html.Append("<li>").Append(Encode(step.Text));
+            // The duration is in the page's language, so the step's own text gets the lang, not the whole item.
+            html.Append("<li>");
+            if (lang.Length > 0)
+                html.Append("<span").Append(lang).Append('>').Append(Encode(step.Text)).Append("</span>");
+            else
+                html.Append(Encode(step.Text));
             if (step.DurationMinutes is { } minutes)
                 html.Append(" <span class=\"note\">· ").Append(Encode(text.Minutes(minutes))).Append("</span>");
             html.Append("</li>\n");
