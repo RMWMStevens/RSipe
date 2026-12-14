@@ -26,7 +26,7 @@ block-beta
 | Food rules, Settings, People | Account | Your account | the page's title |
 | About this version | Account, or Recipes when signed out | the account page, or the start screen | About this version |
 | Import | New | New recipe | Import a recipe |
-| Contributed variation | Back | the recipe page, in that variation | the page's title |
+| Contributed variation | Back | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
 | Find recipes | Recipes | the start screen | Find recipes, and at the end the search and Filters buttons ([search](search.md#find-recipes)) |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes | the Find page, as it was left | none, as the recipe page below |
 | Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps Edit (author only) and the round More button, which opens Share, Print and Pin ([recipes](recipes.md#the-more-menu)) |

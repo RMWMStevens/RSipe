@@ -8,7 +8,7 @@
     @foreach (var recipe in Started ? Recipes : Recipes.Take(FirstRender))
     {
         <li @key="recipe.Id">
-            <a class="@(recipe.PhotoName is null ? "recipe-card" : "recipe-card has-photo")" href="@($"recipes/{recipe.Id}{FromQuery}")">
+            <a class="@(recipe.PhotoName is null ? "recipe-card" : "recipe-card has-photo")" href="@($"recipes/{recipe.Id}{RecipeText.WithFromFind("", FromFind)}")">
                 @if (recipe.PhotoName is { } photo)
                 {
                     <img class="recipe-card-photo" src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="72" height="72" alt="" loading="lazy" decoding="async" />
@@ -58,8 +58,6 @@
     /// <summary>True on the Find page: a recipe opened from a card goes Back to Find, not to the start screen.</summary>
     [Parameter]
     public bool FromFind { get; set; }
-
-    private string FromQuery => FromFind ? "?from=find" : "";
 
     // The time (after its clock icon), the types, and the author of another member's recipe. Your own recipes and drafts have no name.
     private string Meta(RecipeSummary recipe)
