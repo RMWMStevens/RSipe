@@ -24,7 +24,7 @@ Source: the feature "Apply app update automatically", 2026-12-14. Only Roel's de
 
 ## 3. How long after a start may an update still reload the app?
 
-**Decision:** 10 s, if nothing was touched (Roel, 2026-12-14 21:41, from the autopilot question).
+**Decision:** 10 s, if nothing was touched (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **10 s (chosen, recommended):** a new version is about 2.9 MB (`br`), so 10 s fits most downloads, and a reload rarely hits someone reading.
@@ -36,7 +36,7 @@ Source: the feature "Apply app update automatically", 2026-12-14. Only Roel's de
 
 ## 4. What happens to a version that arrives after that window?
 
-**Decision:** it applies when the app goes to the background and nothing is busy: an unseen reload on the same page, scrolled to the top (Roel, 2026-12-14 21:41, from the autopilot question).
+**Decision:** it applies when the app goes to the background and nothing is busy: an unseen reload on the same page, scrolled to the top (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **On going to the background (chosen, recommended):** the soonest without being seen.

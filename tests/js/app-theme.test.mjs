@@ -12,7 +12,6 @@ const light = '#f8f8f8';
 
 // Runs app.js once in a fake page. device: 'dark', 'light', or null for a browser without
 // matchMedia. stored: the localStorage values, or null for a browser that blocks localStorage.
-// The navigator has no serviceWorker, so app.js skips the worker.
 function runApp({ device = 'dark', stored = {} } = {}) {
     const noop = () => {};
     const meta = { content: dark, setAttribute(name, value) { this[name] = value; } };

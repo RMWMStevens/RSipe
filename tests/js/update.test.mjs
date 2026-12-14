@@ -7,7 +7,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const updateScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/update.js', import.meta.url), 'utf8');
-const timersText = 'v2\u001e12\u001e0\u001eR\u001e1800000000000\u001e\u001e0\u001eSoup\u001e0';
+const timersText = 'v2\u001e12\u001f1\u001fR\u001f1800000000000\u001f\u001f0\u001fSoup\u001f0';
 
 function fakeWorker(state = 'installed') {
     const worker = { state, messages: [], listeners: {} };
@@ -319,6 +319,11 @@ test('a worker that does not take over leaves the banner and starts no loop (R5)
     const worker = fakeWorker('installing');
     app.installNew(worker);
 
+    app.tick(4900);
+    assert.equal(app.banner.shown, 0, 'the apply is still on its way');
+    app.tick(100);
+    assert.equal(app.banner.shown, 1, 'no takeover: the banner shows');
+
     app.hide(true);
     app.tick(1000);
     app.hide(false);
@@ -327,7 +332,9 @@ test('a worker that does not take over leaves the banner and starts no loop (R5)
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE'], 'one request only');
     assert.equal(app.state.reloads, 0);
-    assert.equal(app.banner.shown, 0, 'the apply is still on its way');
+
+    app.controllerChange();
+    assert.equal(app.state.reloads, 1, 'a late takeover still reloads');
 });
 
 test('when another window of the app is open the worker refuses and the banner shows (R3)', async () => {

@@ -16,6 +16,9 @@
     const applyGapMs = 60000;
     // How long a page stays hidden before it applies a version that waits (see the visibilitychange handler).
     const hiddenApplyDelayMs = 1000;
+    // How long an automatic apply may take before the banner shows. Not measured: a takeover is expected
+    // within a second, and a late takeover still reloads the page.
+    const takeoverWaitMs = 5000;
     const appliedAtKey = 'rsipe.update-applied-at';
     // What the user starts doing in the app.
     const inputEvents = ['pointerdown', 'keydown', 'wheel'];
@@ -109,6 +112,12 @@
         applyMode = 'auto';
         rememberApply();
         waitingWorker.postMessage({ type: 'APPLY_IF_ALONE' });
+        // A worker that does not know the message (an older version) never answers: then the banner shows.
+        setTimeout(() => {
+            if (applyMode === 'auto') {
+                showBanner();
+            }
+        }, takeoverWaitMs);
     }
 
     // A new version is ready. It applies by itself or, when it may not, the banner shows. Both wait

@@ -49,18 +49,18 @@ sequenceDiagram
 
 Both of these must hold ([records 2 to 4](../decisions/20261214-app-updates.md)):
 
-- **The early window is open, or the page is in the background.** The early window runs from the page load until the first `pointerdown`, `keydown` or `wheel`, or until 10 s after the load, whichever comes first. So a version that arrives while the app has just started and nothing was touched applies right away, before anything can be lost. A version that arrives later waits until the page has been hidden for 1 s (the user switches away or locks the phone), then reloads unseen on the same URL. Scroll position and search text are lost. Coming back to the app does not start a new window: a version that still waits stays behind the banner until the next time the page goes to the background, or the next start.
+- **The early window is open, or the page is in the background.** The early window runs from the page load until the first `pointerdown`, `keydown` or `wheel`, or until 10 s after the load, whichever comes first. So a version that arrives while the app has just started and nothing was touched applies right away, before anything can be lost. A version that arrives later waits until the page has been hidden for 1 s (the user switches away or locks the phone), then reloads unseen; a version that reaches `installed` while the page is hidden already applies at once. The reload keeps the same URL. Scroll position and search text are lost. Coming back to the app does not start a new window: a version that still waits stays behind the banner until the next time the page goes to the background, or the next start.
 - **It is safe to reload** (`isSafeToReload` in `js/update.js`). Not safe: a page with input that lives only in memory (`.cook`, `.sign-in-form` or `.no-pull-refresh` on the page: cooking mode, the sign-in form, the editor, a contributed variation, the import, the food rules, People, the groups pages; the same marks as pull-to-refresh, see [Navigation](navigation.md#pull-to-refresh)); a step timer on the device (`rsipe.timers` holds one: running, paused or done); a call that changes data that has not answered yet (`js/update.js` wraps `window.fetch` to count them: saves, photo uploads, the import). The editor's draft and a pending photo live on the editor's pages, which carry the mark.
 
 Three more rules:
 
 - **Hidden for 1 s.** A page that unloads (a reload, a link to another page) also goes hidden first. So the page applies only when it is still hidden 1 s later (`hiddenApplyDelayMs`): the timer is gone when the page unloads. Not documented, seen in local runs in Chrome (2026-12-14): a worker told to take over at that moment never took over after that, not even at a tap on the banner.
-- **Only one window.** `APPLY_IF_ALONE` makes the worker take over only when it finds one window of the app (`clients.matchAll`). With more, taking over would delete the cache that the other window's lazy scripts (`copies.js`, `photo.js`, `step-timers.js`, `type-row.js`) still load from. The worker answers `NOT_APPLIED` and the banner shows.
-- **No loop.** At most one automatic apply per tab per 60 s (`sessionStorage` key `rsipe.update-applied-at`). A worker that never takes over leaves the banner and starts nothing again.
+- **Only one window.** `APPLY_IF_ALONE` makes the worker take over only when it finds one window of the app (`clients.matchAll`, windows under `/app/` only: the install page and share pages do not count). With more, taking over would delete the cache that the other window's lazy scripts (`copies.js`, `photo.js`, `step-timers.js`, `type-row.js`) still load from. The worker answers `NOT_APPLIED` and the banner shows.
+- **No loop.** At most one automatic apply per tab per 60 s (`sessionStorage` key `rsipe.update-applied-at`). A worker that has not taken over after 5 s (`takeoverWaitMs`, not measured; an older worker does not know `APPLY_IF_ALONE`) gets the banner, and nothing is started again. A takeover after that still reloads the page.
 
 When the worker took over but something started before the reload, the page does not reload. The banner shows, and the page reloads when it goes to the background and is safe, or at a tap.
 
-The banner stays away while an automatic apply is on its way, so it does not flash before the reload. The offline cache names and the clean-up on activate are unchanged, and the kept recipes (IndexedDB `rsipe-copies`, cache `rsipe-photos`) are not touched by an update ([Offline recipes](offline-recipes.md)).
+The banner stays away for the first 5 s of an automatic apply, so it does not flash before the reload. The offline cache names and the clean-up on activate are unchanged, and the kept recipes (IndexedDB `rsipe-copies`, cache `rsipe-photos`) are not touched by an update ([Offline recipes](offline-recipes.md)).
 
 ⚠️ UNCERTAIN: whether a reload that starts while the app is hidden on Android completes before Chrome freezes the page, or runs on return and shows the start animation once (requires human review). Nothing is lost either way.
 
@@ -69,7 +69,7 @@ The banner stays away while an automatic apply is on its way, so it does not fla
 - `src/RSipe.Client/wwwroot/js/update.js` (registration, the early window, `isSafeToReload`, `rsipe.update`), `tests/js/update.test.mjs`
 - `src/RSipe.Client/wwwroot/index.html` (loads `update.js` after `app.js`)
 - `src/RSipe.Client/Layout/UpdateBanner.razor`
-- `src/RSipe.Client/wwwroot/service-worker.published.js` (`SKIP_WAITING`, `APPLY_IF_ALONE`)
+- `src/RSipe.Client/wwwroot/service-worker.published.js` (`SKIP_WAITING`, `APPLY_IF_ALONE`), `tests/js/service-worker.test.mjs`
 - `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/GroupPage.razor` (`no-pull-refresh`)
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`UpdateBanner`)
 - `src/RSipe.App/Hosting/ClientHostingExtensions.cs`, `tests/RSipe.App.Tests/ClientHostingTests.cs` (`Cache-Control` of the worker files)

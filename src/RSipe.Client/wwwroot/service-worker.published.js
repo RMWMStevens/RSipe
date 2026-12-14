@@ -40,8 +40,8 @@ async function onInstall() {
 
 // SKIP_WAITING: the user tapped the update banner, so the new version takes over. APPLY_IF_ALONE: the
 // page applies it by itself (js/update.js). Taking over deletes the old cache, which the lazy scripts of
-// another open window would need, so with more than one window open the worker stays waiting and tells
-// the page.
+// another open window would need, so with more than one window of the app open (the windows in this
+// worker's scope, not the install page or a share page) the worker stays waiting and tells the page.
 function onMessage(event) {
     if (event.data?.type === 'SKIP_WAITING') {
         self.skipWaiting();
@@ -51,7 +51,8 @@ function onMessage(event) {
 }
 
 async function applyIfAlone(page) {
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const everyWindow = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const windows = everyWindow.filter(client => client.url.startsWith(scopeUrl));
     if (windows.length <= 1) {
         self.skipWaiting();
     } else {

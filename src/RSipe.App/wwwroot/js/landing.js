@@ -86,7 +86,7 @@
     }
 
     // A Home Screen app on iPhone and iPad gets its own storage, so a download here would be lost.
-    // Data Saver asks sites to download less. The options are the same as in the app's js/app.js,
+    // Data Saver asks sites to download less. The options are the same as in the app's js/update.js,
     // so the app finds this registration and starts from its cache.
     window.addEventListener('load', () => {
         if (isIos || navigator.connection?.saveData || !('serviceWorker' in navigator)) {
