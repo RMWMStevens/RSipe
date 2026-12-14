@@ -10,22 +10,11 @@ public static class RecipeDiet
     /// ingredient has that diet or a stricter one, else <c>null</c>: an ingredient with no known diet (a
     /// new one) or a fish or meat ingredient gives no icon, and so does a recipe with no ingredients.
     /// </summary>
-    public static VariationCode? Of(IEnumerable<IngredientName> ingredients)
-    {
-        DietLevel? least = null;
-        foreach (var ingredient in ingredients)
-        {
-            if (ingredient.Diet is not { } diet)
-                return null;
-
-            least = least is { } current && current > diet ? current : diet;
-        }
-
-        return least switch
+    public static VariationCode? Of(IEnumerable<IngredientName> ingredients) =>
+        RecipeLabels.Of(ingredients).Diet switch
         {
             DietLevel.Vegan => VariationCode.Vegan,
             DietLevel.Vegetarian => VariationCode.Vegetarian,
             _ => null,
         };
-    }
 }

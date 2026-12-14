@@ -128,6 +128,8 @@ else
         </p>
     </div>
 
+    <RecipeLabelRow Lines="_applied!.PlainLines" />
+
     <VariationPicker Recipe="recipe" Selected="_variation" FromFind="FromFind" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" />
     @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
     <div class="no-print" role="status">

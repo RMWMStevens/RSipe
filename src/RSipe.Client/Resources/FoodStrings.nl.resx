@@ -159,4 +159,25 @@
   <data name="FitsHelp" xml:space="preserve">
     <value>Laat recepten weg met een ingrediënt dat je vermijdt. Een ingrediënt zonder labels verbergt een recept niet.</value>
   </data>
+  <data name="LabelsTitle" xml:space="preserve">
+    <value>Dieet en allergenen</value>
+  </data>
+  <data name="LabelDietVegan" xml:space="preserve">
+    <value>Vegan</value>
+  </data>
+  <data name="LabelDietVegetarian" xml:space="preserve">
+    <value>Vegetarisch</value>
+  </data>
+  <data name="LabelDietFish" xml:space="preserve">
+    <value>Pescotarisch</value>
+  </data>
+  <data name="LabelDietMeat" xml:space="preserve">
+    <value>Vlees</value>
+  </data>
+  <data name="LabelsNoAllergens" xml:space="preserve">
+    <value>Geen allergenen vermeld</value>
+  </data>
+  <data name="LabelsUnknown" xml:space="preserve">
+    <value>Nog niet bekend: {0}</value>
+  </data>
 </root>

@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using RSipe.App.Sharing;
 using RSipe.App.Tests.Support;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
@@ -91,6 +92,23 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
         Assert.True(differing.Count == 0, string.Join(Environment.NewLine, differing));
         // The page-only keys are the ones the app lacks, and they all start with "Share".
         Assert.All(words.Keys.Where(key => !app.ContainsKey(key)), key => Assert.StartsWith("Share", key, StringComparison.Ordinal));
+    }
+
+    // The row's words are the app's (FoodStrings, without "Share" in front), and every allergen and diet has one.
+    [Theory]
+    [InlineData("FoodStrings.resx", false)]
+    [InlineData("FoodStrings.nl.resx", true)]
+    public void LabelWords_AreTheAppsFoodWords_ForEveryDietAndAllergen(string file, bool dutch)
+    {
+        var app = XDocument.Load(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file)).Root!.Elements("data")
+            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
+        var words = dutch ? SharePageText.DutchWords : SharePageText.EnglishWords;
+
+        var keys = Enum.GetValues<Allergens>().Where(allergen => allergen != Allergens.None).Select(allergen => $"Allergen{allergen}")
+            .Concat(Enum.GetValues<DietLevel>().Select(diet => $"LabelDiet{diet}"))
+            .Concat(["LabelsTitle", "LabelsNoAllergens", "LabelsUnknown"]);
+        foreach (var key in keys)
+            Assert.Equal(app[key], words[$"Share{key}"]);
     }
 
     private async Task<string> GetAsync(string path) =>

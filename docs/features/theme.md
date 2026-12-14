@@ -87,6 +87,8 @@ The Theme fieldset of the [Settings page](settings.md) is a group of three radio
 - **The page at `/`** is dark only. It uses the dark palette, with fixed values in its own stylesheet, `src/RSipe.App/wwwroot/css/landing.css`. Change both together. See [Landing page](landing-page.md#colours-and-accessibility).
 - **The shared recipe page** at `/r/{code}` follows the device: `src/RSipe.App/wwwroot/css/share.css` holds the light palette in `:root` and the dark one under `prefers-color-scheme: dark`, with the app's values (it can't read the app's variables). `ShareStyleTests` checks that they equal the app's in both themes, so change both together. See [Share links](share-links.md).
 
+- **The diet and allergen row** uses no colour of its own: the icons and words are `--text` and the chip edge is `--edge` (3:1 or more on `--bg` and `--panel`, checked above). On the shared page the edge is `--muted`. Colour carries no meaning there ([Diet and allergen icons](diet-and-allergen-icons.md)).
+
 ## Printing
 
 On paper the theme does not apply. `css/print.css`, loaded with `media="print"`, sets every variable above to ink on white (text `#161616`, muted `#5c5c5c`, rules `#8a8a8a`), in the dark, the light and the device theme alike. It sits in its own file, loaded for print only, so the screen never waits for it. `ThemeTests` reads it too and checks that it sets the same variables as the dark palette, and the contrast of its text on white. See [Printing](printing.md).
