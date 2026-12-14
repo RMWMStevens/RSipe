@@ -54,10 +54,13 @@ else
         </div>
     }
 
-    @if (_catalogueFailed)
-    {
-        <p class="notice notice-warning" role="status">@Text["CatalogueFailed"]</p>
-    }
+    @* Always in the page, so a screen reader announces the text when it appears. *@
+    <div role="status">
+        @if (_catalogueFailed)
+        {
+            <p class="notice notice-warning">@Text["CatalogueFailed"]</p>
+        }
+    </div>
 
     <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@

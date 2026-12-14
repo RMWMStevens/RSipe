@@ -461,11 +461,18 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.Contains("<h1>[nl] Chicken satay with rice</h1>", dutch, StringComparison.Ordinal);
         Assert.Contains("Automatisch vertaald", dutch, StringComparison.Ordinal);
         Assert.Contains("href=\"?original=1\">Toon origineel</a>", dutch, StringComparison.Ordinal);
-        Assert.Contains("<h1>Chicken satay with rice</h1>", original, StringComparison.Ordinal);
+        Assert.Contains("<h1 lang=\"en\">Chicken satay with rice</h1>", original, StringComparison.Ordinal);
         Assert.Contains("Originele tekst", original, StringComparison.Ordinal);
         Assert.Contains($"href=\"{path}\">Toon vertaling</a>", original, StringComparison.Ordinal);
         Assert.Contains("<h1>Chicken satay with rice</h1>", english, StringComparison.Ordinal);
         Assert.DoesNotContain("translat", english, StringComparison.OrdinalIgnoreCase);
+
+        // WCAG 3.1.2: the English original in a Dutch page says it is English; the translation and an English reader's page do not.
+        Assert.Contains("<span lang=\"en\">Mix the chicken thigh", original, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"note\" lang=\"en\">in cubes</span>", original, StringComparison.Ordinal);
+        Assert.Contains("<p class=\"description\" lang=\"en\">", original, StringComparison.Ordinal);
+        Assert.Equal(1, dutch.Split("lang=\"").Length - 1);
+        Assert.Equal(1, english.Split("lang=\"").Length - 1);
     }
 
     [Fact]

@@ -14,7 +14,7 @@
                     <img class="recipe-card-photo" src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="72" height="72" alt="" loading="lazy" decoding="async" />
                 }
                 <span class="recipe-card-title">
-                    <span class="recipe-card-name">@recipe.NameIn(RecipeText.Language)</span>
+                    <span class="recipe-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
                     @if (recipe.IsDraft)
                     {
                         <span class="badge-draft">@Text["Draft"]</span>

@@ -82,7 +82,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake 
                 database.RecipePins.Where(p => p.RecipeId == r.Id && p.UserId == me).Select(p => (DateTime?)p.PinnedAt).FirstOrDefault(),
                 r.Language,
                 null,
-                r.Version))
+                r.Version,
+                r.ContentStamp))
             .ToArrayAsync(cancellationToken);
         list = await WithTranslatedNamesAsync(list, cancellationToken);
         if (words.Count == 0)
@@ -743,7 +744,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake 
         ContributionMapper.Of(recipe, me, admin),
         PhotoOf(recipe, PhotoKind.Dish),
         recipe.SourceKind == SourceKind.Product ? PhotoOf(recipe, PhotoKind.Box) : null,
-        Language: recipe.Language);
+        Language: recipe.Language,
+        ContentStamp: recipe.ContentStamp);
 
     private static PhotoInfo? PhotoOf(Recipe recipe, PhotoKind kind) =>
         recipe.Photos.Find(p => p.Kind == kind) is { } photo ? new PhotoInfo(photo.FileName, photo.Width, photo.Height, photo.SmallWidth, photo.SmallHeight) : null;

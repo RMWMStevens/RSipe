@@ -19,9 +19,9 @@ A picked or removed photo is a pending change in the editor. It is sent after th
 | A new recipe or a draft | "Next" on page 1 and 2 (they save the draft), "Save as draft" and "Publish" on page 3 |
 | A published recipe | "Save" on page 3 only, after the recipe saved, so other members never see half an edit |
 
-"Back", the back button on page 1, drops the pending change. A photo call does not change the recipe's `version`, so the next save of the editor gets no 409 from it.
+"Back", the back button on page 1, drops the pending change. A photo call does not change the recipe's `version`, so the next save of the editor gets no 409 from it. It raises the recipe's `contentStamp` instead (see [Offline recipes](offline-recipes.md#the-sync)).
 
-When the photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("This photo can't be read. Pick a JPEG, PNG or WebP photo.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
+When the photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("The recipe is saved, but the server refused its photo. Pick another photo and save again.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
 
 When the author changes the source from Product to another kind, the box photo field hides, with the note "The box photo is removed when you save". The save then removes the box photo.
 
@@ -62,11 +62,11 @@ The upload body is a bundle with the content type `application/vnd.rsipe.photo`:
 Before the orchestrator, the endpoint answers 404 for a kind that is not `dish` or `box`, 415 for another content type, and 400 (`Bytes`) for a body over the size limit. Then `PhotoOrchestrator.PutAsync` checks, in this order:
 
 1. The recipe: 404 for an unknown recipe or someone else's draft, 403 for a recipe that is not the caller's.
-2. The limit: 30 uploads per member per hour (`RequestLimits`), 429 with `Retry-After`.
+2. The limit: 30 uploads per member per hour (`RequestLimits` in `Hosting/`), 429 with `Retry-After`.
 3. The bundle and both JPEGs (`JpegCheck` in `RSipe.Lib`, no image library): the bytes are a whole JPEG that starts with SOI and ends with EOI, with one baseline, extended sequential or progressive frame, and no segment but the quantization and Huffman tables, a restart interval, the scan header and a JFIF header (so no APP1 to APP15, no comment and no unknown marker). The frame's longer edge is at most 1600 px (320 px for the small one) and its size at most 800 KiB (120 KiB). A break gives 400 with the validation problem body of the recipe API, `{"errors": {"photo": ["{rule}"]}}`; the rules are `Body`, `NotJpeg`, `Metadata`, `Dimensions` and `Bytes`.
 4. A box photo needs a Product source: `NeedsProduct`.
 
-The files are written first, the row after, so a row never names a missing file. A replaced or removed photo keeps its files; the sweep deletes them later. `DELETE` on the same route removes the row (204, also when there is none). A photo call leaves the recipe's `version` alone.
+The files are written first, the row after, so a row never names a missing file. A replaced or removed photo keeps its files; the sweep deletes them later. `DELETE` on the same route removes the row (204, also when there is none). A photo call leaves the recipe's `version` alone and raises its `contentStamp` by one, in the same transaction as the row (a remove that finds no photo raises nothing). SQLite starts the transaction with `BEGIN IMMEDIATE`, so two first uploads of one kind at once do not both add the row: the second waits, finds it and replaces it.
 
 `GET /api/v1/recipes/{id}/photos/{name}` and `.../{name}/small` return the file for a member who may read the recipe, with `Cache-Control: private, max-age=31536000, immutable`: a new photo has a new name, so a cached image is never stale. A name that is not the recipe's current photo gives 404.
 
@@ -88,7 +88,7 @@ flowchart LR
 
 ## The list on the device
 
-The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name (its version is `v5` now, [Pins and views](pins-and-views.md) adds four more fields and [Translations](translations.md) two). A list saved by an older app has another version and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the service worker (the [kept photos](#kept-for-offline-use)) or else the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
+The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name (its version is `v5`, [Pins and views](pins-and-views.md) adds four more fields and [Translations](translations.md) two). A list saved by an older app has another version and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the service worker (the [kept photos](#kept-for-offline-use)) or else the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
 
 ## Kept for offline use
 
@@ -107,8 +107,8 @@ The device keeps the small and the large file of the photos of the recipes on th
 ## Tests
 
 - `tests/RSipe.Lib.Tests/Photos/`: `JpegCheck` with synthetic JPEGs (each rule, each marker), the bundle and the paths. `tests/RSipe.Lib.Tests/Text/RandomNameTests.cs`: the random name and its shape check. `RecipeListTextTests` covers the list text. Segments that are not allowed (an unknown marker, an APP0 that is not JFIF) break the `Metadata` rule.
-- `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times; the sweep service itself (the rows it reads) is tested in `PhotoApiTests.cs`. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy. `PhotoSlotTests.cs`: the editor's state of a photo (pick, remove, what waits for the save).
-- `tests/js/photo.test.mjs`: the scaling, the quality steps, the metadata strip, the bundle and the upload call, with fakes for the browser. The canvas and the orientation tag are checked in the browser (Playwright, in the PR's verification).
+- `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times; the sweep service itself (the rows it reads) is tested in `PhotoApiTests.cs`. `PhotoFailureTests.cs`: an upload whose row can't be saved (its files go, the error stays), two first uploads at once, and a sweep that fails (logged, not thrown). `PhotoLimitsScriptTests.cs`: the limits in `photo.js` equal `PhotoLimits`. `RequestBodyTests.cs`: the body reader of uploads and client errors. `ResourceFileTests.cs`: the notices after a save say the recipe is saved. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy. `PhotoSlotTests.cs`: the editor's state of a photo (pick, remove, what waits for the save).
+- `tests/js/photo.test.mjs`: the scaling, the quality steps, the metadata strip, the bundle and the upload call, with fakes for the browser. The canvas and the orientation tag are checked in the browser with Playwright.
 - The kept photos: `PhotoCopyPlanTests` and `tests/js/copies.test.mjs`, see [Offline recipes](offline-recipes.md#tests).
 - `deploy/tests/test-backup.sh`: the photo backup.
 
@@ -118,7 +118,7 @@ The device keeps the small and the large file of the photos of the recipes on th
 - `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `RecipeSummary.cs`, `RecipeListText.cs`
 - `src/RSipe.DAL/Entities/RecipePhoto.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261211184100_AddRecipePhotos.cs`
-- `src/RSipe.App/Photos/` (`PhotoEndpoints.cs`, `PhotoOrchestrator.cs`, `PhotoFiles.cs`, `PhotoSweepService.cs`, `PhotoSetup.cs`, `PhotoOutcome.cs`, `PhotoResult.cs`), `src/RSipe.App/Hosting/RequestBody.cs` (reads an upload up to its limit)
+- `src/RSipe.App/Photos/` (`PhotoEndpoints.cs`, `PhotoOrchestrator.cs`, `PhotoFiles.cs`, `PhotoSweepService.cs`, `PhotoSetup.cs`, `PhotoOutcome.cs`, `PhotoResult.cs`), `src/RSipe.App/Hosting/RequestBody.cs` (reads an upload up to its limit), `src/RSipe.App/Recipes/ContentStampExtensions.cs` (raises the stamp), `src/RSipe.App/Telemetry/SecretPaths.cs` (the photo routes in traces)
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `SharePageRenderer.cs`, `ShareOpenResult.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`
 - `src/RSipe.Client/wwwroot/js/photo.js`, `src/RSipe.Client/Services/PhotoScript.cs`, `PhotoSlot.cs`, `RecipeEditor.cs`, `RecipeApi.cs`

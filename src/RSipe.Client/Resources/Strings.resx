@@ -232,7 +232,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, shown as by "former member". Your drafts are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, shown as by "former member". Your drafts, food rules, pins, the record of recipes you opened and your group memberships are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account…</value>
@@ -251,6 +251,12 @@
   </data>
   <data name="DeleteFactFoodRules" xml:space="preserve">
     <value>Your food rules and diet are deleted.</value>
+  </data>
+  <data name="DeleteFactPins" xml:space="preserve">
+    <value>Your pins and the record of which recipes you opened are deleted.</value>
+  </data>
+  <data name="DeleteFactGroups" xml:space="preserve">
+    <value>You leave all your groups. A group with no one else in it is deleted.</value>
   </data>
   <data name="DeleteFactSignOut" xml:space="preserve">
     <value>You are signed out on all your devices.</value>
@@ -1484,6 +1490,9 @@
   </data>
   <data name="PhotoNotSent" xml:space="preserve">
     <value>The recipe is saved, but its photo was not sent.</value>
+  </data>
+  <data name="PhotoRefused" xml:space="preserve">
+    <value>The recipe is saved, but the server refused its photo. Pick another photo and save again.</value>
   </data>
   <data name="PhotoTooMany" xml:space="preserve">
     <value>The recipe is saved. You sent many photos in the last hour: try again later.</value>

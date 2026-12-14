@@ -1,0 +1,154 @@
+using System.Xml.Linq;
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+/// <summary>
+/// Checks on the client's markup and texts for accessibility: status regions, words that must match
+/// across texts, and accessible names that hold the visible word. The client has no component tests,
+/// so the markup is read as text.
+/// </summary>
+public sealed class UiTextTests
+{
+    private static readonly string Resources = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources");
+
+    // The regions that stay inside an @if: each renders in the same pass as the controls or text it belongs to, so it
+    // is in the page before its text changes, and an always-present wrapper adds nothing.
+    private static readonly HashSet<(string File, string Header)> RendersWithThePage =
+    [
+        ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
+        ("ImportSummary.razor", "@if (Draft.Import is { } report && !Draft.ImportBannerClosed)"),
+        ("VariationPicker.razor", "@if (Recipe.Variations.Count > 0 || Recipe.ContributedVariations.Count > 0)"),
+    ];
+
+    // A screen reader does not announce a status region that enters the page together with its text
+    // (WCAG 4.1.3): the region must be in the page first, with the @if inside it.
+    [Fact]
+    public void StatusRegion_NeverStartsInsideAnIf()
+    {
+        var root = Repository.Root();
+        var problems = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src", "RSipe.Client"), "*.razor", SearchOption.AllDirectories))
+        {
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (!lines[i].Contains("role=\"status\"", StringComparison.Ordinal))
+                    continue;
+
+                var header = IfHeaderAbove(lines, i);
+                var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
+                if (header is not null && !RendersWithThePage.Contains((Path.GetFileName(file), header)))
+                    problems.Add($"{relative}:{i + 1} sits inside `{header}`: put the region outside the @if and the @if inside it");
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    // The Dutch word for a diet is one word everywhere: the food rules setting, the label row and the variation code.
+    [Theory]
+    [InlineData("", "Vegan", "LabelDietVegan", "CodeVegan")]
+    [InlineData("", "Vegetarian", "LabelDietVegetarian", "CodeVegetarian")]
+    [InlineData(".nl", "Vegan", "LabelDietVegan", "CodeVegan")]
+    [InlineData(".nl", "Vegetarian", "LabelDietVegetarian", "CodeVegetarian")]
+    public void DietWords_SettingLabelAndCode_AreTheSameWord(string language, string diet, string labelKey, string codeKey)
+    {
+        var food = Texts($"FoodStrings{language}.resx");
+        var strings = Texts($"Strings{language}.resx");
+
+        Assert.Equal(food[$"Diet{diet}"], food[labelKey]);
+        Assert.Equal(food[$"Diet{diet}"], strings[codeKey]);
+    }
+
+    // The food rules diet says "Vegan" in Dutch, so no Dutch text says "veganistisch".
+    [Fact]
+    public void DutchTexts_DoNotUseTheOtherWordForVegan()
+    {
+        foreach (var file in new[] { "Strings.nl.resx", "FoodStrings.nl.resx" })
+        {
+            var offenders = Texts(file).Where(text => text.Value.Contains("veganist", StringComparison.OrdinalIgnoreCase)).Select(text => text.Key).ToList();
+            Assert.True(offenders.Count == 0, $"{file}: {string.Join(", ", offenders)}");
+        }
+    }
+
+    // Label in Name (WCAG 2.5.3): an accessible name that replaces a button's visible word holds that word.
+    // Each row is the key of the accessible name and the key of the visible word.
+    [Theory]
+    [InlineData("GroupRemoveLabel", "Remove")]
+    [InlineData("GroupInviteBackLabel", "Remove")]
+    [InlineData("GroupAddLabel", "Add")]
+    [InlineData("GroupAcceptLabel", "GroupAccept")]
+    [InlineData("GroupDeclineLabel", "GroupDecline")]
+    [InlineData("SendAgainLabel", "SendAgain")]
+    [InlineData("WithdrawLabel", "Withdraw")]
+    [InlineData("RemoveMemberLabel", "RemoveMember")]
+    public void AccessibleName_OfAButton_ContainsItsVisibleWord_InBothLanguages(string labelKey, string visibleKey)
+    {
+        foreach (var file in new[] { "Strings.resx", "Strings.nl.resx" })
+        {
+            var texts = Texts(file);
+            var name = texts[labelKey].Replace("{0}", "Sam");
+            var visible = texts[visibleKey].TrimEnd('…');
+            Assert.True(name.Contains(visible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{name}\" does not hold \"{visible}\"");
+        }
+    }
+
+    // The delete page lists what leaving removes: every DeleteFact text is shown there, so none goes stale unseen.
+    [Fact]
+    public void DeleteAccountPage_ShowsEveryDeleteFact()
+    {
+        var page = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Pages", "DeleteAccount.razor"));
+        var keys = Texts("Strings.resx").Keys.Where(key => key.StartsWith("DeleteFact", StringComparison.Ordinal)).ToList();
+
+        Assert.NotEmpty(keys);
+        foreach (var key in keys)
+            Assert.Contains($"Text[\"{key}\"]", page);
+    }
+
+    // Returns the header of the block that holds the region starting at the line at index, or null. The block is an
+    // @if or else if, or an else with nothing else in it.
+    // A region with a text that depends on a condition (a "?" in its line) is in the page for both texts, so it is fine.
+    // The closest line with less indent is the block's "{".
+    private static string? IfHeaderAbove(string[] lines, int index)
+    {
+        var indent = Indent(lines[index]);
+        var open = index - 1;
+        while (open >= 0 && (lines[open].Trim().Length == 0 || Indent(lines[open]) >= indent))
+            open--;
+
+        if (open < 1 || lines[open].Trim() != "{")
+            return null;
+
+        var header = lines[open - 1].Trim();
+        if (!header.StartsWith("@if", StringComparison.Ordinal) && !header.StartsWith("else", StringComparison.Ordinal))
+            return null;
+
+        // The region's own lines: one line, or its opening and closing tag.
+        var oneLine = lines[index].Contains("</", StringComparison.Ordinal);
+        if (oneLine && lines[index].Contains(" ? ", StringComparison.Ordinal))
+            return null;
+
+        // An @if or an else if with a region in it is flagged also when other elements sit beside the region.
+        // A bare else is a page body (a loaded page), so it counts only when the region is its only content.
+        if (header != "else")
+            return header;
+
+        var blockIndent = Indent(lines[open]);
+        var topLevel = 0;
+        for (var i = open + 1; i < lines.Length && !(Indent(lines[i]) == blockIndent && lines[i].Trim() == "}"); i++)
+        {
+            var text = lines[i].Trim();
+            if (text.Length > 0 && !text.StartsWith("@*", StringComparison.Ordinal) && Indent(lines[i]) == indent)
+                topLevel++;
+        }
+
+        return topLevel == (oneLine ? 1 : 2) ? header : null;
+    }
+
+    private static int Indent(string line) => line.Length - line.TrimStart().Length;
+
+    private static Dictionary<string, string> Texts(string file) =>
+        XDocument.Load(Path.Combine(Resources, file)).Root!.Elements("data")
+            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
+}

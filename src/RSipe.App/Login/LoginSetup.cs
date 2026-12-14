@@ -31,9 +31,6 @@ public static class LoginSetup
     {
         var services = builder.Services;
         var local = DevelopmentSignIn.IsAvailable(builder.Environment);
-        services.AddSingleton(TimeProvider.System);
-        // Also with the login off: the public share page limits its requests with it.
-        services.AddSingleton<RequestLimits>();
 
         if (!IsEnabled(builder.Configuration))
         {

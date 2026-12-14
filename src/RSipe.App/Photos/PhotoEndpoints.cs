@@ -41,9 +41,9 @@ public static class PhotoEndpoints
             GetAsync(id, name, small: true, context, photos, loggers, cancellationToken));
 
         // HEAD too, as for the page: some chat apps ask with HEAD before they fetch the image.
-        endpoints.MapMethods(SharePaths.PublicRoute + "/photo/{name}", [HttpMethods.Get, HttpMethods.Head], (string code, string name, HttpContext context, ShareOrchestrator shares, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        endpoints.MapMethods(PhotoPaths.SharedRoute, [HttpMethods.Get, HttpMethods.Head], (string code, string name, HttpContext context, ShareOrchestrator shares, ILoggerFactory loggers, CancellationToken cancellationToken) =>
             GetSharedAsync(code, name, small: false, context, shares, loggers, cancellationToken));
-        endpoints.MapMethods(SharePaths.PublicRoute + "/photo/{name}/small", [HttpMethods.Get, HttpMethods.Head], (string code, string name, HttpContext context, ShareOrchestrator shares, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        endpoints.MapMethods(PhotoPaths.SharedRoute + "/small", [HttpMethods.Get, HttpMethods.Head], (string code, string name, HttpContext context, ShareOrchestrator shares, ILoggerFactory loggers, CancellationToken cancellationToken) =>
             GetSharedAsync(code, name, small: true, context, shares, loggers, cancellationToken));
         return endpoints;
     }
@@ -56,7 +56,7 @@ public static class PhotoEndpoints
         if (!string.Equals(context.Request.ContentType, PhotoLimits.BundleType, StringComparison.OrdinalIgnoreCase))
             return TypedResults.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType);
 
-        var body = await ReadBodyAsync(context.Request, cancellationToken);
+        var body = await RequestBody.ReadWithinAsync(context.Request, MaxBody, cancellationToken);
         var result = body is { } bytes
             ? await photos.PutAsync(id, photoKind, bytes, Members.Id(context.User), cancellationToken)
             : new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.Bytes);
@@ -95,14 +95,14 @@ public static class PhotoEndpoints
     {
         // As the page: every answer says no-store, so a stopped link is gone from every cache at once.
         context.Response.Headers.CacheControl = SecurityHeadersMiddleware.NoStore;
-        var opened = await shares.OpenPhotoAsync(code, name, small, LoginEndpoints.ClientKey(context), cancellationToken);
+        var opened = await shares.OpenPhotoAsync(code, name, small, RequestInfo.ClientKey(context), cancellationToken);
         switch (opened.Outcome)
         {
             case ShareOpenOutcome.Found:
                 return TypedResults.Stream(opened.Photo!, ImageType);
             case ShareOpenOutcome.TooMany:
                 loggers.CreateLogger(LogCategory).LogInformation("Share photo: limit reached");
-                LoginEndpoints.SetRetryAfter(context, opened.Wait);
+                RequestInfo.SetRetryAfter(context, opened.Wait);
                 return TypedResults.StatusCode(StatusCodes.Status429TooManyRequests);
             default:
                 loggers.CreateLogger(LogCategory).LogInformation("Share photo: unknown or stopped code, or no such photo");
@@ -125,7 +125,7 @@ public static class PhotoEndpoints
                 return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden);
             case PhotoOutcome.TooMany:
                 logger.LogWarning("Recipe {RecipeId}: photo {Action} refused, the member is over the upload limit", id, action);
-                LoginEndpoints.SetRetryAfter(context, result.Wait);
+                RequestInfo.SetRetryAfter(context, result.Wait);
                 return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
             default:
                 logger.LogWarning("Recipe {RecipeId}: photo {Action} rejected, it breaks the rule {Rule}", id, action, result.Rule);
@@ -137,15 +137,5 @@ public static class PhotoEndpoints
     {
         loggers.CreateLogger(LogCategory).LogInformation("Recipe {RecipeId}: photo {Action} done", id, action);
         return result;
-    }
-
-    // Returns null when the body holds more than an upload can.
-    private static async Task<ReadOnlyMemory<byte>?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
-    {
-        if (request.ContentLength > MaxBody)
-            return null;
-
-        var body = await RequestBody.ReadAtMostAsync(request.Body, MaxBody + 1, cancellationToken);
-        return body.Length > MaxBody ? null : body;
     }
 }

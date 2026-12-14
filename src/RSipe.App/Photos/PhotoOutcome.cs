@@ -4,7 +4,7 @@ namespace RSipe.App.Photos;
 public enum PhotoOutcome
 {
     Ok,
-    /// <summary>No such recipe, someone else's draft, or no such photo.</summary>
+    /// <summary>No such recipe, or someone else's draft. Not used for a missing photo: removing one is <see cref="Ok"/>.</summary>
     NotFound,
     /// <summary>The caller is not the author.</summary>
     NotAuthor,

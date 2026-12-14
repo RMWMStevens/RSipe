@@ -55,12 +55,7 @@ public static class ClientErrorEndpoints
         if (!request.HasJsonContentType())
             return TypedResults.StatusCode(StatusCodes.Status415UnsupportedMediaType);
 
-        if (request.ContentLength > MaxBodyBytes)
-            return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
-
-        // A body without Content-Length is read up to one byte past the limit.
-        var body = await RequestBody.ReadAtMostAsync(request.Body, MaxBodyBytes + 1, request.HttpContext.RequestAborted);
-        if (body.Length > MaxBodyBytes)
+        if (await RequestBody.ReadWithinAsync(request, MaxBodyBytes, request.HttpContext.RequestAborted) is not { } body)
             return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
 
         ClientErrorReport? report;

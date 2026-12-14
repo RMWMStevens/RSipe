@@ -1,6 +1,6 @@
 # Decisions: recipe translations
 
-Source: the feature "Recipe translations" (the design questions of 2026-12-14). How it works: [Translations](../features/translations.md).
+Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14). How it works: [Translations](../features/translations.md).
 
 ## 1. Which service translates recipes?
 
@@ -44,3 +44,14 @@ Source: the feature "Recipe translations" (the design questions of 2026-12-14). 
 - The recipe's main texts only (his first pick, replaced): variations and ingredient names stay in the original language.
 
 **Why:** a variation would switch the steps back to the original language. **Undo:** cheap per kind of text.
+
+## 5. Where is recipe text marked with its language?
+
+**Decision:** on the share page and in the app, one `lang` per recipe or name, when the text is in another language than the page's (WCAG 3.1.2). Roel chose this (2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Share page and app (chosen):** the app has the same gap (Show original, no translation yet, a variation in the other language).
+- Only the share page: the app stays unmarked.
+- Exact per text, from the server: the server would send each text's language (own design).
+
+**Why:** a screen reader reads English text with Dutch sounds otherwise. A translated copy that keeps a few original texts is marked as translated until the next translation try. **Undo:** cheap: markup only.

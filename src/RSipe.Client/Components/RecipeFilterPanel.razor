@@ -62,14 +62,17 @@
                                 PickedElsewhere="State.With" OnChanged="OnChanged" />
     }
 
-    @if (_failed)
-    {
-        <p class="notice notice-warning" role="status">@Text["FilterListsFailed"]</p>
-    }
-    else if (_catalogue is null)
-    {
-        <p class="note" role="status">@Text["Loading"]</p>
-    }
+    @* Always in the page, so a screen reader announces the text when it appears. *@
+    <div role="status">
+        @if (_failed)
+        {
+            <p class="notice notice-warning">@Text["FilterListsFailed"]</p>
+        }
+        else if (_catalogue is null)
+        {
+            <p class="note">@Text["Loading"]</p>
+        }
+    </div>
 
     <div class="filter-actions">
         <button type="button" class="button button-primary button-wide" @onclick="OnShow">@ShowText</button>

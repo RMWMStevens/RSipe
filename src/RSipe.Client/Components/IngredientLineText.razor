@@ -5,7 +5,7 @@
 <strong class="amount">@RecipeText.Amount(Text, Amount, Unit)</strong>
 @RecipeText.IngredientName(Ingredient, Amount, Unit)@if (!string.IsNullOrEmpty(Note))
 {
-    @(", ")<span class="note">@Note</span>
+    @(", ")<span class="note" lang="@NoteLang">@Note</span>
 }
 
 @code {
@@ -20,4 +20,8 @@
 
     [Parameter]
     public string? Note { get; set; }
+
+    /// <summary>The <c>lang</c> of the note, when it is in a language other than the app's (the amount and the name follow the app's).</summary>
+    [Parameter]
+    public string? NoteLang { get; set; }
 }
