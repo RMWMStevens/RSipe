@@ -120,7 +120,7 @@
                 await Account.SignedOutAsync();
                 break;
             case ApiOutcome.NotFound:
-                Account.LoginOff();
+                await Account.LoginOffAsync();
                 break;
             default:
                 _accountFailed = true;

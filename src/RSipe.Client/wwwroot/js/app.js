@@ -321,8 +321,8 @@
             },
         },
 
-        // The modal dialogs (the share panel and the delete dialog), and sharing and copying text (the
-        // share panel and the shopping list): Services/BrowserShare.cs. docs/features/share-links.md.
+        // The modal dialogs (the share panel and the delete dialog): Services/BrowserDialog.cs. Sharing and copying
+        // text (the share panel and the shopping list): Services/BrowserShare.cs. docs/features/share-links.md.
         dialog: {
             // A modal dialog: the browser makes the page behind it inert, keeps Tab inside, closes it on
             // Escape and puts the focus back on the button that opened it.

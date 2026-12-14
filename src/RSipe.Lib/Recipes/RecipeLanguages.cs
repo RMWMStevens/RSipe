@@ -30,6 +30,18 @@ public static class RecipeLanguages
         "bowl", "salt", "pepper", "about", "well", "are",
     };
 
+    // Words of French, which uses some of the Dutch words above ("de", "en", "te", "om", "als", "kom"). French is not a language
+    // the app stores, so a text with these words gets no guess: it is not taken for Dutch. A word that Dutch or English
+    // also use ("pour" is in the English list) is left out.
+    private static readonly HashSet<string> FrenchWords = new(StringComparer.Ordinal)
+    {
+        "le", "la", "les", "des", "du", "et", "une", "dans", "avec", "sans", "sur", "ajouter", "ajoutez", "mélanger", "faire",
+        "cuire", "sel", "poivre",
+    };
+
+    // One French word can be a name ("Le Creuset"): from this many on, the text is French.
+    private const int FrenchWordsMin = 2;
+
     /// <summary>Returns true for <c>nl</c> and <c>en</c>.</summary>
     public static bool IsValid(string? language) => language is Dutch or English;
 
@@ -53,23 +65,25 @@ public static class RecipeLanguages
 
     /// <summary>
     /// Guesses the language of some texts (the lines and steps of a recipe) from words that only one language uses.
-    /// Returns <see langword="null"/> when too few of them are found, or both languages come close: the caller then
-    /// takes the app's language.
+    /// Returns <see langword="null"/> when too few of them are found, both languages come close, or the text is French: the
+    /// caller then takes the app's language.
     /// </summary>
     public static string? Guess(IEnumerable<string> texts)
     {
         var dutch = 0;
         var english = 0;
+        var french = 0;
         foreach (var text in texts)
         {
             foreach (var word in Words(text))
             {
                 dutch += DutchWords.Contains(word) ? 1 : 0;
                 english += EnglishWords.Contains(word) ? 1 : 0;
+                french += FrenchWords.Contains(word) ? 1 : 0;
             }
         }
 
-        if (dutch + english < 3)
+        if (dutch + english < 3 || french >= FrenchWordsMin)
             return null;
 
         // The winner needs more than twice the other's count: a Dutch recipe with a few English words stays Dutch.

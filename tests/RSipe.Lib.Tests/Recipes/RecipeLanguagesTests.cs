@@ -57,6 +57,15 @@ public sealed class RecipeLanguagesTests
         Assert.Null(RecipeLanguages.Guess(["Voeg de rijst toe.", "Add the rice and the onion."]));
 
     [Fact]
+    public void Guess_FrenchSteps_IsNull() =>
+        // "de" and "en" are Dutch words too: four of them would make this Dutch, without the French words.
+        Assert.Null(RecipeLanguages.Guess(["Mettre de la farine en bol et mélanger de la crème en dessous."]));
+
+    [Fact]
+    public void Guess_DutchWithOneFrenchWord_StaysDutch() =>
+        Assert.Equal("nl", RecipeLanguages.Guess(["Doe de saus van Le Creuset in een kom en roer tot de saus gaar is."]));
+
+    [Fact]
     public void Guess_NoText_IsNull() =>
         Assert.Null(RecipeLanguages.Guess([]));
 }

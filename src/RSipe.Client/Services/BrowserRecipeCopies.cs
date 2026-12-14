@@ -14,8 +14,8 @@ public interface IRecipeCopyBackend
     /// </summary>
     Task<string> ListAsync();
 
-    /// <summary>The text of a copy, or <see langword="null"/> when there is none.</summary>
-    Task<string?> GetAsync(int id);
+    /// <summary>The text of a copy of this format, or <see langword="null"/> when there is none or the copy has another format.</summary>
+    Task<string?> GetAsync(int id, int format);
 
     /// <summary>Keeps a copy, in place of an older one. A copy is whole or not there: a write that fails leaves nothing of it.</summary>
     Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, int contentStamp, string json);
@@ -61,10 +61,10 @@ public sealed partial class BrowserRecipeCopies : IRecipeCopyBackend
         return await List();
     }
 
-    public async Task<string?> GetAsync(int id)
+    public async Task<string?> GetAsync(int id, int format)
     {
         await LoadAsync();
-        return await Get(id);
+        return await Get(id, format);
     }
 
     public async Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, int contentStamp, string json)
@@ -121,7 +121,7 @@ public sealed partial class BrowserRecipeCopies : IRecipeCopyBackend
     private static partial Task<string> List();
 
     [JSImport("get", Module)]
-    private static partial Task<string?> Get(int id);
+    private static partial Task<string?> Get(int id, int format);
 
     [JSImport("put", Module)]
     private static partial Task Put(int id, int version, bool translated, int format, string dish, string box, int contentStamp, string json);

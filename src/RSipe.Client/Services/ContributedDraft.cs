@@ -39,8 +39,8 @@ public sealed class ContributedDraft
     /// <summary>Starts a draft over <paramref name="recipe"/>: a new variation, or <paramref name="existing"/> to change.</summary>
     public static ContributedDraft Of(RecipeDetails recipe, ContributedVariation? existing)
     {
-        // The variation's language: its own, else the recipe's (see RecipeEditor.LanguageOf).
-        var draft = new RecipeDraft { Layout = recipe.StepLayout, Language = existing?.Language ?? RecipeEditor.LanguageOf(recipe) };
+        // The variation's language: its own, else the recipe's (see RecipeEditor.StartLanguage).
+        var draft = new RecipeDraft { Layout = recipe.StepLayout, Language = existing?.Language ?? RecipeEditor.StartLanguage(recipe) };
         draft.Lines.AddRange(recipe.Ingredients.Select(RecipeEditor.LineOf));
         draft.Steps.AddRange(recipe.Steps.Select(step => RecipeEditor.StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
         var variation = existing is null ? new VariationDraft { Code = VariationCode.Other } : RecipeEditor.VariationOf(existing.Fitting(), draft);

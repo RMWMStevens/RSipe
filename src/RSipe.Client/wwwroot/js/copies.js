@@ -79,14 +79,20 @@ export async function list() {
 }
 
 /**
- * The text of a copy, or null when there is none.
+ * The text of a copy of this format, or null when there is none or the copy has another format. One transaction over both stores,
+ * so the format and the text are of the same write.
  * @param {number} id
+ * @param {number} format
  * @returns {Promise<string | null>}
  */
-export async function get(id) {
+export async function get(id, format) {
     const db = await open();
-    const text = await result(db.transaction(DETAILS, 'readonly').objectStore(DETAILS).get(id));
-    return typeof text === 'string' ? text : null;
+    const transaction = db.transaction([META, DETAILS], 'readonly');
+    const [meta, text] = await Promise.all([
+        result(transaction.objectStore(META).get(id)),
+        result(transaction.objectStore(DETAILS).get(id)),
+    ]);
+    return meta?.format === format && typeof text === 'string' ? text : null;
 }
 
 /**

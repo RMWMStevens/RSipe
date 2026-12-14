@@ -211,6 +211,103 @@ public sealed class SessionEndTests
     }
 
     [Fact]
+    public async Task SignedOutAsync_AtAStartThatKeptACleanSignOut_DoesNotClearTheCopies()
+    {
+        _storage.Set("rsipe.account", "out");
+        _account.ReadCache();
+        var calls = _copyBackend.Calls;
+
+        await _account.SignedOutAsync();
+
+        Assert.Equal(calls, _copyBackend.Calls);
+        Assert.Equal(AccountState.SignedOut, _account.State);
+        Assert.Equal("out", _storage.Get("rsipe.account"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("off")]
+    [InlineData("out-uncleared")]
+    public async Task SignedOutAsync_AtAStartThatKeptNoCleanSignOut_ClearsTheCopies(string? stored)
+    {
+        if (stored is not null)
+            _storage.Set("rsipe.account", stored);
+
+        _account.ReadCache();
+        await _copies.PutAsync(RecipeCopyStoreTests.Details(3), _copies.Epoch);
+
+        await _account.SignedOutAsync();
+
+        Assert.Empty(_copyBackend.Ids);
+        Assert.Equal("out", _storage.Get("rsipe.account"));
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_WhenTheClearFails_KeepsTheSignOutUnclean_SoTheNextStartClearsAgain()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _copyBackend.Failing = true;
+
+        await _account.SignedOutAsync();
+
+        Assert.Equal(AccountState.SignedOut, _account.State);
+        Assert.Equal("out-uncleared", _storage.Get("rsipe.account"));
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_AfterASignInInTheSameSession_ClearsAgain()
+    {
+        _storage.Set("rsipe.account", "out");
+        _account.ReadCache();
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        await _copies.PutAsync(RecipeCopyStoreTests.Details(3), _copies.Epoch);
+
+        await _account.SignedOutAsync();
+
+        Assert.Empty(_copyBackend.Ids);
+    }
+
+    [Fact]
+    public async Task LoginOffAsync_WhenAMemberWasSignedIn_ForgetsTheDeviceAndTheRole()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Admin));
+        _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
+        FillSearch();
+        await _copies.PutAsync(RecipeCopyStoreTests.Details(3, name: "Ann's secret draft"), _copies.Epoch);
+
+        await _account.LoginOffAsync();
+
+        Assert.Equal(AccountState.Off, _account.State);
+        Assert.Equal(UserRole.Member, _account.Role);
+        Assert.False(_account.IsAdmin);
+        Assert.Null(_account.Name);
+        Assert.Null(_list.Recipes);
+        Assert.Empty(_copyBackend.Ids);
+        AssertSearchForgotten();
+        Assert.Equal("off", _storage.Get("rsipe.account"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("off")]
+    [InlineData("out")]
+    public async Task LoginOffAsync_FromAnyOtherState_ForgetsNothing(string? stored)
+    {
+        if (stored is not null)
+            _storage.Set("rsipe.account", stored);
+
+        _account.ReadCache();
+        _list.Update([new RecipeSummary(3, "A published recipe", RecipeTypes.Dinner, 30, "Ann", false, false)]);
+        var calls = _copyBackend.Calls;
+
+        await _account.LoginOffAsync();
+
+        Assert.Equal(AccountState.Off, _account.State);
+        Assert.NotNull(_list.Recipes);
+        Assert.Equal(calls, _copyBackend.Calls);
+    }
+
+    [Fact]
     public async Task SignedOutAsync_ForgetsBeforeTheSignInFormCanShow()
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
