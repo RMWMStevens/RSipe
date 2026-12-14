@@ -4,7 +4,7 @@
 
 @* The share panel of a published recipe: a modal dialog (css/app.css .share-dialog) that makes, copies,
    shares, renews and stops the recipe's one read-only link. The native <dialog> keeps the focus inside,
-   closes on Escape and returns the focus to the Share button. docs/features/share-links.md. *@
+   closes on Escape and returns the focus to the element that had it when the dialog opened (the More button of the recipe page). docs/features/share-links.md. *@
 
 <dialog id="@DialogId" class="share-dialog" aria-labelledby="share-title" @onclose="Closed">
     <div class="share-head">
