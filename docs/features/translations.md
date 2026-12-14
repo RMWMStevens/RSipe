@@ -83,6 +83,13 @@ Settings, under `Translation`:
 | `SweepMinutes` | 10 | The time between sweeps |
 | `WakeDelaySeconds` | 30 | The wait after a publish or a save |
 
+To turn it on, once, after the deploy (⚠️ UNCERTAIN: the menu names of Mistral's console are not checked; requires human review):
+
+1. Make a Mistral account (console.mistral.ai), buy prepaid credit, and turn off the use of the data for training (the console's Admin → Privacy setting).
+2. Make an API key.
+3. On the server, add the line `Translation__ApiKey=<the key>` to `/etc/rsipe-com/app.env` (root only), then run `sudo systemctl restart rsipe-com`.
+4. Publish a recipe and wait about 40 seconds: the log line "Translated recipe …" shows the token counts, and a reader in the other language sees the translation. Check that the model `mistral-small-2603` answers on `api.eu.mistral.ai`: a warning `Unavailable` in the log (the cause for any status other than 401, 402, 403 and 429) means the model or the endpoint is wrong.
+
 Mistral's list prices for Mistral Small 4 are $0.15 per 1M input tokens and $0.60 per 1M output tokens, and regional inference (`api.eu.mistral.ai`) costs 1.1 times the list price (docs.mistral.ai/inference/pricing and docs.mistral.ai/inference/regional-inference, read 14 Dec 2026). The logged token counts show the real cost.
 
 ## Data
