@@ -5,7 +5,7 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
-/// <summary>The kept copies of recipes: what the sync compares, and how the store behaves when the browser refuses.</summary>
+/// <summary>The kept copies of recipes: how the store reads and writes them, and how it behaves when the browser refuses.</summary>
 public sealed class RecipeCopyStoreTests
 {
     private readonly FakeRecipeCopies _backend = new();
@@ -21,45 +21,6 @@ public sealed class RecipeCopyStoreTests
         new(id, name, null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList,
             SourceKind.Own, null, null, null, false, true, "Cook", version, [], [], [], [], Translated: translated);
 
-    private static RecipeSummary Summary(int id, int version = 1, string? translatedName = null) =>
-        new(id, "Soup", RecipeTypes.Dinner, null, "Cook", false, true, Version: version, TranslatedName: translatedName);
-
-    [Fact]
-    public void Of_NewChangedUnchangedAndLeft_FetchesTheFirstTwoAndDeletesTheLast()
-    {
-        var kept = new Dictionary<int, RecipeCopyInfo>
-        {
-            [2] = new(1, false),
-            [3] = new(4, false),
-            [9] = new(1, false),
-        };
-
-        var plan = RecipeCopyPlan.Of([Summary(1), Summary(2, version: 2), Summary(3, version: 4)], kept);
-
-        Assert.Equal([1, 2], plan.Fetch);
-        Assert.Equal([9], plan.Delete);
-    }
-
-    [Fact]
-    public void Of_CopyNewerThanTheList_Stays()
-    {
-        var plan = RecipeCopyPlan.Of([Summary(1, version: 2)], new Dictionary<int, RecipeCopyInfo> { [1] = new(3, false) });
-
-        Assert.Empty(plan.Fetch);
-        Assert.Empty(plan.Delete);
-    }
-
-    [Theory]
-    [InlineData("Soep", false, true)]
-    [InlineData("Soep", true, false)]
-    [InlineData(null, false, false)]
-    public void Of_TranslatedNameInTheList_FetchesACopyWithNoTranslation(string? translatedName, bool copyTranslated, bool fetched)
-    {
-        var plan = RecipeCopyPlan.Of([Summary(1, translatedName: translatedName)], new Dictionary<int, RecipeCopyInfo> { [1] = new(1, copyTranslated) });
-
-        Assert.Equal(fetched, plan.Fetch.Contains(1));
-    }
-
     [Fact]
     public async Task PutAsync_Recipe_ComesBackWholeAndIsListed()
     {
@@ -74,6 +35,16 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
+    public async Task ListAsync_CopyOfAnotherFormat_CountsAsOlderThanAnyVersion()
+    {
+        await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "{}");
+
+        var listed = await _store.ListAsync();
+
+        Assert.Equal(new RecipeCopyInfo(-1, false), listed[5]);
+    }
+
+    [Fact]
     public async Task GetAsync_NoCopy_IsNull()
     {
         Assert.Null(await _store.GetAsync(5));
@@ -81,14 +52,15 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
-    public async Task GetAsync_DamagedCopy_IsNullAndTheStoreKeepsWorking()
+    public async Task GetAsync_DamagedCopy_IsNullAndGoesSoTheNextSyncFetchesItAgain()
     {
-        await _backend.PutAsync(5, 1, false, "{not json");
+        await _backend.PutAsync(5, 1, false, RecipeCopyStore.Format, "{not json");
 
         Assert.Null(await _store.GetAsync(5));
 
         Assert.False(_store.IsBroken);
-        Assert.DoesNotContain(_log.Lines, line => line.StartsWith("Critical", StringComparison.Ordinal));
+        Assert.Empty(_backend.Ids);
+        Assert.Empty(_backend.Reports);
     }
 
     [Fact]
@@ -129,7 +101,8 @@ public sealed class RecipeCopyStoreTests
 
         Assert.True(_store.IsBroken);
         Assert.Equal(callsAfterTheFirst, _backend.Calls);
-        Assert.Single(_log.Lines, line => line.StartsWith("Critical", StringComparison.Ordinal));
+        Assert.Single(_backend.Reports);
+        Assert.DoesNotContain(_log.Lines, line => line.StartsWith("Critical", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -137,7 +110,6 @@ public sealed class RecipeCopyStoreTests
     {
         await _store.PutAsync(Details(1, version: 1), _store.Epoch);
         _backend.Failing = true;
-
         await _store.PutAsync(Details(1, version: 2, name: "Changed"), _store.Epoch);
         _backend.Failing = false;
 
@@ -145,12 +117,16 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
-    public async Task ClearAsync_BrowserRefuses_SaysNothingToTheReport()
+    public async Task ClearAsync_BrowserRefuses_ReportsOnceAndNoCopyIsReadAfterIt()
     {
+        await _store.PutAsync(Details(3, name: "Ann's secret draft"), _store.Epoch);
         _backend.Failing = true;
 
         await _store.ClearAsync();
+        _backend.Failing = false;
 
-        Assert.DoesNotContain(_log.Lines, line => line.StartsWith("Critical", StringComparison.Ordinal));
+        Assert.True(_store.IsBroken);
+        Assert.Single(_backend.Reports);
+        Assert.Null(await _store.GetAsync(3));
     }
 }

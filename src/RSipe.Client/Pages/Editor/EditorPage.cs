@@ -219,7 +219,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
         try
         {
             await ApplyPhotosAsync();
-            _ = Copies.RefreshAsync(Editor.Id!.Value);
+            // A photo call that answers 401 ends the session and closes the editor: no recipe to refresh then.
+            if (Editor.Id is { } id)
+                _ = Copies.RefreshAsync(id);
         }
         finally
         {

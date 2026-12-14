@@ -17,11 +17,17 @@ public sealed record RecipeCopyInfo(int Version, bool Translated);
 /// <remarks>
 /// A copy is the recipe's JSON in IndexedDB (<see cref="BrowserRecipeCopies"/>), not <c>localStorage</c>: that holds about 5 MB per site and
 /// the list already uses it. A write is whole or not there. After the first failure of the browser (a full disk, a private window that
-/// refuses storage) <see cref="IsBroken"/> is true: one error report goes to the API, and every later call does nothing, so the app
-/// keeps working online. <see cref="ClearAsync"/> still runs then. Nothing here runs before the first render.
+/// refuses storage, a clear that fails) <see cref="IsBroken"/> is true: one error report goes to the API (without the error bar), and every
+/// later call does nothing, so the app keeps working online and no copy is read that should be gone. Nothing here runs before the first render.
 /// </remarks>
 public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCopyStore> logger)
 {
+    /// <summary>
+    /// The format of a copy's text. Raise it whenever <see cref="RecipeDetails"/> changes, as the list's text does with its version:
+    /// a copy of another format counts as old, so the next sync fetches the recipe again.
+    /// </summary>
+    public const int Format = 1;
+
     /// <summary>True after the browser refused a call: the copies are not used until the app restarts.</summary>
     public bool IsBroken { get; private set; }
 
@@ -39,11 +45,14 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         foreach (var line in (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             var fields = line.Split('\t');
-            if (fields is [var id, var version, var translated]
+            if (fields is [var id, var version, var translated, var format]
                 && int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var recipeId)
                 && int.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out var recipeVersion))
             {
-                copies[recipeId] = new RecipeCopyInfo(recipeVersion, translated == "1");
+                // A copy of another format is as good as an old one: version -1 is lower than any recipe's.
+                copies[recipeId] = format == Format.ToString(CultureInfo.InvariantCulture)
+                    ? new RecipeCopyInfo(recipeVersion, translated == "1")
+                    : new RecipeCopyInfo(-1, false);
             }
         }
 
@@ -63,8 +72,9 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         }
         catch (JsonException exception)
         {
-            // Not a refusal of the browser: this copy is damaged, and the next sync keeps it as it is. The page shows its usual failure.
+            // Not a refusal of the browser: this copy is damaged. It goes, so the next sync fetches the recipe again.
             logger.LogWarning(exception, "The copy of recipe {RecipeId} can't be read", id);
+            await RemoveAsync(id);
             return null;
         }
     }
@@ -81,7 +91,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         var json = JsonSerializer.Serialize(recipe, RSipeJsonContext.Default.RecipeDetails);
         return await TryAsync(async () =>
         {
-            await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, json);
+            await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, Format, json);
             return true;
         });
     }
@@ -94,8 +104,8 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         });
 
     /// <summary>
-    /// Deletes every copy: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>). Runs also after the browser refused,
-    /// and says nothing when it fails then: no copy could be kept.
+    /// Deletes every copy: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>). Runs also after the browser refused.
+    /// A clear that fails ends the use of the copies, because some may be left.
     /// </summary>
     public async Task ClearAsync()
     {
@@ -106,7 +116,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "The offline recipe copies could not be cleared");
+            Break(exception);
         }
     }
 
@@ -122,9 +132,20 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         }
         catch (Exception exception)
         {
-            IsBroken = true;
-            logger.LogCritical(exception, "The browser refused the offline recipe copies; the app goes on without them");
+            Break(exception);
             return default;
         }
+    }
+
+    private void Break(Exception exception)
+    {
+        if (IsBroken)
+            return;
+
+        IsBroken = true;
+        const string Message = "The browser refused the offline recipe copies; the app goes on without them";
+        logger.LogWarning(exception, Message);
+        // Not a Critical log: that one shows the error bar, and nothing is wrong for the member.
+        backend.Report($"{Message}: {exception.Message}", exception.ToString());
     }
 }

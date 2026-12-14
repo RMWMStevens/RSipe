@@ -11,32 +11,36 @@ namespace RSipe.Client.Services;
 /// Nothing here runs before the first render: the sync starts when the start screen has its fresh list, and a copy is
 /// read only after a call failed.
 /// </remarks>
-public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, RecipeListStore list)
+public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, RecipeListStore list, ApiStatus status)
 {
     // How many recipes the sync fetches at once: quick enough for a first start, gentle on a small server.
-    private const int Parallel = 3;
+    private const int FetchesAtOnce = 3;
 
     private bool _syncing;
     private bool _again;
 
     /// <summary>
-    /// The recipe from the API; when the call fails or the API is unavailable and the device has a copy, that copy
-    /// (<see cref="ApiResult{T}.FromCopy"/>), with the pin state of the list. A recipe on the start screen is kept as a
-    /// copy each time the API gives it. Every other outcome (not signed in, not found, no rights) is the API's.
+    /// The recipe from the API; when the health check says the API is unreachable, or the call fails or the API is
+    /// unavailable, and the device has a copy, that copy (<see cref="ApiResult{T}.FromCopy"/>), with the pin state of the list.
+    /// A recipe on the start screen is kept as a copy each time the API gives it. Every other outcome (not signed in, not
+    /// found, no rights) is the API's.
     /// </summary>
     public async Task<ApiResult<RecipeDetails>> GetAsync(int id)
     {
+        // A network that hangs instead of failing would make the page wait for the call: the copy shows at once.
+        if (status.IsUnreachable && await store.GetAsync(id) is { } known)
+            return OfCopy(known);
+
         var epoch = store.Epoch;
         var result = await recipes.GetAsync(id);
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
                 if (IsOnStartScreen(id))
-                    _ = store.PutAsync(result.Value!, epoch);
+                    _ = KeepAsync(result.Value!, epoch);
                 return result;
             case ApiOutcome.Failed or ApiOutcome.Unavailable when await store.GetAsync(id) is { } copy:
-                var pinned = list.Recipes?.FirstOrDefault(listed => listed.Id == id)?.IsPinned ?? copy.IsPinned;
-                return new ApiResult<RecipeDetails>(ApiOutcome.Ok, copy with { IsPinned = pinned }, [], FromCopy: true);
+                return OfCopy(copy);
             default:
                 return result;
         }
@@ -85,6 +89,20 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
     /// <summary>Deletes the copy of a recipe that was deleted.</summary>
     public Task RemoveAsync(int id) => store.RemoveAsync(id);
 
+    // The pin state is the list's: a pin made after the copy was kept is on the list only.
+    private ApiResult<RecipeDetails> OfCopy(RecipeDetails copy)
+    {
+        var pinned = list.Recipes?.FirstOrDefault(listed => listed.Id == copy.Id)?.IsPinned ?? copy.IsPinned;
+        return new ApiResult<RecipeDetails>(ApiOutcome.Ok, copy with { IsPinned = pinned }, [], FromCopy: true);
+    }
+
+    // After the page has its recipe: the JSON of a big recipe takes time to write.
+    private async Task KeepAsync(RecipeDetails recipe, int epoch)
+    {
+        await Task.Yield();
+        await store.PutAsync(recipe, epoch);
+    }
+
     private bool IsOnStartScreen(int id) => list.Recipes?.Any(listed => listed.Id == id) == true;
 
     private async Task SyncOnceAsync()
@@ -99,7 +117,7 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
 
         var queue = new ConcurrentQueue<int>(plan.Fetch);
         var stopped = false;
-        await Task.WhenAll(Enumerable.Range(0, Parallel).Select(_ => WorkAsync()));
+        await Task.WhenAll(Enumerable.Range(0, FetchesAtOnce).Select(_ => WorkAsync()));
 
         // Takes the next recipe until none is left, the member signed out, the browser refused or a call failed:
         // a failed call means the API is not there, so the others would fail too.

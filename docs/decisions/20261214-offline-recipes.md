@@ -23,7 +23,7 @@ Source: the feature "My recipes, Find recipes and offline recipes", 2026-12-14. 
 
 **Why:** one simple rule. **Undo:** easy: one rule of the sync.
 
-**Replaced in part by** [record 4 of Groups](20261214-groups.md#4-do-offline-copies-include-the-recipes-of-my-groups): the copies also hold the recipes of the member's groups.
+**Replaced in part by** [record 4 of Groups](20261214-groups.md#4-do-offline-copies-include-the-recipes-of-my-groups) (2026-12-14): the copies also hold the recipes of the member's groups.
 
 ## 3. Do the offline copies include photos?
 

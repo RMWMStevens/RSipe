@@ -5,7 +5,7 @@
 // (Services/BrowserRecipeCopies.cs), so a start that has no copy to keep or read loads nothing of it
 // (docs/fast-start.md, rule 7).
 //
-// Two stores, so listing the copies never reads their texts: `meta` holds { id, version, translated },
+// Two stores, so listing the copies never reads their texts: `meta` holds { id, version, translated, format },
 // `details` holds the recipe's JSON text under its id. A copy is written in one transaction over both, so
 // it is whole or not there at all (the browser undoes a write that fails, for example on a full disk).
 // A failed call rejects; .NET catches it, reports it once and stops using the copies.
@@ -63,13 +63,14 @@ function finished(transaction) {
 }
 
 /**
- * The copies that are kept, as one line per recipe: the id, the version and 1 when the copy holds a translation, separated by tabs.
+ * The copies that are kept, as one line per recipe: the id, the version, 1 when the copy holds a translation, and the format of its
+ * text, separated by tabs.
  * @returns {Promise<string>}
  */
 export async function list() {
     const db = await open();
     const rows = await result(db.transaction(META, 'readonly').objectStore(META).getAll());
-    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}`).join('\n');
+    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}`).join('\n');
 }
 
 /**
@@ -88,13 +89,14 @@ export async function get(id) {
  * @param {number} id
  * @param {number} version
  * @param {boolean} translated
+ * @param {number} format
  * @param {string} json
  * @returns {Promise<void>}
  */
-export async function put(id, version, translated, json) {
+export async function put(id, version, translated, format, json) {
     const db = await open();
     const transaction = db.transaction([META, DETAILS], 'readwrite');
-    transaction.objectStore(META).put({ id, version, translated });
+    transaction.objectStore(META).put({ id, version, translated, format });
     transaction.objectStore(DETAILS).put(json, id);
     await finished(transaction);
 }

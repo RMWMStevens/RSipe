@@ -230,10 +230,10 @@ else
     private async Task LoadAsync()
     {
         _outcome = null;
+        _fromCopy = false;
         StateHasChanged();
         var picks = Shopping.Picks.ToArray();
         var results = await Task.WhenAll(picks.Select(pick => Copies.GetAsync(pick.RecipeId)));
-        _fromCopy = results.Any(result => result.FromCopy);
 
         if (results.Any(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound)))
         {
@@ -250,6 +250,8 @@ else
             return;
         }
 
+        // Only when every recipe loaded: a page that fails shows the failure alone.
+        _fromCopy = results.Any(result => result.FromCopy);
         var loaded = new Dictionary<int, RecipeDetails>();
         _gone = 0;
         for (var index = 0; index < picks.Length; index++)

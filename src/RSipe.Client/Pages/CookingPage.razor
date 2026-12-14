@@ -60,11 +60,12 @@ else
                 <button type="button" class="button button-outline" @onclick="() => Go(CookingScreen.Overview(step))">@Text["CookingAllSteps"]</button>
             }
         </div>
-        @if (_fromCopy)
-        {
-            @* The page has just loaded and moves the focus to its heading, so a screen reader reads this line there. *@
-            <OfflineCopyNotice />
-        }
+        <div role="status">
+            @if (_fromCopy)
+            {
+                <OfflineCopyNotice />
+            }
+        </div>
 
         @* The progress bar and the Back and Next row stay in place when the screen changes: only the screen between
            them slides. The same elements are patched, because they are not under the keyed wrapper. *@

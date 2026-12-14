@@ -14,6 +14,7 @@ public sealed class RecipeCopiesTests
 {
     private readonly FakeRecipeCopies _backend = new();
     private readonly Api _api = new();
+    private readonly FakeStatus _status = new();
     private readonly RecipeListStore _list = new(new FakeStorage());
     private readonly RecipeCopyStore _store;
     private readonly RecipeCopies _copies;
@@ -22,7 +23,15 @@ public sealed class RecipeCopiesTests
     {
         _store = new RecipeCopyStore(_backend, NullLogger<RecipeCopyStore>.Instance);
         var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
-        _copies = new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance), _store, _list);
+        _copies = new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance), _store, _list, _status);
+    }
+
+    // The health check's verdict, set by a test.
+    private sealed class FakeStatus() : ApiStatus(null!, null!, null!, NullLogger<ApiStatus>.Instance)
+    {
+        public bool Unreachable { get; set; }
+
+        public override bool IsUnreachable => Unreachable;
     }
 
     private static RecipeSummary Summary(int id, int version = 1) =>
@@ -79,12 +88,12 @@ public sealed class RecipeCopiesTests
     public async Task SyncAsync_ListNotFreshYet_DoesNothing()
     {
         // The list kept on the device is not the server's answer: no call, no delete.
-        await _backend.PutAsync(9, 1, false, "{}");
+        await _backend.PutAsync(9, 1, false, RecipeCopyStore.Format, "{}");
         var cached = new FakeStorage();
         cached.Set("rsipe.recipes", RecipeListText.Encode([Summary(1)]));
         var list = new RecipeListStore(cached);
         list.ReadCache();
-        var copies = new RecipeCopies(new RecipeApi(new HttpClient(_api) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance), _store, list);
+        var copies = new RecipeCopies(new RecipeApi(new HttpClient(_api) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance), _store, list, _status);
 
         await copies.SyncAsync();
 
@@ -138,11 +147,41 @@ public sealed class RecipeCopiesTests
 
         var onList = await _copies.GetAsync(1);
         var notOnList = await _copies.GetAsync(2);
-        await Task.Yield();
+        // The copy is written after the page has its recipe.
+        for (var wait = 0; wait < 200 && _backend.Ids.Count == 0; wait++)
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
 
         Assert.False(onList.FromCopy);
         Assert.False(notOnList.FromCopy);
         Assert.Equal([1], _backend.Ids);
+    }
+
+    [Fact]
+    public async Task GetAsync_HealthCheckSaysUnreachable_GivesTheCopyWithoutWaitingForTheCall()
+    {
+        ServerHolds((1, 1));
+        await _copies.SyncAsync();
+        _api.Fetched.Clear();
+        var callsBefore = _api.Calls;
+        _status.Unreachable = true;
+
+        var result = await _copies.GetAsync(1);
+
+        Assert.True(result.FromCopy);
+        Assert.Equal(callsBefore, _api.Calls);
+    }
+
+    [Fact]
+    public async Task GetAsync_HealthCheckSaysUnreachableAndNoCopy_TriesTheCall()
+    {
+        ServerHolds((1, 1));
+        _status.Unreachable = true;
+
+        var result = await _copies.GetAsync(1);
+
+        Assert.False(result.FromCopy);
+        Assert.Equal(ApiOutcome.Ok, result.Outcome);
     }
 
     [Fact]

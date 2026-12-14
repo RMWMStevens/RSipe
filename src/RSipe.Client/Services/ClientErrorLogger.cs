@@ -29,6 +29,22 @@ public static partial class ClientErrorLogger
     [JSInvokable]
     public static string ClientVersion() => AppVersion.Of(typeof(ClientErrorLogger).Assembly);
 
+    /// <summary>
+    /// Sends a report for a failure the app handles itself, such as a browser that refuses storage. Unlike a Critical log it does
+    /// not show the error bar.
+    /// </summary>
+    public static void ReportHandled(string message, string? stack)
+    {
+        try
+        {
+            Report("dotnet", message, stack);
+        }
+        catch (System.Runtime.InteropServices.JavaScript.JSException)
+        {
+            // Reporting must never throw.
+        }
+    }
+
     [JSImport("globalThis.rsipe.errors.report")]
     private static partial void Report(string kind, string message, string? stack);
 
