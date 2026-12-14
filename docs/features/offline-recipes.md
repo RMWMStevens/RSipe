@@ -1,6 +1,6 @@
 # Offline recipes
 
-The start screen lists "my recipes": the member's own, the ones they pinned and those of their [groups](groups.md). The device keeps a full copy of each of them. When the API can't be reached, the recipe page, [cooking mode](cooking-mode.md) and the [shopping list](shopping-list.md) read that copy, with a line that says so. The copies are text only: the [photos](photos.md) of a recipe need a connection.
+The start screen lists "my recipes": the member's own, the ones they pinned and those of their [groups](groups.md). The device keeps a full copy of each of them. When the API can't be reached, the recipe page, [cooking mode](cooking-mode.md) and the [shopping list](shopping-list.md) read that copy, with a line that says so. The device also keeps the [photos](photos.md) of those recipes, so the cards and the recipe page show them without a connection ([Photos](#photos)).
 
 ```mermaid
 flowchart TD
@@ -13,21 +13,28 @@ flowchart TD
     Get -->|"the API answers"| Page
     Get -->|"API unreachable, or call failed or 503, and a copy exists"| Store
     Signout["Sign-out or a 401"] -->|"ClearAsync"| Store
+    Sync -->|"then, one at a time"| Photo["GET .../photos/name[/small]"]
+    Photo --> Files[("Cache API<br/>rsipe-photos")]
+    Signout -->|"ClearAsync"| Files
+    Img["img of a card or the recipe page"] --> Worker["Service worker"]
+    Worker -->|"kept"| Files
+    Worker -->|"not kept"| Network["Network"]
 ```
 
 ## What is kept
 
 - **Which recipes:** every recipe on the start screen's list, drafts included, with the translation the API gives with it (`RecipeDetails.Translated`). A recipe the member only opened from Find is not kept. Pinning it puts it on the list, and its copy follows.
-- **What a copy is:** the JSON of `RecipeDetails`, as the API sends it (`RSipeJsonContext`), under the recipe's id. A second small record per recipe holds its version, whether it has a translation and the format of its text (`RecipeCopyStore.Format`), so a sync reads no recipe text to compare. Raise the format whenever `RecipeDetails` changes: a copy of another format counts as old, so the next sync fetches the recipe again.
+- **What a copy is:** the JSON of `RecipeDetails`, as the API sends it (`RSipeJsonContext`), under the recipe's id. A second small record per recipe holds its version, whether it has a translation, the names of its dish and box photo and the format of its text (`RecipeCopyStore.Format`), so a sync reads no recipe text to compare. Raise the format whenever `RecipeDetails` or this record changes: a copy of another format counts as old, so the next sync fetches the recipe again.
 - **Where:** IndexedDB, database `rsipe-copies`, two stores: `meta` and `details`. Not `localStorage`: it holds about 5 MB per site, and the recipe list uses it already. Each copy is written in one transaction over both stores, so it is whole or not there. `js/copies.js` does the browser part; `BrowserRecipeCopies` calls it with `[JSImport]`, after loading the module on first use with `JSHost.ImportAsync` ([Fast start](../fast-start.md), rule 7).
 
 ## The sync
 
 `RecipeCopies.SyncAsync` runs right after the start screen stores a fresh list, so after the first render and after a list that came from the API (never for the list kept on the device).
 
-1. It reads the kept versions and compares them with the list (`RecipeCopyPlan.Of`). A recipe is fetched when it has no copy, when the copy's version is lower than the list's (`RecipeSummary.Version`, the server's recipe version), or when the list has a translated name and the copy has no translation (a translation does not change the version). A copy that is newer than the list, such as one just saved on this device, stays. A copy of a recipe that is not on the list is deleted.
+1. It reads the kept versions and compares them with the list (`RecipeCopyPlan.Of`). A recipe is fetched when it has no copy, when the copy's version is lower than the list's (`RecipeSummary.Version`, the server's recipe version), when the list has a translated name and the copy has no translation (a translation does not change the version), or when the list's card photo is another one than the copy names (a photo change does not change the version either). A copy that is newer than the list, such as one just saved on this device, stays. A copy of a recipe that is not on the list is deleted.
 2. It fetches the missing and old copies, 3 at a time. It stops at the first call that fails (the API is not there, or the session ended), and skips a recipe that is gone (404 or 403): the next list drops it. The next start screen load tries again.
-3. A call for a sync while one runs makes it run once more after it.
+3. When the copies are done, it keeps the [photos](#photos).
+4. A call for a sync while one runs makes it run once more after it.
 
 Other moments that change a copy:
 
@@ -36,7 +43,7 @@ Other moments that change a copy:
 - **A pin** runs a sync: the recipe is on the list now and gets its copy. An unpin of another member's recipe takes it off the list at the next fresh list, and the sync then deletes the copy.
 - **Deleting a recipe** deletes its copy.
 - **The pin state** is not kept in the copy: a copy shown offline takes it from the list on the device.
-- **What a copy can miss:** a variation another member adds to the member's recipe, a photo change and a later machine translation do not change the recipe's version, so the copy shows them after the recipe is opened online or saved. This is also why the copy is a fall-back: online, a page always fetches the recipe.
+- **What a copy can miss:** a variation another member adds to the member's recipe, a change of a photo that is not the card photo and a later machine translation do not change the recipe's version, so the copy shows them after the recipe is opened online or saved. This is also why the copy is a fall-back: online, a page always fetches the recipe.
 
 ## Reading a copy
 
@@ -46,24 +53,36 @@ Other moments that change a copy:
 - **Shopping list:** reads each recipe on it the same way, with the same line when any is a copy. A list that holds a recipe with no copy shows the usual failure for the whole list.
 - **Not offline:** the editor, pinning, sharing, importing, creating and the Find page need the API, and fail as they do without a copy ([Retry banner](retry-banner.md)).
 
+## Photos
+
+After the copies, the sync keeps the photos of the same recipes, so the cards on the start screen and the recipe page show them without a connection.
+
+- **Which:** for every recipe on the list, the small and the large file of each photo it shows or names: the card photo the list gives (`RecipeSummary.PhotoName`) and the dish and box photo its copy names. `PhotoCopyPlan.Of` compares that set with the kept files: it fetches what is missing and deletes what nothing names (a photo that changed, a recipe that left the list). A photo gets a new name when it changes, so a kept file is never old. The small files come first, because the cards show those.
+- **Where:** the Cache API, in the cache `rsipe-photos`, each file as the answer to its own API path (`/api/v1/recipes/{id}/photos/{name}`, and `.../small`). `keepPhoto` in `js/copies.js` fetches it and stores only a 200.
+- **How a page gets it:** no page changes. The service worker answers a GET of such a path from that cache, else from the network ([the service worker cache](app-start.md#the-service-worker-cache)). Online, a kept photo comes from the cache too.
+- **How the sync fetches:** one photo at a time, after the copies, so a first start does not compete with them. It stops at the first failure (no connection, a 401, a browser that refuses), skips a photo the API does not give (404), and stops early when another sync is waiting, so a pin does not wait for the photos of the last start. The next start screen load goes on. Photos come over any connection: the browser can't tell mobile data from Wi-Fi.
+- **A photo that changed:** it does not change the recipe's version, so the sync fetches the copy again when the list's card photo is another one than the copy names (`RecipeCopyPlan`). That brings the new names, and the old files go.
+- **Dev build:** the service worker of `dotnet run` does nothing, so only the published app shows kept photos without a connection.
+
 ## Sign-out and a refusing browser
 
-- **Sign-out:** every end of a session calls `RecipeCopyStore.ClearAsync` from `AccountStore.SignedOutAsync`, so the next member on the device sees none of the copies: they hold drafts ([Accounts](accounts.md#the-app)). Clearing raises a counter (`Epoch`); a sync or a refresh that began before it writes nothing after it.
+- **Sign-out:** every end of a session calls `RecipeCopyStore.ClearAsync` from `AccountStore.SignedOutAsync`, so the next member on the device sees none of the copies or photos: they hold drafts ([Accounts](accounts.md#the-app)). Clearing raises a counter (`Epoch`); a sync or a refresh that began before it writes nothing after it. It deletes the photo cache first (`clearPhotos` in `js/copies.js`), then the copies (`clear`). A photo that is still on its way goes into the cache object it opened before, which nothing reaches any more. The browser's own HTTP cache of photos that were viewed is not touched ([Photos](photos.md#security-and-privacy)).
 - **The browser refuses** (a full disk, a private window without storage, no IndexedDB): `RecipeCopyStore` sends one [client error report](logging.md) (`ClientErrorLogger.ReportHandled`, not a Critical log: that one shows the error bar), sets `IsBroken`, and does nothing more with the copies until the app restarts. The app keeps working online. Clearing still runs. A clear that fails also sets `IsBroken`, because some copies may be left: none is read after that.
+- **A refusing browser and the photos:** a full disk, no Cache API, or a photo cache that can't be cleared, stops only the photos (`RecipeCopyStore.PhotosBroken`), with one error report of its own ("The browser refused the offline photos"). The copies of the texts stay in use: the photos are most of the storage, and a full disk from them must not take the recipes away. With the copies broken, the photos stop too, because what to keep follows from the copies.
 - **A copy that can't be read** is deleted, so the next sync fetches the recipe again.
 
 ## Fast start
 
-Nothing here runs before the first render: the sync starts after the list's answer, and `js/copies.js` loads only then: at the sync, at a read after a failed call or an unreachable API, or at the clear of a session's end. That clear also runs at each start where `GET /api/v1/me` answers 401 (the top bar's check, [Accounts](accounts.md#the-app)), so a visitor who is not signed in loads the module and opens the database after the first render too. The services only hold references when created: their constructors do no work.
+Nothing here runs before the first render: the sync starts after the list's answer, and `js/copies.js` loads only then: at the sync, at a read after a failed call or an unreachable API, or at the clear of a session's end. That clear also runs at each start where `GET /api/v1/me` answers 401 (the top bar's check, [Accounts](accounts.md#the-app)), so a visitor who is not signed in loads the module and opens the database after the first render too. The services only hold references when created: their constructors do no work. The photos start after the copies, so also after the first render. The service worker's check of a request's path is one pattern match.
 
 ## Tests
 
-`RecipeCopyPlanTests` (the comparison), `RecipeCopyStoreTests` (the store with a failing browser, the epoch, the format), `RecipeCopiesTests` (the sync against a fake API, the fall-back and what it never overrides), `SessionEndTests` (sign-out clears the copies), `RecipeApiTests` (the version in the list).
+`RecipeCopyPlanTests` (the comparison, the card photo), `PhotoCopyPlanTests` (which photos to fetch and delete), `RecipeCopyStoreTests` (the store with a failing browser, the epoch, the format, the photo calls), `RecipeCopiesTests` (the sync against a fake API, the photos after the copies, the fall-back and what it never overrides), `SessionEndTests` (sign-out clears the copies), `RecipeApiTests` (the version in the list). `tests/js/copies.test.mjs`: the photo functions of `js/copies.js` with a fake Cache API. The service worker with a real browser is checked with Playwright on the published app (the PR's verification).
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/js/copies.js`
-- `src/RSipe.Client/Services/RecipeCopies.cs`, `RecipeCopyStore.cs`, `RecipeCopyPlan.cs`, `BrowserRecipeCopies.cs`, `ApiResult.cs` (`FromCopy`), `ApiStatus.cs`, `ClientErrorLogger.cs` (`ReportHandled`)
+- `src/RSipe.Client/wwwroot/js/copies.js`, `src/RSipe.Client/wwwroot/service-worker.published.js` (answers the photo paths)
+- `src/RSipe.Client/Services/RecipeCopies.cs`, `RecipeCopyStore.cs`, `RecipeCopyPlan.cs`, `PhotoCopyPlan.cs`, `BrowserRecipeCopies.cs`, `ApiResult.cs` (`FromCopy`), `ApiStatus.cs`, `ClientErrorLogger.cs` (`ReportHandled`)
 - `src/RSipe.Client/Components/OfflineCopyNotice.razor`
 - `src/RSipe.Client/Pages/RecipeList.razor` (starts the sync), `RecipePage.razor`, `CookingPage.razor`, `ShoppingPage.razor`, `Editor/EditorPage.cs`, `Editor/EditBasics.razor`
 - `src/RSipe.Lib/Recipes/RecipeSummary.cs` (`Version`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs`

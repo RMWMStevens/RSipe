@@ -44,4 +44,19 @@ public sealed class RecipeCopyPlanTests
 
         Assert.Equal(fetched, plan.Fetch.Contains(1));
     }
+
+    [Theory]
+    [InlineData("new", "old", null, true)]
+    [InlineData("new", null, null, true)]
+    [InlineData(null, "old", null, true)]
+    [InlineData("box", "dish", "box", false)]
+    [InlineData("dish", "dish", null, false)]
+    [InlineData(null, null, null, false)]
+    public void Of_CardPhotoOfTheListIsNotTheCopys_FetchesTheCopyAgain(string? listed, string? dish, string? box, bool fetched)
+    {
+        var summary = Summary(1) with { PhotoName = listed };
+        var plan = RecipeCopyPlan.Of([summary], new Dictionary<int, RecipeCopyInfo> { [1] = new(1, false, dish, box) });
+
+        Assert.Equal(fetched, plan.Fetch.Contains(1));
+    }
 }

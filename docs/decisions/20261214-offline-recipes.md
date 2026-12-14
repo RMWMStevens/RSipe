@@ -27,7 +27,7 @@ Source: the feature "My recipes, Find recipes and offline recipes", 2026-12-14. 
 
 ## 3. Do the offline copies include photos?
 
-**Decision:** yes, the small and the large file of the dish photo and the box photo (Roel, 2026-12-14, from the autopilot question). The photos are built in a later change.
+**Decision:** yes, the small and the large file of the dish photo and the box photo (Roel, 2026-12-14, from the autopilot question). The sync keeps them after the copies ([Offline recipes](../features/offline-recipes.md#photos)).
 
 **Alternatives**
 - **Small and large (chosen):** the same photos as online. Up to about 270 MB for 300 recipes, worst case.

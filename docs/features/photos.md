@@ -88,7 +88,11 @@ flowchart LR
 
 ## The list on the device
 
-The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name (its version is `v5` now, [Pins and views](pins-and-views.md) adds four more fields and [Translations](translations.md) two). A list saved by an older app has another version and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
+The list kept in `localStorage` for the first render (`RecipeListText`) has an 8th field with the photo's name (its version is `v5` now, [Pins and views](pins-and-views.md) adds four more fields and [Translations](translations.md) two). A list saved by an older app has another version and is read as no list, as a version change does today, so the start screen asks the API once. The card's `<img>` uses the small file by name (`/api/v1/recipes/{id}/photos/{name}/small`), so the service worker (the [kept photos](#kept-for-offline-use)) or else the browser's own cache serves it on the next start. It has `width` and `height`, so the card does not move when the image arrives, and `loading="lazy"` and `decoding="async"`, so a card below the screen loads no image and the first render does not wait for one.
+
+## Kept for offline use
+
+The device keeps the small and the large file of the photos of the recipes on the start screen, in the Cache API, and the service worker answers a GET of a photo from there first, so the cards and the recipe page show them with no connection. What is kept, when, and what a full disk does: [Offline recipes](offline-recipes.md#photos).
 
 ## Security and privacy
 
@@ -96,7 +100,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 - **The shared photos have no cache:** `Cache-Control: no-store`, so a stopped link stops serving at once. They count against the same per-client hourly limit as the page (120 page views an hour, and 20 unknown codes an hour): a page with 2 photos uses 3 of the 120.
 - **How long a removed photo stays:** its files stay on the server about 30 days (the sweep marks them within a day, then deletes them 30 days later; longer when no row names any photo, see the sweep above), and then up to about 30 more days in {home-server}'s `copies/photos`, or longer when the server has no photo left at all ([Backups](backups.md#the-photos)). The same holds for the photos of a draft that a deleted account took with it.
 - **Metadata:** the browser strips it before sending, and the server refuses a JPEG that still has any. A photo's Exif and GPS never reach the disk.
-- **A member's photos stay in the browser's cache after sign-out:** their answer has `Cache-Control: private, max-age=31536000, immutable` (every other API answer is `no-store`), so the list's cards load from the device. [Signing out](accounts.md#the-app) forgets the member's data kept by the app, but not this cache. A draft's photo is there too, under its random 22-character name, so another person on the same browser profile can't find it without the name.
+- **A member's photos stay in the browser's own cache after sign-out:** their answer has `Cache-Control: private, max-age=31536000, immutable` (every other API answer is `no-store`), so the list's cards load from the device. [Signing out](accounts.md#the-app) forgets the member's data kept by the app, among it the [kept photos](#kept-for-offline-use), but not the browser's own HTTP cache. A draft's photo is there too, under its random 22-character name, so another person on the same browser profile can't find it without the name.
 - **The content security policy** of `/app` allows `img-src 'self' blob:`, for the editor's preview. No other policy allows `blob:`. See [Security headers](security-headers.md).
 - **Logging:** a log line names the recipe's id and the action, and the broken rule. It never has a photo's name, bytes or a share code ([Logging](logging.md)).
 
@@ -105,6 +109,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 - `tests/RSipe.Lib.Tests/Photos/`: `JpegCheck` with synthetic JPEGs (each rule, each marker), the bundle and the paths. `tests/RSipe.Lib.Tests/Text/RandomNameTests.cs`: the random name and its shape check. `RecipeListTextTests` covers the list text. Segments that are not allowed (an unknown marker, an APP0 that is not JFIF) break the `Metadata` rule.
 - `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times; the sweep service itself (the rows it reads) is tested in `PhotoApiTests.cs`. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy. `PhotoSlotTests.cs`: the editor's state of a photo (pick, remove, what waits for the save).
 - `tests/js/photo.test.mjs`: the scaling, the quality steps, the metadata strip, the bundle and the upload call, with fakes for the browser. The canvas and the orientation tag are checked in the browser (Playwright, in the PR's verification).
+- The kept photos: `PhotoCopyPlanTests` and `tests/js/copies.test.mjs`, see [Offline recipes](offline-recipes.md#tests).
 - `deploy/tests/test-backup.sh`: the photo backup.
 
 ## Files
@@ -117,6 +122,7 @@ The list kept in `localStorage` for the first render (`RecipeListText`) has an 8
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `SharePageRenderer.cs`, `ShareOpenResult.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`
 - `src/RSipe.Client/wwwroot/js/photo.js`, `src/RSipe.Client/Services/PhotoScript.cs`, `PhotoSlot.cs`, `RecipeEditor.cs`, `RecipeApi.cs`
+- The kept photos: `src/RSipe.Client/wwwroot/js/copies.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`, `src/RSipe.Client/Services/PhotoCopyPlan.cs`
 - `src/RSipe.Client/Components/PhotoField.razor`, `EditorNotices.razor`, `SourceBadge.razor`, `src/RSipe.Client/Pages/Editor/`, `RecipePage.razor`, `RecipeList.razor`
 - `src/RSipe.Client/wwwroot/css/app.css`, `print.css`
 - `deploy/rsipe-com-backup-send.sh`, `deploy/rsipe-com-backup-pull.sh`
