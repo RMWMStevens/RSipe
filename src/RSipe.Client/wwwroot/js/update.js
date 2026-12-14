@@ -12,6 +12,8 @@
     const scope = '/app/';
     // How long after the start a new version may still reload the app if nothing was touched.
     const earlyWindowMs = 10000;
+    // The pause between the decision to apply and the message to the worker, when the page is in the foreground.
+    const applySettleMs = 1500;
     // At most one automatic apply per tab in this time: a version that never takes over cannot loop.
     const applyGapMs = 60000;
     const appliedAtKey = 'rsipe.update-applied-at';
@@ -94,19 +96,36 @@
         }
     }
 
+    function mayApplyNow() {
+        return (earlyWindowOpen || document.visibilityState === 'hidden') && isSafeToReload();
+    }
+
+    // Tells the waiting worker to take over, if nothing changed during the pause before it.
+    function sendApply() {
+        if (!mayApplyNow()) {
+            applyMode = null;
+            showBanner();
+            return;
+        }
+        waitingWorker.postMessage({ type: 'APPLY_IF_ALONE' });
+    }
+
     // Starts the automatic apply when it is allowed. The new worker takes over only when this is the only
     // window of the app (service-worker.published.js); then controllerchange reloads the page.
     function applyWhenAllowed() {
-        if (!waitingWorker || applyMode || waitingWorker.state !== 'installed') {
-            return;
-        }
-        const hidden = document.visibilityState === 'hidden';
-        if (!(earlyWindowOpen || hidden) || !isSafeToReload() || appliedRecently()) {
+        if (!waitingWorker || applyMode || waitingWorker.state !== 'installed' || !mayApplyNow() || appliedRecently()) {
             return;
         }
         applyMode = 'auto';
         rememberApply();
-        waitingWorker.postMessage({ type: 'APPLY_IF_ALONE' });
+        if (document.visibilityState === 'hidden') {
+            sendApply();
+        } else {
+            // Not documented: in a local run in Chrome, a worker that waited when the page loaded never took
+            // over when told in the first moments after the render, also not when told again later. Told
+            // 1.5 s later it did, and so it did for a tap on the banner.
+            setTimeout(sendApply, applySettleMs);
+        }
     }
 
     // A new version is ready. It applies by itself or, when it may not, the banner shows. Both wait

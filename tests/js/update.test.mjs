@@ -100,6 +100,8 @@ test('a version that waits at the start applies at once, without the banner (R1)
     assert.deepEqual(worker.messages, [], 'nothing before .NET has started');
 
     app.page.rsipe.update.subscribe(app.banner);
+    assert.deepEqual(worker.messages, [], 'a pause first: a worker told at once did not take over in Chrome');
+    app.tick(1500);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
     assert.equal(app.banner.shown, 0);
@@ -125,10 +127,39 @@ test('a version that arrives inside the early window applies at once (R2)', asyn
     await app.start();
     const worker = fakeWorker('installing');
 
-    app.tick(9000);
+    app.tick(8000);
     app.installNew(worker);
+    app.tick(1500);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
+});
+
+test('a touch or the end of the window during the pause cancels the apply; the banner shows (R2, R6)', async () => {
+    for (const end of [app => app.input('pointerdown'), app => app.tick(10000)]) {
+        const app = runUpdate();
+        await app.start();
+        app.tick(8600);
+        const worker = fakeWorker('installing');
+        app.installNew(worker);
+
+        end(app);
+        app.tick(1500);
+
+        assert.deepEqual(worker.messages, []);
+        assert.equal(app.banner.shown, 1);
+    }
+});
+
+test('something busy during the pause cancels the apply too (R3)', async () => {
+    const worker = fakeWorker();
+    const app = runUpdate({ waiting: worker });
+    await app.start();
+
+    app.state.busyPage = true;
+    app.tick(1500);
+
+    assert.deepEqual(worker.messages, []);
+    assert.equal(app.banner.shown, 1);
 });
 
 test('after the first input, or after 10 s, a new version shows the banner instead (R2, R6)', async () => {
@@ -179,6 +210,7 @@ test('never applies while a call that changes data has not answered (R3)', async
     await app.flush();
     const later = fakeWorker('installing');
     app.installNew(later);
+    app.tick(1500);
     assert.deepEqual(later.messages, ['APPLY_IF_ALONE'], 'only a GET is in flight');
 });
 
@@ -188,10 +220,11 @@ test('a failed call that changes data stops counting too (R3)', async () => {
     const save = app.page.fetch('/api/v1/recipes', { method: 'PUT' });
     app.fetches[0].reject(new Error('offline'));
     await assert.rejects(save);
-    await app.start();
+    await app.flush();
     const worker = fakeWorker('installing');
 
     app.installNew(worker);
+    app.tick(1500);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
 });
@@ -200,6 +233,7 @@ test('a timer text with no timer in it does not hold the update back (R3)', asyn
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker, timers: 'v2' });
     await app.start();
+    app.tick(1500);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
 });
@@ -275,6 +309,7 @@ test('at most one automatic apply per minute in a tab (R5)', async () => {
     const old = fakeWorker();
     const allowed = runUpdate({ waiting: old, appliedAt: 61_000 });
     await allowed.start();
+    allowed.tick(1500);
     assert.deepEqual(old.messages, ['APPLY_IF_ALONE']);
 });
 
@@ -282,6 +317,7 @@ test('a worker that does not take over leaves the banner and starts no loop (R5)
     const worker = fakeWorker();
     const app = runUpdate({ waiting: worker });
     await app.start();
+    app.tick(1500);
 
     app.hide(true);
     app.hide(false);
