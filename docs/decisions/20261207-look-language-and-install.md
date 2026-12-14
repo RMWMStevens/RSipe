@@ -1,6 +1,6 @@
 # Look, language and install
 
-Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Print layout: steps beside the ingredients, tighter spacing", "Settings page: language and theme", "App logo" and "Bug list 2026-12-13", 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
+Source: the design questions and notes of the features "Install page", "Light mode", "Finish Dutch and English interface", "PDF export via print layout", "Dish photo and box photo", "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Print layout: steps beside the ingredients, tighter spacing", "Settings page: language and theme", "App logo", "Bug list 2026-12-13" and "My recipes and Find recipes", 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
 
 ## Install page
 
@@ -364,6 +364,16 @@ The recipe page's Edit button is an icon with the name "Bewerken" in Dutch: see 
 - Only in the menu, with "Unpin" and a filled pin, and nothing else on the page (recommended).
 
 **Why:** once Pin is inside a closed menu, the button no longer shows the state. **Undo:** cheap: remove the mark.
+
+### 72. Is the "Find recipes" button filled or outlined?
+
+**Decision:** filled, as in the mockup (Roel, 2026-12-14, from a question with images of both). Source: the feature "My recipes and Find recipes".
+
+**Alternatives**
+- **Filled, as in the mockup (chosen):** a full-width primary button with a search icon under the list.
+- Outlined, so "New" stays the one main action.
+
+**Why:** Roel's pick from the mockup he liked. **Undo:** easy: one CSS class.
 
 ## Editor layout
 

@@ -1,6 +1,6 @@
 # Recipe data
 
-Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Import beside the title" and "Editor: step spacing, Delete in the top row, ingredient synonyms", 2026-12-07 to 2026-12-13. Only decisions Roel made are here.
+Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Import beside the title" and "Editor: step spacing, Delete in the top row, ingredient synonyms" and "My recipes and Find recipes", 2026-12-07 to 2026-12-14. Only decisions Roel made are here.
 
 ## Recipes
 
@@ -40,7 +40,7 @@ Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Impo
 
 ### 4. What is the start screen, and does the design fit?
 
-**Decision:** the mockup looks fine (Roel, 2026-12-07). The recipe list is the start screen, newest first, and "About this version" moves behind a link at the bottom.
+**Decision:** the mockup looks fine (Roel, 2026-12-07). The recipe list is the start screen, newest first, and "About this version" moves behind a link at the bottom. Record 70 changes which recipes the list holds.
 
 **Alternatives**
 - **Looks fine (chosen):** the build follows the mockup.
@@ -69,6 +69,14 @@ Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Impo
 - Keep the link under the sign-in form while signed out: easy to find before signing in, but the sign-in form is then no longer the only thing on the start screen.
 
 **Why:** Roel wants "About this version" off the start screen. **Undo:** easy.
+
+### 70. What does the start screen list, and where are the recipes of other members? (a later decision on 4)
+
+**Decision:** the start screen shows only the member's own recipes, and other members' recipes are on a separate Find page, opened by a button under the list (Roel, 2026-12-14, from the plan row and the hand-over). Source: the feature "My recipes and Find recipes". It changes record 4, where the start screen is the list of all recipes.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the start screen is for the member's own cooking. **Undo:** easy: the app and one API value (`by=home`).
 
 ### 5. How are recipe types shown on the editor page?
 

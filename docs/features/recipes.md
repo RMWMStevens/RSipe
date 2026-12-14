@@ -1,6 +1,6 @@
 # Recipes
 
-Members keep their recipes in RSipe: a name, a description, types, a yield, a source, ingredient lines that point to a shared ingredient catalogue, and steps in the author's order. The recipe list is the app's start screen. A recipe page scales the amounts to another yield. A three-page editor adds and changes recipes. A draft is seen only by its author; publishing shows it to every member. Every recipe call needs a signed-in member. While the [login](login.md) is off, the app says that sign-in is coming.
+Members keep their recipes in RSipe: a name, a description, types, a yield, a source, ingredient lines that point to a shared ingredient catalogue, and steps in the author's order. The start screen lists the member's own recipes and the ones they pinned, and a Find page lists the published recipes of other members. A recipe page scales the amounts to another yield. A three-page editor adds and changes recipes. A draft is seen only by its author; publishing shows it to every member. Every recipe call needs a signed-in member. While the [login](login.md) is off, the app says that sign-in is coming.
 
 ## What the user sees
 
@@ -15,12 +15,14 @@ block-beta
     sort["2 recipes"]:2 sortbutton["(sort icon) Newest"]:2
     card1["Chicken satay with rice · (clock) 40 min · Dinner · Test cook"]:4
     card2["Lentil soup [Draft] · (clock) 45 min · Dinner"]:4
+    find["(search icon) Find recipes"]:4
 ```
 
-- Every published recipe and the member's own drafts, in the order the member picked in the sort button (newest first until they pick another): see [Pins and views](pins-and-views.md). A card shows the name and a "Draft" badge for a draft. Its second line starts with a clock and the ready-in time, then the types, then the author, only for another member's recipe: the member's own recipes and drafts show no name. A recipe without a ready-in time starts with its types. A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules". An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
-- On the title's line, a search button and a Filters button narrow the list by words, whose recipes, type, ready-in time and ingredients: see [Search and filters](search.md). With no search the list is as above.
+- "My recipes": the member's own recipes, published and drafts, and every recipe the member pinned, whoever wrote it. They show in the order the member picked in the sort button (newest first until they pick another): see [Pins and views](pins-and-views.md). A card shows the name and a "Draft" badge for a draft. Its second line starts with a clock and the ready-in time, then the types, then the author, only for another member's recipe (a pinned one): the member's own recipes and drafts show no name. A pinned recipe of another member shows its author in the Pinned row too. A recipe without a ready-in time starts with its types. A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules". An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
+- On the title's line, a search button and a Filters button narrow the list by words, type, ready-in time and ingredients: see [Search and filters](search.md). They cover only the recipes of this list. With no search the list is as above.
 - "New" (accessible name "New recipe") sits on the title's line after the two buttons at 360 px; at 320 px the buttons may wrap under the title. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
-- With no recipes it invites to add the first one. Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
+- **Find recipes** is a full-width filled primary button with a search icon under the list, at least 48 px high. It links to the [Find page](search.md#find-recipes), which lists the published recipes of other members. It shows once the list is known: also when the list is empty, and during a search. A search text typed on the start screen goes along, and the Find page opens its search field with it.
+- With no recipes of its own, the page says "No recipes of your own yet. Add one with "New", or find recipes of other members." Without a signed-in member it is the [sign-in form](login.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 
 ### A recipe, `/app/recipes/{id}`
 
@@ -46,6 +48,7 @@ block-beta
     step3["③ Cook the rice. (play) 12 min"]:4
 ```
 
+- **Back** says "Recipes" and goes to the start screen. A recipe opened from a card of the [Find page](search.md#find-recipes) has `?from=find` in its address, and its Back says "Find recipes" and goes to the Find page: see [Navigation](navigation.md#the-back-button).
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
 - **Ingredients** in the author's order, with a heading where the section changes.
@@ -185,7 +188,7 @@ Every member sees every published recipe, and only its author changes it. The ru
 
 | What | Rule | Test |
 |---|---|---|
-| The list | Every published recipe, and the caller's own drafts | `RecipeApiTests.List_ShowsPublishedRecipesAndOwnDraftsNewestFirst` |
+| The list | Without `by`, every published recipe and the caller's own drafts (an app version cached on a phone asks this). `by=home`: the caller's own recipes and the ones they pinned. `by=others`: the published recipes of other members | `RecipeApiTests.List_ShowsPublishedRecipesAndOwnDraftsNewestFirst`, `SearchApiTests` |
 | A recipe | Any published recipe; someone else's draft is 404 | `Get_PublishedRecipe_OthersSeeItButNotAsTheirs`, `Get_SomeoneElsesDraft_Returns404` |
 | Save, publish, delete | Only the author: 403 for a published recipe of someone else, 404 for their draft | `OtherUser_CantSavePublishOrDeletePublishedRecipe`, `OtherUser_SomeoneElsesDraft_GetsNotFoundForEveryChange` |
 | The catalogue | Ingredients with checked labels (the seed list counts as checked), the ingredients of any published recipe (also those a [contributed variation](contributed-variations.md#rules) brings in), and those of the caller's own recipes. A new ingredient typed in someone else's draft is hidden until a published recipe uses it, and a deleted draft takes it out of sight again. A new name that matches a hidden ingredient reuses its row: only the name is shared, never the draft. A save that names a hidden ingredient by id gets `UnknownValue`, the same as an id that does not exist | `Ingredients_NewOneInADraft_IsHiddenFromOthersUntilAPublishedRecipeUsesIt`, `Create_HiddenIngredientId_Returns400ForOthersButNotForTheAuthor` |
@@ -274,8 +277,8 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 
 | Call | Answer |
 |---|---|
-| `GET /api/v1/recipes` | The list: every published recipe and the caller's drafts, newest first, with only what the list shows, also when it was listed, its views, when the caller last opened it and when the caller pinned it ([Pins and views](pins-and-views.md)). Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api) |
-| `GET /api/v1/recipes/cooks` | The members the "whose recipes" filter offers: id and name |
+| `GET /api/v1/recipes` | The list, newest first, with only what the list shows, also when it was listed, its views, when the caller last opened it and when the caller pinned it ([Pins and views](pins-and-views.md)). Without `by` it holds every published recipe and the caller's drafts; `by=home` holds the caller's own recipes and the ones they pinned (the start screen), and `by=others` the published recipes of other members (the Find page). Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without` and `fits` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, see [Food rules](food-rules.md#api) |
+| `GET /api/v1/recipes/cooks` | The members the Cook filter of the [Find page](search.md#find-recipes) offers: id and name |
 | `GET /api/v1/recipes/{id}` | The whole recipe, or 404 for someone else's draft |
 | `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe |
 | `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |
@@ -437,9 +440,9 @@ erDiagram
 
 The start screen follows [Fast start](../fast-start.md):
 
-1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators; its version `v3` has the card photo's name, then when the recipe was listed, its views, when the member last opened it and when they pinned it, and a list saved with another version is read as no list). The sort choice is kept in `rsipe.sort`, see [Pins and views](pins-and-views.md#sorting). No JSON, HTTP or `IJSRuntime`.
+1. Before its first render, `RecipeListStore.ReadCache` reads the list kept on the device, `rsipe.recipes` in `localStorage`, as plain text (`RecipeListText`: one record per recipe, fields split by ASCII separators; its version `v4` has the card photo's name, then when the recipe was listed, its views, when the member last opened it and when they pinned it, and a list saved with another version is read as no list: a `v3` copy held every recipe, so the app asks the API once). The copy holds the start screen's recipes only: the member's own and the ones they pinned. The Find page keeps nothing on the device. The sort choice is kept in `rsipe.sort`, see [Pins and views](pins-and-views.md#sorting). No JSON, HTTP or `IJSRuntime`.
 2. The first render shows the first 10 cards of that list (the Pinned row's cards count toward the 10), what a phone screen holds, or, when the last answer was 401, the sign-in form or "sign-in is coming" (from the member kept on the device, see [Login](login.md#the-app)). With all 30 cached recipes drawn at once, a cached start on a phone was 31 ms slower than the build before recipes; with 10 it was 5 ms slower, within the noise (median of 10 starts each, Zenfone 9, 8 Dec 2026).
-3. After the first render, behind `Task.Yield()`, it draws the other cards, then fetches the list and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
+3. After the first render, behind `Task.Yield()`, it draws the other cards, then fetches the list (`by=home`) and shows it. `data-list-state` on `.recipes` turns from `cached` to `fresh`.
 4. It stores the fresh list for the next start. A 401 stores "signed out", and forgets the member kept on the device. When the fetch fails, the cached list stays, and the page tries again once the [retry banner](retry-banner.md)'s health check reaches the API.
 
 ## Files
@@ -455,6 +458,8 @@ The start screen follows [Fast start](../fast-start.md):
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
 - The recipe import's files are in [Recipe import](import.md#files).
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/` (`RecipeMoreMenu.razor` is the More menu)
+- The start screen's list and the Find page share `src/RSipe.Client/Pages/RecipeSearchPage.cs`, `src/RSipe.Client/Components/RecipeCardList.razor` and `RecipeListHead.razor`; the Find page's own files are listed in [Search and filters](search.md#files).
+- `src/RSipe.Lib/Recipes/RecipeScope.cs`
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs` and `MissingTab.cs` in `src/RSipe.Client/Services/`
 - `src/RSipe.Client/Components/MissingIngredients.razor`, `src/RSipe.Client/wwwroot/css/app.css` (the "missing-ingredients" block)
 - `src/RSipe.Client/Services/TypeRowScript.cs`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Components/TypePicker.razor` (the types row)

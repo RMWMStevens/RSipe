@@ -1,6 +1,6 @@
 # Cooking and using recipes
 
-Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters", "Small whole-app fixes", "Cooking mode: full screen and swipe anywhere" and "Bug list 2026-12-13", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Step timers", "Cooking mode", "Search box and basic filters", "Shopping list summed across recipes", "Food rules per user", "Recipe page: Start button and batches", "Home page filters", "Small whole-app fixes", "Cooking mode: full screen and swipe anywhere", "Bug list 2026-12-13" and "My recipes and Find recipes", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does a step timer do on a locked phone?
 
@@ -398,6 +398,17 @@ Source: the features "Step timers", "Cooking mode", "Search box and basic filter
 **Alternatives:** not offered: these are Roel's own wishes.
 
 **Why:** no empty heading, both directions where they make sense, the most used choice on top, the pin as the last button. **Undo:** cheap: the menu list and markup.
+
+## 71. Do pinned recipes of other members stay on the start screen's Pinned row? (a later decision on 32)
+
+**Decision:** yes: a recipe of another member that the member pinned stays on the start screen, in the Pinned row and in the list, with its author's name (Roel, 2026-12-14, from a question). Source: the feature "My recipes and Find recipes".
+
+**Alternatives**
+- **Pinned row on the start screen, also with the pins of other members (chosen):** the start screen holds the member's own recipes and every recipe they pinned.
+- Only the member's own pins on the start screen: a pinned recipe of someone else is found through Find.
+- No Pinned row on the start screen, and a Pinned row on the Find page instead.
+
+**Why:** pinning keeps someone else's recipe at hand. **Undo:** easy: the start screen's query and the list copy on the device.
 
 ## 39. How does the recipe page's top row fit the Pin button?
 
