@@ -50,7 +50,7 @@ public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRule
 
         // A rule on an ingredient the caller may not see (another member's draft ingredient) stays: the caller never saw it, so their save does not remove it.
         var heldIds = await database.GroupFoodRules.Where(rule => rule.GroupId == id && rule.IngredientId != null).Select(rule => rule.IngredientId!.Value).ToListAsync(cancellationToken);
-        var visibleHeld = heldIds.Count == 0 ? [] : (await food.VisibleNamesAsync(me, heldIds, cancellationToken)).Select(name => name.Id).ToList();
+        var visibleHeld = (await food.VisibleNamesAsync(me, heldIds, cancellationToken)).Select(name => name.Id).ToList();
         if (ids.Count + heldIds.Count - visibleHeld.Count > FoodRulesRules.IngredientsMax)
             return new GroupFoodRulesResult(GroupOutcome.Invalid, Problem: FoodRuleProblem.TooMany);
 

@@ -111,7 +111,8 @@ else
     private bool _focusName;
     private bool _busy;
     private bool _savingDefault;
-    private (int? Id, bool Queued) _queuedDefault;
+    private bool _hasQueuedDefault;
+    private int? _queuedDefault;
     private bool _loadStarted;
     private string _name = "";
     private string? _nameError;
@@ -183,20 +184,26 @@ else
         // A pick made meanwhile waits, and the last one is saved next.
         if (_savingDefault)
         {
-            _queuedDefault = (id, true);
+            _hasQueuedDefault = true;
+            _queuedDefault = id;
             return;
         }
 
         _savingDefault = true;
-        var target = id;
-        while (await SaveDefaultAsync(target) && _queuedDefault is { Queued: true } next)
+        try
         {
-            _queuedDefault = default;
-            target = next.Id;
+            var target = id;
+            while (await SaveDefaultAsync(target) && _hasQueuedDefault)
+            {
+                _hasQueuedDefault = false;
+                target = _queuedDefault;
+            }
         }
-
-        _queuedDefault = default;
-        _savingDefault = false;
+        finally
+        {
+            _hasQueuedDefault = false;
+            _savingDefault = false;
+        }
     }
 
     /// <summary>Saves one pick and says what happened. Returns <see langword="false"/> when the session ended.</summary>
@@ -204,9 +211,7 @@ else
     {
         _error = null;
         _defaultStatus = null;
-        _busy = true;
         var result = await Groups.SetDefaultAsync(id);
-        _busy = false;
         switch (result.Outcome)
         {
             case ApiOutcome.SignedOut:
@@ -216,8 +221,8 @@ else
                 _default = result.Value;
                 // The checks of the recipe pages read the group's rules again the next time they open.
                 FoodStore.Invalidate();
-                _defaultStatus = id is { } group
-                    ? Text["GroupsDefaultSetGroup", _groups!.First(row => row.Id == group).Name]
+                _defaultStatus = id is { } group && _groups?.FirstOrDefault(row => row.Id == group) is { } picked
+                    ? Text["GroupsDefaultSetGroup", picked.Name]
                     : Text["GroupsDefaultSetMine"];
                 break;
             default:
