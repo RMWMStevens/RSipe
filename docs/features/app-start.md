@@ -127,7 +127,7 @@ In development, `service-worker.js` does nothing, so every load comes from the n
 
 ## Install
 
-`manifest.webmanifest` makes the app installable: name "RSipe", `start_url` and `scope` `/app/`, `display` `standalone`, and icons of 192 and 512 pixels, one of them maskable.
+`manifest.webmanifest` makes the app installable: name "RSipe", `start_url` and `scope` `/app/`, `display` `standalone`, and icons of 192 and 512 pixels, one of them maskable (the R logo; how they are made and their colours: [Theme](theme.md#colours-outside-the-variables)). The splash screen is the manifest's `background_color`, near-black, with the icon on it. The top bar shows the 192 icon at 28 px left of "RSipe", in the static shell of `index.html` and in `AppTitle.razor` alike, so nothing moves when Blazor takes over. The service worker caches the PNGs with the rest of the build's files, so the mark also shows offline.
 
 The size of the first download of `/app` is checked in CI: see [Deployment](deployment.md).
 

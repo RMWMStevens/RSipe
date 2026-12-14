@@ -48,9 +48,9 @@ public sealed class SharePhotoTests : IAsyncLifetime
 
         var html = await (await GetAsync(ShareKit.PathOf(link))).Content.ReadAsStringAsync(Token);
 
-        Assert.Equal(Absolute("/app/icons/rsipe-512.png"), ShareKit.Meta(html, "og:image"));
+        Assert.Equal(Absolute("/app/icons/rsipe-logo-512.png"), ShareKit.Meta(html, "og:image"));
         Assert.Equal("summary", ShareKit.Meta(html, "twitter:card"));
-        Assert.DoesNotContain("<img", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("share-photo", html, StringComparison.Ordinal);
     }
 
     [Fact]
