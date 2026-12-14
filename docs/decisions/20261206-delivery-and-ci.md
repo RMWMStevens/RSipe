@@ -65,11 +65,11 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 7. Should the repo be public, to get free build minutes?
 
-**Decision:** private for now (Roel, 2026-12-08). He first picked "public", then less CI ([record 8](#8-how-much-ci-should-run)).
+**Decision:** private for now (Roel, 2026-12-08). He reopened "public", then picked less CI ([record 8](#8-how-much-ci-should-run)).
 
 **Alternatives**
 - **Private on Free, less CI (chosen):** Free's $12 of compute is a hard limit; at the pace of 7 and 8 Dec (arithmetic) it runs out around 11 or 12 Dec.
-- Public: free, unlimited runners; the server's map goes public for good, the 206 ingredients unchecked.
+- Public: free, unlimited runners; the server's map and the 206 unchecked ingredients go public for good.
 - Private, paid usage: about $66 a 30-day month, $54 above Free.
 - Private, GitHub Pro: about $4 a month, $6 more compute.
 - Runner on {home-server}: no Actions charge; a bad package runs beside the backups.
@@ -163,9 +163,9 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 **Decision:** no, RSipe stays private, also when build minutes run short (Roel, 2026-12-14, from a chat message).
 
 **Alternatives**
-- **Stay private (chosen):** CI stays within Free's $12 a month with the savings of [record 8](#8-how-much-ci-should-run), [record 12](#12-which-ci-savings-come-first), [record 13](#13-should-a-change-only-in-tools-start-a-ci-run) and [record 14](#14-can-a-branch-run-be-cheaper-than-the-full-build).
+- **Stay private (chosen):** CI has to fit in Free's $12 a month, with the savings of [record 8](#8-how-much-ci-should-run), [record 12](#12-which-ci-savings-come-first), [record 13](#13-should-a-change-only-in-tools-start-a-ci-run) and [record 14](#14-can-a-branch-run-be-cheaper-than-the-full-build).
 - Go public when minutes run short: free runners, but the server's map and the unchecked ingredient list become public for good, as [record 7](#7-should-the-repo-be-public-to-get-free-build-minutes) says.
 
-**Why:** Roel, 2026-12-14: "I won't make RSipe public, drop that suggestion." **Undo:** easy; going public later can't be fully undone.
+**Why:** Roel, 2026-12-14: "I won't make RSipe public, drop that suggestion." **Undo:** going public later is possible but can't be fully undone.
 
 **Replaces** [record 7](#7-should-the-repo-be-public-to-get-free-build-minutes).
