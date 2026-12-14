@@ -12,8 +12,8 @@ public sealed class UiTextTests
 {
     private static readonly string Resources = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources");
 
-    // The regions that stay inside an @if: each renders in the same pass as the rest of the page and only goes
-    // away later (a closed summary), so an always-present wrapper adds nothing.
+    // The regions that stay inside an @if: each renders in the same pass as the rest of its component, and its text
+    // does not appear later (a summary, a notice that shows with the page), so an always-present wrapper adds nothing.
     private static readonly HashSet<(string File, string Header)> RendersWithThePage =
     [
         ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
@@ -106,9 +106,10 @@ public sealed class UiTextTests
             Assert.Contains($"Text[\"{key}\"]", page);
     }
 
-    // The header of the @if or else if block that holds the region starting at the line at index, or of the else
-    // block that holds nothing else, or null. A region with a text that depends on a condition (a "?" in its line) is in the page for both
-    // texts, so it is fine. The closest line with less indent is the block's "{".
+    // Returns the header of the block that holds the region starting at the line at index, or null. The block is an
+    // @if or else if, or an else with nothing else in it.
+    // A region with a text that depends on a condition (a "?" in its line) is in the page for both texts, so it is fine.
+    // The closest line with less indent is the block's "{".
     private static string? IfHeaderAbove(string[] lines, int index)
     {
         var indent = Indent(lines[index]);

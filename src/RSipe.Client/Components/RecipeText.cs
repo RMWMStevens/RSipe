@@ -38,14 +38,16 @@ public static class RecipeText
     public static string? VariationLang(RecipeDetails source, RecipeDetails shown, int number)
     {
         if (number < 0 && shown.ContributedVariations.FirstOrDefault(contributed => contributed.Number == number) is { } picked)
-        {
-            return source.ContributedVariations.FirstOrDefault(original => original.Id == picked.Id) is { } found
-                ? NameLang(picked.Variation.Name, found.Variation.Name, found.Language)
-                : null;
-        }
+            return ContributedNameLang(source, picked);
 
         return LangOf(source, shown);
     }
+
+    /// <summary>The <c>lang</c> value for the name of a contributed variation: the one the recipe's original holds, matched by id.</summary>
+    public static string? ContributedNameLang(RecipeDetails source, ContributedVariation shown) =>
+        source.ContributedVariations.FirstOrDefault(original => original.Id == shown.Id) is { } found
+            ? NameLang(shown.Variation.Name, found.Variation.Name, found.Language)
+            : null;
 
     public static string Type(IStringLocalizer<Strings> text, RecipeTypes type) => text[$"Type{type}"];
 

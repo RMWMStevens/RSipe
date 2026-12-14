@@ -161,10 +161,7 @@
         : null;
 
     // The same for a contributed variation, which has the language its maker wrote it in.
-    private string? ContributedLang(ContributedVariation shown) =>
-        Source?.ContributedVariations.FirstOrDefault(original => original.Id == shown.Id) is { } found
-            ? RecipeText.NameLang(shown.Variation.Name, found.Variation.Name, found.Language)
-            : null;
+    private string? ContributedLang(ContributedVariation shown) => Source is { } source ? RecipeText.ContributedNameLang(source, shown) : null;
 
     // Anyone but the author adds a variation to a published recipe.
     private bool CanAdd => !Recipe.IsMine && !Recipe.IsDraft;

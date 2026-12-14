@@ -102,7 +102,7 @@ else
                     <p class="cook-step-text"><StepText Lang="@(steps.Applied[step - 1].OwnStep ? VariationLang : TextLang)" Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                         @if (steps.Applied[step - 1].OwnStep && _applied?.VariationName is { } ownerName)
                         {
-                            @(" ")<span class="note step-own">@ownerName</span>
+                            @(" ")<span class="note step-own" lang="@VariationLang">@ownerName</span>
                         }
                     </p>
                     @if (steps[step].DurationMinutes is >= 1 and var minutes)

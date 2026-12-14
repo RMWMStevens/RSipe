@@ -21,7 +21,7 @@
                 <StepText Pieces="Amounts[number]" Swaps="applied.Swaps" Strikes="Report.StrikesIn(step.Text)" Lang="@(applied.OwnStep ? OwnLang : Lang)" RecipeYield="RecipeYield" YieldUnit="YieldUnit" Servings="Servings" />
                 @if (applied.OwnStep && VariationName is { } variationName)
                 {
-                    @(" ")<span class="note step-own">@variationName</span>
+                    @(" ")<span class="note step-own" lang="@OwnLang">@variationName</span>
                 }
                 @if (step.DurationMinutes is { } minutes)
                 {

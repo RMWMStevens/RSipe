@@ -72,6 +72,17 @@ public sealed class RecipeTextLangTests
     }
 
     [Fact]
+    public void VariationLang_ATranslatedName_HasNone_AndSoHasAVariationMissingFromTheOriginal()
+    {
+        var source = Recipe("en", Contributed(7, "Extra pittig", "nl"));
+        var translated = source with { ContributedVariations = [Contributed(7, "Extra spicy", "nl")] };
+        var unknown = source with { ContributedVariations = [Contributed(9, "Extra pittig", "nl")] };
+
+        Assert.Null(InAppLanguage("en", () => RecipeText.VariationLang(source, translated, -7)));
+        Assert.Null(InAppLanguage("en", () => RecipeText.VariationLang(source, unknown, -9)));
+    }
+
+    [Fact]
     public void VariationLang_NoContributedVariationPicked_FollowsTheRecipe()
     {
         var source = Recipe("en", Contributed(7, "Extra pittig", "nl"));
