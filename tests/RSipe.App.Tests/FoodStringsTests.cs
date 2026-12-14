@@ -22,4 +22,19 @@ public sealed class FoodStringsTests
         foreach (var allergen in Enum.GetValues<Allergens>().Where(allergen => allergen != Allergens.None))
             Assert.False(string.IsNullOrWhiteSpace(texts.GetValueOrDefault($"Allergen{allergen}")), $"{file} has no text for {allergen}");
     }
+
+    // The diet and allergen row names every diet by the key LabelDiet{name}.
+    [Theory]
+    [InlineData("FoodStrings.resx")]
+    [InlineData("FoodStrings.nl.resx")]
+    public void LabelRow_EveryDiet_AndEveryRowText_HasAWord_InBothLanguages(string file)
+    {
+        var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
+        var texts = XDocument.Load(path).Root!.Elements("data")
+            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
+
+        var keys = Enum.GetValues<DietLevel>().Select(diet => $"LabelDiet{diet}").Concat(["LabelsTitle", "LabelsNoAllergens", "LabelsUnknown"]);
+        foreach (var key in keys)
+            Assert.False(string.IsNullOrWhiteSpace(texts.GetValueOrDefault(key)), $"{file} has no text for {key}");
+    }
 }
