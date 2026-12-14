@@ -32,7 +32,7 @@
                     <input type="checkbox" checked="@ticked" @onchange="() => OnToggle.InvokeAsync(position)" />
                     <span>
                         <RuleLine Check="Report.Check(position)">
-                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang"/>
+                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
                         </RuleLine>
                         <LineMark Line="Applied.Lines[position]" />
                     </span>
