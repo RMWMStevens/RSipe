@@ -65,6 +65,25 @@ public sealed class RecipeActivityOrchestratorTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task View_AnotherCallStoredTheSameDayFirst_IsNotAnError_AndKeepsOneRow()
+    {
+        var clock = new TestClock();
+        var now = clock.GetUtcNow().UtcDateTime;
+        var other = new BeforeSave(() =>
+        {
+            using var second = NewContext();
+            second.RecipeViews.Add(new RecipeView { RecipeId = _recipe, UserId = _member, Day = DateOnly.FromDateTime(now), LastOpenedAt = now });
+            second.SaveChanges();
+        });
+        await using var database = NewContext(other);
+
+        var outcome = await new RecipeActivityOrchestrator(database, clock).CountViewAsync(_recipe, _member, Token);
+
+        Assert.Equal(RecipeOutcome.Ok, outcome);
+        Assert.Equal(1, await _app.WithDatabaseAsync(async verify => await verify.RecipeViews.CountAsync(Token)));
+    }
+
+    [Fact]
     public async Task Pin_TheSaveFailsForAnotherReason_ReachesTheCaller()
     {
         var failing = new BeforeSave(() => throw new DbUpdateException("The disk is full.", new IOException("disk full")));

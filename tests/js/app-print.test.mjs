@@ -89,3 +89,21 @@ test('a Safari tab on an iPhone (standalone false) never waits', async () => {
     assert.equal(await app.page.rsipe.print.start(), true);
     assert.equal(app.timers.length, 0);
 });
+
+// rsipe.zoomedIn() is not about printing: it shares this fake page, to keep one runApp.
+test('the page counts as zoomed in above a scale of 1.01', () => {
+    const { page } = runApp({});
+
+    page.visualViewport = { scale: 1 };
+    assert.equal(page.rsipe.zoomedIn(), false);
+    page.visualViewport = { scale: 1.005 };
+    assert.equal(page.rsipe.zoomedIn(), false);
+    page.visualViewport = { scale: 1.5 };
+    assert.equal(page.rsipe.zoomedIn(), true);
+});
+
+test('a browser without visualViewport is not zoomed in', () => {
+    const { page } = runApp({});
+
+    assert.equal(page.rsipe.zoomedIn(), false);
+});

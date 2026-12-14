@@ -53,6 +53,23 @@ public sealed class ResourceFileTests
         Assert.Equal(1, text.Split("{0}").Length - 1);
     }
 
+    [Theory]
+    [InlineData("Strings.resx", "SignInIntro")]
+    [InlineData("Strings.resx", "CodeSentBefore")]
+    [InlineData("Strings.resx", "CodeFormat")]
+    [InlineData("Strings.nl.resx", "SignInIntro")]
+    [InlineData("Strings.nl.resx", "CodeSentBefore")]
+    [InlineData("Strings.nl.resx", "CodeFormat")]
+    public void CodeLengthTexts_HaveExactlyOnePlaceholder_AndNoFixedLength(string file, string key)
+    {
+        var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
+        var text = (string)XDocument.Load(path).Root!.Elements("data")
+            .Single(data => (string)data.Attribute("name")! == key).Element("value")!;
+
+        Assert.Equal(1, text.Split("{0}").Length - 1);
+        Assert.DoesNotContain("6", text);
+    }
+
     // Each file reports the keys its partner lacks, so a key missing from either side shows once.
     private static IEnumerable<string> Problems(string root, string file)
     {

@@ -7,10 +7,10 @@ internal static class UnitWords
 {
     private static readonly Dictionary<string, UnitWord> Words = Build();
 
-    /// <summary>Looks up a unit word, ignoring case, a final point ("tsp.") and a final "(s)" ("eetlepel(s)").</summary>
+    /// <summary>Looks up a unit word, ignoring case, points ("tsp.", "e.l.") and a final "(s)" ("eetlepel(s)").</summary>
     public static bool TryGet(string word, out UnitWord unit)
     {
-        var key = word.TrimEnd('.').ToLowerInvariant();
+        var key = word.Replace(".", "", StringComparison.Ordinal).ToLowerInvariant();
         if (key.EndsWith("(s)", StringComparison.Ordinal))
             key = key[..^3];
         return Words.TryGetValue(key, out unit);

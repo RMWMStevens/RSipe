@@ -82,8 +82,9 @@ public static class LoginSetup
         var missing = settings.Missing().ToList();
         if (missing.Count > 0)
         {
-            var message = $"Login:Enabled is on, but the mail setting {string.Join(", ", missing)} is missing. Set it, for " +
-                "example as Mail__Password in /etc/rsipe-com/app.env, or switch Login:Enabled off.";
+            var names = string.Join(", ", missing);
+            var message = (missing.Count == 1 ? $"Login:Enabled is on, but the mail setting {names} is missing. Set it" : $"Login:Enabled is on, but the mail settings {names} are missing. Set them") +
+                ", for example as Mail__Password in /etc/rsipe-com/app.env, or switch Login:Enabled off.";
             builder.Services.AddHostedService(_ => new MissingMailSettings(message));
             return;
         }

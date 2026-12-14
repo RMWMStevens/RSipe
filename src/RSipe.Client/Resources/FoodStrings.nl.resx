@@ -25,7 +25,7 @@
     <value>De waarschuwingen zijn een hulpmiddel, geen garantie: ze zijn zo goed als de labels van de ingrediënten. Lees de verpakking als het om je gezondheid gaat.</value>
   </data>
   <data name="FoodRulesLoadFailed" xml:space="preserve">
-    <value>Je voedselregels konden nu niet worden geladen. Probeer het later opnieuw.</value>
+    <value>Je voedselregels konden nu niet worden geladen.</value>
   </data>
   <data name="FoodRulesInvalid" xml:space="preserve">
     <value>Deze voedselregels konden niet worden opgeslagen. Controleer ze en probeer het opnieuw.</value>
@@ -43,7 +43,7 @@
     <value>Dieet</value>
   </data>
   <data name="DietHelp" xml:space="preserve">
-    <value>Een dieet kiest een passende variatie voor je en waarschuwt voor ingrediënten die het breken.</value>
+    <value>Een dieet kiest een passende variant voor je en waarschuwt voor ingrediënten die het breken.</value>
   </data>
   <data name="DietNone" xml:space="preserve">
     <value>Geen</value>

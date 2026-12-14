@@ -26,13 +26,29 @@ public static class VariationCodeCheck
         return misfits;
     }
 
-    // True when the ingredient fits the code, false when it does not, null when it has no label for the code.
-    private static bool? Fits(VariationCode code, IngredientName ingredient) => code switch
+    /// <summary>
+    /// What a code promises about the ingredients: the highest diet level they may have and the allergens they may
+    /// not hold. A code with no promise (Spicy, Other) has neither. The table <see cref="Misfits"/> checks against
+    /// and that <see cref="Food.FitVariation"/> reads to find the codes for a member's food rules.
+    /// </summary>
+    internal static (DietLevel? MaxDiet, Allergens Without) Guard(VariationCode code) => code switch
     {
-        VariationCode.Vegan => ingredient.Diet is { } diet ? diet <= DietLevel.Vegan : null,
-        VariationCode.Vegetarian => ingredient.Diet is { } diet ? diet <= DietLevel.Vegetarian : null,
-        VariationCode.GlutenFree => ingredient.Allergens is { } allergens ? !allergens.HasFlag(Allergens.Gluten) : null,
-        VariationCode.DairyFree => ingredient.Allergens is { } allergens ? !allergens.HasFlag(Allergens.Milk) : null,
-        _ => true,
+        VariationCode.Vegan => (DietLevel.Vegan, Allergens.None),
+        VariationCode.Vegetarian => (DietLevel.Vegetarian, Allergens.None),
+        VariationCode.GlutenFree => (null, Allergens.Gluten),
+        VariationCode.DairyFree => (null, Allergens.Milk),
+        _ => (null, Allergens.None),
     };
+
+    // True when the ingredient fits the code, false when it does not, null when it has no label for the code.
+    private static bool? Fits(VariationCode code, IngredientName ingredient)
+    {
+        var (maxDiet, without) = Guard(code);
+        if (maxDiet is { } highest)
+            return ingredient.Diet is { } diet ? diet <= highest : null;
+        if (without != Allergens.None)
+            return ingredient.Allergens is { } allergens ? (allergens & without) == Allergens.None : null;
+
+        return true;
+    }
 }

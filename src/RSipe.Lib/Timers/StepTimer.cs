@@ -5,7 +5,7 @@ namespace RSipe.Lib.Timers;
 /// counted ticks, so it stays right when the app was hidden or the browser slowed its timers.
 /// </summary>
 /// <param name="Key">The step the timer belongs to.</param>
-/// <param name="RecipeName">The recipe's name when the timer started, for the timers bar.</param>
+/// <param name="RecipeName">The name the timers bar shows: the recipe's name when the timer started, with the variation's name in brackets after it.</param>
 /// <param name="State">Running, paused or done.</param>
 /// <param name="EndsAt">When it ends (running) or ended (done). Not used while paused.</param>
 /// <param name="Left">The time left while paused. Not used otherwise.</param>

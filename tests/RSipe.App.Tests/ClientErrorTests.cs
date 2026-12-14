@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using RSipe.App.ClientErrors;
 using RSipe.App.Tests.Support;
+using static RSipe.App.Tests.Support.TelemetryCapture;
 
 namespace RSipe.App.Tests;
 
@@ -16,7 +17,7 @@ public sealed class ClientErrorTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task ValidReport_Returns204AndLogsErrorInItsOwnCategory()
+    public async Task Post_ValidReport_Returns204AndLogsErrorInItsOwnCategory()
     {
         var capture = new TelemetryCapture();
         await using var factory = new AppFactory();
@@ -37,7 +38,7 @@ public sealed class ClientErrorTests
     [Theory]
     [InlineData("error")]
     [InlineData("rejection")]
-    public async Task EachKind_Returns204(string kind)
+    public async Task Post_EachKind_Returns204(string kind)
     {
         await using var factory = new AppFactory();
 
@@ -47,7 +48,7 @@ public sealed class ClientErrorTests
     }
 
     [Fact]
-    public async Task LongFields_AreCut()
+    public async Task Post_LongFields_AreCut()
     {
         var capture = new TelemetryCapture();
         await using var factory = new AppFactory();
@@ -77,7 +78,7 @@ public sealed class ClientErrorTests
     [InlineData("""{"kind":"other","message":"Synthetic"}""")]
     [InlineData("""{"kind":"start","message":"Synthetic"}""")]
     [InlineData("""{"kind":"dotnet","message":42}""")]
-    public async Task MalformedReport_Returns400ProblemDetails(string body)
+    public async Task Post_MalformedReport_Returns400ProblemDetails(string body)
     {
         await using var factory = new AppFactory();
 
@@ -88,7 +89,7 @@ public sealed class ClientErrorTests
     }
 
     [Fact]
-    public async Task BodyNotJson_Returns415()
+    public async Task Post_BodyNotJson_Returns415()
     {
         await using var factory = new AppFactory();
         var request = new HttpRequestMessage(HttpMethod.Post, Endpoint)
@@ -102,7 +103,7 @@ public sealed class ClientErrorTests
     }
 
     [Fact]
-    public async Task BodyOverLimit_Returns413()
+    public async Task Post_BodyOverLimit_Returns413()
     {
         await using var factory = new AppFactory();
         var body = $$"""{"kind":"error","message":"{{new string('m', ClientErrorEndpoints.MaxBodyBytes)}}"}""";
@@ -114,7 +115,7 @@ public sealed class ClientErrorTests
 
     // Without Content-Length the endpoint finds the size by reading.
     [Fact]
-    public async Task ChunkedBodyOverLimit_Returns413()
+    public async Task Post_ChunkedBodyOverLimit_Returns413()
     {
         await using var factory = new AppFactory();
         var body = Encoding.UTF8.GetBytes($$"""{"kind":"error","message":"{{new string('m', ClientErrorEndpoints.MaxBodyBytes)}}"}""");
@@ -133,7 +134,7 @@ public sealed class ClientErrorTests
     [InlineData("same-site", HttpStatusCode.Forbidden)]
     [InlineData("none", HttpStatusCode.Forbidden)]
     [InlineData("same-origin", HttpStatusCode.NoContent)]
-    public async Task SecFetchSite_OnlySameOriginPasses(string site, HttpStatusCode expected)
+    public async Task Post_SecFetchSite_OnlySameOriginPasses(string site, HttpStatusCode expected)
     {
         await using var factory = new AppFactory();
         var request = Post(ValidReport);
@@ -145,7 +146,7 @@ public sealed class ClientErrorTests
     }
 
     [Fact]
-    public async Task OverLimit_Returns429_ButMalformedStillGets400()
+    public async Task Post_OverLimit_Returns429_ButMalformedStillGets400()
     {
         await using var factory = new AppFactory();
         var client = factory.CreateClient();
@@ -165,7 +166,4 @@ public sealed class ClientErrorTests
 
     private static HttpRequestMessage Post(string json) =>
         new(HttpMethod.Post, Endpoint) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-
-    private static object? AttributeOf(OpenTelemetry.Logs.LogRecord log, string name) =>
-        log.Attributes?.FirstOrDefault(attribute => attribute.Key == name).Value;
 }

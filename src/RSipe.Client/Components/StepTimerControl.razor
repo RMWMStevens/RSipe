@@ -3,7 +3,7 @@
 @inject StepTimerService Timers
 @inject IStringLocalizer<Strings> Text
 
-@* The timer of one recipe step, in the step's card, after the text: the start button with the duration,
+@* The timer of one recipe step, after the step's text on the recipe page and under it in cooking mode: the start button with the duration,
    then, while a timer exists, the time left with Pause or Resume and Stop, or "Done" with Stop.
    Start, Pause and Resume are one button element, and so are the two Stop buttons: Blazor changes
    an element in place only when it is the same one in the markup, and the keyboard focus stays on it.
@@ -75,8 +75,9 @@
     [Parameter, EditorRequired]
     public int RecipeId { get; set; }
 
+    /// <summary>The name the timer shows: the recipe's, with the variation's after it.</summary>
     [Parameter, EditorRequired]
-    public string RecipeName { get; set; } = "";
+    public string TimerName { get; set; } = "";
 
     /// <summary>The step's number on the recipe page.</summary>
     [Parameter, EditorRequired]
@@ -103,7 +104,7 @@
     // the screen lock are asked for inside it.
     private Task MainAsync() => Timers.Find(Key) switch
     {
-        null => Timers.StartAsync(Key, RecipeName, Minutes),
+        null => Timers.StartAsync(Key, TimerName, Minutes),
         { State: TimerState.Running } => Timers.PauseAsync(Key),
         { State: TimerState.Paused } => Timers.ResumeAsync(Key),
         _ => Task.CompletedTask,

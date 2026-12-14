@@ -39,24 +39,20 @@ public static class GramsPerCupSeed
     /// <summary>Reads rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
     public static IReadOnlyList<GramsPerCupSeedRow> Parse(string csv, string source)
     {
-        var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
-        if (lines[^1].Length == 0)
-            lines.RemoveAt(lines.Count - 1);
-        if (lines.Count == 0 || lines[0] != Header)
-            throw new InvalidDataException($"{source}: the first line must be '{Header}'.");
-
-        var rows = new List<GramsPerCupSeedRow>(lines.Count - 1);
-        for (var index = 1; index < lines.Count; index++)
+        var lines = SeedCsv.Rows(csv, source, Header);
+        var rows = new List<GramsPerCupSeedRow>(lines.Count);
+        for (var index = 0; index < lines.Count; index++)
         {
+            var line = index + 2;
             var fields = lines[index].Split(',');
             if (fields.Length != 3)
-                throw new InvalidDataException($"{source}, line {index + 1}: {fields.Length} fields instead of 3.");
+                throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of 3.");
             if (fields[0].Length == 0)
-                throw new InvalidDataException($"{source}, line {index + 1}: name_en is empty.");
+                throw new InvalidDataException($"{source}, line {line}: name_en is empty.");
             if (!int.TryParse(fields[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var grams) || grams is < 1 or > 1000)
-                throw new InvalidDataException($"{source}, line {index + 1}: grams_per_cup '{fields[1]}' is not a whole number from 1 to 1000.");
+                throw new InvalidDataException($"{source}, line {line}: grams_per_cup '{fields[1]}' is not a whole number from 1 to 1000.");
             if (fields[2].Length == 0)
-                throw new InvalidDataException($"{source}, line {index + 1}: the source is empty.");
+                throw new InvalidDataException($"{source}, line {line}: the source is empty.");
 
             rows.Add(new GramsPerCupSeedRow(fields[0], grams, fields[2]));
         }

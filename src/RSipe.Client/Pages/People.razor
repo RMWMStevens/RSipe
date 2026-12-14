@@ -48,10 +48,13 @@ else
             <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SendInvite"]</button>
         </form>
         <p class="note">@Text["InviteHelp"]</p>
-        @if (_status is not null)
-        {
-            <p class="notice" role="status">@_status</p>
-        }
+        @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+        <div role="status">
+            @if (_status is not null)
+            {
+                <p class="notice">@_status</p>
+            }
+        </div>
         <FieldError Id="invite-error" Message="@_error" Announce />
     </section>
 

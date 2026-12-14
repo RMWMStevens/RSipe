@@ -415,6 +415,19 @@ test_refuses_an_empty_upload() {
     expect "nothing unpacked" equals "$(releases)" ""
 }
 
+test_refuses_an_oversized_upload() {
+    # The same script with a 1 KiB limit, installed in place of the real one.
+    sed 's/^readonly MAX_UPLOAD_BYTES=.*/readonly MAX_UPLOAD_BYTES=1024/' "$DEPLOY_SCRIPT" > "${work}/small-limit-deploy"
+    install -m 0755 "${work}/small-limit-deploy" "${server}/usr/local/bin/rsipe-com-deploy"
+    head -c 2048 /dev/zero > "${work}/big-upload"
+    deploy "deploy ${RELEASE_1}" "${work}/big-upload"
+
+    expect "exit code 1" equals "$code" 1
+    expect "the limit is named" contains "$out" "the upload is larger than 1024 bytes"
+    expect "nothing unpacked" equals "$(releases)" ""
+    expect "no upload left" equals "$(find "${home}/app" -maxdepth 1 \( -name upload.tar.gz -o -name staging \) -print)" ""
+}
+
 test_refuses_without_data_folder() {
     make_release good healthy
     rmdir "${home}/app/data"
@@ -709,6 +722,7 @@ run_test test_refuses_a_release_with_a_symlink
 run_test test_refuses_a_release_without_app_or_bundle
 run_test test_refuses_an_existing_release
 run_test test_refuses_an_empty_upload
+run_test test_refuses_an_oversized_upload
 run_test test_refuses_without_data_folder
 run_test test_keeps_the_newest_three_releases
 run_test test_never_deletes_the_live_release

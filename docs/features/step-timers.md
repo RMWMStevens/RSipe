@@ -123,4 +123,4 @@ A free kitchen timer, a change of a running timer's length, a choice of sound, t
 - `src/RSipe.Client/Components/StepTimerControl.razor` (the `Variation` parameter), `src/RSipe.Client/Components/RecipeText.cs`, `src/RSipe.Client/Components/StepList.razor`
 - `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Step timers" block)
-- `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`, `tests/RSipe.App.Tests/SessionEndTests.cs` (`ClearAsync`)
+- `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`, `tests/RSipe.App.Tests/SessionEndTests.cs` (`ClearAsync`), `tests/RSipe.App.Tests/RecipeTextTimerTests.cs` (the timer row texts)

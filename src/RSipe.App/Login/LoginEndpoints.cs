@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
@@ -71,7 +72,7 @@ public static class LoginEndpoints
         HttpContext context, SignInOrchestrator signIn, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.VerifyRequest, cancellationToken);
-        if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !IsCode(request.Code) || !Enum.IsDefined(request.Language))
+        if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !SignInRules.IsValidCode(request.Code) || !Enum.IsDefined(request.Language))
             return Invalid(loggers, "sign-in");
 
         var outcome = await signIn.VerifyAsync(EmailAddress.Normalize(request.Email!), request.Code, request.Language, ClientKey(context), cancellationToken);
@@ -157,7 +158,8 @@ public static class LoginEndpoints
         InviteOutcome.AlreadyInvited => TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "This address has an open invite: send it again instead."),
         InviteOutcome.NotFound => TypedResults.NotFound(),
         InviteOutcome.MailsUsedUp => TooMany(context, result.RetryAfter!.Value),
-        _ => TypedResults.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "The mail could not be sent. The invite is saved: send it again later."),
+        InviteOutcome.MailFailed => TypedResults.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "The mail could not be sent. The invite is saved: send it again later."),
+        _ => throw new UnreachableException($"No answer for the invite outcome {result.Outcome}."),
     };
 
     private static IResult TooMany(HttpContext context, TimeSpan wait)
@@ -176,11 +178,9 @@ public static class LoginEndpoints
         return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: $"The body is not a valid {what} in JSON.");
     }
 
-    private static bool IsCode(string? code) => code is { Length: SignInRules.CodeLength } && code.All(char.IsAsciiDigit);
-
     /// <summary>
-    /// The key the per-client limits count by: the address Apache passes on (behind Cloudflare,
-    /// Cloudflare's own until Apache takes the visitor's from CF-Connecting-IP). An IPv6 address
+    /// The key the per-client limits count by: the address Apache passes on. Behind Cloudflare that is the
+    /// visitor's, which Apache takes from CF-Connecting-IP (docs/features/login.md, Go-live steps). An IPv6 address
     /// counts by its /64 network, because one connection usually gets a whole /64.
     /// </summary>
     internal static string ClientKey(HttpContext context)

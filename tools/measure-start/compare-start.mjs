@@ -13,8 +13,8 @@
 // It measures in the order A B B A, so a machine that gets slower during the runs slows both builds
 // alike. Each run starts the build, opens a new Chrome profile, installs the app with one visit, does
 // warm-up starts, then the counted starts from the cache (--starts, default 5), each in a new tab
-// with a 4x CPU slowdown. The number is the app's own start time (<html data-start-time>, or
-// #start-time on an older build): from navigation start to the first render.
+// with a 4x CPU slowdown. The number is the app's own start time (<html data-start-time>): from
+// navigation start to the first render.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
@@ -153,16 +153,10 @@ async function waitFor(page, problems, what, condition) {
     }
 }
 
-// Runs in the page: this start's time in ms, or null before the first render. A build sets
-// <html data-start-time> at its first render; an older build, such as the base of a PR, shows
-// "{n} ms" in #start-time on its home page instead.
+// Runs in the page: this start's time in ms, or null before the first render. The app sets
+// <html data-start-time> at its first render.
 function readStartTime() {
-    const marked = document.documentElement.dataset.startTime;
-    if (marked) {
-        return Number(marked);
-    }
-    const shown = /(\d+) ms/.exec(document.querySelector('#start-time')?.textContent ?? '');
-    return shown ? Number(shown[1]) : null;
+    return Number(document.documentElement.dataset.startTime) || null;
 }
 
 async function openStart(context, origin, what) {

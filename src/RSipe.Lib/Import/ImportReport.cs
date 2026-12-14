@@ -1,6 +1,6 @@
 namespace RSipe.Lib.Import;
 
-/// <summary>What came in, for the summary line on page 1 of the editor.</summary>
+/// <summary>What came in, for the banner on page 1 of the editor.</summary>
 /// <param name="Ingredients">How many ingredient lines the draft holds.</param>
 /// <param name="Steps">How many steps the draft holds.</param>
 /// <param name="UsConverted">How many US amounts and °F temperatures were turned into metric ones.</param>

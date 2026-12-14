@@ -66,7 +66,7 @@ else
             {
                 case CookingScreenKind.Ingredients:
                     <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
-                    <CookingIngredients Recipe="recipe" Lines="_applied!.Lines" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
+                    <CookingIngredients Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
                     <div class="cook-nav">
                         <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
                             <span class="cook-dir">@Text["Next"]</span>
@@ -99,7 +99,7 @@ else
                     @if (steps[step].DurationMinutes is >= 1 and var minutes)
                     {
                         <div class="cook-timer">
-                            <StepTimerControl RecipeId="recipe.Id" RecipeName="@TimerName" Variation="_variation" Step="step" Minutes="minutes" />
+                            <StepTimerControl RecipeId="recipe.Id" TimerName="@TimerName" Variation="_variation" Step="step" Minutes="minutes" />
                         </div>
                     }
                     else if (steps[step].DurationMinutes is { } none)

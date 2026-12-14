@@ -36,6 +36,18 @@ internal static class LineScan
         return text;
     }
 
+    /// <summary>
+    /// The words that join two amounts as a range ("2 to 3 cups", "4 tot 6 personen", "2 a 3"). A unit word or a
+    /// name never starts with one followed by a number, so a range can only be read where a number comes before.
+    /// </summary>
+    public static readonly string[] AmountRangeWords = ["to", "tot", "or", "of", "à", "á", "a"];
+
+    /// <summary>Returns <see langword="true"/> for a hyphen, an en dash or an em dash.</summary>
+    public static bool IsDash(char character) => character is '-' or '–' or '—';
+
+    /// <summary>Returns <see langword="true"/> for a word that is one dash.</summary>
+    public static bool IsDash(string word) => word is "-" or "–" or "—";
+
     /// <summary>Returns the index of the first character at or after <paramref name="index"/> that is not a space.</summary>
     public static int SkipSpaces(string text, int index)
     {

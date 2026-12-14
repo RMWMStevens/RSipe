@@ -17,7 +17,7 @@ public static class HealthEndpoints
 
     /// <summary>
     /// Maps <c>GET /api/v1/health</c>: 200 when the database opens and no migration is pending,
-    /// otherwise 503. Anonymous on purpose: the deploy script and the app call it without a login.
+    /// otherwise 503. Anonymous on purpose: the deploy script, the CI deploy job, the app and the uptime check call it without a login.
     /// </summary>
     public static IEndpointRouteBuilder MapHealthEndpoint(this IEndpointRouteBuilder endpoints)
     {

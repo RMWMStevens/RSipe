@@ -36,19 +36,19 @@ public static class FitVariation
 
     private static HashSet<VariationCode> CodesFor(FoodRules rules)
     {
+        // A code fits a vegan or vegetarian diet when its promise is as strict as the diet; a code fits an avoided
+        // allergen when it promises to be without it. A fish or meat diet picks no code.
+        var strictDiet = rules.Diet is DietLevel.Vegan or DietLevel.Vegetarian ? rules.Diet : null;
         var codes = new HashSet<VariationCode>();
-        if (rules.Diet == DietLevel.Vegan)
-            codes.Add(VariationCode.Vegan);
-        if (rules.Diet == DietLevel.Vegetarian)
+        foreach (var code in Enum.GetValues<VariationCode>())
         {
-            codes.Add(VariationCode.Vegetarian);
-            codes.Add(VariationCode.Vegan);
+            var (maxDiet, without) = VariationCodeCheck.Guard(code);
+            if (maxDiet is { } highest && strictDiet is { } diet && highest <= diet)
+                codes.Add(code);
+            if (without != Allergens.None && rules.AvoidAllergens.HasFlag(without))
+                codes.Add(code);
         }
 
-        if (rules.AvoidAllergens.HasFlag(Allergens.Gluten))
-            codes.Add(VariationCode.GlutenFree);
-        if (rules.AvoidAllergens.HasFlag(Allergens.Milk))
-            codes.Add(VariationCode.DairyFree);
         return codes;
     }
 }

@@ -295,8 +295,14 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     break;
+                case ApiOutcome.Conflict:
+                    IsStale = true;
+                    break;
                 case ApiOutcome.SignedOut:
                     await EndSessionAsync();
+                    break;
+                case ApiOutcome.Forbidden or ApiOutcome.NotFound:
+                    Message = Text["NotYours"];
                     break;
                 default:
                     Message = Text["SaveFailed"];

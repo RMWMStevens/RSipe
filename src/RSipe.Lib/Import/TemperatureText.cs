@@ -29,10 +29,11 @@ public static class TemperatureText
                 while (digitsEnd < text.Length && char.IsAsciiDigit(text[digitsEnd]))
                     digitsEnd++;
 
-                if (digitsEnd - index <= 4
-                    && TryReadMarker(text, digitsEnd, int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture), out var markerEnd))
+                var fits = digitsEnd - index <= 4;
+                var first = fits ? int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture) : 0;
+                if (fits && TryReadMarker(text, digitsEnd, first, out var markerEnd))
                 {
-                    var fahrenheit = int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture);
+                    var fahrenheit = first;
                     // "-4°F": a minus right before the number, after a space or a bracket, is its sign.
                     if (index > 0 && text[index - 1] == '-' && (index == 1 || text[index - 2] is ' ' or '('))
                     {
@@ -48,11 +49,9 @@ public static class TemperatureText
 
                 // A range with one marker, "350-375°F" or "350 to 375 degrees F": both numbers are °F.
                 // "Step 2 - 350°F" is no range: the first number must be a temperature of its own.
-                if (digitsEnd - index <= 4 && TryReadRange(text, digitsEnd, out var separatorStart, out var secondStart, out var secondEnd, out var rangeEnd)
-                    && IsRange(text.AsSpan(index, digitsEnd - index), text.AsSpan(secondStart, secondEnd - secondStart)))
+                if (fits && TryReadRange(text, digitsEnd, out var separatorStart, out var secondStart, out var high, out var rangeEnd) && IsRange(first, high))
                 {
-                    var low = int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture);
-                    var high = int.Parse(text.AsSpan(secondStart, secondEnd - secondStart), NumberStyles.None, CultureInfo.InvariantCulture);
+                    var low = first;
                     // Both ends can round to the same 5 ("75-80°F"): then round to whole degrees, "24-27 °C".
                     var sameRounded = Celsius(low) == Celsius(high);
                     result.Append((sameRounded ? WholeCelsius(low) : Celsius(low)).ToString(CultureInfo.InvariantCulture))
@@ -86,23 +85,21 @@ public static class TemperatureText
 
     // The two numbers are one range when they are close: "75-80", "350-375" and "425 to 350", not
     // "2 - 350" (a step number or an amount before a temperature).
-    private static bool IsRange(ReadOnlySpan<char> low, ReadOnlySpan<char> high) =>
-        int.Parse(low, NumberStyles.None, CultureInfo.InvariantCulture) is var first
-        && int.Parse(high, NumberStyles.None, CultureInfo.InvariantCulture) is var second
-        && Math.Max(first, second) <= Math.Min(first, second) * 2;
+    private static bool IsRange(int first, int second) => Math.Max(first, second) <= Math.Min(first, second) * 2;
 
     // After the first number: spaces, "-", "–", "—", "to", "tot", "and", "en", "or" or "of", spaces, a second number
-    // of at most four digits and then the marker.
+    // of at most four digits (returned as second) and then the marker.
     // The first number may have a degree sign of its own ("350° to 375°F"); the separator starts after it.
-    private static bool TryReadRange(string text, int start, out int separatorStart, out int secondStart, out int secondEnd, out int end)
+    private static bool TryReadRange(string text, int start, out int separatorStart, out int secondStart, out int second, out int end)
     {
-        secondStart = secondEnd = end = start;
+        secondStart = end = start;
+        second = 0;
         separatorStart = start;
         if (separatorStart < text.Length && Degrees.Contains(text[separatorStart], StringComparison.Ordinal))
             separatorStart++;
 
         var index = SkipSpaces(text, separatorStart);
-        if (index < text.Length && text[index] is '-' or '–' or '—')
+        if (index < text.Length && LineScan.IsDash(text[index]))
             index++;
         else if (RangeWords.FirstOrDefault(word => string.Compare(text, index, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0) is { } rangeWord)
             index += rangeWord.Length - 1;
@@ -113,9 +110,11 @@ public static class TemperatureText
         secondStart = index;
         while (index < text.Length && char.IsAsciiDigit(text[index]))
             index++;
-        secondEnd = index;
-        return secondEnd - secondStart is >= 1 and <= 4
-            && TryReadMarker(text, secondEnd, int.Parse(text.AsSpan(secondStart, secondEnd - secondStart), NumberStyles.None, CultureInfo.InvariantCulture), out end);
+        if (index - secondStart is < 1 or > 4)
+            return false;
+
+        second = int.Parse(text.AsSpan(secondStart, index - secondStart), NumberStyles.None, CultureInfo.InvariantCulture);
+        return TryReadMarker(text, index, second, out end);
     }
 
     // After the digits: spaces, a degree sign or "degrees", spaces, then F or Fahrenheit. A number from

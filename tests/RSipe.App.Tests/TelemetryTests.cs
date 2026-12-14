@@ -13,6 +13,7 @@ using RSipe.DAL;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Health;
 using RSipe.Lib.Versioning;
+using static RSipe.App.Tests.Support.TelemetryCapture;
 
 namespace RSipe.App.Tests;
 
@@ -21,7 +22,7 @@ public sealed class TelemetryTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task WithoutEndpoint_RegistersNoExport()
+    public async Task Startup_WithoutEndpoint_RegistersNoExport()
     {
         await using var factory = new AppFactory();
         await factory.MigrateDatabaseAsync(Token);
@@ -40,7 +41,7 @@ public sealed class TelemetryTests
     [InlineData("not a url")]
     [InlineData("localhost:5090/api/default")]
     [InlineData("ftp://127.0.0.1:5090/api/default")]
-    public void EndpointNotAnHttpUrl_StopsWithMessageThatNamesSetting(string endpoint)
+    public void Startup_EndpointNotAnHttpUrl_StopsWithMessageThatNamesSetting(string endpoint)
     {
         using var factory = new AppFactory();
         using var app = factory.WithWebHostBuilder(builder => builder.UseSetting(TelemetryExtensions.EndpointSetting, endpoint));
@@ -139,7 +140,7 @@ public sealed class TelemetryTests
     }
 
     [Fact]
-    public async Task UnhandledException_LogsErrorWithTraceIdAndMarksSpanFailed()
+    public async Task Request_UnhandledException_LogsErrorWithTraceIdAndMarksSpanFailed()
     {
         var capture = new TelemetryCapture();
         await using var factory = new AppFactory();
@@ -271,7 +272,4 @@ public sealed class TelemetryTests
 
         return result;
     }
-
-    private static object? AttributeOf(OpenTelemetry.Logs.LogRecord log, string name) =>
-        log.Attributes?.FirstOrDefault(attribute => attribute.Key == name).Value;
 }
