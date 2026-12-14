@@ -44,6 +44,10 @@ test('keepPhoto keeps a 200 under its path and lists it', async () => {
     assert.equal(await copies.keepPhoto(path), 200);
 
     assert.equal(await copies.listPhotos(), path);
+    // What the service worker answers with: the body and the type.
+    const stored = globalThis.caches.stores.get('rsipe-photos').get(path);
+    assert.equal(await stored.text(), 'jpeg');
+    assert.equal(stored.headers.get('Content-Type'), 'image/jpeg');
 });
 
 test('keepPhoto keeps nothing for another status and gives the status back', async () => {
