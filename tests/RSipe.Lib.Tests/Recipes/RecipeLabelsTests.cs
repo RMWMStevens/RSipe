@@ -23,7 +23,7 @@ public sealed class RecipeLabelsTests
     [InlineData(DietLevel.Vegetarian)]
     [InlineData(DietLevel.Fish)]
     [InlineData(DietLevel.Meat)]
-    public void Of_TheLeastStrictLineGivesTheDiet(DietLevel least) =>
+    public void Of_ALessStrictLine_GivesItsDiet(DietLevel least) =>
         Assert.Equal(least, RecipeLabels.Of([Of(DietLevel.Vegan, id: 1), Of(least, id: 2), Of(DietLevel.Vegan, id: 3)]).Diet);
 
     [Fact]

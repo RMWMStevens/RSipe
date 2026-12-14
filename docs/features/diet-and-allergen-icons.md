@@ -7,9 +7,9 @@ A recipe shows its diet and its allergens at a glance: one diet icon with its wo
 ```mermaid
 block-beta
     columns 4
-    title["Chicken satay with rice"]:4
+    title["Chicken satay with dragon fruit powder"]:4
     tiles["Type: Dinner   Ready in: 40 min"]:4
-    row["(leaf) Vegetarian   (wheat) Gluten   (egg) Eggs   (carton) Milk"]:4
+    row["(steak) Meat   (wheat) Gluten   (bean) Soybeans"]:4
     unknown["Not known yet: dragon fruit powder"]:4
     picker["Variation: (o) Original  ( ) Vegan"]:4
 ```
@@ -48,7 +48,7 @@ flowchart LR
 
 ## One set of icons
 
-`LabelIcons` (`src/RSipe.Lib/Recipes/LabelIcons.cs`) holds the SVG path of each icon once, for a 24 by 24 box with a 2 unit round stroke: a leaf, a fish, a steak and 14 allergens. The app draws them in `LabelIcon.razor`; the server writes the same path into the shared page's HTML. A test checks that every diet and allergen has a path, and that no two allergens share one.
+`LabelIcons` (`src/RSipe.Lib/Recipes/LabelIcons.cs`) holds the SVG path of each icon once, for a 24 by 24 box with a 2 unit round stroke: a leaf, a fish, a steak and 14 allergens. The app draws them in `LabelIcon.razor`; the server writes the same path into the shared page's HTML. The variation code icons (`VariationCodeIcon.razor`) read the leaf and the wheat ear from here too, so the leaf of a Vegan variation and the diet chip are one drawing. A test checks that every diet and allergen has a path, and that no two allergens share one.
 
 ## The shared page
 

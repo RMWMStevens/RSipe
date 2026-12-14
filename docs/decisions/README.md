@@ -23,7 +23,7 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who sees which recipe, read-only share links (with the words the share page shares with the app) |
 | [20261206-hosting-logging-and-delivery.md](20261206-hosting-logging-and-delivery.md) | Where the app runs, speed and start screen, logging and monitoring, delivery and CI, code standards |
 | [20261207-look-language-and-install.md](20261207-look-language-and-install.md) | Install page, light mode, Dutch and English (with the Settings page), printing, photos, navigation (back button, page title, editor page count, top bar link, "Loading…", the Delete bin), editor spacing |
-| [20261207-recipe-data.md](20261207-recipe-data.md) | Recipes and ingredients, units, import, amounts in steps, variations |
+| [20261207-recipe-data.md](20261207-recipe-data.md) | Recipes and ingredients, units, import, amounts in steps, variations, diet and allergen icons |
 | [20261208-cooking-and-using-recipes.md](20261208-cooking-and-using-recipes.md) | Cooking mode, step timers, shopping list, food rules, search and filters, sorting and pinned recipes, the Start button and batches |
 | [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server |
 | [20261213-motion.md](20261213-motion.md) | Where the app moves, how a page change looks, closing, the stutter test |

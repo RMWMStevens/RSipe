@@ -12,7 +12,7 @@ public static class LabelIcons
     private const string Leaf = "M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 19l8-8";
     private const string Fish = "M2 12c3-4 7-6 11-4 2 1 3 2 4 4-1 2-2 3-4 4-4 2-8 0-11-4zM17 12l5-4v8zM7 11h.01";
 
-    /// <summary>The path data of a diet's icon: a leaf for vegan and vegetarian, a fish, a drumstick.</summary>
+    /// <summary>The path data of a diet's icon: a leaf for vegan and vegetarian, a fish, a steak.</summary>
     public static string Diet(DietLevel diet) => diet switch
     {
         DietLevel.Vegan or DietLevel.Vegetarian => Leaf,

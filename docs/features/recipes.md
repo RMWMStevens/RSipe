@@ -32,6 +32,7 @@ block-beta
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
+    labels["(steak) Meat   (wheat) Gluten   (bean) Soybeans"]:4
     start["(play) Start"]:4
     serves["Serves"] minus["−"] amount["6"] plus["+ people"]
     scaled["Scaled from 4 people. Back to 4"]:4

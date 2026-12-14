@@ -1,6 +1,6 @@
 # Recipe data
 
-Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Import beside the title" and "Editor: step spacing, Delete in the top row, ingredient synonyms" and "Allergen and diet icons", 2026-12-07 to 2026-12-14. Only decisions Roel made are here.
+Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms" and "Allergen and diet icons", 2026-12-07 to 2026-12-14. Only decisions Roel made are here.
 
 ## Recipes
 
@@ -426,7 +426,7 @@ Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Impo
 
 ## Diet and allergen icons
 
-### 26. Besides the recipe page and cooking mode's ingredients screen, where do the diet and allergen icons show?
+### 65. Besides the recipe page and cooking mode's ingredients screen, where do the diet and allergen icons show?
 
 **Decision:** print and the shared page (Roel, 2026-12-14, from the autopilot question).
 
@@ -437,7 +437,7 @@ Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Impo
 
 **Why:** the cards cost list fields and a device copy bump; the other two reuse the data the page already has. **Undo:** cheap; the cards can be added later.
 
-### 27. Which diets get an icon?
+### 66. Which diets get an icon?
 
 **Decision:** all four: vegan, vegetarian, pescatarian and meat (Roel, 2026-12-14, from the autopilot question).
 
@@ -448,7 +448,7 @@ Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Impo
 
 **Why:** Roel picked the fullest option, so meat recipes also show an icon; the word says what kind of eater the recipe suits. **Undo:** cheap; an icon less.
 
-### 28. How do the allergens show?
+### 67. How do the allergens show?
 
 **Decision:** one chip per allergen, with its icon and name (Roel, 2026-12-14, from the autopilot question).
 
@@ -459,7 +459,7 @@ Source: the recipe-data features, "Small whole-app fixes", "Editor top row: Impo
 
 **Why:** the icon helps a quick look, and the word keeps it readable for everyone. **Undo:** cheap; display only.
 
-### 29. Does an allergen chip that matches the member's food rules look different?
+### 68. Does an allergen chip that matches the member's food rules look different?
 
 **Decision:** no, the icons and the food rules stay apart (Roel, 2026-12-14, from the autopilot question).
 

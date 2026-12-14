@@ -28,7 +28,7 @@ public sealed class LabelIconsTests
     }
 
     [Fact]
-    public void Allergen_EveryFlagHasItsOwnIcon() =>
+    public void Allergen_EveryFlag_HasItsOwnIcon() =>
         Assert.Equal(FoodRulesRules.SingleAllergens.Count, FoodRulesRules.SingleAllergens.Select(LabelIcons.Allergen).Distinct().Count());
 
     [Fact]
