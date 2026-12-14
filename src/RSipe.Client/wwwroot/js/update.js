@@ -12,8 +12,6 @@
     const scope = '/app/';
     // How long after the start a new version may still reload the app if nothing was touched.
     const earlyWindowMs = 10000;
-    // The pause between the decision to apply and the message to the worker, when the page is in the foreground.
-    const applySettleMs = 1500;
     // At most one automatic apply per tab in this time: a version that never takes over cannot loop.
     const applyGapMs = 60000;
     const appliedAtKey = 'rsipe.update-applied-at';
@@ -26,6 +24,12 @@
     const noTimersText = /^v\d+$/;
 
     let waitingWorker = null;
+    // The worker that waited when this page loaded. Only the banner offers it. Not documented, seen in local
+    // runs in Chrome (2026-12-14): a worker that waited at a reload did not take over when told at the start
+    // (1.5 s later neither), and then did not at a tap either; a tap alone worked. A version that arrives
+    // while the page is open does take over. Chrome also takes the waiting version into use by itself once
+    // every window of the app is closed.
+    let waitedAtLoad = null;
     let updateListener = null;
     let earlyWindowOpen = true;
     let writesInFlight = 0;
@@ -96,42 +100,23 @@
         }
     }
 
-    function mayApplyNow() {
-        return (earlyWindowOpen || document.visibilityState === 'hidden') && isSafeToReload();
-    }
-
-    // Tells the waiting worker to take over, if nothing changed during the pause before it.
-    function sendApply() {
-        if (!mayApplyNow()) {
-            applyMode = null;
-            showBanner();
-            return;
-        }
-        waitingWorker.postMessage({ type: 'APPLY_IF_ALONE' });
-    }
-
     // Starts the automatic apply when it is allowed. The new worker takes over only when this is the only
     // window of the app (service-worker.published.js); then controllerchange reloads the page.
     function applyWhenAllowed() {
-        if (!waitingWorker || applyMode || waitingWorker.state !== 'installed' || !mayApplyNow() || appliedRecently()) {
+        if (!waitingWorker || applyMode || waitingWorker.state !== 'installed' || waitingWorker === waitedAtLoad) {
+            return;
+        }
+        if (!(earlyWindowOpen || document.visibilityState === 'hidden') || !isSafeToReload() || appliedRecently()) {
             return;
         }
         applyMode = 'auto';
         rememberApply();
-        if (document.visibilityState === 'hidden') {
-            sendApply();
-        } else {
-            // Not documented: in a local run in Chrome, a worker that waited when the page loaded never took
-            // over when told in the first moments after the render, also not when told again later. Told
-            // 1.5 s later it did, and so it did for a tap on the banner.
-            setTimeout(sendApply, applySettleMs);
-        }
+        waitingWorker.postMessage({ type: 'APPLY_IF_ALONE' });
     }
 
     // A new version is ready. It applies by itself or, when it may not, the banner shows. Both wait
-    // until .NET has rendered and subscribed (rsipe.update.subscribe). In a local run in Chrome, a
-    // worker told to take over while the page was still loading its files never took over, also not
-    // when told again later.
+    // until .NET has rendered and subscribed (rsipe.update.subscribe): the banner needs it, and the
+    // banner then does not flash before an automatic reload.
     function decide() {
         if (!waitingWorker || !updateListener) {
             return;
@@ -169,6 +154,7 @@
     function watchForUpdates(registration) {
         // A waiting worker while another one controls the page is a new version.
         if (registration.waiting && navigator.serviceWorker.controller) {
+            waitedAtLoad = registration.waiting;
             onWaiting(registration.waiting);
         }
 

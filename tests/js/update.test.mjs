@@ -93,15 +93,14 @@ function runUpdate({ waiting = null, controller = true, hidden = false, busyPage
     };
 }
 
-test('a version that waits at the start applies at once, without the banner (R1)', async () => {
-    const worker = fakeWorker();
-    const app = runUpdate({ waiting: worker });
+test('a version that arrives after the start applies at once, without the banner (R2)', async () => {
+    const app = runUpdate();
     await app.flush();
+    const worker = fakeWorker('installing');
+    app.installNew(worker);
     assert.deepEqual(worker.messages, [], 'nothing before .NET has started');
 
     app.page.rsipe.update.subscribe(app.banner);
-    assert.deepEqual(worker.messages, [], 'a pause first: a worker told at once did not take over in Chrome');
-    app.tick(1500);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
     assert.equal(app.banner.shown, 0);
@@ -109,6 +108,19 @@ test('a version that waits at the start applies at once, without the banner (R1)
 
     app.controllerChange();
     assert.equal(app.state.reloads, 1);
+});
+
+test('a version that waited when the page loaded is only offered by the banner, and a tap applies it (R1)', async () => {
+    const worker = fakeWorker();
+    const app = runUpdate({ waiting: worker });
+    await app.start();
+    app.tick(5000);
+
+    assert.deepEqual(worker.messages, []);
+    assert.equal(app.banner.shown, 1);
+
+    app.page.rsipe.update.apply();
+    assert.deepEqual(worker.messages, ['SKIP_WAITING']);
 });
 
 test('no new version: nothing is sent; the first visit has no controller and applies nothing', async () => {
@@ -127,39 +139,10 @@ test('a version that arrives inside the early window applies at once (R2)', asyn
     await app.start();
     const worker = fakeWorker('installing');
 
-    app.tick(8000);
+    app.tick(9000);
     app.installNew(worker);
-    app.tick(1500);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
-});
-
-test('a touch or the end of the window during the pause cancels the apply; the banner shows (R2, R6)', async () => {
-    for (const end of [app => app.input('pointerdown'), app => app.tick(10000)]) {
-        const app = runUpdate();
-        await app.start();
-        app.tick(8600);
-        const worker = fakeWorker('installing');
-        app.installNew(worker);
-
-        end(app);
-        app.tick(1500);
-
-        assert.deepEqual(worker.messages, []);
-        assert.equal(app.banner.shown, 1);
-    }
-});
-
-test('something busy during the pause cancels the apply too (R3)', async () => {
-    const worker = fakeWorker();
-    const app = runUpdate({ waiting: worker });
-    await app.start();
-
-    app.state.busyPage = true;
-    app.tick(1500);
-
-    assert.deepEqual(worker.messages, []);
-    assert.equal(app.banner.shown, 1);
 });
 
 test('after the first input, or after 10 s, a new version shows the banner instead (R2, R6)', async () => {
@@ -186,9 +169,11 @@ for (const [name, options] of [
     ['a step timer on the device', { timers: timersText }],
 ]) {
     test(`never applies by itself with ${name}; the banner shows (R3)`, async () => {
-        const worker = fakeWorker();
-        const app = runUpdate({ waiting: worker, ...options });
+        const app = runUpdate(options);
         await app.start();
+        const worker = fakeWorker('installing');
+
+        app.installNew(worker);
 
         assert.deepEqual(worker.messages, []);
         assert.equal(app.banner.shown, 1);
@@ -210,7 +195,6 @@ test('never applies while a call that changes data has not answered (R3)', async
     await app.flush();
     const later = fakeWorker('installing');
     app.installNew(later);
-    app.tick(1500);
     assert.deepEqual(later.messages, ['APPLY_IF_ALONE'], 'only a GET is in flight');
 });
 
@@ -224,24 +208,24 @@ test('a failed call that changes data stops counting too (R3)', async () => {
     const worker = fakeWorker('installing');
 
     app.installNew(worker);
-    app.tick(1500);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
 });
 
 test('a timer text with no timer in it does not hold the update back (R3)', async () => {
-    const worker = fakeWorker();
-    const app = runUpdate({ waiting: worker, timers: 'v2' });
+    const app = runUpdate({ timers: 'v2' });
     await app.start();
-    app.tick(1500);
+    const worker = fakeWorker('installing');
+
+    app.installNew(worker);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
 });
 
 test('something that starts between the apply and the takeover stops the reload; it reloads in the background (R3)', async () => {
-    const worker = fakeWorker();
-    const app = runUpdate({ waiting: worker });
+    const app = runUpdate();
     await app.start();
+    app.installNew(fakeWorker('installing'));
 
     app.state.busyPage = true;
     app.controllerChange();
@@ -300,24 +284,25 @@ test('a version that reaches installed while the page is in the background appli
 });
 
 test('at most one automatic apply per minute in a tab (R5)', async () => {
-    const recent = fakeWorker();
-    const blocked = runUpdate({ waiting: recent, appliedAt: 30_000 });
+    const blocked = runUpdate({ appliedAt: 30_000 });
     await blocked.start();
+    const recent = fakeWorker('installing');
+    blocked.installNew(recent);
     assert.deepEqual(recent.messages, []);
     assert.equal(blocked.banner.shown, 1);
 
-    const old = fakeWorker();
-    const allowed = runUpdate({ waiting: old, appliedAt: 61_000 });
+    const allowed = runUpdate({ appliedAt: 61_000 });
     await allowed.start();
-    allowed.tick(1500);
+    const old = fakeWorker('installing');
+    allowed.installNew(old);
     assert.deepEqual(old.messages, ['APPLY_IF_ALONE']);
 });
 
 test('a worker that does not take over leaves the banner and starts no loop (R5)', async () => {
-    const worker = fakeWorker();
-    const app = runUpdate({ waiting: worker });
+    const app = runUpdate();
     await app.start();
-    app.tick(1500);
+    const worker = fakeWorker('installing');
+    app.installNew(worker);
 
     app.hide(true);
     app.hide(false);
@@ -329,9 +314,9 @@ test('a worker that does not take over leaves the banner and starts no loop (R5)
 });
 
 test('when another window of the app is open the worker refuses and the banner shows (R3)', async () => {
-    const worker = fakeWorker();
-    const app = runUpdate({ waiting: worker });
+    const app = runUpdate();
     await app.start();
+    app.installNew(fakeWorker('installing'));
 
     app.fromWorker('NOT_APPLIED');
 
