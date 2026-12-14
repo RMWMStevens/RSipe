@@ -12,10 +12,10 @@ block-beta
     allergens["Avoid, allergens: [ ] Gluten [x] Milk [ ] Eggs … (14 checkboxes)"]:3
     avoid["Ingredients you avoid: Add an ingredient + chips"]:3
     dislike["Don't like: Add an ingredient + chips"]:3
-    note["The warnings are an aid, not a guarantee. Only you see your food rules. When a person in one of your groups checks recipes against that group, your rules count in their checks, without your name.   [ Save ]"]:3
+    note["The warnings are an aid, not a guarantee. Only you see your food rules. When a person in one of your groups checks recipes against that group, your rules count in their checks. They don't see your name, but in a small group they may guess whose rules they are.   [ Save ]"]:3
 ```
 
-- **The page** is `/app/account/food-rules`, behind a card on the account page for every member. It loads the rules and the catalogue (`GET /api/v1/ingredients`) when it opens, and saves everything in one call. The diet, allergen and avoid controls are one component (`FoodRuleFields`) that the [group page](groups.md#the-pages) uses as well.
+- **The page** is `/app/account/food-rules`, behind a card on the account page for every member. It loads the rules and the catalogue (`GET /api/v1/ingredients`) when it opens, and saves everything in one call. The [group page](groups.md#the-pages) uses the same controls (`FoodRuleFields`).
 - **A default group:** the checks below use the member's rules and the rules of their default group together. A warning from a rule that is not the member's reads "rule of group {name}". How it is built is in [Groups](groups.md#food-rules-of-a-group).
 - **Diet:** None, Vegetarian or Vegan. Vegetarian avoids fish and meat; Vegan avoids everything that is not vegan.
 - **Avoid:** any of the 14 EU allergens, and catalogue ingredients. **Don't like:** catalogue ingredients only. An ingredient is in at most one list, and the two lists hold at most 50 ingredients together; a full list says so and offers no more.
@@ -56,7 +56,7 @@ flowchart LR
 
 ## On the device
 
-The rules live in memory only (`FoodRulesStore`), never in `localStorage`: they can hold health data. The store holds the member's own rules (`Mine`) and the checked rules (`Checked`: `Mine` and the group part, `Checked.Merged` is what the checks use). It loads them once per sign-in, on the first page that needs them (a recipe, cooking mode, the filters panel or the rules page), and again after a change to a group or the default group (`Invalidate`). A page does not wait for them to start: it draws the marks when they arrive. `AccountStore.SignedOutAsync` forgets them, and an answer that was still on its way when the member signed out is dropped. The device copy of the recipe list does not hold `BreaksRules`, so the card mark comes with the fresh list.
+The rules live in memory only (`FoodRulesStore`), never in `localStorage`: they can hold health data. The store holds `Checked`: the member's own rules and the group part (`Checked.Merged` is what the checks use). It loads them once per sign-in, on the first page that needs them (a recipe, cooking mode, the filters panel or the rules page), and again after a change to a group (`Invalidate`). A page does not wait for them to start: it draws the marks when they arrive. `AccountStore.SignedOutAsync` forgets them, and an answer that was still on its way when the member signed out is dropped. The device copy of the recipe list does not hold `BreaksRules`, so the card mark comes with the fresh list.
 
 ## API
 
@@ -64,7 +64,7 @@ All calls need a signed-in member (401 without) and always act on the caller: no
 
 | Call | Answer |
 |---|---|
-| `GET /api/v1/me/checked-food-rules` | `{mine, group}`: `mine` is the member's rules as below, `group` is `null` or `{groupId, groupName, diet, avoidAllergens, avoidIngredients}` of the default group, with no member named. The client uses this one |
+| `GET /api/v1/me/checked-food-rules` | `{mine, group}`: `mine` is the rules as below, `group` is `null` or `{groupId, groupName, diet, avoidAllergens, avoidIngredients}` of the default group, with no member named. The client reads this one |
 | `GET /api/v1/me/food-rules` | `{diet, avoidAllergens, avoidIngredients, dislikeIngredients}`: the diet is `null`, `Vegetarian` or `Vegan`; the allergens are flags such as `"Gluten, Milk"`; the ingredients are `IngredientName`s |
 | `PUT /api/v1/me/food-rules` | Replaces everything in one transaction: `{diet, avoidAllergens, avoidIngredients: [ids], dislikeIngredients: [ids]}`. 200 with the saved rules |
 
@@ -74,8 +74,8 @@ A save answers 400 with ProblemDetails for: a body sent as JSON that does not re
 
 ## Privacy
 
-- **Logs, spans, metrics:** none holds a rule, an allergen, the diet or the value of `fits`. The SQL text of a span (parameter values are not exported) does show the shape of a query, and that shape follows the rules: whether the caller has a diet, avoids an allergen or avoids ingredients (and how many), whether a list call used `fits`, and how many rows a save writes. Only the operator reads spans. Making the text the same for every member was left out: a save writes one row per rule, so a count would show anyway. The span of a list call shows its query string as `Redacted` ([Logging](logging.md#what-is-never-sent)). `FoodRulesPrivacyTests` checks the logs, spans and metrics of a save, a read, a list with `fits=1` and a rejected save, and the logs of a group's extra rules and the merged answer. Apache's own access log for rsipe.com may hold the query string of a list call, so `fits=1`: its `CustomLog` line on the server is not checked yet (see [Search](search.md#api)).
-- **Groups:** a member's rules count, never with a name, in the checks of a person in one of their groups who checks recipes against that group. In a small group that person may guess whose rules they are: in a group of two, the group part is the other member's rules. The group part is held in memory only, forgotten at sign-out, and never logged.
+- **Logs, spans, metrics:** none holds a rule, an allergen, the diet or the value of `fits`. The SQL text of a span (parameter values are not exported) does show the shape of a query, and that shape follows the rules: whether the caller has a diet, avoids an allergen or avoids ingredients (and how many), whether a list call used `fits`, and how many rows a save writes. Only the operator reads spans. Making the text the same for every member was left out: a save writes one row per rule, so a count would show anyway. The span of a list call shows its query string as `Redacted` ([Logging](logging.md#what-is-never-sent)). `FoodRulesPrivacyTests` checks the logs, spans and metrics of a save, a read, a list with `fits=1` and a rejected save, and the logs of the group calls. Apache's own access log for rsipe.com may hold the query string of a list call, so `fits=1`: its `CustomLog` line on the server is not checked yet (see [Search](search.md#api)).
+- **Groups:** a member's rules count, with no name, in the checks of a person in one of their groups who checks against it. In a group of two that person can tell whose they are. The group part is never stored or logged.
 - **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Accounts](accounts.md#leaving). The "Delete your account?" page says so ("Your food rules and diet are deleted.").
 - **Backups:** the nightly copies of the database hold the rules for up to 30 days ([Backups](backups.md)).
 

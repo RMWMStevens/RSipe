@@ -110,6 +110,8 @@ else
     private bool _creating;
     private bool _focusName;
     private bool _busy;
+    private bool _savingDefault;
+    private (int? Id, bool Queued) _queuedDefault;
     private bool _loadStarted;
     private string _name = "";
     private string? _nameError;
@@ -177,10 +179,29 @@ else
 
     private async Task SetDefaultAsync(int? id)
     {
-        // A pick while the last one saves is ignored: the radios stay enabled, so the keyboard focus stays on the one the member moved to.
-        if (_busy)
+        // The radios stay enabled while a pick saves, so the keyboard focus stays on the one the member moved to.
+        // A pick made meanwhile waits, and the last one is saved next.
+        if (_savingDefault)
+        {
+            _queuedDefault = (id, true);
             return;
+        }
 
+        _savingDefault = true;
+        var target = id;
+        while (await SaveDefaultAsync(target) && _queuedDefault is { Queued: true } next)
+        {
+            _queuedDefault = default;
+            target = next.Id;
+        }
+
+        _queuedDefault = default;
+        _savingDefault = false;
+    }
+
+    /// <summary>Saves one pick and says what happened. Returns <see langword="false"/> when the session ended.</summary>
+    private async Task<bool> SaveDefaultAsync(int? id)
+    {
         _error = null;
         _defaultStatus = null;
         _busy = true;
@@ -190,7 +211,7 @@ else
         {
             case ApiOutcome.SignedOut:
                 await Account.SessionEndedAsync();
-                return;
+                return false;
             case ApiOutcome.Ok:
                 _default = result.Value;
                 // The checks of the recipe pages read the group's rules again the next time they open.
@@ -205,6 +226,8 @@ else
                 await LoadAsync();
                 break;
         }
+
+        return true;
     }
 
     private void StartCreating()

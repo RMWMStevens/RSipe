@@ -108,12 +108,41 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
     [Fact]
     public async Task ExtraRules_SavedByAMemberWhoCannotSeeAnIngredient_KeepTheRuleOnIt()
     {
-        // Bas has a draft with a new ingredient that no published recipe uses: only Bas sees it in the catalogue.
-        var draftIngredient = await _app.WithDatabaseAsync(async database =>
+        var hidden = await AddHiddenIngredientsAsync(1);
+        await SaveExtraAsync(_bas, _home, new GroupFoodRulesSave(null, Allergens.Peanuts, [_mince, .. hidden]));
+        Assert.Equal(["gehakt"], (await ExtraOfAsync(_mia, _home)).AvoidIngredients.Select(ingredient => ingredient.NameNl));
+
+        await SaveExtraAsync(_mia, _home, new GroupFoodRulesSave(DietLevel.Vegetarian, Allergens.Eggs, []));
+
+        var asBas = await ExtraOfAsync(_bas, _home);
+        Assert.Equal(["hidden 1"], asBas.AvoidIngredients.Select(ingredient => ingredient.NameNl));
+        Assert.Equal(Allergens.Eggs, asBas.AvoidAllergens);
+        Assert.Equal(DietLevel.Vegetarian, asBas.Diet);
+    }
+
+    [Fact]
+    public async Task ExtraRules_SavedWithRulesTheMemberCannotSee_CountThemInTheLimit()
+    {
+        var hidden = await AddHiddenIngredientsAsync(2);
+        await SaveExtraAsync(_bas, _home, new GroupFoodRulesSave(null, Allergens.None, hidden));
+        var visible = await _app.WithDatabaseAsync(database => database.Ingredients.Where(ingredient => ingredient.LabelsVerified).OrderBy(ingredient => ingredient.Id)
+            .Select(ingredient => ingredient.Id).Take(FoodRulesRules.IngredientsMax - 1).ToListAsync(Token));
+        Assert.Equal(FoodRulesRules.IngredientsMax - 1, visible.Count);
+
+        var tooMany = await PutExtraAsync(_mia, _home, new GroupFoodRulesSave(null, Allergens.None, [.. visible]));
+        var fits = await PutExtraAsync(_mia, _home, new GroupFoodRulesSave(null, Allergens.None, [.. visible.Take(FoodRulesRules.IngredientsMax - 2)]));
+
+        Assert.Equal(HttpStatusCode.BadRequest, tooMany.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, fits.StatusCode);
+        Assert.Equal(["hidden 1", "hidden 2"], (await ExtraOfAsync(_bas, _home)).AvoidIngredients.Select(ingredient => ingredient.NameNl).Where(name => name!.StartsWith("hidden", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
+    }
+
+    // Ingredients that only Bas sees: each is in a draft of Bas and in no published recipe, and its labels are not verified.
+    private Task<int[]> AddHiddenIngredientsAsync(int count) =>
+        _app.WithDatabaseAsync(async database =>
         {
-            var ingredient = new Ingredient { NameNl = "geheim", NameNlNormalized = "geheim", LabelsVerified = false };
             var now = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
-            database.Recipes.Add(new Recipe
+            var recipe = new Recipe
             {
                 AuthorId = _basId,
                 Name = "Bas draft",
@@ -123,21 +152,13 @@ public sealed class GroupFoodRulesTests : IAsyncLifetime
                 CreatedAt = now,
                 UpdatedAt = now,
                 Version = 1,
-                Ingredients = { new RecipeIngredient { Ingredient = ingredient, Position = 0 } },
-            });
+            };
+            var ingredients = Enumerable.Range(1, count).Select(number => new Ingredient { NameNl = $"hidden {number}", NameNlNormalized = $"hidden {number}", LabelsVerified = false }).ToList();
+            recipe.Ingredients.AddRange(ingredients.Select((ingredient, position) => new RecipeIngredient { Ingredient = ingredient, Position = position }));
+            database.Recipes.Add(recipe);
             await database.SaveChangesAsync(Token);
-            return ingredient.Id;
+            return ingredients.Select(ingredient => ingredient.Id).ToArray();
         });
-        await SaveExtraAsync(_bas, _home, new GroupFoodRulesSave(null, Allergens.Peanuts, [_mince, draftIngredient]));
-        Assert.Equal(["gehakt"], (await ExtraOfAsync(_mia, _home)).AvoidIngredients.Select(ingredient => ingredient.NameNl));
-
-        await SaveExtraAsync(_mia, _home, new GroupFoodRulesSave(DietLevel.Vegetarian, Allergens.Eggs, []));
-
-        var asBas = await ExtraOfAsync(_bas, _home);
-        Assert.Equal(["geheim"], asBas.AvoidIngredients.Select(ingredient => ingredient.NameNl));
-        Assert.Equal(Allergens.Eggs, asBas.AvoidAllergens);
-        Assert.Equal(DietLevel.Vegetarian, asBas.Diet);
-    }
 
     [Fact]
     public async Task ExtraRules_ANonMember_GetsNotFound_AndChangesNothing()
