@@ -1,5 +1,7 @@
 using System.Text;
 using RSipe.Lib.Cooking;
+using RSipe.Lib.Food;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
@@ -47,6 +49,7 @@ public static class SharePageRenderer
         html.Append("</div>\n");
 
         Tiles(html, recipe, text);
+        Labels(html, recipe, text);
         Ingredients(html, recipe, text);
         Steps(html, recipe, text);
         html.Append("</article>\n</main>\n<footer>").Append(Encode(text["ShareFooter"])).Append("</footer>\n</body>\n</html>\n");
@@ -183,6 +186,40 @@ public static class SharePageRenderer
 
     private static void Tile(StringBuilder html, string label, string value) =>
         html.Append("<div class=\"tile\"><dt>").Append(Encode(label)).Append("</dt><dd>").Append(Encode(value)).Append("</dd></div>\n");
+
+    // The diet and allergen row, as the app's RecipeLabelRow draws it, for the recipe as written.
+    private static void Labels(StringBuilder html, RecipeDetails recipe, SharePageText text)
+    {
+        var labels = RecipeLabels.Of(recipe.Ingredients.Select(line => line.Ingredient));
+        if (labels.IsEmpty)
+            return;
+
+        html.Append("<div class=\"label-row\" role=\"group\" aria-label=\"").Append(Encode(text["ShareLabelsTitle"])).Append("\">\n");
+        // With no unknown ingredient every diet is known, so a row with no chip has an unknown line only.
+        if (labels.Diet is not null || labels.Allergens != Allergens.None)
+        {
+            html.Append("<ul class=\"label-chips\">\n");
+            if (labels.Diet is { } diet)
+                Chip(html, LabelIcons.Diet(diet), text[$"ShareLabelDiet{diet}"], "label-chip label-diet");
+            foreach (var allergen in FoodRulesRules.SingleAllergens.Where(flag => labels.Allergens.HasFlag(flag)))
+                Chip(html, LabelIcons.Allergen(allergen), text[$"ShareAllergen{allergen}"], "label-chip");
+            if (labels.Allergens == Allergens.None && labels.Unknown.Count == 0)
+                html.Append("<li class=\"label-chip label-none\">").Append(Encode(text["ShareLabelsNoAllergens"])).Append("</li>\n");
+            html.Append("</ul>\n");
+        }
+
+        if (labels.Unknown.Count > 0)
+        {
+            var names = string.Join(", ", labels.Unknown.Select(ingredient => IngredientText.Name(ingredient, null, Unit.None, text.Language)));
+            html.Append("<p class=\"note label-unknown\">").Append(Encode(text["ShareLabelsUnknown", names])).Append("</p>\n");
+        }
+
+        html.Append("</div>\n");
+    }
+
+    private static void Chip(StringBuilder html, string iconPath, string word, string classes) =>
+        html.Append("<li class=\"").Append(classes).Append("\"><svg class=\"label-icon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"")
+            .Append(iconPath).Append("\"/></svg> ").Append(Encode(word)).Append("</li>\n");
 
     private static void Ingredients(StringBuilder html, RecipeDetails recipe, SharePageText text)
     {

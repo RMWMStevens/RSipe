@@ -34,6 +34,7 @@ block-beta
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
+    labels["(steak) Meat   (wheat) Gluten   (bean) Soybeans"]:4
     start["(play) Start"]:4
     serves["Serves"] minus["−"] amount["6"] plus["+ people"]
     scaled["Scaled from 4 people. Back to 4"]:4
@@ -58,6 +59,7 @@ block-beta
 - **Pin** is a row of the More menu, for every member, also on a draft. It pins the recipe to the member's start screen, or unpins it: see [Pins and views](pins-and-views.md). While the recipe is pinned, a small filled pin follows its name in the heading. It is not printed. Opening the page also counts a view there.
 - **A draft** has the line "Only you see this draft. Publish shows it to everyone." under the title. It is not printed.
 - **Share** is the first row of the More menu, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
+- **Diet and allergens:** a row under the tiles with one diet icon and word (Vegan, Vegetarian, Pescatarian, Meat), one chip per allergen, and a line naming the ingredients whose labels are not known. It follows the picked variation, is the same for every reader and is printed. See [Diet and allergen icons](diet-and-allergen-icons.md).
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. None of it is printed. See [Food rules](food-rules.md).
 - **Add to shopping list** is an outline button under the servings, on a published recipe only. It puts the recipe on the [shopping list](shopping-list.md) at the servings shown, and a status line says what happened. It is not printed.
 - **Start:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.

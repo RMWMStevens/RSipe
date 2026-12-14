@@ -60,4 +60,5 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261213-motion.md](20261213-motion.md) | Page transitions, closing, the stutter test |
 | [20261213-pins-and-sorting.md](20261213-pins-and-sorting.md) | Pinned recipes, sorting, the recently used views |
 | [20261214-app-logo.md](20261214-app-logo.md) | The logo and app icon |
+| [20261214-diet-and-allergen-icons.md](20261214-diet-and-allergen-icons.md) | The diet and allergen row: where it shows, which diets, the chips |
 | [20261214-docs-and-decision-records.md](20261214-docs-and-decision-records.md) | Size limits for docs pages and decision records, the sweep of the project notes |

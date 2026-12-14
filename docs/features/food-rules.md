@@ -23,6 +23,7 @@ block-beta
 - **Cooking mode** shows the same block and marks on the ingredients screen, and above the text of a step that names an avoided ingredient: "Leave out cumin". Ticking a struck line works as for any line.
 - **The recipe list** marks a card with a warning icon and "Breaks your food rules". The filters panel has a switch "Fits my food rules" for a member with a diet or an avoid rule. On, the list leaves out the marked recipes. It is a chip, counts as one filter, is `fits=1` in the API, and is off at each start like the other filters.
 - **Not on paper, not on the share page:** the block, the words and the "Shown as" line are left out of print, and the strike-throughs are cancelled, so a printed recipe reads as written. The share page at `/r/{code}` has no member, so it shows none of this.
+- **Not the diet and allergen icons:** the row of [diet and allergen icons](diet-and-allergen-icons.md) never reads the rules. A chip for an allergen the member avoids looks like any other, on the recipe page and in cooking mode.
 - **Not on the shopping list:** the [shopping list](shopping-list.md) shows no food rule marks. "Add to shopping list" sums the recipe as written, also when the page opened a fitting variation on its own.
 
 ## What each line gets
