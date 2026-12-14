@@ -78,7 +78,7 @@ sequenceDiagram
     end
 ```
 
-- **Before the answer:** only for a search text with no filter on (the text has at least two letters or digits). The cards show on each key, without the 300 ms pause, and the status line stays "Searching…", so it never shows a count that is about to change. The matches come from the page's own render: nothing runs before the first render, only when the member types. With a filter on, the page waits for the server, as before: no card shows and then goes. With no list on the device, nothing changes.
+- **Before the answer:** only for a search text with no filter on (the text has at least two letters or digits). The cards show on each key, without the 300 ms pause, and the status line stays "Searching…", so it never shows a count that is about to change. The matches come from the page's render, from the list already read: no HTTP, JSON or script call. A search kept from before (Back from a recipe) shows them in the first render. With a filter on, the page waits for the server: no card shows and then goes. With no list on the device, nothing changes.
 - **The server's answer replaces them:** the cards are then exactly the server's results in the member's order. An ingredient-only match shows under the name matches, and a recipe on the device that the server no longer has goes away. An older answer is still dropped (`RecipeSearchState.Request`). The device's matches are not kept in `RecipeSearchState.Results`, which stays "what the server answered", so the filter panel's "Show n recipes" is right.
 - **When the search fails** (any answer other than OK or signed out): the cards are the recipes of the list on the device that hold every search word in their name (all of them when only filters are on), narrowed by the filters a summary can check:
 
@@ -144,7 +144,7 @@ When a library of tens of thousands of recipes makes the scan slow, the next ste
 
 ## Fast start
 
-The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded through `JSHost.ImportAsync` as `PhotoScript` is) and the ready-in slider exist only once the panel is open. The cooks, the catalogue and the food rules load when the panel opens, not before. A search runs after the first render, only when the member typed one, and so does the [match on the device](#on-the-device).
+The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded through `JSHost.ImportAsync` as `PhotoScript` is) and the ready-in slider exist only once the panel is open. The cooks, the catalogue and the food rules load when the panel opens, not before. A search runs after the first render, only when the member typed one, and the [match on the device](#on-the-device) reads only the list already in memory.
 
 ## Failure
 

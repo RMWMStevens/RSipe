@@ -114,7 +114,9 @@
     private void OnKeyDown(KeyboardEventArgs args)
     {
         if (_open && args.Key == "Escape")
+        {
             Close();
+        }
     }
 
     private void Close()
@@ -133,6 +135,8 @@
         _focusInside = false;
         await Task.Yield();
         if (!_focusInside && _open)
+        {
             _open = false;
+        }
     }
 }

@@ -411,18 +411,8 @@ a.edit-button:hover {
     text-decoration: none;
 }
 
-/* The More button and its menu (Components/RecipeMoreMenu.razor). The menu is the sort menu's popover. Open: the
+/* The More button and its menu (Components/RecipeMoreMenu.razor; its wrapper .more shares the .sort rules). Open: the
    background of a pressed button (as the sort button); the edge is the accent one already. */
-.more {
-    position: relative;
-    margin-left: auto;
-}
-
-/* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */
-.more:focus {
-    outline: none;
-}
-
 .more-button[aria-expanded="true"] {
     background: var(--selected);
 }
@@ -457,7 +447,6 @@ a.edit-button:hover {
 
 /* The mark after the name of a pinned recipe (on paper it is hidden by .no-print). */
 .pinned-mark {
-    flex: none;
     margin-left: 0.375rem;
     vertical-align: -0.1em;
     color: var(--accent);
@@ -738,13 +727,15 @@ a.edit-button:hover {
     font-size: 0.9375rem;
 }
 
-.sort {
+.sort,
+.more {
     position: relative;
     margin-left: auto;
 }
 
 /* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */
-.sort:focus {
+.sort:focus,
+.more:focus {
     outline: none;
 }
 
@@ -2700,8 +2691,8 @@ main > .button-outline {
 }
 
 /*
- * The sort menu (Components/RecipeSortMenu.razor) uses .menu-backdrop, .popup-menu (it opens under its button, at the
- * right) and .choice-option with its -checked variant and input rule. The radio rows of the Settings page
+ * The sort menu (Components/RecipeSortMenu.razor) and the More menu (Components/RecipeMoreMenu.razor) use .menu-backdrop and
+ * .popup-menu (it opens under its button, at the right). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
  * (Pages/SettingsPage.razor, .settings-group) use .choice-option too, plus .choice-option-text and .choice-hint.
  */
 
@@ -3485,7 +3476,7 @@ html:lang(en) .start-caption span:lang(en) {
     animation: motion-fade-in var(--motion-base) var(--motion-ease);
 }
 
-/* The sort menu grows from its button's corner, at the right. */
+/* A popup menu (sort, More) grows from its button's corner, at the right. */
 .popup-menu {
     transform-origin: 100% 0;
     animation: motion-grow-in var(--motion-base) var(--motion-ease);

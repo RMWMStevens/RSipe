@@ -336,7 +336,7 @@ else
             await _share.OpenAsync();
     }
 
-    // Pins or unpins at once and asks the server; when that fails, the button goes back and the status line says so.
+    // Pins or unpins at once and asks the server; when that fails, the state and the pin mark go back and the status line says so.
     private async Task TogglePinAsync()
     {
         if (_pinBusy || _recipe is null)
@@ -364,7 +364,7 @@ else
             return;
         }
 
-        // Another recipe may have opened meanwhile (a tap on the timers bar): its button is not this one.
+        // Another recipe may have opened meanwhile (a tap on the timers bar): its pin state is not this one.
         if (_loadedId == id)
         {
             _pinned = !pin;

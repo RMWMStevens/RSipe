@@ -349,7 +349,7 @@ The recipe page's Edit button is an icon with the name "Bewerken" in Dutch: see 
 
 ### 65. How does the recipe page's top row fit Share, Print and Pin? (a later decision on 11 and 39)
 
-**Decision:** a round More button with three vertical dots opens a menu with Share, Print and Pin; Edit stays visible next to Back (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Source: the feature "Bug list 2026-12-13". The name is "More" ("Meer"): short words on buttons, see [record 43](#43-which-words-go-on-the-back-buttons-a-later-decision-on-37). The menu is a disclosure (a button and a list of buttons), not an ARIA `menu` with arrow keys.
+**Decision:** a round More button with three vertical dots opens a menu with Share, Print and Pin; Edit stays visible next to Back (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Source: the feature "Bug list 2026-12-13".
 
 **Alternatives:** not recorded, to fill in with Roel.
 

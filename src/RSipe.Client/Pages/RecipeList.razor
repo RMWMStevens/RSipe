@@ -14,7 +14,8 @@
 @* The start screen. Its first render shows the list kept on the device, read as plain text
    (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
-   on, it shows what the API found for them instead of the list. *@
+   on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
+   the recipes of the list on the device that match. *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {
@@ -246,7 +247,9 @@ var filters = Search.Query.FilterCount;
 
         // A search text alone: the device's name matches show at once, so the answer to an older text goes.
         if (Search.Query.FilterCount == 0)
+        {
             Search.Results = null;
+        }
 
         var pause = _pause = new CancellationTokenSource();
         _ = SearchAfterPauseAsync(pause.Token);

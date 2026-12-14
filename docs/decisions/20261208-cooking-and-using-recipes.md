@@ -434,8 +434,7 @@ Later: Share, Print and Pin moved into a More menu, so the row is Back, Edit and
 
 ## 67. What does a search show before the server answers?
 
-**Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Source: the feature "Bug list 2026-12-13". Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely." The device matches names only, with the server's own name rule, so its cards are the server's first group.
-
+**Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Source: the feature "Bug list 2026-12-13". Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely."
 **Alternatives:** not recorded, to fill in with Roel.
 
 **Why:** the device holds the names already, so nothing shows "Searching…" for a round trip, and an offline member can still find a recipe. **Undo:** cheap: the client only.
