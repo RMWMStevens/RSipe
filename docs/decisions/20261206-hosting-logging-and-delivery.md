@@ -355,6 +355,44 @@ Source: notes from 2026-12-06 to 2026-12-11 (first deploy, bug lists, start time
 
 **Why:** wireframes show structure and text, no colours, because the app's colours were still changing. **Undo:** easy.
 
+### 65. Which CI savings come first?
+
+**Decision:** three of the eight savings in the pipeline review, in one PR: a faster photo test, no build for a change only in `tools/`, and a light branch run. Roel, 2026-12-14, in his design note, from the review of 14 Dec (review note in project notes: run 49214621764).
+**Alternatives**
+- **Items 1 to 3 (chosen):** each saves minutes without weakening a test.
+- Items 4 to 8: profile the .NET tests, bundle without a rebuild, cancel old branch runs, skip the wasm relink, a shorter autopilot watch. Not now; listed as seen nearby.
+
+**Why:** GitHub Free's 2,000 minutes may run out around 20 Dec (the review's estimate). **Undo:** revert the PR.
+
+### 66. Should a change only in `tools/` start a CI run?
+
+**Decision:** no: `tools/**` is in `paths-ignore` of `ci.yml`, so a push to main that changes only `tools/` builds and deploys nothing. A Dependabot PR only in `tools/` gets no branch run: the chat runs the tool's own tests on the PC. Roel, 2026-12-14, in his design note.
+**Alternatives**
+- **Ignore `tools/` (chosen):** no project, test or script reads `tools/`; each such merge cost 9 to 12 minutes.
+- Keep building on a `tools/` change: the app is the same, so the run proves nothing new.
+
+**Why:** a build of an unchanged app is waste. `start-time.yml` keeps its own `tools/**` trigger. **Undo:** remove one line.
+
+### 67. Can a branch run be cheaper than the full build?
+
+**Decision:** yes: a run by hand takes a choice `checks`: `full` (the default) or `linux`, which runs only shellcheck and the tests of `deploy/` (about 1 billed minute, not 8 to 11). On `main` every run is full. Roel, 2026-12-14, in his design note.
+**Alternatives**
+- **A choice on `ci.yml` (chosen):** one workflow, one job, so no extra rounded minute.
+- Full run only (before): every branch run costs 6 to 11 minutes.
+- A separate workflow for the Linux checks: a second file to keep in step with `ci.yml`.
+
+**Why:** most `deploy/` changes need only the Linux checks. A change to `src/RSipe.DAL`, `.github/` or a Dependabot NuGet, SDK or Actions PR still gets the full run. **Undo:** revert the PR.
+
+### 68. Which branch runs may the CI-minutes PR start?
+
+**Decision:** one light run and one full run, about 12 billed minutes. Roel, 2026-12-14 08:18, from the autopilot question.
+**Alternatives**
+- **Light and full run (chosen):** both paths are proven before the merge, and the after times are measured.
+- Light run only (about 1 minute): the full path is proven by the first push to `main`.
+- No branch runs: both proven after the merge.
+
+**Why:** a change in `.github/` gets one full branch run by the docs' own rule. **Undo:** not applicable (a check, not a setting).
+
 ## Code standards
 
 ### 64. Braces after an if: change the rule or the code?
