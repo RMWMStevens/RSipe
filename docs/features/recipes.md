@@ -72,9 +72,9 @@ block-beta
 
 ```mermaid
 block-beta
-    columns 3
-    back["‹ Recipes"] edit["(pencil, author only)"] more["(⋮)"]
-    space:2 menu["(share) Share · (printer) Print · (pin) Pin"]
+    columns 4
+    back["‹ Recipes"]:2 edit["(pencil, author only)"] more["(⋮)"]
+    space:2 menu["(share) Share · (printer) Print · (pin) Pin"]:2
 ```
 
 `Components/RecipeMoreMenu.razor` is a disclosure: a button with `aria-expanded` and `aria-controls`, and a list of buttons under it. It is not an ARIA `menu`, so Tab moves through the rows and there are no arrow-key rules. It uses the sort menu's popover (`.popup-menu`, `.menu-backdrop`) and runs no script call, so it is in the first render.

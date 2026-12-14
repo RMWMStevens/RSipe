@@ -172,6 +172,9 @@ else
     // address it was added at, so a move to another page is not taken for a Back.
     private string? _overviewState;
     private string? _overviewAddress;
+
+    // Close on "All steps" whose cook's entry is not known to follow the recipe page: the recipe page replaces that entry once "All steps" is popped.
+    private bool _replaceAfterPop;
     private bool _disposed;
     private int _loadedId;
 
@@ -285,9 +288,13 @@ else
         // A place kept before batches may hold a value off the batch values (26 pieces): it shows as the nearest one.
         _servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, place?.Servings ?? recipe.YieldAmount);
         _screen = place?.Screen.Valid(steps.Count) ?? CookingScreen.Ingredients;
-        // A reload on "All steps" keeps the entry it added (the browser keeps its state), so Back and the X still return to the step.
-        _overviewState = _screen.Kind == CookingScreenKind.Overview && IsOverviewState(Navigation.HistoryEntryState) ? Navigation.HistoryEntryState : null;
+        // A kept "All steps" screen that opens from "Start" has no entry of its own yet: it gets one now. After a reload the
+        // page does not read the history state (Blazor starts with none), so it does not know the entry that is there:
+        // the X still shows the step, and the phone's Back first pops that entry with no change on the screen.
+        _overviewState = null;
         _overviewAddress = Navigation.Uri;
+        if (_screen.Kind == CookingScreenKind.Overview && Navigation.HistoryEntryState == CookingStore.FromRecipePage)
+            PushOverviewEntry();
         _slide = null;
         _ticked.Clear();
         foreach (var position in place?.Ticked ?? [])
@@ -325,13 +332,13 @@ else
         SavePlace();
     }
 
-    private static bool IsOverviewState(string? state) => state is CookingStore.Overview or CookingStore.OverviewFromRecipePage;
+    private static bool IsOverviewState(string? state) => state is CookingStore.OverviewNotFromRecipePage or CookingStore.OverviewFromRecipePage;
 
     // "All steps" is its own history entry at the same address, so the phone's Back button comes back to the step.
     // One entry only: it is popped again when the cook leaves the overview any other way.
     private void PushOverviewEntry()
     {
-        _overviewState = Navigation.HistoryEntryState == CookingStore.FromRecipePage ? CookingStore.OverviewFromRecipePage : CookingStore.Overview;
+        _overviewState = Navigation.HistoryEntryState == CookingStore.FromRecipePage ? CookingStore.OverviewFromRecipePage : CookingStore.OverviewNotFromRecipePage;
         _overviewAddress = Navigation.Uri;
         Navigation.NavigateTo(_overviewAddress, new NavigationOptions { HistoryEntryState = _overviewState });
     }
@@ -349,6 +356,14 @@ else
         if (_steps is null || e.Location != _overviewAddress)
             return;
 
+        // The "All steps" entry is popped (by Close): the cook's entry is on top, and now it is replaced.
+        if (_replaceAfterPop && !IsOverviewState(Navigation.HistoryEntryState))
+        {
+            _replaceAfterPop = false;
+            ReplaceWithRecipePage();
+            return;
+        }
+
         var onOverviewEntry = IsOverviewState(Navigation.HistoryEntryState);
         if (onOverviewEntry == (_overviewState is not null))
             return;
@@ -365,7 +380,7 @@ else
             // Back from it: the step the cook was on.
             _overviewState = null;
             _slide = "back";
-            _screen = LeaveOverviewTarget();
+            _screen = _screen.LeaveOverview();
         }
 
         _focusHeading = true;
@@ -373,14 +388,11 @@ else
         _ = InvokeAsync(StateHasChanged);
     }
 
-    // Where the X on "All steps" goes: the step the cook was on, or the ingredients when there was none.
-    private CookingScreen LeaveOverviewTarget() => _screen.Step >= 1 ? CookingScreen.ForStep(_screen.Step) : CookingScreen.Ingredients;
-
     // The X: on "All steps" it comes back to cooking mode, on any other screen it leaves it.
     private void OnCloseButton()
     {
         if (_screen.Kind == CookingScreenKind.Overview)
-            Go(LeaveOverviewTarget());
+            Go(_screen.LeaveOverview());
         else
             Close();
     }
@@ -414,11 +426,19 @@ else
             _overviewState = null;
             BrowserHistory.Go(-2);
         }
+        else if (_overviewState is not null)
+        {
+            // The entry before the "All steps" one is not known to be the recipe page: pop "All steps", then replace the cook's entry.
+            _replaceAfterPop = true;
+            PopOverviewEntry();
+        }
         else if (Navigation.HistoryEntryState == CookingStore.FromRecipePage)
             BrowserHistory.Back();
         else
-            Navigation.NavigateTo($"recipes/{Id}{RecipeText.VariationQuery(_variation)}", replace: true);
+            ReplaceWithRecipePage();
     }
+
+    private void ReplaceWithRecipePage() => Navigation.NavigateTo($"recipes/{Id}{RecipeText.VariationQuery(_variation)}", replace: true);
 
     // A swipe: where the finger went from the touch start. Only one finger counts, so a pinch is not a swipe.
     private void SwipeStart(TouchEventArgs e) =>

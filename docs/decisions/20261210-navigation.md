@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms" "Bug list 2026-12-13" and "Bug list 2026-12-14", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13" and "Bug list 2026-12-14", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -161,11 +161,11 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 14. Which pages block pull-to-refresh?
 
-**Decision:** the pages where a reload loses work or makes no sense block pull-to-refresh: cooking mode, the editor, a contributed variation, the import, the food rules, and any page while the sign-in form shows. Roel left the choice per page to Claude (2026-12-14, from a line of the plan's Bugs and changes table).
+**Decision:** the pages where a reload loses work or makes no sense block pull-to-refresh: cooking mode, the editor, a contributed variation, the import, the food rules, People (the invite form), and any page while the sign-in form shows. Roel left the choice per page to Claude (2026-12-14, from a line of the plan's Bugs and changes table).
 
 **Alternatives**
 - **Block per page (chosen):** a pull on a read page still shows the newest data; the CSS value `contain` keeps the overscroll glow.
 - Block everywhere: no accidental reload, but no pull to refresh a list either.
 - Keep everywhere: a pull loses the editor's text, the import's photo or the cook's place.
 
-**Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on six pages.
+**Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.

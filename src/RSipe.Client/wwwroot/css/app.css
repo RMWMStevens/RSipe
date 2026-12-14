@@ -959,18 +959,23 @@ a.edit-button:hover {
 /*
  * The status line ("Searching…", "3 recipes") and, while a search has results, the sort button at its end on the same
  * line (Components/RecipeSearchBar.razor). The text wraps inside its own column, and the button's top stays on the first
- * line. With no button the row is not a box, so the status keeps its place in the .search column.
+ * line. The row is always a flex box, so the live region keeps its parent when the button comes and goes. While the
+ * status is empty (it is out of the flow) the row has no height, and its negative top margin takes back the .search gap
+ * the row would add.
  */
 .search-status-row {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
+}
+
+.search-status-row:has(.sort) {
     margin-bottom: -0.25rem;
 }
 
-.search-status-row:not(:has(.sort)) {
-    display: contents;
+.search-status-row:has(.search-status:empty) {
+    margin-top: -0.75rem;
 }
 
 .search-status {

@@ -30,7 +30,7 @@ public sealed class CookingStore(BrowserStorage storage)
     public const string OverviewFromRecipePage = "cooking-overview-from-recipe";
 
     /// <summary>The state of the "All steps" entry on a cook's entry that no recipe page is known to be before.</summary>
-    public const string Overview = "cooking-overview";
+    public const string OverviewNotFromRecipePage = "cooking-overview";
 
     private CookingPlaces? _places;
 

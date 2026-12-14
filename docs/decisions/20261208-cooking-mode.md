@@ -1,6 +1,6 @@
 # Cooking mode
 
-Source: the features "Cooking mode" and "Cooking mode: full screen and swipe anywhere" and "Bug list 2026-12-14", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhere" and "Bug list 2026-12-14", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does cooking mode do about allergy warnings?
 

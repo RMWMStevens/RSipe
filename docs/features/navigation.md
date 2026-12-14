@@ -60,7 +60,8 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 | Page | Pull-to-refresh | Why |
 |---|---|---|
 | Start screen, Find, recipe page, shopping list | kept | read pages: a pull shows the newest data |
-| People, Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
+| Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
+| People | blocked | the invite form is lost |
 | Cooking mode | blocked | full screen and swipe-driven; a pull while scrolling up a long step restarts the app |
 | Editor (new, edit, ingredients, steps) | blocked | the unsaved typing is lost (`RecipeEditor` is memory only) |
 | Contributed variation (new, edit) | blocked | the form is in memory |
@@ -68,7 +69,7 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 | Food rules | blocked | a half-filled form |
 | Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the 20 mails a day |
 
-One rule in `app.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of the six blocked pages. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
+One rule in `app.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of the seven blocked pages. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
 
 ## Files
 

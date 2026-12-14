@@ -44,7 +44,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Photos](features/photos.md) | A dish photo and a box photo per recipe: the editor fields, the resize, the upload, the files and the sweep, and where photos show | The dish photo feature's R1 to R15 |
 | [Backups](features/backups.md) | The nightly copy of the database and the photos to the home server, the alert when copies stop, and how to put a copy back | The nightly backups' R1 to R9 |
 | [Search and filters](features/search.md) | The search and filter buttons, the filters panel, how a search is matched, the name matches on the device, the API parameters | The search feature's R1 to R15 |
-| [Search speed](features/search-speed.md) | Timings and query plans | The search feature |
+| [Search speed](features/search-speed.md) | Timings and query plans | Search feature |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, its Cook filter and sort | The my recipes and Find recipes feature's R1 to R9 |
 | [Pins and views](features/pins-and-views.md) | The sort button and its eight orders, the Pinned row (also pins of others' recipes), the Pin row, how a view is counted, the tables and the API | The home page sorting and pin feature's R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks its language | R2, R3, R7, and the settings page feature's R4 to R7 |
