@@ -1,7 +1,7 @@
 // Browser features .NET can't reach by itself: the service worker, localStorage, error reports to the
 // API, the start time, when the app comes back to the foreground, the language, the theme, whether the
-// page is zoomed in, printing, dialogs, the share sheet, the clipboard and the context menu of controls. Loaded in the head,
-// before Blazor, so the worker registers while .NET starts, and the theme is set before the first paint.
+// page is zoomed in, printing, dialogs, the share sheet, the clipboard and the context menu of controls.
+// Loaded in the head, before Blazor, so the worker registers while .NET starts, and the theme is set before the first paint.
 (() => {
     'use strict';
 
@@ -181,9 +181,9 @@
     // Also a start where .NET fails to load: Blazor 10 leaves "Failed to start platform" unhandled.
     window.addEventListener('unhandledrejection', event => reportThrown('rejection', event.reason));
 
-    // No browser menu on a control: a long press or a right-click on a button, or on a link that looks like
-    // one, opens the link menu, which CSS cannot stop. app.css marks the controls with --press-control,
-    // which inherits, so this also covers the text and icons inside one. Text links and plain text keep the menu.
+    // No browser menu on a control: a long press or a right-click opens the browser's menu (on a link, the
+    // link menu), which CSS cannot stop. app.css marks the controls with --press-control, which inherits,
+    // so this also covers the text and icons inside one. Text links and plain text keep the menu.
     document.addEventListener('contextmenu', event => {
         if (event.target instanceof Element && window.getComputedStyle(event.target).getPropertyValue('--press-control')) {
             event.preventDefault();

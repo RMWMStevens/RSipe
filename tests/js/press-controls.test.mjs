@@ -97,7 +97,7 @@ function candidates() {
 
 test('the rule marks the controls of the app and names every class it covers', () => {
     const selectors = ruleSelectors();
-    for (const selector of ['button', 'summary', '[role="tab"]', '[role="option"]', '.button', '.chip', '.nav-card', '.recipe-card']) {
+    for (const selector of ['button', '.food-block summary','[role="tab"]', '[role="option"]', '.button', '.chip', '.nav-card', '.recipe-card']) {
         assert.ok(selectors.includes(selector), `the rule should list ${selector}`);
     }
     const css = appCss.replace(/\/\*[\s\S]*?\*\//g, '');
