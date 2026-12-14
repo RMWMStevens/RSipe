@@ -1,6 +1,6 @@
 # Recipe import
 
-A member can start a recipe from a link or from pasted text. "Import" on the first page of a new recipe, at the end of the top row (in Dutch "Import."), opens `/app/recipes/import`, which has two tabs: Link and Text. The edit page of an existing recipe has no Import button, and the recipe list has none either. The result opens in the [editor](recipes.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
+A member can start a recipe from a link or from pasted text. "Import" on the first page of a new recipe, at the end of the top row (in Dutch "Import."), opens `/app/recipes/import`, which has two tabs: Link and Text. The edit page of an existing recipe has no Import button, and the recipe list has none either. The result opens in the [editor](recipe-editor.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
 
 - **Link:** the server fetches the page and reads the recipe data in it (the `Recipe` JSON-LD that most recipe sites publish).
 - **Text:** the browser reads the pasted text. The text never leaves the device. The page only asks the server for the ingredient catalogue and the grams per cup, as it does for a link too.

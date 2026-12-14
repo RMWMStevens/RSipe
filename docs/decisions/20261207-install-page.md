@@ -1,0 +1,51 @@
+# Install page
+
+Source: the feature "Install page", on 2026-12-07. Only Roel's decisions are here.
+
+## 1. When does the install page go live?
+
+**Decision:** as soon as it is built (Roel, 2026-12-07). The page says RSipe is still being built and is invite-only.
+
+**Alternatives:** not recorded, to fill in with Roel. The note lists nothing as rejected.
+
+**Why:** family and the iPhone tester can then install the early app and try the steps. **Undo:** not recorded.
+
+## 2. Should the page also download the app in the background?
+
+**Decision:** yes (Roel, 2026-12-07: "Pre-download is part of this piece"). Not on iPhone and iPad, and not when the phone has Data Saver on. Who chose those two exceptions is not recorded: they are in the design's scope.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the app downloads itself on its first start (2762 KiB on the main version at the time); the page can do it earlier. **Undo:** not recorded.
+
+## 3. Which colours does the install page use?
+
+**Decision:** a blue accent on a neutral dark background, in place of the orange `#e8895c` on the blue-tinted `#16181d` (Roel, 2026-12-07, from a note line). Mockup palette: background `#161616`, panel `#232323`, text `#ececec`, muted text `#a3a3a3`, accent `#5b9dff` (6.7:1, computed with the WCAG formula).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the orange "reminds me too much of your color scheme" (Roel). **Undo:** not recorded.
+
+## 4. Does the whole product get the new palette?
+
+**Decision:** yes: the app in requirement R10 of the install page, and the down page as a follow-up of the wiring chat (Roel, 2026-12-07, from a note line).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** not recorded. **Undo:** not recorded.
+
+## 5. Does iPad get its own install steps?
+
+**Decision:** yes. The steps follow Apple's iPad guide: Share, then View More / Toon meer (iPadOS 27) or More (iPadOS 26), then Add to Home Screen (Roel, 2026-12-07, from a note line).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** a tablet in the kitchen suits cooking mode, and it costs a few lines of text. **Undo:** cheap, a few lines of text.
+
+## 6. Are the iPhone and iPad install steps tested on a device before they ship?
+
+**Decision:** no: keep the steps, skip the test (Roel, 2026-12-07: "Keep the steps, skip the test", from a note line). The steps come from Apple's own pages, and R4 covers a saved `/`. R3 is checked in emulation only; the device check waits until after the deploy.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** nobody can test on an iPhone now. **Undo:** the device check can still be done after the deploy.

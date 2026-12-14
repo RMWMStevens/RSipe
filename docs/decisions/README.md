@@ -2,9 +2,9 @@
 
 One page per topic (backups, login, search, ...), one record per question that was settled: the question, what was chosen, the other options, and why. A friend who tests the app can read it and say whether they agree, without reading code.
 
-Each record is short but exact: every number, price, date and name stays, and the prose around them goes. It has:
+Each record is short but exact: every number, price, date and name stays, and the prose around them goes. It is at most 1,000 characters, from its heading to its last line. It has:
 
-- **Heading:** the question in plain words, on one line.
+- **Heading:** the question in plain words, on one line, numbered from 1 on its page, in the order the records were added (a new record goes at the end).
 - **Decision:** one sentence: what was chosen, who chose, the date (no time).
 - **Alternatives:** one bullet per option, the chosen one first and marked "(chosen)": what it is, and its trade-off, in one or two short sentences. When the options were not recorded, one line: "Not recorded, to fill in with Roel."
 - **Why:** one or two sentences, with the source (a note, a doc, a measured value) only when a reader needs it to check.
@@ -14,16 +14,51 @@ A friend who reviews can add a line `Review: {name} agrees / disagrees / comment
 
 Only decisions the project owner made are recorded: a question he answered, or something he said. The many small choices Claude makes alone stay in the feature's note, so the pages stay short and every record is one he can stand behind. When Claude's choice changes what the app does and he may want to undo it, Claude asks him, and his answer becomes a record.
 
-A record says where it comes from: "from the autopilot question" (the options are complete) or "from a note line" (the alternatives are missing and need filling in).
+A record says where it comes from: "from the autopilot question" (the options are complete) or "from a note line" (the alternatives are missing and need filling in). The page header names the features whose decisions it holds.
 
-Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision, so they sort by date. There is one file per topic: never a second file for the same topic. A later decision on the same topic goes into the same page, with its own date in the record. A topic page holds the decisions of every feature that touched the topic; the feature is named in each record's source line.
+## Pages and links
+
+Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision, so they sort by date. There is one file per topic: never a second file for the same topic. A later decision on the same topic goes into the same page, with its own date in the record. Start a new page only for a new topic, and add it to the table below. This page stays at or under 10,000 bytes.
+
+Link to another record with its number and page title, and the anchor of its heading, as in [record 6 of Navigation and the recipe page top row](20261210-navigation.md#6-which-words-go-on-the-back-buttons). On the same page the link is just the anchor. Never write a bare "record 6".
+
+## A record that a later one replaces
+
+Both records get one line at their end, so a reader finds the change from either side:
+
+- The old record: `**Replaced by** {link to the record} ({date}): {what changed}.` For example, the end of the record linked above.
+- The new record: `**Replaces** {link to the record}.` For example, the end of [record 11 of the same page](20261210-navigation.md#11-how-does-the-recipe-pages-top-row-fit-the-pin-button).
+
+The old record keeps its text. A record that only builds on another has no mark.
+
+## Pages
 
 | Page | Topic |
 |---|---|
-| [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who sees which recipe, read-only share links (with the words the share page shares with the app) |
-| [20261206-hosting-logging-and-delivery.md](20261206-hosting-logging-and-delivery.md) | Where the app runs, speed and start screen, logging and monitoring, delivery and CI, code standards |
-| [20261207-look-language-and-install.md](20261207-look-language-and-install.md) | Install page, light mode, Dutch and English (with the Settings page), printing, photos, navigation (back button, page title, editor page count, top bar link, "Loading…", the Delete bin), editor spacing, the app logo |
-| [20261207-recipe-data.md](20261207-recipe-data.md) | Recipes and ingredients, units, import, amounts in steps, variations, diet and allergen icons |
-| [20261208-cooking-and-using-recipes.md](20261208-cooking-and-using-recipes.md) | Cooking mode, step timers, shopping list, food rules, search and filters, sorting and pinned recipes, the Start button and batches |
-| [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server |
-| [20261213-motion.md](20261213-motion.md) | Where the app moves, how a page change looks, closing, the stutter test |
+| [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service, who sees which recipe, read-only share links, the words the share page and the app share |
+| [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, code standards |
+| [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page |
+| [20261207-install-page.md](20261207-install-page.md) | The install page: colours, iPad steps, the device test |
+| [20261207-language.md](20261207-language.md) | Dutch and English, the Settings page |
+| [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts |
+| [20261207-recipes.md](20261207-recipes.md) | Recipes and ingredients, the editor, the start screen |
+| [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT, the start animation, the wide-screen layout, keeping Blazor, the start-time check, a check of the ingredient list |
+| [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |
+| [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server, the database before go-live |
+| [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, photo import, units |
+| [20261208-ingredients-in-steps.md](20261208-ingredients-in-steps.md) | Ingredient names and amounts in steps, the missing-ingredients list |
+| [20261208-light-mode.md](20261208-light-mode.md) | Light and dark theme |
+| [20261208-printing.md](20261208-printing.md) | The printed recipe |
+| [20261208-search-and-filters.md](20261208-search-and-filters.md) | Search box, filters, search on the device |
+| [20261208-step-timers.md](20261208-step-timers.md) | Step timers |
+| [20261209-variations.md](20261209-variations.md) | Variations, also those that members contribute |
+| [20261210-food-rules.md](20261210-food-rules.md) | Diet and allergen rules, warnings, icons |
+| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, the Delete bin, the More menu |
+| [20261210-photos.md](20261210-photos.md) | Dish photo and box photo |
+| [20261210-shopping-list.md](20261210-shopping-list.md) | The shopping list |
+| [20261211-batches.md](20261211-batches.md) | The Start button and batches |
+| [20261213-motion.md](20261213-motion.md) | Page transitions, closing, the stutter test |
+| [20261213-pins-and-sorting.md](20261213-pins-and-sorting.md) | Pinned recipes, sorting, the recently used views |
+| [20261214-app-logo.md](20261214-app-logo.md) | The logo and app icon |
+| [20261214-diet-and-allergen-icons.md](20261214-diet-and-allergen-icons.md) | The diet and allergen row: where it shows, which diets, the chips |
+| [20261214-docs-and-decision-records.md](20261214-docs-and-decision-records.md) | Size limits for docs pages and decision records, the sweep of the project notes |

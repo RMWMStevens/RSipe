@@ -1,0 +1,84 @@
+# Accounts
+
+What a signed-in member sees and can do: the sign-in form, the account page, the People page for the admin, and leaving. How a sign-in works is in [Login](login.md); the mails in [Login mail](mail.md).
+
+## Leaving
+
+"Delete my account", and an admin's "Remove", do the same, in one transaction (`AccountOrchestrator.RemoveAsync`): the name and email address are cleared and `LeftAt` is set, and the row stays, so published recipes, and the variations the member added to other members' recipes, show "former member". All sessions end. The member's codes, invites (the one they joined with, and any with their address), [food rules](food-rules.md) (the rows, and the diet on the user), [pins and views](pins-and-views.md) and drafts are deleted; the database deletes a draft's lines, steps, variations and photo rows with it. It can't be undone: to come back, someone needs a new invite. The [nightly database copies](backups.md) keep the old name and email address for up to 30 days. A deleted draft's [photos](photos.md#security-and-privacy) stay as files for about 30 days on the server (longer when no row names any photo) and up to about 30 more in the home server's photo copy, or longer when the server has no photo left at all (see [Backups](backups.md#the-photos)).
+
+## The app
+
+```mermaid
+stateDiagram-v2
+    [*] --> FromDevice: first render, rsipe.account
+    FromDevice --> SignedIn: GET /api/v1/me 200
+    FromDevice --> SignedOut: 401
+    FromDevice --> Off: 404
+    SignedOut --> SignedIn: code verified
+    SignedIn --> SignedOut: sign out, delete, or any 401
+```
+
+- `AccountStore` keeps the state in `localStorage` as plain text (`rsipe.account`): `off`, `out`, or `in`, the role and the name on three lines. `MainLayout` reads it before the first render, so the header's account button and the start screen are right at once, and asks `GET /api/v1/me` after it ([Fast start](../fast-start.md), rules 3 to 6). The email address stays in memory.
+- Signed out, the start screen is the sign-in form: the address, then "Check your email" with the code field (`autocomplete="one-time-code"`, so a phone can offer the code from the mail), "Send a new code" with a countdown of a minute, and "Use another address". After a sign-in the app goes to the start screen. After each code request (the first, and each "Send a new code") the form asks `GET /api/v1/auth/code/{id}` every 3 s, for up to 90 s. When it says failed, an alert with an icon and `role="alert"` shows under the code field: the mail could not be sent, try "Send a new code" (its countdown stays, because the server's limit of one code a minute per address stays). The asking stops at a sign-in, at "Use another address", at a newer request and when the form closes. While the login is off it shows "Sign-in is coming soon".
+- Any 401 forgets the member on the device: the start screen, the Find page (which then goes to the start screen), a recipe page, the shopping page, the import page, the food rules page, the contributed variation page and the editor then show the sign-in form, or "You are signed out".
+- **Every end of a session forgets the member's data on the device,** through one method, `AccountStore.SignedOutAsync`: "Sign out", "Sign out on all devices", "Delete my account" and a 401 on any page (the top bar's check, the start screen, a recipe page and its pin and unpin calls, the editor's load, catalogue, save, photo, publish and delete calls, the import page's catalogue, grams-per-cup and link calls, the food rules page's load and save, the contributed variation page's load and save, the picker's remove, the Account page's list of variations, the people page and its invite actions, the delete page, the shopping page). A page that gets a 401 calls `AccountStore.SessionEndedAsync`, which runs it only when a member was signed in; the top bar's check at start runs it every time. It marks the recipe list kept on the device as signed out (`rsipe.recipes`, it holds draft names), closes the editor so its working copy is dropped, removes every [step timer](step-timers.md#keeping-timers-across-a-restart) (they hold recipe names), every place kept by [cooking mode](cooking-mode-details.md#the-place-is-kept) (they hold recipe ids) and the [shopping list](shopping-list.md#what-is-kept-on-the-device) (it holds recipe ids), and forgets the [search text, filters and results](search.md#what-the-user-sees) of the start screen and of the [Find page](find.md) (`RecipeSearchState` and `FindSearchState`, with the Find page's list), and forgets the member's [food rules](food-rules.md#on-the-device), before it tells the screens, so the sign-in form shows after the device forgot. The next member who signs in on the same tab sees none of it. What it does not forget is the browser's own HTTP cache of the [photos](photos.md#security-and-privacy), which a name that can't be guessed protects. An open editor page follows the account: it shows the sign-in form instead of the form the member typed in. `SessionEndTests` runs the method over a fake storage.
+- The header shows the [shopping list](shopping-list.md) button (a list icon) and an account button on the right while someone is signed in, with an empty column on the left and "RSipe" centred between them. `/app/account` shows the name, email address and role, a "Food rules" card ([Food rules](food-rules.md)), a "Settings" card (the device's [language and theme](settings.md)), "People and invites" for the admin, "Sign out", "Sign out on all devices" and "Delete my account…", which opens `/app/account/delete` to confirm. The account, People and delete pages have a [back button](navigation.md#the-back-button) with the title in the same row ("‹ Recipes", "‹ Account" and "‹ Cancel"). Between "People and invites" and "Sign out" it lists "Your variations": the variations the member added to other members' recipes ([Contributed variations](contributed-variations.md#the-app)). Under "Delete my account" the page ends with a small centred link, "About this version" (`/app/about`, see [App start](app-start.md)).
+- `/app/people` (admin only): invite with a name, an email address and the mail's language; the open invites with "Waiting", "Send again" and "Withdraw"; the members with when they were last active, and "Remove…", which asks first.
+- Every text is in `Strings.resx` and `Strings.nl.resx`. Errors have an icon and `role="alert"`, so they don't rely on colour. The colours are the app's palette ([Theme](theme.md)).
+
+## Data
+
+```mermaid
+erDiagram
+    Users ||--o{ Sessions : "signed in on"
+    Users ||--o{ Invites : "invited (InvitedById)"
+    Users |o--o| Invites : "joined through (UserId)"
+    Users ||--o{ Recipes : "wrote"
+    Users {
+        int Id
+        string DisplayName "empty after leaving"
+        string Email "normalized, unique where set"
+        int Role "Member 0, Admin 1"
+        int MailLanguage "En 0, Nl 1"
+        int Diet "Vegan 1, Vegetarian 2; empty: none"
+        datetime CreatedAt "empty for older users"
+        datetime LastActiveAt
+        datetime LeftAt
+    }
+    Invites {
+        int Id
+        string Name
+        string Email "one open invite per address"
+        int Language
+        datetime CreatedAt
+        datetime LastSentAt
+    }
+    SignInCodes {
+        int Id
+        string EmailHash "SHA-256 of the address"
+        string CodeHash "SHA-256"
+        datetime CreatedAt
+        datetime ExpiresAt
+        int Tries "the right one included"
+        datetime UsedAt
+    }
+    Sessions {
+        int Id
+        string TokenHash "SHA-256, unique"
+        datetime CreatedAt
+        datetime LastUsedAt
+    }
+    SentMails {
+        int Id
+        int Kind "SignInCode 0, Invite 1"
+        datetime SentAt
+    }
+```
+
+The migration `AddLogin` only adds columns (each nullable or with a constant default) and tables, so the release before it runs on the new schema. A code request deletes code rows older than a day: they count for no limit and work no more. A withdrawn invite is deleted, and so are a member's invites when they leave.
+
+## Files
+
+- `src/RSipe.Client/Services/AccountStore.cs`, `AccountState.cs`, `AccountApi.cs` and `ApiCall.cs` in `src/RSipe.Client/Services/`, `src/RSipe.Client/Components/SignInForm.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`, `src/RSipe.Client/Components/AccountText.cs`, `src/RSipe.Client/Layout/AccountButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Pages/DeleteAccount.razor`, `src/RSipe.Client/Pages/People.razor`
+- `src/RSipe.DAL/Entities/User.cs`, `Invite.cs`, `SignInCode.cs`, `Session.cs`, `SentMail.cs` and `SentMailKind.cs` in `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261208104203_AddLogin.cs`
+- `tests/RSipe.App.Tests/PeopleTests.cs`, `SessionEndTests.cs` (what the device forgets at a session end)

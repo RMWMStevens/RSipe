@@ -1,6 +1,6 @@
 # Pins and views
 
-A member sorts the start screen's recipe list in eight ways (the [Find page](search.md#find-recipes) has the same eight, with its own pick), and pins recipes to a "Pinned" row above it. The sort uses how often and how lately recipes are opened, so RSipe counts a view each time a member opens a recipe, once a day.
+A member sorts the start screen's recipe list in eight ways (the [Find page](find.md) has the same eight, with its own pick), and pins recipes to a "Pinned" row above it. The sort uses how often and how lately recipes are opened, so RSipe counts a view each time a member opens a recipe, once a day.
 
 ## What the user sees
 
@@ -19,7 +19,7 @@ block-beta
 - **Sorting** (below) is on the device, and the pick is kept across visits.
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter the line has the sort button only: the status line above already says how many recipes match, and it is a live region.
 - **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft, the ready-in time and, for a recipe of another member, the author's name. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below. A recipe of another member that the member pinned stays on the start screen, in this row, even though the rest of the list holds only the member's own recipes.
-- **Pin row:** on the recipe page, the last row of the [More menu](recipes.md#the-more-menu). It says "Pin" with an empty pin, or "Unpin" with a filled pin while the recipe is pinned; it has no `aria-pressed`, because its word says what a tap does. While the recipe is pinned, a small filled pin in the accent colour (6.6 / 5.4 on `--bg`, see [Theme](theme.md)) follows the name in the heading, with the accessible text "Pinned"; it is not printed. The mark shows and goes at once on a pin or unpin. A failed pin or unpin puts the state back, the mark too, and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the state back and ends the session ([Login](login.md#the-app)).
+- **Pin row:** on the recipe page, the last row of the [More menu](recipes.md#the-more-menu). It says "Pin" with an empty pin, or "Unpin" with a filled pin while the recipe is pinned; it has no `aria-pressed`, because its word says what a tap does. While the recipe is pinned, a small filled pin in the accent colour (6.6 / 5.4 on `--bg`, see [Theme](theme.md)) follows the name in the heading, with the accessible text "Pinned"; it is not printed. The mark shows and goes at once on a pin or unpin. A failed pin or unpin puts the state back, the mark too, and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the state back and ends the session ([Accounts](accounts.md#the-app)).
 - **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe (on the start screen only during a search, when the Pinned row is hidden; on the Find page every card). A draft card has its "Draft" badge as well (a draft is always the member's own, so it has no author), and the page of a draft says "Only you see this draft. Publish shows it to everyone."
 
 ## Sorting
@@ -61,7 +61,7 @@ A pin of another member's recipe keeps it on the start screen: `GET /api/v1/reci
 | `RecipeViews` | `Id`, `RecipeId`, `UserId`, `Day` (a date), `LastOpenedAt` | One row per recipe, member and day (unique index on the three). Deleted with the recipe or the member. |
 | `RecipePins` | `Id`, `RecipeId`, `UserId`, `PinnedAt` | One row per recipe and member (unique index). Deleted with the recipe or the member. |
 
-The migration `AddRecipeViewsAndPins` only adds the two tables, so the release before it still runs on the new schema. An account's removal deletes that member's views and pins by hand, because the user row stays (see [Login](login.md)).
+The migration `AddRecipeViewsAndPins` only adds the two tables, so the release before it still runs on the new schema. An account's removal deletes that member's views and pins by hand, because the user row stays (see [Accounts](accounts.md#leaving)).
 
 ## API
 

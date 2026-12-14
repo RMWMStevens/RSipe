@@ -24,7 +24,7 @@ stateDiagram-v2
 - **An unexpected error** in a check is logged to the browser console and counts as a failed try, so the loop keeps going.
 - **On an answer,** it stores only the version, as plain text, in `localStorage` under `rsipe.apiVersion`. It stores nothing for a failed check, so a cached version stands for an answer that was ok. The next start reads it before its first render (`ReadCache()`), without JSON, and shows it until the API answers, marked "(from cache)".
 
-`RetryBanner` shows the banner while `IsUnreachable` is true, inside a `role="status"` region that is always on the page, so a screen reader announces the text when it arrives. The banner and "About this version" draw again each time `ApiStatus` raises `Changed`; the start screen and the Find page then load their list again when its last try failed, and run a failed search again (see [Search and filters](search.md#failure) and [Find recipes](search.md#find-recipes)).
+`RetryBanner` shows the banner while `IsUnreachable` is true, inside a `role="status"` region that is always on the page, so a screen reader announces the text when it arrives. The banner and "About this version" draw again each time `ApiStatus` raises `Changed`; the start screen and the Find page then load their list again when its last try failed, and run a failed search again (see [Search and filters](search.md#failure) and [Find recipes](find.md)).
 
 ```mermaid
 sequenceDiagram
