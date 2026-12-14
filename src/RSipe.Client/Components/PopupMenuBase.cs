@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Web;
 namespace RSipe.Client.Components;
 
 /// <summary>
-/// The open, close, focus and Back code of a popup menu: a button that opens a .popup-menu with a backdrop. The page's markup
+/// The open, close, focus and Back code of a popup menu: a button that opens a .popup-menu with a backdrop. The menu's markup
 /// puts <see cref="Button"/> on the button, calls <see cref="Toggle"/> from its click, <see cref="Close"/> from the
 /// backdrop's click, and the focus and key handlers on the wrapper. While the menu is open it has a history entry
 /// (<see cref="PopupHistory"/>), so the phone's Back button closes it. Opening runs no JS call, so a menu is in the first
@@ -19,7 +19,7 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
     private enum FocusTarget
     {
         None,
-        First,
+        Opened,
         Button,
     }
 
@@ -32,8 +32,8 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
-    /// <summary>Puts the focus on the menu's first row when it opens.</summary>
-    protected abstract ValueTask FocusFirstAsync();
+    /// <summary>Puts the focus on the row that gets it when the menu opens.</summary>
+    protected abstract ValueTask FocusOnOpenAsync();
 
     /// <summary>Runs when the menu opens, before it renders. A menu with its own state resets it here.</summary>
     protected virtual void OnOpening()
@@ -49,9 +49,9 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
         // After the render, so the element exists.
         var target = _focusAfterRender;
         _focusAfterRender = FocusTarget.None;
-        if (target == FocusTarget.First)
+        if (target == FocusTarget.Opened)
         {
-            await FocusFirstAsync();
+            await FocusOnOpenAsync();
         }
         else if (target == FocusTarget.Button)
         {
@@ -74,7 +74,7 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
         IsOpen = true;
         _history.Open();
         // Also after a tap: with the focus inside the menu, Tab away closes it, through OnFocusOutAsync.
-        _focusAfterRender = FocusTarget.First;
+        _focusAfterRender = FocusTarget.Opened;
     }
 
     /// <summary>Closes the menu and puts the focus on the button.</summary>

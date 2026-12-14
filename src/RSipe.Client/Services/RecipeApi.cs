@@ -16,16 +16,17 @@ namespace RSipe.Client.Services;
 /// </summary>
 public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
 {
-    /// <summary>How long a search call waits for an answer: the limit of the health check (<see cref="ApiStatus"/>), not the HttpClient's 100 seconds.</summary>
-    public TimeSpan SearchTimeout { get; init; } = TimeSpan.FromSeconds(10);
+    /// <summary>How long a recipe list call waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
+    public TimeSpan ListTimeout { get; init; } = ApiStatus.RequestTimeout;
 
     /// <summary>
-    /// The recipes <paramref name="query"/> asks for. With no answer within <see cref="SearchTimeout"/> the result is
-    /// <see cref="ApiOutcome.Failed"/>, so the screen shows its usual failure instead of waiting.
+    /// The recipes <paramref name="query"/> asks for: a search, and the start screen's and the Find page's lists. With no answer
+    /// within <see cref="ListTimeout"/> the result is <see cref="ApiOutcome.Failed"/>, so the screen shows its usual failure
+    /// instead of waiting.
     /// </summary>
     public async Task<ApiResult<RecipeSummary[]>> ListAsync(RecipeQuery query)
     {
-        using var timeout = new CancellationTokenSource(SearchTimeout);
+        using var timeout = new CancellationTokenSource(ListTimeout);
         return await SendAsync(() => http.GetAsync(RecipePaths.Recipes + query.ToQueryString(), timeout.Token), RSipeJsonContext.Default.RecipeSummaryArray);
     }
 

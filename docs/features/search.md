@@ -135,7 +135,7 @@ The start screen follows [Fast start](../fast-start.md). The title line with its
 
 ## Failure
 
-A failed search keeps the typed text and the filters, and shows the device's matches ([On the device](#on-the-device)). A search call that gets no answer within 10 seconds (`RecipeApi.SearchTimeout`, the limit of the health check) counts as failed; the other calls keep the HttpClient's 100 seconds. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Accounts](accounts.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, shows what did load, and tells the member to close and open Filters to try again: the panel loads its lists each time it opens. When the food rules can't be loaded, the "Fits my food rules" switch is not shown, without a message.
+A failed search keeps the typed text and the filters, and shows the device's matches ([On the device](#on-the-device)). A recipe list call (a search, and the start screen's and the Find page's lists) that gets no answer within 10 seconds (`RecipeApi.ListTimeout`, the limit of the health check) counts as failed; the other calls keep the HttpClient's 100 seconds. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Accounts](accounts.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, shows what did load, and tells the member to close and open Filters to try again: the panel loads its lists each time it opens. When the food rules can't be loaded, the "Fits my food rules" switch is not shown, without a message.
 
 ## Files
 
@@ -144,4 +144,4 @@ A failed search keeps the typed text and the filters, and shows the device's mat
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipeSearchPage.cs` (shared with the [Find page](find.md)), `src/RSipe.Client/Components/RecipeSearchBar.razor`, `RecipeFilterPanel.razor`, `ReadySlider.razor`, `IngredientFilterPicker.razor`, `TypePicker.razor`, `IngredientForm.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `TypeRowScript.cs`, `AccountStore.cs` (it calls `RecipeSearchState.Forget` and `FindSearchState.Forget`)
 - `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `RecipeLocalSearchTests.cs`, `ReadyStepsTests.cs`, `IngredientMatchTests.cs`, `tests/js/type-row.test.mjs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `RecipeApiSearchTimeoutTests.cs`, `SessionEndTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `RecipeLocalSearchTests.cs`, `ReadyStepsTests.cs`, `IngredientMatchTests.cs`, `tests/js/type-row.test.mjs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `RecipeApiListTimeoutTests.cs`, `SessionEndTests.cs`

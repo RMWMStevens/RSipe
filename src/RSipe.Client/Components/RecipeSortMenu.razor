@@ -59,7 +59,7 @@
     [Parameter]
     public EventCallback<RecipeSortBy> OnPick { get; set; }
 
-    protected override ValueTask FocusFirstAsync() => _options[Array.IndexOf(Choices, Value)].FocusAsync();
+    protected override ValueTask FocusOnOpenAsync() => _options[Array.IndexOf(Choices, Value)].FocusAsync();
 
     protected override void OnOpening() => _arrowKeyDown = false;
 

@@ -56,7 +56,7 @@ Source: the features "My recipes, Find recipes and offline recipes", "Seen nearb
 - Measure the cost on the Zenfone first.
 - Leave as is: the clear loads `copies.js` and opens IndexedDB at each signed-out start, and finds nothing. Safest, and rare.
 
-**Why:** nothing writes copies while signed out. **Undo:** easy: drop the stored flag.
+**Why:** nothing writes copies while signed out, except a sync of another open tab that was mid-fetch. **Undo:** easy: drop the stored flag.
 
 ## 6. What does the app show for an offline copy in an older format?
 

@@ -135,9 +135,9 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 **Decision:** a search call that gets no answer within 10 seconds ends as a failure, and the usual failure shows: the device's matches and "Try again" (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
-- **10 seconds on the search call only (chosen):** the same limit as the health check. Other calls keep the browser's 100 seconds.
+- **10 seconds on the recipe list call only (chosen):** the same limit as the health check. It covers searches and the two list loads. Other calls keep the browser's 100 seconds.
 - 10 seconds, and fail at once when the health check marked the server unreachable.
 - One limit of 15 to 20 seconds on every call: could cut off an AI import, not measured.
 - Leave as is: with a filter on, no card shows for up to 100 seconds.
 
-**Why:** the wait hid the device's matches. **Undo:** easy: one constant, `RecipeApi.SearchTimeout`.
+**Why:** the wait hid the device's matches. **Undo:** easy: one constant, `RecipeApi.ListTimeout`.

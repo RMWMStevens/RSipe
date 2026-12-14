@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14" "Seen nearby: UI and accessibility" and "Seen nearby: client and app code tidy", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility" and "Seen nearby: client and app code tidy", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 

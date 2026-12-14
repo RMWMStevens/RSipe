@@ -5,11 +5,11 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
-/// <summary>A search call that gets no answer ends as a failure after its own limit, not after the HttpClient's 100 seconds.</summary>
-public sealed class RecipeApiSearchTimeoutTests
+/// <summary>A recipe list call that gets no answer ends as a failure after its own limit, not after the HttpClient's 100 seconds.</summary>
+public sealed class RecipeApiListTimeoutTests
 {
     private static RecipeApi Api(HttpMessageHandler handler, TimeSpan timeout) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance) { SearchTimeout = timeout };
+        new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance) { ListTimeout = timeout };
 
     [Fact]
     public async Task ListAsync_NoAnswerInTime_IsFailed()
@@ -34,11 +34,12 @@ public sealed class RecipeApiSearchTimeoutTests
     }
 
     [Fact]
-    public void SearchTimeout_Default_IsTheHealthChecksTenSeconds()
+    public void ListTimeout_Default_IsTheHealthChecksTenSeconds()
     {
         var api = new RecipeApi(new HttpClient(new SilentHandler()), NullLogger<RecipeApi>.Instance);
 
-        Assert.Equal(TimeSpan.FromSeconds(10), api.SearchTimeout);
+        Assert.Equal(ApiStatus.RequestTimeout, api.ListTimeout);
+        Assert.Equal(TimeSpan.FromSeconds(10), api.ListTimeout);
     }
 
     // A server that takes the connection and never answers: the call ends only when its token is cancelled.

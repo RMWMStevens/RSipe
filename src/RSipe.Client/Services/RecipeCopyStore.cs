@@ -163,7 +163,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         });
 
     /// <summary>
-    /// Deletes every copy and every kept photo: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>). Runs also after
+    /// Deletes every copy and every kept photo: at each end of a session (<see cref="AccountStore.SignedOutAsync"/>), except a signed-out start after a clean clear. Runs also after
     /// the browser refused. A clear of the copies that fails ends the use of the copies, because some may be left; one of the photos
     /// ends the use of the photos.
     /// </summary>
