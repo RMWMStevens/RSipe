@@ -98,6 +98,37 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
+    public void Build_ThePagesLanguage_IsTheDraftsLanguage()
+    {
+        var draft = Build(Recipe(steps: ["Cut the onion and add it to the pan.", "Stir in the rice and cook until tender."]) with { Language = "nl-NL" });
+
+        Assert.Equal("nl", draft.Language);
+    }
+
+    [Fact]
+    public void Build_NoLanguageOnThePage_GuessesItFromTheText()
+    {
+        var english = Build(Recipe(steps: ["Cut the onion and add it to the pan.", "Stir in the rice and cook until tender."]));
+        var dutch = Build(Recipe(steps: ["Snijd de ui en doe hem in een pan.", "Voeg de rijst toe en kook tot de rijst gaar is."]));
+
+        Assert.Equal(("en", "nl"), (english.Language, dutch.Language));
+    }
+
+    [Fact]
+    public void Build_NoLanguageAndTooLittleText_LeavesTheLanguageEmpty()
+    {
+        Assert.Null(Build(Recipe(steps: ["Bakken."])).Language);
+    }
+
+    [Fact]
+    public void Build_AnotherLanguageOnThePage_FallsBackToTheGuess()
+    {
+        var draft = Build(Recipe(steps: ["Snijd de ui en doe hem in een pan.", "Voeg de rijst toe en kook tot de rijst gaar is."]) with { Language = "de" });
+
+        Assert.Equal("nl", draft.Language);
+    }
+
+    [Fact]
     public void Build_RecipeWithALink_GivesADraftThatPassesTheSaveRulesTheEditorChecks()
     {
         var draft = Build(Recipe(link: "https://example.com/cake", sourceName: "Example"));

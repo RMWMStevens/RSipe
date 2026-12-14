@@ -34,6 +34,12 @@ public sealed class Contribution
     /// </summary>
     public DateTime? NeedsUpdateSince { get; set; }
 
+    /// <summary>
+    /// The language its maker wrote it in: <c>nl</c> or <c>en</c>. A new variation starts with its recipe's language.
+    /// It names the language of a new ingredient's name. Empty for one made before the field existed.
+    /// </summary>
+    public string? Language { get; set; }
+
     public List<ContributionChange> Changes { get; set; } = [];
 
     public List<ContributionStep> Steps { get; set; } = [];

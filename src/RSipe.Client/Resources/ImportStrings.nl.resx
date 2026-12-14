@@ -24,6 +24,9 @@
   <data name="TabText" xml:space="preserve">
     <value>Tekst</value>
   </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Automatisch leest de taal van de pagina, of schat die uit de tekst. Je kunt die in de editor aanpassen.</value>
+  </data>
   <data name="LinkLabel" xml:space="preserve">
     <value>Link naar het recept</value>
   </data>

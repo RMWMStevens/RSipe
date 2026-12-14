@@ -13,6 +13,10 @@ namespace RSipe.Lib.Import;
 /// <param name="SourceLink">The link the recipe came from, as the member gave it.</param>
 /// <param name="Ingredients">The ingredient lines, in order.</param>
 /// <param name="Steps">The steps, in order, one text each.</param>
+/// <param name="Language">
+/// The language the page says the recipe is in (its JSON-LD <c>inLanguage</c>), as <c>nl</c> or <c>en</c>. It is
+/// <see langword="null"/> for a pasted text, and for a page that says none or says another language.
+/// </param>
 public sealed record ImportedRecipe(
     string Name,
     string? Description,
@@ -21,4 +25,5 @@ public sealed record ImportedRecipe(
     string? SourceName,
     string? SourceLink,
     IReadOnlyList<ImportedLine> Ingredients,
-    IReadOnlyList<string> Steps);
+    IReadOnlyList<string> Steps,
+    string? Language = null);

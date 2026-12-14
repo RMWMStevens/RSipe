@@ -151,7 +151,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
         PhotoMessage = null;
         IsStale = false;
 
-        var (save, unreadable) = Editor.ToSave(RecipeText.Language);
+        var (save, unreadable) = Editor.ToSave();
         var publishing = toPublish || Editor.IsPublished;
         var rules = publishing ? RecipeRules.CheckPublish(save) : RecipeRules.CheckSave(save);
         if (publishing)

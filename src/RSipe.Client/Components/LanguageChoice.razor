@@ -1,0 +1,49 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The language of a recipe or a variation, as radio buttons: Dutch or English. With Auto, a first button lets the import
+   read the language itself: it holds the value null. Name is the group's name, so two groups on a page stay apart. *@
+
+<fieldset class="field">
+    <legend class="field-label">@Text["RecipeLanguageField"]</legend>
+    @if (Auto)
+    {
+        <label class="radio">
+            <input type="radio" name="@Name" checked="@(Value is null)" @onchange="() => PickAsync(null)" />
+            @Text["RecipeLanguageAuto"]
+        </label>
+    }
+    @foreach (var code in Codes)
+    {
+        <label class="radio">
+            <input type="radio" name="@Name" checked="@(Value == code)" @onchange="() => PickAsync(code)" />
+            @Text[code == RecipeLanguages.Dutch ? "RecipeLanguageNl" : "RecipeLanguageEn"]
+        </label>
+    }
+    @if (Hint is not null)
+    {
+        <p class="field-hint">@Hint</p>
+    }
+</fieldset>
+
+@code {
+    private static readonly string[] Codes = [RecipeLanguages.Dutch, RecipeLanguages.English];
+
+    /// <summary>The chosen language, <c>nl</c> or <c>en</c>; null for the automatic choice.</summary>
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>True to offer the automatic choice.</summary>
+    [Parameter]
+    public bool Auto { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    public string? Hint { get; set; }
+
+    private Task PickAsync(string? code) => ValueChanged.InvokeAsync(code);
+}
