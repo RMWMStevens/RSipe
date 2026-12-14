@@ -3,7 +3,7 @@ using RSipe.Lib.Translation;
 namespace RSipe.App.Tests.Support;
 
 /// <summary>
-/// A translation service that answers without a network. Each text comes back with its target language in square brackets in front of it,
+/// A translation service that answers without a network. Each text and each ingredient name comes back with its target language in square brackets in front of it,
 /// or as the text set in <see cref="Known"/>. It keeps every request, and fails every call while <see cref="Fail"/> is set.
 /// </summary>
 public sealed class FakeTranslator : ITranslator
