@@ -156,7 +156,7 @@ public sealed class AccountOrchestrator(
     }
 
     private static InviteSummary ToSummary(Invite invite) =>
-        new(invite.Id, invite.Name, invite.Email, invite.Language, Utc(invite.CreatedAt), Utc(invite.LastSentAt));
+        new(invite.Id, invite.Name, invite.Email, Utc(invite.CreatedAt));
 
     // SQLite gives back times without a kind. They are UTC, and the JSON must say so.
     private static DateTime Utc(DateTime time) => DateTime.SpecifyKind(time, DateTimeKind.Utc);

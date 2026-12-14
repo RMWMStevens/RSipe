@@ -3,8 +3,8 @@ using System.Runtime.InteropServices.JavaScript;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// What the share panel, the delete dialog and the shopping list need from the browser, through js/app.js: the modal dialog,
-/// the clipboard, and the phone's share sheet.
+/// What the share panel and the shopping list need from the browser, through js/app.js: the clipboard and the phone's
+/// share sheet. The modal dialog is <see cref="BrowserDialog"/>.
 /// </summary>
 /// <remarks>
 /// Through <c>[JSImport]</c>, as <see cref="BrowserPrint"/>: js/app.js is loaded already, so the panel
@@ -12,14 +12,6 @@ namespace RSipe.Client.Services;
 /// </remarks>
 internal static partial class BrowserShare
 {
-    /// <summary>Opens the dialog with this id as a modal: the page behind it is inert, Tab stays inside, Escape closes it.</summary>
-    [JSImport("globalThis.rsipe.dialog.show")]
-    public static partial void ShowDialog(string id);
-
-    /// <summary>Closes the dialog with this id; the browser puts the focus back on the button that opened it.</summary>
-    [JSImport("globalThis.rsipe.dialog.close")]
-    public static partial void CloseDialog(string id);
-
     /// <summary>Returns <see langword="true"/> when the browser has the Web Share API (the phone's share sheet).</summary>
     [JSImport("globalThis.rsipe.share.canShare")]
     public static partial bool CanShare();

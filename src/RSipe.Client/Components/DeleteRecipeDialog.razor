@@ -28,9 +28,9 @@
     public EventCallback OnDelete { get; set; }
 
     /// <summary>Opens the question as a modal dialog.</summary>
-    public void Open() => BrowserShare.ShowDialog(DialogId);
+    public void Open() => BrowserDialog.Show(DialogId);
 
-    private void Close() => BrowserShare.CloseDialog(DialogId);
+    private void Close() => BrowserDialog.Close(DialogId);
 
     private async Task DeleteAsync()
     {

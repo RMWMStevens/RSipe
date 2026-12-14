@@ -177,18 +177,18 @@ public static class RecipeJsonLd
             SourceLink: link,
             ingredients,
             steps,
-            Language: node.TryGetProperty("inLanguage", out var language) ? LanguageOf(language) : null);
+            Language: node.TryGetProperty("inLanguage", out var language) ? ParseInLanguage(language) : null);
     }
 
     // The language of "inLanguage": a text ("en-US"), a Language object (its name) or a list of them (the first that is Dutch or English).
-    private static string? LanguageOf(JsonElement value)
+    private static string? ParseInLanguage(JsonElement value)
     {
         switch (value.ValueKind)
         {
             case JsonValueKind.String:
                 return RecipeLanguages.FromTag(value.GetString());
             case JsonValueKind.Array:
-                return value.EnumerateArray().Select(LanguageOf).FirstOrDefault(code => code is not null);
+                return value.EnumerateArray().Select(ParseInLanguage).FirstOrDefault(code => code is not null);
             case JsonValueKind.Object:
                 foreach (var property in new[] { "alternateName", "name" })
                 {

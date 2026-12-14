@@ -22,6 +22,17 @@ public sealed class TextNormalizerTests
         Assert.Equal(expected, TextNormalizer.Normalize(text));
     }
 
+    [Fact]
+    public void OrderByName_OrdersByTheNormalizedNameThenById()
+    {
+        (int Id, string Name)[] people = [(5, "Bob"), (4, "anna"), (3, "\u00c9mile"), (2, "bob"), (1, "Zo\u00eb")];
+
+        var ordered = people.OrderByName(person => person.Name, person => person.Id).Select(person => person.Id);
+
+        // "Émile" sorts as "emile", after "bob" and before "zoe"; the two "bob" names are told apart by id.
+        Assert.Equal([4, 2, 5, 3, 1], ordered);
+    }
+
     [Theory]
     [InlineData("Cre\u0300me bru\u0302le\u0301e", "creme brulee")]
     [InlineData("jalapen\u0303o", "jalapeno")]
