@@ -50,7 +50,7 @@ sequenceDiagram
     API-->>Member: RecipeDetails with Translated.Dutch / English
 ```
 
-- **One sweep does all the work.** `TranslationSweepService` runs the first sweep a minute after the start and then every 10 minutes. A publish, a save and a saved contributed variation wake it, and it waits 30 seconds first. The sweep also translates recipes that were published before the feature, and tries again after a failure.
+- **One sweep does all the work.** `TranslationSweepService` runs the first sweep a minute after the start and then every 10 minutes. A publish, a save and a saved contributed variation wake it, and it waits 30 seconds first. The sweep also translates recipes that were published before the feature and have a language, and tries again after a failure.
 - **What is waiting:** a published recipe with a language whose `TranslatedVersion` is not its `Version`, and a contributed variation whose `TranslatedFor` is not its `UpdatedAt` (its language is its own, else its recipe's). A draft is never translated. One that failed waits an hour for its next try (`TranslationTriedAt`), and a save clears the wait, so a recipe that always fails cannot use the daily cap.
 - **One call per recipe or variation.** The call holds only the texts without a stored translation of their original. Every text has a key (`name`, `description`, `step:2`, `line:1:note`, `line:1:section`, and `v:0:step:1` and so on for the author's variations) and a fingerprint (the first 8 bytes of the SHA-256 of the original text, 16 hex characters). A stored row (`TextTranslations`) keeps the key, the fingerprint and the translation. After an edit only the texts with another fingerprint go to the provider, and a text that moved to another position keeps its translation. A text that was removed loses its row.
 - **A change of the recipe's language** deletes the recipe's stored translations at once (a contributed variation's too, when its own language changes), because they were made the other way round. The next sweep translates every text again.
@@ -85,10 +85,10 @@ Settings, under `Translation`:
 
 To turn it on, once, after the deploy:
 
-1. Make a Mistral account (console.mistral.ai). In its settings: turn off the use of the data for training, ask for zero data retention, buy prepaid credit with auto recharge off, and set a monthly limit (EUR 5, as for AI import: record 5 in [import and units](../decisions/20261208-import-and-units.md)).
-2. Make an API key.
+1. Make a Mistral account (console.mistral.ai). Turn off the use of the data for training, ask for zero data retention, and buy prepaid credit with auto recharge off (as for AI import: record 5 in [import and units](../decisions/20261208-import-and-units.md)).
+2. Make an API key with a monthly limit of EUR 5 (record 5).
 3. On the server, add the line `Translation__ApiKey=<the key>` to `/etc/rsipe-com/app.env` (root only), then run `sudo systemctl restart rsipe-com`.
-4. The first sweep runs a minute after the restart and translates every published recipe from before (up to `DailyCap` calls), so this first run spends credit on all of them. Look in `journalctl -u rsipe-com` for the lines "Translated recipe …" (they show the token counts) and open one recipe in the other language. A line "Translation of recipe … failed: Unavailable" can mean the model `mistral-small-2603` is not on `api.eu.mistral.ai`, or a timeout or network error: check the model and the endpoint first.
+4. The first sweep runs a minute after the restart and translates every published recipe from before that has a language (up to `DailyCap` calls), so this first run spends credit on all of them. Look in `journalctl -u rsipe-com` for the lines "Translated recipe …" (they show the token counts) and open one recipe in the other language. A line "Translation of recipe … failed: Unavailable" can mean the model `mistral-small-2603` is not on `api.eu.mistral.ai`, or a timeout or network error: check the model and the endpoint first.
 
 Mistral's list prices for Mistral Small 4 are $0.15 per 1M input tokens and $0.60 per 1M output tokens, and regional inference (`api.eu.mistral.ai`) costs 1.1 times the list price (docs.mistral.ai/inference/pricing and docs.mistral.ai/inference/regional-inference, read 14 Dec 2026). The logged token counts show the real cost.
 
