@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Tests.Support;
+using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Food;
@@ -204,6 +205,36 @@ public sealed class GroupConsentTests : IAsyncLifetime
         await GroupKit.AcceptAsync(_c, _home, Token);
 
         Assert.Equal(own, await DefaultOfAsync(_c));
+    }
+
+    [Fact]
+    public async Task Accept_ByAMemberWhoAcceptedAlready_KeepsTheirChoiceOfOnlyMyRules()
+    {
+        await GroupKit.AcceptAsync(_c, _home, Token);
+        Assert.Equal(HttpStatusCode.OK, (await _c.PutAsJsonAsync(GroupPaths.Default, new DefaultGroup(null), RSipeJsonContext.Default.DefaultGroup, Token)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await _c.PostAsync(GroupPaths.Accept(_home), content: null, Token)).StatusCode);
+
+        Assert.Null(await DefaultOfAsync(_c));
+    }
+
+    [Fact]
+    public async Task RemovingAPerson_LeavesAGroupWithNoAcceptedMemberElsewhereAlone()
+    {
+        // A group no action touched, with only an invited row: a sweep over all groups would delete it.
+        var untouched = await _app.WithDatabaseAsync(async database =>
+        {
+            var group = new Group { Name = "Untouched", CreatedAt = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc) };
+            database.Groups.Add(group);
+            await database.SaveChangesAsync(Token);
+            database.GroupMembers.Add(new GroupMember { GroupId = group.Id, UserId = _eId, AddedAt = group.CreatedAt });
+            await database.SaveChangesAsync(Token);
+            return group.Id;
+        });
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _a.DeleteAsync(GroupPaths.Member(_home, _cId), Token)).StatusCode);
+
+        Assert.True(await _app.WithDatabaseAsync(database => database.Groups.AnyAsync(group => group.Id == untouched, Token)));
     }
 
     [Fact]

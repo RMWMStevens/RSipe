@@ -47,8 +47,12 @@ internal static class GroupRuleSource
     /// </summary>
     public static async Task<GroupRuleIds?> ReadAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
     {
-        var id = await database.Users.AsNoTracking().Where(user => user.Id == me).Select(user => user.DefaultGroupId).FirstOrDefaultAsync(cancellationToken);
-        return id is { } groupId ? await ReadAsync(database, me, groupId, cancellationToken) : null;
+        var group = await database.Groups.AsNoTracking()
+            .Where(row => database.Users.Any(user => user.Id == me && user.DefaultGroupId == row.Id)
+                && database.GroupMembers.Any(member => member.GroupId == row.Id && member.UserId == me && member.AcceptedAt != null))
+            .Select(row => new GroupHead(row.Id, row.Name, row.Diet))
+            .FirstOrDefaultAsync(cancellationToken);
+        return group is null ? null : await ReadAsync(database, me, group, cancellationToken);
     }
 
     /// <summary>
@@ -59,11 +63,17 @@ internal static class GroupRuleSource
     {
         var group = await database.Groups.AsNoTracking()
             .Where(row => row.Id == groupId && database.GroupMembers.Any(member => member.GroupId == groupId && member.UserId == me && member.AcceptedAt != null))
-            .Select(row => new { row.Id, row.Name, row.Diet })
+            .Select(row => new GroupHead(row.Id, row.Name, row.Diet))
             .FirstOrDefaultAsync(cancellationToken);
-        if (group is null)
-            return null;
+        return group is null ? null : await ReadAsync(database, me, group, cancellationToken);
+    }
 
+    // The group the member accepted: its name and diet, read by one of the two callers above.
+    private sealed record GroupHead(int Id, string Name, DietLevel? Diet);
+
+    private static async Task<GroupRuleIds> ReadAsync(RSipeDbContext database, int me, GroupHead group, CancellationToken cancellationToken)
+    {
+        var groupId = group.Id;
         var others = await database.GroupMembers.AsNoTracking()
             .Where(member => member.GroupId == groupId && member.UserId != me)
             .Join(database.Users, member => member.UserId, user => user.Id, (member, user) => new { user.Id, user.DisplayName, user.Diet, user.ShareFoodRules, Accepted = member.AcceptedAt != null })

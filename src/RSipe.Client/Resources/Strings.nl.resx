@@ -1735,7 +1735,7 @@
     <value>Extra voedselregels</value>
   </data>
   <data name="GroupFoodRulesHelp" xml:space="preserve">
-    <value>Voor mensen waar deze groep voor kookt en die de app niet gebruiken. De eigen regels van elk lid dat ze deelt tellen ook mee.</value>
+    <value>Voor mensen waar deze groep voor kookt en die de app niet gebruiken. De regels van elk lid dat ze deelt tellen ook mee.</value>
   </data>
   <data name="GroupFoodRulesSaved" xml:space="preserve">
     <value>Extra voedselregels opgeslagen.</value>
@@ -1744,7 +1744,7 @@
     <value>Controleer recepten tegen</value>
   </data>
   <data name="GroupsDefaultHelp" xml:space="preserve">
-    <value>Waarschuwingen, markeringen en het filter "Past" gebruiken je eigen voedselregels en de regels van de groep die je kiest, ook die van de leden. De app toont geen namen, maar in een kleine groep kun je raden van wie een regel is.</value>
+    <value>Waarschuwingen, markeringen en het filter "Past" gebruiken je eigen voedselregels, de extra regels van de groep en de regels van iedereen die de groep heeft geaccepteerd en ze deelt. Waarschuwingen noemen van wie een regel is.</value>
   </data>
   <data name="GroupsDefaultOnlyMine" xml:space="preserve">
     <value>Alleen mijn regels</value>
@@ -1762,10 +1762,10 @@
     <value>Met: {0}</value>
   </data>
   <data name="GroupAcceptLabel" xml:space="preserve">
-    <value>Accepteer de uitnodiging voor {0}</value>
+    <value>Accepteren: de uitnodiging voor {0}</value>
   </data>
   <data name="GroupDeclineLabel" xml:space="preserve">
-    <value>Weiger de uitnodiging voor {0}</value>
+    <value>Weigeren: de uitnodiging voor {0}</value>
   </data>
   <data name="GroupAccept" xml:space="preserve">
     <value>Accepteren</value>
@@ -1798,7 +1798,7 @@
     <value>Voedselregels van de anderen hier</value>
   </data>
   <data name="GroupPeopleRulesHelp" xml:space="preserve">
-    <value>Wat je controles gebruiken van de mensen die deze groep hebben geaccepteerd en hun voedselregels delen. Zij zien hetzelfde van jou.</value>
+    <value>Wat je controles gebruiken van de mensen die deze groep hebben geaccepteerd en hun voedselregels delen. Zij zien jouw regels op dezelfde manier zolang je ze deelt.</value>
   </data>
   <data name="GroupPeopleRulesNone" xml:space="preserve">
     <value>Niemand hier deelt voedselregels.</value>

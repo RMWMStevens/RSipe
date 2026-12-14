@@ -12,7 +12,4 @@ namespace RSipe.Lib.Food;
 public sealed record LineCheck(FoodRuleStatus Status, bool Named, Allergens Allergens, bool BreaksDiet, IReadOnlyList<OtherReason>? Others = null)
 {
     public static LineCheck Fits { get; } = new(FoodRuleStatus.Fits, false, Allergens.None, false);
-
-    /// <summary>True when only the member's default group avoids the ingredient.</summary>
-    public bool FromGroup => Others is { Count: > 0 };
 }

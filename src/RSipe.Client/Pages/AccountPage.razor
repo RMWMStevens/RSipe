@@ -111,8 +111,7 @@ else
         if (firstRender)
             StartTimes.RecordOnce();
 
-        await LoadVariationsAsync();
-        await LoadInvitationsAsync();
+        await Task.WhenAll(LoadVariationsAsync(), LoadInvitationsAsync());
     }
 
     // Once, as soon as a member is signed in: an invite has no mail, so the Groups card says when one waits. A failed call leaves the card as it is.

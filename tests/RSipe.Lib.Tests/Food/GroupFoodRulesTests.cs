@@ -105,7 +105,7 @@ public sealed class GroupFoodRulesTests
         {
             var check = report.Check(position);
             Assert.Equal(FoodRuleStatus.Avoid, check.Status);
-            Assert.True(check.FromGroup);
+            Assert.NotEmpty(check.Others!);
             Assert.False(check.BreaksDiet);
             Assert.False(check.Named);
             Assert.Equal(Allergens.None, check.Allergens);
@@ -148,7 +148,7 @@ public sealed class GroupFoodRulesTests
 
         var check = FoodRuleReport.Of(new CheckedFoodRules(Rules(allergens: Allergens.Milk), part), [Applied(Butter)]).Check(0);
 
-        Assert.False(check.FromGroup);
+        Assert.True(check.Others is null or { Count: 0 });
         Assert.Equal(Allergens.Milk, check.Allergens);
     }
 
@@ -196,7 +196,7 @@ public sealed class GroupFoodRulesTests
 
         var check = report.Check(0);
         Assert.Equal(FoodRuleStatus.Avoid, check.Status);
-        Assert.False(check.FromGroup);
+        Assert.True(check.Others is null or { Count: 0 });
         Assert.Equal(Allergens.Milk, check.Allergens);
     }
 
@@ -208,7 +208,7 @@ public sealed class GroupFoodRulesTests
         var check = FoodRuleReport.Of(checkedRules, [Applied(Mushroom)]).Check(0);
 
         Assert.Equal(FoodRuleStatus.Avoid, check.Status);
-        Assert.True(check.FromGroup);
+        Assert.NotEmpty(check.Others!);
     }
 
     [Fact]

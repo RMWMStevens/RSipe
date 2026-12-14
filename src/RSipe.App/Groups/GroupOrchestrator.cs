@@ -76,10 +76,10 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     {
         var now = clock.GetUtcNow().UtcDateTime;
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-        var found = await database.GroupMembers.Where(row => row.GroupId == id && row.UserId == me)
-            .ExecuteUpdateAsync(set => set.SetProperty(row => row.AcceptedAt, row => row.AcceptedAt ?? now), cancellationToken);
-        if (found == 0)
-            return GroupResult.NotFound;
+        var accepted = await database.GroupMembers.Where(row => row.GroupId == id && row.UserId == me && row.AcceptedAt == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(row => row.AcceptedAt, (DateTime?)now), cancellationToken);
+        if (accepted == 0)
+            return await IsMemberAsync(id, me, cancellationToken) ? await GetAsync(id, me, cancellationToken) : GroupResult.NotFound;
 
         await database.Users.Where(user => user.Id == me && user.DefaultGroupId == null)
             .ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, (int?)id), cancellationToken);
@@ -162,7 +162,7 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         // A member who is out of the group does not check against it.
         await database.Users.Where(user => user.Id == userId && user.DefaultGroupId == id)
             .ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, (int?)null), cancellationToken);
-        await DeleteEmptyGroupsAsync(database, cancellationToken);
+        await DeleteEmptyGroupsAsync(database, [id], cancellationToken);
         logger.LogInformation("Group {GroupId}: user {UserId} took a member out", id, me);
         return GroupOutcome.Ok;
     }
@@ -210,13 +210,16 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     /// </summary>
     internal static async Task RemoveMemberFromAllAsync(RSipeDbContext database, int userId, CancellationToken cancellationToken)
     {
+        var groups = await database.GroupMembers.Where(row => row.UserId == userId).Select(row => row.GroupId).ToArrayAsync(cancellationToken);
         await database.GroupMembers.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
-        await DeleteEmptyGroupsAsync(database, cancellationToken);
+        await DeleteEmptyGroupsAsync(database, groups, cancellationToken);
     }
 
-    // A group with no accepted member is empty: it goes with its invites.
-    private static Task<int> DeleteEmptyGroupsAsync(RSipeDbContext database, CancellationToken cancellationToken) =>
-        database.Groups.Where(group => !database.GroupMembers.Any(row => row.GroupId == group.Id && row.AcceptedAt != null)).ExecuteDeleteAsync(cancellationToken);
+    // Of the given groups, the ones with no accepted member are empty: they go with their invites. Only these groups are looked at.
+    private static Task<int> DeleteEmptyGroupsAsync(RSipeDbContext database, int[] groupIds, CancellationToken cancellationToken) =>
+        database.Groups
+            .Where(group => groupIds.Contains(group.Id) && !database.GroupMembers.Any(row => row.GroupId == group.Id && row.AcceptedAt != null))
+            .ExecuteDeleteAsync(cancellationToken);
 
     // True for a member who accepted the group; an invited person is not a member yet.
     private Task<bool> IsMemberAsync(int id, int userId, CancellationToken cancellationToken) =>

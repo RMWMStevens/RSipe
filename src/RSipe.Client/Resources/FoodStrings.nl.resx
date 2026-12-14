@@ -184,7 +184,7 @@
     <value>{0} heeft de uitnodiging nog niet geaccepteerd</value>
   </data>
   <data name="BlockNotSharing" xml:space="preserve">
-    <value>{0} deelt de eigen voedselregels niet</value>
+    <value>{0} deelt geen voedselregels</value>
   </data>
   <data name="ShareWithGroupsLabel" xml:space="preserve">
     <value>Deel mijn voedselregels met mijn groepen</value>
