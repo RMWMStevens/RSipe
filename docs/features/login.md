@@ -72,7 +72,7 @@ sequenceDiagram
 | Limit | Kept in | Over it |
 |---|---|---|
 | Per address: a new code at most once a minute, and 5 a day | `SignInCodes`, by the address hash, so it holds for every address and survives a restart | 429 with `Retry-After` |
-| Per client address: 10 code requests and 30 sign-in tries an hour | Memory (`RequestLimits`, a sliding window); a restart empties it | 429 with `Retry-After` |
+| Per client address: 10 code requests and 30 sign-in tries an hour | Memory (`RequestLimits` in `Hosting/`, a sliding window); a restart empties it | 429 with `Retry-After` |
 | The whole app: 10 mails in any 24 hours, codes and invites together | `SentMails`, without addresses | 429 with `Retry-After`, checked before the address is looked at |
 
 Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. The client address is what Apache passes on: the server-wide `cloudflare-remoteip` setting makes Apache take the visitor's address from `CF-Connecting-IP`, Apache adds it to `X-Forwarded-For`, and the app uses the last entry ([go-live step 4](#go-live-steps)). An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
@@ -131,7 +131,7 @@ rsipe.com went live with these steps, in this order. Step 7 is the check after t
 
 ## Files
 
-- `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Hosting/JsonBody.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
+- `src/RSipe.App/Login/`, `src/RSipe.App/Security/RequireAdminFilter.cs`, `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Hosting/JsonBody.cs`, `src/RSipe.App/Hosting/RequestLimits.cs`, `src/RSipe.App/Hosting/RequestInfo.cs` (the client key and `Retry-After`), `src/RSipe.App/Program.cs`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/Entities/User.cs`, `Invite.cs`, `SignInCode.cs`, `Session.cs`, `SentMail.cs` and `SentMailKind.cs` in `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261208104203_AddLogin.cs`
 - `src/RSipe.Lib/Accounts/`, `src/RSipe.Lib/Text/RandomName.cs` (the request id), `src/RSipe.Lib/RSipeJsonContext.cs`; the mail interface and the mail files are in [Login mail](mail.md#files)
 - `tests/RSipe.App.Tests/SignInTests.cs`, `SessionTests.cs`, `LoginSwitchTests.cs`, `LoginLogTests.cs`, `LoginPartsTests.cs` and `Support/` in `tests/RSipe.App.Tests/`; the account files are in [Accounts](accounts.md#files)

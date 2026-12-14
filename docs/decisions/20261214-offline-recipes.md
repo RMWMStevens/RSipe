@@ -35,3 +35,14 @@ Source: the feature "My recipes, Find recipes and offline recipes", 2026-12-14. 
 - No photos offline: text only.
 
 **Why:** the same photos offline as online. **Undo:** easy: delete the large files.
+
+## 4. How does a copy on another device learn of a photo or a contributed variation change?
+
+**Decision:** a new recipe counter, `ContentStamp`, raised by those changes and compared by the sync (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **New stamp (chosen):** one field with one job. It needs an additive migration, and each device fetches its copies once.
+- Reuse `UpdatedAt`: no migration, but the contributed-variation refresh reads it as "changed since".
+- Leave it and record it: a copy keeps old variations until the recipe is opened online or the author saves.
+
+**Why:** raising `Version` itself would break the editor after its own photo upload and the contributors' saves (409), cost a paid translation per change and drop the cooking places. **Undo:** easy: stop using the stamp; the column stays.

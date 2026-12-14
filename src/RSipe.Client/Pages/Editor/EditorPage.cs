@@ -276,7 +276,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
         switch (outcome)
         {
             case ApiOutcome.Invalid:
-                return Text["PhotoCantRead"];
+                return Text["PhotoRefused"];
             case ApiOutcome.TooMany:
                 return Text["PhotoTooMany"];
             case ApiOutcome.SignedOut:

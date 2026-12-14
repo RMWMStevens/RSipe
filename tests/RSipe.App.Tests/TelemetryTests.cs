@@ -12,6 +12,7 @@ using RSipe.App.Tests.Support;
 using RSipe.DAL;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Health;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Versioning;
 using static RSipe.App.Tests.Support.TelemetryCapture;
 
@@ -241,6 +242,29 @@ public sealed class TelemetryTests
         var span = await capture.WaitForSpanAsync(span => IsServerSpan(span, traceId), Token);
         Assert.Equal(AccountPaths.CodeStatusRoute, span.GetTagItem("url.path"));
         Assert.DoesNotContain(TagValuesOf(span), value => value.Contains(RequestId, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Request_ForAMemberPhoto_SpanShowsTheRouteNotThePhotoName(bool small)
+    {
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+        var cook = app.CreateClientFor(ShareKit.Cook);
+        var recipe = await ShareKit.CreatePublishedAsync(cook);
+        var photo = await cook.AddPhotoAsync(recipe.Id);
+        var traceId = ActivityTraceId.CreateRandom();
+
+        var response = await cook.SendAsync(TracedGet(PhotoPaths.Image(recipe.Id, photo.Name, small), traceId), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var span = await capture.WaitForSpanAsync(span => IsServerSpan(span, traceId), Token);
+        Assert.Equal(PhotoPaths.ImageRoute + (small ? "/small" : ""), span.GetTagItem("url.path"));
+        Assert.DoesNotContain(photo.Name, span.DisplayName, StringComparison.Ordinal);
+        Assert.DoesNotContain(TagValuesOf(span), value => value.Contains(photo.Name, StringComparison.Ordinal));
     }
 
     // The request carries its own trace id, so the test finds its span among those of other tests.

@@ -9,8 +9,8 @@ namespace RSipe.Client.Services;
 public interface IRecipeCopyBackend
 {
     /// <summary>
-    /// One line per copy: the id, the version, 1 when the copy holds a translation, the format of its text, and the names of the dish
-    /// and box photo (empty for none), separated by tabs.
+    /// One line per copy: the id, the version, 1 when the copy holds a translation, the format of its text, the names of the dish
+    /// and box photo (empty for none), and the content stamp, separated by tabs.
     /// </summary>
     Task<string> ListAsync();
 
@@ -18,7 +18,7 @@ public interface IRecipeCopyBackend
     Task<string?> GetAsync(int id);
 
     /// <summary>Keeps a copy, in place of an older one. A copy is whole or not there: a write that fails leaves nothing of it.</summary>
-    Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, string json);
+    Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, int contentStamp, string json);
 
     Task RemoveAsync(int id);
 
@@ -67,10 +67,10 @@ public sealed partial class BrowserRecipeCopies : IRecipeCopyBackend
         return await Get(id);
     }
 
-    public async Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, string json)
+    public async Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, int contentStamp, string json)
     {
         await LoadAsync();
-        await Put(id, version, translated, format, dishPhoto, boxPhoto, json);
+        await Put(id, version, translated, format, dishPhoto, boxPhoto, contentStamp, json);
     }
 
     public async Task RemoveAsync(int id)
@@ -124,7 +124,7 @@ public sealed partial class BrowserRecipeCopies : IRecipeCopyBackend
     private static partial Task<string?> Get(int id);
 
     [JSImport("put", Module)]
-    private static partial Task Put(int id, int version, bool translated, int format, string dish, string box, string json);
+    private static partial Task Put(int id, int version, bool translated, int format, string dish, string box, int contentStamp, string json);
 
     [JSImport("remove", Module)]
     private static partial Task Remove(int id);

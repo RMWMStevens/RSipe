@@ -102,6 +102,31 @@ public sealed class PhotoApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task PutAndDelete_RaiseTheContentStampInTheListAndTheRecipe_AndLeaveTheVersionAlone()
+    {
+        var recipe = await ShareKit.CreatePublishedAsync(_author);
+        async Task<(int Version, int Stamp)> StateAsync()
+        {
+            var summary = (await _other.GetFromJsonAsync(RecipePaths.Recipes, RSipeJsonContext.Default.RecipeSummaryArray, Token))!.Single(r => r.Id == recipe.Id);
+            var details = await _other.GetRecipeAsync(recipe.Id);
+            Assert.Equal((summary.Version, summary.ContentStamp), (details.Version, details.ContentStamp));
+            return (summary.Version, summary.ContentStamp);
+        }
+
+        Assert.Equal((recipe.Version, 0), await StateAsync());
+        await _author.AddPhotoAsync(recipe.Id);
+        Assert.Equal((recipe.Version, 1), await StateAsync());
+        await _author.AddPhotoAsync(recipe.Id);
+        Assert.Equal((recipe.Version, 2), await StateAsync());
+        await _author.RemovePhotoAsync(recipe.Id, PhotoKind.Dish);
+        Assert.Equal((recipe.Version, 3), await StateAsync());
+
+        // A remove that finds no photo changes nothing, so no device fetches the recipe again for it.
+        await _author.RemovePhotoAsync(recipe.Id, PhotoKind.Dish);
+        Assert.Equal((recipe.Version, 3), await StateAsync());
+    }
+
+    [Fact]
     public async Task Get_ReturnsTheJpegBytes_WithAYearOfPrivateImmutableCache()
     {
         var recipe = await ShareKit.CreateDraftAsync(_author);
@@ -156,7 +181,7 @@ public sealed class PhotoApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task DishAndBox_AreSeparate_OnAProductRecipe()
+    public async Task Put_DishAndBoxOnAProductRecipe_AreSeparatePhotos()
     {
         var recipe = await ShareKit.CreateDraftAsync(_author, PhotoKit.Product());
 
@@ -217,7 +242,7 @@ public sealed class PhotoApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Rights_FollowTheRecipeRights()
+    public async Task Calls_ByAnotherMember_FollowTheRecipeRights()
     {
         var draft = await ShareKit.CreateDraftAsync(_author);
         var published = await ShareKit.CreatePublishedAsync(_author);

@@ -137,6 +137,27 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AddSaveAndRemove_RaiseTheContentStamp_AndLeaveTheVersionAlone()
+    {
+        var recipe = await PublishedSatayAsync();
+        async Task<(int Version, int Stamp)> StateAsync()
+        {
+            var summary = (await _cy.GetFromJsonAsync(RecipePaths.Recipes, RSipeJsonContext.Default.RecipeSummaryArray, Token))!.Single(r => r.Id == recipe.Id);
+            var details = await GetAsync(_cy, recipe.Id);
+            Assert.Equal((summary.Version, summary.ContentStamp), (details.Version, details.ContentStamp));
+            return (summary.Version, summary.ContentStamp);
+        }
+
+        Assert.Equal((recipe.Version, 0), await StateAsync());
+        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
+        Assert.Equal((recipe.Version, 1), await StateAsync());
+        Assert.Equal(HttpStatusCode.OK, (await SaveAsync(_bo, recipe.Id, added.Id, Vegan(recipe.Version, "Vegan, no lime"))).StatusCode);
+        Assert.Equal((recipe.Version, 2), await StateAsync());
+        Assert.Equal(HttpStatusCode.NoContent, (await _bo.DeleteAsync(RecipePaths.Variation(recipe.Id, added.Id), Token)).StatusCode);
+        Assert.Equal((recipe.Version, 3), await StateAsync());
+    }
+
+    [Fact]
     public async Task Add_ANewLine_SendsTheCataloguesSectionAndStapleFlag()
     {
         var recipe = await PublishedSatayAsync();

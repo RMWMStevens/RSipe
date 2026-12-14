@@ -5,8 +5,8 @@
 // (Services/BrowserRecipeCopies.cs), so a start that has no copy to keep or read loads nothing of it
 // (docs/fast-start.md, rule 7).
 //
-// Two stores, so listing the copies never reads their texts: `meta` holds { id, version, translated, format, dish, box }
-// (the names of the two photos, or ''), `details` holds the recipe's JSON text under its id. A copy is written in one
+// Two stores, so listing the copies never reads their texts: `meta` holds { id, version, translated, format, dish, box, stamp }
+// (the names of the two photos, or ''; the recipe's content stamp), `details` holds the recipe's JSON text under its id. A copy is written in one
 // transaction over both, so it is whole or not there at all (the browser undoes a write that fails, for example on a
 // full disk). A failed call rejects; .NET catches it, reports it once and stops using the copies.
 //
@@ -69,13 +69,13 @@ function finished(transaction) {
 
 /**
  * The copies that are kept, as one line per recipe: the id, the version, 1 when the copy holds a translation, the format of its
- * text, and the names of the dish and box photo (empty when there is none), separated by tabs.
+ * text, the names of the dish and box photo (empty when there is none), and the content stamp, separated by tabs.
  * @returns {Promise<string>}
  */
 export async function list() {
     const db = await open();
     const rows = await result(db.transaction(META, 'readonly').objectStore(META).getAll());
-    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}\t${row.dish ?? ''}\t${row.box ?? ''}`).join('\n');
+    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}\t${row.dish ?? ''}\t${row.box ?? ''}\t${row.stamp ?? 0}`).join('\n');
 }
 
 /**
@@ -97,13 +97,14 @@ export async function get(id) {
  * @param {number} format
  * @param {string} dish The name of the dish photo, or ''.
  * @param {string} box The name of the box photo, or ''.
+ * @param {number} stamp The recipe's content stamp.
  * @param {string} json
  * @returns {Promise<void>}
  */
-export async function put(id, version, translated, format, dish, box, json) {
+export async function put(id, version, translated, format, dish, box, stamp, json) {
     const db = await open();
     const transaction = db.transaction([META, DETAILS], 'readwrite');
-    transaction.objectStore(META).put({ id, version, translated, format, dish, box });
+    transaction.objectStore(META).put({ id, version, translated, format, dish, box, stamp });
     transaction.objectStore(DETAILS).put(json, id);
     await finished(transaction);
 }

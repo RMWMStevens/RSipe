@@ -43,6 +43,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 builder.Services.AddRSipeDatabase(connectionString);
+builder.Services.AddRSipeRequestLimits();
 builder.AddRSipeLogin();
 builder.AddRSipePhotos(connectionString);
 builder.Services.AddScoped<RecipeOrchestrator>();

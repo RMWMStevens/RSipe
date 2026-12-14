@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RSipe.App.Login;
+using RSipe.App.Hosting;
 using RSipe.App.Photos;
 using RSipe.App.Recipes;
 using RSipe.App.Translations;
