@@ -1789,7 +1789,7 @@
     <value>Invited</value>
   </data>
   <data name="GroupInviteBackLabel" xml:space="preserve">
-    <value>Take back the invitation of {0}</value>
+    <value>Remove the invitation of {0}</value>
   </data>
   <data name="GroupInviteBackStatus" xml:space="preserve">
     <value>The invitation of {0} is taken back.</value>

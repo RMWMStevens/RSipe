@@ -1789,7 +1789,7 @@
     <value>Uitgenodigd</value>
   </data>
   <data name="GroupInviteBackLabel" xml:space="preserve">
-    <value>Trek de uitnodiging van {0} in</value>
+    <value>Verwijderen: de uitnodiging van {0} intrekken</value>
   </data>
   <data name="GroupInviteBackStatus" xml:space="preserve">
     <value>De uitnodiging van {0} is ingetrokken.</value>
