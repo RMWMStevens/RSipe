@@ -140,7 +140,7 @@ A deploy restarts the app in a few seconds, so it gives no "down". Uptime Kuma r
 
 OpenObserve runs as its own service, `deploy/openobserve.service`, next to the app:
 
-- It listens on `127.0.0.1` only: HTTP on 5090 and gRPC on 5091. Its default ports are 5080 and 5081. In the server's port plan 5080 is {other-site}'s, so it does not use the defaults. 5081 was kept for rsepi.com and is free now, because rsepi.com only redirects to rsipe.com.
+- It listens on `127.0.0.1` only: HTTP on 5090 and gRPC on 5091. Its default ports are 5080 and 5081. In the server's port plan 5080 is {other-site}'s, so it does not use the defaults.
 - `MemoryMax=512M`; OpenObserve sizes its caches from that limit too.
 - It keeps 30 days of data.
 - It sends nothing out: no heartbeat to its makers (`ZO_TELEMETRY=false`), no GeoIP download and no AI model prices from GitHub. Its Synthetics and Profiling modules are off.
