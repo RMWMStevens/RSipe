@@ -1,0 +1,146 @@
+# Navigation and the recipe page top row
+
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms" and "Bug list 2026-12-13", 2026-12-10 to 2026-12-13. Only Roel's decisions are here.
+
+## 1. What does the top bar do when tapped?
+
+**Decision:** "RSipe" in the top bar opens the start screen from every page (Roel, 2026-12-10, asked again 2026-12-11).
+
+**Alternatives**
+- **The logo "RSipe" as a link (chosen):** one tap home from anywhere.
+- Nothing (as built).
+- The whole bar as a link: the bar also holds the theme, shopping list and account buttons, which need their own taps.
+
+**Why:** one tap home from anywhere, without taking the other buttons' taps. **Undo:** cheap, the app only.
+
+## 2. How does someone go back?
+
+**Decision:** a back button on every page that goes back (Roel, 2026-12-11).
+
+**Alternatives**
+- **A back button everywhere (chosen):** "Cancel" and "Back" stop being plain text.
+- Plain text links (as built): "Cancel" and "Back" as underlined text, and an underlined "‹ Recipes" on other pages.
+
+**Why:** Roel's choice; a button is easier to see and tap. **Undo:** cheap, the app only.
+
+## 3. Where does the page title go?
+
+**Decision:** in the same row as the back button, on every page whose title sits right under it; the recipe page and cooking mode keep their title lower down (Roel, 2026-12-11 for New recipe, 2026-12-12 for the other pages).
+
+**Alternatives**
+- **Every such page (chosen, recommended):** the editor's three pages, Your account, Food rules, People, About, Shopping list, Import, a contributed variation, Delete account, Start times and Not found.
+- Only the editor's three pages: the other pages keep the title on its own row.
+- Only New recipe page 1: every other page keeps the title on its own row.
+
+**Why:** it saves a row on every page, and every page looks the same. **Undo:** cheap, the app only.
+
+**Replaced by** [record 7](#7-where-does-the-page-title-sit-in-the-top-row) (2026-12-12): the title sits in the middle of the row, not at its left.
+
+## 4. Where does "Loading…" show?
+
+**Decision:** in the middle of the free space under the page's top row, on every page that shows it (Roel, 2026-12-11 for the wish, 2026-12-12 for the place).
+
+**Alternatives**
+- **The middle of the free space (chosen, recommended):** left to right and top to bottom, near where "Preparing…" shows when the app starts.
+- Centred left to right only, just under the top row: nothing moves far when the page fills in.
+- At the top left (as built).
+
+**Why:** it reads as the page loading, like "Preparing…" when the app starts. **Undo:** cheap, the app only.
+
+## 5. What does the back button look like?
+
+**Decision:** a rounded button with a chevron and a word, such as "‹ Recipes" or "‹ Back" (Roel, 2026-12-12). The words are short: see [record 6](#6-which-words-go-on-the-back-buttons).
+
+**Alternatives**
+- **A button with a chevron and a word (chosen):** the word says where the button goes. On a small phone it is too wide for some title and page count together, so the page count wraps to the next line first.
+- A round button with only a chevron, the same kind as Share and Print (recommended): small enough to put the title beside it. A screen reader says where it goes.
+
+**Why:** the word says where the button goes, also for a first-time user. **Undo:** cheap, the app only.
+
+**Replaced by** [record 8](#8-where-does-the-editors-page-count-go) (2026-12-12): the page count no longer sits in the row.
+
+## 6. Which words go on the back buttons?
+
+**Decision:** the shorter word wherever it is still true (Roel, 2026-12-12).
+
+**Alternatives**
+- **Short words (chosen):** "Back" on editor page 1, "Account" on Food rules, People and About, "New" on Import, Dutch "Wijzig" for Edit; Delete account keeps "Cancel", which says what happens. More room on a small phone, but page 1's "Back" still drops what was typed, as "Cancel" said; at 360 px in Dutch, Edit still wraps by half a pixel (measured 2026-12-12).
+- The longer words as built ("Cancel", "Your account", "New recipe", "Bewerken"): a little clearer, but wider.
+
+**Why:** Roel prefers short button labels in English and Dutch. **Undo:** cheap, the app only.
+
+**Replaced by** [record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button) (2026-12-13): the Edit button says "Edit" ("Bewerken") instead of "Wijzig".
+
+## 7. Where does the page title sit in the top row?
+
+**Decision:** in the middle of the page, on every page with a back button and a title in its top row (Roel, 2026-12-12, from the autopilot question).
+
+**Alternatives**
+- **Centred on every such page (chosen, recommended):** the title's text is centred between two equal sides, so a button at the end keeps it in the middle. How a title too wide for those sides sits is in [Navigation](../features/navigation.md#the-back-button).
+- Centred on the editor's pages only: the other pages keep the title left, so the pages differ.
+- Left, beside the back button (as built): it takes the free space and does not look centred.
+
+**Why:** the title looks centred, and every page keeps the same row ([record 3](#3-where-does-the-page-title-go)). **Undo:** cheap, the app only.
+
+**Replaces** [record 3](#3-where-does-the-page-title-go).
+
+## 8. Where does the editor's page count go?
+
+**Decision:** above the bottom button, on all three editor pages: above Next on pages 1 and 2, above Publish or Save on page 3 (Roel, 2026-12-12, from the autopilot question).
+
+**Alternatives**
+- **Above the bottom button on every page (chosen):** the top row is the same on every page and the count still shows on all three.
+- Only on the pages without Import, at the end of the top row (recommended): the count stays where it was, but the rows of page 1 and pages 2 and 3 differ.
+- No count at all: the shortest, but a member no longer sees how far the editor goes.
+
+**Why:** the top row stays the same on every page. **Undo:** cheap, the app only.
+
+**Replaces** [record 5](#5-what-does-the-back-button-look-like).
+
+## 9. What does the Delete button in the top row look like?
+
+**Decision:** a round bin icon button in the danger colour, read out as "Delete recipe" (Roel, 2026-12-13, from the autopilot question and his bug row of 13 Dec). It sits at the end of the top row of a saved recipe's first page, where Import sits on a new recipe.
+
+**Alternatives**
+- **A round bin icon button (chosen):** the Dutch title "Recept bewerken" stays on one line from 390 px; a bin is a known sign for delete.
+- The word "Delete" / "Verwijderen" (recommended): the clearest, but "Recept bewerken" takes two lines at 360 to 412 px.
+- "Delete" / "Wissen": the Dutch title is on one line only from 412 px.
+
+**Why:** the title stays on one line on most phones. **Undo:** cheap, the app only.
+
+## 10. Where does the question "Delete this recipe?" show?
+
+**Decision:** in a dialog over the dimmed page, like Share (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **A dialog over the dimmed page (chosen):** nothing on the page moves, and the focus stays inside the dialog until it is answered.
+- The same red notice right under the top row (recommended): reuses the old code, but the form moves down.
+
+**Why:** the question stands apart from the form. **Undo:** cheap, the app only.
+
+## 11. How does the recipe page's top row fit the Pin button?
+
+**Decision:** Edit becomes a round pencil button with no text, like Share, Print and Pin, in the order Back, Edit, Share, Print, Pin (Roel, 2026-12-13, from the autopilot question). Its name is "Edit", in Dutch "Bewerken"; the other Edit buttons (variations) still say "Wijzig".
+
+**Alternatives**
+- **Icon-only Edit (chosen):** all five items fit on one line at 360 and 390 px, English and Dutch; at 320 px Pin wraps (Edge, 2026-12-13).
+- A shorter back button, for example "Back" instead of "Recipes": less clear where it goes.
+- Leave it: Edit goes to a second line at 360 px in both languages and at 390 px in Dutch (Edge).
+
+**Why:** everything fits on one line. **Undo:** cheap.
+
+**Replaced by** [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin) (2026-12-13): Share, Print and Pin move into a More menu, so the row is Back, Edit and More.
+
+**Replaces** [record 6](#6-which-words-go-on-the-back-buttons).
+
+## 12. How does the recipe page's top row fit Share, Print and Pin?
+
+**Decision:** a round More button with three vertical dots opens a menu with Share, Print and Pin; Edit stays visible next to Back (Roel, 2026-12-13, from a line of the plan's Bugs and changes table).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the row held five buttons, and at 320 px Pin wrapped to a second line ([record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** cheap: the four buttons come back in one client change.
+
+**Replaces** [record 2 of Printing](20261208-printing.md#2-what-does-the-print-button-look-like).
+
+**Replaces** [record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button).

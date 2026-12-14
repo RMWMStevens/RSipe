@@ -51,7 +51,7 @@ flowchart LR
 ```
 
 - **The fitting variation** (`FitVariation.Pick`): the code of a variation must match the rules (Vegan for a vegan diet; Vegetarian or Vegan for a vegetarian diet; Gluten free for avoided gluten; Dairy free for avoided milk), and its lines must give fewer avoided lines than the original. The first one in the author's order wins. Nothing is picked when the original has no avoided line. Only the author's variations are looked at: a variation that another member [contributed](contributed-variations.md) is never opened on its own, because the author did not make it. A member can still pick one by hand.
-- **Names in steps** (`FoodRuleReport.StrikesIn`): the same matching as the amounts in steps (`IngredientMentions`), over every shown ingredient, and only the names of avoided ones are struck. The longest name wins, so "coconut milk" is not struck for an avoided "milk". The match follows the catalogue names and plurals in either language, and the ingredient's [short words](recipes.md#short-words) ("boter" for roomboter).
+- **Names in steps** (`FoodRuleReport.StrikesIn`): the same matching as the amounts in steps (`IngredientMentions`), over every shown ingredient, and only the names of avoided ones are struck. The longest name wins, so "coconut milk" is not struck for an avoided "milk". The match follows the catalogue names and plurals in either language, and the ingredient's [short words](recipe-editor.md#short-words) ("boter" for roomboter).
 
 ## On the device
 
@@ -73,7 +73,7 @@ A save answers 400 with ProblemDetails for: a body sent as JSON that does not re
 ## Privacy
 
 - **Logs, spans, metrics:** none holds a rule, an allergen, the diet or the value of `fits`. The SQL text of a span (parameter values are not exported) does show the shape of a query, and that shape follows the rules: whether the caller has a diet, avoids an allergen or avoids ingredients (and how many), whether a list call used `fits`, and how many rows a save writes. Only the operator reads spans. Making the text the same for every member was left out: a save writes one row per rule, so a count would show anyway. The span of a list call shows its query string as `Redacted` ([Logging](logging.md#what-is-never-sent)). `FoodRulesPrivacyTests` checks the logs, spans and metrics of a save, a read, a list with `fits=1` and a rejected save. Apache's own access log for rsipe.com may hold the query string of a list call, so `fits=1`: its `CustomLog` line on the server is not checked yet (see [Search](search.md#api)).
-- **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Login](login.md#leaving). The "Delete your account?" page says so ("Your food rules and diet are deleted.").
+- **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Accounts](accounts.md#leaving). The "Delete your account?" page says so ("Your food rules and diet are deleted.").
 - **Backups:** the nightly copies of the database hold the rules for up to 30 days ([Backups](backups.md)).
 
 ## Data

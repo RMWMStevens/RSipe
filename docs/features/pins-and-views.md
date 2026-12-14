@@ -19,7 +19,7 @@ block-beta
 - **Sorting** (below) is on the device, and the pick is kept across visits.
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter the line has the sort button only: the status line above already says how many recipes match, and it is a live region.
 - **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft and the ready-in time. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below.
-- **Pin row:** on the recipe page, the last row of the [More menu](recipes.md#the-more-menu). It says "Pin" with an empty pin, or "Unpin" with a filled pin while the recipe is pinned; it has no `aria-pressed`, because its word says what a tap does. While the recipe is pinned, a small filled pin in the accent colour (6.6 / 5.4 on `--bg`, see [Theme](theme.md)) follows the name in the heading, with the accessible text "Pinned"; it is not printed. The mark shows and goes at once on a pin or unpin. A failed pin or unpin puts the state back, the mark too, and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the state back and ends the session ([Login](login.md#the-app)).
+- **Pin row:** on the recipe page, the last row of the [More menu](recipes.md#the-more-menu). It says "Pin" with an empty pin, or "Unpin" with a filled pin while the recipe is pinned; it has no `aria-pressed`, because its word says what a tap does. While the recipe is pinned, a small filled pin in the accent colour (6.6 / 5.4 on `--bg`, see [Theme](theme.md)) follows the name in the heading, with the accessible text "Pinned"; it is not printed. The mark shows and goes at once on a pin or unpin. A failed pin or unpin puts the state back, the mark too, and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the state back and ends the session ([Accounts](accounts.md#the-app)).
 - **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe. A draft card has its "Draft" badge as well (a draft is always the member's own, so it has no author), and the page of a draft says "Only you see this draft. Publish shows it to everyone."
 
 ## Sorting
@@ -59,7 +59,7 @@ A pin belongs to one member and one recipe. Pinning a recipe twice changes nothi
 | `RecipeViews` | `Id`, `RecipeId`, `UserId`, `Day` (a date), `LastOpenedAt` | One row per recipe, member and day (unique index on the three). Deleted with the recipe or the member. |
 | `RecipePins` | `Id`, `RecipeId`, `UserId`, `PinnedAt` | One row per recipe and member (unique index). Deleted with the recipe or the member. |
 
-The migration `AddRecipeViewsAndPins` only adds the two tables, so the release before it still runs on the new schema. An account's removal deletes that member's views and pins by hand, because the user row stays (see [Login](login.md)).
+The migration `AddRecipeViewsAndPins` only adds the two tables, so the release before it still runs on the new schema. An account's removal deletes that member's views and pins by hand, because the user row stays (see [Accounts](accounts.md#leaving)).
 
 ## API
 

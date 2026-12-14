@@ -1,6 +1,6 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links" and "Login mail retry", 2026-12-07 to 2026-12-12. Only Roel's decisions are here.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry" and "Bug list 2026-12-13", 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. Is the login switched on while it is built?
 
@@ -26,10 +26,10 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 **Decision:** RSipe's own sessions table (Roel, 2026-12-08).
 
 **Alternatives**
-- **Own sessions table (chosen):** a random token in a cookie that scripts cannot read (also accepted as a bearer token), stored only as a hash. "Sign out everywhere" works at once, no encryption keys to keep on the server, no new package. Adding passkeys later first needs an extra step: adding the framework's columns to the users table (an additive migration).
-- ASP.NET Core Identity: the framework's own user store and cookie. The code flow stays custom, because its email codes are time-window codes, not single use. Adds a package and tables. The encryption keys must be kept in the data folder, or every restart signs everyone out. "Sign out everywhere" acts only at the next security check (30 minutes by default). Passkeys later follow Microsoft's documented path.
+- **Own sessions table (chosen):** a random token in a cookie that scripts cannot read, stored only as a hash. "Sign out everywhere" works at once, no encryption keys on the server, no new package. Passkeys later first need an additive migration for the framework's columns.
+- ASP.NET Core Identity: the framework's own user store and cookie. The code flow stays custom, because its email codes are time-window codes, not single use. Adds a package and tables. The encryption keys must be kept in the data folder, or every restart signs everyone out. "Sign out everywhere" acts only at the next security check (30 minutes by default).
 
-**Why:** the plan wants months-long sessions and "sign out everywhere"; the own table does both at once with the least to keep. **Undo:** passkeys can be added later with an additive migration; moving to the framework's store is a larger change.
+**Why:** months-long sessions and "sign out everywhere" at once, with the least to keep. **Undo:** passkeys need an additive migration; moving to the framework's store is larger.
 
 ## 4. Does the mockup fit as the design of the login screens?
 
@@ -43,11 +43,11 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 
 ## 5. What should the feature "Every member sees every recipe" build?
 
-**Decision:** fix it here, in one small change (Roel, 2026-12-08: "Fix it here"). On a shared device, the app now forgets the recipe list, the step timers and the half-typed recipe at every end of a session. Before, the next member on the same device could see the last member's draft names, timers or half-typed new recipe.
+**Decision:** fix it here, in one small change (Roel, 2026-12-08). On a shared device, the app forgets the recipe list, the step timers and the half-typed recipe at every end of a session.
 
 **Alternatives**
-- **Fix it here (chosen):** the app forgets the list, the timers and the editor copy at every session end (sign-out, leaving, or any "not signed in" answer), plus tests and docs. Then the row can go Done.
-- Row Done, leaks as a bug row: no build here; add one open row to "Bugs and changes". The leak stays until that row is built.
+- **Fix it here (chosen):** the app forgets the list, the timers and the editor copy at every session end (sign-out, leaving, or any "not signed in" answer), with tests and docs.
+- Row Done, leaks as a bug row: no build here; one open row in "Bugs and changes". The leak stays until that row is built.
 - Row Done, leave the leaks: shared devices are rare in the family, and the leak shows only names and typed text until the fresh list loads. The leak stays for good.
 
 **Why:** the server already keeps the principle (every member sees every published recipe, only the author changes it); only the shared-device leaks were left. **Undo:** cheap.
@@ -95,21 +95,49 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 
 ## 10. How does the sign-in page learn that the code mail could not be sent?
 
-**Decision:** the page asks the server whether the code mail failed, and the server answers only "failed" or "not failed" (Roel, 2026-12-12, from the autopilot question of the feature "Login mail retry").
+**Decision:** the page asks the server whether the code mail failed; the server answers only "failed" or "not failed" (Roel, 2026-12-12, from the autopilot question).
 
 **Alternatives**
-- **Ask for failures only (chosen):** the code request returns a random id, and every 3 s, for up to 90 s, the page asks whether that mail failed. "Not failed" is also the answer for a stranger's address and an unknown id, a failure is kept 10 minutes in memory, and a mail dropped because the day's mails ran out is not reported (anyone could use the budget up on purpose and read the members from the answers).
-- Send during the request: the request waits for the mail (up to about 25 s) and answers 503 when it fails. The simplest code, but a member's answer then takes seconds and a stranger's milliseconds, so anyone could test whether an address is a member.
-- Hint only: after 60 s without a sign-in, the page says "No mail yet? Send a new code". No server change and nothing shown about members, but it does not say that the mail failed.
+- **Ask for failures only (chosen):** the code request returns a random id; every 3 s, for up to 90 s, the page asks whether that mail failed. A failure is kept 10 minutes in memory. A mail dropped because the day's mails ran out is not reported, or anyone could use the budget up and read the members from the answers.
+- Send during the request: waits up to about 25 s, 503 on failure. A member's answer then takes seconds and a stranger's milliseconds: anyone could test for members.
+- Hint only: after 60 s without a sign-in, "No mail yet? Send a new code". It does not say that the mail failed.
 
-**Why:** it tells the person about a real failure and keeps the login's rule that the answer does not show who is a member. **Undo:** cheap: the status call is new and kept in memory, so removing it changes no stored data.
+**Why:** it reports a real failure without showing who is a member. **Undo:** cheap: the status call is new.
 
-## 63. Do the app and the share page share their recipe words?
+## 11. Do the app and the share page share their recipe words?
 
-**Decision:** yes: the types text, the yield text and the amount text of a line are written once, in `RSipe.Lib` (`RecipeWords`), and the app and the share page both call it with their own word lookup (Roel, 2026-12-14, from the autopilot question). Source: the maintenance pass of 2026-12-14.
+**Decision:** yes: the types text, the yield text and the amount text of a line are written once, in `RSipe.Lib` (`RecipeWords`), and the app and the share page both call it with their own word lookup (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **Fix it in the maintenance PR (chosen):** one copy of the logic; the two word lists stay apart, because the server does not load the app's resource files. The existing tests of both pages cover it.
 - Design it first: a row in the plan's Bugs and changes table, and decide the shape of the shared code before building.
 
 **Why:** a change in one copy could leave the other behind. **Undo:** cheap: inline the three helpers again.
+
+## 12. Who may invite new members?
+
+**Decision:** only the admin invites for now; invites by members may come later (Roel, 2026-12-08, from the autopilot question: "Admin initially").
+
+**Alternatives**
+- **Only the admin (chosen):** the People page is admin-only and others ask the admin. One place decides who gets in, and invite mails stay well inside the app's cap of 10 mails a day.
+- Every member: every member sees "Invite someone", for example to invite their own parent. The admin still sees every invite and member and can withdraw or remove. More invite mails count against the shared cap.
+
+**Why:** one place decides who gets in. **Undo:** not recorded, Roel says members may invite later.
+
+## 13. Which service sends the login code mails?
+
+**Decision:** Migadu, as in the plan (Roel, 2026-12-06, from a note line): "I don't expect high traffic". The plan names its limit of 20 mails a day.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** low traffic is expected. The 20 mails a day are shared with {other-site}. **Undo:** not recorded.
+
+## 14. Does the ingredient picker show another member's draft-only ingredients?
+
+**Decision:** no. The picker hides an ingredient from other members until a published recipe uses it (Roel, 2026-12-08, from the autopilot question).
+
+**Alternatives**
+- **Hide until published (chosen, recommended):** follows "drafts stay private". The picker lists the seed list, ingredients in any published recipe, and those in your own recipes. Saving still reuses the same row by name. One query change and API tests.
+- Keep as is: the catalogue stays shared at once. Only the ingredient name shows, never the draft. Simplest, no change.
+
+**Why:** a new ingredient typed in a draft went into the shared catalogue at once, so every member's picker suggested it before the draft was published. **Undo:** cheap, one query.

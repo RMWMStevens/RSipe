@@ -1,0 +1,79 @@
+# Pins, sorting and views
+
+Source: the features "Home page sorting and pins" and "Bug list 2026-12-13", 2026-12-13 to 2026-12-14. Only Roel's decisions are here.
+
+## 1. Where do pinned recipes go?
+
+**Decision:** at the top of the app's start screen: a pin button on the recipe page and a "Pinned" row above the list, per member (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **Top of the app (chosen):** the pins are the member's own and are kept on the server.
+- The phone's home screen: a web app can't do it per member, only fixed shortcuts that are the same for everyone.
+- Both: the pinned row plus fixed shortcuts (New, Shopping list).
+
+**Why:** only the in-app version can hold a member's own recipes. **Undo:** cheap: remove the button and the row; the pins table can stay unused.
+
+## 2. Which ways can the list be sorted?
+
+**Decision:** seven: Newest, Oldest, Popular, Quickest, Slowest, A to Z and Recent (Roel, 2026-12-13, from the autopilot question). [record 5](#5-what-changed-after-the-first-answers) changes this to eight options.
+
+**Alternatives**
+- **Seven (chosen):** A to Z and Recent cost little extra, and Recent uses the same view data as Popular.
+- Six, without Recent.
+- Only the five Roel named: Newest, Oldest, Popular, Quickest, Slowest.
+
+**Why:** A to Z and Recent cost little, and Recent uses the same view data as Popular. **Undo:** cheap: an option list.
+
+**Replaced by** [record 5](#5-what-changed-after-the-first-answers) (2026-12-13): eight sort options, with both directions.
+
+## 3. What counts as one view?
+
+**Decision:** once per member, recipe and day, also for a member's own recipes, and only opening the recipe page (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **Once per member per recipe per day (chosen):** a recipe cooked every week rises, opening it five times in one evening counts once, and it gives "Recent".
+- Once per member ever: most recipes soon tie in a small group.
+- Every opening: simplest, but going back and forth inflates it, and there is no "Recent".
+
+**Why:** it follows what people really use. **Undo:** medium: the stored rows can be counted another way later, but rows that were not stored can't come back.
+
+## 4. How does a card look, and a draft?
+
+**Decision:** a shorter draft line and a calmer card line: the ready-in time first, with a clock, then the types, then the author only for another member's recipe; a draft card shows only its "Draft" badge. A letter tile for a card without a photo is not made (Roel, 2026-12-13, from the autopilot question).
+
+**Alternatives**
+- **Shorter draft line and calmer card line (chosen):** no taller cards.
+- A letter tile for cards without a photo.
+- None of these.
+
+**Why:** a calmer card without making every card taller. **Undo:** cheap: card markup and texts.
+
+## 5. What changed after the first answers?
+
+**Decision:** with nothing pinned, the whole Pinned block is hidden; every sort with a direction gets both directions, so the list has eight options: Recent, Newest (the default), Oldest, Popular, A to Z, Z to A, Time shortest first and Time longest first (instead of Quickest and Slowest); Recent is first in the sort menu; the pin button sits to the right of Print (Roel, 2026-12-13, his own wording).
+
+**Alternatives:** not offered: these are Roel's own wishes.
+
+**Why:** no empty heading, both directions where they make sense, the most used choice on top, the pin as the last button. **Undo:** cheap: the menu list and markup.
+
+**Replaces** [record 2](#2-which-ways-can-the-list-be-sorted).
+
+## 6. How does a pinned recipe show on its page?
+
+**Decision:** the menu row says "Unpin" with a filled pin, and a small filled pin follows the recipe's name in the heading (Roel, 2026-12-14, from the autopilot question). The mark is not printed and has the accessible text "Pinned".
+
+**Alternatives**
+- **A mark by the name, as well as "Unpin" in the menu (chosen):** the state shows without opening the menu.
+- Only in the menu, with "Unpin" and a filled pin, and nothing else on the page (recommended).
+
+**Why:** once Pin is inside a closed menu, the button no longer shows the state. **Undo:** cheap: remove the mark.
+
+## 7. How long are the recipe views kept?
+
+**Decision:** designed first, not fixed in the maintenance pass: it is a row in the plan's Bugs and changes table, status Open (Roel, 2026-12-14, from the autopilot question).
+
+**Alternatives**
+- **Design it first (chosen):** pick the period, the cleanup job and how Popular counts, then build it.
+- Fix it in the maintenance PR: delete views older than 12 months in the background runner, count Popular over those 12 months, with a test and a record.
+
+**Why:** every opening of a recipe page is one `RecipeViews` row per member, recipe and day, and no row is ever deleted, while the privacy page says data has a set retention. The period and the Popular sort are product choices that need their own record. **Undo:** cheap: nothing is built yet.
