@@ -35,7 +35,7 @@ public sealed class RecipeLanguageDraftTests
     }
 
     [Fact]
-    public void Load_ARecipeWithoutALanguage_StartsWithTheAppsLanguage()
+    public void Load_ARecipeWithoutALanguageAndNoClearWords_StartsWithTheAppsLanguage()
     {
         var editor = new RecipeEditor();
         editor.Load(Recipe(null));

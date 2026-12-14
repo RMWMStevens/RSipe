@@ -124,7 +124,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         var now = DateTime.UtcNow;
         var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1 };
         Apply(recipe, save, lines, targets);
-        await MoveMisfiledNamesAsync(0, recipe.Language, [.. lines, .. targets.SelectMany(row => row).OfType<RecipeIngredient>()], cancellationToken);
+        await MoveMisfiledNamesAsync(0, recipe.Language, lines, targets, cancellationToken);
         database.Recipes.Add(recipe);
         await database.SaveChangesAsync(cancellationToken);
 
@@ -170,7 +170,7 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
         }
 
         Apply(recipe, save, lines, targets);
-        await MoveMisfiledNamesAsync(recipe.Id, recipe.Language, [.. lines, .. targets.SelectMany(row => row).OfType<RecipeIngredient>()], cancellationToken);
+        await MoveMisfiledNamesAsync(recipe.Id, recipe.Language, lines, targets, cancellationToken);
         // A box photo belongs to a product recipe: with another source it goes (its files wait for the sweep).
         if (save.SourceKind != SourceKind.Product && recipe.Photos.Find(p => p.Kind == PhotoKind.Box) is { } boxPhoto)
             database.RecipePhotos.Remove(boxPhoto);
@@ -462,13 +462,14 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
     // "pompoenpitten" typed in the English app is in the English slot. When the recipe's language is the other one, the name
     // moves to that slot, unless another recipe, variation or contributed variation uses the ingredient (it may be right there) or
     // another ingredient has that name in the slot already. recipeId is 0 for a recipe that is not saved yet.
-    private async Task MoveMisfiledNamesAsync(int recipeId, string? language, IEnumerable<RecipeIngredient> lines, CancellationToken cancellationToken)
+    private async Task MoveMisfiledNamesAsync(
+        int recipeId, string? language, IEnumerable<RecipeIngredient> lines, IEnumerable<IEnumerable<RecipeIngredient?>> targets, CancellationToken cancellationToken)
     {
         if (!RecipeLanguages.IsValid(language))
             return;
 
         var toDutch = language == RecipeLanguages.Dutch;
-        foreach (var ingredient in lines.Select(line => line.Ingredient).Where(i => i.Id != 0 && !i.LabelsVerified).DistinctBy(i => i.Id))
+        foreach (var ingredient in lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Select(line => line.Ingredient).Where(i => i.Id != 0 && !i.LabelsVerified).DistinctBy(i => i.Id))
         {
             var inDutch = ingredient.NameNl is not null;
             if (inDutch == (ingredient.NameEn is not null) || inDutch == toDutch)
