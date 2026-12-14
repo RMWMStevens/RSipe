@@ -49,6 +49,34 @@ public sealed class RecipeListStoreTests
     }
 
     [Fact]
+    public void AddIfMissing_AddsAPinnedRecipeOfAnotherMember_OnceAndKeepsTheCopyOnTheDevice()
+    {
+        var store = new RecipeListStore(_storage);
+        store.Update([new RecipeSummary(1, "Soup", RecipeTypes.Dinner, 30, "Cook", false, true, ListedAt: Listed)]);
+        var pinned = new RecipeSummary(2, "Stew", RecipeTypes.Dinner, 60, "Other cook", false, false, ListedAt: Listed, PinnedAt: Listed.AddHours(1));
+
+        store.AddIfMissing(pinned);
+        store.AddIfMissing(pinned with { Name = "Changed" });
+
+        Assert.Equal([1, 2], store.Recipes!.Select(recipe => recipe.Id));
+        Assert.Equal("Stew", store.Recipes[1].Name);
+        var restarted = new RecipeListStore(_storage);
+        restarted.ReadCache();
+        Assert.True(restarted.Recipes![1].IsPinned);
+    }
+
+    [Fact]
+    public void AddIfMissing_NoListKnown_DoesNothing()
+    {
+        var store = new RecipeListStore(_storage);
+
+        store.AddIfMissing(new RecipeSummary(2, "Stew", RecipeTypes.Dinner, 60, "Other cook", false, false, ListedAt: Listed));
+
+        Assert.Null(store.Recipes);
+        Assert.Null(_storage.Get("rsipe.recipes"));
+    }
+
+    [Fact]
     public void Remove_NoListKnown_DoesNothing()
     {
         var store = new RecipeListStore(_storage);

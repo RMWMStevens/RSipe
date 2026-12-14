@@ -1,5 +1,3 @@
-@inject RecipeSearchState State
-@inject RecipeListStore Store
 @inject RecipeApi Recipes
 @inject AccountStore Account
 @inject AccountApi Accounts
@@ -7,33 +5,34 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The filters under the title line: whose recipes, type, ready-in time, the ingredients a recipe
-   must have or leave out, and the switch "Fits my food rules". It exists only while it is open, and
-   loads the cooks, the catalogue and the food rules then, so a start that never opens it runs none of
-   that (docs/fast-start.md). A change applies at once: the page searches after a short pause. *@
+@* The filters under the title line: the cook (the Find page only: the start screen holds the member's own recipes),
+   type, ready-in time, the ingredients a recipe must have or leave out, and the switch "Fits my food rules". It exists
+   only while it is open, and loads the cooks (Find only), the catalogue and the food rules then, so a start that never
+   opens it runs none of that (docs/fast-start.md). A change applies at once: the page searches after a short pause. *@
 
 <section id="filters" class="filter-panel" aria-label="@Text["Filters"]">
-    <fieldset class="field">
-        <legend class="field-label">@Text["WhoseRecipes"]</legend>
-        <div class="chips">
-            @Choice("whose", Whose == WhoseKind.Everyone, Text["WhoEveryone"], () => PickWhoseAsync(WhoseKind.Everyone))
-            @Choice("whose", Whose == WhoseKind.Mine, Text["WhoMine"], () => PickWhoseAsync(WhoseKind.Mine))
-            @if (CookChoices.Count > 0)
-            {
-                @Choice("whose", Whose == WhoseKind.Cook, Text["WhoCook"], () => PickWhoseAsync(WhoseKind.Cook))
-            }
-        </div>
-        @if (Whose == WhoseKind.Cook)
-        {
-            <label class="field-hint" for="cook">@Text["CookField"]</label>
-            <select id="cook" class="input" value="@State.Cook?.Id" @onchange="PickCookAsync">
-                @foreach (var cook in CookChoices)
+    @if (State.Scope == RecipeScope.Others)
+    {
+        <fieldset class="field">
+            <legend class="field-label">@Text["CookField"]</legend>
+            <div class="chips">
+                @Choice("cook", Whose == WhoseKind.Everyone, Text["WhoEveryone"], () => PickWhoseAsync(WhoseKind.Everyone))
+                @if (CookChoices.Count > 0)
                 {
-                    <option value="@cook.Id" selected="@(cook.Id == State.Cook?.Id)">@cook.Name</option>
+                    @Choice("cook", Whose == WhoseKind.Cook, Text["WhoCook"], () => PickWhoseAsync(WhoseKind.Cook))
                 }
-            </select>
-        }
-    </fieldset>
+            </div>
+            @if (Whose == WhoseKind.Cook)
+            {
+                <select id="cook" class="input" aria-label="@Text["CookField"]" value="@State.Cook?.Id" @onchange="PickCookAsync">
+                    @foreach (var cook in CookChoices)
+                    {
+                        <option value="@cook.Id" selected="@(cook.Id == State.Cook?.Id)">@cook.Name</option>
+                    }
+                </select>
+            }
+        </fieldset>
+    }
 
     <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
 
@@ -78,11 +77,19 @@
 </section>
 
 @code {
-    private enum WhoseKind { Everyone, Mine, Cook }
+    private enum WhoseKind { Everyone, Cook }
 
     private IReadOnlyList<IngredientName>? _catalogue;
     private IReadOnlyList<Cook> _cooks = [];
     private bool _failed;
+
+    /// <summary>The search text and filters of the page this panel belongs to: the start screen's or the Find page's.</summary>
+    [Parameter, EditorRequired]
+    public RecipeSearchState State { get; set; } = default!;
+
+    /// <summary>The recipes whose ready-in times set the ends of the slider: the whole list of the page, not the search results, so the ends stay put while other filters change.</summary>
+    [Parameter]
+    public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
 
     /// <summary>
     /// The query now. The bar passes a new object on each render, so this panel draws again when the
@@ -109,7 +116,7 @@
     [Parameter]
     public EventCallback OnSignedOut { get; set; }
 
-    private WhoseKind Whose => State.Mine ? WhoseKind.Mine : State.Cook is not null ? WhoseKind.Cook : WhoseKind.Everyone;
+    private WhoseKind Whose => State.Cook is not null ? WhoseKind.Cook : WhoseKind.Everyone;
 
     // The cooks the API gave, and the cook picked before the panel was opened again, if that one is not in the list.
     private IReadOnlyList<Cook> CookChoices =>
@@ -124,7 +131,8 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var cooks = Recipes.CooksAsync();
+        // Only Find has a cook filter.
+        var cooks = State.Scope == RecipeScope.Others ? Recipes.CooksAsync() : Task.FromResult(new ApiResult<Cook[]>(ApiOutcome.Ok, [], []));
         var catalogue = Recipes.IngredientsAsync();
         // The switch needs the food rules; a failed load only leaves the switch out.
         var rules = Account.IsSignedIn ? FoodStore.EnsureLoadedAsync(Accounts) : Task.CompletedTask;
@@ -156,7 +164,6 @@
 
     private async Task PickWhoseAsync(WhoseKind kind)
     {
-        State.Mine = kind == WhoseKind.Mine;
         // "One cook" starts with the first cook, so the choice filters at once.
         State.Cook = kind == WhoseKind.Cook ? State.Cook ?? CookChoices.FirstOrDefault() : null;
         await OnChanged.InvokeAsync();
@@ -180,10 +187,9 @@
         await OnChanged.InvokeAsync();
     }
 
-    // The slider's steps: from the shortest to the longest ready-in time among the member's recipes (the
-    // whole list on the device, not the search results, so the ends stay put while other filters change).
+    // The slider's steps: from the shortest to the longest ready-in time among the page's recipes.
     private IReadOnlyList<int>? SliderSteps() => ReadySteps.ForList(
-        (Store.Recipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value),
+        (SliderRecipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value),
         State.ReadyMin, State.ReadyMax);
 
     private async Task PickReadyAsync((int? Min, int? Max) range)

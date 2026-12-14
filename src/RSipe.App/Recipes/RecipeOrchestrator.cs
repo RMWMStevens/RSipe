@@ -23,7 +23,8 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
 {
     /// <summary>
     /// The recipes <paramref name="query"/> asks for, from the published recipes and the caller's own
-    /// drafts: all of them for an empty query. Newest first: by publish time, and by creation time for
+    /// drafts: all of them for an empty query, or, by <see cref="RecipeQuery.Scope"/>, the start screen's
+    /// (own and pinned) or other members' published ones. Newest first: by publish time, and by creation time for
     /// a draft. With a search text, the recipes whose name holds every word come first.
     /// </summary>
     /// <remarks>
@@ -248,11 +249,14 @@ public sealed class RecipeOrchestrator(RSipeDbContext database)
             .Select(i => new GramsPerCup(i.Id, i.GramsPerCup!.Value))
             .ToArrayAsync(cancellationToken);
 
-    // The visible recipes that keep to the filters of the query (not its search text): all of them,
-    // or only the caller's, or only one cook's published ones.
-    private static IQueryable<Recipe> Filter(IQueryable<Recipe> visible, int me, RecipeQuery query)
+    // The visible recipes that keep to the filters of the query (not its search text): the start screen's (the
+    // caller's own and the ones they pinned), other members' published ones, only the caller's, only one cook's
+    // published ones, or all of them.
+    private IQueryable<Recipe> Filter(IQueryable<Recipe> visible, int me, RecipeQuery query)
     {
-        var found = query.Mine ? visible.Where(r => r.AuthorId == me)
+        var found = query.Scope == RecipeScope.Home ? visible.Where(r => r.AuthorId == me || database.RecipePins.Any(p => p.RecipeId == r.Id && p.UserId == me))
+            : query.Scope == RecipeScope.Others ? visible.Where(r => r.AuthorId != me && r.PublishedAt != null)
+            : query.Mine ? visible.Where(r => r.AuthorId == me)
             : query.CookId is { } cook ? visible.Where(r => r.AuthorId == cook && r.PublishedAt != null)
             : visible;
 

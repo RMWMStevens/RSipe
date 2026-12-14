@@ -59,6 +59,19 @@ public sealed class RecipeListStore(BrowserStorage storage)
     }
 
     /// <summary>
+    /// Adds a recipe to the list when it is not in it, and keeps the copy on the device: another member's recipe the member just
+    /// pinned, which the start screen then shows at once. Does nothing while no list is known.
+    /// </summary>
+    public void AddIfMissing(RecipeSummary recipe)
+    {
+        if (Recipes is null || Recipes.Any(listed => listed.Id == recipe.Id))
+            return;
+
+        Recipes = [.. Recipes, recipe];
+        storage.Set(StorageKey, RecipeListText.Encode(Recipes));
+    }
+
+    /// <summary>
     /// Takes one recipe out of the list and keeps the copy on the device, so a deleted recipe is not on the
     /// start screen before the fresh list arrives. Does nothing while no list is known.
     /// </summary>

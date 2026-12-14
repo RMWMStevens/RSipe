@@ -1,0 +1,23 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The line above the cards: how many there are, and the sort button. *@
+
+<div class="list-head">
+    @if (Count is { } shown)
+    {
+        <p class="list-count">@(shown == 1 ? Text["RecipeCountOne"] : Text["RecipeCount", shown])</p>
+    }
+    <RecipeSortMenu Value="Sort" OnPick="OnPick" />
+</div>
+
+@code {
+    /// <summary>How many recipes there are. <see langword="null"/> shows no count: the search status line above says it.</summary>
+    [Parameter]
+    public int? Count { get; set; }
+
+    [Parameter, EditorRequired]
+    public RecipeSortBy Sort { get; set; }
+
+    [Parameter]
+    public EventCallback<RecipeSortBy> OnPick { get; set; }
+}

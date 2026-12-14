@@ -18,6 +18,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Without">A recipe must have none of these catalogue ingredients.</param>
 /// <param name="Fits">Leave out the recipes that break the caller's food rules (<see cref="RecipeSummary.BreaksRules"/>).</param>
 /// <param name="ReadyMin">A recipe matches when it is ready in at least this many minutes. A recipe without a ready-in time never matches a ready-in limit.</param>
+/// <param name="Scope">Which recipes the query starts from: every visible one, the start screen's (<see cref="RecipeScope.Home"/>) or other members' (<see cref="RecipeScope.Others"/>). Not a filter: it is not counted.</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -27,7 +28,8 @@ public sealed record RecipeQuery(
     IReadOnlyList<int> With,
     IReadOnlyList<int> Without,
     bool Fits = false,
-    int? ReadyMin = null)
+    int? ReadyMin = null,
+    RecipeScope Scope = RecipeScope.All)
 {
     public const int TextMax = 100;
 
@@ -41,6 +43,12 @@ public sealed record RecipeQuery(
 
     /// <summary>No search and no filter: the whole list.</summary>
     public static RecipeQuery Empty { get; } = new("", false, null, RecipeTypes.None, null, [], []);
+
+    /// <summary>No search and no filter, on the start screen's recipes: the member's own and the ones they pinned.</summary>
+    public static RecipeQuery Home { get; } = Empty with { Scope = RecipeScope.Home };
+
+    /// <summary>No search and no filter, on other members' published recipes: the Find page's list.</summary>
+    public static RecipeQuery Others { get; } = Empty with { Scope = RecipeScope.Others };
 
     /// <summary>
     /// The words of the search text, normalized and without repeats, at most <see cref="WordsMax"/>; none
@@ -75,7 +83,7 @@ public sealed record RecipeQuery(
 
     /// <summary>
     /// Reads the query-string values of <c>GET /api/v1/recipes</c>: <paramref name="by"/> is
-    /// <c>mine</c> or a member id, the lists are ids and types are the flags as one number; <paramref name="fits"/>
+    /// <c>mine</c>, <c>home</c>, <c>others</c> or a member id, the lists are ids and types are the flags as one number; <paramref name="fits"/>
     /// is <c>1</c> (or <c>0</c>, which is the same as none); <paramref name="ready"/> is the longest and
     /// <paramref name="readyMin"/> the shortest ready-in time, and the shortest is not more than the longest.
     /// Returns false, with a short reason, for a value that is too long, too many, out of range or malformed.
@@ -96,11 +104,20 @@ public sealed record RecipeQuery(
 
         var mine = false;
         int? cook = null;
+        var scope = RecipeScope.All;
         if (!string.IsNullOrEmpty(by))
         {
             if (by == "mine")
             {
                 mine = true;
+            }
+            else if (by == "home")
+            {
+                scope = RecipeScope.Home;
+            }
+            else if (by == "others")
+            {
+                scope = RecipeScope.Others;
             }
             else if (TryParseId(by, out var id))
             {
@@ -108,7 +125,7 @@ public sealed record RecipeQuery(
             }
             else
             {
-                error = "by is not mine or a member id";
+                error = "by is not mine, home, others or a member id";
                 return false;
             }
         }
@@ -147,7 +164,7 @@ public sealed record RecipeQuery(
             return false;
         }
 
-        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum);
+        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope);
         return true;
     }
 
@@ -161,6 +178,10 @@ public sealed record RecipeQuery(
             parts.Add("by=mine");
         else if (CookId is { } cook)
             parts.Add("by=" + cook.ToString(CultureInfo.InvariantCulture));
+        else if (Scope == RecipeScope.Home)
+            parts.Add("by=home");
+        else if (Scope == RecipeScope.Others)
+            parts.Add("by=others");
         if (Types != RecipeTypes.None)
             parts.Add("types=" + ((int)Types).ToString(CultureInfo.InvariantCulture));
         if (ReadyMax is { } minutes)

@@ -47,6 +47,9 @@ public static class RecipeSorter
     public static string Key(RecipeSortBy sort) => sort.ToString();
 
     /// <summary>Returns the pick kept as <paramref name="text"/>, or <see cref="Default"/> for none or a text of another version.</summary>
-    public static RecipeSortBy Parse(string? text) =>
-        Enum.TryParse<RecipeSortBy>(text, ignoreCase: false, out var sort) && Enum.IsDefined(sort) ? sort : Default;
+    public static RecipeSortBy Parse(string? text) => Parse(text, Default);
+
+    /// <summary>Returns the pick kept as <paramref name="text"/>, or <paramref name="fallback"/> for none or a text of another version.</summary>
+    public static RecipeSortBy Parse(string? text, RecipeSortBy fallback) =>
+        Enum.TryParse<RecipeSortBy>(text, ignoreCase: false, out var sort) && Enum.IsDefined(sort) ? sort : fallback;
 }

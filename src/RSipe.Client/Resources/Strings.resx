@@ -361,7 +361,16 @@
     <value>Can't load the recipes right now.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>No recipes yet. Add the first one with "New".</value>
+    <value>No recipes of your own yet. Add one with "New", or find recipes of other members.</value>
+  </data>
+  <data name="FindRecipes" xml:space="preserve">
+    <value>Find recipes</value>
+  </data>
+  <data name="FindNeedsConnection" xml:space="preserve">
+    <value>Finding recipes needs a connection. It loads by itself when you are back online.</value>
+  </data>
+  <data name="NoOtherRecipes" xml:space="preserve">
+    <value>No other member has published a recipe yet.</value>
   </data>
   <data name="Draft" xml:space="preserve">
     <value>Draft</value>
@@ -423,14 +432,8 @@
   <data name="FiltersOn" xml:space="preserve">
     <value>Filters on</value>
   </data>
-  <data name="WhoseRecipes" xml:space="preserve">
-    <value>Whose recipes</value>
-  </data>
   <data name="WhoEveryone" xml:space="preserve">
     <value>Everyone</value>
-  </data>
-  <data name="WhoMine" xml:space="preserve">
-    <value>Mine</value>
   </data>
   <data name="WhoCook" xml:space="preserve">
     <value>One cook</value>
