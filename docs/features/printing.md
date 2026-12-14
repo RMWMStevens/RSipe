@@ -1,19 +1,20 @@
 # Printing
 
-A recipe prints as a clean page: dark text on white, in the ingredients-beside-the-steps layout, without the app's top bar, banners or buttons. A round Print button in the recipe page's top row opens the browser's print dialog, where "Save as PDF" makes the PDF. The PDF is named after the recipe.
+A recipe prints as a clean page: dark text on white, in the ingredients-beside-the-steps layout, without the app's top bar, banners or buttons. The Print row of the recipe page's More menu opens the browser's print dialog, where "Save as PDF" makes the PDF. The PDF is named after the recipe.
 
-There is no API, no table and no migration. The print layout is a stylesheet, and the button calls the browser.
+There is no API, no table and no migration. The print layout is a stylesheet, and the Print row calls the browser.
 
 ## What the member sees
 
 ```mermaid
 block-beta
-    columns 5
-    back["‹ Recipes"] edit["(pencil, author only)"] share["(share, published only)"] print["(printer)"] pin["(pin)"]
-    notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:5
+    columns 3
+    back["‹ Recipes"] edit["(pencil, author only)"] more["(⋮ More)"]
+    menu["Share (published only) · Print · Pin"]:3
+    notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:3
 ```
 
-- **The Print button** is on the recipe page, in the top row, for every signed-in member, not only the author: printing reads the recipe, it does not change it. It is a round 44 px button with a printer icon, named "Print" or "Afdrukken" (`aria-label` and `title`). The top row holds the [back button](navigation.md#the-back-button), then, for the author, Edit, then Share (a published recipe), Print and [Pin](pins-and-views.md). Edit is a round pencil button like the others, so the row of an author's published recipe is one line at 360 and 390 px in English and Dutch; at 320 px the Pin button wraps to a second line (measured in Edge on a Release publish, 2026-12-13). Without Share (a draft) or without Edit (another member's recipe) the row is shorter.
+- **The Print row** is in the More menu on the recipe page, for every signed-in member, not only the author: printing reads the recipe, it does not change it. The row is at least 44 px high, with a printer icon and the word "Print" or "Afdrukken". The top row holds the [back button](navigation.md#the-back-button), then, for the author, Edit, then the round More button, which opens [the menu](recipes.md#the-more-menu) of Share (a published recipe), Print and [Pin](pins-and-views.md). The menu closes after the pick, and the focus is back on the More button when the print dialog opens. The row is one line at 320, 360 and 390 px in English and Dutch.
 - **On paper:** the name (with "Draft" for a draft), the source as text without the address, the description, a row with the type, "Ready in" and the servings, the ingredient column, and the steps.
 - **The diet and allergen row prints** under the rule below that row: the chips with their icons and words in black, no background, and the "Not known yet" line. It is not food rule data, so it is not cancelled like the rules ([Diet and allergen icons](diet-and-allergen-icons.md)).
 - **The servings are the ones on screen.** A recipe scaled to 6 prints "For 6 people, scaled from 4 people", with the scaled amounts and the note above the steps: "The amounts in brackets are for 6 people. The rest is written for 4 people." (or "The steps are written for 4 people." when no step shows an amount, see [Amounts in steps](recipes.md#amounts-in-steps)). A recipe in pieces prints batches ([Batches](recipes.md#batches)): "For 2 batches (50 pieces), scaled from 1 batch (25 pieces)".
@@ -57,7 +58,7 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 4. **The layout** above (a page that is a column as high as the window on screen, with a timers bar or in [cooking mode](cooking-mode.md), is a plain block on paper, and cooking mode's side padding is gone, so its text uses the full width), at 10 pt (every font size in `app.css` is in `rem`), with tighter spacing than the screen: less space between ingredient lines (a line height of 1.3), between steps (1.35, 0.375 rem apart), under the name and the facts row, and 20 px step numbers. `@page { margin: 10mm }` sets the page margins (Edge's PDF export takes it: the text starts 28.5 pt from the edge, measured 2026-12-13). The size lets a recipe of 12 ingredients and 20 steps fit one page ([decision 52](../decisions/20261207-look-language-and-install.md#52-how-big-is-the-text-on-a-printed-recipe-and-how-tight-is-the-spacing-a-later-decision-on-10)).
 5. **The recipe's facts in one row,** with the "Scaled from" note and the "Back to 4" link hidden.
 
-## The Print button
+## The Print row
 
 `BrowserPrint.StartAsync()` calls `rsipe.print.start()` in `js/app.js`, which is loaded already, so printing adds no script to the start. Nothing print-related runs before the first render: the call runs on a tap, and the title is set after the recipe loads.
 
@@ -67,7 +68,7 @@ sequenceDiagram
     participant P as RecipePage
     participant J as js/app.js
     participant B as Browser
-    M->>P: Tap Print
+    M->>P: Tap More, then Print
     P->>J: print.start()
     alt not an iPhone or iPad Home Screen app
         J->>B: window.print()
@@ -93,9 +94,9 @@ sequenceDiagram
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/app.css` (`.print-button`, `.print-only`), `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
+- `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/app.css` (`.more-row`, `.print-only`), `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/Components/FoodRuleBlock.razor`, `src/RSipe.Client/Components/RuleLine.razor` (the `no-print` class)
 - `src/RSipe.Client/Components/RecipeLabelRow.razor` (the diet and allergen row; its print rules are in `print.css`)
-- `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/StepList.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Client/Components/RecipeText.cs` (the servings line), `src/RSipe.Client/Components/VariationCodeIcon.razor`, `src/RSipe.Client/Services/BrowserPrint.cs`
+- `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/RecipeMoreMenu.razor`, `src/RSipe.Client/Components/StepList.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Client/Components/RecipeText.cs` (the servings line), `src/RSipe.Client/Components/VariationCodeIcon.razor`, `src/RSipe.Client/Services/BrowserPrint.cs`
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`Print`, `PrintFailed`, `PrintServes`, `PrintServesScaled`, `VariationPrint`)
 - `tests/js/app-print.test.mjs`, `tests/RSipe.App.Tests/ThemeTests.cs`

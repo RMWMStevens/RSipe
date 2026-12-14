@@ -19,7 +19,7 @@ block-beta
 - **Sorting** (below) is on the device, and the pick is kept across visits.
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter the line has the sort button only: the status line above already says how many recipes match, and it is a live region.
 - **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft and the ready-in time. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below.
-- **Pin button:** on the recipe page, a round button after Print. It says "Pin" or "Unpin", and shows a filled pin while the recipe is pinned. A failed pin or unpin puts the button back and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the button back and ends the session ([Login](login.md#the-app)).
+- **Pin row:** on the recipe page, the last row of the [More menu](recipes.md#the-more-menu). It says "Pin" with an empty pin, or "Unpin" with a filled pin while the recipe is pinned; it has no `aria-pressed`, because its word says what a tap does. While the recipe is pinned, a small filled pin in the accent colour (6.6 / 5.4 on `--bg`, see [Theme](theme.md)) follows the name in the heading, with the accessible text "Pinned"; it is not printed. The mark shows and goes at once on a pin or unpin. A failed pin or unpin puts the state back, the mark too, and shows "Can't pin or unpin right now. Try again in a moment." A 401 puts the state back and ends the session ([Login](login.md#the-app)).
 - **Card line:** each card's second line starts with a clock and the ready-in time, then the types, then the author, only on another member's recipe. A draft card has its "Draft" badge as well (a draft is always the member's own, so it has no author), and the page of a draft says "Only you see this draft. Publish shows it to everyone."
 
 ## Sorting
@@ -76,7 +76,7 @@ All calls need a signed-in member (401 without one).
 ## Failure
 
 - A view that cannot be sent is lost: the page does not retry it. The list on the device gets the new last opening at once, so "Recent" is right until the next list answer.
-- A pin or an unpin that fails (offline, a server error) puts the button back and says so. A pin made on the recipe page changes the list copy on the device at once, so the Pinned row is right when the member goes back.
+- A pin or an unpin that fails (offline, a server error) puts the state back and says so. A pin made on the recipe page changes the list copy on the device at once, so the Pinned row is right when the member goes back.
 
 ## Speed
 
@@ -87,7 +87,7 @@ The list call also counts the views of each recipe and looks up the caller's las
 - `src/RSipe.Lib/Recipes/RecipeSortBy.cs`, `RecipeSorter.cs`, `RecipeSummary.cs`, `RecipeListText.cs`, `RecipePaths.cs`, `RecipeDetails.cs`
 - `src/RSipe.DAL/Entities/RecipeView.cs`, `RecipePin.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261213173655_AddRecipeViewsAndPins.cs`
 - `src/RSipe.App/Recipes/RecipeActivityOrchestrator.cs`, `RecipeEndpoints.cs`, `RecipeOrchestrator.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`
-- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `src/RSipe.Client/Components/RecipeSortMenu.razor`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `src/RSipe.Client/Components/RecipeSortMenu.razor`, `RecipeMoreMenu.razor`
 - `src/RSipe.Client/Services/RecipeSortChoice.cs`, `RecipeListStore.cs`, `RecipeApi.cs`
 - `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
 - `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeActivityOrchestratorTests.cs`, `RecipeSortChoiceTests.cs`, `RecipeListStoreTests.cs`

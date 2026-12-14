@@ -537,6 +537,15 @@
   <data name="SearchFailed" xml:space="preserve">
     <value>Can't search right now. Try again in a moment.</value>
   </data>
+  <data name="SearchNamesOnly" xml:space="preserve">
+    <value>Searching names only</value>
+  </data>
+  <data name="SearchNamesOnlyFiltersOff" xml:space="preserve">
+    <value>Searching names only. Some filters are off.</value>
+  </data>
+  <data name="MoreMenu" xml:space="preserve">
+    <value>More</value>
+  </data>
   <data name="Pin" xml:space="preserve">
     <value>Pin</value>
   </data>

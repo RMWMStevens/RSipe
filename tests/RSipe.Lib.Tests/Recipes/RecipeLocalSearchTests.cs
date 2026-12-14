@@ -1,0 +1,106 @@
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Lib.Tests.Recipes;
+
+public sealed class RecipeLocalSearchTests
+{
+    private static RecipeSummary Recipe(int id, string name, RecipeTypes types = RecipeTypes.Dinner, int? readyIn = null, bool mine = false) =>
+        new(id, name, types, readyIn, "Cook", false, mine);
+
+    private static RecipeQuery Query(
+        string text = "", bool mine = false, int? cook = null, RecipeTypes types = RecipeTypes.None, int? readyMax = null,
+        int? readyMin = null, int[]? with = null, int[]? without = null, bool fits = false) =>
+        new(text, mine, cook, types, readyMax, with ?? [], without ?? [], fits, readyMin);
+
+    private static int[] Ids(IEnumerable<RecipeSummary> recipes) => [.. recipes.Select(recipe => recipe.Id)];
+
+    private static readonly RecipeSummary[] Recipes =
+    [
+        Recipe(1, "Kippensoep", RecipeTypes.Dinner, readyIn: 30, mine: true),
+        Recipe(2, "Curry met kip", RecipeTypes.Lunch | RecipeTypes.Dinner, readyIn: 45),
+        Recipe(3, "Crème brûlée", RecipeTypes.Dessert, readyIn: 20, mine: true),
+        Recipe(4, "Pannenkoeken", RecipeTypes.Breakfast),
+    ];
+
+    [Fact]
+    public void NameMatches_HoldEveryWord_InAnyOrder()
+    {
+        Assert.Equal([2], Ids(RecipeLocalSearch.NameMatches(Recipes, Query("kip curry"))));
+        Assert.Equal([2], Ids(RecipeLocalSearch.NameMatches(Recipes, Query("met curry"))));
+        Assert.Equal([1, 2], Ids(RecipeLocalSearch.NameMatches(Recipes, Query("kip"))));
+    }
+
+    [Fact]
+    public void NameMatches_IgnoreAccentsAndCase()
+    {
+        Assert.Equal([3], Ids(RecipeLocalSearch.NameMatches(Recipes, Query("CREME brulee"))));
+    }
+
+    [Fact]
+    public void NameMatches_AreNone_UnderTheTwoLetterRule()
+    {
+        Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query("k")));
+        Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query(" , ")));
+        Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query()));
+    }
+
+    [Fact]
+    public void NameMatches_AreNone_WithAnyFilterOn()
+    {
+        Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query("kip", types: RecipeTypes.Dinner)));
+        Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query("kip", mine: true)));
+        Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query("kip", readyMax: 60)));
+        Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query("kip", with: [5])));
+        Assert.Empty(RecipeLocalSearch.NameMatches(Recipes, Query("kip", fits: true)));
+    }
+
+    [Fact]
+    public void Offline_WithNoTextAndNoFilter_IsTheWholeList()
+    {
+        Assert.Equal([1, 2, 3, 4], Ids(RecipeLocalSearch.Offline(Recipes, Query())));
+    }
+
+    [Fact]
+    public void Offline_MatchesNames_AndNarrowsByType()
+    {
+        Assert.Equal([1, 2], Ids(RecipeLocalSearch.Offline(Recipes, Query("kip"))));
+        Assert.Equal([2], Ids(RecipeLocalSearch.Offline(Recipes, Query("kip", types: RecipeTypes.Lunch))));
+        Assert.Equal([1, 2, 4], Ids(RecipeLocalSearch.Offline(Recipes, Query(types: RecipeTypes.Dinner | RecipeTypes.Breakfast))));
+    }
+
+    [Fact]
+    public void Offline_Mine_KeepsTheMemberOwnRecipes()
+    {
+        Assert.Equal([1, 3], Ids(RecipeLocalSearch.Offline(Recipes, Query(mine: true))));
+    }
+
+    [Fact]
+    public void Offline_ReadyLimit_DropsARecipeWithoutATime()
+    {
+        Assert.Equal([1, 2, 3], Ids(RecipeLocalSearch.Offline(Recipes, Query(readyMax: 60))));
+        Assert.Equal([1, 3], Ids(RecipeLocalSearch.Offline(Recipes, Query(readyMax: 30))));
+        Assert.Equal([1, 2], Ids(RecipeLocalSearch.Offline(Recipes, Query(readyMin: 30))));
+        Assert.Equal([1], Ids(RecipeLocalSearch.Offline(Recipes, Query(readyMin: 30, readyMax: 30))));
+    }
+
+    [Fact]
+    public void Offline_FiltersItCannotCheck_ChangeNothing()
+    {
+        var plain = Ids(RecipeLocalSearch.Offline(Recipes, Query("kip")));
+
+        Assert.Equal(plain, Ids(RecipeLocalSearch.Offline(Recipes, Query("kip", cook: 7))));
+        Assert.Equal(plain, Ids(RecipeLocalSearch.Offline(Recipes, Query("kip", with: [5]))));
+        Assert.Equal(plain, Ids(RecipeLocalSearch.Offline(Recipes, Query("kip", without: [5]))));
+        Assert.Equal(plain, Ids(RecipeLocalSearch.Offline(Recipes, Query("kip", fits: true))));
+    }
+
+    [Fact]
+    public void HasUncheckedFilters_NamesOneCook_MustHave_LeaveOut_AndFits()
+    {
+        Assert.False(RecipeLocalSearch.HasUncheckedFilters(Query("kip", mine: true, types: RecipeTypes.Dinner, readyMax: 30)));
+        Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query(cook: 7)));
+        Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query(with: [1])));
+        Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query(without: [1])));
+        Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query(fits: true)));
+    }
+}
