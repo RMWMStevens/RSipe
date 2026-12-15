@@ -222,7 +222,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - **Add the braces (chosen):** 510 bodies in `src` and `tests` (408 in `.cs`, 102 in `.razor`), no change in behaviour.
 - Change the rule in RS.Claude for all projects (Claude's advice): no code change.
 - Change the rule for RSipe only.
-- Braces on every body, `return` too: the build checks it, but about 500 more bodies change (437 in `.cs`, about 65 in `.razor`).
+- Braces on every body, `return` too: the build checks it, but 502 more bodies change (437 in `.cs`, 65 in `.razor`, line scan of main).
 
 **Why:** Roel's pick. **Undo:** costly once merged (a big diff), but no change in behaviour.
 
