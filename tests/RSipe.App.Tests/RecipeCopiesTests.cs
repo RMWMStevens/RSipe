@@ -339,11 +339,18 @@ public sealed class RecipeCopiesTests
     }
 
     [Fact]
-    public void IsSame_OnlyVersionStampOrTranslationCount()
+    public void IsSame_OnlyTheNameDiffers_IsTrue()
     {
         var shown = RecipeCopyStoreTests.Details(1, 2);
 
         Assert.True(RecipeCopies.IsSame(shown, shown with { Name = "Other name" }));
+    }
+
+    [Fact]
+    public void IsSame_VersionStampOrTranslationDiffers_IsFalse()
+    {
+        var shown = RecipeCopyStoreTests.Details(1, 2);
+
         Assert.False(RecipeCopies.IsSame(shown, shown with { Version = 3 }));
         Assert.False(RecipeCopies.IsSame(shown, shown with { ContentStamp = 1 }));
         Assert.False(RecipeCopies.IsSame(shown, shown with { Translated = new RecipeTranslated(null, shown) }));

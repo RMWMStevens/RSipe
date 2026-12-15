@@ -29,7 +29,7 @@ flowchart TD
 | `Cards` | six recipe cards, with a photo square: the start screen's first list and Find |
 | `Lines` | three lines in a panel or a section: the filter panel, the Share dialog, the groups and people lists |
 
-- **Words for a screen reader.** The block has `aria-busy="true"`. The shapes are in a `div` with `aria-hidden="true"`, and one `<p class="visually-hidden" role="status">` holds the words ("Loading the recipe…", "Loading the recipes…", or "Loading" for a section). The words sit next to the busy block, not in it, because a screen reader may hold back changes inside a busy block. A page passes its own words with `Label`, `LoadState` with `LoadingLabel`. The words are inserted together with the shapes, not before them as the [status region pattern](navigation.md#status-regions) says: a screen reader may skip them. ⚠️ UNCERTAIN: not tested with a screen reader (requires human review).
+- **Words for a screen reader.** The block has `aria-busy="true"`. The shapes are in a `div` with `aria-hidden="true"`, and one `<p class="visually-hidden" role="status">` holds the words ("Loading the recipe…", "Loading the recipes…", or "Loading…" for a section). The words sit next to the busy block, not in it, because a screen reader may hold back changes inside a busy block. A page passes its own words with `Label`, `LoadState` with `LoadingLabel`. The words are inserted together with the shapes, not before them as the [status region pattern](navigation.md#status-regions) says: a screen reader may skip them. ⚠️ UNCERTAIN: not tested with a screen reader (requires human review).
 - **No flash.** The shapes show at once, with no 400 ms delay, and stand where the content comes, so a quick answer swaps them in place. `LoadingTests` fails when a `["Loading"]` text appears outside `Loading.razor`.
 - **The sweep.** A light band crosses each shape in `--motion-sweep` (1600 ms), from `transform: translateX`. Under `prefers-reduced-motion: reduce` it does not run (`display: none` on `.loading-shape::after`). `MotionCssTests` checks both.
 - **Colour.** A shape is `--border` on `--bg`, or on a card's `--panel`. It carries no meaning, so it has no contrast requirement; its edge against the page is 1.43:1 and 1.24:1 in the dark palette, 1.26:1 and 1.37:1 in the light one (calculated from the palette values, 2026-12-15).
@@ -62,7 +62,12 @@ The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of
 - `RecipePage` and `CookingPage` read it in `OnInitialized`, so the first render already has the recipe. Back from cooking mode, and Back from the editor, show the recipe page complete at once.
 - Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version and content stamp match the copy's, so a recipe the app has kept shows at once in a new session.
 
-The recipe call goes out first and each time, before the copy is read (`RecipeCopies.GetAsync`). A page keeps what it shows when the answer has the same version, content stamp and translation, or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A translation text that the sweep changes without a new version shows at the next visit, not at this one. The recipe page loads the timer script as soon as it shows a recipe, so a tap on Start works before the answer.
+The recipe call goes out first and each time, before the copy is read (`RecipeCopies.GetAsync`).
+
+A page keeps what it shows when the answer has the same version, content stamp and translation, or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
+
+The recipe page loads the timer script as soon as it shows a recipe, so a tap on Start works before the answer.
+
 ## The import wait
 
 While an import runs, `ImportPage` shows `StirringPan`, the start screen's stirring pan, with the words "Reading the recipe…" in a `role="status"` region that is always in the page. A test compares the pan's markup with `index.html`. Under reduce motion the pan's spoon stands still, as on the start screen.

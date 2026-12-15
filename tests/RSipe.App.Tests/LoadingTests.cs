@@ -38,6 +38,25 @@ public sealed partial class LoadingTests
         Assert.True(markup.IndexOf("role=\"status\"", StringComparison.Ordinal) < markup.IndexOf("aria-busy", StringComparison.Ordinal));
     }
 
+    // The recipe page's known parts keep the loaded page's places: the photo's small copy is drawn only with Blur, and the source line has a shape.
+    [Fact]
+    public void RecipePhoto_DrawsTheBlurredCopyOnlyWithBlur_AndUntilTheFullPhotoLoaded()
+    {
+        var markup = File.ReadAllText(Path.Combine(Client, "Components", "RecipePhoto.razor"));
+
+        Assert.Contains("@if (Blur && !_drawn)", markup, StringComparison.Ordinal);
+        Assert.Contains("@onload=\"() => _drawn = true\"", markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RecipeLoading_HoldsThePlaceOfTheSourceLine_AndBlursTheKnownPhoto()
+    {
+        var markup = File.ReadAllText(Path.Combine(Client, "Components", "RecipeLoading.razor"));
+
+        Assert.Contains("loading-source", markup, StringComparison.Ordinal);
+        Assert.Contains("Blur=\"true\"", markup, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("Strings.resx", "LoadingRecipe")]
     [InlineData("Strings.nl.resx", "LoadingRecipe")]

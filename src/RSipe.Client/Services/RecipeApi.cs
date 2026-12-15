@@ -15,7 +15,7 @@ namespace RSipe.Client.Services;
 /// so a page can show the right text for each outcome. Scoped like the HttpClient it uses.
 /// </summary>
 /// <remarks>
-/// A call that changes a recipe (a save, a publish, a delete, a photo, a contributed variation) drops the recipe from
+/// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, a photo, a contributed variation) drops the recipe from
 /// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it.
 /// </remarks>
 public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory)

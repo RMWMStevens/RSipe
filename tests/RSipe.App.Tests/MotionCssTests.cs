@@ -74,6 +74,15 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         }
     }
 
+    // The page-change animation skips the loading shapes and the recipe page's head and facts after the known parts (docs/features/loading.md).
+    [Fact]
+    public async Task PageEnter_SkipsTheLoadingShapesAndTheNoEnterElements()
+    {
+        var css = await CssAsync();
+
+        Assert.Matches(@"\.app-main\.page-motion\s*>\s*:not\([^)]*\.loading[^)]*\.no-enter[^)]*\)\s*\{\s*animation:\s*motion-page-enter", css);
+    }
+
     // The light band over the loading shapes does not move under "reduce motion" (docs/features/loading.md).
     [Fact]
     public async Task LoadingSweep_IsOffUnderReducedMotion()
