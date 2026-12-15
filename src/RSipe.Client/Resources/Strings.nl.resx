@@ -1842,6 +1842,12 @@
   <data name="GroupPeopleRulesHelp" xml:space="preserve">
     <value>Wat je controles gebruiken van de mensen die deze groep hebben geaccepteerd en hun voedselregels delen. Zij zien jouw regels op dezelfde manier zolang je ze deelt.</value>
   </data>
+  <data name="DeleteFactWeek" xml:space="preserve">
+    <value>Je eigen weekplanning wordt verwijderd. De maaltijden in de weekplanningen van je groepen blijven.</value>
+  </data>
+  <data name="WeekTitle" xml:space="preserve">
+    <value>Weekplanning</value>
+  </data>
   <data name="GroupPeopleRulesNone" xml:space="preserve">
     <value>Niemand hier deelt voedselregels.</value>
   </data>

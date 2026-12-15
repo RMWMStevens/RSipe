@@ -40,6 +40,8 @@ public sealed class GroupConsentTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _app.MigrateDatabaseAsync(Token);
+        // These tests are about the recipes as written: the swaps have their own tests (SwapListTests).
+        await _app.ClearSwapsAsync();
         await _app.AddMemberAsync("Mia", Mia);
         _bId = await _app.AddMemberAsync("Bas", Bas);
         _cId = await _app.AddMemberAsync("Cleo", Cleo);

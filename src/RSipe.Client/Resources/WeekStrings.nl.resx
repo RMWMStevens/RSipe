@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LoadingWeek" xml:space="preserve">
+    <value>De weekplanning wordt geladen…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>De weekplanning kon niet worden geladen.</value>
+  </data>
+  <data name="PlanField" xml:space="preserve">
+    <value>Planning</value>
+  </data>
+  <data name="OnlyMe" xml:space="preserve">
+    <value>Alleen ik</value>
+  </data>
+  <data name="Earlier" xml:space="preserve">
+    <value>Eerder</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Range" xml:space="preserve">
+    <value>{0} t/m {1}</value>
+  </data>
+  <data name="ForTomorrow" xml:space="preserve">
+    <value>Voor morgen: haal uit de vriezer en leg in de koelkast:</value>
+  </data>
+  <data name="ThawLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="DayEmpty" xml:space="preserve">
+    <value>Niets gepland.</value>
+  </data>
+  <data name="TodayDate" xml:space="preserve">
+    <value>Vandaag, {0}</value>
+  </data>
+  <data name="TomorrowDate" xml:space="preserve">
+    <value>Morgen, {0}</value>
+  </data>
+  <data name="ShopAdd" xml:space="preserve">
+    <value>Zet deze dagen op de boodschappenlijst</value>
+  </data>
+  <data name="ShopDoneOne" xml:space="preserve">
+    <value>1 recept staat op je boodschappenlijst.</value>
+  </data>
+  <data name="ShopDoneMany" xml:space="preserve">
+    <value>{0} recepten staan op je boodschappenlijst.</value>
+  </data>
+  <data name="ShopNotAdded" xml:space="preserve">
+    <value>De lijst kan maximaal {0} recepten bevatten. Niet toegevoegd: {1}.</value>
+  </data>
+  <data name="EditMeal" xml:space="preserve">
+    <value>Wijzig {0}</value>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>Dit recept is niet beschikbaar</value>
+  </data>
+  <data name="Leftovers" xml:space="preserve">
+    <value>Restjes:</value>
+  </data>
+  <data name="FromFreezer" xml:space="preserve">
+    <value>Uit de vriezer:</value>
+  </data>
+  <data name="CookedOn" xml:space="preserve">
+    <value>(gekookt op {0})</value>
+  </data>
+  <data name="DayField" xml:space="preserve">
+    <value>Kookdag</value>
+  </data>
+  <data name="DaysField" xml:space="preserve">
+    <value>Aantal dagen</value>
+  </data>
+  <data name="DaysOne" xml:space="preserve">
+    <value>1 dag</value>
+  </data>
+  <data name="DaysMany" xml:space="preserve">
+    <value>{0} dagen</value>
+  </data>
+  <data name="PeopleField" xml:space="preserve">
+    <value>Personen</value>
+  </data>
+  <data name="PeopleOne" xml:space="preserve">
+    <value>1 persoon</value>
+  </data>
+  <data name="PeopleMany" xml:space="preserve">
+    <value>{0} personen</value>
+  </data>
+  <data name="PortionsOne" xml:space="preserve">
+    <value>1 portie</value>
+  </data>
+  <data name="PortionsMany" xml:space="preserve">
+    <value>{0} porties</value>
+  </data>
+  <data name="ServingsNote" xml:space="preserve">
+    <value>Op de boodschappenlijst telt dit als {0}.</value>
+  </data>
+  <data name="ServingsField" xml:space="preserve">
+    <value>Hoeveelheid</value>
+  </data>
+  <data name="FreezerField" xml:space="preserve">
+    <value>Uit de vriezer halen</value>
+  </data>
+  <data name="FreezerHint" xml:space="preserve">
+    <value>Vink aan wat je op de kookdag uit de vriezer haalt.</value>
+  </data>
+  <data name="RemoveConfirm" xml:space="preserve">
+    <value>Deze maaltijd van de planning halen?</value>
+  </data>
+  <data name="RemoveMeal" xml:space="preserve">
+    <value>Haal van de planning</value>
+  </data>
+  <data name="Invalid" xml:space="preserve">
+    <value>Kies een dag binnen een jaar van vandaag, 1 tot 7 dagen en 1 tot 50 personen.</value>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>Deze planning is vol. Haal eerst een maaltijd weg.</value>
+  </data>
+  <data name="Gone" xml:space="preserve">
+    <value>Deze maaltijd of planning bestaat niet meer.</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>De maaltijd kon niet worden opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="Freeze" xml:space="preserve">
+    <value>Vries direct in: het deel voor {0}</value>
+  </data>
+  <data name="FreezeAmount" xml:space="preserve">
+    <value>Vries direct in: {0} voor {1}</value>
+  </data>
+  <data name="JoinAnd" xml:space="preserve">
+    <value>{0} en {1}</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Zet op de weekplanning</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open de weekplanning</value>
+  </data>
+  <data name="PlansFailed" xml:space="preserve">
+    <value>Je planningen konden niet worden geladen. Probeer het opnieuw.</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Toegevoegd aan {0} voor {1}.</value>
+  </data>
+</root>

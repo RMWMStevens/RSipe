@@ -79,7 +79,7 @@ Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps 
 
 ## Deny by default
 
-Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member), except health, `POST /api/v1/auth/code`, `GET /api/v1/auth/code/{id}`, `POST /api/v1/auth/verify` and `POST /api/v1/client-errors` (see [Logging](logging.md#client-error-reports)), and the Development sign-in in Development and Testing. The People group also carries `RequireAdminFilter` (403 for a member). `SessionTests` calls every mapped `/api` endpoint without a session and expects 401 for all others, so a new endpoint without the filter fails the test. How calls from other sites are stopped (the cookie, JSON only, no CORS) is in [Security headers](security-headers.md#calls-from-other-sites).
+Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member), except health, `POST /api/v1/auth/code`, `GET /api/v1/auth/code/{id}`, `POST /api/v1/auth/verify` and `POST /api/v1/client-errors` (see [Logging](logging.md#client-error-reports)), and the Development sign-in in Development and Testing. The People group and the swaps' changing calls also carry `RequireAdminFilter` (403 for a member). `SessionTests` calls every mapped `/api` endpoint without a session and expects 401 for all others, so a new endpoint without the filter fails the test. How calls from other sites are stopped (the cookie, JSON only, no CORS) is in [Security headers](security-headers.md#calls-from-other-sites).
 
 ## API
 

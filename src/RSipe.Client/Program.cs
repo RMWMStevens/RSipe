@@ -26,6 +26,7 @@ builder.Services.AddSingleton<FindSearchState>();
 builder.Services.AddSingleton<RecipeSortChoice>();
 builder.Services.AddSingleton<FindSortChoice>();
 builder.Services.AddSingleton<FoodRulesStore>();
+builder.Services.AddSingleton<SwapStore>();
 builder.Services.AddSingleton<RecipeEditor>();
 builder.Services.AddSingleton<AccountStore>();
 // Scoped like the HttpClient they use. In WebAssembly there is one scope, so one per app.
@@ -35,5 +36,7 @@ builder.Services.AddScoped<RecipeCopies>();
 builder.Services.AddScoped<ImportApi>();
 builder.Services.AddScoped<AccountApi>();
 builder.Services.AddScoped<GroupApi>();
+builder.Services.AddScoped<SwapApi>();
+builder.Services.AddScoped<WeekApi>();
 
 await builder.Build().RunAsync();

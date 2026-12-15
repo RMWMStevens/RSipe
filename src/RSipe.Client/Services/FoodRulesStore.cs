@@ -19,6 +19,7 @@ public sealed class FoodRulesStore
     private int _generation;
     private Task? _loading;
     private readonly HashSet<int> _originalPicked = [];
+    private readonly HashSet<int> _swapsOff = [];
 
     /// <summary>Raised when the rules arrive, are saved, or are forgotten, or when a load fails and sets <see cref="LoadFailed"/>.</summary>
     public event Action? Changed;
@@ -58,11 +59,23 @@ public sealed class FoodRulesStore
     /// </summary>
     public bool PickedOriginal(int recipeId) => _originalPicked.Contains(recipeId);
 
-    /// <summary>Keeps the member's pick of the original of a recipe.</summary>
+    /// <summary>Keeps the member's pick of the original of a recipe: "Original" in the picker, or "Show original" on the recipe page.</summary>
     public void PickOriginal(int recipeId) => _originalPicked.Add(recipeId);
 
-    /// <summary>Drops the pick of the original of a recipe: the member picked a variation instead.</summary>
+    /// <summary>Drops the pick of the original of a recipe: the member picked a variation, or "Show swaps".</summary>
     public void UnpickOriginal(int recipeId) => _originalPicked.Remove(recipeId);
+
+    /// <summary>
+    /// Returns whether the member turned the swaps off for a recipe in cooking mode ("Show original" there keeps the variation).
+    /// The page still opens the variation that fits the rules; the original pick (<see cref="PickedOriginal"/>) drops that too.
+    /// </summary>
+    public bool SwapsTurnedOff(int recipeId) => _swapsOff.Contains(recipeId);
+
+    /// <summary>Turns the swaps off for a recipe, keeping its variation.</summary>
+    public void TurnSwapsOff(int recipeId) => _swapsOff.Add(recipeId);
+
+    /// <summary>Turns the swaps on again for a recipe.</summary>
+    public void TurnSwapsOn(int recipeId) => _swapsOff.Remove(recipeId);
 
     /// <summary>
     /// The rules as the server holds them. They replace loaded rules when the member opens the food rules page: the picks
@@ -72,6 +85,7 @@ public sealed class FoodRulesStore
     public void Set(CheckedFoodRules rules)
     {
         _originalPicked.Clear();
+        _swapsOff.Clear();
         Apply(rules);
     }
 
@@ -112,6 +126,7 @@ public sealed class FoodRulesStore
         _hasRules = false;
         LoadFailed = false;
         _originalPicked.Clear();
+        _swapsOff.Clear();
         Changed?.Invoke();
     }
 

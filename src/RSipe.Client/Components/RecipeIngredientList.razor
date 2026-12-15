@@ -31,7 +31,7 @@
                 <RuleLine Check="Report.Check(group.Start + index)">
                     <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
                 </RuleLine>
-                <LineMark Line="Applied.Lines[group.Start + index]" />
+                <LineMark Line="Applied.Lines[group.Start + index]" Recipe="Recipe" Servings="Servings" />
             </li>
         }
     </ul>

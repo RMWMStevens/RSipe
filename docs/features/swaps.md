@@ -1,0 +1,89 @@
+# Swaps
+
+The catalogue knows what can take the place of an ingredient: butter by plant butter, an egg by 45 ml aquafaba. A member whose [food rules](food-rules.md) avoid butter sees a recipe with the swap already made, marked with a star. "Make it vegan" builds a [variation](variations.md) from the same swaps and names the ingredients that have none. The admin keeps the swaps on a page of its own. Decisions: [Swaps from the catalogue](../decisions/20261215-swaps.md).
+
+```mermaid
+flowchart TD
+    Seed["Seed: plant ingredients and swaps<br/>(one migration)"] --> Table[("IngredientSwaps")]
+    Admin["Admin page /app/swaps"] -->|"add, change, remove, move"| Table
+    Table -->|"GET /api/v1/swaps"| Store["SwapStore (memory)"]
+    Store --> Auto["RecipeSwaps.Apply<br/>recipe page and cooking mode"]
+    Store --> Make["MakeVariation.Build<br/>the Make it buttons"]
+    Table -->|"SQL, per list call"| List["Recipe list: Fits with swaps, fits=1"]
+    Rules["Merged food rules"] --> Auto
+    Rules --> List
+```
+
+## What a member sees
+
+- **A swapped line** shows the new amount and ingredient with a star after it. The star is a button of 44 px with the hidden words "replaced from the original recipe"; a tap shows "Original: 100 g butter" under it, scaled to the servings. The line is no longer struck through. A line that no swap fits keeps its warning.
+- **The rule block** says "Swapped: butter → plant butter (milk)" for each swap, with the buttons "Show original" and, when the original is shown, "Show swaps". It is open while a swap is made.
+- **Steps** name the new ingredient as a variation does (swap colour, dotted underline, hidden "(instead of …)"), and the amounts in steps follow the new lines. The swap's tip shows under the first step that names the new ingredient: "Tip for plant butter: …".
+- **Cooking mode** swaps the same way. "Show original" there drops the swaps and keeps the variation (`FoodRulesStore.SwapsTurnedOff`, apart from the pick of the original, so a fitting variation still opens on the recipe page). "Show swaps", or a pick of a variation on the recipe page, turns them on again.
+- **Which variation:** a fitting author variation still opens first ([Food rules](food-rules.md#what-the-member-sees)); the swaps then replace each line still avoided in what is shown: the original, that variation, one picked by hand, and its added lines (`RecipeSwaps`).
+- **Show original** is the pick of "Original": the recipe as written, with its warnings, kept for that recipe until the session ends or the member picks a variation (`FoodRulesStore.PickedOriginal`).
+- **Print and the share page** show the recipe as written. The page draws it without swaps while the print dialog is open (`RecipePage.Actions.cs`), and the share page has no member.
+- **The recipe list** says "Fits with swaps" instead of "Breaks your food rules" when every breaking line of the recipe as written has a fitting swap. The "Fits my food rules" filter keeps those recipes.
+- **Make it vegan, vegetarian, dairy free, gluten free:** a button for each code that the catalogue labels say a line of the recipe breaks, unless the author has a variation with that code. For the author it opens the editor's variations part, for anyone else on a published recipe the page that adds a contributed variation, with `?make=vegan` in the address. The variation has the code's name, one Replace change for each breaking line that has a fitting swap (the swap's tip is the line's note when the line has none), and a notice names each ingredient with no swap. Nothing is saved until the member saves, and the usual coverage and limit checks run then.
+
+## How a swap is picked
+
+- **Fits:** a swap fits when its new ingredient passes the same rules as any ingredient (`FoodRuleCheck`): not avoided by name, no avoided allergen, not above the diet, and with the labels the rules need (an ingredient with no label for a rule is a Check, which never fits). So a swap has no "for vegan" tag: the labels decide.
+- **Order:** the swaps of one ingredient are in a preference order, and the first that fits wins (`SwapPick.For`). The automatic swaps use the member's merged rules (their own and the part of their default group); "Make it" uses the rules of its code (vegan or vegetarian diet, milk or gluten).
+- **Amount:** new amount = amount × factor, in the swap's unit when it has one (an egg becomes ml of aquafaba), else in the line's unit. A line with no amount stays without. Scaling and batches work on the new line. The shop section, staple flag and pack size of the new line are empty, because the line holds only a name.
+- **Which lines:** `RecipeSwaps.Apply` adds a Replace change for each base line the variation leaves alone, swaps the new line inside a Replace or Add change of the variation, and leaves a left-out line out. It runs the result through the variation code, so step names, cuts and amounts follow the variation rules.
+
+## Data and API
+
+One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows to `Ingredients`, and changes no column: the release before it keeps working ([Migrations](../migrations.md)). The seed files never change: `20261215-plant-ingredients.csv` (18 plant ingredients with labels) and `20261215-swaps.csv`, pinned by their SHA-256 in `SwapSeedTests`. The seed loads once. A plant ingredient that a member typed already (an unverified row with the same name) takes the seed's labels, and its name in the other language is replaced by the seed's (even a name the member typed differently) unless another row holds the seed's name, so the unique names never stop the migration. When two typed rows each hold one name of the same ingredient, the one with the English name is the one the swaps use, and both take the labels. After that the table is the admin's, so a later seed is a migration that adds rows and never overwrites an edit.
+
+| Column | Meaning |
+|---|---|
+| `FromIngredientId`, `ToIngredientId` | The pair, unique together; two foreign keys with restrict, so an ingredient with a swap cannot be deleted; a check that they differ |
+| `Factor`, `Unit` | The new amount is the amount times the factor, in the unit (empty: the line's own) |
+| `TipNl`, `TipEn` | An optional tip, at most 200 characters each |
+| `Position` | The place among the swaps of the same `FromIngredientId`, from 0 with no gap |
+
+| Call | Who | Does |
+|---|---|---|
+| `GET /api/v1/swaps` | every member | all swaps by ingredient, each ingredient's in order, with both ingredients' names and labels |
+| `POST /api/v1/swaps` | admin | adds one at the end |
+| `PUT /api/v1/swaps/{id}` | admin | changes the factor, unit and tips |
+| `DELETE /api/v1/swaps/{id}` | admin | removes it and closes the gap |
+| `POST /api/v1/swaps/{id}/up`, `/down` | admin | moves it one place |
+
+A member who is not the admin gets 403 on the four calls that change. A save is refused with 400 when the ingredients are the same or not checked catalogue ingredients (`LabelsVerified`), the pair has a swap, the factor is outside 0.01 to 100, the unit is unknown or a tip is over 200 characters (`SwapRules`). A refusal is logged with the rule's name only.
+
+## The admin page
+
+`/app/swaps`, linked from the account page for the admin only. Swaps are grouped by the ingredient they replace, each with its factor, unit, tips and buttons to move it up or down, edit it and remove it (a question asks first). The add form picks both ingredients from the catalogue's checked ingredients (a typed ingredient has no labels and could never fit). Every change loads the list again and puts it in `SwapStore`.
+
+## On the device
+
+`SwapStore` loads the list once per app start, on the first page that needs it (the recipe page, cooking mode, the Make it pages, the admin page), and the page draws again when it arrives. It is in memory only. Offline there are no food rules in memory either ([Food rules](food-rules.md#privacy)), so nothing is swapped, and the Make it buttons need the API anyway. A failed load means no swaps: when the member has avoid rules, the notice under `FoodRulesNotice` says "The swaps could not be loaded, so ingredients you avoid are not swapped" with "Try again", and it loads again by itself when the API answers again. A change of the admin's own (`SwapStore.Set`) replaces what was loaded.
+
+## Privacy
+
+The swaps are catalogue data every member may read. Which swaps a member's rules cause is worked out on the device from the rules in memory. The recipe list's mark and filter are worked out on the server as the food rules' are (`RuleLookup`): the member's rules are read for that call, and no rule, swap or result is logged or put in a span.
+
+## The recipe list
+
+`RuleLookup` reads, with the rules, the ids of the ingredients that have a swap whose new ingredient passes the rules (one query, empty when the member has no avoid rule). A recipe line breaks the rules as before (`Breaks`); `BreaksWithoutSwap` adds "and no fitting swap". `FitsWithSwaps` is true when some line breaks and none is left without a swap, and `fits=1` leaves out the recipes with a line left without a swap. Both are in the one list query.
+
+## Size and start
+
+The feature adds a page and a few components to the client. The download size and the start time are in the PR's Verification.
+
+## Tests
+
+`tests/RSipe.Lib.Tests/Swaps/RecipeSwapsTests.cs` (pick, amount, overlay on variations, tips, Make it builder, rules), `tests/RSipe.App.Tests/SwapApiTests.cs`, `SwapSeedTests.cs`, `SwapMigrationTests.cs`, `SwapListTests.cs`.
+
+## Files
+
+- `src/RSipe.Lib/Swaps/`, `src/RSipe.Lib/Recipes/AppliedLine.cs`, `AppliedRecipe.cs`, `LineSwap.cs`, `RecipeVariations.cs` (`ApplyChanges`), `RecipeSummary.cs` (`FitsWithSwaps`), `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.DAL/Entities/IngredientSwap.cs`, `RSipeDbContext.cs`, `Seed/SwapSeed*.cs`, `Seed/20261215-*.csv`, `Migrations/20261215174857_AddIngredientSwaps.cs`
+- `src/RSipe.App/Swaps/`, `src/RSipe.App/Food/RuleLookup.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`
+- `src/RSipe.Client/Services/SwapApi.cs`, `SwapStore.cs`, `SwapView.cs`, `MakeIt.cs`, `ContributedDraft.cs`
+- `src/RSipe.Client/Pages/SwapsPage.razor`, `RecipePage.*`, `CookingPage.*`, `ContributedVariationPage.razor`, `Editor/EditIngredients.razor`, `AccountPage.razor`
+- `src/RSipe.Client/Components/LineMark.razor`, `SwapTip.razor`, `SwapFields.razor`, `MakeItButtons.razor`, `MakeItNotice.razor`, `FoodRuleBlock.razor`, `StepList.razor`, `CookingStepBody.razor`, `CookingIngredients.razor`, `RecipeCardList.razor`
+- `src/RSipe.Client/Resources/FoodStrings*.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css`
