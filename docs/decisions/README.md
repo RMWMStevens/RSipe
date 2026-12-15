@@ -68,4 +68,5 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-long-press.md](20261214-long-press.md) | A long press on a control, link or picture: no text selection, no tap box, no browser menu; the source link |
 | [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
 | [20261214-translations.md](20261214-translations.md) | Recipe translations: the service, when a reader sees it, corrections, what is translated |
+| [20261215-barcode-scan.md](20261215-barcode-scan.md) | Barcode scan: what a scan does, the ingredients, the reader on devices without one, the shared cooking time, the allergens of Open Food Facts |
 | [20261215-loading.md](20261215-loading.md) | Loading: what a waiting page shows, the import wait |

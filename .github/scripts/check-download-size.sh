@@ -11,6 +11,8 @@ set -euo pipefail
 
 readonly DEFAULT_BUDGET_KIB=2900
 readonly LARGEST_FILES=10
+# Measured 15 Dec 2026 on a local publish: 332.8 KiB (zxing-wasm 3.1.9).
+readonly SCANNER_LIMIT_KIB=400
 
 publish_dir="${1:?usage: check-download-size.sh <publish-dir> [budget-KiB]}"
 budget_kib="${2:-$DEFAULT_BUDGET_KIB}"
@@ -55,4 +57,26 @@ done < <(sort -rn <<< "$sizes" | head -n "$LARGEST_FILES")
 if (( total_bytes > budget_kib * 1024 )); then
     echo "size check: $(kib "$total_bytes") KiB is above the budget of ${budget_kib} KiB" >&2
     exit 1
+fi
+
+# The barcode reader that a browser without BarcodeDetector loads on its first scan (docs/features/barcode-scan.md). Its files
+# sit in wwwroot/scanner, outside the first download, and the service worker must not precache them: each file at its .br size.
+scanner_dir="${publish_dir}/wwwroot/scanner"
+if [[ -d "$scanner_dir" ]]; then
+    scanner_bytes="$(cd "$scanner_dir" && find . -type f ! -name '*.br' ! -name '*.gz' |
+        while read -r file; do
+            counted="$file"
+            if [[ -f "${file}.br" ]]; then counted="${file}.br"; fi
+            wc -c < "$counted"
+        done | awk '{ sum += $1 } END { print sum + 0 }')"
+    report ""
+    report "Barcode reader (loaded on the first scan, not in the first download): $(kib "$scanner_bytes") KiB (limit ${SCANNER_LIMIT_KIB} KiB)."
+    if (( scanner_bytes > SCANNER_LIMIT_KIB * 1024 )); then
+        echo "size check: the barcode reader is $(kib "$scanner_bytes") KiB, above its limit of ${SCANNER_LIMIT_KIB} KiB" >&2
+        exit 1
+    fi
+    if grep -q "scanner" "${app_dir}/service-worker-assets.js"; then
+        echo "size check: the service worker's file list names the barcode reader, so every install would download it" >&2
+        exit 1
+    fi
 fi

@@ -91,7 +91,7 @@ The wake lock needs no header change: `Permissions-Policy` does not name `screen
 
 ## Keeping timers across a restart
 
-The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, the recipe's name and, in `v2`, the variation's number. The release before variations drops a `v2` text, so after a revert the running timers are lost, not misread. A damaged record is dropped and the others stay, until the end of a session replaces the whole text (below).
+The timers are kept as plain text in `localStorage` (`rsipe.timers`, `TimerText`): a version, then one record per timer with the recipe id, the step number, the state, the end time or the time left, whether the alert sounded, the recipe's name and, in `v2`, the variation's number. The release before variations drops a `v2` text, so after a revert the running timers are lost, not misread. `v3` adds the box's barcode and is written only while a [box timer](#box-timers) exists: with none, the text stays `v2`. A damaged record is dropped and the others stay, until the end of a session replaces the whole text (below).
 
 The timers belong to one window. Each window of the app keeps its own list and writes the whole list, so with the app open in two windows at once (the installed app and a browser tab), a timer stopped in one comes back at the next write of the other, and rings there. Use one window while a timer runs.
 
@@ -100,6 +100,10 @@ When the app opens again, a timer that ended while it was closed shows "Done, 5 
 Every end of a session removes every timer and silences it, as it forgets the recipe list kept on the device: signing out, signing out on all devices, leaving RSipe, and a 401 on any page ([Accounts](accounts.md#the-app)). A timer holds its recipe's name, and that recipe may be a draft that only its author sees. The stored text is replaced also when no timer was readable, so a damaged record's name goes too. This holds per window: another window of the app keeps its own timers in memory and writes them back at its next change (see above), so end a session in the window that runs the timers. Cooking mode's kept places and the shopping list go at the same moments (`AccountStore.SignedOutAsync`).
 
 A timer belongs to a recipe id, a variation (0 for the original recipe, a negative number for a [contributed variation](contributed-variations.md)) and a step number: step 2 of the vegan version is not step 2 of the original. A timer started in a variation shows the recipe's name and the variation's in the bar, and its row opens the recipe at that variation (`recipes/{id}?variation=2`; while cooking mode is open on it, the row jumps to the step there). The stored text is `v2`, which has the variation as an eighth field; the reader still reads `v1`, which has none, as the original. When the author reorders the steps after a timer started, the timer keeps its number. The same holds for the variation's number: when the author removes or reorders variations, a running timer points at the variation that now has its number. A contributed variation keeps its number until it is removed.
+
+## Box timers
+
+The page of a scanned box ([Barcode scan](barcode-scan.md)) has a timer for the box's shared cooking time. It is a step timer with another key: `TimerKey.Product(barcode)` has recipe 0, step 1, variation 0 and the box's stored barcode. `TimerSet`, the chime, the screen lock and the stored text treat it as any other timer. Its row in the timers bar is drawn by `Scanning/ProductTimerRow.razor` (the bar loads nothing of it unless a box timer exists), shows the box's name and the time left, and links to `products/{barcode}`. The announcement at its end comes from `ScanStrings`. A record whose key does not fit is damaged and dropped: a barcode with a recipe, a step other than 1 or a variation, a barcode that is not in its stored form, or no barcode with recipe 0.
 
 ## Fast start
 
@@ -124,5 +128,6 @@ A free kitchen timer, a change of a running timer's length, a choice of sound, t
 - `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Services/AccountStore.cs` (clears the timers at a session end)
 - `src/RSipe.Client/Components/StepTimerControl.razor` (the `Variation` parameter), `src/RSipe.Client/Components/RecipeText.cs`, `src/RSipe.Client/Components/StepList.razor`
 - `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/RecipePage.State.cs` (`PrepareTimersAsync`), `src/RSipe.Client/Components/CookingStepBody.razor` (a step with its timer in cooking mode)
+- `src/RSipe.Client/Scanning/ProductTimerControl.razor`, `src/RSipe.Client/Scanning/ProductTimerRow.razor` (the box timer)
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the "Step timers" block)
 - `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`, `tests/RSipe.App.Tests/SessionEndTests.cs` (`ClearAsync`), `tests/RSipe.App.Tests/RecipeTextTimerTests.cs` (the timer row texts)
