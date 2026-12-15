@@ -62,7 +62,14 @@ else
         <h2>@Text["OpenInvitesTitle"]</h2>
         @if (_people is null)
         {
-            <p class="note" role="status">@(_loadFailed ? Text["AccountFailed"] : Text["Loading"])</p>
+            @if (_loadFailed)
+            {
+                <p class="note" role="alert">@Text["AccountFailed"]</p>
+            }
+            else
+            {
+                <Loading Shape="LoadingShape.Lines" />
+            }
         }
         else if (_people.Invites.Length == 0)
         {

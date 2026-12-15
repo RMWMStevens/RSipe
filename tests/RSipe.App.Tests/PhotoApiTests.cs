@@ -410,6 +410,25 @@ public sealed class PhotoApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task List_GivesTheDishPhotoNameAndSize_AlsoForAProductRecipeWithABoxPhoto_ElseNothing()
+    {
+        var plain = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Plain"));
+        var product = await ShareKit.CreatePublishedAsync(_author, PhotoKit.Product() with { Name = "Product" });
+        var dish = await _author.AddPhotoAsync(product.Id, PhotoKind.Dish);
+        await _author.AddPhotoAsync(product.Id, PhotoKind.Box);
+
+        var list = (await _other.GetFromJsonAsync(RecipePaths.Recipes, RSipeJsonContext.Default.RecipeSummaryArray, Token))!;
+
+        var listed = list.Single(r => r.Id == product.Id);
+        Assert.Equal(dish.Name, listed.DishPhotoName);
+        Assert.Equal((dish.Width, dish.Height), (listed.DishPhotoWidth, listed.DishPhotoHeight));
+        Assert.NotEqual(listed.PhotoName, listed.DishPhotoName);
+        var none = list.Single(r => r.Id == plain.Id);
+        Assert.Null(none.DishPhotoName);
+        Assert.Equal((0, 0), (none.DishPhotoWidth, none.DishPhotoHeight));
+    }
+
+    [Fact]
     public async Task Put_LogsTheRecipeAndTheRule_NeverTheNameOrTheBytes()
     {
         var recipe = await ShareKit.CreateDraftAsync(_author);

@@ -48,27 +48,31 @@ public sealed class RecipeListTextTests
     [InlineData("")]
     [InlineData(RecipeListText.SignedOut)]
     [InlineData("v0")]
-    [InlineData("v5\u001E1\u001Fname")]
+    [InlineData("v6\u001E1\u001Fname")]
     // A record whose id is not a number, whose draft flag is not 0 or 1.
-    [InlineData("v5\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F")]
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F")]
+    [InlineData("v6\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0")]
     // A listed time that is missing or no number, a negative view count, a last opening or a pin time that is no number.
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F\u001F0\u001F\u001F\u001F\u001F")]
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001Fx\u001F0\u001F\u001F\u001F\u001F")]
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F-1\u001F\u001F\u001F\u001F")]
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001Fx\u001F\u001F\u001F")]
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001Fx\u001F\u001F")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001Fx\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F-1\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001Fx\u001F\u001F\u001F\u001F\u001F0\u001F0")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001Fx\u001F\u001F\u001F\u001F0\u001F0")]
     // A language that is not nl, en or empty.
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001Fde\u001Fnaam")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001Fde\u001Fnaam\u001F\u001F0\u001F0")]
+    // A dish photo size that is no number or is negative.
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001Fphoto\u001Fx\u001F0")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001Fphoto\u001F4\u001F-1")]
     // The copy a device kept before the photo field, before the sort fields, and before the language: no cache, so the start reads the fresh list.
     [InlineData("v1\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0")]
     [InlineData("v2\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F")]
-    // The copy of the app that listed every recipe on the start screen, and the start screen's set before the language: valid records, but not read.
+    // The copy of the app that listed every recipe on the start screen, the start screen's set before the language, and before the dish photo: valid records, but not read.
     [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F")]
     [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F")]
+    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F")]
     // A record with too few or too many fields.
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F")]
-    [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F0\u001F0")]
+    [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F")]
     public void Decode_OtherText_ReturnsNull(string? text)
     {
         Assert.Null(RecipeListText.Decode(text));
@@ -90,9 +94,9 @@ public sealed class RecipeListTextTests
     }
 
     [Fact]
-    public void Decode_ARecordOfV5_ReadsTheTimesAndTheViews()
+    public void Decode_ARecordOfV6_ReadsTheTimesAndTheViews()
     {
-        var text = $"v5\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F\u001F\u001F";
+        var text = $"v6\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F\u001F\u001F\u001F\u001F0\u001F0";
 
         var recipe = Assert.Single(RecipeListText.Decode(text)!);
 
@@ -101,6 +105,22 @@ public sealed class RecipeListTextTests
         Assert.Equal(Listed, recipe.LastOpenedAt);
         Assert.Null(recipe.PinnedAt);
         Assert.False(recipe.IsPinned);
+    }
+
+    [Fact]
+    public void EncodeDecode_KeepsTheDishPhotoNameAndSize_AndNoPhotoIsNullAndZero()
+    {
+        RecipeSummary[] recipes =
+        [
+            new(1, "With photo", RecipeTypes.Dinner, null, "Cook", false, true, PhotoName: "boxbox", ListedAt: Listed, DishPhotoName: "dishdish", DishPhotoWidth: 1600, DishPhotoHeight: 1200),
+            new(2, "Without", RecipeTypes.Dinner, null, "Cook", false, true, ListedAt: Listed),
+        ];
+
+        var decoded = RecipeListText.Decode(RecipeListText.Encode(recipes));
+
+        Assert.Equal(recipes, decoded);
+        Assert.Null(decoded![1].DishPhotoName);
+        Assert.Equal(0, decoded[1].DishPhotoWidth);
     }
 
     [Fact]

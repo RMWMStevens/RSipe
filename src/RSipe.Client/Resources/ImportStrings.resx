@@ -45,6 +45,9 @@
   <data name="Importing" xml:space="preserve">
     <value>Importing…</value>
   </data>
+  <data name="ImportReading" xml:space="preserve">
+    <value>Reading the recipe…</value>
+  </data>
   <data name="ErrNoText" xml:space="preserve">
     <value>Paste a recipe first.</value>
   </data>

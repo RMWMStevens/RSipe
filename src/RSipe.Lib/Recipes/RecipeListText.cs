@@ -14,13 +14,13 @@ namespace RSipe.Lib.Recipes;
 /// record separator (U+001E), fields by the unit separator (U+001F): id, name, types as a number,
 /// ready-in minutes or empty, author or empty, draft (1 or 0), mine (1 or 0), the name of the photo the
 /// card shows or empty, the listed time, the views, the last opening or empty, the pin time or empty (the
-/// times as ticks of UTC), the language the recipe is written in (<c>nl</c>, <c>en</c> or empty) and the machine translation of its name or empty. Names never hold
+/// times as ticks of UTC), the language the recipe is written in (<c>nl</c>, <c>en</c> or empty) the machine translation of its name or empty, then the dish photo's name or empty and its width and height (0 with no photo). Names never hold
 /// control characters: the rules forbid them, and <see cref="Encode"/> turns any into a space.
 /// </remarks>
 public static class RecipeListText
 {
-    // Another version reads as no list. v3 held every visible recipe, v4 the start screen's recipes, v5 adds the language and the translated name.
-    private const string Version = "v5";
+    // Another version reads as no list. v3 held every visible recipe, v4 the start screen's recipes, v5 adds the language and the translated name, v6 the dish photo.
+    private const string Version = "v6";
 
     /// <summary>
     /// The text for "no signed-in user", so the next start shows that at once. It holds no list, so
@@ -47,7 +47,10 @@ public static class RecipeListText
                 .Append(recipe.LastOpenedAt?.Ticks.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
                 .Append(recipe.PinnedAt?.Ticks.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
                 .Append(recipe.Language).Append(FieldSeparator)
-                .Append(TextNormalizer.ReplaceControls(recipe.TranslatedName));
+                .Append(TextNormalizer.ReplaceControls(recipe.TranslatedName)).Append(FieldSeparator)
+                .Append(recipe.DishPhotoName).Append(FieldSeparator)
+                .Append(recipe.DishPhotoWidth.ToString(CultureInfo.InvariantCulture)).Append(FieldSeparator)
+                .Append(recipe.DishPhotoHeight.ToString(CultureInfo.InvariantCulture));
         }
 
         return text.ToString();
@@ -70,7 +73,7 @@ public static class RecipeListText
         foreach (var record in records.AsSpan(1))
         {
             var fields = record.Split(FieldSeparator);
-            if (fields.Length != 14
+            if (fields.Length != 17
                 || fields[12] is not ("" or "nl" or "en")
                 || !int.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id)
                 || !int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out var types)
@@ -81,7 +84,9 @@ public static class RecipeListText
                 || listedAt is null
                 || !int.TryParse(fields[9], NumberStyles.None, CultureInfo.InvariantCulture, out var views)
                 || !TryParseTime(fields[10], out var lastOpenedAt)
-                || !TryParseTime(fields[11], out var pinnedAt))
+                || !TryParseTime(fields[11], out var pinnedAt)
+                || !int.TryParse(fields[15], NumberStyles.None, CultureInfo.InvariantCulture, out var dishWidth)
+                || !int.TryParse(fields[16], NumberStyles.None, CultureInfo.InvariantCulture, out var dishHeight))
             {
                 return null;
             }
@@ -100,7 +105,10 @@ public static class RecipeListText
                 LastOpenedAt: lastOpenedAt,
                 PinnedAt: pinnedAt,
                 Language: fields[12].Length > 0 ? fields[12] : null,
-                TranslatedName: fields[13].Length > 0 ? fields[13] : null));
+                TranslatedName: fields[13].Length > 0 ? fields[13] : null,
+                DishPhotoName: fields[14].Length > 0 ? fields[14] : null,
+                DishPhotoWidth: dishWidth,
+                DishPhotoHeight: dishHeight));
         }
 
         return recipes;

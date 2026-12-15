@@ -10,9 +10,10 @@ namespace RSipe.Client.Services;
 /// </summary>
 /// <remarks>
 /// Nothing here runs before the first render: the sync starts when the start screen has its fresh list, and a copy is
-/// read only after a call failed. The photos are shown from the cache by the service worker, not by this class.
+/// read only after a call failed, or by a page that shows a copy that matches the fresh list while the API answers
+/// (<see cref="CurrentCopyAsync"/>). The photos are shown from the cache by the service worker, not by this class.
 /// </remarks>
-public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, RecipeListStore list, ApiStatus status)
+public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, RecipeListStore list, ApiStatus status, RecipeMemory memory)
 {
     // How many recipes the sync fetches at once: quick enough for a first start, gentle on a small server.
     private const int FetchesAtOnce = 3;
@@ -33,19 +34,51 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
             return OfCopy(known);
 
         var epoch = store.Epoch;
+        var generation = memory.Generation;
         var result = await recipes.GetAsync(id);
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
+                memory.Put(result.Value!, generation);
                 if (IsOnStartScreen(id))
                     _ = KeepAsync(result.Value!, epoch);
                 return result;
             case ApiOutcome.Failed or ApiOutcome.Unavailable when await store.GetAsync(id) is { } copy:
                 return OfCopy(copy);
+            case ApiOutcome.NotFound or ApiOutcome.Forbidden:
+                memory.Drop(id);
+                return result;
             default:
                 return result;
         }
     }
+
+    /// <summary>
+    /// The recipe opened earlier in this app session, or <see langword="null"/>: a page shows it in its first render, then asks
+    /// <see cref="GetAsync"/>. The pin state is the list's.
+    /// </summary>
+    public RecipeDetails? Remembered(int id) => memory.Get(id) is { } kept ? WithListPin(kept) : null;
+
+    /// <summary>
+    /// The offline copy of the recipe when the fresh list says it is current (same version and content stamp), or
+    /// <see langword="null"/>: a page shows it at once while the API answers, as it does for a remembered recipe.
+    /// </summary>
+    public async Task<RecipeDetails?> CurrentCopyAsync(int id)
+    {
+        if (!list.IsFresh || list.Recipes?.FirstOrDefault(listed => listed.Id == id) is not { } summary || store.IsBroken)
+            return null;
+
+        return await store.GetAsync(id) is { } copy && copy.Version == summary.Version && copy.ContentStamp == summary.ContentStamp
+            ? WithListPin(copy)
+            : null;
+    }
+
+    /// <summary>
+    /// True when a page that shows <paramref name="shown"/> can keep it as it is for the server's <paramref name="answer"/>: same version,
+    /// same content stamp, and both with or both without translated copies.
+    /// </summary>
+    public static bool IsSame(RecipeDetails shown, RecipeDetails answer) =>
+        shown.Version == answer.Version && shown.ContentStamp == answer.ContentStamp && (shown.Translated is null) == (answer.Translated is null);
 
     /// <summary>
     /// Brings the copies in line with the list: fetches the copies that are missing or old, and deletes those of recipes
@@ -82,20 +115,27 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
             return;
 
         var epoch = store.Epoch;
+        var generation = memory.Generation;
         var result = await recipes.GetAsync(id);
         if (result.Outcome == ApiOutcome.Ok)
+        {
+            memory.Put(result.Value!, generation);
             await store.PutAsync(result.Value!, epoch);
+        }
     }
 
     /// <summary>Deletes the copy of a recipe that was deleted.</summary>
-    public Task RemoveAsync(int id) => store.RemoveAsync(id);
+    public Task RemoveAsync(int id)
+    {
+        memory.Drop(id);
+        return store.RemoveAsync(id);
+    }
 
     // The pin state is the list's: a pin made after the copy was kept is on the list only.
-    private ApiResult<RecipeDetails> OfCopy(RecipeDetails copy)
-    {
-        var pinned = list.Recipes?.FirstOrDefault(listed => listed.Id == copy.Id)?.IsPinned ?? copy.IsPinned;
-        return new ApiResult<RecipeDetails>(ApiOutcome.Ok, copy with { IsPinned = pinned }, [], FromCopy: true);
-    }
+    private ApiResult<RecipeDetails> OfCopy(RecipeDetails copy) => new(ApiOutcome.Ok, WithListPin(copy), [], FromCopy: true);
+
+    private RecipeDetails WithListPin(RecipeDetails recipe) =>
+        recipe with { IsPinned = list.Recipes?.FirstOrDefault(listed => listed.Id == recipe.Id)?.IsPinned ?? recipe.IsPinned };
 
     // After the page has its recipe: the JSON of a big recipe takes time to write.
     private async Task KeepAsync(RecipeDetails recipe, int epoch)

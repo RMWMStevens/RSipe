@@ -81,10 +81,14 @@ else
 
     @if (_groups is null)
     {
-        <p class="note" role="status">@(_loadFailed ? Text["AccountFailed"] : Text["Loading"])</p>
         @if (_loadFailed)
         {
+            <p class="note" role="alert">@Text["AccountFailed"]</p>
             <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+        }
+        else
+        {
+            <Loading Shape="LoadingShape.Lines" />
         }
     }
     else if (_groups.Length == 0)
