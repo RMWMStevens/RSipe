@@ -72,7 +72,7 @@ In every case the answer holds the shared cooking time, the name a member typed,
 
 ## Removing it
 
-The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `css/scan.css`, `src/RSipe.App/wwwroot/scanner/`, `src/RSipe.App/Products/`, `src/RSipe.Lib/Products/` and `src/RSipe.Providers.OpenFoodFacts/`. The few hooks into the rest are the Home button (`Pages/RecipeList.razor` and its two words in `Strings`), the timers bar row (`Layout/StepTimerBar.razor`), the credit under the source badge, the scan field in `Pages/Editor/EditBasics.razor`, `SourceBarcode` on a recipe, the box key of a timer (`TimerKey.Barcode`, `TimerText` version 3) and the product columns of the migration `AddProductBarcodes`.
+The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `css/scan.css`, `src/RSipe.App/wwwroot/scanner/`, `src/RSipe.App/Products/`, `src/RSipe.Lib/Products/` and `src/RSipe.Providers.OpenFoodFacts/`. The few hooks into the rest are the Home button (`Pages/RecipeList.razor` and its two words in `Strings`), the timers bar row (`Layout/StepTimerBar.razor`), the credit under the source badge, the scan field in `Pages/Editor/EditBasics.razor`, `SourceBarcode` on a recipe, the box key of a timer (`TimerKey.Barcode`, `TimerText` version 3), the barcode routes in `src/RSipe.App/Telemetry/SecretPaths.cs` and the product columns of the migration `AddProductBarcodes`.
 
 ## Tests
 
@@ -86,7 +86,7 @@ The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `c
 
 - `src/RSipe.Lib/Products/` (`Barcode.cs`, `ProductRules.cs`, `ProductPaths.cs`, `ProductDetails.cs`, `IProductSource.cs`, `OpenFoodFactsLinks.cs`), `src/RSipe.Lib/Photos/JpegStrip.cs`
 - `src/RSipe.Providers.OpenFoodFacts/`
-- `src/RSipe.App/Products/`, `src/RSipe.App/Photos/PhotoOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`, `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`
+- `src/RSipe.App/Products/`, `src/RSipe.App/Photos/PhotoOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`, `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`, `src/RSipe.App/Telemetry/SecretPaths.cs`
 - `src/RSipe.DAL/Entities/ProductTime.cs`, `src/RSipe.DAL/Migrations/20261215223600_AddProductBarcodes.cs`
 - `src/RSipe.Client/Scanning/`, `src/RSipe.Client/wwwroot/js/barcode.js`, `src/RSipe.Client/wwwroot/css/scan.css`
 - `src/RSipe.App/wwwroot/scanner/` (with `NOTICE.txt` and the license), `.github/scripts/check-download-size.sh`
