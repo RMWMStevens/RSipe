@@ -79,7 +79,7 @@ flowchart TD
 
 On Android in Chrome, the menu steps show first, and the Install button takes their place when Chrome fires the event.
 
-The warning about **Create shortcut** is there because a shortcut opens the page in a browser tab, with the address bar, and an installed app opens without it ([record 7](../decisions/20261207-install-page.md#7-does-the-app-offer-to-install-itself)). A member who opens the app from a link or a bookmark gets the same advice in the app itself: see [Install banner](install-banner.md).
+The warning about **Create shortcut** is there because a shortcut opens the page in a browser tab, with the address bar, and an installed app opens without it. A member who opens the app from a link or a bookmark gets the same advice in the app itself: see [Install banner](install-banner.md).
 
 ## Installing from `/`
 

@@ -19,7 +19,7 @@ The first line is the banner in a browser that has no install dialog for the pag
 
 - the user agent has `Android` (a phone or tablet; on a PC the browser has its own install icon, and an iPhone has no install dialog);
 - `display-mode: browser`: never in the installed app (`standalone`, `minimal-ui` or `fullscreen`);
-- the member did not press Close or install the app on this device (`rsipe.install-closed` in `localStorage`; the browser's `appinstalled` event sets it too).
+- the member did not press Close or install the app on this device (`rsipe.install-closed` in `localStorage`; accepting Chrome's dialog and the browser's `appinstalled` event set it too). Close also holds in memory, so it works until the page reloads when the browser blocks storage.
 
 ```mermaid
 sequenceDiagram
@@ -34,7 +34,9 @@ sequenceDiagram
     Page-->>Banner: "prompt" or "menu" or ""
     Banner->>Page: tap Install: install.prompt()
     Page->>Browser: event.prompt()
-    Page-->>Banner: OnInstallOffer("menu"): the event works once
+    Browser-->>Page: userChoice: accepted or dismissed
+    Page-->>Banner: OnInstallOffer(""): accepted, closed for good
+    Page-->>Banner: OnInstallOffer("menu"): dismissed, the event works once
     Browser->>Page: appinstalled
     Page-->>Banner: OnInstallOffer(""): closed for good
 ```
@@ -43,11 +45,11 @@ sequenceDiagram
 - **After the first render:** the banner subscribes after a `Task.Yield()`, as the update banner does ([Fast start](../fast-start.md)), so it adds nothing to the start, and no banner is in the first paint. The first JS call with new argument types is slow on a phone.
 - **Changes reach the banner** through `OnInstallOffer(offer)`, which `js/app.js` calls when the event arrives after the banner showed, after a tap on Install, on `appinstalled` and on Close.
 - **A browser tab on a phone that has the app installed:** a browser that sends no `beforeinstallprompt` for an installed app (not measured) shows the menu text, which then names an Install item that may not be there. The member can close the banner for good.
-- **The region is always in the page** (`role="status"`), so a screen reader announces the text when it arrives.
+- **The region is always in the page** (`role="status"`), so a screen reader announces the text when it arrives. It also takes the focus when the button that had it goes (Close, or Install after its dialog), so the focus does not fall back to the top of the page; the next Tab reaches the banner's next button.
 
 ## Words
 
-English and Dutch, in the two resource files (`InstallBannerPrompt`, `InstallBannerMenu`, `InstallBannerInstall`, `InstallBannerClose`). The menu names are those of the install page, so a member sees the same words in both places.
+English and Dutch, in the two resource files (`InstallBannerPrompt`, `InstallBannerMenu`, `InstallBannerInstall`, `InstallBannerClose`). The banner names the two menu entries that fit in a short text, spelled as the install page spells them. The install page has the full list (Firefox's **More**, **Install and create shortcut**, the warning against **Create shortcut**).
 
 ## Files
 

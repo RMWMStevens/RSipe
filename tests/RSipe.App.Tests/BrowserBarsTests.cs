@@ -37,7 +37,9 @@ public sealed class BrowserBarsTests
         Assert.True(layout.IndexOf("<UpdateBanner />", StringComparison.Ordinal) < layout.IndexOf("<InstallBanner />", StringComparison.Ordinal));
 
         var banner = Read("Layout", "InstallBanner.razor");
-        Assert.Contains("<div role=\"status\">", banner, StringComparison.Ordinal);
+        Assert.Contains("<div role=\"status\" class=\"install-region\" tabindex=\"-1\" @ref=\"_region\">", banner, StringComparison.Ordinal);
+        // The focus goes to the region before the button that has it is removed.
+        Assert.Contains("_region.FocusAsync()", banner, StringComparison.Ordinal);
         Assert.Contains("aria-label=\"@Text[\"InstallBannerClose\"]\"", banner, StringComparison.Ordinal);
         Assert.Contains("rsipe.install.subscribe", banner, StringComparison.Ordinal);
         // Only the Install button depends on the browser's own dialog.

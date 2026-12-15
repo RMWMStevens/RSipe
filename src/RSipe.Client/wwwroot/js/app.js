@@ -196,11 +196,19 @@
     const installClosedKey = 'rsipe.install-closed';
     let installEvent = null;
     let installListener = null;
+    // Also kept in memory: when the browser blocks storage, Close still works until the page reloads.
+    let installClosed = false;
+
+    function closeInstallOffer() {
+        installClosed = true;
+        writeStorage(installClosedKey, '1');
+    }
 
     // '' for no offer, 'prompt' when a tap on Install can open the browser's own dialog, else 'menu'.
     function installOffer() {
         if (!/Android/.test(navigator.userAgent)
             || !window.matchMedia?.('(display-mode: browser)').matches
+            || installClosed
             || readStorage(installClosedKey)) {
             return '';
         }
@@ -219,7 +227,7 @@
     });
     window.addEventListener('appinstalled', () => {
         installEvent = null;
-        writeStorage(installClosedKey, '1');
+        closeInstallOffer();
         tellInstallOffer();
     });
 
@@ -420,12 +428,16 @@
                 installListener = listener;
                 return installOffer();
             },
-            // Opens the browser's install dialog (offer 'prompt'). The event works once: the offer then falls back to the menu text.
+            // Opens the browser's install dialog (offer 'prompt'). The event works once: when the member
+            // does not accept, the offer falls back to the menu text; when they accept, the banner goes.
             async prompt() {
                 const event = installEvent;
                 installEvent = null;
                 try {
                     await event?.prompt();
+                    if ((await event?.userChoice)?.outcome === 'accepted') {
+                        closeInstallOffer();
+                    }
                 } catch (error) {
                     console.warn('RSipe could not open the install dialog.', error);
                 }
@@ -433,7 +445,7 @@
             },
             // Close on the banner: it stays away on this device.
             close() {
-                writeStorage(installClosedKey, '1');
+                closeInstallOffer();
                 tellInstallOffer();
             },
         },

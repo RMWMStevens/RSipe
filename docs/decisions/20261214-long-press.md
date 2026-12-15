@@ -28,11 +28,13 @@ Source: the features "Buttons: no text selection on long press", 2026-12-14, and
 **Decision:** every link in the app, for a finger and for a right-click (Roel, 2026-12-15, from the autopilot question). It began with his words about the installed app: "Opening in new tabs shouldn't be possible from a PWA imo".
 
 **Alternatives**
-- **Every link, finger and right-click (chosen):** one rule, as for controls in record 2. "Open in new tab" and "Copy link" are gone on every link; the text of a link stays selectable, and Ctrl, Shift and middle click on a PC still work.
+- **Every link, finger and right-click (chosen):** one rule, as for [controls](#2-what-does-a-long-press-on-a-link-styled-as-a-button-do). "Open in new tab" and "Copy link" are gone on every link; the text of a link stays selectable, and Ctrl, Shift and middle click on a PC still work.
 - The installed app only: a browser tab keeps the menu.
 - Touch only: right-click on a PC keeps the menu.
 
-**Why:** nothing in the app should open a new tab by a press. **Undo:** easy: the `a[href]` part of the `contextmenu` listener in `app.js`. **Replaces** [record 2](#2-what-does-a-long-press-on-a-link-styled-as-a-button-do), for text links.
+**Why:** nothing in the app should open a new tab by a press. **Undo:** easy: the `a[href]` part of the `contextmenu` listener in `app.js`.
+
+**Replaces** [record 2](#2-what-does-a-long-press-on-a-link-styled-as-a-button-do), for text links.
 
 ## 4. What does a long press on a picture do?
 

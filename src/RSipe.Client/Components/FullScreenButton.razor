@@ -57,6 +57,11 @@
         {
             StateHasChanged();
         }
+        else
+        {
+            // No Fullscreen API: nothing calls back, so the reference is not kept.
+            _reference.Dispose();
+        }
     }
 
     private async Task ToggleAsync() => await JS.InvokeVoidAsync("rsipe.fullscreen.toggle");

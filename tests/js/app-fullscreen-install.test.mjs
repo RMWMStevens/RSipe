@@ -52,7 +52,11 @@ test('install offer: Chrome\'s install event gives the Install button, also when
     let prompted = 0;
     let prevented = false;
     // The event comes first, as it does in Chrome: the page keeps it.
-    windowListeners.beforeinstallprompt({ preventDefault: () => { prevented = true; }, prompt: () => { prompted++; return Promise.resolve(); } });
+    windowListeners.beforeinstallprompt({
+        preventDefault: () => { prevented = true; },
+        prompt: () => { prompted++; return Promise.resolve(); },
+        userChoice: Promise.resolve({ outcome: 'dismissed' }),
+    });
     assert.ok(prevented, 'the browser\'s own mini bar is held back');
 
     const listener = fakeListener();
@@ -60,9 +64,32 @@ test('install offer: Chrome\'s install event gives the Install button, also when
 
     await page.rsipe.install.prompt();
     assert.equal(prompted, 1);
-    // The event works once: the offer falls back to the menu step.
+    // The member dismissed the dialog and the event works once: the offer falls back to the menu step.
     assert.deepEqual(listener.calls.at(-1), ['OnInstallOffer', 'menu']);
     assert.equal(values.has('rsipe.install-closed'), false);
+});
+
+test('install offer: accepting the browser\'s dialog hides the banner, also before the install ends', async () => {
+    const { page, windowListeners, values } = runPage({ userAgent: 'Mozilla/5.0 (Linux; Android 16) Chrome/158.0 Mobile' });
+    windowListeners.beforeinstallprompt({
+        preventDefault() {},
+        prompt: () => Promise.resolve(),
+        userChoice: Promise.resolve({ outcome: 'accepted' }),
+    });
+    const listener = fakeListener();
+    assert.equal(page.rsipe.install.subscribe(listener), 'prompt');
+
+    await page.rsipe.install.prompt();
+    assert.deepEqual(listener.calls.at(-1), ['OnInstallOffer', '']);
+    assert.equal(values.get('rsipe.install-closed'), '1');
+});
+
+test('install offer: Close works for this page also when storage is blocked', () => {
+    const { page } = runPage({ stored: null });
+    const listener = fakeListener();
+    assert.equal(page.rsipe.install.subscribe(listener), 'menu');
+    page.rsipe.install.close();
+    assert.deepEqual(listener.calls.at(-1), ['OnInstallOffer', '']);
 });
 
 test('install offer: an event after the banner shows changes the offer; installing or Close hides it for good', () => {
