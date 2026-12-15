@@ -1,0 +1,84 @@
+@inherits PopupMenuBase
+@inject IStringLocalizer<Strings> Text
+
+@* The Filters button of the title line, and the popover it opens: the filters panel (RecipeFilterPanel). The popover is the
+   sort menu's (.popup-menu, .menu-backdrop), wider, under the title line (.filters-menu). It is not modal: the focus moves
+   into it when it opens, and focus that leaves it closes it. The open, close, focus and Back code is in PopupMenuBase (while
+   it is open it has its own history entry, so the phone's Back button closes it). The panel exists only while the popover is
+   open, so a start that never opens it runs none of its calls (docs/fast-start.md). *@
+
+@{
+    var filters = Query.FilterCount;
+}
+
+<div class="filters-wrap" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+    <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")" @ref="Button" @onclick="Toggle"
+            aria-label="@(filters > 0 ? Text["FiltersOnCount", filters] : Text["Filters"])" aria-haspopup="dialog"
+            aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="filters">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        @if (filters > 0)
+        {
+            <span class="button-badge" aria-hidden="true">@filters</span>
+        }
+    </button>
+    @if (IsOpen)
+    {
+        @* Covers the page while the popover is open: a tap outside it lands here and closes it. *@
+        <div class="menu-backdrop" @onclick="Close"></div>
+        <div id="filters" class="popup-menu filters-menu" role="dialog" aria-label="@Text["Filters"]" tabindex="-1" @ref="_dialog">
+            <RecipeFilterPanel State="State" SliderRecipes="SliderRecipes" Query="Query" ResultCount="ResultCount" OnChanged="OnChanged"
+                               OnShow="ShowAsync" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
+        </div>
+    }
+</div>
+
+@code {
+    private ElementReference _dialog;
+
+    /// <summary>The search text and filters of the page this button belongs to: the start screen's or the Find page's.</summary>
+    [Parameter, EditorRequired]
+    public RecipeSearchState State { get; set; } = default!;
+
+    /// <summary>The recipes whose ready-in times set the ends of the panel's slider.</summary>
+    [Parameter]
+    public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
+
+    /// <summary>
+    /// The query now. The page passes a new object on each render, so the panel draws again when the page changed
+    /// (a failed search, a cleared filter): the other parameters can stay the same.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
+
+    /// <summary>The number of recipes the search found, or <see langword="null"/> before the first answer.</summary>
+    [Parameter]
+    public int? ResultCount { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    /// <summary>"Show {n} recipes" was pressed: the popover is closed, and the page puts the focus on the count.</summary>
+    [Parameter]
+    public EventCallback OnShow { get; set; }
+
+    [Parameter]
+    public EventCallback OnClearAll { get; set; }
+
+    /// <summary>The panel's calls got a 401.</summary>
+    [Parameter]
+    public EventCallback OnSignedOut { get; set; }
+
+    /// <summary>Puts the focus on the Filters button.</summary>
+    public ValueTask FocusButtonAsync() => Button.FocusAsync();
+
+    // The focus goes to the popover itself, not to its first control: the controls load their lists as the popover opens, and a
+    // screen reader reads the dialog's name first. Tab goes to the first control.
+    protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();
+
+    // The popover closes without a focus move to the button: the page moves it to the count.
+    private async Task ShowAsync()
+    {
+        Dismiss();
+        await OnShow.InvokeAsync();
+    }
+}

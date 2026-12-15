@@ -24,6 +24,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Why:** the results show right under the filters. **Undo:** not recorded.
 
+**Replaced by** [record 14](#14-how-do-the-filters-open) (2026-12-15): a popover.
+
 ## 3. How is the typed text split into words?
 
 **Decision:** the text is split into words of letters and digits, and every other character ends a word. So "kip, curry" and "kip,curry" both find kip and curry. A text with no words (for example "%%") is no search and lists everything. Case, accents, extra spaces, tabs and non-breaking spaces are ignored. Roel, 2026-12-09: trim punctuation, assume users slip, handle the cheap slips.
@@ -141,3 +143,16 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Leave as is: with a filter on, no card shows for up to 100 seconds.
 
 **Why:** the wait hid the device's matches. **Undo:** easy: one property, `RecipeApi.ListTimeout`.
+
+## 14. How do the filters open?
+
+**Decision:** in a popover over the list, like the sort menu: under the title line, the width of the column on a phone and 28 rem on a desktop, scrolling inside itself when it is tall, on the start screen and the Find page (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Popover like the sort menu (chosen):** the sort menu's look and code, no dimmed page and no focus trap.
+- Modal sheet like the Share panel: dimmed page and a focus trap; the on-screen keyboard may cover the lower fields.
+- Panel under the search row (record 2): the first cards looked like part of the filters.
+
+**Why:** cards right under the last filter line looked like part of the filters (Roel's row of the plan, 2026-12-14). **Undo:** cheap: client only.
+
+**Replaces** [record 2](#2-where-do-the-filters-show-on-the-start-screen).

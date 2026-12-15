@@ -21,8 +21,6 @@
 }
 else
 {
-var filters = Search.Query.FilterCount;
-
 <div class="recipes" data-list-state="@(Store.IsFresh ? "fresh" : "cached")">
     <div class="page-top page-top-tight">
         <h1>@Text["RecipesTitle"]</h1>
@@ -36,15 +34,8 @@ var filters = Search.Query.FilterCount;
                             aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
                     </button>
-                    <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")"
-                            aria-label="@(filters > 0 ? Text["FiltersOnCount", filters] : Text["Filters"])"
-                            aria-expanded="@(Search.PanelOpen ? "true" : "false")" aria-controls="filters" @onclick="TogglePanel" @ref="FiltersButton">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-                        @if (filters > 0)
-                        {
-                            <span class="button-badge" aria-hidden="true">@filters</span>
-                        }
-                    </button>
+                    <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
+                                       OnShow="OnFiltersShown" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                 }
                 <a class="button button-primary" href="recipes/new" aria-label="@Text["NewRecipe"]">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -85,8 +76,8 @@ var filters = Search.Query.FilterCount;
         @* Until the server answers, and after it failed: the recipes of the list on the device that match. *@
         var device = Searching && Search.Results is null ? DeviceMatches() : [];
         var found = Searching ? Search.Results ?? device : null;
-        <RecipeSearchBar @ref="Bar" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count > 0"
-                         OnClearAll="ClearAll" OnSignedOut="LoadListAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="FiltersButton">
+        <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count > 0"
+                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu">
             @* The status line above says the count, so the sort button sits at its end, on the same line. *@
             @if (found is { Count: > 0 })
             {

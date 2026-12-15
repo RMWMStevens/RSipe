@@ -7,7 +7,7 @@ import test from 'node:test';
 
 const source = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/type-row.js', import.meta.url), 'utf8');
 // A data: URL, so the file loads as a module whatever Node's own rule for a .js file is.
-const { create, fitCount } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const { create, fitCount, scaleOf } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
 // Nine chips as wide as the English ones are on a phone (measured widths plus the check mark's room).
 const widths = [86, 80, 100, 78, 90, 96, 70, 82, 88];
@@ -38,11 +38,12 @@ test('fitCount: nine chips that fit only without "…" give nine; one pixel less
     assert.equal(fitCount(widths, 44, all - 1, 8), 8);
 });
 
-function fakeBrowser({ lineWidth = 328, chipWidths = widths, moreWidth = 44, connected = true } = {}) {
+// scale: a transform around the picker (a popover growing in) that draws everything smaller, as getBoundingClientRect reports it.
+function fakeBrowser({ lineWidth = 328, chipWidths = widths, moreWidth = 44, connected = true, scale = 1 } = {}) {
     const calls = { observed: 0, disconnected: 0 };
     let resize = null;
-    const chips = [...chipWidths, moreWidth].map(width => ({ getBoundingClientRect: () => ({ width }) }));
-    const row = { isConnected: connected, clientWidth: lineWidth };
+    const chips = [...chipWidths, moreWidth].map(width => ({ getBoundingClientRect: () => ({ width: width * scale }) }));
+    const row = { isConnected: connected, clientWidth: lineWidth, offsetWidth: lineWidth, getBoundingClientRect: () => ({ width: lineWidth * scale }) };
     const measureRow = { isConnected: connected, children: chips };
     const elements = { 'types-row': row, 'types-measure': measureRow };
     const env = {
@@ -64,6 +65,24 @@ test('observe: tells the callback the count at once', () => {
     create(env).observe('types-row', 'types-measure', count => counts.push(count));
 
     assert.deepEqual(counts, [2]);
+});
+
+test('observe: a picker drawn smaller by a growing popover (scale 0.96) gets the same count as at full size', () => {
+    for (const lineWidth of [328, 640, 1000]) {
+        const full = [];
+        const grown = [];
+
+        create(fakeBrowser({ lineWidth }).env).observe('types-row', 'types-measure', count => full.push(count));
+        create(fakeBrowser({ lineWidth, scale: 0.96 }).env).observe('types-row', 'types-measure', count => grown.push(count));
+
+        assert.deepEqual(grown, full, `line ${lineWidth}`);
+    }
+});
+
+test('scaleOf: 1 without widths or within rounding, else the drawn width over the layout width', () => {
+    assert.equal(scaleOf({ getBoundingClientRect: () => ({ width: 0 }), offsetWidth: 300 }), 1);
+    assert.equal(scaleOf({ getBoundingClientRect: () => ({ width: 300.4 }), offsetWidth: 300 }), 1);
+    assert.equal(scaleOf({ getBoundingClientRect: () => ({ width: 288 }), offsetWidth: 300 }), 0.96);
 });
 
 test('observe: a resize with the same count calls nothing, a new count calls once', () => {

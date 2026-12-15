@@ -47,7 +47,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |
 | [Photos](features/photos.md) | A dish photo and a box photo per recipe: the editor fields, resize, upload, files, sweep, and where they show | Dish photo R1 to R15 |
 | [Backups](features/backups.md) | The nightly copy of the database and photos to the home server, the stop alert, putting a copy back | Backups R1 to R9 |
-| [Search and filters](features/search.md) | The search and filter buttons, the filters panel, how a search is matched, name matches on the device, API parameters | Search R1 to R15 |
+| [Search and filters](features/search.md), [on the device](features/search-on-device.md) | The Filters popover, matching, the API parameters, device matches | Search R1 to R15 |
 | [Search speed](features/search-speed.md) | Timings and query plans | Search feature |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, its Cook filter and sort | My recipes and Find recipes R1 to R9 |
 | [Offline recipes](features/offline-recipes.md) | Copies of the start screen's recipes and photos on the device, the sync, and reading offline | The offline recipes' R10 to R18 |

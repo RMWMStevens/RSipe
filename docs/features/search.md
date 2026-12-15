@@ -1,6 +1,6 @@
 # Search and filters
 
-The start screen and the [Find page](find.md) each have a search button and a Filters button on the title line. The search button opens the search box, and the Filters button opens the panel. Typing two or more letters or digits narrows the [recipe list](recipes.md) to the recipes that hold the words, in the name or in an ingredient. Filters narrow it by type, ready-in time and ingredients that must be in or out, by the cook (the Find page only), and, for a member with a diet or an avoid rule, by whether a recipe fits their [food rules](food-rules.md). The server does the matching: `GET /api/v1/recipes` takes the search and the filters as query parameters. While the server has not answered, and when it can't, the start screen shows the recipes of the [list kept on the device](#on-the-device) that match by name. The search itself is not stored: a new start begins with no search.
+The start screen and the [Find page](find.md) each have a search button and a Filters button on the title line. The search button opens the search box, and the Filters button opens the filters in a popover. Typing two or more letters or digits narrows the [recipe list](recipes.md) to the recipes that hold the words, in the name or in an ingredient. Filters narrow it by type, ready-in time and ingredients that must be in or out, by the cook (the Find page only), and, for a member with a diet or an avoid rule, by whether a recipe fits their [food rules](food-rules.md). The server does the matching: `GET /api/v1/recipes` takes the search and the filters as query parameters. While the server has not answered, and when it can't, the start screen shows the recipes of the [list kept on the device](search-on-device.md) that match by name. The search itself is not stored: a new start begins with no search.
 
 ## What the user sees
 
@@ -17,9 +17,9 @@ block-beta
 
 - **Title line** (the start screen's top row, see [Navigation](navigation.md)): the title, a round search button, a round Filters button and the "New" button, on one line at 360 px in English and in Dutch. At 320 px the buttons may wrap under the title. The buttons have an icon and no text. "New" is the visible text of the button that makes a recipe, and its accessible name stays "New recipe". The search and Filters buttons show once the list has a recipe, or while a search is on.
 - **Search box:** closed at each start. The search button opens it on its own line under the title line and puts the focus in it (`aria-expanded` and `aria-controls` on the button follow it). Pressing the button again, or Escape in an empty box, closes it and puts the focus back on the button. Closing it empties the text, so the normal list shows again. A kept search text keeps the box open. The search runs 300 ms after the last key, so fast typing sends one call. Under two letters or digits (punctuation does not count) it is not a search and the normal list shows. The clear button empties the box and puts the focus back in it.
-- **Filters button:** opens the panel. With filters on it has a badge with their number and the accessible name "Filters, 3 on". Each type, each ingredient, the ready-in range and each of the other filters counts as one. `aria-expanded` follows the panel, also when "Show n recipes" closes it.
-- **Motion:** the search field and the panel drop in 8 px with a fade (150 ms) when they open, and go at once when they close. See [Motion](motion.md).
-- **The panel** has four filters (the [Find page](find.md) adds a Cook group), a food rules switch for some members, and two buttons:
+- **Filters button:** opens the filters popover. With filters on it has a badge with their number and the accessible name "Filters, 3 on". Each type, each ingredient, the ready-in range and each of the other filters counts as one. `aria-expanded` follows the popover, also when "Show n recipes" closes it.
+- **Motion:** the search field drops in 8 px with a fade (150 ms) when it opens, and the popover grows in from its top right corner (200 ms), as the sort menu does. Both go at once when they close. See [Motion](motion.md).
+- **The popover** (`RecipeFiltersMenu`) has the sort menu's look and backdrop. It opens under the title line: the width of the column on a phone, 28 rem at the right from 600 px, as tall as its content up to the screen less 11 rem, then it scrolls inside itself. It is not modal. Opening puts the focus on the popover, and Tab goes to the first control. A tap outside, Escape, the Filters button, "Show n recipes" and the phone's Back button (`PopupHistory`) close it and put the focus on the Filters button (on the count after "Show n recipes"); Tab out of it closes it too. Leaving the page closes it. It holds four filters (the [Find page](find.md) adds a Cook group), a food rules switch for some members, and two buttons:
 
 ```mermaid
 block-beta
@@ -35,11 +35,11 @@ block-beta
 
 - **Type** is the editor's type picker, with the hint "(any of these)". A recipe matches when it has any of the chosen types. The first line holds as many types as fit, most common first, and a "…" button shows the rest on a second line (see [Recipe editor](recipe-editor.md#the-editor) for how the width is measured).
 - **Ready in** is a slider with two handles, a shortest and a longest time, and the range as text next to the label: "Any time", "Up to 45 min", "At least 20 min", "20 min to 1 h 15 min" or "Exactly 45 min". The steps grow: 5 minutes up to 1 hour, 15 minutes up to 2 hours, 30 minutes up to 4 hours, hours up to a day, then days up to 7 (`ReadySteps`, `RSipe.Lib`, 46 steps). The slider's two ends are the shortest and the longest ready-in time of the page's whole list, rounded out to a step. A handle at its end means no limit on that side. The handles cannot cross: a handle stops at the other one. With both limits on, the range then reads "Exactly …". Each handle is a native range input, so the arrow keys, Home and End move it. A limit that is on stays on the slider when the list changes. The slider shows only when at least two different times exist, or a limit is on. A recipe with no ready-in time drops out as soon as a limit is on.
-- **Must have** and **Leave out** are pickers like the editor's ingredient field, which suggests catalogue names in either language ([Recipe editor](recipe-editor.md#the-editor), page 2), at most 6 at a time. A pick becomes a removable chip. Each list holds at most 10 ingredients, and an ingredient is never in both lists.
+- **Must have** and **Leave out** are pickers like the editor's ingredient field, which suggests catalogue names in either language ([Recipe editor](recipe-editor.md#the-editor), page 2), at most 6 at a time. A pick becomes a removable chip. Each list holds at most 10 ingredients, and an ingredient is never in both lists. Escape in an open suggestion list closes only the list.
 - **Fits my food rules:** a switch under "Ready in", shown to a member with a diet or an avoid rule, or the [group's](groups.md#food-rules-of-a-group). Help text: a recipe with an unlabelled ingredient stays. It counts as one filter, shows as a chip, and is off at each start.
-- **Show n recipes** closes the panel and moves the focus to the count. While the panel is open, the results update under it. **Clear all** removes the search and every filter.
-- **With the panel closed**, each filter is a chip under the title line (and the search box, when it is open). A chip removes its filter, and "Clear all" removes everything; the ready-in range is one chip ("Up to 30 min") that removes both handles' limits. After "Clear all" the focus goes to the Filters button, because the chips are gone. After "Clear search and filters" (the no-match button) it goes to the search box when it is open, else to the Filters button.
-- **The status line** under the search says "Searching…", "{n} recipes" or "1 recipe", "No recipes match", "Searching names only" ("Alleen op naam zoeken"), "Searching names only. Some filters are off." ("Alleen op naam zoeken. Sommige filters staan uit."), or "Can't search right now. Try again in a moment.". The "names only" lines show with [the device's recipes](#on-the-device). It is a live region, so a screen reader reads each change. While there are results to sort, the sort button sits at the end of the same line (`.search-status-row`): a long status wraps inside its own column, the button's top stays on the first line, and the text has no margin of its own ([record 12](../decisions/20261208-search-and-filters.md#12-where-is-the-sort-button-while-a-search-runs)). `RecipeSearchBar` takes the button from the page as its child content, and only the text is the live region. With no recipe left, a button "Clear search and filters" shows the normal list again.
+- **Show n recipes** closes the popover and moves the focus to the count. While the popover is open, the results update under it. **Clear all** removes the search and every filter, and leaves the popover open.
+- **Chips:** each filter that is on is a chip under the title line (and the search box, when it is open). A chip removes its filter, and "Clear all" removes everything; the ready-in range is one chip ("Up to 30 min") that removes both handles' limits. After "Clear all" the focus goes to the Filters button, because the chips are gone. After "Clear search and filters" (the no-match button) it goes to the search box when it is open, else to the Filters button.
+- **The status line** under the search says "Searching…", "{n} recipes" or "1 recipe", "No recipes match", "Searching names only" ("Alleen op naam zoeken"), "Searching names only. Some filters are off." ("Alleen op naam zoeken. Sommige filters staan uit."), or "Can't search right now. Try again in a moment.". The "names only" lines show with [the device's recipes](search-on-device.md). It is a live region, so a screen reader reads each change. While there are results to sort, the sort button sits at the end of the same line (`.search-status-row`): a long status wraps inside its own column, the button's top stays on the first line, and the text has no margin of its own ([record 12](../decisions/20261208-search-and-filters.md#12-where-is-the-sort-button-while-a-search-runs)). `RecipeSearchBar` takes the button from the page as its child content, and only the text is the live region. With no recipe left, a button "Clear search and filters" shows the normal list again.
 - **Back** from a recipe shows the same search and results, with the search box open when it was. `RecipeSearchState` holds them (and whether the box is open) for the app session. They are forgotten when the session ends (sign-out, leaving RSipe, any 401 while a member was signed in) through `AccountStore.SignedOutAsync` (see [Accounts](accounts.md#the-app)), and on a new start.
 
 ## How a search is matched
@@ -52,42 +52,7 @@ block-beta
 
 ## On the device
 
-`RecipeLocalSearch` (`RSipe.Lib`) matches a search against the list kept on the device (`RecipeListStore.Recipes`, the start screen's list as the last `GET /api/v1/recipes?by=home` answered it, see [Recipes](recipes.md#the-start-screen-and-fast-start)). The Find page keeps no list on the device. A summary (`RecipeSummary`) holds the name, the types, the ready-in time and the mine flag, but no ingredients and no author id, so the device matches names only, with the server's own name rule (`RecipeQuery.Words` and `RecipeSorter.NameHolds`, which also checks the translated name the list carries). The page orders the matches in the member's sort order, name matches first as for a server answer.
-
-```mermaid
-sequenceDiagram
-    actor Member
-    participant Page as Recipe list (Blazor)
-    participant Local as RecipeLocalSearch
-    participant API as GET /api/v1/recipes
-    Member->>Page: types "kip"
-    Page->>Local: NameMatches(list on the device, query)
-    Local-->>Page: recipes whose name holds "kip"
-    Page-->>Member: cards at once, status "Searching…"
-    Page->>API: ?q=kip (after the 300 ms pause)
-    alt the server answers
-        API-->>Page: the summaries
-        Page-->>Member: exactly the server's cards and the count
-    else the call fails (no network, server down)
-        Page->>Local: Offline(list on the device, query)
-        Local-->>Page: name matches narrowed by Type and Ready in
-        Page-->>Member: those cards, "Searching names only"
-        Note over Page,API: the retry banner's health check reaches the API again: the search runs again
-    end
-```
-
-- **Before the answer:** only for a search text with no filter on (at least two letters or digits). The cards show on each key, without the 300 ms pause, and the status line stays "Searching…", so it never shows a count that is about to change. The matches come from the page's render, from the list already read: no HTTP, JSON or script call. A search kept from before (Back from a recipe) that the server has not answered yet shows them in the first render. With a filter on, the page waits for the server: no card shows and then goes. With no list on the device, nothing changes.
-- **The server's answer replaces them:** the cards are then exactly the server's results in the member's order. An ingredient-only match shows under the name matches, and a recipe on the device that the server no longer has goes away. An older answer is still dropped (`RecipeSearchState.Request`). The device's matches are not kept in `RecipeSearchState.Results`, which stays "what the server answered", so the filter panel's "Show n recipes" is right.
-- **When the search fails** (any answer other than OK or signed out): the cards are the recipes of the list on the device that hold every search word in their name (all of them when only filters are on), narrowed by the filters a summary can check:
-
-| Filter | On the device |
-|---|---|
-| Type | any of the picked types |
-| Ready in | the shortest and the longest time; a recipe without a time drops out when a limit is on, as on the server |
-| Must have, Leave out, Fits my food rules | not applied: a summary has no ingredients, and the food rule flag is not kept on the device |
-
-  The status line says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [retry banner](retry-banner.md)'s health check reaches the API again (`OnApiChanged`; it runs at the start and when the app comes back to the foreground), or the query changes, the search runs again and the server's answer replaces the device's cards.
-- **What the matches cover:** the device's list is the start screen's, so only the server finds the others.
+While the server has not answered, and when it fails, the page shows the matches of the list kept on the device: names only, narrowed by type and ready-in time after a failure. [Search on the device](search-on-device.md) has the rules, the diagram and the status lines.
 
 ## API
 
@@ -131,17 +96,17 @@ A search must answer in under 100 ms on 2000 recipes: [Search speed](search-spee
 
 ## Fast start
 
-The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded with `JSHost.ImportAsync`) and the ready-in slider exist only once the panel is open. The cooks (on the Find page only), the catalogue and the food rules load when the panel opens, not before. A search runs after the first render, only when the member typed one; the [match on the device](#on-the-device) reads the list already in memory.
+The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded with `JSHost.ImportAsync`) and the ready-in slider exist only once the popover is open. The cooks (on the Find page only), the catalogue and the food rules load when it opens, not before. A search runs after the first render, only when the member typed one; the [match on the device](search-on-device.md) reads the list already in memory.
 
 ## Failure
 
-A failed search keeps the typed text and the filters, and shows the device's matches ([On the device](#on-the-device)). A recipe list call (a search, and the start screen's and the Find page's lists) that gets no answer within 10 seconds (`RecipeApi.ListTimeout`, the limit of the health check) counts as failed; the other calls keep the HttpClient's 100 seconds. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Accounts](accounts.md#the-app). When the cooks or the catalogue can't be loaded, the panel says so, shows what did load, and tells the member to close and open Filters to try again: the panel loads its lists each time it opens. When the food rules can't be loaded, the "Fits my food rules" switch is not shown, without a message.
+A failed search keeps the typed text and the filters, and shows the device's matches ([On the device](search-on-device.md)). A recipe list call (a search, and the start screen's and the Find page's lists) that gets no answer within 10 seconds (`RecipeApi.ListTimeout`, the limit of the health check) counts as failed; the other calls keep the HttpClient's 100 seconds. A 401 on the search, the cooks or the catalogue ends the session as on every recipe call, see [Accounts](accounts.md#the-app). When the cooks or the catalogue can't be loaded, the popover says so, shows what did load, and tells the member to close and open Filters to try again: it loads its lists each time it opens. When the food rules can't be loaded, the "Fits my food rules" switch is not shown, without a message.
 
 ## Files
 
 - `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `RecipeScope.cs`, `RecipeLocalSearch.cs`, `ReadySteps.cs`, `Cook.cs`, `IngredientMatch.cs`, `RecipePaths.cs` and `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.cs`
-- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipeSearchPage.cs` (shared with the [Find page](find.md)), `src/RSipe.Client/Components/RecipeSearchBar.razor`, `RecipeFilterPanel.razor`, `ReadySlider.razor`, `IngredientFilterPicker.razor`, `TypePicker.razor`, `IngredientForm.razor`, `RecipeText.cs`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipeSearchPage.cs` (shared with the [Find page](find.md)), `src/RSipe.Client/Components/RecipeSearchBar.razor`, `RecipeFiltersMenu.razor`, `PopupMenuBase.cs`, `RecipeFilterPanel.razor`, `ReadySlider.razor`, `IngredientFilterPicker.razor`, `TypePicker.razor`, `IngredientForm.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `TypeRowScript.cs`, `AccountStore.cs` (it calls `RecipeSearchState.Forget` and `FindSearchState.Forget`)
 - `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
 - `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `RecipeLocalSearchTests.cs`, `ReadyStepsTests.cs`, `IngredientMatchTests.cs`, `tests/js/type-row.test.mjs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `RecipeApiListTimeoutTests.cs`, `SessionEndTests.cs`

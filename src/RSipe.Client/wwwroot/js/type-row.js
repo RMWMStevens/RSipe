@@ -35,6 +35,24 @@ export function fitCount(widths, moreWidth, available, gap) {
 }
 
 /**
+ * How much a transform of the line or of an element around it scales it: its drawn width over its layout width.
+ * 1 when nothing scales it, and when the widths can't tell (a line with no width). The layout width is a
+ * whole number, so a difference under 1% is rounding, not a scale.
+ * @param {{ getBoundingClientRect: () => { width: number }, offsetWidth: number }} row
+ * @returns {number}
+ */
+export function scaleOf(row) {
+    const drawn = row.getBoundingClientRect().width;
+    const layout = row.offsetWidth;
+    if (!(drawn > 0 && layout > 0)) {
+        return 1;
+    }
+
+    const scale = drawn / layout;
+    return Math.abs(scale - 1) < 0.01 ? 1 : scale;
+}
+
+/**
  * Makes the functions on top of an environment, so a test can pass a fake browser.
  * @param {{ document: any, getComputedStyle: (element: any) => any, ResizeObserver: any }} env
  */
@@ -57,9 +75,11 @@ export function create(env) {
             return;
         }
 
-        const widths = items.map(item => item.getBoundingClientRect().width);
+        // A picker inside a popover that is growing in (a scale) measures too small: the chip widths are divided by that scale.
+        const scale = scaleOf(row);
+        const widths = items.map(item => item.getBoundingClientRect().width / scale);
         const gap = Number.parseFloat(env.getComputedStyle(row).columnGap) || 0;
-        const count = fitCount(widths, more.getBoundingClientRect().width, row.clientWidth, gap);
+        const count = fitCount(widths, more.getBoundingClientRect().width / scale, row.clientWidth, gap);
         if (count !== last) {
             last = count;
             onFit(count);

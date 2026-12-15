@@ -10,10 +10,6 @@
    start screen's search, sort and filters, with its own state, and a Cook filter.
    Docs: docs/features/search.md, "Find recipes". *@
 
-@{
-    var filters = Search.Query.FilterCount;
-}
-
 <div class="recipes">
     <div class="page-top page-top-tight">
         <BackLink Href="" Text="@Text["Recipes"]" />
@@ -25,15 +21,8 @@
                         aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
                 </button>
-                <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")"
-                        aria-label="@(filters > 0 ? Text["FiltersOnCount", filters] : Text["Filters"])"
-                        aria-expanded="@(Search.PanelOpen ? "true" : "false")" aria-controls="filters" @onclick="TogglePanel" @ref="FiltersButton">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-                    @if (filters > 0)
-                    {
-                        <span class="button-badge" aria-hidden="true">@filters</span>
-                    }
-                </button>
+                <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="FindSearch.All" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
+                                   OnShow="OnFiltersShown" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
             </div>
         }
     </div>
@@ -55,8 +44,8 @@
     }
     else
     {
-        <RecipeSearchBar @ref="Bar" State="Search" SliderRecipes="FindSearch.All" Query="Search.Query" ResultCount="Searching ? Search.Results?.Count : null" OnChanged="OnQueryChanged" DeviceShown="false"
-                         OnClearAll="ClearAll" OnSignedOut="LoadListAsync" OnCloseSearch="CloseSearchFromKeyAsync" OnClosePanel="ClosePanel" FiltersButton="FiltersButton">
+        <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged" DeviceShown="false"
+                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu">
             @* The status line above says the count, so the sort button sits at its end, on the same line. *@
             @if (Searching && Search.Results is { Count: > 0 })
             {
