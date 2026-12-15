@@ -24,9 +24,10 @@ dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 csharp_using_directive_placement = outside_namespace:warning
 
-# Braces: required when a body spans more than one line (IDE0011).
-# A single return, break, continue or throw under a one-line condition may go without braces;
-# IDE0011 cannot tell that case apart, so review checks it.
+# Braces: required when a body spans more than one line, and on every branch of an if-else
+# chain once one branch has them (IDE0011). A one-line body may go without braces only when it is
+# one return, break, continue, throw or yield break; IDE0011 cannot tell that case apart, so
+# BracesTests checks it.
 csharp_prefer_braces = when_multiline:warning
 
 # Language style

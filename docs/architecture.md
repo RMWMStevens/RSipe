@@ -126,7 +126,9 @@ Every night the home server fetches a checked copy of `rsipe.db` and the photos,
 
 `Directory.Build.props` applies to every project: .NET 10, nullable reference types, warnings as errors, the latest analyzers with all security rules, code style checked in the build, lock files for every dependency (locked restore in CI), and NuGet audit at level low.
 
-The version is `VersionPrefix` from that file plus the commit sha, which the .NET SDK adds. `AppVersion.Of` shortens the sha to 7 characters: `0.1.0+abc1234`.
+`.editorconfig` sets the code style. An `if`, `else` or loop body has braces, unless it is one `return`, `break`, `continue`, `throw` or `yield break`. The build's IDE0011 cannot tell that exception apart, so `BracesTests` reads every `.cs` and `.razor` file under `src` and `tests` (not `Migrations`) and names the file and line of each other body without braces. Records 21 and 22 of [Delivery, CI and code standards](decisions/20261206-delivery-and-ci.md#21-braces-after-an-if-add-them-or-change-the-rule).
+
+The version is `VersionPrefix` from `Directory.Build.props` plus the commit sha, which the .NET SDK adds. `AppVersion.Of` shortens the sha to 7 characters: `0.1.0+abc1234`.
 
 ### The .NET SDK
 
@@ -144,7 +146,7 @@ The version is `VersionPrefix` from that file plus the commit sha, which the .NE
 
 ## Files
 
-- `RSipe.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`
+- `RSipe.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `.editorconfig`
 - `.github/dependabot.yml`
 - `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
@@ -152,5 +154,5 @@ The version is `VersionPrefix` from that file plus the commit sha, which the .NE
 - `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Login/LoginSetup.cs`, `src/RSipe.App/Login/BackgroundWork.cs`
 - `src/RSipe.Providers.Email/RSipe.Providers.Email.csproj`, `src/RSipe.Providers.Translation/RSipe.Providers.Translation.csproj`
 - `src/RSipe.Lib/Versioning/AppVersion.cs`
-- `tests/RSipe.App.Tests/Support/AppFactory.cs`
+- `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/BracesTests.cs`
 - `tools/chrome-profile.mjs`, `tests/js/fake-app.mjs`

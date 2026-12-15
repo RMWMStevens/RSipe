@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", and "Dependabot: dotnet-sdk 10.0.405". Dates: 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405" and "Bug list 2026-12-15 B". Dates: 2026-12-06 to 2026-12-15. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
@@ -108,6 +108,8 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** the repo's standards allow an `if` without braces only for return, break, continue and throw, but more than 100 lines in the repo (about 20 in the files of the pass) hold other single statements. The choice is between a rule and over 100 lines of code, so it needs one decision for the whole repo. **Undo:** cheap: nothing is built yet.
 
+**Replaced by** [record 21](#21-braces-after-an-if-add-them-or-change-the-rule) (2026-12-15): the braces are added, the rule stays.
+
 ## 11. Should code check non-nullable parameters for null?
 
 **Decision:** no. No `ArgumentNullException.ThrowIfNull` or similar where nullable reference types already warn; a value is checked once where it enters the code, as `Program.cs` does for the connection string (Roel, 2026-12-07, from a note line). It was removed in all 7 places.
@@ -211,3 +213,27 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - Push the lock files to Dependabot's branch: works too, and stays the documented route in [Architecture](../architecture.md#the-net-sdk) when no other PR is in the way.
 
 **Why:** one regeneration instead of one per merged PR. **Undo:** easy, the next SDK PR can use the other route.
+
+## 21. Braces after an if: add them, or change the rule?
+
+**Decision:** add them: one clean-up PR puts braces on every one-line body the rule does not allow, and the rule stays (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Add the braces (chosen):** 510 bodies in `src` and `tests` (408 in `.cs`, 102 in `.razor`), no change in behaviour.
+- Change the rule in RS.Claude for all projects (Claude's advice): no code change.
+- Change the rule for RSipe only.
+- Braces on every body, `return` too: the build checks it, but 437 more bodies change.
+
+**Why:** Roel's pick. **Undo:** costly once merged (a big diff), but no change in behaviour.
+
+**Replaces** [record 10](#10-braces-after-an-if-change-the-rule-or-the-code).
+
+## 22. Should a test guard the brace rule?
+
+**Decision:** yes: `BracesTests` reads every `.cs` and `.razor` file under `src` and `tests`, without `Migrations`, and names the file and line of each body without braces that is not a `return`, `break`, `continue`, `throw` or `yield break` (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **A scan test, like `LoadingTests` (chosen):** a new body without braces fails the tests.
+- Review only: a new one can slip through between reviews.
+
+**Why:** the build's IDE0011 cannot tell the allowed bodies apart. **Undo:** easy, delete the test.
