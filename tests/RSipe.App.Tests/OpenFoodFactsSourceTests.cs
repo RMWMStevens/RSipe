@@ -31,6 +31,54 @@ public sealed class OpenFoodFactsSourceTests
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
     [Fact]
+    public async Task Lookup_ConnectionBreaksWhileTheBodyIsRead_IsUnavailable_NotAnException()
+    {
+        var source = Source(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new BreakingStream()) });
+
+        var lookup = await source.LookupAsync("5412345678908", Token);
+
+        Assert.Equal(ProductLookupStatus.Unavailable, lookup.Status);
+    }
+
+    // Gives a few bytes, then fails as a dropped connection does.
+    private sealed class BreakingStream : Stream
+    {
+        private bool _gave;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (_gave)
+                throw new IOException("The connection was closed.");
+
+            _gave = true;
+            buffer.Span[0] = (byte)'{';
+            return ValueTask.FromResult(1);
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
     public async Task Lookup_FoundBox_GivesNameFirstBrandAllergensWithoutDuplicatesAndTheImages()
     {
         var seen = new List<HttpRequestMessage>();

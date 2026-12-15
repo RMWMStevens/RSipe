@@ -81,6 +81,23 @@ public sealed class ProductPhotoApiTests : ProductApiBase
         Assert.DoesNotContain("Open Food Facts", plain, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task SharePage_StillCreditsAPhotoFromTheProduct_AfterTheBarcodeWasRemoved()
+    {
+        var recipe = await ShareKit.CreatePublishedAsync(_author, WithBarcode());
+        await FromProductAsync(_author, recipe.Id);
+        var saved = await _author.PutAsync(
+            RecipePaths.Recipe(recipe.Id),
+            JsonContent.Create(WithBarcode() with { SourceBarcode = "", Version = recipe.Version }, RSipeJsonContext.Default.RecipeSave),
+            Token);
+        saved.EnsureSuccessStatusCode();
+
+        var page = await SharePageAsync(recipe.Id);
+
+        Assert.Contains("Photo: Open Food Facts contributors, CC BY-SA", page, StringComparison.Ordinal);
+        Assert.Contains("href=\"https://world.openfoodfacts.org\"", page, StringComparison.Ordinal);
+    }
+
     private async Task<string> SharePageAsync(int recipeId)
     {
         var link = await _author.MakeLinkAsync(recipeId);

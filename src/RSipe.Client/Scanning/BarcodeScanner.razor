@@ -56,6 +56,7 @@
     private bool _preparing;
     private bool _invalid;
     private bool _loaded;
+    private bool _disposed;
     private string _typed = "";
     private string? _message;
 
@@ -103,6 +104,17 @@
         }
 
         _preparing = false;
+        if (_disposed || started == "stopped")
+        {
+            // The page was left, or a stop came while the camera was starting: the script has freed what it took.
+            if (_disposed && _loaded && started == "ok")
+            {
+                BarcodeScript.Stop();
+            }
+
+            return;
+        }
+
         _message = started switch
         {
             "ok" => null,
@@ -140,7 +152,7 @@
 
     private void StopCamera()
     {
-        if (_loaded && _running)
+        if (_loaded && (_running || _preparing))
         {
             BarcodeScript.Stop();
         }
@@ -159,6 +171,7 @@
 
     public void Dispose()
     {
+        _disposed = true;
         if (_loaded && OperatingSystem.IsBrowser())
         {
             BarcodeScript.Stop();

@@ -86,6 +86,8 @@ export function create(env) {
     let timer = null;
     let waiting = null;
     let stopped = true;
+    // Counts the stops: a start that finds it changed while it waited was stopped, and gives up.
+    let generation = 0;
 
     const online = () => env.navigator.onLine !== false;
 
@@ -177,17 +179,15 @@ export function create(env) {
     }
 
     return {
-        /** True when the browser has a connection: scanning, and the lookup after it, need one. */
-        online,
-
         /**
          * Starts the camera in the video element with this id and gets the reader ready. Returns "ok", or why not:
-         * "offline", "insecure" (no camera API), "denied" (no permission), "none" (no camera) or "failed".
+         * "offline", "insecure" (no camera API), "denied" (no permission), "none" (no camera), "stopped" (stop came first) or "failed".
          * @param {string} videoId
          * @returns {Promise<string>}
          */
         async start(videoId) {
             stop();
+            const mine = generation;
             if (!online()) {
                 return 'offline';
             }
@@ -197,26 +197,40 @@ export function create(env) {
                 return 'insecure';
             }
 
+            let reader;
             try {
-                read = await chooseReader();
+                reader = await chooseReader();
             } catch (error) {
-                return error?.message === 'offline' ? 'offline' : 'failed';
+                return generation !== mine ? 'stopped' : error?.message === 'offline' ? 'offline' : 'failed';
             }
 
+            if (generation !== mine) {
+                return 'stopped';
+            }
+
+            read = reader;
             const element = env.document.getElementById(videoId);
             if (!element) {
                 return 'failed';
             }
 
+            let opened;
             try {
-                stream = await devices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+                opened = await devices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
             } catch (error) {
                 const name = error?.name ?? '';
-                return name === 'NotAllowedError' || name === 'SecurityError' ? 'denied'
-                    : name === 'NotFoundError' || name === 'OverconstrainedError' ? 'none'
-                        : 'failed';
+                return generation !== mine ? 'stopped'
+                    : name === 'NotAllowedError' || name === 'SecurityError' ? 'denied'
+                        : name === 'NotFoundError' || name === 'OverconstrainedError' ? 'none'
+                            : 'failed';
             }
 
+            if (generation !== mine) {
+                opened.getTracks().forEach(track => track.stop());
+                return 'stopped';
+            }
+
+            stream = opened;
             video = element;
             video.srcObject = stream;
             video.setAttribute('playsinline', '');
@@ -224,8 +238,16 @@ export function create(env) {
             try {
                 await video.play();
             } catch {
+                if (generation !== mine) {
+                    return 'stopped';
+                }
+
                 release();
                 return 'failed';
+            }
+
+            if (generation !== mine) {
+                return 'stopped';
             }
 
             stopped = false;
@@ -254,6 +276,7 @@ export function create(env) {
     };
 
     function stop() {
+        generation++;
         stopped = true;
         release();
         finish('');
@@ -269,4 +292,4 @@ const scanner = create({
     clearTimeout: id => globalThis.clearTimeout(id),
 });
 
-export const { online, start, next, stop } = scanner;
+export const { start, next, stop } = scanner;

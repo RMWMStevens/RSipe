@@ -53,16 +53,18 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
     /// </summary>
     public async Task<PhotoResult> PutFromProductAsync(int recipeId, int me, CancellationToken cancellationToken)
     {
-        var recipe = await RecipeVisibility.Visible(database.Recipes.AsNoTracking(), me)
+        var state = await RecipeStateAsync(recipeId, me, cancellationToken);
+        if (state.Refused is { } refused)
+            return PhotoResult.Of(refused);
+        if (state.Source != SourceKind.Product)
+            return new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.NeedsProduct);
+
+        var recipe = await database.Recipes.AsNoTracking()
             .Where(r => r.Id == recipeId)
-            .Select(r => new { r.AuthorId, r.SourceKind, r.SourceBarcode, Box = r.Photos.FirstOrDefault(p => p.Kind == PhotoKind.Box) })
+            .Select(r => new { r.SourceBarcode, Box = r.Photos.FirstOrDefault(p => p.Kind == PhotoKind.Box) })
             .FirstOrDefaultAsync(cancellationToken);
         if (recipe is null)
             return PhotoResult.Of(PhotoOutcome.NotFound);
-        if (recipe.AuthorId != me)
-            return PhotoResult.Of(PhotoOutcome.NotAuthor);
-        if (recipe.SourceKind != SourceKind.Product)
-            return new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.NeedsProduct);
         if (recipe.SourceBarcode is null)
             return new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.NoBarcode);
         if (recipe.Box is { } box)

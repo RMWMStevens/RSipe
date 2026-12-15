@@ -1,5 +1,6 @@
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Photos;
+using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 using RSipe.Lib.Text;
@@ -8,7 +9,7 @@ namespace RSipe.App.Telemetry;
 
 /// <summary>
 /// Finds the request paths that hold a secret: a share link's code, a sign-in mail check's request id
-/// and a photo's name. Their spans show the route instead.
+/// a photo's name and a product's barcode. Their spans show the route instead.
 /// </summary>
 public static class SecretPaths
 {
@@ -29,6 +30,12 @@ public static class SecretPaths
         {
             // Only the status call, not the POST to the code route itself.
             return AccountPaths.CodeStatusRoute;
+        }
+
+        // What a member scans says what they cook, so the barcode stays out of spans as it stays out of logs.
+        if (path.StartsWithSegments(ProductPaths.Products, StringComparison.OrdinalIgnoreCase, out var product) && product.HasValue)
+        {
+            return ProductPaths.Products + "/{barcode}" + (product.Value!.EndsWith("/cooking-time", StringComparison.OrdinalIgnoreCase) ? "/cooking-time" : "");
         }
 
         if (path.StartsWithSegments(RecipePaths.Recipes, StringComparison.OrdinalIgnoreCase, out var recipe))

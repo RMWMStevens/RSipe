@@ -36,10 +36,10 @@
             break;
     }
 </p>
-@if (Recipe.BoxPhoto is { FromOpenFoodFacts: true } && Recipe.SourceBarcode is { } barcode)
+@if (Recipe.BoxPhoto is { FromOpenFoodFacts: true })
 {
-    @* A box photo taken from Open Food Facts is under CC BY-SA: its credit shows with the photo (Scanning/). *@
-    <OpenFoodFactsCredit Barcode="@barcode" Photo="true" />
+    @* A box photo taken from Open Food Facts is under CC BY-SA: its credit shows with the photo (Scanning/), also when the barcode is gone. *@
+    <OpenFoodFactsCredit Barcode="@(Recipe.SourceBarcode ?? "")" Photo="true" />
 }
 
 @code {

@@ -202,12 +202,13 @@ public static class SharePageRenderer
     // A box photo taken from Open Food Facts is under CC BY-SA: the credit shows wherever the photo does, linked to the box's page there.
     private static void PhotoCredit(StringBuilder html, RecipeDetails recipe, SharePageText text)
     {
-        if (recipe.BoxPhoto is not { FromOpenFoodFacts: true } || !Barcode.TryNormalize(recipe.SourceBarcode, out var barcode))
+        if (recipe.BoxPhoto is not { FromOpenFoodFacts: true })
         {
             return;
         }
 
-        html.Append("<p class=\"note photo-credit\"><a href=\"").Append(Encode(OpenFoodFactsLinks.Product(barcode)))
+        var address = Barcode.TryNormalize(recipe.SourceBarcode, out var barcode) ? OpenFoodFactsLinks.Product(barcode) : OpenFoodFactsLinks.Home;
+        html.Append("<p class=\"note photo-credit\"><a href=\"").Append(Encode(address))
             .Append("\" target=\"_blank\" rel=\"noopener noreferrer\">").Append(Encode(text["SharePhotoCreditOpenFoodFacts"]))
             .Append(" <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span></a></p>\n");
     }

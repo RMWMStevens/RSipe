@@ -124,7 +124,23 @@ test('start without a connection says offline and loads and asks for nothing', a
     assert.equal(await scanner.start('scan-video'), 'offline');
     assert.deepEqual(browser.calls.imports, []);
     assert.equal(browser.video.srcObject, null);
-    assert.equal(scanner.online(), false);
+});
+
+test('stop while the camera permission is pending frees the camera that arrives and start says stopped', async () => {
+    let allow;
+    const pending = new Promise(resolve => { allow = resolve; });
+    const browser = fakeBrowser({ zxing: fakeZxing([]), mediaDevices: { getUserMedia: () => pending } });
+    const scanner = create(browser.env);
+
+    const started = scanner.start('scan-video');
+    await new Promise(resolve => setImmediate(resolve));
+    scanner.stop();
+    allow(browser.stream);
+
+    assert.equal(await started, 'stopped');
+    assert.equal(browser.calls.tracksStopped, 1);
+    assert.equal(browser.video.srcObject, null);
+    assert.equal(await scanner.next(), '');
 });
 
 test('start without the camera API (a page that is not secure) says insecure', async () => {

@@ -183,6 +183,26 @@ public sealed class ProductApiTests : ProductApiBase
     }
 
     [Fact]
+    public async Task Save_WithoutTheBarcodeField_KeepsTheStoredBarcode_AndAnEmptyOneRemovesIt()
+    {
+        var created = await ShareKit.CreateDraftAsync(_author, PhotoKit.Product() with { SourceBarcode = FakeProductSource.Rice });
+
+        // A client from before the scan does not send the field.
+        var kept = await SaveAsync(created, PhotoKit.Product() with { SourceBarcode = null, Version = created.Version });
+        var removed = await SaveAsync(kept, PhotoKit.Product() with { SourceBarcode = "", Version = kept.Version });
+
+        Assert.Equal(FakeProductSource.Rice, kept.SourceBarcode);
+        Assert.Null(removed.SourceBarcode);
+    }
+
+    private async Task<RecipeDetails> SaveAsync(RecipeDetails recipe, RecipeSave save)
+    {
+        var response = await _author.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(save, RSipeJsonContext.Default.RecipeSave), Token);
+        response.EnsureSuccessStatusCode();
+        return await _author.GetRecipeAsync(recipe.Id);
+    }
+
+    [Fact]
     public async Task ScanFill_DoesNotChangeTheAllergensOfARecipe()
     {
         // The product page shows OFF's allergens; no recipe, list or chip takes them. A recipe with the barcode

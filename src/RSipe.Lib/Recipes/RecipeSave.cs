@@ -7,7 +7,7 @@ namespace RSipe.Lib.Recipes;
 /// before variations existed) the server refuses the save, so it can't drop them. <see cref="Language"/> is the language
 /// the recipe is written in, <c>nl</c> or <c>en</c>. A save without it keeps the stored one. A new ingredient then
 /// takes the stored language, or the language its own line names when the recipe has none. <see cref="SourceBarcode"/> is the barcode
-/// of a product recipe's box, in any form <c>Barcode.TryNormalize</c> reads; the server keeps its stored form, and no barcode for another source.
+/// of a product recipe's box, in any form <c>Barcode.TryNormalize</c> reads; the server keeps its stored form, and no barcode for another source. A save without it keeps the stored barcode (a client from before the scan), and an empty one removes it.
 /// </summary>
 public sealed record RecipeSave(
     string Name,

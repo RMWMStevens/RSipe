@@ -20,13 +20,10 @@ internal static partial class BarcodeScript
             ? JSHost.ImportAsync(Module, "../js/barcode.js")
             : Task.FromException(new PlatformNotSupportedException("The barcode script needs a browser."));
 
-    /// <summary>True when the browser has a connection: scanning, and the lookup after it, need one.</summary>
-    [JSImport("online", Module)]
-    public static partial bool Online();
-
     /// <summary>
     /// Starts the camera in the video element with this id and gets the reader ready; the reader's files load now when the browser
-    /// has no reader of its own. Returns "ok", or why not: "offline", "insecure", "denied", "none" or "failed".
+    /// has no reader of its own. Returns "ok", or why not: "offline", "insecure", "denied", "none", "stopped" (<see cref="Stop"/> came
+    /// first) or "failed".
     /// </summary>
     [JSImport("start", Module)]
     public static partial Task<string> StartAsync(string videoId);

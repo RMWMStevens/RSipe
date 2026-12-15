@@ -233,7 +233,7 @@ public sealed class RecipeEditor
             steps,
             variations,
             draft.Language,
-            draft.Source == SourceKind.Product && draft.SourceBarcode.Length > 0 ? draft.SourceBarcode : null);
+            draft.Source == SourceKind.Product ? draft.SourceBarcode : null);
         return (save, errors);
     }
 

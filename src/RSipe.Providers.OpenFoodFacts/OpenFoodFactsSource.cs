@@ -42,7 +42,7 @@ public sealed class OpenFoodFactsSource(HttpClient http, IOptions<OpenFoodFactsO
             var body = await ReadAsync(response, AnswerMaxBytes, timeout.Token);
             return body is null ? ProductLookup.Unavailable : Parse(body);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
         {
             logger.LogWarning("Open Food Facts could not be reached: {Error}", exception.GetType().Name);
             return ProductLookup.Unavailable;
@@ -62,7 +62,7 @@ public sealed class OpenFoodFactsSource(HttpClient http, IOptions<OpenFoodFactsO
             var smallBytes = largeBytes is null ? null : await DownloadAsync(small!, PhotoLimits.SmallBytes, timeout.Token);
             return smallBytes is null ? null : new ProductPhoto(largeBytes!, smallBytes);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
         {
             logger.LogWarning("An Open Food Facts photo could not be downloaded: {Error}", exception.GetType().Name);
             return null;
