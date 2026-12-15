@@ -1,34 +1,18 @@
 // Tests the share panel's browser calls in src/RSipe.Client/wwwroot/js/app.js (rsipe.share): it runs the
 // real file in a fake browser. Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
+import { runApp as runFakeApp } from './fake-app.mjs';
 
-const appScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/app.js', import.meta.url), 'utf8');
-
-// Runs app.js once in a fake page. navigatorExtras adds navigator.share and navigator.clipboard.
+// Runs app.js once in a fake page. navigatorExtras goes on the navigator: share and clipboard.
 // selected collects the ids of the fields the script selects.
 function runApp(navigatorExtras) {
-    const noop = () => {};
     const selected = [];
-    const page = vm.createContext({
+    const { page } = runFakeApp({
         navigator: { language: 'en', ...navigatorExtras },
-        document: {
-            title: 'RSipe',
-            documentElement: { lang: '', dataset: {} },
-            addEventListener: noop,
-            querySelector: () => null,
-            getElementById: id => ({ select: () => selected.push(id) }),
-        },
-        addEventListener: noop,
-        removeEventListener: noop,
-        setTimeout: noop,
-        localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
-        console: { ...console, warn: noop },
+        document: { title: 'RSipe', getElementById: id => ({ select: () => selected.push(id) }) },
+        globals: { removeEventListener: () => {}, setTimeout: () => {} },
     });
-    page.window = page;
-    vm.runInContext(appScript, page, { filename: 'app.js' });
     return { share: page.rsipe.share, selected };
 }
 

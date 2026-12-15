@@ -1,32 +1,14 @@
 // Tests the language pick in src/RSipe.Client/wwwroot/js/app.js: it runs the real file in a fake
 // browser and checks <html lang>. Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
+import { runApp as runFakeApp } from './fake-app.mjs';
 
-const appScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/app.js', import.meta.url), 'utf8');
-
-// Runs app.js once with this navigator, and returns the page's global object. The navigator has no
-// serviceWorker, so app.js skips the worker. A new browser call at the top of app.js needs its fake here.
+// Runs app.js once with this navigator, and returns the page's global object.
 // stored: the localStorage values, or null for a browser that blocks localStorage. page.values holds them.
 function runApp(navigator, stored = {}) {
-    const noop = () => {};
-    const values = new Map(Object.entries(stored ?? {}));
-    const page = vm.createContext({
-        navigator,
-        document: { documentElement: { lang: '', dataset: {} }, addEventListener: noop, querySelector: () => null },
-        addEventListener: noop,
-        console: { ...console, warn: noop },
-    });
-    if (stored === null) {
-        Object.defineProperty(page, 'localStorage', { get() { throw new Error('localStorage is blocked'); } });
-    } else {
-        page.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
-    }
+    const { page, values } = runFakeApp({ navigator, stored });
     page.values = values;
-    page.window = page;
-    vm.runInContext(appScript, page, { filename: 'app.js' });
     return page;
 }
 

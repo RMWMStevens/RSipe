@@ -18,7 +18,9 @@
   </PropertyGroup>
 
   <!--
-    Every dependency version is locked, and a known vulnerability breaks the build.
+    Every dependency version is locked, and a known vulnerability breaks the build. The locked
+    restore is not set here but in the commands of ci.yml and publish-app.sh: Dependabot's updater
+    also runs as an Actions job, and it must be able to change the lock files.
     RuntimeIdentifiers is set only in the projects that are published for the server: here it
     would also reach the Blazor client, whose restore then fails.
   -->
@@ -31,7 +33,6 @@
 
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-    <RestoreLockedMode>true</RestoreLockedMode>
   </PropertyGroup>
 
 </Project>

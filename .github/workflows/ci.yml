@@ -38,6 +38,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
+  # A newer run on a branch cancels the older one. A run on main is never cancelled: it would skip
+  # its deploy.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   DOTNET_NOLOGO: "true"
@@ -170,14 +173,15 @@ jobs:
 
       # Framework-dependent, as the app. The bundle runs the app's startup, which stops without a
       # connection string.
-      # rsipe-com-migrate.service sets the real one on the server.
+      # rsipe-com-migrate.service sets the real one on the server. --no-build: the Build and Publish
+      # steps compiled the projects already.
       - name: Build the migration bundle
         if: env.LIGHT_RUN != 'true'
         env:
           ConnectionStrings__RSipe: "Data Source=placeholder.db"
         run: >-
           dotnet ef migrations bundle --project src/RSipe.DAL --startup-project src/RSipe.App
-          --configuration Release -r "$RUNTIME_ID" -o out/efbundle
+          --configuration Release --no-build -r "$RUNTIME_ID" -o out/efbundle
 
       # As rsipe-com-migrate.service runs it: from the release folder, in Production, against a new
       # database file.
