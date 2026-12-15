@@ -343,6 +343,54 @@
     color: var(--danger);
 }
 
+/* "Fits with swaps" is no warning: the swap colour, with its words and the same icon. Docs: docs/features/swaps.md. */
+.food-card-mark-swaps {
+    color: var(--swap);
+}
+
+/* The star after a line that a catalogue swap made: 44 px to tap, the swap colour, and the words are hidden text. */
+.swap-star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -0.625rem 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--swap);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.swap-tip {
+    display: block;
+    margin-top: 0.25rem;
+}
+
+.make-it {
+    margin: 0 0 1rem;
+}
+
+.swap-list {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.swap-list li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--muted);
+}
+
+.swap-to {
+    font-weight: 600;
+}
+
 .food-switch,
 .food-check {
     display: flex;

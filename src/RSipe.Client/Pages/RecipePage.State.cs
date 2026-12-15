@@ -27,6 +27,15 @@ public partial class RecipePage
     // The member's food rules checked against the lines shown; empty until the rules have arrived.
     private FoodRuleReport _report = FoodRuleReport.None;
 
+    // The tips of the swaps made, by step number - 1.
+    private IReadOnlyList<IReadOnlyList<RSipe.Lib.Swaps.MadeSwap>>? _tips;
+
+    // True while the print dialog is open and a swap would show: the page is drawn without swaps then, so paper has the recipe as written.
+    private bool _printAsWritten;
+
+    // True when the member showed the recipe as written and their rules would swap lines: "Show swaps" is offered.
+    private bool _swapsAvailable;
+
     // True when the page opened a variation on its own for the food rules.
     private bool _shownForRules;
     private ApiOutcome? _outcome;
@@ -79,6 +88,7 @@ public partial class RecipePage
     protected override void OnInitialized()
     {
         FoodStore.Changed += OnFoodRulesChanged;
+        Swaps.Changed += OnFoodRulesChanged;
         Account.Changed += LoadFoodRules;
         if (Copies.Remembered(Id) is { } remembered)
         {
@@ -102,6 +112,7 @@ public partial class RecipePage
     {
         _disposed = true;
         FoodStore.Changed -= OnFoodRulesChanged;
+        Swaps.Changed -= OnFoodRulesChanged;
         Account.Changed -= LoadFoodRules;
         BrowserPrint.SetTitle(null);
     }

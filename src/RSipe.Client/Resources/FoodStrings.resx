@@ -222,4 +222,127 @@
   <data name="LabelsUnknown" xml:space="preserve">
     <value>Not known yet: {0}</value>
   </data>
+  <data name="SwapStar" xml:space="preserve">
+    <value>replaced from the original recipe</value>
+  </data>
+  <data name="SwapWas" xml:space="preserve">
+    <value>Original:</value>
+  </data>
+  <data name="SwapTip" xml:space="preserve">
+    <value>Tip for {0}: {1}</value>
+  </data>
+  <data name="BlockSwapped" xml:space="preserve">
+    <value>Swapped: {0} → {1} ({2})</value>
+  </data>
+  <data name="SwapShowOriginal" xml:space="preserve">
+    <value>Show original</value>
+  </data>
+  <data name="SwapShowSwaps" xml:space="preserve">
+    <value>Show swaps</value>
+  </data>
+  <data name="SwapsOff" xml:space="preserve">
+    <value>This is the recipe as written.</value>
+  </data>
+  <data name="FitsWithSwaps" xml:space="preserve">
+    <value>Fits with swaps</value>
+  </data>
+  <data name="MakeItVegan" xml:space="preserve">
+    <value>Make it vegan</value>
+  </data>
+  <data name="MakeItVegetarian" xml:space="preserve">
+    <value>Make it vegetarian</value>
+  </data>
+  <data name="MakeItDairyFree" xml:space="preserve">
+    <value>Make it dairy free</value>
+  </data>
+  <data name="MakeItGlutenFree" xml:space="preserve">
+    <value>Make it gluten free</value>
+  </data>
+  <data name="MakeItNotice" xml:space="preserve">
+    <value>The swaps of the catalogue filled in this variation. Nothing is saved until you save.</value>
+  </data>
+  <data name="MakeItNoSwap" xml:space="preserve">
+    <value>No swap in the catalogue for: {0}. Pick another ingredient or leave it out.</value>
+  </data>
+  <data name="MakeItSwapsFailed" xml:space="preserve">
+    <value>The swaps could not be loaded, so the variation starts empty. Try again later.</value>
+  </data>
+  <data name="SwapsLink" xml:space="preserve">
+    <value>Swaps</value>
+  </data>
+  <data name="SwapsTitle" xml:space="preserve">
+    <value>Swaps</value>
+  </data>
+  <data name="SwapsIntro" xml:space="preserve">
+    <value>A swap says what can take the place of an ingredient for members whose food rules avoid it. For each ingredient, the first swap that fits a member's rules is used.</value>
+  </data>
+  <data name="SwapsLoadFailed" xml:space="preserve">
+    <value>The swaps or the catalogue could not be loaded. Reload the page to try again.</value>
+  </data>
+  <data name="SwapsAdd" xml:space="preserve">
+    <value>Add a swap</value>
+  </data>
+  <data name="SwapsFrom" xml:space="preserve">
+    <value>Ingredient to replace</value>
+  </data>
+  <data name="SwapsTo" xml:space="preserve">
+    <value>Replace it with</value>
+  </data>
+  <data name="SwapsPick" xml:space="preserve">
+    <value>Pick an ingredient</value>
+  </data>
+  <data name="SwapsPickBoth" xml:space="preserve">
+    <value>Pick both ingredients.</value>
+  </data>
+  <data name="SwapsAddButton" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="SwapsFactorLine" xml:space="preserve">
+    <value>× {0}, {1}</value>
+  </data>
+  <data name="SwapsUnitSame" xml:space="preserve">
+    <value>same unit as the line</value>
+  </data>
+  <data name="SwapsSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SwapsMoveUp" xml:space="preserve">
+    <value>Move {0} up among the swaps of {1}</value>
+  </data>
+  <data name="SwapsMoveDown" xml:space="preserve">
+    <value>Move {0} down among the swaps of {1}</value>
+  </data>
+  <data name="SwapsEditNamed" xml:space="preserve">
+    <value>Edit the swap {0} for {1}</value>
+  </data>
+  <data name="SwapsRemoveNamed" xml:space="preserve">
+    <value>Remove the swap {0} for {1}</value>
+  </data>
+  <data name="SwapsRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="SwapsError_Factor" xml:space="preserve">
+    <value>The factor is not a number from 0.01 to 100.</value>
+  </data>
+  <data name="SwapsError_Invalid" xml:space="preserve">
+    <value>The swap is not valid. Pick two different ingredients that have no swap yet, a factor from 0.01 to 100, and tips of at most 200 characters.</value>
+  </data>
+  <data name="SwapsError_Failed" xml:space="preserve">
+    <value>The change was not saved. Try again.</value>
+  </data>
+  <data name="SwapsFactor" xml:space="preserve">
+    <value>Amount factor</value>
+  </data>
+  <data name="SwapsFactorHelp" xml:space="preserve">
+    <value>The new amount is the old amount times this number, from {0} to {1}.</value>
+  </data>
+  <data name="SwapsUnit" xml:space="preserve">
+    <value>Unit of the new amount</value>
+  </data>
+  <data name="SwapsTipNl" xml:space="preserve">
+    <value>Tip in Dutch (optional)</value>
+  </data>
+  <data name="SwapsTipEn" xml:space="preserve">
+    <value>Tip in English (optional)</value>
+  </data>
 </root>

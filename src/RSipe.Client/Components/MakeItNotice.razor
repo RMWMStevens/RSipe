@@ -1,0 +1,22 @@
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The notice above a variation that "Make it vegan" (and the others) filled in: nothing is saved yet, and each ingredient
+   with no swap in the catalogue is named, so the member changes it or leaves it out. The region is in the page before its text.
+   Docs: docs/features/swaps.md. *@
+
+<div role="status">
+    @if (Made is { } made)
+    {
+        <p class="notice">@Food["MakeItNotice"]</p>
+        @if (made.NoSwap.Count > 0)
+        {
+            <p class="notice notice-warning">@Food["MakeItNoSwap", string.Join(", ", made.NoSwap.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)))]</p>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>What "Make it" built, or <see langword="null"/> when the page was not opened for it.</summary>
+    [Parameter]
+    public RSipe.Lib.Swaps.MakeVariation.Made? Made { get; set; }
+}

@@ -6,6 +6,8 @@
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
+@inject SwapStore Swaps
+@inject SwapApi SwapCalls
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
@@ -56,7 +58,8 @@ else
             {
                 case CookingScreenKind.Ingredients:
                     <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
-                    <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle" />
+                    <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
+                                         SwapsAvailable="_swapsAvailable" OnShowOriginal="ShowOriginal" OnShowSwaps="ShowSwaps" />
                     <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
                     break;
 
@@ -68,7 +71,7 @@ else
                         }
                         @Text["CookingStepOf", step, steps.Count]
                     </h1>
-                    <CookingStepBody Recipe="recipe" Steps="steps" Step="step" Amounts="_amounts!" Report="_report" Applied="_applied" Servings="_servings"
+                    <CookingStepBody Recipe="recipe" Steps="steps" Step="step" Amounts="_amounts!" Report="_report" Tips="_tips" Applied="_applied" Servings="_servings"
                                      Variation="_variation" TextLang="@TextLang" VariationLang="@VariationLang" />
                     break;
 
@@ -100,6 +103,10 @@ else
 
     // The food rules checked against the lines shown; empty until the rules have arrived.
     private FoodRuleReport _report = FoodRuleReport.None;
+
+    // The tips of the swaps made, by step number - 1, and whether "Show swaps" is offered (the member showed the recipe as written).
+    private IReadOnlyList<IReadOnlyList<RSipe.Lib.Swaps.MadeSwap>>? _tips;
+    private bool _swapsAvailable;
     private int _variation;
     private int? _loadedFor;
     private ApiOutcome? _outcome;
@@ -143,6 +150,7 @@ else
         _history = new CookingHistory(Navigation, () => $"recipes/{Id}{RecipeText.WithFromFind(RecipeText.VariationQuery(_variation), FromFind)}");
         Cooking.StepRequested += OnStepRequested;
         FoodStore.Changed += OnFoodRulesChanged;
+        Swaps.Changed += OnFoodRulesChanged;
         Account.Changed += LoadFoodRules;
         Navigation.LocationChanged += OnLocationChanged;
 
@@ -160,6 +168,7 @@ else
         if (Account.IsSignedIn)
         {
             _ = FoodStore.EnsureLoadedAsync(Accounts);
+            _ = Swaps.EnsureLoadedAsync(SwapCalls);
         }
     }
 
@@ -168,6 +177,7 @@ else
         _disposed = true;
         Cooking.StepRequested -= OnStepRequested;
         FoodStore.Changed -= OnFoodRulesChanged;
+        Swaps.Changed -= OnFoodRulesChanged;
         Account.Changed -= LoadFoodRules;
         Navigation.LocationChanged -= OnLocationChanged;
         Cooking.Close();
@@ -320,15 +330,25 @@ else
         _history.Close();
     }
 
-    // The rules arrived, or were forgotten: check the lines shown again.
+    // The rules or the swaps arrived, or the rules were forgotten: swap and check the lines shown again.
     private void OnFoodRulesChanged() => _ = InvokeAsync(() =>
     {
-        if (_applied is { } applied)
-        {
-            _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
-        }
+        Redraw();
         StateHasChanged();
     });
+
+    // "Show original": the lines as written, with their warnings. In cooking mode the variation stays.
+    private void ShowOriginal()
+    {
+        FoodStore.PickOriginal(Id);
+        Redraw();
+    }
+
+    private void ShowSwaps()
+    {
+        FoodStore.UnpickOriginal(Id);
+        Redraw();
+    }
 
     // A tap on a timers bar row of this recipe: show that step's screen.
     private void OnStepRequested(int step) => _ = InvokeAsync(() =>

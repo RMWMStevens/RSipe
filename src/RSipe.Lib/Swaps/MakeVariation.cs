@@ -22,9 +22,13 @@ public static class MakeVariation
     /// and the labels say a line breaks it. An ingredient with no label breaks nothing here, as in the food rules.
     /// </summary>
     public static bool Offered(RecipeDetails recipe, VariationCode code) =>
+        Offered(recipe.Ingredients, recipe.Variations.Select(variation => variation.Code), code);
+
+    /// <summary>The same for the lines and the variation codes a caller holds, such as the editor with a draft.</summary>
+    public static bool Offered(IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<VariationCode> authorsCodes, VariationCode code) =>
         RulesOf(code) is { } rules
-        && recipe.Variations.All(variation => variation.Code != code)
-        && recipe.Ingredients.Any(line => FoodRuleCheck.Of(rules, line.Ingredient).Status == FoodRuleStatus.Avoid);
+        && authorsCodes.All(have => have != code)
+        && lines.Any(line => FoodRuleCheck.Of(rules, line.Ingredient).Status == FoodRuleStatus.Avoid);
 
     /// <summary>Returns the rules a code promises, or <see langword="null"/> for a code with no button.</summary>
     public static FoodRules? RulesOf(VariationCode code) => code switch
@@ -41,14 +45,18 @@ public static class MakeVariation
     /// fitting swap (the swap's tip is the line's note when the line has none), and the ingredients with no swap. At most
     /// <see cref="RecipeRules.VariationChangesMax"/> changes: lines past that count as having no swap.
     /// </summary>
-    public static Made Build(RecipeDetails recipe, VariationCode code, string name, IReadOnlyList<CatalogueSwap> swaps, string language)
+    public static Made Build(RecipeDetails recipe, VariationCode code, string name, IReadOnlyList<CatalogueSwap> swaps, string language) =>
+        Build(recipe.Ingredients, code, name, swaps, language);
+
+    /// <summary>The same for the lines a caller holds, such as the editor with a draft.</summary>
+    public static Made Build(IReadOnlyList<RecipeIngredientLine> lines, VariationCode code, string name, IReadOnlyList<CatalogueSwap> swaps, string language)
     {
         var rules = RulesOf(code) ?? FoodRules.None;
         var changes = new List<RecipeVariationChange>();
         var noSwap = new List<IngredientName>();
-        for (var index = 0; index < recipe.Ingredients.Count; index++)
+        for (var index = 0; index < lines.Count; index++)
         {
-            var line = recipe.Ingredients[index];
+            var line = lines[index];
             if (FoodRuleCheck.Of(rules, line.Ingredient).Status != FoodRuleStatus.Avoid)
                 continue;
 

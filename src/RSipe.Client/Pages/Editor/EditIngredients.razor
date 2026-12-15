@@ -1,5 +1,9 @@
 @page "/recipes/{Id:int}/edit/ingredients"
+@using RSipe.Lib.Swaps
 @inherits EditorPage
+@inject SwapStore Swaps
+@inject SwapApi SwapCalls
+@inject IStringLocalizer<FoodStrings> Food
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="@($"recipes/{Id}/edit")" Text="@Text["Back"]" />
@@ -120,6 +124,7 @@ else
         </div>
     }
 
+    <MakeItNotice Made="_made" />
     <VariationsEditor @ref="_variations" Draft="Draft" Catalogue="_catalogue" Errors="Errors" OnOpen="CloseForm" />
 
     <div class="actions">
@@ -145,9 +150,41 @@ else
     protected override bool ShowsField(string field) =>
         field.StartsWith("ingredients", StringComparison.Ordinal) || IsVariationIngredientField(field);
 
+    // What "Make it vegan" filled in, when the address asked for it (?make=vegan): the variation is added to the draft once, but not saved.
+    private MakeVariation.Made? _made;
+    private bool _madeApplied;
+
+    [SupplyParameterFromQuery(Name = "make")]
+    public string? MakeAddress { get; set; }
+
+    private async Task MakeItAsync()
+    {
+        if (_madeApplied || !Ready || MakeIt.CodeOf(MakeAddress) is not { } code)
+            return;
+
+        _madeApplied = true;
+        await Swaps.EnsureLoadedAsync(SwapCalls);
+        if (!Swaps.Loaded)
+        {
+            Message = Food["MakeItSwapsFailed"];
+            StateHasChanged();
+            return;
+        }
+
+        // The draft's own lines, as they stand now: the changes point at positions in them.
+        var lines = Draft.Lines.Select(line => new RecipeIngredientLine(line.Amount, line.Unit, line.Name, line.Section, line.Note.Length == 0 ? null : line.Note, line.DontScale)).ToList();
+        if (Draft.Variations.Count < RecipeRules.VariationsMax && MakeVariation.Offered(lines, Draft.Variations.Select(variation => variation.Code), code))
+        {
+            _made = MakeVariation.Build(lines, code, RecipeText.CodeName(Text, code), Swaps.Swaps, RecipeText.Language);
+            Draft.Variations.Add(RecipeEditor.VariationOf(_made.Variation, Draft));
+        }
+        StateHasChanged();
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+        await MakeItAsync();
         if (!firstRender)
             return;
 
