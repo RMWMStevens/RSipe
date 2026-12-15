@@ -65,3 +65,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-groups.md](20261214-groups.md) | Groups: where their recipes show, who changes a group, adding people, invites, offline copies, a group's food rules, sharing, the default group |
 | [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
 | [20261214-translations.md](20261214-translations.md) | Recipe translations: the service, when a reader sees it, corrections, what is translated |
+| [20261215-loading.md](20261215-loading.md) | Loading: what a waiting page shows, the import wait |

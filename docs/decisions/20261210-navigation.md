@@ -47,6 +47,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** it reads as the page loading, like "Preparing…" when the app starts. **Undo:** cheap, the app only.
 
+**Replaced by** [record 1 of Loading](20261215-loading.md#1-what-does-a-waiting-page-show) (2026-12-15): grey shapes in the page, not a text.
+
 ## 5. What does the back button look like?
 
 **Decision:** a rounded button with a chevron and a word, such as "‹ Recipes" or "‹ Back" (Roel, 2026-12-12). The words are short: see [record 6](#6-which-words-go-on-the-back-buttons).

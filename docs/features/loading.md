@@ -1,0 +1,77 @@
+# Loading
+
+While content comes from the server, the app shows what it already has and grey shapes for the rest. It never shows a bare "Loading…" text or an empty page. Requirements: the loading states feature's R1 to R11. Roel's choices are in [Loading](../decisions/20261215-loading.md).
+
+```mermaid
+flowchart TD
+    Open["Recipe page or cooking mode opens"] --> Memory{"Opened earlier<br/>in this session?"}
+    Memory -->|"yes"| Full["Show the recipe at once<br/>(RecipeMemory)"]
+    Memory -->|"no"| Copy{"Offline copy that matches<br/>the fresh list's version and stamp?"}
+    Copy -->|"yes"| Full
+    Copy -->|"no"| Card{"Card summary known?<br/>(list, or Find)"}
+    Card -->|"yes"| Known["Title, tiles, Edit and the small photo,<br/>then shapes (RecipeLoading)"]
+    Card -->|"no"| Shapes["Shapes only (Loading)"]
+    Full --> Get["GET /api/v1/recipes/id still goes out"]
+    Known --> Get
+    Shapes --> Get
+    Get -->|"same version and stamp"| Keep["Keep what is shown"]
+    Get -->|"different, or not shown yet"| Draw["Draw the answer"]
+```
+
+## The shared look
+
+`Components/Loading.razor` is the one loading component. It draws grey shapes in a `.loading` block, and every wait in the app uses it. Its shape (`LoadingShape`) fits what is coming:
+
+| Shape | Used for |
+|---|---|
+| `Page` (default) | a page of text: a title and five lines (sign-in wait, Food rules, the page-level wait of a group) |
+| `Recipe` | the ingredients and the steps of a recipe: two sections, each with a heading and lines |
+| `Cards` | six recipe cards, with a photo square: the start screen's first list and Find |
+| `Lines` | three lines in a panel or a section: the filter panel, the Share dialog, the groups and people lists |
+
+- **Words for a screen reader.** The block has `aria-busy="true"`. The shapes are in a `div` with `aria-hidden="true"`, and one `<p class="visually-hidden" role="status">` holds the words ("Loading the recipe…", "Loading the recipes…", or "Loading" for a section). A page passes its own words with `Label`, `LoadState` with `LoadingLabel`. The status region is always in the page before the shapes, so it is announced ([Navigation](navigation.md#status-regions)).
+- **No flash.** The shapes show at once, with no 400 ms delay, and stand where the content comes, so a quick answer swaps them in place. `LoadingTests` fails when a `["Loading"]` text appears outside `Loading.razor`.
+- **The sweep.** A light band crosses each shape in `--motion-sweep` (1600 ms), from `transform: translateX`. Under `prefers-reduced-motion: reduce` it does not run (`display: none` on `.loading-shape::after`). `MotionCssTests` checks both.
+- **Colour.** A shape is `--border` on `--bg`, or on a card's `--panel`. It carries no meaning, so it has no contrast requirement; its edge against the page is 1.43:1 and 1.24:1 in the dark palette, 1.26:1 and 1.37:1 in the light one (calculated from the palette values, 2026-12-15).
+- **Not covered.** A short wait that changes one number or one list on the account page (the invitation count, the variations of a recipe) keeps its text: a shape there would flash and vanish for most members.
+
+## Known first on the recipe page
+
+A card of the start screen or of Find holds the recipe's name, types, time and pin state. `RecipePage` reads that summary (`RecipeListStore`, then `FindSearchState.All`) and, until the recipe arrives, `RecipeLoading` draws:
+
+1. the title (`RecipeTitle`), the Edit link of a recipe that is the member's own, and a round placeholder where the More button comes;
+2. the dish photo's place, from the width and height in the list text, with the small photo blurred (`RecipePhoto Full="false"`); the full photo is in the same grid cell and covers it once it is drawn;
+3. the type and time tiles (`RecipeTiles`);
+4. `Loading Shape="Recipe"` for the rest.
+
+The loaded page uses the same three components, in the same order, so nothing moves when the recipe arrives. Measured on the published build in Edge with the recipe call held for 2 s (2026-12-15): the layout shift was 0.0000 at 390 px and at 1280 px (budget 0.02), and the photo place kept its height (269 px and 480 px).
+
+The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of the recipe's dish photo (`RecipeSummary`, version `v6` of `RecipeListText`), which `RecipeOrchestrator.ListAsync` reads from the photo rows. A recipe with no dish photo has no place, as on the loaded page. For a recipe whose card shows the box photo of a product, the small dish photo may not be in the cache yet, and the place is a plain panel until the full photo arrives.
+
+## Recipes kept for the session
+
+`RecipeMemory` holds the last 20 recipes the app got in this session, as `RecipeDetails`, in memory only. It is empty at the start of the app, so it adds no work to a start ([Fast start](../fast-start.md)).
+
+- `RecipeCopies.GetAsync` puts each answer in it, with the generation it read before the call: a call that started before a change cannot put the old recipe back.
+- `RecipeApi` drops a recipe's entry after each change to it (save, publish, delete, a photo, a variation), `RecipeCopies.RemoveAsync` when the recipe leaves the device, `GetAsync` when the API says not found or forbidden, and `AccountStore.ForgetAsync` empties it at sign-out.
+- `RecipePage` and `CookingPage` read it in `OnInitialized`, so the first render already has the recipe. Back from cooking mode, and Back from the editor, show the recipe page complete at once.
+- Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version and content stamp match the copy's, so a recipe the app has kept shows at once in a new session.
+
+The recipe call still goes out each time. A page keeps what it shows when the answer has the same version, content stamp and translation (`RecipeCopies.IsSame`), so a second draw never flickers; a different answer replaces it.
+
+## The import wait
+
+While an import runs, `ImportPage` shows `StirringPan`, the start screen's stirring pan, with the words "Reading the recipe…" in a `role="status"` region that is always in the page. A test compares the pan's markup with `index.html`. Under reduce motion the pan's spoon stands still, as on the start screen.
+
+## Checks
+
+`LoadingTests`, `UiTextTests`, `MotionCssTests`, `RecipeMemoryTests`, `RecipeCopiesTests` and `SessionEndTests` run these rules. The Edge check of 2026-12-15 (Development sign-in, the recipe call held for 2 s) showed, at 390 px and 1280 px: title, tiles and Edit at 100 ms, shapes for the rest, no "Loading" text, `aria-busy` and one status text; cooking mode, Close and Back from the editor complete from memory; a kept copy that matches the list complete at 250 ms; no frame of a recipe page without title or shapes.
+
+## Files
+
+- `src/RSipe.Client/Components/Loading.razor`, `LoadingShape.cs`, `LoadState.razor`, `RecipeLoading.razor`, `RecipeTitle.razor`, `RecipeTiles.razor`, `RecipePhoto.razor`, `StirringPan.razor`
+- `src/RSipe.Client/Pages/RecipePage.razor`, `CookingPage.razor`, `ImportPage.razor`, `RecipeList.razor`, `FindPage.razor`
+- `src/RSipe.Client/Services/RecipeMemory.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `AccountStore.cs`
+- `src/RSipe.Client/wwwroot/css/app.css` (the loading look, `.recipe-photo-frame`, `.import-wait`)
+- `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `RecipeListText.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs`
+- `tests/RSipe.App.Tests/LoadingTests.cs`, `RecipeMemoryTests.cs`, `RecipeCopiesTests.cs`, `MotionCssTests.cs`, `SessionEndTests.cs`
