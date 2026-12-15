@@ -53,6 +53,6 @@ English and Dutch, in the two resource files (`InstallBannerPrompt`, `InstallBan
 
 ## Files
 
-- `src/RSipe.Client/Layout/InstallBanner.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.install`), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-install`, `.install-region`)
+- `src/RSipe.Client/Layout/InstallBanner.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.install`), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-install`, `.install-region`; the banners stay in `app.css`, with the start animation)
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `tests/js/app-fullscreen-install.test.mjs`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`

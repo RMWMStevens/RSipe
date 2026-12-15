@@ -1,0 +1,23 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The swipe hint of cooking mode: its CSS animation runs once, when the recipe has loaded, and fades it out after about 4 s.
+   It stays in the markup on every screen, so a new screen does not start it again. *@
+<div class="@(Overview ? "cook-hints cook-hints-off" : "cook-hints")">
+    <span class="cook-hint cook-hint-back@(Ingredients ? " cook-hint-off" : "")" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+    </span>
+    <span class="cook-hint cook-hint-next" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+    </span>
+    <p class="visually-hidden">@Text["CookingSwipeHint"]</p>
+</div>
+
+@code {
+    // The screen is "All steps": no arrows.
+    [Parameter]
+    public bool Overview { get; set; }
+
+    // The screen is the ingredients: no arrow for Back.
+    [Parameter]
+    public bool Ingredients { get; set; }
+}

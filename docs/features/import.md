@@ -97,8 +97,8 @@ None. The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, 
 ## Files
 
 - `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `RecipeJsonLd`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`; the text and line parsers are in [Recipe import: reading text](import-text.md#files)), `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
+- `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with its partial files `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Components/StirringPan.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor` (the Import button and the banner), `src/RSipe.Client/Pages/Editor/` (the line mark)
 - `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportText.cs`, `LanguageChoice.razor`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
-- `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/app.css` (the "Import" block)
+- `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (the "Import" block)
 - `tests/RSipe.Lib.Tests/Import/`, `tests/RSipe.App.Tests/` (`LinkImporterTests`, `ImportApiTests`, `PublicAddressTests`, `ImportClientTests`, `LineDraftTests`, `Support/PageServer.cs`)

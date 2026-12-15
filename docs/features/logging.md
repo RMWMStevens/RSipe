@@ -72,7 +72,7 @@ A [share link's](share-links.md#logs-and-traces) code is a secret too. The share
 
 Every placeholder value of a log message is sent, so every log call follows this rule: **never log login codes, tokens, email addresses (log the user's id instead), allergies or photos.** The one exception is the login's Development mail sender, which writes the whole mail to the log: it runs only in Development and Testing, which export nothing (see [Login](login.md#logging)). A client error report can quote what a user typed, and the rule above cannot prevent that. The cuts (message 1,000 and stack 8,000 characters) only limit how much of it reaches the logs.
 
-The [photo](photos.md#security-and-privacy) logs (category `RSipe.App.Photos`) name the recipe's id and the action, and for a refusal the broken rule. They never hold a photo's name, its bytes or a share code; `PhotoApiTests` and `SharePhotoTests` check the lines.
+The [photo](photos.md#security-and-privacy) logs (category `RSipe.App.Photos`) name the recipe's id and the action, and for a refusal the broken rule. They never hold a photo's name, its bytes or a share code; `PhotoUploadApiTests` and `SharePhotoTests` check the lines.
 
 ## Client error reports
 

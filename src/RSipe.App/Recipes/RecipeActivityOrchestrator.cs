@@ -58,5 +58,5 @@ public sealed class RecipeActivityOrchestrator(RSipeDbContext database, TimeProv
         database.RecipePins.Where(pin => pin.RecipeId == id && pin.UserId == me).ExecuteDeleteAsync(cancellationToken);
 
     private Task<bool> CanSeeAsync(int id, int me, CancellationToken cancellationToken) =>
-        RecipeOrchestrator.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken);
+        RecipeVisibility.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken);
 }

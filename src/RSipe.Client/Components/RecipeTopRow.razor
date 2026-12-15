@@ -1,0 +1,61 @@
+@inject IStringLocalizer<Strings> Text
+
+<div class="page-top page-top-tight no-print">
+    @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState). *@
+    <BackLink Href="@(FromFind ? "find" : "")" Text="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
+    @if (Recipe is not null)
+    {
+        @* Edit and More sit together at the right end; Back is alone at the left. *@
+        <div class="page-actions">
+            @if (Recipe.IsMine)
+            {
+                @EditButton
+            }
+            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" />
+        </div>
+    }
+    else if (Known is not null)
+    {
+        @* Edit is a link that works at once. More needs the recipe, so a shape holds its place until it comes. *@
+        <div class="page-actions">
+            @if (Known.IsMine)
+            {
+                @EditButton
+            }
+            <span class="round-button loading-shape" aria-hidden="true"></span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public bool FromFind { get; set; }
+
+    // The recipe, once it is loaded.
+    [Parameter]
+    public RecipeDetails? Recipe { get; set; }
+
+    // The recipe's card, while the recipe loads.
+    [Parameter]
+    public RecipeSummary? Known { get; set; }
+
+    [Parameter]
+    public bool Pinned { get; set; }
+
+    [Parameter]
+    public EventCallback OnShare { get; set; }
+
+    [Parameter]
+    public EventCallback OnPrint { get; set; }
+
+    [Parameter]
+    public EventCallback OnPin { get; set; }
+
+    // Icon only, like the other buttons in the row, so the row fits on one line at 360 px.
+    private RenderFragment EditButton => @<a class="round-button edit-button" href="recipes/@Id/edit" aria-label="@Text["EditButton"]" title="@Text["EditButton"]">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+    </a>;
+}

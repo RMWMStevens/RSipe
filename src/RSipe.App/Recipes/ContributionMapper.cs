@@ -43,7 +43,7 @@ internal static class ContributionMapper
                 change.FromLine,
                 change.Ingredient is null
                     ? null
-                    : RecipeOrchestrator.LineOf(change.Ingredient, change.Amount, change.Unit, change.Section, change.Note, change.DontScale)))],
+                    : RecipeMapping.LineOf(change.Ingredient, change.Amount, change.Unit, change.Section, change.Note, change.DontScale)))],
             [.. steps.Select(StepOf)],
             contribution.Code);
         var isMine = contribution.CreatorId == me;
@@ -77,7 +77,7 @@ internal static class ContributionMapper
                 index,
                 null,
                 changes[index].WasIngredient is { } ingredient
-                    ? RecipeOrchestrator.LineOf(ingredient, changes[index].WasAmount, changes[index].WasUnit, null, null, false)
+                    ? RecipeMapping.LineOf(ingredient, changes[index].WasAmount, changes[index].WasUnit, null, null, false)
                     : null,
                 null)),
             .. fit.BadSteps.Select(index => new ContributedProblem(null, index, null, steps[index].WasText)),

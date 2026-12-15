@@ -86,6 +86,6 @@ Nothing here runs before the first render: the sync starts after the list's answ
 - `src/RSipe.Client/wwwroot/js/copies.js`, `src/RSipe.Client/wwwroot/service-worker.published.js` (answers the photo paths)
 - `src/RSipe.Client/Services/RecipeCopies.cs`, `RecipeCopyStore.cs`, `RecipeCopyPlan.cs`, `PhotoCopyPlan.cs`, `BrowserRecipeCopies.cs`, `ApiResult.cs` (`FromCopy`), `ApiStatus.cs`, `ClientErrorLogger.cs` (`ReportHandled`)
 - `src/RSipe.Client/Components/OfflineCopyNotice.razor`
-- `src/RSipe.Client/Pages/RecipeList.razor` (starts the sync), `RecipePage.razor`, `CookingPage.razor`, `ShoppingPage.razor`, `Editor/EditorPage.cs`, `Editor/EditBasics.razor`
-- `src/RSipe.Lib/Recipes/RecipeSummary.cs` (`Version`, `ContentStamp`), `RecipeDetails.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `ContentStampExtensions.cs`, `ContributionOrchestrator.cs`, `src/RSipe.App/Photos/PhotoOrchestrator.cs`, `src/RSipe.DAL/Entities/Recipe.cs`, `src/RSipe.DAL/Migrations/20261214201525_AddRecipeContentStamp.cs`
+- `src/RSipe.Client/Pages/RecipeList.razor` (starts the sync), `RecipePage.razor` and `RecipePage.State.cs` (the load), `CookingPage.razor` and `CookingPage.Loading.cs` (the load), `ShoppingPage.razor`, `Editor/EditorPage.cs`, `Editor/EditBasics.razor`
+- `src/RSipe.Lib/Recipes/RecipeSummary.cs` (`Version`, `ContentStamp`), `RecipeDetails.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `ContentStampExtensions.cs`, `ContributionOrchestrator.cs`, `src/RSipe.App/Photos/PhotoOrchestrator.cs`, `src/RSipe.DAL/Entities/Recipe.cs`, `src/RSipe.DAL/Migrations/20261214201525_AddRecipeContentStamp.cs`
 - `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`)

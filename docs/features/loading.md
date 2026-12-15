@@ -59,7 +59,7 @@ The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of
 
 - `RecipeCopies.GetAsync` puts each answer in it, with the generation it read before the call: a call that started before a change cannot put the old recipe back.
 - `RecipeApi` drops a recipe's entry after each change to it (save, publish, delete, pin, unpin, a photo, a variation), `RecipeCopies.RemoveAsync` when the recipe leaves the device, `GetAsync` when the API says not found or forbidden, and `AccountStore.ForgetAsync` empties it at sign-out.
-- `RecipePage` and `CookingPage` read it in `OnInitialized`, so the first render already has the recipe. Back from cooking mode, and Back from the editor, show the recipe page complete at once.
+- `RecipePage` (`RecipePage.State.cs`) and `CookingPage` read it in `OnInitialized`, so the first render already has the recipe. Back from cooking mode, and Back from the editor, show the recipe page complete at once.
 - Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version and content stamp match the copy's, so a recipe the app has kept shows at once in a new session.
 
 The recipe call goes out first and each time, before the copy is read (`RecipeCopies.GetAsync`).
@@ -79,8 +79,8 @@ While an import runs, `ImportPage` shows `StirringPan`, the start screen's stirr
 ## Files
 
 - `src/RSipe.Client/Components/Loading.razor`, `LoadingShape.cs`, `LoadState.razor`, `RecipeLoading.razor`, `RecipeTitle.razor`, `RecipeTiles.razor`, `RecipePhoto.razor`, `StirringPan.razor`
-- `src/RSipe.Client/Pages/RecipePage.razor`, `CookingPage.razor`, `ImportPage.razor`, `RecipeList.razor`, `FindPage.razor`
+- `src/RSipe.Client/Pages/RecipePage.razor`, `RecipePage.State.cs` (the load), `CookingPage.razor`, `CookingPage.Loading.cs` (the load), `ImportPage.razor`, `RecipeList.razor`, `FindPage.razor`
 - `src/RSipe.Client/Services/RecipeMemory.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `AccountStore.cs`
-- `src/RSipe.Client/wwwroot/css/app.css` (the loading look, `.recipe-photo-frame`, `.import-wait`)
-- `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `RecipeListText.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs`
+- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the loading look, `.recipe-photo-frame`, `.import-wait`)
+- `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `RecipeListText.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (`ListAsync`)
 - `tests/RSipe.App.Tests/LoadingTests.cs`, `RecipeMemoryTests.cs`, `RecipeApiMemoryTests.cs`, `RecipeCopiesTests.cs`, `MotionCssTests.cs`, `SessionEndTests.cs`

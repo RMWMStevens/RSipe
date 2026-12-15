@@ -29,7 +29,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
     public async Task<RecipeOutcome> RemoveAsync(int recipeId, int variationId, int me, bool admin, CancellationToken cancellationToken)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-        if (!await RecipeOrchestrator.Visible(database.Recipes, me).AnyAsync(r => r.Id == recipeId, cancellationToken))
+        if (!await RecipeVisibility.Visible(database.Recipes, me).AnyAsync(r => r.Id == recipeId, cancellationToken))
             return RecipeOutcome.NotFound;
 
         var contribution = await database.Contributions.FirstOrDefaultAsync(c => c.Id == variationId && c.RecipeId == recipeId, cancellationToken);
@@ -74,7 +74,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
             .Include(r => r.Contributions).ThenInclude(contribution => contribution.Steps)
             .AsSplitQuery()
             .FirstOrDefaultAsync(r => r.Id == recipeId, cancellationToken);
-        if (recipe is null || !RecipeOrchestrator.CanSee(recipe, me))
+        if (recipe is null || !RecipeVisibility.CanSee(recipe, me))
             return ContributionResult.Of(RecipeOutcome.NotFound);
 
         var existing = variationId is { } id ? recipe.Contributions.FirstOrDefault(c => c.Id == id) : null;
@@ -100,12 +100,12 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
         if (lineErrors.Count > 0)
             return ContributionResult.Broken(lineErrors);
 
-        var baseLines = lines.Select(line => (CoverageIngredient?)RecipeOrchestrator.CoverageOf(line.Ingredient)).ToList();
+        var baseLines = lines.Select(line => (CoverageIngredient?)RecipeMapping.CoverageOf(line.Ingredient)).ToList();
         var baseSteps = steps.Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToList();
         var coverage = RecipeRules.CheckVariationCoverage(
             baseLines,
             baseSteps,
-            [(RecipeOrchestrator.CoverageChangesOf(save.Changes, targets.Select(target => target?.Ingredient)), save.Steps)]);
+            [(RecipeMapping.CoverageChangesOf(save.Changes, targets.Select(target => target?.Ingredient)), save.Steps)]);
         if (coverage.Count > 0)
             return ContributionResult.Broken(coverage);
 

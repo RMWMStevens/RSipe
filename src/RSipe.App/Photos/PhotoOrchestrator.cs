@@ -103,7 +103,7 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
     /// </summary>
     public async Task<FileStream?> OpenAsync(int recipeId, string name, bool small, int me, CancellationToken cancellationToken)
     {
-        var found = await RecipeOrchestrator.Visible(database.Recipes.AsNoTracking(), me)
+        var found = await RecipeVisibility.Visible(database.Recipes.AsNoTracking(), me)
             .Where(r => r.Id == recipeId && r.Photos.Any(p => p.FileName == name))
             .AnyAsync(cancellationToken);
         return found ? files.OpenRead(name, small) : null;
@@ -112,7 +112,7 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
     // The recipe's author and source, or why the caller may not change its photo.
     private async Task<(PhotoOutcome? Refused, SourceKind Source)> RecipeStateAsync(int recipeId, int me, CancellationToken cancellationToken)
     {
-        var recipe = await RecipeOrchestrator.Visible(database.Recipes.AsNoTracking(), me)
+        var recipe = await RecipeVisibility.Visible(database.Recipes.AsNoTracking(), me)
             .Where(r => r.Id == recipeId)
             .Select(r => new { r.AuthorId, r.SourceKind })
             .FirstOrDefaultAsync(cancellationToken);

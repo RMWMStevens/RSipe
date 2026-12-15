@@ -1,0 +1,158 @@
+using Microsoft.EntityFrameworkCore;
+using RSipe.DAL.Entities;
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
+
+namespace RSipe.App.Recipes;
+
+// The ingredient of each line: one from the catalogue, or a new one in the slot of the recipe's language.
+public sealed partial class RecipeOrchestrator
+{
+    // Finds the catalogue ingredient of every line of the save: the recipe's own lines, and the new line of
+    // each variation's change. Targets holds, for each variation and each of its changes, the resolved line
+    // (null for a leave-out). A new ingredient typed in two places is one ingredient.
+    private async Task<(List<RecipeIngredient> Lines, List<List<RecipeIngredient?>> Targets, List<RuleError> Errors)> ResolveAsync(
+        RecipeSave save, string? language, int me, CancellationToken cancellationToken)
+    {
+        var saves = new List<RecipeIngredientSave>(save.Ingredients);
+        var fields = Enumerable.Range(0, save.Ingredients.Count).Select(index => $"ingredients[{index}]").ToList();
+        var variations = save.Variations ?? [];
+        for (var v = 0; v < variations.Count; v++)
+        {
+            for (var c = 0; c < variations[v].Changes.Count; c++)
+            {
+                if (variations[v].Changes[c].To is { } to)
+                {
+                    saves.Add(to);
+                    fields.Add($"variations[{v}].changes[{c}].to");
+                }
+            }
+        }
+
+        var (resolved, errors) = await ResolveLinesAsync(saves, fields, language, me, cancellationToken);
+        if (errors.Count > 0)
+            return ([], [], errors);
+
+        var next = save.Ingredients.Count;
+        var targets = variations
+            .Select(variation => variation.Changes.Select(change => change.To is null ? null : resolved[next++]).ToList())
+            .ToList();
+        return (resolved[..save.Ingredients.Count], targets, errors);
+    }
+
+    // Finds each line's catalogue ingredient: by id, or by name for a new one. A new name reuses an
+    // ingredient with the same normalized name in either language, else becomes a new ingredient in the
+    // language of the recipe (or variation), or the language its line names when there is none.
+    internal async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors)> ResolveLinesAsync(
+        IReadOnlyList<RecipeIngredientSave> saves, IReadOnlyList<string> fields, string? language, int me, CancellationToken cancellationToken)
+    {
+        var ids = saves.Where(s => s.IngredientId is not null).Select(s => s.IngredientId!.Value).Distinct().ToArray();
+        var byId = await VisibleIngredients(me).Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, cancellationToken);
+
+        var newNames = saves.Where(s => s.IngredientId is null)
+            .Select(s => TextNormalizer.Normalize(s.NewIngredientName!))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        var known = await database.Ingredients
+            .Where(i => newNames.Contains(i.NameNlNormalized!) || newNames.Contains(i.NameEnNormalized!))
+            .OrderBy(i => i.Id)
+            .ToListAsync(cancellationToken);
+        var byName = new Dictionary<string, Ingredient>(StringComparer.Ordinal);
+        foreach (var ingredient in known)
+        {
+            if (ingredient.NameNlNormalized is { } dutch)
+                byName.TryAdd(dutch, ingredient);
+            if (ingredient.NameEnNormalized is { } english)
+                byName.TryAdd(english, ingredient);
+        }
+
+        var lines = new List<RecipeIngredient>(saves.Count);
+        var errors = new List<RuleError>();
+        for (var index = 0; index < saves.Count; index++)
+        {
+            var save = saves[index];
+            Ingredient ingredient;
+            if (save.IngredientId is { } ingredientId)
+            {
+                if (!byId.TryGetValue(ingredientId, out ingredient!))
+                {
+                    errors.Add(new RuleError($"{fields[index]}.ingredient", RecipeRule.UnknownValue));
+                    continue;
+                }
+            }
+            else
+            {
+                var name = save.NewIngredientName!.Trim();
+                var normalized = TextNormalizer.Normalize(name);
+                if (!byName.TryGetValue(normalized, out ingredient!))
+                {
+                    ingredient = (language ?? save.NewIngredientLanguage) == RecipeLanguages.Dutch
+                        ? new Ingredient { NameNl = name, NameNlNormalized = normalized }
+                        : new Ingredient { NameEn = name, NameEnNormalized = normalized };
+                    byName[normalized] = ingredient;
+                }
+            }
+
+            lines.Add(new RecipeIngredient
+            {
+                Position = index,
+                Amount = save.Amount,
+                Unit = save.Unit,
+                Ingredient = ingredient,
+                Section = Blank(save.Section),
+                Note = Blank(save.Note),
+                DontScale = save.DontScale,
+            });
+        }
+
+        return (lines, errors);
+    }
+
+    // A member-added ingredient has one name. One typed in the app's language instead of the recipe's sits in the wrong slot:
+    // "pompoenpitten" typed in the English app is in the English slot. When the recipe's language is the other one, the name
+    // moves to that slot, unless another recipe, variation or contributed variation uses the ingredient (it may be right there) or
+    // another ingredient has that name in the slot already. recipeId is 0 for a recipe that is not saved yet.
+    private async Task MoveMisfiledNamesAsync(
+        int recipeId, string? language, IEnumerable<RecipeIngredient> lines, IEnumerable<IEnumerable<RecipeIngredient?>> targets, CancellationToken cancellationToken)
+    {
+        if (!RecipeLanguages.IsValid(language))
+            return;
+
+        var toDutch = language == RecipeLanguages.Dutch;
+        foreach (var ingredient in lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Select(line => line.Ingredient).Where(i => i.Id != 0 && !i.LabelsVerified).DistinctBy(i => i.Id))
+        {
+            // The name the translation service made is not the member's: the member's own name is the one that may sit in the wrong slot.
+            var inDutch = ingredient.NameNl is not null && ingredient.MachineNameLanguage != RecipeLanguages.Dutch;
+            var inEnglish = ingredient.NameEn is not null && ingredient.MachineNameLanguage != RecipeLanguages.English;
+            if (inDutch == inEnglish || inDutch == toDutch)
+                continue;
+
+            var id = ingredient.Id;
+            var normalized = (inDutch ? ingredient.NameNlNormalized : ingredient.NameEnNormalized)!;
+            var taken = toDutch
+                ? await database.Ingredients.AnyAsync(i => i.Id != id && i.NameNlNormalized == normalized, cancellationToken)
+                : await database.Ingredients.AnyAsync(i => i.Id != id && i.NameEnNormalized == normalized, cancellationToken);
+            var used = await database.Recipes.AnyAsync(
+                r => (r.Id != recipeId && (r.Ingredients.Any(line => line.IngredientId == id) || r.Variations.Any(v => v.Changes.Any(change => change.IngredientId == id))))
+                    || r.Contributions.Any(c => c.Changes.Any(change => change.IngredientId == id || change.WasIngredientId == id)),
+                cancellationToken);
+            if (taken || used)
+                continue;
+
+            // The machine name sat in the slot the name moves to, so the move replaces it, and the next sweep makes it again.
+            ingredient.MachineNameLanguage = null;
+            if (toDutch)
+            {
+                (ingredient.NameNl, ingredient.PluralNl, ingredient.NameNlNormalized) = (ingredient.NameEn, ingredient.PluralEn, ingredient.NameEnNormalized);
+                (ingredient.NameEn, ingredient.PluralEn, ingredient.NameEnNormalized) = (null, null, null);
+            }
+            else
+            {
+                (ingredient.NameEn, ingredient.PluralEn, ingredient.NameEnNormalized) = (ingredient.NameNl, ingredient.PluralNl, ingredient.NameNlNormalized);
+                (ingredient.NameNl, ingredient.PluralNl, ingredient.NameNlNormalized) = (null, null, null);
+            }
+        }
+    }
+
+    private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+}

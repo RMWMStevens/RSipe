@@ -1,125 +1,19 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Tests.Support;
 using RSipe.Lib;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
+using static RSipe.App.Tests.Support.ContributedVariationApiKit;
 
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// Contributed variations through the API: who may add, save and remove, who sees which, and what the author's
-/// save does to them. Four people: Ann (the author), Bo and Cy (members), and the admin.
+/// Contributed variations through the API: who may add one, who sees which, and the rules an add breaks.
+/// Saving and removing are in <see cref="ContributedVariationSaveApiTests"/>, and what the author's save does to them
+/// in <see cref="ContributedVariationRecipeSaveTests"/>.
 /// </summary>
-public sealed class ContributedVariationApiTests : IAsyncLifetime
+public sealed class ContributedVariationApiTests : ContributedVariationApiBase
 {
-    private const string AnnEmail = "ann@example.com";
-    private const string BoEmail = "bo@example.com";
-    private const string CyEmail = "cy@example.com";
-
-    private readonly AppFactory _app = new() { LoginEnabled = true };
-    private HttpClient _ann = null!;
-    private HttpClient _bo = null!;
-    private HttpClient _cy = null!;
-    private HttpClient _admin = null!;
-
-    private static CancellationToken Token => TestContext.Current.CancellationToken;
-
-    public async ValueTask InitializeAsync()
-    {
-        await _app.MigrateDatabaseAsync(Token);
-        await _app.AddMemberAsync("Ann", AnnEmail);
-        await _app.AddMemberAsync("Bo", BoEmail);
-        await _app.AddMemberAsync("Cy", CyEmail);
-        _ann = _app.ClientWithSession(await _app.SignInAsync(AnnEmail));
-        _bo = _app.ClientWithSession(await _app.SignInAsync(BoEmail));
-        _cy = _app.ClientWithSession(await _app.SignInAsync(CyEmail));
-        _admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
-    }
-
-    public async ValueTask DisposeAsync() => await _app.DisposeAsync();
-
-    private static RecipeIngredientSave Typed(string name, decimal amount, Unit unit, string? section = null) =>
-        new(amount, unit, null, name, "en", section, null, false);
-
-    private static RecipeSave Satay(int version = 0, bool swapFirstTwo = false)
-    {
-        var chicken = Typed("chicken thigh", 600m, Unit.Gram);
-        var ketjap = Typed("Ketjap manis", 3m, Unit.Tablespoon);
-        return new RecipeSave(
-            "Chicken satay with rice",
-            null,
-            RecipeTypes.Dinner,
-            4,
-            YieldUnit.People,
-            40,
-            StepLayout.PrepFirst,
-            SourceKind.Own,
-            null,
-            null,
-            null,
-            version,
-            [
-                .. swapFirstTwo ? new[] { ketjap, chicken } : [chicken, ketjap],
-                Typed("onion", 1m, Unit.Piece, "For the sauce"),
-                Typed("salt", 1m, Unit.Pinch, "For the sauce"),
-            ],
-            [
-                new RecipeStep("Mix the chicken thigh with the ketjap manis.", 15, true),
-                new RecipeStep("Cook the rice with the onion and the salt.", 12, false),
-            ],
-            []);
-    }
-
-    // Tofu for the chicken thigh, the salt left out, a lime added, step 1 replaced and a step added.
-    private static ContributedVariationSave Vegan(int version, string name = "Vegan") => new(
-        version,
-        name,
-        [
-            new(VariationChangeKind.Replace, 0, Typed("tofu", 400m, Unit.Gram)),
-            new(VariationChangeKind.LeaveOut, 3, null),
-            new(VariationChangeKind.Add, null, Typed("lime", 1m, Unit.Piece, "For the sauce")),
-        ],
-        [
-            new("Mix the tofu with the ketjap manis.", 5, true, 0, null),
-            new("Squeeze the lime over the dish.", null, false, null, 1),
-        ],
-        VariationCode.Vegan);
-
-    private async Task<RecipeDetails> PublishedSatayAsync()
-    {
-        var created = await _ann.PostAsync(RecipePaths.Recipes, JsonContent.Create(Satay(), RSipeJsonContext.Default.RecipeSave), Token);
-        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var recipe = (await created.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!;
-        var published = await _ann.PostAsync(RecipePaths.Publish(recipe.Id), content: null, Token);
-        Assert.Equal(HttpStatusCode.OK, published.StatusCode);
-        return (await published.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!;
-    }
-
-    private static Task<HttpResponseMessage> AddAsync(HttpClient client, int recipeId, ContributedVariationSave save) =>
-        client.PostAsync(RecipePaths.Variations(recipeId), JsonContent.Create(save, RSipeJsonContext.Default.ContributedVariationSave), Token);
-
-    private static Task<HttpResponseMessage> SaveAsync(HttpClient client, int recipeId, int variationId, ContributedVariationSave save) =>
-        client.PutAsync(RecipePaths.Variation(recipeId, variationId), JsonContent.Create(save, RSipeJsonContext.Default.ContributedVariationSave), Token);
-
-    private static async Task<ContributedVariation> AddedAsync(HttpClient client, int recipeId, ContributedVariationSave save)
-    {
-        var response = await AddAsync(client, recipeId, save);
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ContributedVariation, Token))!;
-    }
-
-    private static async Task<RecipeDetails> GetAsync(HttpClient client, int id) =>
-        (await client.GetFromJsonAsync(RecipePaths.Recipe(id), RSipeJsonContext.Default.RecipeDetails, Token))!;
-
-    private static async Task<Dictionary<string, string[]>> ErrorsAsync(HttpResponseMessage response)
-    {
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
-        return body.GetProperty("errors").EnumerateObject()
-            .ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(v => v.GetString()!).ToArray());
-    }
-
     [Fact]
     public async Task Add_AnotherMember_GivesTheVariationItsNumberAndCredit()
     {
@@ -227,6 +121,18 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
 
         Assert.Null(seen.CreatorName);
         Assert.Equal("Vegan", seen.Variation.Name);
+    }
+
+    [Fact]
+    public async Task Get_TwoVariations_AreListedOldestFirst()
+    {
+        var recipe = await PublishedSatayAsync();
+        await AddedAsync(_cy, recipe.Id, Vegan(recipe.Version, "Second"));
+        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version, "Third"));
+
+        var seen = (await GetAsync(_ann, recipe.Id)).ContributedVariations;
+
+        Assert.Equal(["Second", "Third"], seen.Select(item => item.Variation.Name));
     }
 
     [Fact]
@@ -356,239 +262,6 @@ public sealed class ContributedVariationApiTests : IAsyncLifetime
         var added = await AddedAsync(_bo, recipe.Id, save);
 
         Assert.Equal(VariationCode.Vegan, added.Variation.Code);
-    }
-
-    [Fact]
-    public async Task Save_TheCreator_ReplacesTheVariation()
-    {
-        var recipe = await PublishedSatayAsync();
-        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-        var edit = new ContributedVariationSave(
-            recipe.Version,
-            "Tofu satay",
-            [new(VariationChangeKind.Replace, 0, Typed("tofu", 300m, Unit.Gram))],
-            [new("Mix the tofu with the ketjap manis.", null, true, 0, null)],
-            VariationCode.Other);
-
-        var response = await SaveAsync(_bo, recipe.Id, added.Id, edit);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var saved = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ContributedVariation, Token))!;
-        Assert.Equal(added.Id, saved.Id);
-        var change = Assert.Single(saved.Variation.Changes);
-        Assert.Equal(300m, change.To!.Amount);
-        Assert.Equal("Tofu satay", saved.Variation.Name);
-        var count = await _app.WithDatabaseAsync(database => database.Set<RSipe.DAL.Entities.ContributionChange>().CountAsync(Token));
-        Assert.Equal(1, count);
-    }
-
-    [Fact]
-    public async Task Save_AnotherMember_Returns403_AndTheAdminMay()
-    {
-        var recipe = await PublishedSatayAsync();
-        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-
-        Assert.Equal(HttpStatusCode.Forbidden, (await SaveAsync(_cy, recipe.Id, added.Id, Vegan(recipe.Version))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await SaveAsync(_ann, recipe.Id, added.Id, Vegan(recipe.Version))).StatusCode);
-        var byAdmin = await SaveAsync(_admin, recipe.Id, added.Id, Vegan(recipe.Version, "Vegan by admin"));
-
-        Assert.Equal(HttpStatusCode.OK, byAdmin.StatusCode);
-        var saved = (await byAdmin.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ContributedVariation, Token))!;
-        Assert.Equal("Bo", saved.CreatorName);
-    }
-
-    [Fact]
-    public async Task Save_OnAnOlderVersion_Returns409_AndAnUnknownVariation404()
-    {
-        var recipe = await PublishedSatayAsync();
-        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-
-        Assert.Equal(HttpStatusCode.Conflict, (await SaveAsync(_bo, recipe.Id, added.Id, Vegan(recipe.Version - 1))).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await SaveAsync(_bo, recipe.Id, added.Id + 100, Vegan(recipe.Version))).StatusCode);
-    }
-
-    [Fact]
-    public async Task Save_AVariationOfAnotherRecipe_Returns404()
-    {
-        var recipe = await PublishedSatayAsync();
-        var other = await PublishedSatayAsync();
-        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-
-        var response = await SaveAsync(_bo, other.Id, added.Id, Vegan(other.Version));
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task Remove_AVariationOfAnotherRecipe_Returns404()
-    {
-        var recipe = await PublishedSatayAsync();
-        var other = await PublishedSatayAsync();
-        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-
-        var response = await _bo.DeleteAsync(RecipePaths.Variation(other.Id, added.Id), Token);
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Single((await GetAsync(_cy, recipe.Id)).ContributedVariations);
-    }
-
-    [Fact]
-    public async Task Remove_TheCreatorOrTheAdmin_Returns204_AnyoneElse403()
-    {
-        var recipe = await PublishedSatayAsync();
-        var first = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-        var second = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version, "Second"));
-
-        Assert.Equal(HttpStatusCode.Forbidden, (await _cy.DeleteAsync(RecipePaths.Variation(recipe.Id, first.Id), Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await _ann.DeleteAsync(RecipePaths.Variation(recipe.Id, first.Id), Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await _bo.DeleteAsync(RecipePaths.Variation(recipe.Id, first.Id), Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync(RecipePaths.Variation(recipe.Id, second.Id), Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await _bo.DeleteAsync(RecipePaths.Variation(recipe.Id, first.Id), Token)).StatusCode);
-
-        Assert.Empty((await GetAsync(_cy, recipe.Id)).ContributedVariations);
-        var rows = await _app.WithDatabaseAsync(async database => (
-            await database.Set<RSipe.DAL.Entities.ContributionChange>().CountAsync(Token),
-            await database.Set<RSipe.DAL.Entities.ContributionStep>().CountAsync(Token)));
-        Assert.Equal((0, 0), rows);
-    }
-
-    [Fact]
-    public async Task Delete_TheRecipe_RemovesItsContributedVariations()
-    {
-        var recipe = await PublishedSatayAsync();
-        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-
-        Assert.Equal(HttpStatusCode.NoContent, (await _ann.DeleteAsync(RecipePaths.Recipe(recipe.Id), Token)).StatusCode);
-
-        var count = await _app.WithDatabaseAsync(database => database.Set<RSipe.DAL.Entities.Contribution>().CountAsync(Token));
-        Assert.Equal(0, count);
-    }
-
-    [Fact]
-    public async Task Mine_ListsTheCallersOwnByRecipeName()
-    {
-        var recipe = await PublishedSatayAsync();
-        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-        await AddedAsync(_cy, recipe.Id, Vegan(recipe.Version, "Cy's"));
-
-        var mine = await _bo.GetFromJsonAsync(RecipePaths.MyVariations, RSipeJsonContext.Default.MyVariationArray, Token);
-
-        var item = Assert.Single(mine!);
-        Assert.Equal(new MyVariation(added.Id, recipe.Id, "Chicken satay with rice", "Vegan", VariationCode.Vegan, false), item);
-    }
-
-    [Fact]
-    public async Task Get_TwoVariations_AreListedOldestFirst()
-    {
-        var recipe = await PublishedSatayAsync();
-        await AddedAsync(_cy, recipe.Id, Vegan(recipe.Version, "Second"));
-        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version, "Third"));
-
-        var seen = (await GetAsync(_ann, recipe.Id)).ContributedVariations;
-
-        Assert.Equal(["Second", "Third"], seen.Select(item => item.Variation.Name));
-    }
-
-    [Fact]
-    public async Task SaveRecipe_TheAuthorMovesALine_KeepsTheVariationAndFollowsTheLine()
-    {
-        var recipe = await PublishedSatayAsync();
-        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-
-        var saved = await _ann.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(Satay(recipe.Version, swapFirstTwo: true), RSipeJsonContext.Default.RecipeSave), Token);
-        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
-
-        var seen = Assert.Single((await GetAsync(_cy, recipe.Id)).ContributedVariations);
-        Assert.False(seen.NeedsUpdate);
-        Assert.Equal([1, 3, null], seen.Variation.Changes.Select(change => change.FromLine));
-    }
-
-    [Fact]
-    public async Task SaveRecipe_TheAuthorAddsStepsUpToTheLimit_HidesAVariationThatWouldGoOverIt()
-    {
-        var recipe = await PublishedSatayAsync();
-        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-        var original = Satay(recipe.Version);
-        var manySteps = original with
-        {
-            Steps = [.. original.Steps, .. Enumerable.Range(1, RecipeRules.StepsMax - original.Steps.Count).Select(number => new RecipeStep($"Wait {number}.", null, false))],
-        };
-
-        var saved = await _ann.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(manySteps, RSipeJsonContext.Default.RecipeSave), Token);
-
-        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
-        Assert.Empty((await GetAsync(_cy, recipe.Id)).ContributedVariations);
-        Assert.True(Assert.Single((await GetAsync(_bo, recipe.Id)).ContributedVariations).NeedsUpdate);
-    }
-
-    [Fact]
-    public async Task SaveRecipe_AtTheSameTimeAsAnAdd_NeverLeavesAVariationOnTheWrongLines()
-    {
-        for (var round = 0; round < 6; round++)
-        {
-            var recipe = await PublishedSatayAsync();
-            var author = _ann.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(Satay(recipe.Version, swapFirstTwo: true), RSipeJsonContext.Default.RecipeSave), Token);
-            var contributor = AddAsync(_bo, recipe.Id, Vegan(recipe.Version, $"Vegan {round}"));
-
-            var responses = await Task.WhenAll(author, contributor);
-
-            Assert.Equal(HttpStatusCode.OK, responses[0].StatusCode);
-            if (responses[1].StatusCode == HttpStatusCode.Created)
-            {
-                // The add came first, so the author's save followed its lines to their new places.
-                var seen = Assert.Single((await GetAsync(_bo, recipe.Id)).ContributedVariations);
-                Assert.False(seen.NeedsUpdate);
-                Assert.Equal([1, 3, null], seen.Variation.Changes.Select(change => change.FromLine));
-            }
-            else
-            {
-                Assert.Equal(HttpStatusCode.Conflict, responses[1].StatusCode);
-            }
-
-            await _app.WithDatabaseAsync(async database =>
-            {
-                database.Recipes.RemoveRange(database.Recipes);
-                await database.SaveChangesAsync(Token);
-                return 0;
-            });
-        }
-    }
-
-    [Fact]
-    public async Task SaveRecipe_TheAuthorChangesALineTheVariationTouches_HidesItFromOthersUntilItsCreatorFixesIt()
-    {
-        var recipe = await PublishedSatayAsync();
-        var added = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
-        var changed = Satay(recipe.Version) with
-        {
-            Ingredients = [Typed("chicken thigh", 500m, Unit.Gram), .. Satay().Ingredients.Skip(1)],
-        };
-
-        var saved = await _ann.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(changed, RSipeJsonContext.Default.RecipeSave), Token);
-        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
-        var newVersion = (await saved.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!.Version;
-
-        Assert.Empty((await GetAsync(_cy, recipe.Id)).ContributedVariations);
-        Assert.Empty((await GetAsync(_ann, recipe.Id)).ContributedVariations);
-        var seenByBo = Assert.Single((await GetAsync(_bo, recipe.Id)).ContributedVariations);
-        var seenByAdmin = Assert.Single((await GetAsync(_admin, recipe.Id)).ContributedVariations);
-        Assert.True(seenByBo.NeedsUpdate);
-        Assert.Contains(seenByBo.Problems, problem => problem.Change == 0);
-        Assert.Equal(600m, seenByBo.Problems.First(problem => problem.Change == 0).WasLine!.Amount);
-        Assert.True(seenByAdmin.NeedsUpdate);
-        Assert.Equal([added.Id], (await _bo.GetFromJsonAsync(RecipePaths.MyVariations, RSipeJsonContext.Default.MyVariationArray, Token))!.Where(item => item.NeedsUpdate).Select(item => item.Id));
-
-        // Putting the line back does not unhide it: only its creator's save does.
-        var restored = await _ann.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(Satay(newVersion), RSipeJsonContext.Default.RecipeSave), Token);
-        Assert.Equal(HttpStatusCode.OK, restored.StatusCode);
-        newVersion = (await restored.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!.Version;
-        Assert.Empty((await GetAsync(_cy, recipe.Id)).ContributedVariations);
-
-        var fixedUp = await SaveAsync(_bo, recipe.Id, added.Id, Vegan(newVersion));
-
-        Assert.Equal(HttpStatusCode.OK, fixedUp.StatusCode);
-        var again = Assert.Single((await GetAsync(_cy, recipe.Id)).ContributedVariations);
-        Assert.False(again.NeedsUpdate);
     }
 
     [Fact]

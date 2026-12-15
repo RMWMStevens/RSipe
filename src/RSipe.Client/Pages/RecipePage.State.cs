@@ -1,0 +1,241 @@
+using Microsoft.AspNetCore.Components;
+using RSipe.Client.Components;
+using RSipe.Client.Services;
+using RSipe.Lib.Cooking;
+using RSipe.Lib.Food;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Client.Pages;
+
+// The state of the recipe page, its address and its life: from the first render to the recipe on screen.
+public partial class RecipePage
+{
+    private RecipeDetails? _recipe;
+
+    // The recipe as the API sent it, with its translated copies; _recipe is the one shown.
+    private RecipeDetails? _source;
+    private AppliedRecipe? _applied;
+    private CookingSteps? _steps;
+    private PrepAhead? _prepAhead;
+
+    // True while the "Prep ahead" tab is open. Every recipe opens on "All steps".
+    private bool _showPrep;
+    private StepAmounts? _amounts;
+    private int _variation;
+    private int? _appliedFor;
+
+    // The member's food rules checked against the lines shown; empty until the rules have arrived.
+    private FoodRuleReport _report = FoodRuleReport.None;
+
+    // True when the page opened a variation on its own for the food rules.
+    private bool _shownForRules;
+    private ApiOutcome? _outcome;
+
+    // The recipe's card, while the recipe loads.
+    private RecipeSummary? _known;
+    // True when the page drew the card's parts first: the loaded head and tiles then replace them in the same place, with no enter animation.
+    private bool _afterKnown;
+    // In the recipe's yield unit: for a recipe in batches the pieces, so 2 batches of 25 are 50 and half a batch is 12.5.
+    private decimal _servings;
+    private int _loadedId;
+    private int _countedId;
+    private string? _scrollToStep;
+    private bool _printFailed;
+    private bool _pinned;
+    private bool _pinBusy;
+    private bool _pinFailed;
+
+    // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
+    private bool _fromCopy;
+    private bool _disposed;
+    private ShareDialog? _share;
+    private string? _shoppingStatus;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    // The number the address names (?variation=2), or null; RecipeVariations.Pick turns it into a variation or the original.
+    private int? VariationNumber => RecipeText.VariationNumber(VariationInAddress);
+
+    // Read as text: the binder throws for a value that is not a number, such as a damaged link.
+    [SupplyParameterFromQuery(Name = "variation")]
+    public string? VariationInAddress { get; set; }
+
+    // "find" in an address from a card of the Find page (?from=find): the Back button goes there.
+    [SupplyParameterFromQuery(Name = "from")]
+    public string? FromAddress { get; set; }
+
+    private bool FromFind => FromAddress == "find";
+
+    private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
+
+    // The `lang` of the recipe's own text: the author's language when the original shows, none for a translated copy.
+    private string? TextLang => _source is { } source && _recipe is { } shown ? RecipeText.LangOf(source, shown) : null;
+
+    private string? VariationLang => _source is { } source && _recipe is { } shown ? RecipeText.VariationLang(source, shown, _variation) : null;
+
+    // A recipe opened earlier in this session shows complete in the first render; the server is asked after it (LoadAsync).
+    // The memory is empty when the app starts on this page, so this adds nothing to a start (docs/fast-start.md).
+    protected override void OnInitialized()
+    {
+        FoodStore.Changed += OnFoodRulesChanged;
+        Account.Changed += LoadFoodRules;
+        if (Copies.Remembered(Id) is { } remembered)
+            Show(remembered, fromCopy: false);
+        SetKnown();
+    }
+
+    // What the app knows of the recipe before it loads: its card on the start screen or on the Find page.
+    private void SetKnown()
+    {
+        _known = ListStore.Recipes?.FirstOrDefault(listed => listed.Id == Id) ?? FindSearch.All?.FirstOrDefault(listed => listed.Id == Id);
+        _afterKnown = _recipe is null && _known is not null;
+    }
+
+    // The loading look with the card's parts, until the recipe or its failure arrives.
+    private bool ShowsKnown => _recipe is null && _outcome is null && _known is not null;
+
+    // The tab's title is the recipe's name while this page is open, so "Save as PDF" suggests it as the file name.
+    public void Dispose()
+    {
+        _disposed = true;
+        FoodStore.Changed -= OnFoodRulesChanged;
+        Account.Changed -= LoadFoodRules;
+        BrowserPrint.SetTitle(null);
+    }
+
+    // The router keeps this page when only the recipe changes, for example after a tap on the timers
+    // bar for another recipe: load that recipe.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId != 0 && _loadedId != Id)
+        {
+            _recipe = null;
+            _source = null;
+            _printFailed = false;
+            _pinFailed = false;
+            _shoppingStatus = null;
+            SetKnown();
+            await LoadAsync();
+        }
+        else if (_recipe is not null && _appliedFor != VariationNumber)
+        {
+            // The same recipe at another variation, for example after a tap on the timers bar. The shopping
+            // message named the old pick, so it goes.
+            _shoppingStatus = null;
+            ApplyVariation();
+            _scrollToStep = StepIdInAddress();
+            // The step is looked up on "All steps": the prep list has only the steps that count as prep.
+            if (_scrollToStep is not null)
+                _showPrep = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // The app can start on this page: then this is Blazor's first render.
+            StartTimes.RecordOnce();
+            await Task.Yield();
+            await LoadAsync();
+            return;
+        }
+
+        if (_scrollToStep is { } stepId && _recipe is not null)
+        {
+            _scrollToStep = null;
+            await Timers.ScrollToAsync(stepId);
+        }
+    }
+
+    // Puts the recipe on the page (or, with null, takes it off): the picked variation, the pin, the title of the tab, the servings at the recipe's own yield.
+    private void Show(RecipeDetails? source, bool fromCopy)
+    {
+        _fromCopy = fromCopy;
+        // Another recipe opens on "All steps"; the same recipe arriving again (the server's after the offline copy) keeps the tab.
+        if (source?.Id != _source?.Id)
+            _showPrep = false;
+        _source = source;
+        _recipe = source is null ? null : Translations.View(source);
+        _pinned = _recipe?.IsPinned ?? false;
+        _pinFailed = false;
+        ApplyVariation();
+        BrowserPrint.SetTitle(_recipe?.Name);
+        _servings = _recipe?.YieldAmount ?? 1;
+        _scrollToStep = StepIdInAddress();
+    }
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        var id = Id;
+        _loadedId = id;
+        // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
+        LoadFoodRules();
+
+        // The recipe from this session or the offline copy that is current shows before the server answers (docs/features/loading.md).
+        // A page that shows a recipe already (a reload) has nothing to add.
+        // The call starts first, so reading the copy does not delay it.
+        var call = Copies.GetAsync(id);
+        var known = _recipe is null ? Copies.Remembered(id) ?? await Copies.CurrentCopyAsync(id) : null;
+        if (id != Id || _disposed)
+            return;
+
+        if (known is not null)
+        {
+            Show(known, fromCopy: false);
+            StateHasChanged();
+            await PrepareTimersAsync();
+        }
+
+        var result = await call;
+        // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins. A page that
+        // closed meanwhile must not set the title of the page that follows it.
+        if (id != Id || _disposed)
+            return;
+
+        if (_source is { } shown && shown.Id == id && RecipeCopies.KeepsShown(shown, result))
+        {
+            // The recipe on screen is the server's too, or the server can't be reached: it stays, at the servings and the variation
+            // the cook has picked. Only a copy that stands in for a failed call says so.
+            _outcome = ApiOutcome.Ok;
+            _fromCopy = result.FromCopy || result.Value is null;
+            StateHasChanged();
+        }
+        else
+        {
+            _outcome = result.Outcome;
+            Show(result.Value, result.FromCopy);
+            StateHasChanged();
+        }
+
+        // One count per opening, after the page shows: a reload of the same recipe (a removed variation) is not
+        // another opening. The call is not retried and shows nothing when it fails. A recipe opened from its copy,
+        // or kept on screen after a failed call, is not counted: the API can't be reached.
+        if (_recipe is not null && _countedId != id)
+        {
+            _countedId = id;
+            ListStore.Change(id, listed => listed with { LastOpenedAt = DateTime.UtcNow });
+            if (!result.FromCopy && result.Value is not null)
+                _ = Recipes.CountViewAsync(id);
+        }
+
+        await PrepareTimersAsync();
+    }
+
+    // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
+    // Start, or on the recipe's Start, can wake the audio and take the screen lock inside the tap.
+    private async Task PrepareTimersAsync()
+    {
+        if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0) || recipe.ContributedVariations.Any(contributed => contributed.Variation.Steps.Count > 0)))
+            await Timers.PrepareAsync();
+    }
+
+    // "step-4" for an address ending in #step-4, else null.
+    private string? StepIdInAddress()
+    {
+        var fragment = new Uri(Navigation.Uri).Fragment;
+        return fragment.StartsWith("#step-", StringComparison.Ordinal) ? fragment[1..] : null;
+    }
+}

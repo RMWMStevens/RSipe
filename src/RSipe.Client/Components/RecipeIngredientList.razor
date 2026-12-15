@@ -1,0 +1,56 @@
+@using RSipe.Lib.Food
+@inject IStringLocalizer<Strings> Text
+
+@* The ingredient lines of the recipe page, in groups under their section headings, scaled to the servings. *@
+
+@{ var groups = IngredientGroup.Of(Applied.PlainLines); }
+@foreach (var group in groups)
+{
+    @if (group.Section is not null)
+    {
+        <h3 class="ingredient-section" lang="@Lang">@group.Section</h3>
+    }
+    <ul class="ingredient-lines">
+        @for (var index = 0; index < group.Lines.Count; index++)
+        {
+            var line = group.Lines[index];
+            <li>
+                @* Firefox ignores "keep a heading with the next line" in print, so on paper the headings sit
+                   inside the first line's item, which never breaks (css/print.css). *@
+                @if (index == 0)
+                {
+                    @if (ReferenceEquals(group, groups[0]))
+                    {
+                        <span class="print-only print-heading print-title">@Text["IngredientsTitle"]</span>
+                    }
+                    @if (group.Section is not null)
+                    {
+                        <span class="print-only print-heading print-section" lang="@Lang">@group.Section</span>
+                    }
+                }
+                <RuleLine Check="Report.Check(group.Start + index)">
+                    <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
+                </RuleLine>
+                <LineMark Line="Applied.Lines[group.Start + index]" />
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public AppliedRecipe Applied { get; set; } = default!;
+
+    [Parameter]
+    public FoodRuleReport Report { get; set; } = FoodRuleReport.None;
+
+    [Parameter]
+    public decimal Servings { get; set; }
+
+    // The `lang` of the recipe's own text.
+    [Parameter]
+    public string? Lang { get; set; }
+}

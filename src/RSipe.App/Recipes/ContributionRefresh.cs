@@ -19,7 +19,7 @@ internal static class ContributionRefresh
     {
         var copies = ContributionMapper.LinesOf(lines);
         var texts = steps.Select(step => step.Text.Trim()).ToList();
-        var coverageLines = lines.Select(line => (CoverageIngredient?)RecipeOrchestrator.CoverageOf(line.Ingredient)).ToList();
+        var coverageLines = lines.Select(line => (CoverageIngredient?)RecipeMapping.CoverageOf(line.Ingredient)).ToList();
         foreach (var contribution in contributions)
         {
             var changes = contribution.Changes.OrderBy(change => change.Position).ToList();
@@ -65,6 +65,6 @@ internal static class ContributionRefresh
             lines,
             baseSteps,
             [(
-                [.. changes.Select(change => new CoverageChange(change.Kind, change.FromLine, change.Ingredient is null ? null : RecipeOrchestrator.CoverageOf(change.Ingredient)))],
+                [.. changes.Select(change => new CoverageChange(change.Kind, change.FromLine, change.Ingredient is null ? null : RecipeMapping.CoverageOf(change.Ingredient)))],
                 [.. steps.Select(ContributionMapper.StepOf)])]).Count > 0;
 }

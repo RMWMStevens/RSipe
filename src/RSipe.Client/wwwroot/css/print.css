@@ -12,7 +12,7 @@
 
 /*
  * The print palette: the same variables as css/app.css, all ink on white. It beats both palettes there:
- * the same specificity as :root[data-theme="light"], and this file comes after app.css. Browsers
+ * the same specificity as :root[data-theme="light"], and this file comes after the screen stylesheets. Browsers
  * drop backgrounds when printing, so nothing here needs one to be read.
  */
 :root,
@@ -50,7 +50,7 @@
     color-scheme: light;
 }
 
-/* 10 pt: every font size in app.css is in rem, so the text scales with it. */
+/* 10 pt: every font size in the screen stylesheets is in rem, so the text scales with it. */
 html {
     font-size: 10pt;
 }
@@ -97,8 +97,8 @@ textarea,
     display: revert;
 }
 
-/* With a timers bar, and in cooking mode, the page is a column as high as the window (app.css); on paper it is a plain page.
-   The second selector of the .app-main rule outranks .app-main:has(> .cook) of app.css, which sets display: flex. */
+/* With a timers bar, and in cooking mode, the page is a column as high as the window (step-timers-and-cooking-mode.css); on paper it is a plain page.
+   The second selector of the .app-main rule outranks .app-main:has(> .cook) of step-timers-and-cooking-mode.css, which sets display: flex. */
 #app:has(.timer-bar),
 #app:has(.cook) {
     display: block;

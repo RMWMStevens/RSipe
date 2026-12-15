@@ -1,0 +1,402 @@
+/*
+ * Recipes: the list, the recipe page and the editor. Touch targets are at least 44px high, fields 48px.
+ */
+
+h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.page-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.page-top h1 {
+    margin: 0;
+}
+
+/* The buttons at the right of a title line: they stay together, and wrap under the title as a group on a very narrow screen. */
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* The back button (Components/BackLink.razor): a chevron and a word in a rounded outline. */
+.back-link,
+.back-link:hover {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 0.75rem 0 0.5rem;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+/* A back button, a title and perhaps a button at the end (Import, or the bin). On a narrow phone (under 22.5rem, 360px) the title
+   beside the button takes the free space and wraps in it. Only a title whose longest word is wider than the space left
+   ("Boodschappenlijst") goes to the next line, rather than running out of the window. */
+.back-link + h1 {
+    flex: 1 1 0;
+    min-width: min-content;
+}
+
+/* The auto margin puts the button at the right end: in the flex row, and in the third column of the grid. */
+.page-top-action {
+    margin-left: auto;
+}
+
+/* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page. The side columns are
+   equal, so a button at the end keeps the title centred. A title wider than the space between them moves away from
+   the wider of the two side items (the back button, or Import or the bin) and wraps between its words only when it
+   is wider than the space left beside them. It never goes under the button and sits up to 58px off the middle in
+   the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
+   row above: a centred Dutch "Boodschappenlijst" runs past the side padding below 356px and out of the window below
+   340px (Edge on Windows). */
+@media (min-width: 22.5rem) {
+    .page-top:has(> .back-link + h1) {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, auto) 1fr;
+        gap: 0.5rem;
+    }
+
+    .page-top > .back-link {
+        justify-self: start;
+    }
+
+    .page-top > .back-link + h1 {
+        min-width: 0;
+        text-align: center;
+    }
+}
+
+/* The recipe page's row holds up to three items (Back, Edit, More) and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
+.page-top-tight {
+    gap: 0.5rem;
+}
+
+/*
+ * The loading look (Components/Loading.razor, docs/features/loading.md): grey shapes in the place of what the server has not sent
+ * yet, the same on every page. The words are for a screen reader. A light band sweeps over each shape; under "reduce motion" it
+ * does not move. The shapes are --border on --bg (or on a card's --panel): they carry no meaning, the words do.
+ */
+.loading {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.loading-shapes {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.loading-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.loading-shape {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--border);
+}
+
+.loading-shape::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--text) 14%, transparent) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: loading-sweep var(--motion-sweep) linear infinite;
+}
+
+@keyframes loading-sweep {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-shape::after {
+        display: none;
+    }
+}
+
+/* The line widths repeat, so a block of lines reads as text. */
+.loading-line {
+    height: 1rem;
+}
+
+.loading-section > .loading-line:nth-child(3n + 2) {
+    width: 82%;
+}
+
+.loading-section > .loading-line:nth-child(3n) {
+    width: 64%;
+}
+
+.loading-title {
+    width: 70%;
+    height: 2.1rem;
+    border-radius: 8px;
+}
+
+.loading-heading {
+    width: 40%;
+    height: 1.5rem;
+}
+
+/* The place of the source line ("By Anna") between the photo and the tiles of the recipe page. */
+.loading-source {
+    width: 35%;
+    height: 1.15rem;
+}
+
+/* The More button's place in the recipe page's top row: a shape, not an outlined button (it does nothing yet). */
+.page-actions > .loading-shape {
+    border-color: transparent;
+    background: var(--border);
+    cursor: default;
+}
+
+.loading-card {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.loading-thumb {
+    grid-row: 1 / span 2;
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+}
+
+.loading-card > .loading-line {
+    width: 70%;
+}
+
+.loading-card > .loading-line:last-child {
+    width: 45%;
+}
+
+/* The import page's wait: the start screen's pan (Components/StirringPan.razor) in the flow of the page, with its caption. */
+.import-wait:not(:empty) {
+    margin-top: 1.5rem;
+}
+
+/* The recipe page's photo: the small photo, blurred, under the full one. They share one cell, so the place is the full photo's
+   from the first render, and the small one shows until the full one is drawn (Components/RecipePhoto.razor). */
+.recipe-photo-frame {
+    display: grid;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.recipe-photo-frame > .recipe-photo {
+    grid-area: 1 / 1;
+    background: none;
+}
+
+.recipe-photo-blur {
+    object-fit: cover;
+    filter: blur(14px);
+    transform: scale(1.06);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 2px solid transparent;
+    border-radius: 22px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.button-primary,
+.button-primary:hover {
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.button-outline,
+.button-outline:hover {
+    color: var(--accent);
+    background: transparent;
+    border-color: var(--accent);
+}
+
+.button-danger {
+    color: var(--on-danger);
+    background: var(--danger);
+}
+
+.button-danger-outline {
+    align-self: flex-start;
+    color: var(--danger);
+    background: transparent;
+    border-color: var(--danger);
+}
+
+.button-wide {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 24px;
+}
+
+.link-button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    background: none;
+    cursor: pointer;
+}
+
+.round-button,
+.move-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    font: inherit;
+    font-size: 1.375rem;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.round-button:disabled,
+.move-button:disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+/* The bin in the top row of a saved recipe's editor page 1 (Pages/Editor/EditBasics.razor): edge and icon in the danger colour. */
+.round-button-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* The Edit and More buttons in a recipe page's top row: the same accent edge. Both are in .page-actions, at the right end. */
+.edit-button,
+.more-button {
+    border: 2px solid var(--accent);
+    color: var(--accent);
+}
+
+/* Edit is a link, so it needs the button's box sizing, and no underline or hover colour of a link. */
+a.edit-button,
+a.edit-button:hover {
+    box-sizing: border-box;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* The More button and its menu (Components/RecipeMoreMenu.razor; its wrapper .more shares the .sort rules). Open: the
+   background of a pressed button (as the sort button); the edge is the accent one already. */
+.more-button[aria-expanded="true"] {
+    background: var(--selected);
+}
+
+.more-menu {
+    display: flex;
+    flex-direction: column;
+}
+
+/* One action: its icon and its word, at least 44px high. */
+.more-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 1.0625rem;
+    text-align: left;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.more-row:hover {
+    background: var(--selected);
+}
+
+/* The mark after the name of a pinned recipe (on paper it is hidden by .no-print). */
+.pinned-mark {
+    margin-left: 0.375rem;
+    vertical-align: -0.1em;
+    color: var(--accent);
+}
+
+/*
+ * The Search and Filters buttons on the start screen's title line. Pressed (the field or the popover is open), or
+ * with filters on, they get the thicker accent edge, like a picked chip; the padding stays 0, so the size
+ * stays 44px. The count of filters is a badge on the corner: accent background, with --on-accent text.
+ */
+.toolbar-button {
+    position: relative;
+}
+
+.toolbar-button[aria-expanded="true"],
+.toolbar-on {
+    border: 2px solid var(--accent);
+    background: var(--selected);
+}
+
+/* The number on the Filters button; the colours and the text are the shopping count's (below). */
+.button-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    line-height: 20px;
+}

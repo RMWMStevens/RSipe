@@ -22,7 +22,7 @@
     const appliedAtKey = 'rsipe.update-applied-at';
     // What the user starts doing in the app.
     const inputEvents = ['pointerdown', 'keydown', 'wheel'];
-    // Pages that keep what was typed in memory only: the same marks as the pull-to-refresh block in css/app.css.
+    // Pages that keep what was typed in memory only: the same marks as the pull-to-refresh block in css/step-timers-and-cooking-mode.css.
     const busyPageSelector = '.cook, .sign-in-form, .no-pull-refresh';
     // The step timers kept on the device (Services/StepTimerService.cs): "v2" alone means none.
     const timersKey = 'rsipe.timers';

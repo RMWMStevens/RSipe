@@ -1,0 +1,154 @@
+/*
+ * The sort menu (Components/RecipeSortMenu.razor), the More menu (Components/RecipeMoreMenu.razor) and the filters popover
+ * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the
+ * filters popover is placed under the title line, see .filters-menu). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
+ * (Pages/SettingsPage.razor, .settings-group) use .choice-option too, plus .choice-option-text and .choice-hint.
+ */
+
+/* Under the menu, over the rest of the page, while the menu is open. */
+.menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+}
+
+/* Safari on an iPhone sends a tap's click only to an element that looks clickable. */
+@media (hover: none) {
+    .menu-backdrop {
+        cursor: pointer;
+    }
+}
+
+.popup-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 3;
+    width: 15rem;
+    max-width: calc(100vw - 1rem);
+    box-sizing: border-box;
+    padding: 0.5rem;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px var(--shadow);
+}
+
+/*
+ * The filters popover (Components/RecipeFiltersMenu.razor): the sort menu's look, under the title line instead of under its
+ * button. The title line is the containing block, so on a phone the popover is as wide as the column; from 600px it is 28rem,
+ * at the right. A taller popover scrolls inside itself: 11rem is the top bar and a title line of two rows (the buttons wrap
+ * under a long title) and a margin, so it ends inside the screen (dvh: the screen without the browser bar).
+ */
+.page-top:has(.filters-wrap) {
+    position: relative;
+}
+
+/* Over the backdrop while the popover is open, so a press on the button closes it, as the button says it does. */
+.filters-wrap:has(.filters-menu) .toolbar-button {
+    z-index: 3;
+}
+
+.filters-menu {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 11rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* It takes focus when it opens, so Tab goes on to its first control; a ring on the box would say nothing. */
+.filters-menu:focus {
+    outline: none;
+}
+
+@media (min-width: 600px) {
+    .filters-menu {
+        left: auto;
+        width: 28rem;
+        max-width: 100%;
+    }
+}
+
+/* The sort menu's list of radio buttons. Not .popup-menu: the filters popover holds fieldsets of its own. */
+.sort-menu fieldset {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.sort-menu legend {
+    padding: 0.5rem 0.5rem 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.choice-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.25rem 0.5rem;
+    box-sizing: border-box;
+    border-radius: 10px;
+    font-size: 1.0625rem;
+    cursor: pointer;
+}
+
+.choice-option-checked {
+    font-weight: 600;
+    background: var(--selected);
+}
+
+.choice-option input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.choice-option-text {
+    display: flex;
+    flex-direction: column;
+}
+
+/* "Now light", "Now English" and so on, under Same as device. */
+.choice-hint {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+/* A group of radio rows on the Settings page (Pages/SettingsPage.razor): a title, then the rows. */
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.settings-group legend {
+    padding: 0;
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.settings-group .note {
+    margin: 0 0 0.5rem;
+}
+
+.settings-group .notice {
+    margin: 0.5rem 0 0;
+}

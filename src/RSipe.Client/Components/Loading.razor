@@ -1,7 +1,7 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The loading look of every page (docs/features/loading.md): grey shapes in the place of what the server has not sent yet. The
-   shapes are hidden from a screen reader; Label is what it reads. The look is in css/app.css, "The loading look". *@
+   shapes are hidden from a screen reader; Label is what it reads. The look is in css/page-top-and-buttons.css, "The loading look". *@
 
 @* The words are outside the busy block: a screen reader may hold back what changes inside it. *@
 <p class="visually-hidden" role="status">@(Label ?? Text["Loading"])</p>

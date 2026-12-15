@@ -4,8 +4,8 @@ using RSipe.App.Tests.Support;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The motion rules in the client's css/app.css (docs/features/motion.md): one set of values in a :root block
-/// of its own, and only transform and opacity change, so the browser animates without a layout.
+/// The motion rules in the client's stylesheets (css/motion.css and the loading look; docs/features/motion.md): one set
+/// of values in a :root block of its own, and only transform and opacity change, so the browser animates without a layout.
 /// </summary>
 public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<AppFactory>
 {
@@ -93,8 +93,20 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         Assert.Matches(@"\.loading-shape::after\s*\{[^}]*animation:\s*loading-sweep var\(--motion-sweep\)", css);
     }
 
-    private async Task<string> CssAsync() =>
-        Comment().Replace(await factory.CreateClient().GetStringAsync(new Uri("/app/css/app.css", UriKind.Relative), Token), "");
+    // Every screen stylesheet that index.html links, in the order it links them (not print.css, which has a media attribute).
+    private async Task<string> CssAsync()
+    {
+        var client = factory.CreateClient();
+        var html = await client.GetStringAsync(new Uri("/app/index.html", UriKind.Relative), Token);
+        var files = Stylesheet().Matches(html).Select(match => match.Groups["path"].Value).ToList();
+        Assert.NotEmpty(files);
+
+        var css = new System.Text.StringBuilder();
+        foreach (var file in files)
+            css.Append(await client.GetStringAsync(new Uri($"/app/{file}", UriKind.Relative), Token)).Append('\n');
+
+        return Comment().Replace(css.ToString(), "");
+    }
 
     // The text up to the brace that closes the block whose opening brace is just before <paramref name="start"/>.
     private static string BodyAfter(string css, int start)
@@ -109,6 +121,9 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
 
         return css[start..(index - 1)];
     }
+
+    [GeneratedRegex("""<link rel="stylesheet" href="(?<path>css/[^"]+\.css)">""")]
+    private static partial Regex Stylesheet();
 
     [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
     private static partial Regex Comment();

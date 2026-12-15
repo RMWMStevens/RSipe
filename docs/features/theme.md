@@ -104,7 +104,7 @@ When you change a colour, run `ThemeTests`, and put the new contrast in the tabl
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/css/print.css`
+- `src/RSipe.Client/wwwroot/css/app.css` (both palettes and the press rule), `src/RSipe.Client/wwwroot/css/print.css`
 - `src/RSipe.Client/wwwroot/js/app.js`
 - `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/Pages/SettingsPage.razor`

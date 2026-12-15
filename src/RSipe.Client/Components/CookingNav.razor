@@ -1,0 +1,45 @@
+@using RSipe.Lib.Cooking
+@inject IStringLocalizer<Strings> Text
+
+@* The Back and Next row at the bottom of cooking mode: it stays in place when the screen changes. "All steps" has
+   "Finish" instead. *@
+<div class="cook-nav">
+    @switch (Screen.Kind)
+    {
+        case CookingScreenKind.Ingredients:
+            <button type="button" class="button button-primary" @onclick="() => OnGo.InvokeAsync(Screen.Next(StepCount))">
+                <span class="cook-dir">@Text["Next"]</span>
+                <span>@Text["StepLabel", 1]</span>
+            </button>
+            break;
+
+        case CookingScreenKind.Step:
+            <button type="button" class="button button-outline" @onclick="() => OnGo.InvokeAsync(Screen.Previous())">
+                <span class="cook-dir">@Text["Back"]</span>
+                <span>@(Screen.Step == 1 ? Text["IngredientsTitle"] : Text["StepLabel", Screen.Step - 1])</span>
+            </button>
+            <button type="button" class="button button-primary" @onclick="() => OnGo.InvokeAsync(Screen.Next(StepCount))">
+                <span class="cook-dir">@Text["Next"]</span>
+                <span>@(Screen.Step == StepCount ? Text["CookingAllSteps"] : Text["StepLabel", Screen.Step + 1])</span>
+            </button>
+            break;
+
+        default:
+            <button type="button" class="button button-primary" @onclick="OnFinish">@Text["CookingFinish"]</button>
+            break;
+    }
+</div>
+
+@code {
+    [Parameter]
+    public CookingScreen Screen { get; set; }
+
+    [Parameter]
+    public int StepCount { get; set; }
+
+    [Parameter]
+    public EventCallback<CookingScreen> OnGo { get; set; }
+
+    [Parameter]
+    public EventCallback OnFinish { get; set; }
+}
