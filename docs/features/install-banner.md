@@ -45,7 +45,7 @@ sequenceDiagram
 - **After the first render:** the banner subscribes after a `Task.Yield()`, as the update banner does ([Fast start](../fast-start.md)), so it adds nothing to the start, and no banner is in the first paint. The first JS call with new argument types is slow on a phone.
 - **Changes reach the banner** through `OnInstallOffer(offer)`, which `js/app.js` calls when the event arrives after the banner showed, after a tap on Install, on `appinstalled` and on Close.
 - **A browser tab on a phone that has the app installed:** a browser that sends no `beforeinstallprompt` for an installed app (not measured) shows the menu text, which then names an Install item that may not be there. The member can close the banner for good.
-- **The region is always in the page** (`role="status"`), so a screen reader announces the text when it arrives. It also takes the focus when the button that had it goes (Close, or Install after its dialog), so the focus does not fall back to the top of the page; the next Tab reaches the banner's next button.
+- **The region is always in the page** (`role="status"`), so a screen reader announces the text when it arrives. It also takes the focus when the button that had it goes (Close, or Install after its dialog), so the focus does not fall back to the top of the page; the next Tab goes on from the banner's place in the page.
 
 ## Words
 
@@ -53,6 +53,6 @@ English and Dutch, in the two resource files (`InstallBannerPrompt`, `InstallBan
 
 ## Files
 
-- `src/RSipe.Client/Layout/InstallBanner.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.install`), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-install`)
+- `src/RSipe.Client/Layout/InstallBanner.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.install`), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-install`, `.install-region`)
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `tests/js/app-fullscreen-install.test.mjs`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`
