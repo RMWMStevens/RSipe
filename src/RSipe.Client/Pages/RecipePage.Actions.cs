@@ -1,0 +1,134 @@
+using Microsoft.AspNetCore.Components;
+using RSipe.Client.Components;
+using RSipe.Client.Services;
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Shopping;
+
+namespace RSipe.Client.Pages;
+
+// What a tap on the recipe page does: share, pin, print, start cooking, servings and the shopping list.
+public partial class RecipePage
+{
+    private async Task OpenShareAsync()
+    {
+        if (_share is not null)
+            await _share.OpenAsync();
+    }
+
+    // Pins or unpins at once and asks the server; when that fails, the state and the pin mark go back and the status line says so.
+    private async Task TogglePinAsync()
+    {
+        if (_pinBusy || _recipe is null)
+            return;
+
+        _pinBusy = true;
+        _pinFailed = false;
+        var id = _recipe.Id;
+        var pin = !_pinned;
+        _pinned = pin;
+        var result = await (pin ? Recipes.PinAsync(id) : Recipes.UnpinAsync(id));
+        _pinBusy = false;
+        if (result.Outcome == ApiOutcome.Ok)
+        {
+            KeepListInStep(pin);
+            return;
+        }
+
+        // The session ended: forget the member as every other 401 does, and leave the recipe for the sign-in form.
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            if (_loadedId == id)
+                _pinned = !pin;
+            if (await Account.SessionEndedAsync() && _loadedId == id)
+                ShowSignedOut();
+            return;
+        }
+
+        // Another recipe may have opened meanwhile (a tap on the timers bar): its pin state is not this one.
+        if (_loadedId == id)
+        {
+            _pinned = !pin;
+            _pinFailed = true;
+        }
+    }
+
+    // A 401 on a call made from the page (a pin, a variation's Remove) ends the member's session: the page shows
+    // what it shows for a 401 on load ("You are signed out", or the sign-in form), not the recipe.
+    private void ShowSignedOut()
+    {
+        _recipe = null;
+        _source = null;
+        _pinFailed = false;
+        _outcome = ApiOutcome.SignedOut;
+        BrowserPrint.SetTitle(null);
+    }
+
+    // A pin of another member's recipe adds it to the list kept on the device (the fresh list follows when the start screen opens).
+    // An unpin only clears the pin time: the recipe of a groupmate stays on the start screen, and the fresh list drops any other.
+    private void KeepListInStep(bool pin)
+    {
+        var recipe = _recipe;
+        if (recipe is null)
+            return;
+
+        var pinnedAt = pin ? DateTime.UtcNow : (DateTime?)null;
+        ListStore.Change(recipe.Id, listed => listed with { PinnedAt = pinnedAt });
+
+        // RecipeDetails has no publish time: the pin time stands in until the fresh list replaces this summary.
+        // The name is the original, with the translated one beside it, as the list carries it.
+        if (pin && !recipe.IsMine && _source is { } source)
+        {
+            ListStore.AddIfMissing(new RecipeSummary(source.Id, source.Name, source.Types, source.ReadyInMinutes, source.AuthorName, source.IsDraft, source.IsMine,
+                PhotoName: (source.BoxPhoto ?? source.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt,
+                Language: source.Language, TranslatedName: recipe.Name != source.Name ? recipe.Name : null, Version: source.Version,
+                DishPhotoName: source.DishPhoto?.Name, DishPhotoWidth: source.DishPhoto?.Width ?? 0, DishPhotoHeight: source.DishPhoto?.Height ?? 0));
+        }
+
+        // A recipe that joined the start screen gets its copy now; a pinned recipe of another member that left it loses its copy at the next fresh list.
+        if (pin)
+            _ = Copies.SyncAsync();
+    }
+
+    // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen
+    // app that ignores printing, a message says so.
+    private async Task PrintAsync()
+    {
+        // The first line clears an earlier message while this print waits.
+        _printFailed = false;
+        _printFailed = !await BrowserPrint.StartAsync();
+    }
+
+    // Opens cooking mode at the servings picked here. The screen lock is asked for inside this tap
+    // (Safari only allows the first request after a tap), so the call goes before the navigation.
+    private async Task StartCookingAsync()
+    {
+        var recipe = _recipe!;
+        Cooking.Begin(recipe.Id, recipe.Version, _servings, _variation);
+        var screen = Timers.CookingOpenAsync(true);
+        // A new history entry on top of this page: the phone's Back button and Close both come back here.
+        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{RecipeText.WithFromFind(RecipeText.VariationQuery(_variation), FromFind)}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
+        await screen;
+    }
+
+    private void SetServings(decimal servings) => _servings = ServingRules.Fit(_recipe!.YieldUnit, _recipe.YieldAmount, servings);
+
+    // Puts the recipe on the shopping list at the servings shown. The list sums the recipe as written: a
+    // picked variation is not on it yet, and the message says so.
+    private void AddToShopping()
+    {
+        var recipe = _recipe!;
+        var servings = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
+        var set = Shopping.Set(recipe.Id, _servings);
+        _shoppingStatus = set switch
+        {
+            ShoppingSet.Added => Text["ShoppingAdded", servings].Value,
+            ShoppingSet.Changed => Text["ShoppingChanged", servings].Value,
+            ShoppingSet.Same => Text["ShoppingSame", servings].Value,
+            _ => Text["ShoppingFull", ShoppingList.Max].Value,
+        };
+        if (set != ShoppingSet.Full && _variation != RecipeVariations.Original)
+        {
+            _shoppingStatus += " " + Text["ShoppingOriginalOnly"];
+        }
+    }
+}

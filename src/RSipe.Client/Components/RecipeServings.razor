@@ -1,0 +1,79 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The servings stepper of the recipe page, and the line that says the amounts are scaled. *@
+
+@{
+    var scaled = Servings != Recipe.YieldAmount;
+    var inBatches = ServingRules.InBatches(Recipe.YieldUnit);
+    // What the recipe is written for: "1 batch", "4 people".
+    var writtenFor = RecipeText.ServingsText(Text, Recipe.YieldUnit, Recipe.YieldAmount, Recipe.YieldAmount);
+}
+<div class="stepper" role="group" aria-labelledby="servings-label">
+    <span id="servings-label" class="stepper-label">@Text[$"Serves{Recipe.YieldUnit}"]</span>
+    @* A recipe in pieces counts batches (½, 1, 2 …) in a text field, so "½" and "0,5" can be typed; the others count whole servings. *@
+    <button type="button" class="round-button" aria-label="@Text[inBatches ? "FewerBatches" : "Fewer"]" disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, Servings, -1))" @onclick="() => Set(ServingRules.Step(Recipe.YieldUnit, Recipe.YieldAmount, Servings, -1))">−</button>
+    <input id="servings" class="stepper-input" type="@(inBatches ? "text" : "number")" inputmode="@(inBatches ? "decimal" : "numeric")"
+           min="@(inBatches ? null : RecipeRules.YieldMin)" max="@(inBatches ? null : RecipeRules.YieldMax)"
+           aria-label="@Text["ServingsAmount", RecipeText.UnitNameMany(Text, Recipe.YieldUnit)]"
+           value="@(_shown ?? RecipeText.StepperField(Recipe.YieldUnit, Recipe.YieldAmount, Servings))" @onchange="OnTyped" />
+    <button type="button" class="round-button" aria-label="@Text[inBatches ? "MoreBatches" : "More"]" disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, Servings, 1))" @onclick="() => Set(ServingRules.Step(Recipe.YieldUnit, Recipe.YieldAmount, Servings, 1))">+</button>
+    <span>@RecipeText.StepperUnit(Text, Recipe.YieldUnit, Recipe.YieldAmount, Servings)</span>
+</div>
+@* Always in the page, so a screen reader announces "Scaled from" when the first step is made. *@
+<div class="no-print" role="status">
+    @if (scaled)
+    {
+        <p class="note">
+            @Text["ScaledFrom", writtenFor]
+            <button type="button" class="link-button" @onclick="() => Set(Recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : Recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
+        </p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    // In the recipe's yield unit: for a recipe in batches the pieces, so 2 batches of 25 are 50 and half a batch is 12.5.
+    [Parameter]
+    public decimal Servings { get; set; }
+
+    // The servings the cook picked, already fitted to what the recipe allows.
+    [Parameter]
+    public EventCallback<decimal> ServingsChanged { get; set; }
+
+    // The text of the field while it shows what was typed, before it shows the fitted value.
+    private string? _shown;
+
+    private Task Set(decimal servings) => ServingsChanged.InvokeAsync(Fit(servings));
+
+    private decimal Fit(decimal servings) => ServingRules.Fit(Recipe.YieldUnit, Recipe.YieldAmount, servings);
+
+    private async Task OnTyped(ChangeEventArgs change)
+    {
+        var text = change.Value?.ToString();
+        var servings = Servings;
+        if (ServingRules.InBatches(Recipe.YieldUnit))
+        {
+            if (ServingRules.TryParseBatches(text, Recipe.YieldAmount, out var typedServings))
+                servings = Fit(typedServings);
+        }
+        else if (int.TryParse(text, out var typed))
+        {
+            servings = Fit(typed);
+        }
+
+        await ServingsChanged.InvokeAsync(servings);
+        if (text == RecipeText.StepperField(Recipe.YieldUnit, Recipe.YieldAmount, servings))
+            return;
+
+        // A value that was fitted (past the limits, between batch values, or written another way), or no
+        // number: the field must show what the amounts use. Blazor only writes a value that changed
+        // since its last render, so it renders the typed text once first. The field stays the same
+        // element, so it keeps the focus.
+        _shown = text;
+        StateHasChanged();
+        await Task.Yield();
+        _shown = null;
+    }
+}
