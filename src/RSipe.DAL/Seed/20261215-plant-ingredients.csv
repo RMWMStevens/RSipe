@@ -1,0 +1,19 @@
+name_nl,plural_nl,name_en,plural_en,diet,allergens,section,staple
+plantaardige boter,,plant butter,,vegan,,dairy-eggs,no
+sojadrink,,soy drink,,vegan,soybeans,dairy-eggs,no
+haverdrink,,oat drink,,vegan,gluten,dairy-eggs,no
+plantaardige kookroom,,plant cooking cream,,vegan,soybeans,dairy-eggs,no
+plantaardige slagroom,,plant whipping cream,,vegan,soybeans,dairy-eggs,no
+sojayoghurt,,soy yoghurt,,vegan,soybeans,dairy-eggs,no
+vegan kaas,,vegan cheese,,vegan,,cheese-cold-cuts,no
+vegan geraspte kaas,,vegan grated cheese,,vegan,,cheese-cold-cuts,no
+vegan roomkaas,,vegan cream cheese,,vegan,nuts,cheese-cold-cuts,no
+gistvlokken,,nutritional yeast,,vegan,,soups-sauces-herbs-oil,no
+aquafaba,,aquafaba,,vegan,,tins-jars,no
+vegan mayonaise,,vegan mayonnaise,,vegan,mustard,soups-sauces-herbs-oil,no
+vegan pesto,,vegan pesto,,vegan,nuts,tins-jars,no
+vegan rode currypasta,,vegan red curry paste,,vegan,,soups-sauces-herbs-oil,no
+gerookte tofu,,smoked tofu,,vegan,soybeans,meat-fish-vegetarian,no
+vegan worst,vegan worsten,vegan sausage,vegan sausages,vegan,gluten;soybeans,meat-fish-vegetarian,no
+eivrij lasagneblad,eivrije lasagnebladen,egg-free lasagne sheet,egg-free lasagne sheets,vegan,gluten,pasta-rice-world,no
+vegan bladerdeeg,,vegan puff pastry,,vegan,gluten,frozen,no

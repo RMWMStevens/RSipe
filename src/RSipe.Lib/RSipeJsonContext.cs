@@ -9,6 +9,7 @@ using RSipe.Lib.Photos;
 using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
+using RSipe.Lib.Swaps;
 
 namespace RSipe.Lib;
 
@@ -58,4 +59,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(DefaultGroup))]
 [JsonSerializable(typeof(ProductDetails))]
 [JsonSerializable(typeof(ProductTimeSave))]
+[JsonSerializable(typeof(CatalogueSwap))]
+[JsonSerializable(typeof(CatalogueSwap[]))]
+[JsonSerializable(typeof(SwapSave))]
+[JsonSerializable(typeof(SwapChange))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;

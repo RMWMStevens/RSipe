@@ -2,6 +2,10 @@
 @page "/recipes/{Id:int}/variations/{VariationId:int}/edit"
 @inject RecipeApi Recipes
 @inject TranslationChoice Translations
+@using RSipe.Lib.Swaps
+@inject SwapStore Swaps
+@inject SwapApi SwapCalls
+@inject IStringLocalizer<FoodStrings> Food
 @inject AccountStore Account
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
@@ -62,6 +66,8 @@ else
         }
     </div>
 
+    <MakeItNotice Made="_made" />
+
     <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
     <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" />
@@ -85,6 +91,13 @@ else
     private string? _message;
     private bool _catalogueFailed;
     private bool _isAuthor;
+
+    // What "Make it vegan" filled in, when the address asked for it (?make=vegan).
+    private MakeVariation.Made? _made;
+
+    // The value of ?make= in the address: one of the four codes of "Make it", or nothing.
+    [SupplyParameterFromQuery(Name = "make")]
+    public string? MakeAddress { get; set; }
 
     // The address names a variation that is gone, or that this member cannot change: the recipe exists, so no "recipe not found".
     private bool _gone;
@@ -154,10 +167,13 @@ else
         _stale = false;
         StateHasChanged();
 
+        _made = null;
         var recipeCall = Recipes.GetAsync(Id);
         var catalogueCall = Recipes.IngredientsAsync();
+        var swapsCall = MakeIt.CodeOf(MakeAddress) is null ? Task.CompletedTask : Swaps.EnsureLoadedAsync(SwapCalls);
         var result = await recipeCall;
         var catalogue = await catalogueCall;
+        await swapsCall;
         _outcome = result.Outcome;
         if (result.Value is { } recipe)
         {
@@ -171,7 +187,13 @@ else
             }
             else if (!_isAuthor)
             {
-                _draft = ContributedDraft.Of(recipe, _existing);
+                // "Make it vegan" starts a new variation from the catalogue's swaps. With no swaps loaded every line would look swapless, so it starts empty and says so.
+                if (VariationId is null && MakeIt.CodeOf(MakeAddress) is { } code)
+                {
+                    _made = Swaps.Loaded ? MakeIt.Build(recipe, code, RecipeText.CodeName(Text, code), Swaps, RecipeText.Language) : null;
+                    _message = Swaps.Loaded ? null : Food["MakeItSwapsFailed"].Value;
+                }
+                _draft = ContributedDraft.Of(recipe, _existing, _made?.Variation);
                 _catalogue = catalogue.Value ?? [];
                 _catalogueFailed = !catalogue.IsOk && catalogue.Outcome != ApiOutcome.SignedOut;
             }

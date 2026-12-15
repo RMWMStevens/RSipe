@@ -11,8 +11,8 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261215201954_AddProductBarcodes")]
-    partial class AddProductBarcodes
+    [Migration("20261215174857_AddIngredientSwaps")]
+    partial class AddIngredientSwaps
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -359,6 +359,50 @@ namespace RSipe.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.IngredientSwap", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Factor")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FromIngredientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TipEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TipNl")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ToIngredientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Unit")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ToIngredientId");
+
+                    b.HasIndex("FromIngredientId", "Position");
+
+                    b.HasIndex("FromIngredientId", "ToIngredientId")
+                        .IsUnique();
+
+                    b.ToTable("IngredientSwaps", t =>
+                        {
+                            t.HasCheckConstraint("CK_IngredientSwaps_Pair", "\"FromIngredientId\" <> \"ToIngredientId\"");
+                        });
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Invite", b =>
                 {
                     b.Property<int>("Id")
@@ -403,35 +447,6 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("Invites");
                 });
 
-            modelBuilder.Entity("RSipe.DAL.Entities.ProductTime", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Barcode")
-                        .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("CookingMinutes")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(120)
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Barcode")
-                        .IsUnique();
-
-                    b.ToTable("ProductTimes");
-                });
-
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
                 {
                     b.Property<int>("Id")
@@ -473,10 +488,6 @@ namespace RSipe.DAL.Migrations
 
                     b.Property<int?>("ReadyInMinutes")
                         .HasColumnType("INTEGER");
-
-                    b.Property<string>("SourceBarcode")
-                        .HasMaxLength(13)
-                        .HasColumnType("TEXT");
 
                     b.Property<string>("SourceBrand")
                         .HasMaxLength(120)
@@ -521,9 +532,6 @@ namespace RSipe.DAL.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
-
-                    b.HasIndex("SourceBarcode")
-                        .HasFilter("\"SourceBarcode\" IS NOT NULL");
 
                     b.ToTable("Recipes");
                 });
@@ -586,9 +594,6 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(22)
                         .HasColumnType("TEXT")
                         .IsFixedLength();
-
-                    b.Property<bool>("FromOpenFoodFacts")
-                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Height")
                         .HasColumnType("INTEGER");
@@ -1122,6 +1127,21 @@ namespace RSipe.DAL.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.IngredientSwap", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
+                        .WithMany()
+                        .HasForeignKey("FromIngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
+                        .WithMany()
+                        .HasForeignKey("ToIngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

@@ -23,20 +23,22 @@ public sealed partial class RecipeOrchestrator
     /// ingredients, ignoring case and accents. No index serves a match inside a word, so it scans
     /// the visible recipes; the catalogue is read once per call and its names are matched in memory,
     /// because the plurals have no normalized column. A caller with food rules gets <see cref="RecipeSummary.BreaksRules"/>
-    /// from the lines of the recipe as written (a variation's lines don't count), and <see cref="RecipeQuery.Fits"/> leaves
-    /// those recipes out. Both are done in SQL, from the rules that <see cref="RuleLookup"/> reads.
+    /// from the lines of the recipe as written (a variation's lines don't count), and <see cref="RecipeSummary.FitsWithSwaps"/>
+    /// when each of those lines has a fitting swap. <see cref="RecipeQuery.Fits"/> leaves out the recipes with a breaking
+    /// line that no swap fits. All are done in SQL, from the rules and swaps that <see cref="RuleLookup"/> reads.
     /// </remarks>
     public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
     {
         var words = query.Words;
         var rules = await RuleLookup.ReadAsync(database, me, cancellationToken);
         var breaks = rules.Breaks();
+        var stuck = rules.BreaksWithoutSwap();
         var marked = !rules.IsEmpty;
         var since = ViewRetention.Cutoff(clock);
         var found = Filter(RecipeVisibility.Visible(database.Recipes, me).AsNoTracking(), me, query);
         if (query.Fits && marked)
         {
-            found = found.Where(r => !r.Ingredients.AsQueryable().Any(breaks));
+            found = found.Where(r => !r.Ingredients.AsQueryable().Any(stuck));
         }
         if (words.Count > 0)
         {
@@ -77,7 +79,8 @@ public sealed partial class RecipeOrchestrator
                 r.ContentStamp,
                 r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
                 r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Width).FirstOrDefault() ?? 0,
-                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Height).FirstOrDefault() ?? 0))
+                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Height).FirstOrDefault() ?? 0,
+                marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck)))
             .ToArrayAsync(cancellationToken);
         list = await WithTranslatedNamesAsync(list, cancellationToken);
         if (words.Count == 0)

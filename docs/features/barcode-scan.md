@@ -87,6 +87,6 @@ The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `c
 - `src/RSipe.Lib/Products/` (`Barcode.cs`, `ProductRules.cs`, `ProductPaths.cs`, `ProductDetails.cs`, `IProductSource.cs`, `OpenFoodFactsLinks.cs`), `src/RSipe.Lib/Photos/JpegStrip.cs`
 - `src/RSipe.Providers.OpenFoodFacts/`
 - `src/RSipe.App/Products/`, `src/RSipe.App/Photos/PhotoOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`, `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`
-- `src/RSipe.DAL/Entities/ProductTime.cs`, `src/RSipe.DAL/Migrations/20261215201954_AddProductBarcodes.cs`
+- `src/RSipe.DAL/Entities/ProductTime.cs`, `src/RSipe.DAL/Migrations/20261215223600_AddProductBarcodes.cs`
 - `src/RSipe.Client/Scanning/`, `src/RSipe.Client/wwwroot/js/barcode.js`, `src/RSipe.Client/wwwroot/css/scan.css`
 - `src/RSipe.App/wwwroot/scanner/` (with `NOTICE.txt` and the license), `.github/scripts/check-download-size.sh`

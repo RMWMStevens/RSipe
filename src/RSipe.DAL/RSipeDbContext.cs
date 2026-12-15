@@ -4,6 +4,7 @@ using RSipe.Lib.Accounts;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Swaps;
 
 namespace RSipe.DAL;
 
@@ -43,6 +44,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<GroupFoodRule> GroupFoodRules => Set<GroupFoodRule>();
     public DbSet<TextTranslation> TextTranslations => Set<TextTranslation>();
+
+    public DbSet<IngredientSwap> IngredientSwaps => Set<IngredientSwap>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -111,6 +114,17 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             ingredient.HasIndex(i => i.NameEnNormalized).IsUnique();
             ingredient.ToTable(table => table.HasCheckConstraint(
                 "CK_Ingredients_HasName", "\"NameNl\" IS NOT NULL OR \"NameEn\" IS NOT NULL"));
+        });
+
+        modelBuilder.Entity<IngredientSwap>(swap =>
+        {
+            swap.Property(s => s.TipNl).HasMaxLength(SwapRules.TipMax);
+            swap.Property(s => s.TipEn).HasMaxLength(SwapRules.TipMax);
+            swap.HasIndex(s => new { s.FromIngredientId, s.ToIngredientId }).IsUnique();
+            swap.HasIndex(s => new { s.FromIngredientId, s.Position });
+            swap.ToTable(table => table.HasCheckConstraint("CK_IngredientSwaps_Pair", "\"FromIngredientId\" <> \"ToIngredientId\""));
+            swap.HasOne<Ingredient>().WithMany().HasForeignKey(s => s.FromIngredientId).OnDelete(DeleteBehavior.Restrict);
+            swap.HasOne<Ingredient>().WithMany().HasForeignKey(s => s.ToIngredientId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<TextTranslation>(translation =>

@@ -1,10 +1,23 @@
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
 @* The mark after an ingredient line of a variation: "(instead of chicken thigh)" for a replacement and
-   "(added)" for a line the variation brings in. A line of the recipe has none. The mark is text, so it
-   does not depend on colour. *@
+   "(added)" for a line the variation brings in. A line of the recipe has none. A line that a catalogue swap made has a
+   star: a button of 44 px with the words "replaced from the original recipe" for a screen reader, and a tap shows the
+   original line. The marks are text, so they do not depend on colour. Docs: docs/features/swaps.md. *@
 
-@if (Line.Kind == AppliedLineKind.Replaced && Line.InsteadOf is { } original)
+@if (Line.Swap is { } swap)
+{
+    @(" ")<button type="button" class="swap-star" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">
+        <span aria-hidden="true">*</span>
+        <span class="visually-hidden">@Food["SwapStar"]</span>
+    </button>
+    @if (_open)
+    {
+        @(" ")<span class="note line-mark swap-was">@Food["SwapWas"] <IngredientLineText Amount="WasAmount(swap)" Unit="swap.Was.Unit" Ingredient="swap.Was.Ingredient" Note="@swap.Was.Note" /></span>
+    }
+}
+else if (Line.Kind == AppliedLineKind.Replaced && Line.InsteadOf is { } original)
 {
     @(" ")<span class="note line-mark">(@Text["VariationInsteadOf", RecipeText.IngredientName(original, null, Unit.None)])</span>
 }
@@ -14,6 +27,18 @@ else if (Line.Kind == AppliedLineKind.Added)
 }
 
 @code {
+    private bool _open;
+
     [Parameter, EditorRequired]
     public AppliedLine Line { get; set; } = default!;
+
+    /// <summary>The recipe the line belongs to, to scale the original line of a swap as the lines are.</summary>
+    [Parameter]
+    public RecipeDetails? Recipe { get; set; }
+
+    [Parameter]
+    public decimal Servings { get; set; }
+
+    private decimal? WasAmount(LineSwap swap) =>
+        Recipe is { } recipe ? Scaling.Scale(swap.Was, recipe.YieldAmount, recipe.YieldUnit, Servings) : swap.Was.Amount;
 }

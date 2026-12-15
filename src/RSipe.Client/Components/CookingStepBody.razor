@@ -19,6 +19,10 @@
         @(" ")<span class="note step-own" lang="@VariationLang">@ownerName</span>
     }
 </p>
+@if (Tips is { } tips && Step - 1 < tips.Count && tips[Step - 1].Count > 0)
+{
+    <p><SwapTip Swaps="tips[Step - 1]" /></p>
+}
 @if (Steps[Step].DurationMinutes is >= 1 and var minutes)
 {
     <div class="cook-timer">
@@ -31,6 +35,10 @@ else if (Steps[Step].DurationMinutes is { } none)
 }
 
 @code {
+    /// <summary>The tips of the catalogue swaps made in the recipe: the swaps whose tip shows under step number n are at index n - 1.</summary>
+    [Parameter]
+    public IReadOnlyList<IReadOnlyList<RSipe.Lib.Swaps.MadeSwap>>? Tips { get; set; }
+
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
 
