@@ -2864,6 +2864,18 @@ textarea.input {
     margin-bottom: 1rem;
 }
 
+/* The "All steps" and "Prep ahead" tabs above a recipe's steps (PrepAheadTabs): chips too. */
+.prep-tabs {
+    margin-bottom: 1rem;
+}
+
+/* With "Prep ahead" open the full steps stay in the page, so the page still prints whole; only the screen hides them. */
+@media screen {
+    .steps-panel-off {
+        display: none;
+    }
+}
+
 .import-error {
     margin-top: 0.75rem;
 }

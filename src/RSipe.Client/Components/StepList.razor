@@ -5,13 +5,13 @@
    has a timer after its text; a step with 0 minutes shows the duration only. On paper (css/print.css)
    a step with a duration shows it as text, and the timer is hidden. *@
 
-<ol class="step-list" start="@Start">
+<ol class="step-list" start="@(Numbers?[0] ?? Start)">
     @for (var index = 0; index < Steps.Count; index++)
     {
         var applied = Steps[index];
         var step = applied.Step;
-        var number = Start + index;
-        <li class="step-card" id="step-@number">
+        var number = Numbers?[index] ?? Start + index;
+        <li class="step-card" id="@IdPrefix-@number" value="@(Numbers is null ? null : number)">
             @if (index == 0)
             {
                 <span class="print-only print-heading print-title">@PrintHeading</span>
@@ -42,6 +42,20 @@
 
     [Parameter]
     public int Start { get; set; } = 1;
+
+    /// <summary>
+    /// The number of each step, when they do not run on from <see cref="Start"/>: the "Prep ahead" list shows steps
+    /// 2, 5 and 6 with those numbers, so a step reads the same under both tabs.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<int>? Numbers { get; set; }
+
+    /// <summary>
+    /// The start of each step's <c>id</c>. The "Prep ahead" list is on the page beside the full one, so its steps
+    /// need ids of their own.
+    /// </summary>
+    [Parameter]
+    public string IdPrefix { get; set; } = "step";
 
     /// <summary>
     /// The amounts of the whole recipe: the first mention of an ingredient counts across both lists of a
