@@ -10,7 +10,7 @@ Short, calm motion shows that something changed or where it came from: a new pag
 | Cooking mode as a page | fades in | 200 ms |
 | A cooking screen (Next, Back, swipe, All steps, a row of the overview) | slides in 24 px from the side it is on, with a fade; the progress bar and the Back and Next row stay still | 200 ms |
 | The search field | drops in 8 px, with a fade, when it opens (also when one left open comes back with its list page after Back: it drops in as the page fades in) | 150 ms |
-| The Share dialog and its backdrop; the sort menu and the filters popover | the dialog and the menus grow from 96%, with a fade (a menu from its button's corner); the backdrop fades | 200 ms |
+| The Share dialog and its backdrop; the sort menu and the filters popover | the dialog and the menus grow from 96%, with a fade (the sort menu from its button's corner, the filters popover from its top right corner); the backdrop fades | 200 ms |
 | The update and retry banners | fade in | 200 ms |
 | The timers bar | grows up from its bottom edge (from half its height, with a fade), when a tap on Start brings the first timer | 200 ms |
 | The loading shapes | a light band sweeps over each shape, again and again, until the content arrives | 1600 ms a sweep |

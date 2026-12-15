@@ -36,13 +36,13 @@ export function fitCount(widths, moreWidth, available, gap) {
 
 /**
  * How much a transform of the line or of an element around it scales it: its drawn width over its layout width.
- * 1 when nothing scales it, and when the widths can't tell (a fake browser, a line with no width). The layout width is a
+ * 1 when nothing scales it, and when the widths can't tell (a line with no width). The layout width is a
  * whole number, so a difference under 1% is rounding, not a scale.
- * @param {{ getBoundingClientRect?: () => { width: number }, offsetWidth?: number }} row
+ * @param {{ getBoundingClientRect: () => { width: number }, offsetWidth: number }} row
  * @returns {number}
  */
 export function scaleOf(row) {
-    const drawn = row.getBoundingClientRect?.().width;
+    const drawn = row.getBoundingClientRect().width;
     const layout = row.offsetWidth;
     if (!(drawn > 0 && layout > 0)) {
         return 1;

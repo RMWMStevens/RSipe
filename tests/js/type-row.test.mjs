@@ -80,7 +80,6 @@ test('observe: a picker drawn smaller by a growing popover (scale 0.96) gets the
 });
 
 test('scaleOf: 1 without widths or within rounding, else the drawn width over the layout width', () => {
-    assert.equal(scaleOf({}), 1);
     assert.equal(scaleOf({ getBoundingClientRect: () => ({ width: 0 }), offsetWidth: 300 }), 1);
     assert.equal(scaleOf({ getBoundingClientRect: () => ({ width: 300.4 }), offsetWidth: 300 }), 1);
     assert.equal(scaleOf({ getBoundingClientRect: () => ({ width: 288 }), offsetWidth: 300 }), 0.96);

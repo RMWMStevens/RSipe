@@ -628,7 +628,7 @@ a.edit-button:hover {
 }
 
 /*
- * The Search and Filters buttons on the start screen's title line. Pressed (the field or the panel is open), or
+ * The Search and Filters buttons on the start screen's title line. Pressed (the field or the popover is open), or
  * with filters on, they get the thicker accent edge, like a picked chip; the padding stays 0, so the size
  * stays 44px. The count of filters is a badge on the corner: accent background, with --on-accent text.
  */
@@ -910,7 +910,8 @@ a.edit-button:hover {
 
 /* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */
 .sort:focus,
-.more:focus {
+.more:focus,
+.filters-wrap:focus {
     outline: none;
 }
 
@@ -3043,8 +3044,8 @@ main > .button-outline {
 }
 
 /*
- * The sort menu (Components/RecipeSortMenu.razor) and the More menu (Components/RecipeMoreMenu.razor) use .menu-backdrop and
- * .popup-menu (it opens under its button, at the right). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
+ * The sort menu (Components/RecipeSortMenu.razor), the More menu (Components/RecipeMoreMenu.razor) and the filters popover
+ * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
  * (Pages/SettingsPage.razor, .settings-group) use .choice-option too, plus .choice-option-text and .choice-hint.
  */
 
