@@ -1,0 +1,94 @@
+@using RSipe.Lib.Week
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<WeekStrings> Words
+
+@* One meal on one day of the week page. On its cooking day it has an Edit button, which opens the meal form under it, and the
+   freeze note for a long meal. On the days it covers it says where it is eaten from: the fridge or the freezer. *@
+
+@{
+    var meal = Entry.Meal;
+}
+<li class="week-entry">
+    @if (Entry.Kind == WeekEntryKind.Cooked)
+    {
+        <div class="week-meal">
+            <span class="week-meal-text">
+                @RecipeName(meal)
+                <span class="note">@WeekText.Amount(Words, Text, meal, Recipe)@(meal.Days > 1 ? " · " + WeekText.Days(Words, meal.Days) : "")</span>
+            </span>
+            <button type="button" class="button button-outline" aria-expanded="@_editing" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = !_editing">@Text["Edit"]</button>
+        </div>
+        @if (meal.Days > WeekFreeze.FridgeDays)
+        {
+            <p class="week-freeze">@WeekText.FreezeNote(Words, meal, Recipe)</p>
+        }
+
+        @if (_editing)
+        {
+            <WeekMealForm Recipe="Recipe" Meal="meal" Today="Today" OnSaved="SavedAsync" OnCancel="CloseAsync" OnRemoved="OnRemoved" />
+        }
+    }
+    else
+    {
+        <span class="week-meal-text">
+            <span class="week-where">@Words[Entry.Kind == WeekEntryKind.Leftover ? "Leftovers" : "FromFreezer"]</span>
+            @RecipeName(meal)
+            <span class="note">@Words["CookedOn", WeekText.Weekday(meal.Day)]</span>
+        </span>
+    }
+</li>
+
+@code {
+    private ElementReference _editButton;
+    private bool _editing;
+
+    [Parameter, EditorRequired]
+    public WeekEntry Entry { get; set; } = default!;
+
+    // The meal's recipe, or null when it is gone or a draft again.
+    [Parameter]
+    public RecipeDetails? Recipe { get; set; }
+
+    [Parameter]
+    public DateOnly Today { get; set; }
+
+    // Raised after the meal is edited, so the page reads the plan again.
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    // Raised after the meal is deleted: the row is gone with the next read, so the page moves the focus.
+    [Parameter]
+    public EventCallback OnRemoved { get; set; }
+
+    private RenderFragment RecipeName(WeekMeal meal) => builder =>
+    {
+        if (Recipe is { } recipe)
+        {
+            builder.OpenElement(0, "a");
+            builder.AddAttribute(1, "class", "week-recipe");
+            builder.AddAttribute(2, "href", $"recipes/{meal.RecipeId}");
+            builder.AddContent(3, recipe.Name);
+            builder.CloseElement();
+        }
+        else
+        {
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "class", "note");
+            builder.AddContent(2, Words["NotAvailable"].Value);
+            builder.CloseElement();
+        }
+    };
+
+    private async Task SavedAsync(WeekMeal meal)
+    {
+        await CloseAsync();
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task CloseAsync()
+    {
+        _editing = false;
+        StateHasChanged();
+        await _editButton.FocusAsync();
+    }
+}

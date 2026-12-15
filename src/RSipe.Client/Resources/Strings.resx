@@ -1869,4 +1869,10 @@
   <data name="GroupPeopleRulesNone" xml:space="preserve">
     <value>Nobody here shares food rules.</value>
   </data>
+  <data name="DeleteFactWeek" xml:space="preserve">
+    <value>Your own week plan is deleted. The meals in the week plans of your groups stay.</value>
+  </data>
+  <data name="WeekTitle" xml:space="preserve">
+    <value>Week plan</value>
+  </data>
 </root>

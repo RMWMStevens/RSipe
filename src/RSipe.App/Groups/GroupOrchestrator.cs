@@ -221,6 +221,9 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
 
     // True for a member who accepted the group; an invited person is not a member yet.
     private Task<bool> IsMemberAsync(int id, int userId, CancellationToken cancellationToken) =>
+        IsMemberAsync(database, id, userId, cancellationToken);
+
+    internal static Task<bool> IsMemberAsync(RSipeDbContext database, int id, int userId, CancellationToken cancellationToken) =>
         database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId && row.AcceptedAt != null, cancellationToken);
 
     private async Task<GroupSummary?> SummaryAsync(int id, int me, CancellationToken cancellationToken)

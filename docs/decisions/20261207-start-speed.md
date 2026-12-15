@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes" and "Seen nearby: CI, tools and tests", 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests" and "Week plan, freezer reminders, add to shopping list", 2026-12-07 to 2026-12-15. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -26,10 +26,10 @@ Source: project notes and the features "Small whole-app fixes" and "Seen nearby:
 
 ## 3. How big may the first download be?
 
-**Decision:** 2900 KiB, compressed, counted over every file of the app (Roel, 2026-12-07). The check fails the build above it. The first idea was 2 MB, but the empty .NET 10 template alone is over it.
+**Decision:** 2900 KiB, compressed, counted over every file of the app (Roel, 2026-12-07). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
 
 **Alternatives:** not recorded, to fill in with Roel. Measured and rejected on 2026-12-07:
-- the app as it was, 2762 KiB: leaves about 5% before the check fails;
+- the app as it was, 2762 KiB: about 5% left;
 - ignore time zone data, 2696 KiB: local time shows UTC;
 - ignore language data, 1685 KiB (the only one under 2 MB): a Dutch browser gets English text and dates;
 - the strongest trimming, 2666 KiB: the app does not start;
@@ -37,7 +37,9 @@ Source: project notes and the features "Small whole-app fixes" and "Seen nearby:
 
 **Why:** the budget catches growth, such as a heavy library loaded at start. **Undo:** one number.
 
-**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT and no language data; the stack then measured 2369 KiB in CI, so 2900 KiB stayed.
+**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT; 2369 KiB in CI, so 2900 KiB stayed.
+
+**Replaced by** [record 12](#12-may-the-download-budget-go-up-for-the-week-plan) (2026-12-15): 3000 KiB.
 
 ## 4. How does the app reach a fast cached start?
 
@@ -130,3 +132,16 @@ Source: project notes and the features "Small whole-app fixes" and "Seen nearby:
 - Use the new list and raise the budget to 3,100 KiB.
 
 **Why:** no measured gain, and the budget would break. **Undo:** easy: record again, then change the budget in `check-download-size.sh`, its test and the docs.
+
+## 12. May the download budget go up for the week plan?
+
+**Decision:** yes, to 3000 KiB (Roel, 2026-12-15, from the autopilot question). The week plan took the download to 2904.8 KiB in CI.
+
+**Alternatives**
+- **3000 KiB (chosen):** room for the week plan, the swaps and the barcode scan, which together come to about 2945 to 2950 KiB (a sum of their own measures, not measured together).
+- 2950 KiB: tighter, with little room left for the freezer reminders.
+- Cut the week plan to fit under 2900 KiB: loses the freezer ticks and the "For tomorrow" line.
+
+**Why:** the growth is features Roel asked for, not a library loaded by accident. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 3](#3-how-big-may-the-first-download-be).

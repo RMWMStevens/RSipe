@@ -13,6 +13,7 @@ using RSipe.App.Sharing;
 using RSipe.App.Swaps;
 using RSipe.App.Telemetry;
 using RSipe.App.Translations;
+using RSipe.App.Week;
 using RSipe.DAL;
 
 const long MaxRequestBodyBytes = 1024 * 1024;
@@ -57,6 +58,9 @@ builder.Services.AddScoped<FoodRulesOrchestrator>();
 builder.Services.AddScoped<GroupOrchestrator>();
 builder.Services.AddScoped<GroupFoodRulesOrchestrator>();
 builder.Services.AddScoped<SwapOrchestrator>();
+builder.Services.AddScoped<WeekOrchestrator>();
+builder.Services.AddSingleton<WeekMealSweepService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<WeekMealSweepService>());
 builder.AddRSipeImport();
 builder.AddRSipeTranslation();
 
@@ -82,6 +86,7 @@ app.MapRecipeEndpoints();
 app.MapFoodRulesEndpoints();
 app.MapSwapEndpoints();
 app.MapGroupEndpoints();
+app.MapWeekEndpoints();
 app.MapShareEndpoints();
 app.MapPhotoEndpoints();
 app.MapImportEndpoints();
