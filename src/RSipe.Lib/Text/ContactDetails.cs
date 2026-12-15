@@ -34,7 +34,7 @@ public static class ContactDetails
     /// <summary>
     /// Returns the first link, email address or phone number in <paramref name="text"/>, or <see langword="null"/>.
     /// A link starts with <c>http://</c>, <c>https://</c> or <c>www.</c>, or is a name with a web ending such as
-    /// <c>bit.ly</c>. With <paramref name="bareDomains"/> false that last kind passes.
+    /// <c>bit.ly</c>. With <paramref name="bareDomains"/> false that last kind passes, unless a path follows it.
     /// </summary>
     public static ContactFind? Find(string? text, bool bareDomains = true)
     {
@@ -58,10 +58,7 @@ public static class ContactDetails
         Take(FindScheme(text, "http://"), ContactKind.Link);
         Take(FindScheme(text, "https://"), ContactKind.Link);
         Take(FindWww(text), ContactKind.Link);
-        if (bareDomains)
-        {
-            Take(FindDomain(text), ContactKind.Link);
-        }
+        Take(FindDomain(text, pathOnly: !bareDomains), ContactKind.Link);
         Take(FindPhone(text), ContactKind.Phone);
 
         return first is { } result ? new ContactFind(result.Kind, text[result.Start..result.End]) : null;
@@ -120,7 +117,7 @@ public static class ContactDetails
     }
 
     // Names separated by dots, the last one a web ending: "example.com", "bit.ly/abc".
-    private static (int Start, int End)? FindDomain(string text)
+    private static (int Start, int End)? FindDomain(string text, bool pathOnly)
     {
         var start = 0;
         while (start < text.Length)
@@ -141,9 +138,9 @@ public static class ContactDetails
 
             var domain = text[start..end];
             var dot = domain.LastIndexOf('.');
-            // "Klaar.Top? Dan eten." asks a question: a path has something after its first sign.
-            var path = end + 1 < text.Length && text[end] is '/' or '?' or '#' && !char.IsWhiteSpace(text[end + 1]);
-            if (dot > 0 && IsWebEnding(domain[(dot + 1)..], path))
+            // "(klaar.Top?)" asks a question: a path has more after its first sign than closing punctuation.
+            var path = end < text.Length && text[end] is '/' or '?' or '#' && EndOfAddress(text, end + 1) > end + 1;
+            if (dot > 0 && (path || !pathOnly) && IsWebEnding(domain[(dot + 1)..], path))
                 return (start, path ? EndOfAddress(text, end + 1) : end);
 
             start = end + 1;
@@ -216,7 +213,7 @@ public static class ContactDetails
                 index++;
                 end = index;
                 // "24-12-2025 18.00 uur": what follows a date and a space is a time, not more of the number.
-                if (IsSpace(text, index) && IsDate(text.AsSpan(start, end - start)))
+                if (IsSpace(text, index) && IsDate(text.AsSpan(start, end - start).TrimStart('(')))
                     break;
 
                 index += SeparatorBeforeDigit(text, index);

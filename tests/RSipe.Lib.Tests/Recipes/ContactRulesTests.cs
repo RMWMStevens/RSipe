@@ -76,6 +76,7 @@ public sealed class ContactRulesTests
     [Theory]
     [InlineData("https://example.net", RecipeRule.LinkInText)]
     [InlineData("www.example.net", RecipeRule.LinkInText)]
+    [InlineData("example.net and bit.ly/abc", RecipeRule.LinkInText)]
     [InlineData("oma@example.com", RecipeRule.EmailInText)]
     [InlineData("0612345678", RecipeRule.PhoneInText)]
     public void CheckSave_SourceNameAndBrand_RefuseTheRest(string text, RecipeRule rule)

@@ -55,6 +55,8 @@ public sealed class ContactDetailsTests
     [InlineData("Gemaakt op 24.12.2025 18u00.")]
     [InlineData("Made on 2025-12-24 18 h.")]
     [InlineData("Zo klaar.Top? Lekker.Me# nu.")]
+    [InlineData("Zo klaar.Top?! (klaar.Top?)")]
+    [InlineData("Gemaakt (24-12-2025 18:00).")]
     [InlineData("Set the oven to 200/180/160 and wait 10 - 12 - 15 min.")]
     [InlineData("Taste it @home.")]
     [InlineData("Version 1.2.3 of the sauce costs 12,50.")]
