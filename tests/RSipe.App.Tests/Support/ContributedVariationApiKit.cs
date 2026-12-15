@@ -69,14 +69,7 @@ internal static class ContributedVariationApiKit
         return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ContributedVariation, Token))!;
     }
 
-    public static async Task<RecipeDetails> GetAsync(HttpClient client, int id) =>
-        (await client.GetFromJsonAsync(RecipePaths.Recipe(id), RSipeJsonContext.Default.RecipeDetails, Token))!;
+    public static Task<RecipeDetails> GetAsync(HttpClient client, int id) => VariationApiKit.GetAsync(client, id);
 
-    public static async Task<Dictionary<string, string[]>> ErrorsAsync(HttpResponseMessage response)
-    {
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
-        return body.GetProperty("errors").EnumerateObject()
-            .ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(v => v.GetString()!).ToArray());
-    }
+    public static Task<Dictionary<string, string[]>> ErrorsAsync(HttpResponseMessage response) => VariationApiKit.ErrorsAsync(response);
 }

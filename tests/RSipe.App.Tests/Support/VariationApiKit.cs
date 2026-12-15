@@ -51,18 +51,11 @@ internal static class VariationApiKit
         ],
         variations);
 
-    public static async Task<RecipeDetails> CreateAsync(HttpClient client, RecipeSave save)
-    {
-        var response = await client.PostAsync(RecipePaths.Recipes, JsonContent.Create(save, RSipeJsonContext.Default.RecipeSave), Token);
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!;
-    }
+    public static Task<RecipeDetails> CreateAsync(HttpClient client, RecipeSave save) => RecipeApiKit.CreateAsync(client, save);
 
-    public static Task<HttpResponseMessage> PutAsync(HttpClient client, int id, RecipeSave save) =>
-        client.PutAsync(RecipePaths.Recipe(id), JsonContent.Create(save, RSipeJsonContext.Default.RecipeSave), Token);
+    public static Task<HttpResponseMessage> PutAsync(HttpClient client, int id, RecipeSave save) => RecipeApiKit.PutAsync(client, id, save);
 
-    public static Task<HttpResponseMessage> PublishAsync(HttpClient client, int id) =>
-        client.PostAsync(RecipePaths.Publish(id), content: null, Token);
+    public static Task<HttpResponseMessage> PublishAsync(HttpClient client, int id) => RecipeApiKit.PublishAsync(client, id);
 
     public static async Task<RecipeDetails> GetAsync(HttpClient client, int id) =>
         (await client.GetFromJsonAsync(RecipePaths.Recipe(id), RSipeJsonContext.Default.RecipeDetails, Token))!;

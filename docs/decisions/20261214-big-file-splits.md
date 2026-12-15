@@ -4,7 +4,7 @@ Source: the feature "Seen nearby: big file splits", on 2026-12-14. Only Roel's d
 
 ## 1. When does the split of the big files start?
 
-**Decision:** after the 4 other Seen nearby groups (#86, #87, #88, #90) merge (Roel, 2026-12-14, from the autopilot question).
+**Decision:** after the 4 other Seen nearby groups merge (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **After the 4 merge (chosen, recommended):** no moved code clashes with their edits.
@@ -14,7 +14,7 @@ Source: the feature "Seen nearby: big file splits", on 2026-12-14. Only Roel's d
 
 ## 2. How is `app.css` split?
 
-**Decision:** into several files linked from `index.html`; the palettes, the base styles and the start animation stay in `app.css` (Roel, 2026-12-14, from the autopilot question).
+**Decision:** about 6 files linked from `index.html`, with the palettes and the start animation staying in `app.css`, kept only if the start time on the phone shows no slowdown beyond noise (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **About 6 files linked from `index.html` (chosen, recommended):** kept only if the start time on the phone shows no slowdown beyond noise.

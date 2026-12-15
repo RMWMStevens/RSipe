@@ -359,7 +359,7 @@ html:has(.cook, .sign-in-form, .no-pull-refresh) {
 
 /*
  * The swipe hint: an arrow on each side of the screen on entering cooking mode. It pulses sideways
- * three times and fades out at about 4 s (CookingPage.razor). It takes no touch (pointer-events), so a
+ * three times and fades out at about 4 s (Components/CookingHints.razor). It takes no touch (pointer-events), so a
  * tap or a swipe that starts under it reaches the page. --text on --panel has at least 4.5:1 and the
  * --edge ring at least 3:1 on --bg and --panel (ThemeTests), at full opacity: the fade starts at 3 s.
  * The arrows are not the only cue: the Back and Next buttons stay, and a screen reader gets the text
