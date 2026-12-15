@@ -33,14 +33,20 @@ public sealed class SwapMigrationTests
                 "INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) " +
                 "VALUES (3, 7, 'Soup', 'soup', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", Token);
 
-            // A member typed one of the plant ingredients' names: its row takes the seed's labels, and the unique names do not stop the migration.
-            await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameNl, NameNlNormalized, LabelsVerified) VALUES ('haverdrink', 'haverdrink', 0)", Token);
-            ingredientsBefore++;
+            // Members typed plant ingredients before: the unique names do not stop the migration, and the swaps still find each ingredient.
+            // One row has the Dutch name and another English name ("oat milk"); two rows each hold one name of the soy drink.
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Ingredients (NameNl, NameNlNormalized, NameEn, NameEnNormalized, LabelsVerified) VALUES ('haverdrink', 'haverdrink', 'oat milk', 'oat milk', 0)", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameNl, NameNlNormalized, LabelsVerified) VALUES ('sojadrink', 'sojadrink', 0)", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameEn, NameEnNormalized, LabelsVerified) VALUES ('soy drink', 'soy drink', 0)", Token);
+            ingredientsBefore += 3;
 
             await migrator.MigrateAsync(target, Token);
             var after = await TablesAsync(database);
             Assert.Equal(1, await database.Database.SqlQueryRaw<int>(
                 "SELECT COUNT(*) AS \"Value\" FROM Ingredients WHERE NameNlNormalized = 'haverdrink' AND NameEnNormalized = 'oat drink' AND LabelsVerified = 1 AND Allergens = 1 AND Diet = 1").SingleAsync(Token));
+            Assert.Equal(2, await database.Database.SqlQueryRaw<int>(
+                "SELECT COUNT(*) AS \"Value\" FROM Ingredients WHERE (NameNlNormalized = 'sojadrink' OR NameEnNormalized = 'soy drink') AND LabelsVerified = 1 AND Allergens = 32 AND Diet = 1").SingleAsync(Token));
 
             // Every table keeps its columns, and only IngredientSwaps is new.
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))
@@ -49,7 +55,7 @@ public sealed class SwapMigrationTests
             }
             Assert.Equal(["IngredientSwaps"], after.Keys.Except(before.Keys));
             Assert.Equal(1, await CountAsync(database, "Recipes"));
-            Assert.Equal(ingredientsBefore + IngredientSeed.Read(SwapSeed.PlantIngredients).Count - 1, await CountAsync(database, "Ingredients"));
+            Assert.Equal(ingredientsBefore + IngredientSeed.Read(SwapSeed.PlantIngredients).Count - 2, await CountAsync(database, "Ingredients"));
             Assert.Equal(SwapSeed.Read(SwapSeed.First).Count, await CountAsync(database, "IngredientSwaps"));
             return 0;
         });

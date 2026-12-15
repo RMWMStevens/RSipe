@@ -119,7 +119,7 @@ else
                                 <div class="notice notice-warning" role="alert">
                                     <p>@Food["SwapsRemoveAsk", Label(swap.To), Label(swap.From)]</p>
                                     <div class="field-row">
-                                        <button type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
+                                        <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
                                         <button type="button" class="button button-outline" @onclick="() => _askRemove = 0">@Text["KeepIt"]</button>
                                     </div>
                                 </div>
@@ -222,6 +222,7 @@ else
     private void StartEdit(CatalogueSwap swap)
     {
         _editing = swap.Id;
+        _askRemove = 0;
         _editFactor = swap.Factor.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
         _editUnit = swap.Unit;
         _editTipNl = swap.TipNl ?? "";
@@ -250,7 +251,11 @@ else
         await RunAsync(() => SwapCalls.RemoveAsync(swap.Id));
     }
 
-    private async Task MoveAsync(CatalogueSwap swap, bool up) => await RunAsync(() => SwapCalls.MoveAsync(swap.Id, up));
+    private async Task MoveAsync(CatalogueSwap swap, bool up)
+    {
+        _askRemove = 0;
+        await RunAsync(() => SwapCalls.MoveAsync(swap.Id, up));
+    }
 
     // Runs one call of the admin, then loads the list again: the order and the ids are the server's. Returns the call's result.
     private async Task<ApiResult<T>> RunAsync<T>(Func<Task<ApiResult<T>>> call)

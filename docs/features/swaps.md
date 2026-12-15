@@ -35,7 +35,7 @@ flowchart TD
 
 ## Data and API
 
-One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows to `Ingredients`, and changes no column: the release before it keeps working ([Migrations](../migrations.md)). The seed files never change: `20261215-plant-ingredients.csv` (18 plant ingredients with labels) and `20261215-swaps.csv`, pinned by their SHA-256 in `SwapSeedTests`. The seed loads once. A plant ingredient that a member typed already (an unverified row with the same name) takes the seed's labels, so the unique names never stop the migration. After that the table is the admin's, so a later seed is a migration that adds rows and never overwrites an edit.
+One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows to `Ingredients`, and changes no column: the release before it keeps working ([Migrations](../migrations.md)). The seed files never change: `20261215-plant-ingredients.csv` (18 plant ingredients with labels) and `20261215-swaps.csv`, pinned by their SHA-256 in `SwapSeedTests`. The seed loads once. A plant ingredient that a member typed already (an unverified row with the same name) takes the seed's labels, and the seed's name in the other language when no other row holds it, so the unique names never stop the migration. When two typed rows each hold one name of the same ingredient, the one with the English name is the one the swaps use, and both take the labels. After that the table is the admin's, so a later seed is a migration that adds rows and never overwrites an edit.
 
 | Column | Meaning |
 |---|---|

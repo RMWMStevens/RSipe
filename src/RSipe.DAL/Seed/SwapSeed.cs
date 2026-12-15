@@ -59,8 +59,10 @@ public static class SwapSeed
     /// <summary>
     /// Adds the ingredients of the embedded ingredient seed file <paramref name="fileName"/> that the catalogue does not have
     /// yet, with their labels verified. A member may have typed one of the names already (an unverified row): the unique names
-    /// would then stop the migration, so that row takes the seed's labels and is marked verified. A row that is verified
-    /// already stays as it is. Only for a migration: it names the columns as <c>AddIngredientSwaps</c> found them.
+    /// would then stop the migration, so that row takes the seed's labels and is marked verified, and the seed's name in the
+    /// other language when no other row holds it. When two typed rows share one ingredient, each holds one of its names: the row
+    /// with the English name is the one the swaps find, and both take the labels. A row that is verified already stays as it
+    /// is. Only for a migration: it names the columns as <c>AddIngredientSwaps</c> found them.
     /// </summary>
     public static void InsertIngredients(MigrationBuilder migrationBuilder, string fileName)
     {
@@ -72,11 +74,19 @@ public static class SwapSeed
                 "INSERT INTO \"Ingredients\" (\"NameNl\", \"PluralNl\", \"NameEn\", \"PluralEn\", \"NameNlNormalized\", \"NameEnNormalized\", \"Diet\", \"Allergens\", \"Section\", \"IsStaple\", \"LabelsVerified\") "
                 + $"SELECT {Quote(row.NameNl)}, {Quote(row.PluralNl)}, {Quote(row.NameEn)}, {Quote(row.PluralEn)}, {Quote(row.NameNlNormalized)}, {Quote(row.NameEnNormalized)}, {labels}, 1 "
                 + $"WHERE NOT EXISTS (SELECT 1 FROM \"Ingredients\" WHERE {taken});");
+            // A typed row found by one name takes the seed's name in the other language, unless another row holds that name already:
+            // then that row is the one the swaps find, and both rows take the labels below.
+            migrationBuilder.Sql(
+                $"UPDATE \"Ingredients\" SET \"NameEn\" = {Quote(row.NameEn)}, \"NameEnNormalized\" = {Quote(row.NameEnNormalized)} "
+                + $"WHERE \"NameNlNormalized\" = {Quote(row.NameNlNormalized)} AND \"LabelsVerified\" = 0 "
+                + $"AND NOT EXISTS (SELECT 1 FROM \"Ingredients\" other WHERE other.\"NameEnNormalized\" = {Quote(row.NameEnNormalized)});");
+            migrationBuilder.Sql(
+                $"UPDATE \"Ingredients\" SET \"NameNl\" = {Quote(row.NameNl)}, \"NameNlNormalized\" = {Quote(row.NameNlNormalized)} "
+                + $"WHERE \"NameEnNormalized\" = {Quote(row.NameEnNormalized)} AND \"LabelsVerified\" = 0 "
+                + $"AND NOT EXISTS (SELECT 1 FROM \"Ingredients\" other WHERE other.\"NameNlNormalized\" = {Quote(row.NameNlNormalized)});");
             migrationBuilder.Sql(
                 "UPDATE \"Ingredients\" SET "
-                + $"\"Diet\" = {(int)row.Diet}, \"Allergens\" = {(int)row.Allergens}, \"Section\" = {(int)row.Section}, \"IsStaple\" = {(row.IsStaple ? 1 : 0)}, \"LabelsVerified\" = 1, "
-                + $"\"NameNl\" = COALESCE(\"NameNl\", {Quote(row.NameNl)}), \"NameNlNormalized\" = COALESCE(\"NameNlNormalized\", {Quote(row.NameNlNormalized)}), "
-                + $"\"NameEn\" = COALESCE(\"NameEn\", {Quote(row.NameEn)}), \"NameEnNormalized\" = COALESCE(\"NameEnNormalized\", {Quote(row.NameEnNormalized)}) "
+                + $"\"Diet\" = {(int)row.Diet}, \"Allergens\" = {(int)row.Allergens}, \"Section\" = {(int)row.Section}, \"IsStaple\" = {(row.IsStaple ? 1 : 0)}, \"LabelsVerified\" = 1 "
                 + $"WHERE ({taken}) AND \"LabelsVerified\" = 0;");
         }
     }

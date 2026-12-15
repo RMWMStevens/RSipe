@@ -73,7 +73,9 @@ public partial class RecipePage
             }
             else
             {
+                // A pick of a variation shows it with the swaps again, also after cooking mode turned them off.
                 FoodStore.UnpickOriginal(picked.Id);
+                FoodStore.TurnSwapsOn(picked.Id);
             }
         }
 

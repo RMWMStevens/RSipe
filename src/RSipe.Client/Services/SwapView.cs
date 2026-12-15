@@ -6,7 +6,7 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// The recipe as the recipe page and cooking mode show it: the variation, with the catalogue swaps for the member's
 /// merged food rules on top (<see cref="RecipeSwaps"/>). They swap nothing until both the rules and the swaps have arrived,
-/// and not after the member chose the recipe as written (<see cref="FoodRulesStore.PickedOriginal"/>).
+/// and not when the member turned them off (<see cref="IsOff"/>: the original picked, or cooking mode's "Show original").
 /// </summary>
 public static class SwapView
 {
