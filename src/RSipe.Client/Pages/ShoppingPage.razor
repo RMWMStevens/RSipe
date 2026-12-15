@@ -35,7 +35,7 @@
 }
 else if (_recipes is null)
 {
-    <LoadState Outcome="_outcome" OnRetry="LoadAsync" FailedText="@Text["ShoppingLoadFailed"]" />
+    <LoadState Outcome="_outcome" OnRetry="LoadAsync" LoadingLabel="@Text["LoadingRecipes"]" FailedText="@Text["ShoppingLoadFailed"]" />
 }
 else
 {

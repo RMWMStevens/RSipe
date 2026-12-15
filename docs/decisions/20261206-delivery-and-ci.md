@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, and "Seen nearby: CI, tools and tests". Dates: 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", and "Dependabot: dotnet-sdk 10.0.405". Dates: 2026-12-06 to 2026-12-14. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
@@ -201,3 +201,13 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - Set `InvariantGlobalization` and `RunAOTCompilation` for publish only: saves the 20 s.
 
 **Why:** tests and dev builds would then behave differently from the published app. **Undo:** easy, it can be built later.
+
+## 20. How is Dependabot's .NET SDK PR applied?
+
+**Decision:** on an own branch with the bump and the regenerated lock files, once the other PRs that change NuGet versions have merged; Dependabot then closes its PR by itself (Roel, 2026-12-14, from a note line).
+
+**Alternatives**
+- **Own branch (chosen):** the lock files are regenerated once, after the other NuGet changes. It also holds the `start-time.yml` change that the base needs.
+- Push the lock files to Dependabot's branch: works too, and stays the documented route in [Architecture](../architecture.md#the-net-sdk) when no other PR is in the way.
+
+**Why:** one regeneration instead of one per merged PR. **Undo:** easy, the next SDK PR can use the other route.

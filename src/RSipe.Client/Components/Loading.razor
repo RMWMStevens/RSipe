@@ -1,5 +1,61 @@
 @inject IStringLocalizer<Strings> Text
 
-@* "Loading…" for a whole page, in the middle of the free space under the page's top row (css/app.css, .loading). *@
+@* The loading look of every page (docs/features/loading.md): grey shapes in the place of what the server has not sent yet. The
+   shapes are hidden from a screen reader; Label is what it reads. The look is in css/app.css, "The loading look". *@
 
-<p class="loading" role="status">@Text["Loading"]</p>
+@* The words are outside the busy block: a screen reader may hold back what changes inside it. *@
+<p class="visually-hidden" role="status">@(Label ?? Text["Loading"])</p>
+<div class="loading" aria-busy="true">
+    <div class="loading-shapes" aria-hidden="true">
+        @switch (Shape)
+        {
+            case LoadingShape.Recipe:
+                @* The recipe page under its title, photo and tiles: the ingredients and the steps. *@
+                <div class="loading-section">
+                    <span class="loading-shape loading-heading"></span>
+                    @Lines(6)
+                </div>
+                <div class="loading-section">
+                    <span class="loading-shape loading-heading"></span>
+                    @Lines(3)
+                </div>
+                break;
+            case LoadingShape.Cards:
+                @for (var card = 0; card < 6; card++)
+                {
+                    <span class="loading-card">
+                        <span class="loading-shape loading-thumb"></span>
+                        <span class="loading-shape loading-line"></span>
+                        <span class="loading-shape loading-line"></span>
+                    </span>
+                }
+                break;
+            case LoadingShape.Lines:
+                <div class="loading-section">@Lines(3)</div>
+                break;
+            default:
+                <span class="loading-shape loading-title"></span>
+                <div class="loading-section">@Lines(5)</div>
+                break;
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>The words a screen reader reads; "Loading…" when the page gives none.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public LoadingShape Shape { get; set; }
+
+    private static RenderFragment Lines(int count) => builder =>
+    {
+        for (var line = 0; line < count; line++)
+        {
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "class", "loading-shape loading-line");
+            builder.CloseElement();
+        }
+    };
+}

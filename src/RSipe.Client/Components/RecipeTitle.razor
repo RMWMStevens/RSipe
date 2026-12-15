@@ -1,0 +1,32 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The recipe page's title: the name, the pin mark and the draft badge. The recipe page and its loading look (RecipeLoading) both draw
+   it, so the title stays in the same place when the recipe arrives. *@
+
+<h1>
+    <span lang="@Lang">@Name</span>
+    @if (Pinned)
+    {
+        @* Not printed. The name is the accessible text, so a screen reader says "Pinned" after the recipe's name. *@
+        <svg class="pinned-mark no-print" role="img" aria-label="@Text["Pinned"]" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
+    }
+    @if (Draft)
+    {
+        <span class="badge-draft">@Text["Draft"]</span>
+    }
+</h1>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = default!;
+
+    /// <summary>The <c>lang</c> of the name, or null when it is in the page's language.</summary>
+    [Parameter]
+    public string? Lang { get; set; }
+
+    [Parameter]
+    public bool Pinned { get; set; }
+
+    [Parameter]
+    public bool Draft { get; set; }
+}

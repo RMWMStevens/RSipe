@@ -17,7 +17,7 @@
     @switch (_state)
     {
         case ShareState.Loading:
-            @* The status line below says it. *@
+            <Loading Shape="LoadingShape.Lines" />
             break;
         case ShareState.Failed:
             <p class="notice notice-warning" role="alert">@Text["ShareFailed"]</p>
@@ -172,7 +172,6 @@
     private async Task LoadAsync()
     {
         _state = ShareState.Loading;
-        _status = Text["Loading"];
         StateHasChanged();
         var result = await Recipes.GetShareAsync(RecipeId);
         switch (result.Outcome)

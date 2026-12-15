@@ -32,6 +32,7 @@ public sealed class SessionEndTests
     private readonly FoodRulesStore _food = new();
     private readonly FakeRecipeCopies _copyBackend = new();
     private readonly RecipeCopyStore _copies;
+    private readonly RecipeMemory _memory = new();
     private readonly AccountStore _account;
 
     public SessionEndTests()
@@ -41,7 +42,7 @@ public sealed class SessionEndTests
         _cooking = new CookingStore(_storage);
         _shopping = new ShoppingStore(_storage);
         _copies = new RecipeCopyStore(_copyBackend, NullLogger<RecipeCopyStore>.Instance);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies);
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory);
     }
 
     private void FillSearch()
@@ -150,6 +151,16 @@ public sealed class SessionEndTests
         Assert.False(_food.Loaded);
         Assert.False(_food.Mine.HasRules);
         Assert.Null(_food.Checked.Group);
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_ForgetsTheRecipesKeptInMemory()
+    {
+        _memory.Put(RecipeCopyStoreTests.Details(3, name: "Ann's secret draft"), _memory.Generation);
+
+        await _account.SignedOutAsync();
+
+        Assert.Null(_memory.Get(3));
     }
 
     [Fact]

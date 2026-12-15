@@ -15,7 +15,7 @@
     private bool _updateReady;
 
     /// <summary>
-    /// Called by js/app.js when a new version of the service worker waits.
+    /// Called by js/update.js when a new version waits and does not apply by itself.
     /// </summary>
     [JSInvokable]
     public void OnUpdateReady()

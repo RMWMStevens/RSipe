@@ -17,6 +17,7 @@ public sealed class RecipeCopiesTests
     private readonly Api _api = new();
     private readonly FakeStatus _status = new();
     private readonly RecipeListStore _list = new(new FakeStorage());
+    private readonly RecipeMemory _memory = new();
     private readonly RecipeCopyStore _store;
     private readonly RecipeCopies _copies;
 
@@ -24,7 +25,7 @@ public sealed class RecipeCopiesTests
     {
         _store = new RecipeCopyStore(_backend, NullLogger<RecipeCopyStore>.Instance);
         var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
-        _copies = new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance), _store, _list, _status);
+        _copies = new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory), _store, _list, _status, _memory);
     }
 
     // The health check's verdict, set by a test.
@@ -94,7 +95,7 @@ public sealed class RecipeCopiesTests
         cached.Set("rsipe.recipes", RecipeListText.Encode([Summary(1)]));
         var list = new RecipeListStore(cached);
         list.ReadCache();
-        var copies = new RecipeCopies(new RecipeApi(new HttpClient(_api) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance), _store, list, _status);
+        var copies = new RecipeCopies(new RecipeApi(new HttpClient(_api) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance, _memory), _store, list, _status, _memory);
 
         await copies.SyncAsync();
 
@@ -248,6 +249,126 @@ public sealed class RecipeCopiesTests
         _api.Mode = ApiMode.Offline;
 
         Assert.Equal("Saved", (await _copies.GetAsync(1)).Value!.Name);
+    }
+
+    [Fact]
+    public async Task GetAsync_ApiAnswers_KeepsTheRecipeInMemoryWithTheListsPinState()
+    {
+        ServerHolds((1, 1));
+        Assert.Null(_copies.Remembered(1));
+
+        await _copies.GetAsync(1);
+        _list.Change(1, listed => listed with { PinnedAt = DateTime.UtcNow });
+
+        var remembered = _copies.Remembered(1);
+        Assert.Equal("Soup", remembered!.Name);
+        Assert.True(remembered.IsPinned);
+    }
+
+    [Fact]
+    public async Task GetAsync_ApiAnswersGone_DropsTheRecipeFromMemory()
+    {
+        ServerHolds((1, 1));
+        await _copies.GetAsync(1);
+        _api.Mode = ApiMode.NotFound;
+
+        await _copies.GetAsync(1);
+
+        Assert.Null(_copies.Remembered(1));
+    }
+
+    [Fact]
+    public async Task RemoveAsync_DropsTheRecipeFromMemory()
+    {
+        ServerHolds((1, 1));
+        await _copies.GetAsync(1);
+
+        await _copies.RemoveAsync(1);
+
+        Assert.Null(_copies.Remembered(1));
+    }
+
+    [Fact]
+    public async Task RefreshAsync_AfterASave_ReplacesTheRecipeInMemory()
+    {
+        ServerHolds((1, 1));
+        await _copies.GetAsync(1);
+        _memory.Drop(1);
+        _api.Recipes[1] = RecipeCopyStoreTests.Details(1, version: 2, name: "Saved");
+
+        await _copies.RefreshAsync(1);
+
+        Assert.Equal("Saved", _copies.Remembered(1)!.Name);
+    }
+
+    [Fact]
+    public async Task CurrentCopyAsync_CopyMatchesTheFreshList_GivesTheCopy()
+    {
+        ServerHolds((1, 3));
+        await _copies.SyncAsync();
+
+        var copy = await _copies.CurrentCopyAsync(1);
+
+        Assert.Equal("Soup", copy!.Name);
+    }
+
+    [Theory]
+    [InlineData(4, 0)]
+    [InlineData(3, 2)]
+    public async Task CurrentCopyAsync_ListHasAnotherVersionOrStamp_GivesNothing(int version, int stamp)
+    {
+        ServerHolds((1, 3));
+        await _copies.SyncAsync();
+        _list.Update([Summary(1, version) with { ContentStamp = stamp }]);
+
+        Assert.Null(await _copies.CurrentCopyAsync(1));
+    }
+
+    [Fact]
+    public async Task CurrentCopyAsync_ListFromTheDeviceOnly_GivesNothing()
+    {
+        ServerHolds((1, 3));
+        await _copies.SyncAsync();
+        var cached = new FakeStorage();
+        cached.Set("rsipe.recipes", RecipeListText.Encode([Summary(1, 3)]));
+        var list = new RecipeListStore(cached);
+        list.ReadCache();
+        var copies = new RecipeCopies(new RecipeApi(new HttpClient(_api) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance, _memory), _store, list, _status, _memory);
+
+        Assert.Null(await copies.CurrentCopyAsync(1));
+    }
+
+    [Fact]
+    public void IsSame_OnlyTheNameDiffers_IsTrue()
+    {
+        var shown = RecipeCopyStoreTests.Details(1, 2);
+
+        Assert.True(RecipeCopies.IsSame(shown, shown with { Name = "Other name" }));
+    }
+
+    [Fact]
+    public void IsSame_VersionStampOrTranslationDiffers_IsFalse()
+    {
+        var shown = RecipeCopyStoreTests.Details(1, 2);
+
+        Assert.False(RecipeCopies.IsSame(shown, shown with { Version = 3 }));
+        Assert.False(RecipeCopies.IsSame(shown, shown with { ContentStamp = 1 }));
+        Assert.False(RecipeCopies.IsSame(shown, shown with { Translated = new RecipeTranslated(null, shown) }));
+    }
+
+    [Fact]
+    public void KeepsShown_CopyOrFailedCallOrSameRecipe_IsTrue_ElseFalse()
+    {
+        var shown = RecipeCopyStoreTests.Details(1, 2);
+
+        static ApiResult<RecipeDetails> Answer(ApiOutcome outcome, RecipeDetails? value = null, bool fromCopy = false) => new(outcome, value, [], FromCopy: fromCopy);
+
+        Assert.True(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Ok, shown)));
+        Assert.True(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Ok, shown with { Version = 3 }, fromCopy: true)));
+        Assert.True(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Failed)));
+        Assert.True(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Unavailable)));
+        Assert.False(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.NotFound)));
+        Assert.False(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Ok, shown with { Version = 3 })));
     }
 
     // A recipe on the server and on the list with a dish photo and a box photo, each when it has one.

@@ -64,7 +64,7 @@ else
         }
         else
         {
-            <Loading />
+            <Loading Shape="LoadingShape.Cards" Label="@Text["LoadingRecipes"]" />
         }
     }
     else if (Store.Recipes is { Count: 0 } && !Searching)

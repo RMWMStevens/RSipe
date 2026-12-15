@@ -366,6 +366,12 @@
   <data name="Loading" xml:space="preserve">
     <value>Loading…</value>
   </data>
+  <data name="LoadingRecipe" xml:space="preserve">
+    <value>Loading the recipe…</value>
+  </data>
+  <data name="LoadingRecipes" xml:space="preserve">
+    <value>Loading the recipes…</value>
+  </data>
   <data name="ListFailed" xml:space="preserve">
     <value>Can't load the recipes right now.</value>
   </data>

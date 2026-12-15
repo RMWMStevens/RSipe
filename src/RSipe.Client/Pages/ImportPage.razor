@@ -60,6 +60,16 @@ else
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="ImportAsync">@Label</button>
     </div>
 
+    @* The wait of a link or a text read by the AI takes seconds and has no layout to show shapes for: the start screen's stirring pan.
+       Always in the page, so a screen reader announces the text when it appears. *@
+    <div class="import-wait" role="status">
+        @if (_busy)
+        {
+            <StirringPan />
+            <p class="start-caption note">@Words["ImportReading"]</p>
+        }
+    </div>
+
     <div class="import-error">
         <FieldError Id="import-error" Message="@_error" Announce="true" />
     </div>

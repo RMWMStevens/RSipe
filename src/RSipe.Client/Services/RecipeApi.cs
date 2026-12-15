@@ -14,7 +14,11 @@ namespace RSipe.Client.Services;
 /// Calls the recipe API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing,
 /// so a page can show the right text for each outcome. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
+/// <remarks>
+/// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, a photo, a contributed variation) drops the recipe from
+/// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it.
+/// </remarks>
+public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory)
 {
     /// <summary>How long a recipe list call waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
     public TimeSpan ListTimeout { get; init; } = ApiStatus.RequestTimeout;
@@ -41,25 +45,27 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
         SendAsync(() => http.PostAsync(RecipePaths.Recipes, JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails);
 
     public Task<ApiResult<RecipeDetails>> SaveAsync(int id, RecipeSave recipe) =>
-        SendAsync(() => http.PutAsync(RecipePaths.Recipe(id), JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails);
+        ChangeAsync(id, SendAsync(() => http.PutAsync(RecipePaths.Recipe(id), JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails));
 
     public Task<ApiResult<RecipeDetails>> PublishAsync(int id) =>
-        SendAsync(() => http.PostAsync(RecipePaths.Publish(id), content: null), RSipeJsonContext.Default.RecipeDetails);
+        ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Publish(id), content: null), RSipeJsonContext.Default.RecipeDetails));
 
-    public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Recipe(id)), typeInfo: null);
+    public Task<ApiResult<bool>> DeleteAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Recipe(id)), typeInfo: null));
 
     /// <summary>Counts the member's opening of the recipe page. The server keeps one view per member and day.</summary>
     public Task<ApiResult<bool>> CountViewAsync(int id) => SendAsync<bool>(() => http.PostAsync(RecipePaths.Views(id), content: null), typeInfo: null);
 
-    public Task<ApiResult<bool>> PinAsync(int id) => SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null);
+    public Task<ApiResult<bool>> PinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null));
 
-    public Task<ApiResult<bool>> UnpinAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Pin(id)), typeInfo: null);
+    public Task<ApiResult<bool>> UnpinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Pin(id)), typeInfo: null));
 
     /// <summary>
     /// Sends the photo the browser holds under <paramref name="handle"/> (<see cref="PhotoScript"/>) as the
     /// recipe's photo of this kind. The browser sends it, so the bytes never pass through .NET.
     /// </summary>
-    public async Task<ApiResult<PhotoInfo>> PutPhotoAsync(int id, PhotoKind kind, string handle)
+    public Task<ApiResult<PhotoInfo>> PutPhotoAsync(int id, PhotoKind kind, string handle) => ChangeAsync(id, UploadPhotoAsync(id, kind, handle));
+
+    private async Task<ApiResult<PhotoInfo>> UploadPhotoAsync(int id, PhotoKind kind, string handle)
     {
         var answer = await PhotoScript.UploadAsync(handle, PhotoPaths.Upload(id, kind));
         var split = answer.IndexOf('\t', StringComparison.Ordinal);
@@ -91,20 +97,20 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
 
     /// <summary>Deletes the recipe's photo of this kind.</summary>
     public Task<ApiResult<bool>> DeletePhotoAsync(int id, PhotoKind kind) =>
-        SendAsync<bool>(() => http.DeleteAsync(PhotoPaths.Upload(id, kind)), typeInfo: null);
+        ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(PhotoPaths.Upload(id, kind)), typeInfo: null));
 
     /// <summary>The caller's own contributed variations, for the Account page.</summary>
     public Task<ApiResult<MyVariation[]>> MyVariationsAsync() =>
         SendAsync(() => http.GetAsync(RecipePaths.MyVariations), RSipeJsonContext.Default.MyVariationArray);
 
     public Task<ApiResult<ContributedVariation>> AddVariationAsync(int recipeId, ContributedVariationSave variation) =>
-        SendAsync(() => http.PostAsync(RecipePaths.Variations(recipeId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation);
+        ChangeAsync(recipeId, SendAsync(() => http.PostAsync(RecipePaths.Variations(recipeId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation));
 
     public Task<ApiResult<ContributedVariation>> SaveVariationAsync(int recipeId, int variationId, ContributedVariationSave variation) =>
-        SendAsync(() => http.PutAsync(RecipePaths.Variation(recipeId, variationId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation);
+        ChangeAsync(recipeId, SendAsync(() => http.PutAsync(RecipePaths.Variation(recipeId, variationId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation));
 
     public Task<ApiResult<bool>> RemoveVariationAsync(int recipeId, int variationId) =>
-        SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Variation(recipeId, variationId)), typeInfo: null);
+        ChangeAsync(recipeId, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Variation(recipeId, variationId)), typeInfo: null));
 
     /// <summary>The recipe's share link; the outcome is NotFound when it has none.</summary>
     public Task<ApiResult<ShareLinkInfo>> GetShareAsync(int id) =>
@@ -126,6 +132,19 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger)
     /// <summary>The catalogue for the ingredient picker, with what other members added.</summary>
     public Task<ApiResult<IngredientName[]>> IngredientsAsync() =>
         SendAsync(() => http.GetAsync(RecipePaths.Ingredients), RSipeJsonContext.Default.IngredientNameArray);
+
+    // A call that changes recipe <paramref name="id"/>: its entry in memory goes when the call is done.
+    private async Task<ApiResult<T>> ChangeAsync<T>(int id, Task<ApiResult<T>> call)
+    {
+        try
+        {
+            return await call;
+        }
+        finally
+        {
+            memory.Drop(id);
+        }
+    }
 
     // typeInfo null: the answer has no body, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
