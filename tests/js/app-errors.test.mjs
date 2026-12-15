@@ -2,41 +2,34 @@
 // browser, fires its error listeners and checks what it posts. Needs only Node. From the repo root:
 // node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-
-const appScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/app.js', import.meta.url), 'utf8');
+import { runApp as runFakeApp } from './fake-app.mjs';
 
 // Runs app.js once and returns the page, the posts it made and a way to fire a window event.
 // dotNet stands in for Blazor's DotNet object; without it, .NET has not started. answer is the
 // response of the API, and pathname the page's path.
 function runApp({ dotNet, answer = { ok: true, status: 204 }, pathname = '/app/recipes' } = {}) {
-    const noop = () => {};
     const listeners = {};
     const posts = [];
-    const warnings = [];
-    const page = vm.createContext({
+    const { page, warnings } = runFakeApp({
         navigator: { language: 'en-US' },
-        document: { documentElement: { lang: '', dataset: {} }, addEventListener: noop, querySelector: () => null },
-        addEventListener: (type, listener) => (listeners[type] ??= []).push(listener),
-        localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
-        location: {
-            pathname,
-            search: '?q=synthetic-query',
-            hash: '#synthetic-hash',
-            href: `https://rsipe.com${pathname}?q=synthetic-query#synthetic-hash`,
+        globals: {
+            addEventListener: (type, listener) => (listeners[type] ??= []).push(listener),
+            location: {
+                pathname,
+                search: '?q=synthetic-query',
+                hash: '#synthetic-hash',
+                href: `https://rsipe.com${pathname}?q=synthetic-query#synthetic-hash`,
+            },
+            fetch: (url, init) => {
+                posts.push({ url, method: init.method, body: JSON.parse(init.body) });
+                return Promise.resolve(answer);
+            },
+            setTimeout,
+            ...(dotNet && { DotNet: dotNet }),
         },
-        fetch: (url, init) => {
-            posts.push({ url, method: init.method, body: JSON.parse(init.body) });
-            return Promise.resolve(answer);
-        },
-        setTimeout,
-        console: { ...console, warn: (...args) => warnings.push(args.join(' ')) },
     });
-    page.window = page;
-    if (dotNet) page.DotNet = dotNet;
-    vm.runInContext(appScript, page, { filename: 'app.js' });
 
     // An Error made inside the page, so app.js's instanceof Error holds.
     const error = message => vm.runInContext(`new Error(${JSON.stringify(message)})`, page);

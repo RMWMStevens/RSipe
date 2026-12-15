@@ -2,44 +2,23 @@
 // and checks data-theme on <html>, the theme-color meta and what is stored. Needs only Node. From the
 // repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
+import { runApp as runFakeApp } from './fake-app.mjs';
 
-const appScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/app.js', import.meta.url), 'utf8');
 const dark = '#232323';
 const light = '#f8f8f8';
 
 // Runs app.js once in a fake page. device: 'dark', 'light', or null for a browser without
 // matchMedia. stored: the localStorage values, or null for a browser that blocks localStorage.
-// The navigator has no serviceWorker, so app.js skips the worker.
 function runApp({ device = 'dark', stored = {} } = {}) {
-    const noop = () => {};
     const meta = { content: dark, setAttribute(name, value) { this[name] = value; } };
     const deviceListeners = [];
     const query = { matches: device === 'dark', addEventListener: (type, listener) => deviceListeners.push(listener) };
-    const values = new Map(Object.entries(stored ?? {}));
-    const warnings = [];
-    const page = vm.createContext({
-        navigator: { language: 'en' },
-        document: {
-            documentElement: { lang: '', dataset: {} },
-            addEventListener: noop,
-            querySelector: selector => (selector === 'meta[name="theme-color"]' ? meta : null),
-        },
-        addEventListener: noop,
-        console: { ...console, warn: (...args) => warnings.push(args.join(' ')) },
+    const { page, values, warnings } = runFakeApp({
+        document: { querySelector: selector => (selector === 'meta[name="theme-color"]' ? meta : null) },
+        stored,
+        globals: device ? { matchMedia: () => query } : {},
     });
-    if (stored === null) {
-        Object.defineProperty(page, 'localStorage', { get() { throw new Error('localStorage is blocked'); } });
-    } else {
-        page.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
-    }
-    if (device) {
-        page.matchMedia = () => query;
-    }
-    page.window = page;
-    vm.runInContext(appScript, page, { filename: 'app.js' });
     return {
         page,
         meta,

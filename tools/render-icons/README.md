@@ -15,6 +15,6 @@ It writes `rsipe-logo-192.png`, `rsipe-logo-512.png` and `rsipe-logo-maskable-51
 - **Maskable check:** Android may cut the maskable icon to a circle of 80% of its width. The script fails, and names the pixel, when anything but the background colour lies outside that circle. When the logo only touches the edge of the circle (the R's stem corners do), the maskable icon draws the logo at 98%.
 - **New logo, new file names:** Chrome on Android doesn't download an icon again while its URL stays the same. Change the file names in `ICONS` in `render-icons.mjs`, then the manifest, `index.html`, both pages of `src/RSipe.App/wwwroot/`, `SharePageRenderer.cs` and the tests that name them.
 - **Tests:** `node --test` in this folder. It runs the script on a logo that breaks the maskable rule, so it needs Chrome.
-- **Why Chrome and a profile file:** Chrome tests for an empty Windows password with a real sign-in at the start of each new profile, which counts as a failed sign-in. The script starts Chrome with a profile that already holds the answer.
+- **Why Chrome and a profile file:** Chrome tests for an empty Windows password with a real sign-in at the start of each new profile, which counts as a failed sign-in. The script starts Chrome with a profile that already holds the answer, made by `../chrome-profile.mjs` (shared with the other two tools).
 
 Full description: [Theme](../../docs/features/theme.md#colours-outside-the-variables).

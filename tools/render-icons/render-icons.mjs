@@ -11,10 +11,10 @@
 // Chrome on Android doesn't download an icon again while its URL stays the same. A new logo
 // therefore needs new file names: change ICONS below, then the manifest and the pages that link them.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { launchChrome } from '../chrome-profile.mjs';
 import { findOutsidePixel } from './check-maskable.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,20 +41,9 @@ function readArguments(args) {
     return options;
 }
 
-// Chrome, like Edge, tests for an empty Windows password with a real sign-in at the start of every
-// new profile, which logs a failed sign-in (event 4625). This profile starts with the answer already
-// stored, so Chrome does not test. Other systems ignore the file.
-function profileWithPasswordAnswer() {
-    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'render-icons-'));
-    const chromeTime = (BigInt(Date.now()) * 1000n + 11644473600000000n).toString();
-    const state = { password_manager: { os_password_blank: false, os_password_last_changed: chromeTime } };
-    fs.writeFileSync(path.join(profile, 'Local State'), JSON.stringify(state));
-    return profile;
-}
-
-async function startChrome(profile) {
+async function startChrome() {
     try {
-        return await chromium.launchPersistentContext(profile, { channel: 'chrome', viewport: { width: 512, height: 512 }, deviceScaleFactor: 1 });
+        return await launchChrome(chromium, { viewport: { width: 512, height: 512 }, deviceScaleFactor: 1 });
     } catch (error) {
         throw new RenderError(`Could not start Google Chrome (${String(error.message).split('\n')[0]}). Install it with: winget install --id Google.Chrome --exact`);
     }
@@ -119,10 +108,9 @@ async function main() {
         throw new RenderError(`The output folder ${out} is missing. Fix: create it, or pass --out <folder>.`);
     }
     const svg = fs.readFileSync(svgPath);
-    const profile = profileWithPasswordAnswer();
     let context;
     try {
-        context = await startChrome(profile);
+        context = await startChrome();
         const page = await context.newPage();
         const rendered = [];
         for (const icon of ICONS) {
@@ -134,8 +122,8 @@ async function main() {
             console.log(`wrote ${path.join(out, icon.file)} (${icon.size} x ${icon.size}, ${icon.png.length} bytes)`);
         }
     } finally {
+        // The helper removes the profile folder when the context closes.
         await context?.close();
-        fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     }
 }
 
