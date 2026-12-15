@@ -18,6 +18,8 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _app.MigrateDatabaseAsync(Token);
+        // These tests are about the recipes as written: the swaps have their own tests (SwapListTests).
+        await _app.ClearSwapsAsync();
         _mia = _app.CreateClientFor("Mia");
         // The first call of a Development user adds the user.
         await _app.CreateClientFor("Bas").ListAsync();

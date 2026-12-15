@@ -1,0 +1,20 @@
+@* The icon before the mark on a recipe card: a warning triangle, or two arrows when the recipe fits with swaps. It is a
+   component of its own so the start screen's card list, which the start compiles ahead of time, stays small.
+   Docs: docs/features/swaps.md. *@
+
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @if (Swaps)
+    {
+        <path d="M4 8h14l-3-3M20 16H6l3 3" />
+    }
+    else
+    {
+        <path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" />
+    }
+</svg>
+
+@code {
+    /// <summary>True for the two arrows of "Fits with swaps".</summary>
+    [Parameter]
+    public bool Swaps { get; set; }
+}

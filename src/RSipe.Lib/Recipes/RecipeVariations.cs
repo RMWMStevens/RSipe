@@ -41,6 +41,19 @@ public static class RecipeVariations
     }
 
     /// <summary>
+    /// Returns the recipe as <paramref name="shown"/> reads it with <paramref name="changes"/> in the place of its own
+    /// (<see langword="null"/> for the original): the same rules as <see cref="Apply"/>. <paramref name="marks"/> names the changes
+    /// a catalogue swap made, by their position in <paramref name="changes"/>. For <see cref="Swaps.RecipeSwaps"/>.
+    /// </summary>
+    internal static AppliedRecipe ApplyChanges(
+        RecipeDetails recipe, RecipeVariation? shown, IReadOnlyList<RecipeVariationChange> changes, IReadOnlyDictionary<int, LineSwap> marks, string language)
+    {
+        var effective = (shown ?? new RecipeVariation("", [], [])) with { Changes = changes };
+        var lines = ApplyLines(recipe.Ingredients, changes, marks);
+        return new AppliedRecipe(shown?.Name, lines, ApplySteps(recipe, effective, lines, language), shown?.Code);
+    }
+
+    /// <summary>
     /// Returns the variation an address names: <paramref name="number"/> when the recipe has it (one of the author's,
     /// or a contributed one the caller may see), else the original.
     /// </summary>
@@ -75,32 +88,35 @@ public static class RecipeVariations
     public static VariationText Rewriter(IReadOnlyList<RecipeIngredientLine> baseLines, IReadOnlyList<RecipeVariationChange> changes, string language) =>
         VariationText.For(baseLines, ApplyLines(baseLines, changes), changes, language);
 
-    private static List<AppliedLine> ApplyLines(IReadOnlyList<RecipeIngredientLine> baseLines, IReadOnlyList<RecipeVariationChange> changes)
+    private static List<AppliedLine> ApplyLines(
+        IReadOnlyList<RecipeIngredientLine> baseLines, IReadOnlyList<RecipeVariationChange> changes, IReadOnlyDictionary<int, LineSwap>? marks = null)
     {
         var slots = baseLines.Select(line => (AppliedLine?)new AppliedLine(line, AppliedLineKind.Base, null)).ToList();
-        var brought = new List<RecipeIngredientLine>();
-        foreach (var change in changes)
+        var brought = new List<(RecipeIngredientLine Line, LineSwap? Swap)>();
+        for (var position = 0; position < changes.Count; position++)
         {
+            var change = changes[position];
+            var swap = marks is not null && marks.TryGetValue(position, out var made) ? made : null;
             var from = change.FromLine is { } line && line >= 0 && line < slots.Count ? line : -1;
             switch (change.Kind)
             {
                 case VariationChangeKind.Replace when from >= 0 && change.To is { } to && slots[from] is { } original:
-                    slots[from] = new AppliedLine(to with { Section = original.Line.Section }, AppliedLineKind.Replaced, original.Line.Ingredient);
+                    slots[from] = new AppliedLine(to with { Section = original.Line.Section }, AppliedLineKind.Replaced, original.Line.Ingredient, swap);
                     break;
                 case VariationChangeKind.LeaveOut when from >= 0:
                     slots[from] = null;
                     break;
                 case VariationChangeKind.Add when change.To is { } to:
-                    brought.Add(to);
+                    brought.Add((to, swap));
                     break;
             }
         }
 
         var result = slots.OfType<AppliedLine>().ToList();
-        foreach (var line in brought)
+        foreach (var (line, swap) in brought)
         {
             var last = result.FindLastIndex(other => other.Line.Section == line.Section);
-            result.Insert(last >= 0 ? last + 1 : result.Count, new AppliedLine(line, AppliedLineKind.Added, null));
+            result.Insert(last >= 0 ? last + 1 : result.Count, new AppliedLine(line, AppliedLineKind.Added, null, swap));
         }
 
         return result;

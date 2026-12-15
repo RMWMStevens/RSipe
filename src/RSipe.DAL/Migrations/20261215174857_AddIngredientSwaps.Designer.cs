@@ -11,8 +11,8 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261215175319_AddWeekMeals")]
-    partial class AddWeekMeals
+    [Migration("20261215174857_AddIngredientSwaps")]
+    partial class AddIngredientSwaps
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -359,6 +359,50 @@ namespace RSipe.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.IngredientSwap", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Factor")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FromIngredientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TipEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TipNl")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ToIngredientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Unit")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ToIngredientId");
+
+                    b.HasIndex("FromIngredientId", "Position");
+
+                    b.HasIndex("FromIngredientId", "ToIngredientId")
+                        .IsUnique();
+
+                    b.ToTable("IngredientSwaps", t =>
+                        {
+                            t.HasCheckConstraint("CK_IngredientSwaps_Pair", "\"FromIngredientId\" <> \"ToIngredientId\"");
+                        });
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Invite", b =>
                 {
                     b.Property<int>("Id")
@@ -401,74 +445,6 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Invites");
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.PlannedMeal", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly>("Day")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Days")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("GroupId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("OwnerId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("People")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("RecipeId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("Servings")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Day");
-
-                    b.HasIndex("RecipeId");
-
-                    b.HasIndex("GroupId", "Day");
-
-                    b.HasIndex("OwnerId", "Day");
-
-                    b.ToTable("PlannedMeals", t =>
-                        {
-                            t.HasCheckConstraint("CK_PlannedMeals_Plan", "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)");
-                        });
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.PlannedMealFrozen", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("IngredientId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("MealId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IngredientId");
-
-                    b.HasIndex("MealId", "IngredientId")
-                        .IsUnique();
-
-                    b.ToTable("PlannedMealFrozen");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
@@ -1154,6 +1130,21 @@ namespace RSipe.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.IngredientSwap", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
+                        .WithMany()
+                        .HasForeignKey("FromIngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
+                        .WithMany()
+                        .HasForeignKey("ToIngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Invite", b =>
                 {
                     b.HasOne("RSipe.DAL.Entities.User", null)
@@ -1166,40 +1157,6 @@ namespace RSipe.DAL.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict);
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.PlannedMeal", b =>
-                {
-                    b.HasOne("RSipe.DAL.Entities.Group", null)
-                        .WithMany()
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("RSipe.DAL.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
-                        .WithMany()
-                        .HasForeignKey("RecipeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.PlannedMealFrozen", b =>
-                {
-                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
-                        .WithMany()
-                        .HasForeignKey("IngredientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("RSipe.DAL.Entities.PlannedMeal", null)
-                        .WithMany("Frozen")
-                        .HasForeignKey("MealId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
@@ -1355,11 +1312,6 @@ namespace RSipe.DAL.Migrations
                     b.Navigation("Changes");
 
                     b.Navigation("Steps");
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.PlannedMeal", b =>
-                {
-                    b.Navigation("Frozen");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>

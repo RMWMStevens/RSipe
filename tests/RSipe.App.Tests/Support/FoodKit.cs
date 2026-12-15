@@ -24,6 +24,14 @@ public static class FoodKit
             return 0;
         });
 
+    /// <summary>Deletes every catalogue swap, for a test of the food rules that does not want a swap to fit a recipe's lines.</summary>
+    public static Task ClearSwapsAsync(this AppFactory app) =>
+        app.WithDatabaseAsync(async database =>
+        {
+            await database.IngredientSwaps.ExecuteDeleteAsync(Token);
+            return 0;
+        });
+
     public static Task<int> IngredientIdAsync(this AppFactory app, string nameNl) =>
         app.WithDatabaseAsync(async database => (await database.Ingredients.SingleAsync(row => row.NameNl == nameNl, Token)).Id);
 

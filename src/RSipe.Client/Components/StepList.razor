@@ -23,6 +23,10 @@
                 {
                     @(" ")<span class="note step-own" lang="@OwnLang">@variationName</span>
                 }
+                @if (Tips is { } tips && number - 1 < tips.Count && tips[number - 1].Count > 0)
+                {
+                    @(" ")<SwapTip Swaps="tips[number - 1]" />
+                }
                 @if (step.DurationMinutes is { } minutes)
                 {
                     @if (minutes >= 1)
@@ -89,6 +93,10 @@
     /// <summary>The <c>lang</c> of the picked variation's own steps: a contributed variation has a language of its own.</summary>
     [Parameter]
     public string? OwnLang { get; set; }
+
+    /// <summary>The tips of the catalogue swaps made in the recipe: the swaps whose tip shows under step number n are at index n - 1.</summary>
+    [Parameter]
+    public IReadOnlyList<IReadOnlyList<RSipe.Lib.Swaps.MadeSwap>>? Tips { get; set; }
 
     /// <summary>The recipe the steps belong to, for the timers.</summary>
     [Parameter, EditorRequired]
