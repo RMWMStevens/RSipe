@@ -897,6 +897,18 @@
   <data name="StepsTitle" xml:space="preserve">
     <value>Stappen</value>
   </data>
+  <data name="StepsViewTabs" xml:space="preserve">
+    <value>Welke stappen</value>
+  </data>
+  <data name="AllSteps" xml:space="preserve">
+    <value>Alle stappen</value>
+  </data>
+  <data name="PrepAhead" xml:space="preserve">
+    <value>Vooraf</value>
+  </data>
+  <data name="PrepAheadByWords" xml:space="preserve">
+    <value>Gekozen op woorden in de stappen.</value>
+  </data>
   <data name="RecipeNotFound" xml:space="preserve">
     <value>Dit recept bestaat niet, of het is een concept van iemand anders.</value>
   </data>

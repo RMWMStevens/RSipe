@@ -1,0 +1,49 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The two tabs above the steps of the recipe page: "All steps" and "Prep ahead". The page owns which one is open and
+   shows the panels (ids prep-panel-all and prep-panel-prep); this draws the tabs as the ARIA pattern has them: one
+   tab in the tab order, the arrow keys, Home and End move between them. It looks and works like the tabs of the
+   import page. Docs: docs/features/prep-ahead.md. *@
+
+<div class="chips prep-tabs no-print" role="tablist" aria-label="@Text["StepsViewTabs"]">
+    <button type="button" role="tab" id="prep-tab-all" class="chip" aria-selected="@(Prep ? "false" : "true")"
+            aria-controls="prep-panel-all" tabindex="@(Prep ? -1 : 0)" @ref="_allTab"
+            @onclick="() => SelectAsync(false, focus: false)" @onkeydown="OnKeyAsync">@Text["AllSteps"]</button>
+    <button type="button" role="tab" id="prep-tab-prep" class="chip" aria-selected="@(Prep ? "true" : "false")"
+            aria-controls="prep-panel-prep" tabindex="@(Prep ? 0 : -1)" @ref="_prepTab"
+            @onclick="() => SelectAsync(true, focus: false)" @onkeydown="OnKeyAsync">@Text["PrepAhead"]</button>
+</div>
+
+@code {
+    private ElementReference _allTab;
+    private ElementReference _prepTab;
+
+    /// <summary>True when "Prep ahead" is the open tab.</summary>
+    [Parameter]
+    public bool Prep { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> PrepChanged { get; set; }
+
+    // The arrow keys, Home and End pick the other tab and move the focus to it.
+    private async Task OnKeyAsync(KeyboardEventArgs key)
+    {
+        bool? target = key.Key switch
+        {
+            "ArrowLeft" or "ArrowRight" => !Prep,
+            "Home" => false,
+            "End" => true,
+            _ => null,
+        };
+        if (target is { } next)
+            await SelectAsync(next, focus: true);
+    }
+
+    private async Task SelectAsync(bool prep, bool focus)
+    {
+        if (prep != Prep)
+            await PrepChanged.InvokeAsync(prep);
+        if (focus)
+            await (prep ? _prepTab : _allTab).FocusAsync();
+    }
+}

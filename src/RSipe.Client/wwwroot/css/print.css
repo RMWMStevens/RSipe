@@ -235,7 +235,8 @@ a.source-badge:hover {
     margin: 0;
 }
 
-.recipe-section {
+.recipe-section,
+.steps-panel {
     display: block;
     margin-bottom: 0;
 }
