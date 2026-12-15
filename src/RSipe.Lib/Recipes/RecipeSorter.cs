@@ -10,7 +10,7 @@ public static class RecipeSorter
 {
     /// <summary>
     /// Returns <paramref name="recipes"/> in the order of <paramref name="sort"/>. Recipes without the value
-    /// the order is about (no ready-in time, no view, never opened) come last, and ties are newest first. With
+    /// the order is about (no ready-in time, no view, not opened in the last 12 months) come last, and ties are newest first. With
     /// search <paramref name="words"/>, the recipes whose name holds every word come first, and the order
     /// applies inside each group, as the server groups a search.
     /// </summary>

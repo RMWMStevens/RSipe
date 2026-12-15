@@ -11,7 +11,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="PhotoName">The name of the photo the card shows (the box photo of a product recipe, else the dish photo), or null.</param>
 /// <param name="ListedAt">When the recipe was published, or created for a draft: the date "Newest" and "Oldest" order by. UTC.</param>
 /// <param name="Views">The views of the recipe by all members in the last 12 months (one per member per day). Older views are only in the recipe's total, which the list does not send.</param>
-/// <param name="LastOpenedAt">When the caller last opened the recipe page, or null when not in the last 12 months. UTC.</param>
+/// <param name="LastOpenedAt">When the caller last opened the recipe page, or null when not in the last 12 months (once the view sweep has run: until then an older opening still counts). UTC.</param>
 /// <param name="PinnedAt">When the caller pinned the recipe, or null when it is not pinned. UTC.</param>
 /// <param name="Language">The language the recipe is written in (<c>nl</c> or <c>en</c>), or null when it is not known or is neither.</param>
 /// <param name="TranslatedName">The name in the other language, made by machine, or null.</param>

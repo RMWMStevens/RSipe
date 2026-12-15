@@ -26,7 +26,7 @@ block-beta
 
 | Option | Order |
 |---|---|
-| Recent | The member's last opening first. A recipe the member did not open in the last 12 months comes last. |
+| Recent | The member's last opening first. A recipe the member did not open in the last 12 months comes last (once the sweep has run). |
 | Newest (the default) | Newest first: by publish time, and by creation time for a draft. |
 | Oldest | The reverse of Newest. |
 | Popular | Most views in the last 12 months first ([Views](#views)). |
