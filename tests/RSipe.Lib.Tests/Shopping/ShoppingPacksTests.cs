@@ -101,6 +101,14 @@ public sealed class ShoppingPacksTests
     }
 
     [Fact]
+    public void Of_ACountBesideAWeight_CountsPacksForTheWeightOnly()
+    {
+        var line = LineFor(Butter, ButterPack, (4, Unit.Piece), (300, Unit.Gram));
+
+        Assert.Equal("4 butter + 300 g (2 × 250 g)", LineOf(line));
+    }
+
+    [Fact]
     public void Of_ALineWithNoAmount_HasNoPacks()
     {
         var line = LineFor(Butter, ButterPack, (null, Unit.None));

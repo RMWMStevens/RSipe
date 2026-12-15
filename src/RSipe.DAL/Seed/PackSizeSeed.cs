@@ -56,7 +56,7 @@ public static class PackSizeSeed
                 throw new InvalidDataException($"{source}, line {line}: name_en is empty.");
             if (!int.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out var pack) || pack is < 1 or > 10_000)
                 throw new InvalidDataException($"{source}, line {line}: pack '{fields[1]}' is not a whole number from 1 to 10000.");
-            Unit unit = fields[2] switch
+            var unit = fields[2] switch
             {
                 "g" => Unit.Gram,
                 "ml" => Unit.Millilitre,
