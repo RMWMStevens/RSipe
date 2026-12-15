@@ -67,7 +67,7 @@ While the server has not answered, and when it fails, the page shows the matches
 | `readymin` | minutes, 1 to 10080, not more than `ready` when both are given | Ready in at least this many minutes. Without it, nothing changes: older apps send `ready` only. A value over `ready` gives 400 |
 | `with` | up to 10 ingredient ids, comma separated | The recipe has every one |
 | `without` | up to 10 ingredient ids, comma separated | The recipe has none |
-| `fits` | `1` (or `0`, which is the same as leaving it out) | The recipe does not break the caller's [food rules](food-rules.md): the list leaves out the recipes with `breaksRules`. Without rules it changes nothing. Any other value gives 400 |
+| `fits` | `1` (or `0`, which is the same as leaving it out) | The recipe does not break the caller's [food rules](food-rules.md): the list leaves out the recipes with `breaksRules`, except those with `fitsWithSwaps` ([Swaps](swaps.md#the-recipe-list)). Without rules it changes nothing. Any other value gives 400 |
 
 `GET /api/v1/recipes/cooks` lists the members of the cook filter: `[{"id":3,"name":"Bas"}]`, by name.
 

@@ -1,0 +1,287 @@
+@page "/swaps"
+@using RSipe.Lib.Swaps
+@implements IDisposable
+@inject AccountStore Account
+@inject RecipeApi Recipes
+@inject SwapApi SwapCalls
+@inject SwapStore Swaps
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The admin's page of the catalogue's swaps: grouped by the ingredient they replace, each with its factor, its unit, its tips
+   and its place among the swaps of that ingredient (the first that fits a member's rules wins). Only catalogue ingredients can
+   be picked, because a new ingredient has no labels and could never fit. Docs: docs/features/swaps.md. *@
+
+<div class="page-top no-pull-refresh">
+    <BackLink Href="account" Text="@Text["Account"]" />
+    @if (Account.IsSignedIn)
+    {
+        <h1>@Food["SwapsTitle"]</h1>
+    }
+</div>
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else if (!Account.IsAdmin)
+{
+    <p>@Text["AdminOnly"]</p>
+}
+else
+{
+    <p class="note">@Food["SwapsIntro"]</p>
+    @* Always in the page, so a screen reader announces the text when it appears. *@
+    <div role="status">
+        @if (_loadFailed)
+        {
+            <p class="notice notice-warning">@Food["SwapsLoadFailed"]</p>
+        }
+    </div>
+
+    <section class="account-section swap-add" aria-labelledby="swap-add-title">
+        <h2 id="swap-add-title">@Food["SwapsAdd"]</h2>
+        <form @onsubmit="AddAsync" novalidate>
+            <div class="field">
+                <label class="field-label" for="swap-from">@Food["SwapsFrom"]</label>
+                <select id="swap-from" class="input" @bind="_from">
+                    <option value="0">@Food["SwapsPick"]</option>
+                    @foreach (var ingredient in _catalogue)
+                    {
+                        <option value="@ingredient.Id">@Label(ingredient)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label class="field-label" for="swap-to">@Food["SwapsTo"]</label>
+                <select id="swap-to" class="input" @bind="_to">
+                    <option value="0">@Food["SwapsPick"]</option>
+                    @foreach (var ingredient in _catalogue)
+                    {
+                        <option value="@ingredient.Id">@Label(ingredient)</option>
+                    }
+                </select>
+            </div>
+            <SwapFields Id="swap-new" Factor="_factor" FactorChanged="value => _factor = value" Chosen="_unit" ChosenChanged="value => _unit = value"
+                        TipNl="_tipNl" TipNlChanged="value => _tipNl = value" TipEn="_tipEn" TipEnChanged="value => _tipEn = value" />
+            <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Food["SwapsAddButton"]</button>
+        </form>
+    </section>
+    <div role="status">
+        @if (_message is not null)
+        {
+            <p class="notice notice-warning">@_message</p>
+        }
+    </div>
+
+    @foreach (var group in Groups())
+    {
+        <section class="swap-group" aria-labelledby="swap-group-@group[0].From.Id">
+            <h2 id="swap-group-@group[0].From.Id">@Label(group[0].From)</h2>
+            <ol class="swap-list">
+                @for (var index = 0; index < group.Count; index++)
+                {
+                    var swap = group[index];
+                    var position = index;
+                    <li>
+                        <p>
+                            <span class="swap-to">@Label(swap.To)</span>
+                            <span class="note">· @Food["SwapsFactorLine", swap.Factor.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture), swap.Unit is { } unit ? RecipeText.UnitChoice(Text, unit) : Food["SwapsUnitSame"]]</span>
+                        </p>
+                        @if (!string.IsNullOrEmpty(swap.TipNl))
+                        {
+                            <p class="note">NL: @swap.TipNl</p>
+                        }
+                        @if (!string.IsNullOrEmpty(swap.TipEn))
+                        {
+                            <p class="note">EN: @swap.TipEn</p>
+                        }
+                        @if (_editing == swap.Id)
+                        {
+                            <SwapFields Id="@($"swap-{swap.Id}")" Factor="_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
+                                        TipNl="_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="_editTipEn" TipEnChanged="value => _editTipEn = value" />
+                            <div class="field-row field-wrap">
+                                <button type="button" class="button button-primary" disabled="@_busy" @onclick="() => SaveAsync(swap)">@Food["SwapsSave"]</button>
+                                <button type="button" class="button button-outline" @onclick="() => _editing = 0">@Text["Back"]</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="field-row field-wrap">
+                                <button type="button" class="button button-outline" disabled="@(position == 0 || _busy)" aria-label="@Food["SwapsMoveUp", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, true)">↑</button>
+                                <button type="button" class="button button-outline" disabled="@(position == group.Count - 1 || _busy)" aria-label="@Food["SwapsMoveDown", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, false)">↓</button>
+                                <button type="button" class="button button-outline" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @onclick="() => StartEdit(swap)">@Text["Edit"]</button>
+                                <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => _askRemove = swap.Id">@Food["SwapsRemove"]</button>
+                            </div>
+                            @if (_askRemove == swap.Id)
+                            {
+                                <div class="notice notice-warning" role="alert">
+                                    <p>@Food["SwapsRemoveAsk", Label(swap.To), Label(swap.From)]</p>
+                                    <div class="field-row">
+                                        <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
+                                        <button type="button" class="button button-outline" @onclick="() => _askRemove = 0">@Text["KeepIt"]</button>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+}
+
+@code {
+    private IReadOnlyList<IngredientName> _catalogue = [];
+    private bool _loadFailed;
+    private bool _busy;
+    private string? _message;
+    private int _from;
+    private int _to;
+    private int _editing;
+    private string _factor = "1";
+    private Unit? _unit;
+    private string _tipNl = "";
+    private string _tipEn = "";
+
+    // The fields of the swap being edited: the add form keeps what was typed in it.
+    private string _editFactor = "1";
+    private Unit? _editUnit;
+    private string _editTipNl = "";
+    private string _editTipEn = "";
+
+    // The swap the admin is about to remove: a second tap removes it.
+    private int _askRemove;
+
+    protected override void OnInitialized() => Swaps.Changed += OnChanged;
+
+    public void Dispose() => Swaps.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        if (!Account.IsAdmin)
+            return;
+
+        var catalogue = Recipes.IngredientsAsync();
+        var swaps = SwapCalls.ListAsync();
+        var named = await catalogue;
+        // Only the checked ones: a new ingredient has no labels, so no rule could ever accept it as a swap.
+        _catalogue = [.. (named.Value ?? []).Where(ingredient => ingredient.Diet is not null && ingredient.Allergens is not null).OrderBy(ingredient => Label(ingredient), StringComparer.CurrentCultureIgnoreCase)];
+        var list = await swaps;
+        _loadFailed = !named.IsOk || !list.IsOk;
+        if (list.IsOk)
+        {
+            Swaps.Set(list.Value!);
+        }
+        if (named.Outcome == ApiOutcome.SignedOut || list.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        StateHasChanged();
+    }
+
+    // The swaps by the ingredient they replace, the groups by name; each group in its order.
+    private List<List<CatalogueSwap>> Groups() =>
+        [.. Swaps.Swaps.GroupBy(swap => swap.From.Id).Select(group => group.ToList()).OrderBy(group => Label(group[0].From), StringComparer.CurrentCultureIgnoreCase)];
+
+    private static string Label(IngredientName ingredient) => RecipeText.IngredientName(ingredient, null, Unit.None);
+
+    private async Task AddAsync()
+    {
+        if (_from == 0 || _to == 0)
+        {
+            _message = Food["SwapsPickBoth"].Value;
+            return;
+        }
+        if (!AmountText.TryParse(_factor, out var factor))
+        {
+            _message = Food["SwapsError_Factor"].Value;
+            return;
+        }
+
+        var result = await RunAsync(() => SwapCalls.AddAsync(new SwapSave(_from, _to, factor, _unit, _tipNl, _tipEn)));
+        if (result is { IsOk: true })
+        {
+            _to = 0;
+            _factor = "1";
+            _unit = null;
+            _tipNl = "";
+            _tipEn = "";
+        }
+    }
+
+    private void StartEdit(CatalogueSwap swap)
+    {
+        _editing = swap.Id;
+        _askRemove = 0;
+        _editFactor = swap.Factor.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
+        _editUnit = swap.Unit;
+        _editTipNl = swap.TipNl ?? "";
+        _editTipEn = swap.TipEn ?? "";
+        _message = null;
+    }
+
+    private async Task SaveAsync(CatalogueSwap swap)
+    {
+        if (!AmountText.TryParse(_editFactor, out var factor))
+        {
+            _message = Food["SwapsError_Factor"].Value;
+            return;
+        }
+
+        var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, new SwapChange(factor, _editUnit, _editTipNl, _editTipEn)));
+        if (result is { IsOk: true })
+        {
+            _editing = 0;
+        }
+    }
+
+    private async Task RemoveAsync(CatalogueSwap swap)
+    {
+        _askRemove = 0;
+        await RunAsync(() => SwapCalls.RemoveAsync(swap.Id));
+    }
+
+    private async Task MoveAsync(CatalogueSwap swap, bool up)
+    {
+        _askRemove = 0;
+        await RunAsync(() => SwapCalls.MoveAsync(swap.Id, up));
+    }
+
+    // Runs one call of the admin, then loads the list again: the order and the ids are the server's. Returns the call's result.
+    private async Task<ApiResult<T>> RunAsync<T>(Func<Task<ApiResult<T>>> call)
+    {
+        _busy = true;
+        _message = null;
+        try
+        {
+            var result = await call();
+            if (result.Outcome == ApiOutcome.SignedOut)
+            {
+                await Account.SessionEndedAsync();
+                return result;
+            }
+
+            _message = result.IsOk ? null : (result.Outcome == ApiOutcome.Invalid ? Food["SwapsError_Invalid"] : Food["SwapsError_Failed"]).Value;
+            if (result.IsOk && await SwapCalls.ListAsync() is { IsOk: true } list)
+            {
+                Swaps.Set(list.Value!);
+            }
+
+            return result;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

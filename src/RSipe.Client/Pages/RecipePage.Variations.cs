@@ -4,6 +4,7 @@ using RSipe.Client.Services;
 using RSipe.Lib.Cooking;
 using RSipe.Lib.Food;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Swaps;
 
 namespace RSipe.Client.Pages;
 
@@ -16,6 +17,7 @@ public partial class RecipePage
         if (Account.IsSignedIn)
         {
             _ = FoodStore.EnsureLoadedAsync(Accounts);
+            _ = Swaps.EnsureLoadedAsync(SwapCalls);
         }
     }
 
@@ -47,9 +49,14 @@ public partial class RecipePage
         }
 
         _variation = RecipeVariations.Pick(number, recipe);
-        _applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
+        // The member's rules swap the lines they avoid, on top of the variation, unless the member chose the recipe as written.
+        _applied = _printAsWritten
+            ? RecipeVariations.Apply(recipe, _variation, RecipeText.Language)
+            : SwapView.Apply(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
+        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
         _report = FoodRuleReport.Of(FoodStore.Checked, _applied.Lines);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
+        _tips = SwapTips.Of(_applied, [.. _steps.Steps.Select(step => step.Text)]);
         _prepAhead = PrepAhead.Of(_steps);
         // Matched once per pick: a change of servings only scales the amounts again.
         _amounts = StepAmounts.Of([.. _steps.Steps.Select(step => step.Text)], _applied.PlainLines);
@@ -66,7 +73,9 @@ public partial class RecipePage
             }
             else
             {
+                // A pick of a variation shows it with the swaps again, also after cooking mode turned them off.
                 FoodStore.UnpickOriginal(picked.Id);
+                FoodStore.TurnSwapsOn(picked.Id);
             }
         }
 
@@ -82,6 +91,17 @@ public partial class RecipePage
         var fragment = uri.IndexOf('#');
         var address = Navigation.GetUriWithQueryParameters(fragment < 0 ? uri : uri[..fragment], new Dictionary<string, object?> { ["variation"] = number == RecipeVariations.Original ? null : number });
         Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    // "Show swaps": the member's rules swap the lines again, for the variation the address names or the one that fits.
+    private void ShowSwaps()
+    {
+        if (_recipe is { } shown)
+        {
+            FoodStore.UnpickOriginal(shown.Id);
+            FoodStore.TurnSwapsOn(shown.Id);
+            ApplyVariation();
+        }
     }
 
     // A removed contributed variation is gone: the recipe loads again, on the original, at the servings the cook had set.

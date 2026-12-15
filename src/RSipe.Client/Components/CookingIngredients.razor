@@ -14,7 +14,7 @@
 <RecipeLabelRow Lines="Applied.PlainLines" />
 
 <FoodRulesNotice />
-<FoodRuleBlock Report="Report" />
+<FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowOriginal="OnShowOriginal" OnShowSwaps="OnShowSwaps" />
 
 @foreach (var group in IngredientGroup.Of(Applied.PlainLines))
 {
@@ -35,7 +35,7 @@
                         <RuleLine Check="Report.Check(position)">
                             <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
                         </RuleLine>
-                        <LineMark Line="Applied.Lines[position]" />
+                        <LineMark Line="Applied.Lines[position]" Recipe="Recipe" Servings="Servings" />
                     </span>
                 </label>
             </li>
@@ -44,6 +44,16 @@
 }
 
 @code {
+    /// <summary>True when the member showed the recipe as written and their rules would swap lines: the block offers "Show swaps".</summary>
+    [Parameter]
+    public bool SwapsAvailable { get; set; }
+
+    [Parameter]
+    public EventCallback OnShowOriginal { get; set; }
+
+    [Parameter]
+    public EventCallback OnShowSwaps { get; set; }
+
     /// <summary>The <c>lang</c> of the recipe's own text (section names, notes), when it is in a language other than the app's.</summary>
     [Parameter]
     public string? Lang { get; set; }

@@ -103,7 +103,29 @@ public partial class RecipePage
     {
         // The first line clears an earlier message while this print waits.
         _printFailed = false;
-        _printFailed = !await BrowserPrint.StartAsync();
+
+        // Paper shows the recipe as written: the swaps are for the member's own rules, and a printed page is often handed on.
+        var swapped = _applied is { SwapsMade.Count: > 0 };
+        if (swapped)
+        {
+            _printAsWritten = true;
+            ApplyVariation();
+            StateHasChanged();
+            await Task.Yield();
+        }
+
+        try
+        {
+            _printFailed = !await BrowserPrint.StartAsync();
+        }
+        finally
+        {
+            if (swapped)
+            {
+                _printAsWritten = false;
+                ApplyVariation();
+            }
+        }
     }
 
     // Opens cooking mode at the servings picked here. The screen lock is asked for inside this tap

@@ -16,7 +16,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="ReadyMax">A recipe matches when it is ready in at most this many minutes.</param>
 /// <param name="With">A recipe must have every one of these catalogue ingredients.</param>
 /// <param name="Without">A recipe must have none of these catalogue ingredients.</param>
-/// <param name="Fits">Leave out the recipes that break the caller's food rules (<see cref="RecipeSummary.BreaksRules"/>).</param>
+/// <param name="Fits">Leave out the recipes that break the caller's food rules (<see cref="RecipeSummary.BreaksRules"/>) with a line that no swap fits (<see cref="RecipeSummary.FitsWithSwaps"/>).</param>
 /// <param name="ReadyMin">A recipe matches when it is ready in at least this many minutes. A recipe without a ready-in time never matches a ready-in limit.</param>
 /// <param name="Scope">Which recipes the query starts from: every visible one, the start screen's (<see cref="RecipeScope.Home"/>) or those of members outside the caller's groups (<see cref="RecipeScope.Others"/>). Not a filter: it is not counted.</param>
 public sealed record RecipeQuery(
