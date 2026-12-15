@@ -51,6 +51,21 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>New version, tap to update</value>
   </data>
+  <data name="InstallBannerPrompt" xml:space="preserve">
+    <value>Install RSipe to use it as an app, without the browser bars.</value>
+  </data>
+  <data name="InstallBannerMenu" xml:space="preserve">
+    <value>Use RSipe as an app, without the browser bars: open the browser menu, then tap Install app or Add app to Home screen.</value>
+  </data>
+  <data name="InstallBannerInstall" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="InstallBannerClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="CookingFullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
   <data name="Settings" xml:space="preserve">
     <value>Settings</value>
   </data>

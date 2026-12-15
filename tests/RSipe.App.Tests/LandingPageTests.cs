@@ -61,6 +61,20 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
         Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
     }
 
+    // R6 of "App without browser toolbars": the Android steps warn against a plain shortcut, which opens a browser tab with the address bar.
+    [Theory]
+    [InlineData("nl-NL", "Niet <strong>Snelkoppeling maken</strong>", "klein browserlogo")]
+    [InlineData("en-US", "Not <strong>Create shortcut</strong>", "small browser logo")]
+    public async Task Root_AndroidSteps_WarnAgainstAShortcut(string acceptLanguage, string notThis, string logoNote)
+    {
+        var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
+        var steps = html[html.IndexOf("<section data-view=\"android-menu\"", StringComparison.Ordinal)..];
+        steps = steps[..steps.IndexOf("</section>", StringComparison.Ordinal)];
+
+        Assert.Contains(notThis, steps, StringComparison.Ordinal);
+        Assert.Contains(logoNote, steps, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task LandingScript_IsCachedLikeTheStylesheet()
     {

@@ -26,13 +26,13 @@ stateDiagram-v2
 
 ```mermaid
 block-beta
-    columns 4
-    close["(x)"] name["Chicken satay with rice"]:2 all["All steps"]
-    bar["progress: step 4 of 7"]:4
-    title["Cook · Step 4 of 7"]:4
-    text["Fry the skewers for 10 minutes. Turn them now and then."]:4
-    timer["7:42"]:2 ctl["(pause) (stop)"]:2
-    back["Back · Step 3"]:2 next["Next · Step 5"]:2
+    columns 6
+    close["(x)"] name["Chicken satay with rice"]:3 full["(full screen)"] all["All steps"]
+    bar["progress: step 4 of 7"]:6
+    title["Cook · Step 4 of 7"]:6
+    text["Fry the skewers for 10 minutes. Turn them now and then."]:6
+    timer["7:42"]:3 ctl["(pause) (stop)"]:3
+    back["Back · Step 3"]:3 next["Next · Step 5"]:3
 ```
 
 - **Start:** a wide button on the recipe page, under the tiles, for a recipe with at least one step in the picked variation. The recipe page's servings carry over: cooking mode shows the amounts for them. To cook for another number of people, go back, change the servings and tap Start again.
@@ -59,6 +59,11 @@ block-beta
     - Each arrow is a 48 px disc in `--panel` with an `--edge` ring and a `--text` chevron. The contrast of these pairs is in [Theme](theme.md), and `ThemeTests` hold the pairs the arrow uses (`text` on `panel`, `edge` on `bg` and `panel`). The fade starts at 3 s, so the arrows keep their full contrast while they show.
 - **Motion:** only the screen between the buttons moves. The progress bar and the Back and Next row stay in place, as the same elements ([record 11](../decisions/20261208-cooking-mode.md#11-do-the-back-and-next-buttons-slide-with-the-step)): they are drawn outside the keyed `cook-screen`. A new screen slides in 24 px from the side it is on, with a fade, in 200 ms: from the end for a screen later in the row (the ingredients, then the steps in order, then the overview: Next, a swipe to the left, All steps), from the start for an earlier one (Back, a swipe to the right, a row of the overview). The first screen after the load does not slide, and the page itself fades in after a change of page (not when the app starts on cooking mode). Under "reduce motion" it is a 150 ms fade. See [Motion](motion.md).
 - **All steps:** reached from a button on every screen and after the last step. It lists the ingredients with how many are ticked, then every step (under "Prep" and "Cook" when the recipe has them) with its number, its first line (plain, with no amounts), and its timer's time left, "Paused" or "Done". The step the cook is on has a filled number, bold text and `aria-current="step"`. A tap on a row opens that screen. "Finish" removes the kept place and returns to the recipe. Opening it (the button, Next or a swipe on the last step) adds one history entry at the same address, and the phone's Back and the X return to the step the cook was on ([record 12](../decisions/20261208-cooking-mode.md#12-what-do-back-and-the-x-do-on-all-steps), [record 13](../decisions/20261208-cooking-mode.md#13-do-next-and-a-swipe-on-the-last-step-behave-like-the-all-steps-button)); see "The phone's Back button".
+- **Full screen:** a round button in the top row, before All steps (`Components/FullScreenButton.razor`, [record 14](../decisions/20261208-cooking-mode.md#14-can-a-cook-hide-the-browsers-bars-in-cooking-mode)). A tap calls `requestFullscreen()` on the page (`rsipe.fullscreen.toggle` in `js/app.js`), which hides the browser's bars: it is the one way a page can hide the address bar of a PC browser, and on a phone it also hides the status and navigation bars. A second tap, Esc or the phone's Back ends it; so does leaving cooking mode (the button calls `release` when it goes away).
+    - The button has the label "Full screen", `aria-pressed` and a 44 px target, and follows the browser's `fullscreenchange` event, so an exit by Esc or Back shows in it.
+    - It is not there when the browser has no Fullscreen API (`document.fullscreenEnabled`), or when the window is full screen already another way (F11, or an app that opens in full screen: `display-mode: fullscreen`).
+    - On Android the first Back in full screen ends full screen and does not close cooking mode: that is the browser's own behaviour (seen in Chrome 158 and Firefox 162 on an Android phone). The swipe, the Back and Next buttons and the screen lock work as before.
+    - It asks the browser after a `Task.Yield()`, as the update banner does, so it adds nothing to the start ([Fast start](../fast-start.md)). A refused request is a warning in the console.
 - **Close (the X):** on the ingredients or a step it returns to the recipe page and keeps the place. After "Start" it does the same as the phone's Back button (below). A second tap before the page has gone does nothing, so it cannot go back twice. On All steps it returns to the step the cook was on (the ingredients when none).
 - **The timers bar** stays at the bottom. While cooking mode is open (`CookingStore.IsOpen`), a tap on a bar row of the same recipe and the same variation does not navigate: `CookingStore.ShowStep` tells the page, which shows that step's screen. So the tap adds no history entry. A row of another recipe, or of another variation of it, opens its recipe page, as everywhere else.
 - **The phone's Back button** leaves cooking mode and returns to the recipe page; on All steps it returns to the step the cook was on.
@@ -90,6 +95,7 @@ Ticks on steps (the kept text and the overview's number circles leave room for t
 - Diet and allergen row: `src/RSipe.Client/Components/RecipeLabelRow.razor` (see [Diet and allergen icons](diet-and-allergen-icons.md))
 - Variations: `src/RSipe.Client/Components/LineMark.razor`, `src/RSipe.Client/Components/VariationCodeIcon.razor` (the code's icon in the header), `src/RSipe.Lib/Recipes/RecipeVariations.cs`; the places and the stored text in `src/RSipe.Lib/Cooking/` carry the variation
 - `src/RSipe.Lib/Cooking/` (`CookingScreen`, `CookingSwipe`, `CookingPlace`, `CookingPlaces`, `CookingText`, `CookingSteps`), `src/RSipe.Lib/Recipes/IngredientGroup.cs`, `src/RSipe.Lib/Recipes/ServingRules.cs`, `src/RSipe.Lib/Recipes/Scaling.cs`
+- Full screen: `src/RSipe.Client/Components/FullScreenButton.razor`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.fullscreen`), `tests/js/app-fullscreen-install.test.mjs`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`
 - `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`, `src/RSipe.Client/Components/CookingOverview.razor`, `src/RSipe.Client/Components/StepText.razor`, `src/RSipe.Lib/Recipes/StepAmounts.cs`, `src/RSipe.Client/Pages/RecipePage.razor`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/app.css` (the "Cooking mode" block), `src/RSipe.Client/wwwroot/css/print.css` (cooking mode on paper), `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `tests/RSipe.Lib.Tests/Cooking/` (also `CookingSwipeTests`), `tests/RSipe.Lib.Tests/Recipes/IngredientGroupTests.cs`, `tests/js/app-print.test.mjs` (`rsipe.zoomedIn`)

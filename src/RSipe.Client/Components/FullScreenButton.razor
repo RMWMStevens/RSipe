@@ -1,0 +1,83 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<Strings> Text
+
+@* The Full screen button in the top row of cooking mode (docs/features/cooking-mode.md): it hides the browser's bars,
+   the one way a page can hide the address bar in a browser window. It shows only when the browser has the Fullscreen API
+   and the window is not full screen already. A second tap, Back or Esc leaves full screen; so does closing cooking mode. *@
+@if (_available)
+{
+    <button type="button" class="round-button" aria-label="@Text["CookingFullScreen"]" aria-pressed="@(_active ? "true" : "false")" @onclick="ToggleAsync">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            @if (_active)
+            {
+                <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+            }
+            else
+            {
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            }
+        </svg>
+    </button>
+}
+
+@code {
+    private DotNetObjectReference<FullScreenButton>? _reference;
+    private bool _available;
+    private bool _active;
+    private bool _disposed;
+
+    /// <summary>
+    /// Called by js/app.js when full screen starts or ends, also by Esc or Back.
+    /// </summary>
+    [JSInvokable]
+    public void OnFullScreenChange(bool active)
+    {
+        _active = active;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // After the first screen, as the update banner does: the first JS call with new argument types is slow on a phone (docs/fast-start.md).
+        await Task.Yield();
+        if (_disposed)
+            return;
+
+        _reference = DotNetObjectReference.Create(this);
+        _available = await JS.InvokeAsync<bool>("rsipe.fullscreen.subscribe", _reference);
+        if (_disposed)
+        {
+            await ReleaseAsync();
+        }
+        else if (_available)
+        {
+            StateHasChanged();
+        }
+        else
+        {
+            // No Fullscreen API: nothing calls back, so the reference is not kept.
+            _reference.Dispose();
+        }
+    }
+
+    private async Task ToggleAsync() => await JS.InvokeVoidAsync("rsipe.fullscreen.toggle");
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_available)
+        {
+            await ReleaseAsync();
+        }
+    }
+
+    private async Task ReleaseAsync()
+    {
+        await JS.InvokeVoidAsync("rsipe.fullscreen.release");
+        _reference?.Dispose();
+    }
+}

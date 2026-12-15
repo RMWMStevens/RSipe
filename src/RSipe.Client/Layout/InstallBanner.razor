@@ -1,0 +1,70 @@
+@implements IDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<Strings> Text
+
+@* On Android, in a browser tab (not the installed app): the app opens without the browser's bars once it is installed.
+   Chrome gives an Install button, other browsers get the menu step. Close keeps it away on this device (docs/features/install-banner.md).
+   The region is always in the page: a screen reader may not announce a region that arrives with its text.
+   It also takes the focus when the button that had it goes (Close, or Install after its dialog), so the focus does not fall back to the top of the page. *@
+<div role="status" class="install-region" tabindex="-1" @ref="_region">
+    @if (_offer != "")
+    {
+        <div class="banner banner-install">
+            <p>@Text[_offer == "prompt" ? "InstallBannerPrompt" : "InstallBannerMenu"]</p>
+            @if (_offer == "prompt")
+            {
+                <button type="button" class="banner-install-action" @onclick="PromptAsync">@Text["InstallBannerInstall"]</button>
+            }
+            <button type="button" class="round-button notice-close" aria-label="@Text["InstallBannerClose"]" @onclick="CloseAsync">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private DotNetObjectReference<InstallBanner>? _reference;
+    private ElementReference _region;
+
+    // "" for no banner, "prompt" for the Install button, "menu" for the menu step.
+    private string _offer = "";
+
+    /// <summary>
+    /// Called by js/app.js when the offer changes: Chrome sent its install event, the app was installed, or the banner was closed.
+    /// </summary>
+    [JSInvokable]
+    public void OnInstallOffer(string offer)
+    {
+        _offer = offer;
+        StateHasChanged();
+    }
+
+    public void Dispose() => _reference?.Dispose();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // After the first screen, as the update banner does (docs/fast-start.md).
+        await Task.Yield();
+        _reference = DotNetObjectReference.Create(this);
+        _offer = await JS.InvokeAsync<string>("rsipe.install.subscribe", _reference);
+        if (_offer != "")
+        {
+            StateHasChanged();
+        }
+    }
+
+    private async Task PromptAsync()
+    {
+        await JS.InvokeVoidAsync("rsipe.install.prompt");
+        await _region.FocusAsync();
+    }
+
+    private async Task CloseAsync()
+    {
+        await _region.FocusAsync();
+        await JS.InvokeVoidAsync("rsipe.install.close");
+    }
+}

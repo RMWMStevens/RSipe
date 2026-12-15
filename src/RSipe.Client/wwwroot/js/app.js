@@ -1,8 +1,8 @@
 // Browser features .NET can't reach by itself: localStorage, error reports to the API, the start time,
 // when the app comes back to the foreground, the language, the theme, whether the page is zoomed in,
-// printing, dialogs, the share sheet, the clipboard and the context menu of controls. Loaded in the
-// head, before Blazor, so the theme is set before the first paint. The service worker and the app
-// updates are in update.js.
+// printing, dialogs, the share sheet, the clipboard, full screen, the install offer and the context
+// menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
+// first paint. The service worker and the app updates are in update.js.
 (() => {
     'use strict';
 
@@ -178,14 +178,67 @@
     // Also a start where .NET fails to load: Blazor 10 leaves "Failed to start platform" unhandled.
     window.addEventListener('unhandledrejection', event => reportThrown('rejection', event.reason));
 
-    // No browser menu on a control: a long press or a right-click opens the browser's menu (on a link, the
-    // link menu), which CSS cannot stop. app.css marks the controls with --press-control, which inherits,
-    // so this also covers the text and icons inside one. Text links and plain text keep the menu.
+    // No browser menu on a link, a picture or a control: a long press or a right-click opens the browser's
+    // menu (on a link, "Open in new tab"), which CSS cannot stop. app.css marks the controls with
+    // --press-control, which inherits, so this also covers the text and icons inside one. A link or a
+    // picture is found from the element pressed, so the text inside a link is covered too. Other text
+    // keeps the menu, and the text of a link stays selectable: only its menu goes.
     document.addEventListener('contextmenu', event => {
-        if (event.target instanceof Element && window.getComputedStyle(event.target).getPropertyValue('--press-control')) {
+        const target = event.target;
+        if (target instanceof Element
+            && (target.closest('a[href], img') || window.getComputedStyle(target).getPropertyValue('--press-control'))) {
             event.preventDefault();
         }
     });
+
+    // The install offer (Layout/InstallBanner.razor): only on Android, in a browser tab, until it is closed
+    // on this device. Chrome sends beforeinstallprompt early, so it is kept from here, not from the banner.
+    const installClosedKey = 'rsipe.install-closed';
+    let installEvent = null;
+    let installListener = null;
+    // Also kept in memory: when the browser blocks storage, Close still works until the page reloads.
+    let installClosed = false;
+
+    function closeInstallOffer() {
+        installClosed = true;
+        writeStorage(installClosedKey, '1');
+    }
+
+    // '' for no offer, 'prompt' when a tap on Install can open the browser's own dialog, else 'menu'.
+    function installOffer() {
+        if (!/Android/.test(navigator.userAgent)
+            || !window.matchMedia?.('(display-mode: browser)').matches
+            || installClosed
+            || readStorage(installClosedKey)) {
+            return '';
+        }
+        return installEvent ? 'prompt' : 'menu';
+    }
+
+    function tellInstallOffer() {
+        installListener?.invokeMethodAsync('OnInstallOffer', installOffer())
+            .catch(error => console.error('RSipe: OnInstallOffer failed.', error));
+    }
+
+    window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installEvent = event;
+        tellInstallOffer();
+    });
+    window.addEventListener('appinstalled', () => {
+        installEvent = null;
+        closeInstallOffer();
+        tellInstallOffer();
+    });
+
+    // Full screen (Components/FullScreenButton.razor): the one way a page can hide the browser's address bar.
+    let fullScreenListener = null;
+
+    function leaveFullScreen() {
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(error => console.warn('RSipe could not leave full screen.', error));
+        }
+    }
 
     window.rsipe = {
         // The language picked above, for the .NET culture (AppCulture.cs).
@@ -332,6 +385,68 @@
                         callDotNet(listener, 'OnVisibleAsync');
                     }
                 });
+            },
+        },
+
+        // The Full screen button of cooking mode. Started by a tap, left by a second tap, Back or Esc.
+        fullscreen: {
+            // Called by .NET once. Returns false (no button) when the browser has no Fullscreen API, or the
+            // window is full screen already another way (F11, or an app that opens in full screen).
+            // Else .NET gets OnFullScreenChange(active) whenever full screen starts or ends.
+            subscribe(listener) {
+                if (!document.fullscreenEnabled
+                    || (window.matchMedia?.('(display-mode: fullscreen)').matches && !document.fullscreenElement)) {
+                    return false;
+                }
+                fullScreenListener = () => listener.invokeMethodAsync('OnFullScreenChange', Boolean(document.fullscreenElement))
+                    .catch(error => console.error('RSipe: OnFullScreenChange failed.', error));
+                document.addEventListener('fullscreenchange', fullScreenListener);
+                return true;
+            },
+            // Called by a tap: the browser needs that gesture.
+            toggle() {
+                if (document.fullscreenElement) {
+                    leaveFullScreen();
+                } else {
+                    document.documentElement.requestFullscreen()
+                        .catch(error => console.warn('RSipe could not start full screen.', error));
+                }
+            },
+            // Called by .NET when the page closes: full screen ends with cooking mode.
+            release() {
+                if (fullScreenListener) {
+                    document.removeEventListener('fullscreenchange', fullScreenListener);
+                    fullScreenListener = null;
+                }
+                leaveFullScreen();
+            },
+        },
+
+        install: {
+            // Called by .NET once, after the first render. Returns the offer now; .NET gets OnInstallOffer(offer) when it changes.
+            subscribe(listener) {
+                installListener = listener;
+                return installOffer();
+            },
+            // Opens the browser's install dialog (offer 'prompt'). The event works once: when the member
+            // does not accept, the offer falls back to the menu text; when they accept, the banner goes.
+            async prompt() {
+                const event = installEvent;
+                installEvent = null;
+                try {
+                    await event?.prompt();
+                    if ((await event?.userChoice)?.outcome === 'accepted') {
+                        closeInstallOffer();
+                    }
+                } catch (error) {
+                    console.warn('RSipe could not open the install dialog.', error);
+                }
+                tellInstallOffer();
+            },
+            // Close on the banner: it stays away on this device.
+            close() {
+                closeInstallOffer();
+                tellInstallOffer();
             },
         },
 
