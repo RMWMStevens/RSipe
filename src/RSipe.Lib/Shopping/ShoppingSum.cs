@@ -13,6 +13,11 @@ namespace RSipe.Lib.Shopping;
 /// teaspoon and a pinch add up only with themselves, so "1 tbsp + 1 tsp" stays two amounts. A line without
 /// an amount adds none. The lines come in the order of <see cref="SupermarketSection"/>, an ingredient
 /// without a section last, and alphabetically within a section.
+/// <para>
+/// An ingredient with a pack size (<see cref="RecipeIngredientLine.Pack"/>) gets the whole packs that cover its
+/// total in the pack's unit. The total counts as the line shows it, rounded to 0.01 (of a kg or l from 1000),
+/// so a line that reads "500 g" never asks for a third pack of 250 g. Other units never count to packs.
+/// </para>
 /// </remarks>
 public static class ShoppingSum
 {
@@ -100,7 +105,18 @@ public static class ShoppingSum
                 first.ShopSection ?? SupermarketSection.Other,
                 first.IsStaple,
                 Amounts(sum),
-                [.. _parts.Select(part => new ShoppingPart(part.Recipe.Id, part.Recipe.Name, part.Servings, part.Recipe.YieldAmount, part.Recipe.YieldUnit, Amounts(part.Totals)))]);
+                [.. _parts.Select(part => new ShoppingPart(part.Recipe.Id, part.Recipe.Name, part.Servings, part.Recipe.YieldAmount, part.Recipe.YieldUnit, Amounts(part.Totals)))],
+                Packs(sum));
+        }
+
+        private ShoppingPacks? Packs(Dictionary<Unit, decimal> sum)
+        {
+            if (first.Pack is not { Amount: > 0 } pack || !sum.TryGetValue(pack.Unit, out var total))
+                return null;
+
+            var rounded = ShoppingLineText.Rounded(new ShoppingAmount(total, pack.Unit));
+            var count = (int)Math.Ceiling(rounded / pack.Amount);
+            return count > 0 ? new ShoppingPacks(count, pack) : null;
         }
 
         private static ShoppingAmount[] Amounts(Dictionary<Unit, decimal> totals) =>

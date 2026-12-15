@@ -20,7 +20,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`, `AddPackSizes`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
@@ -85,6 +85,8 @@ erDiagram
         bool IsStaple
         bool LabelsVerified
         int GramsPerCup "empty: unknown, only the import uses it"
+        int PackSize "empty: not sold in fixed packs"
+        int PackUnit "g, ml or piece; set with PackSize"
         string ShortNames "words of both languages split by semicolon, empty: none"
     }
 ```
@@ -120,9 +122,11 @@ Local runs and tests can sign in without a mail: the cookie `rsipe-dev-user` nam
 
 The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `src/RSipe.DAL/Seed/20261208-ingredients.csv`, which GitHub shows as a table: names and plurals in Dutch and English, diet (vegan, vegetarian, fish, meat), the 14 allergens of Regulation (EU) No 1169/2011 Annex II, the supermarket section and staple. Days fresh stays empty. The migration reads the file from the DAL assembly (`IngredientSeed`), so the bundle needs no extra file, and marks the labels as verified. The file never changes once it ships, because a new database runs the same migration: a later change comes as a new file and a new migration that never overwrites a label someone changed. `IngredientSeedTests` checks every value, both names on every row, no name twice after normalizing (across both columns, since the server matches a new name against both), and plurals in pairs. It also pins the file's SHA-256, so an edit fails with a message to add a new file instead. The file holds no commas or quotes inside a field: the reader splits on commas only and refuses a quote.
 
+**Pack sizes.** `20261215-pack-sizes.csv` (`name_en,pack,unit,source`) gives an ingredient sold in fixed packs the content of one pack of Albert Heijn's own brand, in g, ml or pieces, for the [shopping list](shopping-list.md#packs). Loose produce and meat by weight have none. Each row's source names the product and how it was checked. The migration `AddPackSizes` reads it (`PackSizeSeed`), and the file never changes once it ships (`PackSizeSeedTests` pins its SHA-256): a later change is a new file and migration. No page edits a pack size.
+
 ## Files
 
-- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`, `src/RSipe.DAL/Migrations/20261214084507_AddRecipeLanguage.cs`
+- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`, `src/RSipe.DAL/Migrations/20261214084507_AddRecipeLanguage.cs`, `src/RSipe.DAL/Migrations/20261215213609_AddPackSizes.cs`, `src/RSipe.Lib/Recipes/PackSize.cs`, `tests/RSipe.App.Tests/PackSizeSeedTests.cs`
 - `src/RSipe.Lib/Recipes/RecipeLanguages.cs` (the codes, the page's tag, the guess from a text)
 - `tests/RSipe.Lib.Tests/Recipes/RecipeLanguagesTests.cs`
 - `src/RSipe.App/Recipes/` (see also [Recipe API](recipe-api.md#files)), `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`
