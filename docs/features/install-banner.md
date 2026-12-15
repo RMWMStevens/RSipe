@@ -1,0 +1,56 @@
+# Install banner
+
+On an Android phone, in a browser tab, the app shows a banner that offers to install it: an installed app opens without the browser's address bar and toolbars. The install page at `/` does the same for a visitor ([Landing page](landing-page.md)); the banner is for a member who opens `/app/` from a link or a bookmark and never sees that page. Requirement: R5 of "App without browser toolbars" (project notes). [Record 7](../decisions/20261207-install-page.md#7-does-the-app-offer-to-install-itself) holds the decision.
+
+## What the member sees
+
+```mermaid
+block-beta
+    columns 1
+    menu["Use RSipe as an app, without the browser bars: open the browser menu, then tap Install app or Add app to Home screen.   (x)"]
+    prompt["Install RSipe to use it as an app, without the browser bars.   [Install]   (x)"]
+```
+
+The first line is the banner in a browser that has no install dialog for the page (Firefox). The second is Chrome, which sends the `beforeinstallprompt` event: the Install button opens Chrome's own dialog. The banner sits under the app header and the update banner, over the full width, in the accent colours of the update banner. Close (a round 44 px button, "Close" for a screen reader) hides it for good on that device.
+
+## When it shows
+
+`rsipe.install.subscribe` in `js/app.js` answers with the offer: none, the menu text or the Install button. All of these must hold for a banner:
+
+- the user agent has `Android` (a phone or tablet; on a PC the browser has its own install icon, and an iPhone has no install dialog);
+- `display-mode: browser`: never in the installed app (`standalone`, `minimal-ui` or `fullscreen`);
+- the member did not press Close or install the app on this device (`rsipe.install-closed` in `localStorage`; the browser's `appinstalled` event sets it too).
+
+```mermaid
+sequenceDiagram
+    participant Page as js/app.js (head)
+    participant Banner as InstallBanner
+    participant Browser
+
+    Browser->>Page: beforeinstallprompt (Chrome, early)
+    Page->>Page: preventDefault, keep the event
+    Note over Banner: first render, then Task.Yield
+    Banner->>Page: install.subscribe(reference)
+    Page-->>Banner: "prompt" or "menu" or ""
+    Banner->>Page: tap Install: install.prompt()
+    Page->>Browser: event.prompt()
+    Page-->>Banner: OnInstallOffer("menu"): the event works once
+    Browser->>Page: appinstalled
+    Page-->>Banner: OnInstallOffer(""): closed for good
+```
+
+- **The event is kept from the head,** because Chrome sends it early, before the banner exists. `preventDefault()` holds back Chrome's own mini bar, so the banner is the only offer.
+- **After the first render:** the banner subscribes after a `Task.Yield()`, as the update banner does ([Fast start](../fast-start.md)), so it adds nothing to the start, and no banner is in the first paint. The first JS call with new argument types is slow on a phone.
+- **Changes reach the banner** through `OnInstallOffer(offer)`, which `js/app.js` calls when the event arrives after the banner showed, after a tap on Install, on `appinstalled` and on Close.
+- **A browser tab on a phone that has the app installed:** a browser that sends no `beforeinstallprompt` for an installed app (not measured) shows the menu text, which then names an Install item that may not be there. The member can close the banner for good.
+- **The region is always in the page** (`role="status"`), so a screen reader announces the text when it arrives.
+
+## Words
+
+English and Dutch, in the two resource files (`InstallBannerPrompt`, `InstallBannerMenu`, `InstallBannerInstall`, `InstallBannerClose`). The menu names are those of the install page, so a member sees the same words in both places.
+
+## Files
+
+- `src/RSipe.Client/Layout/InstallBanner.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.install`), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-install`)
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
+- `tests/js/app-fullscreen-install.test.mjs`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`

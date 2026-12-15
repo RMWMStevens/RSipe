@@ -43,6 +43,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Shopping list](features/shopping-list.md) | "Add to shopping list", the shopping page with lines summed by section, staples, Share and Copy, the list on the device | Shopping list R1 to R13 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
+| [Install banner](features/install-banner.md) | The offer to install the app, on Android in a browser tab | Browser toolbars R5 |
 | [Photos](features/photos.md) | A dish photo and a box photo per recipe: the editor fields, resize, upload, files, sweep, and where they show | Dish photo R1 to R15 |
 | [Backups](features/backups.md) | The nightly copy of the database and photos to the home server, the alert when it stops, putting a copy back | Backups R1 to R9 |
 | [Search and filters](features/search.md) | The search and filter buttons, the filters panel, how a search is matched, the name matches on the device, the API parameters | Search R1 to R15 |
@@ -63,9 +64,7 @@ R1 to R11 are the requirements of the walking skeleton, the first deploy. They, 
 
 ## How the pages are organised
 
-- `architecture.md` describes the whole: the projects, the paths and the request pipeline.
-- `fast-start.md` holds the rules every feature follows to keep the start fast, and how partial AOT works.
-- `migrations.md` holds the rules every migration follows, and how to undo one on the server.
+- `architecture.md`, `fast-start.md` and `migrations.md` hold the rules of the whole, as the table says.
 - `features/` has one page per feature.
 - `decisions/` has one page per topic with Roel's decision records. Its index is `decisions/README.md`.
 

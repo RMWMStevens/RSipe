@@ -1,6 +1,6 @@
-# Long press on a control
+# Long press and links
 
-Source: the feature "Buttons: no text selection on long press", 2026-12-14. Only Roel's decisions are here.
+Source: the features "Buttons: no text selection on long press", 2026-12-14, and "App without browser toolbars", 2026-12-15. Only Roel's decisions are here.
 
 ## 1. What does a long press on a button do?
 
@@ -20,3 +20,36 @@ Source: the feature "Buttons: no text selection on long press", 2026-12-14. Only
 - Block it on touch only: right-click on a PC keeps the menu.
 
 **Why:** the menu feels as strange as the selection. A link address that matters is copied another way (a recipe's address with Share → Copy), and text links keep their menu. **Undo:** easy: remove the `contextmenu` listener in `app.js`.
+
+**Replaced by** [record 3](#3-which-links-lose-the-browsers-link-menu) (2026-12-15): text links lose their menu too.
+
+## 3. Which links lose the browser's link menu?
+
+**Decision:** every link in the app, for a finger and for a right-click (Roel, 2026-12-15, from the autopilot question). It began with his words about the installed app: "Opening in new tabs shouldn't be possible from a PWA imo".
+
+**Alternatives**
+- **Every link, finger and right-click (chosen):** one rule, as for controls in record 2. "Open in new tab" and "Copy link" are gone on every link; the text of a link stays selectable, and Ctrl, Shift and middle click on a PC still work.
+- The installed app only: a browser tab keeps the menu.
+- Touch only: right-click on a PC keeps the menu.
+
+**Why:** nothing in the app should open a new tab by a press. **Undo:** easy: the `a[href]` part of the `contextmenu` listener in `app.js`. **Replaces** [record 2](#2-what-does-a-long-press-on-a-link-styled-as-a-button-do), for text links.
+
+## 4. What does a long press on a picture do?
+
+**Decision:** nothing: no "Open image in new tab", "Save image" or "Copy image" (Roel, 2026-12-15, from the autopilot question). It holds for the dish photo, the box photo, the editor preview and the logo.
+
+**Alternatives**
+- **Block the menu (chosen):** the same `contextmenu` rule. Measured on an ASUS Zenfone 9: Chrome 158 and Firefox 162 both honour it on a picture.
+- Keep the menu: a dish photo can be saved, and "Open image in new tab" stays.
+
+**Why:** as for links; saving a dish photo this way goes. **Undo:** easy: the `img` part of the listener.
+
+## 5. What does a tap on the recipe's source link do?
+
+**Decision:** it keeps opening the source site in a new tab (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Keep the new tab (chosen):** the app stays open behind the site.
+- The same window, with the browser's bar: an outside site cannot show inside the app, so Back would be needed to return.
+
+**Why:** an outside site shows with the browser's own bar either way. **Undo:** easy: `target="_blank"` on the source badge.

@@ -25,8 +25,8 @@ block-beta
     columns 1
     title["Put RSipe on your home screen"]
     step1["1. Tap the menu button (three dots) of your browser."]
-    step2["2. Tap Add app to Home screen, Install app or Install and create shortcut. In Firefox it is under More."]
-    note["In Chrome, an Install button shows here instead."]
+    step2["2. Tap Add app to Home screen, Install app or Install and create shortcut. Not Create shortcut. In Firefox it is under More."]
+    note["An icon with a small browser logo is only a shortcut: it opens a browser tab with the address bar. In Chrome, an Install button shows here instead."]
     already["Already installed? Open RSipe (link)"]
 ```
 
@@ -78,6 +78,8 @@ flowchart TD
 - **Install button (Android only):** the script keeps Chrome's `beforeinstallprompt` event and shows the button. A tap calls `prompt()`. When the user accepts, or on `appinstalled`, `data-install="done"` shows "Open RSipe", and after a tap the focus moves to it. When the user dismisses the dialog, or it fails, the menu steps show again and the focus moves to their heading. On a PC the script leaves the event alone, so Chrome keeps its own install icon in the address bar.
 
 On Android in Chrome, the menu steps show first, and the Install button takes their place when Chrome fires the event.
+
+The warning about **Create shortcut** is there because a shortcut opens the page in a browser tab, with the address bar, and an installed app opens without it ([record 7](../decisions/20261207-install-page.md#7-does-the-app-offer-to-install-itself)). A member who opens the app from a link or a bookmark gets the same advice in the app itself: see [Install banner](install-banner.md).
 
 ## Installing from `/`
 
