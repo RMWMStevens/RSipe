@@ -327,8 +327,9 @@ else
     {
         _status = null;
         _error = null;
-        var name = GroupRules.Clean(_name);
-        _nameError = GroupRules.IsValidName(name) ? null : Text["GroupNameInvalid", GroupRules.NameMax].Value;
+        // The field shows the name as it is stored, without invisible characters.
+        var name = _name = GroupRules.Clean(_name);
+        _nameError = GroupRules.CheckName(name) is { } broken ? GroupText.NameError(Text, broken) : null;
         if (_nameError is not null)
             return;
 
@@ -341,7 +342,7 @@ else
         }
         else if (result?.Outcome == ApiOutcome.Invalid)
         {
-            _nameError = Text["GroupNameInvalid", GroupRules.NameMax];
+            _nameError = GroupText.NameError(Text, result.Errors.FirstOrDefault());
         }
     }
 

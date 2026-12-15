@@ -774,6 +774,24 @@
   <data name="RuleLinkNotWeb" xml:space="preserve">
     <value>Gebruik een weblink die begint met https://.</value>
   </data>
+  <data name="RuleLinkInText" xml:space="preserve">
+    <value>Haal de link weg: alleen de bronlink mag een link bevatten.</value>
+  </data>
+  <data name="RuleLinkInTextBit" xml:space="preserve">
+    <value>Haal "{0}" weg: alleen de bronlink mag een link bevatten.</value>
+  </data>
+  <data name="RuleEmailInText" xml:space="preserve">
+    <value>Haal het e-mailadres weg.</value>
+  </data>
+  <data name="RuleEmailInTextBit" xml:space="preserve">
+    <value>Haal "{0}" weg: hier mag geen e-mailadres staan.</value>
+  </data>
+  <data name="RulePhoneInText" xml:space="preserve">
+    <value>Haal het telefoonnummer weg.</value>
+  </data>
+  <data name="RulePhoneInTextBit" xml:space="preserve">
+    <value>Haal "{0}" weg: hier mag geen telefoonnummer staan.</value>
+  </data>
   <data name="RuleAmountNotANumber" xml:space="preserve">
     <value>Typ een hoeveelheid, zoals 1,5 of ½.</value>
   </data>

@@ -55,6 +55,7 @@ public sealed class ContributedDraft
     public (ContributedVariationSave Save, IReadOnlyList<RuleError> Errors) ToSave()
     {
         var errors = new List<RuleError>();
+        Draft.RemoveInvisible();
 
         var variation = RecipeEditor.VariationSaveOf(Draft, Variation, "variations[0]", errors);
         return (new ContributedVariationSave(Version, variation.Name, variation.Changes, variation.Steps, variation.Code, Draft.Language), errors);

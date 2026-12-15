@@ -774,6 +774,24 @@
   <data name="RuleLinkNotWeb" xml:space="preserve">
     <value>Use a web link that starts with https://.</value>
   </data>
+  <data name="RuleLinkInText" xml:space="preserve">
+    <value>Remove the link: only the source link may hold a link.</value>
+  </data>
+  <data name="RuleLinkInTextBit" xml:space="preserve">
+    <value>Remove "{0}": only the source link may hold a link.</value>
+  </data>
+  <data name="RuleEmailInText" xml:space="preserve">
+    <value>Remove the email address.</value>
+  </data>
+  <data name="RuleEmailInTextBit" xml:space="preserve">
+    <value>Remove "{0}": an email address may not go here.</value>
+  </data>
+  <data name="RulePhoneInText" xml:space="preserve">
+    <value>Remove the phone number.</value>
+  </data>
+  <data name="RulePhoneInTextBit" xml:space="preserve">
+    <value>Remove "{0}": a phone number may not go here.</value>
+  </data>
   <data name="RuleAmountNotANumber" xml:space="preserve">
     <value>Type an amount, such as 1.5 or ½.</value>
   </data>

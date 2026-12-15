@@ -178,6 +178,7 @@ public sealed class RecipeEditor
     {
         var draft = Draft ?? throw new InvalidOperationException("The editor holds no recipe.");
         var errors = new List<RuleError>();
+        draft.RemoveInvisible();
 
         if (!int.TryParse(draft.YieldText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var yieldAmount))
         {

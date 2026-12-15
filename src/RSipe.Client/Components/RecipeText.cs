@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
 using RSipe.Lib.Timers;
 
 namespace RSipe.Client.Components;
@@ -9,6 +10,9 @@ namespace RSipe.Client.Components;
 /// <summary>The recipe words the screens share, in the app's language.</summary>
 public static class RecipeText
 {
+    // Enough to find the bit in the field, and short enough for a phone screen.
+    private const int ContactBitMax = 40;
+
     /// <summary>The app's language: "nl" or "en", as AppCulture set it.</summary>
     public static string Language => CultureInfo.CurrentUICulture.Name == "nl" ? "nl" : "en";
 
@@ -217,6 +221,9 @@ public static class RecipeText
             (RecipeRule.TooLong, _) => text["RuleTooLong"],
             (RecipeRule.ControlCharacters, _) => text["RuleOneLine"],
             (RecipeRule.LinkNotWeb, _) => text["RuleLinkNotWeb"],
+            (RecipeRule.LinkInText, _) => Contact(text, "RuleLinkInText", error.Bit),
+            (RecipeRule.EmailInText, _) => Contact(text, "RuleEmailInText", error.Bit),
+            (RecipeRule.PhoneInText, _) => Contact(text, "RulePhoneInText", error.Bit),
             (RecipeRule.NotANumber, "amount") => text["RuleAmountNotANumber"],
             (RecipeRule.NotANumber, _) => text["RuleWholeNumber"],
             (RecipeRule.OutOfRange, "amount") => text["RuleAmountRange", RecipeRules.AmountMax.ToString(CultureInfo.CurrentCulture)],
@@ -237,4 +244,9 @@ public static class RecipeText
             _ => text["RuleUnknownValue"],
         };
     }
+
+    // The message for a link, email address or phone number names the bit to take out. A refusal from the server
+    // alone carries no bit.
+    private static LocalizedString Contact(IStringLocalizer<Strings> text, string key, string? bit) =>
+        bit is null ? text[key] : text[key + "Bit", TextCut.Shorten(bit, ContactBitMax)];
 }
