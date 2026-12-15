@@ -49,7 +49,7 @@ sequenceDiagram
 
 ## Links, contact details and invisible characters
 
-Text that others read holds no link, email address or phone number, so an ad or a phishing text has nowhere to send a reader. It applies to every text a member types: the recipe's name, description, step texts, line notes, section names, new ingredient names, source name and brand, a variation's name and steps (the author's and a contributed one), and a [group's name](groups.md#rules). The source link is the one field for a link. Display names are typed by the admin in the invite and have their own rule.
+Text that others read holds no link, email address or phone number, so an ad or a phishing text has nowhere to send a reader. It applies to every text a member types: the recipe's name, description, step texts, line notes, section names, new ingredient names, source name and brand, a variation's name and steps (the author's and a contributed one), a [group's name](groups.md#rules), and the tips of a [swap](swaps.md). The source link is the one field for a link. Display names are typed by the admin in the invite and have their own rule.
 
 ```mermaid
 flowchart LR
@@ -59,12 +59,12 @@ flowchart LR
     Find -->|link, email or phone| Refused["400: field and rule"]
 ```
 
-The editor and the group pages run both before they send, and the server runs both on every save, drafts too. A stored text is not rewritten: it is checked at its next save or publish.
+The editor, the group pages and the swaps page run both before they send, and the server runs both on every save, drafts too. A stored text is not rewritten: it is checked at its next save or publish.
 
 - **Invisible characters** are taken out without a message: control characters (a tab becomes a space, a line break stays), format characters such as zero-width, bidi and tag characters, and the line and paragraph separators. The joiner inside an emoji (U+200D) stays. A field left empty counts as empty.
-- **A link** starts with `http://`, `https://` or `www.`, or is a name with a web ending from a fixed list (`ContactDetails.WebEndings`, such as `.com`, `.nl`, `.ly`). Endings that are also common words (`to`, `it`, `in`) are not on it, and an ending with one capital first does not count (`het.De` is a missing space). A source name or brand may be a bare domain, because the link import fills the source name with the host.
+- **A link** starts with `http://`, `https://` or `www.`, or is a name with a web ending from a fixed list (`ContactDetails.WebEndings`, such as `.com`, `.nl`, `.ly`). Some endings that are also common words (`de`, `to`, `it`, `in`) are not on it. An ending with one capital first counts only with a path: `sauce.Be quick` is a missing space, `Bit.Ly/abc` is a link. A source name or brand may be a bare domain, because the link import fills the source name with the host.
 - **An email address** is a name, `@` and a domain with a dot.
-- **A phone number** is 9 or more digits with at most one space, dash, dot or bracket between two of them (a dash with a space on each side counts as one), and an optional `+` first. So `06 12345678` and `06 - 12345678` count; `10-12 min`, `200/180` and years pass.
+- **A phone number** is 9 or more digits with at most one space, dash, dot or bracket between two of them (a dash with a space on each side counts as one, as does a closing bracket with its space), and an optional `+` first. So `06 - 12345678` and `(020) 123 45 67` count; `10-12 min`, `200/180`, years and a date with a time (`24-12-2025 18:00`) pass.
 - **The answer** names the field and one of `LinkInText`, `EmailInText` and `PhoneInText`, such as `{"errors":{"steps[2].text":["LinkInText"]}}`, and never the text. The client checks its own text first, so its message also names the bit to take out. The log holds the field and the rule.
 
 The check reads character by character, with no regular expression engine, because it is in the client's download.

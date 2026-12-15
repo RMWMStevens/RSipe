@@ -51,7 +51,7 @@ public sealed class ContactTextApiTests : ContributedVariationApiBase
     {
         var recipe = await PublishedSatayAsync();
 
-        var added = await ErrorsAsync(await AddAsync(_bo, recipe.Id, Vegan(recipe.Version, name: "oma@voorbeeld.nl")));
+        var added = await ErrorsAsync(await AddAsync(_bo, recipe.Id, Vegan(recipe.Version, name: "oma@example.com")));
         var variation = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
         var saved = await ErrorsAsync(await SaveAsync(_bo, recipe.Id, variation.Id, Vegan(recipe.Version, name: Link)));
 
@@ -62,7 +62,7 @@ public sealed class ContactTextApiTests : ContributedVariationApiBase
     [Fact]
     public async Task CreateAndRenameOfAGroup_WithContactDetails_Return400WithTheRule()
     {
-        var created = await ErrorsAsync(await _ann.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest("oma@voorbeeld.nl"), RSipeJsonContext.Default.GroupRequest, Token));
+        var created = await ErrorsAsync(await _ann.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest("oma@example.com"), RSipeJsonContext.Default.GroupRequest, Token));
         var response = await _ann.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest($"Ho{ZeroWidth}me"), RSipeJsonContext.Default.GroupRequest, Token);
         var group = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!;
         var renamed = await ErrorsAsync(await _ann.PutAsJsonAsync(GroupPaths.Group(group.Id), new GroupRequest(Link), RSipeJsonContext.Default.GroupRequest, Token));
@@ -71,6 +71,6 @@ public sealed class ContactTextApiTests : ContributedVariationApiBase
         Assert.Equal("Home", group.Name);
         Assert.Equal(["LinkInText"], renamed["name"]);
         Assert.Contains(_app.Logs.Lines, line => line.Contains("name LinkInText", StringComparison.Ordinal));
-        Assert.DoesNotContain(_app.Logs.Lines, line => line.Contains(Link, StringComparison.Ordinal) || line.Contains("voorbeeld.nl", StringComparison.Ordinal));
+        Assert.DoesNotContain(_app.Logs.Lines, line => line.Contains(Link, StringComparison.Ordinal) || line.Contains("oma@example.com", StringComparison.Ordinal));
     }
 }

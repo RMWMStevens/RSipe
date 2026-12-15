@@ -14,7 +14,7 @@ public sealed class GroupRulesTests
     [InlineData(null, RecipeRule.Required)]
     [InlineData("Home\nHome", RecipeRule.ControlCharacters)]
     [InlineData("Ask bit.ly/abc", RecipeRule.LinkInText)]
-    [InlineData("oma@voorbeeld.nl", RecipeRule.EmailInText)]
+    [InlineData("oma@example.com", RecipeRule.EmailInText)]
     [InlineData("App 06 12345678", RecipeRule.PhoneInText)]
     public void CheckName_ReportsTheRuleTheCleanedNameBreaks(string? name, RecipeRule? rule)
     {

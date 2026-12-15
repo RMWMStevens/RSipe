@@ -22,11 +22,11 @@ public static class ContactDetails
 {
     private const int PhoneDigitsMin = 9;
 
-    // The web endings a name without "http" or "www" counts with. Endings that are also common short words, such as
-    // "to", "it" and "in", are left out: a missing space after a full stop would make a link of two words.
+    // The web endings a name without "http" or "www" counts with. A missing space after a full stop would make a link
+    // of two words, so "de", "to", "it" and "in" are left out. "be" and "me" stay: spam uses them often.
     private static readonly HashSet<string> WebEndings = new(StringComparer.OrdinalIgnoreCase)
     {
-        "ai", "app", "be", "biz", "cc", "click", "cn", "co", "com", "de", "dev", "eu", "fr", "gg", "info", "io", "link",
+        "ai", "app", "be", "biz", "cc", "click", "cn", "co", "com", "dev", "eu", "fr", "gg", "info", "io", "link",
         "ly", "me", "net", "nl", "online", "org", "ru", "shop", "site", "store", "tk", "top", "tv", "uk", "xyz",
     };
 
@@ -131,10 +131,18 @@ public static class ContactDetails
             }
 
             var end = EndOfDomain(text, start);
+            // An ellipsis ends a name, so the words on both sides of it are looked at: "more...bit.ly".
+            var ellipsis = text.IndexOf("..", start, end - start, StringComparison.Ordinal);
+            if (ellipsis >= 0)
+            {
+                end = ellipsis;
+            }
+
             var domain = text[start..end];
             var dot = domain.LastIndexOf('.');
-            if (dot > 0 && !domain.Contains("..", StringComparison.Ordinal) && IsWebEnding(domain[(dot + 1)..]))
-                return (start, end < text.Length && text[end] is '/' or '?' or '#' ? EndOfAddress(text, end + 1) : end);
+            var path = end < text.Length && text[end] is '/' or '?' or '#';
+            if (dot > 0 && IsWebEnding(domain[(dot + 1)..], path))
+                return (start, path ? EndOfAddress(text, end + 1) : end);
 
             start = end + 1;
         }
@@ -142,9 +150,10 @@ public static class ContactDetails
         return null;
     }
 
-    // "Stir the sauce.De rest" is a missing space, not a German web address: an ending with one capital first does not count.
-    private static bool IsWebEnding(string ending) =>
-        WebEndings.Contains(ending) && !(char.IsUpper(ending[0]) && ending.Skip(1).All(char.IsLower));
+    // "Stir the sauce.Be quick" is a missing space, not a web address: an ending with one capital first counts only
+    // with a path after it, as in "Bit.Ly/abc".
+    private static bool IsWebEnding(string ending, bool path) =>
+        WebEndings.Contains(ending) && (path || !(char.IsUpper(ending[0]) && ending.Skip(1).All(char.IsLower)));
 
     // Where the letters, digits, hyphens and dots that start at "from" end, without the dots and hyphens at the end.
     private static int EndOfDomain(string text, int from)
@@ -181,7 +190,8 @@ public static class ContactDetails
     }
 
     // Nine or more digits with one space, dash, dot or bracket between two of them at most, and an optional "+" first.
-    // A dash with a space on each side counts as one: "06 - 12345678".
+    // A dash with a space on each side counts as one ("06 - 12345678"), and so does a closing bracket with its space
+    // ("(020) 123 45 67").
     private static (int Start, int End)? FindPhone(string text)
     {
         var index = 0;
@@ -193,15 +203,20 @@ public static class ContactDetails
                 continue;
             }
 
-            var start = index > 0 && text[index - 1] == '+' ? index - 1 : index;
+            var start = index > 0 && text[index - 1] is '+' or '(' ? index - 1 : index;
             var digits = 0;
             var end = index;
-            while (index < text.Length && char.IsAsciiDigit(text[index]))
+            while (IsDigit(text, index))
             {
                 digits++;
                 index++;
                 end = index;
-                index += SeparatorBeforeDigit(text, index);
+                var separator = SeparatorBeforeDigit(text, index);
+                // "24-12-2025 18:00": the hour of a clock time is not part of a number.
+                if (separator > 0 && IsClockTime(text, index + separator))
+                    break;
+
+                index += separator;
             }
 
             if (digits >= PhoneDigitsMin)
@@ -217,7 +232,17 @@ public static class ContactDetails
         if (IsDigit(text, from + 1) && (IsSpace(text, from) || IsDash(text, from) || text[from] is '.' or '(' or ')'))
             return 1;
 
+        if (IsDigit(text, from + 2) && text[from] == ')' && IsSpace(text, from + 1))
+            return 2;
+
         return IsDigit(text, from + 3) && IsSpace(text, from) && IsDash(text, from + 1) && IsSpace(text, from + 2) ? 3 : 0;
+    }
+
+    // One or two digits, a colon and a digit, such as "18:00".
+    private static bool IsClockTime(string text, int from)
+    {
+        var colon = IsDigit(text, from + 1) ? from + 2 : from + 1;
+        return colon < text.Length && text[colon] == ':' && IsDigit(text, colon + 1);
     }
 
     private static bool IsDigit(string text, int index) => index < text.Length && char.IsAsciiDigit(text[index]);

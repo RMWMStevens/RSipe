@@ -56,7 +56,9 @@ public sealed class ContributedDraft
         return new ContributedDraft(draft, variation, recipe.Id, recipe.Version, existing?.Id, [.. taken]);
     }
 
-    /// <summary>Returns the draft as a save, and the numbers that could not be read.</summary>
+    /// <summary>
+    /// Takes the invisible characters out of the draft, then returns it as a save, and the numbers that could not be read.
+    /// </summary>
     public (ContributedVariationSave Save, IReadOnlyList<RuleError> Errors) ToSave()
     {
         var errors = new List<RuleError>();

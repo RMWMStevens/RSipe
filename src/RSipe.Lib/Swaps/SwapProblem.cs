@@ -20,4 +20,7 @@ public enum SwapProblem
 
     /// <summary>An ingredient is not in the catalogue, or has no checked labels.</summary>
     UnknownIngredient,
+
+    /// <summary>A tip holds a link, an email address or a phone number.</summary>
+    ContactInTip,
 }

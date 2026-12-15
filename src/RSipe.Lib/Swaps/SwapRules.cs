@@ -1,4 +1,5 @@
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Swaps;
 
@@ -24,11 +25,21 @@ public static class SwapRules
         if (change.Unit is { } unit && !Enum.IsDefined(unit))
             return SwapProblem.Unit;
 
-        return Tip(change.TipNl).Length > TipMax || Tip(change.TipEn).Length > TipMax ? SwapProblem.TipTooLong : null;
+        if (Tip(change.TipNl).Length > TipMax || Tip(change.TipEn).Length > TipMax)
+            return SwapProblem.TipTooLong;
+
+        return FindContactInTips(change) is null ? null : SwapProblem.ContactInTip;
     }
 
-    /// <summary>Returns the tip as it is stored: trimmed, or <see langword="null"/> when empty.</summary>
+    /// <summary>
+    /// Returns the error for the first tip with a link, an email address or a phone number, on the field <c>tipNl</c> or
+    /// <c>tipEn</c>, else <see langword="null"/>.
+    /// </summary>
+    public static RuleError? FindContactInTips(SwapChange change) =>
+        RecipeRules.ContactError("tipNl", Tip(change.TipNl)) ?? RecipeRules.ContactError("tipEn", Tip(change.TipEn));
+
+    /// <summary>Returns the tip as it is stored: without invisible characters, trimmed, or <see langword="null"/> when empty.</summary>
     public static string? Stored(string? tip) => Tip(tip) is { Length: > 0 } text ? text : null;
 
-    private static string Tip(string? tip) => tip?.Trim() ?? "";
+    private static string Tip(string? tip) => InvisibleText.Remove(tip)?.Trim() ?? "";
 }

@@ -49,7 +49,7 @@ public sealed class ContactRulesTests
         Assert.Equal(new RuleError(field, RecipeRule.LinkInText, Link), Assert.Single(RecipeRules.CheckSave(save)));
 
     [Theory]
-    [InlineData("Mail oma@voorbeeld.nl", RecipeRule.EmailInText, "oma@voorbeeld.nl")]
+    [InlineData("Mail oma@example.com", RecipeRule.EmailInText, "oma@example.com")]
     [InlineData("Bel 0612345678", RecipeRule.PhoneInText, "0612345678")]
     public void CheckSave_EmailAndPhone_HaveTheirOwnRule(string step, RecipeRule rule, string bit) =>
         Assert.Equal(new RuleError("steps[0].text", rule, bit), Assert.Single(RecipeRules.CheckSave(With(step: step))));
@@ -58,7 +58,7 @@ public sealed class ContactRulesTests
     public void CheckContributed_ReportsTheFieldsOfTheVariation()
     {
         var save = new ContributedVariationSave(1, Link, [new RecipeVariationChangeSave(VariationChangeKind.Add, null, NewLine("Tofu", note: "0612345678"))],
-            [new RecipeVariationStep("Mail oma@voorbeeld.nl", null, false, 0, null)]);
+            [new RecipeVariationStep("Mail oma@example.com", null, false, 0, null)]);
 
         var errors = RecipeRules.CheckContributed(save, 1, 1, []);
 
@@ -71,12 +71,12 @@ public sealed class ContactRulesTests
     [InlineData(SourceKind.Website)]
     [InlineData(SourceKind.Product)]
     public void CheckSave_SourceNameAndBrand_AllowABareDomain(SourceKind source) =>
-        Assert.Empty(RecipeRules.CheckSave(With(source: source, sourceName: "voorbeeld.nl", sourceBrand: "voorbeeld.com")));
+        Assert.Empty(RecipeRules.CheckSave(With(source: source, sourceName: "example.net", sourceBrand: "example.com")));
 
     [Theory]
-    [InlineData("https://voorbeeld.nl", RecipeRule.LinkInText)]
-    [InlineData("www.voorbeeld.nl", RecipeRule.LinkInText)]
-    [InlineData("oma@voorbeeld.nl", RecipeRule.EmailInText)]
+    [InlineData("https://example.net", RecipeRule.LinkInText)]
+    [InlineData("www.example.net", RecipeRule.LinkInText)]
+    [InlineData("oma@example.com", RecipeRule.EmailInText)]
     [InlineData("0612345678", RecipeRule.PhoneInText)]
     public void CheckSave_SourceNameAndBrand_RefuseTheRest(string text, RecipeRule rule)
     {

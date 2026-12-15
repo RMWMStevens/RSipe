@@ -14,6 +14,6 @@ public static class GroupText
     /// </summary>
     public static string NameError(IStringLocalizer<Strings> text, RuleError? broken) =>
         broken is { Rule: RecipeRule.ControlCharacters or RecipeRule.LinkInText or RecipeRule.EmailInText or RecipeRule.PhoneInText }
-            ? RecipeText.Rule(text, broken)
+            ? RecipeText.RuleOutsideRecipe(text, broken)
             : text["GroupNameInvalid", GroupRules.NameMax];
 }

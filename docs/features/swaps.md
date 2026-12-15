@@ -41,7 +41,7 @@ One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows t
 |---|---|
 | `FromIngredientId`, `ToIngredientId` | The pair, unique together; two foreign keys with restrict, so an ingredient with a swap cannot be deleted; a check that they differ |
 | `Factor`, `Unit` | The new amount is the amount times the factor, in the unit (empty: the line's own) |
-| `TipNl`, `TipEn` | An optional tip, at most 200 characters each |
+| `TipNl`, `TipEn` | An optional tip, at most 200 characters each, with no [link, email address or phone number](recipe-api.md#links-contact-details-and-invisible-characters) |
 | `Position` | The place among the swaps of the same `FromIngredientId`, from 0 with no gap |
 
 | Call | Who | Does |
@@ -52,7 +52,7 @@ One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows t
 | `DELETE /api/v1/swaps/{id}` | admin | removes it and closes the gap |
 | `POST /api/v1/swaps/{id}/up`, `/down` | admin | moves it one place |
 
-A member who is not the admin gets 403 on the four calls that change. A save is refused with 400 when the ingredients are the same or not checked catalogue ingredients (`LabelsVerified`), the pair has a swap, the factor is outside 0.01 to 100, the unit is unknown or a tip is over 200 characters (`SwapRules`). A refusal is logged with the rule's name only.
+A member who is not the admin gets 403 on the four calls that change. A save is refused with 400 when the ingredients are the same or not checked catalogue ingredients (`LabelsVerified`), the pair has a swap, the factor is outside 0.01 to 100, the unit is unknown, a tip is over 200 characters or a tip holds contact details (`SwapRules`). The swaps page checks the tips first and names the bit to take out. A refusal is logged with the rule's name only.
 
 ## The admin page
 

@@ -7,21 +7,24 @@ public sealed class ContactDetailsTests
 {
     [Theory]
     [InlineData("See http://example.org/soup.", "http://example.org/soup")]
-    [InlineData("Kijk op HTTPS://voorbeeld.nl/a?b=1, echt.", "HTTPS://voorbeeld.nl/a?b=1")]
+    [InlineData("Kijk op HTTPS://example.net/a?b=1, echt.", "HTTPS://example.net/a?b=1")]
     [InlineData("More on www.example.org!", "www.example.org")]
     [InlineData("Win a prize at bit.ly/abc now", "bit.ly/abc")]
-    [InlineData("Bestel bij voorbeeld.nl.", "voorbeeld.nl")]
+    [InlineData("Bestel bij example.net.", "example.net")]
     [InlineData("Order at EXAMPLE.COM today", "EXAMPLE.COM")]
     [InlineData("(shop.example.co.uk)", "shop.example.co.uk")]
     [InlineData("App me via wa.me/31000000000", "wa.me/31000000000")]
     [InlineData("bit\u200D.ly/abc", "bit.ly/abc")]
-    public void Find_Link(string text, string bit) =>
+    [InlineData("Lees meer...bit.ly/abc", "bit.ly/abc")]
+    [InlineData("Kijk op..example.net", "example.net")]
+    [InlineData("Go to Bit.Ly/abc", "Bit.Ly/abc")]
+    public void Find_Link_ReturnsLinkAndBit(string text, string bit) =>
         Assert.Equal(new ContactFind(ContactKind.Link, bit), ContactDetails.Find(text));
 
     [Theory]
-    [InlineData("Mail oma@voorbeeld.nl for more", "oma@voorbeeld.nl")]
+    [InlineData("Mail oma@example.com for more", "oma@example.com")]
     [InlineData("Write to jan.de-vries+soup@mail.example.com.", "jan.de-vries+soup@mail.example.com")]
-    public void Find_Email(string text, string bit) =>
+    public void Find_Email_ReturnsEmailAndBit(string text, string bit) =>
         Assert.Equal(new ContactFind(ContactKind.Email, bit), ContactDetails.Find(text));
 
     [Theory]
@@ -31,7 +34,9 @@ public sealed class ContactDetailsTests
     [InlineData("App 06 - 12345678 even", "06 - 12345678")]
     [InlineData("Bel 06–12345678", "06–12345678")]
     [InlineData("Bel 010 123 45 67.", "010 123 45 67")]
-    public void Find_Phone(string text, string bit) =>
+    [InlineData("Bel (020) 123 45 67 voor taart", "(020) 123 45 67")]
+    [InlineData("Bel (06) 12345678", "(06) 12345678")]
+    public void Find_Phone_ReturnsPhoneAndBit(string text, string bit) =>
         Assert.Equal(new ContactFind(ContactKind.Phone, bit), ContactDetails.Find(text));
 
     [Theory]
@@ -42,6 +47,9 @@ public sealed class ContactDetailsTests
     [InlineData("Gebruik ca. 200 g, bijv. spelt, e.g. o.a. rogge, d.w.z. donker.")]
     [InlineData("Roer het.De saus wordt dik.")]
     [InlineData("Stir in the cream.Be quick.")]
+    [InlineData("Snijd de ui fijn.de knoflook ook.")]
+    [InlineData("Roer tot het dik is...de rest volgt.")]
+    [InlineData("Gemaakt op 24-12-2025 18:00.")]
     [InlineData("Set the oven to 200/180/160 and wait 10 - 12 - 15 min.")]
     [InlineData("Taste it @home.")]
     [InlineData("Version 1.2.3 of the sauce costs 12,50.")]
@@ -58,15 +66,15 @@ public sealed class ContactDetailsTests
     }
 
     [Theory]
-    [InlineData("ah.nl")]
-    [InlineData("Lekker bij voorbeeld.com")]
+    [InlineData("example.net")]
+    [InlineData("Lekker bij example.com")]
     public void Find_WithoutBareDomains_LetsADomainPass(string text) =>
         Assert.Null(ContactDetails.Find(text, bareDomains: false));
 
     [Theory]
-    [InlineData("https://ah.nl", ContactKind.Link)]
-    [InlineData("www.ah.nl", ContactKind.Link)]
-    [InlineData("info@ah.nl", ContactKind.Email)]
+    [InlineData("https://example.net", ContactKind.Link)]
+    [InlineData("www.example.net", ContactKind.Link)]
+    [InlineData("info@example.net", ContactKind.Email)]
     [InlineData("0612345678", ContactKind.Phone)]
     public void Find_WithoutBareDomains_StillFindsTheRest(string text, ContactKind kind) =>
         Assert.Equal(kind, ContactDetails.Find(text, bareDomains: false)?.Kind);

@@ -780,6 +780,12 @@
   <data name="RuleLinkInTextBit" xml:space="preserve">
     <value>Haal "{0}" weg: alleen de bronlink mag een link bevatten.</value>
   </data>
+  <data name="RuleNoLinkHere" xml:space="preserve">
+    <value>Haal de link weg: hier mag geen link staan.</value>
+  </data>
+  <data name="RuleNoLinkHereBit" xml:space="preserve">
+    <value>Haal "{0}" weg: hier mag geen link staan.</value>
+  </data>
   <data name="RuleEmailInText" xml:space="preserve">
     <value>Haal het e-mailadres weg.</value>
   </data>
