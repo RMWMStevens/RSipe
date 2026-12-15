@@ -35,7 +35,7 @@ public static class JpegKit
     }
 
     /// <summary>An Exif (APP1) segment with a few made-up bytes, as a camera writes before it adds its location.</summary>
-    public static byte[] Exif() => [0xFF, 0xE1, 0x00, 0x08,(byte)'E', (byte)'x', (byte)'i', (byte)'f', 0x00, 0x00];
+    public static byte[] Exif() => [0xFF, 0xE1, 0x00, 0x08, (byte)'E', (byte)'x', (byte)'i', (byte)'f', 0x00, 0x00];
 
     /// <summary>A comment segment.</summary>
     public static byte[] Comment() => [0xFF, 0xFE, 0x00, 0x05, (byte)'h', (byte)'i', (byte)'!'];
