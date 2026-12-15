@@ -1,0 +1,249 @@
+@using System.Globalization
+@using RSipe.Lib.Week
+@inject WeekApi Week
+@inject AccountStore Account
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<WeekStrings> Words
+
+@* The form of a meal: it puts a recipe on a plan (Meal is null) or edits a meal of the week page. A recipe in people
+   takes its servings from the people and the days; another recipe has its own servings stepper. Docs: docs/features/week-plan.md. *@
+
+<form class="week-form" @onsubmit="SaveAsync" novalidate>
+    @if (Meal is null && Plans.Count > 1)
+    {
+        <div class="field">
+            <label class="field-label" for="week-plan">@Words["PlanField"]</label>
+            <select id="week-plan" class="input" @onchange="PickPlan">
+                @foreach (var plan in Plans)
+                {
+                    <option value="@(plan.GroupId?.ToString(CultureInfo.InvariantCulture) ?? "")" selected="@(plan == _plan)">@plan.Name</option>
+                }
+            </select>
+        </div>
+    }
+
+    <div class="field">
+        <label class="field-label" for="week-day">@Words["DayField"]</label>
+        <input id="week-day" class="input" type="date" value="@_day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="PickDay" @ref="_dayInput" />
+    </div>
+    <div class="field">
+        <label class="field-label" for="week-days">@Words["DaysField"]</label>
+        <select id="week-days" class="input" @onchange="PickDays">
+            @for (var days = 1; days <= WeekRules.DaysMax; days++)
+            {
+                <option value="@days" selected="@(days == _days)">@WeekText.Days(Words, days)</option>
+            }
+        </select>
+    </div>
+
+    @if (Recipe is { YieldUnit: YieldUnit.People })
+    {
+        <div class="field">
+            <label class="field-label" for="week-people">@Words["PeopleField"]</label>
+            <input id="week-people" class="input" type="number" inputmode="numeric" min="1" max="@WeekRules.PeopleMax" value="@_people" @onchange="PickPeople" />
+        </div>
+        <p class="note">@Words["ServingsNote", RecipeText.ServingsText(Text, Recipe.YieldUnit, Recipe.YieldAmount, PeopleServings)]</p>
+    }
+    else if (Recipe is not null)
+    {
+        <div class="field" role="group" aria-labelledby="week-servings-label">
+            <span class="field-label" id="week-servings-label">@Words["ServingsField"]</span>
+            <span class="shopping-servings">
+                <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, Recipe.YieldUnit), Recipe.Name]"
+                        disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, _servings, -1))" @onclick="() => StepServings(-1)">−</button>
+                <span class="shopping-amount">@RecipeText.ServingsWithPieces(Text, Recipe.YieldUnit, Recipe.YieldAmount, _servings)</span>
+                <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, Recipe.YieldUnit), Recipe.Name]"
+                        disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, _servings, 1))" @onclick="() => StepServings(1)">+</button>
+            </span>
+        </div>
+    }
+
+    @if (Meal is not null && Recipe is not null)
+    {
+        <fieldset class="field">
+            <legend class="field-label">@Words["FreezerField"]</legend>
+            <p class="note">@Words["FreezerHint"]</p>
+            @foreach (var line in Lines())
+            {
+                var id = line.Ingredient.Id;
+                <label class="check">
+                    <input type="checkbox" checked="@_ticked.Contains(id)" @onchange="e => Tick(id, e.Value is true)" />
+                    @RecipeText.IngredientName(line.Ingredient, null, Unit.None)
+                </label>
+            }
+        </fieldset>
+    }
+
+    <FieldError Id="week-error" Message="@_error" Announce />
+
+    @if (_confirmRemove)
+    {
+        <p role="alert">@Words["RemoveConfirm"]</p>
+        <div class="person-actions">
+            <button type="button" class="button button-danger" disabled="@_busy" @onclick="RemoveAsync">@Text["Remove"]</button>
+            <button type="button" class="button button-outline" @onclick="() => _confirmRemove = false">@Text["Back"]</button>
+        </div>
+    }
+    else
+    {
+        <div class="person-actions">
+            <button type="submit" class="button button-primary" disabled="@_busy">@Text["Save"]</button>
+            <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Back"]</button>
+            @if (Meal is not null)
+            {
+                <button type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => _confirmRemove = true">@Words["RemoveMeal"]</button>
+            }
+        </div>
+    }
+</form>
+
+@code {
+    private ElementReference _dayInput;
+    private WeekPlan _plan = default!;
+    private DateOnly _day;
+    private int _days = 1;
+    private int _people = 1;
+    private decimal _servings;
+    private HashSet<int> _ticked = [];
+    private bool _busy;
+    private bool _confirmRemove;
+    private string? _error;
+
+    // The recipe the meal is for. Null for a meal whose recipe is gone: such a meal can be moved or removed.
+    [Parameter]
+    public RecipeDetails? Recipe { get; set; }
+
+    // The meal to edit; null to put the recipe on a plan.
+    [Parameter]
+    public WeekMeal? Meal { get; set; }
+
+    // The plans a new meal can go on; the first plan of the page is picked unless Plan says another.
+    [Parameter]
+    public IReadOnlyList<WeekPlan> Plans { get; set; } = [];
+
+    [Parameter]
+    public WeekPlan? Plan { get; set; }
+
+    [Parameter]
+    public DateOnly Today { get; set; }
+
+    // The servings a new meal starts with, for a recipe that does not count in people.
+    [Parameter]
+    public decimal Servings { get; set; }
+
+    [Parameter]
+    public EventCallback<WeekMeal> OnSaved { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    [Parameter]
+    public EventCallback OnRemoved { get; set; }
+
+    private decimal PeopleServings => Math.Min(_people * _days, RecipeRules.YieldMax);
+
+    protected override void OnInitialized()
+    {
+        if (Meal is { } meal)
+        {
+            (_day, _days, _people, _servings, _ticked) = (meal.Day, meal.Days, meal.People, meal.Servings, [.. meal.FrozenIngredientIds]);
+            return;
+        }
+
+        _plan = Plan ?? Plans[^1];
+        _day = Today;
+        _people = _plan.People;
+        _servings = Servings;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _dayInput.FocusAsync();
+        }
+    }
+
+    // One line per catalogue ingredient: a recipe may list the same ingredient in two lines.
+    private IEnumerable<RecipeIngredientLine> Lines() => Recipe!.Ingredients.DistinctBy(line => line.Ingredient.Id);
+
+    private void PickPlan(ChangeEventArgs change)
+    {
+        _plan = Plans.First(plan => (plan.GroupId?.ToString(CultureInfo.InvariantCulture) ?? "") == change.Value?.ToString());
+        _people = _plan.People;
+    }
+
+    private void PickDay(ChangeEventArgs change)
+    {
+        if (DateOnly.TryParseExact(change.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+        {
+            _day = day;
+        }
+    }
+
+    private void PickDays(ChangeEventArgs change) => _days = int.TryParse(change.Value?.ToString(), out var days) ? Math.Clamp(days, 1, WeekRules.DaysMax) : _days;
+
+    private void PickPeople(ChangeEventArgs change) => _people = int.TryParse(change.Value?.ToString(), out var people) ? Math.Clamp(people, 1, WeekRules.PeopleMax) : _people;
+
+    private void StepServings(int direction) => _servings = ServingRules.Step(Recipe!.YieldUnit, Recipe.YieldAmount, _servings, direction);
+
+    private void Tick(int ingredientId, bool ticked)
+    {
+        if (ticked)
+        {
+            _ticked.Add(ingredientId);
+        }
+        else
+        {
+            _ticked.Remove(ingredientId);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _error = null;
+        var servings = Recipe is { YieldUnit: YieldUnit.People } ? PeopleServings : Recipe is null ? Meal!.Servings : _servings;
+        var request = new WeekMealRequest(Meal is null ? _plan.GroupId : Meal.GroupId, Recipe?.Id ?? Meal!.RecipeId, _day, _days, _people, servings, [.. _ticked]);
+        var result = Meal is null ? await Week.CreateAsync(request) : await Week.UpdateAsync(Meal.Id, request);
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                await OnSaved.InvokeAsync(result.Value!);
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            case ApiOutcome.Invalid:
+                _error = Words["Invalid"];
+                break;
+            case ApiOutcome.NotFound:
+                _error = Words["Gone"];
+                break;
+            default:
+                _error = Words["Failed"];
+                break;
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        _busy = true;
+        var result = await Week.DeleteAsync(Meal!.Id);
+        _busy = false;
+        if (result.Outcome is ApiOutcome.Ok or ApiOutcome.NotFound)
+        {
+            await OnRemoved.InvokeAsync();
+        }
+        else if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        else
+        {
+            _confirmRemove = false;
+            _error = Words["Failed"];
+        }
+    }
+}

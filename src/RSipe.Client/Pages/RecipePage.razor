@@ -130,6 +130,7 @@ else
         @if (!recipe.IsDraft)
         {
             <RecipeShoppingAdd Status="@_shoppingStatus" OnAdd="AddToShopping" />
+            <RecipeWeekAdd Recipe="recipe" Servings="_servings" />
         }
 
         <RecipeIngredientList Recipe="recipe" Applied="_applied" Report="_report" Servings="_servings" Lang="@TextLang" />

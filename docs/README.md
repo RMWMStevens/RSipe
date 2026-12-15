@@ -6,7 +6,7 @@ These pages describe the code on `main`: what each feature does and how it works
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, a health endpoint, the recipe API and the app at `/app`. The app lists the member's own, pinned and group recipes, with a Find page for the rest, shows one scaled to another yield with a timer on each step, and cooks it one step per screen in cooking mode. A recipe can have variations (the author's, and ones other members add), a photo, a read-only share link at `/r/{code}` and a clean print page. A three-page editor adds recipes, and an import reads a recipe from a link or pasted text. Invited people sign in with a mailed code. Recipes show diet and allergen icons. A member can set food rules, search and filter the list, pin and sort recipes, and keep a shopping list. The app has a dark and a light theme and Dutch and English text (Settings page).
+RSipe has an install page at `/`, a health endpoint, the recipe API and the app at `/app`. The app lists the member's own, pinned and group recipes, with a Find page for the rest, shows one scaled to another yield with step timers, and cooks it one step per screen. A recipe can have variations (the author's and members'), a photo, a read-only share link at `/r/{code}` and a clean print page. A three-page editor and an import add recipes. Invited people sign in by mail. Recipes show diet and allergen icons. A member can set food rules, search and filter the list, pin and sort recipes, and keep a shopping list and a week plan. The app has a dark and a light theme and Dutch and English text.
 
 ## Pages
 
@@ -42,6 +42,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Printing](features/printing.md) | The Print row, the ingredients-beside-steps layout, the palette, the PDF's file name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share row and panel, the read-only page at `/r/{code}` for people without an account, the chat preview, limits, the code kept out of logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | "Add to shopping list", the shopping page with lines summed by section, staples, Share and Copy, the list on the device | Shopping list R1 to R13 |
+| [Week plan](features/week-plan.md) | Meals over days, freezing | Week plan R1 to R6, R10 to R14 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |

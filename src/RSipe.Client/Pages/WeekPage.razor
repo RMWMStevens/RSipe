@@ -1,0 +1,305 @@
+@page "/week"
+@using System.Globalization
+@using RSipe.Lib.Shopping
+@using RSipe.Lib.Week
+@implements IDisposable
+@inject AccountStore Account
+@inject GroupApi Groups
+@inject WeekApi Week
+@inject RecipeCopies Copies
+@inject ShoppingStore Shopping
+@inject TranslationChoice Translations
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<WeekStrings> Words
+
+@* The week plan: 7 days of the plan of a group or "Only me", the meals of each day, a "For tomorrow" list of what to move from
+   the freezer to the fridge, and "Add to shopping list" for the days shown. Docs: docs/features/week-plan.md. *@
+
+<div class="page-top">
+    <BackLink Href="" Text="@Text["Recipes"]" />
+    <h1 tabindex="-1" @ref="_title">@Text["WeekTitle"]</h1>
+</div>
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else if (_plans is null)
+{
+    <LoadState Outcome="_outcome" OnRetry="LoadAsync" LoadingLabel="@Words["LoadingWeek"]" FailedText="@Words["LoadFailed"]" />
+}
+else
+{
+    @if (_plans.Count > 1)
+    {
+        <div class="field">
+            <label class="field-label" for="week-plan-pick">@Words["PlanField"]</label>
+            <select id="week-plan-pick" class="input" @onchange="PickPlanAsync">
+                @foreach (var plan in _plans)
+                {
+                    <option value="@PlanValue(plan)" selected="@(plan == _plan)">@plan.Name</option>
+                }
+            </select>
+        </div>
+    }
+
+    <div class="week-nav">
+        <button type="button" class="button button-outline" disabled="@(_meals is null)" @onclick="() => MoveAsync(-WeekRules.DaysMax)">@Words["Earlier"]</button>
+        <span class="week-range" role="status">@Words["Range", WeekText.ShortDay(From), WeekText.ShortDay(To)]</span>
+        <button type="button" class="button button-outline" disabled="@(_meals is null)" @onclick="() => MoveAsync(WeekRules.DaysMax)">@Words["Later"]</button>
+    </div>
+
+    @if (_meals is null)
+    {
+        <LoadState Outcome="_mealsOutcome" OnRetry="LoadMealsAsync" LoadingLabel="@Words["LoadingWeek"]" FailedText="@Words["LoadFailed"]" />
+    }
+    else
+    {
+        @if (_thaw.Count > 0)
+        {
+            <section class="notice week-thaw" aria-labelledby="week-thaw-title">
+                <h2 id="week-thaw-title">@Words["ForTomorrow"]</h2>
+                <ul>
+                    @foreach (var item in _thaw)
+                    {
+                        <li>@ThawText(item)</li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @for (var offset = 0; offset < WeekRules.DaysMax; offset++)
+        {
+            var day = From.AddDays(offset);
+            var entries = WeekDays.On(_meals, day);
+            <section class="week-day" aria-labelledby="week-day-@offset">
+                <h2 id="week-day-@offset">@WeekText.DayTitle(Words, day, _today)</h2>
+                @if (entries.Count == 0)
+                {
+                    <p class="note">@Words["DayEmpty"]</p>
+                }
+                else
+                {
+                    <ul class="week-entries">
+                        @foreach (var entry in entries)
+                        {
+                            <WeekMealRow @key="(entry.Meal.Id, entry.Kind)" Entry="entry" Recipe="@_recipes.GetValueOrDefault(entry.Meal.RecipeId)" Today="_today"
+                                         OnChanged="ReloadAsync" OnRemoved="RemovedAsync" />
+                        }
+                    </ul>
+                }
+            </section>
+        }
+
+        @if (_cooked.Count > 0)
+        {
+            <button type="button" class="button button-primary week-shopping" @onclick="AddToShopping">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
+                @Words["ShopAdd"]
+            </button>
+        }
+    }
+
+    @* Always in the page, so a screen reader announces the text when it appears. *@
+    <p class="note" role="status">
+        @if (_shopStatus is not null)
+        {
+            @_shopStatus@(" ")<a href="shopping">@Text["ShoppingOpen"]</a>
+        }
+    </p>
+}
+
+@code {
+    private ElementReference _title;
+    private bool _focusTitle;
+
+    private DateOnly _today;
+
+    // The days shown start this many days after today: a multiple of 7.
+    private int _shift;
+    private IReadOnlyList<WeekPlan>? _plans;
+    private WeekPlan _plan = default!;
+    private ApiOutcome? _outcome;
+    private ApiOutcome? _mealsOutcome;
+    private WeekMeal[]? _meals;
+    private Dictionary<int, RecipeDetails> _recipes = [];
+    private Dictionary<int, WeekRecipe> _weekRecipes = [];
+    private IReadOnlyList<ThawItem> _thaw = [];
+
+    // The meals cooked on the days shown, with a recipe that can be shopped for.
+    private IReadOnlyList<WeekMeal> _cooked = [];
+    private string? _shopStatus;
+
+    private DateOnly From => _today.AddDays(_shift);
+
+    private DateOnly To => From.AddDays(WeekRules.DaysMax - 1);
+
+    // The page follows the account: a session that ends while it is open shows the sign-in notice.
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+
+    public void Dispose() => Account.Changed -= OnAccountChanged;
+
+    private void OnAccountChanged() => InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // The app can start on this page: loading waits until after Blazor's first render (docs/fast-start.md, rules 4 and 5).
+            StartTimes.RecordOnce();
+            await Task.Yield();
+            await LoadAsync();
+            return;
+        }
+
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            await _title.FocusAsync();
+        }
+    }
+
+    private static string PlanValue(WeekPlan plan) => plan.GroupId?.ToString(CultureInfo.InvariantCulture) ?? "";
+
+    // Reads the plans the member can pick, then the first plan's days.
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        StateHasChanged();
+        _today = BrowserToday.Get();
+        var groups = await Groups.ListAsync();
+        var current = await Groups.DefaultAsync();
+        if (groups.Outcome == ApiOutcome.SignedOut || current.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        if (groups.Value is null || current.Value is null)
+        {
+            _outcome = ApiOutcome.Failed;
+            StateHasChanged();
+            return;
+        }
+
+        var plans = WeekPlan.Of(groups.Value, Words["OnlyMe"]);
+        _plan = WeekPlan.Initial(plans, current.Value.GroupId);
+        _plans = plans;
+        await LoadMealsAsync();
+    }
+
+    // Reads the meals of the plan and range shown, then the recipes they use.
+    private async Task LoadMealsAsync()
+    {
+        _mealsOutcome = null;
+        _meals = null;
+        StateHasChanged();
+        await ReadMealsAsync();
+    }
+
+    private async Task ReadMealsAsync()
+    {
+        var plan = _plan;
+        var from = From;
+        var meals = await Week.ListAsync(plan.GroupId, from, To);
+        if (meals.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        if (meals.Value is null)
+        {
+            _mealsOutcome = ApiOutcome.Failed;
+            StateHasChanged();
+            return;
+        }
+
+        var ids = meals.Value.Select(meal => meal.RecipeId).Distinct().ToArray();
+        var results = await Task.WhenAll(ids.Select(Copies.GetAsync));
+        if (results.Any(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound or ApiOutcome.Forbidden)))
+        {
+            // After a 401 the page shows the sign-in notice; every other failure shows Try again.
+            if (results.Any(result => result.Outcome == ApiOutcome.SignedOut))
+            {
+                await Account.SessionEndedAsync();
+                return;
+            }
+
+            _mealsOutcome = ApiOutcome.Failed;
+            StateHasChanged();
+            return;
+        }
+
+        // The user changed the plan or the days while this read ran: the later read shows.
+        if (plan != _plan || from != From)
+            return;
+
+        var recipes = new Dictionary<int, RecipeDetails>();
+        var weekRecipes = new Dictionary<int, WeekRecipe>();
+        for (var index = 0; index < ids.Length; index++)
+        {
+            if (results[index] is { Outcome: ApiOutcome.Ok, Value: { IsDraft: false } recipe })
+            {
+                var shown = Translations.View(recipe);
+                recipes[ids[index]] = shown;
+                weekRecipes[ids[index]] = new WeekRecipe(
+                    ids[index], shown.Name, true, shown.YieldUnit,
+                    shown.Ingredients.DistinctBy(line => line.Ingredient.Id).ToDictionary(line => line.Ingredient.Id, line => RecipeText.IngredientName(line.Ingredient, null, Unit.None)));
+            }
+            else
+            {
+                weekRecipes[ids[index]] = new WeekRecipe(ids[index], "", false, YieldUnit.People, new Dictionary<int, string>());
+            }
+        }
+
+        _recipes = recipes;
+        _weekRecipes = weekRecipes;
+        _meals = meals.Value;
+        _thaw = _shift == 0 ? WeekThaw.ForDay(_meals, _weekRecipes, _today.AddDays(1)) : [];
+        _cooked = [.. _meals.Where(meal => meal.Day >= From && meal.Day <= To && weekRecipes[meal.RecipeId].IsAvailable)];
+        _shopStatus = null;
+        StateHasChanged();
+    }
+
+    // Reads the same days again after a meal changed, without the loading shapes.
+    private Task ReloadAsync() => ReadMealsAsync();
+
+    private async Task RemovedAsync()
+    {
+        _focusTitle = true;
+        await ReadMealsAsync();
+    }
+
+    private async Task PickPlanAsync(ChangeEventArgs change)
+    {
+        _plan = _plans!.First(plan => PlanValue(plan) == change.Value?.ToString());
+        await LoadMealsAsync();
+    }
+
+    private async Task MoveAsync(int days)
+    {
+        _shift += days;
+        await LoadMealsAsync();
+    }
+
+    private string ThawText(ThawItem item) => item switch
+    {
+        { Kind: ThawKind.Ingredient } => Words["ThawLine", item.RecipeName, item.IngredientName!].Value,
+        { Portions: > 0 } => Words["ThawLine", item.RecipeName, WeekText.Portions(Words, item.Portions)].Value,
+        _ => item.RecipeName,
+    };
+
+    // Puts the recipes cooked on the days shown on the shopping list, as the recipe page's Add does.
+    private void AddToShopping()
+    {
+        var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, From, To);
+        var count = result.Added + result.Changed + result.Same;
+        _shopStatus = count == 1 ? Words["ShopDoneOne"] : Words["ShopDoneMany", count];
+        if (result.NotAdded.Count > 0)
+        {
+            _shopStatus += " " + Words["ShopNotAdded", ShoppingList.Max, string.Join(", ", result.NotAdded)];
+        }
+    }
+}

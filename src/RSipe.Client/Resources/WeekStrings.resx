@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LoadingWeek" xml:space="preserve">
+    <value>Loading the week plan…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The week plan could not be loaded.</value>
+  </data>
+  <data name="PlanField" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="OnlyMe" xml:space="preserve">
+    <value>Only me</value>
+  </data>
+  <data name="Earlier" xml:space="preserve">
+    <value>Earlier</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Range" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="ForTomorrow" xml:space="preserve">
+    <value>For tomorrow, move from the freezer to the fridge:</value>
+  </data>
+  <data name="ThawLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="DayEmpty" xml:space="preserve">
+    <value>Nothing planned.</value>
+  </data>
+  <data name="TodayDate" xml:space="preserve">
+    <value>Today, {0}</value>
+  </data>
+  <data name="TomorrowDate" xml:space="preserve">
+    <value>Tomorrow, {0}</value>
+  </data>
+  <data name="ShopAdd" xml:space="preserve">
+    <value>Add these days to the shopping list</value>
+  </data>
+  <data name="ShopDoneOne" xml:space="preserve">
+    <value>1 recipe is on your shopping list.</value>
+  </data>
+  <data name="ShopDoneMany" xml:space="preserve">
+    <value>{0} recipes are on your shopping list.</value>
+  </data>
+  <data name="ShopNotAdded" xml:space="preserve">
+    <value>The list holds {0} recipes at most. Not added: {1}.</value>
+  </data>
+  <data name="EditMeal" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>This recipe is not available</value>
+  </data>
+  <data name="Leftovers" xml:space="preserve">
+    <value>Leftovers:</value>
+  </data>
+  <data name="FromFreezer" xml:space="preserve">
+    <value>From the freezer:</value>
+  </data>
+  <data name="CookedOn" xml:space="preserve">
+    <value>(cooked {0})</value>
+  </data>
+  <data name="DayField" xml:space="preserve">
+    <value>Cooking day</value>
+  </data>
+  <data name="DaysField" xml:space="preserve">
+    <value>Days it covers</value>
+  </data>
+  <data name="DaysOne" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="DaysMany" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="PeopleField" xml:space="preserve">
+    <value>People</value>
+  </data>
+  <data name="PeopleOne" xml:space="preserve">
+    <value>1 person</value>
+  </data>
+  <data name="PeopleMany" xml:space="preserve">
+    <value>{0} people</value>
+  </data>
+  <data name="PortionsOne" xml:space="preserve">
+    <value>1 portion</value>
+  </data>
+  <data name="PortionsMany" xml:space="preserve">
+    <value>{0} portions</value>
+  </data>
+  <data name="ServingsNote" xml:space="preserve">
+    <value>On the shopping list this counts as {0}.</value>
+  </data>
+  <data name="ServingsField" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="FreezerField" xml:space="preserve">
+    <value>Take from the freezer</value>
+  </data>
+  <data name="FreezerHint" xml:space="preserve">
+    <value>Tick what you take from the freezer on the cooking day.</value>
+  </data>
+  <data name="RemoveConfirm" xml:space="preserve">
+    <value>Remove this meal from the plan?</value>
+  </data>
+  <data name="RemoveMeal" xml:space="preserve">
+    <value>Remove meal</value>
+  </data>
+  <data name="Invalid" xml:space="preserve">
+    <value>Pick a day within a year of today, 1 to 7 days and 1 to 50 people.</value>
+  </data>
+  <data name="Gone" xml:space="preserve">
+    <value>This meal or plan is not there any more.</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>The meal could not be saved. Try again.</value>
+  </data>
+  <data name="Freeze" xml:space="preserve">
+    <value>Freeze right away: the part for {0}</value>
+  </data>
+  <data name="FreezeAmount" xml:space="preserve">
+    <value>Freeze right away: {0} for {1}</value>
+  </data>
+  <data name="JoinAnd" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add to week plan</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open the week plan</value>
+  </data>
+  <data name="PlansFailed" xml:space="preserve">
+    <value>Your plans could not be loaded. Try again.</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Added to {0} for {1}.</value>
+  </data>
+</root>

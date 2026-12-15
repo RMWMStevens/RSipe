@@ -1,0 +1,51 @@
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Shopping;
+
+namespace RSipe.Lib.Week;
+
+/// <summary>What <see cref="WeekShopping.AddTo"/> did, by recipe. <see cref="NotAdded"/> holds the names of the recipes the full list had no room for.</summary>
+public sealed record WeekShoppingResult(int Added, int Changed, int Same, IReadOnlyList<string> NotAdded);
+
+/// <summary>"Add to shopping list" of the week page.</summary>
+public static class WeekShopping
+{
+    /// <summary>
+    /// Puts each recipe cooked from <paramref name="from"/> to <paramref name="to"/> onto the shopping list at its
+    /// servings, through <paramref name="set"/> (<see cref="ShoppingList.Set"/> as the recipe page does): a recipe cooked
+    /// twice gets the sum, and one that is on the list already takes these servings. Recipes go on in the order they are
+    /// cooked. A meal whose recipe is missing from <paramref name="recipes"/> or not available is left out.
+    /// </summary>
+    public static WeekShoppingResult AddTo(
+        Func<int, decimal, ShoppingSet> set, IEnumerable<WeekMeal> meals, IReadOnlyDictionary<int, WeekRecipe> recipes, DateOnly from, DateOnly to)
+    {
+        var added = 0;
+        var changed = 0;
+        var same = 0;
+        var notAdded = new List<string>();
+        var cooked = meals
+            .Where(meal => meal.Day >= from && meal.Day <= to && recipes.TryGetValue(meal.RecipeId, out var recipe) && recipe.IsAvailable)
+            .OrderBy(meal => meal.Day).ThenBy(meal => meal.Id)
+            .GroupBy(meal => meal.RecipeId);
+        foreach (var recipeMeals in cooked)
+        {
+            var servings = Math.Min(recipeMeals.Sum(meal => meal.Servings), RecipeRules.YieldMax);
+            switch (set(recipeMeals.Key, servings))
+            {
+                case ShoppingSet.Added:
+                    added++;
+                    break;
+                case ShoppingSet.Changed:
+                    changed++;
+                    break;
+                case ShoppingSet.Same:
+                    same++;
+                    break;
+                default:
+                    notAdded.Add(recipes[recipeMeals.Key].Name);
+                    break;
+            }
+        }
+
+        return new WeekShoppingResult(added, changed, same, notAdded);
+    }
+}

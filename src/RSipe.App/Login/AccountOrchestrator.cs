@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Groups;
+using RSipe.App.Week;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;
@@ -49,6 +50,7 @@ public sealed class AccountOrchestrator(
         await database.RecipePins.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipeViews.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await GroupOrchestrator.RemoveMemberFromAllAsync(database, userId, cancellationToken);
+        await WeekOrchestrator.DeleteOwnPlanAsync(database, userId, cancellationToken);
         var sessions = await database.Sessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         // The database deletes a draft's ingredient lines, steps and variations with it.
         var drafts = await database.Recipes.Where(row => row.AuthorId == userId && row.PublishedAt == null).ExecuteDeleteAsync(cancellationToken);

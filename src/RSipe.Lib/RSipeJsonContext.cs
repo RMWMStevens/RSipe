@@ -8,6 +8,7 @@ using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
+using RSipe.Lib.Week;
 
 namespace RSipe.Lib;
 
@@ -55,4 +56,7 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(CheckedFoodRules))]
 [JsonSerializable(typeof(GroupFoodRulesSave))]
 [JsonSerializable(typeof(DefaultGroup))]
+[JsonSerializable(typeof(WeekMeal))]
+[JsonSerializable(typeof(WeekMeal[]))]
+[JsonSerializable(typeof(WeekMealRequest))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;
