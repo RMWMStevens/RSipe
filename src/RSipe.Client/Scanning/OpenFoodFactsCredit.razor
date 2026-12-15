@@ -1,0 +1,24 @@
+@using RSipe.Lib.Products
+@inject IStringLocalizer<ScanStrings> Text
+@inject IStringLocalizer<Strings> Common
+
+@* The credit the Open Food Facts data asks for ("Data: © Open Food Facts contributors", linked to the site), on every screen that shows
+   what it gave. With Photo, the credit of a box photo taken from it (CC BY-SA) instead. The link goes to the box's page there when
+   the barcode is known. *@
+
+<p class="note photo-credit">
+    <a href="@Address" target="_blank" rel="noopener noreferrer">@Text[Photo ? "PhotoCredit" : "ProductCredit"]
+        <span class="visually-hidden">@Common["OpensInNewTab"]</span></a>
+</p>
+
+@code {
+    /// <summary>The box's barcode in its stored form, or empty for a link to the site's home page.</summary>
+    [Parameter]
+    public string Barcode { get; set; } = "";
+
+    /// <summary>True for the credit of a photo.</summary>
+    [Parameter]
+    public bool Photo { get; set; }
+
+    private string Address => Barcode.Length > 0 ? OpenFoodFactsLinks.Product(Barcode) : OpenFoodFactsLinks.Home;
+}

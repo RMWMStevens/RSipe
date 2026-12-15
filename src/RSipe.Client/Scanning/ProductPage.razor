@@ -1,0 +1,218 @@
+@page "/products/{Code}"
+@using RSipe.Lib.Products
+@inject ProductApi Products
+@inject IStringLocalizer<ScanStrings> Text
+@inject IStringLocalizer<Strings> Common
+
+@* The page of a scanned box: what Open Food Facts says about it (name, brand, the allergens it lists, not checked), the cooking time every
+   member shares with its timer, and the recipes made with it. The server looks the box up; this browser never calls Open Food Facts.
+   The allergens are shown as Open Food Facts gives them, never as a label or a warning of RSipe. *@
+
+<div class="page-top">
+    <BackLink Href="scan" Text="@Text["ScanTitle"]" />
+    <h1>@Title</h1>
+</div>
+
+@if (_details is null)
+{
+    @switch (_outcome)
+    {
+        case null:
+            <Loading Label="@Text["ProductLoading"]" />
+            break;
+        case ApiOutcome.SignedOut:
+            <SignedOutNotice />
+            break;
+        case ApiOutcome.Invalid:
+            <p role="alert">@Text["ProductBadBarcode"]</p>
+            break;
+        case ApiOutcome.TooMany:
+            <p role="alert">@Text["ProductTooMany"]</p>
+            <button type="button" class="button button-outline" @onclick="LoadAsync">@Common["TryAgain"]</button>
+            break;
+        default:
+            <p role="alert">@Text["ProductLoadFailed"]</p>
+            <button type="button" class="button button-outline" @onclick="LoadAsync">@Common["TryAgain"]</button>
+            break;
+    }
+}
+else
+{
+    var details = _details;
+    <p class="note">@Text["ProductBarcode", details.Barcode]</p>
+    @if (details.Brand is { } brand)
+    {
+        <p>@Text["ProductBrand", brand]</p>
+    }
+
+    @if (!details.Found)
+    {
+        <p class="notice">@Text[details.DetailsUnavailable ? "ProductUnavailable" : "ProductNotFound"]</p>
+    }
+    else
+    {
+        @if (details.Allergens.Count > 0)
+        {
+            <p>@Text["ProductAllergens", string.Join(", ", details.Allergens)]</p>
+        }
+        <OpenFoodFactsCredit Barcode="@details.Barcode" />
+    }
+
+    <section class="product-section" aria-labelledby="time-title">
+        <h2 id="time-title">@Text["TimeTitle"]</h2>
+        @if (details.CookingMinutes is { } minutes)
+        {
+            <p class="product-time">
+                <strong>@RecipeText.Minutes(Common, minutes)</strong>
+                <ProductTimerControl Barcode="@details.Barcode" Name="@TimerName" Minutes="minutes" />
+            </p>
+        }
+        else
+        {
+            <p class="note">@Text["TimeNone"]</p>
+        }
+        <p class="note">@Text["TimeShared"]</p>
+
+        <form class="product-time-form" @onsubmit="SaveTimeAsync">
+            <div class="field">
+                <label class="field-label" for="product-minutes">@Text["TimeMinutes"]</label>
+                <input id="product-minutes" class="input input-number" inputmode="numeric" autocomplete="off" maxlength="3" @bind="_minutesText"
+                       aria-invalid="@(_timeError == "TimeInvalid" ? "true" : null)" />
+            </div>
+            @if (!details.Found)
+            {
+                <div class="field">
+                    <label class="field-label" for="product-name">@Text["TimeName"] <span class="field-hint">@Common["Optional"]</span></label>
+                    <input id="product-name" class="input" maxlength="@ProductRules.NameMax" autocomplete="off" @bind="_nameText" />
+                </div>
+            }
+            <button type="submit" class="button button-primary" disabled="@_saving">@Text["TimeSave"]</button>
+        </form>
+        <div role="status">
+            @if (_timeSaved)
+            {
+                <p class="note">@Text["TimeSaved"]</p>
+            }
+        </div>
+        @if (_timeError is not null)
+        {
+            <p class="field-error" role="alert">@Text[_timeError]</p>
+        }
+    </section>
+
+    <section class="product-section" aria-labelledby="recipes-title">
+        <h2 id="recipes-title">@Text["ProductRecipes"]</h2>
+        @if (details.Recipes.Count == 0)
+        {
+            <p class="note">@Text["ProductNoRecipes"]</p>
+        }
+        else
+        {
+            <ul class="product-recipes">
+                @foreach (var recipe in details.Recipes)
+                {
+                    <li>
+                        <a href="recipes/@recipe.Id">@recipe.Name</a>
+                        @if (recipe.IsDraft)
+                        {
+                            <span class="note">(@Text["ProductDraft"])</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
+
+@code {
+    private ProductDetails? _details;
+    private ApiOutcome? _outcome;
+    private string _code = "";
+    private string _minutesText = "";
+    private string _nameText = "";
+    private string? _timeError;
+    private bool _timeSaved;
+    private bool _saving;
+
+    /// <summary>The barcode in the address.</summary>
+    [Parameter]
+    public string Code { get; set; } = "";
+
+    // The name of the box: Open Food Facts', else the one a member typed, else its number.
+    private string TimerName => _details?.Name ?? _details?.StoredName ?? Text["ProductTitle", _code].Value;
+
+    private string Title => _details is null ? Text["ScanTitle"].Value : TimerName;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _details = null;
+        _outcome = null;
+        _timeError = null;
+        _timeSaved = false;
+        if (!Barcode.TryNormalize(Code, out _code))
+        {
+            _outcome = ApiOutcome.Invalid;
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        var result = await Products.GetAsync(_code);
+        _outcome = result.Outcome;
+        _details = result.IsOk ? result.Value : null;
+        if (_details is { } details)
+        {
+            _minutesText = details.CookingMinutes?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "";
+            _nameText = details.StoredName ?? "";
+        }
+    }
+
+    private async Task SaveTimeAsync()
+    {
+        _timeSaved = false;
+        _timeError = null;
+        if (_details is not { } details)
+            return;
+
+        if (!int.TryParse(_minutesText.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var minutes) || !ProductRules.IsValidMinutes(minutes))
+        {
+            _timeError = "TimeInvalid";
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            var name = details.Found || _nameText.Trim().Length == 0 ? null : _nameText.Trim();
+            var result = await Products.SetTimeAsync(_code, minutes, name);
+            switch (result.Outcome)
+            {
+                case ApiOutcome.Ok:
+                    _details = details with { CookingMinutes = minutes, StoredName = name ?? details.StoredName };
+                    _timeSaved = true;
+                    break;
+                case ApiOutcome.SignedOut:
+                    _details = null;
+                    _outcome = ApiOutcome.SignedOut;
+                    break;
+                case ApiOutcome.Invalid:
+                    _timeError = "TimeInvalid";
+                    break;
+                case ApiOutcome.TooMany:
+                    _timeError = "TimeTooMany";
+                    break;
+                default:
+                    _timeError = "TimeFailed";
+                    break;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

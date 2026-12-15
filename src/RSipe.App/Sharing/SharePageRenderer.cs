@@ -3,6 +3,7 @@ using RSipe.Lib.Cooking;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Photos;
+using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 using RSipe.Lib.Text;
@@ -57,6 +58,7 @@ public static class SharePageRenderer
         }
 
         Source(html, recipe, text, code, withBoxPhoto: recipe.DishPhoto is not null);
+        PhotoCredit(html, recipe, text);
         if (!string.IsNullOrEmpty(recipe.Description))
         {
             html.Append("<p class=\"description\"").Append(lang).Append('>').Append(Encode(recipe.Description)).Append("</p>\n");
@@ -195,6 +197,20 @@ public static class SharePageRenderer
         {
             html.Append("<p class=\"source\"><span class=\"note\">").Append(Encode(text["By", author])).Append("</span></p>\n");
         }
+    }
+
+    // A box photo taken from Open Food Facts is under CC BY-SA: the credit shows wherever the photo does, linked to the box's page there.
+    private static void PhotoCredit(StringBuilder html, RecipeDetails recipe, SharePageText text)
+    {
+        if (recipe.BoxPhoto is not { FromOpenFoodFacts: true })
+        {
+            return;
+        }
+
+        var address = Barcode.TryNormalize(recipe.SourceBarcode, out var barcode) ? OpenFoodFactsLinks.Product(barcode) : OpenFoodFactsLinks.Home;
+        html.Append("<p class=\"note photo-credit\"><a href=\"").Append(Encode(address))
+            .Append("\" target=\"_blank\" rel=\"noopener noreferrer\">").Append(Encode(text["SharePhotoCreditOpenFoodFacts"]))
+            .Append(" <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span></a></p>\n");
     }
 
     // A globe for a website, a box for a product, as the app's source badge draws them.

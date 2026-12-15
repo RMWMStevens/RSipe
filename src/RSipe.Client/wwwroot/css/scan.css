@@ -1,0 +1,110 @@
+/* The barcode scan (Scanning/): the scanner with its camera view and number field, the scan field of the editor, the page of a box,
+   and the credit for Open Food Facts. */
+
+.scanner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.scanner-view {
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.scanner-view[hidden] {
+    display: none;
+}
+
+.scan-video {
+    display: block;
+    width: 100%;
+    max-height: 60vh;
+    object-fit: cover;
+    background: #000;
+}
+
+.scanner-status p {
+    margin: 0;
+}
+
+.scanner-type .field-row {
+    align-items: stretch;
+}
+
+.scan-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.scan-box-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.scan-box [role="status"] p,
+.scan-box > p {
+    margin: 0;
+}
+
+.product-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.product-section h2,
+.product-section p {
+    margin: 0;
+}
+
+.product-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.product-time-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.product-time-form .field {
+    margin: 0;
+}
+
+.product-recipes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.product-recipes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+/* The credit Open Food Facts asks for: a line of small text, with a link that is 44 px high. */
+.photo-credit {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.photo-credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}

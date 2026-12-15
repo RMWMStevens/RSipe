@@ -656,6 +656,7 @@
           "RSipe.DAL": "[0.1.0, )",
           "RSipe.Lib": "[0.1.0, )",
           "RSipe.Providers.Email": "[0.1.0, )",
+          "RSipe.Providers.OpenFoodFacts": "[0.1.0, )",
           "RSipe.Providers.Translation": "[0.1.0, )"
         }
       },
@@ -681,6 +682,12 @@
         "type": "Project",
         "dependencies": {
           "MailKit": "[5.0.0, )",
+          "RSipe.Lib": "[0.1.0, )"
+        }
+      },
+      "rsipe.providers.openfoodfacts": {
+        "type": "Project",
+        "dependencies": {
           "RSipe.Lib": "[0.1.0, )"
         }
       },
