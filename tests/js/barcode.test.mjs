@@ -143,6 +143,61 @@ test('stop while the camera permission is pending frees the camera that arrives 
     assert.equal(await scanner.next(), '');
 });
 
+test('stop while the reader loads stops the start before the camera is asked for', async () => {
+    let load;
+    const zxing = fakeZxing([]);
+    const browser = fakeBrowser({ zxing });
+    browser.env.importModule = () => new Promise(resolve => { load = () => resolve(zxing); });
+    let asked = 0;
+    browser.env.navigator.mediaDevices = { getUserMedia: async () => { asked++; return browser.stream; } };
+    const scanner = create(browser.env);
+
+    const started = scanner.start('scan-video');
+    await new Promise(resolve => setImmediate(resolve));
+    scanner.stop();
+    load();
+
+    assert.equal(await started, 'stopped');
+    assert.equal(asked, 0);
+    assert.equal(await scanner.next(), '');
+});
+
+test('stop while the video starts to play frees the camera, also when play fails', async () => {
+    for (const fails of [false, true]) {
+        const browser = fakeBrowser({ zxing: fakeZxing([]) });
+        let finish;
+        browser.video.play = () => new Promise((resolve, reject) => { finish = fails ? () => reject(new Error('aborted')) : resolve; });
+        const scanner = create(browser.env);
+
+        const started = scanner.start('scan-video');
+        await new Promise(resolve => setImmediate(resolve));
+        scanner.stop();
+        finish();
+
+        assert.equal(await started, 'stopped', `play ${fails ? 'fails' : 'resolves'}`);
+        assert.equal(browser.calls.tracksStopped, 1);
+        assert.equal(await scanner.next(), '');
+    }
+});
+
+test('a second start while the first waits for the camera supersedes it: the first says stopped, the second runs', async () => {
+    const browser = fakeBrowser({ zxing: fakeZxing([]) });
+    const allows = [];
+    browser.env.navigator.mediaDevices = { getUserMedia: () => new Promise(resolve => { allows.push(() => resolve(browser.stream)); }) };
+    const scanner = create(browser.env);
+
+    const first = scanner.start('scan-video');
+    await new Promise(resolve => setImmediate(resolve));
+    const second = scanner.start('scan-video');
+    await new Promise(resolve => setImmediate(resolve));
+    allows.forEach(allow => allow());
+
+    assert.equal(await first, 'stopped');
+    assert.equal(await second, 'ok');
+    assert.equal(browser.video.srcObject, browser.stream);
+    assert.equal(browser.calls.tracksStopped, 1);
+});
+
 test('start without the camera API (a page that is not secure) says insecure', async () => {
     const browser = fakeBrowser({ mediaDevices: undefined });
     browser.env.navigator.mediaDevices = undefined;

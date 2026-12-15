@@ -19,6 +19,8 @@ public static class ServiceCollectionExtensions
                 // The source sets its own time limit per call.
                 client.Timeout = Timeout.InfiniteTimeSpan;
             })
+            // The factory's own logging writes the request address, which holds the barcode: what a member scans says what they cook.
+            .RemoveAllLoggers()
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
             {
                 AllowAutoRedirect = false,

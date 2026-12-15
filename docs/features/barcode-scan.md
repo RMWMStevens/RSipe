@@ -58,7 +58,7 @@ In every case the answer holds the shared cooking time, the name a member typed,
 
 - **OFF** is asked by `OpenFoodFactsSource` in `src/RSipe.Providers.OpenFoodFacts`: one call for five fields, a 10 s limit, no redirects, no cookies, no proxy, the answer cut at 256 KiB, and text fields cleaned and cut. Its User-Agent is `RSipe/1.0 (+https://rsipe.com)`. All calls to OFF together stay under 80 a minute (`SourceCallsPerMinute`), under OFF's 100 reads a minute. A found or unknown answer is kept in memory for a day (1,000 boxes); a failure is not kept.
 - **No OFF data is stored.** The tables hold only the barcode, the minutes and a name a member typed.
-- **Logs and traces** never hold a barcode: the log lines name the outcome only, and the request's span shows `/api/v1/products/{barcode}` ([Logging](logging.md#what-is-never-sent)).
+- **The app's logs and traces** never hold a barcode: the log lines name the outcome only, the request's span shows `/api/v1/products/{barcode}`, and the Open Food Facts client has no request logging, as that would write the address ([Logging](logging.md#what-is-never-sent)). Apache's access log holds the path.
 
 `PUT /api/v1/products/{barcode}/cooking-time` takes `{ "minutes": 1 to 600, "name": "…" }` and answers 204. Any member sets or changes it, the newest write wins, and no member is stored with it ([record 4](../decisions/20261215-barcode-scan.md#4-who-may-change-a-shared-cooking-time-and-is-it-named)). A member makes at most 60 changes an hour. The name is for a box OFF does not know: a name sent with a change replaces the stored one, and a change without a name keeps it.
 
@@ -79,7 +79,7 @@ The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `c
 - `tests/RSipe.Lib.Tests/Products/BarcodeTests.cs`: the check digit, the forms, the UPC-E rule.
 - `tests/RSipe.App.Tests/ProductApiTests.cs`, `ProductTimeApiTests.cs`, `ProductPhotoApiTests.cs`, `ProductCacheTests.cs`, `OpenFoodFactsSourceTests.cs`, `ProductBarcodesMigrationTests.cs`: the API against a fake source (found, unknown, down, limits, two members, recipes by barcode, the photo and its credit), the source against fake answers, and the migration on a filled database.
 - `tests/js/barcode.test.mjs`: the code that leaves the script, the reader choice and the camera states with fakes, and the real ZXing reading drawn EAN-13, EAN-8, UPC-A and UPC-E.
-- Checked on the published app, not by a test: on a phone with Chrome, `BarcodeDetector` is there and the scan page loads nothing from `/scanner/`, and the start time is the same as `main`; in desktop Chrome (no `BarcodeDetector`) the reader loads from `/scanner/`, only the app's own origin is asked, and the offline text shows. Not checked: a live read of a printed barcode with a phone camera, and Firefox.
+- By hand, on the published app: in a browser without `BarcodeDetector` the reader loads from `/scanner/` and only the app's own origin is asked; on Chrome for Android the scan page loads nothing from `/scanner/`; a live read of a printed barcode with the phone camera.
 - `.github/scripts/tests/test-check-download-size.sh`: the budget, the reader's limit and the service worker's file list.
 
 ## Files

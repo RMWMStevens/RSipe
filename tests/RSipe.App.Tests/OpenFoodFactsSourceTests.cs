@@ -249,6 +249,21 @@ public sealed class OpenFoodFactsSourceTests
         Assert.IsType<OpenFoodFactsSource>(provider.GetRequiredService<IProductSource>());
     }
 
+    [Fact]
+    public async Task Lookup_ThroughTheRegisteredClient_WritesNoBarcodeToTheLogs()
+    {
+        var logs = new RSipe.App.Tests.Support.LogCapture();
+        var services = new ServiceCollection().AddLogging(builder => builder.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
+        services.AddOpenFoodFacts(new ConfigurationBuilder().Build());
+        services.AddHttpClient<IProductSource, OpenFoodFactsSource>().ConfigurePrimaryHttpMessageHandler(() => new FakeHandler(_ => Json(Found)));
+        using var provider = services.BuildServiceProvider();
+
+        var lookup = await provider.GetRequiredService<IProductSource>().LookupAsync("5412345678908", Token);
+
+        Assert.Equal(ProductLookupStatus.Found, lookup.Status);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("5412345678908", StringComparison.Ordinal));
+    }
+
     private sealed class FakeHandler(Func<HttpRequestMessage, HttpResponseMessage> answer, bool hang = false) : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
