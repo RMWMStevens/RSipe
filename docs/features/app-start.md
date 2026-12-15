@@ -41,7 +41,7 @@ Every app page sits in a column of at most 40rem (640 px) in the middle of the w
 - **App version:** the client's own build version.
 - **API version:** from the [health check](health.md). Until the API answers, it shows the answer cached on the device with "(from cache)", or "unknown" when there is none.
 - **Start time:** this start's time in ms, or "…" until it is recorded.
-- The two banners show only when they apply: see [Update banner](update-banner.md) and [Retry banner](retry-banner.md).
+- The two banners show only when they apply: see [App updates](app-updates.md) and [Retry banner](retry-banner.md).
 
 The start-times page, `/app/start-times`:
 
@@ -74,9 +74,9 @@ sequenceDiagram
     User->>Page: Open the installed app
     Page->>SW: GET /app/ (navigation)
     SW-->>Page: index.html from the cache
-    Page->>SW: GET css/app.css and js/app.js, from the head (css/print.css is linked too, for print only, so it does not hold up the paint)
+    Page->>SW: GET css/app.css, js/app.js and js/update.js, from the head (css/print.css is linked too, for print only, so it does not hold up the paint)
     SW-->>Page: Files from the cache
-    Page->>JS: Run app.js
+    Page->>JS: Run app.js, then update.js
     JS->>JS: Set html lang and the theme, listen for errors, register the service worker
     Note over Page: The static shell shows, with the start animation
     Page->>SW: GET _framework/blazor.webassembly.js
@@ -97,12 +97,12 @@ sequenceDiagram
     NET->>Page: Show the fresh list
 ```
 
-1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while `css/app.css` loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language, and the theme, so the shell draws in the right colours (see [Theme](theme.md)). It registers the service worker, so that runs while .NET starts. And it gives .NET what it can't reach itself: the language it picked (the choice kept on the device from the [Settings page](settings.md), else the browser's), `localStorage`, the theme and language choices, the foreground event, the update flow and printing (see [Printing](printing.md)). It also listens for errors and reports them, also a start where .NET fails to load; see [Logging](logging.md#client-error-reports).
+1. **`js/app.js`** loads in the head of `wwwroot/index.html`, while `css/app.css` loads. It sets `<html lang>` before the first paint, so the caption under the start animation shows in the page language, and the theme, so the shell draws in the right colours (see [Theme](theme.md)). And it gives .NET what it can't reach itself: the language it picked (the choice kept on the device from the [Settings page](settings.md), else the browser's), `localStorage`, the theme and language choices, the foreground event and printing (see [Printing](printing.md)). **`js/update.js`** loads right after it: it registers the service worker, so that runs while .NET starts, and applies a new version (see [App updates](app-updates.md)). `app.js` also listens for errors and reports them, also a start where .NET fails to load; see [Logging](logging.md#client-error-reports).
 2. **The static shell** in `index.html` holds the header and the start animation, so they show before .NET starts. The animation is SVG moved by CSS animations in `css/app.css`, without script; its colours are in [Theme](theme.md). Only `transform` and `opacity` animate, so the browser can run them apart from the main thread while .NET starts. The wrapper `.start` is placed from the top of the window with `position: absolute`, so the animation's middle sits at a third of the window height (in `svh`). The wrapper stays at least 5rem down, so it stays under the header in a short window. With "reduce motion" set in the system, the spoon stands still and the caption pulses. `MainLayout.razor` draws the same header and `main`, with the same classes and the same two columns in the header (and `AppTitle` draws the same "RSipe" link as the shell), so the page does not jump when Blazor replaces the shell at its first render.
 3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched, except one: a GET of a recipe's photo (`/api/v1/recipes/{id}/photos/{name}[/small]`) is answered from the photos kept for offline use, else from the network. The recipes kept for offline use are not in this cache: they are in IndexedDB, and their photos in the cache `rsipe-photos` ([Offline recipes](offline-recipes.md)).
 4. **Blazor starts.** The methods that run at start are compiled ahead of time; see [Fast start](../fast-start.md#partial-aot). `Program.cs` first sets the culture from the language `app.js` picked; see [Languages](languages.md). Before its first render, `MainLayout` has `ApiStatus` read the cached API version and `AccountStore` the cached member, and the start screen has `RecipeListStore` read the cached recipe list, all as plain text through `[JSImport]`.
 5. **The first render records the start time:** `performance.now()`, the time since navigation start. Every page records it (`RecordOnce`), so the start counts on whichever page the app starts. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`, and sets `<html data-start-time>`: the start-time check in CI, the AOT recorder and the phone scripts read it there.
-6. **After the first render,** each behind `Task.Yield()` so the browser can show the first screen first: the start screen fetches the recipe list (see [Recipes](recipes.md#the-start-screen-and-fast-start)), `ApiStatus` starts the health checks (see [Retry banner](retry-banner.md)), `MainLayout` asks `GET /api/v1/me` who is signed in (see [Accounts](accounts.md#the-app)), the update banner subscribes (see [Update banner](update-banner.md)), `StepTimerBar` reads the timers kept on the device (see [Step timers](step-timers.md)), `ShoppingButton` reads the stored shopping list (see [Shopping list](shopping-list.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
+6. **After the first render,** each behind `Task.Yield()` so the browser can show the first screen first: the start screen fetches the recipe list (see [Recipes](recipes.md#the-start-screen-and-fast-start)), `ApiStatus` starts the health checks (see [Retry banner](retry-banner.md)), `MainLayout` asks `GET /api/v1/me` who is signed in (see [Accounts](accounts.md#the-app)), the update banner subscribes (see [App updates](app-updates.md)), `StepTimerBar` reads the timers kept on the device (see [Step timers](step-timers.md)), `ShoppingButton` reads the stored shopping list (see [Shopping list](shopping-list.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
 7. **When the API answers**, the start screen shows the fresh list and keeps it for the next start, and `ApiStatus` stores the version.
 
 ## The service worker cache
@@ -112,7 +112,7 @@ The published worker, `service-worker.published.js`, works as follows:
 - **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches each file in it of the types the worker lists (code, `.wasm`, data, styles, images and the manifest), with its hash. It leaves out `.map` files and the worker itself. The cache is named `offline-cache-{version}`, with the version from the asset list.
 - **Activate:** it deletes the caches of older versions. The cache of the kept photos (`rsipe-photos`) has no version and is not touched: the app fills and empties it ([Offline recipes](offline-recipes.md#photos)).
 - **A photo of a recipe:** it looks in `rsipe-photos` (ignoring the `Vary` header, because an `<img>` sends other `Accept` headers than the `fetch` that kept the file) and goes to the network when the file is not there. The photo's name changes with the photo, so a kept answer is never old.
-- **A new version** waits until the user taps the update banner. See [Update banner](update-banner.md).
+- **A new version** waits until the page applies it by itself (a start nobody touched yet, or the app in the background, when a reload loses nothing) or the user taps the update banner. See [App updates](app-updates.md).
 
 The landing page at `/` registers the same worker, with the same options, so the app is often in the cache before its first start. See [Landing page](landing-page.md#pre-download).
 
@@ -134,7 +134,7 @@ The size of the first download of `/app` is checked in CI: see [Deployment](depl
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/js/app.js`
+- `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/js/update.js`
 - `src/RSipe.Client/wwwroot/service-worker.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`, `src/RSipe.Client/wwwroot/icons/`
 - `src/RSipe.Client/Program.cs`, `src/RSipe.Client/App.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/StepTimerBar.razor`

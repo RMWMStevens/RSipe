@@ -85,7 +85,7 @@ On Android in Chrome, the menu steps show first, and the Install button takes th
 
 ## Pre-download
 
-After `load`, the page registers the app's service worker, with the same script, scope and options as the app's own `js/app.js`. The worker then downloads and caches the app, so the first start of the app comes from the cache. When the app starts, its own `register()` finds this registration.
+After `load`, the page registers the app's service worker, with the same script, scope and options as the app's own `js/update.js`. The worker then downloads and caches the app, so the first start of the app comes from the cache. When the app starts, its own `register()` finds this registration.
 
 ```mermaid
 sequenceDiagram

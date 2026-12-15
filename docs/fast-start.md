@@ -57,7 +57,7 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 ## Files
 
 - `src/RSipe.Client/RSipe.Client.csproj`, `src/RSipe.Client/AotProfile/`
-- `src/RSipe.Client/wwwroot/RSipe.Client.lib.module.js`
+- `src/RSipe.Client/wwwroot/RSipe.Client.lib.module.js`, `src/RSipe.Client/wwwroot/js/update.js`
 - `tools/record-aot-profile/record-aot-profile.mjs`, `tools/measure-start/compare-start.mjs`, `tools/chrome-profile.mjs`
 - `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`, `src/RSipe.Client/Services/StartTimeStore.cs`, `src/RSipe.Client/Services/RecipeListStore.cs`, `src/RSipe.Client/Services/AccountStore.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipeSearchPage.cs`, `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeListHead.razor`, `src/RSipe.Lib/Recipes/RecipeListText.cs`, `src/RSipe.Lib/Text/StoredText.cs` (the separators and the number reader the stored texts of the list, the timers, the cooking place and the shopping list share)
