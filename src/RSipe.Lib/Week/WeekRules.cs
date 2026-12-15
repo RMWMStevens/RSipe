@@ -9,10 +9,10 @@ public static class WeekRules
     public const int PeopleMax = 50;
 
     /// <summary>
-    /// At most this many meals in one plan that started in the last <see cref="DaysMax"/> - 1 days or later, so a plan
-    /// cannot grow without end. A new meal dated before that counts every meal of the plan.
+    /// At most this many meals in one plan, past meals included until the sweep deletes them, so a plan cannot grow
+    /// without end. Three meals a day for a year is 1,095.
     /// </summary>
-    public const int PlanMax = 500;
+    public const int PlanMax = 2000;
 
     /// <summary>A meal is cooked at most this many days before or after today.</summary>
     public const int WindowDays = 400;

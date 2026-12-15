@@ -56,12 +56,9 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
             return WeekResult.Invalid("recipe");
         }
 
-        // A meal that started more than DaysMax - 1 days ago is over, so it does not count, unless the new meal is
-        // dated that far back too: then every meal of the plan counts, so past dates are no way around the cap.
-        var firstOpenDay = Today().AddDays(1 - WeekRules.DaysMax);
-        var countFrom = request.Day < firstOpenDay ? DateOnly.MinValue : firstOpenDay;
+        // Every meal of the plan counts, whatever its day, so an edit of a day can never make room.
         var counted = await database.PlannedMeals.CountAsync(
-            meal => meal.Day >= countFrom && (request.GroupId == null ? meal.OwnerId == me : meal.GroupId == request.GroupId), cancellationToken);
+            meal => request.GroupId == null ? meal.OwnerId == me : meal.GroupId == request.GroupId, cancellationToken);
         if (counted >= WeekRules.PlanMax)
         {
             return WeekResult.Full;

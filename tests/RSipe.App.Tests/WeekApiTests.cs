@@ -83,25 +83,12 @@ public sealed class WeekApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Create_AFullPlan_Returns409_ButMealsThatAreOverDoNotCount()
+    public async Task Create_APlanFullOfPastMeals_Returns409_WhateverDayTheNewMealHas()
     {
         await FillPlanAsync(Today.AddDays(-30));
 
-        Assert.Equal(HttpStatusCode.Created, (await PostAsync(_mia, Request(null, _satay.Id))).StatusCode);
-
-        await FillPlanAsync(Today);
-
         Assert.Equal(HttpStatusCode.Conflict, (await PostAsync(_mia, Request(null, _satay.Id))).StatusCode);
-    }
-
-    [Fact]
-    public async Task Create_APastDatedMealInAPlanFullOfOpenMeals_Returns409()
-    {
-        await FillPlanAsync(Today);
-
-        var response = await PostAsync(_mia, Request(null, _satay.Id, Today.AddDays(-100)));
-
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await PostAsync(_mia, Request(null, _satay.Id, Today.AddDays(-100)))).StatusCode);
     }
 
     [Fact]
