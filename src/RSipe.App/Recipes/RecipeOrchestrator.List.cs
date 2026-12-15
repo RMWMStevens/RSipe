@@ -1,0 +1,191 @@
+using Microsoft.EntityFrameworkCore;
+using RSipe.App.Food;
+using RSipe.DAL.Entities;
+using RSipe.Lib.Photos;
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
+using RSipe.Lib.Translation;
+
+namespace RSipe.App.Recipes;
+
+// The list of recipes: the start screen's, the Find page's, the search and its filters, and the cooks to filter by.
+public sealed partial class RecipeOrchestrator
+{
+    /// <summary>
+    /// The recipes <paramref name="query"/> asks for, from the published recipes and the caller's own
+    /// drafts: all of them for an empty query, or, by <see cref="RecipeQuery.Scope"/>, the start screen's
+    /// (own, pinned and the published ones of members who share a group with the caller) or the published ones of
+    /// members in none of the caller's groups. Newest first: by publish time, and by creation time for
+    /// a draft. With a search text, the recipes whose name holds every word come first.
+    /// </summary>
+    /// <remarks>
+    /// A word matches as part of a word of the recipe's name, or of a name or plural of one of its
+    /// ingredients, ignoring case and accents. No index serves a match inside a word, so it scans
+    /// the visible recipes; the catalogue is read once per call and its names are matched in memory,
+    /// because the plurals have no normalized column. A caller with food rules gets <see cref="RecipeSummary.BreaksRules"/>
+    /// from the lines of the recipe as written (a variation's lines don't count), and <see cref="RecipeQuery.Fits"/> leaves
+    /// those recipes out. Both are done in SQL, from the rules that <see cref="RuleLookup"/> reads.
+    /// </remarks>
+    public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
+    {
+        var words = query.Words;
+        var rules = await RuleLookup.ReadAsync(database, me, cancellationToken);
+        var breaks = rules.Breaks();
+        var marked = !rules.IsEmpty;
+        var found = Filter(RecipeVisibility.Visible(database.Recipes, me).AsNoTracking(), me, query);
+        if (query.Fits && marked)
+            found = found.Where(r => !r.Ingredients.AsQueryable().Any(breaks));
+        if (words.Count > 0)
+        {
+            var matching = await IngredientIdsPerWordAsync(words, cancellationToken);
+            for (var index = 0; index < words.Count; index++)
+            {
+                var word = words[index];
+                var ids = matching[index];
+                found = found.Where(r => r.NameNormalized.Contains(word)
+                    || r.Ingredients.Any(line => ids.Contains(line.IngredientId))
+                    || database.TextTranslations.Any(t => t.RecipeId == r.Id && t.ContributionId == null && t.TextNormalized != null && t.TextNormalized.Contains(word)));
+            }
+        }
+
+        var list = await found
+            .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
+            .ThenByDescending(r => r.Id)
+            .Select(r => new RecipeSummary(
+                r.Id,
+                r.Name,
+                r.Types,
+                r.ReadyInMinutes,
+                r.Author.DisplayName == "" ? null : r.Author.DisplayName,
+                r.PublishedAt == null,
+                r.AuthorId == me,
+                marked && r.Ingredients.AsQueryable().Any(breaks),
+                // The card shows the box photo of a product recipe that has one, else the dish photo.
+                r.SourceKind == SourceKind.Product && r.Photos.Any(p => p.Kind == PhotoKind.Box)
+                    ? r.Photos.First(p => p.Kind == PhotoKind.Box).FileName
+                    : r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
+                r.PublishedAt ?? r.CreatedAt,
+                database.RecipeViews.Count(v => v.RecipeId == r.Id),
+                database.RecipeViews.Where(v => v.RecipeId == r.Id && v.UserId == me).Max(v => (DateTime?)v.LastOpenedAt),
+                database.RecipePins.Where(p => p.RecipeId == r.Id && p.UserId == me).Select(p => (DateTime?)p.PinnedAt).FirstOrDefault(),
+                r.Language,
+                null,
+                r.Version,
+                r.ContentStamp,
+                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
+                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Width).FirstOrDefault() ?? 0,
+                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Height).FirstOrDefault() ?? 0))
+            .ToArrayAsync(cancellationToken);
+        list = await WithTranslatedNamesAsync(list, cancellationToken);
+        if (words.Count == 0)
+            return list;
+
+        // The recipes whose name holds every word come first. A stable sort keeps each group newest
+        // first. The check also covers the translated name, as the query's `TextNormalized` match does.
+        return list.OrderBy(recipe => RecipeSorter.NameHolds(recipe, words) ? 0 : 1).ToArray();
+    }
+
+    // The machine translation of each name, where one is stored and made from the name as it is now (the fingerprint is not in SQL).
+    private async Task<RecipeSummary[]> WithTranslatedNamesAsync(RecipeSummary[] list, CancellationToken cancellationToken)
+    {
+        if (list.Length == 0)
+            return list;
+
+        var ids = list.Where(recipe => recipe.Language is not null).Select(recipe => recipe.Id).ToList();
+        var stored = await database.TextTranslations.AsNoTracking()
+            .Where(t => t.ContributionId == null && t.Key == "name" && ids.Contains(t.RecipeId))
+            .Select(t => new { t.RecipeId, t.SourceHash, t.Text })
+            .ToListAsync(cancellationToken);
+        var byRecipe = stored.ToDictionary(row => row.RecipeId);
+        return
+        [
+            .. list.Select(recipe => byRecipe.TryGetValue(recipe.Id, out var row) && row.SourceHash == TextHash.Of(recipe.Name)
+                ? recipe with { TranslatedName = row.Text }
+                : recipe),
+        ];
+    }
+
+    /// <summary>
+    /// The members the Find page's Cook filter offers: with at least one published recipe, without the
+    /// caller, the members of the caller's groups (their recipes are on the start screen) and members who left, by name.
+    /// </summary>
+    public async Task<Cook[]> CooksAsync(int me, CancellationToken cancellationToken)
+    {
+        var groupmates = Groupmates(me);
+        var cooks = await database.Users.AsNoTracking()
+            .Where(u => u.Id != me && u.LeftAt == null && u.DisplayName != "" && !groupmates.Contains(u.Id)
+                && database.Recipes.Any(r => r.AuthorId == u.Id && r.PublishedAt != null))
+            .Select(u => new Cook(u.Id, u.DisplayName))
+            .ToArrayAsync(cancellationToken);
+        return cooks.OrderByName(cook => cook.Name, cook => cook.Id).ToArray();
+    }
+
+    // The members who share a group with the caller, not the caller. Both have accepted the group: an invite counts for nothing.
+    private IQueryable<int> Groupmates(int me) =>
+        database.GroupMembers
+            .Where(other => other.UserId != me && other.AcceptedAt != null
+                && database.GroupMembers.Any(mine => mine.UserId == me && mine.GroupId == other.GroupId && mine.AcceptedAt != null))
+            .Select(other => other.UserId);
+
+    // The visible recipes that keep to the filters of the query (not its search text): the start screen's (the
+    // caller's own, the ones they pinned and the published ones of their groupmates), the published ones of members
+    // in none of the caller's groups, only the caller's, only one cook's published ones, or all of them.
+    private IQueryable<Recipe> Filter(IQueryable<Recipe> visible, int me, RecipeQuery query)
+    {
+        var groupmates = Groupmates(me);
+        var found = query.Scope == RecipeScope.Home
+                ? visible.Where(r => r.AuthorId == me || database.RecipePins.Any(p => p.RecipeId == r.Id && p.UserId == me) || (r.PublishedAt != null && groupmates.Contains(r.AuthorId)))
+            : query.Scope == RecipeScope.Others ? visible.Where(r => r.AuthorId != me && r.PublishedAt != null && !groupmates.Contains(r.AuthorId))
+            : query.Mine ? visible.Where(r => r.AuthorId == me)
+            : query.CookId is { } cook ? visible.Where(r => r.AuthorId == cook && r.PublishedAt != null)
+            : visible;
+
+        if (query.Types != RecipeTypes.None)
+        {
+            var types = query.Types;
+            found = found.Where(r => (r.Types & types) != RecipeTypes.None);
+        }
+
+        if (query.ReadyMax is { } minutes)
+            found = found.Where(r => r.ReadyInMinutes != null && r.ReadyInMinutes <= minutes);
+
+        if (query.ReadyMin is { } shortest)
+            found = found.Where(r => r.ReadyInMinutes != null && r.ReadyInMinutes >= shortest);
+
+        foreach (var ingredientId in query.With)
+            found = found.Where(r => r.Ingredients.Any(line => line.IngredientId == ingredientId));
+
+        if (query.Without.Count > 0)
+        {
+            var without = query.Without;
+            found = found.Where(r => !r.Ingredients.Any(line => without.Contains(line.IngredientId)));
+        }
+
+        return found;
+    }
+
+    // For each word, the ids of the catalogue ingredients with that word inside a name or a plural,
+    // in either language.
+    private async Task<List<int>[]> IngredientIdsPerWordAsync(IReadOnlyList<string> words, CancellationToken cancellationToken)
+    {
+        var catalogue = await database.Ingredients.AsNoTracking()
+            .Select(i => new { i.Id, i.NameNlNormalized, i.NameEnNormalized, i.PluralNl, i.PluralEn })
+            .ToArrayAsync(cancellationToken);
+        var names = catalogue.Select(i => (
+            i.Id,
+            Names: new[]
+            {
+                i.NameNlNormalized,
+                i.NameEnNormalized,
+                i.PluralNl is { Length: > 0 } pluralNl ? TextNormalizer.Normalize(pluralNl) : null,
+                i.PluralEn is { Length: > 0 } pluralEn ? TextNormalizer.Normalize(pluralEn) : null,
+            })).ToArray();
+
+        return words
+            .Select(word => names
+                .Where(ingredient => ingredient.Names.Any(name => name is not null && name.Contains(word, StringComparison.Ordinal)))
+                .Select(ingredient => ingredient.Id)
+                .ToList())
+            .ToArray();
+    }
+}

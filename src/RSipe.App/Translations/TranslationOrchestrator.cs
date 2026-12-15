@@ -83,7 +83,7 @@ public sealed class TranslationOrchestrator(
         if (recipe is null || recipe.PublishedAt is null || TextLanguages.Parse(recipe.Language) is not { } language)
             return true;
 
-        var details = RecipeOrchestrator.ToDetails(recipe, me: 0);
+        var details = RecipeMapping.ToDetails(recipe, me: 0);
         var ingredients = recipe.Ingredients.Select(line => line.Ingredient)
             .Concat(recipe.Variations.SelectMany(variation => variation.Changes).Select(change => change.Ingredient).OfType<Ingredient>())
             .DistinctBy(ingredient => ingredient.Id)

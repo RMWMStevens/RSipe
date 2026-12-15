@@ -22,7 +22,7 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
 
         var ids = rules.Where(rule => rule.IngredientId is not null).Select(rule => rule.IngredientId!.Value).ToList();
         var names = (await database.Ingredients.AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id)).ToListAsync(cancellationToken))
-            .ToDictionary(ingredient => ingredient.Id, RecipeOrchestrator.NameOf);
+            .ToDictionary(ingredient => ingredient.Id, RecipeMapping.NameOf);
 
         return new FoodRules(
             user?.Diet,
@@ -71,7 +71,7 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
     internal async Task<IngredientName[]> VisibleNamesAsync(int me, IReadOnlyCollection<int> ids, CancellationToken cancellationToken)
     {
         var found = (await recipes.VisibleIngredients(me).AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id)).ToListAsync(cancellationToken))
-            .ToDictionary(ingredient => ingredient.Id, RecipeOrchestrator.NameOf);
+            .ToDictionary(ingredient => ingredient.Id, RecipeMapping.NameOf);
         return [.. ids.Where(found.ContainsKey).Select(id => found[id])];
     }
 

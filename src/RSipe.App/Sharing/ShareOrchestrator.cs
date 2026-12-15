@@ -145,7 +145,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         {
             var found = await database.ShareLinks.AsNoTracking()
                 .Where(l => l.Code == code)
-                .Join(RecipeOrchestrator.Visible(database.Recipes.AsNoTracking(), me: 0), l => l.RecipeId, r => r.Id, (_, r) => r)
+                .Join(RecipeVisibility.Visible(database.Recipes.AsNoTracking(), me: 0), l => l.RecipeId, r => r.Id, (_, r) => r)
                 .AnyAsync(r => r.Photos.Any(p => p.FileName == name), cancellationToken);
             if (found && photoFiles.OpenRead(name, small) is { } photo)
                 return ShareOpenResult.FoundPhoto(photo);
@@ -174,13 +174,13 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (link is null)
             return null;
 
-        var recipe = await RecipeOrchestrator.WithDetails(RecipeOrchestrator.Visible(database.Recipes.AsNoTracking(), me: 0))
+        var recipe = await RecipeVisibility.WithDetails(RecipeVisibility.Visible(database.Recipes.AsNoTracking(), me: 0))
             .FirstOrDefaultAsync(r => r.Id == link.RecipeId, cancellationToken);
         if (recipe is null)
             return null;
 
         // The author goes first: the translated copies are made from these details.
-        var details = RecipeOrchestrator.ToDetails(recipe, me: 0);
+        var details = RecipeMapping.ToDetails(recipe, me: 0);
         if (!link.ShowAuthor)
             details = details with { AuthorName = null };
         return details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) };
@@ -188,7 +188,7 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
 
     // Returns null when the caller can't see the recipe, else whether it is published.
     private async Task<bool?> ReadStateAsync(int recipeId, int me, CancellationToken cancellationToken) =>
-        await RecipeOrchestrator.Visible(database.Recipes.AsNoTracking(), me)
+        await RecipeVisibility.Visible(database.Recipes.AsNoTracking(), me)
             .Where(r => r.Id == recipeId)
             .Select(r => (bool?)(r.PublishedAt != null))
             .FirstOrDefaultAsync(cancellationToken);
