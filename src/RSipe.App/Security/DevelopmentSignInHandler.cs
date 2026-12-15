@@ -48,6 +48,11 @@ public sealed class DevelopmentSignInHandler(
             new(ClaimTypes.NameIdentifier, user.Id.ToString(CultureInfo.InvariantCulture)),
             new(ClaimTypes.Name, user.DisplayName),
         ];
+        // The stored role counts, as for a real session: a Development user whose row says Admin may use the admin pages.
+        if (user.Role == UserRole.Admin)
+        {
+            claims = [.. claims, new Claim(ClaimTypes.Role, nameof(UserRole.Admin))];
+        }
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, DevelopmentSignIn.Scheme));
         return AuthenticateResult.Success(new AuthenticationTicket(principal, DevelopmentSignIn.Scheme));
     }

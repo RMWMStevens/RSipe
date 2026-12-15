@@ -295,6 +295,12 @@
     color: inherit;
 }
 
+/* The block's own pair of colours: the accent of an outline button is below 4.5:1 on the warning background in the dark theme. */
+.food-block .button-outline {
+    color: inherit;
+    border-color: currentColor;
+}
+
 .food-tag {
     display: inline-block;
     margin-inline-end: 0.5rem;
