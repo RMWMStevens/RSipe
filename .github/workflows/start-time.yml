@@ -63,22 +63,36 @@ jobs:
           node --test
           node --test ../chrome-profile.test.mjs
 
-      # The SDK and the wasm-tools workload set of the PR's global.json, as in ci.yml. Both builds
-      # are published from the repo root, so the PR's global.json picks the SDK for both.
-      - name: Set up .NET
+      # Each tree is built with the SDK and the wasm-tools workload set of its own global.json, as
+      # ci.yml builds it. They differ on a PR that moves the SDK, and the base's lock files fail a
+      # locked restore with the PR's SDK. A tree's SDK is the one global.json names, found from the
+      # folder where dotnet runs, so each publish runs in its own tree. Both workload sets belong to
+      # one feature band when only the patch differs, so the second install replaces the first:
+      # the base is published before the PR's workload is installed.
+      - name: Set up .NET for the base
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ${{ runner.temp }}/base/global.json
+
+      - name: Install the wasm-tools workload for the base
+        working-directory: ${{ runner.temp }}/base
+        run: dotnet workload install wasm-tools --version "$(dotnet --version)"
+
+      # With the PR's script: a change to publish-app.sh itself is not measured here.
+      - name: Publish the base
+        working-directory: ${{ runner.temp }}/base
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/publish-app.sh" . "$RUNNER_TEMP/publish-base"
+
+      - name: Set up .NET for the PR
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
-      - name: Install the wasm-tools workload
+      - name: Install the wasm-tools workload for the PR
         run: dotnet workload install wasm-tools --version "$(dotnet --version)"
 
       - name: Restore tools
         run: dotnet tool restore
-
-      # Both with the PR's script: a change to publish-app.sh itself is not measured here.
-      - name: Publish the base
-        run: bash .github/scripts/publish-app.sh "$RUNNER_TEMP/base" "$RUNNER_TEMP/publish-base"
 
       - name: Publish the PR
         run: bash .github/scripts/publish-app.sh . "$RUNNER_TEMP/publish-pr"
