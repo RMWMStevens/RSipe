@@ -47,7 +47,7 @@ flowchart TD
 | Marinate, soak | marineer, marineren, weken, inweken | marinate, soak |
 | Peel, grate, weigh | schil, schillen, pel, pellen, raspen, afwegen, weeg | peel, grate, weigh |
 | Thaw, rinse, wash | ontdooi, ontdooien, spoel, spoelen, wassen | thaw, defrost, rinse, wash |
-| Preheat | voorverwarmen, voorverwarm, "verwarm … voor", "verwarm de oven" | preheat, pre-heat, "heat the oven" |
+| Preheat | voorverwarmen, voorverwarm, "verwarm … voor" with an oven, "verwarm de oven" | preheat, pre-heat, "heat the oven" |
 
 - A step with a cooking word is left out ("Chop the onion and fry it" is not picked), because it can't be done ahead. The cooking words are bak, kook, fruit, stoof, rooster, braad, frituur, grill, stoom, fry, boil, simmer, roast, bake, saute, braise, sear, steam, verhit and cook, with their usual forms. A word with a hyphen counts by its parts ("stir-fry" has "fry"). Serving is not side work either: "serveer", "serveren" and "serve" also leave a step out.
 - A preheat step counts whatever else it says ("Preheat the oven and bake" counts). "Verwarm … voor" counts only with "oven", "grill", "airfryer" or "heteluchtoven" in the step, because "voor" is also "for" and "before": "Verwarm de soep voor het serveren" does not count.
@@ -57,7 +57,7 @@ flowchart TD
 
 - `RecipePage.razor` makes the picks once per pick of a variation (`ApplyVariation`) and keeps `_showPrep`. It resets when another recipe opens, and keeps the tab when the same recipe arrives again (the server's copy after an offline one).
 - `PrepAheadTabs.razor` draws the two tabs and their keys. The page draws the panels: `#prep-panel-all` (the steps as before) and `#prep-panel-prep` (the picked steps).
-- With "Prep ahead" open, `#prep-panel-all` stays in the page with the class `steps-panel-off`, which hides it on screen only (`@media screen` in `app.css`). So the page still prints whole. The picked steps are drawn only while their tab is open. The steps have the ids `step-{n}`, and while "Prep ahead" is open the full steps take `all-step-{n}`, so no id is in the page twice and a link to `#step-{n}` (a row of the timers bar) goes to the step that shows. A page opened at a step address, or a variation picked from the timers bar, opens on "All steps". The two panels have the class `steps-panel`, which spaces their headings and lists as `.recipe-section` does.
+- With "Prep ahead" open, `#prep-panel-all` stays in the page with the class `steps-panel-off`, which hides it on screen only (`@media screen` in `app.css`). So the page still prints whole. The picked steps are drawn only while their tab is open. The steps have the ids `step-{n}`, and while "Prep ahead" is open the full steps take `all-step-{n}`, so no id is in the page twice and a link to `#step-{n}` (a row of the timers bar) goes to the step that shows. A page opened at a step address opens on "All steps", and so does a variation picked from a timers bar row (the step is looked up on "All steps"). A tap on a row for the recipe and variation that are open only changes the address's `#step-{n}`, and Blazor scrolls to that element without telling the page: with "Prep ahead" open, such a tap scrolls to a step that is in the prep list, and does nothing for a cooking step. That is a known limit. The two panels have the class `steps-panel`, which spaces their headings and lists as `.recipe-section` does.
 - `StepList.razor` takes the optional `Numbers` (the number of each step, shown as the step's number and its `value`) and `IdPrefix`.
 
 ## Checks

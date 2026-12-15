@@ -111,7 +111,7 @@ public sealed class IngredientMentions
     internal readonly record struct Word(string Text, int Start, int End);
 
     // The words of a text, normalized: letters and digits, with a hyphen or an apostrophe kept when it
-    // sits between two of them. <see cref="Cooking.PrepWords"/> splits a step the same way.
+    // sits between two of them. Also used by PrepWords.
     internal static List<Word> Words(string text)
     {
         var origins = new List<int>(text.Length);

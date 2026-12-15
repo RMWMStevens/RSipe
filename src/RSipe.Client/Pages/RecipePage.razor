@@ -285,7 +285,7 @@ else
                             <p class="note">@Text["PrepAheadByWords"]</p>
                         }
                         @* The same StepList and amounts as "All steps", with the steps' own numbers, so a step reads and times the same under both tabs. *@
-                        <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="[.. found.Numbers.Select(number => ordered.Applied[number - 1])]" Numbers="found.Numbers"RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["PrepAhead"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                        <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="[.. found.Numbers.Select(number => ordered.Applied[number - 1])]" Numbers="found.Numbers" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["PrepAhead"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                     }
                 </div>
             }
@@ -514,7 +514,7 @@ else
             _shoppingStatus = null;
             ApplyVariation();
             _scrollToStep = StepIdInAddress();
-            // A step to scroll to is on "All steps".
+            // The step is looked up on "All steps": the prep list has only the steps that count as prep.
             if (_scrollToStep is not null)
                 _showPrep = false;
         }
@@ -624,8 +624,6 @@ else
         BrowserPrint.SetTitle(_recipe?.Name);
         _servings = _recipe?.YieldAmount ?? 1;
         _scrollToStep = StepIdInAddress();
-        if (_scrollToStep is not null)
-            _showPrep = false;
     }
 
     private async Task LoadAsync()
