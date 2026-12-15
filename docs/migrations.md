@@ -125,5 +125,5 @@ else echo "STOP: not {server}"; fi; echo "--- end"
 ## Files
 
 - [`deploy/rsipe-com-db-copy.sh`](../deploy/rsipe-com-db-copy.sh), [`deploy/rsipe-com-deploy.sh`](../deploy/rsipe-com-deploy.sh), [`deploy/rsipe-com-migrate.service`](../deploy/rsipe-com-migrate.service)
-- [`deploy/tests/test-deploy.sh`](../deploy/tests/test-deploy.sh)
+- [`deploy/tests/test-deploy-release.sh`](../deploy/tests/test-deploy-release.sh), [`deploy/tests/test-deploy-copy.sh`](../deploy/tests/test-deploy-copy.sh), [`deploy/tests/lib-deploy.sh`](../deploy/tests/lib-deploy.sh)
 - [`src/RSipe.DAL/Migrations/`](../src/RSipe.DAL/Migrations), [`.config/dotnet-tools.json`](../.config/dotnet-tools.json)

@@ -110,7 +110,7 @@ The device keeps the small and the large file of the photos of the recipes on th
 - `tests/RSipe.App.Tests/PhotoApiTests.cs`: the rights table, the limit and `Retry-After`, every rule, the version staying the same, the removal with a source change, the cascade, the list's photo name and the log lines. `PhotoFilesTests.cs`: the files and the sweep with fake times; the sweep service itself (the rows it reads) is tested in `PhotoApiTests.cs`. `PhotoFailureTests.cs`: an upload whose row can't be saved (its files go, the error stays), two first uploads at once, and a sweep that fails (logged, not thrown). `PhotoLimitsScriptTests.cs`: the limits in `photo.js` equal `PhotoLimits`. `RequestBodyTests.cs`: the body reader of uploads and client errors. `ResourceFileTests.cs`: the notices after a save say the recipe is saved. `SharePhotoTests.cs`: the shared page, the preview and the limits. `SecurityTests.cs`: the policy. `PhotoSlotTests.cs`: the editor's state of a photo (pick, remove, what waits for the save).
 - `tests/js/photo.test.mjs`: the scaling, the quality steps, the metadata strip, the bundle and the upload call, with fakes for the browser. The canvas and the orientation tag are checked in the browser with Playwright.
 - The kept photos: `PhotoCopyPlanTests` and `tests/js/copies.test.mjs`, see [Offline recipes](offline-recipes.md#tests).
-- `deploy/tests/test-backup.sh`: the photo backup.
+- `deploy/tests/test-backup-photos.sh`: the photo backup.
 
 ## Files
 
