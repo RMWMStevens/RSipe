@@ -46,6 +46,19 @@ public sealed class RecipeListStore(BrowserStorage storage)
     }
 
     /// <summary>
+    /// Takes the food marks and dislike counts off the list and calls it not fresh: who's eating changed, so they were
+    /// worked out for other people. The copy on the device never holds them.
+    /// </summary>
+    public void DropMarks()
+    {
+        IsFresh = false;
+        if (Recipes is not null)
+        {
+            Recipes = [.. Recipes.Select(recipe => recipe with { BreaksRules = false, FitsWithSwaps = false, Dislikes = 0 })];
+        }
+    }
+
+    /// <summary>
     /// Changes one recipe of the list and keeps the copy on the device, so a pin or an opening shows at once when the
     /// member goes back to the start screen, before the fresh list arrives. Does nothing while no list is known.
     /// </summary>

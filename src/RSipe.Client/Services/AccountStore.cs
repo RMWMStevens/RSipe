@@ -16,14 +16,15 @@ namespace RSipe.Client.Services;
 /// (<see cref="LoginOffAsync"/> runs the same code for a member who was signed in),
 /// so the next member on it sees nothing of the last one's: the recipe list (it holds drafts), the
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
-/// (they hold recipe ids), the search text and filters, the food rules (they can hold health data) and
-/// the shopping list (it holds recipe ids), the recipes kept in memory for this session, and the offline copies of recipes (they hold drafts).
+/// (they hold recipe ids), the search text and filters, the food rules (they can hold health data), who's eating (a
+/// group's name or member ids) and the shopping list (it holds recipe ids), the recipes kept in memory for this session,
+/// and the offline copies of recipes (they hold drafts).
 /// </para>
 /// </remarks>
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
     CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
-    RecipeCopyStore copies, RecipeMemory memory)
+    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -121,6 +122,7 @@ public sealed class AccountStore(
         search.Forget();
         find.Forget();
         foodRules.Forget();
+        eating.Forget();
         cooking.Clear();
         shopping.Clear();
         memory.Clear();

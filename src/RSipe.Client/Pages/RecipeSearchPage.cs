@@ -30,6 +30,18 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     [Inject]
     protected StartTimeStore StartTimes { get; set; } = default!;
 
+    [Inject]
+    protected FoodRulesStore FoodStore { get; set; } = default!;
+
+    [Inject]
+    protected EatingChoice Eating { get; set; } = default!;
+
+    [Inject]
+    private AccountApi AccountCalls { get; set; } = default!;
+
+    [Inject]
+    private AccountStore Member { get; set; } = default!;
+
     /// <summary>The page's search text, filters and results.</summary>
     protected abstract RecipeSearchState Search { get; }
 
@@ -48,8 +60,32 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
 
     protected RecipeFiltersMenu? FiltersMenu { get; set; }
 
-    // How many recipes the search found, or null while no search is on or before the first answer.
-    protected int? ResultCount => Searching ? Search.Results?.Count : null;
+    // How many recipes the search shows, or null while no search is on or before the first answer.
+    protected int? ResultCount => Searching && Search.Results is { } results ? Shown(results, answered: true).Count : null;
+
+    /// <summary>True when the member's order is "Suggested".</summary>
+    protected bool Suggested => SortChoice.Value == RecipeSortBy.Suggested;
+
+    // True when "Suggested" can be worked out: the list came from the server, so it has its marks, and the food rules did not fail.
+    private bool CanSuggest(bool answered) => answered && !FoodStore.LoadFailed;
+
+    /// <summary>The recipes of <paramref name="recipes"/> the page shows: under "Suggested" only the ones that fit everyone eating.</summary>
+    /// <param name="recipes">A list or search results.</param>
+    /// <param name="answered">True when the server answered <paramref name="recipes"/> for who's eating now.</param>
+    protected IReadOnlyList<RecipeSummary> Shown(IReadOnlyList<RecipeSummary> recipes, bool answered) =>
+        Suggested && CanSuggest(answered) ? RecipeSorter.Fitting(recipes) : recipes;
+
+    /// <summary>True when the page needs the food rules: "Suggested" says why it could not be applied, from them.</summary>
+    protected virtual bool NeedsRules => Suggested;
+
+    /// <summary>Loads the food rules when the page needs them. A failed load is told by the rules' own notice.</summary>
+    protected void LoadRulesIfNeeded()
+    {
+        if (NeedsRules && Member.IsSignedIn)
+        {
+            _ = FoodStore.EnsureLoadedAsync(AccountCalls);
+        }
+    }
 
     /// <summary>True from the first render on: the cards past the first screenful are drawn then.</summary>
     protected bool Started { get; private set; }
@@ -65,14 +101,24 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     /// <returns>True when the member is signed out now.</returns>
     protected abstract Task<bool> OnSessionEndedAsync();
 
-    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+    protected override void OnInitialized()
+    {
+        Api.Changed += OnApiChanged;
+        FoodStore.Changed += OnRulesChanged;
+        // Who is signed in can become known after the list has answered.
+        Member.Changed += LoadRulesIfNeeded;
+    }
 
     public virtual void Dispose()
     {
         Disposed = true;
         CancelPause();
         Api.Changed -= OnApiChanged;
+        FoodStore.Changed -= OnRulesChanged;
+        Member.Changed -= LoadRulesIfNeeded;
     }
+
+    private void OnRulesChanged() => _ = InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -94,6 +140,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         StateHasChanged();
         // A search kept from before (Back from a recipe) is asked again, so it is fresh.
         await Task.WhenAll(LoadListAsync(), Searching ? SearchAsync() : Task.CompletedTask);
+        LoadRulesIfNeeded();
     }
 
     // The search button: opens the field and puts the focus in it, or closes it and removes the search text,
@@ -246,9 +293,13 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         return Search.Failed ? RecipeLocalSearch.Offline(recipes, Search.Query) : RecipeLocalSearch.NameMatches(recipes, Search.Query);
     }
 
-    // The list in the member's order.
-    protected IReadOnlyList<RecipeSummary> Ordered(IReadOnlyList<RecipeSummary> recipes, IReadOnlyList<string>? words) =>
-        RecipeSorter.Order(recipes, SortChoice.Value, words);
+    // The list in the member's order. While "Suggested" can't be applied, it is newest first.
+    protected IReadOnlyList<RecipeSummary> Ordered(IReadOnlyList<RecipeSummary> recipes, IReadOnlyList<string>? words, bool answered) =>
+        RecipeSorter.Order(Shown(recipes, answered), Suggested && !CanSuggest(answered) ? RecipeSortBy.Newest : SortChoice.Value, words);
 
-    protected void OnSortPicked(RecipeSortBy sort) => SortChoice.Value = sort;
+    protected void OnSortPicked(RecipeSortBy sort)
+    {
+        SortChoice.Value = sort;
+        LoadRulesIfNeeded();
+    }
 }

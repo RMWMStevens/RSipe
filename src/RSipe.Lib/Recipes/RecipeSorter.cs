@@ -27,12 +27,22 @@ public static class RecipeSorter
             RecipeSortBy.NameDescending => grouped.ThenByDescending(recipe => TextNormalizer.Normalize(recipe.Name), StringComparer.Ordinal),
             RecipeSortBy.TimeAscending => grouped.ThenBy(recipe => recipe.ReadyInMinutes is null).ThenBy(recipe => recipe.ReadyInMinutes),
             RecipeSortBy.TimeDescending => grouped.ThenBy(recipe => recipe.ReadyInMinutes is null).ThenByDescending(recipe => recipe.ReadyInMinutes),
+            // Ratings and "last had" can become further keys here, between the dislikes and "newest".
+            RecipeSortBy.Suggested => grouped.ThenBy(recipe => recipe.Dislikes),
             _ => grouped,
         };
 
         // Oldest is the reverse of this tie order, so it has its own above.
         return (sort == RecipeSortBy.Oldest ? ordered : ordered.ThenByDescending(recipe => recipe.ListedAt).ThenByDescending(recipe => recipe.Id)).ToList();
     }
+
+    /// <summary>
+    /// The recipes that fit everyone eating, as the "Fits" filter keeps them: nothing in them breaks a rule, or a swap
+    /// fits each line that does. For <see cref="RecipeSortBy.Suggested"/>. Only for a list the server answered: the copy
+    /// on the device has no marks, so every recipe would pass.
+    /// </summary>
+    public static List<RecipeSummary> Fitting(IEnumerable<RecipeSummary> recipes) =>
+        [.. recipes.Where(recipe => !recipe.BreaksRules || recipe.FitsWithSwaps)];
 
     /// <summary>True when the normalized name holds every one of the normalized search <paramref name="words"/>.</summary>
     public static bool HoldsEveryWord(string name, IReadOnlyList<string> words)

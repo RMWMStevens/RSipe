@@ -1,0 +1,170 @@
+@inherits PopupMenuBase
+@using RSipe.Lib.Groups
+@using RSipe.Lib.Text
+@inject EatingChoice Eating
+@inject FoodRulesStore FoodStore
+@inject AccountStore Account
+@inject GroupApi Groups
+@inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<Strings> Text
+
+@* "Who's eating" on the start screen: a button with the pick, and the panel it opens: only me, one of my groups, or
+   people from my groups. A pick applies at once and every food rule check follows it. The groups are asked for only when
+   the panel opens (docs/fast-start.md). Docs: docs/features/whos-eating.md. *@
+
+<div class="eating" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+    <button type="button" class="eating-button" @ref="Button" @onclick="Toggle"
+            aria-label="@(Label is { } shown ? Food["EatingButton", shown] : Food["EatingTitle"])" aria-haspopup="dialog"
+            aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "eating" : null)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></svg>
+        <span class="eating-label">@(Label ?? Food["EatingTitle"].Value)</span>
+    </button>
+    @if (IsOpen)
+    {
+        @* Covers the page while the panel is open: a tap outside it lands here and closes it. *@
+        <div class="menu-backdrop" @onclick="Close"></div>
+        <div id="eating" class="popup-menu eating-menu" role="dialog" aria-label="@Food["EatingTitle"]" tabindex="-1" @ref="_dialog">
+            @if (_failed)
+            {
+                <p class="notice notice-warning" role="alert">@Food["EatingFailed"]</p>
+            }
+            else if (_groups is null)
+            {
+                <Loading Shape="LoadingShape.Lines" />
+            }
+            <fieldset>
+                <legend>@Food["EatingTitle"]</legend>
+                @Radio(EatingPick.OnlyMe, Food["EatingOnlyMe"], null)
+                @foreach (var group in _groups ?? [])
+                {
+                    @Radio(EatingPick.Group(group.Id), group.Name, group.Name)
+                }
+            </fieldset>
+            @if (People.Count > 0)
+            {
+                <fieldset>
+                    <legend>@Food["EatingPeople"]</legend>
+                    @foreach (var person in People)
+                    {
+                        var picked = Current?.People.Contains(person.Id) == true;
+                        <label class="choice-option @(picked ? "choice-option-checked" : null)" @key="person.Id">
+                            <input type="checkbox" checked="@picked" @onchange="change => PickPerson(person.Id, change.Value is true)" />
+                            <span>@person.Name</span>
+                        </label>
+                    }
+                </fieldset>
+            }
+            @if (_groups is { Length: 0 })
+            {
+                <p class="note">@Food["EatingNoGroups"] <a href="account/groups">@Food["EatingGroupsLink"]</a></p>
+            }
+            <button type="button" class="button button-primary button-wide" @onclick="Close">@Food["EatingDone"]</button>
+        </div>
+    }
+</div>
+
+@code {
+    private ElementReference _dialog;
+    private GroupSummary[]? _groups;
+    private int? _defaultGroup;
+    private bool _failed;
+
+    /// <summary>The member picked: the page loads its list again.</summary>
+    [Parameter]
+    public EventCallback OnPicked { get; set; }
+
+    // What is picked now: the pick, or the default group when there is none. Null while that is not known.
+    private EatingPick? Current =>
+        Eating.Pick ?? (_groups is null ? null : _defaultGroup is { } id ? EatingPick.Group(id) : EatingPick.OnlyMe);
+
+    // The accepted members of my accepted groups, each once, without me.
+    private IReadOnlyList<GroupMemberName> People =>
+        [.. (_groups ?? []).SelectMany(group => group.Members)
+            .Where(member => member.Accepted && member.Id != Account.Me?.Id)
+            .DistinctBy(member => member.Id)
+            .OrderByName(member => member.Name, member => member.Id)];
+
+    // "Only me", the group's name or "3 people" (me included). Null while the default group is not known yet.
+    private string? Label
+    {
+        get
+        {
+            var loaded = FoodStore.Loaded ? FoodStore.Checked.Group : null;
+            return Eating.Pick switch
+            {
+                null => !FoodStore.Loaded ? null : loaded is null ? Food["EatingOnlyMe"] : loaded.GroupName,
+                { IsOnlyMe: true } => Food["EatingOnlyMe"],
+                { GroupId: not null } => Eating.GroupName ?? loaded?.GroupName,
+                var people => Food["EatingCount", people.People.Count + 1],
+            };
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        FoodStore.Changed += OnChanged;
+        Eating.Changed += OnChanged;
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        FoodStore.Changed -= OnChanged;
+        Eating.Changed -= OnChanged;
+    }
+
+    protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();
+
+    protected override void OnOpening() => _ = LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _failed = false;
+        var groups = Groups.ListAsync();
+        var picked = Groups.DefaultAsync();
+        await Task.WhenAll(groups, picked);
+
+        if (groups.Result.IsOk && picked.Result.IsOk)
+        {
+            _groups = groups.Result.Value!;
+            _defaultGroup = picked.Result.Value!.GroupId;
+        }
+        else
+        {
+            _groups = null;
+            _failed = true;
+        }
+
+        StateHasChanged();
+    }
+
+    private RenderFragment Radio(EatingPick pick, string label, string? groupName) => __builder =>
+    {
+        var on = pick.Equals(Current);
+        <label class="choice-option @(on ? "choice-option-checked" : null)">
+            <input type="radio" name="eating" checked="@on" @onchange="() => PickAsync(pick, groupName)" />
+            <span>@label</span>
+        </label>
+    };
+
+    // The last person unticked leaves no pick: the default group counts again.
+    private Task PickPerson(int id, bool on)
+    {
+        var people = (Current?.People ?? []).Where(other => other != id).ToList();
+        if (on)
+        {
+            people.Add(id);
+        }
+
+        return PickAsync(people.Count == 0 ? null : EatingPick.Of(people), null);
+    }
+
+    private Task PickAsync(EatingPick? pick, string? groupName)
+    {
+        Eating.Set(pick, groupName);
+        return OnPicked.InvokeAsync();
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+}

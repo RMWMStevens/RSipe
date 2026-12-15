@@ -42,7 +42,8 @@ public sealed class SessionEndTests
         _cooking = new CookingStore(_storage);
         _shopping = new ShoppingStore(_storage);
         _copies = new RecipeCopyStore(_copyBackend, NullLogger<RecipeCopyStore>.Instance);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory);
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
+            new EatingChoice(_storage, _food, _list, _search, _find));
     }
 
     private void FillSearch()

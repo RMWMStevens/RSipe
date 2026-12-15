@@ -12,4 +12,12 @@ namespace RSipe.Lib.Food;
 public sealed record LineCheck(FoodRuleStatus Status, bool Named, Allergens Allergens, bool BreaksDiet, IReadOnlyList<OtherReason>? Others = null)
 {
     public static LineCheck Fits { get; } = new(FoodRuleStatus.Fits, false, Allergens.None, false);
+
+    /// <summary>
+    /// For <see cref="FoodRuleStatus.Dislike"/>: the names of the other people eating who don't like the ingredient.
+    /// </summary>
+    public IReadOnlyList<string>? DislikedBy { get; init; }
+
+    /// <summary>True when only others don't like the ingredient: the member does.</summary>
+    public bool OnlyOthersDislike { get; init; }
 }

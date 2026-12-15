@@ -3,6 +3,7 @@ using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
@@ -33,13 +34,17 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
     }
 
     /// <summary>
-    /// Returns the caller's own rules and the part of their default group, for the checks (see <see cref="GroupRuleSource"/>).
-    /// A rule's ingredient the caller may not see is left out of the group part: no recipe they can open has it.
+    /// Returns the caller's own rules and the part of the others eating (<paramref name="pick"/>; none is the default
+    /// group), for the checks (see <see cref="GroupRuleSource"/>), or <see langword="null"/> for a pick the caller may
+    /// not make. A rule's ingredient the caller may not see is left out: no recipe they can open has it.
     /// </summary>
-    public async Task<CheckedFoodRules> GetCheckedAsync(int me, CancellationToken cancellationToken)
+    public async Task<CheckedFoodRules?> GetCheckedAsync(int me, EatingPick? pick, CancellationToken cancellationToken)
     {
+        if (await GroupRuleSource.ReadAsync(database, me, pick, cancellationToken) is not { } eating)
+            return null;
+
         var mine = await GetAsync(me, cancellationToken);
-        return new CheckedFoodRules(mine, await GroupRuleSource.ReadAsync(database, me, cancellationToken) is { } group ? await PartOfAsync(group, me, cancellationToken) : null);
+        return new CheckedFoodRules(mine, eating.Group is { } group ? await PartOfAsync(group, me, cancellationToken) : null);
     }
 
     /// <summary>
@@ -52,13 +57,14 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
     // Names the ingredients the caller may see, for the merged fields and for each person and the group.
     private async Task<GroupFoodRulePart> PartOfAsync(GroupRuleIds group, int me, CancellationToken cancellationToken)
     {
-        var visible = (await VisibleNamesAsync(me, group.AvoidIngredients, cancellationToken)).ToDictionary(name => name.Id);
+        int[] ids = [.. group.AvoidIngredients.Concat(group.People.SelectMany(person => person.DislikeIngredients)).Distinct()];
+        var visible = (await VisibleNamesAsync(me, ids, cancellationToken)).ToDictionary(name => name.Id);
         IngredientName[] Named(IEnumerable<int> ids) => [.. ids.Where(visible.ContainsKey).Select(id => visible[id])];
 
         return new GroupFoodRulePart(group.GroupId, group.GroupName, group.Diet, group.Allergens, Named(group.AvoidIngredients))
         {
             Extra = new FoodRules(group.ExtraDiet, group.ExtraAllergens, Named(group.ExtraIngredients), []),
-            People = [.. group.People.Select(person => new GroupPersonRules(person.UserId, person.Name, person.Diet, person.Allergens, Named(person.AvoidIngredients)))],
+            People = [.. group.People.Select(person => new GroupPersonRules(person.UserId, person.Name, person.Diet, person.Allergens, Named(person.AvoidIngredients)) { DislikeIngredients = Named(person.DislikeIngredients) })],
             NotSharing = group.NotSharing,
             Invited = group.Invited,
         };

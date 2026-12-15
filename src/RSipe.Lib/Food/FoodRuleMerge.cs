@@ -3,8 +3,9 @@ using RSipe.Lib.Ingredients;
 namespace RSipe.Lib.Food;
 
 /// <summary>
-/// Puts the rules of a member and of their default group together: the strictest diet, every allergen and every
-/// avoided ingredient. Dislikes stay the member's own. The server's list check does the same with ids
+/// Puts the rules of a member and of the others eating together: the strictest diet, every allergen and every
+/// avoided ingredient. The merged dislikes are the member's own: others' dislikes are a note by name
+/// (<see cref="FoodRuleCheck"/>), never part of a warning. The server's list check does the same with ids
 /// (<see cref="Strictest"/>), so the list and the recipe page agree.
 /// </summary>
 public static class FoodRuleMerge

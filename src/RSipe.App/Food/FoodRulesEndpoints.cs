@@ -2,6 +2,7 @@ using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.Lib;
 using RSipe.Lib.Food;
+using RSipe.Lib.Groups;
 
 namespace RSipe.App.Food;
 
@@ -25,8 +26,16 @@ public static class FoodRulesEndpoints
         return endpoints;
     }
 
-    private static async Task<IResult> GetCheckedAsync(HttpContext context, FoodRulesOrchestrator rules, CancellationToken cancellationToken) =>
-        TypedResults.Json(await rules.GetCheckedAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.CheckedFoodRules);
+    // A pick the caller may not make and an unknown id answer alike, so neither says whether the group or person exists.
+    private static async Task<IResult> GetCheckedAsync(HttpContext context, FoodRulesOrchestrator rules, CancellationToken cancellationToken, string? eating = null)
+    {
+        if (!EatingPick.TryParse(eating, out var pick))
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The eating value is not valid.");
+
+        return await rules.GetCheckedAsync(Members.Id(context.User), pick, cancellationToken) is { } found
+            ? TypedResults.Json(found, RSipeJsonContext.Default.CheckedFoodRules)
+            : TypedResults.NotFound();
+    }
 
     private static async Task<IResult> GetAsync(HttpContext context, FoodRulesOrchestrator rules, CancellationToken cancellationToken) =>
         TypedResults.Json(await rules.GetAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.FoodRules);

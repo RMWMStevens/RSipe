@@ -3,45 +3,57 @@ using Microsoft.EntityFrameworkCore;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
 
 namespace RSipe.App.Food;
 
 /// <summary>
-/// The rules of the caller that the recipe list needs to mark and filter recipes in SQL: the diet, the
-/// avoided allergens and the avoided ingredients (not the disliked ones: the list shows no mark for those).
-/// They are the caller's own rules and the part of their default group (<see cref="GroupRuleSource"/>).
+/// The rules of the people eating that the recipe list needs: the diet, the avoided allergens and the avoided
+/// ingredients, to mark and filter recipes in SQL, and the disliked ingredients of each person, to count them
+/// (<see cref="Dislikers"/>; a dislike marks and hides nothing). They are the caller's own rules and the part of the
+/// others (<see cref="GroupRuleSource"/>).
 /// </summary>
-internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[] swappable)
+internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[] swappable, IReadOnlyList<IReadOnlySet<int>> dislikers)
 {
     /// <summary>
-    /// Reads what the recipe list needs of the caller's rules: their own in one query, and the part of their default
-    /// group (<see cref="GroupRuleSource"/>). A caller with no diet and no avoid rule gives an empty lookup.
+    /// Reads what the recipe list needs of the rules of the people eating (<paramref name="pick"/>; none is the default
+    /// group): the caller's own in one query, and the part of the others (<see cref="GroupRuleSource"/>). Returns
+    /// <see langword="null"/> for a pick the caller may not make. No diet and no avoid rule gives an empty lookup.
     /// </summary>
-    public static async Task<RuleLookup> ReadAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
+    public static async Task<RuleLookup?> ReadAsync(RSipeDbContext database, int me, EatingPick? pick, CancellationToken cancellationToken)
     {
+        if (await GroupRuleSource.ReadAsync(database, me, pick, cancellationToken) is not { } eating)
+            return null;
+
         // A left join: the caller's row comes back once, or once per rule.
         var rows = await (
             from user in database.Users.AsNoTracking()
             where user.Id == me
-            from rule in database.FoodRules.Where(rule => rule.UserId == user.Id && rule.Kind != FoodRuleKind.DislikeIngredient).DefaultIfEmpty()
+            from rule in database.FoodRules.Where(rule => rule.UserId == user.Id).DefaultIfEmpty()
             select new { user.Diet, Kind = rule == null ? null : (FoodRuleKind?)rule.Kind, IngredientId = rule == null ? null : rule.IngredientId, Allergen = rule == null ? null : rule.Allergen })
             .ToListAsync(cancellationToken);
 
         var diet = rows.FirstOrDefault()?.Diet;
         var allergens = rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, row) => all | row.Allergen!.Value);
         var ingredients = rows.Where(row => row.Kind == FoodRuleKind.AvoidIngredient).Select(row => row.IngredientId!.Value).ToList();
+        var disliked = new List<IReadOnlySet<int>> { rows.Where(row => row.Kind == FoodRuleKind.DislikeIngredient).Select(row => row.IngredientId!.Value).ToHashSet() };
 
-        // The member's default group adds its part: the same merge as the client's checks (FoodRuleMerge).
-        if (await GroupRuleSource.ReadAsync(database, me, cancellationToken) is { } group)
+        // The others add their part: the same merge as the client's checks (FoodRuleMerge).
+        if (eating.Group is { } group)
         {
             diet = FoodRuleMerge.Strictest(diet, group.Diet);
             allergens |= group.Allergens;
             ingredients = [.. ingredients.Union(group.AvoidIngredients)];
+            disliked.AddRange(group.People.Select(person => person.DislikeIngredients.ToHashSet()));
         }
 
-        return new RuleLookup(diet, allergens, [.. ingredients], await SwappableAsync(database, diet, allergens, [.. ingredients], cancellationToken));
+        return new RuleLookup(diet, allergens, [.. ingredients], await SwappableAsync(database, diet, allergens, [.. ingredients], cancellationToken),
+            [.. disliked.Where(person => person.Count > 0)]);
     }
+
+    /// <summary>The disliked ingredient ids of each person eating who has any, the caller included.</summary>
+    public IReadOnlyList<IReadOnlySet<int>> Dislikers => dislikers;
 
     // The ingredients that have a swap whose new ingredient passes the rules: not avoided, and with the labels the rules need
     // (the same as FoodRuleCheck: an ingredient with no label for a rule is a Check, which no swap may be).

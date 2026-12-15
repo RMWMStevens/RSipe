@@ -25,4 +25,10 @@ public enum RecipeSortBy
 
     /// <summary>The longest ready-in time first.</summary>
     TimeDescending,
+
+    /// <summary>
+    /// Only the recipes that fit everyone eating (<see cref="RecipeSorter.Fitting"/>), the ones fewest of them don't
+    /// like first, then newest.
+    /// </summary>
+    Suggested,
 }

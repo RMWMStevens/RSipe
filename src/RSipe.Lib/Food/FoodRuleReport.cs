@@ -91,7 +91,7 @@ public sealed class FoodRuleReport
             return Of(rules.Mine, lines);
 
         var merged = rules.Merged;
-        return merged.HasRules || group.Invited.Count > 0 || group.NotSharing.Count > 0
+        return merged.HasRules || group.Invited.Count > 0 || group.NotSharing.Count > 0 || group.People.Any(person => person.DislikeIngredients.Count > 0)
             ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, group, line.Line.Ingredient))], group.Invited, group.NotSharing)
             : None;
     }

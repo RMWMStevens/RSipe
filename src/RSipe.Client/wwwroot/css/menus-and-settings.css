@@ -52,7 +52,8 @@
     z-index: 3;
 }
 
-.filters-menu {
+.filters-menu,
+.eating-menu {
     left: 0;
     right: 0;
     width: auto;
@@ -63,20 +64,75 @@
 }
 
 /* It takes focus when it opens, so Tab goes on to its first control; a ring on the box would say nothing. */
-.filters-menu:focus {
+.filters-menu:focus,
+.eating-menu:focus {
     outline: none;
 }
 
 @media (min-width: 600px) {
-    .filters-menu {
+    .filters-menu,
+    .eating-menu {
         left: auto;
         width: 28rem;
         max-width: 100%;
     }
 }
 
+/*
+ * "Who's eating" (Components/EatingButton.razor): a pill with an icon and the pick, and its panel under the title line,
+ * placed as the filters popover is.
+ */
+.page-top:has(.eating) {
+    position: relative;
+}
+
+.eating-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    font: inherit;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.eating-button svg {
+    flex: none;
+}
+
+/* A long group name is cut off here; the panel and the button's accessible name hold it whole. */
+.eating-label {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.eating-button[aria-expanded="true"] {
+    background: var(--selected);
+}
+
+.eating:has(.eating-menu) .eating-button {
+    z-index: 3;
+}
+
+.eating-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
 /* The sort menu's list of radio buttons. Not .popup-menu: the filters popover holds fieldsets of its own. */
-.sort-menu fieldset {
+.sort-menu fieldset,
+.eating-menu fieldset {
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -84,7 +140,8 @@
     border: 0;
 }
 
-.sort-menu legend {
+.sort-menu legend,
+.eating-menu legend {
     padding: 0.5rem 0.5rem 0.25rem;
     font-size: 0.9375rem;
     font-weight: 600;

@@ -24,6 +24,10 @@ namespace RSipe.Lib.Recipes;
 /// True when <paramref name="BreaksRules"/> is true and every line that breaks the caller's food rules has a fitting
 /// catalogue swap (<c>docs/features/swaps.md</c>). Not in the copy of the list kept on the device, like <paramref name="BreaksRules"/>.
 /// </param>
+/// <param name="Dislikes">
+/// How many of the people eating (the caller included) don't like an ingredient of the recipe as written. The
+/// "Suggested" order sorts on it. Not in the copy of the list kept on the device, like <paramref name="BreaksRules"/>.
+/// </param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -45,7 +49,8 @@ public sealed record RecipeSummary(
     string? DishPhotoName = null,
     int DishPhotoWidth = 0,
     int DishPhotoHeight = 0,
-    bool FitsWithSwaps = false)
+    bool FitsWithSwaps = false,
+    int Dislikes = 0)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name
