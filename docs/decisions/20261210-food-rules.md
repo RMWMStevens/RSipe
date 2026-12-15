@@ -1,6 +1,6 @@
 # Food rules
 
-Source: the features "Food rules per user" and "Bug list 2026-12-13", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15. Only Roel's decisions are here.
 
 ## 1. What does a diet setting do in food rules?
 
@@ -80,3 +80,26 @@ Source: the features "Food rules per user" and "Bug list 2026-12-13", 2026-12-10
 **Why:** the shopping list shows no food rule marks, so a failed load hides nothing there. **Undo:** easy.
 
 **Replaces** [record 6](#6-what-shows-when-the-food-rules-fail-to-load).
+
+## 8. What do suggestions do while ratings and eaten history don't exist?
+
+**Decision:** dislikes now, the rest later: a sort keeps what fits everyone eating and puts the fewest disliked recipes first (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Dislikes now (chosen, recommended):** the smallest build that works today.
+- Also use recipe views in place of "last had": a view is not a meal.
+- A top-5 suggestions row instead of a sort: more to build.
+- Wait for the cooked history and ratings: nothing to use until both exist.
+
+**Why:** it works with the data there is. **Undo:** easy: a sort can change or go.
+
+## 9. How do other people's dislikes count?
+
+**Decision:** they rank recipes and are named, such as "mushrooms (Anna)" (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Rank and name them (chosen):** more useful at the table, less private.
+- Rank only, never shown (recommended): private, but the order looks arbitrary.
+- Only my own dislikes: nothing of others is shared.
+
+**Why:** the cook knows who does not like what. Sharing follows the same switch as avoid rules. **Undo:** easy in code, but what was shown has been seen.
