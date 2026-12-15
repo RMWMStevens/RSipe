@@ -69,3 +69,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
 | [20261214-translations.md](20261214-translations.md) | Recipe translations: the service, when a reader sees it, corrections, what is translated |
 | [20261215-loading.md](20261215-loading.md) | Loading: what a waiting page shows, the import wait |
+| [20261215-spam-and-abuse.md](20261215-spam-and-abuse.md) | The check on save for links, contact details and invisible characters; insults and food safety |

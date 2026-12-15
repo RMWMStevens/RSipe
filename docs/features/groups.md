@@ -73,7 +73,7 @@ Adding a person never puts them in the group. It makes an invite: a `GroupMember
 - **Names:** `GET /api/v1/members` gives the id and display name of every active member, to any signed-in member, for the "Add people" picker. It has no email address and no member who left. Adding someone who is in the group or invited already changes nothing. Adding someone who does not exist or left is 400.
 - **Leaving a group**, or being removed from one, takes the membership away. The last accepted member to go takes the group, and its invites, with them: no group stays without people.
 - **Leaving the app** takes the member out of every group, invites included, in the same transaction ([Accounts](accounts.md#leaving)), so their recipes move from the others' start screens to Find, and clears their default group.
-- **Names** need not be unique, and a member may be in any number of groups.
+- **Names** need not be unique, and a member may be in any number of groups. A name holds no [link, email address or phone number](recipe-api.md#links-contact-details-and-invisible-characters) (400 with the rule; the pages show it).
 
 ## API
 

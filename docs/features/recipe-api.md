@@ -24,7 +24,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 - **Layers:** `RecipeEndpoints` reads the body, calls `RecipeOrchestrator` (or `ContributionOrchestrator` for a contributed variation, see [Contributed variations](contributed-variations.md#api)) and turns its outcome into a status code. `RecipeOrchestrator` holds the rights, the rules, the stale check and the ingredient lookup, and reads and writes through `RSipeDbContext`. It is split by topic: `RecipeOrchestrator.cs` (one recipe, the ingredient lists), `RecipeOrchestrator.List.cs` (the list, its filters and the cooks), `RecipeOrchestrator.Lines.cs` (resolving the ingredient lines) and `RecipeOrchestrator.Save.cs` (create, save, publish and delete). `RecipeVisibility` says which recipes a member sees, and `RecipeMapping` turns a stored recipe into the API's records. The body of a create or a save is limited to 1 MiB, by the app (`Program.cs`) and by Apache. The rules for the text of a recipe do not add up to that limit: a recipe with 10 variations that each hold 50 steps of 2000 characters is over it, and a save of it is refused with 413 before the rules run. Real recipes are a few KB, so the limit and the rules are left as they are.
 - **A save** sends the whole recipe with the `version` it started from. An older version gets 409; two saves at once run one after the other (each opens a write transaction first), and the second gets 409 from the version check. A line names a catalogue ingredient by id, or a new one by name: the server reuses an ingredient with the same normalized name in either language, else saves the name in the [recipe's language](recipe-data.md#recipe-language).
 - **Logging:** a refused or rejected call logs the recipe id, the action and the broken rules, never who called: a warning for 403 and 400, Information for 404 and 409. A call without a member logs its route template at Information, because every start of the app without a signed-in member makes one.
-- **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line (a required name, source name, brand or new ingredient name that is empty after normalizing, such as one of only zero-width spaces, soft hyphens or loose accent marks, counts as empty); description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
+- **Rules** (`RecipeRules`, the same in the editor): name 1 to 120 characters on one line (a required name, source name, brand or new ingredient name that is empty after normalizing, such as one of only zero-width spaces, soft hyphens or loose accent marks, counts as empty); description at most 2000; at most 100 lines and 50 steps; step text 1 to 2000; amount above 0 and at most 100000; step duration 0 to 1440 minutes; ready-in 0 to 10080; yield 1 to 1000; a website source needs a name and a link, a product source a brand; a link is at most 500 characters and starts with `https://` or `http://`; section at most 60, note 200, a new ingredient's name 80, source name and brand 120; no [link, email address or phone number](#links-contact-details-and-invisible-characters) in a text. A 400 lists the broken rules per field, such as `{"errors": {"sourceLink": ["LinkNotWeb"]}}`; the client shows its own text for each.
 - **Publishing** also needs at least one type, one ingredient and one step, and every ingredient named in a step (`steps.ingredients`, `NeedsIngredientsInSteps`: see [Ingredient coverage](recipe-editor.md#ingredient-coverage)). A published recipe keeps to that on every save.
 
 ```mermaid
@@ -47,8 +47,31 @@ sequenceDiagram
     API-->>Editor: 200, published, version 3
 ```
 
+## Links, contact details and invisible characters
+
+Text that others read holds no link, email address or phone number, so an ad or a phishing text has nowhere to send a reader. It applies to every text a member types: the recipe's name, description, step texts, line notes, section names, new ingredient names, source name and brand, a variation's name and steps (the author's and a contributed one), and a [group's name](groups.md#rules). The source link is the one field for a link. Display names are typed by the admin in the invite and have their own rule.
+
+```mermaid
+flowchart LR
+    Typed["Typed text"] --> Clean["InvisibleText.Remove"]
+    Clean --> Find["ContactDetails.Find"]
+    Find -->|nothing| Saved["Saved"]
+    Find -->|link, email or phone| Refused["400: field and rule"]
+```
+
+The editor and the group pages run both before they send, and the server runs both on every save, drafts too. A stored text is not rewritten: it is checked at its next save or publish.
+
+- **Invisible characters** are taken out without a message: control characters (a tab becomes a space, a line break stays), format characters such as zero-width, bidi and tag characters, and the line and paragraph separators. The joiner inside an emoji (U+200D) stays. A field left empty counts as empty.
+- **A link** starts with `http://`, `https://` or `www.`, or is a name with a web ending from a fixed list (`ContactDetails.WebEndings`, such as `.com`, `.nl`, `.ly`). Endings that are also common words (`to`, `it`, `in`) are not on it, and an ending with one capital first does not count (`het.De` is a missing space). A source name or brand may be a bare domain, because the link import fills the source name with the host.
+- **An email address** is a name, `@` and a domain with a dot.
+- **A phone number** is 9 or more digits with at most one space, dash, dot or bracket between two of them (a dash with a space on each side counts as one), and an optional `+` first. So `06 12345678` and `06 - 12345678` count; `10-12 min`, `200/180` and years pass.
+- **The answer** names the field and one of `LinkInText`, `EmailInText` and `PhoneInText`, such as `{"errors":{"steps[2].text":["LinkInText"]}}`, and never the text. The client checks its own text first, so its message also names the bit to take out. The log holds the field and the rule.
+
+The check reads character by character, with no regular expression engine, because it is in the client's download.
+
 ## Files
 
+- `src/RSipe.Lib/Text/InvisibleText.cs`, `ContactDetails.cs`, `src/RSipe.Lib/Recipes/RecipeCleaning.cs`, `RuleError.cs`, `RecipeRule.cs`, `src/RSipe.Client/Services/DraftCleaning.cs`, `ApiCall.cs`, `tests/RSipe.Lib.Tests/Text/ContactDetailsTests.cs`, `InvisibleTextTests.cs`, `tests/RSipe.Lib.Tests/Recipes/ContactRulesTests.cs`, `tests/RSipe.App.Tests/ContactTextApiTests.cs`
 - `src/RSipe.Lib/Recipes/RecipeSave.cs`, `RecipeDetails.cs`, `RecipeRules.cs`, `RecipeRules.Variations.cs` (the rules for variations)
 - `src/RSipe.App/Recipes/` (`RecipeOrchestrator.cs`, `RecipeOrchestrator.List.cs`, `.Lines.cs`, `.Save.cs`, `RecipeVisibility.cs`, `RecipeMapping.cs`), `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
 - `tests/RSipe.App.Tests/RecipeApiTests.cs` (the sign-in, the list and the rights), `RecipeCreateApiTests.cs`, `RecipeIngredientsApiTests.cs`, `RecipeSaveApiTests.cs`, `RecipePublishApiTests.cs`, `Support/RecipeApiKit.cs`, `tests/RSipe.App.Tests/RecipeLanguageApiTests.cs`
