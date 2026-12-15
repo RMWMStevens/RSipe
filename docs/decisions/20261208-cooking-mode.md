@@ -1,6 +1,6 @@
 # Cooking mode
 
-Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhere" and "Bug list 2026-12-14", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhere", "Bug list 2026-12-14" and "App without browser toolbars", 2026-12-08 to 2026-12-15. Only Roel's decisions are here.
 
 ## 1. What does cooking mode do about allergy warnings?
 
@@ -134,3 +134,14 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 - Only the All steps button adds the entry: Back on the screen reached from the last step leaves cooking mode, so one screen behaves two ways.
 
 **Why:** one rule is easier to learn. **Undo:** cheap.
+
+## 14. Can a cook hide the browser's bars in cooking mode?
+
+**Decision:** yes: a Full screen button in the top row of cooking mode (Roel, 2026-12-15, from the autopilot question). A second tap, Back, Esc or leaving cooking mode ends it.
+
+**Alternatives**
+- **A button in cooking mode (chosen):** the screen matters most while cooking, and a page can hide Firefox's address bar on a PC no other way.
+- A button in the top bar on every page.
+- No button.
+
+**Why:** the screen matters most while cooking. **Undo:** easy: one button.

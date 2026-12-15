@@ -1,6 +1,6 @@
 # Install page
 
-Source: the feature "Install page", on 2026-12-07. Only Roel's decisions are here.
+Source: the features "Install page", on 2026-12-07, and "App without browser toolbars", on 2026-12-15. Only Roel's decisions are here.
 
 ## 1. When does the install page go live?
 
@@ -49,3 +49,13 @@ Source: the feature "Install page", on 2026-12-07. Only Roel's decisions are her
 **Alternatives:** not recorded, to fill in with Roel.
 
 **Why:** nobody can test on an iPhone now. **Undo:** the device check can still be done after the deploy.
+
+## 7. Does the app offer to install itself?
+
+**Decision:** yes: a banner in the app, on an Android phone, in a browser tab (Roel, 2026-12-15, from the autopilot question). Close hides it on that device.
+
+**Alternatives**
+- **A banner in the app (chosen):** Chrome gets an Install button, other browsers the menu step.
+- The install page only.
+
+**Why:** a member who opens `/app/` from a link or a bookmark never sees the install page, and an installed app has no browser bars. **Undo:** easy: remove the banner from `MainLayout.razor`.

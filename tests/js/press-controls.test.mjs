@@ -1,6 +1,7 @@
-// Tests that a long press on a control does not select its text or open the browser's menu: the rule in
-// src/RSipe.Client/wwwroot/css/app.css that marks the controls (--press-control), and the contextmenu
-// listener in src/RSipe.Client/wwwroot/js/app.js. Needs only Node. From the repo root: node --test tests/js/*.test.mjs
+// Tests that a long press on a control does not select its text, and that a long press or a right-click on a
+// control, a link or a picture opens no browser menu: the rule in src/RSipe.Client/wwwroot/css/app.css that
+// marks the controls (--press-control), and the contextmenu listener in src/RSipe.Client/wwwroot/js/app.js.
+// Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -11,8 +12,9 @@ const appCss = fs.readFileSync(new URL('wwwroot/css/app.css', clientRoot), 'utf8
 
 // Classes on a link, label or clickable element that are not controls, so the rule leaves them out: the
 // text stays selectable, or there is no text. Add a class here only when its text is content or a text link.
+// A link has no browser menu either way: the contextmenu listener stops it on every a[href].
 const notControls = new Map([
-    ['source-badge', 'a text link to the recipe source: keeps the browser menu with Copy link'],
+    ['source-badge', 'a text link to the recipe source: selectable text, no browser menu'],
     ['shopping-recipe-name', 'a text link in the shopping list'],
     ['cook-line', 'an ingredient or step line in cooking mode: content text'],
     ['field-label', 'the label of a text field'],
@@ -128,7 +130,13 @@ test('every link, label and clickable element with a class in a .razor file is a
 // Runs app.js once in a fake page. computedStyle(target) returns what getComputedStyle reads for it.
 function runPage(computedStyle) {
     const listeners = {};
-    class Element {}
+    // closest() finds the link or picture the element is, or is inside (inLink).
+    class Element {
+        closest(selector) {
+            assert.equal(selector, 'a[href], img');
+            return this.inLink ? this : null;
+        }
+    }
     runApp({
         document: { addEventListener: (type, listener) => { listeners[type] = listener; } },
         globals: { Element, getComputedStyle: target => ({ getPropertyValue: name => computedStyle(target, name) }) },
@@ -140,15 +148,17 @@ function contextMenuEvent(target) {
     return { target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
 }
 
-test('the context menu is stopped on a control and on what is inside it, not on text', () => {
+test('the context menu is stopped on a control, a link and a picture, and on what is inside them, not on text', () => {
     const { listeners, Element } = runPage((target, name) => {
         assert.equal(name, '--press-control');
         return target.inControl ? ' 1' : '';
     });
     const inButton = Object.assign(new Element(), { inControl: true });
-    const inText = Object.assign(new Element(), { inControl: false });
+    // A text link, the text inside it, or a picture: closest('a[href], img') finds each.
+    const inLinkOrPicture = Object.assign(new Element(), { inLink: true });
+    const inText = new Element();
 
-    for (const [target, prevented] of [[inButton, true], [inText, false], [{ nodeType: 3 }, false]]) {
+    for (const [target, prevented] of [[inButton, true], [inLinkOrPicture, true], [inText, false], [{ nodeType: 3 }, false]]) {
         const event = contextMenuEvent(target);
         listeners.contextmenu(event);
         assert.equal(event.defaultPrevented, prevented);
