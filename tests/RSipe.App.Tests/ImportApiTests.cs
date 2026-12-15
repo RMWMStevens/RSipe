@@ -130,7 +130,9 @@ public sealed class ImportApiTests : IAsyncLifetime
         using var other = _factory.CreateClientFor("Other cook");
 
         for (var count = 0; count < ImportEndpoints.LinksPerHour; count++)
+        {
             Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync(ImportPaths.Link, Link("ftp://example.com"), Token)).StatusCode);
+        }
 
         var over = await client.PostAsync(ImportPaths.Link, Link("ftp://example.com"), Token);
         var another = await other.PostAsync(ImportPaths.Link, Link("ftp://example.com"), Token);

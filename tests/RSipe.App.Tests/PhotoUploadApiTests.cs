@@ -164,7 +164,9 @@ public sealed class PhotoUploadApiTests : PhotoApiBase
     {
         var recipe = await ShareKit.CreateDraftAsync(_author);
         for (var i = 0; i < PhotoOrchestrator.UploadsPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.OK, (await _author.PutPhotoAsync(recipe.Id, PhotoKind.Dish)).StatusCode);
+        }
 
         var refused = await _author.PutPhotoAsync(recipe.Id, PhotoKind.Dish);
 
@@ -186,7 +188,9 @@ public sealed class PhotoUploadApiTests : PhotoApiBase
         await _author.AddPhotoAsync(recipe.Id);
 
         foreach (var name in new[] { "short", new string('a', 22), "..%2F..%2Frsipe.db", new string('a', 21) + "." })
+        {
             Assert.Equal(HttpStatusCode.NotFound, (await _author.GetPhotoAsync(recipe.Id, name)).StatusCode);
+        }
     }
 
     [Fact]

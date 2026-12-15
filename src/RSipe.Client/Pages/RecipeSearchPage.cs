@@ -145,7 +145,9 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
 
         // A search text alone: the device's name matches show at once, so the answer to an older text goes.
         if (Search.Query.FilterCount == 0 && DeviceRecipes is not null)
+        {
             Search.Results = null;
+        }
 
         var pause = _pause = new CancellationTokenSource();
         _ = SearchAfterPauseAsync(pause.Token);
@@ -197,7 +199,9 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         }
 
         if (!Disposed)
+        {
             StateHasChanged();
+        }
     }
 
     protected void ClearAll()
@@ -223,9 +227,13 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
             return;
 
         if (ListFailed)
+        {
             _ = InvokeAsync(LoadListAsync);
+        }
         if (Search.Failed && Searching)
+        {
             _ = InvokeAsync(SearchAsync);
+        }
     }
 
     // The recipes of the list on the device that match the search: their names while the server has not answered, and,

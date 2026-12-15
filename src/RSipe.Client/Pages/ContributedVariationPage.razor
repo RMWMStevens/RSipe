@@ -126,7 +126,9 @@ else
     private void CountRefusal()
     {
         if (_errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients"))
+        {
             _alert++;
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

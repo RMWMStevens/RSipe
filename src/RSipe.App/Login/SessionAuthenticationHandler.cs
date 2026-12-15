@@ -71,7 +71,9 @@ public sealed class SessionAuthenticationHandler(
             await database.Users.Where(user => user.Id == found.UserId)
                 .ExecuteUpdateAsync(set => set.SetProperty(user => user.LastActiveAt, now), cancellationToken);
             if (fromCookie)
+            {
                 Sessions.SetCookie(Response, token);
+            }
         }
 
         Claim[] claims =

@@ -108,7 +108,9 @@ public sealed class StepAmountsTests
         var amounts = Of(steps, Line(OnionName, 1), Line(GarlicName, 2), Line(ChickenName, 300, Unit.Gram));
 
         for (var number = 1; number <= steps.Length; number++)
+        {
             Assert.Equal(steps[number - 1], Joined(amounts[number]));
+        }
     }
 
     [Fact]

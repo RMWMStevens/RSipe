@@ -86,7 +86,9 @@ public static class LoginEndpoints
     private static async Task<IResult> SignOutAsync(HttpContext context, Sessions sessions, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         if (int.TryParse(context.User.FindFirstValue(Sessions.SessionIdClaim), NumberStyles.None, CultureInfo.InvariantCulture, out var sessionId))
+        {
             await sessions.EndAsync(sessionId, cancellationToken);
+        }
 
         Sessions.ClearCookie(context.Response);
         loggers.CreateLogger(LogCategory).LogInformation("User {UserId} signed out", Members.Id(context.User));

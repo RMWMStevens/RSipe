@@ -102,7 +102,9 @@ public sealed class ResourceFileTests
 
         var partnerKeys = Keys(partner);
         foreach (var key in Keys(file).Where(key => !partnerKeys.Contains(key)))
+        {
             yield return $"{Relative(root, partner)} is missing the key {key}, which {Relative(root, file)} has";
+        }
     }
 
     private static HashSet<string> Keys(string file) =>

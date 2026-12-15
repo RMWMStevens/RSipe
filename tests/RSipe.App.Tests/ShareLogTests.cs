@@ -36,9 +36,13 @@ public sealed class ShareLogTests
 
         var lines = app.Logs.Lines;
         foreach (var text in new[] { $"Recipe {recipe.Id}: share link make done", "share link switch done", "share link renew done", "share link stop done", "Share page: unknown or stopped code" })
+        {
             Assert.Contains(lines, line => line.Contains(text, StringComparison.Ordinal));
+        }
         foreach (var secret in codes.Concat([new string('z', 22), new string('y', 22), "/r/"]))
+        {
             Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.Ordinal));
+        }
     }
 
     [Fact]
@@ -50,7 +54,9 @@ public sealed class ShareLogTests
         var guess = "/r/" + new string('q', 22);
 
         for (var i = 0; i <= RSipe.App.Sharing.ShareOrchestrator.MissesPerHour; i++)
+        {
             await visitor.GetAsync(guess, Token);
+        }
 
         var lines = app.Logs.Lines;
         Assert.Contains(lines, line => line.Contains("Share page: limit reached", StringComparison.Ordinal));
@@ -92,9 +98,13 @@ public sealed class ShareLogTests
         {
             Assert.DoesNotContain(secret, span.DisplayName, StringComparison.Ordinal);
             foreach (var tag in span.TagObjects)
+            {
                 Assert.DoesNotContain(secret, tag.Value?.ToString() ?? "", StringComparison.Ordinal);
+            }
             foreach (var log in capture.Logs.Snapshot())
+            {
                 Assert.DoesNotContain(secret, $"{log.FormattedMessage} {string.Join(" ", log.Attributes?.Select(a => a.Value) ?? [])}", StringComparison.Ordinal);
+            }
         }
     }
 }

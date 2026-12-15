@@ -324,7 +324,9 @@ public sealed class FoodRulesStoreTests
             }
 
             if (Gate is not null)
+            {
                 await Gate;
+            }
 
             return Status == HttpStatusCode.OK
                 ? new HttpResponseMessage(Status) { Content = JsonContent.Create(Loaded, RSipeJsonContext.Default.CheckedFoodRules) }

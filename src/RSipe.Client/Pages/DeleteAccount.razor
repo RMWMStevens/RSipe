@@ -50,7 +50,9 @@ else
     protected override void OnAfterRender(bool firstRender)
     {
         if (firstRender)
+        {
             StartTimes.RecordOnce();
+        }
     }
 
     private async Task DeleteAsync()

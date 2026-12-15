@@ -25,7 +25,9 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         Assert.Single(motion);
         Assert.NotEqual(blocks[0], motion[0]);
         foreach (var name in new[] { "quick", "short", "base", "sweep", "ease", "rise", "slide", "bar-from", "grow-from", "press-to" })
+        {
             Assert.Contains($"--motion-{name}:", motion[0], StringComparison.Ordinal);
+        }
     }
 
     [Fact]
@@ -55,7 +57,9 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         foreach (var value in transitions)
         {
             foreach (var part in Regex.Replace(value, @"\([^)]*\)", "").Split(','))
+            {
                 Assert.True(Allowed.Contains(part.Trim().Split(' ')[0]), $"transition: {value}");
+            }
         }
     }
 
@@ -103,7 +107,9 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
 
         var css = new System.Text.StringBuilder();
         foreach (var file in files)
+        {
             css.Append(await client.GetStringAsync(new Uri($"/app/{file}", UriKind.Relative), Token)).Append('\n');
+        }
 
         return Comment().Replace(css.ToString(), "");
     }

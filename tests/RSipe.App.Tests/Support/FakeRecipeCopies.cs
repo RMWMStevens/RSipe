@@ -66,7 +66,9 @@ internal sealed class FakeRecipeCopies : IRecipeCopyBackend
         {
             PhotoCalls.Add(path);
             if (PhotoStatus == 200)
+            {
                 _photos.Add(path);
+            }
 
             OnPhotoCall?.Invoke();
             return PhotoStatus;

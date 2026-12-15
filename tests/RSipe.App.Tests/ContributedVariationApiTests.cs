@@ -241,7 +241,9 @@ public sealed class ContributedVariationApiTests : ContributedVariationApiBase
     {
         var recipe = await PublishedSatayAsync();
         for (var number = 1; number <= RecipeRules.ContributedPerRecipeMax; number++)
+        {
             await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version, $"Vegan {number}"));
+        }
 
         var errors = await ErrorsAsync(await AddAsync(_cy, recipe.Id, Vegan(recipe.Version, "One more")));
 

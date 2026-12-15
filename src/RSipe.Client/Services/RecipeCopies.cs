@@ -41,7 +41,9 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
             case ApiOutcome.Ok:
                 memory.Put(result.Value!, generation);
                 if (IsOnStartScreen(id))
+                {
                     _ = KeepAsync(result.Value!, epoch);
+                }
                 return result;
             case ApiOutcome.Failed or ApiOutcome.Unavailable when await store.GetAsync(id) is { } copy:
                 return OfCopy(copy);
@@ -165,7 +167,9 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
             return;
 
         foreach (var path in plan.Delete)
+        {
             await store.RemovePhotoAsync(path);
+        }
 
         foreach (var path in plan.Fetch)
         {
@@ -182,14 +186,18 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
         var epoch = store.Epoch;
         var plan = RecipeCopyPlan.Of(listed, await store.ListAsync());
         foreach (var id in plan.Delete)
+        {
             await store.RemoveAsync(id);
+        }
 
         var queue = new ConcurrentQueue<int>(plan.Fetch);
         var stopped = false;
         await Task.WhenAll(Enumerable.Range(0, FetchesAtOnce).Select(_ => WorkAsync()));
 
         if (!stopped)
+        {
             await KeepPhotosAsync(listed, epoch);
+        }
 
         // Takes the next recipe until none is left, the member signed out, the browser refused or a call failed:
         // a failed call means the API is not there, so the others would fail too.

@@ -101,7 +101,9 @@ public sealed partial class VariationText
             // Two ingredients that share a name can't be told apart: the text stays.
             var first = group.First();
             if (group.Count() == 1 && _replacements.TryGetValue(first.Key, out var replacement))
+            {
                 hits.Add(new Hit(first.Start, first.End, replacement));
+            }
         }
 
         if (hits.Count == 0)

@@ -34,7 +34,9 @@ public sealed class ShareLimitTests : IAsyncLifetime
     {
         var busy = _app.NewClient(Busy);
         for (var i = 0; i < ShareOrchestrator.PagesPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.OK, (await GetAsync(busy, _path)).StatusCode);
+        }
 
         var refused = await GetAsync(busy, _path);
 
@@ -58,7 +60,9 @@ public sealed class ShareLimitTests : IAsyncLifetime
     {
         var guesser = _app.NewClient(Busy);
         for (var i = 0; i < ShareOrchestrator.MissesPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.NotFound, (await GetAsync(guesser, Unknown(i))).StatusCode);
+        }
 
         var next = await GetAsync(guesser, Unknown(1000));
         var right = await GetAsync(guesser, _path);
@@ -77,7 +81,9 @@ public sealed class ShareLimitTests : IAsyncLifetime
     {
         var reader = _app.NewClient(Busy);
         for (var i = 0; i < ShareOrchestrator.MissesPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.OK, (await GetAsync(reader, _path)).StatusCode);
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, (await GetAsync(reader, Unknown(1))).StatusCode);
     }
@@ -87,7 +93,9 @@ public sealed class ShareLimitTests : IAsyncLifetime
     {
         var reader = _app.NewClient(Busy);
         for (var i = 0; i < ShareOrchestrator.PagesPerHour; i++)
+        {
             await GetAsync(reader, _path);
+        }
 
         // The sign-in code request counts by the same client key, in its own limit.
         var code = await reader.AskCodeAsync("someone@example.com");

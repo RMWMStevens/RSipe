@@ -44,9 +44,13 @@ public static class FitVariation
         {
             var (maxDiet, without) = VariationCodeCheck.Guard(code);
             if (maxDiet is { } highest && strictDiet is { } diet && highest <= diet)
+            {
                 codes.Add(code);
+            }
             if (without != Allergens.None && rules.AvoidAllergens.HasFlag(without))
+            {
                 codes.Add(code);
+            }
         }
 
         return codes;

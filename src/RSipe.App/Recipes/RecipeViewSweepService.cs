@@ -52,7 +52,9 @@ public sealed class RecipeViewSweepService(IServiceScopeFactory scopes, TimeProv
             await transaction.CommitAsync(cancellationToken);
 
             if (rows > 0)
+            {
                 logger.LogInformation("View sweep folded {Views} old views of {Recipes} recipes into their totals", rows, recipes);
+            }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

@@ -108,7 +108,9 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
             .Concat(Enum.GetValues<DietLevel>().Select(diet => $"LabelDiet{diet}"))
             .Concat(["LabelsTitle", "LabelsNoAllergens", "LabelsUnknown"]);
         foreach (var key in keys)
+        {
             Assert.Equal(app[key], words[$"Share{key}"]);
+        }
     }
 
     private async Task<string> GetAsync(string path) =>

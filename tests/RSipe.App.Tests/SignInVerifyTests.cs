@@ -104,7 +104,9 @@ public sealed class SignInVerifyTests : SignInBase
         var client = _app.NewClient();
 
         if (older != newer)
+        {
             Assert.Equal(HttpStatusCode.BadRequest, (await client.VerifyAsync(Mia, older)).StatusCode);
+        }
 
         Assert.Equal(HttpStatusCode.OK, (await client.VerifyAsync(Mia, newer)).StatusCode);
     }

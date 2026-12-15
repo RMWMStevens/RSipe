@@ -12,7 +12,9 @@ internal static class UnitWords
     {
         var key = word.Replace(".", "", StringComparison.Ordinal).ToLowerInvariant();
         if (key.EndsWith("(s)", StringComparison.Ordinal))
+        {
             key = key[..^3];
+        }
         return Words.TryGetValue(key, out unit);
     }
 
@@ -22,7 +24,9 @@ internal static class UnitWords
         void Add(string names, Unit unit, decimal factor = 1m, UsUnit us = UsUnit.None)
         {
             foreach (var name in names.Split(' '))
+            {
                 words[name] = new UnitWord(unit, factor, us);
+            }
         }
 
         Add("g gr gram grams gramme grammen", Unit.Gram);

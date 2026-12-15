@@ -144,15 +144,21 @@
         await Task.WhenAll(cooks, catalogue, rules);
 
         if (cooks.Result.Outcome == ApiOutcome.Ok)
+        {
             _cooks = cooks.Result.Value!;
+        }
         if (catalogue.Result.Outcome == ApiOutcome.Ok)
+        {
             _catalogue = catalogue.Result.Value!;
+        }
 
         _failed = _catalogue is null || cooks.Result.Outcome != ApiOutcome.Ok;
 
         // A 401 means the session ended: the page signs out, and takes this panel away.
         if (cooks.Result.Outcome == ApiOutcome.SignedOut || catalogue.Result.Outcome == ApiOutcome.SignedOut)
+        {
             await OnSignedOut.InvokeAsync();
+        }
     }
 
     private RenderFragment Choice(string group, bool on, string label, Func<Task> pick) => __builder =>

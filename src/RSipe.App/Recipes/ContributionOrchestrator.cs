@@ -123,7 +123,9 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
 
         // A translation made the other way round is wrong.
         if (existing.Id != 0 && existing.Language != language)
+        {
             await database.TextTranslations.Where(t => t.ContributionId == existing.Id).ExecuteDeleteAsync(cancellationToken);
+        }
         existing.Name = save.Name.Trim();
         existing.Code = save.Code;
         existing.Language = language;

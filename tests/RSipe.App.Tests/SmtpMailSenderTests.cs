@@ -194,7 +194,9 @@ public sealed class SmtpMailSenderTests
         var accepting = Task.Run(async () =>
         {
             while (true)
+            {
                 accepted.Add(await listener.AcceptTcpClientAsync(Token));
+            }
         }, Token);
         var logs = new LogCapture();
         var settings = new SmtpMailOptions { Host = "127.0.0.1", Port = ((IPEndPoint)listener.LocalEndpoint).Port, User = "u", Password = "p", From = "noreply@example.com" };
@@ -207,7 +209,9 @@ public sealed class SmtpMailSenderTests
         listener.Stop();
         await Assert.ThrowsAnyAsync<Exception>(() => accepting);
         foreach (var client in accepted)
+        {
             client.Dispose();
+        }
         Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
         Assert.InRange(took, TimeSpan.FromMilliseconds(600), TimeSpan.FromSeconds(10));
         Assert.Equal(2, accepted.Count);

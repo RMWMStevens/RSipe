@@ -36,6 +36,8 @@
     private void OnApiChanged()
     {
         if (Store.LoadFailed && !Api.IsUnreachable)
+        {
             _ = Store.EnsureLoadedAsync(Accounts);
+        }
     }
 }

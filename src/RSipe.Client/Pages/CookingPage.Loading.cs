@@ -91,7 +91,9 @@ public partial class CookingPage
         foreach (var position in place?.Ticked ?? [])
         {
             if (position < applied.Lines.Count)
+            {
                 _ticked.Add(position);
+            }
         }
 
         _recipe = recipe;

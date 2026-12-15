@@ -42,7 +42,9 @@ public sealed class StepAmounts
             }
 
             if (line.Amount is not null)
+            {
                 known.Add(line);
+            }
         }
 
         var mentions = IngredientMentions.Of(ingredients);

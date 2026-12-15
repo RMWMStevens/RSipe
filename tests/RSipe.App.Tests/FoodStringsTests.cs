@@ -20,7 +20,9 @@ public sealed class FoodStringsTests
             .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
 
         foreach (var allergen in Enum.GetValues<Allergens>().Where(allergen => allergen != Allergens.None))
+        {
             Assert.False(string.IsNullOrWhiteSpace(texts.GetValueOrDefault($"Allergen{allergen}")), $"{file} has no text for {allergen}");
+        }
     }
 
     // The diet and allergen row names every diet by the key LabelDiet{name}.
@@ -35,6 +37,8 @@ public sealed class FoodStringsTests
 
         var keys = Enum.GetValues<DietLevel>().Select(diet => $"LabelDiet{diet}").Concat(["LabelsTitle", "LabelsNoAllergens", "LabelsUnknown"]);
         foreach (var key in keys)
+        {
             Assert.False(string.IsNullOrWhiteSpace(texts.GetValueOrDefault(key)), $"{file} has no text for {key}");
+        }
     }
 }

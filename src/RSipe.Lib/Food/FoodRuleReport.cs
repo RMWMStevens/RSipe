@@ -24,12 +24,16 @@ public sealed class FoodRuleReport
         foreach (var (line, check) in lines.Zip(checks))
         {
             if (check.Status == FoodRuleStatus.Avoid)
+            {
                 _avoided.TryAdd(CoverageIngredient.Of(line.Line.Ingredient).Key, line.Line.Ingredient);
+            }
         }
 
         // Every shown ingredient takes part, so "coconut milk" wins over "milk" and is not struck for it.
         if (_avoided.Count > 0)
+        {
             _mentions = IngredientMentions.Of(lines.Select(line => CoverageIngredient.Of(line.Line.Ingredient)));
+        }
     }
 
     /// <summary>The people of the member's default group who have not accepted the invite yet: their rules are not checked.</summary>

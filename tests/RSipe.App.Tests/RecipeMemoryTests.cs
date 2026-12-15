@@ -32,7 +32,9 @@ public sealed class RecipeMemoryTests
     public void Put_PastTheCapacity_ForgetsTheOneUsedLongestAgo()
     {
         for (var id = 1; id <= RecipeMemory.Capacity; id++)
+        {
             Keep(id);
+        }
         // Using recipe 1 makes recipe 2 the oldest.
         _memory.Get(1);
 

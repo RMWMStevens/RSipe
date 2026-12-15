@@ -36,14 +36,20 @@
             _ => null,
         };
         if (target is { } next)
+        {
             await SelectAsync(next, focus: true);
+        }
     }
 
     private async Task SelectAsync(bool prep, bool focus)
     {
         if (prep != Prep)
+        {
             await PrepChanged.InvokeAsync(prep);
+        }
         if (focus)
+        {
             await (prep ? _prepTab : _allTab).FocusAsync();
+        }
     }
 }

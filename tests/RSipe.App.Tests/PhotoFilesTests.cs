@@ -16,7 +16,9 @@ public sealed class PhotoFilesTests : IDisposable
     public void Dispose()
     {
         if (Directory.Exists(_folder))
+        {
             Directory.Delete(_folder, recursive: true);
+        }
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

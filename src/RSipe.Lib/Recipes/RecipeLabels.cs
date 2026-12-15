@@ -29,15 +29,23 @@ public sealed record RecipeLabels(DietLevel? Diet, Allergens Allergens, IReadOnl
         foreach (var ingredient in ingredients)
         {
             if (ingredient.Diet is { } diet)
+            {
                 least = least is { } current && current > diet ? current : diet;
+            }
             else
+            {
                 diets = false;
+            }
 
             if (ingredient.Allergens is { } flags)
+            {
                 allergens |= flags;
+            }
 
             if ((ingredient.Diet is null || ingredient.Allergens is null) && unknown.All(known => known.Id != ingredient.Id))
+            {
                 unknown.Add(ingredient);
+            }
         }
 
         return new RecipeLabels(diets || least == DietLevel.Meat ? least : null, allergens, unknown);

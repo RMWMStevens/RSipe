@@ -182,7 +182,9 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         // The author goes first: the translated copies are made from these details.
         var details = RecipeMapping.ToDetails(recipe, me: 0);
         if (!link.ShowAuthor)
+        {
             details = details with { AuthorName = null };
+        }
         return details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) };
     }
 

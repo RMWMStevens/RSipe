@@ -57,9 +57,13 @@ public static class FoodRuleCheck
         {
             var at = found.FindIndex(reason => reason.Kind == kind && reason.Allergen == allergen);
             if (at < 0)
+            {
                 found.Add((kind, allergen, [who]));
+            }
             else
+            {
                 found[at].Who.Add(who);
+            }
         }
 
         foreach (var person in group.People)
@@ -69,15 +73,23 @@ public static class FoodRuleCheck
                 continue;
 
             if (check.Named)
+            {
                 Add(OtherReasonKind.Rule, Allergens.None, person.Name);
+            }
             foreach (var allergen in FoodRulesRules.SingleAllergens.Where(allergen => check.Allergens.HasFlag(allergen)))
+            {
                 Add(OtherReasonKind.Allergen, allergen, person.Name);
+            }
             if (check.BreaksDiet)
+            {
                 Add(OtherReasonKind.Diet, Allergens.None, person.Name);
+            }
         }
 
         if (Of(group.Extra, ingredient).Status == FoodRuleStatus.Avoid)
+        {
             Add(OtherReasonKind.GroupRule, Allergens.None, group.GroupName);
+        }
 
         return [.. found.Select(reason => new OtherReason(reason.Kind, reason.Allergen, reason.Who))];
     }

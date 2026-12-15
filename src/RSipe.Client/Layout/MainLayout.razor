@@ -128,6 +128,8 @@
     private void OnApiChanged()
     {
         if (_accountFailed && !Api.IsUnreachable)
+        {
             _ = InvokeAsync(RefreshAccountAsync);
+        }
     }
 }

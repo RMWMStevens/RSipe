@@ -44,7 +44,9 @@ public sealed class GroupsMigrationTests : IAsyncLifetime
 
             // Every table is as it was, and the two new ones are empty.
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))
+            {
                 Assert.Equal(columns, after[table]);
+            }
             Assert.Equal(["GroupMembers", "Groups"], after.Keys.Except(before.Keys).Order());
             Assert.Equal(0, await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM Groups").SingleAsync(Token));
             Assert.Equal(0, await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM GroupMembers").SingleAsync(Token));
@@ -71,7 +73,9 @@ public sealed class GroupsMigrationTests : IAsyncLifetime
                 """;
             await using var reader = await command.ExecuteReaderAsync(Token);
             while (await reader.ReadAsync(Token))
+            {
                 tables[reader.GetString(0)] = reader.GetString(1);
+            }
 
             return tables;
         }

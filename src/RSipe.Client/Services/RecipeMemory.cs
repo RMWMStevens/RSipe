@@ -47,7 +47,9 @@ public sealed class RecipeMemory
         _recipes.RemoveAll(kept => kept.Id == recipe.Id);
         _recipes.Add(recipe);
         if (_recipes.Count > Capacity)
+        {
             _recipes.RemoveAt(0);
+        }
     }
 
     /// <summary>Forgets a recipe that was changed or deleted.</summary>

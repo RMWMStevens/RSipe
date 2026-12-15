@@ -35,7 +35,9 @@ public sealed class RecipeApiTests : IAsyncLifetime
     {
         var request = new HttpRequestMessage(new HttpMethod(method), path);
         if (method is "POST" or "PUT")
+        {
             request.Content = JsonContent.Create(Satay(), RSipeJsonContext.Default.RecipeSave);
+        }
 
         var response = await _factory.CreateClient().SendAsync(request, Token);
 

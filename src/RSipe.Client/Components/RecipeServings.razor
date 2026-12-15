@@ -56,7 +56,9 @@
         if (ServingRules.InBatches(Recipe.YieldUnit))
         {
             if (ServingRules.TryParseBatches(text, Recipe.YieldAmount, out var typedServings))
+            {
                 servings = Fit(typedServings);
+            }
         }
         else if (int.TryParse(text, out var typed))
         {

@@ -36,7 +36,9 @@ public sealed class ContributedVariationMigrationTests : IAsyncLifetime
             var after = await VariationMigrationTests.SchemaAsync(database);
 
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))
+            {
                 Assert.Equal(columns, after[table]);
+            }
             Assert.Equal(
                 ["ContributedVariationChanges", "ContributedVariationSteps", "ContributedVariations"],
                 after.Keys.Except(before.Keys).Order(StringComparer.Ordinal));

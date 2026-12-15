@@ -335,7 +335,9 @@ public sealed class RecipeVariationsTests
     {
         Assert.Equal(ok, RecipeVariations.TryParseNumber(text, out var number));
         if (ok)
+        {
             Assert.Equal(expected, number);
+        }
     }
 
     [Fact]

@@ -38,17 +38,27 @@ public static class IngredientMatch
                     continue;
                 var normalized = TextNormalizer.Normalize(name);
                 if (normalized == wanted)
+                {
                     score = 0;
+                }
                 else if (normalized.StartsWith(wanted, StringComparison.Ordinal))
+                {
                     score = Math.Min(score, 1);
+                }
                 else if (normalized.Contains(wanted, StringComparison.Ordinal))
+                {
                     score = Math.Min(score, 2);
+                }
             }
 
             if (score == 0)
+            {
                 sameName = true;
+            }
             if (score != int.MaxValue)
+            {
                 matches.Add((score, label(ingredient), ingredient));
+            }
         }
 
         return matches

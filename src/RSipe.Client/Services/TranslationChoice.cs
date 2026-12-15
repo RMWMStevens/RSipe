@@ -23,6 +23,8 @@ public sealed class TranslationChoice
     public void Toggle(RecipeDetails recipe)
     {
         if (!_original.Add(recipe.Id))
+        {
             _original.Remove(recipe.Id);
+        }
     }
 }

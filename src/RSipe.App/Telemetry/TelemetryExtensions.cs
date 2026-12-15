@@ -57,7 +57,9 @@ public static class TelemetryExtensions
                 .AddAspNetCoreInstrumentation(options => options.EnrichWithHttpRequest = (activity, request) =>
                 {
                     if (SecretPaths.RouteOf(request.Path) is { } route)
+                    {
                         activity.SetTag("url.path", route);
+                    }
                 })
                 // A span per SQL command, with the SQL text but not the parameter values: only the
                 // experimental variable OTEL_DOTNET_EXPERIMENTAL_EFCORE_ENABLE_TRACE_DB_QUERY_PARAMETERS

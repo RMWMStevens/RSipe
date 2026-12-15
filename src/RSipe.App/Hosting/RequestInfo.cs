@@ -21,7 +21,9 @@ public static class RequestInfo
         if (address is null)
             return "unknown";
         if (address.IsIPv4MappedToIPv6)
+        {
             address = address.MapToIPv4();
+        }
         if (address.AddressFamily != AddressFamily.InterNetworkV6)
             return address.ToString();
 

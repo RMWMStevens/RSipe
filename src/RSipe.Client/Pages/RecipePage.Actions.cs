@@ -12,7 +12,9 @@ public partial class RecipePage
     private async Task OpenShareAsync()
     {
         if (_share is not null)
+        {
             await _share.OpenAsync();
+        }
     }
 
     // Pins or unpins at once and asks the server; when that fails, the state and the pin mark go back and the status line says so.
@@ -38,9 +40,13 @@ public partial class RecipePage
         if (result.Outcome == ApiOutcome.SignedOut)
         {
             if (_loadedId == id)
+            {
                 _pinned = !pin;
+            }
             if (await Account.SessionEndedAsync() && _loadedId == id)
+            {
                 ShowSignedOut();
+            }
             return;
         }
 
@@ -86,7 +92,9 @@ public partial class RecipePage
 
         // A recipe that joined the start screen gets its copy now; a pinned recipe of another member that left it loses its copy at the next fresh list.
         if (pin)
+        {
             _ = Copies.SyncAsync();
+        }
     }
 
     // The print dialog shows the page as css/print.css lays it out. In an iPhone or iPad Home Screen

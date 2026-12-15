@@ -75,7 +75,9 @@ public sealed class PhotoFiles(string folder)
             if (file.EndsWith(TempSuffix, StringComparison.Ordinal))
             {
                 if (File.GetLastWriteTimeUtc(path) < now.UtcDateTime - KeepTemporary)
+                {
                     File.Delete(path);
+                }
             }
             else if (file.EndsWith(SmallSuffix, StringComparison.Ordinal))
             {

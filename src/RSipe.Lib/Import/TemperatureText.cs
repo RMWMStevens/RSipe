@@ -27,7 +27,9 @@ public static class TemperatureText
             {
                 var digitsEnd = index;
                 while (digitsEnd < text.Length && char.IsAsciiDigit(text[digitsEnd]))
+                {
                     digitsEnd++;
+                }
 
                 var fits = digitsEnd - index <= 4;
                 var first = fits ? int.Parse(text.AsSpan(index, digitsEnd - index), NumberStyles.None, CultureInfo.InvariantCulture) : 0;
@@ -96,20 +98,30 @@ public static class TemperatureText
         second = 0;
         separatorStart = start;
         if (separatorStart < text.Length && Degrees.Contains(text[separatorStart], StringComparison.Ordinal))
+        {
             separatorStart++;
+        }
 
         var index = SkipSpaces(text, separatorStart);
         if (index < text.Length && LineScan.IsDash(text[index]))
+        {
             index++;
+        }
         else if (RangeWords.FirstOrDefault(word => string.Compare(text, index, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0) is { } rangeWord)
+        {
             index += rangeWord.Length - 1;
+        }
         else
+        {
             return false;
+        }
 
         index = SkipSpaces(text, index);
         secondStart = index;
         while (index < text.Length && char.IsAsciiDigit(text[index]))
+        {
             index++;
+        }
         if (index - secondStart is < 1 or > 4)
             return false;
 
@@ -125,11 +137,17 @@ public static class TemperatureText
         var index = SkipSpaces(text, start);
         var bareF = number >= 200 && index < text.Length && text[index] == 'F';
         if (index < text.Length && Degrees.Contains(text[index], StringComparison.Ordinal))
+        {
             index++;
+        }
         else if (string.Compare(text, index, "degrees", 0, 7, StringComparison.OrdinalIgnoreCase) == 0)
+        {
             index += 7;
+        }
         else if (!bareF)
+        {
             return false;
+        }
 
         index = SkipSpaces(text, index);
         if (index >= text.Length || char.ToUpperInvariant(text[index]) != 'F')

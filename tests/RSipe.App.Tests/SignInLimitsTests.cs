@@ -43,7 +43,9 @@ public sealed class SignInLimitsTests : SignInBase
     {
         var client = _app.NewClient("198.51.100.7");
         for (var i = 0; i < SignInOrchestrator.CodeRequestsPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.Accepted, (await client.AskCodeAsync($"person{i}@example.com")).StatusCode);
+        }
 
         var eleventh = await client.AskCodeAsync("person-eleven@example.com");
         Assert.Equal(HttpStatusCode.TooManyRequests, eleventh.StatusCode);
@@ -57,7 +59,9 @@ public sealed class SignInLimitsTests : SignInBase
     public async Task AskCode_IPv6AddressesOfOneNetwork_ShareTheLimit()
     {
         for (var i = 1; i <= SignInOrchestrator.CodeRequestsPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient($"2001:db8:5:6::{i:x}").AskCodeAsync($"person{i}@example.com")).StatusCode);
+        }
 
         var sameNetwork = await _app.NewClient("2001:db8:5:6:ffff::1").AskCodeAsync("person-eleven@example.com");
         var otherNetwork = await _app.NewClient("2001:db8:5:7::1").AskCodeAsync("person-twelve@example.com");
@@ -71,7 +75,9 @@ public sealed class SignInLimitsTests : SignInBase
     {
         var client = _app.NewClient("198.51.100.8");
         for (var i = 0; i < SignInOrchestrator.SignInTriesPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.BadRequest, (await client.VerifyAsync($"person{i}@example.com", "123456")).StatusCode);
+        }
 
         var answer = await client.VerifyAsync("person-last@example.com", "123456");
 

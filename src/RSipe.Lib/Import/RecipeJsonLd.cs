@@ -80,7 +80,9 @@ public static class RecipeJsonLd
 
             var tag = html.AsSpan(open, tagEnd - open);
             if (tag.Contains("ld+json", StringComparison.OrdinalIgnoreCase))
+            {
                 yield return TextNormalizer.ReplaceControls(html[(tagEnd + 1)..close]);
+            }
 
             index = close;
         }
@@ -95,13 +97,19 @@ public static class RecipeJsonLd
         {
             case JsonValueKind.Object:
                 if (element.TryGetProperty("@id", out var id) && id.ValueKind == JsonValueKind.String)
+                {
                     nodes.TryAdd(id.GetString()!, element);
+                }
                 foreach (var property in element.EnumerateObject())
+                {
                     CollectNodes(property.Value, nodes, depth + 1);
+                }
                 break;
             case JsonValueKind.Array:
                 foreach (var item in element.EnumerateArray())
+                {
                     CollectNodes(item, nodes, depth + 1);
+                }
                 break;
         }
     }
@@ -158,12 +166,16 @@ public static class RecipeJsonLd
         foreach (var property in new[] { "recipeIngredient", "ingredients" })
         {
             if (node.TryGetProperty(property, out var list) && ingredients.Count == 0)
+            {
                 ingredients.AddRange(Lines(list).Select(line => new ImportedLine(line, null)));
+            }
         }
 
         var steps = new List<string>();
         if (node.TryGetProperty("recipeInstructions", out var instructions))
+        {
             AddSteps(instructions, null, steps, 0);
+        }
 
         if (ingredients.Count == 0 && steps.Count == 0)
             return null;
@@ -219,11 +231,15 @@ public static class RecipeJsonLd
         {
             case JsonValueKind.String:
                 foreach (var line in SplitLines(value.GetString()!))
+                {
                     steps.Add(Prefixed(ref sectionName, line));
+                }
                 break;
             case JsonValueKind.Array:
                 foreach (var item in value.EnumerateArray())
+                {
                     AddStepsOf(item, ref sectionName, steps, depth);
+                }
                 break;
             case JsonValueKind.Object:
                 AddStepsOf(value, ref sectionName, steps, depth);
@@ -237,7 +253,9 @@ public static class RecipeJsonLd
         if (item.ValueKind == JsonValueKind.String)
         {
             foreach (var line in SplitLines(item.GetString()!))
+            {
                 steps.Add(Prefixed(ref sectionName, line));
+            }
             return;
         }
 
@@ -258,7 +276,9 @@ public static class RecipeJsonLd
             : item.TryGetProperty("name", out var nameValue) ? Text(nameValue)
             : "";
         if (text.Length > 0)
+        {
             steps.Add(Prefixed(ref sectionName, text));
+        }
     }
 
     private static string Prefixed(ref string? sectionName, string text)
@@ -304,7 +324,9 @@ public static class RecipeJsonLd
         foreach (var property in new[] { "prepTime", "cookTime" })
         {
             if (node.TryGetProperty(property, out var part) && TryDuration(Text(part), out var minutes))
+            {
                 sum += minutes;
+            }
         }
 
         return sum > 0 ? sum : null;
@@ -373,7 +395,9 @@ public static class RecipeJsonLd
             return null;
 
         if (publisher.ValueKind == JsonValueKind.Array && publisher.GetArrayLength() > 0)
+        {
             publisher = publisher[0];
+        }
         if (publisher.ValueKind == JsonValueKind.Object && !publisher.TryGetProperty("name", out _)
             && publisher.TryGetProperty("@id", out var id) && id.ValueKind == JsonValueKind.String
             && nodes.TryGetValue(id.GetString()!, out var referenced))

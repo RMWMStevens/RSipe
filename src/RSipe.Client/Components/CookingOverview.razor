@@ -94,9 +94,13 @@
         }
 
         if (Steps.PrepCount > 0)
+        {
             yield return (Text["Prep"], 1, Steps.PrepCount);
+        }
         if (Steps.Count > Steps.PrepCount)
+        {
             yield return (Text["Cook"], Steps.PrepCount + 1, Steps.Count);
+        }
     }
 
     private static string FirstLine(string text)

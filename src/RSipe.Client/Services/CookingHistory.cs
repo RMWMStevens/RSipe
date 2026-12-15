@@ -51,7 +51,9 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
         _overviewState = null;
         _overviewAddress = navigation.Uri;
         if (onOverview && navigation.HistoryEntryState == CookingStore.FromRecipePage)
+        {
             PushOverview();
+        }
     }
 
     /// <summary>

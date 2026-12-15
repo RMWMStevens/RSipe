@@ -61,9 +61,13 @@ public sealed partial class RecipeOrchestrator
         foreach (var ingredient in known)
         {
             if (ingredient.NameNlNormalized is { } dutch)
+            {
                 byName.TryAdd(dutch, ingredient);
+            }
             if (ingredient.NameEnNormalized is { } english)
+            {
                 byName.TryAdd(english, ingredient);
+            }
         }
 
         var lines = new List<RecipeIngredient>(saves.Count);

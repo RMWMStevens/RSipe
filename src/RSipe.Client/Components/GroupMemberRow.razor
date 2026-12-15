@@ -42,7 +42,9 @@
     protected override void OnParametersSet()
     {
         if (!Focus)
+        {
             _focused = false;
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

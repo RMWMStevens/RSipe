@@ -24,12 +24,20 @@ public sealed class SmtpMailOptions
     public IEnumerable<string> Missing()
     {
         if (string.IsNullOrWhiteSpace(Host))
+        {
             yield return $"{Section}:{nameof(Host)}";
+        }
         if (string.IsNullOrWhiteSpace(User))
+        {
             yield return $"{Section}:{nameof(User)}";
+        }
         if (string.IsNullOrWhiteSpace(Password))
+        {
             yield return $"{Section}:{nameof(Password)}";
+        }
         if (string.IsNullOrWhiteSpace(From))
+        {
             yield return $"{Section}:{nameof(From)}";
+        }
     }
 }

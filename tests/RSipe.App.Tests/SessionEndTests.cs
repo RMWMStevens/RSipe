@@ -196,7 +196,9 @@ public sealed class SessionEndTests
     public async Task SessionEndedAsync_WhenNobodyWasSignedIn_ChangesNothing(string? stored, AccountState state)
     {
         if (stored is not null)
+        {
             _storage.Set("rsipe.account", stored);
+        }
 
         _account.ReadCache();
         _list.Update([new RecipeSummary(3, "A published recipe", RecipeTypes.Dinner, 30, "Ann", false, false)]);
@@ -240,7 +242,9 @@ public sealed class SessionEndTests
     public async Task SignedOutAsync_AtAStartThatKeptNoCleanSignOut_ClearsTheCopies(string? stored)
     {
         if (stored is not null)
+        {
             _storage.Set("rsipe.account", stored);
+        }
 
         _account.ReadCache();
         await _copies.PutAsync(RecipeCopyStoreTests.Details(3), _copies.Epoch);
@@ -303,7 +307,9 @@ public sealed class SessionEndTests
     public async Task LoginOffAsync_FromAnyOtherState_ForgetsNothing(string? stored)
     {
         if (stored is not null)
+        {
             _storage.Set("rsipe.account", stored);
+        }
 
         _account.ReadCache();
         _list.Update([new RecipeSummary(3, "A published recipe", RecipeTypes.Dinner, 30, "Ann", false, false)]);

@@ -38,7 +38,9 @@ public static class TextNormalizer
             if (char.IsWhiteSpace(original))
             {
                 if (result.Length > 0 && pendingSpace < 0)
+                {
                     pendingSpace = index;
+                }
                 continue;
             }
 
@@ -56,7 +58,9 @@ public static class TextNormalizer
                 if (origins is not null)
                 {
                     foreach (var _ in folded)
+                    {
                         origins.Add(index);
+                    }
                 }
             }
             else
@@ -94,7 +98,9 @@ public static class TextNormalizer
         text is null ? "" : string.Create(text.Length, text, (span, source) =>
         {
             for (var index = 0; index < source.Length; index++)
+            {
                 span[index] = char.IsControl(source[index]) ? ' ' : source[index];
+            }
         });
 
     private static Dictionary<char, string> BuildFolds()
@@ -103,7 +109,9 @@ public static class TextNormalizer
         void Add(string letters, string plain)
         {
             foreach (var letter in letters)
+            {
                 folds[letter] = plain;
+            }
         }
 
         Add("àáâãäåāăą", "a");

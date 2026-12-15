@@ -26,7 +26,9 @@ public sealed class ServingRulesTests
     {
         var values = new List<decimal> { ServingRules.Fit(YieldUnit.Pieces, recipeYield, 0) };
         while (ServingRules.CanStep(YieldUnit.Pieces, recipeYield, values[^1], 1))
+        {
             values.Add(ServingRules.Step(YieldUnit.Pieces, recipeYield, values[^1], 1));
+        }
         return values;
     }
 

@@ -42,11 +42,15 @@ public sealed class IngredientMentions
                 _matchable[owner] = true;
                 var phrase = string.Join(' ', words);
                 if (!phrases.TryGetValue(phrase, out var known))
+                {
                     phrases[phrase] = known = (words, [], []);
+                }
                 // An ingredient with the same name in both languages (broccoli) names the phrase twice.
                 var owners = isShort ? known.ShortOwners : known.Owners;
                 if (!owners.Contains(owner))
+                {
                     owners.Add(owner);
+                }
             }
         }
 
@@ -87,7 +91,9 @@ public sealed class IngredientMentions
                 var from = words[start].Start;
                 var length = words[start + phrase.Length - 1].End - from;
                 foreach (var owner in owners)
+                {
                     found.Add(new IngredientMention(from, length, _keys[owner]));
+                }
                 start += phrase.Length - 1;
             }
         }
@@ -125,7 +131,9 @@ public sealed class IngredientMentions
 
             var last = origins[end - 1] + 1;
             while (last < text.Length && TextNormalizer.IsIgnored(text[last]))
+            {
                 last++;
+            }
             words.Add(new Word(normalized[wordStart..end], origins[wordStart], last));
             wordStart = -1;
         }
@@ -137,7 +145,9 @@ public sealed class IngredientMentions
             if (char.IsLetterOrDigit(character) || (character is '-' or '\'' && inside))
             {
                 if (wordStart < 0)
+                {
                     wordStart = index;
+                }
                 continue;
             }
 

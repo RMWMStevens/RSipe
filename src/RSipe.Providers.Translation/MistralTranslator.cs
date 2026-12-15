@@ -71,15 +71,21 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
     {
         var texts = new JsonObject();
         foreach (var (key, text) in request.Texts)
+        {
             texts[key] = text;
+        }
 
         var glossary = new JsonArray();
         foreach (var entry in request.Glossary)
+        {
             glossary.Add(new JsonObject { ["nl"] = entry.Dutch, ["en"] = entry.English });
+        }
 
         var names = new JsonObject();
         foreach (var name in request.Names)
+        {
             names[name.Key] = new JsonObject { ["name"] = name.Name, ["from"] = name.From.Code() };
+        }
 
         var input = new JsonObject { ["from"] = request.From.Code(), ["texts"] = texts, ["glossary"] = glossary, ["names"] = names };
         var body = new JsonObject
@@ -132,7 +138,9 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
 
             var text = Clean(item.Value.GetString()!);
             if (text.Length is > 0 and <= TextMax)
+            {
                 found[item.Name] = text;
+            }
         }
 
         return found;

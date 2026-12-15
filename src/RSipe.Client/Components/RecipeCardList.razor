@@ -64,11 +64,17 @@
     {
         var parts = new List<string>(3);
         if (recipe.ReadyInMinutes is { } minutes)
+        {
             parts.Add(RecipeText.Minutes(Text, minutes));
+        }
         if (recipe.Types != RecipeTypes.None)
+        {
             parts.Add(RecipeText.Types(Text, recipe.Types));
+        }
         if (!recipe.IsMine)
+        {
             parts.Add(RecipeText.Author(Text, recipe.AuthorName));
+        }
 
         return string.Join(" · ", parts);
     }

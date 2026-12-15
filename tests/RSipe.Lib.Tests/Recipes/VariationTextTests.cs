@@ -397,7 +397,9 @@ public sealed class VariationTextTests
             var step = Read(text, [Chicken, Onion, Lime], [Replace(0, Tofu), LeaveOut(1), LeaveOut(2)]);
 
             foreach (var swap in step?.Swaps ?? [])
+            {
                 Assert.Equal("tofu", step!.Step.Text.Substring(swap.Start, swap.Length), ignoreCase: true);
+            }
         }
     }
 

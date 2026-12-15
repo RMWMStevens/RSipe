@@ -159,7 +159,9 @@ else
     {
         _tab = tab;
         if (_tabs.TryGetValue(tab, out var element))
+        {
             await element.FocusAsync();
+        }
     }
 
     private VariationDraft? CurrentVariation => _tab >= 1 && _tab <= Draft.Variations.Count ? Draft.Variations[_tab - 1] : null;
@@ -184,7 +186,9 @@ else
     private void CountRefusal()
     {
         if (Errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps))
+        {
             _alert++;
+        }
     }
 
     protected override bool ShowsField(string field) =>
@@ -254,7 +258,9 @@ else
     {
         Draft.Layout = layout;
         if (layout == StepLayout.PrepFirst)
+        {
             Draft.OrderPrepFirst();
+        }
     }
 
     private bool PrepFirst => Draft.Layout == StepLayout.PrepFirst;
@@ -300,9 +306,13 @@ else
     {
         var step = new StepDraft { IsPrep = prep && PrepFirst };
         if (step.IsPrep)
+        {
             Draft.Steps.Insert(Draft.Steps.Count(existing => existing.IsPrep), step);
+        }
         else
+        {
             Draft.Steps.Add(step);
+        }
         _focusText = step.Key;
     }
 

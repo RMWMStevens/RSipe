@@ -160,7 +160,9 @@ public sealed class SharePhotoTests : IAsyncLifetime
         var code = ShareKit.CodeOf(await _author.MakeLinkAsync(recipe.Id));
         var client = _app.NewClient("198.51.100.30");
         for (var i = 0; i < ShareOrchestrator.PagesPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/r/{code}/photo/{photo.Name}", Token)).StatusCode);
+        }
 
         var refused = await client.GetAsync($"/r/{code}/photo/{photo.Name}", Token);
 
@@ -182,7 +184,9 @@ public sealed class SharePhotoTests : IAsyncLifetime
         var code = ShareKit.CodeOf(await _author.MakeLinkAsync(recipe.Id));
         var client = _app.NewClient("198.51.100.40");
         for (var i = 0; i < ShareOrchestrator.MissesPerHour; i++)
+        {
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/r/{code}/photo/{new string('z', 22)}", Token)).StatusCode);
+        }
 
         var refused = await client.GetAsync($"/r/{code}/photo/{photo.Name}", Token);
 
@@ -191,6 +195,8 @@ public sealed class SharePhotoTests : IAsyncLifetime
         Assert.Contains(lines, line => line.Contains("Share photo: unknown or stopped code, or no such photo", StringComparison.Ordinal));
         Assert.Contains(lines, line => line.Contains("Share photo: limit reached", StringComparison.Ordinal));
         foreach (var secret in new[] { code, photo.Name, new string('z', 22), "/photo/" })
+        {
             Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.Ordinal));
+        }
     }
 }

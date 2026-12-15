@@ -26,7 +26,9 @@ public static class IngredientCoverage
         foreach (var text in stepTexts)
         {
             foreach (var mention in mentions.Find(text))
+            {
                 named.Add(mention.Key);
+            }
         }
 
         return [.. mentions.Matchable.Where(key => requiredKeys.Contains(key) && !named.Contains(key))];

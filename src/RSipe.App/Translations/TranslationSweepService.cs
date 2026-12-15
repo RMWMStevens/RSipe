@@ -31,7 +31,9 @@ public sealed class TranslationSweepService(
             {
                 await SweepOnceAsync(stoppingToken);
                 if (await wake.WaitAsync(TimeSpan.FromMinutes(options.Value.SweepMinutes), stoppingToken))
+                {
                     await Task.Delay(TimeSpan.FromSeconds(options.Value.WakeDelaySeconds), stoppingToken);
+                }
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

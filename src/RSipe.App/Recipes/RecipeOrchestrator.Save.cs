@@ -74,12 +74,18 @@ public sealed partial class RecipeOrchestrator
         await MoveMisfiledNamesAsync(recipe.Id, recipe.Language, lines, targets, cancellationToken);
         // A translation made the other way round is wrong. The old translated name must not find the recipe in a search while the sweep makes the new one.
         if (recipe.Language != languageBefore)
+        {
             await database.TextTranslations.Where(t => t.RecipeId == id && t.ContributionId == null).ExecuteDeleteAsync(cancellationToken);
+        }
         else if (renamed)
+        {
             await database.TextTranslations.Where(t => t.RecipeId == id && t.ContributionId == null && t.Key == "name").ExecuteDeleteAsync(cancellationToken);
+        }
         // A box photo belongs to a product recipe: with another source it goes (its files wait for the sweep).
         if (save.SourceKind != SourceKind.Product && recipe.Photos.Find(p => p.Kind == PhotoKind.Box) is { } boxPhoto)
+        {
             database.RecipePhotos.Remove(boxPhoto);
+        }
         recipe.Version++;
         recipe.UpdatedAt = DateTime.UtcNow;
         recipe.TranslationTriedAt = null;

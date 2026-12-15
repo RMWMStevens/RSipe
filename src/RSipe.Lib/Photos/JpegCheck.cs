@@ -35,7 +35,9 @@ public static class JpegCheck
             if (bytes[position] != Prefix)
                 return (PhotoRule.NotJpeg, 0, 0);
             while (position < bytes.Length && bytes[position] == Prefix)
+            {
                 position++;
+            }
             if (position >= bytes.Length)
                 return (PhotoRule.NotJpeg, 0, 0);
 
@@ -112,11 +114,17 @@ public static class JpegCheck
                 return bytes.Length;
             var next = bytes[position + 1];
             if (next == 0x00 || next is >= 0xD0 and <= 0xD7)
+            {
                 position += 2;
+            }
             else if (next == Prefix)
+            {
                 position++;
+            }
             else
+            {
                 return position;
+            }
         }
 
         return position;

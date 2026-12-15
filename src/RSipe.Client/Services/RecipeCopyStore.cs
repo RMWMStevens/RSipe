@@ -204,9 +204,13 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         catch (Exception exception)
         {
             if (photos)
+            {
                 BreakPhotos(exception);
+            }
             else
+            {
                 Break(exception);
+            }
 
             return default;
         }

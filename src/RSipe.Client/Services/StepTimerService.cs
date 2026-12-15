@@ -51,7 +51,9 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
     {
         Load();
         if (_set!.Timers.Count > 0)
+        {
             await RefreshAsync(changed: false);
+        }
     }
 
     /// <summary>
@@ -70,7 +72,9 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
     {
         _cookingOpen = open;
         if (open)
+        {
             await EnsureScriptAsync();
+        }
         if (_scriptReady)
         {
             var latest = _cookingOpen;
@@ -83,7 +87,9 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
     {
         await EnsureScriptAsync();
         if (_scriptReady)
+        {
             Call(() => StepTimerScript.ScrollTo(elementId));
+        }
     }
 
     /// <summary>
@@ -99,7 +105,9 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
         // The script is loaded already when the page prepared it: then this runs inside the tap.
         var armNow = _scriptReady;
         if (armNow)
+        {
             Call(StepTimerScript.Arm);
+        }
         await RefreshAsync(changed: true, arm: !armNow);
     }
 
@@ -123,7 +131,9 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
             return Task.CompletedTask;
 
         if (_scriptReady)
+        {
             Call(() => StepTimerScript.Silence(KeyText(key)));
+        }
         return RefreshAsync(changed: true);
     }
 
@@ -141,7 +151,9 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
         {
             _set.Stop(key);
             if (_scriptReady)
+            {
                 Call(() => StepTimerScript.Silence(KeyText(key)));
+            }
         }
 
         return keys.Length > 0 ? RefreshAsync(changed: true) : Task.CompletedTask;
@@ -154,21 +166,31 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
         var set = _set!;
         var alerts = set.Settle(Now);
         if (changed || alerts.Count > 0)
+        {
             storage.Set(StorageKey, TimerText.Encode(set.Timers));
+        }
         if (changed)
+        {
             WakeLoop();
+        }
 
         Changed?.Invoke();
 
         if (set.Timers.Count > 0 && !_scriptReady)
+        {
             await EnsureScriptAsync();
+        }
 
         if (_scriptReady)
         {
             if (arm)
+            {
                 Call(StepTimerScript.Arm);
+            }
             foreach (var alert in alerts)
+            {
                 Call(() => StepTimerScript.Ring(KeyText(alert.Key), alert.EndsAt.ToUnixTimeMilliseconds()));
+            }
 
             var screenWanted = set.NeedsScreenOn(Now);
             if (_screenSent != screenWanted)
@@ -179,7 +201,9 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
         }
 
         if (alerts.Count > 0)
+        {
             Alerted?.Invoke(alerts);
+        }
 
         StartLoop();
     }

@@ -74,14 +74,18 @@ public sealed class PhotoSlot(PhotoKind kind)
     public void Failed(ApiOutcome outcome)
     {
         if (outcome == ApiOutcome.Invalid)
+        {
             Drop();
+        }
     }
 
     /// <summary>Drops the change that waits, and frees a picked photo's bytes.</summary>
     public void Drop()
     {
         if (PickedHandle is not null && OperatingSystem.IsBrowser())
+        {
             PhotoScript.Release(PickedHandle);
+        }
         PickedHandle = null;
         PickedPreview = null;
         DeletePending = false;

@@ -50,9 +50,13 @@ public static partial class RecipeRules
         var variation = save.AsVariation();
         CheckVariation(errors, "variations[0]", variation, lineCount, stepCount, names);
         if (variation is { Changes.Count: 0, Steps.Count: 0 })
+        {
             errors.Add(new("variations[0]", RecipeRule.NeedsChange));
+        }
         if (save.Language is not null && !RecipeLanguages.IsValid(save.Language))
+        {
             errors.Add(new("language", RecipeRule.UnknownValue));
+        }
         return errors;
     }
 
@@ -62,10 +66,14 @@ public static partial class RecipeRules
         CheckLine(errors, $"{field}.name", variation.Name, VariationNameMax, required: true);
         var normalized = TextNormalizer.Normalize(variation.Name?.Trim() ?? "");
         if (normalized.Length > 0 && !names.Add(normalized))
+        {
             errors.Add(new($"{field}.name", RecipeRule.NotUnique));
+        }
 
         if (!Enum.IsDefined(variation.Code))
+        {
             errors.Add(new($"{field}.code", RecipeRule.UnknownValue));
+        }
 
         CheckVariationChanges(errors, field, variation.Changes, lineCount);
         CheckVariationSteps(errors, field, variation.Steps, stepCount);
@@ -105,7 +113,9 @@ public static partial class RecipeRules
             if (change.Kind == VariationChangeKind.Add)
             {
                 if (change.FromLine is not null)
+                {
                     errors.Add(new($"{field}.fromLine", RecipeRule.UnknownValue));
+                }
             }
             else if (change.FromLine is not { } from)
             {
@@ -123,7 +133,9 @@ public static partial class RecipeRules
             if (change.Kind == VariationChangeKind.LeaveOut)
             {
                 if (change.To is not null)
+                {
                     errors.Add(new($"{field}.to", RecipeRule.UnknownValue));
+                }
             }
             else if (change.To is null)
             {
@@ -169,17 +181,25 @@ public static partial class RecipeRules
             if (step.ReplacesStep is { } replaces)
             {
                 if (step.AfterStep is not null)
+                {
                     errors.Add(new($"{field}.afterStep", RecipeRule.UnknownValue));
+                }
                 if (replaces < 0 || replaces >= baseStepCount)
+                {
                     errors.Add(new($"{field}.replacesStep", RecipeRule.OutOfRange));
+                }
                 else if (!replaced.Add(replaces))
+                {
                     errors.Add(new($"{field}.replacesStep", RecipeRule.NotUnique));
+                }
             }
             else if (step.AfterStep is { } after)
             {
                 added++;
                 if (after < -1 || after >= baseStepCount)
+                {
                     errors.Add(new($"{field}.afterStep", RecipeRule.OutOfRange));
+                }
             }
             else
             {
@@ -188,7 +208,9 @@ public static partial class RecipeRules
         }
 
         if (!StepsFit(baseStepCount, added))
+        {
             errors.Add(new($"{variation}.steps", RecipeRule.TooMany));
+        }
     }
 
     /// <summary>Returns true when the recipe's steps plus the steps a variation adds are at most <see cref="StepsMax"/>.</summary>

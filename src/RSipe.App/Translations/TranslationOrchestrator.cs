@@ -209,14 +209,18 @@ public sealed class TranslationOrchestrator(
 
         await NameIngredientsAsync(result.Names, cancellationToken);
         foreach (var (key, text) in result.Texts)
+        {
             Store(unit, rows, key, hashes[key], text);
+        }
         Forget(rows, unit.Texts, hashes);
 
         // A text the answer left out is asked for again at a later sweep: the stored ones keep their translation.
         // When the texts are complete, an ingredient name it left out is not asked for again until the next save of the recipe.
         var complete = result.Texts.Count >= pending.Count;
         if (!complete)
+        {
             logger.LogWarning("Translation of {Unit} left {Missing} texts untranslated", unit.Label, pending.Count - result.Texts.Count);
+        }
         return await FinishAsync(unit, complete ? markDone : markTried, markTried, cancellationToken);
     }
 

@@ -12,7 +12,9 @@ internal static class SeedCsv
     {
         var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
         if (lines[^1].Length == 0)
+        {
             lines.RemoveAt(lines.Count - 1);
+        }
         if (lines.Count == 0 || lines[0] != header)
             throw new InvalidDataException($"{source}: the first line must be '{header}'.");
 

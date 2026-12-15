@@ -113,7 +113,9 @@ else
     {
         // The app can start on this page: then this is Blazor's first render.
         if (firstRender)
+        {
             StartTimes.RecordOnce();
+        }
     }
 
     private void Select(Way way)
@@ -207,7 +209,9 @@ else
     {
         var recipe = RecipeTextParser.Parse(text);
         if (recipe.Ingredients.Count == 0 && recipe.Steps.Count == 0)
+        {
             _error = Words["ErrNoRecipeInText"];
+        }
         return _error is null ? recipe : null;
     }
 
