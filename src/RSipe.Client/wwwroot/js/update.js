@@ -16,8 +16,8 @@
     const applyGapMs = 60000;
     // How long a page stays hidden before it applies a version that waits (see the visibilitychange handler).
     const hiddenApplyDelayMs = 1000;
-    // How long an automatic apply may take before the banner shows. In one phone run the new page
-    // started 19 ms after the apply (Zenfone 9, 15 Dec 2026); a late takeover still reloads the page.
+    // How long an automatic apply may take before the banner shows. A late takeover still reloads the
+    // page. In one phone run (Zenfone 9, 15 Dec 2026) the takeover and the new page's start took under 20 ms.
     const takeoverWaitMs = 5000;
     const appliedAtKey = 'rsipe.update-applied-at';
     // What the user starts doing in the app.
