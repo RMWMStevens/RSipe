@@ -18,6 +18,7 @@ public sealed class ContactDetailsTests
     [InlineData("Lees meer...bit.ly/abc", "bit.ly/abc")]
     [InlineData("Kijk op..example.net", "example.net")]
     [InlineData("Go to Bit.Ly/abc", "Bit.Ly/abc")]
+    [InlineData("Kijk op example.de/soep", "example.de/soep")]
     public void Find_Link_ReturnsLinkAndBit(string text, string bit) =>
         Assert.Equal(new ContactFind(ContactKind.Link, bit), ContactDetails.Find(text));
 
@@ -50,6 +51,10 @@ public sealed class ContactDetailsTests
     [InlineData("Snijd de ui fijn.de knoflook ook.")]
     [InlineData("Roer tot het dik is...de rest volgt.")]
     [InlineData("Gemaakt op 24-12-2025 18:00.")]
+    [InlineData("Gemaakt op 24-12-2025 18.00 uur.")]
+    [InlineData("Gemaakt op 24.12.2025 18u00.")]
+    [InlineData("Made on 2025-12-24 18 h.")]
+    [InlineData("Zo klaar.Top? Lekker.Me# nu.")]
     [InlineData("Set the oven to 200/180/160 and wait 10 - 12 - 15 min.")]
     [InlineData("Taste it @home.")]
     [InlineData("Version 1.2.3 of the sauce costs 12,50.")]
