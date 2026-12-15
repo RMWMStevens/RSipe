@@ -28,7 +28,17 @@
                 {
                     @* A word and an icon, not colour alone. Docs: docs/features/food-rules.md. *@
                     <span class="food-card-mark@(recipe.FitsWithSwaps ? " food-card-mark-swaps" : "")">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            @if (recipe.FitsWithSwaps)
+                            {
+                                @* Two arrows: the lines are swapped, not warned about. *@
+                                <path d="M4 8h14l-3-3M20 16H6l3 3" />
+                            }
+                            else
+                            {
+                                <path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" />
+                            }
+                        </svg>
                         @(recipe.FitsWithSwaps ? Food["FitsWithSwaps"] : Food["BreaksRules"])
                     </span>
                 }
