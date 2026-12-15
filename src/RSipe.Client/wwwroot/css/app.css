@@ -908,7 +908,8 @@ a.edit-button:hover {
     margin-left: auto;
 }
 
-/* The wrapper takes focus only so a tap on the backdrop or on the menu's padding keeps the menu open; it shows no ring. */
+/* The wrapper takes focus only so a press on the backdrop or on the menu's padding keeps the focus inside it: otherwise the
+   focus-out closes the menu before the backdrop's click. It shows no ring. */
 .sort:focus,
 .more:focus,
 .filters-wrap:focus {
@@ -3045,7 +3046,8 @@ main > .button-outline {
 
 /*
  * The sort menu (Components/RecipeSortMenu.razor), the More menu (Components/RecipeMoreMenu.razor) and the filters popover
- * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
+ * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the
+ * filters popover is placed under the title line, see .filters-menu). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
  * (Pages/SettingsPage.razor, .settings-group) use .choice-option too, plus .choice-option-text and .choice-hint.
  */
 
