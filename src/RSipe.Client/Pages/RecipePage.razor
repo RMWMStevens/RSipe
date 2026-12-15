@@ -245,7 +245,7 @@ else
                 // The tabs show only when some step counts as prep; with "Prep ahead" open, the full steps stay in the page for print.
                 var found = _prepAhead is { Numbers.Count: > 0 } ? _prepAhead : null;
                 var showPrep = found is not null && _showPrep;
-                // A link to #step-N (a row of the timers bar) goes to the step that shows: with "Prep ahead" open, the full steps take another id.
+                // With "Prep ahead" open, the full steps take another id, so no id is on the page twice (docs/features/prep-ahead.md says what a link to #step-N does then).
                 var allSteps = showPrep ? "all-step" : "step";
             }
             @if (found is not null)
