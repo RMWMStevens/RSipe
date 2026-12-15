@@ -13,13 +13,11 @@
 {
     <div class="notice notice-warning no-print" role="alert">
         <p>@Food["NoticeNotLoaded"]</p>
-        <button type="button" class="button button-outline" aria-busy="@(_busy ? "true" : null)" @onclick="TryAgainAsync">@Text["TryAgain"]</button>
+        <button type="button" class="button button-outline" @onclick="() => Store.EnsureLoadedAsync(Accounts)">@Text["TryAgain"]</button>
     </div>
 }
 
 @code {
-    private bool _busy;
-
     protected override void OnInitialized()
     {
         Store.Changed += OnChanged;
@@ -39,18 +37,5 @@
     {
         if (Store.LoadFailed && !Api.IsUnreachable)
             _ = Store.EnsureLoadedAsync(Accounts);
-    }
-
-    private async Task TryAgainAsync()
-    {
-        _busy = true;
-        try
-        {
-            await Store.EnsureLoadedAsync(Accounts);
-        }
-        finally
-        {
-            _busy = false;
-        }
     }
 }

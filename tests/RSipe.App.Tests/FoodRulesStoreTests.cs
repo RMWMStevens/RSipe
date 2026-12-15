@@ -286,7 +286,7 @@ public sealed class FoodRulesStoreTests
     }
 
     [Fact]
-    public async Task LoadFailed_IsClearedBySet_AndByForget()
+    public async Task SetAndForget_AfterAFailedLoad_ClearLoadFailed()
     {
         var store = new FoodRulesStore();
         await store.EnsureLoadedAsync(Api(new Handler(HttpStatusCode.InternalServerError)));

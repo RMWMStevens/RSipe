@@ -20,7 +20,7 @@ public sealed class FoodRulesStore
     private Task? _loading;
     private readonly HashSet<int> _originalPicked = [];
 
-    /// <summary>Raised when the rules arrive, are saved, or are forgotten.</summary>
+    /// <summary>Raised when the rules arrive, are saved, or are forgotten, or when a load fails and sets <see cref="LoadFailed"/>.</summary>
     public event Action? Changed;
 
     /// <summary>The rules every check uses: the member's own and the part of their default group. Empty until <see cref="Loaded"/>.</summary>
@@ -32,7 +32,7 @@ public sealed class FoodRulesStore
     public bool Loaded { get; private set; }
 
     /// <summary>
-    /// True when a load ended with an answer that is not OK and not 401, and no rules were loaded in this sign-in. Every page
+    /// True when a load ended with any outcome but OK and 401 (also with no answer at all), and no rules were loaded in this sign-in. Every page
     /// then acts as if the member has no rules, so the recipe page and cooking mode say so (<c>FoodRulesNotice</c>). A good load,
     /// <see cref="Set(CheckedFoodRules)"/> and <see cref="Forget"/> clear it. After <see cref="Invalidate"/> the old rules stay in
     /// use, so a failed reload does not set it.

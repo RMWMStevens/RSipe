@@ -42,7 +42,7 @@ public sealed class RecipeViewSweepService(IServiceScopeFactory scopes, TimeProv
             var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
             await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
-            // New views always have today's day, so no row falls into the window's edge between the two statements.
+            // A new view always has today's day, so no row older than the cutoff can be added between the update and the delete.
             var recipes = await database.Recipes
                 .Where(recipe => database.RecipeViews.Any(view => view.RecipeId == recipe.Id && view.Day < cutoff))
                 .ExecuteUpdateAsync(set => set.SetProperty(

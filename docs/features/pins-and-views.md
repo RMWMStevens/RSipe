@@ -26,7 +26,7 @@ block-beta
 
 | Option | Order |
 |---|---|
-| Recent | The member's last opening first. A recipe the member never opened comes last. |
+| Recent | The member's last opening first. A recipe the member did not open in the last 12 months comes last. |
 | Newest (the default) | Newest first: by publish time, and by creation time for a draft. |
 | Oldest | The reverse of Newest. |
 | Popular | Most views in the last 12 months first ([Views](#views)). |
@@ -63,6 +63,7 @@ flowchart LR
 - **The cutoff** is today (UTC) 12 months back (`ViewRetention.Cutoff`): a row of that day still counts, an older one does not. The sweep and "Popular" use the same value, so "Popular" counts only the window also between two sweeps.
 - **The sweep** (`RecipeViewSweepService`) runs 5 minutes after the app starts, then every day, built like the [photo sweep](photos.md) (a `BackgroundService` on a timer, so the start does no database work). One run takes one cutoff and does two statements in one transaction: it adds each recipe's old rows to its `OlderViews`, then deletes the rows older than the cutoff. A crash between them rolls both back, so no view is lost or counted twice. A second run on the same day finds no old row and changes nothing. A failed run is logged ("View sweep failed", with no personal data) and the next day's run tries again.
 - **The total** (`Recipes.OlderViews`) is one number per recipe. It is not shown anywhere and does not change the recipe's `Version` or `ContentStamp`. A recipe's delete removes it with the recipe; a member's leaving deletes that member's rows and leaves the total, which holds no member.
+- "Recent" reads the member's rows, so it forgets an opening once the sweep deletes its row.
 - The [nightly database copies](backups.md) keep a row that the sweep deleted for up to 30 days.
 
 ## Pins
