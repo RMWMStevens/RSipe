@@ -68,16 +68,11 @@ jobs:
       # locked restore with the PR's SDK. A tree's SDK is the one global.json names, found from the
       # folder where dotnet runs, so each publish runs in its own tree. Both workload sets belong to
       # one feature band when only the patch differs, so the second install replaces the first:
-      # the base is published before the PR's workload is installed. The base's version is read with
-      # jq and given to setup-dotnet as dotnet-version.
-      - name: Read the base's SDK version
-        id: base-sdk
-        run: echo "version=$(jq -r .sdk.version "$RUNNER_TEMP/base/global.json")" >> "$GITHUB_OUTPUT"
-
+      # the base is published before the PR's workload is installed.
       - name: Set up .NET for the base
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: ${{ steps.base-sdk.outputs.version }}
+          global-json-file: ${{ runner.temp }}/base/global.json
 
       - name: Install the wasm-tools workload for the base
         working-directory: ${{ runner.temp }}/base
