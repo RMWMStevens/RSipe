@@ -24,9 +24,10 @@ public sealed class BrowserBarsTests
         Assert.Contains("class=\"round-button\"", button, StringComparison.Ordinal);
         Assert.Contains("rsipe.fullscreen.release", button, StringComparison.Ordinal);
 
-        var cooking = Read("Pages", "CookingPage.razor");
-        var top = cooking[cooking.IndexOf("class=\"cook-top\"", StringComparison.Ordinal)..];
-        Assert.Contains("<FullScreenButton />", top[..top.IndexOf("role=\"status\"", StringComparison.Ordinal)], StringComparison.Ordinal);
+        var topBar = Read("Components", "CookingTopBar.razor");
+        var top = topBar[topBar.IndexOf("class=\"cook-top\"", StringComparison.Ordinal)..];
+        Assert.Contains("<FullScreenButton />", top[..top.IndexOf("@code", StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.Contains("<CookingTopBar ", Read("Pages", "CookingPage.razor"), StringComparison.Ordinal);
     }
 
     // R5: the banner sits in the layout, after the update banner, with a close button and a status region that is always in the page.
