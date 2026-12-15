@@ -912,6 +912,18 @@
   <data name="StepsTitle" xml:space="preserve">
     <value>Steps</value>
   </data>
+  <data name="StepsViewTabs" xml:space="preserve">
+    <value>Which steps</value>
+  </data>
+  <data name="AllSteps" xml:space="preserve">
+    <value>All steps</value>
+  </data>
+  <data name="PrepAhead" xml:space="preserve">
+    <value>Prep ahead</value>
+  </data>
+  <data name="PrepAheadByWords" xml:space="preserve">
+    <value>Picked by words in the steps.</value>
+  </data>
   <data name="RecipeNotFound" xml:space="preserve">
     <value>This recipe does not exist, or it is someone else's draft.</value>
   </data>

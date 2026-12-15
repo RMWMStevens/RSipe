@@ -42,6 +42,8 @@ stateDiagram-v2
 
 A timer is `Running` (it has an end time), `Paused` (it has the time left) or `Done` (it has the end time, and whether the app has sounded the alert for it). The rules are in `TimerSet`, which takes the time as a parameter, so a unit test moves the clock by hand.
 
+A timer belongs to a step by its number (`TimerKey`), so the "Prep ahead" tab of the recipe page, which shows steps with their own numbers, shows the same timers as "All steps". A tap on a bar row scrolls to a step in that list, and a row of another variation opens "All steps" ([Prep ahead](prep-ahead.md)).
+
 **The time left always comes from the end time and the clock,** never from counted ticks. After the app was hidden, the phone was locked, or the browser slowed the page's timers, the next look at the clock is right.
 
 `StepTimerService` ticks once a second while a timer runs, and once in 30 seconds when only done timers are left (to keep "Done, 5 min ago" right). The tick only decides when to look at the clock. `StepTimerBar` draws again on each tick, but the recipe page does not, so typing in the servings field stays smooth. `StepTimerControl` (one per step) draws again only when its own text changes.

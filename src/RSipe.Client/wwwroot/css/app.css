@@ -2892,9 +2892,28 @@ textarea.input {
     outline-offset: -5px;
 }
 
-/* The Link and Text tabs are chips, as the variation tabs are. */
-.import-tabs {
+/* The Link and Text tabs are chips, as the variation tabs are, and so are the "All steps" and "Prep ahead" tabs above a recipe's steps (PrepAheadTabs). */
+.import-tabs,
+.prep-tabs {
     margin-bottom: 1rem;
+}
+
+/* A panel of the recipe's steps spaces its headings and lists as the recipe section does (print.css makes it a block). */
+.steps-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.steps-panel[hidden] {
+    display: none;
+}
+
+/* With "Prep ahead" open the full steps stay in the page, so the page still prints whole; only the screen hides them. */
+@media screen {
+    .steps-panel-off {
+        display: none;
+    }
 }
 
 .import-error {
