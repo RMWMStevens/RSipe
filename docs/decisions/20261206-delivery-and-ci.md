@@ -222,7 +222,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - **Add the braces (chosen):** 510 bodies in `src` and `tests` (408 in `.cs`, 102 in `.razor`), no change in behaviour.
 - Change the rule in RS.Claude for all projects (Claude's advice): no code change.
 - Change the rule for RSipe only.
-- Braces on every body, `return` too: the build checks it, but 437 more bodies change.
+- Braces on every body, `return` too: the build checks it, but about 500 more bodies change (437 in `.cs`, about 65 in `.razor`).
 
 **Why:** Roel's pick. **Undo:** costly once merged (a big diff), but no change in behaviour.
 
@@ -230,7 +230,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 22. Should a test guard the brace rule?
 
-**Decision:** yes: `BracesTests` reads every `.cs` and `.razor` file under `src` and `tests`, without `Migrations`, and names the file and line of each body without braces that is not a `return`, `break`, `continue`, `throw` or `yield break` (Roel, 2026-12-15, from the autopilot question).
+**Decision:** yes: `BracesTests` reads every `.cs` and `.razor` file under `src` and `tests`, without `Migrations`, and names the file and line of each body without braces that is not a `return`, `break`, `continue`, `throw` or `yield break` on the line below its condition (Roel, 2026-12-15, from the autopilot question).
 
 **Alternatives**
 - **A scan test, like `LoadingTests` (chosen):** a new body without braces fails the tests.

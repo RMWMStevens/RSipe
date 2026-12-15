@@ -5,7 +5,8 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// The brace rule (.editorconfig): an if, else or loop body goes without braces only when it is one return, break, continue,
-/// throw or yield break. IDE0011 cannot tell that case apart, so this test reads the .cs and .razor files as text.
+/// throw or yield break, on the line below a one-line condition. IDE0011 cannot tell that case apart, so this test reads
+/// the .cs and .razor files as text. A text scan: it checks only statements that start a line.
 /// </summary>
 public sealed partial class BracesTests
 {
@@ -29,6 +30,8 @@ public sealed partial class BracesTests
     [Theory]
     [InlineData("if (a)\n    Run();")]
     [InlineData("if (a) Run();")]
+    [InlineData("if (a) return x;")]
+    [InlineData("else return x;")]
     [InlineData("else\n    Run();")]
     [InlineData("} else Run();")]
     [InlineData("else if (a)\n    x = 1;")]
@@ -49,7 +52,6 @@ public sealed partial class BracesTests
 
     [Theory]
     [InlineData("if (a)\n    return;")]
-    [InlineData("if (a) return x;")]
     [InlineData("if (a)\n    throw new InvalidOperationException();")]
     [InlineData("if (a)\n    return 1;\nelse\n    return 2;")]
     [InlineData("while (a)\n    break;")]
@@ -84,7 +86,8 @@ public sealed partial class BracesTests
 
             // The text after the condition's closing parenthesis, or after else or do.
             var end = i;
-            var rest = header.Groups["paren"].Success ? AfterCondition(lines, ref end, lines[i].IndexOf('(', lines[i].IndexOf(header.Groups["keyword"].Value, StringComparison.Ordinal))) : line[header.Length..];
+            var open = lines[i].Length - lines[i].TrimStart().Length + header.Groups["paren"].Index;
+            var rest = header.Groups["paren"].Success ? AfterCondition(lines, ref end, open) : line[header.Length..];
             if (rest is null)
                 continue;
 
@@ -98,22 +101,28 @@ public sealed partial class BracesTests
             if (rest == ";" && header.Groups["keyword"].Value == "while")
                 continue;
 
-            var bodyLine = end;
-            if (rest.Length == 0)
+            // A body on the header line needs braces, also an exit: the exit goes on the line below.
+            if (rest.Length > 0)
             {
-                bodyLine = end + 1;
-                while (bodyLine < lines.Length && (lines[bodyLine].Trim().Length == 0 || lines[bodyLine].Trim().StartsWith("//", StringComparison.Ordinal)))
+                if (!rest.StartsWith('{'))
                 {
-                    bodyLine++;
+                    yield return end + 1;
                 }
 
-                if (bodyLine == lines.Length)
-                    continue;
-
-                rest = lines[bodyLine].Trim();
+                continue;
             }
 
-            if (!rest.StartsWith('{') && !Exit().IsMatch(rest))
+            var bodyLine = end + 1;
+            while (bodyLine < lines.Length && (lines[bodyLine].Trim().Length == 0 || lines[bodyLine].Trim().StartsWith("//", StringComparison.Ordinal)))
+            {
+                bodyLine++;
+            }
+
+            if (bodyLine == lines.Length)
+                continue;
+
+            var body = lines[bodyLine].Trim();
+            if (!body.StartsWith('{') && !Exit().IsMatch(body))
             {
                 yield return bodyLine + 1;
             }
