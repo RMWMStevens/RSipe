@@ -35,7 +35,7 @@
     outline-offset: 1px;
 }
 
-/* The header's end cell: the shopping list button, then the account button. */
+/* The header's end cell: the week plan button, the shopping list button, then the account button. */
 .header-end {
     display: flex;
     grid-column: 2;
@@ -435,4 +435,87 @@
     margin: 0 0 1.5rem;
     padding-left: 1.25rem;
     color: var(--muted);
+}
+
+/* The week plan (Pages/WeekPage.razor, Components/WeekMealRow.razor, Components/WeekMealForm.razor). */
+.week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+}
+
+.week-range {
+    flex: 1 1 auto;
+    text-align: center;
+    font-weight: 600;
+}
+
+.week-thaw {
+    background: var(--panel);
+}
+
+.week-thaw h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+}
+
+.week-day {
+    margin: 0 0 1.25rem;
+}
+
+.week-day h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.0625rem;
+}
+
+.week-entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.week-entry {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.week-meal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+}
+
+.week-meal-text {
+    display: flex;
+    flex: 1 1 10rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.week-recipe,
+.week-where {
+    font-weight: 600;
+}
+
+.week-freeze {
+    margin: 0.25rem 0 0;
+    font-weight: 600;
+}
+
+.week-form {
+    margin: 0.75rem 0 0.5rem;
+    padding: 1rem;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.week-shopping {
+    margin: 1.25rem 0 0.5rem;
 }

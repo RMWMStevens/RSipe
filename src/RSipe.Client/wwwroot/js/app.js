@@ -281,6 +281,13 @@
             return (window.visualViewport?.scale ?? 1) > 1.01;
         },
 
+        // The device's day as yyyy-MM-dd, for the week plan (Services/BrowserToday.cs).
+        today() {
+            const now = new Date();
+            const pad = number => String(number).padStart(2, '0');
+            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        },
+
         // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserTheme.cs).
         theme: {
             // 'system' for Same as device, 'light' or 'dark'.
