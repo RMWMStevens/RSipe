@@ -1,0 +1,43 @@
+from_en,to_en,factor,unit,tip_en,tip_nl
+butter,plant butter,1,,Use it as you would use butter.,Gebruik het zoals boter.
+milk,soy drink,1,,Pick an unsweetened one for savoury dishes.,Neem een ongezoete voor hartige gerechten.
+milk,oat drink,1,,Pick an unsweetened one for savoury dishes.,Neem een ongezoete voor hartige gerechten.
+cooking cream,plant cooking cream,1,,,
+whipping cream,plant whipping cream,1,,Chill it well before whipping.,Zet hem goed koud weg voor het kloppen.
+crème fraîche,plant cooking cream,1,,Add a little lemon juice for the sour note.,Voeg wat citroensap toe voor de zure toets.
+soured cream,soy yoghurt,1,,Add a little lemon juice for the sour note.,Voeg wat citroensap toe voor de zure toets.
+yoghurt,soy yoghurt,1,,,
+greek yoghurt,soy yoghurt,1,,,
+quark,soy yoghurt,1,,Let it drain a while for a thicker texture.,Laat hem even uitlekken voor een dikkere structuur.
+cream cheese,vegan cream cheese,1,,,
+mascarpone,vegan cream cheese,1,,,
+feta,vegan cheese,1,,Pick a firm one.,Kies een stevige.
+goat's cheese,vegan cheese,1,,,
+gouda,vegan cheese,1,,,
+grated cheese,vegan grated cheese,1,,,
+mozzarella,vegan cheese,1,,Pick one that melts.,Kies er een die smelt.
+parmesan,nutritional yeast,0.5,,Sprinkle it on at the end.,Strooi het er aan het eind over.
+parmesan,vegan grated cheese,1,,,
+egg,aquafaba,45,ml,Fine for baking and binding. It does not set like an egg.,Goed voor bakken en binden. Het stolt niet zoals een ei.
+mayonnaise,vegan mayonnaise,1,,,
+honey,apple syrup,1,,It tastes different. Taste first.,Het smaakt anders. Proef eerst.
+pesto,vegan pesto,1,,,
+tagliatelle,spaghetti,1,,Dry spaghetti has no egg.,Gedroogde spaghetti bevat geen ei.
+lasagne sheet,egg-free lasagne sheet,1,,,
+puff pastry,vegan puff pastry,1,,,
+fish sauce,soy sauce,1,,Taste before you add more salt.,Proef voordat je meer zout toevoegt.
+oyster sauce,soy sauce,1,,Taste before you add more salt.,Proef voordat je meer zout toevoegt.
+worcestershire sauce,soy sauce,1,,Taste before you add more salt.,Proef voordat je meer zout toevoegt.
+red curry paste,vegan red curry paste,1,,,
+beef stock cube,vegetable stock cube,1,,,
+chicken stock cube,vegetable stock cube,1,,,
+beef mince,vegetarian mince,1,,Fry it briefly in a little oil.,Bak het kort in wat olie.
+pork and beef mince,vegetarian mince,1,,Fry it briefly in a little oil.,Bak het kort in wat olie.
+chicken breast,tofu,1,,Press the tofu dry and fry it until golden.,Druk de tofu droog en bak hem goudbruin.
+chicken breast,tempeh,1,,Slice it thin and fry it until golden.,Snijd het dun en bak het goudbruin.
+chicken thigh,tofu,1,,Press the tofu dry and fry it until golden.,Druk de tofu droog en bak hem goudbruin.
+chicken thigh,tempeh,1,,Slice it thin and fry it until golden.,Snijd het dun en bak het goudbruin.
+bacon lardons,smoked tofu,1,,Cut it small and fry it crisp.,Snijd het klein en bak het krokant.
+streaky bacon,smoked tofu,1,,Cut it thin and fry it crisp.,Snijd het dun en bak het krokant.
+ham,smoked tofu,1,,Cut it thin.,Snijd het dun.
+smoked sausage,vegan sausage,1,,,

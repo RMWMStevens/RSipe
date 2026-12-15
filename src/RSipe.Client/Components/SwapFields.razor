@@ -1,0 +1,67 @@
+@using RSipe.Lib.Swaps
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The fields of a swap that the admin can set: the factor, the unit and the tip in each language. The page's add form and
+   the edit of a swap use them. Docs: docs/features/swaps.md. *@
+
+<div class="field">
+    <label class="field-label" for="@Id-factor">@Food["SwapsFactor"]</label>
+    <input id="@Id-factor" class="input input-minutes" inputmode="decimal" autocomplete="off" aria-describedby="@Id-factor-help"
+           value="@Factor" @onchange="change => FactorChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
+    <p id="@Id-factor-help" class="note">@Food["SwapsFactorHelp", SwapRules.FactorMin.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture), SwapRules.FactorMax.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture)]</p>
+</div>
+<div class="field">
+    <label class="field-label" for="@Id-unit">@Food["SwapsUnit"]</label>
+    <select id="@Id-unit" class="input" value="@(Chosen?.ToString() ?? string.Empty)"
+            @onchange="change => ChosenChanged.InvokeAsync(Enum.TryParse<Unit>(change.Value?.ToString(), out var picked) ? picked : null)">
+        <option value="">@Food["SwapsUnitSame"]</option>
+        @foreach (var unit in Units)
+        {
+            <option value="@unit">@RecipeText.UnitChoice(Text, unit)</option>
+        }
+    </select>
+</div>
+<div class="field">
+    <label class="field-label" for="@Id-tip-nl">@Food["SwapsTipNl"]</label>
+    <input id="@Id-tip-nl" class="input" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipNl" @onchange="change => TipNlChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
+</div>
+<div class="field">
+    <label class="field-label" for="@Id-tip-en">@Food["SwapsTipEn"]</label>
+    <input id="@Id-tip-en" class="input" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipEn" @onchange="change => TipEnChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
+</div>
+
+@code {
+    private static readonly Unit[] Units =
+        [Unit.Gram, Unit.Kilogram, Unit.Millilitre, Unit.Litre, Unit.Tablespoon, Unit.Teaspoon, Unit.Piece, Unit.Pinch, Unit.None];
+
+    /// <summary>Put before the ids, so the add form and an edit on one page keep their ids apart.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = "";
+
+    /// <summary>The factor as typed.</summary>
+    [Parameter]
+    public string Factor { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> FactorChanged { get; set; }
+
+    /// <summary>The unit of the new amount, or <see langword="null"/> for the line's own unit.</summary>
+    [Parameter]
+    public Unit? Chosen { get; set; }
+
+    [Parameter]
+    public EventCallback<Unit?> ChosenChanged { get; set; }
+
+    [Parameter]
+    public string TipNl { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> TipNlChanged { get; set; }
+
+    [Parameter]
+    public string TipEn { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> TipEnChanged { get; set; }
+}

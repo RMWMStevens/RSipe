@@ -36,14 +36,19 @@ public sealed class ContributedDraft
     /// <summary>The names of the recipe's other variations, which this one's name must differ from.</summary>
     public IReadOnlyList<string> TakenNames { get; }
 
-    /// <summary>Starts a draft over <paramref name="recipe"/>: a new variation, or <paramref name="existing"/> to change.</summary>
-    public static ContributedDraft Of(RecipeDetails recipe, ContributedVariation? existing)
+    /// <summary>
+    /// Starts a draft over <paramref name="recipe"/>: a new variation, or <paramref name="existing"/> to change. A new one starts
+    /// from <paramref name="prefill"/> when there is one ("Make it vegan").
+    /// </summary>
+    public static ContributedDraft Of(RecipeDetails recipe, ContributedVariation? existing, RecipeVariation? prefill = null)
     {
         // The variation's language: its own, else the recipe's (see RecipeEditor.StartLanguage).
         var draft = new RecipeDraft { Layout = recipe.StepLayout, Language = existing?.Language ?? RecipeEditor.StartLanguage(recipe) };
         draft.Lines.AddRange(recipe.Ingredients.Select(RecipeEditor.LineOf));
         draft.Steps.AddRange(recipe.Steps.Select(step => RecipeEditor.StepOf(step.Text, step.DurationMinutes, step.IsPrep)));
-        var variation = existing is null ? new VariationDraft { Code = VariationCode.Other } : RecipeEditor.VariationOf(existing.Fitting(), draft);
+        var variation = existing is not null
+            ? RecipeEditor.VariationOf(existing.Fitting(), draft)
+            : prefill is not null ? RecipeEditor.VariationOf(prefill, draft) : new VariationDraft { Code = VariationCode.Other };
         draft.Variations.Add(variation);
 
         var taken = recipe.Variations.Select(own => own.Name)

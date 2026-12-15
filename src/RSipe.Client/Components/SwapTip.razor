@@ -1,0 +1,16 @@
+@using RSipe.Lib.Swaps
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The tip of a catalogue swap, under the first step that names the new ingredient: "Tip for plant butter: use it as butter."
+   The tip is text of the catalogue in the app's language. Docs: docs/features/swaps.md. *@
+
+@foreach (var swap in Swaps)
+{
+    <span class="note swap-tip">@Food["SwapTip", RecipeText.IngredientName(swap.To, null, Unit.None), swap.Tip ?? string.Empty]</span>
+}
+
+@code {
+    /// <summary>The swaps whose tip shows here: each has a tip.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<MadeSwap> Swaps { get; set; } = default!;
+}
