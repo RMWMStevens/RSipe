@@ -17,15 +17,23 @@ public static class ImportText
     {
         var parts = new List<string> { $"{Count(words, "IngredientsCount", report.Ingredients)}, {Count(words, "StepsCount", report.Steps)}" };
         if (report.UsConverted > 0)
+        {
             parts.Add(Count(words, "Converted", report.UsConverted));
+        }
         if (toCheck > 0)
+        {
             parts.Add(Count(words, "Check", toCheck));
+        }
 
         var sentences = new List<string> { words["SummaryStart", string.Join("; ", parts)] };
         if (report.Cut > 0)
+        {
             sentences.Add(words["CutNote"]);
+        }
         if (toCheck > 0)
+        {
             sentences.Add(words["CheckHint"]);
+        }
         sentences.Add(words["OwnWords"]);
         return string.Join(' ', sentences);
     }

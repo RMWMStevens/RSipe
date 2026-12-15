@@ -29,7 +29,9 @@ public abstract class SignInBase : IAsyncLifetime
         _app.WithDatabaseAsync(async database =>
         {
             for (var i = 0; i < MailBudget.PerDay; i++)
+            {
                 database.SentMails.Add(new SentMail { Kind = SentMailKind.Invite, SentAt = _app.Clock.GetUtcNow().UtcDateTime - firstAgo + TimeSpan.FromMinutes(i) });
+            }
             return await database.SaveChangesAsync(Token);
         });
 }

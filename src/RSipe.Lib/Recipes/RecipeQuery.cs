@@ -173,27 +173,49 @@ public sealed record RecipeQuery(
     {
         var parts = new List<string>(6);
         if (Text.Length > 0)
+        {
             parts.Add("q=" + Uri.EscapeDataString(Text));
+        }
         if (Mine)
+        {
             parts.Add("by=mine");
+        }
         else if (CookId is { } cook)
+        {
             parts.Add("by=" + cook.ToString(CultureInfo.InvariantCulture));
+        }
         else if (Scope == RecipeScope.Home)
+        {
             parts.Add("by=home");
+        }
         else if (Scope == RecipeScope.Others)
+        {
             parts.Add("by=others");
+        }
         if (Types != RecipeTypes.None)
+        {
             parts.Add("types=" + ((int)Types).ToString(CultureInfo.InvariantCulture));
+        }
         if (ReadyMax is { } minutes)
+        {
             parts.Add("ready=" + minutes.ToString(CultureInfo.InvariantCulture));
+        }
         if (ReadyMin is { } shortest)
+        {
             parts.Add("readymin=" + shortest.ToString(CultureInfo.InvariantCulture));
+        }
         if (With.Count > 0)
+        {
             parts.Add("with=" + Ids(With));
+        }
         if (Without.Count > 0)
+        {
             parts.Add("without=" + Ids(Without));
+        }
         if (Fits)
+        {
             parts.Add("fits=1");
+        }
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }
 
@@ -209,7 +231,9 @@ public sealed record RecipeQuery(
             if (Rune.IsLetterOrDigit(rune) || (start >= 0 && IsMark(rune)))
             {
                 if (start < 0)
+                {
                     start = index;
+                }
             }
             else if (start >= 0)
             {
@@ -221,7 +245,9 @@ public sealed record RecipeQuery(
         }
 
         if (start >= 0)
+        {
             words.Add(text[start..]);
+        }
         return words;
     }
 
@@ -272,7 +298,9 @@ public sealed record RecipeQuery(
             }
 
             if (!parsed.Contains(id))
+            {
                 parsed.Add(id);
+            }
         }
 
         if (parsed.Count > IngredientsMax)

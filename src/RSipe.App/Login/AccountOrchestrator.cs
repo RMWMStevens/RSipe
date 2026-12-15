@@ -126,7 +126,9 @@ public sealed class AccountOrchestrator(
             .Where(row => row.Id == inviteId && row.UserId == null)
             .ExecuteDeleteAsync(cancellationToken);
         if (withdrawn > 0)
+        {
             logger.LogInformation("Invite {InviteId} withdrawn by user {UserId}", inviteId, adminId);
+        }
         return withdrawn > 0;
     }
 

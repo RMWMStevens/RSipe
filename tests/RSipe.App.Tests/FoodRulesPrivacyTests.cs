@@ -40,7 +40,9 @@ public sealed class FoodRulesPrivacyTests
         Assert.Equal(HttpStatusCode.BadRequest, broken.StatusCode);
         var lines = app.Logs.Lines;
         foreach (var secret in Secrets)
+        {
             Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
+        }
         // A 400 logs the name of the broken rule and nothing else.
         Assert.Contains(lines, line => line.Contains("Food rules: save rejected, InBothLists", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, line => line.Contains("maybe", StringComparison.Ordinal));
@@ -78,7 +80,9 @@ public sealed class FoodRulesPrivacyTests
         var lines = app.Logs.Lines;
         // What the group's rules and the members' rules say, and the group's name, never reach a log.
         foreach (var secret in new[] { "Milk", "Eggs", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "Secret kitchen", "Fish" })
+        {
             Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
+        }
         // A 400 logs the name of the broken rule, and the id of the group.
         Assert.Contains(lines, line => line.Contains("save food rules rejected, UnknownDiet", StringComparison.Ordinal));
     }
@@ -111,7 +115,9 @@ public sealed class FoodRulesPrivacyTests
             .Concat(capture.Metrics.Snapshot().SelectMany(metric => metric.MetricPoints.SelectMany(point => TagTexts(point.Tags))))
             .ToList();
         foreach (var secret in Secrets)
+        {
             Assert.DoesNotContain(texts, text => text.Contains(secret, StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     private static IEnumerable<string> Texts(Activity span) =>
@@ -120,6 +126,8 @@ public sealed class FoodRulesPrivacyTests
     private static IEnumerable<string> TagTexts(ReadOnlyTagCollection tags)
     {
         foreach (var tag in tags)
+        {
             yield return $"{tag.Key}={tag.Value}";
+        }
     }
 }

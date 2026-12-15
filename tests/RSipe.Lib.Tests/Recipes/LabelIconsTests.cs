@@ -10,7 +10,9 @@ public sealed class LabelIconsTests
     public void Diet_EveryLevel_HasAPath()
     {
         foreach (var diet in Enum.GetValues<DietLevel>())
+        {
             Assert.False(string.IsNullOrWhiteSpace(LabelIcons.Diet(diet)), $"{diet} has no icon");
+        }
     }
 
     [Fact]
@@ -24,7 +26,9 @@ public sealed class LabelIconsTests
     public void Allergen_EveryFlag_HasAPath()
     {
         foreach (var allergen in FoodRulesRules.SingleAllergens)
+        {
             Assert.False(string.IsNullOrWhiteSpace(LabelIcons.Allergen(allergen)), $"{allergen} has no icon");
+        }
     }
 
     [Fact]

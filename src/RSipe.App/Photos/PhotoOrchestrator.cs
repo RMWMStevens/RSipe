@@ -64,7 +64,9 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
 
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         if (await database.RecipePhotos.Where(p => p.RecipeId == recipeId && p.Kind == kind).ExecuteDeleteAsync(cancellationToken) > 0)
+        {
             await database.RaiseContentStampAsync(recipeId, cancellationToken);
+        }
 
         await transaction.CommitAsync(cancellationToken);
         return PhotoOutcome.Ok;

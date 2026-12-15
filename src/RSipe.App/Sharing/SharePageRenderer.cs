@@ -33,7 +33,9 @@ public static class SharePageRenderer
         var translatable = recipe.IsTranslatedFor(text.Language);
         var translated = translatable && !showOriginal;
         if (translated)
+        {
             recipe = recipe.In(text.Language);
+        }
 
         // The recipe's text is in the page's language when it is the translation; else in the language the author wrote it in.
         var lang = translated ? "" : LangAttribute(recipe.Language, text.Language);
@@ -56,7 +58,9 @@ public static class SharePageRenderer
 
         Source(html, recipe, text, code, withBoxPhoto: recipe.DishPhoto is not null);
         if (!string.IsNullOrEmpty(recipe.Description))
+        {
             html.Append("<p class=\"description\"").Append(lang).Append('>').Append(Encode(recipe.Description)).Append("</p>\n");
+        }
         if (translatable)
         {
             html.Append("<p class=\"note translation-note\">")
@@ -137,9 +141,13 @@ public static class SharePageRenderer
 
         var facts = new List<string>();
         if (recipe.Types != RecipeTypes.None)
+        {
             facts.Add(text.Types(recipe.Types));
+        }
         if (recipe.ReadyInMinutes is { } minutes)
+        {
             facts.Add($"{text["ReadyIn"]} {text.Minutes(minutes)}");
+        }
         facts.Add($"{text[$"Serves{recipe.YieldUnit}"]} {text.Yield(recipe.YieldAmount, recipe.YieldUnit)}");
         return string.Join(" · ", facts);
     }
@@ -163,7 +171,9 @@ public static class SharePageRenderer
                 html.Append(link is null ? "<span class=\"source-badge\">" : $"<a class=\"source-badge\" href=\"{Encode(link)}\" target=\"_blank\" rel=\"noopener noreferrer\">");
                 html.Append(SourceIcon(recipe.SourceKind)).Append(Encode(label));
                 if (link is not null)
+                {
                     html.Append(" <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span>");
+                }
                 html.Append(link is null ? "</span>" : "</a>");
             }
 
@@ -174,13 +184,17 @@ public static class SharePageRenderer
             }
 
             if (author is not null)
+            {
                 html.Append(label.Length > 0 ? " " : "").Append("<span class=\"note\">").Append(Encode(text["AdaptedBy", author])).Append("</span>");
+            }
             html.Append("</p>\n");
             return;
         }
 
         if (author is not null)
+        {
             html.Append("<p class=\"source\"><span class=\"note\">").Append(Encode(text["By", author])).Append("</span></p>\n");
+        }
     }
 
     // A globe for a website, a box for a product, as the app's source badge draws them.
@@ -198,7 +212,9 @@ public static class SharePageRenderer
         }
 
         if (recipe.ReadyInMinutes is { } minutes)
+        {
             Tile(html, text["ReadyIn"], text.Minutes(minutes));
+        }
         Tile(html, text[$"Serves{recipe.YieldUnit}"], text.Yield(recipe.YieldAmount, recipe.YieldUnit));
         html.Append("</dl>\n");
     }
@@ -219,11 +235,17 @@ public static class SharePageRenderer
         {
             html.Append("<ul class=\"label-chips\">\n");
             if (labels.Diet is { } diet)
+            {
                 Chip(html, LabelIcons.Diet(diet), text[$"ShareLabelDiet{diet}"], "label-chip label-diet");
+            }
             foreach (var allergen in FoodRulesRules.SingleAllergens.Where(flag => labels.Allergens.HasFlag(flag)))
+            {
                 Chip(html, LabelIcons.Allergen(allergen), text[$"ShareAllergen{allergen}"], "label-chip");
+            }
             if (labels.Allergens == Allergens.None && labels.Unknown.Count == 0)
+            {
                 html.Append("<li class=\"label-chip label-none\">").Append(Encode(text["ShareLabelsNoAllergens"])).Append("</li>\n");
+            }
             html.Append("</ul>\n");
         }
 
@@ -252,17 +274,23 @@ public static class SharePageRenderer
         foreach (var group in IngredientGroup.Of(recipe.Ingredients))
         {
             if (group.Section is not null)
+            {
                 html.Append("<h3").Append(lang).Append('>').Append(Encode(group.Section)).Append("</h3>\n");
+            }
 
             html.Append("<ul class=\"ingredient-lines\">\n");
             foreach (var line in group.Lines)
             {
                 html.Append("<li>");
                 if (text.Amount(line.Amount, line.Unit) is { Length: > 0 } amount)
+                {
                     html.Append("<strong class=\"amount\">").Append(Encode(amount)).Append("</strong> ");
+                }
                 html.Append(Encode(IngredientText.Name(line.Ingredient, line.Amount, line.Unit, text.Language)));
                 if (!string.IsNullOrEmpty(line.Note))
+                {
                     html.Append(", <span class=\"note\"").Append(lang).Append('>').Append(Encode(line.Note)).Append("</span>");
+                }
                 html.Append("</li>\n");
             }
 
@@ -285,9 +313,13 @@ public static class SharePageRenderer
             var prep = ordered.Steps.Take(ordered.PrepCount).ToArray();
             var cook = ordered.Steps.Skip(ordered.PrepCount).ToArray();
             if (prep.Length > 0)
+            {
                 StepList(html, text, text["Prep"], prep, start: 1, lang);
+            }
             if (cook.Length > 0)
+            {
                 StepList(html, text, text["Cook"], cook, start: prep.Length + 1, lang);
+            }
         }
         else
         {
@@ -300,7 +332,9 @@ public static class SharePageRenderer
     private static void StepList(StringBuilder html, SharePageText text, string? heading, IReadOnlyList<RecipeStep> steps, int start, string lang)
     {
         if (heading is not null)
+        {
             html.Append("<h3>").Append(Encode(heading)).Append("</h3>\n");
+        }
 
         html.Append("<ol class=\"step-list\" start=\"").Append(start).Append("\">\n");
         foreach (var step in steps)
@@ -308,11 +342,17 @@ public static class SharePageRenderer
             // The duration is in the page's language, so the step's own text gets the lang, not the whole item.
             html.Append("<li>");
             if (lang.Length > 0)
+            {
                 html.Append("<span").Append(lang).Append('>').Append(Encode(step.Text)).Append("</span>");
+            }
             else
+            {
                 html.Append(Encode(step.Text));
+            }
             if (step.DurationMinutes is { } minutes)
+            {
                 html.Append(" <span class=\"note\">· ").Append(Encode(text.Minutes(minutes))).Append("</span>");
+            }
             html.Append("</li>\n");
         }
 

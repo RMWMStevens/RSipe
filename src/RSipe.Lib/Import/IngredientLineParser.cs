@@ -27,7 +27,9 @@ public sealed class IngredientLineParser
             {
                 var normalized = name is null ? "" : TextNormalizer.Normalize(name);
                 if (normalized.Length > 0)
+                {
                     _byName.TryAdd(normalized, ingredient);
+                }
             }
         }
     }
@@ -99,7 +101,9 @@ public sealed class IngredientLineParser
     {
         var text = line.Replace(' ', ' ').Replace(' ', ' ').Replace('\t', ' ');
         foreach (var (glyph, replacement) in Fractions)
+        {
             text = text.Replace(glyph.ToString(), " " + replacement + " ", StringComparison.Ordinal);
+        }
 
         var collapsed = new StringBuilder(text.Length);
         foreach (var character in text.Trim())
@@ -161,7 +165,9 @@ public sealed class IngredientLineParser
                 {
                     var lookahead = upperFraction + 1;
                     if (IsFraction(ReadNumber(text, ref lookahead)))
+                    {
                         upper = lookahead;
+                    }
                 }
 
                 index = upper;
@@ -248,9 +254,13 @@ public sealed class IngredientLineParser
     {
         var start = index;
         while (index < text.Length && (char.IsAsciiDigit(text[index]) || text[index] is '.' or ',' or '/'))
+        {
             index++;
+        }
         while (index > start + 1 && text[index - 1] is '.' or ',' or '/')
+        {
             index--;
+        }
         return text[start..index];
     }
 
@@ -335,7 +345,9 @@ public sealed class IngredientLineParser
         var start = index;
         var end = index;
         while (end < text.Length && char.IsLetter(text[end]))
+        {
             end++;
+        }
         if (end == start)
         {
             word = "";
@@ -352,9 +364,13 @@ public sealed class IngredientLineParser
         }
 
         if (string.CompareOrdinal(text, end, "(s)", 0, 3) == 0)
+        {
             end += 3;
+        }
         else if (end < text.Length && text[end] == '.' && (end + 1 == text.Length || text[end + 1] == ' '))
+        {
             end++;
+        }
 
         word = text[start..end];
         index = end;
@@ -388,7 +404,9 @@ public sealed class IngredientLineParser
             if (character == '(')
             {
                 if (depth++ > 0)
+                {
                     bracket.Append(character);
+                }
             }
             else if (character == ')' && depth > 0)
             {
@@ -417,7 +435,9 @@ public sealed class IngredientLineParser
         }
 
         if (bracket.Length > 0)
+        {
             bracketNotes.Add(bracket.ToString().Trim());
+        }
         var notes = bracketNotes.Append(afterComma.ToString().Trim()).Where(note => note.Length > 0);
         return (Collapse(name.ToString()).TrimEnd('.', ':', ';'), string.Join(", ", notes));
     }

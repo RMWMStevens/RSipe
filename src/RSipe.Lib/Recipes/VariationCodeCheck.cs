@@ -20,7 +20,9 @@ public static class VariationCodeCheck
         {
             var fit = Fits(code, ingredient);
             if (fit != true)
+            {
                 misfits.Add(new CodeMisfit(ingredient, fit is null));
+            }
         }
 
         return misfits;

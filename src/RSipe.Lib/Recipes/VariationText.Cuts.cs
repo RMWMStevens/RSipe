@@ -22,29 +22,43 @@ public sealed partial class VariationText
         foreach (var range in ranges)
         {
             if (merged.Count > 0 && (range.Start <= merged[^1].End || OnlySeparators(text, merged[^1].End, range.Start)))
+            {
                 merged[^1] = (merged[^1].Start, Math.Max(merged[^1].End, range.End));
+            }
             else
+            {
                 merged.Add(range);
+            }
         }
 
         var extended = new List<(int Start, int End)>();
         foreach (var (start, end) in merged)
         {
             if (SeparatorBefore(text, start, ends) is { } before)
+            {
                 extended.Add((before, end));
+            }
             else if (SeparatorAfter(text, end, starts) is { } after)
+            {
                 extended.Add((start, after));
+            }
             else
+            {
                 extended.Add((start, end));
+            }
         }
 
         var result = new List<(int Start, int End)>();
         foreach (var range in extended.OrderBy(range => range.Start))
         {
             if (result.Count > 0 && range.Start <= result[^1].End)
+            {
                 result[^1] = (result[^1].Start, Math.Max(result[^1].End, range.End));
+            }
             else
+            {
                 result.Add(range);
+            }
         }
 
         return result;
@@ -55,13 +69,17 @@ public sealed partial class VariationText
     {
         var space = start;
         while (space > 0 && IsBlank(text[space - 1]))
+        {
             space--;
+        }
         if (space == start || space == 0)
             return start;
 
         var word = space;
         while (word > 0 && char.IsLetter(text[word - 1]))
+        {
             word--;
+        }
         return word < space && Articles.Any(article => text.AsSpan(word, space - word).Equals(article, StringComparison.OrdinalIgnoreCase)) ? word : start;
     }
 
@@ -88,7 +106,9 @@ public sealed partial class VariationText
     {
         var end = start;
         while (end > 0 && IsBlank(text[end - 1]))
+        {
             end--;
+        }
         if (end == 0)
             return null;
 
@@ -102,7 +122,9 @@ public sealed partial class VariationText
         {
             var word = end;
             while (word > 0 && char.IsLetter(text[word - 1]))
+            {
                 word--;
+            }
             if (word == end || !Joiners.Any(joiner => text.AsSpan(word, end - word).Equals(joiner, StringComparison.OrdinalIgnoreCase)))
                 return null;
             separatorStart = word;
@@ -111,7 +133,9 @@ public sealed partial class VariationText
 
         var before = separatorStart;
         while (before > 0 && IsBlank(text[before - 1]))
+        {
             before--;
+        }
         if (mentionEnds.Contains(before))
             return separatorStart;
 
@@ -122,7 +146,9 @@ public sealed partial class VariationText
         var comma = before - 1;
         var beforeComma = comma;
         while (beforeComma > 0 && IsBlank(text[beforeComma - 1]))
+        {
             beforeComma--;
+        }
         return mentionEnds.Contains(beforeComma) ? comma : null;
     }
 
@@ -131,14 +157,18 @@ public sealed partial class VariationText
     {
         var at = end;
         while (at < text.Length && IsBlank(text[at]))
+        {
             at++;
+        }
         if (at >= text.Length)
             return null;
 
         bool NameFollows(int from)
         {
             while (from < text.Length && IsBlank(text[from]))
+            {
                 from++;
+            }
             return mentionStarts.Contains(from);
         }
 
@@ -149,7 +179,9 @@ public sealed partial class VariationText
         var commaEnd = at + 1;
         var afterComma = commaEnd;
         while (afterComma < text.Length && IsBlank(text[afterComma]))
+        {
             afterComma++;
+        }
         if (JoinerEnd(text, afterComma) is { } afterJoiner && NameFollows(afterJoiner))
             return afterJoiner;
 
@@ -161,7 +193,9 @@ public sealed partial class VariationText
     {
         var word = at;
         while (word < text.Length && char.IsLetter(text[word]))
+        {
             word++;
+        }
         return word > at && Joiners.Any(joiner => text.AsSpan(at, word - at).Equals(joiner, StringComparison.OrdinalIgnoreCase)) ? word : null;
     }
 }

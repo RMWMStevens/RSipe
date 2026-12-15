@@ -15,7 +15,9 @@ public static class TextCut
 
         var cut = max - 1;
         if (char.IsHighSurrogate(text[cut - 1]))
+        {
             cut--;
+        }
 
         return text[..cut].TrimEnd() + "…";
     }

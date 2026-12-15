@@ -38,7 +38,9 @@ public sealed class ShareApiTests : IAsyncLifetime
     {
         var request = new HttpRequestMessage(new HttpMethod(method), path);
         if (method is "POST" or "PUT" && !path.EndsWith("renew", StringComparison.Ordinal))
+        {
             request.Content = JsonContent.Create(new ShareLinkRequest(true), RSipeJsonContext.Default.ShareLinkRequest);
+        }
 
         var response = await _app.CreateClient().SendAsync(request, Token);
 

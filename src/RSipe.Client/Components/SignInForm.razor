@@ -256,7 +256,9 @@ else
         var start = _wait == 0;
         _wait = (int)Math.Ceiling(wait.TotalSeconds);
         if (start && _wait > 0)
+        {
             _ = CountDownAsync();
+        }
     }
 
     private async Task CountDownAsync()

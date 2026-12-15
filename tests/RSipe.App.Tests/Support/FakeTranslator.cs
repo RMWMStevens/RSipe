@@ -31,7 +31,9 @@ public sealed class FakeTranslator : ITranslator
             throw new TranslationException(failure, "The fake translator was told to fail");
 
         if (DuringCall is { } during)
+        {
             await during();
+        }
 
         var target = request.From.Target();
         var texts = request.Texts.Where(pair => !LeaveOut.Contains(pair.Key))

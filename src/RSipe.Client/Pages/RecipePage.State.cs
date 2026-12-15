@@ -81,7 +81,9 @@ public partial class RecipePage
         FoodStore.Changed += OnFoodRulesChanged;
         Account.Changed += LoadFoodRules;
         if (Copies.Remembered(Id) is { } remembered)
+        {
             Show(remembered, fromCopy: false);
+        }
         SetKnown();
     }
 
@@ -127,7 +129,9 @@ public partial class RecipePage
             _scrollToStep = StepIdInAddress();
             // The step is looked up on "All steps": the prep list has only the steps that count as prep.
             if (_scrollToStep is not null)
+            {
                 _showPrep = false;
+            }
         }
     }
 
@@ -155,7 +159,9 @@ public partial class RecipePage
         _fromCopy = fromCopy;
         // Another recipe opens on "All steps"; the same recipe arriving again (the server's after the offline copy) keeps the tab.
         if (source?.Id != _source?.Id)
+        {
             _showPrep = false;
+        }
         _source = source;
         _recipe = source is null ? null : Translations.View(source);
         _pinned = _recipe?.IsPinned ?? false;
@@ -218,7 +224,9 @@ public partial class RecipePage
             _countedId = id;
             ListStore.Change(id, listed => listed with { LastOpenedAt = DateTime.UtcNow });
             if (!result.FromCopy && result.Value is not null)
+            {
                 _ = Recipes.CountViewAsync(id);
+            }
         }
 
         await PrepareTimersAsync();
@@ -229,7 +237,9 @@ public partial class RecipePage
     private async Task PrepareTimersAsync()
     {
         if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0) || recipe.ContributedVariations.Any(contributed => contributed.Variation.Steps.Count > 0)))
+        {
             await Timers.PrepareAsync();
+        }
     }
 
     // "step-4" for an address ending in #step-4, else null.

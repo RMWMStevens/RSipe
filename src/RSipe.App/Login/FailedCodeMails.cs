@@ -23,7 +23,9 @@ public sealed class FailedCodeMails(TimeProvider clock)
         foreach (var (other, until) in _failedUntil)
         {
             if (until <= now)
+            {
                 _failedUntil.TryRemove(other, out _);
+            }
         }
 
         _failedUntil[id] = now + Lifetime;

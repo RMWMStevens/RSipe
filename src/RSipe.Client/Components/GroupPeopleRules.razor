@@ -46,14 +46,20 @@ else
     {
         var parts = new List<string>(2);
         if (person.Diet is { } diet)
+        {
             parts.Add(diet == DietLevel.Vegan ? Food["DietVegan"] : Food["DietVegetarian"]);
+        }
 
         var avoided = new List<string>();
         if (person.AvoidAllergens != Allergens.None)
+        {
             avoided.Add(FoodText.AllergenNames(Food, person.AvoidAllergens));
+        }
         avoided.AddRange(person.AvoidIngredients.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)));
         if (avoided.Count > 0)
+        {
             parts.Add(Food["PersonRulesAvoids", string.Join(", ", avoided)]);
+        }
 
         return parts.Count == 0 ? Food["PersonRulesNone"] : string.Join("; ", parts);
     }

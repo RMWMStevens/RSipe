@@ -9,7 +9,9 @@ public sealed class CookingScreenTests
     {
         var screens = new List<CookingScreen> { CookingScreen.Ingredients };
         while (screens[^1].Kind != CookingScreenKind.Overview)
+        {
             screens.Add(screens[^1].Next(3));
+        }
 
         Assert.Equal(
             [CookingScreen.Ingredients, CookingScreen.ForStep(1), CookingScreen.ForStep(2), CookingScreen.ForStep(3), CookingScreen.Overview(3)],

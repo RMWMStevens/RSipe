@@ -17,7 +17,9 @@ public static class JpegKit
         // JFIF: version 1.01, no density unit, 1 by 1 density, no thumbnail.
         bytes.AddRange([0xFF, 0xE0, 0x00, 0x10, (byte)'J', (byte)'F', (byte)'I', (byte)'F', 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00]);
         if (extra is not null)
+        {
             bytes.AddRange(extra);
+        }
 
         // A quantization table: 64 ones.
         bytes.AddRange([0xFF, 0xDB, 0x00, 0x43, 0x00]);

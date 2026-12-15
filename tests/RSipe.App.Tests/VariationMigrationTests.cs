@@ -36,7 +36,9 @@ public sealed class VariationMigrationTests : IAsyncLifetime
             var after = await SchemaAsync(database);
 
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))
+            {
                 Assert.Equal(columns, after[table]);
+            }
             Assert.Equal(
                 ["VariationChanges", "VariationSteps", "Variations"],
                 after.Keys.Except(before.Keys).Order(StringComparer.Ordinal));
@@ -62,7 +64,9 @@ public sealed class VariationMigrationTests : IAsyncLifetime
                 """;
             await using var reader = await command.ExecuteReaderAsync(Token);
             while (await reader.ReadAsync(Token))
+            {
                 schema[reader.GetString(0)] = $"{reader.GetString(1)}|{reader.GetString(2)}";
+            }
 
             return schema;
         }

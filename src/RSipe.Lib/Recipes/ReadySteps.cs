@@ -26,9 +26,13 @@ public static class ReadySteps
         if (high <= low)
         {
             if (low < Steps.Length - 1)
+            {
                 high = low + 1;
+            }
             else
+            {
                 low = high - 1;
+            }
         }
 
         return Steps[low..(high + 1)];
@@ -48,9 +52,13 @@ public static class ReadySteps
             return null;
 
         if (shortest is { } min)
+        {
             range.AddRange([min - 1, min]);
+        }
         if (longest is { } max)
+        {
             range.AddRange([max, max + 1]);
+        }
         return Between(range.Min(), range.Max());
     }
 
@@ -64,7 +72,9 @@ public static class ReadySteps
         for (var index = 1; index < steps.Count; index++)
         {
             if (Math.Abs(steps[index] - minutes) < Math.Abs(steps[best] - minutes))
+            {
                 best = index;
+            }
         }
 
         return best;
@@ -84,6 +94,8 @@ public static class ReadySteps
     private static void AddRange(List<int> steps, int from, int to, int by)
     {
         for (var minutes = from; minutes <= to; minutes += by)
+        {
             steps.Add(minutes);
+        }
     }
 }

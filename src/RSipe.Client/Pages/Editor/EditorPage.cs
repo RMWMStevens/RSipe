@@ -77,14 +77,18 @@ public abstract class EditorPage : ComponentBase, IDisposable
     private void OnAccountChanged()
     {
         if (Account.State == AccountState.SignedOut)
+        {
             LoadOutcome = ApiOutcome.SignedOut;
+        }
         _ = InvokeAsync(StateHasChanged);
     }
 
     protected override void OnParametersSet()
     {
         if (Id is null && !Editor.Holds(null))
+        {
             Editor.StartNew();
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -113,9 +117,13 @@ public abstract class EditorPage : ComponentBase, IDisposable
         var result = await Recipes.GetAsync(Id!.Value);
         LoadOutcome = result.Outcome;
         if (result.Value is { IsMine: false })
+        {
             LoadOutcome = ApiOutcome.Forbidden;
+        }
         else if (result.Value is { } recipe)
+        {
             Editor.Load(recipe);
+        }
         StateHasChanged();
     }
 
@@ -221,7 +229,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
             await ApplyPhotosAsync();
             // A photo call that answers 401 ends the session and closes the editor: no recipe to refresh then.
             if (Editor.Id is { } id)
+            {
                 _ = Copies.RefreshAsync(id);
+            }
         }
         finally
         {
@@ -260,13 +270,17 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             var sent = await Recipes.PutPhotoAsync(id, slot.Kind, handle);
             if (sent.IsOk)
+            {
                 slot.Done(sent.Value);
+            }
             return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot);
         }
 
         var deleted = await Recipes.DeletePhotoAsync(id, slot.Kind);
         if (deleted.IsOk)
+        {
             slot.Done(null);
+        }
         return deleted.IsOk ? null : await PhotoMessageForAsync(deleted.Outcome, slot);
     }
 
@@ -332,7 +346,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     protected async Task EndSessionAsync()
     {
         if (!await Account.SessionEndedAsync())
+        {
             Message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
+        }
     }
 
     /// <summary>Goes to another page of the editor, or to the recipe once it is done.</summary>

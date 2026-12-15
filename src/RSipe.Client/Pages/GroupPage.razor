@@ -217,7 +217,9 @@ else
     {
         // The app can start on this page: then this is Blazor's first render.
         if (firstRender)
+        {
             StartTimes.RecordOnce();
+        }
 
         if (_focusSearch)
         {
@@ -271,7 +273,9 @@ else
             _catalogue = catalogue.Result.Value;
             _extraFailed = extra.Result.Value is null;
             if (extra.Result.Value is { } rules)
+            {
                 FillExtra(rules);
+            }
         }
 
         StateHasChanged();
@@ -313,7 +317,9 @@ else
     private void Show(GroupSummary group)
     {
         if (_group is null || _name == _group.Name)
+        {
             _name = group.Name;
+        }
         _group = group;
     }
 
@@ -377,7 +383,9 @@ else
         {
             _notFound = fresh.Outcome == ApiOutcome.NotFound;
             if (!_notFound)
+            {
                 _error = Text["AccountFailed"];
+            }
             return;
         }
 
@@ -393,7 +401,9 @@ else
     {
         var result = await Groups.PeopleFoodRulesAsync(Id);
         if (result.Value is { } part)
+        {
             _people = part;
+        }
     }
 
     private async Task LeaveAsync()
@@ -401,7 +411,9 @@ else
         _status = null;
         _error = null;
         if ((await RunAsync(() => Groups.LeaveAsync(Id)))?.IsOk == true)
+        {
             Navigation.NavigateTo("account/groups");
+        }
     }
 
     private async Task DeleteAsync()
@@ -409,7 +421,9 @@ else
         _status = null;
         _error = null;
         if ((await RunAsync(() => Groups.DeleteAsync(Id)))?.IsOk == true)
+        {
             Navigation.NavigateTo("account/groups");
+        }
     }
 
     // Runs one call while the buttons are off. A 401 ends the session and a 404 shows that the group is gone: both

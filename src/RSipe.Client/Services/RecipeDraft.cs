@@ -59,7 +59,9 @@ public sealed class RecipeDraft
         foreach (var line in Lines)
         {
             if (Entry(line, language) is { } entry && seen.Add(entry.Ingredient.Key))
+            {
                 entries.Add(entry);
+            }
         }
 
         return entries;
@@ -92,13 +94,17 @@ public sealed class RecipeDraft
         foreach (var line in Lines)
         {
             if (Entry(line, language) is { } entry)
+            {
                 names.TryAdd(entry.Ingredient.Key, entry.Name);
+            }
         }
 
         foreach (var change in variation.Changes)
         {
             if (change.To is { } to && Entry(to, language) is { } entry)
+            {
                 names[entry.Ingredient.Key] = entry.Name;
+            }
         }
 
         var baseLines = LineIngredients(language);
@@ -178,7 +184,9 @@ public sealed class RecipeDraft
         foreach (var change in Variations.SelectMany(variation => variation.Changes))
         {
             if (change.Kind == VariationChangeKind.Add && change.To is { } line && line.Section == from)
+            {
                 line.Section = to;
+            }
         }
     }
 
@@ -191,7 +199,9 @@ public sealed class RecipeDraft
     {
         Lines.Remove(line);
         foreach (var variation in Variations)
+        {
             variation.Changes.RemoveAll(change => change.From == line);
+        }
     }
 
     /// <summary>
@@ -212,9 +222,13 @@ public sealed class RecipeDraft
             {
                 var own = variation.Steps[position];
                 if (own.Replaces == step)
+                {
                     variation.Steps[position] = new VariationStepDraft(own.Step, null, before);
+                }
                 else if (own.After == step)
+                {
                     own.After = before;
+                }
             }
         }
     }

@@ -42,7 +42,9 @@ public sealed class RecipeCopiesTests
     private void ServerHolds(params (int Id, int Version)[] recipes)
     {
         foreach (var (id, version) in recipes)
+        {
             _api.Recipes[id] = RecipeCopyStoreTests.Details(id, version);
+        }
         _list.Update([.. recipes.Select(recipe => Summary(recipe.Id, recipe.Version))]);
     }
 
@@ -151,7 +153,9 @@ public sealed class RecipeCopiesTests
         var notOnList = await _copies.GetAsync(2);
         // The copy is written after the page has its recipe.
         for (var wait = 0; wait < 200 && _backend.Ids.Count == 0; wait++)
+        {
             await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
         await Task.Delay(50, TestContext.Current.CancellationToken);
 
         Assert.False(onList.FromCopy);

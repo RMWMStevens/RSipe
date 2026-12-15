@@ -27,11 +27,17 @@ public static class FoodText
 
         var parts = new List<string>(3);
         if (check.Named)
+        {
             parts.Add(text["ReasonRule"]);
+        }
         if (check.Allergens != Allergens.None)
+        {
             parts.Add(AllergenNames(text, check.Allergens));
+        }
         if (check.BreaksDiet)
+        {
             parts.Add(text["ReasonDiet"]);
+        }
 
         return string.Join(", ", parts);
     }

@@ -89,7 +89,9 @@
     {
         _disposed = true;
         if (_scriptReady)
+        {
             TypeRowScript.Stop();
+        }
     }
 
     // The script measured the first line: it holds this many types now. The second line shows when a picked

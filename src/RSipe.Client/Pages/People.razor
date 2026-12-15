@@ -209,9 +209,13 @@ else
         }
 
         if (result.Outcome is ApiOutcome.Ok or ApiOutcome.Unavailable)
+        {
             await LoadAsync();
+        }
         else if (result.Outcome == ApiOutcome.SignedOut)
+        {
             await Account.SessionEndedAsync();
+        }
     }
 
     private async Task SendAgainAsync(InviteSummary invite)
@@ -222,11 +226,17 @@ else
         var result = await Accounts.SendAgainAsync(invite.Id);
         _busy = false;
         if (result.IsOk)
+        {
             _status = Text["InviteSent", invite.Email];
+        }
         else
+        {
             _error = ErrorFor(result.Outcome, result.RetryAfter);
+        }
         if (result.Outcome == ApiOutcome.SignedOut)
+        {
             await Account.SessionEndedAsync();
+        }
     }
 
     private async Task WithdrawAsync(InviteSummary invite)
@@ -237,7 +247,9 @@ else
         var result = await Accounts.WithdrawAsync(invite.Id);
         _busy = false;
         if (result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound))
+        {
             _error = ErrorFor(result.Outcome, null);
+        }
         await LoadAsync();
     }
 
@@ -250,7 +262,9 @@ else
         _busy = false;
         _removing = null;
         if (result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound))
+        {
             _error = ErrorFor(result.Outcome, null);
+        }
         await LoadAsync();
     }
 
@@ -267,7 +281,9 @@ else
     {
         var parts = new List<string>(3);
         if (member.Email is { } email)
+        {
             parts.Add(email);
+        }
         parts.Add(member.Role == UserRole.Admin ? Text["RoleAdmin"] : AccountText.Active(Text, member.LastActiveAt));
         return string.Join(" · ", parts);
     }

@@ -53,7 +53,9 @@ public sealed class LoginLogTests : IAsyncLifetime
         var miaThird = _app.ClientWithSession(await _app.SignInAsync(Mia, mailNumber: 3));
         await miaThird.DeleteAsync(AccountPaths.Me, Token);
         for (var i = 0; i < SignInRules.MaxTries; i++)
+        {
             await client.VerifyAsync(Stranger, $"97000{i}");
+        }
         _app.Mail.Fail = true;
         await admin.PostAsync(AccountPaths.Invites, JsonContent.Create(new InviteRequest("Sam", Sam, MailLanguage.En), RSipeJsonContext.Default.InviteRequest), Token);
         var failedRequest = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(AppFactory.AdminEmail));
@@ -68,8 +70,12 @@ public sealed class LoginLogTests : IAsyncLifetime
             "locked after", "the mail failed",
         ];
         foreach (var text in events)
+        {
             Assert.Contains(lines, line => line.Contains(text, StringComparison.Ordinal));
+        }
         foreach (var secret in secrets.Concat([Mia, Ans, Stranger, Sam, AppFactory.AdminEmail, "mia@", "stranger@"]))
+        {
             Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
+        }
     }
 }

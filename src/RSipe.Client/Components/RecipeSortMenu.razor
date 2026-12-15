@@ -103,18 +103,26 @@
     private async Task Pick(RecipeSortBy choice)
     {
         if (choice != Value)
+        {
             await OnPick.InvokeAsync(choice);
+        }
 
         if (!_arrowKeyDown)
+        {
             Close();
+        }
     }
 
     // Only inside the menu: Enter on the button opens and closes it with its click.
     private void OnMenuKeyDown(KeyboardEventArgs args)
     {
         if (args.Key.StartsWith("Arrow", StringComparison.Ordinal))
+        {
             _arrowKeyDown = true;
+        }
         else if (args.Key == "Enter")
+        {
             Close();
+        }
     }
 }

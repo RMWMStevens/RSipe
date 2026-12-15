@@ -35,7 +35,9 @@ public sealed partial class RecipeOrchestrator
         var since = ViewRetention.Cutoff(clock);
         var found = Filter(RecipeVisibility.Visible(database.Recipes, me).AsNoTracking(), me, query);
         if (query.Fits && marked)
+        {
             found = found.Where(r => !r.Ingredients.AsQueryable().Any(breaks));
+        }
         if (words.Count > 0)
         {
             var matching = await IngredientIdsPerWordAsync(words, cancellationToken);
@@ -148,13 +150,19 @@ public sealed partial class RecipeOrchestrator
         }
 
         if (query.ReadyMax is { } minutes)
+        {
             found = found.Where(r => r.ReadyInMinutes != null && r.ReadyInMinutes <= minutes);
+        }
 
         if (query.ReadyMin is { } shortest)
+        {
             found = found.Where(r => r.ReadyInMinutes != null && r.ReadyInMinutes >= shortest);
+        }
 
         foreach (var ingredientId in query.With)
+        {
             found = found.Where(r => r.Ingredients.Any(line => line.IngredientId == ingredientId));
+        }
 
         if (query.Without.Count > 0)
         {

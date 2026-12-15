@@ -52,7 +52,9 @@ internal static class LineScan
     public static int SkipSpaces(string text, int index)
     {
         while (index < text.Length && text[index] == ' ')
+        {
             index++;
+        }
         return index;
     }
 }

@@ -149,14 +149,18 @@ else
         // A recipe opened earlier in this session (the recipe page's Start) is cooked from the first render; the server is asked after it.
         // The memory is empty when the app starts on this page, so this adds nothing to a start (docs/fast-start.md).
         if (Copies.Remembered(Id) is { } remembered)
+        {
             Open(remembered, VariationNumber);
+        }
     }
 
     // Also when the app starts here with nothing kept on the device: who is signed in is known once /api/v1/me answers.
     private void LoadFoodRules()
     {
         if (Account.IsSignedIn)
+        {
             _ = FoodStore.EnsureLoadedAsync(Accounts);
+        }
     }
 
     public void Dispose()
@@ -206,14 +210,20 @@ else
     private void Go(CookingScreen screen)
     {
         if (screen != _screen)
+        {
             _slide = screen.IsAfter(_screen) ? "forward" : "back";
+        }
         var from = _screen;
         _screen = screen;
         _focusHeading = true;
         if (screen.Kind == CookingScreenKind.Overview && from.Kind != CookingScreenKind.Overview)
+        {
             _history.PushOverview();
+        }
         else if (screen.Kind != CookingScreenKind.Overview && _history.OnOverviewEntry)
+        {
             _history.PopOverview();
+        }
         SavePlace();
     }
 
@@ -249,22 +259,30 @@ else
     private void OnCloseButton()
     {
         if (_screen.Kind == CookingScreenKind.Overview)
+        {
             Go(_screen.LeaveOverview());
+        }
         else
+        {
             _history.Close();
+        }
     }
 
     private void Toggle(int position)
     {
         if (!_ticked.Remove(position))
+        {
             _ticked.Add(position);
+        }
         SavePlace();
     }
 
     private void SavePlace()
     {
         if (_recipe is { } recipe)
+        {
             Cooking.Save(recipe.Id, recipe.Version, _servings, _screen, [.. _ticked], _variation);
+        }
     }
 
     // A swipe: where the finger went from the touch start. Only one finger counts, so a pinch is not a swipe.
@@ -287,7 +305,9 @@ else
         var touch = e.ChangedTouches[0];
         var next = _screen.Swipe(CookingSwipe.Of(touch.ClientX - start.X, touch.ClientY - start.Y), steps.Count);
         if (next != _screen)
+        {
             Go(next);
+        }
     }
 
     // "Finish": the recipe is done, so its place and ticks go.
@@ -304,7 +324,9 @@ else
     private void OnFoodRulesChanged() => _ = InvokeAsync(() =>
     {
         if (_applied is { } applied)
+        {
             _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
+        }
         StateHasChanged();
     });
 

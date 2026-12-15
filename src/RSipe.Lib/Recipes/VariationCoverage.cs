@@ -50,10 +50,14 @@ public static class VariationCoverage
     {
         var replaced = new Dictionary<int, string>();
         foreach (var step in steps.Where(step => step.ReplacesStep is not null))
+        {
             replaced.TryAdd(step.ReplacesStep!.Value, step.Text ?? "");
+        }
         var texts = new List<string>(baseSteps.Count + steps.Count);
         for (var index = 0; index < baseSteps.Count; index++)
+        {
             texts.Add(replaced.TryGetValue(index, out var text) ? text : baseSteps[index].Text ?? "");
+        }
         texts.AddRange(steps.Where(step => step.ReplacesStep is null).Select(step => step.Text ?? ""));
         return texts;
     }

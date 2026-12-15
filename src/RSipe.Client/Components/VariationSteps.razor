@@ -88,7 +88,9 @@
     {
         var here = Variation.Steps.Where(own => own.Replaces is null && own.After == after);
         if (Draft.Layout == StepLayout.PrepFirst && RecipeVariations.AddedStepPicksGroup(Draft.ToRecipeSteps(), after is null ? -1 : Draft.Steps.IndexOf(after)))
+        {
             here = here.OrderBy(own => !own.Step.IsPrep);
+        }
 
         foreach (var own in here.ToList())
         {

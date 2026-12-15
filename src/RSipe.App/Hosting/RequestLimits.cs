@@ -25,7 +25,9 @@ public sealed class RequestLimits(TimeProvider clock)
         lock (_lock)
         {
             if (_calls.Count > PruneAbove && now - _lastPrune >= window)
+            {
                 Prune(now, window);
+            }
 
             if (!_calls.TryGetValue(key, out var calls))
             {
@@ -34,7 +36,9 @@ public sealed class RequestLimits(TimeProvider clock)
             }
 
             while (calls.Count > 0 && calls.Peek() <= now - window)
+            {
                 calls.Dequeue();
+            }
 
             if (calls.Count >= limit)
                 return calls.Peek() + window - now;
@@ -69,7 +73,9 @@ public sealed class RequestLimits(TimeProvider clock)
         foreach (var (key, calls) in _calls)
         {
             if (calls.Count == 0 || calls.Last() <= now - window)
+            {
                 _calls.Remove(key);
+            }
         }
     }
 }

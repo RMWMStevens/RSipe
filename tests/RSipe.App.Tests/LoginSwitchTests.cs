@@ -30,7 +30,9 @@ public sealed class LoginSwitchTests
         await app.MigrateDatabaseAsync(Token);
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
         if (method == "POST")
+        {
             request.Content = JsonContent.Create(new { email = "mia@example.com" });
+        }
 
         var response = await app.CreateClientFor("Test cook").SendAsync(request, Token);
 

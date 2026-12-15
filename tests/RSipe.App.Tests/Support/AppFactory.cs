@@ -98,7 +98,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         }
 
         if (Directory.Exists(PhotoFolder))
+        {
             Directory.Delete(PhotoFolder, recursive: true);
+        }
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -122,7 +124,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
             {
                 services.AddSingleton(Translator);
                 foreach (var hosted in services.Where(d => d.ImplementationType == typeof(TranslationSweepService)).ToList())
+                {
                     services.Remove(hosted);
+                }
             });
         }
 

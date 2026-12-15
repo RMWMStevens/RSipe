@@ -77,7 +77,9 @@ public sealed class CookingPlacesTests
         var places = new CookingPlaces([]);
 
         for (var id = 1; id <= CookingPlaces.Max + 2; id++)
+        {
             places.Save(Place(id));
+        }
 
         Assert.Equal(CookingPlaces.Max, places.Places.Count);
         Assert.Equal(CookingPlaces.Max + 2, places.Places[0].RecipeId);

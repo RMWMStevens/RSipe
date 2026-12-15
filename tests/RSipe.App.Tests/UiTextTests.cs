@@ -39,7 +39,9 @@ public sealed class UiTextTests
                 var header = IfHeaderAbove(lines, i);
                 var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
                 if (header is not null && !RendersWithThePage.Contains((Path.GetFileName(file), header)))
+                {
                     problems.Add($"{relative}:{i + 1} sits inside `{header}`: put the region outside the @if and the @if inside it");
+                }
             }
         }
 
@@ -103,7 +105,9 @@ public sealed class UiTextTests
 
         Assert.NotEmpty(keys);
         foreach (var key in keys)
+        {
             Assert.Contains($"Text[\"{key}\"]", page);
+        }
     }
 
     // Returns the header of the block that holds the region starting at the line at index, or null. The block is an
@@ -115,7 +119,9 @@ public sealed class UiTextTests
         var indent = Indent(lines[index]);
         var open = index - 1;
         while (open >= 0 && (lines[open].Trim().Length == 0 || Indent(lines[open]) >= indent))
+        {
             open--;
+        }
 
         if (open < 1 || lines[open].Trim() != "{")
             return null;
@@ -140,7 +146,9 @@ public sealed class UiTextTests
         {
             var text = lines[i].Trim();
             if (text.Length > 0 && !text.StartsWith("@*", StringComparison.Ordinal) && Indent(lines[i]) == indent)
+            {
                 topLevel++;
+            }
         }
 
         return topLevel == (oneLine ? 1 : 2) ? header : null;

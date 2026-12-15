@@ -109,7 +109,9 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
+        {
             StartTimes.RecordOnce();
+        }
 
         await Task.WhenAll(LoadVariationsAsync(), LoadInvitationsAsync());
     }

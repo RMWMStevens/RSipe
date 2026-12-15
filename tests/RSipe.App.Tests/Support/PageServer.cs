@@ -62,7 +62,9 @@ public sealed class PageServer : IAsyncDisposable
             var chunk = new byte[64 * 1024];
             Array.Fill(chunk, (byte)'a');
             for (var index = 0; index < 40; index++)
+            {
                 await context.Response.Body.WriteAsync(chunk);
+            }
         });
         app.MapGet("/plain", () => Results.Content("<html><body>no recipe</body></html>", "text/html"));
         app.MapGet("/forbidden", () => Results.StatusCode(StatusCodes.Status403Forbidden));

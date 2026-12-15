@@ -43,7 +43,9 @@ public sealed class GroupFoodRulesMigrationTests : IAsyncLifetime
 
             // Every table is as it was, except the two that got a column; the new table is empty.
             foreach (var (table, columns) in before.Where(pair => pair.Key is not ("__EFMigrationsHistory" or "Users" or "Groups")))
+            {
                 Assert.Equal(columns, after[table]);
+            }
             Assert.Equal(before["Users"] + ";DefaultGroupId:INTEGER:0", after["Users"]);
             Assert.Equal(before["Groups"] + ";Diet:INTEGER:0", after["Groups"]);
             Assert.Equal(["GroupFoodRules"], after.Keys.Except(before.Keys));
@@ -76,7 +78,9 @@ public sealed class GroupFoodRulesMigrationTests : IAsyncLifetime
                 """;
             await using var reader = await command.ExecuteReaderAsync(Token);
             while (await reader.ReadAsync(Token))
+            {
                 tables[reader.GetString(0)] = reader.GetString(1);
+            }
 
             return tables;
         }

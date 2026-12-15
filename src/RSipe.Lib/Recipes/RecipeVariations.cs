@@ -111,7 +111,9 @@ public static class RecipeVariations
         var baseSteps = recipe.Steps;
         var replaced = new Dictionary<int, RecipeVariationStep>();
         foreach (var step in variation.Steps.Where(step => step.ReplacesStep is not null))
+        {
             replaced.TryAdd(step.ReplacesStep!.Value, step);
+        }
         var own = variation.Steps.Where(step => step.ReplacesStep is null).ToList();
 
         var rewriter = VariationText.For(recipe.Ingredients, lines, variation.Changes, language);
@@ -119,16 +121,22 @@ public static class RecipeVariations
         void AddAfter(int position)
         {
             foreach (var step in own.Where(step => (step.AfterStep ?? -1) == position))
+            {
                 result.Add(Own(step, AddedStepIsPrep(baseSteps, recipe.StepLayout, position, step.IsPrep)));
+            }
         }
 
         AddAfter(-1);
         for (var index = 0; index < baseSteps.Count; index++)
         {
             if (replaced.TryGetValue(index, out var replacing))
+            {
                 result.Add(Own(replacing, baseSteps[index].IsPrep));
+            }
             else if (rewriter.Rewrite(baseSteps[index]) is { } step)
+            {
                 result.Add(step);
+            }
 
             AddAfter(index);
         }

@@ -65,7 +65,9 @@ public static class TimerText
         foreach (var record in records.AsSpan(1))
         {
             if (TryDecode(record, fieldCount, out var timer) && !timers.Exists(other => other.Key == timer.Key))
+            {
                 timers.Add(timer);
+            }
         }
 
         return timers;

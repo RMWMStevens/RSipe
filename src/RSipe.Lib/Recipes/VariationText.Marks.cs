@@ -16,7 +16,9 @@ public sealed partial class VariationText
         while (index < text.Length)
         {
             while (swap < swaps.Count && swaps[swap].Start < index)
+            {
                 swap++;
+            }
             if (cut < cuts.Count && index == cuts[cut].Start)
             {
                 gaps.Add(marks.Count);
@@ -27,7 +29,9 @@ public sealed partial class VariationText
             {
                 var hit = swaps[swap];
                 foreach (var character in NameFor(text[hit.Start..hit.End], hit.Replacement))
+                {
                     marks.Add(new Mark(character, swap));
+                }
                 index = hit.End;
                 swap++;
             }
@@ -62,9 +66,13 @@ public sealed partial class VariationText
         }
 
         while (marks.Count > 0 && char.IsWhiteSpace(marks[^1].Character))
+        {
             marks.RemoveAt(marks.Count - 1);
+        }
         while (marks.Count > 0 && char.IsWhiteSpace(marks[0].Character))
+        {
             marks.RemoveAt(0);
+        }
     }
 
     private static bool IsLineBreak(Mark mark) => mark.Character is '\n' or '\r';
@@ -74,7 +82,9 @@ public sealed partial class VariationText
     {
         var left = gap - 1;
         while (left >= 0 && marks[left].Character is ' ' or '\t')
+        {
             left--;
+        }
         return left < 0 || marks[left].Character is '.' or '!' or '?' or '\n' or '\r';
     }
 
@@ -95,15 +105,21 @@ public sealed partial class VariationText
 
             var next = gap;
             while (next < marks.Count && marks[next].Character is ' ' or '\t')
+            {
                 next++;
+            }
             if (next >= marks.Count || !".!?,;:".Contains(marks[next].Character))
                 continue;
 
             var end = next + 1;
             while (end < marks.Count && ".!?,;:".Contains(marks[end].Character))
+            {
                 end++;
+            }
             while (end < marks.Count && marks[end].Character is ' ' or '\t')
+            {
                 end++;
+            }
             marks.RemoveRange(next, end - next);
             shift += end - next;
             floor = next;
@@ -122,9 +138,13 @@ public sealed partial class VariationText
 
             var next = gap;
             while (next < marks.Count && marks[next].Character is ' ' or '\t')
+            {
                 next++;
+            }
             if (next < marks.Count && char.IsLower(marks[next].Character))
+            {
                 marks[next] = marks[next] with { Character = char.ToUpperInvariant(marks[next].Character) };
+            }
         }
     }
 
@@ -142,10 +162,14 @@ public sealed partial class VariationText
 
             var start = gap;
             while (start > 0 && marks[start - 1].Character != '\n')
+            {
                 start--;
+            }
             var end = gap;
             while (end < marks.Count && marks[end].Character != '\n')
+            {
                 end++;
+            }
 
             var alone = start == 0 && end == marks.Count;
             if (alone || marks.Skip(start).Take(end - start).Any(mark => char.IsLetterOrDigit(mark.Character)))
@@ -157,12 +181,16 @@ public sealed partial class VariationText
             // The line and the line break before it; the one after it for the first line. A line with an empty line on both sides takes one of them too.
             var from = start > 0 ? start - 1 : start;
             if (start >= 2 && marks[start - 2].Character == '\n' && end + 1 < marks.Count && marks[end + 1].Character == '\n')
+            {
                 from = start - 2;
+            }
             var to = start > 0 ? end : end + 1;
             marks.RemoveRange(from, to - from);
             removedFrom = start;
             for (var index = 0; index < kept.Count; index++)
+            {
                 kept[index] -= to - from;
+            }
         }
 
         return kept;
@@ -180,7 +208,9 @@ public sealed partial class VariationText
 
             var length = 0;
             while (start + length < marks.Count && marks[start + length].Swap == number)
+            {
                 length++;
+            }
             result.Add(new StepSwap(start, length, text[swaps[number].Start..swaps[number].End]));
         }
 

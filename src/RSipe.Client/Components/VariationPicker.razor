@@ -138,7 +138,9 @@
             if (result.Outcome == ApiOutcome.SignedOut)
             {
                 if (await Account.SessionEndedAsync())
+                {
                     await OnSessionEnded.InvokeAsync();
+                }
                 return;
             }
 
@@ -181,11 +183,17 @@
             var from = change.FromLine is { } line && line >= 0 && line < Recipe.Ingredients.Count ? Name(Recipe.Ingredients[line]) : null;
             var to = change.To is { } added ? Name(added) : null;
             if (change.Kind == VariationChangeKind.Replace && from is not null && to is not null)
+            {
                 parts.Add(Text["VariationSwapped", to, from]);
+            }
             else if (change.Kind == VariationChangeKind.LeaveOut && from is not null)
+            {
                 parts.Add(Text["VariationWithout", from]);
+            }
             else if (change.Kind == VariationChangeKind.Add && to is not null)
+            {
                 parts.Add(Text["VariationPlus", to]);
+            }
         }
 
         return parts.Count > 0 ? string.Join(", ", parts) : Text["VariationStepsOnly"];

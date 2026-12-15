@@ -263,7 +263,9 @@
     private void PickSection(List<string?> sections, ChangeEventArgs change)
     {
         if (_form is not null && int.TryParse(change.Value?.ToString(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var at) && at < sections.Count)
+        {
             _form.Section = sections[at];
+        }
     }
 
     private void AddVariation()
@@ -334,15 +336,21 @@
         _form = change.To!.Copy();
         // An added line whose section is gone from the recipe goes in the last one, as a new added line does.
         if (change.Kind == VariationChangeKind.Add && !Sections().Contains(_form.Section))
+        {
             _form.Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null;
+        }
     }
 
     private async Task SaveLine(LineDraft line)
     {
         if (_editing is { } change)
+        {
             change.To = line;
+        }
         else if (_active is { } variation)
+        {
             variation.Changes.Add(new ChangeDraft(_kind, _kind == VariationChangeKind.Replace ? _pending : null, line));
+        }
         Close();
         await OnChanged.InvokeAsync();
     }

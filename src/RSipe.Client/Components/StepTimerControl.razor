@@ -125,14 +125,18 @@
 
         _focusMain = false;
         if (Timers.Find(Key) is null)
+        {
             await _main.FocusAsync();
+        }
     }
 
     // Draws again only when what this step shows changed: for a step without a timer, never.
     private void OnChanged()
     {
         if (Describe(Timers.Find(Key), StepTimerService.Now) != _shown)
+        {
             _ = InvokeAsync(StateHasChanged);
+        }
     }
 
     // The text this control shows for a timer, to tell whether a draw would change anything.

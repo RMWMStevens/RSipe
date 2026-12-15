@@ -36,7 +36,9 @@ public sealed class CookingTextTests
 
         Assert.Equal(places.Length, decoded.Count);
         for (var index = 0; index < places.Length; index++)
+        {
             AssertSame(places[index], decoded[index]);
+        }
     }
 
     [Fact]

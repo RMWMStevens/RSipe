@@ -157,6 +157,8 @@ else if (_started)
         var shown = RecipeText.Language == "nl" ? BrowserLanguage.Dutch : BrowserLanguage.English;
         var next = choice == BrowserLanguage.SameAsDevice ? BrowserLanguage.Device() : choice;
         if (next != shown)
+        {
             Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+        }
     }
 }

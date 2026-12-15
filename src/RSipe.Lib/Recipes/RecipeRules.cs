@@ -35,19 +35,33 @@ public static partial class RecipeRules
 
         CheckLine(errors, "name", recipe.Name, NameMax, required: true);
         if ((recipe.Description?.Length ?? 0) > DescriptionMax)
+        {
             errors.Add(new("description", RecipeRule.TooLong));
+        }
         if ((recipe.Types & ~RecipeTypeOrder.Defined) != 0)
+        {
             errors.Add(new("types", RecipeRule.UnknownValue));
+        }
         if (recipe.YieldAmount is < YieldMin or > YieldMax)
+        {
             errors.Add(new("yieldAmount", RecipeRule.OutOfRange));
+        }
         if (!Enum.IsDefined(recipe.YieldUnit))
+        {
             errors.Add(new("yieldUnit", RecipeRule.UnknownValue));
+        }
         if (recipe.ReadyInMinutes is < 0 or > ReadyInMax)
+        {
             errors.Add(new("readyInMinutes", RecipeRule.OutOfRange));
+        }
         if (!Enum.IsDefined(recipe.StepLayout))
+        {
             errors.Add(new("stepLayout", RecipeRule.UnknownValue));
+        }
         if (recipe.Language is not null && !RecipeLanguages.IsValid(recipe.Language))
+        {
             errors.Add(new("language", RecipeRule.UnknownValue));
+        }
 
         CheckSource(errors, recipe);
         CheckIngredients(errors, recipe.Ingredients);
@@ -65,15 +79,23 @@ public static partial class RecipeRules
     {
         var errors = CheckSave(recipe).ToList();
         if (recipe.Types == RecipeTypes.None)
+        {
             errors.Add(new("types", RecipeRule.NeedsType));
+        }
         if (recipe.Ingredients is not { Count: > 0 })
+        {
             errors.Add(new("ingredients", RecipeRule.NeedsIngredient));
+        }
         if (recipe.Steps is not { Count: > 0 })
+        {
             errors.Add(new("steps", RecipeRule.NeedsStep));
+        }
         for (var index = 0; index < (recipe.Variations?.Count ?? 0); index++)
         {
             if (recipe.Variations![index] is { Changes.Count: 0, Steps.Count: 0 })
+            {
                 errors.Add(new($"variations[{index}]", RecipeRule.NeedsChange));
+            }
         }
 
         return errors;
@@ -107,7 +129,9 @@ public static partial class RecipeRules
         {
             var (changes, steps) = variations[index];
             if (baseSteps.Count > 0 && VariationCoverage.Missing(baseLines, baseSteps, changes, steps).Count > 0)
+            {
                 errors.Add(new($"variations[{index}].steps.ingredients", RecipeRule.NeedsIngredientsInSteps));
+            }
         }
 
         return errors;
@@ -151,14 +175,20 @@ public static partial class RecipeRules
         if (string.IsNullOrWhiteSpace(link))
         {
             if (required)
+            {
                 errors.Add(new("sourceLink", RecipeRule.Required));
+            }
             return;
         }
 
         if (link.Trim().Length > SourceLinkMax)
+        {
             errors.Add(new("sourceLink", RecipeRule.TooLong));
+        }
         else if (!IsWebLink(link.Trim()))
+        {
             errors.Add(new("sourceLink", RecipeRule.LinkNotWeb));
+        }
     }
 
     private static void CheckIngredients(List<RuleError> errors, IReadOnlyList<RecipeIngredientSave>? lines)
@@ -193,15 +223,21 @@ public static partial class RecipeRules
     private static void CheckIngredientLine(List<RuleError> errors, string field, RecipeIngredientSave line)
     {
         if (line.Amount is { } amount && (amount <= 0 || amount > AmountMax))
+        {
             errors.Add(new($"{field}.amount", RecipeRule.OutOfRange));
+        }
         if (!Enum.IsDefined(line.Unit))
+        {
             errors.Add(new($"{field}.unit", RecipeRule.UnknownValue));
+        }
 
         if (line.IngredientId is null)
         {
             CheckLine(errors, $"{field}.ingredient", line.NewIngredientName, IngredientNameMax, required: true);
             if (line.NewIngredientLanguage is not ("nl" or "en"))
+            {
                 errors.Add(new($"{field}.newIngredientLanguage", RecipeRule.UnknownValue));
+            }
         }
 
         CheckLine(errors, $"{field}.section", line.Section, SectionMax, required: false);
@@ -241,12 +277,18 @@ public static partial class RecipeRules
     {
         var trimmed = text?.Trim() ?? "";
         if (trimmed.Length == 0)
+        {
             errors.Add(new($"{field}.text", RecipeRule.Required));
+        }
         else if (trimmed.Length > StepTextMax)
+        {
             errors.Add(new($"{field}.text", RecipeRule.TooLong));
+        }
 
         if (minutes is < 0 or > StepMinutesMax)
+        {
             errors.Add(new($"{field}.durationMinutes", RecipeRule.OutOfRange));
+        }
     }
 
     // A one-line field: trimmed length, and no control characters (no line breaks, no tabs). A required
@@ -258,13 +300,19 @@ public static partial class RecipeRules
         if (text.Length == 0 || (required && TextNormalizer.Normalize(text).Length == 0))
         {
             if (required)
+            {
                 errors.Add(new(field, RecipeRule.Required));
+            }
             return;
         }
 
         if (text.Length > max)
+        {
             errors.Add(new(field, RecipeRule.TooLong));
+        }
         else if (text.Any(char.IsControl))
+        {
             errors.Add(new(field, RecipeRule.ControlCharacters));
+        }
     }
 }

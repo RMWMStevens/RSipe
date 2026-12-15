@@ -86,7 +86,9 @@ public sealed class ShortNamesSeedTests
         foreach (var (name, words) in wrong)
         {
             if (rows.TryGetValue(name, out var row))
+            {
                 Assert.Empty(row.ShortNames.Intersect(words, StringComparer.Ordinal));
+            }
         }
     }
 

@@ -44,7 +44,9 @@ public sealed class FoodRulesMigrationTests : IAsyncLifetime
 
             // Every table is as it was, except Users, which gained one column: the diet, that may be empty.
             foreach (var (table, columns) in before.Where(pair => pair.Key is not ("__EFMigrationsHistory" or "Users")))
+            {
                 Assert.Equal(columns, after[table]);
+            }
             Assert.Equal(before["Users"] + ";Diet:INTEGER:0", after["Users"]);
             Assert.Equal(["FoodRules"], after.Keys.Except(before.Keys));
 
@@ -70,7 +72,9 @@ public sealed class FoodRulesMigrationTests : IAsyncLifetime
                 """;
             await using var reader = await command.ExecuteReaderAsync(Token);
             while (await reader.ReadAsync(Token))
+            {
                 tables[reader.GetString(0)] = reader.GetString(1);
+            }
 
             return tables;
         }

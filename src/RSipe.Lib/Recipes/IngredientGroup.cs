@@ -14,7 +14,9 @@ public sealed record IngredientGroup(string? Section, int Start, IReadOnlyList<R
         {
             var line = lines[index];
             if (groups.Count == 0 || groups[^1].Section != line.Section)
+            {
                 groups.Add((line.Section, index, []));
+            }
             groups[^1].Lines.Add(line);
         }
 

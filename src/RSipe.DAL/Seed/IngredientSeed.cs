@@ -165,7 +165,9 @@ public static class IngredientSeed
             return allergens;
 
         foreach (var code in value.Split(';'))
+        {
             allergens |= Lookup(AllergenCodes, code, source, line, "allergens");
+        }
         return allergens;
     }
 }

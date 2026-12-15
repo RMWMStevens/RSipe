@@ -98,7 +98,9 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
         var user = await database.Users.FirstAsync(row => row.Id == me, cancellationToken);
         user.Diet = save.Diet;
         if (save.ShareWithGroups is { } share)
+        {
             user.ShareFoodRules = share;
+        }
         await database.FoodRules.Where(rule => rule.UserId == me).ExecuteDeleteAsync(cancellationToken);
         database.FoodRules.AddRange(save.AvoidIngredients.Select(id => new FoodRule { UserId = me, Kind = FoodRuleKind.AvoidIngredient, IngredientId = id }));
         database.FoodRules.AddRange(save.DislikeIngredients.Select(id => new FoodRule { UserId = me, Kind = FoodRuleKind.DislikeIngredient, IngredientId = id }));

@@ -46,7 +46,9 @@ public sealed class PhotoSweepService(IServiceScopeFactory scopes, PhotoFiles fi
 
             var deleted = files.Sweep(referenced, clock.GetUtcNow());
             if (deleted > 0)
+            {
                 logger.LogInformation("Photo sweep deleted {Photos} photos nobody names for 30 days", deleted);
+            }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

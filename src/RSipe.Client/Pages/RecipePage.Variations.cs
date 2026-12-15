@@ -14,7 +14,9 @@ public partial class RecipePage
     private void LoadFoodRules()
     {
         if (Account.IsSignedIn)
+        {
             _ = FoodStore.EnsureLoadedAsync(Accounts);
+        }
     }
 
     // The recipe as the picked variation reads it (the address's, or one that fits the food rules): its lines, its steps in the numbered order, and the amounts in them.
@@ -59,9 +61,13 @@ public partial class RecipePage
         if (_recipe is { } picked)
         {
             if (number == RecipeVariations.Original)
+            {
                 FoodStore.PickOriginal(picked.Id);
+            }
             else
+            {
                 FoodStore.UnpickOriginal(picked.Id);
+            }
         }
 
         // The address does not change when the pick is the one it names already (Original, with no variation in it, after
@@ -85,7 +91,9 @@ public partial class RecipePage
         PickVariation(RecipeVariations.Original);
         await LoadAsync();
         if (_recipe is not null)
+        {
             SetServings(servings);
+        }
     }
 
     // The reader switched between the translation and the original: the same recipe, variation and servings, other texts.
@@ -103,7 +111,9 @@ public partial class RecipePage
     private void OnFoodRulesChanged() => _ = InvokeAsync(() =>
     {
         if (_recipe is not null)
+        {
             ApplyVariation();
+        }
         StateHasChanged();
     });
 }

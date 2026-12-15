@@ -33,7 +33,9 @@ public sealed class GroupConsentMigrationTests : IAsyncLifetime
             // Members 1 to 6. Group 3 "Home": member 1 made it, 2 and 3 were added later. Group 4 "Club": its creator left, so
             // member 5 is the earliest row, and 6 came after. Members 2 and 6 had picked their group as the default.
             for (var id = 1; id <= 6; id++)
+            {
                 await Sql(database, $"INSERT INTO Users (Id, DisplayName, Role, MailLanguage, DefaultGroupId) VALUES ({id}, 'Member {id}', 0, 0, {(id == 2 ? "3" : id == 6 ? "4" : "NULL")})");
+            }
             await Sql(database, "INSERT INTO Groups (Id, Name, CreatedAt) VALUES (3, 'Home', '2026-12-01'), (4, 'Club', '2026-12-01')");
             await Sql(database, "INSERT INTO GroupMembers (GroupId, UserId, AddedAt) VALUES (3, 1, '2026-12-01 10:00:00'), (3, 2, '2026-12-02 10:00:00'), (3, 3, '2026-12-03 10:00:00')");
             await Sql(database, "INSERT INTO GroupMembers (GroupId, UserId, AddedAt) VALUES (4, 6, '2026-12-05 10:00:00'), (4, 5, '2026-12-04 10:00:00')");

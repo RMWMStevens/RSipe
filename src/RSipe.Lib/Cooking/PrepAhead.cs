@@ -32,7 +32,9 @@ public sealed class PrepAhead
         for (var number = 1; number <= steps.Count; number++)
         {
             if (PrepWords.IsPrepAhead(steps[number].Text))
+            {
                 found.Add(number);
+            }
         }
 
         return new PrepAhead(found, byWords: true);

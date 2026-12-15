@@ -35,9 +35,13 @@ public static class LoginSetup
         if (!IsEnabled(builder.Configuration))
         {
             if (local)
+            {
                 services.AddAuthentication(DevelopmentSignIn.Scheme).AddDevelopmentSignIn();
+            }
             else
+            {
                 services.AddAuthentication();
+            }
             return builder;
         }
 

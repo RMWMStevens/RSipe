@@ -166,14 +166,18 @@ else
         {
             // A photo can fail after the recipe saved: the page stays, at the saved recipe's address.
             if (isNew && Editor.Id is not null)
+            {
                 Navigation.NavigateTo($"recipes/{Editor.Id}/edit", replace: true);
+            }
             return;
         }
 
         // The new recipe has an id now: Back from page 2 must reach its page 1, which keeps what
         // was typed, not /recipes/new, which starts over.
         if (isNew)
+        {
             Navigation.NavigateTo($"recipes/{Editor.Id}/edit", replace: true);
+        }
         GoTo("/edit/ingredients");
     }
 
@@ -181,7 +185,9 @@ else
     {
         // The bin is disabled while a save or a photo upload runs, so a delete never starts while one runs.
         if (!_deleting)
+        {
             _deleteDialog?.Open();
+        }
     }
 
     // The dialog closed already: on a failure the page shows the message at the top, as the editor's other messages.

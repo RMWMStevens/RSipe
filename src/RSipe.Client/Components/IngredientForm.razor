@@ -150,13 +150,17 @@
 
         _suggestedFrom = Catalogue;
         if (_open)
+        {
             _options = Suggest(_query);
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender && IsNew)
+        {
             await _ingredientInput.FocusAsync();
+        }
     }
 
     private static string Label(IngredientName ingredient) => RecipeText.IngredientName(ingredient, null, Unit.None);
@@ -222,7 +226,9 @@
             .Select(ingredient => new Option(ingredient, Label(ingredient)))
             .ToList();
         if (!same)
+        {
             options.Add(new Option(null, ""));
+        }
         return options;
     }
 
@@ -234,9 +240,13 @@
         if (Line.AmountText.Trim().Length > 0)
         {
             if (!AmountText.TryParse(Line.AmountText, out var amount))
+            {
                 _amountError = Text["RuleAmountNotANumber"];
+            }
             else if (amount <= 0 || amount > RecipeRules.AmountMax)
+            {
                 _amountError = Text["RuleAmountRange", RecipeRules.AmountMax.ToString(System.Globalization.CultureInfo.CurrentCulture)];
+            }
         }
 
         if (Line.Ingredient is null)
@@ -248,10 +258,14 @@
                 (ingredient.NameEn is { } english && TextNormalizer.Normalize(english) == wanted));
             Line.NewName = _query.Trim();
             if (Line.Ingredient is null && wanted.Length == 0)
+            {
                 _ingredientError = Text["RuleIngredientRequired"];
+            }
         }
 
         if (_amountError is null && _ingredientError is null)
+        {
             await OnSave.InvokeAsync(Line);
+        }
     }
 }

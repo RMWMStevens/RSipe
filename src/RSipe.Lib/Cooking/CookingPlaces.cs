@@ -29,7 +29,9 @@ public sealed class CookingPlaces
         _places.RemoveAll(other => other.RecipeId == place.RecipeId);
         _places.Insert(0, place);
         if (_places.Count > Max)
+        {
             _places.RemoveRange(Max, _places.Count - Max);
+        }
     }
 
     /// <summary>

@@ -32,7 +32,9 @@ public static class ContributedFit
 
             fromLines.Add(changePlaces[index] ?? change.FromLine);
             if (changePlaces[index] is null)
+            {
                 badChanges.Add(index);
+            }
         }
 
         // Before the first step has nothing to point at, so it always fits. A base step has at most one replacement.
@@ -54,7 +56,9 @@ public static class ContributedFit
             var pointer = step.ReplacesStep ?? step.AfterStep;
             var found = pointer == -1 ? -1 : stepPlaces[index];
             if (found is null)
+            {
                 badSteps.Add(index);
+            }
             replaces.Add(step.ReplacesStep is null ? null : found ?? step.ReplacesStep);
             afters.Add(step.AfterStep is null ? null : found ?? step.AfterStep);
         }

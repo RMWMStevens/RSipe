@@ -168,7 +168,9 @@ public sealed class SmtpMailSender : IMailSender
     private static IEnumerable<Exception> Chain(Exception exception)
     {
         for (var current = exception; current is not null; current = current.InnerException)
+        {
             yield return current;
+        }
     }
 
     private sealed record Failure(string Reason, bool CanTryAgain);

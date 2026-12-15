@@ -168,7 +168,9 @@ else
     {
         // The app can start on this page: then this is Blazor's first render.
         if (firstRender)
+        {
             StartTimes.RecordOnce();
+        }
 
         if (_focusName)
         {
@@ -261,9 +263,13 @@ else
         }
 
         if (result.IsOk)
+        {
             _inviteStatus = Text["GroupDeclined"];
+        }
         else if (result.Outcome != ApiOutcome.NotFound)
+        {
             _error = Text["AccountFailed"];
+        }
 
         await LoadAsync();
         _focusHeading = true;

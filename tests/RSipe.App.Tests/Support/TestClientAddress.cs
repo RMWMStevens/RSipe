@@ -17,7 +17,9 @@ public sealed class TestClientAddress : IStartupFilter
         app.Use((context, nextMiddleware) =>
         {
             if (context.Request.Headers.TryGetValue(Header, out var address))
+            {
                 context.Connection.RemoteIpAddress = IPAddress.Parse(address.ToString());
+            }
             return nextMiddleware(context);
         });
         next(app);

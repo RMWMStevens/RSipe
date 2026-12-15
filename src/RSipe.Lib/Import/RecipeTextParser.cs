@@ -88,7 +88,9 @@ public static class RecipeTextParser
                     name = StripMarkup(line).TrimEnd(':').Trim();
                     first = false;
                     if (yield is null && TryYield(line, onlyYield: false, out var yieldInName))
+                    {
                         yield = yieldInName;
+                    }
                     continue;
                 }
 
@@ -97,13 +99,21 @@ public static class RecipeTextParser
                 if (stripped.Length == 0)
                     continue;
                 if (TryYield(line, onlyYield: true, out var served))
+                {
                     yield ??= served;
+                }
                 else if (stripped != LineScan.StripBullets(line))
+                {
                     steps.Add(stripped);
+                }
                 else if (StartsWithAmount(line))
+                {
                     ingredients.Add(new ImportedLine(LineScan.StripBullets(line), null));
+                }
                 else
+                {
                     steps.Add(stripped);
+                }
                 continue;
             }
 
@@ -123,7 +133,9 @@ public static class RecipeTextParser
                     {
                         name = StripMarkup(line).TrimEnd(':').Trim();
                         if (yield is null && TryYield(line, onlyYield: false, out var yieldInName))
+                        {
                             yield = yieldInName;
+                        }
                     }
                     else if (TryYield(line, onlyYield: fromAmountLine || yield is not null, out var servedAtStart))
                     {
@@ -137,9 +149,13 @@ public static class RecipeTextParser
                     else if (StripStepNumber(startItem).Length > 0)
                     {
                         if (IsSectionLine(startItem))
+                        {
                             section = StripMarkup(startItem).TrimEnd(':').Trim();
+                        }
                         else
+                        {
                             ingredients.Add(new ImportedLine(startItem, section));
+                        }
                     }
 
                     break;
@@ -149,20 +165,32 @@ public static class RecipeTextParser
                         break;
                     // Without a steps heading, a numbered line or a sentence ends the list: it and the rest are steps.
                     if (!hasStepsHeading && !stepsStarted && (StripStepNumber(item) != item || number > lastAmountLine && IsSentence(item)))
+                    {
                         stepsStarted = true;
+                    }
                     if (stepsStarted)
+                    {
                         steps.Add(StripStepNumber(item));
+                    }
                     else if (TryYield(line, onlyYield: true, out var servedInList))
+                    {
                         yield ??= servedInList;
+                    }
                     else if (IsSectionLine(item))
+                    {
                         section = StripMarkup(item).TrimEnd(':').Trim();
+                    }
                     else
+                    {
                         ingredients.Add(new ImportedLine(item, section));
+                    }
                     break;
                 default:
                     var step = StripStepNumber(line);
                     if (step.Length > 0)
+                    {
                         steps.Add(step);
+                    }
                     break;
             }
         }
@@ -211,12 +239,16 @@ public static class RecipeTextParser
         foreach (var word in new[] { "stap ", "step " })
         {
             if (text.StartsWith(word, StringComparison.OrdinalIgnoreCase))
+            {
                 index = word.Length;
+            }
         }
 
         var digitsStart = index;
         while (index < text.Length && char.IsAsciiDigit(text[index]))
+        {
             index++;
+        }
         if (index == digitsStart)
             return text;
 
@@ -295,7 +327,9 @@ public static class RecipeTextParser
         var text = word.Trim(Marks);
         var dash = text.AsSpan().IndexOfAny('-', '–', '—');
         if (dash > 0)
+        {
             text = text[..dash];
+        }
         return int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out number) && number is >= 1 and <= 1000;
     }
 }

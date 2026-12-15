@@ -26,7 +26,9 @@ internal static class ContributionRefresh
             var own = contribution.Steps.OrderBy(step => step.Position).ToList();
             var fit = Check(changes, own, copies, texts);
             for (var index = 0; index < changes.Count; index++)
+            {
                 changes[index].FromLine = fit.FromLines[index];
+            }
             for (var index = 0; index < own.Count; index++)
             {
                 own[index].ReplacesStep = fit.ReplacesSteps[index];

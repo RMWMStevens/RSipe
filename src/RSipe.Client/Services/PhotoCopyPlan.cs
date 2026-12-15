@@ -19,10 +19,14 @@ public sealed record PhotoCopyPlan(IReadOnlyList<string> Fetch, IReadOnlyList<st
         {
             var names = new List<string?> { recipe.PhotoName };
             if (copies.TryGetValue(recipe.Id, out var copy))
+            {
                 names.AddRange([copy.DishPhoto, copy.BoxPhoto]);
+            }
 
             foreach (var name in names.OfType<string>().Distinct())
+            {
                 photos.Add((recipe.Id, name));
+            }
         }
 
         var wanted = photos.Select(photo => PhotoPaths.Image(photo.Id, photo.Name, small: true))
