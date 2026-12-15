@@ -8,7 +8,7 @@ using RSipe.Lib.Text;
 namespace RSipe.App.Telemetry;
 
 /// <summary>
-/// Finds the request paths that hold a secret: a share link's code, a sign-in mail check's request id
+/// Finds the request paths that hold a secret: a share link's code, a sign-in mail check's request id,
 /// a photo's name and a product's barcode. Their spans show the route instead.
 /// </summary>
 public static class SecretPaths
