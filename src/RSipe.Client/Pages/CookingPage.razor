@@ -6,7 +6,6 @@
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
-@inject IStringLocalizer<FoodStrings> Food
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
@@ -17,8 +16,8 @@
 @* Cooking mode: one screen at a time, in large text. The ingredients to tick off, then one screen per
    step with its timer, then "All steps". Docs: docs/features/cooking-mode.md. A move between screens
    changes this page's state only: the address stays, so the phone's Back leaves cooking mode. "All steps"
-   is the one exception: it adds a history entry at the same address, so Back and the X return to the step.
-   A swipe to the left or right does the same as Next and Back. *@
+   is the one exception: it adds a history entry at the same address, so Back and the X return to the step
+   (CookingHistory). A swipe to the left or right does the same as Next and Back. *@
 
 @if (_recipe is null || _steps is null)
 {
@@ -33,34 +32,9 @@ else
     var steps = _steps;
     var step = _screen.Step;
     <div class="cook" @ontouchstart="SwipeStart" @ontouchend="SwipeEnd" @ontouchcancel="SwipeCancel">
-        @* The swipe hint: its CSS animation runs once, when the recipe has loaded, and fades it out after about 4 s.
-           It stays in the markup on every screen, so a new screen does not start it again. *@
-        <div class="@(_screen.Kind == CookingScreenKind.Overview ? "cook-hints cook-hints-off" : "cook-hints")">
-            <span class="cook-hint cook-hint-back@(_screen.Kind == CookingScreenKind.Ingredients ? " cook-hint-off" : "")" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
-            </span>
-            <span class="cook-hint cook-hint-next" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
-            </span>
-            <p class="visually-hidden">@Text["CookingSwipeHint"]</p>
-        </div>
-        <div class="cook-top">
-            <button type="button" class="round-button" aria-label="@Text["CookingClose"]" @onclick="OnCloseButton">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-            </button>
-            <span class="cook-recipe"><span lang="@TextLang">@recipe.Name</span>@if (_applied?.VariationName is { } variationName)
-            {
-                <span class="cook-variation"> · <span class="variation-name">@if (_applied.Code is { } code)
-                {
-                    <VariationCodeIcon Code="code" />
-                }<span lang="@VariationLang">@variationName</span></span></span>
-            }</span>
-            <FullScreenButton />
-            @if (_screen.Kind != CookingScreenKind.Overview)
-            {
-                <button type="button" class="button button-outline" @onclick="() => Go(CookingScreen.Overview(step))">@Text["CookingAllSteps"]</button>
-            }
-        </div>
+        <CookingHints Overview="_screen.Kind == CookingScreenKind.Overview" Ingredients="_screen.Kind == CookingScreenKind.Ingredients" />
+        <CookingTopBar Recipe="recipe" Lang="@TextLang" Applied="_applied" VariationLang="@VariationLang"
+                       ShowAllSteps="_screen.Kind != CookingScreenKind.Overview" OnClose="OnCloseButton" OnAllSteps="() => Go(CookingScreen.Overview(step))" />
         <div role="status">
             @if (_fromCopy)
             {
@@ -94,28 +68,8 @@ else
                         }
                         @Text["CookingStepOf", step, steps.Count]
                     </h1>
-                    var strikes = _report.StrikesIn(steps[step].Text);
-                    if (strikes.Count > 0)
-                    {
-                        @* Above the text: "Leave out cumin", so the cook sees it before reading the step. *@
-                        <p class="food-cook-leave-out" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
-                    }
-                    <p class="cook-step-text"><StepText Lang="@(steps.Applied[step - 1].OwnStep ? VariationLang : TextLang)" Pieces="_amounts![step]" Swaps="steps.Applied[step - 1].Swaps" Strikes="strikes" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
-                        @if (steps.Applied[step - 1].OwnStep && _applied?.VariationName is { } ownerName)
-                        {
-                            @(" ")<span class="note step-own" lang="@VariationLang">@ownerName</span>
-                        }
-                    </p>
-                    @if (steps[step].DurationMinutes is >= 1 and var minutes)
-                    {
-                        <div class="cook-timer">
-                            <StepTimerControl RecipeId="recipe.Id" TimerName="@TimerName" Variation="_variation" Step="step" Minutes="minutes" />
-                        </div>
-                    }
-                    else if (steps[step].DurationMinutes is { } none)
-                    {
-                        <p class="note">@RecipeText.Minutes(Text, none)</p>
-                    }
+                    <CookingStepBody Recipe="recipe" Steps="steps" Step="step" Amounts="_amounts!" Report="_report" Applied="_applied" Servings="_servings"
+                                     Variation="_variation" TextLang="@TextLang" VariationLang="@VariationLang" />
                     break;
 
                 default:
@@ -125,32 +79,7 @@ else
             }
         </div>
 
-        <div class="cook-nav">
-            @switch (_screen.Kind)
-            {
-                case CookingScreenKind.Ingredients:
-                    <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
-                        <span class="cook-dir">@Text["Next"]</span>
-                        <span>@Text["StepLabel", 1]</span>
-                    </button>
-                    break;
-
-                case CookingScreenKind.Step:
-                    <button type="button" class="button button-outline" @onclick="() => Go(_screen.Previous())">
-                        <span class="cook-dir">@Text["Back"]</span>
-                        <span>@(step == 1 ? Text["IngredientsTitle"] : Text["StepLabel", step - 1])</span>
-                    </button>
-                    <button type="button" class="button button-primary" @onclick="() => Go(_screen.Next(steps.Count))">
-                        <span class="cook-dir">@Text["Next"]</span>
-                        <span>@(step == steps.Count ? Text["CookingAllSteps"] : Text["StepLabel", step + 1])</span>
-                    </button>
-                    break;
-
-                default:
-                    <button type="button" class="button button-primary" @onclick="Finish">@Text["CookingFinish"]</button>
-                    break;
-            }
-        </div>
+        <CookingNav Screen="_screen" StepCount="steps.Count" OnGo="Go" OnFinish="Finish" />
     </div>
 }
 
@@ -187,15 +116,7 @@ else
     private ElementReference _heading;
     private bool _focusHeading;
     private (double X, double Y)? _swipeFrom;
-    private bool _closing;
-
-    // The state of the "All steps" history entry (CookingStore.Overview...) while that entry is on top, else null; and the
-    // address it was added at, so a move to another page is not taken for a Back.
-    private string? _overviewState;
-    private string? _overviewAddress;
-
-    // Close on "All steps" whose cook's entry is not known to follow the recipe page: the recipe page replaces that entry once "All steps" is popped.
-    private bool _replaceAfterPop;
+    private CookingHistory _history = default!;
     private bool _disposed;
     private int _loadedId;
 
@@ -217,10 +138,9 @@ else
 
     private string ScreenClass => _slide is null ? "cook-screen" : $"cook-screen cook-screen-{_slide}";
 
-    private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
-
     protected override void OnInitialized()
     {
+        _history = new CookingHistory(Navigation, () => $"recipes/{Id}{RecipeText.WithFromFind(RecipeText.VariationQuery(_variation), FromFind)}");
         Cooking.StepRequested += OnStepRequested;
         FoodStore.Changed += OnFoodRulesChanged;
         Account.Changed += LoadFoodRules;
@@ -283,125 +203,6 @@ else
         }
     }
 
-    private async Task LoadAsync()
-    {
-        _outcome = null;
-        var id = Id;
-        var variationNumber = VariationNumber;
-        _loadedId = id;
-        _loadedFor = variationNumber;
-        // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
-        LoadFoodRules();
-
-        // The recipe from this session or the offline copy that is current opens before the server answers (docs/features/loading.md).
-        // The call starts first, so reading the copy does not delay it.
-        var call = Copies.GetAsync(id);
-        var known = _recipe is null ? Copies.Remembered(id) ?? await Copies.CurrentCopyAsync(id) : null;
-        // The page closed, or another recipe or variation was asked for while this one loaded: that one wins.
-        if (_disposed || id != Id || variationNumber != VariationNumber)
-            return;
-
-        if (known is not null)
-        {
-            _fromCopy = false;
-            if (!Open(known, variationNumber))
-                return;
-        }
-
-        var result = await call;
-        if (_disposed || id != Id || variationNumber != VariationNumber)
-            return;
-
-        if (_recipe is not null && _source is { } shown && shown.Id == id && RecipeCopies.KeepsShown(shown, result))
-        {
-            // What is on screen is the server's recipe too, or the server can't be reached: it stays, at the cook's place.
-            _outcome = ApiOutcome.Ok;
-            _fromCopy = result.FromCopy || result.Value is null;
-            StateHasChanged();
-        }
-        else
-        {
-            _outcome = result.Outcome;
-            _fromCopy = result.FromCopy;
-            if (result.Value is not { } source)
-            {
-                StateHasChanged();
-                return;
-            }
-
-            if (!Open(source, variationNumber))
-                return;
-        }
-
-        // Also when the app starts here and no tap came before: the script loads, and the lock is asked for.
-        await Timers.CookingOpenAsync(true);
-    }
-
-    // Opens cooking mode on the recipe at its place. Returns false when the variation has nothing to cook: the recipe page opens instead.
-    private bool Open(RecipeDetails source, int? variationNumber)
-    {
-        _source = source;
-        var recipe = Translations.View(source);
-
-        var variation = RecipeVariations.Pick(variationNumber, recipe);
-        // Before a possible Close: it goes back to the recipe page at this variation.
-        _variation = variation;
-        var applied = RecipeVariations.Apply(recipe, variation, RecipeText.Language);
-        var steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
-        if (steps.Count == 0)
-        {
-            // Nothing to cook in this variation: the recipe page.
-            Close();
-            return false;
-        }
-
-        var place = Cooking.Find(recipe.Id, recipe.Version, variation);
-        // A place kept before batches may hold a value off the batch values (26 pieces): it shows as the nearest one.
-        _servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, place?.Servings ?? recipe.YieldAmount);
-        _screen = place?.Screen.Valid(steps.Count) ?? CookingScreen.Ingredients;
-        // A kept "All steps" screen that opens from "Start" has no entry of its own yet: it gets one now. After a reload the
-        // page does not read the history state (Blazor starts with none), so it does not know the entry that is there:
-        // the X still shows the step, and the phone's Back first pops that entry with no change on the screen.
-        _overviewState = null;
-        _overviewAddress = Navigation.Uri;
-        if (_screen.Kind == CookingScreenKind.Overview && Navigation.HistoryEntryState == CookingStore.FromRecipePage)
-            PushOverviewEntry();
-        _slide = null;
-        _ticked.Clear();
-        foreach (var position in place?.Ticked ?? [])
-        {
-            if (position < applied.Lines.Count)
-                _ticked.Add(position);
-        }
-
-        _recipe = recipe;
-        _applied = applied;
-        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
-        _steps = steps;
-        // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
-        _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], applied.PlainLines);
-        Cooking.Open(recipe.Id, variation);
-        SavePlace();
-        _focusHeading = true;
-        StateHasChanged();
-        return true;
-    }
-
-    // The reader switched between the translation and the original: the same recipe and place, other texts.
-    private void TranslationChanged()
-    {
-        if (_source is not { } source)
-            return;
-
-        var recipe = Translations.View(source);
-        var applied = RecipeVariations.Apply(recipe, _variation, RecipeText.Language);
-        _recipe = recipe;
-        _applied = applied;
-        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
-        _steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
-        _amounts = StepAmounts.Of([.. _steps.Steps.Select(step => step.Text)], applied.PlainLines);
-    }
-
     private void Go(CookingScreen screen)
     {
         if (screen != _screen)
@@ -410,61 +211,33 @@ else
         _screen = screen;
         _focusHeading = true;
         if (screen.Kind == CookingScreenKind.Overview && from.Kind != CookingScreenKind.Overview)
-            PushOverviewEntry();
-        else if (screen.Kind != CookingScreenKind.Overview && _overviewState is not null)
-            PopOverviewEntry();
+            _history.PushOverview();
+        else if (screen.Kind != CookingScreenKind.Overview && _history.OnOverviewEntry)
+            _history.PopOverview();
         SavePlace();
-    }
-
-    private static bool IsOverviewState(string? state) => state is CookingStore.OverviewNotFromRecipePage or CookingStore.OverviewFromRecipePage;
-
-    // "All steps" is its own history entry at the same address, so the phone's Back button comes back to the step.
-    // One entry only: it is popped again when the cook leaves the overview any other way.
-    private void PushOverviewEntry()
-    {
-        _overviewState = Navigation.HistoryEntryState == CookingStore.FromRecipePage ? CookingStore.OverviewFromRecipePage : CookingStore.OverviewNotFromRecipePage;
-        _overviewAddress = Navigation.Uri;
-        Navigation.NavigateTo(_overviewAddress, new NavigationOptions { HistoryEntryState = _overviewState });
-    }
-
-    private void PopOverviewEntry()
-    {
-        // Cleared first, so the Back below is not taken for the cook's own Back (OnLocationChanged).
-        _overviewState = null;
-        BrowserHistory.Back();
     }
 
     // A move in the history that this page did not make: the Back button or the Forward button on the "All steps" entry.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        if (_steps is null || e.Location != _overviewAddress)
+        if (_steps is null)
             return;
 
-        // The "All steps" entry is popped (by Close): the cook's entry is on top, and now it is replaced.
-        if (_replaceAfterPop && !IsOverviewState(Navigation.HistoryEntryState))
+        switch (_history.Moved(e.Location))
         {
-            _replaceAfterPop = false;
-            ReplaceWithRecipePage();
-            return;
-        }
+            case HistoryMove.EnteredOverview:
+                _slide = "forward";
+                _screen = CookingScreen.Overview(_screen.Step);
+                break;
 
-        var onOverviewEntry = IsOverviewState(Navigation.HistoryEntryState);
-        if (onOverviewEntry == (_overviewState is not null))
-            return;
+            case HistoryMove.LeftOverview:
+                // Back from it: the step the cook was on.
+                _slide = "back";
+                _screen = _screen.LeaveOverview();
+                break;
 
-        if (onOverviewEntry)
-        {
-            // Forward onto the "All steps" entry.
-            _overviewState = Navigation.HistoryEntryState;
-            _slide = "forward";
-            _screen = CookingScreen.Overview(_screen.Step);
-        }
-        else
-        {
-            // Back from it: the step the cook was on.
-            _overviewState = null;
-            _slide = "back";
-            _screen = _screen.LeaveOverview();
+            default:
+                return;
         }
 
         _focusHeading = true;
@@ -478,7 +251,7 @@ else
         if (_screen.Kind == CookingScreenKind.Overview)
             Go(_screen.LeaveOverview());
         else
-            Close();
+            _history.Close();
     }
 
     private void Toggle(int position)
@@ -493,37 +266,6 @@ else
         if (_recipe is { } recipe)
             Cooking.Save(recipe.Id, recipe.Version, _servings, _screen, [.. _ticked], _variation);
     }
-
-    // Leaves cooking mode (the X on the ingredients or a step, "Finish", a recipe with no steps), keeping the place. After
-    // "Start" the recipe page is the entry before this one, so Close is the phone's Back: the recipe page stays in the
-    // history once. On "All steps" after "Start" there is one more entry on top, so it goes back two. On "All steps" with
-    // another entry it pops that entry, then replaces the cook's entry. Else (a restored or typed address, or a reload on
-    // "All steps") the page before this one is not known to be the recipe page, so the address is replaced.
-    private void Close()
-    {
-        // A second tap before the first one has left the page would go back once more.
-        if (_closing)
-            return;
-
-        _closing = true;
-        if (_overviewState == CookingStore.OverviewFromRecipePage)
-        {
-            _overviewState = null;
-            BrowserHistory.Go(-2);
-        }
-        else if (_overviewState is not null)
-        {
-            // The entry before the "All steps" one is not known to be the recipe page: pop "All steps", then replace the cook's entry.
-            _replaceAfterPop = true;
-            PopOverviewEntry();
-        }
-        else if (Navigation.HistoryEntryState == CookingStore.FromRecipePage)
-            BrowserHistory.Back();
-        else
-            ReplaceWithRecipePage();
-    }
-
-    private void ReplaceWithRecipePage() => Navigation.NavigateTo($"recipes/{Id}{RecipeText.WithFromFind(RecipeText.VariationQuery(_variation), FromFind)}", replace: true);
 
     // A swipe: where the finger went from the touch start. Only one finger counts, so a pinch is not a swipe.
     private void SwipeStart(TouchEventArgs e) =>
@@ -551,11 +293,11 @@ else
     // "Finish": the recipe is done, so its place and ticks go.
     private void Finish()
     {
-        if (_closing)
+        if (_history.Closing)
             return;
 
         Cooking.Remove(Id);
-        Close();
+        _history.Close();
     }
 
     // The rules arrived, or were forgotten: check the lines shown again.

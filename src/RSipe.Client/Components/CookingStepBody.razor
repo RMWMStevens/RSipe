@@ -1,0 +1,66 @@
+@using RSipe.Lib.Cooking
+@using RSipe.Lib.Food
+@inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<Strings> Text
+
+@* The body of a step screen in cooking mode (under its heading): the ingredients to leave out, the step's text and its timer. *@
+
+@{
+    var strikes = Report.StrikesIn(Steps[Step].Text);
+}
+@if (strikes.Count > 0)
+{
+    @* Above the text: "Leave out cumin", so the cook sees it before reading the step. *@
+    <p class="food-cook-leave-out" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
+}
+<p class="cook-step-text"><StepText Lang="@(Steps.Applied[Step - 1].OwnStep ? VariationLang : TextLang)" Pieces="Amounts[Step]" Swaps="Steps.Applied[Step - 1].Swaps" Strikes="strikes" RecipeYield="Recipe.YieldAmount" YieldUnit="Recipe.YieldUnit" Servings="Servings" />
+    @if (Steps.Applied[Step - 1].OwnStep && Applied?.VariationName is { } ownerName)
+    {
+        @(" ")<span class="note step-own" lang="@VariationLang">@ownerName</span>
+    }
+</p>
+@if (Steps[Step].DurationMinutes is >= 1 and var minutes)
+{
+    <div class="cook-timer">
+        <StepTimerControl RecipeId="Recipe.Id" TimerName="@RecipeText.TimerName(Recipe.Name, Applied?.VariationName)" Variation="Variation" Step="Step" Minutes="minutes" />
+    </div>
+}
+else if (Steps[Step].DurationMinutes is { } none)
+{
+    <p class="note">@RecipeText.Minutes(Text, none)</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public CookingSteps Steps { get; set; } = default!;
+
+    // The step's number, from 1.
+    [Parameter]
+    public int Step { get; set; }
+
+    [Parameter, EditorRequired]
+    public StepAmounts Amounts { get; set; } = default!;
+
+    [Parameter]
+    public FoodRuleReport Report { get; set; } = FoodRuleReport.None;
+
+    [Parameter]
+    public AppliedRecipe? Applied { get; set; }
+
+    [Parameter]
+    public decimal Servings { get; set; }
+
+    // The variation's number, for the step's timer.
+    [Parameter]
+    public int Variation { get; set; }
+
+    // The `lang` of the recipe's own text, and of the variation's.
+    [Parameter]
+    public string? TextLang { get; set; }
+
+    [Parameter]
+    public string? VariationLang { get; set; }
+}
