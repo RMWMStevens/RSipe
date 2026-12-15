@@ -908,7 +908,7 @@ a.edit-button:hover {
     margin-left: auto;
 }
 
-/* The wrapper takes focus only so a tap on the menu's padding keeps it open; it shows no ring. */
+/* The wrapper takes focus only so a tap on the backdrop or on the menu's padding keeps the menu open; it shows no ring. */
 .sort:focus,
 .more:focus,
 .filters-wrap:focus {
@@ -3864,7 +3864,7 @@ html:lang(en) .start-caption span:lang(en) {
     animation: motion-fade-in var(--motion-base) var(--motion-ease);
 }
 
-/* A popup menu (sort, More) grows from its button's corner, at the right. */
+/* A popup menu (sort, More, filters) grows from its top right corner. */
 .popup-menu {
     transform-origin: 100% 0;
     animation: motion-grow-in var(--motion-base) var(--motion-ease);
