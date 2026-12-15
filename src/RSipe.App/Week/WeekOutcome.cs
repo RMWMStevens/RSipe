@@ -11,7 +11,7 @@ public enum WeekOutcome
     NotFound,
     /// <summary>A field breaks a rule, or the recipe cannot be planned.</summary>
     Invalid,
-    /// <summary>The plan holds <c>WeekRules.PlanMax</c> meals that are not over yet.</summary>
+    /// <summary>The plan holds <c>WeekRules.PlanMax</c> meals that count against the cap.</summary>
     Full,
 }
 

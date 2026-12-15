@@ -221,6 +221,9 @@
             case ApiOutcome.NotFound:
                 _error = Words["Gone"];
                 break;
+            case ApiOutcome.Conflict:
+                _error = Words["Full"];
+                break;
             default:
                 _error = Words["Failed"];
                 break;

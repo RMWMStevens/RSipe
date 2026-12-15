@@ -95,6 +95,16 @@ public sealed class WeekApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Create_APastDatedMealInAPlanFullOfOpenMeals_Returns409()
+    {
+        await FillPlanAsync(Today);
+
+        var response = await PostAsync(_mia, Request(null, _satay.Id, Today.AddDays(-100)));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Create_WithoutTheListOfTickedIngredients_Returns400()
     {
         var response = await _mia.PostAsync(WeekPaths.Meals, new StringContent($$"""{"groupId":null,"recipeId":{{_satay.Id}},"day":"{{Today:yyyy-MM-dd}}","days":1,"people":2,"servings":2}""", System.Text.Encoding.UTF8, "application/json"), Token);

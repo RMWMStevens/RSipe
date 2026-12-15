@@ -26,6 +26,7 @@ public static class WeekEndpoints
 
     private static async Task<IResult> ListAsync(DateOnly from, DateOnly to, int? groupId, HttpContext context, WeekOrchestrator week, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
+        // A `from` in the first DaysMax days of the calendar would take the first-day calculation below day 1.
         if (to < from || to.DayNumber - from.DayNumber > WeekRules.RangeMax || from.DayNumber < WeekRules.DaysMax)
         {
             return Invalid(loggers, "range");

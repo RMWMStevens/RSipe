@@ -41,6 +41,7 @@ public sealed class WeekMealSweepService(IServiceScopeFactory scopes, TimeProvid
             var cutoff = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddMonths(-Months);
             await using var scope = scopes.CreateAsyncScope();
             var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
+            // The first condition is implied by the second on purpose: it lets the query use the Day index.
             var rows = await database.PlannedMeals
                 .Where(meal => meal.Day < cutoff && meal.Day.AddDays(meal.Days - 1) < cutoff)
                 .ExecuteDeleteAsync(cancellationToken);

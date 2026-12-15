@@ -79,5 +79,5 @@ public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRule
 
     // Only a member who accepted the group; an invited person gets NotFound, like anyone else.
     private Task<bool> IsMemberAsync(int id, int userId, CancellationToken cancellationToken) =>
-        database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId && row.AcceptedAt != null, cancellationToken);
+        GroupOrchestrator.IsMemberAsync(database, id, userId, cancellationToken);
 }

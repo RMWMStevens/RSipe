@@ -9,7 +9,8 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// Calls the week plan API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. A 404 is
 /// <see cref="ApiOutcome.NotFound"/>: no such meal, or a plan the member is not in. A 400 is <see cref="ApiOutcome.Invalid"/>:
-/// a field that breaks a rule, or a recipe that is not published. Scoped like the HttpClient it uses.
+/// a field that breaks a rule, or a recipe that is not published. A 409 is <see cref="ApiOutcome.Conflict"/>: the plan is
+/// full. Scoped like the HttpClient it uses.
 /// </summary>
 public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger)
 {

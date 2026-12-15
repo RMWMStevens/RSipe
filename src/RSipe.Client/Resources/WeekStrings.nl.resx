@@ -123,6 +123,9 @@
   <data name="Invalid" xml:space="preserve">
     <value>Kies een dag binnen een jaar van vandaag, 1 tot 7 dagen en 1 tot 50 personen.</value>
   </data>
+  <data name="Full" xml:space="preserve">
+    <value>Deze planning is vol. Haal eerst een maaltijd weg.</value>
+  </data>
   <data name="Gone" xml:space="preserve">
     <value>Deze maaltijd of planning bestaat niet meer.</value>
   </data>

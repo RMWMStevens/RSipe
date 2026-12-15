@@ -123,6 +123,9 @@
   <data name="Invalid" xml:space="preserve">
     <value>Pick a day within a year of today, 1 to 7 days and 1 to 50 people.</value>
   </data>
+  <data name="Full" xml:space="preserve">
+    <value>This plan is full. Remove a meal first.</value>
+  </data>
   <data name="Gone" xml:space="preserve">
     <value>This meal or plan is not there any more.</value>
   </data>

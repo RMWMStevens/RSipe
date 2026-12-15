@@ -44,7 +44,7 @@ The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "To
 | Call | Does |
 |---|---|
 | `GET /api/v1/week/meals?from=&to=&groupId=` | The meals of one plan that cover a day from `from` to `to` (at most 62 days), oldest first. No `groupId` is the caller's "Only me" plan. A group the caller is not in is 404. |
-| `POST /api/v1/week/meals` | Puts a meal on a plan: 201 with the meal. A broken field (days, people, servings, day or a missing list of ticked ingredients) or a recipe that is not published is 400. A plan with 500 meals that are not over yet is 409. |
+| `POST /api/v1/week/meals` | Puts a meal on a plan: 201 with the meal. A broken field (days, people, servings, day or a missing list of ticked ingredients) or a recipe that is not published is 400. A plan that holds 500 meals counts as full and is 409; the count covers meals that started in the last 6 days or later, or every meal when the new one is dated before that. The meal form says "This plan is full". |
 | `PUT /api/v1/week/meals/{id}` | Edits the day, days, people, servings and ticked ingredients. The plan and the recipe stay. |
 | `DELETE /api/v1/week/meals/{id}` | Deletes the meal: 204. |
 
