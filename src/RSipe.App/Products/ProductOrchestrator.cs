@@ -68,14 +68,16 @@ public sealed class ProductOrchestrator(RSipeDbContext database, ProductLookups 
         if (!Barcode.TryNormalize(text, out var barcode))
             return ProductResult.Of(ProductOutcome.InvalidBarcode);
 
-        var name = save.Name?.Trim();
+        var name = ProductRules.StoredName(save.Name);
         if (!ProductRules.IsValidMinutes(save.Minutes) || name is { Length: > ProductRules.NameMax } || (name is not null && TextNormalizer.ReplaceControls(name) != name))
             return ProductResult.Of(ProductOutcome.InvalidTime);
+
+        if (ProductRules.FindContactInName(name) is not null)
+            return ProductResult.Of(ProductOutcome.ContactInName);
 
         if (limits.TryCount($"product-time:{me}", TimeChangesPerHour, TimeWindow) is { } wait)
             return new ProductResult(ProductOutcome.TooMany, Wait: wait);
 
-        name = string.IsNullOrEmpty(name) ? null : name;
         var now = clock.GetUtcNow().UtcDateTime;
         if (await UpdateAsync(barcode, save.Minutes, name, now, cancellationToken) == 0)
         {

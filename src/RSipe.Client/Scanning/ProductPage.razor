@@ -83,7 +83,9 @@ else
             {
                 <div class="field">
                     <label class="field-label" for="product-name">@Text["TimeName"] <span class="field-hint">@Common["Optional"]</span></label>
-                    <input id="product-name" class="input" maxlength="@ProductRules.NameMax" autocomplete="off" @bind="_nameText" />
+                    <input id="product-name" class="input" maxlength="@ProductRules.NameMax" autocomplete="off" @bind="_nameText"
+                           aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "product-name-error")" />
+                    <FieldError Id="product-name-error" Message="@_nameError" Announce />
                 </div>
             }
             <button type="submit" class="button button-primary" disabled="@_saving">@Text["TimeSave"]</button>
@@ -131,6 +133,7 @@ else
     private string _minutesText = "";
     private string _nameText = "";
     private string? _timeError;
+    private string? _nameError;
     private bool _timeSaved;
     private bool _saving;
 
@@ -148,6 +151,7 @@ else
         _details = null;
         _outcome = null;
         _timeError = null;
+        _nameError = null;
         _timeSaved = false;
         if (!Barcode.TryNormalize(Code, out _code))
         {
@@ -175,6 +179,7 @@ else
     {
         _timeSaved = false;
         _timeError = null;
+        _nameError = null;
         if (_details is not { } details)
             return;
 
@@ -184,10 +189,16 @@ else
             return;
         }
 
+        var name = details.Found ? null : ProductRules.StoredName(_nameText);
+        if (ProductRules.FindContactInName(name) is { } found)
+        {
+            _nameError = RecipeText.RuleOutsideRecipe(Common, found);
+            return;
+        }
+
         _saving = true;
         try
         {
-            var name = details.Found || _nameText.Trim().Length == 0 ? null : _nameText.Trim();
             var result = await Products.SetTimeAsync(_code, minutes, name);
             switch (result.Outcome)
             {
