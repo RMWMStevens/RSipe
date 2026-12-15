@@ -25,7 +25,7 @@ public sealed class SwapSeedTests
     private static string HashOf(string fileName) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(IngredientSeed.ReadText(fileName))));
 
     [Fact]
-    public void Files_AreTheOnesTheMigrationUsed()
+    public void First_IsTheFileTheMigrationInserted()
     {
         // A new database runs AddIngredientSwaps again, so an edited file would give it other rows than rsipe.com.
         Assert.True(HashOf(SwapSeed.First) == "dd99b9c8b5eb8c3f8f83950145ffafb5f503cf7893a2c08041c687b4083d5bae",
@@ -35,7 +35,7 @@ public sealed class SwapSeedTests
     }
 
     [Fact]
-    public void Plants_NoNameClashesWithTheFirstSeedList_AndEachIsVeganOrLabelled()
+    public void Read_PlantIngredients_ClashWithNoNameOfTheFirstSeedList_AndAreVegan()
     {
         var first = IngredientSeed.Read(IngredientSeed.First);
         var taken = first.SelectMany(row => new[] { row.NameNlNormalized, row.NameEnNormalized }).ToHashSet(StringComparer.Ordinal);
@@ -139,7 +139,7 @@ public sealed class SwapSeedTests
     }
 
     [Fact]
-    public void EverySeedSwap_FitsTheRulesItsNewIngredientIsMadeFor()
+    public void Read_EverySwap_FitsTheVeganDietThroughItsNewIngredient()
     {
         // A swap to an ingredient that the very diet it exists for avoids would never be picked.
         var byEnglish = Catalogue.ToDictionary(row => row.NameEnNormalized, StringComparer.Ordinal);

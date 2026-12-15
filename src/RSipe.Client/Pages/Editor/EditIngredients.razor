@@ -166,7 +166,7 @@ else
         await Swaps.EnsureLoadedAsync(SwapCalls);
         if (!Swaps.Loaded)
         {
-            Message = Food["MakeItSwapsFailed"];
+            Message = Food["MakeItSwapsFailedEditor"];
             StateHasChanged();
             return;
         }

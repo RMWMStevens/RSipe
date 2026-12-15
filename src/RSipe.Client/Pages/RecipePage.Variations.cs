@@ -53,7 +53,7 @@ public partial class RecipePage
         _applied = _printAsWritten
             ? RecipeVariations.Apply(recipe, _variation, RecipeText.Language)
             : SwapView.Apply(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
-        _swapsAvailable = FoodStore.PickedOriginal(recipe.Id) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
+        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
         _report = FoodRuleReport.Of(FoodStore.Checked, _applied.Lines);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         _tips = SwapTips.Of(_applied, [.. _steps.Steps.Select(step => step.Text)]);
@@ -97,6 +97,7 @@ public partial class RecipePage
         if (_recipe is { } shown)
         {
             FoodStore.UnpickOriginal(shown.Id);
+            FoodStore.TurnSwapsOn(shown.Id);
             ApplyVariation();
         }
     }

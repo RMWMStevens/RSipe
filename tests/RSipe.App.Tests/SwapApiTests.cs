@@ -188,7 +188,7 @@ public sealed class SwapApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AnIngredientWithASwap_CannotBeDeleted()
+    public async Task Delete_AnIngredientWithASwap_FailsOnTheForeignKey()
     {
         var added = await AddedAsync(_rice, _quark);
 

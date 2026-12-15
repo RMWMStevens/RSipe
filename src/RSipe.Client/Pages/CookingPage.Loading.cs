@@ -104,7 +104,7 @@ public partial class CookingPage
         // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
         _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], applied.PlainLines);
         _tips = SwapTips.Of(applied, [.. steps.Steps.Select(step => step.Text)]);
-        _swapsAvailable = FoodStore.PickedOriginal(recipe.Id) && SwapView.WouldSwap(recipe, variation, FoodStore, Swaps, RecipeText.Language);
+        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, variation, FoodStore, Swaps, RecipeText.Language);
         Cooking.Open(recipe.Id, variation);
         SavePlace();
         _focusHeading = true;
@@ -135,6 +135,6 @@ public partial class CookingPage
         var texts = _steps.Steps.Select(step => step.Text).ToList();
         _amounts = StepAmounts.Of(texts, applied.PlainLines);
         _tips = SwapTips.Of(applied, texts);
-        _swapsAvailable = FoodStore.PickedOriginal(recipe.Id) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
+        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
     }
 }

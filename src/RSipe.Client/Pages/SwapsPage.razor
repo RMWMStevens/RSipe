@@ -99,8 +99,8 @@ else
                         }
                         @if (_editing == swap.Id)
                         {
-                            <SwapFields Id="@($"swap-{swap.Id}")" Factor="_factor" FactorChanged="value => _factor = value" Chosen="_unit" ChosenChanged="value => _unit = value"
-                                        TipNl="_tipNl" TipNlChanged="value => _tipNl = value" TipEn="_tipEn" TipEnChanged="value => _tipEn = value" />
+                            <SwapFields Id="@($"swap-{swap.Id}")" Factor="_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
+                                        TipNl="_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="_editTipEn" TipEnChanged="value => _editTipEn = value" />
                             <div class="field-row field-wrap">
                                 <button type="button" class="button button-primary" disabled="@_busy" @onclick="() => SaveAsync(swap)">@Food["SwapsSave"]</button>
                                 <button type="button" class="button button-outline" @onclick="() => _editing = 0">@Text["Back"]</button>
@@ -112,8 +112,18 @@ else
                                 <button type="button" class="button button-outline" disabled="@(position == 0 || _busy)" aria-label="@Food["SwapsMoveUp", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, true)">↑</button>
                                 <button type="button" class="button button-outline" disabled="@(position == group.Count - 1 || _busy)" aria-label="@Food["SwapsMoveDown", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, false)">↓</button>
                                 <button type="button" class="button button-outline" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @onclick="() => StartEdit(swap)">@Text["Edit"]</button>
-                                <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
+                                <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => _askRemove = swap.Id">@Food["SwapsRemove"]</button>
                             </div>
+                            @if (_askRemove == swap.Id)
+                            {
+                                <div class="notice notice-warning" role="alert">
+                                    <p>@Food["SwapsRemoveAsk", Label(swap.To), Label(swap.From)]</p>
+                                    <div class="field-row">
+                                        <button type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
+                                        <button type="button" class="button button-outline" @onclick="() => _askRemove = 0">@Text["KeepIt"]</button>
+                                    </div>
+                                </div>
+                            }
                         }
                     </li>
                 }
@@ -134,6 +144,15 @@ else
     private Unit? _unit;
     private string _tipNl = "";
     private string _tipEn = "";
+
+    // The fields of the swap being edited: the add form keeps what was typed in it.
+    private string _editFactor = "1";
+    private Unit? _editUnit;
+    private string _editTipNl = "";
+    private string _editTipEn = "";
+
+    // The swap the admin is about to remove: a second tap removes it.
+    private int _askRemove;
 
     protected override void OnInitialized() => Swaps.Changed += OnChanged;
 
@@ -203,29 +222,33 @@ else
     private void StartEdit(CatalogueSwap swap)
     {
         _editing = swap.Id;
-        _factor = swap.Factor.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
-        _unit = swap.Unit;
-        _tipNl = swap.TipNl ?? "";
-        _tipEn = swap.TipEn ?? "";
+        _editFactor = swap.Factor.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
+        _editUnit = swap.Unit;
+        _editTipNl = swap.TipNl ?? "";
+        _editTipEn = swap.TipEn ?? "";
         _message = null;
     }
 
     private async Task SaveAsync(CatalogueSwap swap)
     {
-        if (!AmountText.TryParse(_factor, out var factor))
+        if (!AmountText.TryParse(_editFactor, out var factor))
         {
             _message = Food["SwapsError_Factor"].Value;
             return;
         }
 
-        var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, new SwapChange(factor, _unit, _tipNl, _tipEn)));
+        var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, new SwapChange(factor, _editUnit, _editTipNl, _editTipEn)));
         if (result is { IsOk: true })
         {
             _editing = 0;
         }
     }
 
-    private async Task RemoveAsync(CatalogueSwap swap) => await RunAsync(() => SwapCalls.RemoveAsync(swap.Id));
+    private async Task RemoveAsync(CatalogueSwap swap)
+    {
+        _askRemove = 0;
+        await RunAsync(() => SwapCalls.RemoveAsync(swap.Id));
+    }
 
     private async Task MoveAsync(CatalogueSwap swap, bool up) => await RunAsync(() => SwapCalls.MoveAsync(swap.Id, up));
 

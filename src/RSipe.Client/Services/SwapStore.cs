@@ -4,9 +4,10 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// The swaps of the catalogue, one per app, in memory: the recipe page and cooking mode use them to swap the lines a
-/// member's food rules avoid, and the "Make it" pages to fill a variation. Loaded once, on the first page that needs them: a
-/// page does not wait for them to start, it draws again when they arrive. The swaps are no private data, but they follow the
-/// session as the food rules do: no sign-in, no swaps. A failed load leaves no swaps, so no line is swapped, and the next call tries again.
+/// member's food rules avoid, and the "Make it" pages to fill a variation. Loaded once per app start, on the first page that
+/// needs them: a page does not wait for them to start, it draws again when they arrive. They are catalogue data, so a sign-out
+/// does not forget them. A failed load leaves no swaps, so no line is swapped, and sets <see cref="LoadFailed"/>: the page says
+/// so, and the next call tries again.
 /// </summary>
 /// <remarks>The device keeps no copy: offline the food rules are not there either, so there is nothing to swap.</remarks>
 public sealed class SwapStore
@@ -14,13 +15,16 @@ public sealed class SwapStore
     private int _generation;
     private Task? _loading;
 
-    /// <summary>Raised when the swaps arrive or are set.</summary>
+    /// <summary>Raised when the swaps arrive or are set, or when a load fails.</summary>
     public event Action? Changed;
 
     /// <summary>The swaps, by the ingredient they replace and for each in its order. Empty until <see cref="Loaded"/>.</summary>
     public IReadOnlyList<CatalogueSwap> Swaps { get; private set; } = [];
 
     public bool Loaded { get; private set; }
+
+    /// <summary>True when the last load ended with any outcome but OK and 401 (also with no answer at all).</summary>
+    public bool LoadFailed { get; private set; }
 
     /// <summary>Loads the swaps once. A call that is on its way is shared, and a failed one is tried again by the next call.</summary>
     public Task EnsureLoadedAsync(SwapApi api)
@@ -37,16 +41,7 @@ public sealed class SwapStore
         _generation++;
         Swaps = swaps;
         Loaded = true;
-        Changed?.Invoke();
-    }
-
-    /// <summary>Forgets the swaps, so the next page that needs them loads them again.</summary>
-    public void Forget()
-    {
-        _generation++;
-        _loading = null;
-        Swaps = [];
-        Loaded = false;
+        LoadFailed = false;
         Changed?.Invoke();
     }
 
@@ -60,6 +55,11 @@ public sealed class SwapStore
         if (result.IsOk)
         {
             Set(result.Value!);
+        }
+        else if (result.Outcome != ApiOutcome.SignedOut && !LoadFailed)
+        {
+            LoadFailed = true;
+            Changed?.Invoke();
         }
     }
 }

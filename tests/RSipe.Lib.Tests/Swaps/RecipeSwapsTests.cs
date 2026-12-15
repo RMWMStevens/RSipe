@@ -179,6 +179,18 @@ public sealed class RecipeSwapsTests
     }
 
     [Fact]
+    public void Tips_TwoIngredientsThatSwapToTheSameOne_ShowTheirTipsTogether_AndTheSameWordsOnce()
+    {
+        var recipe = FoodKit.Recipe([Butter, Chicken, Egg], ["Add the mushrooms."]);
+        var swaps = new[] { Swap(1, Butter, Mushroom, tip: "Fry it."), Swap(2, Chicken, Mushroom, tip: "Fry it."), Swap(3, Egg, Mushroom, tip: "Slice it.") };
+
+        var applied = RecipeSwaps.Apply(recipe, 0, Rules(diet: DietLevel.Vegan), swaps, "en");
+        var tips = SwapTips.Of(applied, ["Add the mushrooms."]);
+
+        Assert.Equal(["Fry it.", "Slice it."], tips[0].Select(swap => swap.Tip));
+    }
+
+    [Fact]
     public void Tips_ASwapWithNoTip_ShowsNothing()
     {
         var applied = RecipeSwaps.Apply(Recipe(["Fry the chicken."]), 0, Rules(diet: DietLevel.Vegan), [Swap(3, Chicken, Mushroom, 2)], "en");

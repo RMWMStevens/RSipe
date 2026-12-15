@@ -17,14 +17,16 @@ public static class SwapTips
             return result;
 
         var mentions = IngredientMentions.Of(applied.PlainLines.Select(line => CoverageIngredient.Of(line.Ingredient)));
-        var pending = tips.ToDictionary(swap => CoverageIngredient.Of(swap.To).Key, StringComparer.Ordinal);
+        // Two ingredients can swap to the same new one: all their tips wait for the same step, and the same words show once.
+        var pending = tips.GroupBy(swap => CoverageIngredient.Of(swap.To).Key, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.DistinctBy(swap => swap.Tip).ToList(), StringComparer.Ordinal);
         for (var step = 0; step < stepTexts.Count && pending.Count > 0; step++)
         {
             foreach (var key in mentions.Find(stepTexts[step]).Select(mention => mention.Key).Distinct())
             {
-                if (pending.Remove(key, out var swap))
+                if (pending.Remove(key, out var swaps))
                 {
-                    result[step].Add(swap);
+                    result[step].AddRange(swaps);
                 }
             }
         }

@@ -60,7 +60,7 @@ namespace RSipe.DAL.Migrations
                 table: "IngredientSwaps",
                 column: "ToIngredientId");
 
-            IngredientSeed.Insert(migrationBuilder, SwapSeed.PlantIngredients);
+            SwapSeed.InsertIngredients(migrationBuilder, SwapSeed.PlantIngredients);
             SwapSeed.Insert(migrationBuilder, SwapSeed.First);
         }
 

@@ -56,6 +56,31 @@ public static class SwapSeed
         }
     }
 
+    /// <summary>
+    /// Adds the ingredients of the embedded ingredient seed file <paramref name="fileName"/> that the catalogue does not have
+    /// yet, with their labels verified. A member may have typed one of the names already (an unverified row): the unique names
+    /// would then stop the migration, so that row takes the seed's labels and is marked verified. A row that is verified
+    /// already stays as it is. Only for a migration: it names the columns as <c>AddIngredientSwaps</c> found them.
+    /// </summary>
+    public static void InsertIngredients(MigrationBuilder migrationBuilder, string fileName)
+    {
+        foreach (var row in IngredientSeed.Read(fileName))
+        {
+            var labels = $"{(int)row.Diet}, {(int)row.Allergens}, {(int)row.Section}, {(row.IsStaple ? 1 : 0)}";
+            var taken = $"\"NameNlNormalized\" = {Quote(row.NameNlNormalized)} OR \"NameEnNormalized\" = {Quote(row.NameEnNormalized)}";
+            migrationBuilder.Sql(
+                "INSERT INTO \"Ingredients\" (\"NameNl\", \"PluralNl\", \"NameEn\", \"PluralEn\", \"NameNlNormalized\", \"NameEnNormalized\", \"Diet\", \"Allergens\", \"Section\", \"IsStaple\", \"LabelsVerified\") "
+                + $"SELECT {Quote(row.NameNl)}, {Quote(row.PluralNl)}, {Quote(row.NameEn)}, {Quote(row.PluralEn)}, {Quote(row.NameNlNormalized)}, {Quote(row.NameEnNormalized)}, {labels}, 1 "
+                + $"WHERE NOT EXISTS (SELECT 1 FROM \"Ingredients\" WHERE {taken});");
+            migrationBuilder.Sql(
+                "UPDATE \"Ingredients\" SET "
+                + $"\"Diet\" = {(int)row.Diet}, \"Allergens\" = {(int)row.Allergens}, \"Section\" = {(int)row.Section}, \"IsStaple\" = {(row.IsStaple ? 1 : 0)}, \"LabelsVerified\" = 1, "
+                + $"\"NameNl\" = COALESCE(\"NameNl\", {Quote(row.NameNl)}), \"NameNlNormalized\" = COALESCE(\"NameNlNormalized\", {Quote(row.NameNlNormalized)}), "
+                + $"\"NameEn\" = COALESCE(\"NameEn\", {Quote(row.NameEn)}), \"NameEnNormalized\" = COALESCE(\"NameEnNormalized\", {Quote(row.NameEnNormalized)}) "
+                + $"WHERE ({taken}) AND \"LabelsVerified\" = 0;");
+        }
+    }
+
     /// <summary>Reads the embedded seed file <paramref name="fileName"/>.</summary>
     /// <exception cref="InvalidDataException">The file breaks the format; the message names the line.</exception>
     public static IReadOnlyList<SwapSeedRow> Read(string fileName) => Parse(IngredientSeed.ReadText(fileName), fileName);
@@ -93,7 +118,11 @@ public static class SwapSeed
             }
 
             var row = new SwapSeedRow(fields[0], fields[1], factor, unit, Tip(fields[4]), Tip(fields[5]), 0);
-            if (SwapRules.Check(new SwapSave(row.FromEnNormalized == row.ToEnNormalized ? 1 : 0, 1, factor, unit, row.TipNl, row.TipEn)) is { } problem)
+            if (row.FromEnNormalized == row.ToEnNormalized)
+            {
+                throw new InvalidDataException($"{source}, line {line}: {SwapProblem.SameIngredient}.");
+            }
+            if (SwapRules.Check(new SwapChange(factor, unit, row.TipNl, row.TipEn)) is { } problem)
             {
                 throw new InvalidDataException($"{source}, line {line}: {problem}.");
             }

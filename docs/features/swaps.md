@@ -19,7 +19,7 @@ flowchart TD
 - **A swapped line** shows the new amount and ingredient with a star after it. The star is a button of 44 px with the hidden words "replaced from the original recipe"; a tap shows "Original: 100 g butter" under it, scaled to the servings. The line is no longer struck through. A line that no swap fits keeps its warning.
 - **The rule block** says "Swapped: butter → plant butter (milk)" for each swap, with the buttons "Show original" and, when the original is shown, "Show swaps". It is open while a swap is made.
 - **Steps** name the new ingredient as a variation does (swap colour, dotted underline, hidden "(instead of …)"), and the amounts in steps follow the new lines. The swap's tip shows under the first step that names the new ingredient: "Tip for plant butter: …".
-- **Cooking mode** swaps the same way. "Show original" there drops the swaps and keeps the variation.
+- **Cooking mode** swaps the same way. "Show original" there drops the swaps and keeps the variation (`FoodRulesStore.SwapsTurnedOff`, apart from the pick of the original, so a fitting variation still opens on the recipe page).
 - **Which variation:** a fitting author variation still opens first ([Food rules](food-rules.md#what-the-member-sees)); the swaps then replace each line still avoided in what is shown: the original, that variation, one picked by hand, and its added lines (`RecipeSwaps`).
 - **Show original** is the pick of "Original": the recipe as written, with its warnings, kept for that recipe until the session ends or the member picks a variation (`FoodRulesStore.PickedOriginal`).
 - **Print and the share page** show the recipe as written. The page draws it without swaps while the print dialog is open (`RecipePage.Actions.cs`), and the share page has no member.
@@ -35,7 +35,7 @@ flowchart TD
 
 ## Data and API
 
-One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows to `Ingredients`, and changes no column: the release before it keeps working ([Migrations](../migrations.md)). The seed files never change: `20261215-plant-ingredients.csv` (18 plant ingredients with labels) and `20261215-swaps.csv`, pinned by their SHA-256 in `SwapSeedTests`. The seed loads once. After that the table is the admin's, so a later seed is a migration that adds rows and never overwrites an edit.
+One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows to `Ingredients`, and changes no column: the release before it keeps working ([Migrations](../migrations.md)). The seed files never change: `20261215-plant-ingredients.csv` (18 plant ingredients with labels) and `20261215-swaps.csv`, pinned by their SHA-256 in `SwapSeedTests`. The seed loads once. A plant ingredient that a member typed already (an unverified row with the same name) takes the seed's labels, so the unique names never stop the migration. After that the table is the admin's, so a later seed is a migration that adds rows and never overwrites an edit.
 
 | Column | Meaning |
 |---|---|
@@ -56,11 +56,11 @@ A member who is not the admin gets 403 on the four calls that change. A save is 
 
 ## The admin page
 
-`/app/swaps`, linked from the account page for the admin only. Swaps are grouped by the ingredient they replace, each with its factor, unit, tips and buttons to move it up or down, edit it and remove it. The add form picks both ingredients from the catalogue's checked ingredients (a typed ingredient has no labels and could never fit). Every change loads the list again and puts it in `SwapStore`.
+`/app/swaps`, linked from the account page for the admin only. Swaps are grouped by the ingredient they replace, each with its factor, unit, tips and buttons to move it up or down, edit it and remove it (a question asks first). The add form picks both ingredients from the catalogue's checked ingredients (a typed ingredient has no labels and could never fit). Every change loads the list again and puts it in `SwapStore`.
 
 ## On the device
 
-`SwapStore` loads the list once per app start, on the first page that needs it (the recipe page, cooking mode, the Make it pages, the admin page), and the page draws again when it arrives. It is in memory only. Offline there are no food rules in memory either ([Food rules](food-rules.md#privacy)), so nothing is swapped, and the Make it buttons need the API anyway. A failed load means no swaps and the existing rules notice; the next page tries again.
+`SwapStore` loads the list once per app start, on the first page that needs it (the recipe page, cooking mode, the Make it pages, the admin page), and the page draws again when it arrives. It is in memory only. Offline there are no food rules in memory either ([Food rules](food-rules.md#privacy)), so nothing is swapped, and the Make it buttons need the API anyway. A failed load means no swaps: when the member has avoid rules, the notice under `FoodRulesNotice` says "The swaps could not be loaded, so lines you avoid are not swapped" with "Try again", and it loads again by itself when the API answers again. A change of the admin's own (`SwapStore.Set`) replaces what was loaded.
 
 ## Privacy
 

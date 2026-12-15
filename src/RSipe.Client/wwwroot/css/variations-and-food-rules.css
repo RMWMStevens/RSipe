@@ -349,7 +349,7 @@
     color: var(--danger);
 }
 
-/* "Fits with swaps" is no warning: the swap colour, with its words and the same icon. Docs: docs/features/swaps.md. */
+/* "Fits with swaps" is no warning: the swap colour, its words and a two-arrow icon. Docs: docs/features/swaps.md. */
 .food-card-mark-swaps {
     color: var(--swap);
 }

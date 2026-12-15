@@ -340,12 +340,13 @@ else
     // "Show original": the lines as written, with their warnings. In cooking mode the variation stays.
     private void ShowOriginal()
     {
-        FoodStore.PickOriginal(Id);
+        FoodStore.TurnSwapsOff(Id);
         Redraw();
     }
 
     private void ShowSwaps()
     {
+        FoodStore.TurnSwapsOn(Id);
         FoodStore.UnpickOriginal(Id);
         Redraw();
     }

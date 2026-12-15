@@ -267,6 +267,15 @@
   <data name="MakeItSwapsFailed" xml:space="preserve">
     <value>De vervangers konden niet worden geladen, dus de variant begint leeg. Probeer het later opnieuw.</value>
   </data>
+  <data name="MakeItSwapsFailedEditor" xml:space="preserve">
+    <value>De vervangers konden niet worden geladen, dus er is geen variant toegevoegd. Probeer het later opnieuw.</value>
+  </data>
+  <data name="NoticeSwapsNotLoaded" xml:space="preserve">
+    <value>De vervangers konden niet worden geladen, dus regels die je mijdt worden niet vervangen.</value>
+  </data>
+  <data name="SwapsRemoveAsk" xml:space="preserve">
+    <value>De vervanger {0} voor {1} verwijderen? De tips gaan mee.</value>
+  </data>
   <data name="SwapsLink" xml:space="preserve">
     <value>Vervangers</value>
   </data>

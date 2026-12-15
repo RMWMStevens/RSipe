@@ -12,7 +12,7 @@ namespace RSipe.App.Food;
 /// avoided allergens and the avoided ingredients (not the disliked ones: the list shows no mark for those).
 /// They are the caller's own rules and the part of their default group (<see cref="GroupRuleSource"/>).
 /// </summary>
-internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[]? swappable = null)
+internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[] swappable)
 {
     /// <summary>
     /// Reads what the recipe list needs of the caller's rules: their own in one query, and the part of their default
@@ -89,7 +89,7 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
         var level = diet;
         var avoidedAllergens = allergens;
         var avoided = avoidedIngredients;
-        var replaceable = swappable ?? [];
+        var replaceable = swappable;
         return line => (avoided.Contains(line.IngredientId)
                 || (avoidedAllergens != Allergens.None && line.Ingredient.Allergens != null && (line.Ingredient.Allergens & avoidedAllergens) != Allergens.None)
                 || (level != null && line.Ingredient.Diet > level))
