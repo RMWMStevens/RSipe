@@ -20,6 +20,10 @@ namespace RSipe.Lib.Recipes;
 /// <param name="DishPhotoName">The name of the recipe page's photo (the dish photo), or null. It can differ from <paramref name="PhotoName"/>, which is the box photo for a product recipe.</param>
 /// <param name="DishPhotoWidth">The dish photo's width in pixels, 0 with no dish photo. With the height it gives the recipe page the photo's place before the recipe has loaded.</param>
 /// <param name="DishPhotoHeight">The dish photo's height in pixels, 0 with no dish photo.</param>
+/// <param name="FitsWithSwaps">
+/// True when <paramref name="BreaksRules"/> is true and every line that breaks the caller's food rules has a fitting
+/// catalogue swap (<c>docs/features/swaps.md</c>). Not in the copy of the list kept on the device, like <paramref name="BreaksRules"/>.
+/// </param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -40,7 +44,8 @@ public sealed record RecipeSummary(
     int ContentStamp = 0,
     string? DishPhotoName = null,
     int DishPhotoWidth = 0,
-    int DishPhotoHeight = 0)
+    int DishPhotoHeight = 0,
+    bool FitsWithSwaps = false)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name

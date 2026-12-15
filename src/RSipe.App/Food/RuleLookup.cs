@@ -12,7 +12,7 @@ namespace RSipe.App.Food;
 /// avoided allergens and the avoided ingredients (not the disliked ones: the list shows no mark for those).
 /// They are the caller's own rules and the part of their default group (<see cref="GroupRuleSource"/>).
 /// </summary>
-internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients)
+internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[]? swappable = null)
 {
     /// <summary>
     /// Reads what the recipe list needs of the caller's rules: their own in one query, and the part of their default
@@ -40,7 +40,24 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
             ingredients = [.. ingredients.Union(group.AvoidIngredients)];
         }
 
-        return new RuleLookup(diet, allergens, [.. ingredients]);
+        return new RuleLookup(diet, allergens, [.. ingredients], await SwappableAsync(database, diet, allergens, [.. ingredients], cancellationToken));
+    }
+
+    // The ingredients that have a swap whose new ingredient passes the rules: not avoided, and with the labels the rules need
+    // (the same as FoodRuleCheck: an ingredient with no label for a rule is a Check, which no swap may be).
+    private static async Task<int[]> SwappableAsync(RSipeDbContext database, DietLevel? level, Allergens avoidedAllergens, int[] avoided, CancellationToken cancellationToken)
+    {
+        if (level is null && avoidedAllergens == Allergens.None && avoided.Length == 0)
+            return [];
+
+        return await database.IngredientSwaps.AsNoTracking()
+            .Join(database.Ingredients, swap => swap.ToIngredientId, ingredient => ingredient.Id, (swap, ingredient) => new { swap.FromIngredientId, To = ingredient })
+            .Where(pair => !avoided.Contains(pair.To.Id)
+                && (avoidedAllergens == Allergens.None || (pair.To.Allergens != null && (pair.To.Allergens & avoidedAllergens) == Allergens.None))
+                && (level == null || (pair.To.Diet != null && pair.To.Diet <= level)))
+            .Select(pair => pair.FromIngredientId)
+            .Distinct()
+            .ToArrayAsync(cancellationToken);
     }
 
     /// <summary>The caller has no diet and no avoid rule: no recipe breaks anything.</summary>
@@ -60,5 +77,22 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
             // The null test is explicit: EF reads "unknown is not None" as true, and an unknown label must break nothing.
             || (avoidedAllergens != Allergens.None && line.Ingredient.Allergens != null && (line.Ingredient.Allergens & avoidedAllergens) != Allergens.None)
             || (level != null && line.Ingredient.Diet > level);
+    }
+
+    /// <summary>
+    /// Returns what makes an ingredient line a problem the swaps cannot solve: it breaks the rules (<see cref="Breaks"/>)
+    /// and no swap of its ingredient fits.
+    /// </summary>
+    public Expression<Func<RecipeIngredient, bool>> BreaksWithoutSwap()
+    {
+        // The same test as Breaks: EF reads the lambda, so it can't call it.
+        var level = diet;
+        var avoidedAllergens = allergens;
+        var avoided = avoidedIngredients;
+        var replaceable = swappable ?? [];
+        return line => (avoided.Contains(line.IngredientId)
+                || (avoidedAllergens != Allergens.None && line.Ingredient.Allergens != null && (line.Ingredient.Allergens & avoidedAllergens) != Allergens.None)
+                || (level != null && line.Ingredient.Diet > level))
+            && !replaceable.Contains(line.IngredientId);
     }
 }
