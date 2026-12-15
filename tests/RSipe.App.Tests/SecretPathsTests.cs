@@ -22,6 +22,8 @@ public sealed class SecretPathsTests
     [InlineData("/api/v1/auth/code/abc", AccountPaths.CodeStatusRoute)]
     [InlineData("/api/v1/products/5412345678908", "/api/v1/products/{barcode}")]
     [InlineData("/api/v1/Products/5412345678908/cooking-time", "/api/v1/products/{barcode}/cooking-time")]
+    [InlineData("/app/products/5412345678908", "/app/products/{barcode}")]
+    [InlineData("/App/Products/5412345678908", "/app/products/{barcode}")]
     public void RouteOf_APathWithASecret_ReturnsTheRoute(string path, string expected) =>
         Assert.Equal(expected, SecretPaths.RouteOf(new PathString(path)));
 

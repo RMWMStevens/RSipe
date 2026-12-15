@@ -1,3 +1,4 @@
+using RSipe.App.Hosting;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Products;
@@ -36,6 +37,12 @@ public static class SecretPaths
         if (path.StartsWithSegments(ProductPaths.Products, StringComparison.OrdinalIgnoreCase, out var product) && product.HasValue)
         {
             return ProductPaths.Products + "/{barcode}" + (product.Value!.EndsWith("/cooking-time", StringComparison.OrdinalIgnoreCase) ? "/cooking-time" : "");
+        }
+
+        // The product's page too: without the service worker's cache, the browser asks the server for it.
+        if (path.StartsWithSegments(ClientHostingExtensions.BasePath + "/products", StringComparison.OrdinalIgnoreCase, out var page) && page.HasValue)
+        {
+            return ClientHostingExtensions.BasePath + "/products/{barcode}";
         }
 
         if (path.StartsWithSegments(RecipePaths.Recipes, StringComparison.OrdinalIgnoreCase, out var recipe))
