@@ -4,10 +4,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
+import { runApp } from './fake-app.mjs';
 
 const clientRoot = new URL('../../src/RSipe.Client/', import.meta.url);
-const appScript = fs.readFileSync(new URL('wwwroot/js/app.js', clientRoot), 'utf8');
 const appCss = fs.readFileSync(new URL('wwwroot/css/app.css', clientRoot), 'utf8');
 
 // Classes on a link, label or clickable element that are not controls, so the rule leaves them out: the
@@ -127,28 +126,13 @@ test('every link, label and clickable element with a class in a .razor file is a
 });
 
 // Runs app.js once in a fake page. computedStyle(target) returns what getComputedStyle reads for it.
-function runApp(computedStyle) {
-    const noop = () => {};
+function runPage(computedStyle) {
     const listeners = {};
     class Element {}
-    const page = vm.createContext({
-        Element,
-        navigator: { language: 'en' },
-        document: {
-            title: 'RSipe',
-            documentElement: { lang: '', dataset: {} },
-            addEventListener: (type, listener) => { listeners[type] = listener; },
-            querySelector: () => null,
-        },
-        addEventListener: noop,
-        removeEventListener: noop,
-        setTimeout: noop,
-        localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
-        getComputedStyle: target => ({ getPropertyValue: name => computedStyle(target, name) }),
-        console: { ...console, warn: noop },
+    runApp({
+        document: { addEventListener: (type, listener) => { listeners[type] = listener; } },
+        globals: { Element, getComputedStyle: target => ({ getPropertyValue: name => computedStyle(target, name) }) },
     });
-    page.window = page;
-    vm.runInContext(appScript, page, { filename: 'app.js' });
     return { listeners, Element };
 }
 
@@ -157,7 +141,7 @@ function contextMenuEvent(target) {
 }
 
 test('the context menu is stopped on a control and on what is inside it, not on text', () => {
-    const { listeners, Element } = runApp((target, name) => {
+    const { listeners, Element } = runPage((target, name) => {
         assert.equal(name, '--press-control');
         return target.inControl ? ' 1' : '';
     });

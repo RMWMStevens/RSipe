@@ -167,7 +167,7 @@ textarea:focus-visible {
 }
 
 /*
- * A long press on a control selects its word (with a Copy toolbar), makes Chrome paint a grey box over
+ * A long press on a control selects its word (with a Copy toolbar), makes Chrome paint its tap box over
  * it and, on a link, opens the browser's link menu. None of that helps on a control, so it is off for
  * every button and every link or label that looks like one. Text elsewhere stays selectable, also a
  * shopping list line (a <summary> that holds an ingredient).

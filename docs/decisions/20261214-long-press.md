@@ -4,11 +4,11 @@ Source: the feature "Buttons: no text selection on long press", 2026-12-14. Only
 
 ## 1. What does a long press on a button do?
 
-**Decision:** nothing: no selected text, no Copy toolbar and no grey box over the button (Roel, 2026-12-14, from a note line). This holds for every button and every link or label that looks like one. Text elsewhere (recipe text, ingredients, steps, notes) stays selectable.
+**Decision:** nothing: no selected text, no Copy toolbar and no tap box over the button (Roel, 2026-12-14, from a note line). This holds for every button and every link or label that looks like one. Text elsewhere (recipe text, ingredients, steps, notes) stays selectable.
 
 **Alternatives:** not recorded, to fill in with Roel.
 
-**Why:** the selection and the box feel strange on a control. On the phones, Chrome and Firefox select the word under the finger, and Chrome first paints a grey box over the whole button (measured on an ASUS Zenfone 9). **Undo:** easy: remove one CSS rule in `app.css`.
+**Why:** the selection and the box feel strange on a control. On the phones, Chrome and Firefox select the word under the finger, and Chrome first paints its tap box over the whole button (measured on an ASUS Zenfone 9). **Undo:** easy: remove one CSS rule in `app.css`.
 
 ## 2. What does a long press on a link styled as a button do?
 
