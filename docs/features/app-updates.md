@@ -62,7 +62,7 @@ When the worker took over but something started before the reload, the page does
 
 The banner stays away for the first 5 s of an automatic apply, so it does not flash before the reload. The offline cache names and the clean-up on activate are unchanged, and the kept recipes (IndexedDB `rsipe-copies`, cache `rsipe-photos`) are not touched by an update ([Offline recipes](offline-recipes.md)).
 
-⚠️ UNCERTAIN: whether a reload that starts while the app is hidden on Android completes before Chrome freezes the page, or runs on return and shows the start animation once (requires human review). Nothing is lost either way.
+Measured on an ASUS Zenfone 9 (Android 14, Chrome 158, 15 Dec 2026, one run, "Stay awake" on): a version waited behind the banner, the home key left the app, and the reload started 1.2 s later and was done at the return after 5 s. The new version was active, with no banner. Not measured: other phones, or a phone whose screen is off. Chrome may freeze a hidden page, which would run the reload on return and show the start animation once; nothing is lost either way.
 
 ## Files
 
