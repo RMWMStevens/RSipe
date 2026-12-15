@@ -2,9 +2,9 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The search part of the start screen under the title line: the search field while it is open, the
-   filters panel while it is open, the filters that are on as chips while it is closed, and the status
-   line. The buttons that open the field and the panel are on the title line (the page). The page
-   searches after each change (a pause after the last key). *@
+   filters that are on as chips, and the status line. The buttons that open the field and the filters
+   popover (RecipeFiltersMenu) are on the title line (the page). The page searches after each change
+   (a pause after the last key). *@
 
 @{
     var filters = Query.FilterCount;
@@ -30,11 +30,7 @@
         </div>
     }
 
-    @if (State.PanelOpen)
-    {
-        <RecipeFilterPanel State="State" SliderRecipes="SliderRecipes" Query="Query" ResultCount="ResultCount" OnChanged="OnChanged" OnShow="ShowResultsAsync" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
-    }
-    else if (filters > 0)
+    @if (filters > 0)
     {
         <ul class="filter-chips" aria-label="@Text["FiltersOn"]">
             @if (State.Cook is { } cook)
@@ -89,17 +85,9 @@
     [Parameter, EditorRequired]
     public RecipeSearchState State { get; set; } = default!;
 
-    /// <summary>The recipes whose ready-in times set the ends of the filters panel's slider.</summary>
-    [Parameter]
-    public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
-
     /// <summary>The Filters button on the title line: the focus goes there when nothing is left to read in the status line.</summary>
     [Parameter]
-    public ElementReference FiltersButton { get; set; }
-
-    /// <summary>"Show {n} recipes" was pressed: the page closes the panel, because its Filters button shows whether the panel is open.</summary>
-    [Parameter]
-    public EventCallback OnClosePanel { get; set; }
+    public RecipeFiltersMenu? FiltersMenu { get; set; }
 
     /// <summary>Escape in an empty search field: the page closes the field.</summary>
     [Parameter]
@@ -130,10 +118,6 @@
     [Parameter]
     public EventCallback OnClearAll { get; set; }
 
-    /// <summary>The filters panel's calls got a 401.</summary>
-    [Parameter]
-    public EventCallback OnSignedOut { get; set; }
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!_focusStatus)
@@ -141,8 +125,17 @@
 
         _focusStatus = false;
         // With nothing on, the status line is empty and hidden: the focus goes to the Filters button.
-        await (Query.IsActive ? _status : FiltersButton).FocusAsync();
+        if (Query.IsActive)
+            await _status.FocusAsync();
+        else if (FiltersMenu is not null)
+            await FiltersMenu.FocusButtonAsync();
     }
+
+    /// <summary>
+    /// "Show {n} recipes" closed the filters popover: the count gets the focus once the bar has drawn again (the page
+    /// draws it after the call).
+    /// </summary>
+    public void FocusStatusAfterRender() => _focusStatus = true;
 
     /// <summary>Puts the focus in the search field, when it is open.</summary>
     public async Task FocusFieldAsync()
@@ -213,8 +206,8 @@
         await OnClearAll.InvokeAsync();
         if (State.SearchOpen)
             await _input.FocusAsync();
-        else
-            await FiltersButton.FocusAsync();
+        else if (FiltersMenu is not null)
+            await FiltersMenu.FocusButtonAsync();
     }
 
     private async Task RemoveAsync(Action remove)
@@ -223,12 +216,5 @@
         // The chip that had the focus is gone, so the focus moves to the count.
         _focusStatus = true;
         await OnChanged.InvokeAsync();
-    }
-
-    // "Show {n} recipes": the page closes the panel (its Filters button shows it), and the count gets the focus.
-    private async Task ShowResultsAsync()
-    {
-        _focusStatus = true;
-        await OnClosePanel.InvokeAsync();
     }
 }

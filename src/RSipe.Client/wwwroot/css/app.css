@@ -1027,13 +1027,12 @@ a.edit-button:hover {
     cursor: pointer;
 }
 
+/* The filters inside the popover of the Filters button (.filters-menu; Components/RecipeFilterPanel.razor). */
 .filter-panel {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    padding: 1rem 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    padding: 0.5rem;
 }
 
 .filter-panel .field {
@@ -2915,7 +2914,46 @@ main > .button-outline {
     box-shadow: 0 4px 16px var(--shadow);
 }
 
-.popup-menu fieldset {
+/*
+ * The filters popover (Components/RecipeFiltersMenu.razor): the sort menu's look, under the title line instead of under its
+ * button. The title line is the containing block, so on a phone the popover is as wide as the column; from 600px it is 28rem,
+ * at the right. A taller popover scrolls inside itself: 11rem is the top bar and a title line of two rows (the buttons wrap
+ * under a long title) and a margin, so it ends inside the screen (dvh: the screen without the browser bar).
+ */
+.page-top:has(.filters-wrap) {
+    position: relative;
+}
+
+/* Over the backdrop while the popover is open, so a press on the button closes it, as the button says it does. */
+.filters-wrap:has(.filters-menu) .toolbar-button {
+    z-index: 3;
+}
+
+.filters-menu {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 11rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* It takes focus when it opens, so Tab goes on to its first control; a ring on the box would say nothing. */
+.filters-menu:focus {
+    outline: none;
+}
+
+@media (min-width: 600px) {
+    .filters-menu {
+        left: auto;
+        width: 28rem;
+        max-width: 100%;
+    }
+}
+
+/* The sort menu's list of radio buttons. Not .popup-menu: the filters popover holds fieldsets of its own. */
+.sort-menu fieldset {
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -2923,7 +2961,7 @@ main > .button-outline {
     border: 0;
 }
 
-.popup-menu legend {
+.sort-menu legend {
     padding: 0.5rem 0.5rem 0.25rem;
     font-size: 0.9375rem;
     font-weight: 600;
@@ -3643,8 +3681,7 @@ html:lang(en) .start-caption span:lang(en) {
     animation: motion-slide-from-start var(--motion-base) var(--motion-ease);
 }
 
-.search-field,
-.filter-panel {
+.search-field {
     animation: motion-drop-in var(--motion-short) var(--motion-ease);
 }
 /* The sheet grows from its bottom edge on a phone, the card from its middle. */

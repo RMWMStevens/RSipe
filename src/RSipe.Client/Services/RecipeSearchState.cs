@@ -37,9 +37,6 @@ public class RecipeSearchState
 
     public List<IngredientName> Without { get; } = [];
 
-    /// <summary>True while the filters panel is open.</summary>
-    public bool PanelOpen { get; set; }
-
     /// <summary>True while the search field is open. It stays open after a visit to a recipe (Back), with its text.</summary>
     public bool SearchOpen { get; set; }
 
@@ -58,7 +55,7 @@ public class RecipeSearchState
     /// <summary>Starts a new search: older answers still on their way are dropped.</summary>
     public int NextRequest() => ++Request;
 
-    /// <summary>Removes the search text and every filter, and the results. The panel and the search field stay as they are.</summary>
+    /// <summary>Removes the search text and every filter, and the results. The search field stays as it is.</summary>
     public void Clear()
     {
         Text = "";
@@ -74,11 +71,10 @@ public class RecipeSearchState
         NextRequest();
     }
 
-    /// <summary>Forgets everything, the panel and the search field too.</summary>
+    /// <summary>Forgets everything, the search field too.</summary>
     public virtual void Forget()
     {
         Clear();
-        PanelOpen = false;
         SearchOpen = false;
     }
 }

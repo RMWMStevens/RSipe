@@ -6,7 +6,7 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Client.Pages;
 
 /// <summary>
-/// What the start screen and the Find page share: the search field and filters panel, the search call after a pause,
+/// What the start screen and the Find page share: the search field and filters popover, the search call after a pause,
 /// and what shows while the answer is on its way or failed. A page gives its own search state, sort and list.
 /// </summary>
 public abstract class RecipeSearchPage : ComponentBase, IDisposable
@@ -46,7 +46,10 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
 
     protected ElementReference SearchButton { get; set; }
 
-    protected ElementReference FiltersButton { get; set; }
+    protected RecipeFiltersMenu? FiltersMenu { get; set; }
+
+    // How many recipes the search found, or null while no search is on or before the first answer.
+    protected int? ResultCount => Searching ? Search.Results?.Count : null;
 
     /// <summary>True from the first render on: the cards past the first screenful are drawn then.</summary>
     protected bool Started { get; private set; }
@@ -124,9 +127,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         OnQueryChanged();
     }
 
-    protected void TogglePanel() => Search.PanelOpen = !Search.PanelOpen;
-
-    protected void ClosePanel() => Search.PanelOpen = false;
+    // "Show {n} recipes" closed the filters popover: the count gets the focus.
+    protected void OnFiltersShown() => Bar?.FocusStatusAfterRender();
 
     // A search text or a filter changed: the search call goes out after a pause with no further change.
     protected void OnQueryChanged()

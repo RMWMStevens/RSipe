@@ -1,0 +1,46 @@
+# Search on the device
+
+While the server has not answered a [search](search.md), and when it can't, the start screen shows the recipes of the list kept on the device that match. The rest of the search is in [Search and filters](search.md).
+
+`RecipeLocalSearch` (`RSipe.Lib`) matches a search against the list kept on the device (`RecipeListStore.Recipes`, the start screen's list as the last `GET /api/v1/recipes?by=home` answered it, see [Recipes](recipes.md#the-start-screen-and-fast-start)). The Find page keeps no list on the device. A summary (`RecipeSummary`) holds the name, the types, the ready-in time and the mine flag, but no ingredients and no author id, so the device matches names only, with the server's own name rule (`RecipeQuery.Words` and `RecipeSorter.NameHolds`, which also checks the translated name the list carries). The page orders the matches in the member's sort order, name matches first as for a server answer.
+
+```mermaid
+sequenceDiagram
+    actor Member
+    participant Page as Recipe list (Blazor)
+    participant Local as RecipeLocalSearch
+    participant API as GET /api/v1/recipes
+    Member->>Page: types "kip"
+    Page->>Local: NameMatches(list on the device, query)
+    Local-->>Page: recipes whose name holds "kip"
+    Page-->>Member: cards at once, status "Searching…"
+    Page->>API: ?q=kip (after the 300 ms pause)
+    alt the server answers
+        API-->>Page: the summaries
+        Page-->>Member: exactly the server's cards and the count
+    else the call fails (no network, server down)
+        Page->>Local: Offline(list on the device, query)
+        Local-->>Page: name matches narrowed by Type and Ready in
+        Page-->>Member: those cards, "Searching names only"
+        Note over Page,API: the retry banner's health check reaches the API again: the search runs again
+    end
+```
+
+- **Before the answer:** only for a search text with no filter on (at least two letters or digits). The cards show on each key, without the 300 ms pause, and the status line stays "Searching…", so it never shows a count that is about to change. The matches come from the page's render, from the list already read: no HTTP, JSON or script call. A search kept from before (Back from a recipe) that the server has not answered yet shows them in the first render. With a filter on, the page waits for the server: no card shows and then goes. With no list on the device, nothing changes.
+- **The server's answer replaces them:** the cards are then exactly the server's results in the member's order. An ingredient-only match shows under the name matches, and a recipe on the device that the server no longer has goes away. An older answer is still dropped (`RecipeSearchState.Request`). The device's matches are not kept in `RecipeSearchState.Results`, which stays "what the server answered", so the filters popover's "Show n recipes" is right.
+- **When the search fails** (any answer other than OK or signed out): the cards are the recipes of the list on the device that hold every search word in their name (all of them when only filters are on), narrowed by the filters a summary can check:
+
+| Filter | On the device |
+|---|---|
+| Type | any of the picked types |
+| Ready in | the shortest and the longest time; a recipe without a time drops out when a limit is on, as on the server |
+| Must have, Leave out, Fits my food rules | not applied: a summary has no ingredients, and the food rule flag is not kept on the device |
+
+  The status line says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [retry banner](retry-banner.md)'s health check reaches the API again (`OnApiChanged`; it runs at the start and when the app comes back to the foreground), or the query changes, the search runs again and the server's answer replaces the device's cards.
+- **What the matches cover:** the device's list is the start screen's, so only the server finds the others.
+
+## Files
+
+- `src/RSipe.Lib/Recipes/RecipeLocalSearch.cs`, `RecipeQuery.cs`, `RecipeSorter.cs`
+- `src/RSipe.Client/Pages/RecipeSearchPage.cs` (`DeviceMatches`, `OnApiChanged`), `RecipeList.razor`
+- `src/RSipe.Client/Services/RecipeSearchState.cs`

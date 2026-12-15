@@ -5,12 +5,13 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The filters under the title line: the cook (the Find page only: the start screen holds the member's own recipes),
-   type, ready-in time, the ingredients a recipe must have or leave out, and the switch "Fits my food rules". It exists
-   only while it is open, and loads the cooks (Find only), the catalogue and the food rules then, so a start that never
-   opens it runs none of that (docs/fast-start.md). A change applies at once: the page searches after a short pause. *@
+@* The filters in the popover of the Filters button (RecipeFiltersMenu): the cook (the Find page only: the start screen holds
+   the member's own recipes), type, ready-in time, the ingredients a recipe must have or leave out, and the switch "Fits my
+   food rules". It exists only while the popover is open, and loads the cooks (Find only), the catalogue and the food rules
+   then, so a start that never opens it runs none of that (docs/fast-start.md). A change applies at once: the page searches
+   after a short pause. *@
 
-<section id="filters" class="filter-panel" aria-label="@Text["Filters"]">
+<div class="filter-panel">
     @if (State.Scope == RecipeScope.Others)
     {
         <fieldset class="field">
@@ -78,7 +79,7 @@
         <button type="button" class="button button-primary button-wide" @onclick="OnShow">@ShowText</button>
         <button type="button" class="button button-outline button-wide" @onclick="OnClearAll">@Text["ClearAll"]</button>
     </div>
-</section>
+</div>
 
 @code {
     private enum WhoseKind { Everyone, Cook }
@@ -96,7 +97,7 @@
     public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
 
     /// <summary>
-    /// The query now. The bar passes a new object on each render, so this panel draws again when the
+    /// The query now. The Filters button passes a new object on each render, so this panel draws again when the
     /// page changed (Clear all while no answer is in): the other parameters can stay the same.
     /// </summary>
     [Parameter, EditorRequired]
@@ -109,7 +110,7 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
-    /// <summary>"Show {n} recipes": the panel closes and the count gets the focus.</summary>
+    /// <summary>"Show {n} recipes": the popover closes and the count gets the focus.</summary>
     [Parameter]
     public EventCallback OnShow { get; set; }
 

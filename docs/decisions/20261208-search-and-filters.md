@@ -22,7 +22,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Filters on their own page: the Filters button opens a page with the same controls and a "Show n recipes" button back to the list.
 - Pop-up window: rejected, as it needs a focus trap.
 
-**Why:** the results show right under the filters. **Undo:** not recorded.
+**Why:** the results show right under the filters. **Undo:** not recorded. **Replaced by** [record 14](#14-how-do-the-filters-open) (2026-12-15): a popover.
 
 ## 3. How is the typed text split into words?
 
@@ -141,3 +141,14 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Leave as is: with a filter on, no card shows for up to 100 seconds.
 
 **Why:** the wait hid the device's matches. **Undo:** easy: one property, `RecipeApi.ListTimeout`.
+
+## 14. How do the filters open?
+
+**Decision:** in a popover over the list, like the sort menu: under the title line, the width of the column on a phone and 28 rem on a desktop, scrolling inside itself when it is tall. The same on the start screen and the Find page (Roel, 2026-12-15, from the autopilot question). **Replaces** [record 2](#2-where-do-the-filters-show-on-the-start-screen).
+
+**Alternatives**
+- **Popover like the sort menu (chosen):** the sort menu's look and code, no dimmed page and no focus trap.
+- Modal sheet like the Share panel: dimmed page and a focus trap; the on-screen keyboard may cover the lower fields.
+- Panel under the search row (record 2): the first cards looked like part of the filters.
+
+**Why:** cards right under the last filter line looked like part of the filters (Roel's row of the plan, 2026-12-14). **Undo:** cheap: client only.
