@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using RSipe.App.Tests.Support;
 using RSipe.Lib.Products;
 using RSipe.Providers.OpenFoodFacts;
 
@@ -252,7 +253,7 @@ public sealed class OpenFoodFactsSourceTests
     [Fact]
     public async Task Lookup_ThroughTheRegisteredClient_WritesNoBarcodeToTheLogs()
     {
-        var logs = new RSipe.App.Tests.Support.LogCapture();
+        var logs = new LogCapture();
         var services = new ServiceCollection().AddLogging(builder => builder.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
         services.AddOpenFoodFacts(new ConfigurationBuilder().Build());
         services.AddHttpClient<IProductSource, OpenFoodFactsSource>().ConfigurePrimaryHttpMessageHandler(() => new FakeHandler(_ => Json(Found)));
