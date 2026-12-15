@@ -167,6 +167,17 @@ span.source-badge {
     background: var(--panel);
 }
 
+.photo-credit {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.photo-credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
 .source-photo {
     width: auto;
     height: auto;

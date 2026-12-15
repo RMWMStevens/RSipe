@@ -123,6 +123,12 @@
   <data name="NewRecipe" xml:space="preserve">
     <value>New recipe</value>
   </data>
+  <data name="ScanButton" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="ScanButtonLabel" xml:space="preserve">
+    <value>Scan a box</value>
+  </data>
   <data name="ImportRecipe" xml:space="preserve">
     <value>Import</value>
   </data>

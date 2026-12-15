@@ -36,6 +36,11 @@
             break;
     }
 </p>
+@if (Recipe.BoxPhoto is { FromOpenFoodFacts: true } && Recipe.SourceBarcode is { } barcode)
+{
+    @* A box photo taken from Open Food Facts is under CC BY-SA: its credit shows with the photo (Scanning/). *@
+    <OpenFoodFactsCredit Barcode="@barcode" Photo="true" />
+}
 
 @code {
     [Parameter, EditorRequired]

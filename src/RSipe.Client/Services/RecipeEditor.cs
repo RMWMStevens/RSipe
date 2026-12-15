@@ -67,6 +67,7 @@ public sealed class RecipeEditor
             SourceName = recipe.SourceName ?? "",
             SourceBrand = recipe.SourceBrand ?? "",
             SourceLink = recipe.SourceLink ?? "",
+            SourceBarcode = recipe.SourceBarcode ?? "",
             Language = StartLanguage(recipe),
         };
         draft.Lines.AddRange(recipe.Ingredients.Select(LineOf));
@@ -231,7 +232,8 @@ public sealed class RecipeEditor
             lines,
             steps,
             variations,
-            draft.Language);
+            draft.Language,
+            draft.Source == SourceKind.Product && draft.SourceBarcode.Length > 0 ? draft.SourceBarcode : null);
         return (save, errors);
     }
 

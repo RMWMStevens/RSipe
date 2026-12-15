@@ -1,0 +1,145 @@
+@using RSipe.Lib.Timers
+@implements IDisposable
+@inject StepTimerService Timers
+@inject IStringLocalizer<ScanStrings> Text
+@inject IStringLocalizer<Strings> Common
+
+@* The cooking time timer of one box, on its product page: the start button with the time, then, while the timer exists, the time left
+   with Pause or Resume and Stop, or "Done" with Stop. It is a step timer with the box's key (TimerKey.Product), so the
+   timers bar, the chime and the screen lock treat it as any other. As StepTimerControl does, it keeps one button for
+   Start, Pause and Resume, and it draws again only when its own text changes. *@
+
+@{
+    var now = StepTimerService.Now;
+    var timer = Timers.Find(Key);
+    var done = timer is { State: TimerState.Done };
+    var running = timer is { State: TimerState.Running };
+    _shown = Describe(timer, now);
+}
+
+<span class="step-timer">
+    @if (!done)
+    {
+        <button @ref="_main" type="button" class="@(timer is null ? "button button-outline timer-main" : "round-button timer-main")"
+                aria-label="@(timer is null ? StartLabel : Text[running ? "TimerPause" : "TimerResume", Name])" @onclick="MainAsync">
+            @if (running)
+            {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+            }
+            else
+            {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+            }
+            @if (timer is null)
+            {
+                @RecipeText.Minutes(Common, Minutes)
+            }
+        </button>
+    }
+    @if (timer is not null)
+    {
+        if (done)
+        {
+            <span class="timer-done">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" /></svg>
+                @DoneText(timer, now)
+            </span>
+        }
+        else
+        {
+            <span class="timer-time">@TimerFormat.Countdown(timer.LeftAt(now))</span>
+            @if (!running)
+            {
+                <span class="note">@Common["TimerPaused"]</span>
+            }
+        }
+        <button type="button" class="@(done ? "button button-outline timer-stop-text" : "round-button")" aria-label="@Text["TimerStopProduct", Name]" @onclick="StopAsync">
+            @if (done)
+            {
+                @Common["TimerStop"]
+            }
+            else
+            {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+            }
+        </button>
+    }
+</span>
+
+@code {
+    private string _shown = "";
+    private ElementReference _main;
+    private bool _focusMain;
+
+    /// <summary>The box's barcode, in its stored form.</summary>
+    [Parameter, EditorRequired]
+    public string Barcode { get; set; } = "";
+
+    /// <summary>The name the timer shows in the timers bar: the box's name.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    /// <summary>The cooking time in minutes: at least 1.</summary>
+    [Parameter, EditorRequired]
+    public int Minutes { get; set; }
+
+    private TimerKey Key => TimerKey.Product(Barcode);
+
+    // Ends with the same words as the button shows ("12 min"), so the name holds the visible text (WCAG 2.5.3).
+    private string StartLabel => Text["TimerStart", Name, RecipeText.Minutes(Common, Minutes)];
+
+    protected override void OnInitialized() => Timers.Changed += OnChanged;
+
+    public void Dispose() => Timers.Changed -= OnChanged;
+
+    // Start, Pause or Resume, by the state at the tap. Start goes straight on from the tap: the audio and the screen lock are asked for inside it.
+    private Task MainAsync() => Timers.Find(Key) switch
+    {
+        null => Timers.StartAsync(Key, Name, Minutes),
+        { State: TimerState.Running } => Timers.PauseAsync(Key),
+        { State: TimerState.Paused } => Timers.ResumeAsync(Key),
+        _ => Task.CompletedTask,
+    };
+
+    private Task StopAsync()
+    {
+        _focusMain = true;
+        return Timers.StopAsync(Key);
+    }
+
+    // The Stop button that had the focus is gone: the focus goes to the start button.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Loads the script ahead of the tap, so the tap that starts the timer can wake the audio inside it.
+            await Timers.PrepareAsync();
+        }
+
+        if (!_focusMain)
+            return;
+
+        _focusMain = false;
+        if (Timers.Find(Key) is null)
+        {
+            await _main.FocusAsync();
+        }
+    }
+
+    private void OnChanged()
+    {
+        if (Describe(Timers.Find(Key), StepTimerService.Now) != _shown)
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private string Describe(StepTimer? timer, DateTimeOffset now) => timer switch
+    {
+        null => "",
+        { State: TimerState.Done } => $"D{DoneText(timer, now)}",
+        _ => $"{(timer.State == TimerState.Running ? 'R' : 'P')}{TimerFormat.Countdown(timer.LeftAt(now))}",
+    };
+
+    private string DoneText(StepTimer timer, DateTimeOffset now) => RecipeText.TimerDone(Common, timer.EndedAgo(now));
+}

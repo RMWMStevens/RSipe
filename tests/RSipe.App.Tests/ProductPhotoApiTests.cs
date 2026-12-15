@@ -66,6 +66,28 @@ public sealed class ProductPhotoApiTests : ProductApiBase
     }
 
     [Fact]
+    public async Task SharePage_CreditsAPhotoFromTheProduct_ToItsPageThere_AndAnOwnPhotoHasNoCredit()
+    {
+        var fromProduct = await ShareKit.CreatePublishedAsync(_author, WithBarcode());
+        await FromProductAsync(_author, fromProduct.Id);
+        var own = await ShareKit.CreatePublishedAsync(_author, WithBarcode());
+        await _author.AddPhotoAsync(own.Id, PhotoKind.Box);
+
+        var credited = await SharePageAsync(fromProduct.Id);
+        var plain = await SharePageAsync(own.Id);
+
+        Assert.Contains("Photo: Open Food Facts contributors, CC BY-SA", credited, StringComparison.Ordinal);
+        Assert.Contains($"href=\"https://world.openfoodfacts.org/product/{FakeProductSource.Rice}\"", credited, StringComparison.Ordinal);
+        Assert.DoesNotContain("Open Food Facts", plain, StringComparison.Ordinal);
+    }
+
+    private async Task<string> SharePageAsync(int recipeId)
+    {
+        var link = await _author.MakeLinkAsync(recipeId);
+        return await (await _app.NewClient().GetAsync(ShareKit.PathOf(link), Token)).Content.ReadAsStringAsync(Token);
+    }
+
+    [Fact]
     public async Task Post_BoxWithoutAPhoto_Is404_AndTheRecipeHasNoBoxPhoto()
     {
         _source.Photo = null;
