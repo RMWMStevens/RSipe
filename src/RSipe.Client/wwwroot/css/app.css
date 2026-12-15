@@ -166,6 +166,45 @@ textarea:focus-visible {
     outline-offset: 2px;
 }
 
+/*
+ * A long press on a control selects its word (with a Copy toolbar), makes Chrome paint its tap box over
+ * it and, on a link, opens the browser's link menu. None of that helps on a control, so it is off for
+ * every button and every link or label that looks like one. Text elsewhere stays selectable, also a
+ * shopping list line (a <summary> that holds an ingredient).
+ * The custom property inherits, so app.js also stops the context menu on anything inside a control.
+ * This list is the only one: tests/js/press-controls.test.mjs fails when a control in a .razor file
+ * has a class that is neither here nor on its list of text links and content labels.
+ * The focus rings above are untouched.
+ */
+button,
+.food-block summary,
+[role="tab"],
+[role="option"],
+.button,
+.chip,
+.back-link,
+.nav-card,
+.pin-card,
+.recipe-card,
+.round-button,
+.app-title,
+.account-button,
+.shopping-button,
+.timer-row-link,
+.choice-option,
+.variation-option,
+.radio,
+.check,
+.food-check,
+.food-switch,
+.share-switch {
+    --press-control: 1;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
 .facts {
     display: grid;
     grid-template-columns: max-content 1fr;
