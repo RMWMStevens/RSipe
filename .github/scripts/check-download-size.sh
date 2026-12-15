@@ -9,7 +9,7 @@
 
 set -euo pipefail
 
-readonly DEFAULT_BUDGET_KIB=2900
+readonly DEFAULT_BUDGET_KIB=3000
 readonly LARGEST_FILES=10
 
 publish_dir="${1:?usage: check-download-size.sh <publish-dir> [budget-KiB]}"

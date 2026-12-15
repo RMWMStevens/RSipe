@@ -95,7 +95,7 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 
 ## Download size
 
-`.github/scripts/check-download-size.sh` adds up every file under `wwwroot/app/` in the publish output, without `.map` files, each at the size of its `.br` copy where one exists. Above 2900 KiB the build fails. The job summary lists the total and the 10 largest files.
+`.github/scripts/check-download-size.sh` adds up every file under `wwwroot/app/` in the publish output, without `.map` files, each at the size of its `.br` copy where one exists. Above 3000 KiB the build fails ([record 12](../decisions/20261207-start-speed.md#12-may-the-download-budget-go-up-for-the-week-plan)). The job summary lists the total and the 10 largest files.
 
 ## Start-time check
 

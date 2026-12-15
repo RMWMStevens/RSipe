@@ -39,6 +39,8 @@ Source: project notes and the features "Small whole-app fixes" and "Seen nearby:
 
 **Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT and no language data; the stack then measured 2369 KiB in CI, so 2900 KiB stayed.
 
+**Replaced by** [record 12](#12-may-the-download-budget-go-up-for-the-week-plan) (2026-12-15): the budget is 3000 KiB.
+
 ## 4. How does the app reach a fast cached start?
 
 **Decision:** partial AOT and no .NET language data; the app sets the Dutch and English formats itself (Roel, 2026-12-07).
@@ -130,3 +132,16 @@ Source: project notes and the features "Small whole-app fixes" and "Seen nearby:
 - Use the new list and raise the budget to 3,100 KiB.
 
 **Why:** no measured gain, and the budget would break. **Undo:** easy: record again, then change the budget in `check-download-size.sh`, its test and the docs.
+
+## 12. May the download budget go up for the week plan?
+
+**Decision:** yes, to 3000 KiB (Roel, 2026-12-15, from the autopilot question). The week plan took the download to 2904.8 KiB in CI.
+
+**Alternatives**
+- **3000 KiB (chosen):** room for the week plan, the swaps and the barcode scan, which together come to about 2945 to 2950 KiB (a sum of their own measures, not measured together).
+- 2950 KiB: tighter, with little room left for the freezer reminders.
+- Cut the week plan to fit under 2900 KiB: loses the freezer ticks and the "For tomorrow" line.
+
+**Why:** the growth is features Roel asked for, not a library loaded by accident. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 3](#3-how-big-may-the-first-download-be).
