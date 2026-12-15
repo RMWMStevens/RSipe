@@ -11,6 +11,7 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Lib` | Code the server and the client share: the health response, the recipe API's records and rules, the login API's records and rules, the mail sender's interface, scaling and amount formats, the step timer rules and their stored text, cooking mode's screens, swipe rule and kept places with their stored text, the shopping list and its stored text, the food rules check, the photo check, bundle and paths, random names, name normalizing, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
 | `RSipe.DAL` | EF Core on SQLite: `RSipeDbContext`, its entities, its migrations and the ingredient seed list | Server |
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/mail.md#mail) | Server |
+| `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts for a box's name, brand, allergens and photo, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
 | `RSipe.Providers.Translation` | Translates recipe text between Dutch and English with one call to Mistral's chat API, for the [translations](features/translations.md#the-provider) | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own temporary SQLite file | CI |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | CI |
@@ -26,6 +27,8 @@ flowchart LR
     Email --> Lib
     App --> Translation[RSipe.Providers.Translation]
     Translation --> Lib
+    App --> Off[RSipe.Providers.OpenFoodFacts]
+    Off --> Lib
     Client --> Lib
     DAL --> Lib
     AppTests[RSipe.App.Tests] --> App
@@ -153,7 +156,7 @@ The version is `VersionPrefix` from `Directory.Build.props` plus the commit sha,
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/ServiceCollectionExtensions.cs`, `src/RSipe.DAL/Migrations/`
 - `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Login/LoginSetup.cs`, `src/RSipe.App/Login/BackgroundWork.cs`
-- `src/RSipe.Providers.Email/RSipe.Providers.Email.csproj`, `src/RSipe.Providers.Translation/RSipe.Providers.Translation.csproj`
+- `src/RSipe.Providers.Email/RSipe.Providers.Email.csproj`, `src/RSipe.Providers.Translation/RSipe.Providers.Translation.csproj`, `src/RSipe.Providers.OpenFoodFacts/RSipe.Providers.OpenFoodFacts.csproj`
 - `src/RSipe.Lib/Versioning/AppVersion.cs`
 - `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/BracesTests.cs`
 - `tools/chrome-profile.mjs`, `tests/js/fake-app.mjs`

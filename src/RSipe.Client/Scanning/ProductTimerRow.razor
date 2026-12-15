@@ -1,0 +1,27 @@
+@using RSipe.Lib.Timers
+@inject StepTimerService Timers
+@inject IStringLocalizer<ScanStrings> Text
+@inject IStringLocalizer<Strings> Common
+
+@* The inside of a timers bar row for the timer of a scanned box: the box's name and the time left, as a link to its product page, and
+   Stop. The bar draws the row's <li>. *@
+
+<a class="timer-row-link" href="products/@Timer.Key.Barcode">@Text["TimerBarRowProduct", Timer.RecipeName, RecipeText.TimerRowState(Common, Timer, Now)]</a>
+@if (Timer.State == TimerState.Done)
+{
+    <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerStopProduct", Timer.RecipeName]" @onclick="() => Timers.StopAsync(Timer.Key)">@Common["TimerStop"]</button>
+}
+else
+{
+    <button type="button" class="round-button" aria-label="@Text["TimerStopProduct", Timer.RecipeName]" @onclick="() => Timers.StopAsync(Timer.Key)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+    </button>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public StepTimer Timer { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public DateTimeOffset Now { get; set; }
+}

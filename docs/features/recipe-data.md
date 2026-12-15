@@ -20,7 +20,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`, `AddProductBarcodes`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
@@ -47,6 +47,7 @@ erDiagram
         string SourceName
         string SourceBrand
         string SourceLink
+        string SourceBarcode "product source only, an EAN-8 or EAN-13"
         int AuthorId
         datetime CreatedAt
         datetime UpdatedAt
@@ -69,6 +70,12 @@ erDiagram
         string Text
         int DurationMinutes
         bool IsPrep
+    }
+    ProductTimes {
+        string Barcode "unique, the stored form"
+        int CookingMinutes "1 to 600, shared by every member"
+        string Name "typed for a box Open Food Facts does not know"
+        datetime UpdatedAt
     }
     Ingredients {
         int Id

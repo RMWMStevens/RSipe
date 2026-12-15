@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Photos;
+using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Swaps;
 
@@ -20,6 +21,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
 
     public DbSet<RecipePhoto> RecipePhotos => Set<RecipePhoto>();
+
+    public DbSet<ProductTime> ProductTimes => Set<ProductTime>();
 
     public DbSet<Invite> Invites => Set<Invite>();
 
@@ -149,6 +152,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             recipe.Property(r => r.SourceName).HasMaxLength(RecipeRules.SourceNameMax);
             recipe.Property(r => r.SourceBrand).HasMaxLength(RecipeRules.SourceNameMax);
             recipe.Property(r => r.SourceLink).HasMaxLength(RecipeRules.SourceLinkMax);
+            recipe.Property(r => r.SourceBarcode).HasMaxLength(ProductTime.BarcodeMax);
+            recipe.HasIndex(r => r.SourceBarcode).HasFilter("\"SourceBarcode\" IS NOT NULL");
             recipe.Property(r => r.Version).IsConcurrencyToken();
             recipe.Property(r => r.Language).HasMaxLength(RecipeLanguages.CodeMax);
             recipe.HasOne(r => r.Author).WithMany().HasForeignKey(r => r.AuthorId).OnDelete(DeleteBehavior.Restrict);
@@ -173,6 +178,14 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             // The unique index gives a recipe one photo of each kind at most.
             photo.HasIndex(p => new { p.RecipeId, p.Kind }).IsUnique();
             photo.HasOne<Recipe>().WithMany(r => r.Photos).HasForeignKey(p => p.RecipeId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProductTime>(product =>
+        {
+            product.Property(p => p.Barcode).HasMaxLength(ProductTime.BarcodeMax);
+            product.Property(p => p.Name).HasMaxLength(ProductRules.NameMax);
+            // One shared time per barcode.
+            product.HasIndex(p => p.Barcode).IsUnique();
         });
 
         modelBuilder.Entity<RecipeView>(view =>

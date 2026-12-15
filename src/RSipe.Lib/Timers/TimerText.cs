@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 using static RSipe.Lib.Text.StoredText;
@@ -16,10 +17,12 @@ namespace RSipe.Lib.Timers;
 /// the end time in milliseconds since 1 January 1970 UTC (running and done timers, else empty), the time
 /// left in milliseconds (paused timers, else empty), alerted (1 or 0), the timer's name (the recipe's name, with the variation's name in brackets) and the variation's
 /// number (0 for the recipe as written, negative for a variation another member added). Names never hold control characters: <see cref="Encode"/> turns
-/// any into a space. Version <c>v1</c> has no variation field and reads as variation 0.
+/// any into a space. Version <c>v1</c> has no variation field and reads as variation 0. Version <c>v3</c> adds the box's barcode as a ninth
+/// field (empty for a recipe step); the text is <c>v3</c> only while a product timer exists, else <c>v2</c>.
 /// </remarks>
 public static class TimerText
 {
+    private const string VersionWithProduct = "v3";
     private const string Version = "v2";
     private const string VersionWithoutVariation = "v1";
 
@@ -28,8 +31,11 @@ public static class TimerText
 
     public static string Encode(IEnumerable<StepTimer> timers)
     {
-        var text = new StringBuilder(Version);
-        foreach (var timer in timers)
+        // A text with product timers is v3; without them it stays v2, so the release before still reads the timers of recipe steps.
+        var all = timers.ToList();
+        var withProducts = all.Exists(timer => timer.Key.IsProduct);
+        var text = new StringBuilder(withProducts ? VersionWithProduct : Version);
+        foreach (var timer in all)
         {
             var running = timer.State is TimerState.Running or TimerState.Done;
             text.Append(RecordSeparator)
@@ -41,6 +47,10 @@ public static class TimerText
                 .Append(timer.Alerted ? '1' : '0').Append(FieldSeparator)
                 .Append(TextNormalizer.ReplaceControls(timer.RecipeName)).Append(FieldSeparator)
                 .Append(timer.Key.Variation.ToString(CultureInfo.InvariantCulture));
+            if (withProducts)
+            {
+                text.Append(FieldSeparator).Append(timer.Key.Barcode);
+            }
         }
 
         return text.ToString();
@@ -57,10 +67,16 @@ public static class TimerText
             return [];
 
         var records = text.Split(RecordSeparator);
-        if (records[0] != Version && records[0] != VersionWithoutVariation)
+        var fieldCount = records[0] switch
+        {
+            VersionWithProduct => 9,
+            Version => 8,
+            VersionWithoutVariation => 7,
+            _ => 0,
+        };
+        if (fieldCount == 0)
             return [];
 
-        var fieldCount = records[0] == Version ? 8 : 7;
         var timers = new List<StepTimer>(records.Length - 1);
         foreach (var record in records.AsSpan(1))
         {
@@ -79,15 +95,15 @@ public static class TimerText
         var fields = record.Split(FieldSeparator);
         var variation = 0L;
         if (fields.Length != fieldCount
-            || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
+            || !TryNumber(fields[0], out var recipeId) || recipeId is < 0 or > int.MaxValue
             || !TryNumber(fields[1], out var step) || step < 1 || step > RecipeRules.StepsMax
             || fields[5] is not ("0" or "1")
-            || (fieldCount == 8 && !RecipeVariations.TryParseNumber(fields[7], out variation)))
+            || (fieldCount >= 8 && !RecipeVariations.TryParseNumber(fields[7], out variation))
+            || !TryKey((int)recipeId, (int)step, (int)variation, fieldCount == 9 ? fields[8] : "", out var key))
         {
             return false;
         }
 
-        var key = new TimerKey((int)recipeId, (int)step, (int)variation);
         var name = fields[6].Length > TimerNameMax ? fields[6][..TimerNameMax] : fields[6];
         var alerted = fields[5] == "1";
 
@@ -107,6 +123,23 @@ public static class TimerText
             default:
                 return false;
         }
+    }
+
+    // A step timer names a recipe (id 1 or more) and has no barcode. A product timer has a stored barcode, recipe 0, step 1 and variation 0.
+    private static bool TryKey(int recipeId, int step, int variation, string barcode, out TimerKey key)
+    {
+        key = default;
+        if (barcode.Length == 0)
+        {
+            key = new TimerKey(recipeId, step, variation);
+            return recipeId >= 1;
+        }
+
+        if (recipeId != 0 || step != 1 || variation != 0 || !Barcode.TryNormalize(barcode, out var stored) || stored != barcode)
+            return false;
+
+        key = TimerKey.Product(barcode);
+        return true;
     }
 
     private static bool TryTime(string text, out DateTimeOffset time)

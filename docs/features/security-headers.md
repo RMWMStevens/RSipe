@@ -10,12 +10,14 @@ Every answer from the app carries headers that limit what a browser lets a page 
 | `X-Content-Type-Options` | `nosniff` | Always |
 | `X-Frame-Options` | `DENY` | Always |
 | `Referrer-Policy` | `no-referrer` | Always |
-| `Permissions-Policy` | `accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()` | Always |
+| `Permissions-Policy` | `accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()`; under `/app` the same with `camera=(self)` (the barcode scan) | Always |
 | `Cross-Origin-Opener-Policy` | `same-origin` | Always |
 | `Cross-Origin-Resource-Policy` | `same-origin` | Always |
 | `Strict-Transport-Security` | `max-age=31536000` | Only on https |
 | `Cache-Control` | `no-store` | Under `/api`, unless the answer sets its own: API answers read or set the session and hold one member's data. A member's photo sets its own, see [Photos](photos.md#on-the-server) |
 | `X-Robots-Tag` | `noindex` | Every path except `/` |
+
+The camera is allowed only for the app's own pages, to scan a barcode ([Barcode scan](barcode-scan.md)): the landing page, the share pages and the API keep `camera=()`, and no other feature is allowed. The scan makes no request to another site: the server asks Open Food Facts, and the reader's files come from `/scanner/` on the same site, so `connect-src` and `script-src` stay `'self'`.
 
 `SecurityHeadersMiddleware` adds them just before an answer starts, so error answers get them too. It goes by the path as the browser asked for it, before the landing page rewrites `/` to a file name.
 

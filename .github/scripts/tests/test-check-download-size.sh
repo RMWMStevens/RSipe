@@ -36,8 +36,18 @@ make_file() {
     head -c "$2" /dev/zero > "${publish}/wwwroot/app/$1"
 }
 
-# A small client: 3 counted files, 3584 bytes = 3.5 KiB.
+# make_scanner <path under wwwroot/scanner> <bytes>
+make_scanner() {
+    mkdir -p "$(dirname "${publish}/wwwroot/scanner/$1")"
+    head -c "$2" /dev/zero > "${publish}/wwwroot/scanner/$1"
+}
+
+# A small client: 4 counted files, 3584 bytes = 3.5 KiB, and a reader of 2 KiB.
 small_client() {
+    make_file service-worker-assets.js 0     # the service worker's file list, with no scanner in it
+    make_scanner reader.wasm 4096
+    make_scanner reader.wasm.br 2048         # reader.wasm counts at this size
+    make_scanner reader.js 0
     make_file _framework/a.wasm 4096
     make_file _framework/a.wasm.br 1024      # a.wasm counts at this size
     make_file _framework/a.wasm.gz 2048      # never counted
@@ -96,11 +106,11 @@ test_counts_br_sizes_once_and_skips_maps() {
     check 4
 
     expect "exit code 0" equals "$code" 0
-    expect "total of 3.5 KiB in 3 files" contains "$out" "is 3.5 KiB in 3 files (budget 4 KiB)"
+    expect "total of 3.5 KiB in 4 files" contains "$out" "is 3.5 KiB in 4 files (budget 4 KiB)"
     expect "a.wasm at its .br size" contains "$out" "- 1.0 KiB \`_framework/a.wasm\`"
     expect "b.js at its own size" contains "$out" "- 2.0 KiB \`_framework/b.js\`"
     expect "the largest file first" equals "$(grep -m1 '^- ' <<< "$out")" "- 2.0 KiB \`_framework/b.js\`"
-    expect "the total in the job summary" contains "$(cat "${work}/case-${cases}/summary.md")" "3.5 KiB in 3 files"
+    expect "the total in the job summary" contains "$(cat "${work}/case-${cases}/summary.md")" "3.5 KiB in 4 files"
 }
 
 test_uses_3000_kib_by_default() {
@@ -127,11 +137,60 @@ test_refuses_a_budget_that_is_not_a_number() {
     expect "the bad value is named" contains "$out" "not '2.9MB'"
 }
 
+test_counts_the_reader_at_its_br_size() {
+    small_client
+    check
+
+    expect "exit code 0" equals "$code" 0
+    expect "the reader at 2.0 KiB, not in the first download" contains "$out" "first scan, not in the first download): 2.0 KiB (limit 400 KiB)"
+}
+
+test_fails_when_the_reader_is_over_its_limit() {
+    small_client
+    make_scanner big.js 409601
+    check
+
+    expect "exit code 1" equals "$code" 1
+    expect "the limit is named" contains "$out" "above its limit of 400 KiB"
+}
+
+test_fails_when_the_service_worker_list_names_the_reader() {
+    small_client
+    printf '{ "url": "scanner/reader.wasm" }' > "${publish}/wwwroot/app/service-worker-assets.js"
+    check
+
+    expect "exit code 1" equals "$code" 1
+    expect "the file list is named" contains "$out" "file list names the barcode reader"
+}
+
+test_fails_without_the_reader_folder() {
+    small_client
+    rm -rf "${publish}/wwwroot/scanner"
+    check
+
+    expect "exit code 1" equals "$code" 1
+    expect "the missing folder is named" contains "$out" "wwwroot/scanner is missing"
+}
+
+test_fails_without_the_service_worker_list() {
+    small_client
+    rm "${publish}/wwwroot/app/service-worker-assets.js"
+    check
+
+    expect "exit code 1" equals "$code" 1
+    expect "the missing file is named" contains "$out" "service-worker-assets.js is missing"
+}
+
 run_test test_fails_without_framework_folder
 run_test test_counts_br_sizes_once_and_skips_maps
 run_test test_uses_3000_kib_by_default
 run_test test_fails_above_budget
 run_test test_refuses_a_budget_that_is_not_a_number
+run_test test_counts_the_reader_at_its_br_size
+run_test test_fails_when_the_reader_is_over_its_limit
+run_test test_fails_when_the_service_worker_list_names_the_reader
+run_test test_fails_without_the_reader_folder
+run_test test_fails_without_the_service_worker_list
 
 echo "${passed} passed, ${failed} failed"
 (( failed == 0 ))

@@ -20,4 +20,7 @@ public enum PhotoRule
 
     /// <summary>A box photo for a recipe whose source is not a product.</summary>
     NeedsProduct,
+
+    /// <summary>A box photo from the product's barcode for a recipe that has no barcode.</summary>
+    NoBarcode,
 }

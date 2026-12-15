@@ -36,6 +36,11 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), " +
         "microphone=(), payment=(), usb=()";
 
+    /// <summary>The policy for <c>/app</c>: the same, and the camera for the app's own page, which scans a barcode.</summary>
+    public const string AppPermissionsPolicy =
+        "accelerometer=(), camera=(self), geolocation=(), gyroscope=(), magnetometer=(), " +
+        "microphone=(), payment=(), usb=()";
+
     public const string StrictTransportSecurity = "max-age=31536000";
 
     public const string NoIndex = "noindex";
@@ -61,7 +66,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "no-referrer";
-        headers["Permissions-Policy"] = PermissionsPolicy;
+        headers["Permissions-Policy"] = IsApp(requestedPath) ? AppPermissionsPolicy : PermissionsPolicy;
         headers["Cross-Origin-Opener-Policy"] = "same-origin";
         headers["Cross-Origin-Resource-Policy"] = "same-origin";
 
@@ -87,9 +92,9 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         if (ApiPaths.IsApi(requestedPath))
             return ApiContentSecurityPolicy;
 
-        if (requestedPath.StartsWithSegments(ClientHostingExtensions.BasePath, StringComparison.OrdinalIgnoreCase))
-            return AppContentSecurityPolicy;
-
-        return PageContentSecurityPolicy;
+        return IsApp(requestedPath) ? AppContentSecurityPolicy : PageContentSecurityPolicy;
     }
+
+    private static bool IsApp(PathString requestedPath) =>
+        requestedPath.StartsWithSegments(ClientHostingExtensions.BasePath, StringComparison.OrdinalIgnoreCase);
 }

@@ -12,4 +12,6 @@ public enum PhotoOutcome
     Invalid,
     /// <summary>The member is over the upload limit; the result says how long to wait.</summary>
     TooMany,
+    /// <summary>The product source has no photo for the recipe's barcode, or none could be downloaded.</summary>
+    NoProductPhoto,
 }

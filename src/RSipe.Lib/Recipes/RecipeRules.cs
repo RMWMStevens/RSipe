@@ -1,3 +1,4 @@
+using RSipe.Lib.Products;
 using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Recipes;
@@ -167,6 +168,11 @@ public static partial class RecipeRules
                 CheckLine(errors, "sourceBrand", recipe.SourceBrand, SourceNameMax, required: true, bareDomains: false);
                 CheckLine(errors, "sourceName", recipe.SourceName, SourceNameMax, required: false, bareDomains: false);
                 CheckLink(errors, recipe.SourceLink, required: false);
+                if (!string.IsNullOrWhiteSpace(recipe.SourceBarcode) && !Barcode.TryNormalize(recipe.SourceBarcode, out _))
+                {
+                    errors.Add(new("sourceBarcode", RecipeRule.UnknownValue));
+                }
+
                 return;
             default:
                 // Copied is set by the copy feature only, so a save can't choose it.

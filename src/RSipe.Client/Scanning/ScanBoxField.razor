@@ -1,0 +1,131 @@
+@inject ProductApi Products
+@inject IStringLocalizer<ScanStrings> Text
+@inject IStringLocalizer<Strings> Common
+
+@* "Scan box" on page 1 of the editor for a recipe whose source is a product. A scan or the typed number looks the box up (the server asks
+   Open Food Facts) and fills the brand and the name, keeps the barcode on the recipe, and, when the recipe is saved, takes the box photo
+   from Open Food Facts if the author picked none. Nothing else of the recipe changes: the ingredients, the labels and the allergens
+   stay as the author made them. *@
+
+<div class="field scan-box">
+    <div class="scan-box-actions">
+        <button type="button" class="button button-outline" aria-expanded="@(_open ? "true" : "false")" aria-controls="@PanelId" disabled="@Disabled" @onclick="Toggle">
+            @(_open ? Text["ScanBoxClose"] : Text["ScanBox"])
+        </button>
+        @if (Draft.SourceBarcode.Length > 0)
+        {
+            <span class="note">@Text["ScanBoxBarcode", Draft.SourceBarcode]</span>
+            <button type="button" class="button button-outline" disabled="@Disabled" @onclick="Remove">@Text["ScanBoxRemove"]</button>
+        }
+    </div>
+
+    <div id="@PanelId">
+        @if (_open)
+        {
+            <BarcodeScanner Auto="true" OnCode="ScannedAsync" />
+        }
+    </div>
+
+    <div role="status">
+        @if (_message is not null)
+        {
+            <p class="note">@Text[_message]</p>
+        }
+    </div>
+    @if (_failed is not null)
+    {
+        <p class="notice notice-warning" role="alert">@_failed</p>
+    }
+    @if (_credit)
+    {
+        <OpenFoodFactsCredit Barcode="@Draft.SourceBarcode" />
+    }
+    @if (Draft.BoxPhotoFromProduct)
+    {
+        <p class="note">@Text["ScanBoxPhotoNote"]</p>
+    }
+</div>
+
+@code {
+    private static int _instances;
+
+    private readonly string _suffix = Interlocked.Increment(ref _instances).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    private bool _open;
+    private bool _credit;
+    private string? _message;
+    private string? _failed;
+
+    [Parameter, EditorRequired]
+    public RecipeDraft Draft { get; set; } = default!;
+
+    /// <summary>True while the editor saves or sends a photo.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Raised after the scan changed the draft, so the page draws the new brand and name.</summary>
+    [Parameter]
+    public EventCallback OnFilled { get; set; }
+
+    private string PanelId => $"scan-box-{_suffix}";
+
+    private void Toggle()
+    {
+        _open = !_open;
+        _failed = null;
+    }
+
+    private void Remove()
+    {
+        Draft.SourceBarcode = "";
+        Draft.BoxPhotoFromProduct = false;
+        _credit = false;
+        _message = null;
+    }
+
+    private async Task ScannedAsync(string barcode)
+    {
+        _open = false;
+        _failed = null;
+        _message = null;
+        var result = await Products.GetAsync(barcode);
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                Fill(barcode, result.Value!);
+                await OnFilled.InvokeAsync();
+                break;
+            case ApiOutcome.SignedOut:
+                _failed = Common["SessionEnded"];
+                break;
+            case ApiOutcome.TooMany:
+                _failed = Text["ProductTooMany"];
+                break;
+            default:
+                _failed = Text["ProductLoadFailed"];
+                break;
+        }
+    }
+
+    // Takes the barcode, and the brand and the name when Open Food Facts has them. What the author typed stays where Open Food Facts has nothing.
+    private void Fill(string barcode, RSipe.Lib.Products.ProductDetails details)
+    {
+        Draft.SourceBarcode = barcode;
+        Draft.BoxPhotoFromProduct = details.HasPhoto;
+        _credit = details.Found;
+        if (!details.Found)
+        {
+            _message = details.DetailsUnavailable ? "ScanBoxUnavailable" : "ScanBoxUnknown";
+            return;
+        }
+
+        if (details.Brand is { } brand)
+        {
+            Draft.SourceBrand = brand;
+        }
+        if (details.Name is { } name)
+        {
+            Draft.SourceName = name;
+        }
+        _message = "ScanBoxFilled";
+    }
+}
