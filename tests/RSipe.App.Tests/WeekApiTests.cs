@@ -89,6 +89,10 @@ public sealed class WeekApiTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Conflict, (await PostAsync(_mia, Request(null, _satay.Id))).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await PostAsync(_mia, Request(null, _satay.Id, Today.AddDays(-100)))).StatusCode);
+
+        // The cap is per plan: the full "Only me" plan leaves a group's plan open.
+        var group = await CreateGroupAsync(_mia, "Home");
+        Assert.Equal(HttpStatusCode.Created, (await PostAsync(_mia, Request(group, _satay.Id))).StatusCode);
     }
 
     [Fact]
