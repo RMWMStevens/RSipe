@@ -108,11 +108,11 @@ public sealed class IngredientMentions
 
     // A normalized word, and the characters of the original text it came from: End is past the last of them
     // and past any combining accent or invisible character that follows, so a cut there never splits a letter.
-    private readonly record struct Word(string Text, int Start, int End);
+    internal readonly record struct Word(string Text, int Start, int End);
 
     // The words of a text, normalized: letters and digits, with a hyphen or an apostrophe kept when it
-    // sits between two of them.
-    private static List<Word> Words(string text)
+    // sits between two of them. Also used by PrepWords.
+    internal static List<Word> Words(string text)
     {
         var origins = new List<int>(text.Length);
         var normalized = TextNormalizer.Normalize(text.Replace('’', '\'').Replace('‘', '\'').Replace('ʼ', '\''), origins);
