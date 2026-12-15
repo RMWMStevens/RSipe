@@ -114,6 +114,10 @@ else
     private ElementReference _title;
     private bool _focusTitle;
 
+    // The plan to open on: a group's id, or "me" for "Only me". Without it the default group opens.
+    [SupplyParameterFromQuery(Name = "plan")]
+    public string? PlanQuery { get; set; }
+
     private DateOnly _today;
 
     // The days shown start this many days after today: a multiple of 7.
@@ -168,8 +172,10 @@ else
         _outcome = null;
         StateHasChanged();
         _today = BrowserToday.Get();
-        var groups = await Groups.ListAsync();
-        var current = await Groups.DefaultAsync();
+        var listing = Groups.ListAsync();
+        var defaulting = Groups.DefaultAsync();
+        await Task.WhenAll(listing, defaulting);
+        var (groups, current) = (listing.Result, defaulting.Result);
         if (groups.Outcome == ApiOutcome.SignedOut || current.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
@@ -184,7 +190,7 @@ else
         }
 
         var plans = WeekPlan.Of(groups.Value, Words["OnlyMe"]);
-        _plan = WeekPlan.Initial(plans, current.Value.GroupId);
+        _plan = WeekPlan.Initial(plans, current.Value.GroupId, PlanQuery);
         _plans = plans;
         await LoadMealsAsync();
     }
@@ -200,6 +206,8 @@ else
 
     private async Task ReadMealsAsync()
     {
+        // The day is read again each time, so a page that stays open past midnight moves on.
+        _today = BrowserToday.Get();
         var plan = _plan;
         var from = From;
         var meals = await Week.ListAsync(plan.GroupId, from, To);
@@ -296,10 +304,16 @@ else
     {
         var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, From, To);
         var count = result.Added + result.Changed + result.Same;
-        _shopStatus = count == 1 ? Words["ShopDoneOne"] : Words["ShopDoneMany", count];
-        if (result.NotAdded.Count > 0)
+        var notAdded = result.NotAdded.Count > 0 ? Words["ShopNotAdded", ShoppingList.Max, string.Join(", ", result.NotAdded)].Value : null;
+        _shopStatus = count switch
         {
-            _shopStatus += " " + Words["ShopNotAdded", ShoppingList.Max, string.Join(", ", result.NotAdded)];
+            0 when notAdded is not null => notAdded,
+            1 => Words["ShopDoneOne"],
+            _ => Words["ShopDoneMany", count],
+        };
+        if (count > 0 && notAdded is not null)
+        {
+            _shopStatus += " " + notAdded;
         }
     }
 }

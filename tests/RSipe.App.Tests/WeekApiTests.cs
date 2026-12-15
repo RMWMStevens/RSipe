@@ -83,16 +83,43 @@ public sealed class WeekApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Create_AFullPlan_Returns400()
+    public async Task Create_AFullPlan_Returns409_ButMealsThatAreOverDoNotCount()
     {
-        await _app.WithDatabaseAsync(async database =>
+        await FillPlanAsync(Today.AddDays(-30));
+
+        Assert.Equal(HttpStatusCode.Created, (await PostAsync(_mia, Request(null, _satay.Id))).StatusCode);
+
+        await FillPlanAsync(Today);
+
+        Assert.Equal(HttpStatusCode.Conflict, (await PostAsync(_mia, Request(null, _satay.Id))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_WithoutTheListOfTickedIngredients_Returns400()
+    {
+        var response = await _mia.PostAsync(WeekPaths.Meals, new StringContent($$"""{"groupId":null,"recipeId":{{_satay.Id}},"day":"{{Today:yyyy-MM-dd}}","days":1,"people":2,"servings":2}""", System.Text.Encoding.UTF8, "application/json"), Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task List_ARangeAtTheStartOfTime_Returns400()
+    {
+        var response = await _mia.GetAsync($"{WeekPaths.Meals}?from=0001-01-01&to=0001-01-02", Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    // PlanMax meals of the owner of the "Only me" plan, one day long, on the given day.
+    private Task FillPlanAsync(DateOnly day) =>
+        _app.WithDatabaseAsync(async database =>
         {
             var owner = await database.Users.Select(user => user.Id).FirstAsync(Token);
             database.PlannedMeals.AddRange(Enumerable.Range(0, WeekRules.PlanMax).Select(_ => new PlannedMeal
             {
                 OwnerId = owner,
                 RecipeId = _satay.Id,
-                Day = Today,
+                Day = day,
                 Days = 1,
                 People = 1,
                 Servings = 1,
@@ -101,9 +128,6 @@ public sealed class WeekApiTests : IAsyncLifetime
             await database.SaveChangesAsync(Token);
             return 0;
         });
-
-        Assert.Equal(HttpStatusCode.BadRequest, (await PostAsync(_mia, Request(null, _satay.Id))).StatusCode);
-    }
 
     [Fact]
     public async Task Create_FrozenIngredients_KeepsOnlyTheOnesTheRecipeHas()

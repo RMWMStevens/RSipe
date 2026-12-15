@@ -42,7 +42,7 @@ public sealed class WeekMealSweepService(IServiceScopeFactory scopes, TimeProvid
             await using var scope = scopes.CreateAsyncScope();
             var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
             var rows = await database.PlannedMeals
-                .Where(meal => meal.Day.AddDays(meal.Days - 1) < cutoff)
+                .Where(meal => meal.Day < cutoff && meal.Day.AddDays(meal.Days - 1) < cutoff)
                 .ExecuteDeleteAsync(cancellationToken);
             if (rows > 0)
             {

@@ -28,6 +28,14 @@ public sealed class WeekRulesTests
     }
 
     [Fact]
+    public void Problem_NoListOfTickedIngredients_IsFrozen()
+    {
+        var request = Request() with { FrozenIngredientIds = null! };
+
+        Assert.Equal("frozen", WeekRules.Problem(request, Monday));
+    }
+
+    [Fact]
     public void Problem_ADayFarFromToday_IsTheDay()
     {
         Assert.Null(WeekRules.Problem(Request(Monday.AddDays(WeekRules.WindowDays)), Monday));

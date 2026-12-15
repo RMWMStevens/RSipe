@@ -8,7 +8,7 @@ public static class WeekRules
     public const int DaysMax = 7;
     public const int PeopleMax = 50;
 
-    /// <summary>At most this many meals in one plan, so a plan cannot grow without end.</summary>
+    /// <summary>At most this many meals in one plan that are not over yet, so a plan cannot grow without end.</summary>
     public const int PlanMax = 500;
 
     /// <summary>A meal is cooked at most this many days before or after today.</summary>
@@ -19,10 +19,15 @@ public static class WeekRules
 
     /// <summary>
     /// Returns the name of the first field of <paramref name="request"/> that breaks a rule (<c>days</c>, <c>people</c>,
-    /// <c>servings</c> or <c>day</c>), or <see langword="null"/> when it is fine. <paramref name="today"/> is the server's day.
+    /// <c>servings</c>, <c>frozen</c> or <c>day</c>), or <see langword="null"/> when it is fine. <paramref name="today"/> is the server's day.
     /// </summary>
     public static string? Problem(WeekMealRequest request, DateOnly today)
     {
+        if (request.FrozenIngredientIds is null)
+        {
+            return "frozen";
+        }
+
         if (request.Days is < 1 or > DaysMax)
         {
             return "days";

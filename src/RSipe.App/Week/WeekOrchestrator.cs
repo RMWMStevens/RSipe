@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RSipe.App.Recipes;
+using RSipe.App.Groups;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Week;
@@ -50,16 +50,19 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
             return WeekResult.Invalid(problem);
         }
 
-        var lines = await PublishedLinesAsync(request.RecipeId, me, cancellationToken);
+        var lines = await PublishedLinesAsync(request.RecipeId, cancellationToken);
         if (lines is null)
         {
             return WeekResult.Invalid("recipe");
         }
 
-        var inPlan = await database.PlannedMeals.CountAsync(meal => request.GroupId == null ? meal.OwnerId == me : meal.GroupId == request.GroupId, cancellationToken);
-        if (inPlan >= WeekRules.PlanMax)
+        // A meal that started more than DaysMax - 1 days ago is over, so it does not count.
+        var firstOpenDay = Today().AddDays(1 - WeekRules.DaysMax);
+        var open = await database.PlannedMeals.CountAsync(
+            meal => meal.Day >= firstOpenDay && (request.GroupId == null ? meal.OwnerId == me : meal.GroupId == request.GroupId), cancellationToken);
+        if (open >= WeekRules.PlanMax)
         {
-            return WeekResult.Invalid("plan");
+            return WeekResult.Full;
         }
 
         var meal = new PlannedMeal
@@ -127,9 +130,9 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
             .FirstOrDefaultAsync(cancellationToken);
 
     // The catalogue ids of the lines of a published recipe, or null when there is no such recipe.
-    private async Task<int[]?> PublishedLinesAsync(int recipeId, int me, CancellationToken cancellationToken)
+    private async Task<int[]?> PublishedLinesAsync(int recipeId, CancellationToken cancellationToken)
     {
-        var published = await RecipeVisibility.Visible(database.Recipes.AsNoTracking(), me)
+        var published = await database.Recipes.AsNoTracking()
             .AnyAsync(recipe => recipe.Id == recipeId && recipe.PublishedAt != null, cancellationToken);
         return published ? await LinesOfAsync(recipeId, cancellationToken) : null;
     }
@@ -153,8 +156,8 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         }
     }
 
-    private async Task<bool> IsMemberAsync(int groupId, int userId, CancellationToken cancellationToken) =>
-        await database.GroupMembers.AnyAsync(row => row.GroupId == groupId && row.UserId == userId && row.AcceptedAt != null, cancellationToken);
+    private Task<bool> IsMemberAsync(int groupId, int userId, CancellationToken cancellationToken) =>
+        GroupOrchestrator.IsMemberAsync(database, groupId, userId, cancellationToken);
 
     private static WeekMeal ToMeal(PlannedMeal meal) =>
         new(meal.Id, meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings, [.. meal.Frozen.Select(row => row.IngredientId).Order()]);

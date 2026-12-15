@@ -14,7 +14,7 @@
     <p class="note" role="status">
         @if (_status is not null)
         {
-            @_status@(" ")<a href="week">@Words["Open"]</a>
+            @_status@(" ")<a href="week?plan=@_savedQuery">@Words["Open"]</a>
         }
     </p>
     @if (_plans is not null)
@@ -30,6 +30,9 @@
     private DateOnly _today;
     private bool _busy;
     private string? _status;
+
+    // The week page's plan query of the plan the last meal went on.
+    private string? _savedQuery;
 
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
@@ -49,8 +52,10 @@
 
         _busy = true;
         _status = null;
-        var groups = await Groups.ListAsync();
-        var current = await Groups.DefaultAsync();
+        var listing = Groups.ListAsync();
+        var defaulting = Groups.DefaultAsync();
+        await Task.WhenAll(listing, defaulting);
+        var (groups, current) = (listing.Result, defaulting.Result);
         _busy = false;
         if (groups.Outcome == ApiOutcome.SignedOut || current.Outcome == ApiOutcome.SignedOut)
         {
@@ -74,6 +79,7 @@
     {
         var plan = _plans!.First(plan => plan.GroupId == meal.GroupId);
         _status = Words["Added", plan.Name, WeekText.ShortDay(meal.Day)];
+        _savedQuery = plan.Query;
         await CloseAsync();
     }
 

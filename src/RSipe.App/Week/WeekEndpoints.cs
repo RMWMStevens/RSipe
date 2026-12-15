@@ -26,7 +26,7 @@ public static class WeekEndpoints
 
     private static async Task<IResult> ListAsync(DateOnly from, DateOnly to, int? groupId, HttpContext context, WeekOrchestrator week, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        if (to < from || to.DayNumber - from.DayNumber > WeekRules.RangeMax)
+        if (to < from || to.DayNumber - from.DayNumber > WeekRules.RangeMax || from.DayNumber < WeekRules.DaysMax)
         {
             return Invalid(loggers, "range");
         }
@@ -67,6 +67,9 @@ public static class WeekEndpoints
                 return TypedResults.Json(result.Meal, RSipeJsonContext.Default.WeekMeal, statusCode: StatusCodes.Status201Created);
             case WeekOutcome.Invalid:
                 return Invalid(loggers, result.Problem!);
+            case WeekOutcome.Full:
+                loggers.CreateLogger(LogCategory).LogWarning("Week plan: call rejected, the plan is full");
+                return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The plan is full.");
             default:
                 return NotFound(loggers, action);
         }
