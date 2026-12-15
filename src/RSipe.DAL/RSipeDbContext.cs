@@ -47,6 +47,10 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<IngredientSwap> IngredientSwaps => Set<IngredientSwap>();
 
+    public DbSet<PlannedMeal> PlannedMeals => Set<PlannedMeal>();
+
+    public DbSet<PlannedMealFrozen> PlannedMealFrozen => Set<PlannedMealFrozen>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // SHA-256 in hex.
@@ -224,6 +228,31 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
                 "(\"Kind\" = 3 AND \"Allergen\" IS NOT NULL AND \"IngredientId\" IS NULL) OR (\"Kind\" = 1 AND \"IngredientId\" IS NOT NULL AND \"Allergen\" IS NULL)"));
             rule.HasOne<Group>().WithMany().HasForeignKey(r => r.GroupId).OnDelete(DeleteBehavior.Cascade);
             rule.HasOne<Ingredient>().WithMany().HasForeignKey(r => r.IngredientId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PlannedMeal>(meal =>
+        {
+            // The plan and the day come first: the week page reads one plan over a range of days.
+            meal.HasIndex(m => new { m.GroupId, m.Day });
+            meal.HasIndex(m => new { m.OwnerId, m.Day });
+            // The recipe's index also serves the delete with the recipe, and the sweep reads by day.
+            meal.HasIndex(m => m.RecipeId);
+            meal.HasIndex(m => m.Day);
+            // A meal belongs to a group or to one member, never both and never neither.
+            meal.ToTable(table => table.HasCheckConstraint(
+                "CK_PlannedMeals_Plan",
+                "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)"));
+            meal.HasOne<Group>().WithMany().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
+            meal.HasOne<User>().WithMany().HasForeignKey(m => m.OwnerId).OnDelete(DeleteBehavior.Cascade);
+            meal.HasOne<Recipe>().WithMany().HasForeignKey(m => m.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            meal.HasMany(m => m.Frozen).WithOne().HasForeignKey(f => f.MealId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PlannedMealFrozen>(frozen =>
+        {
+            // One row per meal and ingredient. The meal comes first, so the index also serves the delete with the meal.
+            frozen.HasIndex(f => new { f.MealId, f.IngredientId }).IsUnique();
+            frozen.HasOne<Ingredient>().WithMany().HasForeignKey(f => f.IngredientId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<RecipeIngredient>(line =>

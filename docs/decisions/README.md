@@ -71,3 +71,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261215-barcode-scan.md](20261215-barcode-scan.md) | Barcode scan: what a scan does, the ingredients, the reader on devices without one, the shared cooking time, the allergens of Open Food Facts |
 | [20261215-loading.md](20261215-loading.md) | Loading: what a waiting page shows, the import wait |
 | [20261215-swaps.md](20261215-swaps.md) | Swaps: who fills them, how they meet variations, Make it and the list mark, no mockup |
+| [20261215-week-plan.md](20261215-week-plan.md) | The week plan: who owns a plan, how a day is laid out, the freezer reminder and what it holds |

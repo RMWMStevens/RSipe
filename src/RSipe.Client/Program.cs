@@ -39,5 +39,6 @@ builder.Services.AddScoped<AccountApi>();
 builder.Services.AddScoped<GroupApi>();
 builder.Services.AddScoped<ProductApi>();
 builder.Services.AddScoped<SwapApi>();
+builder.Services.AddScoped<WeekApi>();
 
 await builder.Build().RunAsync();
