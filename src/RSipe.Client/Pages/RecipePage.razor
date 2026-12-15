@@ -245,12 +245,14 @@ else
                 // The tabs show only when some step counts as prep; with "Prep ahead" open, the full steps stay in the page for print.
                 var found = _prepAhead is { Numbers.Count: > 0 } ? _prepAhead : null;
                 var showPrep = found is not null && _showPrep;
+                // A link to #step-N (a row of the timers bar) goes to the step that shows: with "Prep ahead" open, the full steps take another id.
+                var allSteps = showPrep ? "all-step" : "step";
             }
             @if (found is not null)
             {
                 <PrepAheadTabs Prep="showPrep" PrepChanged="open => _showPrep = open" />
             }
-            <div id="prep-panel-all" role="@(found is null ? null : "tabpanel")" aria-labelledby="@(found is null ? null : "prep-tab-all")" class="@(showPrep ? "steps-panel-off" : null)">
+            <div id="prep-panel-all" role="@(found is null ? null : "tabpanel")" aria-labelledby="@(found is null ? null : "prep-tab-all")" class="steps-panel @(showPrep ? "steps-panel-off" : null)">
             @if (recipe.StepLayout == StepLayout.PrepFirst)
             {
                 // One source for the numbering, shared with cooking mode: the timers' keys use it.
@@ -259,23 +261,23 @@ else
                 @if (prep.Length > 0)
                 {
                     <h2>@Text["Prep"]</h2>
-                    <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="prep" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="prep" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["Prep"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
                 @if (cook.Length > 0)
                 {
                     <h2>@Text["Cook"]</h2>
-                    <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["Cook"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
             }
             else
             {
                 <h2>@Text["StepsTitle"]</h2>
-                <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["StepsTitle"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
             }
             </div>
             @if (found is not null)
             {
-                <div id="prep-panel-prep" role="tabpanel" aria-labelledby="prep-tab-prep" hidden="@(!showPrep)" class="no-print">
+                <div id="prep-panel-prep" role="tabpanel" aria-labelledby="prep-tab-prep" hidden="@(!showPrep)" class="steps-panel no-print">
                     @if (showPrep)
                     {
                         @if (found.ByWords)
@@ -283,7 +285,7 @@ else
                             <p class="note">@Text["PrepAheadByWords"]</p>
                         }
                         @* The same StepList and amounts as "All steps", with the steps' own numbers, so a step reads and times the same under both tabs. *@
-                        <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="[.. found.Numbers.Select(number => ordered.Applied[number - 1])]" Numbers="found.Numbers" IdPrefix="prep-step" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["PrepAhead"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                        <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="[.. found.Numbers.Select(number => ordered.Applied[number - 1])]" Numbers="found.Numbers"RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["PrepAhead"]" Report="_report" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                     }
                 </div>
             }
@@ -512,6 +514,9 @@ else
             _shoppingStatus = null;
             ApplyVariation();
             _scrollToStep = StepIdInAddress();
+            // A step to scroll to is on "All steps".
+            if (_scrollToStep is not null)
+                _showPrep = false;
         }
     }
 
@@ -619,6 +624,8 @@ else
         BrowserPrint.SetTitle(_recipe?.Name);
         _servings = _recipe?.YieldAmount ?? 1;
         _scrollToStep = StepIdInAddress();
+        if (_scrollToStep is not null)
+            _showPrep = false;
     }
 
     private async Task LoadAsync()

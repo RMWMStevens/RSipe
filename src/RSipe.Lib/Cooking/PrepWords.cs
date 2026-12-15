@@ -1,4 +1,4 @@
-using RSipe.Lib.Text;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Cooking;
 
@@ -11,8 +11,8 @@ namespace RSipe.Lib.Cooking;
 /// <remarks>
 /// The lists hold the imperative, the infinitive and the stem of each verb ("snijd", "snijden", "snij"), not
 /// the participle: "add the chopped onion" is cooking, not chopping. A word that is also another word is left
-/// out: "was" (Dutch "wash" and "was"), "week", "cut" and "rasp". The English "fruit" is a known miss: it is
-/// the Dutch cooking word, so "wash the fruit" stays under "All steps".
+/// out: "was" (Dutch "wash" and "was"), "week", "cut" and "rasp". Two known misses: "weken" is also the plural
+/// of "week", and the English noun "fruit" is the Dutch cooking word, so "wash the fruit" stays under "All steps".
 /// </remarks>
 public static class PrepWords
 {
@@ -20,7 +20,7 @@ public static class PrepWords
     private static readonly HashSet<string> Prep = new(StringComparer.Ordinal)
     {
         // Cut
-        "snijd", "snijden", "snij", "snipper", "snipperen", "hak", "hakken", "chop", "dice", "slice", "mince",
+        "snijd", "snijden", "snij", "snipper", "snipperen", "hak", "hakken", "chop", "dice", "slice",
         // Marinate and soak
         "marineer", "marineren", "marinate", "weken", "inweken", "soak",
         // Peel, grate, weigh
@@ -45,27 +45,36 @@ public static class PrepWords
         ["verwarm", "oven"],
     ];
 
+    // "Verwarm de grill voor" means preheat, but "verwarm de soep voor het serveren" does not: "voor" is also "for" and
+    // "before". So "verwarm" and "voor" count only with a device that is preheated.
+    private static readonly HashSet<string> Devices = new(StringComparer.Ordinal)
+    {
+        "oven", "grill", "airfryer", "heteluchtoven",
+    };
+
     // A step that cooks cannot be done ahead, even when it also has a side-work word ("chop the onion and fry it").
-    // Serving is no side work either ("slice and serve").
+    // Serving is no side work either ("slice and serve"). A word with a hyphen counts by its parts: "stir-fry" is "fry".
     private static readonly HashSet<string> Cooking = new(StringComparer.Ordinal)
     {
         "bak", "bakken", "bakt", "bake", "baking", "kook", "koken", "kookt", "cook", "boil", "fruit", "fruiten",
         "stoof", "stoven", "rooster", "roosteren", "roast", "braad", "braden", "braise", "frituur", "frituren", "fry",
-        "saute", "simmer", "sear", "grill", "grillen", "steam", "stoom", "serveer", "serve",
+        "saute", "simmer", "sear", "grill", "grillen", "steam", "stoom", "stomen", "verhit", "verhitten",
+        "serveer", "serveren", "serve",
     };
 
     /// <summary>Returns true when the step is side work that can be done ahead and has no cooking in it.</summary>
     public static bool IsPrepAhead(string text)
     {
-        var words = WordsOf(text);
-        // "Verwarm de grill voor": the two words apart mean the same as "voorverwarm".
-        var preheat = words.Any(Preheat.Contains) || (words.Contains("verwarm") && words.Contains("voor"))
-            || PreheatPhrases.Any(phrase => Contains(words, phrase));
-        if (preheat)
+        var words = IngredientMentions.Words(text).Select(word => word.Text).ToList();
+        if (words.Any(Preheat.Contains) || IsPreheatPair(words) || PreheatPhrases.Any(phrase => Contains(words, phrase)))
             return true;
 
-        return words.Any(Prep.Contains) && !words.Any(Cooking.Contains);
+        return words.Any(Prep.Contains) && !words.SelectMany(word => word.Split('-')).Any(Cooking.Contains);
     }
+
+    // "Verwarm de grill voor": the two words apart, with a device, mean the same as "voorverwarm".
+    private static bool IsPreheatPair(List<string> words) =>
+        words.Contains("verwarm") && words.Contains("voor") && words.Any(Devices.Contains);
 
     private static bool Contains(List<string> words, string[] phrase)
     {
@@ -76,31 +85,5 @@ public static class PrepWords
         }
 
         return false;
-    }
-
-    // The normalized words of a text, in order: letters and digits, with a hyphen or an apostrophe kept inside a word.
-    private static List<string> WordsOf(string text)
-    {
-        var normalized = TextNormalizer.Normalize(text.Replace('’', '\''));
-        var words = new List<string>();
-        var start = -1;
-        for (var index = 0; index <= normalized.Length; index++)
-        {
-            var inWord = index < normalized.Length
-                && (char.IsLetterOrDigit(normalized[index])
-                    || (normalized[index] is '-' or '\'' && start >= 0 && index + 1 < normalized.Length && char.IsLetterOrDigit(normalized[index + 1])));
-            if (inWord)
-            {
-                if (start < 0)
-                    start = index;
-                continue;
-            }
-
-            if (start >= 0)
-                words.Add(normalized[start..index]);
-            start = -1;
-        }
-
-        return words;
     }
 }

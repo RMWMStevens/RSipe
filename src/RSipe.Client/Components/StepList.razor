@@ -5,7 +5,7 @@
    has a timer after its text; a step with 0 minutes shows the duration only. On paper (css/print.css)
    a step with a duration shows it as text, and the timer is hidden. *@
 
-<ol class="step-list" start="@(Numbers?[0] ?? Start)">
+<ol class="step-list" start="@Start">
     @for (var index = 0; index < Steps.Count; index++)
     {
         var applied = Steps[index];
@@ -51,8 +51,8 @@
     public IReadOnlyList<int>? Numbers { get; set; }
 
     /// <summary>
-    /// The start of each step's <c>id</c>. The "Prep ahead" list is on the page beside the full one, so its steps
-    /// need ids of their own.
+    /// The start of each step's <c>id</c>. With "Prep ahead" open, the full list is on the page beside the prep
+    /// list, so one of them takes another start: a link to <c>#step-N</c> goes to the list that shows.
     /// </summary>
     [Parameter]
     public string IdPrefix { get; set; } = "step";

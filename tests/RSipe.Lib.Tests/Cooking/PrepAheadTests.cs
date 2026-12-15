@@ -20,7 +20,7 @@ public sealed class PrepAheadTests
     }
 
     [Fact]
-    public void Of_PrepFirstWithNoPrepStep_AsImported_UsesTheWords()
+    public void Of_PrepFirstWithNoPrepStep_UsesTheWords()
     {
         var steps = CookingSteps.Of(StepLayout.PrepFirst, [Step("Preheat the oven to 200 °C"), Step("Chop the onion and fry it"), Step("Snijd de wortel"), Step("Bake for 20 minutes")]);
 
@@ -42,7 +42,7 @@ public sealed class PrepAheadTests
     }
 
     [Fact]
-    public void Of_AVariationThatAddsAPrepStep_NumbersItWithTheOthers()
+    public void Of_AnAddedPrepStep_NumbersItWithTheOthers()
     {
         var plain = CookingSteps.Of(StepLayout.OneList, [Step("Boil the rice"), Step("Serve")]);
         var withOwn = CookingSteps.Of(StepLayout.OneList, [Step("Boil the rice"), Step("Soak the raisins"), Step("Serve")]);
