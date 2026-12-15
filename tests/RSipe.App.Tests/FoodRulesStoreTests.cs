@@ -213,6 +213,94 @@ public sealed class FoodRulesStoreTests
         Assert.False(store.PickedOriginal(7));
     }
 
+    [Fact]
+    public async Task EnsureLoadedAsync_AnAnswerThatIsNotOk_SetsLoadFailed_AndRaisesChanged_AndAGoodLoadClearsIt()
+    {
+        var handler = new Handler(HttpStatusCode.InternalServerError);
+        var store = new FoodRulesStore();
+        var changed = 0;
+        store.Changed += () => changed++;
+
+        await store.EnsureLoadedAsync(Api(handler));
+        Assert.True(store.LoadFailed);
+        Assert.Equal(1, changed);
+
+        // A second failure changes nothing, so the page does not draw again.
+        await store.EnsureLoadedAsync(Api(handler));
+        Assert.True(store.LoadFailed);
+        Assert.Equal(1, changed);
+
+        handler.Status = HttpStatusCode.OK;
+        await store.EnsureLoadedAsync(Api(handler));
+        Assert.False(store.LoadFailed);
+        Assert.True(store.Loaded);
+    }
+
+    [Fact]
+    public async Task EnsureLoadedAsync_ANetworkError_SetsLoadFailed()
+    {
+        var store = new FoodRulesStore();
+
+        await store.EnsureLoadedAsync(Api(new Handler(HttpStatusCode.OK) { Throws = true }));
+
+        Assert.True(store.LoadFailed);
+    }
+
+    [Fact]
+    public async Task EnsureLoadedAsync_A401_SetsNothing()
+    {
+        var store = new FoodRulesStore();
+
+        await store.EnsureLoadedAsync(Api(new Handler(HttpStatusCode.Unauthorized)));
+
+        Assert.False(store.LoadFailed);
+    }
+
+    [Fact]
+    public async Task EnsureLoadedAsync_ADroppedAnswer_SetsNothing()
+    {
+        var gate = new TaskCompletionSource();
+        var store = new FoodRulesStore();
+
+        var loading = store.EnsureLoadedAsync(Api(new Handler(HttpStatusCode.InternalServerError) { Gate = gate.Task }));
+        store.Forget();
+        gate.SetResult();
+        await loading;
+
+        Assert.False(store.LoadFailed);
+    }
+
+    [Fact]
+    public async Task EnsureLoadedAsync_AfterInvalidate_AFailedReloadKeepsTheOldRules_AndSetsNothing()
+    {
+        var handler = new Handler(HttpStatusCode.OK);
+        var store = new FoodRulesStore();
+        await store.EnsureLoadedAsync(Api(handler));
+
+        store.Invalidate();
+        handler.Status = HttpStatusCode.InternalServerError;
+        await store.EnsureLoadedAsync(Api(handler));
+
+        Assert.False(store.LoadFailed);
+        Assert.Equal("Home", store.Checked.Group!.GroupName);
+    }
+
+    [Fact]
+    public async Task LoadFailed_IsClearedBySet_AndByForget()
+    {
+        var store = new FoodRulesStore();
+        await store.EnsureLoadedAsync(Api(new Handler(HttpStatusCode.InternalServerError)));
+        Assert.True(store.LoadFailed);
+        store.Set(Loaded);
+        Assert.False(store.LoadFailed);
+
+        store.Forget();
+        await store.EnsureLoadedAsync(Api(new Handler(HttpStatusCode.InternalServerError)));
+        Assert.True(store.LoadFailed);
+        store.Forget();
+        Assert.False(store.LoadFailed);
+    }
+
     private static AccountApi Api(Handler handler) =>
         new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<AccountApi>.Instance);
 
@@ -222,11 +310,19 @@ public sealed class FoodRulesStoreTests
 
         public Task? Gate { get; init; }
 
+        /// <summary>The call fails like a lost connection.</summary>
+        public bool Throws { get; init; }
+
         public int Calls { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
+            if (Throws)
+            {
+                throw new HttpRequestException("offline");
+            }
+
             if (Gate is not null)
                 await Gate;
 

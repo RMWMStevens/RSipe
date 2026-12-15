@@ -32,6 +32,7 @@ public sealed partial class RecipeOrchestrator
         var rules = await RuleLookup.ReadAsync(database, me, cancellationToken);
         var breaks = rules.Breaks();
         var marked = !rules.IsEmpty;
+        var since = ViewRetention.Cutoff(clock);
         var found = Filter(RecipeVisibility.Visible(database.Recipes, me).AsNoTracking(), me, query);
         if (query.Fits && marked)
             found = found.Where(r => !r.Ingredients.AsQueryable().Any(breaks));
@@ -65,7 +66,7 @@ public sealed partial class RecipeOrchestrator
                     ? r.Photos.First(p => p.Kind == PhotoKind.Box).FileName
                     : r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
                 r.PublishedAt ?? r.CreatedAt,
-                database.RecipeViews.Count(v => v.RecipeId == r.Id),
+                database.RecipeViews.Count(v => v.RecipeId == r.Id && v.Day >= since),
                 database.RecipeViews.Where(v => v.RecipeId == r.Id && v.UserId == me).Max(v => (DateTime?)v.LastOpenedAt),
                 database.RecipePins.Where(p => p.RecipeId == r.Id && p.UserId == me).Select(p => (DateTime?)p.PinnedAt).FirstOrDefault(),
                 r.Language,

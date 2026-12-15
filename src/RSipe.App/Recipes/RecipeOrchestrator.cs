@@ -20,7 +20,7 @@ namespace RSipe.App.Recipes;
 /// the ingredient of each line). Who may see a recipe is <see cref="RecipeVisibility"/>, and the mapping to what
 /// the API sends is <see cref="RecipeMapping"/>.
 /// </remarks>
-public sealed partial class RecipeOrchestrator(RSipeDbContext database, TranslationWake wake)
+public sealed partial class RecipeOrchestrator(RSipeDbContext database, TranslationWake wake, TimeProvider clock)
 {
     public async Task<RecipeResult> GetAsync(int id, int me, bool admin, CancellationToken cancellationToken)
     {
