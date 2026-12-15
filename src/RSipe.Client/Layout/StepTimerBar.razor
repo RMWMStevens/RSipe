@@ -1,8 +1,10 @@
+@using Microsoft.Extensions.DependencyInjection
 @using RSipe.Lib.Timers
 @implements IDisposable
 @inject StepTimerService Timers
 @inject CookingStore Cooking
 @inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
 
 @* The timers bar: at the bottom of every app page while a timer runs, is paused or is done. One row per
    timer: the recipe, the step and the time left, as a link to that step, and Stop, so a ringing timer
@@ -18,17 +20,25 @@
             {
                 var key = timer.Key;
                 <li class="timer-row" @key="key">
-                    @* While cooking mode is open for this recipe and variation, the row shows that step's screen there: no navigation, so no history entry. *@
-                    <a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step, RecipeText.TimerRowState(Text, timer, now)]</a>
-                    @if (timer.State == TimerState.Done)
+                    @if (key.IsProduct)
                     {
-                        <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">@Text["TimerStop"]</button>
+                        @* The cooking time timer of a scanned box: its row is in Scanning/, so the bar loads nothing of it unless a box timer exists. *@
+                        <ProductTimerRow Timer="timer" Now="now" />
                     }
                     else
                     {
-                        <button type="button" class="round-button" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
-                        </button>
+                        @* While cooking mode is open for this recipe and variation, the row shows that step's screen there: no navigation, so no history entry. *@
+                        <a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step, RecipeText.TimerRowState(Text, timer, now)]</a>
+                        @if (timer.State == TimerState.Done)
+                        {
+                            <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">@Text["TimerStop"]</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="round-button" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+                            </button>
+                        }
                     }
                 </li>
             }
@@ -112,7 +122,9 @@
     private void OnAlerted(IReadOnlyList<StepTimer> alerts)
     {
         _announced = [.. alerts.Select(timer => timer.Key)];
-        _announcement = string.Join(" ", alerts.Select(timer => (string)Text["TimerDoneAnnounce", timer.Key.Step, timer.RecipeName]));
+        _announcement = string.Join(" ", alerts.Select(timer => timer.Key.IsProduct
+            ? (string)Services.GetRequiredService<IStringLocalizer<ScanStrings>>()["TimerDoneProduct", timer.RecipeName]
+            : (string)Text["TimerDoneAnnounce", timer.Key.Step, timer.RecipeName]));
         _ = InvokeAsync(StateHasChanged);
     }
 }

@@ -9,6 +9,7 @@ namespace RSipe.Lib.Recipes;
 /// <see cref="Language"/> is the language the author wrote it in, <c>nl</c> or <c>en</c>; empty for a recipe saved before the field existed.
 /// <see cref="Translated"/> is set only in the answer of the read call and on the share page, and only for a published recipe.
 /// <see cref="ContentStamp"/> grows with each photo change and each contributed variation change, which leave <see cref="Version"/> alone.
+/// <see cref="SourceBarcode"/> is the stored barcode of a product recipe's box, or <see langword="null"/>.
 /// </summary>
 public sealed record RecipeDetails(
     int Id,
@@ -36,7 +37,8 @@ public sealed record RecipeDetails(
     bool IsPinned = false,
     string? Language = null,
     RecipeTranslated? Translated = null,
-    int ContentStamp = 0)
+    int ContentStamp = 0,
+    string? SourceBarcode = null)
 {
     /// <summary>
     /// Returns the recipe as a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) reads it: the translated copy, or the

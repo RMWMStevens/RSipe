@@ -29,6 +29,12 @@ public sealed class RecipeDraft
 
     public string SourceLink { get; set; } = "";
 
+    /// <summary>The barcode of the box, in its stored form, when a scan or the number field gave it; else empty. Only a product recipe keeps it.</summary>
+    public string SourceBarcode { get; set; } = "";
+
+    /// <summary>True from a scan until the first save after it: the saved recipe then asks for the box photo from the product, unless the author picked one.</summary>
+    public bool BoxPhotoFromProduct { get; set; }
+
     /// <summary>The language the recipe is written in: <c>nl</c> or <c>en</c>. A new ingredient's name is saved in it.</summary>
     public string Language { get; set; } = RecipeLanguages.English;
 

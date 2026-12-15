@@ -28,10 +28,29 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
         Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
-        Assert.Equal(SecurityHeadersMiddleware.PermissionsPolicy, Assert.Single(response.Headers.GetValues("Permissions-Policy")));
+        // Only the app asks for the camera, to scan a barcode: every other path keeps it off.
+        var permissions = path.StartsWith("/app/", StringComparison.Ordinal) ? SecurityHeadersMiddleware.AppPermissionsPolicy : SecurityHeadersMiddleware.PermissionsPolicy;
+        Assert.Equal(permissions, Assert.Single(response.Headers.GetValues("Permissions-Policy")));
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Opener-Policy")));
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Resource-Policy")));
         Assert.False(response.Headers.Contains("Strict-Transport-Security"));
+    }
+
+    [Theory]
+    [InlineData("/app/", "camera=(self)")]
+    [InlineData("/app/scan", "camera=(self)")]
+    [InlineData("/", "camera=()")]
+    [InlineData("/api/v1/health", "camera=()")]
+    [InlineData("/application", "camera=()")]
+    [InlineData("/scanner/es/reader/index.js", "camera=()")]
+    public async Task Response_AllowsTheCameraOnlyOnTheApp(string path, string camera)
+    {
+        var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
+
+        var policy = Assert.Single(response.Headers.GetValues("Permissions-Policy"));
+        Assert.Contains(camera, policy, StringComparison.Ordinal);
+        Assert.Equal(camera == "camera=(self)" ? 1 : 0, policy.Split(", ").Count(part => part == "camera=(self)"));
+        Assert.DoesNotContain("microphone=(self)", policy, StringComparison.Ordinal);
     }
 
     // The install page may run its own script, register the app's worker and link the app's

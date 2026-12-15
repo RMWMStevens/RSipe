@@ -20,7 +20,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`, `AddPackSizes`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`, `AddProductBarcodes`, `AddPackSizes`; the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
@@ -47,6 +47,7 @@ erDiagram
         string SourceName
         string SourceBrand
         string SourceLink
+        string SourceBarcode "product source only, an EAN-8 or EAN-13"
         int AuthorId
         datetime CreatedAt
         datetime UpdatedAt
@@ -69,6 +70,12 @@ erDiagram
         string Text
         int DurationMinutes
         bool IsPrep
+    }
+    ProductTimes {
+        string Barcode "unique, the stored form"
+        int CookingMinutes "1 to 600, shared by every member"
+        string Name "typed for a box Open Food Facts does not know"
+        datetime UpdatedAt
     }
     Ingredients {
         int Id
@@ -126,7 +133,7 @@ The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `
 
 ## Files
 
-- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`, `src/RSipe.DAL/Migrations/20261214084507_AddRecipeLanguage.cs`, `src/RSipe.DAL/Migrations/20261215231756_AddPackSizes.cs`, `src/RSipe.Lib/Recipes/PackSize.cs`, `tests/RSipe.App.Tests/PackSizeSeedTests.cs`
+- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`, `src/RSipe.DAL/Migrations/20261214084507_AddRecipeLanguage.cs`, `src/RSipe.DAL/Migrations/20261215232801_AddPackSizes.cs`, `src/RSipe.Lib/Recipes/PackSize.cs`, `tests/RSipe.App.Tests/PackSizeSeedTests.cs`
 - `src/RSipe.Lib/Recipes/RecipeLanguages.cs` (the codes, the page's tag, the guess from a text)
 - `tests/RSipe.Lib.Tests/Recipes/RecipeLanguagesTests.cs`
 - `src/RSipe.App/Recipes/` (see also [Recipe API](recipe-api.md#files)), `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`

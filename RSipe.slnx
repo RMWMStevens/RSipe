@@ -5,6 +5,7 @@
     <Project Path="src/RSipe.DAL/RSipe.DAL.csproj" />
     <Project Path="src/RSipe.Lib/RSipe.Lib.csproj" />
     <Project Path="src/RSipe.Providers.Email/RSipe.Providers.Email.csproj" />
+    <Project Path="src/RSipe.Providers.OpenFoodFacts/RSipe.Providers.OpenFoodFacts.csproj" />
     <Project Path="src/RSipe.Providers.Translation/RSipe.Providers.Translation.csproj" />
   </Folder>
   <Folder Name="/tests/">

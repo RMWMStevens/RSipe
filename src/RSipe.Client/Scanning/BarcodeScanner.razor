@@ -1,0 +1,181 @@
+@using RSipe.Lib.Products
+@implements IDisposable
+@inject IStringLocalizer<ScanStrings> Text
+
+@* The scanner: the camera, and a field to type the number under the barcode. Either way it gives the page the barcode in its stored
+   form (RSipe.Lib's Barcode). The camera starts on a tap, or when the page asks (Auto): the browser asks for the permission then, not
+   at the start of the app. The picture is read on this device (js/barcode.js); only the number goes to the server. The video
+   is always in the page, so the script finds it; it shows while the camera runs. *@
+
+<div class="scanner">
+    <div class="scanner-view" hidden="@(!_running)">
+        <video id="@VideoId" class="scan-video" aria-label="@Text["ScanVideoLabel"]" muted playsinline></video>
+    </div>
+
+    <div role="status" class="scanner-status">
+        @if (_preparing)
+        {
+            <p class="note">@Text["ScanPreparing"]</p>
+        }
+        else if (_running)
+        {
+            <p class="note">@Text["ScanPrompt"]</p>
+        }
+    </div>
+
+    @if (_message is not null)
+    {
+        <p class="notice notice-warning" role="alert">@Text[_message]</p>
+    }
+
+    @if (_running)
+    {
+        <button type="button" class="button button-outline" @onclick="StopCamera">@Text["ScanStop"]</button>
+    }
+    else if (!_preparing)
+    {
+        <button type="button" class="button button-primary" @onclick="StartAsync">@Text["ScanStart"]</button>
+    }
+
+    <form class="field scanner-type" @onsubmit="SubmitTypedAsync">
+        <label class="field-label" for="@TypedId">@Text["ScanTypeLabel"]</label>
+        <div class="field-row">
+            <input id="@TypedId" class="input" inputmode="numeric" autocomplete="off" maxlength="20" @bind="_typed" @bind:event="oninput"
+                   aria-invalid="@(_invalid ? "true" : null)" aria-describedby="@(_invalid ? TypedErrorId : null)" />
+            <button type="submit" class="button button-outline">@Text["ScanLookUp"]</button>
+        </div>
+        <FieldError Id="@TypedErrorId" Message="@(_invalid ? Text["ScanInvalid"].Value : null)" Announce="true" />
+    </form>
+</div>
+
+@code {
+    private static int _instances;
+
+    private readonly string _suffix = Interlocked.Increment(ref _instances).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    private bool _running;
+    private bool _preparing;
+    private bool _invalid;
+    private bool _loaded;
+    private bool _disposed;
+    private string _typed = "";
+    private string? _message;
+
+    /// <summary>Gets the barcode, in its stored form, once the camera read one or the typed number is right.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback<string> OnCode { get; set; }
+
+    /// <summary>Starts the camera when the scanner first shows, for a page that opens the scanner on a tap.</summary>
+    [Parameter]
+    public bool Auto { get; set; }
+
+    private string VideoId => $"scan-video-{_suffix}";
+
+    private string TypedId => $"scan-typed-{_suffix}";
+
+    private string TypedErrorId => $"scan-typed-error-{_suffix}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Auto)
+        {
+            await StartAsync();
+        }
+    }
+
+    private async Task StartAsync()
+    {
+        if (_preparing || _running)
+            return;
+
+        _message = null;
+        _preparing = true;
+        StateHasChanged();
+
+        string started;
+        try
+        {
+            await BarcodeScript.LoadAsync();
+            _loaded = true;
+            started = await BarcodeScript.StartAsync(VideoId);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            started = "failed";
+        }
+
+        _preparing = false;
+        if (_disposed || started == "stopped")
+        {
+            // The page was left, or a stop came while the camera was starting: the script has freed what it took.
+            if (_disposed && _loaded && started == "ok")
+            {
+                BarcodeScript.Stop();
+            }
+
+            return;
+        }
+
+        _message = started switch
+        {
+            "ok" => null,
+            "offline" => "ScanOffline",
+            "denied" => "ScanDenied",
+            "none" => "ScanNone",
+            "insecure" => "ScanInsecure",
+            _ => "ScanFailed",
+        };
+        _running = started == "ok";
+        StateHasChanged();
+        if (_running)
+        {
+            await WatchAsync();
+        }
+    }
+
+    // Waits for a code until one is right or the camera stops. A code that is not a barcode is skipped.
+    private async Task WatchAsync()
+    {
+        while (_running)
+        {
+            var digits = await BarcodeScript.NextAsync();
+            if (digits.Length == 0)
+                return;
+
+            if (Barcode.TryNormalize(digits, out var code))
+            {
+                StopCamera();
+                await OnCode.InvokeAsync(code);
+                return;
+            }
+        }
+    }
+
+    private void StopCamera()
+    {
+        if (_loaded && (_running || _preparing))
+        {
+            BarcodeScript.Stop();
+        }
+        _running = false;
+    }
+
+    private async Task SubmitTypedAsync()
+    {
+        _invalid = !Barcode.TryNormalize(_typed, out var code);
+        if (_invalid)
+            return;
+
+        StopCamera();
+        await OnCode.InvokeAsync(code);
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        if (_loaded && OperatingSystem.IsBrowser())
+        {
+            BarcodeScript.Stop();
+        }
+        _running = false;
+    }
+}

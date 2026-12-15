@@ -35,6 +35,8 @@ public static class PhotoEndpoints
         var group = endpoints.MapGroup(RecipePaths.Recipes + "/{id:int}/photos").AddEndpointFilter<RequireMemberFilter>();
         group.MapPut("{kind}", PutAsync);
         group.MapDelete("{kind}", DeleteAsync);
+        // Takes no body, so the JSON-only filter lets a call without one pass and stops a form post.
+        group.MapPost(PhotoPaths.FromProductSegment, PutFromProductAsync).AddEndpointFilter<JsonOnlyFilter>();
         group.MapGet("{name}", (int id, string name, HttpContext context, PhotoOrchestrator photos, ILoggerFactory loggers, CancellationToken cancellationToken) =>
             GetAsync(id, name, small: false, context, photos, loggers, cancellationToken));
         group.MapGet("{name}/small", (int id, string name, HttpContext context, PhotoOrchestrator photos, ILoggerFactory loggers, CancellationToken cancellationToken) =>
@@ -61,6 +63,13 @@ public static class PhotoEndpoints
             ? await photos.PutAsync(id, photoKind, bytes, Members.Id(context.User), cancellationToken)
             : new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.Bytes);
         return Respond(result, id, "save", context, loggers);
+    }
+
+    private static async Task<IResult> PutFromProductAsync(
+        int id, HttpContext context, PhotoOrchestrator photos, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var result = await photos.PutFromProductAsync(id, Members.Id(context.User), cancellationToken);
+        return Respond(result, id, "save from the product", context, loggers);
     }
 
     private static async Task<IResult> DeleteAsync(
@@ -119,6 +128,9 @@ public static class PhotoEndpoints
                 return Logged(loggers, id, action, TypedResults.Json(result.Photo, RSipeJsonContext.Default.PhotoInfo));
             case PhotoOutcome.NotFound:
                 logger.LogInformation("Recipe {RecipeId}: photo {Action} refused, no such recipe or someone else's draft", id, action);
+                return TypedResults.NotFound();
+            case PhotoOutcome.NoProductPhoto:
+                logger.LogInformation("Recipe {RecipeId}: photo {Action} found no product photo", id, action);
                 return TypedResults.NotFound();
             case PhotoOutcome.NotAuthor:
                 logger.LogWarning("Recipe {RecipeId}: photo {Action} refused, the caller is not the author", id, action);

@@ -32,6 +32,34 @@ public sealed class TimerTextTests
     }
 
     [Fact]
+    public void EncodeDecode_ProductTimer_KeepsTheBarcodeAndTheStepTimers()
+    {
+        var timers = SomeTimers();
+        timers.Start(TimerKey.Product("5412345678908"), "Knorr rice", 10, Noon);
+
+        var text = TimerText.Encode(timers.Timers);
+        var decoded = TimerText.Decode(text);
+
+        Assert.StartsWith("v3", text, StringComparison.Ordinal);
+        Assert.Equal(timers.Timers, decoded);
+        Assert.Equal("5412345678908", decoded[^1].Key.Barcode);
+    }
+
+    [Fact]
+    public void Encode_WithoutProductTimers_StaysV2SoTheReleaseBeforeReadsIt() =>
+        Assert.StartsWith("v2", TimerText.Encode(SomeTimers().Timers), StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("0\u001F1\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0\u001F5412345678908", 1)]
+    [InlineData("0\u001F1\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0\u001F5412345678901", 0)]
+    [InlineData("0\u001F1\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0\u001F123", 0)]
+    [InlineData("3\u001F1\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0\u001F5412345678908", 0)]
+    [InlineData("0\u001F2\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0\u001F5412345678908", 0)]
+    [InlineData("0\u001F1\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0\u001F", 0)]
+    public void Decode_V3Record_NeedsAStoredBarcodeForRecipeZero(string record, int expected) =>
+        Assert.Equal(expected, TimerText.Decode("v3" + Records + record).Count);
+
+    [Fact]
     public void EncodeDecode_NoTimers_StaysEmpty() =>
         Assert.Empty(TimerText.Decode(TimerText.Encode([])));
 
@@ -39,7 +67,7 @@ public sealed class TimerTextTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("garbage")]
-    [InlineData("v3\u001E1\u001F2\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0")]
+    [InlineData("v4\u001E1\u001F2\u001FR\u001F1\u001F\u001F0\u001Fx\u001F0")]
     public void Decode_MissingOrOfAnotherVersion_GivesNoTimers(string? text) =>
         Assert.Empty(TimerText.Decode(text));
 
