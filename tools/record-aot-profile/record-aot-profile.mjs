@@ -2,7 +2,9 @@
 // src/RSipe.Client/AotProfile/startup.aotprofile. Publish then compiles those methods ahead of time
 // (partial AOT; see RSipe.Client.csproj).
 //
-// Run it after bigger code changes and after a .NET update, then commit the new list:
+// Run it after bigger code changes and after a .NET update. Before you commit the new list, publish
+// and run .github/scripts/check-download-size.sh: a list that grows the first download over its
+// budget needs a budget decision first (docs/fast-start.md, "partial AOT"):
 //   cd tools/record-aot-profile
 //   npm ci
 //   node record-aot-profile.mjs
@@ -14,7 +16,12 @@
 // the cache, and again for the start the list is about, a start from the cache. It answers the health
 // check, who is signed in and the recipe list itself, with 30 synthetic recipes, so the start takes a
 // signed-in member's path. It saves the list once that start has drawn the cached recipes, shown the
-// fresh ones and handled the health and member answers.
+// fresh ones and handled the health and member answers, and after a tap on a recipe card has drawn
+// the recipe page.
+//
+// Before it saves, it publishes the copy with the new list as a normal build and opens a recipe page
+// in it: a list that crashes that page (docs/fast-start.md) is not saved. To run only that check on a
+// list file: node record-aot-profile.mjs --check <list file>
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -22,9 +29,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { launchChrome } from '../chrome-profile.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const output = path.join(repoRoot, 'src', 'RSipe.Client', 'AotProfile', 'startup.aotprofile');
+// With --check <list file>, it records nothing: it only checks that the recipe page renders with that list.
+const checkFile = process.argv[2] === '--check' ? path.resolve(process.argv[3] ?? '') : null;
+if (checkFile && !(fs.existsSync(checkFile) && fs.statSync(checkFile).isFile())) {
+    console.error(`record-aot-profile: usage: node record-aot-profile.mjs --check <list file> (${process.argv[3] ? `${checkFile} is not a file` : 'no file given'})`);
+    process.exit(1);
+}
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rsipe-aot-profile-'));
 const copy = path.join(work, 'repo');
 const publishFolder = path.join(work, 'publish');
@@ -66,11 +80,21 @@ function copyRepo() {
 // A process that ends by a signal, such as .NET aborting on an error at start, keeps exitCode null.
 const ended = app => app.exitCode !== null || app.signalCode !== null;
 
-async function startApp() {
+// Windows keeps the files of a running process locked, so wait for it to end.
+async function stopApp(app) {
+    if (ended(app)) {
+        return;
+    }
+    const exited = new Promise(resolve => app.once('exit', resolve));
+    app.kill();
+    await exited;
+}
+
+async function startApp(folder) {
     const origin = `http://127.0.0.1:${await freePort()}`;
     const log = fs.openSync(appLog, 'a');
     const app = spawn('dotnet', ['RSipe.App.dll'], {
-        cwd: publishFolder,
+        cwd: folder,
         stdio: ['ignore', log, log],
         env: {
             ...process.env,
@@ -94,6 +118,7 @@ async function startApp() {
         }
         await new Promise(resolve => setTimeout(resolve, 250));
     }
+    await stopApp(app);
     fail(`the app did not answer on ${origin} within 20 s:\n${fs.readFileSync(appLog, 'utf8')}`);
 }
 
@@ -133,11 +158,94 @@ const recipes = Array.from({ length: 30 }, (_, index) => ({
     isMine: index % 5 === 0,
 }));
 
+// A recipe with ingredients and steps, as GET /api/v1/recipes/{id} answers it (RecipeDetails; enums
+// as numbers). The recipe page runs the code for amounts, servings and steps: code that a start on
+// the list never reaches.
+const recipeDetails = id => ({
+    id, name: `Recept ${id}`, description: 'Synthetic recipe', types: 1, yieldAmount: 4, yieldUnit: 0, readyInMinutes: 30,
+    stepLayout: 0, sourceKind: 0, sourceName: null, sourceBrand: null, sourceLink: null, isDraft: false, isMine: true,
+    authorName: 'Test cook', version: 1,
+    ingredients: [
+        { amount: 600, unit: 1, ingredient: { id: 1, nameNl: 'kipdij', pluralNl: null, nameEn: 'chicken thigh', pluralEn: null }, section: null, note: null, dontScale: false },
+        { amount: 3, unit: 5, ingredient: { id: 2, nameNl: 'ketjap manis', pluralNl: null, nameEn: 'ketjap manis', pluralEn: null }, section: null, note: null, dontScale: false },
+    ],
+    steps: [
+        { text: 'Snijd de kip en bak hem 10 minuten.', durationMinutes: 10, isPrep: false },
+        { text: 'Serveer met rijst.', durationMinutes: null, isPrep: false },
+    ],
+    variations: [], contributedVariations: [], dishPhoto: null, boxPhoto: null, isPinned: false, language: 'nl', translated: null,
+});
+
+// A page whose API answers are stubbed: a healthy API and a signed-in member, so each start takes
+// the usual path (the answers shown and cached). The app runs as Production with the login off
+// (see startApp). Returns the page and the list its console errors go to.
+async function newPage(chrome) {
+    const page = await chrome.newPage();
+    const problems = [];
+    page.on('console', message => message.type() === 'error' && problems.push(message.text()));
+    page.on('pageerror', error => problems.push(error.message));
+    await page.route('**/api/v1/health', route => route.fulfill({ json: { status: 'ok', version: '0.0.0' } }));
+    await page.route('**/api/v1/me', route => route.fulfill({ json: { id: 1, name: 'Test cook', email: 'cook@example.com', role: 'Member' } }));
+    // By path: the start screen asks for `?by=home`.
+    await page.route(url => url.pathname === '/api/v1/recipes', route => route.fulfill({ json: recipes }));
+    await page.route(url => /^\/api\/v1\/recipes\/\d+$/.test(url.pathname), route =>
+        route.fulfill({ json: recipeDetails(Number(new URL(route.request().url()).pathname.split('/').pop())) }));
+    return { page, problems };
+}
+
+// The check on a new list: publishes the copy with it, as a normal build (partial AOT), and opens a
+// recipe page in Chrome, by a tap on a card and by a load of its address. A list that leaves out
+// something the recipe page needs crashes it with a Mono assertion (docs/fast-start.md), so the
+// list is not saved then. Returns when the page renders, otherwise fails.
+async function checkRecipePage(list) {
+    fs.writeFileSync(path.join(copy, 'src', 'RSipe.Client', 'AotProfile', 'startup.aotprofile'), list);
+    // A publish on top of the recording's files breaks ("NIY encountered"): start from a clean source tree.
+    for (const project of fs.readdirSync(path.join(copy, 'src'))) {
+        for (const folder of ['bin', 'obj']) {
+            fs.rmSync(path.join(copy, 'src', project, folder), { recursive: true, force: true });
+        }
+    }
+    const checkFolder = path.join(work, 'check');
+    console.log('Publishing a build with the new list, to check the recipe page…');
+    const publish = spawnSync('dotnet', ['publish', path.join(copy, 'src', 'RSipe.App'), '-c', 'Release',
+        '-o', checkFolder, '-nologo', '-v', 'q'], { stdio: 'inherit' });
+    if (publish.status !== 0) {
+        fail('dotnet publish with the new list failed (see above).');
+    }
+    const started = await startApp(checkFolder);
+    try {
+        const { page, problems } = await newPage(browser);
+        try {
+            await startOnce(page, problems, started.origin, 'first visit');
+            await page.click('.recipe-card');
+            await waitFor(page, problems, 'the recipe page (tap on a card)', () => document.querySelector('.recipe-head h1'));
+            await page.goto(`${started.origin}/app/recipes/2`);
+            await waitFor(page, problems, 'the recipe page (its address)', () => document.querySelector('.recipe-head h1')?.textContent === 'Recept 2');
+        } catch (error) {
+            if (!(error instanceof RecordingError)) {
+                throw error;
+            }
+            fail(`the recipe page does not render with this list, so it is not saved (docs/fast-start.md, "partial AOT"). ${error.message}`);
+        } finally {
+            await page.close();
+        }
+    } finally {
+        await stopApp(started.app);
+    }
+}
+
 let app;
 let browser;
-try {
-    copyRepo();
 
+async function openChrome() {
+    try {
+        browser = await launchChrome(chromium, { locale: 'nl-NL' });
+    } catch (error) {
+        fail(`could not start Google Chrome: install it, then run this again. (${error.message.split('\n')[0]})`);
+    }
+}
+
+async function record() {
     console.log('Publishing a build with the AOT profiler…');
     const publish = spawnSync('dotnet', ['publish', path.join(copy, 'src', 'RSipe.App'), '-c', 'Release',
         '-p:RecordAotProfile=true', '-o', publishFolder, '-nologo', '-v', 'q'], { stdio: 'inherit' });
@@ -145,24 +253,11 @@ try {
         fail('dotnet publish failed (see above). It needs the wasm-tools workload: dotnet workload install wasm-tools');
     }
 
-    const started = await startApp();
+    const started = await startApp(publishFolder);
     app = started.app;
 
-    try {
-        browser = await chromium.launch({ channel: 'chrome' });
-    } catch (error) {
-        fail(`could not start Google Chrome: install it, then run this again. (${error.message.split('\n')[0]})`);
-    }
-    const page = await browser.newPage({ locale: 'nl-NL' });
-    const problems = [];
-    page.on('console', message => message.type() === 'error' && problems.push(message.text()));
-    page.on('pageerror', error => problems.push(error.message));
-    // A healthy API and a signed-in member, so each start takes the usual path: the answers shown
-    // and cached. The app runs as Production with the login off (see startApp).
-    await page.route('**/api/v1/health', route => route.fulfill({ json: { status: 'ok', version: '0.0.0' } }));
-    await page.route('**/api/v1/me', route => route.fulfill({ json: { id: 1, name: 'Test cook', email: 'cook@example.com', role: 'Member' } }));
-    // By path: the start screen asks for `?by=home`.
-    await page.route(url => url.pathname === '/api/v1/recipes', route => route.fulfill({ json: recipes }));
+    await openChrome();
+    const { page, problems } = await newPage(browser);
 
     await startOnce(page, problems, started.origin, 'first visit');
     // The worker takes over the page from the next load on.
@@ -171,6 +266,11 @@ try {
     if (!await page.evaluate(() => navigator.serviceWorker.controller !== null)) {
         fail('the second start did not come from the service worker.');
     }
+
+    // Then a recipe page, by a tap on a card (a new page load would start the runtime again and lose
+    // the recording). A list without the recipe page's methods crashes it, see docs/fast-start.md.
+    await page.click('.recipe-card');
+    await waitFor(page, problems, 'the recipe page', () => document.querySelector('.recipe-head h1'));
 
     const bytes = await page.evaluate(async () => {
         const runtime = globalThis.getDotnetRuntime(0);
@@ -188,18 +288,28 @@ try {
         fail(`the list lacks ${missing.join(' and ')}; the app would crash at its first timer or thread pool job. Check AotProfileRecorder.StopAsync.`);
     }
 
+    await checkRecipePage(list);
+
     fs.writeFileSync(output, list);
-    console.log(`Saved ${(list.length / 1024).toFixed(0)} KiB to ${path.relative(repoRoot, output)}. Commit it.`);
+    console.log(`Saved ${(list.length / 1024).toFixed(0)} KiB to ${path.relative(repoRoot, output)}. Run the publish and the size check before you commit it.`);
+}
+
+try {
+    copyRepo();
+    if (checkFile) {
+        await openChrome();
+        await checkRecipePage(fs.readFileSync(checkFile));
+        console.log(`The recipe page renders with ${checkFile}.`);
+    } else {
+        await record();
+    }
 } catch (error) {
     console.error(`record-aot-profile: ${error instanceof RecordingError ? error.message : error.stack}`);
     process.exitCode = 1;
 } finally {
     await browser?.close().catch(error => console.warn(`record-aot-profile: closing Chrome failed: ${error.message}`));
-    if (app && !ended(app)) {
-        // Windows keeps the files of a running process locked, so wait for it to end.
-        const exited = new Promise(resolve => app.once('exit', resolve));
-        app.kill();
-        await exited;
+    if (app) {
+        await stopApp(app);
     }
     fs.rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

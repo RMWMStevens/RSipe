@@ -13,4 +13,6 @@ source_tree="${1:?usage: publish-app.sh <source tree> <output folder>}"
 output="${2:?usage: publish-app.sh <source tree> <output folder>}"
 runtime_id="${RUNTIME_ID:?set RUNTIME_ID, for example linux-x64, as ci.yml does}"
 
-dotnet publish "${source_tree}/src/RSipe.App" -c Release -r "$runtime_id" --no-self-contained -o "$output"
+# The publish runs its own restore (start-time.yml has no restore step), so it locks it here.
+dotnet publish "${source_tree}/src/RSipe.App" -c Release -r "$runtime_id" --no-self-contained \
+  -p:RestoreLockedMode=true -o "$output"

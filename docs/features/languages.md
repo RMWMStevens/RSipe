@@ -42,7 +42,7 @@ This is the app's rule. A browser's `Accept-Language` "generally lists the same 
 ## Tests
 
 - `tests/RSipe.App.Tests/ResourceFileTests.cs`: every `X.resx` under `src/` has an `X.nl.resx` with the same keys, and the other way round. Its message names each missing key and the file it is missing from. A third language needs a change here too, and in `PrefersDutch`.
-- `tests/js/app-language.test.mjs`: runs `js/app.js` in a fake browser for each case, with and without a stored choice, and checks `<html lang>` and `rsipe.languageChoice`. It needs only Node, with Node's own test runner and no packages. From the repo root: `node --test tests/js/*.test.mjs`. The `build` job in CI runs it.
+- `tests/js/app-language.test.mjs`: runs `js/app.js` in a fake browser (`tests/js/fake-app.mjs`, shared by the tests of `app.js`) for each case, with and without a stored choice, and checks `<html lang>` and `rsipe.languageChoice`. It needs only Node, with Node's own test runner and no packages. From the repo root: `node --test tests/js/*.test.mjs`. The `build` job in CI runs it.
 - `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/LandingPageTests.cs`: the landing page's cases.
 
 Some cases of the app's pick:

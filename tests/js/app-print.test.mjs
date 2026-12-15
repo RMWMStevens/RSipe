@@ -1,42 +1,31 @@
 // Tests the print script and the tab title in src/RSipe.Client/wwwroot/js/app.js: it runs the
 // real file in a fake browser. Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
-
-const appScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/app.js', import.meta.url), 'utf8');
+import { runApp as runFakeApp } from './fake-app.mjs';
 
 // Runs app.js once in a fake page. standalone: the value of navigator.standalone (only an iPhone or
 // iPad Home Screen app has it, as true). beforePrint: whether the fake window.print() fires the
 // beforeprint event, as a working print does. Timers are fake: a test runs one with `app.timers[0].callback()`.
 function runApp({ standalone, beforePrint }) {
-    const noop = () => {};
     const listeners = new Map();
     const timers = [];
-    const page = vm.createContext({
+    const app = { prints: 0, timers, listeners };
+    app.page = runFakeApp({
         navigator: { language: 'en', standalone },
-        document: {
-            title: 'RSipe',
-            documentElement: { lang: '', dataset: {} },
-            addEventListener: noop,
-            querySelector: () => null,
+        document: { title: 'RSipe' },
+        globals: {
+            addEventListener: (type, listener) => listeners.set(type, [...(listeners.get(type) ?? []), listener]),
+            removeEventListener: (type, listener) => listeners.set(type, (listeners.get(type) ?? []).filter(item => item !== listener)),
+            setTimeout: (callback, milliseconds) => timers.push({ callback, milliseconds }),
+            print: () => {
+                app.prints++;
+                if (beforePrint) {
+                    (listeners.get('beforeprint') ?? []).forEach(listener => listener());
+                }
+            },
         },
-        addEventListener: (type, listener) => listeners.set(type, [...(listeners.get(type) ?? []), listener]),
-        removeEventListener: (type, listener) => listeners.set(type, (listeners.get(type) ?? []).filter(item => item !== listener)),
-        setTimeout: (callback, milliseconds) => timers.push({ callback, milliseconds }),
-        localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
-        console,
-    });
-    const app = { prints: 0, timers, listeners, page };
-    page.print = () => {
-        app.prints++;
-        if (beforePrint) {
-            (listeners.get('beforeprint') ?? []).forEach(listener => listener());
-        }
-    };
-    page.window = page;
-    vm.runInContext(appScript, page, { filename: 'app.js' });
+    }).page;
     return app;
 }
 
