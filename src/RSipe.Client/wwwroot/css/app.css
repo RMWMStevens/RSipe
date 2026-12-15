@@ -376,6 +376,19 @@ h2 {
     height: 1.5rem;
 }
 
+/* The place of the source line ("By Anna") between the photo and the tiles of the recipe page. */
+.loading-source {
+    width: 35%;
+    height: 1.15rem;
+}
+
+/* The More button's place in the recipe page's top row: a shape, not an outlined button (it does nothing yet). */
+.page-actions > .loading-shape {
+    border-color: transparent;
+    background: var(--border);
+    cursor: default;
+}
+
 .loading-card {
     display: grid;
     grid-template-columns: 72px 1fr;
@@ -3725,10 +3738,11 @@ html:lang(en) .start-caption span:lang(en) {
  * 250 ms, fades in and rises (also a child that a page keeps for a new path, as the recipe page does
  * between two recipes). A section a page adds later on a tap does not move. Not a dialog (it has its own
  * animation) and not the loading shapes (they show at once and stand where the content then comes, so they
- * do not move). Cooking mode only fades: its swipe arrows are
+ * do not move). Not the recipe page's head and facts after the page showed the known parts: they stand where
+ * the known parts were (.no-enter). Cooking mode only fades: its swipe arrows are
  * fixed, and a transform on their parent would move their anchor until the animation ends.
  */
-.app-main.page-motion > :not(.cook, dialog, .loading) {
+.app-main.page-motion > :not(.cook, dialog, .loading, .no-enter) {
     animation: motion-page-enter var(--motion-base) var(--motion-ease);
 }
 

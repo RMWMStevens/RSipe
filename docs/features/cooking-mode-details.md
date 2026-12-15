@@ -63,7 +63,7 @@ The places belong to one window, as the timers do: each window of the app keeps 
 
 Cooking mode follows [Fast start](../fast-start.md):
 
-1. Before the first render, `CookingStore` is only resolved and subscribed to (by `AccountStore`, the timers bar and the page that injects it, with an empty constructor); nothing is read from storage. The cooking page loads its recipe, reads its kept place and loads the timer script after its first render, behind `Task.Yield()`, as `RecipePage` does. The app can start on `recipes/{id}/cook`, for a tab the browser restored.
+1. Before the first render, `CookingStore` is only resolved and subscribed to (by `AccountStore`, the timers bar and the page that injects it, with an empty constructor); nothing is read from storage. The cooking page loads its recipe, reads its kept place and loads the timer script after its first render, behind `Task.Yield()`, as `RecipePage` does. A recipe in `RecipeMemory` opens in `OnInitialized`; the memory is empty at a start ([Loading](loading.md#recipes-kept-for-the-session)). The app can start on `recipes/{id}/cook`, for a tab the browser restored.
 2. The kept places are read the first time a place is asked for, plain text with no JSON.
 3. The timer script also loads on a recipe page with a step, so the tap on Start needs no wait, and on the cooking page itself.
 

@@ -293,6 +293,8 @@ else
         LoadFoodRules();
 
         // The recipe from this session or the offline copy that is current opens before the server answers (docs/features/loading.md).
+        // The call starts first, so reading the copy does not delay it.
+        var call = Copies.GetAsync(id);
         var known = _recipe is null ? Copies.Remembered(id) ?? await Copies.CurrentCopyAsync(id) : null;
         // The page closed, or another recipe or variation was asked for while this one loaded: that one wins.
         if (_disposed || id != Id || variationNumber != VariationNumber)
@@ -305,11 +307,11 @@ else
                 return;
         }
 
-        var result = await Copies.GetAsync(id);
+        var result = await call;
         if (_disposed || id != Id || variationNumber != VariationNumber)
             return;
 
-        if (_recipe is not null && _source is { } shown && shown.Id == id && (result.FromCopy || (result.Value is null ? result.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable : RecipeCopies.IsSame(shown, result.Value))))
+        if (_recipe is not null && _source is { } shown && shown.Id == id && RecipeCopies.KeepsShown(shown, result))
         {
             // What is on screen is the server's recipe too, or the server can't be reached: it stays, at the cook's place.
             _outcome = ApiOutcome.Ok;

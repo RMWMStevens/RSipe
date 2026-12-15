@@ -19,7 +19,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time, "About this version" and the start-times page | R3, R6 |
-| [Navigation](features/navigation.md) | The back button and the title in the middle of the top row, "RSipe" as a link to the start screen, and "Loading…" | Navigation R1 to R7 |
+| [Navigation](features/navigation.md) | The back button and the title in the middle of the top row, and "RSipe" as a link to the start screen | Navigation R1 to R7 |
 | [Recipes](features/recipes.md) | The start screen and its Find button, a recipe page with its sources and More menu, the start screen's fast start | Recipes R1 to R19 |
 | [Recipe editor](features/recipe-editor.md) | The three-page editor, the ingredient coverage check and the missing-ingredients list | Coverage check R1 to R10 (its bar replaced by missing-ingredients R1 to R11) |
 | [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, the Development sign-in and the seed list | Recipes R1 to R19 |
@@ -39,7 +39,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Cooking mode](features/cooking-mode.md) | "Start": ingredients to tick off, one large step per screen, swipe, the overview and Back | Cooking mode R1 to R15, full-screen change R1 to R5 |
 | [Cooking mode details](features/cooking-mode-details.md) | The timers, the screen kept on, variations, food rules, the place kept, and the fast start | Cooking mode R1 to R15 |
 | [Printing](features/printing.md) | The Print row, the layout with the ingredients beside the steps, the palette, the PDF's file name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
-| [Share links](features/share-links.md) | The Share row and panel, the read-only page at `/r/{code}` for people without an account, limits, the code kept out of logs | Share links R1 to R14 |
+| [Share links](features/share-links.md) | The Share row and panel, the read-only page at `/r/{code}` for people without an account, the chat preview, limits, the code kept out of logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | "Add to shopping list", the shopping page with lines summed by section, staples, Share and Copy, the list on the device | Shopping list R1 to R13 |
 | [Update banner](features/update-banner.md) | "New version, tap to update" after a deploy | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |

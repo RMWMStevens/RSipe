@@ -74,7 +74,7 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         }
     }
 
-    // The light band over the loading shapes does not move under "reduce motion" (R7 of docs/features/loading.md).
+    // The light band over the loading shapes does not move under "reduce motion" (docs/features/loading.md).
     [Fact]
     public async Task LoadingSweep_IsOffUnderReducedMotion()
     {

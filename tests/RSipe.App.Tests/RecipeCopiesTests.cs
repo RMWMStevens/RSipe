@@ -339,7 +339,7 @@ public sealed class RecipeCopiesTests
     }
 
     [Fact]
-    public void IsSame_VersionStampOrTranslationDiffers_IsFalse()
+    public void IsSame_OnlyVersionStampOrTranslationCount()
     {
         var shown = RecipeCopyStoreTests.Details(1, 2);
 
@@ -347,6 +347,21 @@ public sealed class RecipeCopiesTests
         Assert.False(RecipeCopies.IsSame(shown, shown with { Version = 3 }));
         Assert.False(RecipeCopies.IsSame(shown, shown with { ContentStamp = 1 }));
         Assert.False(RecipeCopies.IsSame(shown, shown with { Translated = new RecipeTranslated(null, shown) }));
+    }
+
+    [Fact]
+    public void KeepsShown_CopyOrFailedCallOrSameRecipe_IsTrue_ElseFalse()
+    {
+        var shown = RecipeCopyStoreTests.Details(1, 2);
+
+        static ApiResult<RecipeDetails> Answer(ApiOutcome outcome, RecipeDetails? value = null, bool fromCopy = false) => new(outcome, value, [], FromCopy: fromCopy);
+
+        Assert.True(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Ok, shown)));
+        Assert.True(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Ok, shown with { Version = 3 }, fromCopy: true)));
+        Assert.True(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Failed)));
+        Assert.True(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Unavailable)));
+        Assert.False(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.NotFound)));
+        Assert.False(RecipeCopies.KeepsShown(shown, Answer(ApiOutcome.Ok, shown with { Version = 3 })));
     }
 
     // A recipe on the server and on the list with a dish photo and a box photo, each when it has one.

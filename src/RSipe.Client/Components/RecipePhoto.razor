@@ -1,14 +1,17 @@
 @using RSipe.Lib.Photos
 
-@* The recipe page's dish photo, in the place and size it will have. Under the full photo lies the small one, blurred: it shows
-   until the full one is drawn, and it is all that shows while the recipe has not loaded (Full false). The frame keeps the
-   place, so nothing moves when the photo arrives. Neither image is printed (css/print.css). *@
+@* The recipe page's dish photo, in the place and size it will have. With Blur, the small photo lies under the full one,
+   blurred: it shows until the full one is drawn, and it is all that shows while the recipe has not loaded (Full false). The
+   frame keeps the place, so nothing moves when the photo arrives. Neither image is printed (css/print.css). *@
 
 <div class="recipe-photo-frame">
-    <img class="recipe-photo recipe-photo-blur" src="@PhotoPaths.Image(RecipeId, Name, small: true)" width="@Width" height="@Height" alt="" decoding="async" />
+    @if (Blur && !_drawn)
+    {
+        <img class="recipe-photo recipe-photo-blur" src="@PhotoPaths.Image(RecipeId, Name, small: true)" width="@Width" height="@Height" alt="" decoding="async" />
+    }
     @if (Full)
     {
-        <img class="recipe-photo" src="@PhotoPaths.Image(RecipeId, Name)" width="@Width" height="@Height" alt="" decoding="async" />
+        <img class="recipe-photo" src="@PhotoPaths.Image(RecipeId, Name)" width="@Width" height="@Height" alt="" decoding="async" @onload="() => _drawn = true" />
     }
 </div>
 
@@ -29,4 +32,10 @@
     /// <summary>False while only the small photo is known to exist.</summary>
     [Parameter]
     public bool Full { get; set; } = true;
+
+    /// <summary>True when the small photo is drawn blurred under the full one, until the full one has loaded.</summary>
+    [Parameter]
+    public bool Blur { get; set; }
+
+    private bool _drawn;
 }

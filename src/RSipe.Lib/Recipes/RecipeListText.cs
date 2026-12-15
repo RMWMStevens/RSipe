@@ -14,7 +14,8 @@ namespace RSipe.Lib.Recipes;
 /// record separator (U+001E), fields by the unit separator (U+001F): id, name, types as a number,
 /// ready-in minutes or empty, author or empty, draft (1 or 0), mine (1 or 0), the name of the photo the
 /// card shows or empty, the listed time, the views, the last opening or empty, the pin time or empty (the
-/// times as ticks of UTC), the language the recipe is written in (<c>nl</c>, <c>en</c> or empty) the machine translation of its name or empty, then the dish photo's name or empty and its width and height (0 with no photo). Names never hold
+/// times as ticks of UTC), the language the recipe is written in (<c>nl</c>, <c>en</c> or empty), the machine translation of its name or empty, then the
+/// dish photo's name or empty and its width and height (0 with no photo). Names never hold
 /// control characters: the rules forbid them, and <see cref="Encode"/> turns any into a space.
 /// </remarks>
 public static class RecipeListText

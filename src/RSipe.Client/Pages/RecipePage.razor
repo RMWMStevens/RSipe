@@ -82,7 +82,7 @@ else
     // What the recipe is written for: "1 batch", "4 people".
     var writtenFor = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount);
 
-    <div class="recipe-head">
+    <div class="@(_afterKnown ? "recipe-head no-enter" : "recipe-head")">
         <RecipeTitle Name="@recipe.Name" Lang="@TextLang" Pinned="_pinned" Draft="recipe.IsDraft" />
         @if (recipe.IsDraft)
         {
@@ -90,7 +90,7 @@ else
         }
         @if (recipe.DishPhoto is { } dish)
         {
-            <RecipePhoto RecipeId="recipe.Id" Name="@dish.Name" Width="dish.Width" Height="dish.Height" />
+            <RecipePhoto RecipeId="recipe.Id" Name="@dish.Name" Width="dish.Width" Height="dish.Height" Blur="_afterKnown" />
         }
         <SourceBadge Recipe="recipe" />
         @if (!string.IsNullOrEmpty(recipe.Description))
@@ -111,7 +111,7 @@ else
     </div>
 
     @* The tiles and the servings line sit in one row on paper (css/print.css). *@
-    <div class="recipe-facts">
+    <div class="@(_afterKnown ? "recipe-facts no-enter" : "recipe-facts")">
         <RecipeTiles Types="recipe.Types" ReadyInMinutes="recipe.ReadyInMinutes" />
         <p class="print-only print-servings">
             @if (scaled)
@@ -291,6 +291,8 @@ else
 
     // The recipe's card, while the recipe loads.
     private RecipeSummary? _known;
+    // True when the page drew the card's parts first: the loaded head and tiles then replace them in the same place, with no enter animation.
+    private bool _afterKnown;
     // In the recipe's yield unit: for a recipe in batches the pieces, so 2 batches of 25 are 50 and half a batch is 12.5.
     private decimal _servings;
     private string? _servingsShown;
@@ -337,14 +339,17 @@ else
     {
         FoodStore.Changed += OnFoodRulesChanged;
         Account.Changed += LoadFoodRules;
-        SetKnown();
         if (Copies.Remembered(Id) is { } remembered)
             Show(remembered, fromCopy: false);
+        SetKnown();
     }
 
     // What the app knows of the recipe before it loads: its card on the start screen or on the Find page.
-    private void SetKnown() =>
+    private void SetKnown()
+    {
         _known = ListStore.Recipes?.FirstOrDefault(listed => listed.Id == Id) ?? FindSearch.All?.FirstOrDefault(listed => listed.Id == Id);
+        _afterKnown = _recipe is null && _known is not null;
+    }
 
     // The loading look with the card's parts, until the recipe or its failure arrives.
     private bool ShowsKnown => _recipe is null && _outcome is null && _known is not null;
@@ -440,7 +445,8 @@ else
         if (pin && !recipe.IsMine && _source is { } source)
             ListStore.AddIfMissing(new RecipeSummary(source.Id, source.Name, source.Types, source.ReadyInMinutes, source.AuthorName, source.IsDraft, source.IsMine,
                 PhotoName: (source.BoxPhoto ?? source.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt,
-                Language: source.Language, TranslatedName: recipe.Name != source.Name ? recipe.Name : null, Version: source.Version));
+                Language: source.Language, TranslatedName: recipe.Name != source.Name ? recipe.Name : null, Version: source.Version,
+                DishPhotoName: source.DishPhoto?.Name, DishPhotoWidth: source.DishPhoto?.Width ?? 0, DishPhotoHeight: source.DishPhoto?.Height ?? 0));
 
         // A recipe that joined the start screen gets its copy now; a pinned recipe of another member that left it loses its copy at the next fresh list.
         if (pin)
@@ -590,8 +596,10 @@ else
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
 
-        // The recipe from this session or the offline copy that is current shows before the server answers (R2, R3 of docs/features/loading.md).
+        // The recipe from this session or the offline copy that is current shows before the server answers (docs/features/loading.md).
         // A page that shows a recipe already (a reload) has nothing to add.
+        // The call starts first, so reading the copy does not delay it.
+        var call = Copies.GetAsync(id);
         var known = _recipe is null ? Copies.Remembered(id) ?? await Copies.CurrentCopyAsync(id) : null;
         if (id != Id || _disposed)
             return;
@@ -600,15 +608,16 @@ else
         {
             Show(known, fromCopy: false);
             StateHasChanged();
+            await PrepareTimersAsync();
         }
 
-        var result = await Copies.GetAsync(id);
+        var result = await call;
         // Another recipe was opened while this one loaded (a tap on the timers bar): its load wins. A page that
         // was closed meanwhile must not set the title of the page that replaced it.
         if (id != Id || _disposed)
             return;
 
-        if (_source is { } shown && shown.Id == id && (result.FromCopy || (result.Value is null ? result.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable : RecipeCopies.IsSame(shown, result.Value))))
+        if (_source is { } shown && shown.Id == id && RecipeCopies.KeepsShown(shown, result))
         {
             // The recipe on screen is the server's too, or the server can't be reached: it stays, at the servings and the variation
             // the cook has picked. Only a copy that stands in for a failed call says so.
@@ -630,12 +639,17 @@ else
         {
             _countedId = id;
             ListStore.Change(id, listed => listed with { LastOpenedAt = DateTime.UtcNow });
-            if (!result.FromCopy)
+            if (!result.FromCopy && result.Value is not null)
                 _ = Recipes.CountViewAsync(id);
         }
 
-        // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
-        // Start, or on the recipe's Start, can wake the audio and take the screen lock inside the tap.
+        await PrepareTimersAsync();
+    }
+
+    // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
+    // Start, or on the recipe's Start, can wake the audio and take the screen lock inside the tap.
+    private async Task PrepareTimersAsync()
+    {
         if (_recipe is { } recipe && (recipe.Steps.Count > 0 || recipe.Variations.Any(variation => variation.Steps.Count > 0) || recipe.ContributedVariations.Any(contributed => contributed.Variation.Steps.Count > 0)))
             await Timers.PrepareAsync();
     }

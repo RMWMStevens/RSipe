@@ -81,6 +81,13 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
         shown.Version == answer.Version && shown.ContentStamp == answer.ContentStamp && (shown.Translated is null) == (answer.Translated is null);
 
     /// <summary>
+    /// True when a page keeps the recipe it shows for this answer of <see cref="GetAsync"/>: the answer is a copy, the call failed
+    /// or the API is unavailable (the page says so), or the answer is the same recipe (<see cref="IsSame"/>).
+    /// </summary>
+    public static bool KeepsShown(RecipeDetails shown, ApiResult<RecipeDetails> result) =>
+        result.FromCopy || (result.Value is null ? result.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable : IsSame(shown, result.Value));
+
+    /// <summary>
     /// Brings the copies in line with the list: fetches the copies that are missing or old, and deletes those of recipes
     /// that left the start screen. Does nothing until the list is fresh. A call while a sync runs makes it go once more.
     /// </summary>

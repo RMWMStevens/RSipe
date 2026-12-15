@@ -55,9 +55,9 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     /// <summary>Counts the member's opening of the recipe page. The server keeps one view per member and day.</summary>
     public Task<ApiResult<bool>> CountViewAsync(int id) => SendAsync<bool>(() => http.PostAsync(RecipePaths.Views(id), content: null), typeInfo: null);
 
-    public Task<ApiResult<bool>> PinAsync(int id) => SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null);
+    public Task<ApiResult<bool>> PinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null));
 
-    public Task<ApiResult<bool>> UnpinAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Pin(id)), typeInfo: null);
+    public Task<ApiResult<bool>> UnpinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Pin(id)), typeInfo: null));
 
     /// <summary>
     /// Sends the photo the browser holds under <paramref name="handle"/> (<see cref="PhotoScript"/>) as the

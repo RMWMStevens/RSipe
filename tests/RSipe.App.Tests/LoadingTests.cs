@@ -34,6 +34,8 @@ public sealed partial class LoadingTests
         Assert.Contains("role=\"status\"", markup, StringComparison.Ordinal);
         Assert.Contains("class=\"loading-shapes\" aria-hidden=\"true\"", markup, StringComparison.Ordinal);
         Assert.Single(StatusRole().Matches(markup));
+        // The words are outside the busy block: a screen reader may hold back what changes inside it.
+        Assert.True(markup.IndexOf("role=\"status\"", StringComparison.Ordinal) < markup.IndexOf("aria-busy", StringComparison.Ordinal));
     }
 
     [Theory]
