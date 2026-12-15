@@ -59,8 +59,8 @@ public static class SwapSeed
     /// <summary>
     /// Adds the ingredients of the embedded ingredient seed file <paramref name="fileName"/> that the catalogue does not have
     /// yet, with their labels verified. A member may have typed one of the names already (an unverified row): the unique names
-    /// would then stop the migration, so that row takes the seed's labels and is marked verified, and the seed's name in the
-    /// other language when no other row holds it. When two typed rows share one ingredient, each holds one of its names: the row
+    /// would then stop the migration, so that row takes the seed's labels and is marked verified, and in the other language it
+    /// gets the seed's name instead of the one the member typed, unless another row holds the seed's name. When two typed rows share one ingredient, each holds one of its names: the row
     /// with the English name is the one the swaps find, and both take the labels. A row that is verified already stays as it
     /// is. Only for a migration: it names the columns as <c>AddIngredientSwaps</c> found them.
     /// </summary>

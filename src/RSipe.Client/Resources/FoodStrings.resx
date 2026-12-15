@@ -271,7 +271,7 @@
     <value>The swaps could not be loaded, so no variation was added. Try again later.</value>
   </data>
   <data name="NoticeSwapsNotLoaded" xml:space="preserve">
-    <value>The swaps could not be loaded, so lines you avoid are not swapped.</value>
+    <value>The swaps could not be loaded, so ingredients you avoid are not swapped.</value>
   </data>
   <data name="SwapsRemoveAsk" xml:space="preserve">
     <value>Remove the swap {0} for {1}? Its tips go with it.</value>

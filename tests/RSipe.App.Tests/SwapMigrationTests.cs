@@ -39,7 +39,9 @@ public sealed class SwapMigrationTests
                 "INSERT INTO Ingredients (NameNl, NameNlNormalized, NameEn, NameEnNormalized, LabelsVerified) VALUES ('haverdrink', 'haverdrink', 'oat milk', 'oat milk', 0)", Token);
             await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameNl, NameNlNormalized, LabelsVerified) VALUES ('sojadrink', 'sojadrink', 0)", Token);
             await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameEn, NameEnNormalized, LabelsVerified) VALUES ('soy drink', 'soy drink', 0)", Token);
-            ingredientsBefore += 3;
+            // A row with only the English name, and no other row holding the Dutch name: it takes the Dutch name of the seed.
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameEn, NameEnNormalized, LabelsVerified) VALUES ('vegan pesto', 'vegan pesto', 0)", Token);
+            ingredientsBefore += 4;
 
             await migrator.MigrateAsync(target, Token);
             var after = await TablesAsync(database);
@@ -48,6 +50,9 @@ public sealed class SwapMigrationTests
             Assert.Equal(2, await database.Database.SqlQueryRaw<int>(
                 "SELECT COUNT(*) AS \"Value\" FROM Ingredients WHERE (NameNlNormalized = 'sojadrink' OR NameEnNormalized = 'soy drink') AND LabelsVerified = 1 AND Allergens = 32 AND Diet = 1").SingleAsync(Token));
 
+            Assert.Equal(1, await database.Database.SqlQueryRaw<int>(
+                "SELECT COUNT(*) AS \"Value\" FROM Ingredients WHERE NameEnNormalized = 'vegan pesto' AND NameNlNormalized = 'vegan pesto' AND LabelsVerified = 1 AND Allergens = 128").SingleAsync(Token));
+
             // Every table keeps its columns, and only IngredientSwaps is new.
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))
             {
@@ -55,7 +60,7 @@ public sealed class SwapMigrationTests
             }
             Assert.Equal(["IngredientSwaps"], after.Keys.Except(before.Keys));
             Assert.Equal(1, await CountAsync(database, "Recipes"));
-            Assert.Equal(ingredientsBefore + IngredientSeed.Read(SwapSeed.PlantIngredients).Count - 2, await CountAsync(database, "Ingredients"));
+            Assert.Equal(ingredientsBefore + IngredientSeed.Read(SwapSeed.PlantIngredients).Count - 3, await CountAsync(database, "Ingredients"));
             Assert.Equal(SwapSeed.Read(SwapSeed.First).Count, await CountAsync(database, "IngredientSwaps"));
             return 0;
         });
