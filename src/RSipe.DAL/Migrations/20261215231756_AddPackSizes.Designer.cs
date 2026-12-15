@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261215230122_AddPackSizes")]
+    [Migration("20261215231756_AddPackSizes")]
     partial class AddPackSizes
     {
         /// <inheritdoc />
@@ -331,7 +331,7 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("PackSize")
+                    b.Property<int?>("PackAmount")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("PackUnit")

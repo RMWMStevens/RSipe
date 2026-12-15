@@ -328,7 +328,7 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("PackSize")
+                    b.Property<int?>("PackAmount")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("PackUnit")

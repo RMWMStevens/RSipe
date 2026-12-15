@@ -5,7 +5,7 @@ using RSipe.Lib.Recipes;
 namespace RSipe.DAL.Seed;
 
 /// <summary>
-/// Reads the pack-size seed file and writes its values into <c>Ingredients.PackSize</c> and <c>PackUnit</c>. Like
+/// Reads the pack-size seed file and writes its values into <c>Ingredients.PackAmount</c> and <c>PackUnit</c>. Like
 /// <see cref="IngredientSeed"/>, the file never changes once a migration uses it.
 /// </summary>
 /// <remarks>
@@ -32,7 +32,7 @@ public static class PackSizeSeed
                 table: "Ingredients",
                 keyColumn: "NameEnNormalized",
                 keyValue: row.NameEnNormalized,
-                columns: ["PackSize", "PackUnit"],
+                columns: ["PackAmount", "PackUnit"],
                 values: [row.Pack, (int)row.Unit]);
         }
     }

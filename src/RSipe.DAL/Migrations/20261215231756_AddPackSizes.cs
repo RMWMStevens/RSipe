@@ -12,7 +12,7 @@ namespace RSipe.DAL.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<int>(
-                name: "PackSize",
+                name: "PackAmount",
                 table: "Ingredients",
                 type: "INTEGER",
                 nullable: true);
@@ -30,7 +30,7 @@ namespace RSipe.DAL.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "PackSize",
+                name: "PackAmount",
                 table: "Ingredients");
 
             migrationBuilder.DropColumn(

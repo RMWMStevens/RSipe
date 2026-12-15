@@ -85,8 +85,8 @@ erDiagram
         bool IsStaple
         bool LabelsVerified
         int GramsPerCup "empty: unknown, only the import uses it"
-        int PackSize "empty: not sold in fixed packs"
-        int PackUnit "g, ml or piece; set with PackSize"
+        int PackAmount "empty: not sold in fixed packs"
+        int PackUnit "g, ml or piece; set with PackAmount"
         string ShortNames "words of both languages split by semicolon, empty: none"
     }
 ```
@@ -126,7 +126,7 @@ The catalogue starts with 206 ingredients of everyday Dutch home cooking, from `
 
 ## Files
 
-- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`, `src/RSipe.DAL/Migrations/20261214084507_AddRecipeLanguage.cs`, `src/RSipe.DAL/Migrations/20261215230122_AddPackSizes.cs`, `src/RSipe.Lib/Recipes/PackSize.cs`, `tests/RSipe.App.Tests/PackSizeSeedTests.cs`
+- `src/RSipe.DAL/Entities/`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Seed/`, `src/RSipe.DAL/Migrations/20261208041948_AddRecipes.cs`, `src/RSipe.DAL/Migrations/20261214084507_AddRecipeLanguage.cs`, `src/RSipe.DAL/Migrations/20261215231756_AddPackSizes.cs`, `src/RSipe.Lib/Recipes/PackSize.cs`, `tests/RSipe.App.Tests/PackSizeSeedTests.cs`
 - `src/RSipe.Lib/Recipes/RecipeLanguages.cs` (the codes, the page's tag, the guess from a text)
 - `tests/RSipe.Lib.Tests/Recipes/RecipeLanguagesTests.cs`
 - `src/RSipe.App/Recipes/` (see also [Recipe API](recipe-api.md#files)), `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Security/DevelopmentSignInHandler.cs`, `src/RSipe.App/Security/Members.cs`

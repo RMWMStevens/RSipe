@@ -59,7 +59,7 @@ public sealed class PackSizeSeedTests
             await migrator.MigrateAsync(target, Token);
 
             var stored = await database.Database.SqlQueryRaw<string>(
-                "SELECT NameEnNormalized || ':' || PackSize || ':' || PackUnit AS \"Value\" FROM Ingredients WHERE PackSize IS NOT NULL OR PackUnit IS NOT NULL").ToListAsync(Token);
+                "SELECT NameEnNormalized || ':' || PackAmount || ':' || PackUnit AS \"Value\" FROM Ingredients WHERE PackAmount IS NOT NULL OR PackUnit IS NOT NULL").ToListAsync(Token);
             Assert.Equal(Rows.Select(row => $"{row.NameEnNormalized}:{row.Pack}:{(int)row.Unit}").Order(StringComparer.Ordinal), stored.Order(StringComparer.Ordinal));
             Assert.Equal(before, await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM Ingredients").SingleAsync(Token));
             return 0;

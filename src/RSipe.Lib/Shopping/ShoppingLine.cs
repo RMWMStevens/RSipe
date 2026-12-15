@@ -13,4 +13,4 @@ public sealed record ShoppingLine(
     bool IsStaple,
     IReadOnlyList<ShoppingAmount> Amounts,
     IReadOnlyList<ShoppingPart> Parts,
-    ShoppingPacks? Packs = null);
+    ShoppingPacks? Packs);

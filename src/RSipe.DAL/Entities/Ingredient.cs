@@ -45,9 +45,9 @@ public sealed class Ingredient
     /// The content of the pack this ingredient is sold in, in <see cref="PackUnit"/>, for the shopping list.
     /// Empty for an ingredient that is not sold in fixed packs; set together with <see cref="PackUnit"/>.
     /// </summary>
-    public int? PackSize { get; set; }
+    public int? PackAmount { get; set; }
 
-    /// <summary>The unit of <see cref="PackSize"/>: <see cref="Unit.Gram"/>, <see cref="Unit.Millilitre"/> or <see cref="Unit.Piece"/>.</summary>
+    /// <summary>The unit of <see cref="PackAmount"/>: <see cref="Unit.Gram"/>, <see cref="Unit.Millilitre"/> or <see cref="Unit.Piece"/>.</summary>
     public Unit? PackUnit { get; set; }
 
     /// <summary>
