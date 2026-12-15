@@ -98,7 +98,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 7. `UseAuthentication`: finds the signed-in member, from the session cookie or bearer token when the [login](features/login.md#the-switch) is on, or from the [Development sign-in](features/recipe-data.md#development-sign-in) in Development and Testing. Production with the login off has no scheme.
 8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapFoodRulesEndpoints`, `MapShareEndpoints`, `MapPhotoEndpoints`, `MapImportEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
 
-Hosted services: the daily photo sweep (`PhotoSweepService`), the start log (`StartLog`), and with the login on, the background runner (`BackgroundWork`), which mails sign-in codes after the answer.
+Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view sweep (`RecipeViewSweepService`, [Pins and views](features/pins-and-views.md#how-long-views-are-kept)), the start log (`StartLog`), and with the login on, the background runner (`BackgroundWork`), which mails sign-in codes after the answer.
 
 ## Settings
 

@@ -20,7 +20,7 @@ public sealed class FoodRulesStore
     private Task? _loading;
     private readonly HashSet<int> _originalPicked = [];
 
-    /// <summary>Raised when the rules arrive, are saved, or are forgotten.</summary>
+    /// <summary>Raised when the rules arrive, are saved, or are forgotten, or when a load fails and sets <see cref="LoadFailed"/>.</summary>
     public event Action? Changed;
 
     /// <summary>The rules every check uses: the member's own and the part of their default group. Empty until <see cref="Loaded"/>.</summary>
@@ -30,6 +30,17 @@ public sealed class FoodRulesStore
     public FoodRules Mine => Checked.Mine;
 
     public bool Loaded { get; private set; }
+
+    /// <summary>
+    /// True when a load ended with any outcome but OK and 401 (also with no answer at all), and no rules were loaded in this sign-in. Every page
+    /// then acts as if the member has no rules, so the recipe page and cooking mode say so (<c>FoodRulesNotice</c>). A good load,
+    /// <see cref="Set(CheckedFoodRules)"/> and <see cref="Forget"/> clear it. After <see cref="Invalidate"/> the old rules stay in
+    /// use, so a failed reload does not set it.
+    /// </summary>
+    public bool LoadFailed { get; private set; }
+
+    // True from the first rules of this sign-in until Forget: the rules in use are real, so a failed reload hides nothing.
+    private bool _hasRules;
 
     /// <summary>Loads the rules once. A failed load is tried again by the next call.</summary>
     public Task EnsureLoadedAsync(AccountApi api)
@@ -86,6 +97,8 @@ public sealed class FoodRulesStore
         _generation++;
         Checked = rules;
         Loaded = true;
+        _hasRules = true;
+        LoadFailed = false;
         Changed?.Invoke();
     }
 
@@ -96,6 +109,8 @@ public sealed class FoodRulesStore
         _loading = null;
         Checked = CheckedFoodRules.None;
         Loaded = false;
+        _hasRules = false;
+        LoadFailed = false;
         _originalPicked.Clear();
         Changed?.Invoke();
     }
@@ -108,10 +123,17 @@ public sealed class FoodRulesStore
         if (generation != _generation)
             return;
 
-        // Any other answer leaves the rules empty and tries again at the next call. A 401 is not handled here: the page's
+        // Any other answer leaves the rules as they are and tries again at the next call. A 401 is not handled here: the page's
         // own call next to this one (the recipe, the list, the catalogue) gets the same 401 and ends the session.
         // The first load keeps a pick of the original made before the rules arrived.
         if (result.IsOk)
+        {
             Apply(result.Value!);
+        }
+        else if (result.Outcome != ApiOutcome.SignedOut && !_hasRules && !LoadFailed)
+        {
+            LoadFailed = true;
+            Changed?.Invoke();
+        }
     }
 }

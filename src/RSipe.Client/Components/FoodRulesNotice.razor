@@ -1,0 +1,41 @@
+@implements IDisposable
+@inject FoodRulesStore Store
+@inject AccountApi Accounts
+@inject ApiStatus Api
+@inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<Strings> Text
+
+@* Where the food rule block sits (recipe page, cooking mode's ingredients): while the food rules could not be loaded,
+   every check acts as if the member has none, so this says so, with Try again. It loads again by itself when the API
+   answers again. It is left out of print. Docs: docs/features/food-rules.md. *@
+
+@if (Store.LoadFailed)
+{
+    <div class="notice notice-warning no-print" role="alert">
+        <p>@Food["NoticeNotLoaded"]</p>
+        <button type="button" class="button button-outline" @onclick="() => Store.EnsureLoadedAsync(Accounts)">@Text["TryAgain"]</button>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Store.Changed += OnChanged;
+        Api.Changed += OnApiChanged;
+    }
+
+    public void Dispose()
+    {
+        Store.Changed -= OnChanged;
+        Api.Changed -= OnApiChanged;
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // The API answers again: a failed load runs again by itself.
+    private void OnApiChanged()
+    {
+        if (Store.LoadFailed && !Api.IsUnreachable)
+            _ = Store.EnsureLoadedAsync(Accounts);
+    }
+}

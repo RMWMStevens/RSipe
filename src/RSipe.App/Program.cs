@@ -48,6 +48,8 @@ builder.AddRSipeLogin();
 builder.AddRSipePhotos(connectionString);
 builder.Services.AddScoped<RecipeOrchestrator>();
 builder.Services.AddScoped<RecipeActivityOrchestrator>();
+builder.Services.AddSingleton<RecipeViewSweepService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<RecipeViewSweepService>());
 builder.Services.AddScoped<ContributionOrchestrator>();
 builder.Services.AddScoped<ShareOrchestrator>();
 builder.Services.AddScoped<FoodRulesOrchestrator>();

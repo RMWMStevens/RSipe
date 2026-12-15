@@ -26,10 +26,10 @@ block-beta
 
 | Option | Order |
 |---|---|
-| Recent | The member's last opening first. A recipe the member never opened comes last. |
+| Recent | The member's last opening first. A recipe the member did not open in the last 12 months comes last (once the sweep has run). |
 | Newest (the default) | Newest first: by publish time, and by creation time for a draft. |
 | Oldest | The reverse of Newest. |
-| Popular | Most views first. |
+| Popular | Most views in the last 12 months first ([Views](#views)). |
 | A to Z, Z to A | By name, with accents and capitals ignored (`TextNormalizer`). |
 | Time, shortest first and longest first | By the ready-in time. A recipe without one comes last in both. |
 
@@ -44,9 +44,27 @@ A view is one opening of a recipe page by a member. The page sends `POST /api/v1
 
 - A member counts once per recipe and day (UTC). A second opening on the same day only moves that member's last opening to the later time. The next day counts again.
 - A member's own openings count, and so do openings of their own recipes and drafts.
-- "Popular" sorts on the number of members and days that opened the recipe, so it drops a little when a member who opened it leaves.
+- "Popular" sorts on the number of members and days, in the last 12 months, that opened the recipe, so it drops a little when a member who opened it leaves.
 - The recipe call (`GET /api/v1/recipes/{id}`) counts nothing, so a cooking screen, a reload by the app and the like do not add views.
 - A view of a recipe the member cannot see (someone else's draft) is refused with 404 and stores nothing.
+
+### How long views are kept
+
+A member's day rows are kept for 12 months, so RSipe holds no old record of what a member opened (the retention rule: [Roel's decision](../decisions/20261213-pins-and-sorting.md#9-how-long-are-the-recipe-views-kept)).
+
+```mermaid
+flowchart LR
+    Open["A member opens a recipe"] --> Row["RecipeViews row: member, recipe, day"]
+    Row -->|"day inside the last 12 months"| Popular["Popular and Recent read the row"]
+    Row -->|"day older than 12 months"| Sweep["Daily sweep: adds the rows to Recipes.OlderViews, deletes them"]
+    Sweep --> Total["A number per recipe: no member, no day"]
+```
+
+- **The cutoff** is today (UTC) 12 months back (`ViewRetention.Cutoff`): a row of that day still counts, an older one does not. The sweep and "Popular" use the same value, so "Popular" counts only the window also between two sweeps.
+- **The sweep** (`RecipeViewSweepService`) runs 5 minutes after the app starts, then every day, built like the [photo sweep](photos.md) (a `BackgroundService` on a timer, so the start does no database work). One run takes one cutoff and does two statements in one transaction: it adds each recipe's old rows to its `OlderViews`, then deletes the rows older than the cutoff. A crash between them rolls both back, so no view is lost or counted twice. A second run on the same day finds no old row and changes nothing. A failed run is logged ("View sweep failed", with no personal data) and the next day's run tries again.
+- **The total** (`Recipes.OlderViews`) is one number per recipe. It is not shown anywhere and does not change the recipe's `Version` or `ContentStamp`. A recipe's delete removes it with the recipe; a member's leaving deletes that member's rows and leaves the total, which holds no member.
+- "Recent" reads the member's rows, so it forgets an opening once the sweep deletes its row.
+- The [nightly database copies](backups.md) keep a row that the sweep deleted for up to 30 days.
 
 ## Pins
 
@@ -58,10 +76,11 @@ A pin of another member's recipe keeps it on the start screen: `GET /api/v1/reci
 
 | Table | Columns | Rules |
 |---|---|---|
-| `RecipeViews` | `Id`, `RecipeId`, `UserId`, `Day` (a date), `LastOpenedAt` | One row per recipe, member and day (unique index on the three). Deleted with the recipe or the member. |
+| `RecipeViews` | `Id`, `RecipeId`, `UserId`, `Day` (a date), `LastOpenedAt` | One row per recipe, member and day (unique index on the three). Deleted with the recipe or the member, and by the sweep once its day is older than 12 months. |
+| `Recipes.OlderViews` | an `int`, `NOT NULL DEFAULT 0` | The views of days that left the window, summed by the sweep. No member, no day. |
 | `RecipePins` | `Id`, `RecipeId`, `UserId`, `PinnedAt` | One row per recipe and member (unique index). Deleted with the recipe or the member. |
 
-The migration `AddRecipeViewsAndPins` only adds the two tables, so the release before it still runs on the new schema. An account's removal deletes that member's views and pins by hand, because the user row stays (see [Accounts](accounts.md#leaving)).
+The migration `AddRecipeViewsAndPins` only adds the two tables, and `AddRecipeOlderViews` only adds the one column, so the release before each still runs on the new schema. An account's removal deletes that member's views and pins by hand, because the user row stays (see [Accounts](accounts.md#leaving)).
 
 ## API
 
@@ -78,18 +97,19 @@ All calls need a signed-in member (401 without one).
 ## Failure
 
 - A view that cannot be sent is lost: the page does not retry it. The list on the device gets the new last opening at once, so "Recent" is right until the next list answer.
+- A failed view sweep is logged and the next day's run tries again; until then "Popular" is right anyway, because it counts only the window.
 - A pin or an unpin that fails (offline, a server error) puts the state back and says so. A pin made on the recipe page adds the recipe to the list copy on the device at once, and an unpin clears its pin time there. A pin also starts the sync of the [offline copies](offline-recipes.md#the-sync), so the pinned recipe gets its copy. A copy shown with no connection takes its pin state from that list.
 
 ## Speed
 
-The list call also counts the views of each recipe and looks up the caller's last opening and pin, with three subqueries per recipe on the indexes of the two new tables. Measured on 13 Dec 2026 on a Release publish on the development PC, with the kit of the [search feature](search-speed.md) (2000 recipes of 15 lines, 10 members, no views or pins yet, 20 calls after a warm-up, medians of each run, builds alternated): the whole list took 12.3 to 12.8 ms without the views and pins (3 runs) and 16.1 to 20.0 ms with them (4 runs), and its answer grew from 336 to 483 KiB (about 80 bytes more per recipe). The first render reads the list copy and draws at most 10 cards in all, the Pinned row's cards first. The sort runs on the device on each render, with no cache. Its time on a phone for a large list is not measured.
+The list call also counts the views of each recipe and looks up the caller's last opening and pin, with three subqueries per recipe on the indexes of the two new tables. Measured on 13 Dec 2026 on a Release publish on the development PC, with the kit of the [search feature](search-speed.md) (2000 recipes of 15 lines, 10 members, no views or pins yet, 20 calls after a warm-up, medians of each run, builds alternated): the whole list took 12.3 to 12.8 ms without the views and pins (3 runs) and 16.1 to 20.0 ms with them (4 runs), and its answer grew from 336 to 483 KiB (about 80 bytes more per recipe). The first render reads the list copy and draws at most 10 cards in all, the Pinned row's cards first. The sort runs on the device on each render, with no cache. Its time on a phone for a large list is not measured. The view count also compares each row's day with the cutoff of the [12-month window](#how-long-views-are-kept): it reads the same index entries as before with one more comparison. Its time is not measured.
 
 ## Files
 
 - `src/RSipe.Lib/Recipes/RecipeSortBy.cs`, `RecipeSorter.cs`, `RecipeSummary.cs`, `RecipeListText.cs`, `RecipeScope.cs`, `RecipePaths.cs`, `RecipeDetails.cs`
-- `src/RSipe.DAL/Entities/RecipeView.cs`, `RecipePin.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261213173655_AddRecipeViewsAndPins.cs`
-- `src/RSipe.App/Recipes/RecipeActivityOrchestrator.cs`, `RecipeEndpoints.cs`, `RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`
+- `src/RSipe.DAL/Entities/RecipeView.cs`, `RecipePin.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261213173655_AddRecipeViewsAndPins.cs`, `src/RSipe.DAL/Entities/Recipe.cs` (`OlderViews`), `src/RSipe.DAL/Migrations/20261215115146_AddRecipeOlderViews.cs`
+- `src/RSipe.App/Recipes/RecipeActivityOrchestrator.cs`, `ViewRetention.cs`, `RecipeViewSweepService.cs`, `RecipeEndpoints.cs`, `RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor` and `RecipePage.Actions.cs` (the pin), `src/RSipe.Client/Components/RecipeTopRow.razor` (the More menu's place), `src/RSipe.Client/Components/RecipeSortMenu.razor`, `RecipeMoreMenu.razor`, `PopupMenuBase.cs`
 - `src/RSipe.Client/Services/RecipeSortChoice.cs`, `FindSortChoice.cs`, `RecipeListStore.cs`, `RecipeApi.cs`
 - `src/RSipe.Client/wwwroot/css/menus-and-settings.css`, `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (the pinned row and the cards), `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeActivityOrchestratorTests.cs`, `RecipeSortChoiceTests.cs`, `RecipeListStoreTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeActivityOrchestratorTests.cs`, `RecipeViewSweepTests.cs`, `RecipeOlderViewsMigrationTests.cs`, `RecipeSortChoiceTests.cs`, `RecipeListStoreTests.cs`

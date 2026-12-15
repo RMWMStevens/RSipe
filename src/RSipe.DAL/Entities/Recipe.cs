@@ -58,6 +58,12 @@ public sealed class Recipe
     public int ContentStamp { get; set; }
 
     /// <summary>
+    /// The views of days that left the 12-month window, folded in by the view sweep: a count with no member and no day.
+    /// Not shown anywhere, and not part of <see cref="Version"/> or <see cref="ContentStamp"/>. See docs/features/pins-and-views.md.
+    /// </summary>
+    public int OlderViews { get; set; }
+
+    /// <summary>
     /// The language the author wrote the recipe in: <c>nl</c> or <c>en</c> (<see cref="RecipeLanguages"/>). It names the
     /// language of a new ingredient's name and the language the recipe is translated from. Empty for a recipe saved before the
     /// field existed, until its next save.

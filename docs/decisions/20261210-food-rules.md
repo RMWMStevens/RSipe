@@ -65,3 +65,18 @@ Source: the features "Food rules per user" and "Bug list 2026-12-13", 2026-12-10
 - Fix it in the maintenance PR: a load-failed state in the store and one warning line with Try again on the recipe page and the cooking page, with the look left to Claude.
 
 **Why:** when `GET /api/v1/me/food-rules` fails, every page acts as if the member has no rules, so a member who avoids milk sees butter with no warning. The fix adds a notice to several pages, so its look is a design question. **Undo:** cheap: nothing is built yet.
+
+**Replaced by** [record 7](#7-where-does-the-notice-for-a-failed-food-rules-load-show-and-how) (2026-12-15): the notice is designed.
+
+## 7. Where does the notice for a failed food rules load show, and how?
+
+**Decision:** on the recipe page and in cooking mode, a `notice-warning` box with Try again where the food rule block sits, for every member whose load failed; it loads again when the connection comes back (Roel, 2026-12-15, from the autopilot question). Text in [Food rules](../features/food-rules.md#what-the-member-sees).
+
+**Alternatives**
+- **Box on the recipe page and in cooking mode (chosen):** those are the pages that warn.
+- Also a line in the filters popover.
+- One bar on every page, like the retry banner.
+
+**Why:** the shopping list shows no food rule marks, so a failed load hides nothing there. **Undo:** easy.
+
+**Replaces** [record 6](#6-what-shows-when-the-food-rules-fail-to-load).

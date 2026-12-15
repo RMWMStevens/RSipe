@@ -114,6 +114,9 @@
   <data name="AllergenMolluscs" xml:space="preserve">
     <value>Molluscs</value>
   </data>
+  <data name="NoticeNotLoaded" xml:space="preserve">
+    <value>Your food rules could not be loaded, so this page does not warn about them.</value>
+  </data>
   <data name="BlockTitle" xml:space="preserve">
     <value>Your food rules</value>
   </data>

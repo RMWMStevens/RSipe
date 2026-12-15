@@ -78,6 +78,8 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13" and "My
 
 **Why:** every opening of a recipe page is one `RecipeViews` row per member, recipe and day, and no row is ever deleted, while the privacy page says data has a set retention. The period and the Popular sort are product choices that need their own record. **Undo:** cheap: nothing is built yet.
 
+**Replaced by** [record 9](#9-how-long-are-the-recipe-views-kept) (2026-12-15): the period, the job and Popular are decided.
+
 ## 8. Do pinned recipes of other members stay on the start screen's Pinned row?
 
 **Decision:** yes: a recipe of another member that the member pinned stays on the start screen, in the Pinned row and in the list, with its author's name (Roel, 2026-12-14, from a question). Source: the feature "My recipes and Find recipes".
@@ -88,3 +90,27 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13" and "My
 - No Pinned row on the start screen, and a Pinned row on the Find page instead.
 
 **Why:** pinning keeps someone else's recipe at hand. **Undo:** easy: the start screen's query and the list copy on the device.
+
+## 9. How long are the recipe views kept?
+
+**Decision:** each member's day rows are kept 12 months, then a daily job adds them to a per-recipe total with no member and no day and deletes them; Popular counts the last 12 months (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **12 months, then a total (chosen):** the count stays for ever, with no personal data.
+- Keep all rows while the account exists: fails the set-retention rule, and old rows serve no feature.
+- Delete after 12 months and keep nothing: simplest, but the old count is lost.
+
+**Why:** Roel asked whether keeping every row is allowed for privacy; the rule is a set retention for personal data. **Undo:** easy before rows are folded; a folded total can't be split again.
+
+**Replaces** [record 7](#7-how-long-are-the-recipe-views-kept).
+
+## 10. Which job folds the old recipe views?
+
+**Decision:** an own daily service built like the photo sweep: first run 5 minutes after the start, then every day (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Own service (chosen):** one topic per file, and a failed run does not touch the photo sweep.
+- Inside the photo sweep: one timer less, but photos and views share one failure.
+- When a view is counted: no timer, but every view call does extra work.
+
+**Why:** the job is only needed because rows are no longer kept for ever ([record 9](#9-how-long-are-the-recipe-views-kept)). **Undo:** easy.
