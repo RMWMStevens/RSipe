@@ -35,4 +35,4 @@ When a library of tens of thousands of recipes makes the scan slow, the next ste
 
 ## Files
 
-- `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (the list query), `src/RSipe.DAL/` (the indexes)
+- `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (the list query), `src/RSipe.DAL/` (the indexes)

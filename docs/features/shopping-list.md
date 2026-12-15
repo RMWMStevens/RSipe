@@ -89,8 +89,8 @@ Colours are palette variables ([Theme](theme.md)), so contrast holds in both the
 ## Files
 
 - `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum` with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingLine` and `ShoppingResult`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`), `src/RSipe.Lib/Recipes/ServingRules.cs`, `src/RSipe.Lib/Recipes/Scaling.cs`
-- `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`ToDetails` sends the section and staple flag)
+- `src/RSipe.App/Recipes/RecipeMapping.cs` (`ToDetails` sends the section and staple flag)
 - `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`), `src/RSipe.Client/Services/BrowserShare.cs` (`SendTextAsync`, `Select`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.sendText`)
-- `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Pages/RecipePage.razor` (the add button), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Components/LoadState.razor` (`FailedText`)
-- `src/RSipe.Client/wwwroot/css/app.css` (the `shopping-` classes and the two-column top bar), `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx`, `src/RSipe.Client/Program.cs`
+- `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Components/RecipeShoppingAdd.razor` (the add button), `src/RSipe.Client/Pages/RecipePage.Actions.cs` (`AddToShopping`, the status line), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Components/LoadState.razor` (`FailedText`)
+- `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css` (the `shopping-` classes and the two-column top bar), `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx`, `src/RSipe.Client/Program.cs`
 - `tests/RSipe.Lib.Tests/Shopping/`, `tests/RSipe.App.Tests/ShoppingStoreTests.cs`, `tests/RSipe.App.Tests/ResourceFileTests.cs` (the section keys), `tests/RSipe.App.Tests/Support/FakeStorage.cs`, `tests/RSipe.App.Tests/SessionEndTests.cs`, `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/js/app-share.test.mjs`

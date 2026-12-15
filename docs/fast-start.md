@@ -63,7 +63,7 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipeSearchPage.cs`, `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeListHead.razor`, `src/RSipe.Lib/Recipes/RecipeListText.cs`, `src/RSipe.Lib/Text/StoredText.cs` (the separators and the number reader the stored texts of the list, the timers, the cooking place and the shopping list share)
 - `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/UpdateBanner.razor`, `src/RSipe.Client/Layout/StepTimerBar.razor`
 - `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/wwwroot/js/step-timers.js`
-- `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Pages/CookingPage.razor`
+- `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Pages/CookingPage.Loading.cs`
 - `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Layout/ShoppingButton.razor`
 - `src/RSipe.Client/Services/PhotoScript.cs`, `src/RSipe.Client/wwwroot/js/photo.js`
 - `src/RSipe.Client/Services/TypeRowScript.cs`, `src/RSipe.Client/wwwroot/js/type-row.js`

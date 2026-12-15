@@ -148,6 +148,6 @@ The migration `AddGroupConsent` adds `Users.ShareFoodRules` (default true, so ev
 - `src/RSipe.Lib/Groups/` (`GroupRules`, `GroupPaths`, `DefaultGroup`, `GroupInvitation`, `GroupMemberName` and the bodies), `src/RSipe.Lib/Food/` (`CheckedFoodRules`, `GroupFoodRulePart`, `GroupPersonRules`, `OtherReason`, `GroupFoodRulesSave`, `FoodRuleMerge`, `FoodRuleReport`, `FoodRuleCheck`, `LineCheck`), `RSipeJsonContext.cs`
 - `src/RSipe.App/Groups/GroupOrchestrator.cs`, `GroupFoodRulesOrchestrator.cs`, `GroupEndpoints.cs`, `GroupOutcome.cs`, `src/RSipe.App/Hosting/DatabaseExtensions.cs`
 - `src/RSipe.App/Food/GroupRuleSource.cs`, `RuleLookup.cs`, `FoodRulesOrchestrator.cs`, `FoodRulesEndpoints.cs`
-- `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`Groupmates`, `Filter`, `CooksAsync`), `src/RSipe.App/Login/AccountOrchestrator.cs` (`RemoveAsync`)
+- `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (`Groupmates`, `Filter`, `CooksAsync`), `src/RSipe.App/Login/AccountOrchestrator.cs` (`RemoveAsync`)
 - `src/RSipe.Client/Pages/GroupsPage.razor`, `GroupPage.razor`, `FoodRulesPage.razor`, `Pages/AccountPage.razor`
 - `src/RSipe.Client/Components/GroupMemberRow.razor`, `GroupPeopleRules.razor`, `FoodRuleFields.razor`, `FoodRuleBlock.razor`, `FoodText.cs`, `RecipeFilterPanel.razor`, `Services/GroupApi.cs`, `AccountApi.cs`, `FoodRulesStore.cs`

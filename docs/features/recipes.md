@@ -102,7 +102,7 @@ The start screen follows [Fast start](../fast-start.md):
 - The photos have their own files, listed in [Photos](photos.md#files).
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
 - The recipe import's files are in [Recipe import](import.md#files) and [Recipe import: reading text](import-text.md#files).
-- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/` (`RecipeMoreMenu.razor` is the More menu, `PopupMenuBase.cs` its open, close and focus code, `PopupHistory.cs` gives an open menu its history entry)
+- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`), `src/RSipe.Client/Pages/Editor/`, `src/RSipe.Client/Components/` (`RecipeMoreMenu.razor` is the More menu, `PopupMenuBase.cs` its open, close and focus code, `PopupHistory.cs` gives an open menu its history entry)
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Services/RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs` and `MissingTab.cs` in `src/RSipe.Client/Services/`
 
 - The editor has its own files, listed in [Recipe editor](recipe-editor.md#files); the data in [Recipe data](recipe-data.md#files) and the API in [Recipe API](recipe-api.md#files); the scaling in [Scaling and amounts in steps](scaling.md#files); the variations in [Variations](variations.md#files); the "Prep ahead" tabs in [Prep ahead](prep-ahead.md#files).

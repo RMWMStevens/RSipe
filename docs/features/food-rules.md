@@ -98,9 +98,9 @@ A group's dislikes, a maximum spice level, swaps from the catalogue, a "check th
 - The files for a group's rules are listed in [Groups](groups.md#files)
 - `src/RSipe.Lib/Food/`, `src/RSipe.Lib/Recipes/IngredientName.cs`, `RecipeSummary.cs`, `RecipeQuery.cs`
 - `src/RSipe.DAL/Entities/FoodRule.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210222952_AddFoodRules.cs`
-- `src/RSipe.App/Food/`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs`, `src/RSipe.App/Recipes/RecipeEndpoints.cs` (`fits`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor`, `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`, `DeleteAccount.razor`
+- `src/RSipe.App/Food/`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs` and its partial files (`RecipeOrchestrator.List.cs`, `.Lines.cs`, `.Save.cs`), `src/RSipe.App/Recipes/RecipeEndpoints.cs` (`fits`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor` (the rules are applied in `RecipePage.Variations.cs`), `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`, `DeleteAccount.razor`
 - `src/RSipe.Client/Components/FoodRuleBlock.razor`, `RuleLine.razor`, `FoodText.cs`, `StepText.razor`, `StepList.razor`, `CookingIngredients.razor`, `RecipeFilterPanel.razor`, `RecipeSearchBar.razor`, `IngredientFilterPicker.razor`
 - `src/RSipe.Client/Services/FoodRulesStore.cs`, `AccountApi.cs`, `AccountStore.cs`, `RecipeSearchState.cs`
-- `src/RSipe.Client/Resources/FoodStrings.cs`, `FoodStrings.resx`, `FoodStrings.nl.resx`, `Strings.resx`, `Strings.nl.resx`, `src/RSipe.Client/wwwroot/css/app.css` (the "Food rules" block), `src/RSipe.Client/wwwroot/css/print.css`
+- `src/RSipe.Client/Resources/FoodStrings.cs`, `FoodStrings.resx`, `FoodStrings.nl.resx`, `Strings.resx`, `Strings.nl.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css` (the "Food rules" block), `src/RSipe.Client/wwwroot/css/print.css`
 - `tests/RSipe.Lib.Tests/Food/`, `tests/RSipe.App.Tests/FoodRulesApiTests.cs`, `FoodRulesListTests.cs`, `FoodRulesLeaveTests.cs`, `FoodRulesMigrationTests.cs`, `FoodRulesPrivacyTests.cs`, `FoodRulesStoreTests.cs`, `FoodStringsTests.cs`, `SessionEndTests.cs`, `Support/FoodKit.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`

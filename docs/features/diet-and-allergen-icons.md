@@ -67,8 +67,8 @@ The words are in `FoodStrings.resx` and `FoodStrings.nl.resx`: `LabelsTitle`, `L
 ## Files
 
 - `src/RSipe.Lib/Recipes/RecipeLabels.cs`, `src/RSipe.Lib/Recipes/LabelIcons.cs`, `src/RSipe.Lib/Recipes/RecipeDiet.cs`
-- `src/RSipe.Client/Components/RecipeLabelRow.razor`, `src/RSipe.Client/Components/LabelIcon.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`
-- `src/RSipe.Client/Resources/FoodStrings.resx`, `src/RSipe.Client/Resources/FoodStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/app.css` (`.label-row`), `src/RSipe.Client/wwwroot/css/print.css`
+- `src/RSipe.Client/Components/RecipeLabelRow.razor`, `src/RSipe.Client/Components/LabelIcon.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/RecipeIngredientList.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`
+- `src/RSipe.Client/Resources/FoodStrings.resx`, `src/RSipe.Client/Resources/FoodStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/search-and-recipe-page.css` (`.label-row`), `src/RSipe.Client/wwwroot/css/print.css`
 - `src/RSipe.App/Sharing/SharePageRenderer.cs`, `src/RSipe.App/Sharing/SharePageText.cs`, `src/RSipe.App/wwwroot/css/share.css`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeLabelsTests.cs`, `tests/RSipe.Lib.Tests/Recipes/LabelIconsTests.cs`, `tests/RSipe.App.Tests/SharePageTests.cs`, `tests/RSipe.App.Tests/ShareStyleTests.cs`, `tests/RSipe.App.Tests/FoodStringsTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeLabelsTests.cs`, `tests/RSipe.Lib.Tests/Recipes/LabelIconsTests.cs`, `tests/RSipe.App.Tests/SharePageLabelsAndLanguageTests.cs`, `tests/RSipe.App.Tests/ShareStyleTests.cs`, `tests/RSipe.App.Tests/FoodStringsTests.cs`
 - Decisions: `docs/decisions/20261214-diet-and-allergen-icons.md`
