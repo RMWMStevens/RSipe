@@ -23,9 +23,9 @@
 @code {
     private bool _accountFailed;
 
-    // Two classes on main (css/app.css, "Motion"), both set only after a change of path that follows the first
+    // A class on main (css/app.css, "Motion"), set only after a change of path that follows the first
     // render, so the start shows no animation, and the address is read only after the first render
-    // (docs/fast-start.md). app-moved stays, and delays "Loading…". page-motion plays the enter animation on
+    // (docs/fast-start.md). page-motion plays the enter animation on
     // what the new page shows, and goes PageMotionMs after the render that set it, so a section that a page
     // adds later on a tap (an editor form) does not move. A section that arrives up to PageMotionMs minus the
     // animation (--motion-base, 200 ms) after the render, such as a recipe from the server, plays it whole.
@@ -36,12 +36,7 @@
     private int _pageMotionNumber;
     private string _path = "";
 
-    private string MainClass => (_pageMotionNumber, _pageMotion) switch
-    {
-        (0, _) => "app-main",
-        (_, false) => "app-main app-moved",
-        _ => "app-main app-moved page-motion",
-    };
+    private string MainClass => _pageMotion ? "app-main page-motion" : "app-main";
 
     // The router sets the body again on each change of address; a new query or hash on the same path (a
     // variation, a step) keeps the page still.

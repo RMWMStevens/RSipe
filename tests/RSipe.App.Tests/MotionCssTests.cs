@@ -24,7 +24,7 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         // The first block is the dark palette, which ThemeTests compares with the light one.
         Assert.Single(motion);
         Assert.NotEqual(blocks[0], motion[0]);
-        foreach (var name in new[] { "quick", "short", "base", "delay", "ease", "rise", "slide", "bar-from", "grow-from", "press-to" })
+        foreach (var name in new[] { "quick", "short", "base", "sweep", "ease", "rise", "slide", "bar-from", "grow-from", "press-to" })
             Assert.Contains($"--motion-{name}:", motion[0], StringComparison.Ordinal);
     }
 
@@ -72,6 +72,25 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
             var withoutVariables = Regex.Replace(value, @"var\([^)]*\)", "");
             Assert.False(LiteralTime().IsMatch(withoutVariables), $"A time is written out in: {value}");
         }
+    }
+
+    // The page-change animation skips the loading shapes and the recipe page's head and facts after the known parts (docs/features/loading.md).
+    [Fact]
+    public async Task PageEnter_SkipsTheLoadingShapesAndTheNoEnterElements()
+    {
+        var css = await CssAsync();
+
+        Assert.Matches(@"\.app-main\.page-motion\s*>\s*:not\([^)]*\.loading[^)]*\.no-enter[^)]*\)\s*\{\s*animation:\s*motion-page-enter", css);
+    }
+
+    // The light band over the loading shapes does not move under "reduce motion" (docs/features/loading.md).
+    [Fact]
+    public async Task LoadingSweep_IsOffUnderReducedMotion()
+    {
+        var css = await CssAsync();
+
+        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.loading-shape::after\s*\{\s*display:\s*none;", css);
+        Assert.Matches(@"\.loading-shape::after\s*\{[^}]*animation:\s*loading-sweep var\(--motion-sweep\)", css);
     }
 
     private async Task<string> CssAsync() =>

@@ -83,7 +83,10 @@ public sealed class RecipeOrchestrator(RSipeDbContext database, TranslationWake 
                 r.Language,
                 null,
                 r.Version,
-                r.ContentStamp))
+                r.ContentStamp,
+                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
+                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Width).FirstOrDefault() ?? 0,
+                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Height).FirstOrDefault() ?? 0))
             .ToArrayAsync(cancellationToken);
         list = await WithTranslatedNamesAsync(list, cancellationToken);
         if (words.Count == 0)

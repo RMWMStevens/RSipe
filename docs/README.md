@@ -19,9 +19,9 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time, "About this version" and the start-times page | R3, R6 |
-| [Navigation](features/navigation.md) | The back button and the title in the middle of the top row, "RSipe" as a link to the start screen, and "Loading…" | Navigation R1 to R7 |
+| [Navigation](features/navigation.md) | The back button and the title in the middle of the top row, and "RSipe" as a link to the start screen | Navigation R1 to R7 |
 | [Recipes](features/recipes.md) | The start screen and its Find button, a recipe page with its sources and More menu, the start screen's fast start | Recipes R1 to R19 |
-| [Recipe editor](features/recipe-editor.md) | The three-page editor, the ingredient coverage check and the missing-ingredients list | The coverage check's R1 to R10 (its bar and tap replaced by the missing-ingredients list's R1 to R11) |
+| [Recipe editor](features/recipe-editor.md) | The three-page editor, the ingredient coverage check and the missing-ingredients list | Coverage check R1 to R10 (its bar replaced by missing-ingredients R1 to R11) |
 | [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, the Development sign-in and the seed list | Recipes R1 to R19 |
 | [Recipe API](features/recipe-api.md) | The calls and their answers, and the rules of a save | Recipes R1 to R19 |
 | [Scaling and amounts in steps](features/scaling.md) | The servings stepper and its rounding, batches for recipes in pieces, and the amount shown in a step | Recipes R1 to R19 |
@@ -38,7 +38,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Step timers](features/step-timers.md) | A timer on each step with a duration, several at once, the timers bar, the chime, the screen kept on, and the background | Step timers R1 to R11 |
 | [Cooking mode](features/cooking-mode.md) | "Start": ingredients to tick off, one large step per screen, swipe, the overview and Back | Cooking mode R1 to R15, full-screen change R1 to R5 |
 | [Cooking mode details](features/cooking-mode-details.md) | The timers, the screen kept on, variations, food rules, the place kept, and the fast start | Cooking mode R1 to R15 |
-| [Printing](features/printing.md) | The Print row, the layout with the ingredients beside the steps, the palette, the PDF's file name | The print layout's R1 to R11, and the print steps-beside change's R1 to R5 (its R1 and R2 replace the print layout's R12) |
+| [Printing](features/printing.md) | The Print row, the layout with the ingredients beside the steps, the palette, the PDF's file name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share row and panel, the read-only page at `/r/{code}` for people without an account, the chat preview, limits, the code kept out of logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | "Add to shopping list", the shopping page with lines summed by section, staples, Share and Copy, the list on the device | Shopping list R1 to R13 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
@@ -54,7 +54,8 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Translations](features/translations.md) | Machine translation between Dutch and English: what readers see, the sweep | The translations' R1 to R13 |
 | [Theme](features/theme.md) | The dark and light palettes, their contrast, and how each device picks one | The install page's R10, and light mode's R1 to R10 |
 | [Settings](features/settings.md) | The Settings page: a device's language (with a restart) and theme | Settings page R1 to R11 |
-| [Motion](features/motion.md) | Where the app moves (pages, steps, panels, dialogs, banners), how it is kept cheap, and reduce motion | Motion R1 to R15 |
+| [Motion](features/motion.md) | Where the app moves, how it is kept cheap, and reduce motion | Motion R1 to R15 |
+| [Loading](features/loading.md) | Grey shapes while content loads, what shows first, the recipe memory | Loading R1 to R11 |
 | [Deployment](features/deployment.md) | The checks before a merge, the build and deploy on `main`, and the Cloudflare-only rule | R7 to R10 |
 | [Logging](features/logging.md) | Traces, logs and metrics to OpenObserve, the app's error reports, the uptime check and the alerts | Logging R1 to R15 |
 

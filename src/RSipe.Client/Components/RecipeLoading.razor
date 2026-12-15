@@ -1,0 +1,32 @@
+@using RSipe.Lib.Recipes
+@inject IStringLocalizer<Strings> Text
+
+@* The recipe page while its recipe loads, for a recipe the app knows from a card of the start screen or the Find page: the title,
+   the dish photo's place, the tiles, and the loading shapes for the rest. It draws the same parts as the loaded page, in the
+   same order, so the page does not jump when the recipe arrives (docs/features/loading.md). *@
+
+<div class="recipe-head">
+    @{
+        var name = Known.NameIn(RecipeText.Language);
+    }
+    <RecipeTitle Name="@name" Lang="@RecipeText.NameLang(name, Known.Name, Known.Language)" Pinned="Known.IsPinned" Draft="Known.IsDraft" />
+    @if (Known.IsDraft)
+    {
+        <p class="note no-print">@Text["DraftPrivate"]</p>
+    }
+    @if (Known.DishPhotoName is { } photo && Known.DishPhotoWidth > 0 && Known.DishPhotoHeight > 0)
+    {
+        <RecipePhoto RecipeId="Known.Id" Name="@photo" Width="Known.DishPhotoWidth" Height="Known.DishPhotoHeight" Full="false" Blur="true" />
+    }
+    @* The loaded page has the source line here (SourceBadge), so the tiles stay in place. *@
+    <span class="loading-shape loading-source" aria-hidden="true"></span>
+</div>
+
+<RecipeTiles Types="Known.Types" ReadyInMinutes="Known.ReadyInMinutes" />
+
+<Loading Shape="LoadingShape.Recipe" Label="@Text["LoadingRecipe"]" />
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeSummary Known { get; set; } = default!;
+}

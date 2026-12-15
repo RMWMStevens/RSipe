@@ -1,6 +1,6 @@
 # Navigation
 
-Every page that goes back has the same back button at the top, with the page's title in the middle of the same row. "RSipe" in the top bar is a link to the start screen from every page. A page that is still loading shows "Loading…" in the middle of the free space. Requirements: the navigation feature's R1 to R7.
+Every page that goes back has the same back button at the top, with the page's title in the middle of the same row. "RSipe" in the top bar is a link to the start screen from every page. A page that is still loading shows grey shapes in the place of its content ([Loading](loading.md)). Requirements: the navigation feature's R1 to R7.
 
 ## The back button
 
@@ -47,11 +47,9 @@ block-beta
 
 It is a plain link, so a recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it.
 
-## "Loading…"
+## A page that is loading
 
-`Components/Loading.razor` is the text for a whole page that is loading: `<p class="loading" role="status">`. It is fixed from 8 rem down to the bottom of the window and centres its text both ways, so it sits in the middle of the free space under the top row, and content above it (the Food rules introduction) does not push it down or make the page scroll. `LoadState` (editor, recipe page, cooking mode, shopping list, contributed variation), `SignedOutNotice`, the start screen and the Food rules page use it. The "Loading…" texts inside a panel or a section (the filter panel, the share panel, a section of Food rules, the open invites of People) stay where they are.
-
-After the first change of page, the text is invisible for its first 400 ms and then fades in (200 ms), so a load that takes less than 400 ms never shows it. The text is in the page from the start, so a screen reader hears it at once. A "Loading…" on the page the app starts on shows at once. See [Motion](motion.md).
+`Components/Loading.razor` draws the shapes of a page that is loading, in the flow of the page, under the top row. `LoadState` (editor, recipe page, cooking mode, shopping list, contributed variation), `SignedOutNotice`, the start screen and the Food rules page use it, and the panels and sections that waited with a "Loading…" text use it with a smaller shape. It shows at once and has no delay. See [Loading](loading.md) and [record 1 of Loading](../decisions/20261215-loading.md#1-what-does-a-waiting-page-show).
 
 ## Status regions
 

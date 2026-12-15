@@ -9,7 +9,7 @@ namespace RSipe.App.Tests;
 public sealed class RecipeApiListTimeoutTests
 {
     private static RecipeApi Api(HttpMessageHandler handler, TimeSpan timeout) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance) { ListTimeout = timeout };
+        new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance, new RecipeMemory()) { ListTimeout = timeout };
 
     [Fact]
     public async Task ListAsync_NoAnswerInTime_IsFailed()
@@ -36,7 +36,7 @@ public sealed class RecipeApiListTimeoutTests
     [Fact]
     public void ListTimeout_Default_IsTheHealthChecksTenSeconds()
     {
-        var api = new RecipeApi(new HttpClient(new SilentHandler()), NullLogger<RecipeApi>.Instance);
+        var api = new RecipeApi(new HttpClient(new SilentHandler()), NullLogger<RecipeApi>.Instance, new RecipeMemory());
 
         Assert.Equal(ApiStatus.RequestTimeout, api.ListTimeout);
         Assert.Equal(TimeSpan.FromSeconds(10), api.ListTimeout);

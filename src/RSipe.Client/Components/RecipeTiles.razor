@@ -1,0 +1,32 @@
+@using RSipe.Lib.Recipes
+@inject IStringLocalizer<Strings> Text
+
+@* The recipe page's tiles: the type and the ready-in time. The recipe page and its loading look (RecipeLoading) both draw them. *@
+
+@if (Types != RecipeTypes.None || ReadyInMinutes is not null)
+{
+    <dl class="tiles">
+        @if (Types != RecipeTypes.None)
+        {
+            <div class="tile">
+                <dt>@Text[RecipeTypeOrder.Split(Types).Count() == 1 ? "TypeLabel" : "TypesLabel"]</dt>
+                <dd>@RecipeText.Types(Text, Types)</dd>
+            </div>
+        }
+        @if (ReadyInMinutes is { } readyIn)
+        {
+            <div class="tile">
+                <dt>@Text["ReadyIn"]</dt>
+                <dd>@RecipeText.Minutes(Text, readyIn)</dd>
+            </div>
+        }
+    </dl>
+}
+
+@code {
+    [Parameter]
+    public RecipeTypes Types { get; set; }
+
+    [Parameter]
+    public int? ReadyInMinutes { get; set; }
+}

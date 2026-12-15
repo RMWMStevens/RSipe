@@ -339,17 +339,143 @@ h2 {
     gap: 0.5rem;
 }
 
-/* "Loading…" for a whole page: in the middle of the free space under the top row. Fixed, so the content above it
-   (a page's introduction) does not push it down or make the page scroll; 8rem is the top bar and the top row. */
+/*
+ * The loading look (Components/Loading.razor, docs/features/loading.md): grey shapes in the place of what the server has not sent
+ * yet, the same on every page. The words are for a screen reader. A light band sweeps over each shape; under "reduce motion" it
+ * does not move. The shapes are --border on --bg (or on a card's --panel): they carry no meaning, the words do.
+ */
 .loading {
-    position: fixed;
-    inset: 8rem 0 0;
     display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.loading-shapes {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.loading-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.loading-shape {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--border);
+}
+
+.loading-shape::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--text) 14%, transparent) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: loading-sweep var(--motion-sweep) linear infinite;
+}
+
+@keyframes loading-sweep {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-shape::after {
+        display: none;
+    }
+}
+
+/* The line widths repeat, so a block of lines reads as text. */
+.loading-line {
+    height: 1rem;
+}
+
+.loading-section > .loading-line:nth-child(3n + 2) {
+    width: 82%;
+}
+
+.loading-section > .loading-line:nth-child(3n) {
+    width: 64%;
+}
+
+.loading-title {
+    width: 70%;
+    height: 2.1rem;
+    border-radius: 8px;
+}
+
+.loading-heading {
+    width: 40%;
+    height: 1.5rem;
+}
+
+/* The place of the source line ("By Anna") between the photo and the tiles of the recipe page. */
+.loading-source {
+    width: 35%;
+    height: 1.15rem;
+}
+
+/* The More button's place in the recipe page's top row: a shape, not an outlined button (it does nothing yet). */
+.page-actions > .loading-shape {
+    border-color: transparent;
+    background: var(--border);
+    cursor: default;
+}
+
+.loading-card {
+    display: grid;
+    grid-template-columns: 72px 1fr;
     align-items: center;
-    justify-content: center;
-    margin: 0;
-    color: var(--muted);
-    pointer-events: none;
+    gap: 0.5rem 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.loading-thumb {
+    grid-row: 1 / span 2;
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+}
+
+.loading-card > .loading-line {
+    width: 70%;
+}
+
+.loading-card > .loading-line:last-child {
+    width: 45%;
+}
+
+/* The import page's wait: the start screen's pan (Components/StirringPan.razor) in the flow of the page, with its caption. */
+.import-wait:not(:empty) {
+    margin-top: 1.5rem;
+}
+
+/* The recipe page's photo: the small photo, blurred, under the full one. They share one cell, so the place is the full photo's
+   from the first render, and the small one shows until the full one is drawn (Components/RecipePhoto.razor). */
+.recipe-photo-frame {
+    display: grid;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.recipe-photo-frame > .recipe-photo {
+    grid-area: 1 / 1;
+    background: none;
+}
+
+.recipe-photo-blur {
+    object-fit: cover;
+    filter: blur(14px);
+    transform: scale(1.06);
 }
 
 .button {
@@ -3577,7 +3703,7 @@ html:lang(en) .start-caption span:lang(en) {
     --motion-quick: 100ms;
     --motion-short: 150ms;
     --motion-base: 200ms;
-    --motion-delay: 400ms;
+    --motion-sweep: 1600ms;
     --motion-ease: cubic-bezier(0.2, 0, 0, 1);
     --motion-rise: 8px;
     --motion-slide: 24px;
@@ -3651,20 +3777,17 @@ html:lang(en) .start-caption span:lang(en) {
  * 450 ms after the render that brought it. Each child of main that is there, or arrives in the first
  * 250 ms, fades in and rises (also a child that a page keeps for a new path, as the recipe page does
  * between two recipes). A section a page adds later on a tap does not move. Not a dialog (it has its own
- * animation) and not "Loading…" (it has its own, below). Cooking mode only fades: its swipe arrows are
+ * animation) and not the loading shapes (they show at once and stand where the content then comes, so they
+ * do not move). Not the recipe page's head and facts after the page showed the known parts: they stand where
+ * the known parts were (.no-enter). Cooking mode only fades: its swipe arrows are
  * fixed, and a transform on their parent would move their anchor until the animation ends.
  */
-.app-main.page-motion > :not(.cook, dialog, .loading) {
+.app-main.page-motion > :not(.cook, dialog, .loading, .no-enter) {
     animation: motion-page-enter var(--motion-base) var(--motion-ease);
 }
 
 .app-main.page-motion > .cook {
     animation: motion-fade-in var(--motion-base) var(--motion-ease);
-}
-
-/* "Loading…": invisible for its first 400 ms, so a fast load never shows it. At the first render it shows at once. */
-.app-main.app-moved .loading {
-    animation: motion-fade-in var(--motion-base) var(--motion-ease) var(--motion-delay) backwards;
 }
 
 /* Cooking mode: a new screen slides in from the side it is on (Pages/CookingPage.razor). */

@@ -5,7 +5,7 @@
 @switch (Outcome)
 {
     case null:
-        <Loading />
+        <Loading Label="@(LoadingLabel ?? Text["LoadingRecipe"])" />
         break;
     case ApiOutcome.SignedOut:
         <SignedOutNotice />
@@ -28,6 +28,10 @@
 
     [Parameter]
     public EventCallback OnRetry { get; set; }
+
+    /// <summary>What a screen reader reads while the recipe loads; the default is "Loading the recipe…".</summary>
+    [Parameter]
+    public string? LoadingLabel { get; set; }
 
     /// <summary>What a failed load says, when the page loads more than one recipe; the default names one recipe.</summary>
     [Parameter]

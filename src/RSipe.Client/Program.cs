@@ -18,6 +18,7 @@ builder.Services.AddSingleton<CookingStore>();
 builder.Services.AddSingleton<ShoppingStore>();
 builder.Services.AddSingleton<TranslationChoice>();
 builder.Services.AddSingleton<RecipeListStore>();
+builder.Services.AddSingleton<RecipeMemory>();
 builder.Services.AddSingleton<IRecipeCopyBackend, BrowserRecipeCopies>();
 builder.Services.AddSingleton<RecipeCopyStore>();
 builder.Services.AddSingleton<RecipeSearchState>();
