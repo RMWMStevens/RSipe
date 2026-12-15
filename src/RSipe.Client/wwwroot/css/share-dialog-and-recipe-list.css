@@ -1,0 +1,469 @@
+/* The share panel (Components/ShareDialog.razor): a sheet at the bottom of a phone, a card on a wide screen. */
+.share-dialog {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    padding: 1.25rem 1rem 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    color: var(--text);
+    background: var(--panel);
+}
+
+.share-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.share-dialog::backdrop {
+    background: var(--backdrop);
+}
+
+@media (min-width: 600px) {
+    .share-dialog {
+        width: 30rem;
+        margin: auto;
+        border-radius: 20px;
+    }
+}
+
+.share-dialog p {
+    margin: 0;
+}
+
+/* "Delete this recipe?" (Components/DeleteRecipeDialog.razor) is a share dialog with its padding on the inner element, so a tap
+   on the dimmed page is a click on the dialog itself and a tap inside it is not. */
+.delete-dialog {
+    padding: 0;
+}
+
+.delete-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem 1rem 1.75rem;
+}
+
+.delete-body h2 {
+    margin: 0;
+    font-size: 1.375rem;
+    overflow-wrap: anywhere;
+}
+
+.share-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.share-head h2 {
+    margin: 0;
+    font-size: 1.375rem;
+}
+
+.share-close {
+    border: 0;
+}
+
+.share-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.share-link {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--text);
+    background: var(--field);
+}
+
+.share-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.75rem;
+}
+
+.share-buttons .button {
+    min-height: 52px;
+    border-radius: 26px;
+}
+
+.share-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--field);
+    cursor: pointer;
+}
+
+.share-switch-text {
+    flex: 1;
+}
+
+.share-switch-text .note {
+    display: block;
+    font-size: 0.9375rem;
+}
+
+.share-switch input {
+    flex: none;
+    width: 52px;
+    height: 32px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.share-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border: 2px solid var(--edge);
+    border-radius: 14px;
+}
+
+/* Empty, the live region stays on the page so a screen reader announces its text; a negative margin takes back the gap above it. */
+.share-status:empty {
+    margin-top: -1rem;
+}
+
+/* The "New link" button: a neutral edge, so "Stop sharing" is the one that looks serious. */
+.button-outline-edge,
+.button-outline-edge:hover {
+    color: var(--text);
+    background: transparent;
+    border-color: var(--edge);
+}
+
+/* Text that shows only on paper; css/print.css shows it. */
+.print-only {
+    display: none;
+}
+
+.recipes {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.recipes .page-top {
+    margin-bottom: 0;
+}
+
+.recipe-list,
+.ingredient-lines,
+.editor-lines,
+.step-list,
+.step-edit-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recipe-list {
+    gap: 0.5rem;
+}
+
+.recipe-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    border-radius: 14px;
+    color: var(--text);
+    text-decoration: none;
+    background: var(--panel);
+}
+
+.recipe-card:hover {
+    color: var(--text);
+    background: var(--border);
+}
+
+.recipe-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.recipe-card-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.recipe-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+/* The clock before the ready-in time on a card. */
+.meta-icon {
+    flex: none;
+}
+
+/*
+ * The line above the cards (Pages/RecipeList.razor): how many recipes there are, and the sort button, which opens a
+ * menu with the .popup-menu and .choice-option rules below (Components/RecipeSortMenu.razor). Palette variables only.
+ */
+.list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: -0.25rem;
+}
+
+.list-count {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.sort,
+.more {
+    position: relative;
+    margin-left: auto;
+}
+
+/* The wrapper takes focus only so a press on the backdrop or on the menu's padding keeps the focus inside it: otherwise the
+   focus-out closes the menu before the backdrop's click. It shows no ring. */
+.sort:focus,
+.more:focus,
+.filters-wrap:focus {
+    outline: none;
+}
+
+.sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Open: the thicker accent edge of a pressed button (as the Filters button); the padding keeps the size. */
+.sort-button[aria-expanded="true"] {
+    padding: 0 calc(0.875rem - 1px);
+    border: 2px solid var(--accent);
+    background: var(--selected);
+}
+
+.sort-menu .choice-option {
+    min-height: 44px;
+}
+
+.sort-option-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.sort-arrow {
+    flex: none;
+}
+
+/* The "Pinned" row: small cards that scroll sideways, a card on each snap point. */
+.pinned-title {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.pinned-row {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 0 0.5rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+}
+
+.pinned-row > li {
+    flex: none;
+    width: 9.5rem;
+    scroll-snap-align: start;
+}
+
+.pin-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0.625rem;
+    border-radius: 14px;
+    color: var(--text);
+    text-decoration: none;
+    background: var(--panel);
+}
+
+.pin-card:hover {
+    color: var(--text);
+    background: var(--border);
+}
+
+/* The row clips its content, so the ring goes inside the card. */
+.pin-card:focus-visible {
+    outline-offset: -3px;
+}
+
+.pin-card-photo {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--border);
+}
+
+/* A recipe without a photo: a plain tile, with no letter. */
+.pin-card-tile {
+    background: var(--selected);
+}
+
+.pin-card-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.pin-card .badge-draft {
+    align-self: flex-start;
+}
+
+/*
+ * Photos (docs/features/photos.md). All of them are decorative next to the name, except the editor's
+ * preview. Not printed (css/print.css).
+ */
+.recipe-card.has-photo {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+/* Everything but the photo goes in the text column, also a row the card adds (the food rules mark). */
+.recipe-card.has-photo > :not(.recipe-card-photo) {
+    grid-column: 2;
+}
+
+.recipe-card-photo {
+    grid-row: 1 / span 2;
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--border);
+}
+
+.recipe-photo {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    border-radius: 14px;
+    object-fit: contain;
+    background: var(--panel);
+}
+
+.source-photo {
+    width: auto;
+    height: auto;
+    max-width: 64px;
+    max-height: 64px;
+    border-radius: 8px;
+}
+
+.photo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.photo-preview {
+    width: auto;
+    height: auto;
+    max-width: 120px;
+    max-height: 120px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.photo-pick {
+    position: relative;
+}
+
+.photo-pick:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.photo-pick:has(input:disabled) {
+    cursor: default;
+    opacity: 0.6;
+}
+
+/* Text and an edge in the same colour, so the badge does not rely on colour alone. */
+.badge-draft {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--draft);
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--draft);
+    vertical-align: middle;
+}
+
+/* Search and filters on the start screen. */
+.search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}

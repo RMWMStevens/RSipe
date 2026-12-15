@@ -1,0 +1,360 @@
+/*
+ * The status line ("Searching…", "3 recipes") and, while a search has results, the sort button at its end on the same
+ * line (Components/RecipeSearchBar.razor). The text wraps inside its own column, and the button's top stays on the first
+ * line. The row is always a flex box, so the live region keeps its parent when the button comes and goes. While the
+ * status is empty (it is out of the flow) the row has no height, and its negative top margin takes back the .search gap
+ * the row would add.
+ */
+.search-status-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.search-status-row:has(.sort) {
+    margin-bottom: -0.25rem;
+}
+
+.search-status-row:has(.search-status:empty) {
+    margin-top: -0.75rem;
+}
+
+.search-status {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+}
+
+.search-status-row:has(.sort) .search-status {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+/* The open search field has its own line under the title line. */
+.search-field {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    top: 14px;
+    left: 13px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+/* Two classes: `.input` comes later in this file and would reset the padding. */
+.input.search-input {
+    padding-left: 42px;
+    padding-right: 48px;
+}
+
+.search-clear {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+/* The filters inside the popover of the Filters button (.filters-menu; Components/RecipeFilterPanel.razor). */
+.filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0.5rem;
+}
+
+.filter-panel .field {
+    margin: 0;
+}
+
+/* A radio button drawn as a chip (class chip): the real input stays in the label, out of sight but focusable. */
+.choice {
+    position: relative;
+}
+
+.choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.choice:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.filter-clear {
+    padding: 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.filter-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.recipes p,
+.recipe-description {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.recipe-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.recipe-head h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+/* Blazor drops the space between the name and the badge, so the badge has its own gap (as the pinned mark has). */
+.recipe-head .badge-draft {
+    margin-left: 0.5rem;
+}
+
+/* The head's gap is the only space around the "Only you see this draft" line: a flex item's own margins would add to it. */
+.recipe-head > .note {
+    margin: 0;
+}
+
+.recipe-description {
+    font-size: 1.0625rem;
+    white-space: pre-line;
+}
+
+.source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.source-badge:hover {
+    color: var(--text);
+    background: var(--panel);
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+}
+
+.tile {
+    padding: 0.625rem 0.75rem;
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.tile dt {
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+
+.tile dd {
+    margin: 0.125rem 0 0;
+    font-weight: 600;
+}
+
+/* The diet and allergen row: an icon and its word in one neutral colour, so colour carries no meaning. */
+.label-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0 0 1.25rem;
+}
+
+.label-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.label-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    background: var(--panel);
+}
+
+.label-diet {
+    font-weight: 600;
+}
+
+.label-icon {
+    flex: none;
+}
+
+.label-unknown {
+    margin: 0;
+}
+
+.recipe-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-bottom: 1.5rem;
+}
+
+.recipe-section p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.stepper-label {
+    font-weight: 600;
+}
+
+.stepper-input {
+    width: 4.5rem;
+    min-height: 44px;
+    box-sizing: border-box;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text);
+    background: var(--field);
+    appearance: textfield;
+}
+
+.stepper-input::-webkit-inner-spin-button,
+.stepper-input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.ingredient-section {
+    margin: 0.375rem 0 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.ingredient-lines {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+}
+
+.ingredient-lines li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.ingredient-lines li:last-child {
+    border-bottom: 0;
+}
+
+.amount {
+    display: inline-block;
+    min-width: 4.5rem;
+}
+
+.step-list,
+.step-edit-list {
+    gap: 0.625rem;
+}
+
+.step-card {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 14px;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    background: var(--panel);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.step-number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+/* The variation's name after a step that only the variation has. */
+.step-own {
+    font-weight: 600;
+}
+
+.step-duration {
+    white-space: nowrap;
+}

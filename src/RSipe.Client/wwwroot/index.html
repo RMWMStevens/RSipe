@@ -7,12 +7,22 @@
     <base href="/app/">
     <!-- The dark --panel; js/app.js sets the light one before the first paint when the theme is light. -->
     <meta name="theme-color" content="#232323">
+    <!-- The styles are split by topic; the order is the cascade order, and css/app.css holds both palettes. -->
     <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/page-top-and-buttons.css">
+    <link rel="stylesheet" href="css/share-dialog-and-recipe-list.css">
+    <link rel="stylesheet" href="css/search-and-recipe-page.css">
+    <link rel="stylesheet" href="css/step-timers-and-cooking-mode.css">
+    <link rel="stylesheet" href="css/account-shopping-and-groups.css">
+    <link rel="stylesheet" href="css/editor-fields-and-notices.css">
+    <link rel="stylesheet" href="css/menus-and-settings.css">
+    <link rel="stylesheet" href="css/variations-and-food-rules.css">
+    <link rel="stylesheet" href="css/motion.css">
     <!-- The print layout of every page (docs/features/printing.md). media="print" keeps it off the screen's render path. -->
     <link rel="stylesheet" href="css/print.css" media="print">
     <!-- In the head, so it sets the page language and the theme before the first paint: the shell
          shows in the right colours, and the caption under the start animation in the right language.
-         It loads while css/app.css loads. -->
+         It loads while the stylesheets load. -->
     <script src="js/app.js"></script>
     <!-- After app.js, which makes window.rsipe. Registers the service worker and applies a new version. -->
     <script src="js/update.js"></script>
