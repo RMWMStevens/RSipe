@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Photos;
+using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 
@@ -175,6 +176,7 @@ public sealed partial class RecipeOrchestrator
         recipe.SourceName = save.SourceKind is SourceKind.Website or SourceKind.Product ? Blank(save.SourceName) : null;
         recipe.SourceBrand = save.SourceKind is SourceKind.Product ? Blank(save.SourceBrand) : null;
         recipe.SourceLink = save.SourceKind is SourceKind.Website or SourceKind.Product ? Blank(save.SourceLink) : null;
+        recipe.SourceBarcode = save.SourceKind is SourceKind.Product && Barcode.TryNormalize(save.SourceBarcode, out var barcode) ? barcode : null;
 
         recipe.Ingredients.Clear();
         recipe.Ingredients.AddRange(lines);

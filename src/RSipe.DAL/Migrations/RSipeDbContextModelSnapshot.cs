@@ -400,6 +400,35 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("Invites");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.ProductTime", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Barcode")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CookingMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Barcode")
+                        .IsUnique();
+
+                    b.ToTable("ProductTimes");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
                 {
                     b.Property<int>("Id")
@@ -441,6 +470,10 @@ namespace RSipe.DAL.Migrations
 
                     b.Property<int?>("ReadyInMinutes")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("SourceBarcode")
+                        .HasMaxLength(13)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("SourceBrand")
                         .HasMaxLength(120)
@@ -485,6 +518,9 @@ namespace RSipe.DAL.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
+
+                    b.HasIndex("SourceBarcode")
+                        .HasFilter("\"SourceBarcode\" IS NOT NULL");
 
                     b.ToTable("Recipes");
                 });
@@ -547,6 +583,9 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(22)
                         .HasColumnType("TEXT")
                         .IsFixedLength();
+
+                    b.Property<bool>("FromOpenFoodFacts")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Height")
                         .HasColumnType("INTEGER");

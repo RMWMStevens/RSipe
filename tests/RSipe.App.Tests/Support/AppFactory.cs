@@ -10,6 +10,7 @@ using RSipe.App.Security;
 using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.Lib.Mail;
+using RSipe.Lib.Products;
 using RSipe.Lib.Translation;
 
 namespace RSipe.App.Tests.Support;
@@ -48,6 +49,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     /// <summary>A translation service for the app to use, such as <see cref="FakeTranslator"/>. Without one the app translates nothing.</summary>
     public ITranslator? Translator { get; init; }
+
+    /// <summary>A product source for the app to use, such as <see cref="FakeProductSource"/>. Without one the app asks the real Open Food Facts, so every test that scans names one.</summary>
+    public IProductSource? ProductSource { get; init; }
 
     /// <summary>More settings, as <c>Section:Key</c>.</summary>
     public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
@@ -127,6 +131,15 @@ public sealed class AppFactory : WebApplicationFactory<Program>
                 {
                     services.Remove(hosted);
                 }
+            });
+        }
+
+        if (ProductSource is not null)
+        {
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IProductSource>();
+                services.AddSingleton(ProductSource);
             });
         }
 

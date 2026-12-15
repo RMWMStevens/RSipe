@@ -34,6 +34,12 @@ public static class PhotoPaths
     /// <summary>The path to add, replace or remove a recipe's photo of this kind.</summary>
     public static string Upload(int recipeId, PhotoKind kind) => $"{RecipePaths.Recipe(recipeId)}/photos/{Segment(kind)}";
 
+    /// <summary>The route segment after <c>box</c> that asks for the box photo of the recipe's product (POST).</summary>
+    public const string FromProductSegment = "box/product";
+
+    /// <summary>The path that takes the box photo of the recipe's product from Open Food Facts (POST).</summary>
+    public static string BoxFromProduct(int recipeId) => $"{RecipePaths.Recipe(recipeId)}/photos/{FromProductSegment}";
+
     /// <summary>The path of a stored photo, for a signed-in member. The name changes with each new photo.</summary>
     public static string Image(int recipeId, string name, bool small = false) =>
         $"{RecipePaths.Recipe(recipeId)}/photos/{name}{(small ? "/small" : "")}";

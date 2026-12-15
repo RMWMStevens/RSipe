@@ -36,6 +36,9 @@ public sealed class Recipe
 
     public string? SourceLink { get; set; }
 
+    /// <summary>The barcode of the box of a product recipe, in the stored form (<c>Barcode</c>); empty for any other source. A barcode can belong to several recipes.</summary>
+    public string? SourceBarcode { get; set; }
+
     public int AuthorId { get; set; }
 
     public User Author { get; set; } = null!;

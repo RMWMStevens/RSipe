@@ -6,6 +6,7 @@ using RSipe.Lib.Groups;
 using RSipe.Lib.Health;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
+using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 
@@ -55,4 +56,6 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(CheckedFoodRules))]
 [JsonSerializable(typeof(GroupFoodRulesSave))]
 [JsonSerializable(typeof(DefaultGroup))]
+[JsonSerializable(typeof(ProductDetails))]
+[JsonSerializable(typeof(ProductTimeSave))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;
