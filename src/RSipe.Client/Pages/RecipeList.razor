@@ -27,7 +27,8 @@ else
         <h1>@Text["RecipesTitle"]</h1>
         @if (!Store.SignedOut)
         {
-            @* The visible word is "New"; the accessible name stays "New recipe", which starts with it (WCAG 2.5.3). *@
+            @* From 26 rem the visible word is "New" (below it only the plus); the accessible name stays "New recipe", which
+               starts with it (WCAG 2.5.3). *@
             <div class="page-actions">
                 @if (HasSearch)
                 {

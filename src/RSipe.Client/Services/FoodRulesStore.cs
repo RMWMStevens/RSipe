@@ -12,8 +12,8 @@ namespace RSipe.Client.Services;
 /// <remarks>
 /// <see cref="AccountStore.SignedOutAsync"/> calls <see cref="Forget"/>, as it does for the other data
 /// of a member. An answer that was still on its way then is dropped. A change to a group or its rules calls
-/// <see cref="Invalidate"/>, so the next page that needs the rules loads them again. A new pick of who's eating, and a new
-/// default group, call <see cref="Forget"/> (<see cref="EatingChoice.Set"/>).
+/// <see cref="Invalidate"/>, so the next page that needs the rules loads them again. A new pick of who's eating, and a default
+/// group the member saves, call <see cref="Forget"/> (<see cref="EatingChoice.Set"/>).
 /// </remarks>
 public sealed class FoodRulesStore
 {

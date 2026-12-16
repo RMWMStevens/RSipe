@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib;
+using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
 
@@ -50,6 +51,7 @@ public sealed class EatingChoiceTests
         _search.Results = _list.Recipes;
         _find.All = _list.Recipes;
         _find.Results = _list.Recipes;
+        _food.Set(CheckedFoodRules.None);
         var version = _choice.Version;
 
         _choice.Set(EatingPick.OnlyMe);

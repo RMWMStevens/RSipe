@@ -24,7 +24,7 @@ block-beta
 - On the title's line, a search button and a Filters button narrow the list by words, type, ready-in time and ingredients: see [Search and filters](search.md). They cover only the recipes of this list. With no search the list is as above.
 - "New" (accessible name "New recipe"; below 26 rem only its plus) sits on the title's line after the three round buttons at 360 px; at 320 px the buttons may wrap under the title. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
 - **Find recipes** is a full-width filled primary button with a search icon under the list, at least 48 px high. It links to the [Find page](find.md), which lists the published recipes of members who share no group with the member. It shows once the list is known: also when the list is empty, and during a search. A search text typed on the start screen goes along, and the Find page opens its search field with it.
-- With no recipes of its own, the page says "No recipes of your own yet. Add one with "New", or find recipes from other people." Without a signed-in member it is the [sign-in form](accounts.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
+- With no recipes of its own, the page says "No recipes of your own yet. Add one with the + button, or find recipes from other people." Without a signed-in member it is the [sign-in form](accounts.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 
 ### A recipe, `/app/recipes/{id}`
 

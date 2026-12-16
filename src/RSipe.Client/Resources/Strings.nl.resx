@@ -409,7 +409,7 @@
     <value>Kan de recepten nu niet laden.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>Nog geen eigen recepten. Voeg er een toe met "Nieuw", of zoek recepten van anderen.</value>
+    <value>Nog geen eigen recepten. Voeg er een toe met de knop +, of zoek recepten van anderen.</value>
   </data>
   <data name="FindRecipes" xml:space="preserve">
     <value>Recepten zoeken</value>
