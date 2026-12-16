@@ -17,6 +17,9 @@ public sealed class ShoppingDaysChoice(int? groupId, ShoppingDays stored, Func<W
 
     public bool Saving { get; private set; }
 
+    /// <summary>The toggles so far. A read that started before a toggle holds older days than the choice.</summary>
+    public int Toggles { get; private set; }
+
     /// <summary>True after a save failed, until the next toggle.</summary>
     public bool Failed { get; private set; }
 
@@ -27,6 +30,7 @@ public sealed class ShoppingDaysChoice(int? groupId, ShoppingDays stored, Func<W
     public async Task<ApiOutcome> ToggleAsync(DayOfWeek day)
     {
         Days ^= WeekTrips.Of(day);
+        Toggles++;
         Failed = false;
         if (Saving)
         {

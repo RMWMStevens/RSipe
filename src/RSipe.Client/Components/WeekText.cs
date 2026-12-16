@@ -19,8 +19,8 @@ public static class WeekText
     /// <summary>"Tue 15 Dec".</summary>
     public static string ShortDay(DateOnly day) => day.ToString("ddd d MMM", CultureInfo.CurrentCulture);
 
-    /// <summary>"Wed 16 Dec to Fri 18 Dec", "Today to Tue 22 Dec", or one day.</summary>
-    public static string Span(IStringLocalizer<WeekStrings> words, DateOnly from, DateOnly to, DateOnly today)
+    /// <summary>"Wed 16 Dec to Fri 18 Dec" or one day. A first day that is <paramref name="today"/> reads "Today".</summary>
+    public static string Span(IStringLocalizer<WeekStrings> words, DateOnly from, DateOnly to, DateOnly? today)
     {
         var first = from == today ? words["Today"].Value : ShortDay(from);
         return to == from ? first : words["Range", first, ShortDay(to)].Value;

@@ -20,6 +20,7 @@ public sealed class ShoppingDaysChoiceTests
 
         Assert.Equal(ShoppingDays.Monday | ShoppingDays.Friday, choice.Days);
         Assert.True(choice.Saving);
+        Assert.Equal(1, choice.Toggles);
         answer.SetResult(ApiOutcome.Ok);
         Assert.Equal(ApiOutcome.Ok, await toggling);
         Assert.False(choice.Saving);

@@ -437,7 +437,8 @@
     color: var(--muted);
 }
 
-/* The week plan (Pages/WeekPage.razor, Components/WeekMealRow.razor, Components/WeekMealForm.razor). */
+/* The week plan (Pages/WeekPage.razor, Components/WeekMealRow.razor, Components/WeekMealForm.razor,
+   Components/ShoppingDaysPick.razor). */
 .week-shopping-days .note {
     margin: 0.25rem 0 0;
 }

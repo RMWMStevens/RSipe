@@ -11,14 +11,14 @@ Decisions: [Week plan, freezer reminders and shopping days](../decisions/2026121
 - **The week page** opens on the plan its `plan` query names (a group id, or `me`; the link in the status line after an add sets it), else on the default group, or "Only me" when there is none. It reads the device's day each time it loads days, so a page left open past midnight moves on. A plan pick shows when the member has a group. It lists 7 days from today ("Today, Tue 15 Dec", "Tomorrow", then the weekday and date), and "Earlier" and "Later" move by 7 days. Each day lists the meals cooked that day, with an Edit button, and the meals eaten from earlier ones ("Leftovers: Chili (cooked Mon)", "From the freezer: ..."). An empty day says so. A meal whose recipe is a draft again, or gone, says "This recipe is not available" and can still be moved or removed.
 - **Edit** opens the meal form under the meal: the day, the days, the people or the servings, a tick per ingredient "Take from the freezer", and "Remove meal" (it asks first).
 - **Shopping days** sit under the plan pick: a toggle per weekday, Monday first. See [Shopping days and trips](#shopping-days-and-trips).
-- **For tomorrow** starts the page when the plan shown has something to thaw tomorrow. It shows only on the week that holds today (not after "Earlier" or "Later"), because the meals of other weeks are not read.
+- **For tomorrow** starts the page when the plan shown has something to thaw tomorrow. It shows only on the week that holds today (not after "Earlier" or "Later").
 - **Add these days to the shopping list** puts each recipe cooked on the days shown on the list at its servings. A recipe cooked twice gets the sum (at most 1,000). A recipe already on the list takes these servings, as the recipe page's Add does. A full list (20 recipes) names the recipes it had no room for. With shopping days set, the button first asks which days (below).
 
 ## Shopping days and trips
 
 A plan can hold the weekdays on which the household shops, none at first. A group's days are the same for every member, and any accepted member changes them; "Only me" has its own. A toggle is saved at once. A save that fails says so and puts the toggle back (`ShoppingDaysChoice`: a toggle made while a save runs is sent after it, and the last save wins).
 
-A **trip** runs from a shopping day up to the day before the next one. With shopping days set, "Add these days to the shopping list" opens a choice under the button: one option per trip that covers a day shown, then "All days shown". A trip that was under way on the first day shown starts at that day ("Today to Thu 17 Dec"). The first trip that starts on a shopping day is picked. A trip can run up to 6 days past the days shown and takes those meals too, so the page reads them. The status line names the days added. With no shopping days, the button adds the days shown at once.
+A **trip** runs from a shopping day up to the day before the next one. With shopping days set, "Add these days to the shopping list" opens a choice under the button: one option per trip that covers a day shown, then "All days shown". A trip that was under way on the first day shown starts at that day ("Today to Thu 17 Dec"). The first trip that starts on a shopping day is picked. A trip can run up to 6 days past the days shown and takes those meals too: the page reads the meals that far, and reads the recipes of the later days only when such a trip is added. The status line names the days added. With no shopping days, the button adds the days shown at once.
 
 ```mermaid
 flowchart LR
@@ -46,13 +46,17 @@ flowchart LR
 sequenceDiagram
     participant Page as Week page
     participant Groups as /api/v1/groups
-    participant Week as /api/v1/week/meals
+    participant Week as /api/v1/week
     participant Recipes as /api/v1/recipes
     Page->>Groups: the member's groups and default group
-    Page->>Week: GET meals from, to + 6 days, groupId
-    Week-->>Page: the meals that cover a day in the range
-    Page->>Week: GET shopping days, groupId
-    Page->>Recipes: each recipe of the meals
+    par at the same time
+        Page->>Week: GET meals from, to + 6 days, groupId
+        Week-->>Page: the meals that cover a day in the range
+    and
+        Page->>Week: GET shopping-days, groupId
+        Week-->>Page: the plan's shopping days
+    end
+    Page->>Recipes: each recipe of the days shown
     Page->>Page: WeekDays, WeekThaw, WeekShopping
 ```
 

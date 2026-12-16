@@ -46,7 +46,7 @@ else
 
     @if (_shoppingDays is { } choice && choice.GroupId == _plan.GroupId)
     {
-        <ShoppingDaysPick @key="choice" Days="choice.Days" Failed="choice.Failed" OnToggle="ToggleShoppingDayAsync" />
+        <ShoppingDaysPick Days="choice.Days" Failed="choice.Failed" OnToggle="ToggleShoppingDayAsync" />
     }
 
     <div class="week-nav">
@@ -103,7 +103,7 @@ else
         @if (_cooked.Any(meal => meal.Day <= lastDay))
         {
             <WeekShopButton @key="(_plan.Query, From, Shopped)" Trips="trips" First="WeekTrips.First(Shopped, trips)" Today="_today"
-                            OnTrip="AddTrip" OnAll="AddDaysShown" />
+                            OnTrip="AddTripAsync" OnAll="AddDaysShown" />
         }
     }
 
@@ -137,8 +137,8 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
-    // The meals cooked from the first day shown, with a recipe that can be shopped for. They run 6 days past the days shown:
-    // a shopping trip can go that far.
+    // The meals cooked from the first day shown, but those whose recipe is known to be unavailable. They run 6 days past the
+    // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
     private string? _shopStatus;
     private ShoppingDaysChoice? _shoppingDays;
@@ -220,6 +220,8 @@ else
         _today = BrowserToday.Get();
         var plan = _plan;
         var from = From;
+        var choice = _shoppingDays;
+        var toggles = choice?.Toggles;
         var reading = Week.ListAsync(plan.GroupId, from, To.AddDays(WeekRules.DaysMax - 1));
         var shopping = Week.ShoppingDaysAsync(plan.GroupId);
         await Task.WhenAll(reading, shopping);
@@ -237,17 +239,12 @@ else
             return;
         }
 
-        var ids = meals.Value.Select(meal => meal.RecipeId).Distinct().ToArray();
+        // Only the recipes of the days shown: a trip past them reads its own when it is added.
+        var ids = meals.Value.Where(meal => meal.Day <= from.AddDays(WeekRules.DaysMax - 1)).Select(meal => meal.RecipeId).Distinct().ToArray();
         var results = await Task.WhenAll(ids.Select(Copies.GetAsync));
-        if (results.Any(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound or ApiOutcome.Forbidden)))
+        if (!await AllReadAsync(results))
         {
             // After a 401 the page shows the sign-in notice; every other failure shows Try again.
-            if (results.Any(result => result.Outcome == ApiOutcome.SignedOut))
-            {
-                await Account.SessionEndedAsync();
-                return;
-            }
-
             _mealsOutcome = ApiOutcome.Failed;
             StateHasChanged();
             return;
@@ -257,37 +254,55 @@ else
         if (plan != _plan || from != From)
             return;
 
-        var recipes = new Dictionary<int, RecipeDetails>();
-        var weekRecipes = new Dictionary<int, WeekRecipe>();
-        for (var index = 0; index < ids.Length; index++)
-        {
-            if (results[index] is { Outcome: ApiOutcome.Ok, Value: { IsDraft: false } recipe })
-            {
-                var shown = Translations.View(recipe);
-                recipes[ids[index]] = shown;
-                weekRecipes[ids[index]] = new WeekRecipe(
-                    ids[index], shown.Name, true, shown.YieldUnit,
-                    shown.Ingredients.DistinctBy(line => line.Ingredient.Id).ToDictionary(line => line.Ingredient.Id, line => RecipeText.IngredientName(line.Ingredient, null, Unit.None)));
-            }
-            else
-            {
-                weekRecipes[ids[index]] = new WeekRecipe(ids[index], "", false, YieldUnit.People, new Dictionary<int, string>());
-            }
-        }
-
-        _recipes = recipes;
-        _weekRecipes = weekRecipes;
+        _recipes = [];
+        _weekRecipes = [];
+        KeepRecipes(ids, results);
         _meals = meals.Value;
         _thaw = _shift == 0 ? WeekThaw.ForDay(_meals, _weekRecipes, _today.AddDays(1)) : [];
-        _cooked = [.. _meals.Where(meal => meal.Day >= From && weekRecipes[meal.RecipeId].IsAvailable)];
-        // A save that still runs holds the newer days.
-        if (_shoppingDays is not { Saving: true } || _shoppingDays.GroupId != plan.GroupId)
+        _cooked = [.. _meals.Where(meal => meal.Day >= From && (!_weekRecipes.TryGetValue(meal.RecipeId, out var recipe) || recipe.IsAvailable))];
+        // A toggle made while this read ran, or a save that still runs, holds newer days than the answer.
+        if (_shoppingDays is null || _shoppingDays.GroupId != plan.GroupId || (_shoppingDays == choice && !choice.Saving && choice.Toggles == toggles))
         {
             _shoppingDays = new ShoppingDaysChoice(plan.GroupId, days.Value.Days, async set => (await Week.SetShoppingDaysAsync(set)).Outcome);
         }
 
         _shopStatus = null;
         StateHasChanged();
+    }
+
+    private void KeepRecipes(int[] ids, ApiResult<RecipeDetails>[] results)
+    {
+        for (var index = 0; index < ids.Length; index++)
+        {
+            if (results[index] is { Outcome: ApiOutcome.Ok, Value: { IsDraft: false } recipe })
+            {
+                var shown = Translations.View(recipe);
+                _recipes[ids[index]] = shown;
+                _weekRecipes[ids[index]] = new WeekRecipe(
+                    ids[index], shown.Name, true, shown.YieldUnit,
+                    shown.Ingredients.DistinctBy(line => line.Ingredient.Id).ToDictionary(line => line.Ingredient.Id, line => RecipeText.IngredientName(line.Ingredient, null, Unit.None)));
+            }
+            else
+            {
+                _weekRecipes[ids[index]] = new WeekRecipe(ids[index], "", false, YieldUnit.People, new Dictionary<int, string>());
+            }
+        }
+    }
+
+    // False when a recipe could not be read: the session ended, or the read failed.
+    private async Task<bool> AllReadAsync(ApiResult<RecipeDetails>[] results)
+    {
+        if (results.All(result => result.Outcome is ApiOutcome.Ok or ApiOutcome.NotFound or ApiOutcome.Forbidden))
+        {
+            return true;
+        }
+
+        if (results.Any(result => result.Outcome == ApiOutcome.SignedOut))
+        {
+            await Account.SessionEndedAsync();
+        }
+
+        return false;
     }
 
     // Reads the same days again after a meal changed, without the loading shapes.
@@ -327,7 +342,27 @@ else
         }
     }
 
-    private void AddTrip(WeekTrip trip) => AddToShopping(trip.From, trip.To, true);
+    private async Task AddTripAsync(WeekTrip trip)
+    {
+        var meals = _meals;
+        var ids = _cooked.Where(meal => meal.Day <= trip.To).Select(meal => meal.RecipeId).Distinct().Where(id => !_weekRecipes.ContainsKey(id)).ToArray();
+        var results = await Task.WhenAll(ids.Select(Copies.GetAsync));
+        var read = await AllReadAsync(results);
+        // The user changed the plan or the days meanwhile.
+        if (meals != _meals)
+        {
+            return;
+        }
+
+        if (!read)
+        {
+            _shopStatus = Words["LoadFailed"];
+            return;
+        }
+
+        KeepRecipes(ids, results);
+        AddToShopping(trip.From, trip.To, true);
+    }
 
     private void AddDaysShown() => AddToShopping(From, To, Shopped != ShoppingDays.None);
 
@@ -337,7 +372,8 @@ else
     {
         var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, from, to);
         var count = result.Added + result.Changed + result.Same;
-        var span = WeekText.Span(Words, from, to, _today);
+        // By date: "Today" has a capital and would stand in the middle of the sentence.
+        var span = WeekText.Span(Words, from, to, null);
         var notAdded = result.NotAdded.Count > 0 ? Words["ShopNotAdded", ShoppingList.Max, string.Join(", ", result.NotAdded)].Value : null;
         _shopStatus = count switch
         {

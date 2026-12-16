@@ -18,7 +18,7 @@ public static class WeekTrips
     /// <summary>The set that holds <paramref name="day"/> alone.</summary>
     public static ShoppingDays Of(DayOfWeek day) => (ShoppingDays)(1 << (((int)day + 6) % 7));
 
-    public static bool IsShoppingDay(ShoppingDays shopping, DateOnly day) => (shopping & Of(day.DayOfWeek)) != 0;
+    private static bool IsShoppingDay(ShoppingDays shopping, DateOnly day) => (shopping & Of(day.DayOfWeek)) != 0;
 
     /// <summary>
     /// Returns the trips that cover a day from <paramref name="from"/> to <paramref name="to"/>, in order; empty without
