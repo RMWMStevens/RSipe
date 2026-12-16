@@ -42,6 +42,15 @@ public sealed class Ingredient
     public int? GramsPerCup { get; set; }
 
     /// <summary>
+    /// The content of the pack this ingredient is sold in, in <see cref="PackUnit"/>, for the shopping list.
+    /// Empty for an ingredient that is not sold in fixed packs; set together with <see cref="PackUnit"/>.
+    /// </summary>
+    public int? PackAmount { get; set; }
+
+    /// <summary>The unit of <see cref="PackAmount"/>: <see cref="Unit.Gram"/>, <see cref="Unit.Millilitre"/> or <see cref="Unit.Piece"/>.</summary>
+    public Unit? PackUnit { get; set; }
+
+    /// <summary>
     /// The shorter words cooks write for this ingredient, in both languages, separated by
     /// <see cref="IngredientName.ShortNamesSeparator"/>: "boter" for roomboter. A step that says one of them counts
     /// as naming the ingredient. Empty for an ingredient with none.
