@@ -5,8 +5,9 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* The device's settings: the language and the theme, as radio buttons. Both are kept on the device
-   (localStorage), so they are per device, not per member. Docs: docs/features/settings.md. *@
+@* The device's settings, per device and not per member: the language and the theme as radio buttons, both kept on the
+   device (localStorage), and the freezer reminder (ReminderSettings.razor), which the server knows too.
+   Docs: docs/features/settings.md. *@
 
 <div class="page-top">
     <BackLink Href="account" Text="@Text["Account"]" />
@@ -41,6 +42,8 @@ else if (_started)
         @Choice("theme", _themeRows, 1, BrowserTheme.Light, _theme, Text["ThemeLight"], null, null, PickTheme)
         @Choice("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, null, PickTheme)
     </fieldset>
+
+    <ReminderSettings />
 }
 
 @code {

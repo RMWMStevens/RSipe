@@ -8,6 +8,7 @@ using RSipe.App.Import;
 using RSipe.App.Login;
 using RSipe.App.Photos;
 using RSipe.App.Products;
+using RSipe.App.Push;
 using RSipe.App.Recipes;
 using RSipe.App.Security;
 using RSipe.App.Sharing;
@@ -65,6 +66,7 @@ builder.Services.AddHostedService(services => services.GetRequiredService<WeekMe
 builder.AddRSipeImport();
 builder.AddRSipeProducts();
 builder.AddRSipeTranslation();
+builder.AddRSipePush();
 
 var app = builder.Build();
 
@@ -89,6 +91,7 @@ app.MapFoodRulesEndpoints();
 app.MapSwapEndpoints();
 app.MapGroupEndpoints();
 app.MapWeekEndpoints();
+app.MapPushEndpoints();
 app.MapShareEndpoints();
 app.MapPhotoEndpoints();
 app.MapImportEndpoints();

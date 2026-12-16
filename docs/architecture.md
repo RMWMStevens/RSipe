@@ -13,10 +13,11 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/mail.md#mail) | Server |
 | `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts for a box's name, brand, allergens and photo, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
 | `RSipe.Providers.Translation` | Translates recipe text between Dutch and English with one call to Mistral's chat API, for the [translations](features/translations.md#the-provider) | Server |
+| `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md) | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own temporary SQLite file | CI |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | CI |
 
-Namespaces match the project names. The arrows below are project references.
+Namespaces match project names. Arrows are project references.
 
 ```mermaid
 flowchart LR
@@ -29,6 +30,8 @@ flowchart LR
     Translation --> Lib
     App --> Off[RSipe.Providers.OpenFoodFacts]
     Off --> Lib
+    App --> Push[RSipe.Providers.WebPush]
+    Push --> Lib
     Client --> Lib
     DAL --> Lib
     AppTests[RSipe.App.Tests] --> App
@@ -37,7 +40,7 @@ flowchart LR
 
 `tools/` holds three scripts that open Chrome: `record-aot-profile/` records the client's list of start methods for [partial AOT](fast-start.md#partial-aot), `measure-start/` compares the start time of two builds for the [start-time check](features/deployment.md#start-time-check), and `render-icons/` draws the app icons from the logo SVG (run by hand, never in CI; [Theme](features/theme.md#colours-outside-the-variables)). All three start Chrome through `tools/chrome-profile.mjs`, which gives each new profile the answer to Chrome's Windows password check, so a run does not log a failed sign-in (event 4625). Its test: `node --test chrome-profile.test.mjs` in `tools/`.
 
-`tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's own test runner, without installing anything. The tests of `app.js` share one fake browser, `tests/js/fake-app.mjs`. See [Languages](features/languages.md#tests).
+`tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's test runner and installs nothing. The tests of `app.js` share one fake browser, `tests/js/fake-app.mjs`. See [Languages](features/languages.md#tests).
 
 `RSipe.App` references the client so that a publish puts the client's files under `wwwroot/app/`. `RSipe.Lib` holds no server-only code, because it also runs in the browser. A provider project per outside system (`RSipe.Providers.*`) holds the code that talks to it; its interface is in `RSipe.Lib`. The link import (`RSipe.App/Import`) is the exception: it reaches any recipe site, not one outside system.
 
@@ -61,6 +64,7 @@ flowchart LR
     Cloudflare --> Apache --> App --> DB
     App -->|"SMTP, login on only"| Migadu
     App -->|"traces, logs, metrics"| OO
+    App -->|"reminders"| PS[Push services]
     App -->|"recipe import: one page of a link a member gave"| Sites[Recipe sites]
 ```
 
@@ -81,6 +85,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/r/{code}`, `/r/{code}/photo/{name}` and `…/small` | A shared recipe as a light page, and its photos, without an account; GET and HEAD | [Share links](features/share-links.md) |
 | `/api/v1/import/link`, `/api/v1/ingredients/grams-per-cup` | The recipe import: read the recipe of a link, and the grams in a cup of an ingredient; 401 without a signed-in member | [Recipe import](features/import.md), [grams per cup](features/import-text.md#grams-per-cup) |
 | `/api/v1/me/food-rules` | The caller's food rules: GET and PUT; 401 without a signed-in member | [Food rules](features/food-rules.md#api) |
+| `/api/v1/push` and below | Freezer reminders; 401 without a member | [Reminders](features/freezer-reminders.md#the-calls) |
 | `/api/v1/swaps` and below | The catalogue's swaps: every member reads; 401 without a member, 403 for a member on a change | [Swaps](features/swaps.md#data-and-api) |
 | `/api/v1/auth/code`, `/api/v1/auth/code/{id}`, `/api/v1/auth/verify` | Login on only: ask for a code, ask whether its mail failed, and sign in with it | [Login](features/login.md#api) |
 | `/api/v1/auth/sign-out`, `/api/v1/auth/sign-out-everywhere`, `/api/v1/me` | Login on only: the signed-in member; 401 without one | [Login](features/login.md#api) |
@@ -100,9 +105,9 @@ The only call from the server to a site a member names is the [recipe import](fe
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.
 7. `UseAuthentication`: finds the signed-in member, from the session cookie or bearer token when the [login](features/login.md#the-switch) is on, or from the [Development sign-in](features/recipe-data.md#development-sign-in) in Development and Testing. Production with the login off has no scheme.
-8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapFoodRulesEndpoints`, `MapSwapEndpoints`, `MapShareEndpoints`, `MapPhotoEndpoints`, `MapImportEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
+8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapFoodRulesEndpoints`, `MapSwapEndpoints`, `MapShareEndpoints`, `MapPhotoEndpoints`, `MapImportEndpoints`, `MapPushEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
 
-Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view sweep (`RecipeViewSweepService`, [Pins and views](features/pins-and-views.md#how-long-views-are-kept)), the start log (`StartLog`), and with the login on, the background runner (`BackgroundWork`), which mails sign-in codes after the answer.
+Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view sweep (`RecipeViewSweepService`, [Pins and views](features/pins-and-views.md#how-long-views-are-kept)), the start log (`StartLog`), `FreezerReminderService`, and with the login on, the background runner (`BackgroundWork`), which mails sign-in codes after the answer.
 
 ## Settings
 
@@ -156,7 +161,7 @@ The version is `VersionPrefix` from `Directory.Build.props` plus the commit sha,
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/ServiceCollectionExtensions.cs`, `src/RSipe.DAL/Migrations/`
 - `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Login/LoginSetup.cs`, `src/RSipe.App/Login/BackgroundWork.cs`
-- `src/RSipe.Providers.Email/RSipe.Providers.Email.csproj`, `src/RSipe.Providers.Translation/RSipe.Providers.Translation.csproj`, `src/RSipe.Providers.OpenFoodFacts/RSipe.Providers.OpenFoodFacts.csproj`
+- `src/RSipe.Providers.Email/RSipe.Providers.Email.csproj`, `src/RSipe.Providers.Translation/RSipe.Providers.Translation.csproj`, `src/RSipe.Providers.OpenFoodFacts/RSipe.Providers.OpenFoodFacts.csproj`, `src/RSipe.Providers.WebPush/RSipe.Providers.WebPush.csproj`
 - `src/RSipe.Lib/Versioning/AppVersion.cs`
 - `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/BracesTests.cs`
 - `tools/chrome-profile.mjs`, `tests/js/fake-app.mjs`

@@ -11,6 +11,7 @@ using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.Lib.Mail;
 using RSipe.Lib.Products;
+using RSipe.Lib.Push;
 using RSipe.Lib.Translation;
 
 namespace RSipe.App.Tests.Support;
@@ -70,6 +71,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     public FakeMailSender Mail { get; } = new();
 
     public LogCapture Logs { get; } = new();
+
+    /// <summary>The push sender of every factory, so no test reaches a real push service.</summary>
+    public FakePushSender Push { get; } = new();
 
     public async Task MigrateDatabaseAsync(CancellationToken cancellationToken)
     {
@@ -138,6 +142,8 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<IProductSource>();
             services.AddSingleton(ProductSource ?? new NoNetworkProductSource());
+            services.RemoveAll<IPushSender>();
+            services.AddSingleton<IPushSender>(Push);
         });
 
         if (!LoginEnabled)

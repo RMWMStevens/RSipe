@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
-using System.Security.Claims;
 using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.Lib;
@@ -85,7 +83,7 @@ public static class LoginEndpoints
 
     private static async Task<IResult> SignOutAsync(HttpContext context, Sessions sessions, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        if (int.TryParse(context.User.FindFirstValue(Sessions.SessionIdClaim), NumberStyles.None, CultureInfo.InvariantCulture, out var sessionId))
+        if (Members.SessionIdOf(context.User) is { } sessionId)
         {
             await sessions.EndAsync(sessionId, cancellationToken);
         }

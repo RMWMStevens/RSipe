@@ -657,7 +657,8 @@
           "RSipe.Lib": "[0.1.0, )",
           "RSipe.Providers.Email": "[0.1.0, )",
           "RSipe.Providers.OpenFoodFacts": "[0.1.0, )",
-          "RSipe.Providers.Translation": "[0.1.0, )"
+          "RSipe.Providers.Translation": "[0.1.0, )",
+          "RSipe.Providers.WebPush": "[0.1.0, )"
         }
       },
       "rsipe.client": {
@@ -692,6 +693,12 @@
         }
       },
       "rsipe.providers.translation": {
+        "type": "Project",
+        "dependencies": {
+          "RSipe.Lib": "[0.1.0, )"
+        }
+      },
+      "rsipe.providers.webpush": {
         "type": "Project",
         "dependencies": {
           "RSipe.Lib": "[0.1.0, )"

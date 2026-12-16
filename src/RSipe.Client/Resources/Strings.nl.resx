@@ -1875,6 +1875,9 @@
   <data name="DeleteFactWeek" xml:space="preserve">
     <value>Je eigen weekplanning wordt verwijderd. De maaltijden in de weekplanningen van je groepen blijven.</value>
   </data>
+  <data name="DeleteFactReminders" xml:space="preserve">
+    <value>De vriezerherinneringen op je apparaten stoppen.</value>
+  </data>
   <data name="WeekTitle" xml:space="preserve">
     <value>Weekplanning</value>
   </data>
