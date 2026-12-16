@@ -52,7 +52,8 @@
     z-index: 3;
 }
 
-.filters-menu {
+.filters-menu,
+.eating-menu {
     left: 0;
     right: 0;
     width: auto;
@@ -63,20 +64,53 @@
 }
 
 /* It takes focus when it opens, so Tab goes on to its first control; a ring on the box would say nothing. */
-.filters-menu:focus {
+.filters-menu:focus,
+.eating-menu:focus {
     outline: none;
 }
 
 @media (min-width: 600px) {
-    .filters-menu {
+    .filters-menu,
+    .eating-menu {
         left: auto;
         width: 28rem;
         max-width: 100%;
     }
 }
 
+/*
+ * "Who's eating" (Components/EatingButton.razor): a round button as search and Filters are, and its panel under the title
+ * line, placed as the filters popover is.
+ */
+.page-top:has(.eating) {
+    position: relative;
+}
+
+.eating:has(.eating-menu) .toolbar-button {
+    z-index: 3;
+}
+
+/* On a phone "New" is its plus alone, so the start screen's title line holds four buttons (its accessible name stays). */
+@media (max-width: 26rem) {
+    .button.new-recipe {
+        width: 44px;
+        padding: 0;
+    }
+
+    .new-recipe span {
+        display: none;
+    }
+}
+
+.eating-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
 /* The sort menu's list of radio buttons. Not .popup-menu: the filters popover holds fieldsets of its own. */
-.sort-menu fieldset {
+.sort-menu fieldset,
+.eating-menu fieldset {
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -84,7 +118,8 @@
     border: 0;
 }
 
-.sort-menu legend {
+.sort-menu legend,
+.eating-menu legend {
     padding: 0.5rem 0.5rem 0.25rem;
     font-size: 0.9375rem;
     font-weight: 600;

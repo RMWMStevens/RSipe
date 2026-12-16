@@ -6,7 +6,7 @@ namespace RSipe.Lib.Food;
 
 /// <summary>
 /// The food rules of one person in a group, for the checks of a groupmate: only a member who accepted the group and
-/// shares their rules is here. Dislikes are never part of it.
+/// shares their rules is here.
 /// </summary>
 /// <param name="UserId">The member.</param>
 /// <param name="Name">The display name: warnings say whose rule it is.</param>
@@ -20,7 +20,10 @@ public sealed record GroupPersonRules(
     Allergens AvoidAllergens,
     IReadOnlyList<IngredientName> AvoidIngredients)
 {
-    /// <summary>The rules as the check of one ingredient reads them.</summary>
+    /// <summary>Catalogue ingredients the person does not like, as far as the reader may see them: a note by name, never a warning.</summary>
+    public IReadOnlyList<IngredientName> DislikeIngredients { get; init; } = [];
+
+    /// <summary>The rules that can make a warning, as the check of one ingredient reads them: no dislikes.</summary>
     [JsonIgnore]
     public FoodRules Rules => new(Diet, AvoidAllergens, AvoidIngredients, []);
 }

@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Food;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Food;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
@@ -26,11 +28,16 @@ public sealed partial class RecipeOrchestrator
     /// from the lines of the recipe as written (a variation's lines don't count), and <see cref="RecipeSummary.FitsWithSwaps"/>
     /// when each of those lines has a fitting swap. <see cref="RecipeQuery.Fits"/> leaves out the recipes with a breaking
     /// line that no swap fits. All are done in SQL, from the rules and swaps that <see cref="RuleLookup"/> reads.
+    /// <paramref name="pick"/> says whose rules count (none is the default group); for a pick the caller may not make
+    /// the result is <see langword="null"/>. <see cref="RecipeSummary.Dislikes"/> counts the people who dislike an
+    /// ingredient; the list query reads each recipe's disliked lines with it.
     /// </remarks>
-    public async Task<RecipeSummary[]> ListAsync(int me, RecipeQuery query, CancellationToken cancellationToken)
+    public async Task<RecipeSummary[]?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
     {
         var words = query.Words;
-        var rules = await RuleLookup.ReadAsync(database, me, cancellationToken);
+        if (await RuleLookup.ReadAsync(database, me, pick, cancellationToken) is not { } rules)
+            return null;
+
         var breaks = rules.Breaks();
         var stuck = rules.BreaksWithoutSwap();
         var marked = !rules.IsEmpty;
@@ -53,10 +60,15 @@ public sealed partial class RecipeOrchestrator
             }
         }
 
-        var list = await found
+        var disliked = rules.Dislikers.SelectMany(person => person).Distinct().ToList();
+        var rows = await found
             .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
             .ThenByDescending(r => r.Id)
-            .Select(r => new RecipeSummary(
+            .Select(r => new
+            {
+                // The recipe's ingredients that someone eating doesn't like, as written; counted below.
+                Disliked = r.Ingredients.Where(line => disliked.Contains(line.IngredientId)).Select(line => line.IngredientId).ToList(),
+                Summary = new RecipeSummary(
                 r.Id,
                 r.Name,
                 r.Types,
@@ -80,8 +92,13 @@ public sealed partial class RecipeOrchestrator
                 r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
                 r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Width).FirstOrDefault() ?? 0,
                 r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Height).FirstOrDefault() ?? 0,
-                marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck)))
+                marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck)),
+            })
             .ToArrayAsync(cancellationToken);
+        RecipeSummary[] list =
+        [
+            .. rows.Select(row => row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) }),
+        ];
         list = await WithTranslatedNamesAsync(list, cancellationToken);
         if (words.Count == 0)
             return list;

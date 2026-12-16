@@ -2,12 +2,13 @@
 @inject NavigationManager Navigation
 @inject AccountStore Account
 @inject IStringLocalizer<ScanStrings> Text
+@inject IStringLocalizer<Strings> Common
 
 @* The scan page: the camera and the number field (BarcodeScanner), then the box's page. Signed out, it is the sign-in form: the
    lookup needs a member. *@
 
 <div class="page-top">
-    <BackLink Href="" Text="@Text["ScanRecipes"]" />
+    <BackLink Href="recipes/import" Text="@Common["ImportRecipe"]" />
     <h1>@Text["ScanTitle"]</h1>
 </div>
 

@@ -4,6 +4,7 @@
 @inject AccountStore Account
 @inject GroupApi Groups
 @inject FoodRulesStore FoodStore
+@inject EatingChoice Eating
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -329,8 +330,8 @@ else
                 return false;
             case ApiOutcome.Ok:
                 _default = result.Value;
-                // The checks of the recipe pages read the group's rules again the next time they open.
-                FoodStore.Invalidate();
+                // The default is the newer choice: a pick of who's eating goes, and the checks follow the default again.
+                Eating.Set(null);
                 _defaultStatus = id is { } group && _groups?.FirstOrDefault(row => row.Id == group) is { } picked
                     ? Text["GroupsDefaultSetGroup", picked.Name]
                     : Text["GroupsDefaultSetMine"];

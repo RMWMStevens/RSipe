@@ -12,6 +12,6 @@ public enum FoodRuleStatus
     /// <summary>The catalogue has no labels to check an allergen rule or the diet against.</summary>
     Check,
 
-    /// <summary>The member does not like it. A quiet note, no warning.</summary>
+    /// <summary>The member, or another person eating, does not like it. A quiet note, no warning.</summary>
     Dislike,
 }

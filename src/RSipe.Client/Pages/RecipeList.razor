@@ -8,6 +8,7 @@
 @inject FindSearchState Find
 @inject RecipeSortChoice HomeSort
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
 @* The start screen: the member's own recipes (drafts too), the ones they pinned and the published ones of their groupmates. Its first render shows the list kept on the device,
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
@@ -26,7 +27,8 @@ else
         <h1>@Text["RecipesTitle"]</h1>
         @if (!Store.SignedOut)
         {
-            @* The visible word is "New"; the accessible name stays "New recipe", which starts with it (WCAG 2.5.3). *@
+            @* From 26 rem the visible word is "New" (below it only the plus); the accessible name stays "New recipe", which
+               starts with it (WCAG 2.5.3). *@
             <div class="page-actions">
                 @if (HasSearch)
                 {
@@ -37,18 +39,33 @@ else
                     <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
                                        OnShow="OnFiltersShown" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                 }
-                @* The scan opens the page of a box: its cooking time and the recipes made with it (Scanning/). *@
-                <a class="button button-outline" href="scan" aria-label="@Text["ScanButtonLabel"]">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" /></svg>
-                    @Text["ScanButton"]
-                </a>
-                <a class="button button-primary" href="recipes/new" aria-label="@Text["NewRecipe"]">
+                @* The button is drawn after the first screen, so its code adds nothing to the start (docs/fast-start.md).
+                   An empty circle of its size holds the place, so "New" does not move. *@
+                @if (Started)
+                {
+                    <EatingButton OnPicked="OnEatingPickedAsync" />
+                }
+                else
+                {
+                    <span class="round-button" aria-hidden="true"></span>
+                }
+                <a class="button button-primary new-recipe" href="recipes/new" aria-label="@Text["NewRecipe"]">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                    @Text["New"]
+                    <span>@Text["New"]</span>
                 </a>
             </div>
         }
     </div>
+
+    @if (Suggested && !Store.SignedOut)
+    {
+        @* "Suggested" can't be worked out: say so, and show the newest first. *@
+        <FoodRulesNotice />
+        @if (!FoodStore.LoadFailed && (ListFailed || Search.Failed))
+        {
+            <p class="notice notice-warning" role="alert">@Food["SuggestedNotReady"]</p>
+        }
+    }
 
     @if (Store.SignedOut)
     {
@@ -93,21 +110,31 @@ else
         @if (!Searching)
         {
             var pinned = Pinned(Store.Recipes!);
-            var rest = Ordered(Store.Recipes!, null).Where(recipe => !recipe.IsPinned).ToList();
+            var rest = Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => !recipe.IsPinned).ToList();
             @if (pinned.Count > 0)
             {
                 @PinnedRow(pinned)
             }
-            @if (rest.Count > 0)
+            @* Under "Suggested" nothing may fit: the head, with the sort button, stays. *@
+            @if (rest.Count > 0 || (Suggested && Store.Recipes!.Count > pinned.Count))
             {
                 <RecipeListHead Count="rest.Count" Sort="HomeSort.Value" OnPick="OnSortPicked" />
+                @if (rest.Count == 0)
+                {
+                    <p>@Food["SuggestedNone"]</p>
+                }
                 @* The pinned cards count toward the cards of the first render. *@
                 <RecipeCardList Recipes="rest" Started="Started" FirstRender="FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards)" />
             }
         }
         else if (found is { Count: > 0 })
         {
-            <RecipeCardList Recipes="Ordered(found, Search.Query.Words)" Started="Started" FirstRender="FirstRenderCards" />
+            var shown = Ordered(found, Search.Query.Words, Search.Results is not null);
+            @if (shown.Count == 0)
+            {
+                <p>@Food["SuggestedNone"]</p>
+            }
+            <RecipeCardList Recipes="shown" Started="Started" FirstRender="FirstRenderCards" />
         }
     }
 
@@ -149,9 +176,20 @@ else
         Account.Changed -= OnAccountChanged;
     }
 
+    // The "Who's eating" button names the default group and counts a group's people, which the rules say.
+    protected override bool NeedsRules => Suggested || Eating.Pick is null or { GroupId: not null };
+
+    // A pick of who's eating: the list and the search are asked again.
+    private Task OnEatingPickedAsync() => Task.WhenAll(LoadListAsync(), Searching ? SearchAsync() : Task.CompletedTask);
+
     protected override async Task LoadListAsync()
     {
+        var picked = Eating.Version;
         var result = await Recipes.ListAsync(RecipeQuery.Home);
+        // Who's eating was picked while the call was on its way: its marks are the old pick's.
+        if (picked != Eating.Version)
+            return;
+
         ListFailed = false;
         switch (result.Outcome)
         {
@@ -172,6 +210,7 @@ else
                 break;
         }
 
+        LoadRulesIfNeeded();
         StateHasChanged();
     }
 

@@ -12,7 +12,7 @@ The editor, the data, the API, scaling and the variations have pages of their ow
 block-beta
     columns 4
     space header["RSipe"]:2 account["List and account buttons"]
-    title["Recipes"] search["(search icon)"] filters["(filters icon)"] new["+ New"]
+    title["Recipes"] search["(search icon)"] filters["(filters icon)"] people["(who's eating icon)"] new["+ New"]
     pinned["Pinned: (Thaise curry · 35 min) (Overnight oats · 10 min)"]:4
     sort["2 recipes"]:2 sortbutton["(sort icon) Newest"]:2
     card1["Chicken satay with rice · (clock) 40 min · Dinner"]:4
@@ -22,9 +22,9 @@ block-beta
 
 - "My recipes": the member's own recipes, published and drafts, every recipe the member pinned, whoever wrote it, and the published recipes of the people who share a [group](groups.md#the-lists) with the member (`by=home`). They show in the order the member picked in the sort button (newest first until they pick another): see [Pins and views](pins-and-views.md). A card shows the name and a "Draft" badge for a draft. Its second line starts with a clock and the ready-in time, then the types, then the author, only for another member's recipe: the member's own recipes and drafts show no name, and another member's recipe shows in the Pinned row, or in the list when the author shares a group with the member. A pinned recipe of another member shows its author in the Pinned row too. A recipe without a ready-in time starts with its types. A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules", or two arrows with "Fits with swaps" when every breaking line has a fitting [swap](swaps.md). An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
 - On the title's line, a search button and a Filters button narrow the list by words, type, ready-in time and ingredients: see [Search and filters](search.md). They cover only the recipes of this list. With no search the list is as above.
-- "New" (accessible name "New recipe") sits on the title's line after the two buttons at 360 px; at 320 px the buttons may wrap under the title. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
+- "New" (accessible name "New recipe"; below 26 rem only its plus) sits on the title's line after the three round buttons at 360 px; at 320 px the buttons may wrap under the title. A recipe from a link or from pasted text starts with "Import" on the editor's first page: see [Recipe import](import.md).
 - **Find recipes** is a full-width filled primary button with a search icon under the list, at least 48 px high. It links to the [Find page](find.md), which lists the published recipes of members who share no group with the member. It shows once the list is known: also when the list is empty, and during a search. A search text typed on the start screen goes along, and the Find page opens its search field with it.
-- With no recipes of its own, the page says "No recipes of your own yet. Add one with "New", or find recipes from other people." Without a signed-in member it is the [sign-in form](accounts.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
+- With no recipes of its own, the page says "No recipes of your own yet. Add one with the + button (New recipe), or find recipes from other people." Without a signed-in member it is the [sign-in form](accounts.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 
 ### A recipe, `/app/recipes/{id}`
 

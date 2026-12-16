@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.Lib;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Recipes;
@@ -45,15 +46,21 @@ public static class RecipeEndpoints
     private static async Task<IResult> ListAsync(
         HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken,
         string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null, string? fits = null,
-        string? readymin = null)
+        string? readymin = null, string? eating = null)
     {
-        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, out var query, out var error))
+        EatingPick? pick = null;
+        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, out var query, out var error)
+            || !EatingPick.TryParse(eating, out pick))
         {
+            error ??= "eating is not me, a group or people";
             loggers.CreateLogger(LogCategory).LogWarning("Recipe list: search rejected, {Reason}", error);
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The search is not valid: " + error + ".");
         }
 
-        return TypedResults.Json(await recipes.ListAsync(Members.Id(context.User), query, cancellationToken), RSipeJsonContext.Default.RecipeSummaryArray);
+        // A pick the caller may not make answers as an unknown id, and nothing of it is logged.
+        return await recipes.ListAsync(Members.Id(context.User), query, pick, cancellationToken) is { } list
+            ? TypedResults.Json(list, RSipeJsonContext.Default.RecipeSummaryArray)
+            : TypedResults.NotFound();
     }
 
     private static async Task<JsonHttpResult<Cook[]>> CooksAsync(

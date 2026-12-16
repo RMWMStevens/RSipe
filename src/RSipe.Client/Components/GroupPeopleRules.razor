@@ -4,7 +4,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The food rules of the other people of a group, as the member's checks use them: only people who accepted the group and
-   share their rules, with what they avoid. Everyone else is a name under "Not checked". Docs: docs/features/groups.md, "Food rules of a group". *@
+   share their rules, with what they avoid and don't like. Everyone else is a name under "Not checked". Docs: docs/features/group-food-rules.md. *@
 
 @if (Part.People.Count == 0)
 {
@@ -41,7 +41,7 @@ else
     [Parameter, EditorRequired]
     public GroupFoodRulePart Part { get; set; } = default!;
 
-    // "Vegetarian; avoids milk, gluten, butter", or "no food rules".
+    // "Vegetarian; avoids milk, gluten, butter; doesn't like onion", or "no food rules".
     private string Summary(GroupPersonRules person)
     {
         var parts = new List<string>(2);
@@ -59,6 +59,11 @@ else
         if (avoided.Count > 0)
         {
             parts.Add(Food["PersonRulesAvoids", string.Join(", ", avoided)]);
+        }
+
+        if (person.DislikeIngredients.Count > 0)
+        {
+            parts.Add(Food["PersonRulesDislikes", string.Join(", ", person.DislikeIngredients.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)))]);
         }
 
         return parts.Count == 0 ? Food["PersonRulesNone"] : string.Join("; ", parts);

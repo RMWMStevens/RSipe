@@ -17,7 +17,7 @@ public enum OtherReasonKind
 }
 
 /// <summary>
-/// One reason a line is avoided by the default group and not by the member's own rules, with the people it comes from.
+/// One reason a line is avoided by the others eating and not by the member's own rules, with the people it comes from.
 /// </summary>
 /// <param name="Kind">What kind of rule it is.</param>
 /// <param name="Allergen">The one allergen, for <see cref="OtherReasonKind.Allergen"/>; else <see cref="Ingredients.Allergens.None"/>.</param>

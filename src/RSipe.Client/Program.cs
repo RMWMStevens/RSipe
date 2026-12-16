@@ -27,6 +27,8 @@ builder.Services.AddSingleton<FindSearchState>();
 builder.Services.AddSingleton<RecipeSortChoice>();
 builder.Services.AddSingleton<FindSortChoice>();
 builder.Services.AddSingleton<FoodRulesStore>();
+builder.Services.AddSingleton<EatingChoice>();
+builder.Services.AddScoped<EatingCalls>();
 builder.Services.AddSingleton<SwapStore>();
 builder.Services.AddSingleton<RecipeEditor>();
 builder.Services.AddSingleton<AccountStore>();

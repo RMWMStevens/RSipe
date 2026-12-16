@@ -17,7 +17,7 @@ public static class FoodText
 
     /// <summary>
     /// Why a line is avoided, for the block: "your rule", "milk", "your diet", joined by commas. A line only the
-    /// member's default group avoids says whose rule it is: "milk: Anna, Ben", "Ben's rule", "Ben's diet", or
+    /// others eating avoid says whose rule it is: "milk: Anna, Ben", "Ben's rule", "Ben's diet", or
     /// "rule of group {name}" for the group's own rule.
     /// </summary>
     public static string Reason(IStringLocalizer<FoodStrings> text, LineCheck check)

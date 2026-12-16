@@ -123,6 +123,18 @@
   <data name="NewRecipe" xml:space="preserve">
     <value>Nieuw recept</value>
   </data>
+  <data name="EatingTitle" xml:space="preserve">
+    <value>Wie eet er mee</value>
+  </data>
+  <data name="EatingButton" xml:space="preserve">
+    <value>{0}, wie eet er mee</value>
+  </data>
+  <data name="EatingOnlyMe" xml:space="preserve">
+    <value>Alleen ik</value>
+  </data>
+  <data name="EatingCount" xml:space="preserve">
+    <value>{0} personen</value>
+  </data>
   <data name="ScanButton" xml:space="preserve">
     <value>Scan</value>
   </data>
@@ -397,7 +409,7 @@
     <value>Kan de recepten nu niet laden.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>Nog geen eigen recepten. Voeg er een toe met "Nieuw", of zoek recepten van anderen.</value>
+    <value>Nog geen eigen recepten. Voeg er een toe met de knop + (Nieuw recept), of zoek recepten van anderen.</value>
   </data>
   <data name="FindRecipes" xml:space="preserve">
     <value>Recepten zoeken</value>

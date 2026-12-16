@@ -15,9 +15,6 @@
   <data name="ScanTitle" xml:space="preserve">
     <value>Scan a box</value>
   </data>
-  <data name="ScanRecipes" xml:space="preserve">
-    <value>Recipes</value>
-  </data>
   <data name="ScanVideoLabel" xml:space="preserve">
     <value>Camera view</value>
   </data>

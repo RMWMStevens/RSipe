@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
@@ -18,20 +19,22 @@ namespace RSipe.Client.Services;
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, a photo, a contributed variation) drops the recipe from
 /// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it.
 /// </remarks>
-public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory)
+public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls? eating = null)
 {
     /// <summary>How long a recipe list call waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
     public TimeSpan ListTimeout { get; init; } = ApiStatus.RequestTimeout;
 
     /// <summary>
-    /// The recipes <paramref name="query"/> asks for: a search, and the start screen's and the Find page's lists. With no answer
-    /// within <see cref="ListTimeout"/> the result is <see cref="ApiOutcome.Failed"/>, so the screen shows its usual failure
-    /// instead of waiting.
+    /// The recipes <paramref name="query"/> asks for: a search, and the start screen's and the Find page's lists, marked for
+    /// who's eating. With no answer within <see cref="ListTimeout"/> the result is <see cref="ApiOutcome.Failed"/>, so the
+    /// screen shows its usual failure instead of waiting.
     /// </summary>
     public async Task<ApiResult<RecipeSummary[]>> ListAsync(RecipeQuery query)
     {
         using var timeout = new CancellationTokenSource(ListTimeout);
-        return await SendAsync(() => http.GetAsync(RecipePaths.Recipes + query.ToQueryString(), timeout.Token), RSipeJsonContext.Default.RecipeSummaryArray);
+        Task<ApiResult<RecipeSummary[]>> Call(EatingPick? pick) =>
+            SendAsync(() => http.GetAsync(RecipePaths.Recipes + EatingPick.AddTo(query.ToQueryString(), pick), timeout.Token), RSipeJsonContext.Default.RecipeSummaryArray);
+        return await (eating is null ? Call(null) : eating.SendAsync(Call));
     }
 
     /// <summary>The members the Find page's Cook filter offers.</summary>

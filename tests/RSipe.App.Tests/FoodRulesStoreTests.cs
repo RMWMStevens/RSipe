@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib;
 using RSipe.Lib.Food;
@@ -301,8 +302,14 @@ public sealed class FoodRulesStoreTests
         Assert.False(store.LoadFailed);
     }
 
-    private static AccountApi Api(Handler handler) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<AccountApi>.Instance);
+    // Nobody is picked as eating, so the call goes out as it is.
+    private static AccountApi Api(Handler handler)
+    {
+        var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost") };
+        var storage = new FakeStorage();
+        var choice = new EatingChoice(storage, new FoodRulesStore(), new RecipeListStore(storage), new RecipeSearchState(), new FindSearchState());
+        return new AccountApi(http, NullLogger<AccountApi>.Instance, new EatingCalls(choice, new GroupApi(http, NullLogger<GroupApi>.Instance)));
+    }
 
     private sealed class Handler(HttpStatusCode status) : HttpMessageHandler
     {

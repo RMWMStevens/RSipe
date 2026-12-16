@@ -1,6 +1,6 @@
 # Barcode scan
 
-Source: the feature "Barcode scan", on 2026-12-15. Only Roel's decisions are here.
+Source: the features "Barcode scan" and "Who's eating", on 2026-12-15 and 2026-12-16. Only Roel's decisions are here.
 
 ## 1. What should a scan do in the first version?
 
@@ -55,3 +55,13 @@ Source: the feature "Barcode scan", on 2026-12-15. Only Roel's decisions are her
 - Leave them out.
 
 **Why:** a missing or wrong entry must never look like "no allergen". **Undo:** cheap.
+
+## 6. Where is the Scan button?
+
+**Decision:** on the Import page, reached by "New" and then "Import", not on the start screen (Roel, 2026-12-16, from the autopilot question about the "Who's eating" button: "Scan button moves to New->Import, people icon goes next to New button on the home page").
+
+**Alternatives**
+- **On the Import page (chosen):** the start screen's title line has room for "Who's eating". A scan takes two more taps.
+- On the start screen next to "New", as before: the title line wraps on a phone.
+
+**Why:** Roel's pick. **Undo:** easy: one link moves.

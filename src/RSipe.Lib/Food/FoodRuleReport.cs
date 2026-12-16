@@ -36,13 +36,13 @@ public sealed class FoodRuleReport
         }
     }
 
-    /// <summary>The people of the member's default group who have not accepted the invite yet: their rules are not checked.</summary>
+    /// <summary>The people eating who have not accepted the invite to the group yet: their rules are not checked.</summary>
     public IReadOnlyList<string> Invited { get; }
 
-    /// <summary>The people of the member's default group who do not share their rules: their rules are not checked.</summary>
+    /// <summary>The people eating who do not share their rules: their rules are not checked.</summary>
     public IReadOnlyList<string> NotSharing { get; }
 
-    /// <summary>True when the default group has a person whose rules are not checked: the page says so, also when no line is avoided.</summary>
+    /// <summary>True when a person eating is not checked: the page says so, also when no line is avoided.</summary>
     public bool HasGaps => Invited.Count > 0 || NotSharing.Count > 0;
 
     /// <summary>The ingredient lines the check was made for.</summary>
@@ -82,8 +82,8 @@ public sealed class FoodRuleReport
         rules.HasRules ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) : None;
 
     /// <summary>
-    /// Returns the report for the member's own rules and the part of their default group, and the lines of one
-    /// variation. A line only the group avoids says whose rule it is (<see cref="LineCheck.Others"/>), and the report names the people who are not checked.
+    /// Returns the report for the member's own rules and the part of the others eating, and the lines of one
+    /// variation. A line only the others avoid says whose rule it is (<see cref="LineCheck.Others"/>), and the report names the people who are not checked.
     /// </summary>
     public static FoodRuleReport Of(CheckedFoodRules rules, IReadOnlyList<AppliedLine> lines)
     {
@@ -91,7 +91,7 @@ public sealed class FoodRuleReport
             return Of(rules.Mine, lines);
 
         var merged = rules.Merged;
-        return merged.HasRules || group.Invited.Count > 0 || group.NotSharing.Count > 0
+        return merged.HasRules || group.Invited.Count > 0 || group.NotSharing.Count > 0 || group.People.Any(person => person.DislikeIngredients.Count > 0)
             ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, group, line.Line.Ingredient))], group.Invited, group.NotSharing)
             : None;
     }

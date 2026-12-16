@@ -11,7 +11,8 @@
     // One entry per ingredient: a recipe may use it on two lines.
     var avoided = Report.With(FoodRuleStatus.Avoid).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     var check = Report.With(FoodRuleStatus.Check).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
-    var disliked = Report.With(FoodRuleStatus.Dislike).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
+    var disliked = Report.With(FoodRuleStatus.Dislike).Where(pair => !pair.Check.OnlyOthersDislike).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
+    var othersDisliked = Report.With(FoodRuleStatus.Dislike).Where(pair => pair.Check.DislikedBy is not null).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     <details class="food-block no-print" open="@(Report.HasAvoid || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)">
         <summary>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
@@ -41,6 +42,10 @@
             @if (disliked.Count > 0)
             {
                 <li class="note">@Food["BlockDislike", string.Join(", ", disliked.Select(pair => Name(pair.Line)))]</li>
+            }
+            @if (othersDisliked.Count > 0)
+            {
+                <li class="note">@Food["BlockOthersDislike", string.Join(", ", othersDisliked.Select(pair => Food["BlockDislikeWho", Name(pair.Line), string.Join(", ", pair.Check.DislikedBy!)].Value))]</li>
             }
             @* People whose rules are not in the check: a missing rule is never silent. *@
             @foreach (var name in Report.Invited)

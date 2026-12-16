@@ -4,7 +4,7 @@ A cook scans the barcode of a box (a rice packet, a Knorr mix) and gets the box'
 
 ## What the cook sees
 
-- **Home.** A "Scan" button next to "New" opens `/app/scan`. The page starts the camera and shows a field for the number under the barcode. A code that is read, or a number that is typed right, opens `/app/products/{barcode}`.
+- **New, then Import.** A "Scan" button on the Import page (`/app/recipes/import`) opens `/app/scan`, and Back there returns to Import. The page starts the camera and shows a field for the number under the barcode. A code that is read, or a number that is typed right, opens `/app/products/{barcode}`.
 - **The box's page.** The name and brand from Open Food Facts (OFF), the allergens OFF lists (as "Open Food Facts: gluten, milk (not checked)", never as an RSipe label or warning), the shared cooking time with a Start button, a form to set or change the time, and the published recipes with this barcode (a draft only for its author). The credit "Data: © Open Food Facts contributors" links to the box's page at OFF.
 - **A box OFF does not know.** The page says so. The cook can still set a time, and may type a name for the box.
 - **OFF down.** The page says the details are not available. The shared time and the recipes still show.
@@ -72,7 +72,7 @@ In every case the answer holds the shared cooking time, the name a member typed,
 
 ## Removing it
 
-The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `css/scan.css`, `src/RSipe.App/wwwroot/scanner/`, `src/RSipe.App/Products/`, `src/RSipe.Lib/Products/` and `src/RSipe.Providers.OpenFoodFacts/`. The few hooks into the rest are the Home button (`Pages/RecipeList.razor` and its two words in `Strings`), the timers bar row (`Layout/StepTimerBar.razor`), the credit under the source badge, the scan field in `Pages/Editor/EditBasics.razor`, `SourceBarcode` on a recipe, the box key of a timer (`TimerKey.Barcode`, `TimerText` version 3), the barcode routes in `src/RSipe.App/Telemetry/SecretPaths.cs` and the product columns of the migration `AddProductBarcodes`.
+The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `css/scan.css`, `src/RSipe.App/wwwroot/scanner/`, `src/RSipe.App/Products/`, `src/RSipe.Lib/Products/` and `src/RSipe.Providers.OpenFoodFacts/`. The few hooks into the rest are the button on the Import page (`Pages/ImportPage.razor` and its two words in `Strings`), the timers bar row (`Layout/StepTimerBar.razor`), the credit under the source badge, the scan field in `Pages/Editor/EditBasics.razor`, `SourceBarcode` on a recipe, the box key of a timer (`TimerKey.Barcode`, `TimerText` version 3), the barcode routes in `src/RSipe.App/Telemetry/SecretPaths.cs` and the product columns of the migration `AddProductBarcodes`.
 
 ## Tests
 

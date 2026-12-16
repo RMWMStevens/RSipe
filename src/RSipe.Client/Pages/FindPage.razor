@@ -5,6 +5,7 @@
 @inject AccountStore Account
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
 @* Find recipes: the published recipes of members who share no group with the caller, from the server (nothing of it is kept on the device). It has the
    start screen's search, sort and filters, with its own state, and a Cook filter.
@@ -26,6 +27,15 @@
             </div>
         }
     </div>
+
+    @if (Suggested)
+    {
+        <FoodRulesNotice />
+        @if (!FoodStore.LoadFailed && (ListFailed || Search.Failed))
+        {
+            <p class="notice notice-warning" role="alert">@Food["SuggestedNotReady"]</p>
+        }
+    }
 
     @if (FindSearch.All is null && !Searching)
     {
@@ -55,13 +65,22 @@
 
         @if (!Searching)
         {
-            var all = Ordered(FindSearch.All!, null);
+            var all = Ordered(FindSearch.All!, null, answered: true);
             <RecipeListHead Count="all.Count" Sort="FindSort.Value" OnPick="OnSortPicked" />
+            @if (all.Count == 0)
+            {
+                <p>@Food["SuggestedNone"]</p>
+            }
             <RecipeCardList Recipes="all" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
         }
         else if (Search.Results is { Count: > 0 } found)
         {
-            <RecipeCardList Recipes="Ordered(found, Search.Query.Words)" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
+            var shown = Ordered(found, Search.Query.Words, answered: true);
+            @if (shown.Count == 0)
+            {
+                <p>@Food["SuggestedNone"]</p>
+            }
+            <RecipeCardList Recipes="shown" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
         }
     }
 </div>
@@ -79,7 +98,11 @@
 
     protected override async Task LoadListAsync()
     {
+        var picked = Eating.Version;
         var result = await Recipes.ListAsync(RecipeQuery.Others);
+        if (picked != Eating.Version)
+            return;
+
         ListFailed = false;
         switch (result.Outcome)
         {

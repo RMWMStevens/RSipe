@@ -25,6 +25,12 @@ public sealed class RecipeListStore(BrowserStorage storage)
     /// <summary>True once the API answered in this app session.</summary>
     public bool IsFresh { get; private set; }
 
+    /// <summary>
+    /// True when the list's food marks and dislike counts are the API's answer for who is eating now: from that answer
+    /// until <see cref="DropMarks"/>. The copy on the device holds neither.
+    /// </summary>
+    public bool HasMarks { get; private set; }
+
     /// <summary>Reads the copy kept on the device, once per app session.</summary>
     public void ReadCache()
     {
@@ -42,7 +48,21 @@ public sealed class RecipeListStore(BrowserStorage storage)
         Recipes = recipes;
         SignedOut = false;
         IsFresh = true;
+        HasMarks = true;
         storage.Set(StorageKey, RecipeListText.Encode(recipes));
+    }
+
+    /// <summary>
+    /// Takes the food marks and dislike counts off the list: who's eating changed, so they were worked out for other
+    /// people. The list itself stays fresh, so the offline copies go on as before.
+    /// </summary>
+    public void DropMarks()
+    {
+        HasMarks = false;
+        if (Recipes is not null)
+        {
+            Recipes = [.. Recipes.Select(recipe => recipe with { BreaksRules = false, FitsWithSwaps = false, Dislikes = 0 })];
+        }
     }
 
     /// <summary>

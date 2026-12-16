@@ -1,6 +1,6 @@
 # Pins and views
 
-A member sorts the start screen's recipe list in eight ways (the [Find page](find.md) has the same eight, with its own pick), and pins recipes to a "Pinned" row above it. The sort uses how often and how lately recipes are opened, so RSipe counts a view each time a member opens a recipe, once a day.
+A member sorts the start screen's recipe list in nine ways (the [Find page](find.md) has the same nine, with its own pick), and pins recipes to a "Pinned" row above it. The sort uses how often and how lately recipes are opened, so RSipe counts a view each time a member opens a recipe, once a day.
 
 ## What the user sees
 
@@ -12,10 +12,10 @@ block-beta
     pin1["Thaise curry (clock) 35 min"]:2 pin2["Overnight oats (clock) 10 min"]:2
     count["12 recipes"]:3 sort["(sort icon) Newest"]
     card1["Chicken satay with rice · (clock) 40 min · Dinner"]:4
-    menu["Sort by: Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:4
+    menu["Sort by: Suggested · Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:4
 ```
 
-- **Sort button:** a pill under the title line, at the right edge of the list's count line. It shows an icon, the current order and, for the two time orders, an arrow. Its accessible name is "Sort: Newest". A tap opens a menu of eight radio options (the `.popup-menu` and `.choice-option` rules of `css/menus-and-settings.css`; the [Settings page](settings.md) rows share the `.choice-option` rules). Arrow keys move through the options, Enter, Escape or a tap closes it, and the focus goes back to the button. While the menu is open it has its own history entry at the same address (`PopupHistory`, the way [cooking mode's All steps](cooking-mode.md) works), so the phone's Back button closes the menu and stays on the page. Any other close takes the entry off again with `history.back()`, so a closed menu leaves no extra entry. Opening runs no script call. The open, close, focus and Back code is shared with the [More menu](recipes.md#the-more-menu) and the filters popover in `Components/PopupMenuBase.cs`; `RecipeSortMenu.razor` keeps the arrow-key and Enter rules.
+- **Sort button:** a pill under the title line, at the right edge of the list's count line. It shows an icon, the current order and, for the two time orders, an arrow. Its accessible name is "Sort: Newest". A tap opens a menu of nine radio options (the `.popup-menu` and `.choice-option` rules of `css/menus-and-settings.css`; the [Settings page](settings.md) rows share the `.choice-option` rules). Arrow keys move through the options, Enter, Escape or a tap closes it, and the focus goes back to the button. While the menu is open it has its own history entry at the same address (`PopupHistory`, the way [cooking mode's All steps](cooking-mode.md) works), so the phone's Back button closes the menu and stays on the page. Any other close takes the entry off again with `history.back()`, so a closed menu leaves no extra entry. Opening runs no script call. The open, close, focus and Back code is shared with the [More menu](recipes.md#the-more-menu) and the filters popover in `Components/PopupMenuBase.cs`; `RecipeSortMenu.razor` keeps the arrow-key and Enter rules.
 - **Sorting** (below) is on the device, and the pick is kept across visits.
 - **The count** ("12 recipes") counts the recipes under the Pinned row. During a search or filter there is no count line: the status line says how many recipes match (it is a live region) and holds the sort button at its end, on the same line ([Search](search.md#what-the-user-sees)).
 - **Pinned row:** small cards that scroll sideways, the latest pin first. A card has the photo (or a plain tile), the name, a "Draft" badge for a draft, the ready-in time and, for a recipe of another member, the author's name. It shows nothing when no recipe is pinned, and while a search or filter is on. A pinned recipe is not listed a second time below. A recipe of another member that the member pinned stays on the start screen, in this row, even though the rest of the list holds only the member's own recipes and those of their groupmates.
@@ -26,6 +26,7 @@ block-beta
 
 | Option | Order |
 |---|---|
+| Suggested | Only what fits everyone eating, the fewest dislikes first, then newest ([Who's eating](whos-eating.md#suggested)). |
 | Recent | The member's last opening first. A recipe the member did not open in the last 12 months comes last (once the sweep has run). |
 | Newest (the default) | Newest first: by publish time, and by creation time for a draft. |
 | Oldest | The reverse of Newest. |
@@ -35,7 +36,7 @@ block-beta
 
 - A tie falls back to newest first (the later `Id` first). Oldest uses the earlier `Id` first.
 - With search words, the recipes that hold every word in their name come first, then the sort applies inside each group, see [Search and filters](search.md#how-a-search-is-matched).
-- The server answers newest first, with the data the sort needs. `RecipeSorter` (in the Lib) orders on the device, so a pick needs no call. The pick is in `localStorage` under `rsipe.sort`, as the option's name, and an unknown or missing value means Newest. The Find page keeps its own pick under `rsipe.find-sort` (`FindSortChoice`), and an unknown or missing value there means Popular. Signing out keeps both: they hold no personal data.
+- The server answers newest first, with the data the sort needs. `RecipeSorter` (in the Lib) orders on the device, so a pick needs no call ("Suggested" also loads the food rules, to say when they fail). The pick is in `localStorage` under `rsipe.sort`, as the option's name, and an unknown or missing value means Newest. The Find page keeps its own pick under `rsipe.find-sort` (`FindSortChoice`), and an unknown or missing value there means Popular. Signing out keeps both: they hold no personal data.
 - The list copy on the device (`RecipeListText`, version `v6`: the start screen's recipes, the member's own, the pinned ones and those of their groupmates) holds each recipe's listed time, views, last opening and pin time, so the first render sorts without HTTP or JSON, see [Fast start](../fast-start.md).
 
 ## Views

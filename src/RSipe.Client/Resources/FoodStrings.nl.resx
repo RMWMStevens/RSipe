@@ -19,7 +19,7 @@
     <value>Geef aan wat je vermijdt of niet lekker vindt. RSipe waarschuwt je bij een recept, in kookmodus en in de receptenlijst.</value>
   </data>
   <data name="FoodRulesPrivate" xml:space="preserve">
-    <value>Alleen jij kunt je voedselregels wijzigen. Niemand ziet ze voordat je een groep accepteert. In een groep die je hebt geaccepteerd zien de anderen je regels met je naam, zolang de schakelaar hierboven aan staat.</value>
+    <value>Alleen jij kunt je voedselregels wijzigen. Niemand ziet ze voordat je een groep accepteert. In een groep die je hebt geaccepteerd zien de anderen je regels en wat je niet lust, met je naam, zolang de schakelaar hierboven aan staat.</value>
   </data>
   <data name="FoodRulesAid" xml:space="preserve">
     <value>De waarschuwingen zijn een hulpmiddel, geen garantie: ze zijn zo goed als de labels van de ingrediënten. Lees de verpakking als het om je gezondheid gaat.</value>
@@ -193,7 +193,7 @@
     <value>Deel mijn voedselregels met mijn groepen</value>
   </data>
   <data name="ShareWithGroupsHelp" xml:space="preserve">
-    <value>Aan: de mensen in de groepen die je hebt geaccepteerd zien je regels in hun waarschuwingen, met je naam, bijvoorbeeld "melk: Anna". Uit: je regels tellen in niemands controle mee, en zij zien dat je niet deelt.</value>
+    <value>Aan: de mensen in de groepen die je hebt geaccepteerd zien je regels en wat je niet lust, met je naam, bijvoorbeeld "melk: Anna". Uit: je regels en wat je niet lust tellen in niemands controle mee, en zij zien dat je niet deelt.</value>
   </data>
   <data name="PersonRulesNone" xml:space="preserve">
     <value>geen voedselregels</value>
@@ -353,5 +353,44 @@
   </data>
   <data name="SwapsTipEn" xml:space="preserve">
     <value>Tip in het Engels (optioneel)</value>
+  </data>
+  <data name="EatingPeople" xml:space="preserve">
+    <value>Of kies personen</value>
+  </data>
+  <data name="EatingNoGroups" xml:space="preserve">
+    <value>Je zit nog in geen groep.</value>
+  </data>
+  <data name="EatingGroupsLink" xml:space="preserve">
+    <value>Je groepen</value>
+  </data>
+  <data name="EatingFailed" xml:space="preserve">
+    <value>Je groepen konden niet worden geladen.</value>
+  </data>
+  <data name="EatingDone" xml:space="preserve">
+    <value>Klaar</value>
+  </data>
+  <data name="BlockOthersDislike" xml:space="preserve">
+    <value>Anderen lusten niet: {0}</value>
+  </data>
+  <data name="BlockDislikeWho" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="PersonRulesDislikes" xml:space="preserve">
+    <value>lust niet: {0}</value>
+  </data>
+  <data name="SortSuggested" xml:space="preserve">
+    <value>Aanbevolen</value>
+  </data>
+  <data name="SuggestedNone" xml:space="preserve">
+    <value>Geen recept past bij iedereen die mee-eet.</value>
+  </data>
+  <data name="SuggestedNotReady" xml:space="preserve">
+    <value>Aanbevelingen konden niet worden gemaakt, dus de nieuwste recepten staan eerst.</value>
+  </data>
+  <data name="FitsFilterPeople" xml:space="preserve">
+    <value>Past bij de voedselregels van iedereen die mee-eet</value>
+  </data>
+  <data name="FitsHelpPeople" xml:space="preserve">
+    <value>Laat recepten weg met een ingrediënt dat iemand die mee-eet vermijdt. Een ingrediënt zonder labels verbergt geen recept.</value>
   </data>
 </root>

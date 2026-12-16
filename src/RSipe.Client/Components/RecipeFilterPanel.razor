@@ -42,16 +42,17 @@
         <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
     }
 
-    @* Only for a member who has an avoid rule or a diet, their own or in the default group: the filter has nothing to do without one. *@
+    @* Only for a member who has an avoid rule or a diet, their own or of someone eating: the filter has nothing to do without one. *@
     @if (FoodStore.Checked.Merged.HasAvoidRules || State.Fits)
     {
         var group = FoodStore.Checked.Group;
+        // A pick of people has no group name (GroupId 0).
         <div class="field">
             <label class="food-switch">
                 <input type="checkbox" role="switch" checked="@State.Fits" aria-describedby="fits-help" @onchange="PickFitsAsync" />
-                @(group is null ? Food["FitsFilter"] : Food["FitsFilterGroup", group.GroupName])
+                @(group is null ? Food["FitsFilter"] : group.GroupId == 0 ? Food["FitsFilterPeople"] : Food["FitsFilterGroup", group.GroupName])
             </label>
-            <p id="fits-help" class="note">@(group is null ? Food["FitsHelp"] : Food["FitsHelpGroup", group.GroupName])</p>
+            <p id="fits-help" class="note">@(group is null ? Food["FitsHelp"] : group.GroupId == 0 ? Food["FitsHelpPeople"] : Food["FitsHelpGroup", group.GroupName])</p>
         </div>
     }
 

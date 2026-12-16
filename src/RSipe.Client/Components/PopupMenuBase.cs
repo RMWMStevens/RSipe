@@ -42,7 +42,7 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
 
     protected override void OnInitialized() => _history = new PopupHistory(Navigation, BackClosed);
 
-    public void Dispose() => _history.Dispose();
+    public virtual void Dispose() => _history.Dispose();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

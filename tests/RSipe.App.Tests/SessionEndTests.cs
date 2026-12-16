@@ -42,7 +42,8 @@ public sealed class SessionEndTests
         _cooking = new CookingStore(_storage);
         _shopping = new ShoppingStore(_storage);
         _copies = new RecipeCopyStore(_copyBackend, NullLogger<RecipeCopyStore>.Instance);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory);
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
+            new EatingChoice(_storage, _food, _list, _search, _find));
     }
 
     private void FillSearch()
@@ -75,6 +76,18 @@ public sealed class SessionEndTests
         Assert.Empty(_search.With);
         Assert.Empty(_search.Without);
         Assert.Null(_search.Results);
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_ForgetsWhoIsEating()
+    {
+        // The account store's own choice writes the same key.
+        _storage.Set("rsipe.eating", "u4,7");
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+
+        await _account.SignedOutAsync();
+
+        Assert.Equal("", _storage.Get("rsipe.eating"));
     }
 
     [Fact]

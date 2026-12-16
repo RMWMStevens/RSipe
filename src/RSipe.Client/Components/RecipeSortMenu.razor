@@ -1,7 +1,8 @@
 @inherits PopupMenuBase
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
 
-@* The sort button of the start screen, and the menu it opens: eight orders as radio buttons. The menu and its
+@* The sort button of the start screen, and the menu it opens: nine orders as radio buttons. The menu and its
    rows use the .popup-menu and .choice-option rules of css/menus-and-settings.css; the Settings page's rows share the .choice-option rules.
    The open, close, focus and Back code is in PopupMenuBase (while the menu is open it has its own history entry, so the
    phone's Back button closes it); opening runs no JS call, so the menu is in the first render with the pick the device
@@ -44,7 +45,7 @@
     // The order of the menu: the most used first.
     private static readonly RecipeSortBy[] Choices =
     [
-        RecipeSortBy.Recent, RecipeSortBy.Newest, RecipeSortBy.Oldest, RecipeSortBy.Popular,
+        RecipeSortBy.Suggested, RecipeSortBy.Recent, RecipeSortBy.Newest, RecipeSortBy.Oldest, RecipeSortBy.Popular,
         RecipeSortBy.NameAscending, RecipeSortBy.NameDescending, RecipeSortBy.TimeAscending, RecipeSortBy.TimeDescending,
     ];
 
@@ -72,6 +73,7 @@
         RecipeSortBy.Popular => Text["SortPopular"],
         RecipeSortBy.NameAscending => Text["SortNameAscending"],
         RecipeSortBy.NameDescending => Text["SortNameDescending"],
+        RecipeSortBy.Suggested => Food["SortSuggested"],
         _ => Text["SortTime"],
     };
 
