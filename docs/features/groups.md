@@ -73,7 +73,7 @@ Adding a person never puts them in the group. It makes an invite: a `GroupMember
 - **Names:** `GET /api/v1/members` gives the id and display name of every active member, to any signed-in member, for the "Add people" picker. It has no email address and no member who left. Adding someone who is in the group or invited already changes nothing. Adding someone who does not exist or left is 400.
 - **Leaving a group**, or being removed from one, takes the membership away. The last accepted member to go takes the group, and its invites, with them: no group stays without people.
 - **Leaving the app** takes the member out of every group, invites included, in the same transaction ([Accounts](accounts.md#leaving)), so their recipes move from the others' start screens to Find, and clears their default group.
-- **Names** need not be unique, and a member may be in any number of groups.
+- **Names** need not be unique, and a member may be in any number of groups. A name holds no [link, email address or phone number](recipe-api.md#links-contact-details-and-invisible-characters) (400 with the rule; the pages show it).
 
 ## API
 
@@ -140,7 +140,7 @@ The migration `AddGroupConsent` adds `Users.ShareFoodRules` (default true, so ev
 
 ## Tests
 
-`GroupsApiTests` (create, names, who may read and change, add twice, add a member who left, remove, leave, delete, the member names without email), `GroupListsTests` (home, Find and the cook filter follow the groups, leaving a group or the app), `GroupConsentTests` (an invited person sees nothing and counts for nothing, the invitations, accept and decline, the sharing switch, the people and gaps in the checks, the list mark), `GroupInviteRaceTests` (two adds of the same member at once: the lost one is swallowed; a save that fails for another reason still throws), `GroupConsentMigrationTests`, `GroupsMigrationTests`, `SessionTests` (401 on every call), and `GroupRulesTests` in the Lib tests. For the food rules: `GroupFoodRulesTests` (extra rules, the default in each case, the group part, the list mark and filter), `GroupFoodRulesMigrationTests`, `FoodRulesPrivacyTests` (nothing logged), `FoodRulesStoreTests` and, in the Lib tests, `GroupFoodRulesTests` (merge, source of a line, fitting variation).
+`GroupsApiTests` (create, names, who may read and change, add twice, add a member who left, remove, leave, delete, the member names without email), `GroupListsTests` (home, Find and the cook filter follow the groups, leaving a group or the app), `GroupConsentTests` (an invited person sees nothing and counts for nothing, the invitations, accept and decline, the sharing switch, the people and gaps in the checks, the list mark), `GroupInviteRaceTests` (two adds of the same member at once: the lost one is swallowed; a save that fails for another reason still throws), `GroupConsentMigrationTests`, `GroupsMigrationTests`, `SessionTests` (401 on every call), `ContactTextApiTests` and `ContactTextClientTests` (a refused name), and `GroupRulesTests` in the Lib tests. For the food rules: `GroupFoodRulesTests` (extra rules, the default in each case, the group part, the list mark and filter), `GroupFoodRulesMigrationTests`, `FoodRulesPrivacyTests` (nothing logged), `FoodRulesStoreTests` and, in the Lib tests, `GroupFoodRulesTests` (merge, source of a line, fitting variation).
 
 ## Files
 
@@ -150,4 +150,4 @@ The migration `AddGroupConsent` adds `Users.ShareFoodRules` (default true, so ev
 - `src/RSipe.App/Food/GroupRuleSource.cs`, `RuleLookup.cs`, `FoodRulesOrchestrator.cs`, `FoodRulesEndpoints.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (`Groupmates`, `Filter`, `CooksAsync`), `src/RSipe.App/Login/AccountOrchestrator.cs` (`RemoveAsync`)
 - `src/RSipe.Client/Pages/GroupsPage.razor`, `GroupPage.razor`, `FoodRulesPage.razor`, `Pages/AccountPage.razor`
-- `src/RSipe.Client/Components/GroupMemberRow.razor`, `GroupPeopleRules.razor`, `FoodRuleFields.razor`, `FoodRuleBlock.razor`, `FoodText.cs`, `RecipeFilterPanel.razor`, `Services/GroupApi.cs`, `AccountApi.cs`, `FoodRulesStore.cs`
+- `src/RSipe.Client/Components/GroupMemberRow.razor`, `GroupPeopleRules.razor`, `GroupText.cs`, `FoodRuleFields.razor`, `FoodRuleBlock.razor`, `FoodText.cs`, `RecipeFilterPanel.razor`, `Services/GroupApi.cs`, `AccountApi.cs`, `FoodRulesStore.cs`

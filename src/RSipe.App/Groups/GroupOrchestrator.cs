@@ -89,8 +89,8 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     /// <summary>Creates a group with the caller as its only member, who has accepted it.</summary>
     public async Task<GroupResult> CreateAsync(int me, GroupRequest request, CancellationToken cancellationToken)
     {
-        if (!GroupRules.IsValidName(request.Name))
-            return GroupResult.Invalid("name");
+        if (GroupRules.CheckName(request.Name) is { } broken)
+            return GroupResult.Broken(broken);
 
         var now = clock.GetUtcNow().UtcDateTime;
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
@@ -111,8 +111,8 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     {
         if (!await IsMemberAsync(id, me, cancellationToken))
             return GroupResult.NotFound;
-        if (!GroupRules.IsValidName(request.Name))
-            return GroupResult.Invalid("name");
+        if (GroupRules.CheckName(request.Name) is { } broken)
+            return GroupResult.Broken(broken);
 
         var name = GroupRules.Clean(request.Name);
         await database.Groups.Where(group => group.Id == id).ExecuteUpdateAsync(set => set.SetProperty(group => group.Name, name), cancellationToken);

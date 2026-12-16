@@ -147,6 +147,10 @@ public static class GroupEndpoints
                 return TypedResults.Json(result.Group, RSipeJsonContext.Default.GroupSummary);
             case GroupOutcome.Created:
                 return TypedResults.Json(result.Group, RSipeJsonContext.Default.GroupSummary, statusCode: StatusCodes.Status201Created);
+            case GroupOutcome.Invalid when result.Rule is { } broken:
+                // The field and the rule, never the name.
+                loggers.CreateLogger(LogCategory).LogWarning("Group {GroupId}: {Action} rejected, it breaks rules: {Rules}", id, action, $"{broken.Field} {broken.Rule}");
+                return TypedResults.ValidationProblem(new Dictionary<string, string[]> { [broken.Field] = [broken.Rule.ToString()] });
             case GroupOutcome.Invalid:
                 loggers.CreateLogger(LogCategory).LogWarning("Group {GroupId}: {Action} rejected, the {Problem} is not valid", id, action, result.Problem);
                 return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The " + result.Problem + " is not valid.");

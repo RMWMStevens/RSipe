@@ -208,6 +208,12 @@ else
             return;
         }
 
+        if (TipMessage(new SwapChange(factor, _unit, _tipNl, _tipEn)) is { } refused)
+        {
+            _message = refused;
+            return;
+        }
+
         var result = await RunAsync(() => SwapCalls.AddAsync(new SwapSave(_from, _to, factor, _unit, _tipNl, _tipEn)));
         if (result is { IsOk: true })
         {
@@ -238,12 +244,25 @@ else
             return;
         }
 
-        var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, new SwapChange(factor, _editUnit, _editTipNl, _editTipEn)));
+        var change = new SwapChange(factor, _editUnit, _editTipNl, _editTipEn);
+        if (TipMessage(change) is { } refused)
+        {
+            _message = refused;
+            return;
+        }
+
+        var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, change));
         if (result is { IsOk: true })
         {
             _editing = 0;
         }
     }
+
+    // The message names the tip and the bit to take out. The server refuses the same, without them.
+    private string? TipMessage(SwapChange change) =>
+        SwapRules.FindContactInTips(change) is { } found
+            ? $"{Food[found.Field == "tipNl" ? "SwapsTipNl" : "SwapsTipEn"]}: {RecipeText.RuleOutsideRecipe(Text, found)}"
+            : null;
 
     private async Task RemoveAsync(CatalogueSwap swap)
     {

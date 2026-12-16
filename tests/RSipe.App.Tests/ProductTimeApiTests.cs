@@ -57,8 +57,27 @@ public sealed class ProductTimeApiTests : ProductApiBase
 
     [Theory]
     [InlineData("a\nb")]
-    public async Task Put_NameWithControlCharacters_Is400(string name) =>
+    public async Task Put_NameWithALineBreak_Is400(string name) =>
         Assert.Equal(HttpStatusCode.BadRequest, (await SetTimeAsync(_author, FakeProductSource.Unknown, 8, name)).StatusCode);
+
+    [Theory]
+    [InlineData("Rice, see bit.ly/abc")]
+    [InlineData("oma@example.com")]
+    [InlineData("Bel 0612345678")]
+    public async Task Put_NameWithContactDetails_Is400_AndNothingIsStored(string name)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, (await SetTimeAsync(_author, FakeProductSource.Unknown, 8, name)).StatusCode);
+
+        Assert.Null((await ReadProductAsync(_author, FakeProductSource.Unknown)).StoredName);
+    }
+
+    [Fact]
+    public async Task Put_NameWithInvisibleCharacters_IsStoredWithoutThem()
+    {
+        await SetTimeAsync(_author, FakeProductSource.Unknown, 8, "Shop" + (char)0x200B + " rice");
+
+        Assert.Equal("Shop rice", (await ReadProductAsync(_author, FakeProductSource.Unknown)).StoredName);
+    }
 
     [Fact]
     public async Task Put_TooLongName_Is400() =>

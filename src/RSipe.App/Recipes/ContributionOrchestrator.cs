@@ -62,6 +62,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
     private async Task<ContributionResult> WriteAsync(
         int recipeId, int? variationId, ContributedVariationSave save, int me, bool admin, CancellationToken cancellationToken)
     {
+        save = RecipeCleaning.Clean(save);
         // SQLite starts it with BEGIN IMMEDIATE, so an author's save waits until this write ends, and the other way round:
         // the author's check of the contributed variations never misses one that is half written.
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
