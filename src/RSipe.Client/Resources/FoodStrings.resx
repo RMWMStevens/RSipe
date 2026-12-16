@@ -354,18 +354,6 @@
   <data name="SwapsTipEn" xml:space="preserve">
     <value>Tip in English (optional)</value>
   </data>
-  <data name="EatingTitle" xml:space="preserve">
-    <value>Who's eating</value>
-  </data>
-  <data name="EatingButton" xml:space="preserve">
-    <value>{0}, who's eating</value>
-  </data>
-  <data name="EatingOnlyMe" xml:space="preserve">
-    <value>Only me</value>
-  </data>
-  <data name="EatingCount" xml:space="preserve">
-    <value>{0} people</value>
-  </data>
   <data name="EatingPeople" xml:space="preserve">
     <value>Or pick people</value>
   </data>

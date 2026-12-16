@@ -26,7 +26,7 @@
     {
         @* Covers the page while the panel is open: a tap outside it lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
-        <div id="eating" class="popup-menu eating-menu" role="dialog" aria-label="@Food["EatingTitle"]" tabindex="-1" @ref="_dialog">
+        <div id="eating" class="popup-menu eating-menu" role="dialog" aria-label="@Text["EatingTitle"]" tabindex="-1" @ref="_dialog">
             @if (_failed)
             {
                 <p class="notice notice-warning" role="alert">@Food["EatingFailed"]</p>
@@ -36,8 +36,8 @@
                 <Loading Shape="LoadingShape.Lines" />
             }
             <fieldset>
-                <legend>@Food["EatingTitle"]</legend>
-                @Radio(EatingPick.OnlyMe, Food["EatingOnlyMe"], null)
+                <legend>@Text["EatingTitle"]</legend>
+                @Radio(EatingPick.OnlyMe, Text["EatingOnlyMe"], null)
                 @foreach (var group in _groups ?? [])
                 {
                     @Radio(EatingPick.Group(group.Id), group.Name, group.Name)
@@ -87,7 +87,9 @@
             .DistinctBy(member => member.Id)
             .OrderByName(member => member.Name, member => member.Id)];
 
-    private string ButtonLabel => Label is { } shown ? Food["EatingButton", shown] : Food["EatingTitle"];
+    // These texts are in Strings, which the start screen loads anyway: reading FoodStrings here would load a second set
+    // of resources at every start.
+    private string ButtonLabel => Label is { } shown ? Text["EatingButton", shown] : Text["EatingTitle"];
 
     // "Only me", the group's name or "3 people" (me included). Null while the default group is not known yet.
     private string? Label
@@ -97,10 +99,10 @@
             var loaded = FoodStore.Loaded ? FoodStore.Checked.Group : null;
             return Eating.Pick switch
             {
-                null => !FoodStore.Loaded ? null : loaded is null ? Food["EatingOnlyMe"] : loaded.GroupName,
-                { IsOnlyMe: true } => Food["EatingOnlyMe"],
+                null => !FoodStore.Loaded ? null : loaded is null ? Text["EatingOnlyMe"] : loaded.GroupName,
+                { IsOnlyMe: true } => Text["EatingOnlyMe"],
                 { GroupId: not null } => Eating.GroupName ?? loaded?.GroupName,
-                var people => Food["EatingCount", people.People.Count + 1],
+                var people => Text["EatingCount", people.People.Count + 1],
             };
         }
     }

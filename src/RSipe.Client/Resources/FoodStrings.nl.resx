@@ -354,18 +354,6 @@
   <data name="SwapsTipEn" xml:space="preserve">
     <value>Tip in het Engels (optioneel)</value>
   </data>
-  <data name="EatingTitle" xml:space="preserve">
-    <value>Wie eet er mee</value>
-  </data>
-  <data name="EatingButton" xml:space="preserve">
-    <value>{0}, wie eet er mee</value>
-  </data>
-  <data name="EatingOnlyMe" xml:space="preserve">
-    <value>Alleen ik</value>
-  </data>
-  <data name="EatingCount" xml:space="preserve">
-    <value>{0} personen</value>
-  </data>
   <data name="EatingPeople" xml:space="preserve">
     <value>Of kies personen</value>
   </data>
