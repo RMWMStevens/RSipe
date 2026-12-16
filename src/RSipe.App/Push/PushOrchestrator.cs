@@ -36,7 +36,7 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
             .Where(row => row.SessionId == sessionId || row.Endpoint == request.Endpoint)
             .ToListAsync(cancellationToken);
         var kept = rows.Find(row => row.SessionId == sessionId);
-        var lastSentOn = rows.Max(row => row.LastSentOn);
+        var checkedOn = rows.Max(row => row.CheckedOn);
         database.PushSubscriptions.RemoveRange(rows.Where(row => row != kept));
         if (kept is null)
         {
@@ -49,7 +49,7 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
         kept.Auth = request.Auth;
         kept.Minutes = request.Minutes;
         kept.Language = request.Language;
-        kept.LastSentOn = lastSentOn;
+        kept.CheckedOn = checkedOn;
         // The app renews the subscription at each start, so two calls of one device can cross: the first one stands.
         await database.SaveIgnoringConstraintAsync(cancellationToken);
     }

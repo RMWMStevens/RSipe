@@ -571,6 +571,9 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateOnly?>("CheckedOn")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Endpoint")
                         .IsRequired()
                         .HasMaxLength(2048)
@@ -579,9 +582,6 @@ namespace RSipe.DAL.Migrations
                     b.Property<string>("Language")
                         .IsRequired()
                         .HasMaxLength(2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly?>("LastSentOn")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Minutes")

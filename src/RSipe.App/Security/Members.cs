@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using RSipe.App.Login;
 using RSipe.Lib.Accounts;
 
 namespace RSipe.App.Security;
@@ -17,6 +18,10 @@ public static class Members
     /// </summary>
     public static int Id(ClaimsPrincipal user) =>
         IdOf(user) ?? throw new InvalidOperationException("No signed-in member: put this endpoint behind RequireMemberFilter.");
+
+    /// <summary>Returns the id of the caller's session, or <see langword="null"/>: only a sign-in with a code has one.</summary>
+    public static int? SessionIdOf(ClaimsPrincipal user) =>
+        int.TryParse(user.FindFirstValue(Sessions.SessionIdClaim), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null;
 
     /// <summary>Returns <see langword="true"/> when the caller is an admin.</summary>
     public static bool IsAdmin(ClaimsPrincipal user) => user.IsInRole(nameof(UserRole.Admin));

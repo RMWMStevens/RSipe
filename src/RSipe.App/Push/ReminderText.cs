@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using RSipe.Lib.Week;
 
 namespace RSipe.App.Push;
@@ -9,14 +10,21 @@ public sealed record PlanThaw(string? Name, IReadOnlyList<ThawItem> Items);
 /// <summary>The words of the freezer reminder, in Dutch or English: the same lines as the week page's "For tomorrow".</summary>
 public static class ReminderText
 {
-    // A notification shows a few lines, and a push holds about 4 KB.
+    // A notification shows a few lines.
     private const int LinesMax = 12;
     private const int LineMax = 100;
+
+    // A push holds a message of under 4 KB (MessageEncryption), and the JSON writes a letter such as é as six bytes, so
+    // the body has a budget of bytes as written, with room left for the title.
+    private const int BodyBytesMax = 3000;
 
     public static string Title(string language) =>
         language == "nl" ? "Voor morgen: van vriezer naar koelkast" : "For tomorrow: freezer to fridge";
 
-    /// <summary>One line per thing to move. With more than one plan, each plan's lines come under its name.</summary>
+    /// <summary>
+    /// One line per thing to move. With more than one plan, each plan's lines come under its name. A last line "…" says
+    /// that more did not fit.
+    /// </summary>
     public static string Body(string language, IReadOnlyList<PlanThaw> plans)
     {
         var lines = new List<string>();
@@ -31,12 +39,21 @@ public static class ReminderText
         }
 
         var body = new StringBuilder();
-        foreach (var line in lines.Take(LinesMax))
+        var bytes = 0;
+        var written = 0;
+        foreach (var line in lines.Take(LinesMax).Select(Cut))
         {
-            body.Append(body.Length > 0 ? "\n" : "").Append(Cut(line));
+            // The two more are the line break.
+            bytes += JsonEncodedText.Encode(line).EncodedUtf8Bytes.Length + 2;
+            if (bytes > BodyBytesMax)
+            {
+                break;
+            }
+
+            body.Append(written++ > 0 ? "\n" : "").Append(line);
         }
 
-        return lines.Count > LinesMax ? body.Append("\n…").ToString() : body.ToString();
+        return written < lines.Count ? body.Append("\n…").ToString() : body.ToString();
     }
 
     private static string Line(string language, ThawItem item) => item switch

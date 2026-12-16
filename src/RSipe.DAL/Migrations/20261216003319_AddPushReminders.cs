@@ -37,7 +37,7 @@ namespace RSipe.DAL.Migrations
                     Auth = table.Column<string>(type: "TEXT", maxLength: 32, nullable: false),
                     Minutes = table.Column<int>(type: "INTEGER", nullable: false),
                     Language = table.Column<string>(type: "TEXT", maxLength: 2, nullable: false),
-                    LastSentOn = table.Column<DateOnly>(type: "TEXT", nullable: true)
+                    CheckedOn = table.Column<DateOnly>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {

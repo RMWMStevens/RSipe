@@ -121,12 +121,13 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
 
     private DateOnly Today() => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
 
-    // A meal of a group the caller accepted, or of the caller's own plan.
+    /// <summary>The meals a member may see and change: those of the groups they accepted, and of their own plan.</summary>
+    internal static IQueryable<PlannedMeal> MealsOf(RSipeDbContext database, int me) =>
+        database.PlannedMeals.Where(meal => meal.OwnerId == me
+            || database.GroupMembers.Any(row => row.GroupId == meal.GroupId && row.UserId == me && row.AcceptedAt != null));
+
     private Task<PlannedMeal?> FindAsync(int id, int me, CancellationToken cancellationToken) =>
-        database.PlannedMeals.Include(meal => meal.Frozen)
-            .Where(meal => meal.Id == id && (meal.OwnerId == me
-                || database.GroupMembers.Any(row => row.GroupId == meal.GroupId && row.UserId == me && row.AcceptedAt != null)))
-            .FirstOrDefaultAsync(cancellationToken);
+        MealsOf(database, me).Include(meal => meal.Frozen).FirstOrDefaultAsync(meal => meal.Id == id, cancellationToken);
 
     // The catalogue ids of the lines of a published recipe, or null when there is no such recipe.
     private async Task<int[]?> PublishedLinesAsync(int recipeId, CancellationToken cancellationToken)

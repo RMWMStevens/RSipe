@@ -78,14 +78,14 @@ public sealed class PushApiTests : IAsyncLifetime
     {
         await _mia.SubscribeAsync();
         var day = new DateOnly(2026, 12, 8);
-        await _app.WithDatabaseAsync(database => database.PushSubscriptions.ExecuteUpdateAsync(set => set.SetProperty(row => row.LastSentOn, day), Token));
+        await _app.WithDatabaseAsync(database => database.PushSubscriptions.ExecuteUpdateAsync(set => set.SetProperty(row => row.CheckedOn, day), Token));
         var before = Assert.Single(await RowsAsync());
 
         await (await SessionAsync()).SubscribeAsync();
 
         var after = Assert.Single(await RowsAsync());
         Assert.NotEqual(before.SessionId, after.SessionId);
-        Assert.Equal(day, after.LastSentOn);
+        Assert.Equal(day, after.CheckedOn);
     }
 
     [Theory]

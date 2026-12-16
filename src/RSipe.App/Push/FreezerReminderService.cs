@@ -11,11 +11,9 @@ public sealed class FreezerReminderService(IServiceScopeFactory scopes, ILogger<
     private static readonly TimeSpan FirstDelay = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
 
-    /// <summary>
-    /// Reminder times and days are Amsterdam's. Found when the app starts, so a server without time-zone data fails
-    /// its health check and the deploy switches back.
-    /// </summary>
-    public TimeZoneInfo Zone { get; } = TimeZoneInfo.FindSystemTimeZoneById(ZoneId);
+    // Reminder times and days are Amsterdam's. Found when the app starts, so a server without time-zone data fails its
+    // health check and the deploy switches back.
+    private readonly TimeZoneInfo _zone = TimeZoneInfo.FindSystemTimeZoneById(ZoneId);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -41,7 +39,7 @@ public sealed class FreezerReminderService(IServiceScopeFactory scopes, ILogger<
         try
         {
             await using var scope = scopes.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<FreezerReminderOrchestrator>().SendDueAsync(Zone, cancellationToken);
+            await scope.ServiceProvider.GetRequiredService<FreezerReminderOrchestrator>().SendDueAsync(_zone, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

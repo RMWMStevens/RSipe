@@ -41,8 +41,8 @@ public sealed class FreezerReminderOrchestrator(
         var sessionsSince = now.UtcDateTime - Sessions.Lifetime;
 
         // A session that ended of age, or a member who left, gets nothing, also before its row is deleted.
-        var due = await database.PushSubscriptions
-            .Where(row => row.Minutes <= minutes && (row.LastSentOn == null || row.LastSentOn < today))
+        var due = await database.PushSubscriptions.AsNoTracking()
+            .Where(row => row.Minutes <= minutes && (row.CheckedOn == null || row.CheckedOn < today))
             .Join(database.Sessions.Where(session => session.LastUsedAt > sessionsSince), row => row.SessionId, session => session.Id, (row, session) => new { Row = row, session.UserId })
             .Join(database.Users.Where(user => user.LeftAt == null), pair => pair.UserId, user => user.Id, (pair, _) => pair)
             .ToListAsync(cancellationToken);
@@ -54,8 +54,6 @@ public sealed class FreezerReminderOrchestrator(
         var keys = await push.KeysAsync(cancellationToken);
         foreach (var device in due)
         {
-            // KeysAsync may clear the change tracker, so the row is attached again for its change.
-            database.Attach(device.Row);
             try
             {
                 await SendAsync(device.Row, device.UserId, keys, today, cancellationToken);
@@ -64,8 +62,6 @@ public sealed class FreezerReminderOrchestrator(
             {
                 logger.LogError(exception, "Freezer reminder {SubscriptionId} failed", device.Row.Id);
             }
-
-            database.ChangeTracker.Clear();
         }
     }
 
@@ -93,18 +89,16 @@ public sealed class FreezerReminderOrchestrator(
         }
 
         await database.PushSubscriptions.Where(other => other.Id == row.Id)
-            .ExecuteUpdateAsync(set => set.SetProperty(other => other.LastSentOn, today), cancellationToken);
+            .ExecuteUpdateAsync(set => set.SetProperty(other => other.CheckedOn, today), cancellationToken);
     }
 
     // The plans with something to move for the day: the member's groups by name, then "Only me".
     private async Task<IReadOnlyList<PlanThaw>> PlansAsync(int userId, DateOnly day, string language, CancellationToken cancellationToken)
     {
         var earliest = day.AddDays(1 - WeekRules.DaysMax);
-        var rows = await database.PlannedMeals.AsNoTracking()
+        var rows = await WeekOrchestrator.MealsOf(database, userId).AsNoTracking()
             .Include(meal => meal.Frozen)
             .Where(meal => meal.Day >= earliest && meal.Day <= day)
-            .Where(meal => meal.OwnerId == userId
-                || database.GroupMembers.Any(member => member.GroupId == meal.GroupId && member.UserId == userId && member.AcceptedAt != null))
             .ToListAsync(cancellationToken);
 
         // Only the meals with something to move need their recipe read.
@@ -126,7 +120,7 @@ public sealed class FreezerReminderOrchestrator(
         }
 
         var groupIds = meals.Where(meal => meal.GroupId != null).Select(meal => meal.GroupId!.Value).Distinct().ToArray();
-        var names = await database.Groups.Where(group => groupIds.Contains(group.Id))
+        var names = await database.Groups.AsNoTracking().Where(group => groupIds.Contains(group.Id))
             .ToDictionaryAsync(group => group.Id, group => group.Name, cancellationToken);
 
         return
@@ -148,10 +142,6 @@ public sealed class FreezerReminderOrchestrator(
             return null;
         }
 
-        var view = details.In(language);
-        var names = view.Ingredients
-            .DistinctBy(line => line.Ingredient.Id)
-            .ToDictionary(line => line.Ingredient.Id, line => IngredientText.Name(line.Ingredient, null, Unit.None, language));
-        return new WeekRecipe(recipeId, view.Name, true, view.YieldUnit, names);
+        return WeekRecipe.Of(recipeId, details.In(language), language);
     }
 }

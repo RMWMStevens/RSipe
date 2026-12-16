@@ -109,7 +109,7 @@ public sealed class FreezerReminderTests : IAsyncLifetime
         await RunAsync();
 
         Assert.Empty(_app.Push.Sent);
-        Assert.Equal(Today, Assert.Single(await RowsAsync()).LastSentOn);
+        Assert.Equal(Today, Assert.Single(await RowsAsync()).CheckedOn);
     }
 
     [Fact]
@@ -185,7 +185,23 @@ public sealed class FreezerReminderTests : IAsyncLifetime
         await RunAsync();
 
         Assert.Equal(2, _app.Push.Sent.Count);
-        Assert.Equal(Today, Assert.Single(await RowsAsync()).LastSentOn);
+        Assert.Equal(Today, Assert.Single(await RowsAsync()).CheckedOn);
+    }
+
+    [Fact]
+    public async Task OneDevicesFailure_DoesNotStopTheOthers()
+    {
+        await _client.SubscribeAsync();
+        _app.Clock.Advance(TimeSpan.FromMinutes(2));
+        var other = _app.ClientWithSession(await _app.SignInAsync(Mia, mailNumber: 2));
+        await other.SubscribeAsync(Subscription(Endpoint + "-other"));
+        await AddMealAsync(Tomorrow, frozenIngredient: Ingredient(0));
+        _app.Push.ThrowsFor = Endpoint;
+
+        await MoveToAsync("2026-12-08T19:00:00Z");
+        await RunAsync();
+
+        Assert.Equal(Endpoint + "-other", Assert.Single(_app.Push.Sent).Target.Endpoint);
     }
 
     [Fact]

@@ -1,7 +1,4 @@
-using System.Globalization;
-using System.Security.Claims;
 using RSipe.App.Hosting;
-using RSipe.App.Login;
 using RSipe.App.Security;
 using RSipe.Lib;
 using RSipe.Lib.Push;
@@ -36,12 +33,18 @@ public static class PushEndpoints
     private static async Task<IResult> SaveAsync(HttpContext context, PushOrchestrator push, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.PushSubscriptionRequest, cancellationToken);
-        if (request is null || PushRules.Problem(request) is not null)
+        if (request is null)
         {
-            return Refused(loggers, request is null ? "body" : PushRules.Problem(request)!);
+            return Refused(loggers, "body");
         }
 
-        if (SessionId(context.User) is not { } session)
+        if (PushRules.Problem(request) is { } problem)
+        {
+            return Refused(loggers, problem);
+        }
+
+        // The Development sign-in has no session.
+        if (Members.SessionIdOf(context.User) is not { } session)
         {
             return Refused(loggers, "session");
         }
@@ -52,17 +55,13 @@ public static class PushEndpoints
 
     private static async Task<IResult> DeleteAsync(HttpContext context, PushOrchestrator push, CancellationToken cancellationToken)
     {
-        if (SessionId(context.User) is { } session)
+        if (Members.SessionIdOf(context.User) is { } session)
         {
             await push.RemoveAsync(session, cancellationToken);
         }
 
         return TypedResults.NoContent();
     }
-
-    // The session of a sign-in with a code. The Development sign-in has none.
-    private static int? SessionId(ClaimsPrincipal user) =>
-        int.TryParse(user.FindFirstValue(Sessions.SessionIdClaim), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null;
 
     private static IResult Refused(ILoggerFactory loggers, string problem)
     {

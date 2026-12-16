@@ -1854,6 +1854,9 @@
   <data name="DeleteFactWeek" xml:space="preserve">
     <value>Your own week plan is deleted. The meals in the week plans of your groups stay.</value>
   </data>
+  <data name="DeleteFactReminders" xml:space="preserve">
+    <value>The freezer reminders on your devices stop.</value>
+  </data>
   <data name="WeekTitle" xml:space="preserve">
     <value>Week plan</value>
   </data>

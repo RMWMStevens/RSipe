@@ -6,7 +6,7 @@ A member turns reminders on per device, on the [Settings page](settings.md). Onc
 
 - **Settings, "Freezer reminders":** "Remind me on this device", off by default. When on, "Time (in the Netherlands)" shows, 20:00 by default, in steps of 15 minutes.
 - **Turning it on** asks the browser's permission. A browser that blocks notifications gets a line that says to allow them in the site's settings. A browser without push shows only why, and that adding RSipe to the home screen may help on a phone.
-- **The notification:** "For tomorrow: freezer to fridge" ("Voor morgen: van vriezer naar koelkast"), one line per recipe: the frozen portions ("Chili: 4 portions"), and the ingredients ticked "from the freezer" ("Chili: minced beef"). With more than one plan, each plan's lines follow its name ("Only me" for the own plan). At most 12 lines. A tap opens the week page.
+- **The notification:** "For tomorrow: freezer to fridge" ("Voor morgen: van vriezer naar koelkast"), one line per recipe: the frozen portions ("Chili: 4 portions"), and the ingredients ticked "from the freezer" ("Chili: minced beef"). With more than one plan, each plan's lines follow its name ("Only me" for the own plan). At most 12 lines, fewer when long names would not fit in a push; a last line "…" says there is more. A tap opens the week page.
 - **Nothing to move** means no notification.
 - **It stops** when the box is unticked, at sign-out, "Sign out on all devices", when the session ends and when the member leaves the app.
 
@@ -82,16 +82,16 @@ The service worker (`service-worker.published.js`) shows the notification and ha
 
 | Table | Holds |
 |---|---|
-| `PushSubscriptions` | `SessionId` (one per session), `Endpoint` (unique), `P256dh`, `Auth`, `Minutes`, `Language`, `LastSentOn` |
+| `PushSubscriptions` | `SessionId` (one per session), `Endpoint` (unique), `P256dh`, `Auth`, `Minutes`, `Language`, `CheckedOn` |
 | `PushKeys` | One row: the server's `PublicKey` and `PrivateKey` |
 
 The migration `AddPushReminders` only adds the two tables, so the release before it still runs ([migrations](../migrations.md)).
 
-A subscription belongs to its session: the database deletes it with the session (cascade), so sign-out, "Sign out on all devices", the clean-up of old sessions and leaving the app need no code of their own. A session past its lifetime gets no push. A browser that subscribes again from a new session takes its old row away. The server stores no name or address of the device's push service beyond the subscription itself.
+A subscription belongs to its session: the database deletes it with the session (cascade), so sign-out, "Sign out on all devices", the clean-up of old sessions and leaving the app need no code of their own. A session past its lifetime gets no push. A browser that subscribes again from a new session takes its old row away. A deleted subscription, and the server's private key, stay in the database copies of the nightly [backup](backups.md) until those expire.
 
 ## Checks
 
-- `tests/RSipe.App.Tests/PushApiTests.cs`, `FreezerReminderTests.cs` (with the clock-change days) and `WebPushSenderTests.cs`, with a fake sender in `AppFactory`, so no test reaches a push service.
+- `tests/RSipe.App.Tests/PushApiTests.cs`, `FreezerReminderTests.cs` (with the clock-change days), `ReminderTextTests.cs` and `WebPushSenderTests.cs`, with a fake sender in `AppFactory`, so no test reaches a push service.
 - `tests/RSipe.Lib.Tests/Push/PushRulesTests.cs`.
 - `tests/js/push.test.mjs`, `tests/js/app-reminder.test.mjs` and the push tests in `tests/js/service-worker.test.mjs`.
 
@@ -100,7 +100,8 @@ A subscription belongs to its session: the database deletes it with the session 
 - `src/RSipe.Lib/Push/` (`PushPaths`, `PushSubscriptionRequest`, `PushRules`, `IPushSender`)
 - `src/RSipe.Providers.WebPush/` (`WebPushSender`, `MessageEncryption`, `Vapid`, `P256`, `ServiceCollectionExtensions`)
 - `src/RSipe.App/Push/` (`PushEndpoints`, `PushOrchestrator`, `FreezerReminderService`, `FreezerReminderOrchestrator`, `ReminderText`, `PushMessage`, `PushSetup`)
-- `src/RSipe.DAL/Entities/PushSubscription.cs`, `src/RSipe.DAL/Entities/PushKey.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261215235435_AddPushReminders.cs`
+- `src/RSipe.DAL/Entities/PushSubscription.cs`, `src/RSipe.DAL/Entities/PushKey.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261216003319_AddPushReminders.cs`
 - `src/RSipe.Client/Components/ReminderSettings.razor`, `src/RSipe.Client/Services/ReminderScript.cs`, `src/RSipe.Client/Services/AccountStore.cs`
 - `src/RSipe.Client/wwwroot/js/push.js`, `src/RSipe.Client/wwwroot/js/app.js` (renew), `src/RSipe.Client/wwwroot/service-worker.published.js`
-- `src/RSipe.Client/Resources/WeekStrings.resx`, `src/RSipe.Client/Resources/WeekStrings.nl.resx`
+- `src/RSipe.Client/Resources/WeekStrings.resx`, `src/RSipe.Client/Resources/WeekStrings.nl.resx`; the delete page line is `DeleteFactReminders` in `Strings`
+- `src/RSipe.Lib/Week/WeekRecipe.cs`, `src/RSipe.App/Week/WeekOrchestrator.cs` (`MealsOf`)

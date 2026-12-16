@@ -22,8 +22,16 @@ public sealed class FakePushSender : IPushSender
         return new VapidKeys($"public-{number}", $"private-{number}");
     }
 
+    /// <summary>A send to this address throws, as a bug in one device's send would.</summary>
+    public string? ThrowsFor { get; set; }
+
     public Task<PushOutcome> SendAsync(PushTarget target, VapidKeys keys, byte[] payload, TimeSpan timeToLive, CancellationToken cancellationToken)
     {
+        if (target.Endpoint == ThrowsFor)
+        {
+            throw new InvalidOperationException("Synthetic test failure");
+        }
+
         using var message = JsonDocument.Parse(payload);
         Sent.Add(new SentPush(
             target, message.RootElement.GetProperty("title").GetString()!, message.RootElement.GetProperty("body").GetString()!, timeToLive));

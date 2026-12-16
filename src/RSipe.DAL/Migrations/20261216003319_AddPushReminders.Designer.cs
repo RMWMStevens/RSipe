@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261215235435_AddPushReminders")]
+    [Migration("20261216003319_AddPushReminders")]
     partial class AddPushReminders
     {
         /// <inheritdoc />
@@ -574,6 +574,9 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateOnly?>("CheckedOn")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Endpoint")
                         .IsRequired()
                         .HasMaxLength(2048)
@@ -582,9 +585,6 @@ namespace RSipe.DAL.Migrations
                     b.Property<string>("Language")
                         .IsRequired()
                         .HasMaxLength(2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly?>("LastSentOn")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Minutes")

@@ -27,5 +27,5 @@ public sealed class PushSubscription
     public string Language { get; set; } = "";
 
     /// <summary>The Amsterdam day of the last check that is done, whether it sent a push or found nothing to move.</summary>
-    public DateOnly? LastSentOn { get; set; }
+    public DateOnly? CheckedOn { get; set; }
 }

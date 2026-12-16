@@ -183,7 +183,4 @@
   <data name="ReminderOffFailed" xml:space="preserve">
     <value>The reminder could not be turned off. Try again.</value>
   </data>
-  <data name="DeleteFactReminders" xml:space="preserve">
-    <value>The freezer reminders on your devices stop.</value>
-  </data>
 </root>
