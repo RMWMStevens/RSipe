@@ -12,7 +12,7 @@ The editor, the data, the API, scaling and the variations have pages of their ow
 block-beta
     columns 4
     space header["RSipe"]:2 account["List and account buttons"]
-    title["Recipes"] search["(search icon)"] filters["(filters icon)"] people["(people icon)"] new["+ New"]
+    title["Recipes"] search["(search icon)"] filters["(filters icon)"] people["(who's eating icon)"] new["+ New"]
     pinned["Pinned: (Thaise curry · 35 min) (Overnight oats · 10 min)"]:4
     sort["2 recipes"]:2 sortbutton["(sort icon) Newest"]:2
     card1["Chicken satay with rice · (clock) 40 min · Dinner"]:4
