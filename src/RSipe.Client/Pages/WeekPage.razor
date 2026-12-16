@@ -137,7 +137,7 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
-    // The meals cooked from the first day shown, but those whose recipe is known to be unavailable. They run 6 days past the
+    // The meals cooked from the first day shown, except those whose recipe is known to be unavailable. They run 6 days past the
     // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
     private string? _shopStatus;
@@ -205,7 +205,7 @@ else
         await LoadMealsAsync();
     }
 
-    // Reads the meals of the plan and range shown, then the recipes they use.
+    // Reads the meals and shopping days of the plan, then the recipes of the days shown.
     private async Task LoadMealsAsync()
     {
         _mealsOutcome = null;
@@ -222,6 +222,7 @@ else
         var from = From;
         var choice = _shoppingDays;
         var toggles = choice?.Toggles;
+        var saving = choice is { Saving: true };
         var reading = Week.ListAsync(plan.GroupId, from, To.AddDays(WeekRules.DaysMax - 1));
         var shopping = Week.ShoppingDaysAsync(plan.GroupId);
         await Task.WhenAll(reading, shopping);
@@ -260,8 +261,8 @@ else
         _meals = meals.Value;
         _thaw = _shift == 0 ? WeekThaw.ForDay(_meals, _weekRecipes, _today.AddDays(1)) : [];
         _cooked = [.. _meals.Where(meal => meal.Day >= From && (!_weekRecipes.TryGetValue(meal.RecipeId, out var recipe) || recipe.IsAvailable))];
-        // A toggle made while this read ran, or a save that still runs, holds newer days than the answer.
-        if (_shoppingDays is null || _shoppingDays.GroupId != plan.GroupId || (_shoppingDays == choice && !choice.Saving && choice.Toggles == toggles))
+        // A toggle made while this read ran, or a save that ran when it started, holds newer days than the answer.
+        if (_shoppingDays is null || _shoppingDays.GroupId != plan.GroupId || (_shoppingDays == choice && !saving && choice.Toggles == toggles))
         {
             _shoppingDays = new ShoppingDaysChoice(plan.GroupId, days.Value.Days, async set => (await Week.SetShoppingDaysAsync(set)).Outcome);
         }
@@ -356,7 +357,10 @@ else
 
         if (!read)
         {
-            _shopStatus = Words["LoadFailed"];
+            // As any failed read of the plan: the Try again button takes the place of the days.
+            _shopStatus = null;
+            _meals = null;
+            _mealsOutcome = ApiOutcome.Failed;
             return;
         }
 
