@@ -58,7 +58,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
 | [Translations](features/translations.md) | Machine translation between Dutch and English: what readers see, the sweep | The translations' R1 to R13 |
 | [Theme](features/theme.md) | The palettes, their contrast, and how a device picks one | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
-| [Settings](features/settings.md) | The Settings page: a device's language (with a restart) and theme | Settings page R1 to R11 |
+| [Settings](features/settings.md) | The Settings page: a device's language, theme and reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
 | [Loading](features/loading.md) | Grey shapes while content loads, what shows first, the recipe memory | Loading R1 to R11 |
 | [Deployment](features/deployment.md) | The checks before a merge, the build and deploy on `main`, and the Cloudflare-only rule | R7 to R10 |
