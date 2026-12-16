@@ -35,6 +35,58 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
     }
 
     /// <summary>
+    /// The shopping days of a group's plan, or of the caller's own with no group, or <see langword="null"/> when
+    /// <paramref name="groupId"/> is a group the caller is not in.
+    /// </summary>
+    public async Task<WeekShoppingDays?> ShoppingDaysAsync(int me, int? groupId, CancellationToken cancellationToken)
+    {
+        if (groupId is not { } group)
+        {
+            var own = await database.Users.Where(user => user.Id == me).Select(user => user.ShoppingDays).SingleAsync(cancellationToken);
+            return new WeekShoppingDays(null, own);
+        }
+
+        if (!await GroupOrchestrator.IsMemberAsync(database, group, me, cancellationToken))
+        {
+            return null;
+        }
+
+        var days = await database.Groups.Where(row => row.Id == group).Select(row => row.ShoppingDays).SingleAsync(cancellationToken);
+        return new WeekShoppingDays(group, days);
+    }
+
+    /// <summary>
+    /// Sets the shopping days of a plan: any accepted member sets a group's. The last save wins. Returns
+    /// <see cref="WeekOutcome.NotFound"/> for a group the caller is not in.
+    /// </summary>
+    public async Task<WeekOutcome> SetShoppingDaysAsync(int me, WeekShoppingDays request, CancellationToken cancellationToken)
+    {
+        if (request.GroupId is { } group && !await GroupOrchestrator.IsMemberAsync(database, group, me, cancellationToken))
+        {
+            return WeekOutcome.NotFound;
+        }
+
+        if ((request.Days & ~WeekTrips.All) != 0)
+        {
+            return WeekOutcome.Invalid;
+        }
+
+        if (request.GroupId is { } id)
+        {
+            await database.Groups.Where(row => row.Id == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(row => row.ShoppingDays, request.Days), cancellationToken);
+        }
+        else
+        {
+            await database.Users.Where(user => user.Id == me)
+                .ExecuteUpdateAsync(set => set.SetProperty(user => user.ShoppingDays, request.Days), cancellationToken);
+        }
+
+        logger.LogInformation("Shopping days of group {GroupId} set by user {UserId}", request.GroupId, me);
+        return WeekOutcome.Ok;
+    }
+
+    /// <summary>
     /// Puts a meal in the group's plan, or in the caller's own with no group. The recipe must be published; a ticked
     /// ingredient that the recipe has no line for is left out.
     /// </summary>

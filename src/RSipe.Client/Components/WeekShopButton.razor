@@ -1,0 +1,87 @@
+@using RSipe.Lib.Week
+@inject IStringLocalizer<WeekStrings> Words
+
+@* "Add these days to the shopping list". With shopping days set, the button opens a choice under it: one trip, or all days
+   shown. The week page adds. Docs: docs/features/week-plan.md. *@
+<button type="button" class="button button-primary week-shopping" aria-expanded="@Expanded" @onclick="PressAsync" @ref="_button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
+    @Words["ShopAdd"]
+</button>
+
+@if (_open)
+{
+    <form class="week-form" @onsubmit="AddPickedAsync">
+        <fieldset class="field">
+            <legend class="field-label">@Words["ShopWhich"]</legend>
+            @for (var index = 0; index < Trips.Count; index++)
+            {
+                var place = index;
+                <label class="radio">
+                    <input type="radio" name="week-trip" checked="@(_picked == place)" @onchange="() => _picked = place" />
+                    @WeekText.Span(Words, Trips[place].From, Trips[place].To, Today)
+                </label>
+            }
+            <label class="radio">
+                <input type="radio" name="week-trip" checked="@(_picked == Trips.Count)" @onchange="() => _picked = Trips.Count" />
+                @Words["ShopAll"]
+            </label>
+        </fieldset>
+        <button type="submit" class="button button-primary">@Words["ShopPicked"]</button>
+    </form>
+}
+
+@code {
+    private ElementReference _button;
+    private bool _open;
+
+    // The place in Trips of the trip picked; Trips.Count is "All days shown".
+    private int _picked;
+
+    /// <summary>The trips that cover the days shown; empty for a plan without shopping days.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<WeekTrip> Trips { get; set; } = [];
+
+    /// <summary>The place of the trip picked when the choice opens.</summary>
+    [Parameter]
+    public int First { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    /// <summary>Adds the meals cooked in a trip.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback<WeekTrip> OnTrip { get; set; }
+
+    /// <summary>Adds the meals cooked on the days shown.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnAll { get; set; }
+
+    private string? Expanded => Trips.Count == 0 ? null : _open ? "true" : "false";
+
+    private async Task PressAsync()
+    {
+        if (Trips.Count == 0)
+        {
+            await OnAll.InvokeAsync();
+            return;
+        }
+
+        _open = !_open;
+        _picked = First;
+    }
+
+    private async Task AddPickedAsync()
+    {
+        _open = false;
+        // The choice leaves the page with the focus in it.
+        await _button.FocusAsync();
+        if (_picked < Trips.Count)
+        {
+            await OnTrip.InvokeAsync(Trips[_picked]);
+        }
+        else
+        {
+            await OnAll.InvokeAsync();
+        }
+    }
+}

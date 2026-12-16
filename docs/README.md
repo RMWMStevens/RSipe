@@ -2,7 +2,7 @@
 
 RSipe is a small recipe app for family and friends, at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API, on .NET 10. The goal, stack, data model and priorities are in [the product plan]({plan-link}) in Claude Docs.
 
-These pages describe the code on `main`, per feature.
+These pages describe the code on `main`, feature by feature.
 
 ## What RSipe does today
 
@@ -43,7 +43,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Printing](features/printing.md) | The Print row, the ingredients-beside-steps layout, the palette, the PDF's file name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share row and panel, the read-only page at `/r/{code}` for visitors, the chat preview, limits, the code kept out of logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | "Add to shopping list", lines by section with whole packs, staples, Share and Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals over days, freezing, push | Week plan R1 to R14 |
+| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, shopping days, push | Week plan R1 to R14, freshness R1 to R4 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |
