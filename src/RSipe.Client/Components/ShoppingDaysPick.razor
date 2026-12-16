@@ -1,0 +1,39 @@
+@using System.Globalization
+@using RSipe.Lib.Week
+@inject IStringLocalizer<WeekStrings> Words
+
+@* The shopping days of a plan: a toggle per weekday, Monday first. A picked day has a check mark, bold text and a thicker
+   edge. The week page saves. Docs: docs/features/week-plan.md. *@
+<fieldset class="field week-shopping-days">
+    <legend class="field-label">@Words["ShoppingDays"]</legend>
+    <div class="week-day-toggles">
+        @foreach (var day in WeekTrips.MondayFirst)
+        {
+            var on = (Days & WeekTrips.Of(day)) != 0;
+            var names = CultureInfo.CurrentCulture.DateTimeFormat;
+            var shortName = names.GetAbbreviatedDayName(day);
+            @* The spoken name starts with the word shown, for voice control, and then says the day in full. *@
+            <button type="button" class="chip" aria-pressed="@(on ? "true" : "false")" aria-label="@($"{shortName}, {names.GetDayName(day)}")"
+                    @onclick="() => OnToggle.InvokeAsync(day)">
+                @if (on)
+                {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                }
+                @shortName
+            </button>
+        }
+    </div>
+    @* Always in the page, so a screen reader announces the text when it appears. *@
+    <p class="note" role="status">@(Failed ? Words["ShoppingDaysFailed"].Value : "")</p>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired]
+    public ShoppingDays Days { get; set; }
+
+    [Parameter]
+    public bool Failed { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<DayOfWeek> OnToggle { get; set; }
+}
