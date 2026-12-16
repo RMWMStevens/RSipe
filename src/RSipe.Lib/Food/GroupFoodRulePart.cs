@@ -4,7 +4,8 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Lib.Food;
 
 /// <summary>
-/// What a member's default group adds to the member's own food rules in their checks. Only people who accepted the
+/// What the others eating add to the member's own food rules in their checks: a group (the pick, or without one the
+/// default group) or picked people. Only people who accepted the
 /// group and share their rules are in it, and the group's own extra rules. It comes in two forms: the merge of all of
 /// them (<paramref name="Diet"/>, <paramref name="AvoidAllergens"/>, <paramref name="AvoidIngredients"/>, for clients
 /// that do not name people), and the same rules per person and for the group (<see cref="People"/>, <see cref="Extra"/>),
@@ -12,8 +13,8 @@ namespace RSipe.Lib.Food;
 /// <see cref="Invited"/> or <see cref="NotSharing"/>: no rule of theirs is in any field. Only the member's own checks
 /// read it, from <c>GET /api/v1/me/checked-food-rules</c>.
 /// </summary>
-/// <param name="GroupId">The default group.</param>
-/// <param name="GroupName">The name of the group: warnings say "rule of group {name}".</param>
+/// <param name="GroupId">The group; 0 for picked people.</param>
+/// <param name="GroupName">The name of the group, which warnings say as "rule of group {name}"; empty for picked people.</param>
 /// <param name="Diet">The strictest diet of the group's extra rules and its other people; <see langword="null"/> for none.</param>
 /// <param name="AvoidAllergens">The allergens to avoid, as flags.</param>
 /// <param name="AvoidIngredients">Catalogue ingredients to avoid.</param>

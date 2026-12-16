@@ -13,7 +13,7 @@ namespace RSipe.Client.Services;
 /// Calls the login, account and People API. Every call answers with an <see cref="ApiResult{T}"/>
 /// instead of throwing. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, EatingCalls? eating = null)
+public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, EatingCalls eating)
 {
     public Task<ApiResult<Me>> MeAsync() => SendAsync(() => http.GetAsync(AccountPaths.Me), RSipeJsonContext.Default.Me);
 
@@ -47,12 +47,9 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, Eati
     public Task<ApiResult<bool>> RemoveAsync(int userId) => SendAsync<bool>(() => http.DeleteAsync(AccountPaths.Member(userId)), null);
 
     /// <summary>The caller's food rules and the part of the others eating (without a pick, the default group), for the checks.</summary>
-    public Task<ApiResult<CheckedFoodRules>> CheckedFoodRulesAsync()
-    {
-        Task<ApiResult<CheckedFoodRules>> Call(EatingPick? pick) =>
-            SendAsync(() => http.GetAsync(FoodRulePaths.CheckedFoodRules + EatingPick.AddTo("", pick)), RSipeJsonContext.Default.CheckedFoodRules);
-        return eating is null ? Call(null) : eating.SendAsync(Call);
-    }
+    public Task<ApiResult<CheckedFoodRules>> CheckedFoodRulesAsync() =>
+        eating.SendAsync(pick =>
+            SendAsync(() => http.GetAsync(FoodRulePaths.CheckedFoodRules + EatingPick.AddTo("", pick)), RSipeJsonContext.Default.CheckedFoodRules));
 
     /// <summary>Replaces the caller's food rules. A 400 is <see cref="ApiOutcome.Invalid"/>.</summary>
     public Task<ApiResult<FoodRules>> SaveFoodRulesAsync(FoodRulesSave save) =>

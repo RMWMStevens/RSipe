@@ -114,14 +114,14 @@ public sealed class EatingApiTests : IAsyncLifetime
     public async Task Checked_OnlyMe_HasNoGroupPart() => Assert.Null((await CheckedAsync("me")).Group);
 
     [Fact]
-    public async Task APickThatIsNotMine_IsNotFound_AsAnUnknownId()
+    public async Task CheckedAndList_APickThatIsNotMine_AreNotFoundAsAnUnknownId()
     {
-        var basOnly = _app.ClientWithSession(await _app.SignInAsync(Dirk));
+        var dirk = _app.ClientWithSession(await _app.SignInAsync(Dirk));
 
         foreach (var eating in new[] { "g999", "g" + _home, "u999", "u" + _basId })
         {
-            Assert.Equal(HttpStatusCode.NotFound, (await basOnly.GetAsync(FoodRulePaths.CheckedFoodRules + "?eating=" + eating, Token)).StatusCode);
-            Assert.Equal(HttpStatusCode.NotFound, (await basOnly.GetAsync(RecipePaths.Recipes + "?eating=" + eating, Token)).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await dirk.GetAsync(FoodRulePaths.CheckedFoodRules + "?eating=" + eating, Token)).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await dirk.GetAsync(RecipePaths.Recipes + "?eating=" + eating, Token)).StatusCode);
         }
 
         Assert.Equal(HttpStatusCode.NotFound, (await _mia.GetAsync($"{FoodRulePaths.CheckedFoodRules}?eating=u{_basId},{_dirkId}", Token)).StatusCode);

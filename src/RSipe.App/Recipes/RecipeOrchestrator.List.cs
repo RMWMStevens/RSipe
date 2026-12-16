@@ -30,7 +30,7 @@ public sealed partial class RecipeOrchestrator
     /// line that no swap fits. All are done in SQL, from the rules and swaps that <see cref="RuleLookup"/> reads.
     /// <paramref name="pick"/> says whose rules count (none is the default group); for a pick the caller may not make
     /// the result is <see langword="null"/>. <see cref="RecipeSummary.Dislikes"/> counts the people who dislike an
-    /// ingredient, one more query when any of them dislikes something.
+    /// ingredient; the list query reads each recipe's disliked lines with it.
     /// </remarks>
     public async Task<RecipeSummary[]?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
     {
@@ -60,10 +60,15 @@ public sealed partial class RecipeOrchestrator
             }
         }
 
-        var list = await found
+        var disliked = rules.Dislikers.SelectMany(person => person).Distinct().ToList();
+        var rows = await found
             .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
             .ThenByDescending(r => r.Id)
-            .Select(r => new RecipeSummary(
+            .Select(r => new
+            {
+                // The recipe's ingredients that someone eating doesn't like, as written; counted below.
+                Disliked = r.Ingredients.Where(line => disliked.Contains(line.IngredientId)).Select(line => line.IngredientId).ToList(),
+                Summary = new RecipeSummary(
                 r.Id,
                 r.Name,
                 r.Types,
@@ -87,34 +92,20 @@ public sealed partial class RecipeOrchestrator
                 r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
                 r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Width).FirstOrDefault() ?? 0,
                 r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Height).FirstOrDefault() ?? 0,
-                marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck)))
+                marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck)),
+            })
             .ToArrayAsync(cancellationToken);
+        RecipeSummary[] list =
+        [
+            .. rows.Select(row => row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) }),
+        ];
         list = await WithTranslatedNamesAsync(list, cancellationToken);
-        list = await WithDislikesAsync(list, rules.Dislikers, cancellationToken);
         if (words.Count == 0)
             return list;
 
         // The recipes whose name holds every word come first. A stable sort keeps each group newest
         // first. The check also covers the translated name, as the query's `TextNormalized` match does.
         return list.OrderBy(recipe => RecipeSorter.NameHolds(recipe, words) ? 0 : 1).ToArray();
-    }
-
-    // How many of the people eating don't like each recipe, from the lines of the recipe as written. No query when nobody dislikes anything.
-    private async Task<RecipeSummary[]> WithDislikesAsync(RecipeSummary[] list, IReadOnlyList<IReadOnlySet<int>> people, CancellationToken cancellationToken)
-    {
-        if (list.Length == 0 || people.Count == 0)
-            return list;
-
-        var disliked = people.SelectMany(person => person).Distinct().ToList();
-        var ids = list.Select(recipe => recipe.Id).ToList();
-        var lines = (await database.Recipes.AsNoTracking()
-                .Where(r => ids.Contains(r.Id))
-                .SelectMany(r => r.Ingredients)
-                .Where(line => disliked.Contains(line.IngredientId))
-                .Select(line => new { line.RecipeId, line.IngredientId })
-                .ToListAsync(cancellationToken))
-            .ToLookup(line => line.RecipeId, line => line.IngredientId);
-        return [.. list.Select(recipe => lines.Contains(recipe.Id) ? recipe with { Dislikes = DislikeCount.Of([.. lines[recipe.Id]], people) } : recipe)];
     }
 
     // The machine translation of each name, where one is stored and made from the name as it is now (the fingerprint is not in SQL).

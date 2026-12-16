@@ -5,14 +5,15 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// The signed-in member's food rules, one per app, in memory only: never in <c>localStorage</c>, because
 /// the rules can hold health data (docs/features/food-rules.md). They are the member's own rules and the part of
-/// their default group (<see cref="Checked"/>): the group part is the rules of other people, so it stays in memory too.
+/// the others eating (<see cref="Checked"/>): the group part is the rules of other people, so it stays in memory too.
 /// Loaded once per sign-in, on the first page that needs them; a page does not wait for them to start, it draws
 /// again when they arrive.
 /// </summary>
 /// <remarks>
 /// <see cref="AccountStore.SignedOutAsync"/> calls <see cref="Forget"/>, as it does for the other data
-/// of a member. An answer that was still on its way then is dropped. A change to a group, its rules or the
-/// member's default group calls <see cref="Invalidate"/>, so the next page that needs the rules loads them again.
+/// of a member. An answer that was still on its way then is dropped. A change to a group or its rules calls
+/// <see cref="Invalidate"/>, so the next page that needs the rules loads them again. A new pick of who's eating, and a new
+/// default group, call <see cref="Forget"/> (<see cref="EatingChoice.Set"/>).
 /// </remarks>
 public sealed class FoodRulesStore
 {
@@ -24,7 +25,7 @@ public sealed class FoodRulesStore
     /// <summary>Raised when the rules arrive, are saved, or are forgotten, or when a load fails and sets <see cref="LoadFailed"/>.</summary>
     public event Action? Changed;
 
-    /// <summary>The rules every check uses: the member's own and the part of their default group. Empty until <see cref="Loaded"/>.</summary>
+    /// <summary>The rules every check uses: the member's own and the part of the others eating. Empty until <see cref="Loaded"/>.</summary>
     public CheckedFoodRules Checked { get; private set; } = CheckedFoodRules.None;
 
     /// <summary>The member's own rules only. A check reads <see cref="Checked"/>.</summary>
@@ -96,7 +97,7 @@ public sealed class FoodRulesStore
     public void SetMine(FoodRules rules) => Set(new CheckedFoodRules(rules, Checked.Group));
 
     /// <summary>
-    /// Marks the rules as old: the group part may have changed (the member's default group, a group's rules or its people).
+    /// Marks the rules as old: the group part may have changed (a group's rules or its people).
     /// The rules in use stay until the next load replaces them, so a page does not flash empty.
     /// </summary>
     public void Invalidate()

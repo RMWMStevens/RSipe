@@ -109,7 +109,7 @@ else
         @if (!Searching)
         {
             var pinned = Pinned(Store.Recipes!);
-            var rest = Ordered(Store.Recipes!, null, Store.IsFresh).Where(recipe => !recipe.IsPinned).ToList();
+            var rest = Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => !recipe.IsPinned).ToList();
             @if (pinned.Count > 0)
             {
                 @PinnedRow(pinned)
@@ -179,11 +179,7 @@ else
     protected override bool NeedsRules => Suggested || Eating.Pick is null or { GroupId: not null };
 
     // A pick of who's eating: the list and the search are asked again.
-    private async Task OnEatingPickedAsync()
-    {
-        await Task.WhenAll(LoadListAsync(), Searching ? SearchAsync() : Task.CompletedTask);
-        LoadRulesIfNeeded();
-    }
+    private Task OnEatingPickedAsync() => Task.WhenAll(LoadListAsync(), Searching ? SearchAsync() : Task.CompletedTask);
 
     protected override async Task LoadListAsync()
     {

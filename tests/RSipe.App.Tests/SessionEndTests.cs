@@ -79,6 +79,18 @@ public sealed class SessionEndTests
     }
 
     [Fact]
+    public async Task SignedOutAsync_ForgetsWhoIsEating()
+    {
+        // The account store's own choice writes the same key.
+        _storage.Set("rsipe.eating", "u4,7");
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+
+        await _account.SignedOutAsync();
+
+        Assert.Equal("", _storage.Get("rsipe.eating"));
+    }
+
+    [Fact]
     public async Task SignedOutAsync_ForgetsTheKeptCookingPlaces()
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));

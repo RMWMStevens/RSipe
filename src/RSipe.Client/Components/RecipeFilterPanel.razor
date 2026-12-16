@@ -42,7 +42,7 @@
         <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
     }
 
-    @* Only for a member who has an avoid rule or a diet, their own or in the default group: the filter has nothing to do without one. *@
+    @* Only for a member who has an avoid rule or a diet, their own or of someone eating: the filter has nothing to do without one. *@
     @if (FoodStore.Checked.Merged.HasAvoidRules || State.Fits)
     {
         var group = FoodStore.Checked.Group;
