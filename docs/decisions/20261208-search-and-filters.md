@@ -80,6 +80,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Replaces** [record 10 of Recipe import and units](20261208-import-and-units.md#10-where-does-import-go).
 
+**Replaced by** [record 15](#15-what-does-new-show-on-a-phone) (2026-12-16): only its plus on a phone.
+
 ## 8. Does the type row also fill one line in the recipe editor?
 
 **Decision:** yes, in both places: the filters panel and the recipe editor show as many types as fit on one line, then a "…" button (Roel, 2026-12-12, from the autopilot question).
@@ -156,3 +158,15 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 **Why:** cards right under the last filter line looked like part of the filters (Roel's row of the plan, 2026-12-14). **Undo:** cheap: client only.
 
 **Replaces** [record 2](#2-where-do-the-filters-show-on-the-start-screen).
+
+## 15. What does "New" show on a phone?
+
+**Decision:** only its plus, below 416 px wide, so the title line holds search, Filters, Who's eating and New on one line (Roel, 2026-12-16, from the autopilot question).
+
+**Alternatives**
+- **Plus only on a phone (chosen, recommended):** one line, so the list starts higher. A screen reader still hears "New recipe".
+- Keep the word "New": the four buttons move to a line under the title.
+
+**Why:** the four buttons with the word do not fit next to the title at 360 px. **Undo:** cheap: styling only.
+
+**Replaces** [record 7](#7-where-do-the-search-and-filter-buttons-go).
