@@ -27,8 +27,8 @@ public static class SwapPick
 
     /// <summary>
     /// Returns <paramref name="line"/> with the swap's ingredient. The amount is multiplied by the factor, in the swap's unit
-    /// when it has one, else in the line's unit; a line with no amount stays without. The catalogue's shop section and staple
-    /// flag are not known for the new ingredient, so the line has none.
+    /// when it has one, else in the line's unit; a line with no amount stays without. The catalogue's shop section, staple
+    /// flag and pack size are not known for the new ingredient, so the line has none.
     /// </summary>
     public static RecipeIngredientLine Swapped(RecipeIngredientLine line, CatalogueSwap swap) => line with
     {
@@ -37,5 +37,6 @@ public static class SwapPick
         Unit = swap.Unit ?? line.Unit,
         ShopSection = null,
         IsStaple = false,
+        Pack = null,
     };
 }

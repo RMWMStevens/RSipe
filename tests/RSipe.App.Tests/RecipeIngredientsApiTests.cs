@@ -66,4 +66,25 @@ public sealed class RecipeIngredientsApiTests : IAsyncLifetime
 
         Assert.Equal("boter", catalogue.Single(ingredient => ingredient.NameNl == "roomboter").ShortNames);
     }
+
+    [Fact]
+    public async Task Recipe_Lines_CarryTheCataloguesPackSize()
+    {
+        var cook = _factory.CreateClientFor(Cook);
+        var recipe = Satay() with
+        {
+            Ingredients =
+            [
+                new RecipeIngredientSave(300m, Unit.Gram, null, "butter", "en", null, null, false),
+                new RecipeIngredientSave(1m, Unit.Piece, null, "onion", "en", null, null, false),
+                new RecipeIngredientSave(1m, Unit.Piece, null, "zwarte knoflook", "nl", null, null, false),
+            ],
+            Steps = [new RecipeStep("Melt the butter with the onion and the zwarte knoflook.", null, false)],
+        };
+
+        var draft = await CreateAsync(cook, recipe);
+
+        // A loose onion and a member's own ingredient have no pack.
+        Assert.Equal([new PackSize(250, Unit.Gram), null, null], draft.Ingredients.Select(line => line.Pack));
+    }
 }

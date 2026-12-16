@@ -109,7 +109,7 @@ else
                         {
                             <li class="shopping-line">
                                 <details>
-                                    <summary>@LineText(line.Ingredient, line.Amounts)</summary>
+                                    <summary>@LineText(line.Ingredient, line.Amounts, line.Packs)</summary>
                                     <ul class="shopping-parts">
                                         @foreach (var part in line.Parts)
                                         {
@@ -336,8 +336,8 @@ else
 
     private string ExportText() => ShoppingLineText.Export(_result!.Lines, RecipeText.Language, AmountOf);
 
-    private string LineText(IngredientName ingredient, IReadOnlyList<ShoppingAmount> amounts) =>
-        ShoppingLineText.Of(ingredient, amounts, RecipeText.Language, AmountOf);
+    private string LineText(IngredientName ingredient, IReadOnlyList<ShoppingAmount> amounts, ShoppingPacks? packs = null) =>
+        ShoppingLineText.Of(ingredient, amounts, RecipeText.Language, AmountOf, packs);
 
     private static string StapleName(ShoppingLine staple) => RecipeText.IngredientName(staple.Ingredient, null, Unit.None);
 

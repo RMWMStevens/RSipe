@@ -11,8 +11,8 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261216005338_AddShoppingDays")]
-    partial class AddShoppingDays
+    [Migration("20261215232801_AddPackSizes")]
+    partial class AddPackSizes
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -219,9 +219,6 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("ShoppingDays")
-                        .HasColumnType("INTEGER");
-
                     b.HasKey("Id");
 
                     b.ToTable("Groups");
@@ -333,6 +330,12 @@ namespace RSipe.DAL.Migrations
                     b.Property<string>("NameNlNormalized")
                         .HasMaxLength(80)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("PackAmount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PackUnit")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("PluralEn")
                         .HasMaxLength(80)
@@ -1027,9 +1030,6 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("ShareFoodRules")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("ShoppingDays")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");

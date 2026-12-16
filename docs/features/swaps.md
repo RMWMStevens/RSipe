@@ -30,7 +30,7 @@ flowchart TD
 
 - **Fits:** a swap fits when its new ingredient passes the same rules as any ingredient (`FoodRuleCheck`): not avoided by name, no avoided allergen, not above the diet, and with the labels the rules need (an ingredient with no label for a rule is a Check, which never fits). So a swap has no "for vegan" tag: the labels decide.
 - **Order:** the swaps of one ingredient are in a preference order, and the first that fits wins (`SwapPick.For`). The automatic swaps use the member's merged rules (their own and the part of their default group); "Make it" uses the rules of its code (vegan or vegetarian diet, milk or gluten).
-- **Amount:** new amount = amount × factor, in the swap's unit when it has one (an egg becomes ml of aquafaba), else in the line's unit. A line with no amount stays without. Scaling and batches work on the new line. The shop section and staple flag of the new line are empty, because the line holds only a name.
+- **Amount:** new amount = amount × factor, in the swap's unit when it has one (an egg becomes ml of aquafaba), else in the line's unit. A line with no amount stays without. Scaling and batches work on the new line. The shop section, staple flag and pack size of the new line are empty, because the line holds only a name.
 - **Which lines:** `RecipeSwaps.Apply` adds a Replace change for each base line the variation leaves alone, swaps the new line inside a Replace or Add change of the variation, and leaves a left-out line out. It runs the result through the variation code, so step names, cuts and amounts follow the variation rules.
 
 ## Data and API

@@ -70,6 +70,17 @@ public sealed class RecipeSwapsTests
     }
 
     [Fact]
+    public void Swapped_DropsTheCatalogueValuesOfTheOldIngredient()
+    {
+        var butter = new RecipeIngredientLine(
+            300, Unit.Gram, Butter, null, null, false, SupermarketSection.DairyEggs, true, new PackSize(250, Unit.Gram));
+
+        var swapped = SwapPick.Swapped(butter, Swaps[0]);
+
+        Assert.Equal((null, false, null), (swapped.ShopSection, swapped.IsStaple, swapped.Pack));
+    }
+
+    [Fact]
     public void Swapped_ALineWithNoAmount_StaysWithout()
     {
         var pinch = new RecipeIngredientLine(null, Unit.None, Egg, null, null, false);

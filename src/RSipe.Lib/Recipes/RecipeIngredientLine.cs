@@ -6,6 +6,7 @@ namespace RSipe.Lib.Recipes;
 /// An ingredient line of a recipe, as the recipe page shows it. <see cref="ShopSection"/> and
 /// <see cref="IsStaple"/> are the catalogue's supermarket section and pantry-staple flag for the
 /// ingredient, for the shopping list; <see cref="Section"/> is the recipe's own heading ("for the sauce").
+/// <see cref="Pack"/> is the catalogue's pack size, for the shopping list; empty for an ingredient without one.
 /// </summary>
 public sealed record RecipeIngredientLine(
     decimal? Amount,
@@ -15,4 +16,5 @@ public sealed record RecipeIngredientLine(
     string? Note,
     bool DontScale,
     SupermarketSection? ShopSection = null,
-    bool IsStaple = false);
+    bool IsStaple = false,
+    PackSize? Pack = null);
