@@ -153,4 +153,37 @@
   <data name="Added" xml:space="preserve">
     <value>Toegevoegd aan {0} voor {1}.</value>
   </data>
+  <data name="ReminderTitle" xml:space="preserve">
+    <value>Vriezerherinneringen</value>
+  </data>
+  <data name="ReminderHelp" xml:space="preserve">
+    <value>Een melding op dit apparaat met wat er voor de volgende dag van de vriezer naar de koelkast moet.</value>
+  </data>
+  <data name="ReminderOn" xml:space="preserve">
+    <value>Herinner me op dit apparaat</value>
+  </data>
+  <data name="ReminderTime" xml:space="preserve">
+    <value>Tijd (Nederlandse tijd)</value>
+  </data>
+  <data name="ReminderIsOn" xml:space="preserve">
+    <value>Herinneringen staan aan op dit apparaat.</value>
+  </data>
+  <data name="ReminderIsOff" xml:space="preserve">
+    <value>Herinneringen staan uit op dit apparaat.</value>
+  </data>
+  <data name="ReminderUnsupported" xml:space="preserve">
+    <value>Deze browser kan geen herinneringen tonen. Zet RSipe op een telefoon eerst op je beginscherm.</value>
+  </data>
+  <data name="ReminderDenied" xml:space="preserve">
+    <value>Je browser blokkeert meldingen van RSipe. Sta ze toe in de instellingen van de browser voor deze site en zet dit daarna weer aan.</value>
+  </data>
+  <data name="ReminderFailed" xml:space="preserve">
+    <value>De herinnering kon niet worden opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="ReminderOffFailed" xml:space="preserve">
+    <value>De herinnering kon niet worden uitgezet. Probeer het opnieuw.</value>
+  </data>
+  <data name="DeleteFactReminders" xml:space="preserve">
+    <value>De vriezerherinneringen op je apparaten stoppen.</value>
+  </data>
 </root>

@@ -155,6 +155,6 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         }
     }
 
-    private static WeekMeal ToMeal(PlannedMeal meal) =>
+    internal static WeekMeal ToMeal(PlannedMeal meal) =>
         new(meal.Id, meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings, [.. meal.Frozen.Select(row => row.IngredientId).Order()]);
 }

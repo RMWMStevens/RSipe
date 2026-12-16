@@ -3,6 +3,7 @@ using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Products;
+using RSipe.Lib.Push;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Swaps;
 
@@ -51,10 +52,26 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<PlannedMealFrozen> PlannedMealFrozen => Set<PlannedMealFrozen>();
 
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+
+    public DbSet<PushKey> PushKeys => Set<PushKey>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // SHA-256 in hex.
         const int HashLength = 64;
+
+        modelBuilder.Entity<PushSubscription>(subscription =>
+        {
+            subscription.Property(s => s.Endpoint).HasMaxLength(PushRules.EndpointMax);
+            subscription.Property(s => s.P256dh).HasMaxLength(100);
+            subscription.Property(s => s.Auth).HasMaxLength(32);
+            subscription.Property(s => s.Language).HasMaxLength(2);
+            // One reminder per signed-in device, and a browser's address belongs to one of them.
+            subscription.HasIndex(s => s.SessionId).IsUnique();
+            subscription.HasIndex(s => s.Endpoint).IsUnique();
+            subscription.HasOne<Session>().WithMany().HasForeignKey(s => s.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         modelBuilder.Entity<User>(user =>
         {

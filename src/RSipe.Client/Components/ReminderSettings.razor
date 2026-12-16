@@ -1,0 +1,153 @@
+@using System.Globalization
+@using RSipe.Lib.Push
+@using ScriptException = System.Runtime.InteropServices.JavaScript.JSException
+@inject IStringLocalizer<WeekStrings> Words
+@inject ILogger<ReminderSettings> Logger
+
+@* The freezer reminder of this device, on the Settings page: off or on, with a time. The work is in js/push.js.
+   Docs: docs/features/freezer-reminders.md. *@
+
+@if (_loaded)
+{
+    <fieldset class="settings-group">
+        <legend>@Words["ReminderTitle"]</legend>
+        @if (_unsupported)
+        {
+            <p class="note">@Words["ReminderUnsupported"]</p>
+        }
+        else
+        {
+            <p class="note">@Words["ReminderHelp"]</p>
+            <label class="choice-option @(_on ? "choice-option-checked" : null)">
+                <input type="checkbox" checked="@_on" disabled="@_busy" @onchange="ToggleAsync" />
+                <span>@Words["ReminderOn"]</span>
+            </label>
+            @if (_on)
+            {
+                <div class="field">
+                    <label class="field-label" for="reminder-time">@Words["ReminderTime"]</label>
+                    <select id="reminder-time" class="input" disabled="@_busy" @onchange="PickTimeAsync">
+                        @for (var minute = 0; minute < 24 * 60; minute += PushRules.MinutesStep)
+                        {
+                            <option value="@minute" selected="@(minute == _minutes)">@Clock(minute)</option>
+                        }
+                    </select>
+                </div>
+            }
+        }
+        <p class="note" role="status">@_status</p>
+        @if (_problem is not null)
+        {
+            <p class="notice notice-warning" role="alert">@_problem</p>
+        }
+    </fieldset>
+}
+
+@code {
+    private bool _loaded;
+    private bool _unsupported;
+    private bool _on;
+    private bool _busy;
+    private int _minutes = PushRules.DefaultMinutes;
+    private string? _status;
+    private string? _problem;
+
+    // The Settings page draws this after its first render, so no start waits for the script.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            await ReminderScript.LoadAsync();
+            Show(await ReminderScript.StateAsync());
+        }
+        catch (ScriptException exception)
+        {
+            Logger.LogError(exception, "The reminder script failed");
+            _problem = Words["ReminderFailed"].Value;
+        }
+
+        _loaded = true;
+        StateHasChanged();
+    }
+
+    private void Show(string state)
+    {
+        var parts = state.Split(':');
+        _unsupported = parts[0] == "unsupported";
+        _on = parts[0] is "on" or "failed";
+        if (parts.Length == 2)
+        {
+            _minutes = int.Parse(parts[1], CultureInfo.InvariantCulture);
+        }
+
+        _problem = parts[0] switch
+        {
+            "denied" => Words["ReminderDenied"].Value,
+            "failed" => Words["ReminderFailed"].Value,
+            _ => null,
+        };
+    }
+
+    // The box shows the choice at once, and goes back when the choice does not work out.
+    private async Task ToggleAsync(ChangeEventArgs change)
+    {
+        var wanted = change.Value is true;
+        _on = wanted;
+        // TurnOnAsync runs before the first await, so the tap still counts when the browser asks for the permission.
+        var result = await RunAsync(() => wanted ? ReminderScript.TurnOnAsync(_minutes) : ReminderScript.TurnOffAsync());
+        _on = result is "on" || (!wanted && result != "off");
+        _problem = result switch
+        {
+            "denied" => Words["ReminderDenied"].Value,
+            "failed" => Words[wanted ? "ReminderFailed" : "ReminderOffFailed"].Value,
+            _ => null,
+        };
+        _status = result switch
+        {
+            "on" => Words["ReminderIsOn"].Value,
+            "off" when !wanted => Words["ReminderIsOff"].Value,
+            _ => null,
+        };
+    }
+
+    private async Task PickTimeAsync(ChangeEventArgs change)
+    {
+        var before = _minutes;
+        _minutes = int.Parse((string)change.Value!, CultureInfo.InvariantCulture);
+        var saved = await RunAsync(() => ReminderScript.SetTimeAsync(_minutes)) == "on";
+        if (!saved)
+        {
+            _minutes = before;
+        }
+
+        _problem = saved ? null : Words["ReminderFailed"].Value;
+        _status = saved ? Words["ReminderIsOn"].Value : null;
+    }
+
+    private async Task<string> RunAsync(Func<Task<string>> call)
+    {
+        _busy = true;
+        _status = null;
+        _problem = null;
+        try
+        {
+            return await call();
+        }
+        catch (ScriptException exception)
+        {
+            Logger.LogError(exception, "The reminder script failed");
+            return "failed";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string Clock(int minute) => TimeOnly.MinValue.AddMinutes(minute).ToString("HH:mm", CultureInfo.InvariantCulture);
+}

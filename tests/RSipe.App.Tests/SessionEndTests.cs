@@ -142,6 +142,8 @@ public sealed class SessionEndTests
         Assert.Null(_list.Recipes);
         Assert.True(_list.SignedOut);
         Assert.Equal(RecipeListText.SignedOut, _storage.Get(ListKey));
+        // The freezer reminder of this device is off for the next member.
+        Assert.Equal("", _storage.Get("rsipe.reminder"));
         Assert.Null(_editor.Draft);
         Assert.False(_editor.Holds(null));
         Assert.Empty(_timers.Timers);

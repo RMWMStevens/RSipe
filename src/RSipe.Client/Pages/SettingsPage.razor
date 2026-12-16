@@ -41,6 +41,8 @@ else if (_started)
         @Choice("theme", _themeRows, 1, BrowserTheme.Light, _theme, Text["ThemeLight"], null, null, PickTheme)
         @Choice("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, null, PickTheme)
     </fieldset>
+
+    <ReminderSettings />
 }
 
 @code {

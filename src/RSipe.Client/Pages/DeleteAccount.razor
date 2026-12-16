@@ -5,6 +5,7 @@
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<WeekStrings> Week
 
 <div class="page-top">
     <BackLink Href="account" Text="@Text["Cancel"]" />
@@ -28,6 +29,7 @@ else
         <li>@Text["DeleteFactPins"]</li>
         <li>@Text["DeleteFactGroups"]</li>
         <li>@Text["DeleteFactWeek"]</li>
+        <li>@Week["DeleteFactReminders"]</li>
         <li>@Text["DeleteFactSignOut"]</li>
     </ul>
     <p class="delete-warning">@Text["DeleteCantUndo"]</p>

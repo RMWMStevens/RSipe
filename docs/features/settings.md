@@ -1,6 +1,6 @@
 # Settings
 
-The Settings page holds the two choices a device keeps: the **language** (Same as device, Nederlands or English) and the **theme** (Same as device, Light or Dark). It is at `/app/settings`, and the only way in is the "Settings" card on the [account page](accounts.md#the-app), after Food rules. Both choices are per device, not per member: they live in the browser's `localStorage`. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules.
+The Settings page holds the choices a device keeps: the **language** (Same as device, Nederlands or English), the **theme** (Same as device, Light or Dark) and the [freezer reminder](freezer-reminders.md) (off, or on with a time). It is at `/app/settings`, and the only way in is the "Settings" card on the [account page](accounts.md#the-app), after Food rules. Both choices are per device, not per member: they live in the browser's `localStorage`. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules.
 
 ```mermaid
 block-beta
@@ -28,11 +28,16 @@ block-beta
         light["( ) Light"]
         dark["( ) Dark"]
     end
+    block:remind:1
+        columns 1
+        legendR["Freezer reminders"]
+        on["[ ] Remind me on this device"]
+    end
 ```
 
 ## The page
 
-- **Layout:** the back button "Account" and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then two fieldsets, each with a legend ("Language", "Theme") and radio buttons. A row is at least 48 px high and uses the `.choice-option` rules of `css/menus-and-settings.css`, the same rows the [sort menu](pins-and-views.md) uses. The checked row has the `--selected` background and bold text. Palette variables only, so the contrast is the one in [Theme](theme.md#the-palettes).
+- **Layout:** the back button "Account" and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then three fieldsets, each with a legend: "Language" and "Theme" with radio buttons, and "Freezer reminders" with a tick box and, when ticked, the time. A row is at least 48 px high and uses the `.choice-option` rules of `css/menus-and-settings.css`, the same rows the [sort menu](pins-and-views.md) uses. The checked row has the `--selected` background and bold text. Palette variables only, so the contrast is the one in [Theme](theme.md#the-palettes).
 - **After the first render:** the page reads both choices after Blazor's first render, behind `Task.Yield()`, so a start on `/app/settings` runs no JS call before the first screen ([Fast start](../fast-start.md), rules 2 and 5). The fieldsets show after that read.
 - **The top bar** has no theme or language control: it holds the logo and "RSipe" at the left and the buttons at the right.
 - **Short words:** "Settings" ("Instellingen"), "Language" ("Taal"), "Theme" ("Thema"), the back button "Account".
@@ -71,6 +76,10 @@ sequenceDiagram
 
 The three choices and how the theme is applied are in [Theme](theme.md#choosing-the-theme). On this page a pick applies at once, without a reload, and is stored under `rsipe.theme`; Same as device removes the key and follows the device while the app is open. It says "Now light" or "Now dark", read when the page opens. Without `localStorage`, a pick lasts until the app closes.
 
+## Freezer reminders
+
+`ReminderSettings.razor` draws this fieldset after the two others are on screen, with `js/push.js`. What it does is in [Freezer reminders](freezer-reminders.md).
+
 ## Checks
 
 - `tests/js/app-language.test.mjs`: the language per stored value and browser list, the invalid value, a blocked `localStorage`, and `rsipe.languageChoice` (`choice`, `device`, `choose`). `tests/js/app-theme.test.mjs`: the theme. `node --test tests/js/*.test.mjs`, in the `build` job.
@@ -78,7 +87,7 @@ The three choices and how the theme is applied are in [Theme](theme.md#choosing-
 
 ## Files
 
-- `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Pages/AccountPage.razor`
+- `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Components/ReminderSettings.razor`
 - `src/RSipe.Client/Services/BrowserLanguage.cs`, `src/RSipe.Client/Services/BrowserTheme.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/css/menus-and-settings.css`
 - `src/RSipe.Client/Layout/MainLayout.razor`

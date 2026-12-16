@@ -3,6 +3,7 @@
 // 1. A new version waits until the app sends SKIP_WAITING (a tap on the update banner) or APPLY_IF_ALONE (js/update.js).
 // 2. Asset URLs resolve against the site root, because the asset list names them app/_framework/...
 // 3. Only requests under /app/ go through the cache, and the photos of recipes (below).
+// 4. It shows the freezer reminders that the server pushes, and a tap on one opens the week page.
 //
 // A photo of a recipe that the app kept for offline use (js/copies.js, cache `rsipe-photos`) is answered from there, else from
 // the network. A photo's path holds its random name, which changes with the photo, so a kept answer is never stale.
@@ -12,6 +13,8 @@ self.addEventListener('install', event => event.waitUntil(onInstall()));
 self.addEventListener('activate', event => event.waitUntil(onActivate()));
 self.addEventListener('fetch', onFetch);
 self.addEventListener('message', onMessage);
+self.addEventListener('push', onPush);
+self.addEventListener('notificationclick', onNotificationClick);
 
 const cacheNamePrefix = 'offline-cache-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
@@ -58,6 +61,36 @@ async function applyIfAlone(page) {
     } else {
         page?.postMessage({ type: 'NOT_APPLIED' });
     }
+}
+
+// A freezer reminder: the server sends { title, body }. A browser demands a notification for every push. One
+// tag, so a new reminder takes the place of one that was not opened, and it still sounds (renotify).
+function onPush(event) {
+    let message = {};
+    try {
+        message = event.data?.json() ?? {};
+    } catch (error) {
+        console.warn('RSipe could not read a push.', error);
+    }
+    event.waitUntil(self.registration.showNotification(message.title || 'RSipe', {
+        body: message.body || '',
+        icon: '/app/icons/rsipe-logo-192.png',
+        tag: 'rsipe-reminder',
+        renotify: true,
+    }));
+}
+
+// A tap on a reminder opens the week page. A window that shows it already comes forward; any other window of the
+// app keeps its page, so nothing typed there is lost.
+function onNotificationClick(event) {
+    event.notification.close();
+    event.waitUntil(openWeekPage());
+}
+
+async function openWeekPage() {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = windows.find(client => new URL(client.url).pathname === '/app/week');
+    return open ? open.focus() : self.clients.openWindow('/app/week');
 }
 
 async function onActivate() {
