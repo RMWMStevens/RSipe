@@ -2,7 +2,7 @@
 
 RSipe is a small recipe app for family and friends, at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API, on .NET 10. The goal, stack, data model and priorities are in [the product plan]({plan-link}) in Claude Docs.
 
-These pages describe the code on `main`: what each feature does and how it works.
+These pages describe the code on `main`, feature by feature.
 
 ## What RSipe does today
 
@@ -39,12 +39,12 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Login mail](features/mail.md) | The code mail and the invite mail, and the sender with its one retry | Login R1 to R18 |
 | [Step timers](features/step-timers.md) | Several step timers at once, the bar, the chime, screen kept on, background | Step timers R1 to R11 |
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs of a recipe, and how steps are picked | Prep-ahead view R1 to R11 |
-| [Cooking mode](features/cooking-mode.md) | "Start": ingredients to tick off, one large step per screen, swipe, the overview and Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
+| [Cooking mode](features/cooking-mode.md) | "Start": ingredients to tick off, one step per screen, swipe, overview, Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
 | [Cooking mode details](features/cooking-mode-details.md) | Timers, screen kept on, variations, food rules, the place kept, the fast start | Cooking mode R1 to R15 |
 | [Printing](features/printing.md) | The Print row, the ingredients-beside-steps layout, the palette, the PDF's file name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share panel, the read-only page at `/r/{code}` for visitors, the chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | Lines by section with whole packs, staples, Share and Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [Week plan](features/week-plan.md) | Meals over days, freezing | Week plan R1 to R6, R10 to R14 |
+| [Week plan](features/week-plan.md) | Meals, freezing, shopping days | Week plan R1 to R6, R10 to R14, freshness R1 to R4 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |

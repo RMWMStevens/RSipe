@@ -216,6 +216,9 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("ShoppingDays")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.ToTable("Groups");
@@ -1027,6 +1030,9 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("ShareFoodRules")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ShoppingDays")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");

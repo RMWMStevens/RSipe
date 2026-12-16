@@ -9,6 +9,12 @@ public static class WeekPaths
 
     public static string Meal(int id) => $"{Meals}/{id}";
 
+    /// <summary>Takes a <see cref="WeekShoppingDays"/> with PUT, and reads one with <see cref="ShoppingDaysOf"/>.</summary>
+    public const string ShoppingDays = "/api/v1/week/shopping-days";
+
+    /// <summary>The shopping days of a group's plan or, with no group, of the caller's own.</summary>
+    public static string ShoppingDaysOf(int? groupId) => groupId is { } group ? $"{ShoppingDays}?groupId={group}" : ShoppingDays;
+
     /// <summary>The meals that cover a day from <paramref name="from"/> to <paramref name="to"/>, of a group's plan or, with no group, the caller's own.</summary>
     public static string Range(int? groupId, DateOnly from, DateOnly to)
     {

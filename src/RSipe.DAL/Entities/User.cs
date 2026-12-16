@@ -1,5 +1,6 @@
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Week;
 
 namespace RSipe.DAL.Entities;
 
@@ -50,4 +51,7 @@ public sealed class User
     /// because ids are never reused and the checks also require the membership.
     /// </summary>
     public int? DefaultGroupId { get; set; }
+
+    /// <summary>The days the member shops, for the trips of their own "Only me" week plan.</summary>
+    public ShoppingDays ShoppingDays { get; set; }
 }

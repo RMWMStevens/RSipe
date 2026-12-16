@@ -26,6 +26,13 @@ public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger)
 
     public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(WeekPaths.Meal(id)), null);
 
+    /// <summary>The shopping days of a group's plan, or of the member's own with a null <paramref name="groupId"/>.</summary>
+    public Task<ApiResult<WeekShoppingDays>> ShoppingDaysAsync(int? groupId) =>
+        SendAsync(() => http.GetAsync(WeekPaths.ShoppingDaysOf(groupId)), RSipeJsonContext.Default.WeekShoppingDays);
+
+    public Task<ApiResult<bool>> SetShoppingDaysAsync(WeekShoppingDays days) =>
+        SendAsync<bool>(() => http.PutAsync(WeekPaths.ShoppingDays, JsonContent.Create(days, RSipeJsonContext.Default.WeekShoppingDays)), null);
+
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
         ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger);

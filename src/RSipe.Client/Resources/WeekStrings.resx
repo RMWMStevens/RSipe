@@ -60,6 +60,33 @@
   <data name="ShopNotAdded" xml:space="preserve">
     <value>The list holds {0} recipes at most. Not added: {1}.</value>
   </data>
+  <data name="ShoppingDays" xml:space="preserve">
+    <value>Shopping days</value>
+  </data>
+  <data name="ShoppingDaysFailed" xml:space="preserve">
+    <value>The shopping days could not be saved. Try again.</value>
+  </data>
+  <data name="ShopWhich" xml:space="preserve">
+    <value>Which days?</value>
+  </data>
+  <data name="ShopAll" xml:space="preserve">
+    <value>All days shown</value>
+  </data>
+  <data name="ShopPicked" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ShopRangeOne" xml:space="preserve">
+    <value>Added 1 recipe for {0}.</value>
+  </data>
+  <data name="ShopRangeMany" xml:space="preserve">
+    <value>Added {0} recipes for {1}.</value>
+  </data>
+  <data name="ShopRangeEmpty" xml:space="preserve">
+    <value>Nothing is planned for {0}.</value>
+  </data>
   <data name="EditMeal" xml:space="preserve">
     <value>Edit {0}</value>
   </data>

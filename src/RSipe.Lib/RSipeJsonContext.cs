@@ -67,4 +67,5 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(WeekMeal))]
 [JsonSerializable(typeof(WeekMeal[]))]
 [JsonSerializable(typeof(WeekMealRequest))]
+[JsonSerializable(typeof(WeekShoppingDays))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;
