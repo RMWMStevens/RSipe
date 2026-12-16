@@ -68,7 +68,7 @@ public sealed class ProductOrchestrator(RSipeDbContext database, ProductLookups 
         if (!Barcode.TryNormalize(text, out var barcode))
             return ProductResult.Of(ProductOutcome.InvalidBarcode);
 
-        var name = ProductRules.StoredName(save.Name);
+        var name = InvisibleText.ToStored(save.Name);
         if (!ProductRules.IsValidMinutes(save.Minutes) || name is { Length: > ProductRules.NameMax } || (name is not null && TextNormalizer.ReplaceControls(name) != name))
             return ProductResult.Of(ProductOutcome.InvalidTime);
 

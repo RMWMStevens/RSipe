@@ -60,7 +60,7 @@ flowchart LR
     Find -->|link, email or phone| Refused["400: field and rule"]
 ```
 
-The editor and the group pages run both before they send (the swaps and product pages the find), and the server runs both on every save, drafts too. A stored text is not rewritten: it is checked at its next save or publish.
+The editor, the group pages and the product page run both before they send. The swaps page runs both to check, and sends the tips as typed. The server runs both on every save, drafts too. A stored text is not rewritten: it is checked at its next save or publish.
 
 - **Invisible characters** are taken out without a message: control characters (a tab becomes a space, a line break stays), format characters such as zero-width, bidi and tag characters, and the line and paragraph separators. The joiner inside an emoji (U+200D) stays. A field left empty counts as empty.
 - **A link** starts with `http://`, `https://` or `www.`, or is a name with a web ending from a fixed list (`ContactDetails.WebEndings`, such as `.com`, `.nl`, `.ly`). Some endings that are also common words (`to`, `it`, `in`) are not on it, and `de` counts only with a path. An ending with one capital first also needs a path: `sauce.Be quick` is a missing space, `Bit.Ly/abc` is a link. A source name or brand may be a bare domain (no path), because the link import fills the source name with the host.

@@ -57,7 +57,7 @@ public sealed class ProductTimeApiTests : ProductApiBase
 
     [Theory]
     [InlineData("a\nb")]
-    public async Task Put_NameWithControlCharacters_Is400(string name) =>
+    public async Task Put_NameWithALineBreak_Is400(string name) =>
         Assert.Equal(HttpStatusCode.BadRequest, (await SetTimeAsync(_author, FakeProductSource.Unknown, 8, name)).StatusCode);
 
     [Theory]

@@ -1,5 +1,6 @@
 @page "/products/{Code}"
 @using RSipe.Lib.Products
+@using RSipe.Lib.Text
 @inject ProductApi Products
 @inject IStringLocalizer<ScanStrings> Text
 @inject IStringLocalizer<Strings> Common
@@ -189,7 +190,7 @@ else
             return;
         }
 
-        var name = details.Found ? null : ProductRules.StoredName(_nameText);
+        var name = details.Found ? null : InvisibleText.ToStored(_nameText);
         if (ProductRules.FindContactInName(name) is { } found)
         {
             _nameError = RecipeText.RuleOutsideRecipe(Common, found);

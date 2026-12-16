@@ -39,7 +39,7 @@ public static class SwapRules
         RecipeRules.ContactError("tipNl", Tip(change.TipNl)) ?? RecipeRules.ContactError("tipEn", Tip(change.TipEn));
 
     /// <summary>Returns the tip as it is stored: without invisible characters, trimmed, or <see langword="null"/> when empty.</summary>
-    public static string? Stored(string? tip) => Tip(tip) is { Length: > 0 } text ? text : null;
+    public static string? Stored(string? tip) => InvisibleText.ToStored(tip);
 
-    private static string Tip(string? tip) => InvisibleText.Remove(tip)?.Trim() ?? "";
+    private static string Tip(string? tip) => Stored(tip) ?? "";
 }

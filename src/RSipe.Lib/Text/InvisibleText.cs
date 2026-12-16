@@ -43,6 +43,12 @@ public static class InvisibleText
         return result.ToString();
     }
 
+    /// <summary>
+    /// Returns an optional one-line text as it is stored: without invisible characters, trimmed, or <see langword="null"/>
+    /// when nothing is left.
+    /// </summary>
+    public static string? ToStored(string? text) => Remove(text)?.Trim() is { Length: > 0 } stored ? stored : null;
+
     private static bool IsInvisible(UnicodeCategory category) =>
         category is UnicodeCategory.Control or UnicodeCategory.Format
             or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator;
