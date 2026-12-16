@@ -6,7 +6,7 @@ using RSipe.Lib.Week;
 namespace RSipe.App.Week;
 
 /// <summary>
-/// The week plan API under <c>/api/v1/week/meals</c>. Every call needs a signed-in member, and no route says who the
+/// The week plan API under <c>/api/v1/week</c>: the meals and the shopping days of a plan. Every call needs a signed-in member, and no route says who the
 /// caller is. A group's plan is open to the members who accepted the group, and an "Only me" plan to its owner alone; anyone
 /// else gets 404, as for a group. A refused call is logged with the ids only: never a recipe name, and never who called.
 /// </summary>
@@ -21,7 +21,32 @@ public static class WeekEndpoints
         meals.MapPost("", CreateAsync);
         meals.MapPut("{id:int}", UpdateAsync);
         meals.MapDelete("{id:int}", DeleteAsync);
+        var shopping = endpoints.MapGroup(WeekPaths.ShoppingDays).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
+        shopping.MapGet("", ReadShoppingDaysAsync);
+        shopping.MapPut("", SetShoppingDaysAsync);
         return endpoints;
+    }
+
+    private static async Task<IResult> ReadShoppingDaysAsync(int? groupId, HttpContext context, WeekOrchestrator week, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        await week.ShoppingDaysAsync(Members.Id(context.User), groupId, cancellationToken) is { } days
+            ? TypedResults.Json(days, RSipeJsonContext.Default.WeekShoppingDays)
+            : NotFound(loggers, "read shopping days of group " + groupId);
+
+    private static async Task<IResult> SetShoppingDaysAsync(HttpContext context, WeekOrchestrator week, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.WeekShoppingDays, cancellationToken);
+        if (request is null)
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("Week plan: body rejected, it is not a set of shopping days in JSON");
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a set of shopping days in JSON.");
+        }
+
+        return await week.SetShoppingDaysAsync(Members.Id(context.User), request, cancellationToken) switch
+        {
+            WeekOutcome.Ok => TypedResults.NoContent(),
+            WeekOutcome.Invalid => Invalid(loggers, "set of days"),
+            _ => NotFound(loggers, "set shopping days of group " + request.GroupId),
+        };
     }
 
     private static async Task<IResult> ListAsync(DateOnly from, DateOnly to, int? groupId, HttpContext context, WeekOrchestrator week, ILoggerFactory loggers, CancellationToken cancellationToken)

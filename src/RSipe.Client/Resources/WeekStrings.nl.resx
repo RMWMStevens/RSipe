@@ -60,6 +60,33 @@
   <data name="ShopNotAdded" xml:space="preserve">
     <value>De lijst kan maximaal {0} recepten bevatten. Niet toegevoegd: {1}.</value>
   </data>
+  <data name="ShoppingDays" xml:space="preserve">
+    <value>Boodschappendagen</value>
+  </data>
+  <data name="ShoppingDaysFailed" xml:space="preserve">
+    <value>De boodschappendagen konden niet worden opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="ShopWhich" xml:space="preserve">
+    <value>Welke dagen?</value>
+  </data>
+  <data name="ShopAll" xml:space="preserve">
+    <value>Alle getoonde dagen</value>
+  </data>
+  <data name="ShopPicked" xml:space="preserve">
+    <value>Zet erop</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Vandaag</value>
+  </data>
+  <data name="ShopRangeOne" xml:space="preserve">
+    <value>1 recept toegevoegd voor {0}.</value>
+  </data>
+  <data name="ShopRangeMany" xml:space="preserve">
+    <value>{0} recepten toegevoegd voor {1}.</value>
+  </data>
+  <data name="ShopRangeEmpty" xml:space="preserve">
+    <value>Er is niets gepland voor {0}.</value>
+  </data>
   <data name="EditMeal" xml:space="preserve">
     <value>Wijzig {0}</value>
   </data>

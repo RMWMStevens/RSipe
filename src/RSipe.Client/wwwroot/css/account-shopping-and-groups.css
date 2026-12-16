@@ -438,6 +438,22 @@
 }
 
 /* The week plan (Pages/WeekPage.razor, Components/WeekMealRow.razor, Components/WeekMealForm.razor). */
+.week-shopping-days .note {
+    margin: 0.25rem 0 0;
+}
+
+/* Equal columns, so a check mark that appears does not move the other days. */
+.week-day-toggles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+    gap: 0.5rem;
+}
+
+.week-day-toggles .chip {
+    justify-content: center;
+    padding: 0 0.25rem;
+}
+
 .week-nav {
     display: flex;
     align-items: center;

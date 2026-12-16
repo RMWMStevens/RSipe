@@ -13,8 +13,8 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
-@* The week plan: 7 days of the plan of a group or "Only me", the meals of each day, a "For tomorrow" list of what to move from
-   the freezer to the fridge, and "Add to shopping list" for the days shown. Docs: docs/features/week-plan.md. *@
+@* The week plan: 7 days of the plan of a group or "Only me", its shopping days, the meals of each day, a "For tomorrow" list of
+   what to move from the freezer to the fridge, and "Add to shopping list" per trip or for the days shown. Docs: docs/features/week-plan.md. *@
 
 <div class="page-top">
     <BackLink Href="" Text="@Text["Recipes"]" />
@@ -42,6 +42,11 @@ else
                 }
             </select>
         </div>
+    }
+
+    @if (_shoppingDays is { } choice && choice.GroupId == _plan.GroupId)
+    {
+        <ShoppingDaysPick @key="choice" Days="choice.Days" Failed="choice.Failed" OnToggle="ToggleShoppingDayAsync" />
     }
 
     <div class="week-nav">
@@ -92,12 +97,13 @@ else
             </section>
         }
 
-        @if (_cooked.Count > 0)
+        var trips = WeekTrips.Covering(Shopped, From, To);
+        @* The last trip can run past the days shown, so its meals count too. *@
+        var lastDay = trips.Count > 0 ? trips[^1].To : To;
+        @if (_cooked.Any(meal => meal.Day <= lastDay))
         {
-            <button type="button" class="button button-primary week-shopping" @onclick="AddToShopping">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
-                @Words["ShopAdd"]
-            </button>
+            <WeekShopButton @key="(_plan.Query, From, Shopped)" Trips="trips" First="WeekTrips.First(Shopped, trips)" Today="_today"
+                            OnTrip="AddTrip" OnAll="AddDaysShown" />
         }
     }
 
@@ -131,13 +137,17 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
-    // The meals cooked on the days shown, with a recipe that can be shopped for.
+    // The meals cooked from the first day shown, with a recipe that can be shopped for. They run 6 days past the days shown:
+    // a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
     private string? _shopStatus;
+    private ShoppingDaysChoice? _shoppingDays;
 
     private DateOnly From => _today.AddDays(_shift);
 
     private DateOnly To => From.AddDays(WeekRules.DaysMax - 1);
+
+    private ShoppingDays Shopped => _shoppingDays is { } choice && choice.GroupId == _plan.GroupId ? choice.Days : ShoppingDays.None;
 
     // The page follows the account: a session that ends while it is open shows the sign-in notice.
     protected override void OnInitialized() => Account.Changed += OnAccountChanged;
@@ -210,14 +220,17 @@ else
         _today = BrowserToday.Get();
         var plan = _plan;
         var from = From;
-        var meals = await Week.ListAsync(plan.GroupId, from, To);
-        if (meals.Outcome == ApiOutcome.SignedOut)
+        var reading = Week.ListAsync(plan.GroupId, from, To.AddDays(WeekRules.DaysMax - 1));
+        var shopping = Week.ShoppingDaysAsync(plan.GroupId);
+        await Task.WhenAll(reading, shopping);
+        var (meals, days) = (reading.Result, shopping.Result);
+        if (meals.Outcome == ApiOutcome.SignedOut || days.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
             return;
         }
 
-        if (meals.Value is null)
+        if (meals.Value is null || days.Value is null)
         {
             _mealsOutcome = ApiOutcome.Failed;
             StateHasChanged();
@@ -266,7 +279,13 @@ else
         _weekRecipes = weekRecipes;
         _meals = meals.Value;
         _thaw = _shift == 0 ? WeekThaw.ForDay(_meals, _weekRecipes, _today.AddDays(1)) : [];
-        _cooked = [.. _meals.Where(meal => meal.Day >= From && meal.Day <= To && weekRecipes[meal.RecipeId].IsAvailable)];
+        _cooked = [.. _meals.Where(meal => meal.Day >= From && weekRecipes[meal.RecipeId].IsAvailable)];
+        // A save that still runs holds the newer days.
+        if (_shoppingDays is not { Saving: true } || _shoppingDays.GroupId != plan.GroupId)
+        {
+            _shoppingDays = new ShoppingDaysChoice(plan.GroupId, days.Value.Days, async set => (await Week.SetShoppingDaysAsync(set)).Outcome);
+        }
+
         _shopStatus = null;
         StateHasChanged();
     }
@@ -299,17 +318,33 @@ else
         _ => item.RecipeName,
     };
 
-    // Puts the recipes cooked on the days shown on the shopping list, as the recipe page's Add does.
-    private void AddToShopping()
+    private async Task ToggleShoppingDayAsync(DayOfWeek day)
     {
-        var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, From, To);
+        _shopStatus = null;
+        if (await _shoppingDays!.ToggleAsync(day) == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+    }
+
+    private void AddTrip(WeekTrip trip) => AddToShopping(trip.From, trip.To, true);
+
+    private void AddDaysShown() => AddToShopping(From, To, Shopped != ShoppingDays.None);
+
+    // Puts the recipes cooked from one day to another on the shopping list, as the recipe page's Add does. With shopping
+    // days set the status names the days, because the member picked them.
+    private void AddToShopping(DateOnly from, DateOnly to, bool nameDays)
+    {
+        var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, from, to);
         var count = result.Added + result.Changed + result.Same;
+        var span = WeekText.Span(Words, from, to, _today);
         var notAdded = result.NotAdded.Count > 0 ? Words["ShopNotAdded", ShoppingList.Max, string.Join(", ", result.NotAdded)].Value : null;
         _shopStatus = count switch
         {
             0 when notAdded is not null => notAdded,
-            1 => Words["ShopDoneOne"],
-            _ => Words["ShopDoneMany", count],
+            0 => Words["ShopRangeEmpty", span],
+            1 => nameDays ? Words["ShopRangeOne", span] : Words["ShopDoneOne"],
+            _ => nameDays ? Words["ShopRangeMany", count, span] : Words["ShopDoneMany", count],
         };
         if (count > 0 && notAdded is not null)
         {

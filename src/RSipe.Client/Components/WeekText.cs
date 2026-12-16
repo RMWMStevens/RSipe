@@ -19,6 +19,13 @@ public static class WeekText
     /// <summary>"Tue 15 Dec".</summary>
     public static string ShortDay(DateOnly day) => day.ToString("ddd d MMM", CultureInfo.CurrentCulture);
 
+    /// <summary>"Wed 16 Dec to Fri 18 Dec", "Today to Tue 22 Dec", or one day.</summary>
+    public static string Span(IStringLocalizer<WeekStrings> words, DateOnly from, DateOnly to, DateOnly today)
+    {
+        var first = from == today ? words["Today"].Value : ShortDay(from);
+        return to == from ? first : words["Range", first, ShortDay(to)].Value;
+    }
+
     /// <summary>"Tue", for "cooked Tue".</summary>
     public static string Weekday(DateOnly day) => day.ToString("ddd", CultureInfo.CurrentCulture);
 
