@@ -8,16 +8,19 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<Strings> Text
 
-@* "Who's eating" on the start screen: a button with the pick, and the panel it opens: only me, one of my groups, or
-   people from my groups. A pick applies at once and every food rule check follows it. The groups are asked for only when
-   the panel opens (docs/fast-start.md). Docs: docs/features/whos-eating.md. *@
+@* "Who's eating" on the start screen: a people button next to "New", with the number of people eating, and the panel it
+   opens: only me, one of my groups, or people from my groups. A pick applies at once and every food rule check follows
+   it. The groups are asked for only when the panel opens (docs/fast-start.md). Docs: docs/features/whos-eating.md. *@
 
 <div class="eating" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
-    <button type="button" class="eating-button" @ref="Button" @onclick="Toggle"
-            aria-label="@(Label is { } shown ? Food["EatingButton", shown] : Food["EatingTitle"])" aria-haspopup="dialog"
+    <button type="button" class="round-button toolbar-button @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="Toggle"
+            aria-label="@ButtonLabel" title="@ButtonLabel" aria-haspopup="dialog"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "eating" : null)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></svg>
-        <span class="eating-label">@(Label ?? Food["EatingTitle"].Value)</span>
+        @if (Count > 1)
+        {
+            <span class="button-badge" aria-hidden="true">@Count</span>
+        }
     </button>
     @if (IsOpen)
     {
@@ -84,6 +87,8 @@
             .DistinctBy(member => member.Id)
             .OrderByName(member => member.Name, member => member.Id)];
 
+    private string ButtonLabel => Label is { } shown ? Food["EatingButton", shown] : Food["EatingTitle"];
+
     // "Only me", the group's name or "3 people" (me included). Null while the default group is not known yet.
     private string? Label
     {
@@ -99,6 +104,13 @@
             };
         }
     }
+
+    // The number of people eating, me included: the badge. A group counts its accepted members, as the food rules list
+    // them; while they are not loaded it counts as 1, so no badge shows.
+    private int Count =>
+        Eating.Pick is { People.Count: > 0 } people ? people.People.Count + 1
+        : Eating.Pick?.IsOnlyMe != true && FoodStore.Loaded && FoodStore.Checked.Group is { } group ? group.People.Count + group.NotSharing.Count + 1
+        : 1;
 
     protected override void OnInitialized()
     {

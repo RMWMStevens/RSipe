@@ -50,7 +50,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |
 | [Photos](features/photos.md) | Dish and box photos: editor fields, resize, upload, files, sweep, where they show | Dish photo R1 to R15 |
 | [Barcode scan](features/barcode-scan.md) | Scan a box: the product page, its shared cooking time and timer, the box photo | Barcode scan R1 to R20 |
-| [Backups](features/backups.md) | Nightly copy to the home server, stop alert, restore | Backups R1 to R9 |
+| [Backups](features/backups.md) | Nightly off-server copy, alert, restore | Backups R1 to R9 |
 | [Search and filters](features/search.md), [on the device](features/search-on-device.md) | Filters, matching, API parameters, device matches | Search R1 to R15 |
 | [Search speed](features/search-speed.md) | Timings and query plans | Search feature |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, its Cook filter and sort | My recipes and Find recipes R1 to R9 |
