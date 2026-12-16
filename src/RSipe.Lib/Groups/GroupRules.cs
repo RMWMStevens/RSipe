@@ -9,7 +9,7 @@ public static class GroupRules
     public const int NameMax = 60;
 
     /// <summary>Returns the name without its invisible characters and the spaces around it.</summary>
-    public static string Clean(string? name) => (InvisibleText.Remove(name) ?? "").Trim();
+    public static string Clean(string? name) => InvisibleText.ToStored(name) ?? "";
 
     /// <summary>
     /// Returns the rule the cleaned name breaks, on the field <c>name</c>, or <see langword="null"/>: 1 to
