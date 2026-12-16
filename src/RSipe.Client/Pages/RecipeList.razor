@@ -167,7 +167,7 @@ else
     }
 
     // The "Who's eating" button names the default group and counts a group's people, which the rules say.
-    protected override bool NeedsRules => true;
+    protected override bool NeedsRules => Suggested || Eating.Pick is null or { GroupId: not null };
 
     // A pick of who's eating: the list and the search are asked again.
     private async Task OnEatingPickedAsync()
