@@ -100,7 +100,7 @@ A subscription belongs to its session: the database deletes it with the session 
 - `src/RSipe.Lib/Push/` (`PushPaths`, `PushSubscriptionRequest`, `PushRules`, `IPushSender`)
 - `src/RSipe.Providers.WebPush/` (`WebPushSender`, `MessageEncryption`, `Vapid`, `P256`, `ServiceCollectionExtensions`)
 - `src/RSipe.App/Push/` (`PushEndpoints`, `PushOrchestrator`, `FreezerReminderService`, `FreezerReminderOrchestrator`, `ReminderText`, `PushMessage`, `PushSetup`)
-- `src/RSipe.DAL/Entities/PushSubscription.cs`, `src/RSipe.DAL/Entities/PushKey.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261216003319_AddPushReminders.cs`
+- `src/RSipe.DAL/Entities/PushSubscription.cs`, `src/RSipe.DAL/Entities/PushKey.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261216051927_AddPushReminders.cs`
 - `src/RSipe.Client/Components/ReminderSettings.razor`, `src/RSipe.Client/Services/ReminderScript.cs`, `src/RSipe.Client/Services/AccountStore.cs`
 - `src/RSipe.Client/wwwroot/js/push.js`, `src/RSipe.Client/wwwroot/js/app.js` (renew), `src/RSipe.Client/wwwroot/service-worker.published.js`
 - `src/RSipe.Client/Resources/WeekStrings.resx`, `src/RSipe.Client/Resources/WeekStrings.nl.resx`; the delete page line is `DeleteFactReminders` in `Strings`
