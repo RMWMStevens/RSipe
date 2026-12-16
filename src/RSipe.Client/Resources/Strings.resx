@@ -123,6 +123,12 @@
   <data name="NewRecipe" xml:space="preserve">
     <value>New recipe</value>
   </data>
+  <data name="ScanButton" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="ScanButtonLabel" xml:space="preserve">
+    <value>Scan a box</value>
+  </data>
   <data name="ImportRecipe" xml:space="preserve">
     <value>Import</value>
   </data>
@@ -1844,5 +1850,11 @@
   </data>
   <data name="GroupPeopleRulesNone" xml:space="preserve">
     <value>Nobody here shares food rules.</value>
+  </data>
+  <data name="DeleteFactWeek" xml:space="preserve">
+    <value>Your own week plan is deleted. The meals in the week plans of your groups stay.</value>
+  </data>
+  <data name="WeekTitle" xml:space="preserve">
+    <value>Week plan</value>
   </data>
 </root>

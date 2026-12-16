@@ -100,7 +100,7 @@ public static class JpegCheck
 
     // Returns the position of the next marker's prefix. In scan data FF is followed by 00 (a stuffed byte), a restart
     // marker or fill; anything else is the next marker.
-    private static int SkipScanData(ReadOnlySpan<byte> bytes, int position)
+    internal static int SkipScanData(ReadOnlySpan<byte> bytes, int position)
     {
         while (position < bytes.Length)
         {

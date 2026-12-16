@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ScanTitle" xml:space="preserve">
+    <value>Scan a box</value>
+  </data>
+  <data name="ScanRecipes" xml:space="preserve">
+    <value>Recipes</value>
+  </data>
+  <data name="ScanVideoLabel" xml:space="preserve">
+    <value>Camera view</value>
+  </data>
+  <data name="ScanStart" xml:space="preserve">
+    <value>Start the camera</value>
+  </data>
+  <data name="ScanStop" xml:space="preserve">
+    <value>Stop the camera</value>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>Hold the barcode in front of the camera. The picture stays on this device.</value>
+  </data>
+  <data name="ScanPreparing" xml:space="preserve">
+    <value>Getting the scanner ready…</value>
+  </data>
+  <data name="ScanOffline" xml:space="preserve">
+    <value>Scanning needs an internet connection.</value>
+  </data>
+  <data name="ScanDenied" xml:space="preserve">
+    <value>The camera is blocked. Allow it in the browser settings, or type the number below.</value>
+  </data>
+  <data name="ScanNone" xml:space="preserve">
+    <value>No camera found. Type the number below.</value>
+  </data>
+  <data name="ScanInsecure" xml:space="preserve">
+    <value>This browser can't use the camera here. Type the number below.</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>The scanner did not start. Type the number below.</value>
+  </data>
+  <data name="ScanTypeLabel" xml:space="preserve">
+    <value>Or type the number under the barcode</value>
+  </data>
+  <data name="ScanLookUp" xml:space="preserve">
+    <value>Look up</value>
+  </data>
+  <data name="ScanInvalid" xml:space="preserve">
+    <value>That is not a barcode number. It has 8, 12 or 13 digits, and the last digit must be right.</value>
+  </data>
+  <data name="ProductTitle" xml:space="preserve">
+    <value>Product {0}</value>
+  </data>
+  <data name="ProductBarcode" xml:space="preserve">
+    <value>Barcode {0}</value>
+  </data>
+  <data name="ProductBrand" xml:space="preserve">
+    <value>Brand: {0}</value>
+  </data>
+  <data name="ProductLoading" xml:space="preserve">
+    <value>Loading the box…</value>
+  </data>
+  <data name="ProductNotFound" xml:space="preserve">
+    <value>Open Food Facts does not know this box. You can still set its cooking time.</value>
+  </data>
+  <data name="ProductUnavailable" xml:space="preserve">
+    <value>The details of this box are not available right now. You can still use its cooking time.</value>
+  </data>
+  <data name="ProductLoadFailed" xml:space="preserve">
+    <value>Can't load this box now.</value>
+  </data>
+  <data name="ProductTooMany" xml:space="preserve">
+    <value>Too many lookups. Try again in a minute.</value>
+  </data>
+  <data name="ProductBadBarcode" xml:space="preserve">
+    <value>That is not a barcode number.</value>
+  </data>
+  <data name="ProductAllergens" xml:space="preserve">
+    <value>Open Food Facts: {0} (not checked)</value>
+  </data>
+  <data name="ProductCredit" xml:space="preserve">
+    <value>Data: © Open Food Facts contributors</value>
+  </data>
+  <data name="PhotoCredit" xml:space="preserve">
+    <value>Photo: Open Food Facts contributors, CC BY-SA</value>
+  </data>
+  <data name="TimeTitle" xml:space="preserve">
+    <value>Cooking time</value>
+  </data>
+  <data name="TimeShared" xml:space="preserve">
+    <value>Every member sees this time, and anyone can change it.</value>
+  </data>
+  <data name="TimeNone" xml:space="preserve">
+    <value>Nobody has set a cooking time for this box yet.</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>Minutes (1 to 600)</value>
+  </data>
+  <data name="TimeName" xml:space="preserve">
+    <value>Name of this box</value>
+  </data>
+  <data name="TimeSave" xml:space="preserve">
+    <value>Save time</value>
+  </data>
+  <data name="TimeSaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="TimeInvalid" xml:space="preserve">
+    <value>Type a whole number from 1 to 600.</value>
+  </data>
+  <data name="TimeFailed" xml:space="preserve">
+    <value>The time was not saved. Try again.</value>
+  </data>
+  <data name="TimeTooMany" xml:space="preserve">
+    <value>Too many changes. Try again later.</value>
+  </data>
+  <data name="TimerStart" xml:space="preserve">
+    <value>Start timer for {0}, {1}</value>
+  </data>
+  <data name="TimerPause" xml:space="preserve">
+    <value>Pause the timer for {0}</value>
+  </data>
+  <data name="TimerResume" xml:space="preserve">
+    <value>Resume the timer for {0}</value>
+  </data>
+  <data name="TimerStopProduct" xml:space="preserve">
+    <value>Stop the timer for {0}</value>
+  </data>
+  <data name="TimerBarRowProduct" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="TimerDoneProduct" xml:space="preserve">
+    <value>Timer for {0} is done.</value>
+  </data>
+  <data name="ProductRecipes" xml:space="preserve">
+    <value>Recipes with this box</value>
+  </data>
+  <data name="ProductNoRecipes" xml:space="preserve">
+    <value>No recipe uses this box yet.</value>
+  </data>
+  <data name="ProductDraft" xml:space="preserve">
+    <value>draft</value>
+  </data>
+  <data name="ScanBox" xml:space="preserve">
+    <value>Scan box</value>
+  </data>
+  <data name="ScanBoxClose" xml:space="preserve">
+    <value>Close the scanner</value>
+  </data>
+  <data name="ScanBoxFilled" xml:space="preserve">
+    <value>Brand and name taken from Open Food Facts. Check them.</value>
+  </data>
+  <data name="ScanBoxUnknown" xml:space="preserve">
+    <value>Open Food Facts does not know this box. Type the brand and name yourself.</value>
+  </data>
+  <data name="ScanBoxUnavailable" xml:space="preserve">
+    <value>The details of this box are not available right now. Type the brand and name yourself.</value>
+  </data>
+  <data name="ScanBoxBarcode" xml:space="preserve">
+    <value>Barcode {0}</value>
+  </data>
+  <data name="ScanBoxRemove" xml:space="preserve">
+    <value>Remove the barcode</value>
+  </data>
+  <data name="ScanBoxPhotoNote" xml:space="preserve">
+    <value>When the recipe is saved, the box photo comes from Open Food Facts, if you add none.</value>
+  </data>
+</root>

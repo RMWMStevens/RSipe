@@ -39,6 +39,11 @@ else
                     <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
                                        OnShow="OnFiltersShown" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                 }
+                @* The scan opens the page of a box: its cooking time and the recipes made with it (Scanning/). *@
+                <a class="button button-outline" href="scan" aria-label="@Text["ScanButtonLabel"]">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" /></svg>
+                    @Text["ScanButton"]
+                </a>
                 <a class="button button-primary" href="recipes/new" aria-label="@Text["NewRecipe"]">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                     @Text["New"]

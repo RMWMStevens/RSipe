@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using RSipe.Client;
+using RSipe.Client.Scanning;
 using RSipe.Client.Services;
 
 // Before RunAsync, which loads the resource files of the current culture.
@@ -38,6 +39,8 @@ builder.Services.AddScoped<RecipeCopies>();
 builder.Services.AddScoped<ImportApi>();
 builder.Services.AddScoped<AccountApi>();
 builder.Services.AddScoped<GroupApi>();
+builder.Services.AddScoped<ProductApi>();
 builder.Services.AddScoped<SwapApi>();
+builder.Services.AddScoped<WeekApi>();
 
 await builder.Build().RunAsync();

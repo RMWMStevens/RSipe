@@ -1,0 +1,12 @@
+These files read a barcode from a camera picture. The app loads them only when a browser has no built-in
+barcode reader, and only from rsipe.com.
+
+- es/reader/index.js, es/share.js and zxing_reader.wasm are the reader of zxing-wasm 3.1.9 (MIT license,
+  LICENSE-zxing-wasm.txt), copied from the npm package's dist/es/reader, dist/es and dist/reader folders without a change.
+- zxing_reader.wasm is zxing-cpp compiled to WebAssembly (Apache License 2.0, https://github.com/zxing-cpp/zxing-cpp,
+  commit 16f1d281f280700abb73ea14b16f6af197a98a09).
+
+The package's own default loads the wasm file from a CDN. RSipe never uses that: js/barcode.js in the app sets
+locateFile to this folder (tests/js/barcode.test.mjs checks it).
+
+To update: take the same three files from a newer zxing-wasm release, then change the version here and in docs/features/barcode-scan.md.

@@ -52,8 +52,8 @@ public static class TelemetryExtensions
                 // Request spans: method, route, status code and duration. Query string values show
                 // as "Redacted"; headers, bodies and the client address stay out. The path of a
                 // share link holds its secret code, the path of a sign-in mail check holds a
-                // request id, and the path of a photo holds its name (a draft photo's only guard),
-                // so their spans show the route instead.
+                // request id, the path of a photo holds its name (a draft photo's only guard),
+                // and the path of a product holds its barcode, so their spans show the route instead.
                 .AddAspNetCoreInstrumentation(options => options.EnrichWithHttpRequest = (activity, request) =>
                 {
                     if (SecretPaths.RouteOf(request.Path) is { } route)

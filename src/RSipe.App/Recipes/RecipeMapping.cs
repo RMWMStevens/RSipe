@@ -39,7 +39,8 @@ internal static class RecipeMapping
                 StepsOf(variation),
                 variation.Code))
             .ToArray(),
-        recipe.Language);
+        recipe.Language,
+        recipe.SourceBarcode);
 
     private static RecipeVariationStep[] StepsOf(Variation variation) =>
         [.. variation.Steps.OrderBy(step => step.Position)
@@ -83,10 +84,13 @@ internal static class RecipeMapping
         PhotoOf(recipe, PhotoKind.Dish),
         recipe.SourceKind == SourceKind.Product ? PhotoOf(recipe, PhotoKind.Box) : null,
         Language: recipe.Language,
-        ContentStamp: recipe.ContentStamp);
+        ContentStamp: recipe.ContentStamp,
+        SourceBarcode: recipe.SourceBarcode);
 
     private static PhotoInfo? PhotoOf(Recipe recipe, PhotoKind kind) =>
-        recipe.Photos.Find(p => p.Kind == kind) is { } photo ? new PhotoInfo(photo.FileName, photo.Width, photo.Height, photo.SmallWidth, photo.SmallHeight) : null;
+        recipe.Photos.Find(p => p.Kind == kind) is { } photo
+            ? new PhotoInfo(photo.FileName, photo.Width, photo.Height, photo.SmallWidth, photo.SmallHeight, photo.FromOpenFoodFacts)
+            : null;
 
     // A stored line (of the recipe or of a variation's change) with the catalogue's section and staple flag.
     internal static RecipeIngredientLine LineOf(Ingredient ingredient, decimal? amount, Unit unit, string? section, string? note, bool dontScale) =>

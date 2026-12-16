@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Components;
 using RSipe.Client.Resources;
+using RSipe.Client.Scanning;
 using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
 
@@ -21,6 +22,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     [Inject]
     protected RecipeCopies Copies { get; set; } = default!;
+
+    [Inject]
+    protected ProductApi Products { get; set; } = default!;
 
     [Inject]
     protected StartTimeStore StartTimes { get; set; } = default!;
@@ -259,7 +263,27 @@ public abstract class EditorPage : ComponentBase, IDisposable
             }
         }
 
+        await TakeBoxPhotoFromProductAsync();
         return true;
+    }
+
+    // After a scan, the saved recipe asks the server for the box photo from Open Food Facts, once, and only when the recipe is still a
+    // product recipe with no box photo and the author picked none. A box without a photo, or a failure, leaves the recipe as it is.
+    private async Task TakeBoxPhotoFromProductAsync()
+    {
+        var draft = Draft;
+        if (!draft.BoxPhotoFromProduct)
+            return;
+
+        draft.BoxPhotoFromProduct = false;
+        if (draft.Source != SourceKind.Product || draft.SourceBarcode.Length == 0 || Editor.Box.HasPhoto || Editor.Id is not { } id)
+            return;
+
+        var taken = await Products.BoxPhotoAsync(id);
+        if (taken.IsOk)
+        {
+            Editor.Box.Done(taken.Value);
+        }
     }
 
     // Returns null when the change is done, else the message to show.

@@ -107,6 +107,7 @@ else
     }
     else if (Draft.Source == SourceKind.Product)
     {
+        <ScanBoxField Draft="Draft" Disabled="@(Busy || _deleting)" OnFilled="ScanFilled" />
         <div class="field">
             <label class="field-label" for="source-brand">@Text["ProductBrand"]</label>
             <input id="source-brand" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceBrand"
@@ -150,6 +151,11 @@ else
     private BackLink? _cancel;
 
     private DeleteRecipeDialog? _deleteDialog;
+
+    // A scan filled the brand and the name: the callback itself draws the page again, so the fields show them.
+    private void ScanFilled()
+    {
+    }
 
     protected override bool ShowsField(string field) =>
         field is "name" or "description" or "language" or "types" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";

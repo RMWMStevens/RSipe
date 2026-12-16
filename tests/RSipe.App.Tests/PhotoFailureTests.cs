@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RSipe.App.Hosting;
 using RSipe.App.Photos;
+using RSipe.App.Products;
 using RSipe.App.Tests.Support;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -53,7 +54,12 @@ public sealed class PhotoFailureTests : IAsyncLifetime
     private string[] Files() => Directory.Exists(_app.PhotoFolder) ? [.. Directory.GetFiles(_app.PhotoFolder).Select(Path.GetFileName).Order()!] : [];
 
     private Task<PhotoResult> PutAsync(RSipeDbContext database) =>
-        new PhotoOrchestrator(database, new PhotoFiles(_app.PhotoFolder), TimeProvider.System, new RequestLimits(TimeProvider.System))
+        new PhotoOrchestrator(
+                database,
+                new PhotoFiles(_app.PhotoFolder),
+                TimeProvider.System,
+                new RequestLimits(TimeProvider.System),
+                new ProductLookups(new FakeProductSource(), new ProductCache(TimeProvider.System), new RequestLimits(TimeProvider.System)))
             .PutAsync(_recipe, PhotoKind.Dish, PhotoKit.Body(), _member, Token);
 
     [Fact]

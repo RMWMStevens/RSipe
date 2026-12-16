@@ -1,0 +1,53 @@
+using System.Globalization;
+using Microsoft.Extensions.Localization;
+using RSipe.Client.Resources;
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Week;
+
+namespace RSipe.Client.Components;
+
+/// <summary>The words of the week page and the add form that need a rule: a day's name, a count, the freeze note.</summary>
+public static class WeekText
+{
+    /// <summary>"Today, Tue 15 Dec", "Tomorrow, Wed 16 Dec" or "Thu 17 Dec".</summary>
+    public static string DayTitle(IStringLocalizer<WeekStrings> words, DateOnly day, DateOnly today)
+    {
+        var date = ShortDay(day);
+        return day == today ? words["TodayDate", date].Value : day == today.AddDays(1) ? words["TomorrowDate", date].Value : date;
+    }
+
+    /// <summary>"Tue 15 Dec".</summary>
+    public static string ShortDay(DateOnly day) => day.ToString("ddd d MMM", CultureInfo.CurrentCulture);
+
+    /// <summary>"Tue", for "cooked Tue".</summary>
+    public static string Weekday(DateOnly day) => day.ToString("ddd", CultureInfo.CurrentCulture);
+
+    /// <summary>"1 day" or "3 days".</summary>
+    public static string Days(IStringLocalizer<WeekStrings> words, int days) => days == 1 ? words["DaysOne"] : words["DaysMany", days];
+
+    /// <summary>"1 portion" or "4 portions".</summary>
+    public static string Portions(IStringLocalizer<WeekStrings> words, int portions) => portions == 1 ? words["PortionsOne"] : words["PortionsMany", portions];
+
+    /// <summary>"1 person" or "4 people".</summary>
+    public static string People(IStringLocalizer<WeekStrings> words, int people) => people == 1 ? words["PeopleOne"] : words["PeopleMany", people];
+
+    /// <summary>What a meal is for: its people for a recipe in people, else its servings ("24 pieces").</summary>
+    public static string Amount(IStringLocalizer<WeekStrings> words, IStringLocalizer<Strings> text, WeekMeal meal, RecipeDetails? recipe) =>
+        recipe is null or { YieldUnit: YieldUnit.People }
+            ? People(words, meal.People)
+            : RecipeText.ServingsText(text, recipe.YieldUnit, recipe.YieldAmount, meal.Servings);
+
+    /// <summary>"Freeze right away: the part for Thu and Fri", with the portions of a recipe in people: "4 portions for Thu and Fri".</summary>
+    public static string FreezeNote(IStringLocalizer<WeekStrings> words, WeekMeal meal, RecipeDetails? recipe)
+    {
+        var days = JoinDays(words, WeekFreeze.FrozenDays(meal));
+        return recipe is { YieldUnit: YieldUnit.People }
+            ? words["FreezeAmount", Portions(words, WeekFreeze.FrozenPortions(meal)), days]
+            : words["Freeze", days];
+    }
+
+    private static string JoinDays(IStringLocalizer<WeekStrings> words, IReadOnlyList<DateOnly> days) =>
+        days.Count == 1
+            ? Weekday(days[0])
+            : words["JoinAnd", string.Join(", ", days.Take(days.Count - 1).Select(Weekday)), Weekday(days[^1])];
+}

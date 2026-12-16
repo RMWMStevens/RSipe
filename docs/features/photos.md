@@ -70,6 +70,10 @@ The files are written first, the row after, so a row never names a missing file.
 
 `GET /api/v1/recipes/{id}/photos/{name}` and `.../{name}/small` return the file for a member who may read the recipe, with `Cache-Control: private, max-age=31536000, immutable`: a new photo has a new name, so a cached image is never stale. A name that is not the recipe's current photo gives 404.
 
+### Box photo from Open Food Facts
+
+A product recipe that has a barcode ([Barcode scan](barcode-scan.md)) can take its box photo from Open Food Facts (OFF): the editor calls `POST /api/v1/recipes/{id}/photos/box/product` after the save, and `PhotoOrchestrator.PutFromProductAsync` does the work. The answer is 404 for an unknown recipe or someone else's draft, 403 for another author, and 400 (`NeedsProduct`, `NoBarcode`) for a recipe that is not a product recipe with a barcode. A recipe that has a box photo gets that photo back and nothing is downloaded. Otherwise the call counts as an upload for the member's hourly limit, the server asks OFF for the box (through the lookup cache and the limit on all calls to OFF), downloads the large and the small picture from OFF's image host only, copies each with only the segments `JpegCheck` accepts (`JpegStrip`, since OFF's files may hold Exif), and runs the same checks and the same storing as an upload. No picture, or OFF down, answers 404 (`NoProductPhoto`). The row has `FromOpenFoodFacts` set, `PhotoInfo.FromOpenFoodFacts` carries it, and the recipe page and the share page show "Photo: Open Food Facts contributors, CC BY-SA" while it is set. A photo the author uploads later sets it to false.
+
 ### Storage and the sweep
 
 ```mermaid
@@ -99,7 +103,7 @@ The device keeps the small and the large file of the photos of the recipes on th
 - **Rights:** a draft's photo is the author's, a published recipe's photo is every member's, and only the author changes one. A shared page serves a photo only for a published recipe with a running link, under `/r/{code}/photo/{name}[/small]`.
 - **The shared photos have no cache:** `Cache-Control: no-store`, so a stopped link stops serving at once. They count against the same per-client hourly limit as the page (120 page views an hour, and 20 unknown codes an hour): a page with 2 photos uses 3 of the 120.
 - **How long a removed photo stays:** its files stay on the server about 30 days (the sweep marks them within a day, then deletes them 30 days later; longer when no row names any photo, see the sweep above), and then up to about 30 more days in {home-server}'s `copies/photos`, or longer when the server has no photo left at all ([Backups](backups.md#the-photos)). The same holds for the photos of a draft that a deleted account took with it.
-- **Metadata:** the browser strips it before sending, and the server refuses a JPEG that still has any. A photo's Exif and GPS never reach the disk.
+- **Metadata:** the browser strips it before sending, and the server refuses a JPEG that still has any. A photo's Exif and GPS never reach the disk. A photo from OFF is stripped on the server first.
 - **A member's photos stay in the browser's own cache after sign-out:** their answer has `Cache-Control: private, max-age=31536000, immutable` (every other API answer is `no-store`), so the list's cards load from the device. [Signing out](accounts.md#the-app) forgets the member's data kept by the app, among it the [kept photos](#kept-for-offline-use), but not the browser's own HTTP cache. A draft's photo is there too, under its random 22-character name, so another person on the same browser profile can't find it without the name.
 - **The content security policy** of `/app` allows `img-src 'self' blob:`, for the editor's preview. No other policy allows `blob:`. See [Security headers](security-headers.md).
 - **Logging:** a log line names the recipe's id and the action, and the broken rule. It never has a photo's name, bytes or a share code ([Logging](logging.md)).
@@ -115,7 +119,7 @@ The device keeps the small and the large file of the photos of the recipes on th
 ## Files
 
 - `src/RSipe.Lib/Text/RandomName.cs` (a photo's name, and the share code)
-- `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
+- `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `JpegStrip.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `RecipeSummary.cs`, `RecipeListText.cs`
 - `src/RSipe.DAL/Entities/RecipePhoto.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261211184100_AddRecipePhotos.cs`
 - `src/RSipe.App/Photos/` (`PhotoEndpoints.cs`, `PhotoOrchestrator.cs`, `PhotoFiles.cs`, `PhotoSweepService.cs`, `PhotoSetup.cs`, `PhotoOutcome.cs`, `PhotoResult.cs`), `src/RSipe.App/Hosting/RequestBody.cs` (reads an upload up to its limit), `src/RSipe.App/Recipes/ContentStampExtensions.cs` (raises the stamp), `src/RSipe.App/Telemetry/SecretPaths.cs` (the photo routes in traces)

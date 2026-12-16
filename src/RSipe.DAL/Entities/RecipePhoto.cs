@@ -32,4 +32,7 @@ public sealed class RecipePhoto
     public int SmallBytes { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>True for a box photo the server took from Open Food Facts: its pages credit the Open Food Facts contributors.</summary>
+    public bool FromOpenFoodFacts { get; set; }
 }
