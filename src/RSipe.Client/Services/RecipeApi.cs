@@ -148,23 +148,5 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
 
     // typeInfo null: the answer has no body, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ReadErrorsAsync(response)), logger);
-
-    private static async Task<IReadOnlyList<RuleError>> ReadErrorsAsync(HttpResponseMessage response)
-    {
-        try
-        {
-            var body = await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ValidationProblemBody);
-            return body?.Errors is null
-                ? []
-                : body.Errors
-                    .SelectMany(pair => pair.Value.Select(rule => (Field: pair.Key, Rule: rule)))
-                    .Select(error => new RuleError(error.Field, Enum.TryParse<RecipeRule>(error.Rule, out var rule) ? rule : RecipeRule.UnknownValue))
-                    .ToArray();
-        }
-        catch (JsonException)
-        {
-            return [];
-        }
-    }
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger);
 }

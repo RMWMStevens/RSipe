@@ -60,7 +60,7 @@ In every case the answer holds the shared cooking time, the name a member typed,
 - **No OFF data is stored.** The tables hold only the barcode, the minutes and a name a member typed.
 - **The app's logs and traces** never hold a barcode: the log lines name the outcome only, the request's span shows `/api/v1/products/{barcode}` (or `/app/products/{barcode}` for the page), and the Open Food Facts client has no request logging, as that would write the address ([Logging](logging.md#what-is-never-sent)). Apache's access log holds the path.
 
-`PUT /api/v1/products/{barcode}/cooking-time` takes `{ "minutes": 1 to 600, "name": "…" }` and answers 204. Any member sets or changes it, the newest write wins, and no member is stored with it ([record 4](../decisions/20261215-barcode-scan.md#4-who-may-change-a-shared-cooking-time-and-is-it-named)). A member makes at most 60 changes an hour. The name is for a box OFF does not know: a name sent with a change replaces the stored one, and a change without a name keeps it.
+`PUT /api/v1/products/{barcode}/cooking-time` takes `{ "minutes": 1 to 600, "name": "…" }` and answers 204. Any member sets or changes it, the newest write wins, and no member is stored with it ([record 4](../decisions/20261215-barcode-scan.md#4-who-may-change-a-shared-cooking-time-and-is-it-named)). A member makes at most 60 changes an hour. The name is for a box OFF does not know: a name sent with a change replaces the stored one, and a change without a name keeps it. A name with a [link, email address or phone number](recipe-api.md#links-contact-details-and-invisible-characters) gets 400, and invisible characters are taken out of it.
 
 ## The box photo
 

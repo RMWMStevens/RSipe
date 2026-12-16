@@ -39,6 +39,10 @@ public static partial class RecipeRules
         {
             errors.Add(new("description", RecipeRule.TooLong));
         }
+        else
+        {
+            CheckContact(errors, "description", recipe.Description);
+        }
         if ((recipe.Types & ~RecipeTypeOrder.Defined) != 0)
         {
             errors.Add(new("types", RecipeRule.UnknownValue));
@@ -156,12 +160,13 @@ public static partial class RecipeRules
             case SourceKind.Own:
                 return;
             case SourceKind.Website:
-                CheckLine(errors, "sourceName", recipe.SourceName, SourceNameMax, required: true);
+                // A name may be a bare domain: the link import fills the source name with the host.
+                CheckLine(errors, "sourceName", recipe.SourceName, SourceNameMax, required: true, bareDomains: false);
                 CheckLink(errors, recipe.SourceLink, required: true);
                 return;
             case SourceKind.Product:
-                CheckLine(errors, "sourceBrand", recipe.SourceBrand, SourceNameMax, required: true);
-                CheckLine(errors, "sourceName", recipe.SourceName, SourceNameMax, required: false);
+                CheckLine(errors, "sourceBrand", recipe.SourceBrand, SourceNameMax, required: true, bareDomains: false);
+                CheckLine(errors, "sourceName", recipe.SourceName, SourceNameMax, required: false, bareDomains: false);
                 CheckLink(errors, recipe.SourceLink, required: false);
                 if (!string.IsNullOrWhiteSpace(recipe.SourceBarcode) && !Barcode.TryNormalize(recipe.SourceBarcode, out _))
                 {
@@ -290,6 +295,10 @@ public static partial class RecipeRules
         {
             errors.Add(new($"{field}.text", RecipeRule.TooLong));
         }
+        else
+        {
+            CheckContact(errors, $"{field}.text", trimmed);
+        }
 
         if (minutes is < 0 or > StepMinutesMax)
         {
@@ -297,10 +306,30 @@ public static partial class RecipeRules
         }
     }
 
-    // A one-line field: trimmed length, and no control characters (no line breaks, no tabs). A required
+    /// <summary>
+    /// Returns the error for a text with a link, an email address or a phone number (<see cref="ContactDetails"/>),
+    /// else <see langword="null"/>. With <paramref name="bareDomains"/> false a name with a web ending passes.
+    /// </summary>
+    internal static RuleError? ContactError(string field, string? text, bool bareDomains = true) =>
+        ContactDetails.Find(text, bareDomains) is not { } found ? null : new(field, found.Kind switch
+        {
+            ContactKind.Email => RecipeRule.EmailInText,
+            ContactKind.Phone => RecipeRule.PhoneInText,
+            _ => RecipeRule.LinkInText,
+        }, found.Bit);
+
+    private static void CheckContact(List<RuleError> errors, string field, string? text, bool bareDomains = true)
+    {
+        if (ContactError(field, text, bareDomains) is { } error)
+        {
+            errors.Add(error);
+        }
+    }
+
+    // A one-line field: trimmed length, no control characters (no line breaks), and no contact details. A required
     // field of only characters that the normalized name drops (a zero-width space, a soft hyphen, a loose
     // accent mark) is empty too, because its normalized name would be empty.
-    private static void CheckLine(List<RuleError> errors, string field, string? value, int max, bool required)
+    private static void CheckLine(List<RuleError> errors, string field, string? value, int max, bool required, bool bareDomains = true)
     {
         var text = value?.Trim() ?? "";
         if (text.Length == 0 || (required && TextNormalizer.Normalize(text).Length == 0))
@@ -319,6 +348,10 @@ public static partial class RecipeRules
         else if (text.Any(char.IsControl))
         {
             errors.Add(new(field, RecipeRule.ControlCharacters));
+        }
+        else
+        {
+            CheckContact(errors, field, text, bareDomains);
         }
     }
 }

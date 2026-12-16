@@ -296,4 +296,14 @@ public sealed class RecipeSwapsTests
         Assert.Null(SwapRules.Stored("  "));
         Assert.Equal("x", SwapRules.Stored(" x "));
     }
+
+    [Fact]
+    public void Rules_ATipWithContactDetails_IsRefused_AndInvisibleCharactersAreTakenOut()
+    {
+        var change = new SwapChange(1, null, "Zacht is lekker.", "See bit.ly/abc");
+
+        Assert.Equal(SwapProblem.ContactInTip, SwapRules.Check(change));
+        Assert.Equal(new RuleError("tipEn", RecipeRule.LinkInText, "bit.ly/abc"), SwapRules.FindContactInTips(change));
+        Assert.Equal("Zacht", SwapRules.Stored("Za" + (char)0x200B + "cht"));
+    }
 }

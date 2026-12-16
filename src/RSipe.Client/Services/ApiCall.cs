@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
+using RSipe.Lib;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
 
@@ -49,6 +51,25 @@ internal static class ApiCall
     }
 
     public static ApiResult<T> Failed<T>() => new(ApiOutcome.Failed, default, []);
+
+    /// <summary>The broken rules of a 400 with a validation problem body, or none for another body.</summary>
+    public static async Task<IReadOnlyList<RuleError>> ReadErrorsAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            var body = await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ValidationProblemBody);
+            return body?.Errors is null
+                ? []
+                : body.Errors
+                    .SelectMany(pair => pair.Value.Select(rule => (Field: pair.Key, Rule: rule)))
+                    .Select(error => new RuleError(error.Field, Enum.TryParse<RecipeRule>(error.Rule, out var rule) ? rule : RecipeRule.UnknownValue))
+                    .ToArray();
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
 
     /// <summary>
     /// The result for a status that has a meaning of its own on every call (sign-in needed, no rights,
