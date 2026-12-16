@@ -39,8 +39,8 @@ internal static class ShoppingKit
 
     public static RecipeIngredientLine Line(
         IngredientName ingredient, decimal? amount, Unit unit, SupermarketSection? section = SupermarketSection.VegetablesFruit,
-        bool staple = false, bool dontScale = false) =>
-        new(amount, unit, ingredient, null, null, dontScale, section, staple);
+        bool staple = false, bool dontScale = false, PackSize? pack = null) =>
+        new(amount, unit, ingredient, null, null, dontScale, section, staple, pack);
 
     public static ShoppingRecipe Recipe(int id, string name, int yield, decimal servings, params RecipeIngredientLine[] lines) =>
         RecipeOf(YieldUnit.People, id, name, yield, servings, lines);
@@ -59,5 +59,5 @@ internal static class ShoppingKit
         ShoppingSum.Of(recipes, new HashSet<int>(movedStaples), "en");
 
     public static string LineOf(ShoppingLine line, string language = "en", CultureInfo? culture = null) =>
-        ShoppingLineText.Of(line.Ingredient, line.Amounts, language, AmountIn(culture ?? CultureInfo.InvariantCulture));
+        ShoppingLineText.Of(line.Ingredient, line.Amounts, language, AmountIn(culture ?? CultureInfo.InvariantCulture), line.Packs);
 }

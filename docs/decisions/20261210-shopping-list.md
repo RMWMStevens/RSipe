@@ -1,6 +1,6 @@
 # Shopping list
 
-Source: the features "Shopping list summed across recipes" and "Small whole-app fixes", 2026-12-10 to 2026-12-11. Only Roel's decisions are here.
+Source: the features "Shopping list summed across recipes", "Small whole-app fixes" and "Pack sizes", 2026-12-10 to 2026-12-15. Only Roel's decisions are here.
 
 ## 1. Does the shopping list sort by supermarket section?
 
@@ -46,3 +46,47 @@ Source: the features "Shopping list summed across recipes" and "Small whole-app 
 **Why:** Roel's pick. **Undo:** easy.
 
 **Replaces** [record 3](#3-how-do-recipes-get-onto-the-shopping-list).
+
+## 5. Who fills and changes the pack sizes?
+
+**Decision:** a seed file only: Claude fills a CSV with a source per row, Roel checks it after the merge, and a change is a new CSV and migration (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Seed file only (chosen):** no new page and no download cost; a change needs a release.
+- Seed file plus an admin page: changes without a release; adds a client page to the download.
+- Seed file plus any member: most flexible, but one wrong value changes everyone's list.
+
+**Why:** the smallest way. **Undo:** a page can be added later.
+
+## 6. Which shop do the pack sizes follow?
+
+**Decision:** Albert Heijn: its own-brand packs (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Albert Heijn (chosen):** the largest Dutch chain.
+- Jumbo: its own-brand packs.
+- Lidl: a smaller range, so more ingredients may stay without a size.
+- The most common size across shops: the shops named per row.
+
+**Why:** the largest Dutch chain. **Undo:** a new CSV and migration.
+
+## 7. One pack size per ingredient, or several?
+
+**Decision:** one, the most common pack (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **One size (chosen):** simple to fill and to read: 300 ml cream is 2 × 200 ml.
+- Up to three sizes: the list picks the mix with the least left over; more data to fill and harder to check.
+
+**Why:** simple. **Undo:** more sizes need a new column or table.
+
+## 8. How does a shopping list line show the packs?
+
+**Decision:** the amount needed first, the packs in brackets, "300 g butter (2 × 250 g)", also in Share and Copy, with no switch (Roel, 2026-12-15, from the autopilot question).
+
+**Alternatives**
+- **Need, then packs (chosen):** nothing is lost.
+- "2 × 250 g butter": shorter; the amount needed shows only after a tap and is not in the export.
+- "500 g butter": the total rounded up to whole packs; hides that it is 2 packs and what is needed.
+
+**Why:** nothing is lost. **Undo:** text only.

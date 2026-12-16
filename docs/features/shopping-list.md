@@ -52,6 +52,23 @@ flowchart LR
 
 The text for Share and Copy is one line per item in screen order, in the app's language, with no bullets, no headings and no notes (`ShoppingLineText.Export`). Windows turns the new lines into CR LF on the clipboard.
 
+## Packs
+
+An ingredient sold in fixed packs has a pack size in the catalogue ([seed list](recipe-data.md#seed-list)). Its line then ends with the whole packs that cover it, on the screen and in the exported text: "300 g butter (2 × 250 g)", "7 eggs (2 × 6)", "1.2 kg flour (2 × 1 kg)".
+
+```mermaid
+flowchart TD
+    Line[A summed line] --> Size{"Pack size, and an amount in its unit?"}
+    Size -->|no| Plain["The line as before"]
+    Size -->|yes| Round["Total as the line shows it (0.01, of a kg or l from 1000)"]
+    Round --> Count["Total ÷ pack, rounded up"]
+    Count --> Show["Line (count × pack)"]
+```
+
+- Only the amount in the pack's unit counts: g with kg, ml with l, or pieces with no unit. Tablespoons, teaspoons, pinches and another unit stay beside and add no pack: "300 ml cream + 1 tbsp (2 × 200 ml)". A line with none of the pack's unit has no packs.
+- The packs cover the sum of all recipes. The lines behind a tap show what each recipe needs, with no packs.
+- A staple gets packs by the same rule once it is on the list.
+
 ## What is kept on the device
 
 The list is plain text in `localStorage` (`rsipe.shopping`, `ShoppingText`): a version (`v1`), then the moved staples as ingredient ids, then one record per recipe with its id and servings, separated by the control characters RS (U+001E) and US (U+001F), as `CookingText` does. The servings are a whole number, or a half with a full stop (`12.5` for half a batch of 25); the release before batches skips such a record and keeps the others. A damaged record is skipped and never takes the others along.
@@ -79,7 +96,7 @@ The list follows [Fast start](../fast-start.md):
 1. Before the first render `ShoppingStore` is only resolved (by `AccountStore`, the shopping list button and the pages that inject it). Its constructor reads nothing from storage.
 2. The shopping list button reads the count after its first render, behind `Task.Yield()`. The first read of the stored text is plain text with no JSON.
 3. The shopping page loads its recipes after its first render, behind `Task.Yield()`, in parallel with one call each.
-4. The sums need each line's section and staple flag, so `RecipeIngredientLine` carries `ShopSection` and `IsStaple`. They come with the existing `GET` call and add no request.
+4. The sums need each line's section, staple flag and pack size, so `RecipeIngredientLine` carries `ShopSection`, `IsStaple` and `Pack`. They come with the existing `GET` call and add no request.
 
 ## Words and access
 
@@ -89,8 +106,8 @@ Colours are palette variables ([Theme](theme.md)), so contrast holds in both the
 
 ## Files
 
-- `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum` with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingLine` and `ShoppingResult`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`), `src/RSipe.Lib/Recipes/ServingRules.cs`, `src/RSipe.Lib/Recipes/Scaling.cs`
-- `src/RSipe.App/Recipes/RecipeMapping.cs` (`ToDetails` sends the section and staple flag)
+- `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`, `ShoppingSum` with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingPacks`, `ShoppingLine` and `ShoppingResult`, `ShoppingLineText`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`, `Pack`), `src/RSipe.Lib/Recipes/PackSize.cs`, `src/RSipe.Lib/Recipes/ServingRules.cs`, `src/RSipe.Lib/Recipes/Scaling.cs`
+- `src/RSipe.App/Recipes/RecipeMapping.cs` (`ToDetails` sends the section, staple flag and pack size)
 - `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`), `src/RSipe.Client/Services/BrowserShare.cs` (`SendTextAsync`, `Select`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.sendText`)
 - `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Components/RecipeShoppingAdd.razor` (the add button), `src/RSipe.Client/Pages/RecipePage.Actions.cs` (`AddToShopping`, the status line), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Components/LoadState.razor` (`FailedText`)
 - `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css` (the `shopping-` classes and the two-column top bar), `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx`, `src/RSipe.Client/Program.cs`

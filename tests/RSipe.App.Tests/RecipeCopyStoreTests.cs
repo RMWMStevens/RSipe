@@ -36,6 +36,17 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
+    public async Task PutAsync_Recipe_KeepsThePackSizeOfALine()
+    {
+        var line = new RecipeIngredientLine(300, Unit.Gram, new IngredientName(1, "roomboter", null, "butter", null), null, null, false,
+            Pack: new PackSize(250, Unit.Gram));
+
+        await _store.PutAsync(Details(5) with { Ingredients = [line] }, _store.Epoch);
+
+        Assert.Equal(new PackSize(250, Unit.Gram), Assert.Single((await _store.GetAsync(5))!.Ingredients).Pack);
+    }
+
+    [Fact]
     public async Task ListAsync_CopyOfAnotherFormat_CountsAsOlderThanAnyVersion()
     {
         await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "", "", 2, "{}");
