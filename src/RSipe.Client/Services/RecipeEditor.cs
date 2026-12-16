@@ -174,11 +174,14 @@ public sealed class RecipeEditor
         Box.Reset(null);
     }
 
-    /// <summary>Returns the draft as a save, and the numbers that could not be read.</summary>
+    /// <summary>
+    /// Takes the invisible characters out of the draft, then returns it as a save, and the numbers that could not be read.
+    /// </summary>
     public (RecipeSave Save, IReadOnlyList<RuleError> Errors) ToSave()
     {
         var draft = Draft ?? throw new InvalidOperationException("The editor holds no recipe.");
         var errors = new List<RuleError>();
+        draft.RemoveInvisible();
 
         if (!int.TryParse(draft.YieldText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var yieldAmount))
         {

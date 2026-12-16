@@ -13,6 +13,7 @@ public sealed partial class RecipeOrchestrator
     /// <summary>Creates a draft for the caller.</summary>
     public async Task<RecipeResult> CreateAsync(RecipeSave save, int me, CancellationToken cancellationToken)
     {
+        save = RecipeCleaning.Clean(save);
         var errors = RecipeRules.CheckSave(save);
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
@@ -38,6 +39,7 @@ public sealed partial class RecipeOrchestrator
     /// </summary>
     public async Task<RecipeResult> SaveAsync(int id, RecipeSave save, int me, bool admin, CancellationToken cancellationToken)
     {
+        save = RecipeCleaning.Clean(save);
         // SQLite starts it with BEGIN IMMEDIATE, so a contributor's add, save or remove waits until this save ends,
         // and the check of the contributed variations below sees what that write left.
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);

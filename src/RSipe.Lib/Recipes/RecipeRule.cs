@@ -21,4 +21,13 @@ public enum RecipeRule
 
     /// <summary>A variation to publish with no change and no step.</summary>
     NeedsChange,
+
+    /// <summary>A link in a text that may not hold one.</summary>
+    LinkInText,
+
+    /// <summary>An email address in a text.</summary>
+    EmailInText,
+
+    /// <summary>A phone number in a text.</summary>
+    PhoneInText,
 }

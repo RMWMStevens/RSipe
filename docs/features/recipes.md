@@ -99,6 +99,7 @@ The start screen follows [Fast start](../fast-start.md):
 - `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - The sort, pins and views have their own files, listed in [Pins and views](pins-and-views.md#files).
 - The share links have their own files, listed in [Share links](share-links.md#files).
+- What a recipe's texts may not hold (links, email addresses, phone numbers) is in [Recipe API](recipe-api.md#links-contact-details-and-invisible-characters).
 - The search and filters have their own files, listed in [Search and filters](search.md#files); the Find page's in [Find recipes](find.md#files).
 - The photos have their own files, listed in [Photos](photos.md#files).
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
