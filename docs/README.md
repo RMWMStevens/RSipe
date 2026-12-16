@@ -2,11 +2,11 @@
 
 RSipe is a small recipe app for family and friends, at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API, on .NET 10. The goal, stack, data model and priorities are in [the product plan]({plan-link}) in Claude Docs.
 
-These pages describe the code on `main`, feature by feature.
+These pages describe the code on `main`, per feature.
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, a health endpoint, the recipe API and the app at `/app`. The app lists the member's own, pinned and group recipes, with a Find page for the rest, shows one scaled to another yield with step timers, and cooks it one step per screen. A recipe can have variations (the author's and members'), a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import add recipes. Invited people sign in by mail. Recipes show diet and allergen icons. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
+RSipe has an install page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned and group recipes, with a Find page for the rest, shows one scaled to another yield with step timers, and cooks it one step per screen. A recipe can have variations (the author's and members'), a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import add recipes. Invited people sign in by mail. Recipes show diet and allergen icons. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
 
 ## Pages
 
@@ -44,7 +44,7 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Printing](features/printing.md) | The Print row, the ingredients-beside-steps layout, the palette, the PDF's file name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share panel, the read-only page at `/r/{code}` for visitors, the chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | Lines by section with whole packs, staples, Share and Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [Week plan](features/week-plan.md) | Meals, freezing, shopping days | Week plan R1 to R6, R10 to R14, freshness R1 to R4 |
+| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, trips, push | Week plan R1 to R14, freshness R1 to R4 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |
@@ -56,10 +56,10 @@ RSipe has an install page at `/`, a health endpoint, the recipe API and the app 
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, its Cook filter and sort | My recipes and Find recipes R1 to R9 |
 | [Offline recipes](features/offline-recipes.md) | Copies of recipes and photos on the device, sync, reading offline | The offline recipes' R10 to R18 |
 | [Pins and views](features/pins-and-views.md) | The sort button's nine orders, Pinned and Pin rows, view counting, tables, API | Sorting and pins R1 to R12 |
-| [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks one | R2, R3, R7, and the settings page feature's R4 to R7 |
+| [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
 | [Translations](features/translations.md) | Machine translation between Dutch and English: what readers see, the sweep | The translations' R1 to R13 |
 | [Theme](features/theme.md) | The palettes, their contrast, and how a device picks one | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
-| [Settings](features/settings.md) | The Settings page: a device's language (with a restart) and theme | Settings page R1 to R11 |
+| [Settings](features/settings.md) | The Settings page: a device's language, theme and reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
 | [Loading](features/loading.md) | Grey shapes while content loads, what shows first, the recipe memory | Loading R1 to R11 |
 | [Deployment](features/deployment.md) | The checks before a merge, the build and deploy on `main`, and the Cloudflare-only rule | R7 to R10 |

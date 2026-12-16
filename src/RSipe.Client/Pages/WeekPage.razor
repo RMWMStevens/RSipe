@@ -279,9 +279,7 @@ else
             {
                 var shown = Translations.View(recipe);
                 _recipes[ids[index]] = shown;
-                _weekRecipes[ids[index]] = new WeekRecipe(
-                    ids[index], shown.Name, true, shown.YieldUnit,
-                    shown.Ingredients.DistinctBy(line => line.Ingredient.Id).ToDictionary(line => line.Ingredient.Id, line => RecipeText.IngredientName(line.Ingredient, null, Unit.None)));
+                _weekRecipes[ids[index]] = WeekRecipe.Of(ids[index], shown, RecipeText.Language);
             }
             else
             {

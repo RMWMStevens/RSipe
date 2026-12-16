@@ -22,6 +22,7 @@
     <ProjectReference Include="..\RSipe.Providers.Email\RSipe.Providers.Email.csproj" />
     <ProjectReference Include="..\RSipe.Providers.OpenFoodFacts\RSipe.Providers.OpenFoodFacts.csproj" />
     <ProjectReference Include="..\RSipe.Providers.Translation\RSipe.Providers.Translation.csproj" />
+    <ProjectReference Include="..\RSipe.Providers.WebPush\RSipe.Providers.WebPush.csproj" />
   </ItemGroup>
 
 </Project>

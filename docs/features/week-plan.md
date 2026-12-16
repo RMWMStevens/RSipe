@@ -1,6 +1,6 @@
 # Week plan
 
-A member plans meals over days for a group, or for themselves ("Only me"). A meal is a recipe cooked on one day that covers 1 to 7 days, so one pot can feed several days. The part of a long meal for day 4 and later is frozen on the cooking day. The week page shows 7 days, lists what to move from the freezer to the fridge for tomorrow, and puts the recipes of a shopping trip, or of the days shown, on the shopping list. Reminders at 20:00 (Web Push) are not built yet.
+A member plans meals over days for a group, or for themselves ("Only me"). A meal is a recipe cooked on one day that covers 1 to 7 days, so one pot can feed several days. The part of a long meal for day 4 and later is frozen on the cooking day. The week page shows 7 days, lists what to move from the freezer to the fridge for tomorrow, and puts the recipes of a shopping trip, or of the days shown, on the shopping list. A device can get the list for tomorrow as a notification the evening before: [freezer reminders](freezer-reminders.md).
 
 Decisions: [Week plan, freezer reminders and shopping days](../decisions/20261215-week-plan.md).
 
@@ -38,7 +38,7 @@ flowchart LR
     D1["Day 1: cooked"] --> D2["Day 2: fridge"] --> D3["Day 3: fridge"] --> D4["Day 4 and later: from the freezer<br/>frozen on day 1"]
 ```
 
-"For tomorrow" is `WeekThaw.ForDay`: the frozen portions of meals eaten that day, then the ingredients ticked "from the freezer" on meals cooked that day. A meal whose recipe is not available is left out. The same builder is meant for the reminder.
+"For tomorrow" is `WeekThaw.ForDay`: the frozen portions of meals eaten that day, then the ingredients ticked "from the freezer" on meals cooked that day. A meal whose recipe is not available is left out. The [reminder](freezer-reminders.md#sending) uses the same builder.
 
 ## Pages and calls
 

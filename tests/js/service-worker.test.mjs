@@ -75,6 +75,67 @@ test('APPLY_IF_ALONE does not count the install page or a share page', async () 
     assert.deepEqual(replies, []);
 });
 
+// Runs the worker with a fake registration and fake windows, and returns what a push and a tap on it did.
+function runPushWorker(windows = []) {
+    const listeners = {};
+    const did = { shown: [], opened: [], focused: [], closed: 0 };
+    const self = {
+        assetsManifest: { version: 'test', assets: [] },
+        importScripts: () => {},
+        addEventListener: (type, listener) => { listeners[type] = listener; },
+        origin: 'https://rsipe.test',
+        URL,
+        registration: { showNotification: async (title, options) => did.shown.push({ title, ...options }) },
+        clients: {
+            matchAll: async () => windows.map(url => ({ url, focus: async () => did.focused.push(url) })),
+            openWindow: async url => did.opened.push(url),
+        },
+    };
+    self.self = self;
+    vm.runInNewContext(workerScript, self, { filename: 'service-worker.published.js' });
+
+    const fire = async (type, event) => {
+        const waiting = [];
+        listeners[type]({ ...event, waitUntil: promise => waiting.push(promise) });
+        await Promise.all(waiting);
+        return did;
+    };
+    return {
+        push: message => fire('push', { data: message === null ? null : { json: () => message } }),
+        tap: () => fire('notificationclick', { notification: { close: () => { did.closed++; } } }),
+    };
+}
+
+test('a push shows the title and the text the server sent', async () => {
+    const did = await runPushWorker().push({ title: 'For tomorrow', body: 'Chicken: 2 portions' });
+
+    assert.equal(did.shown.length, 1);
+    assert.equal(did.shown[0].title, 'For tomorrow');
+    assert.equal(did.shown[0].body, 'Chicken: 2 portions');
+    assert.equal(did.shown[0].tag, 'rsipe-reminder');
+});
+
+test('a push without a message still shows a notification, as the browser demands', async () => {
+    const did = await runPushWorker().push(null);
+
+    assert.equal(did.shown[0].title, 'RSipe');
+});
+
+test('a tap on the notification brings the open week page forward', async () => {
+    const did = await runPushWorker([`${scope}recipes`, `${scope}week`]).tap();
+
+    assert.equal(did.closed, 1);
+    assert.deepEqual(did.focused, [`${scope}week`]);
+    assert.deepEqual(did.opened, []);
+});
+
+test('a tap on the notification opens the week page when no window shows it', async () => {
+    const did = await runPushWorker([`${scope}recipes`]).tap();
+
+    assert.deepEqual(did.opened, ['/app/week']);
+    assert.deepEqual(did.focused, []);
+});
+
 test('another message does nothing', async () => {
     const worker = runWorker([`${scope}recipes`]);
 
