@@ -8,15 +8,24 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<Strings> Text
 
-@* "Who's eating" on the start screen: a people button next to "New", with the number of people eating, and the panel it
-   opens: only me, one of my groups, or people from my groups. A pick applies at once and every food rule check follows
+@* "Who's eating" on the start screen: a button next to "New" with one person or two and the number of people eating,
+   and the panel it opens: only me, one of my groups, or people from my groups. A pick applies at once and every food rule check follows
    it. The groups are asked for only when the panel opens (docs/fast-start.md). Docs: docs/features/whos-eating.md. *@
 
 <div class="eating" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
     <button type="button" class="round-button toolbar-button @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="Toggle"
             aria-label="@ButtonLabel" title="@ButtonLabel" aria-haspopup="dialog"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "eating" : null)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            @if (Together)
+            {
+                <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
+            }
+            else
+            {
+                <circle cx="12" cy="8" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+            }
+        </svg>
         @if (Count > 1)
         {
             <span class="button-badge" aria-hidden="true">@Count</span>
@@ -106,6 +115,11 @@
             };
         }
     }
+
+    // Two people on the button for a group or picked people, one for only me. Without a pick the default group decides;
+    // while it is not known, one.
+    private bool Together =>
+        Eating.Pick is { } pick ? !pick.IsOnlyMe : FoodStore.Loaded && FoodStore.Checked.Group is not null;
 
     // The number of people eating, me included: the badge. A group counts its accepted members, as the food rules list
     // them; while they are not loaded it counts as 1, so no badge shows.
