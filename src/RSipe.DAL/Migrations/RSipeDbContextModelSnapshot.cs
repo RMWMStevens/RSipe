@@ -193,7 +193,7 @@ namespace RSipe.DAL.Migrations
                         .IsUnique()
                         .HasFilter("\"IngredientId\" IS NOT NULL");
 
-                    b.ToTable("FoodRules", t =>
+                    b.ToTable("FoodRules", null, t =>
                         {
                             t.HasCheckConstraint("CK_FoodRules_Kind", "(\"Kind\" = 3 AND \"Allergen\" IS NOT NULL AND \"IngredientId\" IS NULL) OR (\"Kind\" IN (1, 2) AND \"IngredientId\" IS NOT NULL AND \"Allergen\" IS NULL)");
                         });
@@ -218,7 +218,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Groups");
+                    b.ToTable("Groups", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.GroupFoodRule", b =>
@@ -251,7 +251,7 @@ namespace RSipe.DAL.Migrations
                         .IsUnique()
                         .HasFilter("\"IngredientId\" IS NOT NULL");
 
-                    b.ToTable("GroupFoodRules", t =>
+                    b.ToTable("GroupFoodRules", null, t =>
                         {
                             t.HasCheckConstraint("CK_GroupFoodRules_Kind", "(\"Kind\" = 3 AND \"Allergen\" IS NOT NULL AND \"IngredientId\" IS NULL) OR (\"Kind\" = 1 AND \"IngredientId\" IS NOT NULL AND \"Allergen\" IS NULL)");
                         });
@@ -282,7 +282,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("GroupId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("GroupMembers");
+                    b.ToTable("GroupMembers", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Ingredient", b =>
@@ -350,7 +350,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("NameNlNormalized")
                         .IsUnique();
 
-                    b.ToTable("Ingredients", t =>
+                    b.ToTable("Ingredients", null, t =>
                         {
                             t.HasCheckConstraint("CK_Ingredients_HasName", "\"NameNl\" IS NOT NULL OR \"NameEn\" IS NOT NULL");
                         });
@@ -394,7 +394,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("FromIngredientId", "ToIngredientId")
                         .IsUnique();
 
-                    b.ToTable("IngredientSwaps", t =>
+                    b.ToTable("IngredientSwaps", null, t =>
                         {
                             t.HasCheckConstraint("CK_IngredientSwaps_Pair", "\"FromIngredientId\" <> \"ToIngredientId\"");
                         });
@@ -441,7 +441,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Invites");
+                    b.ToTable("Invites", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.PlannedMeal", b =>
@@ -484,7 +484,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("OwnerId", "Day");
 
-                    b.ToTable("PlannedMeals", t =>
+                    b.ToTable("PlannedMeals", null, t =>
                         {
                             t.HasCheckConstraint("CK_PlannedMeals_Plan", "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)");
                         });
@@ -509,7 +509,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("MealId", "IngredientId")
                         .IsUnique();
 
-                    b.ToTable("PlannedMealFrozen");
+                    b.ToTable("PlannedMealFrozen", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.ProductTime", b =>
@@ -538,72 +538,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("Barcode")
                         .IsUnique();
 
-                    b.ToTable("ProductTimes");
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.PushKey", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("PrivateKey")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("PublicKey")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("PushKeys");
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.PushSubscription", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Auth")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly?>("CheckedOn")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Endpoint")
-                        .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Language")
-                        .IsRequired()
-                        .HasMaxLength(2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Minutes")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("P256dh")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("SessionId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Endpoint")
-                        .IsUnique();
-
-                    b.HasIndex("SessionId")
-                        .IsUnique();
-
-                    b.ToTable("PushSubscriptions");
+                    b.ToTable("ProductTimes", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>
@@ -699,7 +634,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("SourceBarcode")
                         .HasFilter("\"SourceBarcode\" IS NOT NULL");
 
-                    b.ToTable("Recipes");
+                    b.ToTable("Recipes", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.RecipeIngredient", b =>
@@ -793,7 +728,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("RecipeId", "Kind")
                         .IsUnique();
 
-                    b.ToTable("RecipePhotos");
+                    b.ToTable("RecipePhotos", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.RecipePin", b =>
@@ -818,7 +753,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("RecipeId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("RecipePins");
+                    b.ToTable("RecipePins", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.RecipeView", b =>
@@ -846,7 +781,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("RecipeId", "UserId", "Day")
                         .IsUnique();
 
-                    b.ToTable("RecipeViews");
+                    b.ToTable("RecipeViews", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.SentMail", b =>
@@ -865,7 +800,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("SentAt");
 
-                    b.ToTable("SentMails");
+                    b.ToTable("SentMails", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Session", b =>
@@ -896,7 +831,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Sessions");
+                    b.ToTable("Sessions", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.ShareLink", b =>
@@ -933,7 +868,7 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("RecipeId")
                         .IsUnique();
 
-                    b.ToTable("ShareLinks");
+                    b.ToTable("ShareLinks", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.SignInCode", b =>
@@ -972,7 +907,7 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("EmailHash", "CreatedAt");
 
-                    b.ToTable("SignInCodes");
+                    b.ToTable("SignInCodes", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Step", b =>
@@ -1046,7 +981,7 @@ namespace RSipe.DAL.Migrations
                         .IsUnique()
                         .HasFilter("\"ContributionId\" IS NULL");
 
-                    b.ToTable("TextTranslations");
+                    b.ToTable("TextTranslations", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.User", b =>
@@ -1094,7 +1029,7 @@ namespace RSipe.DAL.Migrations
                         .IsUnique()
                         .HasFilter("\"Email\" IS NOT NULL");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Variation", b =>
@@ -1358,15 +1293,6 @@ namespace RSipe.DAL.Migrations
                     b.HasOne("RSipe.DAL.Entities.PlannedMeal", null)
                         .WithMany("Frozen")
                         .HasForeignKey("MealId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.PushSubscription", b =>
-                {
-                    b.HasOne("RSipe.DAL.Entities.Session", null)
-                        .WithMany()
-                        .HasForeignKey("SessionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
