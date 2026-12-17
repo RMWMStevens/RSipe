@@ -43,7 +43,7 @@ block-beta
 
 ## Views
 
-A view is one opening of a recipe page by a member. The page sends `POST /api/v1/recipes/{id}/views` once per visit, after it loaded the recipe. A visit that opened from the offline copy sends it when the page loads the same recipe again from the server (after a removed variation); otherwise the next opening counts. The code is in `RecipePage.State.cs`.
+A view is one opening of a recipe page by a member. The page sends `POST /api/v1/recipes/{id}/views` once per visit, after it loaded the recipe. A visit whose call to the server fails (offline) is not counted yet: it is counted when the page loads the same recipe again and the server answers (after a removed variation); otherwise the next opening counts. The code is in `RecipePage.State.cs`.
 
 - A member counts once per recipe and day (UTC). A second opening on the same day only moves that member's last opening to the later time. The next day counts again.
 - A member's own openings count, and so do openings of their own recipes and drafts.
