@@ -37,9 +37,8 @@ public sealed class AddedRecipes(RecipeApi recipes, RecipeListStore list, Recipe
 
     /// <summary>
     /// The recipe as a list entry, for a recipe that joins the start screen by an add or a pin (the recipe page calls it for both).
-    /// <see cref="RecipeDetails"/> has no publish time:
-    /// <paramref name="listedAt"/> stands in until the fresh list replaces the entry. The name is the original, with the
-    /// translated one beside it, as the list carries it.
+    /// <see cref="RecipeDetails"/> has no publish time: <paramref name="listedAt"/> stands in until the fresh list
+    /// replaces the entry. The name is the original, with the translated one beside it, as the list carries it.
     /// </summary>
     public static RecipeSummary Summary(RecipeDetails source, string shownName, DateTime listedAt, DateTime? pinnedAt) =>
         new(source.Id, source.Name, source.Types, source.ReadyInMinutes, source.AuthorName, source.IsDraft, source.IsMine,

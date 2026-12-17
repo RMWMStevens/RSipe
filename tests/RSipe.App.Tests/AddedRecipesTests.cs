@@ -13,7 +13,7 @@ public sealed class AddedRecipesTests
     private readonly Answer _answer = new();
     private readonly RecipeListStore _list = new(new FakeStorage());
     private readonly RecipeCopyStore _store;
-    private readonly AddedRecipes _mine;
+    private readonly AddedRecipes _adds;
 
     public AddedRecipesTests()
     {
@@ -21,7 +21,7 @@ public sealed class AddedRecipesTests
         var memory = new RecipeMemory();
         var api = new RecipeApi(new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance, memory);
         var copies = new RecipeCopies(api, _store, _list, new FakeStatus(), memory);
-        _mine = new AddedRecipes(api, _list, copies);
+        _adds = new AddedRecipes(api, _list, copies);
         _list.Update([new RecipeSummary(1, "Own soup", RecipeTypes.Dinner, null, "Me", false, true)]);
     }
 
@@ -54,7 +54,7 @@ public sealed class AddedRecipesTests
     {
         await KeepCopyAsync(OfCleo());
 
-        var result = await _mine.SetAsync(OfCleo(), "Cleo soup", add: true);
+        var result = await _adds.SetAsync(OfCleo(), "Cleo soup", add: true);
 
         Assert.Equal(ApiOutcome.Ok, result.Outcome);
         Assert.Contains("PUT /api/v1/recipes/7/add", _answer.Calls);
@@ -68,7 +68,7 @@ public sealed class AddedRecipesTests
     [Fact]
     public async Task SetAsync_AddWithTranslatedName_KeepsTheOriginalNameWithTheTranslationBeside()
     {
-        await _mine.SetAsync(OfCleo() with { Language = "nl" }, "Cleo soup in English", add: true);
+        await _adds.SetAsync(OfCleo() with { Language = "nl" }, "Cleo soup in English", add: true);
 
         var listed = Assert.Single(_list.Recipes!, recipe => recipe.Id == 7);
         Assert.Equal("Cleo soup", listed.Name);
@@ -85,7 +85,7 @@ public sealed class AddedRecipesTests
         await KeepCopyAsync(OfCleo());
         _answer.Status = status;
 
-        var result = await _mine.SetAsync(OfCleo(), "Cleo soup", add: true);
+        var result = await _adds.SetAsync(OfCleo(), "Cleo soup", add: true);
 
         Assert.Equal(outcome, result.Outcome);
         Assert.DoesNotContain(_list.Recipes!, recipe => recipe.Id == 7);
@@ -95,9 +95,9 @@ public sealed class AddedRecipesTests
     [Fact]
     public async Task SetAsync_RemoveOk_LeavesTheListToTheNextFreshList()
     {
-        await _mine.SetAsync(OfCleo(), "Cleo soup", add: true);
+        await _adds.SetAsync(OfCleo(), "Cleo soup", add: true);
 
-        var result = await _mine.SetAsync(OfCleo(added: true), "Cleo soup", add: false);
+        var result = await _adds.SetAsync(OfCleo(added: true), "Cleo soup", add: false);
 
         Assert.Equal(ApiOutcome.Ok, result.Outcome);
         Assert.Contains("DELETE /api/v1/recipes/7/add", _answer.Calls);
@@ -109,7 +109,7 @@ public sealed class AddedRecipesTests
     {
         await KeepCopyAsync(OfCleo(added: true));
 
-        await _mine.SetAsync(OfCleo(added: true), "Cleo soup", add: false);
+        await _adds.SetAsync(OfCleo(added: true), "Cleo soup", add: false);
 
         Assert.False((await _store.GetAsync(7))!.IsAdded);
     }
@@ -120,7 +120,7 @@ public sealed class AddedRecipesTests
         await KeepCopyAsync(OfCleo(added: true));
         _answer.Status = HttpStatusCode.InternalServerError;
 
-        var result = await _mine.SetAsync(OfCleo(added: true), "Cleo soup", add: false);
+        var result = await _adds.SetAsync(OfCleo(added: true), "Cleo soup", add: false);
 
         Assert.Equal(ApiOutcome.Failed, result.Outcome);
         Assert.True((await _store.GetAsync(7))!.IsAdded);

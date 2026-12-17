@@ -245,8 +245,9 @@ public partial class RecipePage
             Show(result.Value, result.FromCopy);
         }
 
-        // A tap on the add row since this load began: the server may have read the recipe before the add, so the tapped state stays.
-        if (addTaps != _addTaps)
+        // A tap on the add row since this load began, or one still running: the server may have read the recipe before the add,
+        // so the tapped state stays.
+        if (addTaps != _addTaps || _addBusy)
         {
             _added = addedNow;
         }
