@@ -108,12 +108,13 @@ else
     }
 
     @* Always in the page, so a screen reader announces the text when it appears. *@
-    <p class="note" role="status">
+    <div class="status-row" role="status">
         @if (_shopStatus is not null)
         {
-            @_shopStatus@(" ")<a href="shopping">@Text["ShoppingOpen"]</a>
+            <p class="note">@_shopStatus</p>
+            <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
         }
-    </p>
+    </div>
 }
 
 @code {

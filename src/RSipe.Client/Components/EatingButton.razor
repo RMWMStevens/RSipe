@@ -8,7 +8,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<Strings> Text
 
-@* "Who's eating" on the start screen: a button next to "New" with one person or two and the number of people eating,
+@* "Who's eating" on the start screen: a button at the left end of the title line's buttons with one person or two and the number of people eating,
    and the panel it opens: only me, one of my groups, or people from my groups. A pick applies at once and every food rule check follows
    it. The groups are asked for only when the panel opens (docs/fast-start.md). Docs: docs/features/whos-eating.md. *@
 
@@ -68,7 +68,8 @@
             }
             @if (_groups is { Length: 0 })
             {
-                <p class="note">@Food["EatingNoGroups"] <a href="account/groups">@Food["EatingGroupsLink"]</a></p>
+                <p class="note">@Food["EatingNoGroups"]</p>
+                <GoButton Href="account/groups">@Food["EatingGroupsLink"]</GoButton>
             }
             <button type="button" class="button button-primary button-wide" @onclick="Close">@Food["EatingDone"]</button>
         </div>

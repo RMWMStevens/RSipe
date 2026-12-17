@@ -7,12 +7,13 @@
    is read before then, so the page's start does no extra call (docs/fast-start.md). The status line is always in the page, so a
    screen reader announces the text when it appears. *@
 <div class="shopping-add week-add no-print">
-    <p class="note" role="status">
+    <div class="status-row" role="status">
         @if (_status is not null)
         {
-            @_status@(" ")<a href="week?plan=@_savedQuery">@Words["Open"]</a>
+            <p class="note">@_status</p>
+            <GoButton Href="@($"week?plan={_savedQuery}")">@Words["Open"]</GoButton>
         }
-    </p>
+    </div>
     @if (_plans is not null)
     {
         <WeekMealForm @ref="_form" Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />

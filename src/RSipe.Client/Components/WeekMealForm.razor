@@ -77,7 +77,10 @@
     <FieldError Id="week-error" Message="@_error" Announce />
     @if (_planned is { } planned)
     {
-        <p class="notice" role="alert">@Words["PlannedAlready", WeekText.ShortDay(planned.Day)] <a href="week?plan=@_plan.Query">@Words["Open"]</a></p>
+        <div class="notice" role="alert">
+            <p>@Words["PlannedAlready", WeekText.ShortDay(planned.Day)]</p>
+            <GoButton Href="@($"week?plan={_plan.Query}")">@Words["Open"]</GoButton>
+        </div>
     }
 
     @if (_confirmRemove)
