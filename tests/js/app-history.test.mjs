@@ -102,8 +102,8 @@ test('a state that is not an object passes through unchanged', () => {
     page.history.pushState(null, '', '/app/recipes/1');
     assert.equal(browser.entries()[1].state, null);
     assert.equal(previous(), null);
-    page.history.replaceState('text', '', '/app/account');
-    assert.equal(browser.entries()[1].state, 'text');
+    page.history.pushState('text', '', '/app/account');
+    assert.equal(browser.entries()[2].state, 'text');
     assert.equal(previous(), null);
 });
 
