@@ -76,7 +76,7 @@ The [photo](photos.md#security-and-privacy) logs (category `RSipe.App.Photos`) n
 
 ## Client error reports
 
-The app reports its errors to `POST /api/v1/client-errors`, and the endpoint logs each report as an `Error` in category `RSipe.ClientErrors`, so the reports reach OpenObserve and its alert like server errors. The kinds, the limits and what the endpoint answers are in [Client error reports](client-errors.md).
+The kinds, the limits and what the endpoint answers are in [Client error reports](client-errors.md).
 
 ## Alerts
 

@@ -4,7 +4,7 @@ The app in the browser reports its errors to the server, so they reach OpenObser
 
 ## What the app reports
 
-The app reports its errors to `POST /api/v1/client-errors`. The endpoint logs each report as an `Error` in category `RSipe.ClientErrors`, so the reports reach OpenObserve and its alert like server errors.
+The app reports its errors to `POST /api/v1/client-errors`, and the endpoint logs each report as an `Error` in category `RSipe.ClientErrors`.
 
 | Kind | What | Caught by |
 |---|---|---|
