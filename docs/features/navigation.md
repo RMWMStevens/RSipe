@@ -67,6 +67,21 @@ flowchart TD
 - **Checked (Zenfone 9, Android 14, Chrome 158, installed app, 17 Dec 2026):** start, a recipe, "‹ Recipes" keeps `history.length` at 2, and Back closes the app, also after a reload of the recipe page.
 - ⚠️ UNCERTAIN: on Roel's Pixel, Back on the start screen of the installed app shows a black, dead page before a second Back closes the app. The Zenfone does not show it, and no code reads or pushes an entry at the start. If it still shows, it is a check on the Pixel after the deploy (requires human review).
 
+## No text links
+
+An in-app move is a button or a card, never a link inside a sentence ([record 18](../decisions/20261210-navigation.md#18-are-there-text-links-in-the-app)). `Components/GoButton.razor` is an outline button, 44 px high, that calls `NavigationManager.NavigateTo` with an address. It replaces the text links that stood in or beside a line of text:
+
+| Where | Button says | Goes to |
+|---|---|---|
+| The "Who's eating" panel, with no group | Your groups | the Groups page |
+| The status line of "Add to shopping list" (recipe page) and of the week page's shopping button | Open the list | the shopping list |
+| The status line of "Add to week plan" | Open the week plan | the week page, on the plan of the last meal |
+| An editor error on another page | the page's name | that page of the editor |
+| About this version | Start times | the start times page |
+| The bottom of the account page | About this version | the About page |
+
+Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the cards of the account and Groups pages, the recipe cards), the recipe names in the shopping list and on the product page, and the rows of the timer bar (the whole row is the target), and the two links to outside sites (the recipe's source and the Open Food Facts credit, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)). A new in-app move in a sentence uses `GoButton`.
+
 ## A page that is loading
 
 `Components/Loading.razor` draws the shapes of a page that is loading, in the flow of the page, under the top row. `LoadState` (editor, recipe page, cooking mode, shopping list, contributed variation), `SignedOutNotice`, the start screen and the Food rules page use it, and the panels and sections that waited with a "Loading…" text use it with a smaller shape. It shows at once and has no delay. See [Loading](loading.md) and [record 1 of Loading](../decisions/20261215-loading.md#1-what-does-a-waiting-page-show).
@@ -97,7 +112,7 @@ One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-fo
 ## Files
 
 - `src/RSipe.Client/Services/NavigationHistory.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (the history trail), `tests/js/app-history.test.mjs`
-- `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
+- `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/GoButton.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`), `src/RSipe.Client/wwwroot/css/app.css` (`.app-title`, `.app-mark`) and `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the pull-to-refresh rule next to `html:has(.cook)`)
 - `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor` (with `CookingPage.Loading.cs`), `DeleteAccount.razor`, `FindPage.razor`, `FoodRulesPage.razor`, `GroupPage.razor`, `GroupsPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`), `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`, `WeekPage.razor`

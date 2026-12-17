@@ -31,7 +31,7 @@
         <ul>
             @foreach (var error in OtherErrors)
             {
-                <li><a href="@error.Href">@error.Page</a>: @error.Text</li>
+                <li class="notice-item"><GoButton Href="@error.Href">@error.Page</GoButton> <span>@error.Text</span></li>
             }
         </ul>
     </div>

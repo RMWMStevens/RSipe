@@ -1,0 +1,16 @@
+@inject NavigationManager Navigation
+
+@* A button that opens another page of the app, for the places that were a text link inside a sentence: a link in running text is
+   a small target that does not work in the installed app, a button does. Docs: docs/features/navigation.md. *@
+<button type="button" class="button button-outline" @onclick="Go">@ChildContent</button>
+
+@code {
+    /// <summary>The address to open, relative to the app (<c>shopping</c>).</summary>
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = default!;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private void Go() => Navigation.NavigateTo(Href);
+}

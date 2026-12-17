@@ -21,7 +21,7 @@ block-beta
 
 With "reduce motion" set in the system, the spoon and the sauce stand still, and "Preparing…" fades out and in once every 1.6 s, in the brighter text colour. On Windows, **Settings → Accessibility → Visual effects → Animation effects** off counts as "reduce motion": Edge, Chrome and Firefox all read it.
 
-The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a link at the bottom of the [account page](accounts.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Account" and goes to the account page while someone is signed in, else "‹ Recipes" and goes to the start screen:
+The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a button at the bottom of the [account page](accounts.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Account" and goes to the account page while someone is signed in, else "‹ Recipes" and goes to the start screen:
 
 ```mermaid
 block-beta
@@ -33,7 +33,7 @@ block-beta
     space appLabel["App version"] appValue["0.1.0+abc1234"] space
     space apiLabel["API version"] apiValue["0.1.0+abc1234 (from cache)"] space
     space startLabel["Start time"] startValue["n ms"] space
-    space link["Start times (link)"]:2 space
+    space link["Start times (button)"]:2 space
 ```
 
 Every app page sits in a column of at most 40rem (640 px) in the middle of the window, with its text left-aligned (a title in a row with a back button is centred, see [Navigation](navigation.md#the-back-button)); on a phone the column is the full width. The top bar has two columns: the logo and "RSipe" at the left (a link to the start screen from every page, see [Navigation](navigation.md#the-rsipe-link)), 16 px from the window's edge, where the page's content starts on a phone; and at the right the [shopping list](shopping-list.md) button (a list icon) and the [account button](accounts.md#the-app) while someone is signed in (the theme and language choices are on the [Settings page](settings.md)). The static shell's top bar has the same columns without the buttons, so "RSipe" stays in place when Blazor takes over. The banners span the full width.

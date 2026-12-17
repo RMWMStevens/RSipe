@@ -68,7 +68,9 @@
             }
             @if (_groups is { Length: 0 })
             {
-                <p class="note">@Food["EatingNoGroups"] <a href="account/groups">@Food["EatingGroupsLink"]</a></p>
+                @* A button, not a link: a link in running text does not work in the installed app. *@
+                <p class="note">@Food["EatingNoGroups"]</p>
+                <GoButton Href="account/groups">@Food["EatingGroupsLink"]</GoButton>
             }
             <button type="button" class="button button-primary button-wide" @onclick="Close">@Food["EatingDone"]</button>
         </div>

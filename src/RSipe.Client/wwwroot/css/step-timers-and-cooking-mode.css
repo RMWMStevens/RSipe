@@ -35,6 +35,7 @@
 .visually-hidden,
 .search-status:empty,
 .shopping-add .note:empty,
+.status-row:empty,
 .shopping-export-status:empty {
     position: absolute;
     width: 1px;

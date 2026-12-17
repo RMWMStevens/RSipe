@@ -148,3 +148,11 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 - Build the row in the More menu now: all in one change, but the "+" menu change then moves it.
 
 **Why:** the "+" menu was only designed, with no branch. **Undo:** cheap.
+
+## 14. When do the All, Mine and Others chips show?
+
+**Decision:** only while the start list holds a recipe of someone else; without one the list is All (Roel, 2026-12-17, from a note line).
+
+**Alternatives:** not recorded, to fill in with Roel. Built: the kept pick stays on the device and counts as All while the chips are gone, so it applies again when they come back.
+
+**Why:** with only own recipes the chips do nothing. **Undo:** easy: one rule in `RecipeOwnerFilter`.

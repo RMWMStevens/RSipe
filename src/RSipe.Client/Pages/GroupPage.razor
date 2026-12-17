@@ -49,11 +49,20 @@ else
     <form class="group-form" @onsubmit="RenameAsync" novalidate>
         <div class="field">
             <label class="field-label" for="group-name">@Text["GroupNameLabel"]</label>
-            <input id="group-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput"
+            <input id="group-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput" @bind:after="NameTyped"
                    aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-name-error")" />
             <FieldError Id="group-name-error" Message="@_nameError" Announce />
         </div>
-        <button type="submit" class="button button-outline" disabled="@_busy">@Text["Save"]</button>
+        <div class="save-row">
+            <button type="submit" class="button button-outline" disabled="@_busy">@Text["Save"]</button>
+            @* "Name saved." sits beside the button. The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+            <div role="status">
+                @if (_nameSaved is not null)
+                {
+                    <p class="note">@_nameSaved</p>
+                }
+            </div>
+        </div>
     </form>
 
     @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
@@ -201,6 +210,7 @@ else
     private string _search = "";
     private string? _nameError;
     private string? _status;
+    private string? _nameSaved;
     private string? _error;
     private int? _focusId;
     private bool _focusSearch;
@@ -323,9 +333,13 @@ else
         _group = group;
     }
 
+    // A new name is being typed: "Name saved." is out of date.
+    private void NameTyped() => _nameSaved = null;
+
     private async Task RenameAsync()
     {
         _status = null;
+        _nameSaved = null;
         _error = null;
         // The field shows the name as it is stored, without invisible characters.
         var name = _name = GroupRules.Clean(_name);
@@ -338,7 +352,7 @@ else
         {
             _group = group;
             _name = group.Name;
-            _status = Text["GroupRenamed"];
+            _nameSaved = Text["GroupRenamed"];
         }
         else if (result?.Outcome == ApiOutcome.Invalid)
         {

@@ -204,3 +204,19 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Wait for Roel to test on his Pixel first.
 
 **Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).
+
+## 18. Are there text links in the app?
+
+**Decision:** no: an in-app move in or beside a sentence is a button (Roel, 2026-12-17, from a note line: "Don't use those at all anymore"). Cards, back buttons and outside links stay.
+
+**Alternatives:** not recorded, to fill in with Roel. Built: a `GoButton`, 44 px, with the same address.
+
+**Why:** Roel says text links do not work in the installed app; the cause was not measured. **Undo:** easy: markup only.
+
+## 19. In which order are the start screen's buttons?
+
+**Decision:** from the left: the person button, Filters, Search, New (Roel, 2026-12-17, from a note line).
+
+**Alternatives:** not recorded, to fill in with Roel. Before: Search, Filters, person, New.
+
+**Why:** Roel's pick; the menus open the same, under the title line. **Undo:** easy: the order of the markup.
