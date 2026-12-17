@@ -4,7 +4,7 @@ Every page that goes back has the same back button at the top, with the page's t
 
 ## The back button
 
-A rounded outline button with a chevron and a word, such as "‹ Recipes" or "‹ Back". `BackLink` draws it, on every page in the table. The word is short: "Back" where the place has no short name of its own, "Account" and "New" instead of "Your account" and "New recipe". It is a link to a fixed address, not the browser's last page: a page opened from a link or after a restart has no page before it.
+A rounded outline button with a chevron and a word, such as "‹ Recipes" or "‹ Back". `BackLink` draws it, on every page in the table. The word is short: "Back" where the place has no short name of its own, "Account" and "New" instead of "Your account" and "New recipe". It is a link to a fixed address, not the browser's last page: a page opened from a link or after a restart has no page before it. When the entry before this one is that address, the click goes back to it, so the history does not grow ([History entries](#history-entries)).
 
 ```mermaid
 block-beta
@@ -29,7 +29,7 @@ block-beta
 | Contributed variation | Back | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
 | Find recipes | Recipes | the start screen | Find recipes, and at the end the search and Filters buttons ([search](find.md)) |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes | the Find page, as it was left | none, as the recipe page below |
-| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens Add to shopping list and Add to week plan ([recipes](recipes.md#the-plus-menu)), More opens Share, Print and Pin ([recipes](recipes.md#the-more-menu)). It fits one line at 320 px ([record 17](../decisions/20261210-navigation.md#17-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page)) |
+| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens Add to shopping list and Add to week plan ([recipes](recipes.md#the-plus-menu)), More opens Share, Print and Pin ([recipes](recipes.md#the-more-menu)). It fits one line at 320 px ([record 18](../decisions/20261210-navigation.md#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page)) |
 | Cooking mode, while the recipe loads | Back | the recipe page | none |
 
 - **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. The visible word is also the name a screen reader reads.
@@ -45,7 +45,27 @@ block-beta
 
 `Layout/AppTitle.razor` draws "RSipe" in the top bar as a link to the start screen (`href=""`, so `/app/`), with the app logo (28 px) on its left, inside the link, at the left of the top bar ([record 2 of App logo](../decisions/20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar)). The logo is decorative (`alt=""`), so the link's name stays "RSipe". It looks like a plain title: the accent colour, no underline, semibold. It is 44 px high and has the focus ring. On the start screen it has `aria-current="page"`. `index.html` has the same link in the static shell, so the header does not move when .NET takes over; a click before .NET starts loads `/app/`.
 
-It is a plain link, so a recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it.
+A recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it. The click adds no history entry: it goes back when the start screen is the entry before, else it replaces the current entry ([History entries](#history-entries)).
+
+## History entries
+
+A plain link or `NavigateTo` pushes a history entry. Left alone, "‹ Recipes" from a recipe would leave the start screen, the recipe and the start screen again, and the phone's Back on the start screen would go to the recipe instead of leaving the app. So every back button, "RSipe" in the top bar, the empty shopping list's "Go to the recipes" button and the moves after sign-in, sign-out, deleting the account, deleting a recipe and an ended session on the Find page call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
+
+```mermaid
+flowchart TD
+    click["Back button, RSipe, sign-in, sign-out, delete"] --> before{"Is the entry before this one the target?"}
+    before -->|yes| back["history.back()"]
+    before -->|no| home{"Is the target the start screen?"}
+    home -->|yes| replace["Replace this entry with the start screen"]
+    home -->|no| push["Push the address, as a link does"]
+```
+
+- **The trail:** `js/app.js` wraps `history.pushState` and `replaceState`. Each entry the page pushes keeps the address of the entry before it in its state (`rsipePrevious`, next to Blazor's own fields), without a `#fragment`. The browser keeps the state across a reload, so the trail survives one. `rsipe.history.previous()` reads it, and is null for the first entry of a window and for an entry the script did not make. A replace keeps what the entry knows. In a browser tab, Back, a replace, then Forward leaves the old address in the entry ahead; the installed app has no Forward button. `tests/js/app-history.test.mjs` runs the trail in a fake browser.
+- **No dead end:** a page opened with no entry before it (a link, a restart) and its "‹ Recipes" button replace the page with the start screen, so Back there leaves the app.
+- **Other entries:** the cooking page's own entries (`CookingHistory`) and the popup menus' entries (`PopupHistory`, [record 15](../decisions/20261210-navigation.md#15-what-does-the-phones-back-button-do-while-a-popup-menu-is-open)) push and pop entries at the same address.
+- **Modifier clicks:** a back button, "RSipe" and the empty shopping list's button have `@onclick:preventDefault`, so Ctrl+click or Shift+click on them runs the move in the same tab and opens no new tab or window. The long press menu of a link, with "Open in new tab", is off in the app already.
+- **Checked (Zenfone 9, Android 14, Chrome 158, installed app, 17 Dec 2026):** start, a recipe, "‹ Recipes" keeps `history.length` at 2, and Back closes the app, also after a reload of the recipe page.
+- ⚠️ UNCERTAIN: on Roel's Pixel, Back on the start screen of the installed app shows a black, dead page before a second Back closes the app. The Zenfone does not show it, and no code reads or pushes an entry at the start. If it still shows, it is a check on the Pixel after the deploy (requires human review).
 
 ## A page that is loading
 
@@ -76,6 +96,7 @@ One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-fo
 
 ## Files
 
+- `src/RSipe.Client/Services/NavigationHistory.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (the history trail), `tests/js/app-history.test.mjs`
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`), `src/RSipe.Client/wwwroot/css/app.css` (`.app-title`, `.app-mark`) and `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the pull-to-refresh rule next to `html:has(.cook)`)

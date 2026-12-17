@@ -1,25 +1,51 @@
 @inject IStringLocalizer<Strings> Text
 
-@* The language of a recipe or a variation, as radio buttons: Dutch or English. With Auto, a first button lets the import
-   read the language itself: it holds the value null. Name is the group's name, so two groups on a page stay apart. *@
+@* The language of a recipe or a variation: Dutch or English. A list of radio buttons, or with Switch one rounded
+   two-part switch with the flags, which takes one line and has no hint (the editor and the variation page). With Auto,
+   the list has a first button that lets the import read the language itself: it holds the value null. Name is the
+   group's name, so two groups on a page stay apart. Both draw real radio buttons, so the arrow keys and a screen
+   reader work. *@
 
-<fieldset class="field" aria-describedby="@(Hint is null ? null : HintId)">
+<fieldset class="field" aria-describedby="@(Hint is null || Switch ? null : HintId)">
     <legend class="field-label">@Text[ForVariation ? "VariationLanguageField" : "RecipeLanguageField"]</legend>
-    @if (Auto)
+    @if (Auto && !Switch)
     {
         <label class="radio">
             <input type="radio" name="@Name" checked="@(Value is null)" @onchange="() => PickAsync(null)" />
             @Text["RecipeLanguageAuto"]
         </label>
     }
-    @foreach (var code in Codes)
-    {
-        <label class="radio">
-            <input type="radio" name="@Name" checked="@(Value == code)" @onchange="() => PickAsync(code)" />
-            @Text[code == RecipeLanguages.Dutch ? "RecipeLanguageNl" : "RecipeLanguageEn"]
-        </label>
+    @{
+        RenderFragment options = @<text>
+            @foreach (var code in Codes)
+            {
+                <label class="@(Switch ? "lang-option" : "radio")">
+                    <input type="radio" name="@Name" checked="@(Value == code)" @onchange="() => PickAsync(code)" />
+                    @if (Switch)
+                    {
+                        if (code == RecipeLanguages.Dutch)
+                        {
+                        <svg width="24" height="16" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="2" fill="#AE1C28" /><rect y="2" width="9" height="2" fill="#FFFFFF" /><rect y="4" width="9" height="2" fill="#21468B" /></svg>
+                        }
+                        else
+                        {
+                        <svg width="24" height="16" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="flag-uk-clip"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath><path d="M0,0 v30 h60 v-30 z" fill="#012169" /><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6" /><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#flag-uk-clip)" stroke="#C8102E" stroke-width="4" /><path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10" /><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" /></svg>
+                        }
+                    }
+                    @Text[code == RecipeLanguages.Dutch ? "RecipeLanguageNl" : "RecipeLanguageEn"]
+                </label>
+            }
+        </text>;
     }
-    @if (Hint is not null)
+    @if (Switch)
+    {
+        <div class="lang-switch">@options</div>
+    }
+    else
+    {
+        @options
+    }
+    @if (Hint is not null && !Switch)
     {
         <p class="field-hint" id="@HintId">@Hint</p>
     }
@@ -35,13 +61,18 @@
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
-    /// <summary>True to offer the automatic choice.</summary>
+    /// <summary>True to offer the automatic choice. Not with <see cref="Switch"/>, which has two parts.</summary>
     [Parameter]
     public bool Auto { get; set; }
+
+    /// <summary>True to draw the two-part switch with flags and no hint, in place of the list of radio buttons.</summary>
+    [Parameter]
+    public bool Switch { get; set; }
 
     [Parameter, EditorRequired]
     public string Name { get; set; } = "";
 
+    /// <summary>A hint under the list of radio buttons. The switch has none.</summary>
     [Parameter]
     public string? Hint { get; set; }
 

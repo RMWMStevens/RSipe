@@ -897,12 +897,6 @@
   <data name="RecipeLanguageAuto" xml:space="preserve">
     <value>Automatisch</value>
   </data>
-  <data name="RecipeLanguageHint" xml:space="preserve">
-    <value>De taal waarin je het schrijft. Nieuwe ingrediëntnamen worden in deze taal bewaard.</value>
-  </data>
-  <data name="VariationLanguageHint" xml:space="preserve">
-    <value>De taal waarin je deze variatie schrijft. Nieuwe ingrediëntnamen worden in deze taal bewaard.</value>
-  </data>
   <data name="Edit" xml:space="preserve">
     <value>Wijzig</value>
   </data>

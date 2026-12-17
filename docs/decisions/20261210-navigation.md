@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility" and "Seen nearby: client and app code tidy" and "Recipe page: Make it button and plus menu" (record 17), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17" and "Recipe page: Make it button and plus menu" (record 18), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -159,7 +159,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** the actions belong together. **Undo:** cheap: a wrapper element and its style.
 
-**Replaced by** [record 17](#17-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
+**Replaced by** [record 18](#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
 
 **Replaces** [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), in part.
 
@@ -196,7 +196,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** one place for Back. **Undo:** easy.
 
-## 17. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
+## 18. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
 
 **Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; the alternatives are missing).
 
@@ -207,3 +207,14 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Why:** Roel's note asked for them "at the top under a '+' button". **Undo:** cheap: client only.
 
 **Replaces** [record 13](#13-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
+
+## 17. How is the phone's Back on the start screen fixed?
+
+**Decision:** stop stacking history entries, and look for the black page on a phone with the app installed (Roel, 2026-12-17, from the autopilot question).
+
+**Alternatives**
+- **Stop stacking, then reproduce on the Zenfone (chosen):** a move to the start screen adds no entry, and a back button whose target is the entry before goes back to it. A black page that is still there is looked for with the app installed.
+- Only stop stacking: the black page may stay.
+- Wait for Roel to test on his Pixel first.
+
+**Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).

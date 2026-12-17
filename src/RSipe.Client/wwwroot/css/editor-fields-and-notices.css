@@ -117,6 +117,68 @@ textarea.input {
     accent-color: var(--accent);
 }
 
+/*
+ * The language switch (Components/LanguageChoice.razor with Switch): two real radio buttons in one rounded outline, the
+ * picked one filled with the accent and bold, so the pick is not shown by colour alone. The buttons are hidden, and a
+ * half is at least 44px high. The ring of the keyboard focus is round the focused half, outside the outline: --focus has
+ * less than 3:1 on the accent fill.
+ */
+.lang-switch {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    max-width: 100%;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+}
+
+.lang-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    cursor: pointer;
+}
+
+.lang-option:first-child {
+    border-radius: 21px 0 0 21px;
+}
+
+.lang-option:last-child {
+    border-radius: 0 21px 21px 0;
+}
+
+.lang-option + .lang-option {
+    border-left: 1px solid var(--edge);
+}
+
+.lang-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.lang-option:has(input:checked) {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+}
+
+.lang-option:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.lang-option svg {
+    flex: none;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
 .chips {
     display: flex;
     flex-wrap: wrap;
