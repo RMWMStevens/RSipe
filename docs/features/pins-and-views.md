@@ -43,7 +43,7 @@ block-beta
 
 ## Views
 
-A view is one opening of a recipe page by a member. The page sends `POST /api/v1/recipes/{id}/views` once per visit, after it loaded the recipe.
+A view is one opening of a recipe page by a member. The page sends `POST /api/v1/recipes/{id}/views` once per visit, after it loaded the recipe. A visit whose call to the server fails (offline) is not counted yet: it is counted when the page loads the same recipe again and the server answers (after a removed variation); otherwise the next opening counts. The code is in `RecipePage.State.cs`.
 
 - A member counts once per recipe and day (UTC). A second opening on the same day only moves that member's last opening to the later time. The next day counts again.
 - A member's own openings count, and so do openings of their own recipes and drafts.
@@ -134,7 +134,7 @@ The list call also counts the views of each recipe and looks up the caller's las
 - `src/RSipe.Lib/Recipes/RecipeSortBy.cs`, `RecipeSorter.cs`, `RecipeOwner.cs`, `RecipeOwnerFilter.cs`, `RecipeSummary.cs`, `RecipeListText.cs`, `RecipeScope.cs`, `RecipePaths.cs`, `RecipeDetails.cs`
 - `src/RSipe.DAL/Entities/RecipeView.cs`, `RecipePin.cs`, `RecipeAdd.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261213173655_AddRecipeViewsAndPins.cs`, `20261217183755_AddRecipeAdds.cs`, `src/RSipe.DAL/Entities/Recipe.cs` (`OlderViews`), `src/RSipe.DAL/Migrations/20261215115146_AddRecipeOlderViews.cs`
 - `src/RSipe.App/Recipes/RecipeActivityOrchestrator.cs`, `ViewRetention.cs`, `RecipeViewSweepService.cs`, `src/RSipe.App/Hosting/DailySweepService.cs`, `RecipeEndpoints.cs`, `RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`
-- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor` and `RecipePage.Actions.cs` (the pin), `src/RSipe.Client/Components/RecipeTopRow.razor` (the More menu's place), `ChoiceChips.razor` (the chip of the chips row, shared with the filters, the diet field and the default group), `src/RSipe.Client/Components/RecipeSortMenu.razor`, `RecipeMoreMenu.razor`, `PopupMenuBase.cs`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.Actions.cs` (the pin) and `RecipePage.State.cs` (the view call), `src/RSipe.Client/Components/RecipeTopRow.razor` (the More menu's place), `ChoiceChips.razor` (the chip of the chips row, shared with the filters, the diet field and the default group), `src/RSipe.Client/Components/RecipeSortMenu.razor`, `RecipeMoreMenu.razor`, `PopupMenuBase.cs`
 - `src/RSipe.Client/Services/RecipeSortChoice.cs`, `FindSortChoice.cs`, `RecipeOwnerChoice.cs`, `RecipeListStore.cs`, `RecipeApi.cs`
 - `src/RSipe.Client/wwwroot/css/menus-and-settings.css`, `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (the pinned row and the cards), `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
 - `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeOwnerFilterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeAddApiTests.cs`, `RecipeAddMigrationTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeActivityOrchestratorTests.cs`, `RecipeViewSweepTests.cs`, `RecipeOlderViewsMigrationTests.cs`, `RecipeSortChoiceTests.cs`, `RecipeListStoreTests.cs`

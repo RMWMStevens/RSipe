@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using RSipe.App.Sharing;
 using RSipe.App.Tests.Support;
 using RSipe.Lib.Ingredients;
@@ -81,8 +80,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
     [InlineData("Strings.nl.resx", true)]
     public void Words_AreTheAppsWords_WhereTheAppHasThem(string file, bool dutch)
     {
-        var app = XDocument.Load(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file)).Root!.Elements("data")
-            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
+        var app = ResourceTexts.Read(file);
         var words = dutch ? SharePageText.DutchWords : SharePageText.EnglishWords;
 
         var differing = words.Where(word => app.TryGetValue(word.Key, out var text) && text != word.Value)
@@ -100,8 +98,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
     [InlineData("FoodStrings.nl.resx", true)]
     public void LabelWords_AreTheAppsFoodWords_ForEveryDietAndAllergen(string file, bool dutch)
     {
-        var app = XDocument.Load(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file)).Root!.Elements("data")
-            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
+        var app = ResourceTexts.Read(file);
         var words = dutch ? SharePageText.DutchWords : SharePageText.EnglishWords;
 
         var keys = Enum.GetValues<Allergens>().Where(allergen => allergen != Allergens.None).Select(allergen => $"Allergen{allergen}")

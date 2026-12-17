@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
@@ -10,8 +9,6 @@ namespace RSipe.App.Tests;
 /// </summary>
 public sealed class UiTextTests
 {
-    private static readonly string Resources = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources");
-
     // The regions that stay inside an @if: each renders in the same pass as the controls or text it belongs to, so it
     // is in the page before its text changes, and an always-present wrapper adds nothing.
     private static readonly HashSet<(string File, string Header)> RendersWithThePage =
@@ -56,8 +53,8 @@ public sealed class UiTextTests
     [InlineData(".nl", "Vegetarian", "LabelDietVegetarian", "CodeVegetarian")]
     public void DietWords_SettingLabelAndCode_AreTheSameWord(string language, string diet, string labelKey, string codeKey)
     {
-        var food = Texts($"FoodStrings{language}.resx");
-        var strings = Texts($"Strings{language}.resx");
+        var food = ResourceTexts.Read($"FoodStrings{language}.resx");
+        var strings = ResourceTexts.Read($"Strings{language}.resx");
 
         Assert.Equal(food[$"Diet{diet}"], food[labelKey]);
         Assert.Equal(food[$"Diet{diet}"], strings[codeKey]);
@@ -69,7 +66,7 @@ public sealed class UiTextTests
     {
         foreach (var file in new[] { "Strings.nl.resx", "FoodStrings.nl.resx" })
         {
-            var offenders = Texts(file).Where(text => text.Value.Contains("veganist", StringComparison.OrdinalIgnoreCase)).Select(text => text.Key).ToList();
+            var offenders = ResourceTexts.Read(file).Where(text => text.Value.Contains("veganist", StringComparison.OrdinalIgnoreCase)).Select(text => text.Key).ToList();
             Assert.True(offenders.Count == 0, $"{file}: {string.Join(", ", offenders)}");
         }
     }
@@ -89,7 +86,7 @@ public sealed class UiTextTests
     {
         foreach (var file in new[] { "Strings.resx", "Strings.nl.resx" })
         {
-            var texts = Texts(file);
+            var texts = ResourceTexts.Read(file);
             var name = texts[labelKey].Replace("{0}", "Sam");
             var visible = texts[visibleKey].TrimEnd('…');
             Assert.True(name.Contains(visible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{name}\" does not hold \"{visible}\"");
@@ -101,7 +98,7 @@ public sealed class UiTextTests
     public void DeleteAccountPage_ShowsEveryDeleteFact()
     {
         var page = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Pages", "DeleteAccount.razor"));
-        var keys = Texts("Strings.resx").Keys.Where(key => key.StartsWith("DeleteFact", StringComparison.Ordinal)).ToList();
+        var keys = ResourceTexts.Read("Strings.resx").Keys.Where(key => key.StartsWith("DeleteFact", StringComparison.Ordinal)).ToList();
 
         Assert.NotEmpty(keys);
         foreach (var key in keys)
@@ -155,8 +152,4 @@ public sealed class UiTextTests
     }
 
     private static int Indent(string line) => line.Length - line.TrimStart().Length;
-
-    private static Dictionary<string, string> Texts(string file) =>
-        XDocument.Load(Path.Combine(Resources, file)).Root!.Elements("data")
-            .ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
 }
