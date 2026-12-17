@@ -1,0 +1,69 @@
+@inherits PopupMenuBase
+@using RSipe.Lib.Swaps
+@inject IStringLocalizer<FoodStrings> Food
+@inject NavigationManager Navigation
+
+@* A diet or allergen pill of the recipe page that leads to "Make it …" options: a button that opens a small popup with one
+   link for each option the recipe offers. The open, close, focus and Back code is in PopupMenuBase. The popup is under the
+   row of pills (css: .label-chips holds the position), as wide as the row. A link replaces the popup's own history entry,
+   so Back from the page it opens comes back to the recipe, not to a copy of it. The chevron and the accent edge show that
+   the pill is a button without motion or colour alone; the ring that pulses at the load is in css/motion.css.
+   Docs: docs/features/swaps.md. *@
+
+<div class="pill-wrap" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+    <button type="button" class="label-chip label-button" @ref="Button" @onclick="Toggle"
+            aria-label="@Food["MakeItPill", Name]" title="@Food["MakeItPill", Name]"
+            aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? MenuId : null)">
+        @ChildContent
+        <svg class="label-chevron no-print" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+    @if (IsOpen)
+    {
+        @* Covers the page while the popup is open: a tap outside it lands here and closes it. *@
+        <div class="menu-backdrop" @onclick="Close"></div>
+        <div id="@MenuId" class="popup-menu make-menu">
+            @for (var position = 0; position < Codes.Count; position++)
+            {
+                var index = position; // the reference is stored after the loop: it needs a variable of its own
+                var option = Codes[index];
+                var address = Offer.Address(option);
+                <a class="more-row" href="@address" data-make="@option" @ref="_links[index]" @onclick="() => Go(address)" @onclick:preventDefault>
+                    <VariationCodeIcon Code="option" Labelled="false" />
+                    @Food[$"MakeIt{option}"]
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    // One for each option (MakeVariation.Codes holds four): the first link gets the focus when the popup opens.
+    private readonly ElementReference[] _links = new ElementReference[MakeVariation.Codes.Count];
+
+    /// <summary>The pill's own icon and word.</summary>
+    [Parameter, EditorRequired]
+    public RenderFragment ChildContent { get; set; } = default!;
+
+    /// <summary>The pill's word, for the button's name.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = default!;
+
+    /// <summary>Tells the pills of a row apart, so each popup has an id of its own.</summary>
+    [Parameter, EditorRequired]
+    public string Key { get; set; } = default!;
+
+    /// <summary>The options this pill leads to: at least one.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<VariationCode> Codes { get; set; } = default!;
+
+    /// <summary>Gives the address of each option.</summary>
+    [Parameter, EditorRequired]
+    public MakeItOffer Offer { get; set; } = default!;
+
+    private string MenuId => "make-" + Key;
+
+    protected override ValueTask FocusOnOpenAsync() => _links[0].FocusAsync();
+
+    // The link goes where the old button went. The popup's history entry is replaced, not kept under the new page.
+    private void Go(string address) => Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
+}

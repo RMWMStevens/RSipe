@@ -1,6 +1,6 @@
 # Pins, sorting and views
 
-Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My recipes and Find recipes" and "Home page: own and others' recipes, two type rows", 2026-12-13 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My recipes and Find recipes" "Home page: own and others' recipes, two type rows" and "Bug list 2026-12-17 (c)", 2026-12-13 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. Where do pinned recipes go?
 

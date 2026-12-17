@@ -21,7 +21,8 @@ block-beta
 - **Unknown labels:** a line under the chips, "Not known yet: {ingredient names}", names each ingredient that has no known diet or no known allergens, once each. A member-added ingredient has no labels, and nobody can set them yet. The line is shown on paper and on the shared page too. With an unknown ingredient, the row never says "No allergens listed".
 - **Follows the variation:** picking a variation, or the page opening a fitting one on its own, changes the row. The shared page shows the recipe as written.
 - **The same for everyone:** the row never reads the member's [food rules](food-rules.md). A chip for an allergen the member avoids looks like any other; the warning block above the ingredients is the place for the rules.
-- **Colour and access:** the icons and words use the text colour, and the chip edge `--edge` (3:1 or more on the page and on a card). Colour carries no meaning. Every icon has its word beside it and is hidden from a screen reader. The row is a labelled group ("Diet and allergens"), holds no button or link, and wraps at 320 px and at 200% zoom.
+- **Colour and access:** the icons and words use the text colour, and the chip edge `--edge` (3:1 or more on the page and on a card). Colour carries no meaning. Every icon has its word beside it and is hidden from a screen reader. The row is a labelled group ("Diet and allergens") and wraps at 320 px and at 200% zoom.
+- **Pills that are buttons:** on the recipe page only, a pill that leads to a "Make it …" option is a button (`MakeItPill`): the accent edge, a chevron, at least 44 px high, and a popup with the options ([Swaps](swaps.md#what-a-member-sees) says which pill offers which). Its name is the pill's word and "Make it options". Every other pill, and every pill on cooking mode's ingredients screen, on paper and on the shared page, stays plain text: on paper the button is drawn as a plain pill without its chevron.
 
 ## How the row is worked out
 
@@ -67,7 +68,7 @@ The words are in `FoodStrings.resx` and `FoodStrings.nl.resx`: `LabelsTitle`, `L
 ## Files
 
 - `src/RSipe.Lib/Recipes/RecipeLabels.cs`, `src/RSipe.Lib/Recipes/LabelIcons.cs`, `src/RSipe.Lib/Recipes/RecipeDiet.cs`
-- `src/RSipe.Client/Components/RecipeLabelRow.razor`, `src/RSipe.Client/Components/LabelIcon.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/RecipeIngredientList.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`
+- `src/RSipe.Client/Components/RecipeLabelRow.razor`, `src/RSipe.Client/Components/MakeItPill.razor`, `src/RSipe.Client/Components/LabelIcon.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/RecipeIngredientList.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`
 - `src/RSipe.Client/Resources/FoodStrings.resx`, `src/RSipe.Client/Resources/FoodStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/search-and-recipe-page.css` (`.label-row`), `src/RSipe.Client/wwwroot/css/print.css`
 - `src/RSipe.App/Sharing/SharePageRenderer.cs`, `src/RSipe.App/Sharing/SharePageText.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `tests/RSipe.Lib.Tests/Recipes/RecipeLabelsTests.cs`, `tests/RSipe.Lib.Tests/Recipes/LabelIconsTests.cs`, `tests/RSipe.App.Tests/SharePageLabelsAndLanguageTests.cs`, `tests/RSipe.App.Tests/ShareStyleTests.cs`, `tests/RSipe.App.Tests/FoodStringsTests.cs`

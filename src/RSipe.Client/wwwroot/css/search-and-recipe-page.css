@@ -237,6 +237,63 @@ a.source-badge:hover {
     font-weight: 600;
 }
 
+/*
+ * A pill that leads to "Make it …" options (Components/MakeItPill.razor): a button with the accent edge and a chevron, so it
+ * shows that it can be tapped without motion or colour alone, and at least 44px high. The row is the containing block of the
+ * popup, which is as wide as the row. The ring that pulses at the load is in css/motion.css.
+ */
+.label-chips {
+    position: relative;
+    align-items: center;
+}
+
+.label-slot,
+.pill-wrap {
+    display: flex;
+}
+
+.pill-wrap:focus {
+    outline: none;
+}
+
+.label-button {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 44px;
+    border: 2px solid var(--accent);
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.label-diet .label-button {
+    font-weight: 600;
+}
+
+.label-button[aria-expanded="true"] {
+    background: var(--selected);
+}
+
+.label-chevron {
+    flex: none;
+}
+
+.popup-menu.make-menu {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+}
+
+a.more-row,
+a.more-row:hover {
+    color: var(--text);
+    text-decoration: none;
+}
+
 .label-icon {
     flex: none;
 }

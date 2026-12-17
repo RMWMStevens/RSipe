@@ -612,6 +612,9 @@
   <data name="MoreMenu" xml:space="preserve">
     <value>More</value>
   </data>
+  <data name="AddMenu" xml:space="preserve">
+    <value>Add</value>
+  </data>
   <data name="Pin" xml:space="preserve">
     <value>Pin</value>
   </data>

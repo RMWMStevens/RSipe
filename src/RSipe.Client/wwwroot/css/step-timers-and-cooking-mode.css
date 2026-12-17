@@ -34,7 +34,6 @@
 /* The search status and the shopping list's status lines stay in the page when empty, so a screen reader announces the text that comes into them. */
 .visually-hidden,
 .search-status:empty,
-.shopping-add .note:empty,
 .status-row:empty,
 .shopping-export-status:empty {
     position: absolute;

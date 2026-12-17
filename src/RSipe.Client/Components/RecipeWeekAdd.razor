@@ -1,16 +1,12 @@
 @using RSipe.Lib.Week
 @inject GroupApi Groups
 @inject AccountStore Account
-@inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
-@* "Add to week plan" on the recipe page: it opens the meal form. Nothing is read before the tap, so the page's start does no
-   extra call (docs/fast-start.md). The status line is always in the page, so a screen reader announces the text when it appears. *@
+@* "Add to week plan" on the recipe page, under the top row: the "+" menu's row calls OpenAsync, which opens the meal form. Nothing
+   is read before then, so the page's start does no extra call (docs/fast-start.md). The status line is always in the page, so a
+   screen reader announces the text when it appears. *@
 <div class="shopping-add week-add no-print">
-    <button type="button" class="button button-outline" aria-expanded="@(_plans is not null)" @onclick="OpenAsync" @ref="_button" disabled="@_busy">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
-        @Words["Add"]
-    </button>
     <div class="status-row" role="status">
         @if (_status is not null)
         {
@@ -20,13 +16,13 @@
     </div>
     @if (_plans is not null)
     {
-        <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />
+        <WeekMealForm @ref="_form" Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />
     }
 </div>
 
 @code {
-    private ElementReference _button;
     private IReadOnlyList<WeekPlan>? _plans;
+    private WeekMealForm? _form;
     private WeekPlan? _initial;
     private DateOnly _today;
     private bool _busy;
@@ -42,17 +38,27 @@
     [Parameter]
     public decimal Servings { get; set; }
 
-    // Reads the member's groups, then shows the form.
-    private async Task OpenAsync()
+    // Runs after the form closes, so the page puts the focus back on the "+" button that opened it.
+    [Parameter]
+    public EventCallback OnClosed { get; set; }
+
+    // Reads the member's groups, then shows the form. A form that is open stays as it is, and gets the focus.
+    public async Task OpenAsync()
     {
-        if (_plans is not null)
+        if (_plans is not null && _form is not null)
         {
-            await CloseAsync();
+            await _form.FocusAsync();
+            return;
+        }
+
+        if (_plans is not null || _busy)
+        {
             return;
         }
 
         _busy = true;
         _status = null;
+        StateHasChanged();
         var listing = Groups.ListAsync();
         var defaulting = Groups.DefaultAsync();
         await Task.WhenAll(listing, defaulting);
@@ -67,6 +73,7 @@
         if (groups.Value is null || current.Value is null)
         {
             _status = Words["PlansFailed"];
+            StateHasChanged();
             return;
         }
 
@@ -74,6 +81,7 @@
         _today = BrowserToday.Get();
         _initial = WeekPlan.Initial(plans, current.Value.GroupId);
         _plans = plans;
+        StateHasChanged();
     }
 
     private async Task SavedAsync(WeekMeal meal)
@@ -88,6 +96,6 @@
     {
         _plans = null;
         StateHasChanged();
-        await _button.FocusAsync();
+        await OnClosed.InvokeAsync();
     }
 }

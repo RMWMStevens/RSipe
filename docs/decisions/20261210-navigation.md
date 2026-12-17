@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy" and "Bug list 2026-12-17", 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18) and "Bug list 2026-12-17 (c)" (records 19 and 20), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -159,6 +159,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** the actions belong together. **Undo:** cheap: a wrapper element and its style.
 
+**Replaced by** [record 18](#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
+
 **Replaces** [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), in part.
 
 ## 14. Which pages block pull-to-refresh?
@@ -205,18 +207,32 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).
 
-## 18. Are there text links in the app?
+## 18. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
 
-**Decision:** no: an in-app move in or beside a sentence is a button (Roel, 2026-12-17, from a note line: "Don't use those at all anymore"). Cards, back buttons and outside links stay.
+**Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; the alternatives are missing).
+
+**Alternatives**
+- **"+" popup in the top row (chosen):** the Ingredients section loses two buttons, and an "Add to my recipes" row can join later.
+- Not recorded, to fill in with Roel: the other options.
+
+**Why:** Roel's note asked for them "at the top under a '+' button". **Undo:** cheap: client only.
+
+**Replaces** [record 13](#13-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
+
+## 19. Are there text links in the app?
+
+**Decision:** no: an in-app move in or beside a sentence is a button (Roel, 2026-12-17, from a note line: "Don't use those at all anymore"). Cards, back buttons, the name of a recipe or variation in a list, timer rows and outside links stay.
 
 **Alternatives:** not recorded, to fill in with Roel. Built: a `GoButton`, 44 px, with the same address.
 
 **Why:** Roel says text links do not work in the installed app; the cause was not measured. **Undo:** easy: markup only.
 
-## 19. In which order are the start screen's buttons?
+## 20. In which order are the start screen's buttons?
 
 **Decision:** from the left: the person button, Filters, Search, New (Roel, 2026-12-17, from a note line).
 
 **Alternatives:** not recorded, to fill in with Roel. Before: Search, Filters, person, New.
 
 **Why:** Roel's pick; the menus open the same, under the title line. **Undo:** easy: the order of the markup.
+
+**Replaces** [record 15 of Groups](20261214-groups.md#15-where-is-the-whos-eating-button), in part: the button is first of the row, not next to "New".

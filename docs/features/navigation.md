@@ -29,7 +29,7 @@ block-beta
 | Contributed variation | Back | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
 | Find recipes | Recipes | the start screen | Find recipes, and at the end the search and Filters buttons ([search](find.md)) |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes | the Find page, as it was left | none, as the recipe page below |
-| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps Edit (author only) and the round More button, which opens Share, Print and Pin ([recipes](recipes.md#the-more-menu)) |
+| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens Add to shopping list and Add to week plan ([recipes](recipes.md#the-plus-menu)), More opens Share, Print and Pin ([recipes](recipes.md#the-more-menu)). It fits one line at 320 px ([record 18](../decisions/20261210-navigation.md#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page)) |
 | Cooking mode, while the recipe loads | Back | the recipe page | none |
 
 - **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. The visible word is also the name a screen reader reads.
@@ -69,18 +69,18 @@ flowchart TD
 
 ## No text links
 
-An in-app move is a button or a card, never a link inside a sentence ([record 18](../decisions/20261210-navigation.md#18-are-there-text-links-in-the-app)). `Components/GoButton.razor` is an outline button, 44 px high, that calls `NavigationManager.NavigateTo` with an address. It replaces the text links that stood in or beside a line of text:
+An in-app move is a button or a card, never a link inside a sentence ([record 19](../decisions/20261210-navigation.md#19-are-there-text-links-in-the-app)). `Components/GoButton.razor` is an outline button, 44 px high, that calls `NavigationManager.NavigateTo` with an address. It replaces the text links that stood in or beside a line of text:
 
 | Where | Button says | Goes to |
 |---|---|---|
 | The "Who's eating" panel, with no group | Your groups | the Groups page |
 | The status line of "Add to shopping list" (recipe page) and of the week page's shopping button | Open the list | the shopping list |
-| The status line of "Add to week plan" | Open the week plan | the week page, on the plan of the last meal |
+| The status line of "Add to week plan", and the form's "Already planned" notice | Open the week plan | the week page, on the plan of the meal |
 | An editor error on another page | the page's name | that page of the editor |
 | About this version | Start times | the start times page |
 | The bottom of the account page | About this version | the About page |
 
-Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the cards of the account and Groups pages, the recipe cards), the recipe names in the shopping list and on the product page, and the rows of the timer bar (the whole row is the target), and the two links to outside sites (the recipe's source and the Open Food Facts credit, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)). A new in-app move in a sentence uses `GoButton`.
+Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the cards of the account and Groups pages, the recipe cards), the recipe names in the shopping list and on the product page, the variation names under "Your variations" on the account page, the rows of the timer bar (the whole row is the target), the "Reload" link of the error banner in `index.html` (static HTML, before .NET runs), and the two links to outside sites (the recipe's source and the Open Food Facts credit, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)). A new in-app move in a sentence uses `GoButton`.
 
 ## A page that is loading
 

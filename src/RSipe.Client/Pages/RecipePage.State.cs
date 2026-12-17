@@ -59,6 +59,8 @@ public partial class RecipePage
     private bool _disposed;
     private ShareDialog? _share;
     private string? _shoppingStatus;
+    private RecipeTopRow? _topRow;
+    private RecipeWeekAdd? _weekAdd;
 
     [Parameter]
     public int Id { get; set; }

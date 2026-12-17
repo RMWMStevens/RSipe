@@ -482,8 +482,7 @@ textarea.input {
     border-top: 1px solid var(--border);
 }
 
-/* The button at the very bottom of the account page, under the danger zone. .link-row is a row with one button
-   (About's "Start times"). */
+/* The button at the very bottom of the account page, under the danger zone. */
 .about-link {
     margin: 1.5rem 0 0;
     text-align: center;

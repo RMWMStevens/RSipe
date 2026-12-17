@@ -1,7 +1,6 @@
 @inject NavigationManager Navigation
 
-@* A button that opens another page of the app, for the places that were a text link inside a sentence: a link in running text is
-   a small target that does not work in the installed app, a button does. Docs: docs/features/navigation.md. *@
+@* A button that opens another page of the app, beside a line of text: the app has no text links (docs/features/navigation.md, No text links). *@
 <button type="button" class="button button-outline" @onclick="Go">@ChildContent</button>
 
 @code {

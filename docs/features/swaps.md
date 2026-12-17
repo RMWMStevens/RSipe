@@ -1,6 +1,6 @@
 # Swaps
 
-The catalogue knows what can take the place of an ingredient: butter by plant butter, an egg by 45 ml aquafaba. A member whose [food rules](food-rules.md) avoid butter sees a recipe with the swap already made, marked with a star. "Make it vegan" builds a [variation](variations.md) from the same swaps and names the ingredients that have none. The admin keeps the swaps on a page of its own. Decisions: [Swaps from the catalogue](../decisions/20261215-swaps.md).
+The catalogue knows what can take the place of an ingredient: butter by plant butter, an egg by 45 ml aquafaba. A member whose [food rules](food-rules.md) avoid butter sees a recipe with the swap already made, marked with a star. "Make it vegan", reached from the diet and allergen pills of the recipe page, builds a [variation](variations.md) from the same swaps and names the ingredients that have none. The admin keeps the swaps on a page of its own. Decisions: [Swaps from the catalogue](../decisions/20261215-swaps.md).
 
 ```mermaid
 flowchart TD
@@ -8,7 +8,7 @@ flowchart TD
     Admin["Admin page /app/swaps"] -->|"add, change, remove, move"| Table
     Table -->|"GET /api/v1/swaps"| Store["SwapStore (memory)"]
     Store --> Auto["RecipeSwaps.Apply<br/>recipe page and cooking mode"]
-    Store --> Make["MakeVariation.Build<br/>the Make it buttons"]
+    Store --> Make["MakeVariation.Build<br/>the Make it pages"]
     Table -->|"SQL, per list call"| List["Recipe list: Fits with swaps, fits=1"]
     Rules["Merged food rules"] --> Auto
     Rules --> List
@@ -24,7 +24,7 @@ flowchart TD
 - **Show original** is the pick of "Original": the recipe as written, with its warnings, kept for that recipe until the session ends or the member picks a variation (`FoodRulesStore.PickedOriginal`).
 - **Print and the share page** show the recipe as written. The page draws it without swaps while the print dialog is open (`RecipePage.Actions.cs`), and the share page has no member.
 - **The recipe list** says "Fits with swaps" instead of "Breaks your food rules" when every breaking line of the recipe as written has a fitting swap. The "Fits my food rules" filter keeps those recipes.
-- **Make it vegan, vegetarian, dairy free, gluten free:** a button for each code that the catalogue labels say a line of the recipe breaks, unless the author has a variation with that code. For the author it opens the editor's variations part, for anyone else on a published recipe the page that adds a contributed variation, with `?make=vegan` in the address. The variation has the code's name, one Replace change for each breaking line that has a fitting swap (the swap's tip is the line's note when the line has none), and a notice names each ingredient with no swap. Nothing is saved until the member saves, and the usual coverage and limit checks run then.
+- **Make it vegan, vegetarian, dairy free, gluten free:** the pills under the tiles are the way in ([record 5](../decisions/20261215-swaps.md#5-how-does-the-recipe-page-reach-make-it-without-four-buttons)). A pill whose code the recipe offers is a button with a chevron and the accent edge: the diet pill (Vegetarian, Pescatarian or Meat) leads to Make it vegan and Make it vegetarian, Milk to Make it dairy free, Gluten to Make it gluten free (`MakeVariation.ForDiet`, `ForAllergen`). A tap opens a popup under the row of pills (`MakeItPill`, the More menu's look) with a link for each offered code and its icon. Every other pill is plain text. A code is offered when the catalogue labels say a line of the recipe breaks it and no variation with that code exists, the author's or a contributed one the reader can see (`MakeVariation.OfferedToReaders`), so an option that was made is gone. The pills follow the picked variation, the offer follows the recipe as written: while a variation without milk is shown, there is no Milk pill, and Original is one tap away. When the page loads, a ring pulses twice around each tappable pill (1.5 s), then stops; with reduced motion there is no pulse, and the chevron and edge stay ([Motion](motion.md)). A link opens the editor's variations part for the author, for anyone else on a published recipe the page that adds a contributed variation, with `?make=vegan` in the address; it replaces the popup's history entry, so Back from that page comes back to the recipe. The variation has the code's name, one Replace change for each breaking line that has a fitting swap (the swap's tip is the line's note when the line has none), and a notice names each ingredient with no swap. Nothing is saved until the member saves, and the usual coverage and limit checks run then.
 
 ## How a swap is picked
 
@@ -60,7 +60,7 @@ A member who is not the admin gets 403 on the four calls that change. A save is 
 
 ## On the device
 
-`SwapStore` loads the list once per app start, on the first page that needs it (the recipe page, cooking mode, the Make it pages, the admin page), and the page draws again when it arrives. It is in memory only. Offline there are no food rules in memory either ([Food rules](food-rules.md#privacy)), so nothing is swapped, and the Make it buttons need the API anyway. A failed load means no swaps: when the member has avoid rules, the notice under `FoodRulesNotice` says "The swaps could not be loaded, so ingredients you avoid are not swapped" with "Try again", and it loads again by itself when the API answers again. A change of the admin's own (`SwapStore.Set`) replaces what was loaded.
+`SwapStore` loads the list once per app start, on the first page that needs it (the recipe page, cooking mode, the Make it pages, the admin page), and the page draws again when it arrives. It is in memory only. Offline there are no food rules in memory either ([Food rules](food-rules.md#privacy)), so nothing is swapped, and the Make it pages need the API anyway. A failed load means no swaps: when the member has avoid rules, the notice under `FoodRulesNotice` says "The swaps could not be loaded, so ingredients you avoid are not swapped" with "Try again", and it loads again by itself when the API answers again. A change of the admin's own (`SwapStore.Set`) replaces what was loaded.
 
 ## Privacy
 
@@ -76,7 +76,7 @@ The feature adds a page and a few components to the client. The download size an
 
 ## Tests
 
-`tests/RSipe.Lib.Tests/Swaps/RecipeSwapsTests.cs` (pick, amount, overlay on variations, tips, Make it builder, rules), `tests/RSipe.App.Tests/SwapApiTests.cs`, `SwapSeedTests.cs`, `SwapMigrationTests.cs`, `SwapListTests.cs`.
+`tests/RSipe.Lib.Tests/Swaps/RecipeSwapsTests.cs` (pick, amount, overlay on variations, tips, Make it builder, offer and pill map, rules), `tests/RSipe.App.Tests/SwapApiTests.cs`, `SwapSeedTests.cs`, `SwapMigrationTests.cs`, `SwapListTests.cs`.
 
 ## Files
 
@@ -85,5 +85,5 @@ The feature adds a page and a few components to the client. The download size an
 - `src/RSipe.App/Swaps/`, `src/RSipe.App/Food/RuleLookup.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`
 - `src/RSipe.Client/Services/SwapApi.cs`, `SwapStore.cs`, `SwapView.cs`, `MakeIt.cs`, `ContributedDraft.cs`
 - `src/RSipe.Client/Pages/SwapsPage.razor`, `RecipePage.*`, `CookingPage.*`, `ContributedVariationPage.razor`, `Editor/EditIngredients.razor`, `AccountPage.razor`
-- `src/RSipe.Client/Components/LineMark.razor`, `SwapTip.razor`, `SwapFields.razor`, `MakeItButtons.razor`, `MakeItNotice.razor`, `FoodRuleBlock.razor`, `StepList.razor`, `CookingStepBody.razor`, `CookingIngredients.razor`, `RecipeCardList.razor`
+- `src/RSipe.Client/Components/LineMark.razor`, `SwapTip.razor`, `SwapFields.razor`, `MakeItPill.razor`, `MakeItOffer.cs`, `RecipeLabelRow.razor`, `MakeItNotice.razor`, `FoodRuleBlock.razor`, `StepList.razor`, `CookingStepBody.razor`, `CookingIngredients.razor`, `RecipeCardList.razor`
 - `src/RSipe.Client/Resources/FoodStrings*.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css`

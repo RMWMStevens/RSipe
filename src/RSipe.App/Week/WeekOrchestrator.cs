@@ -88,7 +88,8 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
 
     /// <summary>
     /// Puts a meal in the group's plan, or in the caller's own with no group. The recipe must be published; a ticked
-    /// ingredient that the recipe has no line for is left out.
+    /// ingredient that the recipe has no line for is left out. A plan that has the recipe on that start day already
+    /// gets no second meal: the result is <see cref="WeekOutcome.Planned"/> with the meal that is there.
     /// </summary>
     public async Task<WeekResult> CreateAsync(int me, WeekMealRequest request, CancellationToken cancellationToken)
     {
@@ -106,6 +107,15 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         if (lines is null)
         {
             return WeekResult.Invalid("recipe");
+        }
+
+        // The same recipe on the same start day of the same plan is added once: a second add answers with the meal that is there.
+        var planned = await database.PlannedMeals.AsNoTracking().Include(meal => meal.Frozen).OrderBy(meal => meal.Id)
+            .FirstOrDefaultAsync(meal => (request.GroupId == null ? meal.OwnerId == me : meal.GroupId == request.GroupId)
+                && meal.RecipeId == request.RecipeId && meal.Day == request.Day, cancellationToken);
+        if (planned is not null)
+        {
+            return new WeekResult(WeekOutcome.Planned, ToMeal(planned));
         }
 
         // Every meal of the plan counts, whatever its day, so an edit of a day can never make room.

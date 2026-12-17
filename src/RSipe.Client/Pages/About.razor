@@ -36,7 +36,7 @@
     <dd id="start-time">@(StartTimes.ThisStart is { } milliseconds ? $"{milliseconds:0} ms" : "…")</dd>
 </dl>
 
-<p class="link-row"><GoButton Href="start-times">@Text["StartTimesLink"]</GoButton></p>
+<p><GoButton Href="start-times">@Text["StartTimesLink"]</GoButton></p>
 
 @code {
     private static readonly string ClientVersion = AppVersion.Of(typeof(About).Assembly);
