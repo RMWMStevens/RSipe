@@ -44,7 +44,7 @@ Other moments that change a copy:
 - **Deleting a recipe** deletes its copy.
 - **The pin state** is not kept in the copy: a copy shown offline takes it from the list on the device.
 - **The content stamp:** `Recipe.ContentStamp` is a counter next to the version. It goes up by one for each photo put or remove and each contributed variation add, save or remove (`RaiseContentStampAsync`, in the transaction of the change), and never for the author's save, which raises the version. The version itself can't carry these: the editor's 409 after its own photo upload, the 409s of contributors and the author (`contributed-variations.md`), the paid translation per version and the cooking places keyed on the version all depend on it. The list and `RecipeDetails` carry the stamp (0 in the list kept on the device); a copy keeps the stamp it was made with.
-- **What a copy can miss:** a later machine translation does not change the version or the stamp, so the copy shows it after the recipe is opened online or saved. This is also why the copy is a fall-back: online, a page always fetches the recipe.
+- **What a copy can miss:** a later machine translation does not change the version or the stamp, so the copy shows it after the recipe is opened online or saved. The same holds for a change only in the ingredient catalogue (a shop section, a staple flag or a pack size, from a new seed): it changes no recipe version or stamp, so the copy keeps the old value until its recipe or the copy's format changes. This is also why the copy is a fall-back: online, a page always fetches the recipe.
 
 ## Reading a copy
 

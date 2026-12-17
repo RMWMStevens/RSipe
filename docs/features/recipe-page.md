@@ -1,0 +1,73 @@
+# Recipe page
+
+A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md).
+
+## What the page shows
+
+```mermaid
+block-beta
+    columns 4
+    space header["RSipe"]:2 account["List and account buttons"]
+    back["‹ Recipes"]:1 plus["+"] edit["(pencil, author only)"] more["(three dots) More"]
+    title["Chicken satay with rice"]:4
+    badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
+    type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
+    labels["(steak) Meat ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
+    start["(play) Start"]:4
+    serves["Serves"] minus["−"] amount["6"] plus2["+ people"]
+    scaled["Scaled from 4 people. Back to 4"]:4
+    line1["900 g"] name1["chicken thighs, in cubes"]:3
+    section["For the sauce"]:4
+    line2["1½"] name2["onions, finely chopped"]:3
+    written["The amounts in brackets are for 6 people. The rest is written for 4 people."]:4
+    prep["Prep"]:4
+    step1["① Mix the chicken thighs (900 g)… (play) 15 min"]:4
+    cook["Cook"]:4
+    step3["③ Cook the rice. (play) 12 min"]:4
+```
+
+- **Back** says "Recipes" and goes to the start screen. A recipe opened from a card of the [Find page](find.md) has `?from=find` in its address, and its Back says "Find recipes" and goes to the Find page: see [Navigation](navigation.md#the-back-button).
+- **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
+- **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
+- **Ingredients** in the author's order, with a heading where the section changes.
+- **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](scaling.md#amounts-in-steps). When some step counts as side work (chopping, marinating, preheating), two tabs above the steps, "All steps" and "Prep ahead", show all of them or only that work: [Prep ahead](prep-ahead.md).
+- **Edit** is a round pencil button for the author only, named "Edit" or "Bewerken" (`aria-label` and `title`). It opens the editor. It sits right next to the More button, in `.page-actions` at the right end of the top row, and Back is alone at the left ([record 13](../decisions/20261210-navigation.md#13-where-does-the-edit-button-sit-on-the-recipe-page)). It has no text, so the top row (Back, "+", Edit, More) fits on one line at 320, 360 and 390 px, in English also with the Back text "Find recipes". The one exception is the author's own recipe opened from Find in Dutch at 320 px ("Recepten zoeken" is 164 px wide): `.page-actions` then wraps under Back as a group, the designed fallback of a narrow row. It is not printed.
+- **"+"** is a round button with a plus at the right end of the top row, left of Edit and More, on a published recipe once it has loaded (a draft has none). While the recipe loads, a shape holds its place, as for More. It opens [the plus menu](#the-plus-menu), and it is not printed.
+- **The pills** under the tiles (diet and allergens) that lead to a "Make it …" option are buttons with a chevron: see [Swaps](swaps.md#what-a-member-sees).
+- **More** is a round button with three vertical dots at the right end of the top row, for every member, once the recipe has loaded. It opens a menu with Share, Print and Pin (or Unpin): see [The More menu](#the-more-menu). It is not printed.
+- **Print** is a row of the More menu, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
+- **Pin** is a row of the More menu, for every member, also on a draft. It pins the recipe to the member's start screen, or unpins it: see [Pins and views](pins-and-views.md). While the recipe is pinned, a small filled pin follows its name in the heading. It is not printed. Opening the page also counts a view there.
+- **A draft** has a "Draft" badge after the name (0.5 rem from it, also after the pin mark) and the line "Only you see this draft. Publish shows it to everyone." under the title, with the same 0.5 rem gap as the other items of the head above and below it. It is not printed.
+- **Share** is the first row of the More menu, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
+- **Diet and allergens:** a row under the tiles with one diet icon and word (Vegan, Vegetarian, Pescatarian, Meat), one chip per allergen, and a line naming the ingredients whose labels are not known. It follows the picked variation, is the same for every reader and is printed. See [Diet and allergen icons](diet-and-allergen-icons.md).
+- **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. None of it is printed. See [Food rules](food-rules.md).
+- **Start:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
+- **Scaling:** the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](scaling.md#batches). More in [Scaling](scaling.md#scaling).
+
+## The plus menu
+
+`Components/RecipeAddMenu.razor` is a second disclosure of the top row, built like the More menu on `PopupMenuBase` and the same popover and `.more-row` rows. It opens under the title line (`.add-menu`, anchored to the line, not to its button), so it stays on the screen at 320 px. Its rows are "Add to shopping list" and "Add to week plan", in that order; another row is one more button and one more callback.
+
+- **Add to shopping list** puts the recipe on the [shopping list](shopping-list.md) at the servings shown (`RecipePage.Actions.cs`, `AddToShopping`). A status line under the top row (`role="status"`, always in the page) says what happened and links to the list. Adding again at the same servings says "Already on your shopping list for 4 people."; the list holds the recipe once. The count of the recipe is its servings, changed with the − and + of the list page.
+- **Add to week plan** opens the meal form under the top row, with the focus on the cooking day ([Week plan](week-plan.md)). Its status line sits there too. After the form closes, the focus goes back to the "+" button.
+
+## The More menu
+
+```mermaid
+block-beta
+    columns 4
+    back["‹ Recipes"]:2 edit["(pencil, author only)"] more["(⋮)"]
+    space:2 menu["(share) Share · (printer) Print · (pin) Pin"]:2
+```
+
+`Components/RecipeMoreMenu.razor` is a disclosure: a button with `aria-expanded` and `aria-controls`, and a list of buttons under it. It is not an ARIA `menu`, so Tab moves through the rows and there are no arrow-key rules. It uses the sort menu's popover (`.popup-menu`, `.menu-backdrop`) and opening it runs no script call, so it is in the first render. The open, close, focus and Back code (below) is in `Components/PopupMenuBase.cs`, which this menu, the "+" menu, the Make it popup of a pill, the filters popover and the [sort menu](pins-and-views.md#what-the-user-sees) inherit; each menu only says which element gets the focus when it opens.
+
+- **Rows**, in this order: Share (a published recipe only), Print, and Pin or Unpin. Each is at least 44 px high, with its icon and its word (`ShareButton`, `Print`, `Pin` or `Unpin`). Share opens the [share panel](share-links.md), Print the [print dialog](printing.md), and Pin pins or unpins ([Pins and views](pins-and-views.md)). The menu closes after a pick. The notices "Can't print…" and "Can't pin or unpin…" stay under the top row.
+- **Focus:** Enter or Space on the button opens the menu and puts the focus on its first row. Escape, a tap outside it or a pick closes it and puts the focus back on the button; Tab away closes it. While the menu is open it has its own history entry at the same address (`PopupHistory`, as in [Pins and views](pins-and-views.md#what-the-user-sees)), so the phone's Back button closes it and stays on the recipe page, with the focus back on the button. Every other close takes that entry off again, so a closed menu leaves no extra entry. A pick moves the focus to the button before it starts the action, so the share panel, a native `<dialog>`, gives the focus back to a button that exists.
+- **Pinned:** the pin row says "Unpin" with a filled pin while the recipe is pinned, and "Pin" with an empty one when not. The state also shows without the menu: a small filled pin in the accent colour follows the recipe's name in the heading, with the accessible text "Pinned" ("Vastgemaakt"), and it is not printed.
+
+## Files
+
+- `src/RSipe.Client/Pages/RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`)
+- `src/RSipe.Client/Components/` (`RecipeTopRow.razor`, `RecipeAddMenu.razor` is the "+" menu, `RecipeWeekAdd.razor`, `RecipeMoreMenu.razor` is the More menu, `PopupMenuBase.cs` its open, close and focus code, `PopupHistory.cs` gives an open menu its history entry)
+- `src/RSipe.Client/Services/BrowserPrint.cs`
