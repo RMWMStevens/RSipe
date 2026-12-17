@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.RegularExpressions;
 using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 
@@ -30,6 +31,9 @@ public sealed class LinkImporter : IDisposable
     public const string SourceName = "RSipe.Import";
 
     private static readonly ActivitySource Source = new(SourceName);
+
+    private static readonly Regex MetaCharsetPattern = new(
+        """<meta\s[^>]*?charset\s*=\s*["']?([A-Za-z0-9_:.\-]+)""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
 
     private readonly HttpClient _http;
     private readonly ILogger<LinkImporter> _logger;
@@ -158,6 +162,11 @@ public sealed class LinkImporter : IDisposable
         try
         {
             var charset = contentType?.CharSet?.Trim('"');
+            // No charset in the header: the page may name one in a meta tag, as browsers read it.
+            if (string.IsNullOrEmpty(charset))
+            {
+                charset = MetaCharset(bytes);
+            }
             // Browsers read the label iso-8859-1 as windows-1252 (WHATWG Encoding Standard), which holds the curly quotes and dashes of 0x80 to 0x9F.
             if (charset is not null && (charset.Equals("windows-1252", StringComparison.OrdinalIgnoreCase) || charset.Equals("iso-8859-1", StringComparison.OrdinalIgnoreCase)))
                 return CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetString(bytes);
@@ -167,6 +176,15 @@ public sealed class LinkImporter : IDisposable
         {
             return Encoding.UTF8.GetString(bytes);
         }
+    }
+
+    // <meta charset="..."> or <meta http-equiv="Content-Type" content="text/html; charset=...">, within the first 1,024 bytes (the HTML
+    // standard's prescan). A UTF-16 label there means UTF-8: the tag could not be read as ASCII otherwise.
+    private static string? MetaCharset(byte[] bytes)
+    {
+        var head = Encoding.Latin1.GetString(bytes, 0, Math.Min(bytes.Length, 1024));
+        var label = MetaCharsetPattern.Match(head) is { Success: true } match ? match.Groups[1].Value : null;
+        return label is not null && label.StartsWith("utf-16", StringComparison.OrdinalIgnoreCase) ? "utf-8" : label;
     }
 
     // Resolves the name, checks every address, and connects only to those addresses.

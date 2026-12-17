@@ -26,6 +26,9 @@ public static class RecipeTextParser
     private static readonly string[] YieldWords =
         ["personen", "persoon", "pers", "porties", "portie", "people", "persons", "servings", "serving", "serves", "portions"];
 
+    // Words that give the amount of an ingredient line that has no number.
+    private static readonly string[] AmountPhrases = ["to taste", "naar smaak", "as needed", "zo nodig"];
+
     private static readonly string[] YieldFiller = ["voor", "for", "aantal", "makes", "ongeveer", "about"];
 
     // Around a word of a yield line: "personen:", "(4", "personen."
@@ -212,8 +215,10 @@ public static class RecipeTextParser
     }
 
     // A line of at least three words, with no amount at its start, that ends in "." or "!": a step, not an ingredient.
+    // "Salt to taste." is an ingredient line after the last amount line: it says how much.
     private static bool IsSentence(string line) =>
-        !StartsWithAmount(line) && EndsLikeASentence(line) && HasThreeWords(line);
+        !StartsWithAmount(line) && EndsLikeASentence(line) && HasThreeWords(line)
+        && !AmountPhrases.Any(phrase => line.Contains(phrase, StringComparison.OrdinalIgnoreCase));
 
     private static bool HasThreeWords(string line) => line.Count(character => character == ' ') >= 2;
 
@@ -259,6 +264,10 @@ public static class RecipeTextParser
                 return text;
             index++;
         }
+        else if (TryDashStepNumber(text, index, out var afterDash))
+        {
+            index = afterDash;
+        }
         else if (digitsStart == 0 && index < text.Length)
         {
             return text;
@@ -266,6 +275,22 @@ public static class RecipeTextParser
 
         // A line that is only a number ("1.", "Stap 3:", "2") gives an empty text.
         return text[index..].TrimStart();
+    }
+
+    // "1 - Kook" and "2 – Bak": a dash and a space after the number, and no number after the dash ("250 - 300 g bloem" is a range).
+    private static bool TryDashStepNumber(string text, int index, out int end)
+    {
+        end = index;
+        var dash = LineScan.SkipSpaces(text, index);
+        if (dash + 1 >= text.Length || !LineScan.IsDash(text[dash]) || text[dash + 1] != ' ')
+            return false;
+
+        var next = LineScan.SkipSpaces(text, dash + 1);
+        if (next >= text.Length || char.IsAsciiDigit(text[next]) || LineScan.Fractions.Any(fraction => fraction.Glyph == text[next]))
+            return false;
+
+        end = next;
+        return true;
     }
 
     // "4 personen", "serves 4", "Voor 6 porties", "Aantal personen: 4": a line of at most five words
@@ -294,6 +319,15 @@ public static class RecipeTextParser
                 continue;
             }
 
+            // "4 -6" and "4- 6" read as "4-6" too.
+            if (words.Count >= 1 && (
+                char.IsAsciiDigit(words[^1][^1]) && word.Length > 1 && LineScan.IsDash(word[0]) && char.IsAsciiDigit(word[1])
+                || words[^1].Length > 1 && LineScan.IsDash(words[^1][^1]) && char.IsAsciiDigit(words[^1][^2]) && char.IsAsciiDigit(word[0])))
+            {
+                words[^1] += word;
+                continue;
+            }
+
             words.Add(word);
         }
 
@@ -305,7 +339,9 @@ public static class RecipeTextParser
         {
             if (!YieldWords.Contains(words[index].Trim(Marks)))
                 continue;
-            if (index > 0 && TryNumber(words[index - 1], out amount) || index + 1 < words.Count && TryNumber(words[index + 1], out amount))
+            // "Serves – 4": a lone dash between the word and a last number. "personen - 30 minuten" holds more after the number.
+            if (index > 0 && TryNumber(words[index - 1], out amount) || index + 1 < words.Count && TryNumber(words[index + 1], out amount)
+                || index + 3 == words.Count && LineScan.IsDash(words[index + 1]) && TryNumber(words[index + 2], out amount))
             {
                 if (!onlyYield || words.All(IsYieldPart))
                     return true;

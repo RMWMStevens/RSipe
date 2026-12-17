@@ -18,6 +18,12 @@ public static class RecipeJsonLd
 {
     private const int MaxDepth = 8;
 
+    // The tags in a text that end a line (or are a space): a break, a paragraph, a list item, a block, a heading or a table cell.
+    private static readonly HashSet<string> LineTags = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "br", "p", "li", "ul", "ol", "div", "section", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "td", "th",
+    };
+
     private static readonly JsonDocumentOptions Options = new()
     {
         AllowTrailingCommas = true,
@@ -437,9 +443,13 @@ public static class RecipeJsonLd
 
                 if (end > index)
                 {
-                    var tag = html.AsSpan(index + 1, end - index - 1).TrimStart('/').ToString();
-                    if (tag.StartsWith("br", StringComparison.OrdinalIgnoreCase) || tag.StartsWith("p", StringComparison.OrdinalIgnoreCase)
-                        || tag.StartsWith("li", StringComparison.OrdinalIgnoreCase))
+                    var tag = html.AsSpan(index + 1, end - index - 1).TrimStart('/');
+                    var nameEnd = 0;
+                    while (nameEnd < tag.Length && char.IsAsciiLetterOrDigit(tag[nameEnd]))
+                    {
+                        nameEnd++;
+                    }
+                    if (LineTags.Contains(tag[..nameEnd].ToString()))
                     {
                         // Without lines, a space keeps "Add flour.<br>Stir." from becoming "Add flour.Stir."
                         builder.Append(keepLines ? '\n' : ' ');

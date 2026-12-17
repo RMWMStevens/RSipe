@@ -14,6 +14,11 @@ public static class UsUnits
     public const decimal MillilitresPerFluidOunce = 29.5735295625m;
     public const decimal MillilitresPerCup = 8 * MillilitresPerFluidOunce;
 
+    /// <summary>A US pint is 2 cups, a US quart 4 cups (NIST Handbook 44, Appendix C).</summary>
+    public const decimal MillilitresPerPint = 2 * MillilitresPerCup;
+
+    public const decimal MillilitresPerQuart = 4 * MillilitresPerCup;
+
     /// <summary>A US stick of butter is 4 oz, about 113 g.</summary>
     public const decimal GramsPerStickOfButter = 113m;
 
@@ -30,6 +35,8 @@ public static class UsUnits
         UsUnit.Ounce => (Scaling.Round(amount * GramsPerOunce, Unit.Gram), Unit.Gram),
         UsUnit.Pound => (Scaling.Round(amount * GramsPerPound, Unit.Gram), Unit.Gram),
         UsUnit.StickOfButter => (Scaling.Round(amount * GramsPerStickOfButter, Unit.Gram), Unit.Gram),
+        UsUnit.Pint => (Scaling.Round(amount * MillilitresPerPint, Unit.Millilitre), Unit.Millilitre),
+        UsUnit.Quart => (Scaling.Round(amount * MillilitresPerQuart, Unit.Millilitre), Unit.Millilitre),
         _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Not a US unit."),
     };
 }

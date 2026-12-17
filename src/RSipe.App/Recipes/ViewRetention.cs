@@ -1,3 +1,5 @@
+using RSipe.App.Hosting;
+
 namespace RSipe.App.Recipes;
 
 /// <summary>
@@ -10,5 +12,5 @@ public static class ViewRetention
     public const int Months = 12;
 
     /// <summary>The first day inside the window: today (UTC) 12 months back.</summary>
-    public static DateOnly Cutoff(TimeProvider clock) => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddMonths(-Months);
+    public static DateOnly Cutoff(TimeProvider clock) => DailySweepService.MonthsBack(clock, Months);
 }

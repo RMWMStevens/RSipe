@@ -192,7 +192,7 @@ public sealed class TranslationOrchestrator(
         {
             await markTried(clock.GetUtcNow().UtcDateTime);
             logger.LogWarning(exception, "Translation of {Unit} failed: {Failure}", unit.Label, exception.Failure);
-            // A bad answer is about this recipe: go on with the next. The other failures hit every recipe: stop and try at the next sweep.
+            // A bad answer is about this recipe: go on with the next. The other failures hit every recipe: stop. The recipe is marked as tried, so it waits RetryAfter before its next try.
             return exception.Failure == TranslationFailure.BadAnswer;
         }
 
@@ -214,7 +214,7 @@ public sealed class TranslationOrchestrator(
         }
         Forget(rows, unit.Texts, hashes);
 
-        // A text the answer left out is asked for again at a later sweep: the stored ones keep their translation.
+        // A text the answer left out is asked for again after RetryAfter, because the recipe is marked as tried: the stored ones keep their translation.
         // When the texts are complete, an ingredient name it left out is not asked for again until the next save of the recipe.
         var complete = result.Texts.Count >= pending.Count;
         if (!complete)

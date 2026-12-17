@@ -37,6 +37,10 @@ public sealed class IngredientLineParserTests
     [InlineData("1,5 l melk", 1.5, Unit.Litre, Milk)]
     [InlineData("1.5 liter milk", 1.5, Unit.Litre, Milk)]
     [InlineData("2 eetlepels olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("2 eetl. olijfolie", 2, Unit.Tablespoon, OliveOil)]
+    [InlineData("1 theel. zout", 1, Unit.Teaspoon, Salt)]
+    [InlineData("1 pond bloem", 500, Unit.Gram, Flour)]
+    [InlineData("2 ons bloem", 200, Unit.Gram, Flour)]
     [InlineData("1 Tbsp Olive Oil", 1, Unit.Tablespoon, OliveOil)]
     [InlineData("2 tbsp. olive oil", 2, Unit.Tablespoon, OliveOil)]
     [InlineData("2 e.l. olijfolie", 2, Unit.Tablespoon, OliveOil)]
@@ -252,6 +256,10 @@ public sealed class IngredientLineParserTests
     [InlineData("4 fluid ounces milk", 120, Unit.Millilitre)]
     [InlineData("1 stick butter", 115, Unit.Gram)]
     [InlineData("2 sticks of butter", 225, Unit.Gram)]
+    [InlineData("1 pt milk", 475, Unit.Millilitre)]
+    [InlineData("1 pint milk", 475, Unit.Millilitre)]
+    [InlineData("1 qt milk", 945, Unit.Millilitre)]
+    [InlineData("2 quarts milk", 1895, Unit.Millilitre)]
     public void Parse_UsUnit_BecomesMetric(string line, double amount, Unit unit)
     {
         var parsed = Parse(line);
@@ -260,6 +268,27 @@ public sealed class IngredientLineParserTests
         Assert.Equal(unit, parsed.Unit);
         Assert.True(parsed.UsConverted);
         Assert.False(parsed.ToCheck);
+    }
+
+    [Theory]
+    [InlineData("1 cup all-purpose flour")]
+    [InlineData("1 cup All Purpose Flour")]
+    public void Parse_UsNameOfACatalogueIngredient_FindsItAndUsesItsGramsPerCup(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal(Flour, parsed.Ingredient?.Id);
+        Assert.Equal((120m, Unit.Gram), (parsed.Amount, parsed.Unit));
+    }
+
+    [Fact]
+    public void Parse_UsNameWhoseCatalogueIngredientIsMissing_StaysAName()
+    {
+        // The test catalogue has no sugar.
+        var parsed = Parse("1 cup granulated sugar");
+
+        Assert.Null(parsed.Ingredient);
+        Assert.Equal("granulated sugar", parsed.NewName);
     }
 
     [Fact]

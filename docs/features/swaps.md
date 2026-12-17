@@ -35,7 +35,7 @@ flowchart TD
 
 ## Data and API
 
-One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows to `Ingredients`, and changes no column: the release before it keeps working ([Migrations](../migrations.md)). The seed files never change: `20261215-plant-ingredients.csv` (18 plant ingredients with labels) and `20261215-swaps.csv`, pinned by their SHA-256 in `SwapSeedTests`. The seed loads once. A plant ingredient that a member typed already (an unverified row with the same name) takes the seed's labels, and its name in the other language is replaced by the seed's (even a name the member typed differently) unless another row holds the seed's name, so the unique names never stop the migration. When two typed rows each hold one name of the same ingredient, the one with the English name is the one the swaps use, and both take the labels. After that the table is the admin's, so a later seed is a migration that adds rows and never overwrites an edit.
+One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows to `Ingredients`, and changes no column: the release before it keeps working ([Migrations](../migrations.md)). The seed files never change: `20261215-plant-ingredients.csv` (18 plant ingredients with labels) and `20261215-swaps.csv`, pinned by their SHA-256 in `SwapSeedTests`. The seed loads once. A plant ingredient that a member typed already (an unverified row with the same name) takes the seed's labels, and its name in the other language is replaced by the seed's (even a name the member typed differently) unless another row holds the seed's name, so the unique names never stop the migration. When two typed rows each hold one name of the same ingredient, the one with the English name is the one the swaps use, and both take the labels. After that the table is the admin's, so a later seed is a migration that adds rows and never overwrites an edit. The migration `AddPlantPackSizes` gives 13 of the 18 plant ingredients a pack size for the [shopping list](shopping-list.md#packs) from `20261217-plant-pack-sizes.csv` (same format as the first pack-size file, in [Recipe data](recipe-data.md)); the other five (aquafaba, smoked tofu, vegan grated cheese, vegan sausage, egg-free lasagne sheet) had no matching product in the dataset and show no packs.
 
 | Column | Meaning |
 |---|---|
@@ -81,7 +81,7 @@ The feature adds a page and a few components to the client. The download size an
 ## Files
 
 - `src/RSipe.Lib/Swaps/`, `src/RSipe.Lib/Recipes/AppliedLine.cs`, `AppliedRecipe.cs`, `LineSwap.cs`, `RecipeVariations.cs` (`ApplyChanges`), `RecipeSummary.cs` (`FitsWithSwaps`), `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.DAL/Entities/IngredientSwap.cs`, `RSipeDbContext.cs`, `Seed/SwapSeed*.cs`, `Seed/20261215-*.csv`, `Migrations/20261215174857_AddIngredientSwaps.cs`
+- `src/RSipe.DAL/Entities/IngredientSwap.cs`, `RSipeDbContext.cs`, `Seed/SwapSeed*.cs`, `Seed/20261215-*.csv`, `Migrations/20261215174857_AddIngredientSwaps.cs`, `Seed/20261217-plant-pack-sizes.csv`, `Seed/PackSizeSeed.cs`, `Migrations/20261217222704_AddPlantPackSizes.cs`
 - `src/RSipe.App/Swaps/`, `src/RSipe.App/Food/RuleLookup.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`
 - `src/RSipe.Client/Services/SwapApi.cs`, `SwapStore.cs`, `SwapView.cs`, `MakeIt.cs`, `ContributedDraft.cs`
 - `src/RSipe.Client/Pages/SwapsPage.razor`, `RecipePage.*`, `CookingPage.*`, `ContributedVariationPage.razor`, `Editor/EditIngredients.razor`, `AccountPage.razor`
