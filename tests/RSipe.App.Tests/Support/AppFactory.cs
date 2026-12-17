@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,8 +18,8 @@ using RSipe.Lib.Translation;
 namespace RSipe.App.Tests.Support;
 
 /// <summary>
-/// Runs the real app in memory, on its own temporary SQLite file, and deletes that file afterwards.
-/// Every factory keeps a copy of every log line (<c>Logs</c>). With <see cref="LoginEnabled"/>, the
+/// Runs the real app in memory, on its own in-memory SQLite database, so a test run writes no database
+/// file. Every factory keeps a copy of every log line (<c>Logs</c>). With <see cref="LoginEnabled"/>, the
 /// login is on, with a test clock and a fake mail sender.
 /// </summary>
 public sealed class AppFactory : WebApplicationFactory<Program>
@@ -26,21 +27,23 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     public const string AdminEmail = "admin@example.com";
     public const string AdminName = "Admin";
 
-    private static readonly string[] DatabaseFileSuffixes = ["", "-journal", "-shm", "-wal"];
+    private readonly SqliteConnection _keeper;
 
     public AppFactory()
     {
-        DatabasePath = Path.Combine(Path.GetTempPath(), $"rsipe-test-{Guid.NewGuid():N}.db");
-        // No pooling, so no open connection keeps the file locked when the test deletes it.
-        ConnectionString = $"Data Source={DatabasePath};Pooling=False";
+        var memoryDatabase = $"Data Source=rsipe-test-{Guid.NewGuid():N};Mode=Memory;Cache=Shared;Pooling=False";
+        // An in-memory database lives only while a connection to it is open. This one stays open
+        // until the factory is disposed, so the database outlives the connections of the app.
+        _keeper = new SqliteConnection(memoryDatabase);
+        _keeper.Open();
+        ConnectionString = memoryDatabase;
         PhotoFolder = Path.Combine(Path.GetTempPath(), $"rsipe-test-photos-{Guid.NewGuid():N}");
     }
-
-    public string DatabasePath { get; }
 
     /// <summary>The folder for the app's photo files. Every factory has its own, so a test sees only its own photos.</summary>
     public string PhotoFolder { get; }
 
+    /// <summary>The app's connection string. The default is the factory's in-memory database; a test that needs a file sets its own.</summary>
     public string ConnectionString { get; init; }
 
     public string EnvironmentName { get; init; } = "Testing";
@@ -90,7 +93,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>
-    /// Returns a database context on the factory's file that the caller owns and disposes, with the
+    /// Returns a database context on the factory's database that the caller owns and disposes, with the
     /// interceptors added, such as <see cref="BeforeSave"/>.
     /// </summary>
     public RSipeDbContext NewContext(params IInterceptor[] interceptors) =>
@@ -99,15 +102,20 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-
-        foreach (var suffix in DatabaseFileSuffixes)
-        {
-            File.Delete(DatabasePath + suffix);
-        }
+        _keeper.Dispose();
 
         if (Directory.Exists(PhotoFolder))
         {
             Directory.Delete(PhotoFolder, recursive: true);
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing)
+        {
+            _keeper.Dispose();
         }
     }
 

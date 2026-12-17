@@ -45,21 +45,29 @@ public sealed class HealthTests
     [Fact]
     public async Task Health_FileIsNotDatabase_Returns503()
     {
-        await using var factory = new AppFactory();
-        await File.WriteAllTextAsync(factory.DatabasePath, "not a database", Token);
+        // The one test that needs a real file: only a file can hold something that is not a database.
+        var file = Path.Combine(Path.GetTempPath(), $"rsipe-test-health-{Guid.NewGuid():N}.txt");
+        await File.WriteAllTextAsync(file, "not a database", Token);
+        try
+        {
+            await using var factory = new AppFactory { ConnectionString = $"Data Source={file};Pooling=False" };
 
-        var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
+            var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
 
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
-        Assert.Equal("unavailable", body.GetProperty("status").GetString());
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+            Assert.Equal("unavailable", body.GetProperty("status").GetString());
+        }
+        finally
+        {
+            File.Delete(file);
+        }
     }
 
     [Fact]
     public async Task Health_MigrationPending_Returns503()
     {
         await using var factory = new AppFactory();
-        await File.WriteAllBytesAsync(factory.DatabasePath, [], Token);
 
         var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
 

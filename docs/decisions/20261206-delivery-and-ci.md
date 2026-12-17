@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405" and "Bug list 2026-12-15 B". Dates: 2026-12-06 to 2026-12-15. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B" and "Tests: in-memory SQLite database". Dates: 2026-12-06 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
@@ -237,3 +237,15 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - Review only: a new one can slip through between reviews.
 
 **Why:** the build's IDE0011 cannot tell the allowed bodies apart. **Undo:** easy, delete the test.
+
+## 23. Where do the tests keep their database?
+
+**Decision:** each `AppFactory` runs on its own in-memory SQLite database, and one connection that the factory holds open keeps it alive until the factory is disposed (Roel, 2026-12-17, from a note line).
+
+**Alternatives**
+- **In-memory database (chosen):** no database file is written. The few tests that need a file (a file that is not a database) make a tiny one.
+- A temp file per factory, as before: every test applied all migrations and the seed data to a new file, which wrote a lot to the SSD.
+- A RAM disk for the temp folder: no file writes to the SSD, but it needs an extra tool and holds RAM all the time.
+- A migrated template file, copied per test: fewer writes, but still a file per test.
+
+**Why:** Roel wants the tests to leave his SSD alone and the PC's memory use low. **Undo:** easy, one constructor in `AppFactory`.
