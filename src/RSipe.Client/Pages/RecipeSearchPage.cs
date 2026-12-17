@@ -69,11 +69,17 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     // True when "Suggested" can be worked out: the list came from the server, so it has its marks, and the food rules did not fail.
     private bool CanSuggest(bool answered) => answered && !FoodStore.LoadFailed;
 
-    /// <summary>The recipes of <paramref name="recipes"/> the page shows: under "Suggested" only the ones that fit everyone eating.</summary>
+    /// <summary>
+    /// The recipes of <paramref name="recipes"/> the page shows: under "Suggested" only the ones that fit everyone eating,
+    /// and then the ones <see cref="Narrowed"/> keeps.
+    /// </summary>
     /// <param name="recipes">A list or search results.</param>
     /// <param name="answered">True when the server answered <paramref name="recipes"/> for who's eating now.</param>
     protected IReadOnlyList<RecipeSummary> Shown(IReadOnlyList<RecipeSummary> recipes, bool answered) =>
-        Suggested && CanSuggest(answered) ? RecipeSorter.Fitting(recipes) : recipes;
+        Narrowed(Suggested && CanSuggest(answered) ? RecipeSorter.Fitting(recipes) : recipes);
+
+    /// <summary>A page's own pick of whose recipes show (the start screen's All, Mine or Others). By default every recipe stays.</summary>
+    protected virtual IReadOnlyList<RecipeSummary> Narrowed(IReadOnlyList<RecipeSummary> recipes) => recipes;
 
     /// <summary>True when the page needs the food rules: "Suggested" says why it could not be applied, from them.</summary>
     protected virtual bool NeedsRules => Suggested;

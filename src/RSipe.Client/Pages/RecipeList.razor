@@ -7,10 +7,11 @@
 @inject RecipeSearchState HomeSearch
 @inject FindSearchState Find
 @inject RecipeSortChoice HomeSort
+@inject RecipeOwnerChoice Owner
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The start screen: the member's own recipes (drafts too), the ones they pinned and the published ones of their groupmates. Its first render shows the list kept on the device,
+@* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the chips "All · Mine · Others". Its first render shows the list kept on the device,
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
@@ -107,16 +108,20 @@ else
             }
         </RecipeSearchBar>
 
+        @OwnerChoice
         @if (!Searching)
         {
-            var pinned = Pinned(Store.Recipes!);
-            var rest = Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => !recipe.IsPinned).ToList();
+            // Mine and Others list the pinned recipes among the rest, so the Pinned row hides, as it does during a search.
+            var narrowed = Owner.Value != RecipeOwner.All;
+            var ofOwner = RecipeOwnerFilter.Apply(Store.Recipes!, Owner.Value);
+            List<RecipeSummary> pinned = narrowed ? [] : Pinned(Store.Recipes!);
+            var rest = Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => narrowed || !recipe.IsPinned).ToList();
             @if (pinned.Count > 0)
             {
                 @PinnedRow(pinned)
             }
             @* Under "Suggested" nothing may fit: the head, with the sort button, stays. *@
-            @if (rest.Count > 0 || (Suggested && Store.Recipes!.Count > pinned.Count))
+            @if (rest.Count > 0 || (Suggested && ofOwner.Count > pinned.Count))
             {
                 <RecipeListHead Count="rest.Count" Sort="HomeSort.Value" OnPick="OnSortPicked" />
                 @if (rest.Count == 0)
@@ -126,13 +131,17 @@ else
                 @* The pinned cards count toward the cards of the first render. *@
                 <RecipeCardList Recipes="rest" Started="Started" FirstRender="FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards)" />
             }
+            else if (ofOwner.Count == 0)
+            {
+                <p>@Text["OwnerNone"]</p>
+            }
         }
         else if (found is { Count: > 0 })
         {
             var shown = Ordered(found, Search.Query.Words, Search.Results is not null);
             @if (shown.Count == 0)
             {
-                <p>@Food["SuggestedNone"]</p>
+                <p>@(RecipeOwnerFilter.Apply(found, Owner.Value).Count == 0 ? Text["OwnerNone"] : Food["SuggestedNone"])</p>
             }
             <RecipeCardList Recipes="shown" Started="Started" FirstRender="FirstRenderCards" />
         }
@@ -232,6 +241,29 @@ else
         Find.Failed = false;
         Find.NextRequest();
     }
+
+    protected override IReadOnlyList<RecipeSummary> Narrowed(IReadOnlyList<RecipeSummary> recipes) =>
+        RecipeOwnerFilter.Apply(recipes, Owner.Value);
+
+    // The chips "All · Mine · Others" under the title line: whose recipes the list shows. Radio buttons drawn as chips, as on the Find page.
+    private RenderFragment OwnerChoice => __builder =>
+    {
+        <fieldset class="owner-choice">
+            <legend class="visually-hidden">@Text["OwnerGroup"]</legend>
+            <div class="chips">
+                @OwnerChip(RecipeOwner.All, Text["OwnerAll"])
+                @OwnerChip(RecipeOwner.Mine, Text["OwnerMine"])
+                @OwnerChip(RecipeOwner.Others, Text["OwnerOthers"])
+            </div>
+        </fieldset>
+    };
+
+    private RenderFragment OwnerChip(RecipeOwner owner, string label) =>
+        ChoiceChips.Chip(this, "owner", Owner.Value == owner, label, () =>
+        {
+            Owner.Value = owner;
+            return Task.CompletedTask;
+        });
 
     // The pinned recipes, the latest pin first.
     private static List<RecipeSummary> Pinned(IReadOnlyList<RecipeSummary> recipes) =>

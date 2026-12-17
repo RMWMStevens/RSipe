@@ -6,7 +6,7 @@ public enum RecipeScope
     /// <summary>Every recipe the caller may see: published ones and their own drafts. What an app from before the start screen changed asks for.</summary>
     All,
 
-    /// <summary>The start screen: the caller's own recipes (drafts included), the ones they pinned and the published ones of members who share a group with them.</summary>
+    /// <summary>The start screen: the caller's own recipes (drafts included), the ones they pinned or added and the published ones of members who share a group with them.</summary>
     Home,
 
     /// <summary>The Find page: the published recipes of members who share no group with the caller.</summary>

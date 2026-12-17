@@ -82,18 +82,8 @@
     [Parameter]
     public EventCallback OnEdited { get; set; }
 
-    private RenderFragment DietChoice(DietLevel? diet, string label) => __builder =>
-    {
-        var on = Diet == diet;
-        <label class="chip choice @(on ? "choice-on" : "")">
-            <input type="radio" name="@(IdPrefix)diet" checked="@on" @onchange="() => SetDietAsync(diet)" />
-            @if (on)
-            {
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-            }
-            @label
-        </label>
-    };
+    private RenderFragment DietChoice(DietLevel? diet, string label) =>
+        ChoiceChips.Chip(this, $"{IdPrefix}diet", Diet == diet, label, () => SetDietAsync(diet));
 
     private async Task SetDietAsync(DietLevel? diet)
     {

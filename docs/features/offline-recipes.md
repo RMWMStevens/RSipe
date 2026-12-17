@@ -1,6 +1,6 @@
 # Offline recipes
 
-The start screen lists "my recipes": the member's own, the ones they pinned and those of their [groups](groups.md). The device keeps a full copy of each of them. When the API can't be reached, the recipe page, [cooking mode](cooking-mode.md) and the [shopping list](shopping-list.md) read that copy, with a line that says so. The device also keeps the [photos](photos.md) of those recipes, so the cards and the recipe page show them without a connection ([Photos](#photos)).
+The start screen lists "my recipes": the member's own, the ones they pinned or added and those of their [groups](groups.md). The device keeps a full copy of each of them. When the API can't be reached, the recipe page, [cooking mode](cooking-mode.md) and the [shopping list](shopping-list.md) read that copy, with a line that says so. The device also keeps the [photos](photos.md) of those recipes, so the cards and the recipe page show them without a connection ([Photos](#photos)).
 
 ```mermaid
 flowchart TD

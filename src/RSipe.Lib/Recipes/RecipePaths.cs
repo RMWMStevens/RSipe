@@ -25,4 +25,7 @@ public static class RecipePaths
 
     /// <summary>The caller's pin on the recipe: pin (PUT) or unpin (DELETE).</summary>
     public static string Pin(int id) => $"{Recipes}/{id}/pin";
+
+    /// <summary>The caller's add of someone else's recipe to their own recipes: add (PUT) or remove (DELETE).</summary>
+    public static string Add(int id) => $"{Recipes}/{id}/add";
 }

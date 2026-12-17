@@ -16,7 +16,7 @@ public sealed partial class RecipeOrchestrator
     /// <summary>
     /// The recipes <paramref name="query"/> asks for, from the published recipes and the caller's own
     /// drafts: all of them for an empty query, or, by <see cref="RecipeQuery.Scope"/>, the start screen's
-    /// (own, pinned and the published ones of members who share a group with the caller) or the published ones of
+    /// (own, pinned, added and the published ones of members who share a group with the caller) or the published ones of
     /// members in none of the caller's groups. Newest first: by publish time, and by creation time for
     /// a draft. With a search text, the recipes whose name holds every word come first.
     /// </summary>
@@ -151,13 +151,13 @@ public sealed partial class RecipeOrchestrator
             .Select(other => other.UserId);
 
     // The visible recipes that keep to the filters of the query (not its search text): the start screen's (the
-    // caller's own, the ones they pinned and the published ones of their groupmates), the published ones of members
+    // caller's own, the ones they pinned or added and the published ones of their groupmates), the published ones of members
     // in none of the caller's groups, only the caller's, only one cook's published ones, or all of them.
     private IQueryable<Recipe> Filter(IQueryable<Recipe> visible, int me, RecipeQuery query)
     {
         var groupmates = Groupmates(me);
         var found = query.Scope == RecipeScope.Home
-                ? visible.Where(r => r.AuthorId == me || database.RecipePins.Any(p => p.RecipeId == r.Id && p.UserId == me) || (r.PublishedAt != null && groupmates.Contains(r.AuthorId)))
+                ? visible.Where(r => r.AuthorId == me || database.RecipePins.Any(p => p.RecipeId == r.Id && p.UserId == me) || database.RecipeAdds.Any(a => a.RecipeId == r.Id && a.UserId == me) || (r.PublishedAt != null && groupmates.Contains(r.AuthorId)))
             : query.Scope == RecipeScope.Others ? visible.Where(r => r.AuthorId != me && r.PublishedAt != null && !groupmates.Contains(r.AuthorId))
             : query.Mine ? visible.Where(r => r.AuthorId == me)
             : query.CookId is { } cook ? visible.Where(r => r.AuthorId == cook && r.PublishedAt != null)

@@ -6,7 +6,7 @@ These pages describe the code on `main`, per feature.
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned and group recipes, with a Find page for the rest, shows one scaled to another yield with step timers, and cooks it one step per screen. A recipe can have variations (the author's and members'), a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import add recipes. Invited people sign in by mail. Recipes show diet and allergen icons. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
+RSipe has an install page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned, added and group recipes, with a Find page for the rest, shows one scaled to another yield with step timers, and cooks it one step per screen. A recipe can have variations (the author's and members'), a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import add recipes. Invited people sign in by mail. Recipes show diet and allergen icons. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
 
 ## Pages
 
