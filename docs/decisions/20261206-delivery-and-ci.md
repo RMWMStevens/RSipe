@@ -243,7 +243,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 **Decision:** each `AppFactory` runs on its own in-memory SQLite database, and one connection that the factory holds open keeps it alive until the factory is disposed (Roel, 2026-12-17, from a note line).
 
 **Alternatives**
-- **In-memory database (chosen):** no database file is written. The few tests that need a file (a file that is not a database) make a tiny one.
+- **In-memory database (chosen):** no database file is written. One test makes a tiny file, to hold something that is not a database. It locks per table, a file locks the whole file, so a race can fail differently than on the server.
 - A temp file per factory, as before: every test applied all migrations and the seed data to a new file, which wrote a lot to the SSD.
 - A RAM disk for the temp folder: no file writes to the SSD, but it needs an extra tool and holds RAM all the time.
 - A migrated template file, copied per test: fewer writes, but still a file per test.

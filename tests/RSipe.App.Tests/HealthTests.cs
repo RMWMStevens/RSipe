@@ -67,6 +67,7 @@ public sealed class HealthTests
     [Fact]
     public async Task Health_MigrationPending_Returns503()
     {
+        // A new in-memory database has no migration history, as an empty file had.
         await using var factory = new AppFactory();
 
         var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);
@@ -74,6 +75,7 @@ public sealed class HealthTests
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
         Assert.Equal("unavailable", body.GetProperty("status").GetString());
+        Assert.Contains(factory.Logs.Lines, line => line.Contains("migrations are pending", StringComparison.Ordinal));
     }
 
     [Fact]

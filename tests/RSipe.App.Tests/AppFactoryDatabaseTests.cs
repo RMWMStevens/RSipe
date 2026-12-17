@@ -11,20 +11,23 @@ public sealed class AppFactoryDatabaseTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task AppFactory_UsedAndDisposed_LeavesNoDatabaseFileInTemp()
+    public async Task AppFactory_UsedAndDisposed_LeavesNoDatabaseFile()
     {
         // Looks only for files named after this factory's database, so another test run on the same PC
-        // that still writes its own database files in temp cannot fail this test.
+        // that still writes its own database files in temp cannot fail this test. A database name
+        // without a path becomes a file in the current folder, so both folders are searched.
         string name;
         await using (var factory = new AppFactory())
         {
-            name = new SqliteConnectionStringBuilder(factory.ConnectionString).DataSource;
+            var connection = new SqliteConnectionStringBuilder(factory.ConnectionString);
+            name = connection.DataSource;
+            Assert.StartsWith("rsipe-test-", name, StringComparison.Ordinal);
+            Assert.Equal(SqliteOpenMode.Memory, connection.Mode);
             await factory.MigrateDatabaseAsync(Token);
             await factory.WithDatabaseAsync(async database => await database.Users.CountAsync(Token));
             Assert.Empty(FilesNamed(name));
         }
 
-        Assert.StartsWith("rsipe-test-", name, StringComparison.Ordinal);
         Assert.Empty(FilesNamed(name));
     }
 
@@ -48,5 +51,6 @@ public sealed class AppFactoryDatabaseTests
         Assert.Equal(0, await second.WithDatabaseAsync(database => database.Users.CountAsync(Token)));
     }
 
-    private static string[] FilesNamed(string name) => Directory.GetFileSystemEntries(Path.GetTempPath(), name + "*");
+    private static string[] FilesNamed(string name) =>
+        [.. Directory.GetFileSystemEntries(Path.GetTempPath(), name + "*"), .. Directory.GetFileSystemEntries(Environment.CurrentDirectory, name + "*")];
 }
