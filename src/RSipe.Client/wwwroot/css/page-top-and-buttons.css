@@ -81,7 +81,7 @@ h2 {
     }
 }
 
-/* The recipe page's row holds up to three items (Back, Edit, More) and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
+/* The recipe page's row holds up to four items (Back, "+", Edit, More) and the start screen's row holds the title and three buttons, so they have a smaller gap than a flex row of the other pages (the three-column rows from 360px have the same gap). */
 .page-top-tight {
     gap: 0.5rem;
 }

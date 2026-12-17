@@ -51,14 +51,8 @@ public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger)
             return new(ApiOutcome.Conflict, default, []);
         }
 
-        try
-        {
-            return new(ApiOutcome.Conflict, await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.WeekMeal), []);
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            return new(ApiOutcome.Conflict, default, []);
-        }
+        // A body that does not read throws a JsonException, which ApiCall.SendAsync logs and turns into Failed.
+        return new(ApiOutcome.Conflict, await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.WeekMeal), []);
     }
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.

@@ -21,11 +21,12 @@
     {
         @* Covers the page while the popup is open: a tap outside it lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
-        <div id="@MenuId" class="popup-menu make-menu" tabindex="-1" @ref="_menu">
-            @foreach (var option in Codes)
+        <div id="@MenuId" class="popup-menu make-menu">
+            @for (var index = 0; index < Codes.Count; index++)
             {
+                var option = Codes[index];
                 var address = Offer.Address(option);
-                <a class="more-row" href="@address" data-make="@option" @onclick="() => Go(address)" @onclick:preventDefault>
+                <a class="more-row" href="@address" data-make="@option" @ref="_links[index]" @onclick="() => Go(address)" @onclick:preventDefault>
                     <VariationCodeIcon Code="option" Labelled="false" />
                     @Food[$"MakeIt{option}"]
                 </a>
@@ -35,7 +36,8 @@
 </div>
 
 @code {
-    private ElementReference _menu;
+    // One for each option (MakeVariation.Codes holds four): the first link gets the focus when the popup opens.
+    private readonly ElementReference[] _links = new ElementReference[MakeVariation.Codes.Count];
 
     /// <summary>The pill's own icon and word.</summary>
     [Parameter, EditorRequired]
@@ -59,7 +61,7 @@
 
     private string MenuId => "make-" + Key;
 
-    protected override ValueTask FocusOnOpenAsync() => _menu.FocusAsync();
+    protected override ValueTask FocusOnOpenAsync() => _links[0].FocusAsync();
 
     // The link goes where the old button went. The popup's history entry is replaced, not kept under the new page.
     private void Go(string address) => Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });

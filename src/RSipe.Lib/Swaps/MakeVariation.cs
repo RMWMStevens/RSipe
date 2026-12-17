@@ -11,14 +11,14 @@ namespace RSipe.Lib.Swaps;
 /// </summary>
 public static class MakeVariation
 {
-    /// <summary>The codes that have a button, in the order the buttons show.</summary>
+    /// <summary>The codes that Make it offers, in the order the options show.</summary>
     public static IReadOnlyList<VariationCode> Codes { get; } = [VariationCode.Vegan, VariationCode.Vegetarian, VariationCode.DairyFree, VariationCode.GlutenFree];
 
     /// <summary>The variation the member is offered, and the ingredients that have no swap.</summary>
     public sealed record Made(RecipeVariation Variation, IReadOnlyList<IngredientName> NoSwap);
 
     /// <summary>
-    /// Returns true when the recipe shows the button of <paramref name="code"/>: the author has no variation with that code yet,
+    /// Returns true when <paramref name="code"/> can be made from the recipe: the author has no variation with that code yet,
     /// and the labels say a line breaks it. An ingredient with no label breaks nothing here, as in the food rules.
     /// </summary>
     public static bool Offered(RecipeDetails recipe, VariationCode code) =>
@@ -40,7 +40,7 @@ public static class MakeVariation
         && authorsCodes.All(have => have != code)
         && lines.Any(line => FoodRuleCheck.Of(rules, line.Ingredient).Status == FoodRuleStatus.Avoid);
 
-    /// <summary>Returns the codes the diet pill of the recipe page can offer: a diet above vegan can be made vegan, and above vegetarian also vegetarian.</summary>
+    /// <summary>Returns the codes the diet pill of the recipe page can lead to: none for vegan, else vegan and vegetarian (the offer drops a code that no line breaks).</summary>
     public static IReadOnlyList<VariationCode> ForDiet(DietLevel diet) => diet == DietLevel.Vegan ? [] : [VariationCode.Vegan, VariationCode.Vegetarian];
 
     /// <summary>Returns the codes the pill of an allergen can offer: milk dairy free, gluten gluten free, any other none.</summary>
@@ -51,7 +51,7 @@ public static class MakeVariation
         _ => [],
     };
 
-    /// <summary>Returns the rules a code promises, or <see langword="null"/> for a code with no button.</summary>
+    /// <summary>Returns the rules a code promises, or <see langword="null"/> for a code that Make it does not offer.</summary>
     public static FoodRules? RulesOf(VariationCode code) => code switch
     {
         VariationCode.Vegan => FoodRules.None with { Diet = DietLevel.Vegan },

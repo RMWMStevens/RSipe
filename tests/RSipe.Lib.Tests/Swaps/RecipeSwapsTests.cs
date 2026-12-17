@@ -306,7 +306,7 @@ public sealed class RecipeSwapsTests
 
     // The pills and the options read the same labels: a code the recipe offers always has a pill that names a code of it.
     [Fact]
-    public void EveryOfferedCode_HasAPill_ThatLeadsToIt()
+    public void ForDietAndForAllergen_EveryOfferedCode_HaveAPillThatLeadsToIt()
     {
         var recipe = FoodKit.Recipe([Rice, Butter, Chicken], ["Cook."]);
         var labels = RecipeLabels.Of(recipe.Ingredients.Select(line => line.Ingredient));

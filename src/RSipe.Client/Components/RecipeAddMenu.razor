@@ -5,7 +5,7 @@
 @* The "+" button of the recipe page's top row, and the menu it opens: "Add to shopping list" and "Add to week plan". A
    published recipe only. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves
    through the rows. The menu is the More menu's popover (.popup-menu, .menu-backdrop, .more-row); the open, close, focus
-   and Back code is in PopupMenuBase. The menu is as wide as the title line's right part, anchored to the title line (.add-menu),
+   and Back code is in PopupMenuBase. The menu is anchored to the right end of the title line (.add-menu), not to its button,
    so it stays on a 320 px screen. Another row, such as "Add to my recipes", is one more <button class="more-row"> and one
    more EventCallback. Docs: docs/features/navigation.md. *@
 
@@ -47,13 +47,4 @@
 
     /// <summary>Puts the focus back on the "+" button, for a form that closes.</summary>
     public ValueTask FocusAsync() => Button.FocusAsync();
-
-    // Closes the menu, puts the focus on the button, then runs the action: the row is gone by then, so the button must have the focus.
-    private async Task PickAsync(EventCallback action)
-    {
-        Dismiss();
-        await Task.Yield();
-        await Button.FocusAsync();
-        await action.InvokeAsync();
-    }
 }

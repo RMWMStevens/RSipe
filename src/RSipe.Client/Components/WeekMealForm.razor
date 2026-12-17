@@ -167,9 +167,12 @@
     {
         if (firstRender)
         {
-            await _dayInput.FocusAsync();
+            await FocusAsync();
         }
     }
+
+    /// <summary>Puts the keyboard focus on the cooking day.</summary>
+    public ValueTask FocusAsync() => _dayInput.FocusAsync();
 
     // One line per catalogue ingredient: a recipe may list the same ingredient in two lines.
     private IEnumerable<RecipeIngredientLine> Lines() => Recipe!.Ingredients.DistinctBy(line => line.Ingredient.Id);

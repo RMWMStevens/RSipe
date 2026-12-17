@@ -15,12 +15,13 @@
     </p>
     @if (_plans is not null)
     {
-        <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />
+        <WeekMealForm @ref="_form" Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />
     }
 </div>
 
 @code {
     private IReadOnlyList<WeekPlan>? _plans;
+    private WeekMealForm? _form;
     private WeekPlan? _initial;
     private DateOnly _today;
     private bool _busy;
@@ -40,9 +41,15 @@
     [Parameter]
     public EventCallback OnClosed { get; set; }
 
-    // Reads the member's groups, then shows the form. A form that is open stays as it is.
+    // Reads the member's groups, then shows the form. A form that is open stays as it is, and gets the focus.
     public async Task OpenAsync()
     {
+        if (_plans is not null && _form is not null)
+        {
+            await _form.FocusAsync();
+            return;
+        }
+
         if (_plans is not null || _busy)
         {
             return;
