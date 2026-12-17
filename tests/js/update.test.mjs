@@ -422,3 +422,13 @@ test('the fetch wrapper hands the call on as it is', async () => {
     app.fetches[0].resolve('answer');
     assert.equal(await request, 'answer');
 });
+
+test('the busy pages of update.js are the pages that block pull-to-refresh in the CSS', () => {
+    const css = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css', import.meta.url), 'utf8');
+    const scriptSelector = /const busyPageSelector = '([^']+)'/.exec(updateScript)?.[1];
+    const cssSelector = /html:has\(([^)]+)\)\s*\{\s*overscroll-behavior-y/.exec(css)?.[1];
+
+    assert.ok(scriptSelector, 'busyPageSelector not found in update.js');
+    assert.ok(cssSelector, 'the pull-to-refresh rule not found in the CSS');
+    assert.equal(scriptSelector, cssSelector);
+});

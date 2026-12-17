@@ -102,8 +102,8 @@
 
     // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
     // instead of as an unhandled rejection.
-    function callDotNet(listener, method) {
-        listener.invokeMethodAsync(method).catch(error => console.error(`RSipe: ${method} failed.`, error));
+    function callDotNet(listener, method, ...args) {
+        listener.invokeMethodAsync(method, ...args).catch(error => console.error(`RSipe: ${method} failed.`, error));
     }
 
     // Opens the share sheet with this data. Closing it without a pick throws AbortError: that is no failure.
@@ -120,7 +120,7 @@
         }
     }
 
-    // Error reports (docs/features/logging.md): each uncaught error, unhandled rejected promise and
+    // Error reports (docs/features/client-errors.md): each uncaught error, unhandled rejected promise and
     // unhandled .NET error goes to the API once per start, at most 10 per start. The API logs it, so
     // it reaches the server's logs. Nothing runs for it until an error happens.
     const maxReports = 10;
@@ -240,8 +240,9 @@
     }
 
     function tellInstallOffer() {
-        installListener?.invokeMethodAsync('OnInstallOffer', installOffer())
-            .catch(error => console.error('RSipe: OnInstallOffer failed.', error));
+        if (installListener) {
+            callDotNet(installListener, 'OnInstallOffer', installOffer());
+        }
     }
 
     window.addEventListener('beforeinstallprompt', event => {
@@ -437,7 +438,8 @@
 
         // The Full screen button of cooking mode. Started by a tap, left by a second tap, Back or Esc.
         fullscreen: {
-            // Called by .NET once. Returns false (no button) when the browser has no Fullscreen API, or the
+            // Called by .NET each time cooking mode opens (Components/FullScreenButton.razor); release undoes it.
+            // Returns false (no button) when the browser has no Fullscreen API, or the
             // window is full screen already another way (F11, or an app that opens in full screen).
             // Else .NET gets OnFullScreenChange(active) whenever full screen starts or ends.
             subscribe(listener) {
@@ -445,8 +447,7 @@
                     || (window.matchMedia?.('(display-mode: fullscreen)').matches && !document.fullscreenElement)) {
                     return false;
                 }
-                fullScreenListener = () => listener.invokeMethodAsync('OnFullScreenChange', Boolean(document.fullscreenElement))
-                    .catch(error => console.error('RSipe: OnFullScreenChange failed.', error));
+                fullScreenListener = () => callDotNet(listener, 'OnFullScreenChange', Boolean(document.fullscreenElement));
                 document.addEventListener('fullscreenchange', fullScreenListener);
                 return true;
             },

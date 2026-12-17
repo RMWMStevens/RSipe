@@ -60,7 +60,7 @@ flowchart LR
 
 ## On the device
 
-The rules live in memory only (`FoodRulesStore`), never in `localStorage`: they can hold health data. The store holds `Checked`: the member's own rules and the group part (`Checked.Merged` is what the checks use). It loads them once per sign-in, on the first page that needs them (a recipe, cooking mode, the filters panel or the rules page), and again after a change to a group (`Invalidate`). A failed load, while no rules are loaded in this sign-in, sets `LoadFailed` (see "When the rules can't be loaded" above). A page does not wait for them to start: it draws the marks when they arrive. `AccountStore.SignedOutAsync` forgets them, and an answer that was still on its way when the member signed out is dropped. The device copy of the recipe list does not hold `BreaksRules`, so the card mark comes with the fresh list.
+The rules live in memory only (`FoodRulesStore`), never in `localStorage`: they can hold health data. The store holds `Checked`: the member's own rules and the group part (`Checked.Merged` is what the checks use). It loads them once per sign-in, on the first page that needs them (the start screen, a recipe, cooking mode, the filters popover or the rules page), and again after a change to a group (`Invalidate`). A failed load, while no rules are loaded in this sign-in, sets `LoadFailed` (see "When the rules can't be loaded" above). A page does not wait for them to start: it draws the marks when they arrive. `AccountStore.SignedOutAsync` forgets them, and an answer that was still on its way when the member signed out is dropped. The device copy of the recipe list does not hold `BreaksRules`, so the card mark comes with the fresh list.
 
 ## API
 
@@ -93,7 +93,7 @@ Every text is in Dutch and English, in `FoodStrings.resx` and `FoodStrings.nl.re
 
 ## Not here yet
 
-Dislikes in a group's extra rules, a maximum spice level, swaps from the catalogue, a "check the label" note for mixes such as a spice mix, a dislike on an allergen, and a mark that looks at the lines a variation adds.
+Dislikes in a group's extra rules, a maximum spice level, a "check the label" note for mixes such as a spice mix, a dislike on an allergen, and a mark that looks at the lines a variation adds.
 
 ## Files
 

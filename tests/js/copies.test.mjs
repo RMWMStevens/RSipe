@@ -128,3 +128,56 @@ test('a photo that is on its way when the photos are cleared does not come back'
 
     assert.equal(globalThis.caches.stores.has('rsipe-photos'), false);
 });
+
+// IndexedDB in memory, as far as copies.js uses it: open() with an upgrade, and transactions over object stores whose
+// requests answer on a later tick and whose transaction completes after the writes.
+function fakeIndexedDb() {
+    const stores = new Map();
+    const later = callback => setTimeout(callback, 0);
+    const objectStore = name => {
+        const { keyPath, data } = stores.get(name);
+        const request = work => {
+            const asked = {};
+            later(() => {
+                asked.result = work();
+                asked.onsuccess?.();
+            });
+            return asked;
+        };
+        return {
+            get: key => request(() => data.get(key)),
+            getAll: () => request(() => [...data.values()]),
+            put: (value, key) => request(() => { data.set(keyPath ? value[keyPath] : key, value); }),
+            delete: key => request(() => { data.delete(key); }),
+            clear: () => request(() => { data.clear(); }),
+        };
+    };
+    const db = {
+        createObjectStore: (name, options) => stores.set(name, { keyPath: options?.keyPath, data: new Map() }),
+        transaction: () => {
+            const transaction = { objectStore };
+            later(() => later(() => transaction.oncomplete?.()));
+            return transaction;
+        },
+    };
+    return {
+        open: () => {
+            const asked = { result: db };
+            later(() => {
+                asked.onupgradeneeded?.();
+                asked.onsuccess?.();
+            });
+            return asked;
+        },
+    };
+}
+
+test('get gives the text only for the format the copy was kept in', async () => {
+    globalThis.indexedDB = fakeIndexedDb();
+
+    await copies.put(5, 1, false, 7, '', '', 0, '{"id":5}');
+
+    assert.equal(await copies.get(5, 7), '{"id":5}');
+    assert.equal(await copies.get(5, 8), null);
+    assert.equal(await copies.get(6, 7), null);
+});

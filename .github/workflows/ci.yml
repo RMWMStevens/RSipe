@@ -16,8 +16,8 @@ name: CI
 # needs the release. When to use which: docs/features/deployment.md, "Light run or full run".
 #
 # A push that changes only files in docs/, Markdown files or tools/ starts no run: none of them is
-# a build input, so it builds and deploys nothing new. (start-time.yml has its own trigger for
-# tools/.) One that also changes other files still runs.
+# a build input, so it builds and deploys nothing new. (The tests in tools/ run on the PC before a
+# merge, and in start-time.yml when a PR gets the start-time label.) One that also changes other files still runs.
 on:
   push:
     branches: [main]
@@ -110,7 +110,7 @@ jobs:
       # client's and the library's lock files (ILLink.Tasks and two more) at the version of its
       # runtime, so a new .NET release would fail the locked restore on every run at once. A new
       # SDK comes in a Dependabot PR that changes global.json; its lock files are regenerated and
-      # pushed to it (docs/architecture.md, "The .NET SDK").
+      # pushed to it (docs/dotnet-sdk.md).
       - name: Set up .NET
         if: env.LIGHT_RUN != 'true'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0

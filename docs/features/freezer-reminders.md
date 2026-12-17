@@ -6,7 +6,7 @@ A member turns reminders on per device, on the [Settings page](settings.md). Onc
 
 - **Settings, "Freezer reminders":** "Remind me on this device", off by default. When on, "Time (in the Netherlands)" shows, 20:00 by default, in steps of 15 minutes.
 - **Turning it on** asks the browser's permission. A browser that blocks notifications gets a line that says to allow them in the site's settings. A browser without push shows only why, and that adding RSipe to the home screen may help on a phone.
-- **The notification:** "For tomorrow: freezer to fridge" ("Voor morgen: van vriezer naar koelkast"), one line per recipe: the frozen portions ("Chili: 4 portions"), and the ingredients ticked "from the freezer" ("Chili: minced beef"). With more than one plan, each plan's lines follow its name ("Only me" for the own plan). At most 12 lines, fewer when long names would not fit in a push; a last line "…" says there is more. A tap opens the week page.
+- **The notification:** "For tomorrow: freezer to fridge" ("Voor morgen: van vriezer naar koelkast"), one line per thing to move: the frozen portions ("Chili: 4 portions"), and the ingredients ticked "from the freezer" ("Chili: minced beef"). With more than one plan, each plan's lines follow its name ("Only me" for the own plan). At most 12 lines, fewer when long names would not fit in a push; a last line "…" says there is more. A tap opens the week page.
 - **Nothing to move** means no notification.
 - **It stops** when the box is unticked, at sign-out, "Sign out on all devices", when the session ends and when the member leaves the app.
 
@@ -47,7 +47,7 @@ All three need a signed-in member (401 without one). A call that changes somethi
 
 ## Sending
 
-`FreezerReminderService` runs a minute after the start and then every 5 minutes.
+`FreezerReminderService` (a `PeriodicService`, the same timer base as the daily sweeps) runs a minute after the start and then every 5 minutes.
 
 ```mermaid
 flowchart TD
@@ -99,7 +99,7 @@ A subscription belongs to its session: the database deletes it with the session 
 
 - `src/RSipe.Lib/Push/` (`PushPaths`, `PushSubscriptionRequest`, `PushRules`, `IPushSender`)
 - `src/RSipe.Providers.WebPush/` (`WebPushSender`, `MessageEncryption`, `Vapid`, `P256`, `ServiceCollectionExtensions`)
-- `src/RSipe.App/Push/` (`PushEndpoints`, `PushOrchestrator`, `FreezerReminderService`, `FreezerReminderOrchestrator`, `ReminderText`, `PushMessage`, `PushSetup`)
+- `src/RSipe.App/Push/` (`PushEndpoints`, `PushOrchestrator`, `FreezerReminderService`, `FreezerReminderOrchestrator`, `ReminderText`, `PushMessage`, `PushSetup`), `src/RSipe.App/Hosting/PeriodicService.cs` (the timer)
 - `src/RSipe.DAL/Entities/PushSubscription.cs`, `src/RSipe.DAL/Entities/PushKey.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261216055039_AddPushReminders.cs`
 - `src/RSipe.Client/Components/ReminderSettings.razor`, `src/RSipe.Client/Services/ReminderScript.cs`, `src/RSipe.Client/Services/AccountStore.cs`
 - `src/RSipe.Client/wwwroot/js/push.js`, `src/RSipe.Client/wwwroot/js/app.js` (renew), `src/RSipe.Client/wwwroot/service-worker.published.js`

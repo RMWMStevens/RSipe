@@ -9,10 +9,12 @@ import vm from 'node:vm';
 const workerScript = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/service-worker.published.js', import.meta.url), 'utf8');
 const scope = 'https://rsipe.test/app/';
 
-// Runs the worker once. windowUrls: the URLs of the windows that matchAll returns.
-function runWorker(windowUrls) {
+// Runs the worker once. windowUrls: the URLs of the windows that matchAll returns. keptPhotos: the URLs in the
+// photo cache `rsipe-photos`. photoLookupFails: the cache lookup rejects.
+function runWorker(windowUrls, { keptPhotos = [], photoLookupFails = false } = {}) {
     const listeners = {};
-    const worker = { skipped: 0, waiting: [] };
+    const worker = { skipped: 0, waiting: [], networkCalls: [], openedCaches: [] };
+    const photoCache = new Map(keptPhotos.map(url => [url, `kept ${url}`]));
     const self = {
         assetsManifest: { version: 'test', assets: [] },
         importScripts: () => {},
@@ -21,9 +23,32 @@ function runWorker(windowUrls) {
         origin: 'https://rsipe.test',
         URL,
         clients: { matchAll: async () => windowUrls.map(url => ({ url })) },
+        fetch: async request => { worker.networkCalls.push(request.url); return `network ${request.url}`; },
+        caches: {
+            open: async name => {
+                worker.openedCaches.push(name);
+                return { match: async url => (name === 'rsipe-photos' ? photoCache.get(url) : undefined) };
+            },
+            match: async (url, options) => {
+                if (photoLookupFails) {
+                    throw new Error('The cache lookup failed.');
+                }
+                return options?.cacheName === 'rsipe-photos' ? photoCache.get(url) : undefined;
+            },
+        },
     };
     self.self = self;
     vm.runInNewContext(workerScript, self, { filename: 'service-worker.published.js' });
+
+    // Sends a request to the worker. Returns whether it answered, and with what.
+    worker.get = async (url, method = 'GET') => {
+        let answer;
+        listeners.fetch({
+            request: { url, method, mode: 'no-cors' },
+            respondWith: promise => { answer = promise; },
+        });
+        return { answered: answer !== undefined, response: await answer };
+    };
 
     worker.message = async type => {
         const replies = [];
@@ -142,4 +167,42 @@ test('another message does nothing', async () => {
     await worker.message('HELLO');
 
     assert.equal(worker.skipped, 0);
+});
+
+const photoUrl = 'https://rsipe.test/api/v1/recipes/5/photos/abcdefghijklmnopqrstuv/small';
+
+test('a photo that was kept for offline use is answered from the photo cache, not the network', async () => {
+    const worker = runWorker([], { keptPhotos: [photoUrl] });
+
+    const { answered, response } = await worker.get(photoUrl);
+
+    assert.equal(answered, true);
+    assert.equal(response, `kept ${photoUrl}`);
+    assert.deepEqual(worker.networkCalls, []);
+});
+
+test('a photo that was not kept goes to the network, and no photo cache is made for it', async () => {
+    const worker = runWorker([]);
+
+    const { answered, response } = await worker.get(photoUrl);
+
+    assert.equal(answered, true);
+    assert.equal(response, `network ${photoUrl}`);
+    assert.deepEqual(worker.openedCaches, []);
+});
+
+test('a photo lookup that fails goes to the network', async () => {
+    const worker = runWorker([], { keptPhotos: [photoUrl], photoLookupFails: true });
+
+    const { response } = await worker.get(photoUrl);
+
+    assert.equal(response, `network ${photoUrl}`);
+});
+
+test('other API calls and a POST to a photo path are left to the browser', async () => {
+    const worker = runWorker([], { keptPhotos: [photoUrl] });
+
+    assert.equal((await worker.get('https://rsipe.test/api/v1/recipes/5')).answered, false);
+    assert.equal((await worker.get(photoUrl, 'POST')).answered, false);
+    assert.deepEqual(worker.networkCalls, []);
 });

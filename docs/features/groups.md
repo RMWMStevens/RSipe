@@ -6,7 +6,7 @@ A member can make a group, such as "Home", and invite the people they cook with.
 
 ```mermaid
 flowchart TD
-    Recipe["A recipe"] --> Mine{"Mine, or I pinned it?"}
+    Recipe["A recipe"] --> Mine{"Mine, or I pinned or added it?"}
     Mine -->|yes| Home["Start screen"]
     Mine -->|no| Pub{"Published?"}
     Pub -->|no| Hidden["Seen by its author only"]
