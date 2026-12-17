@@ -97,7 +97,7 @@ public sealed class UiTextTests
     // Every back button at the top of a page says only "Back" ("Terug"): BackLink takes no label, only the name of its target, which
     // is in its accessible name. A page that gave a label would name where it goes and bring back the long buttons.
     [Fact]
-    public void BackButtons_SayOnlyBack_AndNameTheirTargetOnlyInTheAccessibleName()
+    public void BackLinks_SayOnlyBackAndNameTheTargetInTheAccessibleName()
     {
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
         var uses = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)

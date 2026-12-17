@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18) and "Bug list 2026-12-17 (c)" (records 19 and 20), "Find buttons side by side and Back on every back button" (record 21), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20) and "Find buttons side by side and Back on every back button" (record 21), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -73,7 +73,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaced by** [record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button) (2026-12-13): the Edit button says "Edit" ("Bewerken") instead of "Wijzig".
 
-**Replaced by** [record 21](#21-what-do-the-back-buttons-say) (2026-12-17): every back button says "Back", also where record 6 kept "Account", "New", "Cancel" and the page names.
+**Replaced by** [record 21](#21-what-do-the-back-buttons-say) (2026-12-17): every back button says "Back".
 
 ## 7. Where does the page title sit in the top row?
 
@@ -247,9 +247,9 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Alternatives**
 - **"Back" plus the target in the accessible name (chosen):** short, and a screen reader still hears where it goes. No better text or icon was found.
-- The page name on the button (as built, [record 6](#6-which-words-go-on-the-back-buttons)): clearer by sight, but wide: in Dutch it left the Find page's two buttons 64 px at 412 px, so they stacked.
+- The page name on the button (as built, [record 6](#6-which-words-go-on-the-back-buttons)): clearer by sight, but wider, so a title has less room on a small phone.
 - The chevron alone: the smallest, but less clear than a word.
 
-**Why:** Roel's wish; it frees width in every top row. **Undo:** easy: one string and the `Target` values.
+**Why:** Roel's wish; it frees width in every top row. **Undo:** easy: client only (`BackLink` and the pages' targets).
 
 **Replaces** [record 6](#6-which-words-go-on-the-back-buttons).

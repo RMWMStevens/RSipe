@@ -21,7 +21,7 @@ block-beta
 
 With "reduce motion" set in the system, the spoon and the sauce stand still, and "Preparing…" fades out and in once every 1.6 s, in the brighter text colour. On Windows, **Settings → Accessibility → Visual effects → Animation effects** off counts as "reduce motion": Edge, Chrome and Firefox all read it.
 
-The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a button at the bottom of the [account page](accounts.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Account" and goes to the account page while someone is signed in, else "‹ Recipes" and goes to the start screen:
+The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a button at the bottom of the [account page](accounts.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Back" and goes to the account page while someone is signed in (accessible name "Back to Account"), else to the start screen ("Back to Recipes"):
 
 ```mermaid
 block-beta

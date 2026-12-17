@@ -4,7 +4,7 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Moves to a page of the app without stacking history entries (docs/features/navigation.md). A plain link or
-/// <c>NavigateTo</c> pushes an entry, so "‹ Recipes" from a recipe leaves start, recipe and start, and the phone's Back
+/// <c>NavigateTo</c> pushes an entry, so the back button to Recipes from a recipe leaves start, recipe and start, and the phone's Back
 /// on the start screen goes to the recipe instead of leaving the app.
 /// </summary>
 internal static class NavigationHistory
