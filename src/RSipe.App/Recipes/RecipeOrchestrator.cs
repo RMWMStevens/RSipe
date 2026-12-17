@@ -29,8 +29,10 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
             return RecipeResult.Of(RecipeOutcome.NotFound);
 
         var pinned = await database.RecipePins.AnyAsync(pin => pin.RecipeId == id && pin.UserId == me, cancellationToken);
-        // The pin goes in first: the translated copies are made from these details.
-        var details = RecipeMapping.ToDetails(recipe, me, admin) with { IsPinned = pinned };
+        // A recipe of the caller's own is on their list already, so it is never "added".
+        var added = recipe.AuthorId != me && await database.RecipeAdds.AnyAsync(add => add.RecipeId == id && add.UserId == me, cancellationToken);
+        // The pin and the add go in first: the translated copies are made from these details.
+        var details = RecipeMapping.ToDetails(recipe, me, admin) with { IsPinned = pinned, IsAdded = added };
         return new RecipeResult(RecipeOutcome.Ok, details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) }, []);
     }
 

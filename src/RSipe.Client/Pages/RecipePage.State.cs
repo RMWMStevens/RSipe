@@ -54,6 +54,14 @@ public partial class RecipePage
     private bool _pinBusy;
     private bool _pinFailed;
 
+    // "Add to my recipes": true while the recipe of another member is in the member's own recipes.
+    private bool _added;
+    private bool _addBusy;
+    private bool _addFailed;
+
+    // Counts the starts and the ends of taps on the add row. A load that ran during a tap, or ends while one runs, does not undo it.
+    private int _addTaps;
+
     // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
     private bool _disposed;
@@ -179,6 +187,9 @@ public partial class RecipePage
         _recipe = source is null ? null : Translations.View(source);
         _pinned = _recipe?.IsPinned ?? false;
         _pinFailed = false;
+        // From the recipe as the API sent it: its translated copies are not kept in step with an add.
+        _added = source?.IsAdded ?? false;
+        _addFailed = false;
         ApplyVariation();
         BrowserPrint.SetTitle(_recipe?.Name);
         _servings = _recipe?.YieldAmount ?? 1;
@@ -190,6 +201,7 @@ public partial class RecipePage
         _outcome = null;
         var id = Id;
         _loadedId = id;
+        var addTaps = _addTaps;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
 
@@ -214,20 +226,32 @@ public partial class RecipePage
         if (id != Id || _disposed)
             return;
 
+        var addedNow = _added;
         if (_source is { } shown && shown.Id == id && RecipeCopies.KeepsShown(shown, result))
         {
             // The recipe on screen is the server's too, or the server can't be reached: it stays, at the servings and the variation
             // the cook has picked. Only a copy that stands in for a failed call says so.
             _outcome = ApiOutcome.Ok;
             _fromCopy = result.FromCopy || result.Value is null;
-            StateHasChanged();
+            // The kept recipe may come from an older answer: what the server says about the add stands.
+            if (!result.FromCopy && result.Value is { } answer)
+            {
+                _added = answer.IsAdded;
+            }
         }
         else
         {
             _outcome = result.Outcome;
             Show(result.Value, result.FromCopy);
-            StateHasChanged();
         }
+
+        // A tap on the add row started or ended since this load began, or one is still running: the server may have read the
+        // recipe before the add, so the tapped state stays.
+        if (addTaps != _addTaps || _addBusy)
+        {
+            _added = addedNow;
+        }
+        StateHasChanged();
 
         // One count per opening, after the page shows: a reload of the same recipe (a removed variation) is not
         // another opening. The call is not retried and shows nothing when it fails. A recipe opened from its copy,
