@@ -7,7 +7,7 @@ A member sorts the start screen's recipe list in nine ways (the [Find page](find
 ```mermaid
 block-beta
     columns 4
-    title["Recipes"] search["(search icon)"] filters["(filters icon)"] new["+ New"]
+    title["Recipes"] filters["(filters icon)"] search["(search icon)"] new["+ New"]
     owner["(check) All · Mine · Others"]:4
     pinnedtitle["Pinned"]:4
     pin1["Thaise curry (clock) 35 min"]:2 pin2["Overnight oats (clock) 10 min"]:2
