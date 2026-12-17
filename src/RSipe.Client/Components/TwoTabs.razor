@@ -1,7 +1,6 @@
 @* Two chip tabs above two panels. The page owns which tab is open and draws the panels; this draws the tabs as the
    ARIA pattern has them: one tab in the tab order, and the arrow keys, Home and End move between them. The tab ids
-   are {IdPrefix}tab-{key} and the panel ids {IdPrefix}panel-{key}. Used by the import page (Link and Text) and the
-   recipe page (All steps and Prep ahead). *@
+   are {IdPrefix}tab-{key} and the panel ids {IdPrefix}panel-{key}. *@
 
 <div class="@($"chips {Class}")" role="tablist" aria-label="@Label">
     <button type="button" role="tab" id="@($"{IdPrefix}tab-{FirstKey}")" class="chip" aria-selected="@(Second ? "false" : "true")"

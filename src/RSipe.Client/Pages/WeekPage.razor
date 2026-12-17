@@ -277,6 +277,8 @@ else
         if (plan != _plan || from != From)
             return;
 
+        // The days (and the button that has the focus) go: the title takes the focus, as after a removed meal.
+        _focusTitle |= _meals is not null;
         _meals = null;
         _mealsOutcome = ApiOutcome.Failed;
         StateHasChanged();

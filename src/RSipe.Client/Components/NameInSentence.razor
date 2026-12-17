@@ -1,7 +1,7 @@
 @* A name inside a sentence from a resource file, in a span with the name's own language (WCAG 3.1.2). The text around the
    name comes from the resource file: {0} marks the name's place. The page gives the sentence with Mark in place of {0}:
    <NameInSentence Sentence="@Text["VariationPrint", NameInSentence.Mark]" Name="@name" Lang="@lang" />.
-   ResourceFileTests checks that each such key has exactly one {0}. *@
+   Add each such key to ResourceFileTests.NameInSentenceTexts_HaveExactlyOnePlaceholder. *@
 @Before<span lang="@Lang">@Name</span>@After
 
 @code {

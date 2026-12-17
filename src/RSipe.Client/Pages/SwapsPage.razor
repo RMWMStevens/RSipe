@@ -125,7 +125,7 @@ else
                                 </div>
                             }
                         }
-                        @* The message of a call on this swap shows here, not far above the list. *@
+                        @* A refusal or a failed call on this swap shows here, next to its buttons. *@
                         @if (_message is not null && _messageAt == swap.Id)
                         {
                             <p class="notice notice-warning" role="alert">@_message</p>

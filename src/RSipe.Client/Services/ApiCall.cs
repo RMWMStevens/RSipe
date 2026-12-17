@@ -10,7 +10,7 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Sends one API call and turns the answer into an <see cref="ApiResult{T}"/> instead of throwing,
-/// for the client's API classes (<see cref="RecipeApi"/>, <see cref="WeekApi"/> and the others in this folder).
+/// for the client's API classes (such as <see cref="RecipeApi"/> and <see cref="WeekApi"/>).
 /// </summary>
 internal static class ApiCall
 {
