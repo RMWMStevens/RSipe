@@ -5,11 +5,11 @@ The start screen lists "my recipes" only: the member's own recipes, the ones the
 ```mermaid
 flowchart LR
     Home["Start screen: my recipes and my groups'"] -->|"Find recipes button"| Find["Find page: recipes of everyone else"]
-    Find -->|"Back: Recipes"| Home
+    Find -->|"Back (to Recipes)"| Home
     Find -->|"a card, ?from=find"| Recipe["Recipe page"]
-    Recipe -->|"Back: Find recipes"| Find
+    Recipe -->|"Back (to Find recipes)"| Find
     Home -->|"a card"| Recipe
-    Recipe -->|"Back: Recipes"| Home
+    Recipe -->|"Back (to Recipes)"| Home
 ```
 
 - **Title line:** Back (to the start screen), the title "Find recipes", and the search and Filters buttons, which show once the list has a recipe or a search is on. There is no "New" button.
@@ -20,7 +20,7 @@ flowchart LR
 - **From the start screen:** a search text typed there goes along when the member presses the button: the Find page opens its search box with it.
 - **No connection:** the page shows "Finding recipes needs a connection. It loads by itself when you are back online." instead of a list, and loads the list by itself when the health check reaches the API again (`ApiStatus.Changed`). With no published recipe from outside the member's groups it says "No recipes from people outside your groups yet."
 - **A 401** ends the session as on every recipe call (`AccountStore.SessionEndedAsync`) and goes to the start screen (back to it when it is the entry before, as in [History entries](navigation.md#history-entries)), which shows the sign-in form.
-- **Back from a recipe:** a card links to `recipes/{id}?from=find`, and the recipe page then shows Back "Find recipes" to `find` ([Navigation](navigation.md#the-back-button)). The Find page shows its search, filters and results as they were, because `FindSearchState` is one per app, in memory. The start screen's search is kept apart. A sign-out forgets both.
+- **Back from a recipe:** a card links to `recipes/{id}?from=find`, and the recipe page then shows Back (to Find recipes) to `find` ([Navigation](navigation.md#the-back-button)). The Find page shows its search, filters and results as they were, because `FindSearchState` is one per app, in memory. The start screen's search is kept apart. A sign-out forgets both.
 - **Pinning:** a recipe of another member that the member pins on its page (opened from Find too) shows on the start screen, see [Pins and views](pins-and-views.md#pins).
 
 ## Files

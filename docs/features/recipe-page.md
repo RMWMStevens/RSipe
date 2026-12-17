@@ -26,7 +26,7 @@ block-beta
     step3["③ Cook the rice. (play) 12 min"]:4
 ```
 
-- **Back** says "Recipes" and goes to the start screen. A recipe opened from a card of the [Find page](find.md) has `?from=find` in its address, and its Back says "Find recipes" and goes to the Find page: see [Navigation](navigation.md#the-back-button).
+- **Back** says "Back" (accessible name "Back to Recipes") and goes to the start screen. A recipe opened from a card of the [Find page](find.md) has `?from=find` in its address, and its Back (accessible name "Back to Find recipes") goes to the Find page: see [Navigation](navigation.md#the-back-button).
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
 - **Ingredients** in the author's order, with a heading where the section changes.
