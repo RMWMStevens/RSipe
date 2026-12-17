@@ -1,5 +1,5 @@
 // Tests src/RSipe.Client/wwwroot/js/type-row.js, the browser side of the recipe type buttons: how many
-// types fit on the first line next to "…". It runs the real file with fakes for the browser. Needs
+// types fit on the first two lines, with "…" at the end of the second. It runs the real file with fakes for the browser. Needs
 // only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,14 +16,23 @@ test('fitCount: all chips fit without "…" on a wide line', () => {
     assert.equal(fitCount(widths, 44, 1000, 8), 9);
 });
 
-test('fitCount: as many as fit next to "…" on a narrow line', () => {
-    // 44 + 8 + 86 + 8 + 80 = 226; the third chip (100) needs 334.
-    assert.equal(fitCount(widths, 44, 328, 8), 2);
-    assert.equal(fitCount(widths, 44, 334.5, 8), 3);
+test('fitCount: two lines hold as many chips as fit with "…" at the end of line 2', () => {
+    // At 328 px line 1 holds 86 + 80 + 100 and line 2 holds 78 + 90 + 96 (280 px): "…" (44) needs 332 px on line 2.
+    // With five chips line 2 is 78 + 90 and "…" fits after them.
+    assert.equal(fitCount(widths, 44, 328, 8), 5);
+    // One pixel more than line 2 needs with six chips and "…": 332 + 0.5.
+    assert.equal(fitCount(widths, 44, 332.5, 8), 6);
+});
+
+test('fitCount: all nine fit on two lines without "…" when the lines are wide enough', () => {
+    // Line 1: 86 + 80 + 100 + 78 + 90 = 466; line 2: 96 + 70 + 82 + 88 = 360.
+    assert.equal(fitCount(widths, 44, 480, 8), 9);
+    // Three lines at 300 px, so some wait behind "…".
+    assert.ok(fitCount(widths, 44, 300, 8) < 9);
 });
 
 test('fitCount: a chip that fits to the last pixel does not count, so the line cannot wrap', () => {
-    assert.equal(fitCount(widths, 44, 334, 8), 2);
+    assert.equal(fitCount(widths, 44, 332, 8), 5);
 });
 
 test('fitCount: at least one chip shows, whatever the width', () => {
@@ -31,11 +40,10 @@ test('fitCount: at least one chip shows, whatever the width', () => {
     assert.equal(fitCount([], 44, 10, 8), 0);
 });
 
-test('fitCount: nine chips that fit only without "…" give nine; one pixel less gives fewer, with "…"', () => {
-    const all = widths.reduce((sum, width) => sum + width, 0) + 8 * 8;
-    assert.equal(fitCount(widths, 44, all + 1, 8), 9);
-    // "…" and the first eight chips with their gaps are 790 px; the ninth chip needs 886 px.
-    assert.equal(fitCount(widths, 44, all - 1, 8), 8);
+test('fitCount: a width that holds eight chips and "…" on two lines gives eight', () => {
+    // Line 1 holds 86 + 80 + 100 + 78 = 368 px (a fifth chip needs 466). Line 2 holds 90 + 96 + 70 + 82 = 362 px, and "…" fits after them
+    // at 414 px; a ninth chip would need 458 px.
+    assert.equal(fitCount(widths, 44, 450, 8), 8);
 });
 
 // scale: a transform around the picker (a popover growing in) that draws everything smaller, as getBoundingClientRect reports it.
@@ -64,7 +72,7 @@ test('observe: tells the callback the count at once', () => {
 
     create(env).observe('types-row', 'types-measure', count => counts.push(count));
 
-    assert.deepEqual(counts, [2]);
+    assert.deepEqual(counts, [5]);
 });
 
 test('observe: a picker drawn smaller by a growing popover (scale 0.96) gets the same count as at full size', () => {
@@ -95,7 +103,7 @@ test('observe: a resize with the same count calls nothing, a new count calls onc
     resize();
     resize();
 
-    assert.deepEqual(counts, [2, 6]);
+    assert.deepEqual(counts, [5, 9]);
 });
 
 test('observe: a missing row or measuring row does nothing', () => {
@@ -119,7 +127,7 @@ test('stop: disconnects, and nothing more is called', () => {
     resize();
 
     assert.equal(calls.disconnected, 1);
-    assert.deepEqual(counts, [2]);
+    assert.deepEqual(counts, [5]);
 });
 
 test('a row that left the page is not measured', () => {
@@ -132,5 +140,5 @@ test('a row that left the page is not measured', () => {
     row.clientWidth = 1000;
     resize();
 
-    assert.deepEqual(counts, [2]);
+    assert.deepEqual(counts, [5]);
 });

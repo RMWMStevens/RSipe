@@ -1,0 +1,24 @@
+@* A radio button drawn as a chip (the `.choice` look): the filters panel, the diet field, the default group and the start screen's
+   "All · Mine · Others" use it. A static fragment and not a component, so a start screen with chips adds no component instance. *@
+
+@code {
+    /// <summary>One chip of a radio group. The picked chip has a check mark, bold text and a thicker edge, so it does not rely on colour.</summary>
+    /// <param name="owner">The component that draws the chip: it re-renders after the pick.</param>
+    /// <param name="group">The radio group's name.</param>
+    /// <param name="on">True for the picked chip.</param>
+    /// <param name="label">The chip's text.</param>
+    /// <param name="pick">Runs when the member picks this chip.</param>
+    public static RenderFragment Chip(IHandleEvent owner, string group, bool on, string label, Func<Task> pick) => __builder =>
+    {
+        // The handler goes in as an attribute: the compiler would bind a static method's @onchange to `this`.
+        var handler = new Dictionary<string, object> { ["onchange"] = EventCallback.Factory.Create<ChangeEventArgs>(owner, pick) };
+        <label class="chip choice @(on ? "choice-on" : "")">
+            <input type="radio" name="@group" checked="@on" @attributes="handler" />
+            @if (on)
+            {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            }
+            @label
+        </label>
+    };
+}

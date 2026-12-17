@@ -1,36 +1,49 @@
 // The browser side of the recipe type buttons (Components/TypePicker.razor): how many types fit on
-// the first line next to the "…" button. .NET can't measure the width of a chip, so this file does it.
+// the first two lines, with the "…" button at the end of the second. .NET can't measure the width of a chip, so this file does it.
 // An ES module that .NET imports when a type picker shows, with JSHost.ImportAsync
 // (Services/TypeRowScript.cs), so a start that shows no picker loads nothing of it.
 // tests/js/type-row.test.mjs tests it, with fakes for the browser.
 
+// How many lines of chips the picker shows before "…".
+const lineCount = 2;
+
+// How many lines the items take when they wrap the way the browser wraps them: an item that does not fit
+// after the ones before it on its line starts the next line.
+function linesTaken(items, room, gap) {
+    let lines = 1;
+    let used = 0;
+    for (const width of items) {
+        if (used > 0 && used + gap + width > room) {
+            lines++;
+            used = width;
+        } else {
+            used += (used > 0 ? gap : 0) + width;
+        }
+    }
+    return lines;
+}
+
 /**
- * How many chips fit on one line. All of them when they fit without the "…" button; else as many as fit
- * together with it.
+ * How many chips fit on the first lines. All of them when they fit on that many lines without the "…" button;
+ * else as many as fit on those lines together with it, which comes last.
  * @param {number[]} widths The width of each chip, in order.
  * @param {number} moreWidth The width of the "…" button.
- * @param {number} available The width of the line.
+ * @param {number} available The width of a line.
  * @param {number} gap The space between two items.
  * @returns {number}
  */
 export function fitCount(widths, moreWidth, available, gap) {
     // A little room is kept: a line that fits to the last pixel can still wrap after rounding.
     const room = available - 0.5;
-    const all = widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, widths.length - 1);
-    if (all <= room) {
+    if (linesTaken(widths, room, gap) <= lineCount) {
         return widths.length;
     }
 
-    let used = moreWidth;
     let count = 0;
-    for (const width of widths) {
-        if (used + gap + width > room) {
-            break;
-        }
-        used += gap + width;
+    while (count < widths.length && linesTaken([...widths.slice(0, count + 1), moreWidth], room, gap) <= lineCount) {
         count++;
     }
-    // At least one type shows, so the line is never only "…".
+    // At least one type shows, so the lines are never only "…".
     return Math.max(1, count);
 }
 
@@ -96,8 +109,8 @@ export function create(env) {
     }
 
     return {
-        // Starts watching the line with the id rowId, and tells onFit how many chips fit: now, and each
-        // time the line changes width. measureId is the row with a copy of each chip.
+        // Starts watching the row with the id rowId, and tells onFit how many chips fit: now, and each
+        // time the row changes width. measureId is the row with a copy of each chip.
         observe(rowId, measureId, callback) {
             stop();
             row = env.document.getElementById(rowId);

@@ -1,6 +1,6 @@
 # Pins, sorting and views
 
-Source: the features "Home page sorting and pins", "Bug list 2026-12-13" and "My recipes and Find recipes", 2026-12-13 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My recipes and Find recipes" and "Home page: own and others' recipes, two type rows", 2026-12-13 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. Where do pinned recipes go?
 
@@ -114,3 +114,37 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13" and "My
 - When a view is counted: no timer, but every view call does extra work.
 
 **Why:** the job is only needed because rows are no longer kept for ever ([record 9](#9-how-long-are-the-recipe-views-kept)). **Undo:** easy.
+
+## 11. How does adding someone's recipe to my own recipes work?
+
+**Decision:** a new "Add to my recipes" row in the recipe page's new "+" menu, beside "Add to shopping list", not in the More menu (Roel, 2026-12-17, from the autopilot question). It builds on [record 11 of Recipes and the editor](20261207-recipes.md#11-what-does-the-start-screen-list-and-where-are-the-recipes-of-other-members).
+
+**Alternatives**
+- **New row in the "+" menu (chosen, Roel's own variant):** the recipe joins the start screen's list with its cook's name; one small new table.
+- New row in the More menu beside Pin (the recommended option).
+- Pin is the add: only a filter is added, and many pins make the Pinned row long.
+- Pin also lists the recipe below: Pin then means two things.
+- Replace Pin by Add: no Pinned row.
+
+**Why:** Pin keeps a favourite in a short row; adding is a different wish. **Undo:** medium: the table can stay unused, the row and the list rule go.
+
+## 12. Where does the All / Mine / Others filter go?
+
+**Decision:** chips "All · Mine · Others" above the start screen's list, one tap, the pick kept on the device; Mine or Others hides the Pinned row (Roel, 2026-12-17, from the autopilot question).
+
+**Alternatives**
+- **Chips above the list (chosen, recommended):** the `.choice` look of the Find page's "Everyone / One cook".
+- In the Filters popover: no extra line on the page, but two taps, and it lasts only for the session.
+
+**Why:** one tap, and the pick stays. **Undo:** cheap: markup and one device setting.
+
+## 13. Does the "Add to my recipes" row wait for the "+" menu?
+
+**Decision:** no: the server side, the start list, the chips and the type rows are built first, and the row follows in its own small change once the "+" menu has merged (Roel, 2026-12-17, from the autopilot question).
+
+**Alternatives**
+- **Build now without the row (chosen, recommended):** the add table has no button until then, so the list rule is proven by API tests only.
+- Wait for the "+" menu: one change in all, but nothing is built until that menu has a build place.
+- Build the row in the More menu now: all in one change, but the "+" menu change then moves it.
+
+**Why:** the "+" menu was only designed, with no branch. **Undo:** cheap.

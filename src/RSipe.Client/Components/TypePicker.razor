@@ -2,11 +2,11 @@
 @inject IStringLocalizer<Strings> Text
 @inject ILogger<TypePicker> Logger
 
-@* The recipe's types as toggle buttons, most common first. The first line shows as many as fit next to
-   a "…" button (js/type-row.js measures it); the others wait on a second line until "…" is pressed. A
-   recipe that already has one of those types shows the second line at once. Every chip keeps the room
-   of its check mark, so picking a type never moves another one behind "…". The hidden row at the end
-   holds a copy of each chip for the measuring. *@
+@* The recipe's types as toggle buttons, most common first. The first two lines show as many as fit, with a
+   "…" button at the end of the second line when not all fit (js/type-row.js measures it); the others wait on
+   a third line until "…" is pressed. A recipe that already has one of those types shows the third line at
+   once. Every chip keeps the room of its check mark, so picking a type never moves another one behind "…".
+   The hidden row at the end holds a copy of each chip for the measuring. *@
 
 <div class="field type-picker" role="group" aria-labelledby="types-label" aria-describedby="@(Error is null ? null : "types-error")">
     <span id="types-label" class="field-label">@Text["TypesField"] <span class="field-hint">@Text[HintKey]</span></span>
@@ -38,10 +38,10 @@
 </div>
 
 @code {
-    // Shown until the script has measured, and when it does not load.
-    private const int FirstLine = 3;
+    // Shown until the script has measured, and when it does not load: about two lines on a phone.
+    private const int TypesBeforeMeasure = 5;
 
-    private int _fit = FirstLine;
+    private int _fit = TypesBeforeMeasure;
     private bool _showAll;
     private bool _moreByHand;
     private bool _scriptReady;
@@ -80,8 +80,8 @@
         }
         catch (Exception exception)
         {
-            // Offline before the first load, or blocked: the picker keeps its first three types.
-            Logger.LogWarning(exception, "Type row script did not load, so the type picker shows {Count} types on its first line", FirstLine);
+            // Offline before the first load, or blocked: the picker keeps its first five types.
+            Logger.LogWarning(exception, "Type row script did not load, so the type picker shows {Count} types on its first lines", TypesBeforeMeasure);
         }
     }
 
@@ -94,8 +94,8 @@
         }
     }
 
-    // The script measured the first line: it holds this many types now. The second line shows when a picked
-    // type is on it, or when "…" opened it by hand and there is still a second line.
+    // The script measured the first two lines: they hold this many types now. The third line shows when a picked
+    // type is on it, or when "…" opened it by hand and there is still a third line.
     private void OnFit(int count)
     {
         if (_disposed)

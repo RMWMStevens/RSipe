@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14" and "Seen nearby: client and app code tidy", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy" and "Home page: own and others' recipes, two type rows", 2026-12-08 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -94,6 +94,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Replaces** [record 5 of Recipes and the editor](20261207-recipes.md#5-how-are-recipe-types-shown-on-the-editor-page).
 
+**Replaced by** [record 16](#16-how-many-lines-does-the-type-row-show) (2026-12-17): two lines.
+
 ## 9. What does a search show before the server answers?
 
 **Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely."
@@ -170,3 +172,15 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 **Why:** the four buttons with the word do not fit next to the title at 360 px. **Undo:** cheap: styling only.
 
 **Replaces** [record 7](#7-where-do-the-search-and-filter-buttons-go).
+
+## 16. How many lines does the type row show?
+
+**Decision:** two lines in both places, the filters panel and the recipe editor, with "…" at the end of line 2; with all nine on two lines there is no "…" (Roel, 2026-12-17, from the autopilot question).
+
+**Alternatives**
+- **Both places (chosen, recommended):** one look everywhere.
+- Filters panel only: the editor keeps one line, and the picker gets a setting for the number of lines.
+
+**Why:** on a phone one line holds two types, so "…" ended at about two thirds of the width. **Undo:** cheap: a setting on the picker.
+
+**Replaces** [record 8](#8-does-the-type-row-also-fill-one-line-in-the-recipe-editor).
