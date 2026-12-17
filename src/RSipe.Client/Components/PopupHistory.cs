@@ -51,7 +51,18 @@ public sealed class PopupHistory : IDisposable
         BrowserHistory.Back();
     }
 
-    public void Dispose() => _navigation.LocationChanged -= OnLocationChanged;
+    /// <summary>
+    /// The menu is removed. When it is still open on its own entry (the page took it away with no move), the entry
+    /// comes off. After a move to another address the entry is not on top, so nothing is taken off.
+    /// </summary>
+    public void Dispose()
+    {
+        _navigation.LocationChanged -= OnLocationChanged;
+        if (_address is not null && _navigation.Uri == _address && _navigation.HistoryEntryState == State)
+        {
+            Close();
+        }
+    }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {

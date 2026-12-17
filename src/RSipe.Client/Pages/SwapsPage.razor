@@ -69,7 +69,7 @@ else
         </form>
     </section>
     <div role="status">
-        @if (_message is not null)
+        @if (_message is not null && _messageAt == 0)
         {
             <p class="notice notice-warning">@_message</p>
         }
@@ -125,6 +125,11 @@ else
                                 </div>
                             }
                         }
+                        @* The message of a call on this swap shows here, not far above the list. *@
+                        @if (_message is not null && _messageAt == swap.Id)
+                        {
+                            <p class="notice notice-warning" role="alert">@_message</p>
+                        }
                     </li>
                 }
             </ol>
@@ -137,6 +142,8 @@ else
     private bool _loadFailed;
     private bool _busy;
     private string? _message;
+    // The swap the message is about; 0 for the add form (its message shows under it, above the list).
+    private int _messageAt;
     private int _from;
     private int _to;
     private int _editing;
@@ -199,18 +206,18 @@ else
     {
         if (_from == 0 || _to == 0)
         {
-            _message = Food["SwapsPickBoth"].Value;
+            Refuse(Food["SwapsPickBoth"].Value, 0);
             return;
         }
         if (!AmountText.TryParse(_factor, out var factor))
         {
-            _message = Food["SwapsError_Factor"].Value;
+            Refuse(Food["SwapsError_Factor"].Value, 0);
             return;
         }
 
         if (TipMessage(new SwapChange(factor, _unit, _tipNl, _tipEn)) is { } refused)
         {
-            _message = refused;
+            Refuse(refused, 0);
             return;
         }
 
@@ -240,18 +247,18 @@ else
     {
         if (!AmountText.TryParse(_editFactor, out var factor))
         {
-            _message = Food["SwapsError_Factor"].Value;
+            Refuse(Food["SwapsError_Factor"].Value, swap.Id);
             return;
         }
 
         var change = new SwapChange(factor, _editUnit, _editTipNl, _editTipEn);
         if (TipMessage(change) is { } refused)
         {
-            _message = refused;
+            Refuse(refused, swap.Id);
             return;
         }
 
-        var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, change));
+        var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, change), swap.Id);
         if (result is { IsOk: true })
         {
             _editing = 0;
@@ -264,23 +271,31 @@ else
             ? $"{Food[found.Field == "tipNl" ? "SwapsTipNl" : "SwapsTipEn"]}: {RecipeText.RuleOutsideRecipe(Text, found)}"
             : null;
 
+    private void Refuse(string message, int at)
+    {
+        _message = message;
+        _messageAt = at;
+    }
+
     private async Task RemoveAsync(CatalogueSwap swap)
     {
         _askRemove = 0;
-        await RunAsync(() => SwapCalls.RemoveAsync(swap.Id));
+        await RunAsync(() => SwapCalls.RemoveAsync(swap.Id), swap.Id);
     }
 
     private async Task MoveAsync(CatalogueSwap swap, bool up)
     {
         _askRemove = 0;
-        await RunAsync(() => SwapCalls.MoveAsync(swap.Id, up));
+        await RunAsync(() => SwapCalls.MoveAsync(swap.Id, up), swap.Id);
     }
 
     // Runs one call of the admin, then loads the list again: the order and the ids are the server's. Returns the call's result.
-    private async Task<ApiResult<T>> RunAsync<T>(Func<Task<ApiResult<T>>> call)
+    // A failure message shows under swap `at`, or under the add form for 0.
+    private async Task<ApiResult<T>> RunAsync<T>(Func<Task<ApiResult<T>>> call, int at = 0)
     {
         _busy = true;
         _message = null;
+        _messageAt = at;
         try
         {
             var result = await call();
