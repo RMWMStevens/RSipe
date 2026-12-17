@@ -10,11 +10,11 @@
 <div class="page-top">
     @if (Account.IsSignedIn)
     {
-        <BackLink Href="account" Text="@Text["Account"]" />
+        <BackLink Href="account" Target="@Text["Account"]" />
     }
     else
     {
-        <BackLink Href="" Text="@Text["Recipes"]" />
+        <BackLink Href="" Target="@Text["Recipes"]" />
     }
     <h1>@Text["AboutTitle"]</h1>
 </div>

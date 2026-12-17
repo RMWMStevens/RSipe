@@ -8,7 +8,7 @@ A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled 
 block-beta
     columns 4
     space header["RSipe"]:2 account["List and account buttons"]
-    back["‹ Recipes"]:1 plus["+"] edit["(pencil, author only)"] more["(three dots) More"]
+    back["‹ Back"]:1 plus["+"] edit["(pencil, author only)"] more["(three dots) More"]
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
@@ -26,12 +26,12 @@ block-beta
     step3["③ Cook the rice. (play) 12 min"]:4
 ```
 
-- **Back** says "Recipes" and goes to the start screen. A recipe opened from a card of the [Find page](find.md) has `?from=find` in its address, and its Back says "Find recipes" and goes to the Find page: see [Navigation](navigation.md#the-back-button).
+- **Back** says "Back" (accessible name "Back to Recipes") and goes to the start screen. A recipe opened from a card of the [Find page](find.md) has `?from=find` in its address, and its Back (accessible name "Back to Find recipes") goes to the Find page: see [Navigation](navigation.md#the-back-button).
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
 - **Ingredients** in the author's order, with a heading where the section changes.
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](scaling.md#amounts-in-steps). When some step counts as side work (chopping, marinating, preheating), two tabs above the steps, "All steps" and "Prep ahead", show all of them or only that work: [Prep ahead](prep-ahead.md).
-- **Edit** is a round pencil button for the author only, named "Edit" or "Bewerken" (`aria-label` and `title`). It opens the editor. It sits right next to the More button, in `.page-actions` at the right end of the top row, and Back is alone at the left ([record 13](../decisions/20261210-navigation.md#13-where-does-the-edit-button-sit-on-the-recipe-page)). It has no text, so the top row (Back, "+", Edit, More) fits on one line at 320, 360 and 390 px, in English also with the Back text "Find recipes". The one exception is the author's own recipe opened from Find in Dutch at 320 px ("Recepten zoeken" is 164 px wide): `.page-actions` then wraps under Back as a group, the designed fallback of a narrow row. It is not printed.
+- **Edit** is a round pencil button for the author only, named "Edit" or "Bewerken" (`aria-label` and `title`). It opens the editor. It sits right next to the More button, in `.page-actions` at the right end of the top row, and Back is alone at the left ([record 13](../decisions/20261210-navigation.md#13-where-does-the-edit-button-sit-on-the-recipe-page)). It has no text, so the top row (Back, "+", Edit, More) fits on one line at 320, 360 and 390 px, in English and Dutch, also for the author's own recipe opened from Find (the back button is short: "Back"). Where a narrow row still does not fit, `.page-actions` wraps under Back as a group, the designed fallback. It is not printed.
 - **"+"** is a round button with a plus at the right end of the top row, left of Edit and More, on a published recipe once it has loaded (a draft has none). While the recipe loads, a shape holds its place, as for More. It opens [the plus menu](#the-plus-menu), and it is not printed.
 - **The pills** under the tiles (diet and allergens) that lead to a "Make it …" option are buttons with a chevron: see [Swaps](swaps.md#what-a-member-sees).
 - **More** is a round button with three vertical dots at the right end of the top row, for every member, once the recipe has loaded. It opens a menu with Share, Print and Pin (or Unpin): see [The More menu](#the-more-menu). It is not printed.
@@ -57,7 +57,7 @@ block-beta
 ```mermaid
 block-beta
     columns 4
-    back["‹ Recipes"]:2 edit["(pencil, author only)"] more["(⋮)"]
+    back["‹ Back"]:2 edit["(pencil, author only)"] more["(⋮)"]
     space:2 menu["(share) Share · (printer) Print · (pin) Pin"]:2
 ```
 

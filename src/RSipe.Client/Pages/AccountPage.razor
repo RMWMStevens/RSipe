@@ -10,7 +10,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 <div class="page-top">
-    <BackLink Href="" Text="@Text["Recipes"]" />
+    <BackLink Href="" Target="@Text["Recipes"]" />
     @if (Account.IsSignedIn)
     {
         <h1>@Text["YourAccount"]</h1>

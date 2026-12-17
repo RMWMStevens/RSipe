@@ -17,7 +17,7 @@
    it, delete it. Any member of the group may do all of it. Docs: docs/features/groups.md. *@
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="account/groups" Text="@Text["GroupsTitle"]" />
+    <BackLink Href="account/groups" Target="@Text["GroupsTitle"]" />
     @if (Account.IsSignedIn && _group is not null)
     {
         <h1>@_group.Name</h1>

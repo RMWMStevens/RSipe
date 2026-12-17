@@ -18,6 +18,9 @@ public static class PackSizeSeed
     /// <summary>The seed file the migration <c>AddPackSizes</c> uses.</summary>
     public const string First = "20261215-pack-sizes.csv";
 
+    /// <summary>The seed file the migration <c>AddPlantPackSizes</c> uses: pack sizes of the plant ingredients that <see cref="SwapSeed.PlantIngredients"/> added.</summary>
+    public const string PlantIngredients = "20261217-plant-pack-sizes.csv";
+
     private const string Header = "name_en,pack,unit,source";
 
     /// <summary>
@@ -42,18 +45,9 @@ public static class PackSizeSeed
     public static IReadOnlyList<PackSizeSeedRow> Read(string fileName) => Parse(IngredientSeed.ReadText(fileName), fileName);
 
     /// <summary>Reads rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
-    public static IReadOnlyList<PackSizeSeedRow> Parse(string csv, string source)
-    {
-        var lines = SeedCsv.Rows(csv, source, Header);
-        var rows = new List<PackSizeSeedRow>(lines.Count);
-        for (var index = 0; index < lines.Count; index++)
+    public static IReadOnlyList<PackSizeSeedRow> Parse(string csv, string source) =>
+        SeedCsv.Parse(csv, source, Header, 4, (fields, line) =>
         {
-            var line = index + 2;
-            var fields = lines[index].Split(',');
-            if (fields.Length != 4)
-                throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of 4.");
-            if (fields[0].Length == 0)
-                throw new InvalidDataException($"{source}, line {line}: name_en is empty.");
             if (!int.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out var pack) || pack is < 1 or > 10_000)
                 throw new InvalidDataException($"{source}, line {line}: pack '{fields[1]}' is not a whole number from 1 to 10000.");
             var unit = fields[2] switch
@@ -66,9 +60,6 @@ public static class PackSizeSeed
             if (fields[3].Length == 0)
                 throw new InvalidDataException($"{source}, line {line}: the source is empty.");
 
-            rows.Add(new PackSizeSeedRow(fields[0], pack, unit, fields[3]));
-        }
-
-        return rows;
-    }
+            return new PackSizeSeedRow(fields[0], pack, unit, fields[3]);
+        });
 }

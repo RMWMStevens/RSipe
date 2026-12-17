@@ -13,6 +13,19 @@ namespace RSipe.Lib.Import;
 /// </summary>
 public sealed class IngredientLineParser
 {
+    // US names of baking ingredients that a US recipe measures in cups, with the English catalogue name they stand for.
+    private static readonly (string Alias, string Name)[] UsNames =
+    [
+        ("all-purpose flour", "plain flour"),
+        ("all purpose flour", "plain flour"),
+        ("granulated sugar", "sugar"),
+        ("white sugar", "sugar"),
+        ("powdered sugar", "icing sugar"),
+        ("confectioners sugar", "icing sugar"),
+        ("confectioners' sugar", "icing sugar"),
+        ("cornstarch", "cornflour"),
+    ];
+
     private readonly Dictionary<string, IngredientName> _byName = new(StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<int, int> _gramsPerCup;
 
@@ -30,6 +43,15 @@ public sealed class IngredientLineParser
                 {
                     _byName.TryAdd(normalized, ingredient);
                 }
+            }
+        }
+
+        // A catalogue name always wins: an alias fills only a name that no ingredient has.
+        foreach (var (alias, name) in UsNames)
+        {
+            if (_byName.TryGetValue(TextNormalizer.Normalize(name), out var ingredient))
+            {
+                _byName.TryAdd(TextNormalizer.Normalize(alias), ingredient);
             }
         }
     }

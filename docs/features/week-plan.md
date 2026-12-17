@@ -88,7 +88,7 @@ Limits (`WeekRules`): 1 to 7 days, 1 to 50 people, servings from 0.5 to 1,000, a
 | `PlannedMealFrozen` | `MealId`, `IngredientId`: the ingredients ticked "from the freezer", unique per meal |
 | `Groups.ShoppingDays`, `Users.ShoppingDays` | The weekdays as bits (`ShoppingDays`: Monday 1 to Sunday 64), 0 for none |
 
-The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` only the two columns with a default of 0, so the release before each still runs ([migrations](../migrations.md)). The daily `WeekMealSweepService` (first run 5 minutes after the start) deletes the meals whose last day is more than 12 months back.
+The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` only the two columns with a default of 0, so the release before each still runs ([migrations](../migrations.md)). The daily `WeekMealSweepService` (a `DailySweepService`, like the [photo sweep](photos.md); first run 5 minutes after the start) deletes the meals whose last day is more than 12 months back.
 
 ## Words and access
 
@@ -98,7 +98,7 @@ All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the
 
 - `src/RSipe.Lib/Week/` (`WeekMeal`, `WeekMealRequest`, `WeekPaths`, `WeekRules`, `WeekFreeze`, `WeekDays`, `WeekRecipe`, `WeekThaw`, `WeekShopping`, `ShoppingDays`, `WeekShoppingDays`, `WeekTrips`)
 - `src/RSipe.DAL/Entities/PlannedMeal.cs`, `src/RSipe.DAL/Entities/PlannedMealFrozen.cs`, `src/RSipe.DAL/Entities/Group.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261215223412_AddWeekMeals.cs`, `src/RSipe.DAL/Migrations/20261216052648_AddShoppingDays.cs`
-- `src/RSipe.App/Week/` (`WeekEndpoints`, `WeekOrchestrator`, `WeekOutcome`, `WeekMealSweepService`), `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving)
+- `src/RSipe.App/Week/` (`WeekEndpoints`, `WeekOrchestrator`, `WeekOutcome`, `WeekMealSweepService`), `src/RSipe.App/Hosting/DailySweepService.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving)
 - `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Components/WeekMealRow.razor`, `src/RSipe.Client/Components/WeekMealForm.razor`, `src/RSipe.Client/Components/RecipeWeekAdd.razor`, `src/RSipe.Client/Components/WeekText.cs`, `src/RSipe.Client/Components/ShoppingDaysPick.razor`, `src/RSipe.Client/Components/WeekShopButton.razor`, `src/RSipe.Client/Layout/WeekButton.razor`
 - `src/RSipe.Client/Services/ShoppingDaysChoice.cs`, `src/RSipe.Client/Services/WeekApi.cs`, `src/RSipe.Client/Services/WeekPlan.cs`, `src/RSipe.Client/Services/BrowserToday.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`today`)
 - `src/RSipe.Client/Resources/WeekStrings.resx`, `src/RSipe.Client/Resources/WeekStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css`

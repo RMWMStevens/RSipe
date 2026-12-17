@@ -38,26 +38,13 @@ public static class ShortNamesSeed
     public static IReadOnlyList<ShortNamesSeedRow> Read(string fileName) => Parse(IngredientSeed.ReadText(fileName), fileName);
 
     /// <summary>Reads rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
-    public static IReadOnlyList<ShortNamesSeedRow> Parse(string csv, string source)
-    {
-        var lines = SeedCsv.Rows(csv, source, Header);
-        var rows = new List<ShortNamesSeedRow>(lines.Count);
-        for (var index = 0; index < lines.Count; index++)
+    public static IReadOnlyList<ShortNamesSeedRow> Parse(string csv, string source) =>
+        SeedCsv.Parse(csv, source, Header, 3, (fields, line) =>
         {
-            var line = index + 2;
-            var fields = lines[index].Split(',');
-            if (fields.Length != 3)
-                throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of 3.");
-            if (fields[0].Length == 0)
-                throw new InvalidDataException($"{source}, line {line}: name_en is empty.");
-
             var words = fields[2].Split(IngredientName.ShortNamesSeparator);
             if (words.Any(word => word.Length == 0 || word != word.Trim()))
                 throw new InvalidDataException($"{source}, line {line}: short_names must hold words separated by '{IngredientName.ShortNamesSeparator}', with no empty word and no space at the edges.");
 
-            rows.Add(new ShortNamesSeedRow(fields[0], fields[1].Length == 0 ? null : fields[1], words));
-        }
-
-        return rows;
-    }
+            return new ShortNamesSeedRow(fields[0], fields[1].Length == 0 ? null : fields[1], words);
+        });
 }

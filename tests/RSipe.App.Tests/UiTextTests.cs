@@ -82,6 +82,7 @@ public sealed class UiTextTests
     [InlineData("SendAgainLabel", "SendAgain")]
     [InlineData("WithdrawLabel", "Withdraw")]
     [InlineData("RemoveMemberLabel", "RemoveMember")]
+    [InlineData("BackTo", "Back")]
     public void AccessibleName_OfAButton_ContainsItsVisibleWord_InBothLanguages(string labelKey, string visibleKey)
     {
         foreach (var file in new[] { "Strings.resx", "Strings.nl.resx" })
@@ -91,6 +92,25 @@ public sealed class UiTextTests
             var visible = texts[visibleKey].TrimEnd('…');
             Assert.True(name.Contains(visible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{name}\" does not hold \"{visible}\"");
         }
+    }
+
+    // Every back button at the top of a page says only "Back" ("Terug"): BackLink takes no label, only the name of its target, which
+    // is in its accessible name. A page that gave a label would name where it goes and bring back the long buttons.
+    [Fact]
+    public void BackLinks_SayOnlyBackAndNameTheTargetInTheAccessibleName()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var uses = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"<BackLink\b[^>]*>").Select(match => (File: Path.GetFileName(file), Tag: match.Value)))
+            .ToList();
+        var link = File.ReadAllText(Path.Combine(client, "Components", "BackLink.razor"));
+
+        Assert.NotEmpty(uses);
+        Assert.All(uses, use => Assert.DoesNotContain(" Text=", use.Tag, StringComparison.Ordinal));
+        Assert.Contains("@Text[\"Back\"]", link, StringComparison.Ordinal);
+        Assert.Contains("Text[\"BackTo\", Target]", link, StringComparison.Ordinal);
+        Assert.Equal("Back", ResourceTexts.Read("Strings.resx")["Back"]);
+        Assert.Equal("Terug", ResourceTexts.Read("Strings.nl.resx")["Back"]);
     }
 
     // The delete page lists what leaving removes: every DeleteFact text is shown there, so none goes stale unseen.

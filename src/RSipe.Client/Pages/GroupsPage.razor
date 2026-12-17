@@ -13,7 +13,7 @@
    food rules. A group's people see each other's recipes on their start screens. Docs: docs/features/groups.md. *@
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="account" Text="@Text["Account"]" />
+    <BackLink Href="account" Target="@Text["Account"]" />
     @if (Account.IsSignedIn)
     {
         <h1 tabindex="-1" @ref="_heading">@Text["GroupsTitle"]</h1>
