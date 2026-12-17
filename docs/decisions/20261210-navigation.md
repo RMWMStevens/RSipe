@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility" and "Seen nearby: client and app code tidy", 2026-12-10 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy" and "Bug list 2026-12-17", 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -193,3 +193,14 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Drop the base class: about 45 duplicated lines stay in each menu.
 
 **Why:** one place for Back. **Undo:** easy.
+
+## 17. How is the phone's Back on the start screen fixed?
+
+**Decision:** stop stacking history entries, and look for the black page on a phone with the app installed (Roel, 2026-12-17, from the autopilot question).
+
+**Alternatives**
+- **Stop stacking, then reproduce on the Zenfone (chosen):** a move to the start screen adds no entry, and a back button whose target is the entry before goes back to it. A black page that is still there is looked for with the app installed.
+- Only stop stacking: the black page may stay.
+- Wait for Roel to test on his Pixel first.
+
+**Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).

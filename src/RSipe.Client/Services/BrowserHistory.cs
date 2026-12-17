@@ -17,4 +17,11 @@ internal static partial class BrowserHistory
     /// <summary>The same as <c>history.go(delta)</c>: a negative number goes back that many entries.</summary>
     [JSImport("globalThis.history.go")]
     public static partial void Go(int delta);
+
+    /// <summary>
+    /// The address of the history entry before this one, without its <c>#fragment</c>, or null when this page did not make
+    /// it (after a reload or a start). js/app.js keeps these addresses (<see cref="NavigationHistory"/>).
+    /// </summary>
+    [JSImport("globalThis.rsipe.history.previous")]
+    public static partial string? Previous();
 }

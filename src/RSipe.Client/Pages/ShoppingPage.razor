@@ -2,6 +2,7 @@
 @using RSipe.Lib.Shopping
 @implements IDisposable
 @inject AccountStore Account
+@inject NavigationManager Navigation
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
 @inject TranslationChoice Translations
@@ -42,7 +43,7 @@ else
     @if (Shopping.Picks.Count == 0)
     {
         <p>@Text["ShoppingEmpty"]</p>
-        <a class="button button-primary" href="">@Text["ShoppingEmptyAction"]</a>
+        <a class="button button-primary" href="" @onclick="() => Navigation.Go(string.Empty)" @onclick:preventDefault>@Text["ShoppingEmptyAction"]</a>
     }
     else
     {

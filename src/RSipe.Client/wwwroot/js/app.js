@@ -1,7 +1,7 @@
 // Browser features .NET can't reach by itself: localStorage, error reports to the API, the start time,
 // when the app comes back to the foreground, the language, the theme, whether the page is zoomed in,
-// printing, dialogs, the share sheet, the clipboard, full screen, the install offer and the context
-// menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
+// printing, dialogs, the share sheet, the clipboard, full screen, the install offer, the history trail
+// and the context menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
 // first paint. The service worker and the app updates are in update.js.
 (() => {
     'use strict';
@@ -193,6 +193,62 @@
         }
     });
 
+    // The history trail: the address of each history entry this page made, so a back button can tell when the
+    // entry before is its own target and go back to it, instead of pushing the address again
+    // (Services/NavigationHistory.cs, docs/features/navigation.md). Each entry's state carries its position.
+    // The earlier entries of a page that was reloaded are not known: there the entry before has no address.
+    const trail = new Map();
+    let trailPosition = 0;
+
+    function currentAddress() {
+        return window.location.href.split('#')[0];
+    }
+
+    function stamped(state, position) {
+        return state !== null && typeof state === 'object' ? { ...state, rsipePosition: position } : state;
+    }
+
+    function resetTrail() {
+        trail.clear();
+        trailPosition = 0;
+        trail.set(trailPosition, currentAddress());
+    }
+
+    const savedPosition = window.history.state?.rsipePosition;
+    if (Number.isInteger(savedPosition)) {
+        trailPosition = savedPosition;
+        trail.set(trailPosition, currentAddress());
+    } else {
+        resetTrail();
+    }
+
+    const pushState = window.history.pushState;
+    const replaceState = window.history.replaceState;
+    window.history.pushState = function (state, unused, url) {
+        const position = trailPosition + 1;
+        pushState.call(window.history, stamped(state, position), unused, url);
+        for (const known of [...trail.keys()]) {
+            if (known >= position) {
+                trail.delete(known);
+            }
+        }
+        trailPosition = position;
+        trail.set(trailPosition, currentAddress());
+    };
+    window.history.replaceState = function (state, unused, url) {
+        replaceState.call(window.history, stamped(state, trailPosition), unused, url);
+        trail.set(trailPosition, currentAddress());
+    };
+    window.addEventListener('popstate', event => {
+        const position = event.state?.rsipePosition;
+        if (Number.isInteger(position)) {
+            trailPosition = position;
+            trail.set(trailPosition, currentAddress());
+        } else {
+            resetTrail();
+        }
+    });
+
     // The install offer (Layout/InstallBanner.razor): only on Android, in a browser tab, until it is closed
     // on this device. Chrome sends beforeinstallprompt early, so it is kept from here, not from the banner.
     const installClosedKey = 'rsipe.install-closed';
@@ -284,6 +340,14 @@
         storage: {
             get: readStorage,
             set: writeStorage,
+        },
+
+        // For Services/NavigationHistory.cs: the address of the history entry before this one without its
+        // #fragment, or null when this page did not make it.
+        history: {
+            previous() {
+                return trail.get(trailPosition - 1) ?? null;
+            },
         },
 
         // True when the cook pinched the page larger: cooking mode then takes no swipe (Services/BrowserZoom.cs).

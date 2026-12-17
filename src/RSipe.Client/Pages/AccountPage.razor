@@ -178,7 +178,7 @@ else
         }
 
         await Account.SignedOutAsync();
-        Navigation.NavigateTo("");
+        Navigation.Go("");
     }
 
     private void OnChanged() => InvokeAsync(StateHasChanged);
