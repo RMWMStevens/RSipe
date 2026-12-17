@@ -67,7 +67,7 @@ else
         {
             case ApiOutcome.Ok:
                 await Account.SignedOutAsync();
-                Navigation.Go("");
+                Navigation.BackOrTo("");
                 break;
             case ApiOutcome.SignedOut:
                 // The session ended before the delete: the page now asks to sign in again.

@@ -182,7 +182,7 @@ else
             case ApiOutcome.Ok:
                 StopMailCheck();
                 Account.SignedIn(result.Value!);
-                Navigation.Go("");
+                Navigation.BackOrTo("");
                 break;
             case ApiOutcome.Invalid when result.Failure is { Reason: SignInFailureReason.WrongCode, TriesLeft: var left }:
                 _codeError = left == 1 ? Text["CodeWrongOnce"] : Text["CodeWrong", left];

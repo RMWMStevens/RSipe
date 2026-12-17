@@ -207,7 +207,7 @@ else
             ListStore.Remove(id);
             _ = Copies.RemoveAsync(id);
             Editor.Close();
-            Navigation.Go("");
+            Navigation.BackOrTo("");
             return;
         }
 

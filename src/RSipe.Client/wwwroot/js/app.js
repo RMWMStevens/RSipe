@@ -193,61 +193,27 @@
         }
     });
 
-    // The history trail: the address of each history entry this page made, so a back button can tell when the
-    // entry before is its own target and go back to it, instead of pushing the address again
-    // (Services/NavigationHistory.cs, docs/features/navigation.md). Each entry's state carries its position.
-    // The earlier entries of a page that was reloaded are not known: there the entry before has no address.
-    const trail = new Map();
-    let trailPosition = 0;
-
+    // The history trail: each entry this page pushes keeps the address of the entry before it in its state
+    // (rsipePrevious, next to Blazor's own fields), so a back button can tell when the entry before is its own
+    // target and go back to it, instead of pushing the address again (Services/NavigationHistory.cs,
+    // docs/features/navigation.md). The state survives a reload. The first entry of a window has none.
     function currentAddress() {
         return window.location.href.split('#')[0];
     }
 
-    function stamped(state, position) {
-        return state !== null && typeof state === 'object' ? { ...state, rsipePosition: position } : state;
-    }
-
-    function resetTrail() {
-        trail.clear();
-        trailPosition = 0;
-        trail.set(trailPosition, currentAddress());
-    }
-
-    const savedPosition = window.history.state?.rsipePosition;
-    if (Number.isInteger(savedPosition)) {
-        trailPosition = savedPosition;
-        trail.set(trailPosition, currentAddress());
-    } else {
-        resetTrail();
+    function withPrevious(state, previous) {
+        return state !== null && typeof state === 'object' && previous !== null ? { ...state, rsipePrevious: previous } : state;
     }
 
     const pushState = window.history.pushState;
     const replaceState = window.history.replaceState;
     window.history.pushState = function (state, unused, url) {
-        const position = trailPosition + 1;
-        pushState.call(window.history, stamped(state, position), unused, url);
-        for (const known of [...trail.keys()]) {
-            if (known >= position) {
-                trail.delete(known);
-            }
-        }
-        trailPosition = position;
-        trail.set(trailPosition, currentAddress());
+        pushState.call(window.history, withPrevious(state, currentAddress()), unused, url);
     };
+    // The entry before does not change, so a replace keeps what this entry knows of it.
     window.history.replaceState = function (state, unused, url) {
-        replaceState.call(window.history, stamped(state, trailPosition), unused, url);
-        trail.set(trailPosition, currentAddress());
+        replaceState.call(window.history, withPrevious(state, window.history.state?.rsipePrevious ?? null), unused, url);
     };
-    window.addEventListener('popstate', event => {
-        const position = event.state?.rsipePosition;
-        if (Number.isInteger(position)) {
-            trailPosition = position;
-            trail.set(trailPosition, currentAddress());
-        } else {
-            resetTrail();
-        }
-    });
 
     // The install offer (Layout/InstallBanner.razor): only on Android, in a browser tab, until it is closed
     // on this device. Chrome sends beforeinstallprompt early, so it is kept from here, not from the banner.
@@ -343,10 +309,10 @@
         },
 
         // For Services/NavigationHistory.cs: the address of the history entry before this one without its
-        // #fragment, or null when this page did not make it.
+        // #fragment, or null when this entry is the first one of the window or was not made by this script.
         history: {
             previous() {
-                return trail.get(trailPosition - 1) ?? null;
+                return window.history.state?.rsipePrevious ?? null;
             },
         },
 

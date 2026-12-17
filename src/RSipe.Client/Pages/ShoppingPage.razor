@@ -43,7 +43,7 @@ else
     @if (Shopping.Picks.Count == 0)
     {
         <p>@Text["ShoppingEmpty"]</p>
-        <a class="button button-primary" href="" @onclick="() => Navigation.Go(string.Empty)" @onclick:preventDefault>@Text["ShoppingEmptyAction"]</a>
+        <a class="button button-primary" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault>@Text["ShoppingEmptyAction"]</a>
     }
     else
     {

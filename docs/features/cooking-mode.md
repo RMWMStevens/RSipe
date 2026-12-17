@@ -74,7 +74,7 @@ block-beta
     - When the page does not know it was opened from the recipe page, Close replaces the address with the recipe page instead. That is the case for a tab the browser restored (the page starts again and the history state is not read) and for a typed address.
     - A recipe opened from the [Find page](find.md) (`?from=find`) opens cooking mode at `recipes/{id}/cook?from=find`, and the replaced address keeps it, also after a reload, so the recipe page's Back still says "Find recipes".
     - For a restored tab the browser still has the recipe page's entry before it, so the phone's Back works, and the recipe page is in the history twice after Close. For a typed address, Back goes to the page that was open before it was typed.
-    - The "‹ Back" [back button](navigation.md#the-back-button) above a recipe that is still loading, or that failed to load, is a plain link to the recipe page: it adds an entry, which is accepted for a rare case.
+    - The "‹ Back" [back button](navigation.md#the-back-button) above a recipe that is still loading, or that failed to load, goes back when the recipe page is the entry before it (after "Start"), and else opens the recipe page as a new entry ([History entries](navigation.md#history-entries)).
 - **Focus:** each screen change moves the keyboard focus to the screen's heading, so a screen reader reads the new step.
 
 ## Words and access

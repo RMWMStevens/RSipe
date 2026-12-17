@@ -11,10 +11,11 @@ internal static class NavigationHistory
 {
     /// <summary>
     /// Goes to <paramref name="address"/>, relative to the base address. When the entry before this one is that address,
-    /// it goes back to it. Else the start screen (an empty address) takes the place of this entry, so it is never in the
-    /// history twice in a row, and any other address is pushed as a link would.
+    /// it goes back to it. Else the start screen (an empty address) takes the place of this entry, and any other address
+    /// is pushed as a link would. The entry before is not known for the first entry of a window, so a page opened from a
+    /// link or a restart goes to the fixed address.
     /// </summary>
-    public static void Go(this NavigationManager navigation, string address)
+    public static void BackOrTo(this NavigationManager navigation, string address)
     {
         var target = navigation.ToAbsoluteUri(address).AbsoluteUri.Split('#')[0];
         if (BrowserHistory.Previous() == target)

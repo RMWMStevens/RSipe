@@ -8,46 +8,43 @@
 
 <fieldset class="field" aria-describedby="@(Hint is null ? null : HintId)">
     <legend class="field-label">@Text[ForVariation ? "VariationLanguageField" : "RecipeLanguageField"]</legend>
-    @if (Switch)
+    @if (Auto && !Switch)
     {
-        <div class="lang-switch">
+        <label class="radio">
+            <input type="radio" name="@Name" checked="@(Value is null)" @onchange="() => PickAsync(null)" />
+            @Text["RecipeLanguageAuto"]
+        </label>
+    }
+    @{
+        RenderFragment options = @<text>
             @foreach (var code in Codes)
             {
-                <label class="lang-option">
+                <label class="@(Switch ? "lang-option" : "radio")">
                     <input type="radio" name="@Name" checked="@(Value == code)" @onchange="() => PickAsync(code)" />
-                    @if (code == RecipeLanguages.Dutch)
+                    @if (Switch && code == RecipeLanguages.Dutch)
                     {
                         <svg width="24" height="16" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="2" fill="#AE1C28" /><rect y="2" width="9" height="2" fill="#FFFFFF" /><rect y="4" width="9" height="2" fill="#21468B" /></svg>
                     }
-                    else
+                    else if (Switch)
                     {
                         <svg width="24" height="16" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="flag-uk-clip"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath><path d="M0,0 v30 h60 v-30 z" fill="#012169" /><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6" /><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#flag-uk-clip)" stroke="#C8102E" stroke-width="4" /><path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10" /><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" /></svg>
                     }
                     @Text[code == RecipeLanguages.Dutch ? "RecipeLanguageNl" : "RecipeLanguageEn"]
                 </label>
             }
-        </div>
+        </text>;
+    }
+    @if (Switch)
+    {
+        <div class="lang-switch">@options</div>
     }
     else
     {
-        @if (Auto)
-        {
-            <label class="radio">
-                <input type="radio" name="@Name" checked="@(Value is null)" @onchange="() => PickAsync(null)" />
-                @Text["RecipeLanguageAuto"]
-            </label>
-        }
-        @foreach (var code in Codes)
-        {
-            <label class="radio">
-                <input type="radio" name="@Name" checked="@(Value == code)" @onchange="() => PickAsync(code)" />
-                @Text[code == RecipeLanguages.Dutch ? "RecipeLanguageNl" : "RecipeLanguageEn"]
-            </label>
-        }
-        @if (Hint is not null)
-        {
-            <p class="field-hint" id="@HintId">@Hint</p>
-        }
+        @options
+    }
+    @if (Hint is not null && !Switch)
+    {
+        <p class="field-hint" id="@HintId">@Hint</p>
     }
 </fieldset>
 

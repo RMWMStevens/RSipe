@@ -49,7 +49,7 @@ A recipe being edited stays held, as with the other top bar buttons: opening New
 
 ## History entries
 
-A plain link or `NavigateTo` pushes a history entry. Left alone, "‹ Recipes" from a recipe would leave the start screen, the recipe and the start screen again, and the phone's Back on the start screen would go to the recipe instead of leaving the app. So every back button, "RSipe" in the top bar, the empty shopping list's "Go to the recipes" button and the moves after sign-in, sign-out, deleting the account and deleting a recipe call `NavigationManager.Go` (`Services/NavigationHistory.cs`):
+A plain link or `NavigateTo` pushes a history entry. Left alone, "‹ Recipes" from a recipe would leave the start screen, the recipe and the start screen again, and the phone's Back on the start screen would go to the recipe instead of leaving the app. So every back button, "RSipe" in the top bar, the empty shopping list's "Go to the recipes" button and the moves after sign-in, sign-out, deleting the account, deleting a recipe and an ended session on the Find page call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
 
 ```mermaid
 flowchart TD
@@ -60,11 +60,12 @@ flowchart TD
     home -->|no| push["Push the address, as a link does"]
 ```
 
-- **The trail:** `js/app.js` wraps `history.pushState` and `replaceState` and listens to `popstate`. Each entry's state gets a position (`rsipePosition`, next to Blazor's own fields), and the script keeps the address of each entry this page made. `rsipe.history.previous()` gives the address of the entry before, without its `#fragment`, or null. After a reload or a restart the earlier entries are not known, so it gives null and the move goes to the fixed address. `tests/js/app-history.test.mjs` runs the trail in a fake browser.
+- **The trail:** `js/app.js` wraps `history.pushState` and `replaceState`. Each entry the page pushes keeps the address of the entry before it in its state (`rsipePrevious`, next to Blazor's own fields), without a `#fragment`. The browser keeps the state across a reload, so the trail survives one. `rsipe.history.previous()` reads it, and is null for the first entry of a window. A replace keeps what the entry knows. In a browser tab, a Back, then a replace on that entry, then Forward leaves the old address in the entry ahead; the installed app has no Forward button. `tests/js/app-history.test.mjs` runs the trail in a fake browser.
 - **No dead end:** a page opened with no entry before it (a link, a restart) and its "‹ Recipes" button replace the page with the start screen, so Back there leaves the app.
-- **Not changed:** the cooking page's own entries (`CookingHistory`) and the popup menus' entries (`PopupHistory`, [record 15](../decisions/20261210-navigation.md#15-what-does-the-phones-back-button-do-while-a-popup-menu-is-open)) push and pop entries at the same address as before. A back button, "RSipe" and the shopping list button have `@onclick:preventDefault`, so a click with Ctrl or Shift on them does not open a new tab ([record 17](../decisions/20261210-navigation.md#17-how-is-the-phones-back-on-the-start-screen-fixed)).
+- **Other entries:** the cooking page's own entries (`CookingHistory`) and the popup menus' entries (`PopupHistory`, [record 15](../decisions/20261210-navigation.md#15-what-does-the-phones-back-button-do-while-a-popup-menu-is-open)) push and pop entries at the same address.
+- **Modifier clicks:** a back button, "RSipe" and the empty shopping list's button have `@onclick:preventDefault`, so Ctrl+click or Shift+click on them runs the move in the same tab and opens no new tab or window. The long press menu of a link, with "Open in new tab", is off in the app already.
 - **Checked (Zenfone 9, Android 14, Chrome 158, RSipe installed from Chrome as an app, 17 Dec 2026):** start, a recipe, "‹ Recipes" gives the start screen with the same number of entries (`history.length` 2), and Back then closes the app. Back on the start screen of a fresh start closes the app, signed out and signed in (`history.length` 1).
-- ⚠️ UNCERTAIN: on Roel's Pixel, Back on the start screen of the installed app shows a black, dead page before a second Back closes the app. The Zenfone does not show it, and no code reads or pushes an entry at the start. If it stays after this change, it is a check on the Pixel after the deploy (requires human review).
+- ⚠️ UNCERTAIN: on Roel's Pixel, Back on the start screen of the installed app shows a black, dead page before a second Back closes the app. The Zenfone does not show it, and no code reads or pushes an entry at the start. If it still shows, it is a check on the Pixel after the deploy (requires human review).
 
 ## A page that is loading
 

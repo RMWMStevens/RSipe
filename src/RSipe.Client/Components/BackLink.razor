@@ -23,7 +23,7 @@
     private async Task ClickAsync()
     {
         await OnClick.InvokeAsync();
-        Navigation.Go(Href);
+        Navigation.BackOrTo(Href);
     }
 
     /// <summary>Puts the keyboard focus on the button.</summary>

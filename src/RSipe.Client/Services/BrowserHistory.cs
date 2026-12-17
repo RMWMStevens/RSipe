@@ -6,6 +6,7 @@ namespace RSipe.Client.Services;
 /// The browser's history. Close in cooking mode goes back when the cook came from the recipe page (two entries
 /// from "All steps"), so that page is in the history once and the phone's Back button leaves cooking mode for it.
 /// An open popup menu that closes without Back takes its history entry off the same way (<c>PopupHistory</c>).
+/// A back button goes back when the entry before is its target (<see cref="NavigationHistory"/>).
 /// Through <c>[JSImport]</c>, as <see cref="StartTimeStore"/> reads the clock.
 /// </summary>
 internal static partial class BrowserHistory
@@ -19,8 +20,8 @@ internal static partial class BrowserHistory
     public static partial void Go(int delta);
 
     /// <summary>
-    /// The address of the history entry before this one, without its <c>#fragment</c>, or null when this page did not make
-    /// it (after a reload or a start). js/app.js keeps these addresses (<see cref="NavigationHistory"/>).
+    /// The address of the history entry before this one, without its <c>#fragment</c>, or null for the first entry of a
+    /// window. js/app.js keeps it in each entry's state, so it survives a reload (<see cref="NavigationHistory"/>).
     /// </summary>
     [JSImport("globalThis.rsipe.history.previous")]
     public static partial string? Previous();
