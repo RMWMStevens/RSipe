@@ -22,8 +22,9 @@
         @* Covers the page while the popup is open: a tap outside it lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
         <div id="@MenuId" class="popup-menu make-menu">
-            @for (var index = 0; index < Codes.Count; index++)
+            @for (var position = 0; position < Codes.Count; position++)
             {
+                var index = position; // the reference is stored after the loop: it needs a variable of its own
                 var option = Codes[index];
                 var address = Offer.Address(option);
                 <a class="more-row" href="@address" data-make="@option" @ref="_links[index]" @onclick="() => Go(address)" @onclick:preventDefault>
