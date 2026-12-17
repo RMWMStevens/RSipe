@@ -96,6 +96,46 @@ public sealed class WeekApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Create_TheSameRecipeOnTheSameStartDay_Returns409WithTheMeal_AndAddsNone()
+    {
+        var first = await AddAsync(_mia, Request(null, _satay.Id, Today.AddDays(1), people: 3, servings: 6));
+
+        var response = await PostAsync(_mia, Request(null, _satay.Id, Today.AddDays(1), days: 3, people: 5, servings: 10));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        var answered = (await response.Content.ReadFromJsonAsync(RSipe.Lib.RSipeJsonContext.Default.WeekMeal, Token))!;
+        Assert.Equal((first.Id, first.Day, 1, 3, 6m), (answered.Id, answered.Day, answered.Days, answered.People, answered.Servings));
+        Assert.Equal([first.Id], (await ListAsync(_mia, null)).Select(meal => meal.Id));
+    }
+
+    [Fact]
+    public async Task Create_TheSameRecipeOnAnotherDay_AnotherPlan_OrByAnotherMember_StillAdds()
+    {
+        await AddAsync(_mia, Request(null, _satay.Id, Today.AddDays(1)));
+        var group = await CreateGroupAsync(_mia, "Home");
+        await _app.AddMemberAsync("Bas", "bas@example.com");
+        var bas = _app.ClientWithSession(await _app.SignInAsync("bas@example.com"));
+
+        Assert.Equal(HttpStatusCode.Created, (await PostAsync(_mia, Request(null, _satay.Id, Today.AddDays(2)))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await PostAsync(_mia, Request(group, _satay.Id, Today.AddDays(1)))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await PostAsync(bas, Request(null, _satay.Id, Today.AddDays(1)))).StatusCode);
+        Assert.Equal(2, (await ListAsync(_mia, null)).Length);
+    }
+
+    [Fact]
+    public async Task Create_ADuplicateInAFullPlan_AnswersWithTheMeal_NotThatThePlanIsFull()
+    {
+        var first = await AddAsync(_mia, Request(null, _satay.Id, Today.AddDays(1)));
+        await FillPlanAsync(Today.AddDays(-30));
+
+        var response = await PostAsync(_mia, Request(null, _satay.Id, Today.AddDays(1)));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(first.Id, (await response.Content.ReadFromJsonAsync(RSipe.Lib.RSipeJsonContext.Default.WeekMeal, Token))!.Id);
+    }
+
+    [Fact]
     public async Task Create_WithoutTheListOfTickedIngredients_Returns400()
     {
         var response = await _mia.PostAsync(WeekPaths.Meals, new StringContent($$"""{"groupId":null,"recipeId":{{_satay.Id}},"day":"{{Today:yyyy-MM-dd}}","days":1,"people":2,"servings":2}""", System.Text.Encoding.UTF8, "application/json"), Token);

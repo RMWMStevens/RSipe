@@ -14,6 +14,7 @@ Short, calm motion shows that something changed or where it came from: a new pag
 | The update and retry banners | fade in | 200 ms |
 | The timers bar | grows up from its bottom edge (from half its height, with a fade), when a tap on Start brings the first timer | 200 ms |
 | The loading shapes | a light band sweeps over each shape, again and again, until the content arrives | 1600 ms a sweep |
+| The pills of the recipe page that lead to "Make it …" options | a ring grows 15% from the pill's edge and fades, twice, when the pill is inserted (each load of the page), then stops | 750 ms a pulse |
 | A button, while pressed | shrinks to 97% | 100 ms |
 
 It stays still for: the start (the static shell and the first render), the recipe list and the search results while typing or filtering, ingredient suggestions, ticking off ingredients, the shopping list, the editor's lists, a done timer's alert, print and the landing page. Closing a panel, a dialog or a menu plays nothing.
@@ -36,11 +37,12 @@ flowchart TD
 - **Why cooking mode only fades.** Its swipe arrows are `position: fixed`. A transform on their parent would make that parent their anchor until the animation ends, and the arrows would jump. The dialog is in the top layer, and the loading shapes are left out of the page animation, for the same reason.
 - **Cooking screens.** `CookingPage` wraps the screen between the progress bar and the Back and Next row in `<div class="cook-screen" @key="_screen">`. A new key gives a new element, so the slide plays on each change. The progress bar and the row (`.cook-nav`) are outside the wrapper, so Blazor patches the same elements and they do not animate ([record 11 of Cooking mode](../decisions/20261208-cooking-mode.md#11-do-the-back-and-next-buttons-slide-with-the-step)). `Go` sets the side: `CookingScreen.IsAfter` says whether the new screen comes after the old one (the ingredients, then the steps in order, then the overview), and an earlier screen slides in from the start. The first screen after a load has no side and does not slide. `.cook` is as wide as the window ([Cooking mode](cooking-mode.md), "Full height") and clips what is wider (`overflow-x: clip`), so a slide never makes the page scroll sideways. The text is at least 1 rem from the edge, so a focus ring (6 px) still shows. An old browser that lacks `overflow: clip` may scroll sideways for those 200 ms.
 - **The loading shapes** ([Loading](loading.md)) show at once, with no delay, and stand where the content comes. The sweep is a `::after` band that moves with `transform: translateX` (`loading-sweep`, `--motion-sweep`), so it runs apart from layout.
+- **The pill pulse.** `.label-button::after` (`Components/MakeItPill.razor`) is a ring with the accent edge that plays `motion-pulse-ring` (`--motion-pulse`, twice) when the pill is inserted, so it plays at each load of the recipe page and not at a re-render. It changes only `opacity` and `transform`, and its growth is 15% so it stays inside the page's side margin and adds no sideways scroll. Under "reduce motion" the pulse is off; the chevron and the accent edge show that the pill is a button ([Swaps](swaps.md#what-a-member-sees)).
 - **A press.** `button`, `.button` and `.back-link` (not a disabled one, a `.link-button` or a banner) get a transition of `transform`; while `:active` they scale to 97%.
 
 ## Reduce motion
 
-With "reduce motion" set in the system (`prefers-reduced-motion: reduce`), a `:root` block under that media query sets the distances to 0, the scales to 1 and the base time to 150 ms. So every animation above becomes a plain fade of at most 150 ms, and a press does not shrink the button. The sweep of the loading shapes does not run: they stay still. No rule is written twice.
+With "reduce motion" set in the system (`prefers-reduced-motion: reduce`), a `:root` block under that media query sets the distances to 0, the scales to 1 and the base time to 150 ms. So every animation above becomes a plain fade of at most 150 ms, and a press does not shrink the button. The sweep of the loading shapes does not run: they stay still. The pulse of the tappable pills does not run either. No rule is written twice.
 
 ## Accessibility
 

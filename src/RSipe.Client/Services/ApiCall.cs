@@ -16,13 +16,15 @@ internal static class ApiCall
 {
     /// <summary>
     /// Sends the call. <paramref name="typeInfo"/> null: the answer has no body that matters, and Ok
-    /// carries true. <paramref name="readInvalid"/> reads a 400's body into the result.
+    /// carries true. <paramref name="readInvalid"/> reads a 400's body into the result. <paramref name="readConflict"/>, when
+    /// given, reads a 409's body into the result, for a call whose 409 can carry a value.
     /// </summary>
     public static async Task<ApiResult<T>> SendAsync<T>(
         Func<Task<HttpResponseMessage>> send,
         JsonTypeInfo<T>? typeInfo,
         Func<HttpResponseMessage, Task<ApiResult<T>>> readInvalid,
-        ILogger logger)
+        ILogger logger,
+        Func<HttpResponseMessage, Task<ApiResult<T>>>? readConflict = null)
     {
         try
         {
@@ -36,6 +38,8 @@ internal static class ApiCall
                     return value is null ? Failed<T>() : new(ApiOutcome.Ok, value, []);
                 case HttpStatusCode.BadRequest:
                     return await readInvalid(response);
+                case HttpStatusCode.Conflict when readConflict is not null:
+                    return await readConflict(response);
                 default:
                     if (OfStatus<T>(response.StatusCode, response.Headers.RetryAfter?.Delta) is { } known)
                         return known;

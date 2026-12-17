@@ -180,6 +180,9 @@
   <data name="Added" xml:space="preserve">
     <value>Toegevoegd aan {0} voor {1}.</value>
   </data>
+  <data name="PlannedAlready" xml:space="preserve">
+    <value>Al gepland voor {0}.</value>
+  </data>
   <data name="ReminderTitle" xml:space="preserve">
     <value>Vriezerherinneringen</value>
   </data>

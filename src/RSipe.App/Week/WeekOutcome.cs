@@ -13,6 +13,8 @@ public enum WeekOutcome
     Invalid,
     /// <summary>The plan holds <c>WeekRules.PlanMax</c> meals.</summary>
     Full,
+    /// <summary>The plan holds a meal of the same recipe that starts on the same day; the result carries that meal.</summary>
+    Planned,
 }
 
 /// <summary>The outcome of a meal action, with the meal when the action gives one back.</summary>

@@ -71,7 +71,7 @@
     line-height: 1.125rem;
 }
 
-/* "Add to shopping list" on the recipe page, with its status line under it. */
+/* The status lines of the recipe page's "+" menu ("Add to shopping list", "Add to week plan"), under the top row. */
 .shopping-add {
     margin: 0.75rem 0;
 }

@@ -612,6 +612,9 @@
   <data name="MoreMenu" xml:space="preserve">
     <value>Meer</value>
   </data>
+  <data name="AddMenu" xml:space="preserve">
+    <value>Toevoegen</value>
+  </data>
   <data name="Pin" xml:space="preserve">
     <value>Vastmaken</value>
   </data>
