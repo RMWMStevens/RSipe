@@ -84,6 +84,18 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
         _focusAfterRender = FocusTarget.Button;
     }
 
+    /// <summary>
+    /// Closes the menu, puts the focus on the button, then runs <paramref name="action"/>. The row that was picked is gone by
+    /// then, and a modal dialog that the action opens gives the focus back to the element that had it before, so the button must have it.
+    /// </summary>
+    protected async Task PickAsync(EventCallback action)
+    {
+        Dismiss();
+        await Task.Yield();
+        await Button.FocusAsync();
+        await action.InvokeAsync();
+    }
+
     /// <summary>Closes the menu and takes its history entry off, and leaves the focus where it is.</summary>
     protected void Dismiss()
     {

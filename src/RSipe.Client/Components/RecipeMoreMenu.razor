@@ -61,14 +61,4 @@
     public EventCallback OnPin { get; set; }
 
     protected override ValueTask FocusOnOpenAsync() => (ShowShare ? _share : _print).FocusAsync();
-
-    // Closes the menu, puts the focus on the button, then runs the action. The share panel is a modal dialog that
-    // gives the focus back to the element that had it when it opened: the row is gone by then, so the button must have it.
-    private async Task PickAsync(EventCallback action)
-    {
-        Dismiss();
-        await Task.Yield();
-        await Button.FocusAsync();
-        await action.InvokeAsync();
-    }
 }

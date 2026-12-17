@@ -6,7 +6,8 @@
    line naming the ingredients whose labels are not known. Every icon has its word beside it, so no meaning
    is in a colour or a picture alone. The row is a fact of the recipe: it is the same for every reader and
    never reads the food rules. It follows the lines it gets, so it follows the picked variation.
-   data-diet and data-allergen are for the Playwright check, which finds a chip by its value.
+   data-diet and data-allergen are for the Playwright check, which finds a chip by its value. On the recipe page a pill that
+   leads to a "Make it …" option is a button (MakeItPill); every other pill, and every pill elsewhere, is text.
    Docs: docs/features/diet-and-allergen-icons.md. *@
 
 @if (!_labels.IsEmpty)
@@ -18,17 +19,45 @@
             <ul class="label-chips">
                 @if (_labels.Diet is { } diet)
                 {
-                    <li class="label-chip label-diet" data-diet="@diet">
-                        <LabelIcon Path="@LabelIcons.Diet(diet)" />
-                        @Food[$"LabelDiet{diet}"]
-                    </li>
+                    var dietWord = Food[$"LabelDiet{diet}"].Value;
+                    var dietCodes = Offer?.ForDiet(diet) ?? [];
+                    @if (dietCodes.Count > 0)
+                    {
+                        <li class="label-slot label-diet" data-diet="@diet">
+                            <MakeItPill Key="diet" Name="@dietWord" Codes="dietCodes" Offer="Offer!">
+                                <LabelIcon Path="@LabelIcons.Diet(diet)" />
+                                @dietWord
+                            </MakeItPill>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="label-chip label-diet" data-diet="@diet">
+                            <LabelIcon Path="@LabelIcons.Diet(diet)" />
+                            @dietWord
+                        </li>
+                    }
                 }
                 @foreach (var allergen in FoodRulesRules.SingleAllergens.Where(flag => _labels.Allergens.HasFlag(flag)))
                 {
-                    <li class="label-chip" data-allergen="@allergen">
-                        <LabelIcon Path="@LabelIcons.Allergen(allergen)" />
-                        @FoodText.Allergen(Food, allergen)
-                    </li>
+                    var allergenWord = FoodText.Allergen(Food, allergen);
+                    var allergenCodes = Offer?.ForAllergen(allergen) ?? [];
+                    @if (allergenCodes.Count > 0)
+                    {
+                        <li class="label-slot" data-allergen="@allergen">
+                            <MakeItPill Key="@allergen.ToString().ToLowerInvariant()" Name="@allergenWord" Codes="allergenCodes" Offer="Offer!">
+                                <LabelIcon Path="@LabelIcons.Allergen(allergen)" />
+                                @allergenWord
+                            </MakeItPill>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="label-chip" data-allergen="@allergen">
+                            <LabelIcon Path="@LabelIcons.Allergen(allergen)" />
+                            @allergenWord
+                        </li>
+                    }
                 }
                 @if (_labels.Allergens == Allergens.None && _labels.Unknown.Count == 0)
                 {
@@ -49,6 +78,13 @@
     /// <summary>The ingredient lines shown now: the picked variation's.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<RecipeIngredientLine> Lines { get; set; } = default!;
+
+    /// <summary>
+    /// The "Make it …" options of the recipe page. With it, a pill that leads to an offered option is a button that opens them.
+    /// Null (cooking mode): every pill is plain text.
+    /// </summary>
+    [Parameter]
+    public MakeItOffer? Offer { get; set; }
 
     protected override void OnParametersSet() => _labels = RecipeLabels.Of(Lines.Select(line => line.Ingredient));
 }

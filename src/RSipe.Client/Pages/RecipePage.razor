@@ -25,7 +25,22 @@
 @* The recipe page. Its state and life are in RecipePage.State.cs, the picked variation in RecipePage.Variations.cs and
    what a tap does in RecipePage.Actions.cs. *@
 
-<RecipeTopRow Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" />
+<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" />
+
+@* What the "+" menu did, under the top row: the shopping list's status line and the week plan's status line and form. Always
+   in the page, so a screen reader announces the text when it appears. *@
+@if (_recipe is { IsDraft: false } published)
+{
+    <div class="shopping-add no-print">
+        <p class="note" role="status">
+            @if (_shoppingStatus is not null)
+            {
+                @_shoppingStatus@(" ")<a href="shopping">@Text["ShoppingOpen"]</a>
+            }
+        </p>
+    </div>
+    <RecipeWeekAdd @ref="_weekAdd" Recipe="published" Servings="_servings" OnClosed="FocusAddAsync" />
+}
 
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div class="no-print" role="status">
@@ -104,10 +119,9 @@ else
         </p>
     </div>
 
-    <RecipeLabelRow Lines="_applied!.PlainLines" />
+    <RecipeLabelRow Lines="_applied!.PlainLines" Offer="new MakeItOffer(_source ?? recipe, FromFind)" />
 
     <VariationPicker Recipe="recipe" Source="_source" Selected="_variation" FromFind="FromFind" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" OnSessionEnded="ShowSignedOut" />
-    <MakeItButtons Recipe="_source ?? recipe" FromFind="FromFind" />
     @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
     <div class="no-print" role="status">
         @if (_shownForRules && _applied?.VariationName is { } shownName)
@@ -130,12 +144,6 @@ else
     <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
         <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
         <RecipeServings Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
-        @if (!recipe.IsDraft)
-        {
-            <RecipeShoppingAdd Status="@_shoppingStatus" OnAdd="AddToShopping" />
-            <RecipeWeekAdd Recipe="recipe" Servings="_servings" />
-        }
-
         <RecipeIngredientList Recipe="recipe" Applied="_applied" Report="_report" Servings="_servings" Lang="@TextLang" />
     </section>
 

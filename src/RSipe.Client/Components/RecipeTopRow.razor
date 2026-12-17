@@ -5,8 +5,12 @@
     <BackLink Href="@(FromFind ? "find" : "")" Text="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
     @if (Recipe is not null)
     {
-        @* Edit and More sit together at the right end; Back is alone at the left. *@
+        @* Add, Edit and More sit together at the right end; Back is alone at the left. Add is for a published recipe. *@
         <div class="page-actions">
+            @if (!Recipe.IsDraft)
+            {
+                <RecipeAddMenu @ref="_add" OnShopping="OnShopping" OnWeek="OnWeek" />
+            }
             @if (Recipe.IsMine)
             {
                 @EditButton
@@ -16,8 +20,12 @@
     }
     else if (Known is not null)
     {
-        @* Edit is a link that works at once. More needs the recipe, so a shape holds its place until it comes. *@
+        @* Edit is a link that works at once. Add and More need the recipe, so a shape holds the place of each until it comes. *@
         <div class="page-actions">
+            @if (!Known.IsDraft)
+            {
+                <span class="round-button loading-shape" aria-hidden="true"></span>
+            }
             @if (Known.IsMine)
             {
                 @EditButton
@@ -28,6 +36,8 @@
 </div>
 
 @code {
+    private RecipeAddMenu? _add;
+
     [Parameter]
     public int Id { get; set; }
 
@@ -53,6 +63,21 @@
 
     [Parameter]
     public EventCallback OnPin { get; set; }
+
+    [Parameter]
+    public EventCallback OnShopping { get; set; }
+
+    [Parameter]
+    public EventCallback OnWeek { get; set; }
+
+    /// <summary>Puts the focus on the "+" button, when the week form it opened closes.</summary>
+    public async ValueTask FocusAddAsync()
+    {
+        if (_add is not null)
+        {
+            await _add.FocusAsync();
+        }
+    }
 
     // Icon only, like the other buttons in the row, so the row fits on one line at 360 px.
     private RenderFragment EditButton => @<a class="round-button edit-button" href="recipes/@Id/edit" aria-label="@Text["EditButton"]" title="@Text["EditButton"]">

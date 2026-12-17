@@ -204,6 +204,9 @@
   <data name="LabelsTitle" xml:space="preserve">
     <value>Dieet en allergenen</value>
   </data>
+  <data name="MakeItPill" xml:space="preserve">
+    <value>{0}: Maak-het-opties</value>
+  </data>
   <data name="LabelDietVegan" xml:space="preserve">
     <value>Vegan</value>
   </data>
