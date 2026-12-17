@@ -134,8 +134,8 @@ public sealed class TelemetryTests
             span => QueryTextOf(span)?.Contains("__EFMigrationsHistory", StringComparison.Ordinal) == true, Token);
         Assert.Equal(ActivityKind.Client, historySpan.Kind);
         Assert.True(historySpan.Duration > TimeSpan.Zero);
-        // Migration tests in the same process run other "AS "Value"" queries, and the capture sees their spans too:
-        // the match names the parameter as well, so the first one cannot be a query without a parameter.
+        // Other tests run queries with AS "Value" too, and their spans reach this capture (see TelemetryCapture):
+        // match the parameter as well.
         await capture.WaitForSpanAsync(
             span => QueryTextOf(span) is { } text
                 && text.Contains("AS \"Value\"", StringComparison.Ordinal)

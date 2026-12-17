@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
-using RSipe.Lib;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
