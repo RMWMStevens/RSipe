@@ -156,11 +156,13 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (!allowed)
             return GroupOutcome.NotFound;
 
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         await database.GroupMembers.Where(row => row.GroupId == id && row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         // A member who is out of the group does not check against it.
         await database.Users.Where(user => user.Id == userId && user.DefaultGroupId == id)
             .ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, (int?)null), cancellationToken);
         await DeleteEmptyGroupsAsync(database, [id], cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("Group {GroupId}: user {UserId} took a member out", id, me);
         return GroupOutcome.Ok;
     }
@@ -196,8 +198,10 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
             return GroupOutcome.NotFound;
 
         // The database deletes the group's member rows and food rules with it; the members' default group is cleared by hand.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         await database.Users.Where(user => user.DefaultGroupId == id).ExecuteUpdateAsync(set => set.SetProperty(user => user.DefaultGroupId, (int?)null), cancellationToken);
         await database.Groups.Where(group => group.Id == id).ExecuteDeleteAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("Group {GroupId} deleted by user {UserId}", id, me);
         return GroupOutcome.Ok;
     }

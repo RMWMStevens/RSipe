@@ -131,6 +131,7 @@ public sealed class RecipeTextParserTests
     [InlineData("Season the soup with salt and pepper to taste.")]
     [InlineData("Add more water as needed, then stir.")]
     [InlineData("Season with salt and pepper to taste.")]
+    [InlineData("Check the tomato taste.")]
     public void Parse_OnlyAnIngredientsHeading_AStepThatHoldsAnAmountPhraseIsStillAStep(string line)
     {
         var recipe = RecipeTextParser.Parse($"Soup\nIngredients\n200 g lentils\n1 onion\n{line}\nServe at once.");

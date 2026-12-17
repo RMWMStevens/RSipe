@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Threading.RateLimiting;
 using RSipe.App.Hosting;
+using RSipe.App.Telemetry;
 
 namespace RSipe.App.ClientErrors;
 
@@ -78,7 +79,7 @@ public static class ClientErrorEndpoints
         logger.LogError(
             "Client error ({Kind}) on {Page}, app {Version}: {Message} {Stack}",
             report.Kind,
-            Cut(report.Path, MaxPathLength),
+            Cut(report.Path is ['/', ..] path && SecretPaths.RouteOf(new PathString(path)) is { } route ? route : report.Path, MaxPathLength),
             Cut(report.Version, MaxVersionLength),
             Cut(report.Message, MaxMessageLength),
             Cut(report.Stack, MaxStackLength));

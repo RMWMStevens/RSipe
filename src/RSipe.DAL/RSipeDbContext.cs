@@ -46,6 +46,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
 
     public DbSet<GroupFoodRule> GroupFoodRules => Set<GroupFoodRule>();
+
     public DbSet<TextTranslation> TextTranslations => Set<TextTranslation>();
 
     public DbSet<IngredientSwap> IngredientSwaps => Set<IngredientSwap>();

@@ -19,8 +19,12 @@ public static class DatabaseExtensions
         {
             await database.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintError })
+        catch (DbUpdateException exception) when (IsConstraintError(exception))
         {
         }
     }
+
+    /// <summary>Returns true when the save failed on a unique-index or foreign-key clash (SQLITE_CONSTRAINT, 19), not on another failure.</summary>
+    internal static bool IsConstraintError(DbUpdateException exception) =>
+        exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintError };
 }

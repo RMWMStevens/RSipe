@@ -45,6 +45,9 @@ public static class RecipeLanguages
     /// <summary>Returns true for <c>nl</c> and <c>en</c>.</summary>
     public static bool IsValid(string? language) => language is Dutch or English;
 
+    /// <summary>Returns <paramref name="written"/> when it is a stored language other than <paramref name="page"/>, else <see langword="null"/>: the <c>lang</c> value a text needs on a page in another language.</summary>
+    public static string? OtherThan(string? written, string page) => IsValid(written) && written != page ? written : null;
+
     /// <summary>
     /// Returns the code a language tag or name stands for: "en", "en-GB", "nl_NL", "Dutch" or "Nederlands" give <c>en</c> or
     /// <c>nl</c>. Returns <see langword="null"/> for another language and for no text.

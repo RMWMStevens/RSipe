@@ -100,6 +100,18 @@ public sealed class EatingChoiceTests
     }
 
     [Fact]
+    public void Fit_RulesLoadedForTheOldPick_AreMarkedOld()
+    {
+        _choice.Set(EatingPick.Group(3), "Home");
+        _food.Set(CheckedFoodRules.None);
+        Assert.True(_food.Loaded);
+
+        _choice.Fit(null);
+
+        Assert.False(_food.Loaded);
+    }
+
+    [Fact]
     public async Task SendAsync_WhenTheGroupsCannotBeRead_KeepsThePick()
     {
         _choice.Set(EatingPick.Group(3), "Home");

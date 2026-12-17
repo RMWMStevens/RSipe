@@ -68,7 +68,7 @@ public static class ProductEndpoints
         {
             ProductOutcome.InvalidBarcode => "The barcode is not an EAN-13, EAN-8, UPC-A or UPC-E with a valid check digit.",
             ProductOutcome.ContactInName => "The name may hold no link, email address or phone number.",
-            _ => $"The cooking time is 1 to {ProductRules.MinutesMax} minutes, and the name at most {ProductRules.NameMax} characters.",
+            _ => $"The cooking time is 1 to {ProductRules.MinutesMax} minutes, and the name at most {ProductRules.NameMax} characters, with no control character such as a line break.",
         });
     }
 }

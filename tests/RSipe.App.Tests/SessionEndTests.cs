@@ -127,7 +127,7 @@ public sealed class SessionEndTests
     public async Task SignedOutAsync_ForgetsTheOfflineCopiesOfRecipes()
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
-        await _copies.PutAsync(RecipeCopyStoreTests.Details(3, name: "Ann's secret draft"), _copies.Epoch);
+        await _copies.PutAsync(RecipeKit.Details(3, name: "Ann's secret draft"), _copies.Epoch);
 
         await _account.SignedOutAsync();
 
@@ -171,7 +171,7 @@ public sealed class SessionEndTests
     [Fact]
     public async Task SignedOutAsync_ForgetsTheRecipesKeptInMemory()
     {
-        _memory.Put(RecipeCopyStoreTests.Details(3, name: "Ann's secret draft"), _memory.Generation);
+        _memory.Put(RecipeKit.Details(3, name: "Ann's secret draft"), _memory.Generation);
 
         await _account.SignedOutAsync();
 
@@ -262,7 +262,7 @@ public sealed class SessionEndTests
         }
 
         _account.ReadCache();
-        await _copies.PutAsync(RecipeCopyStoreTests.Details(3), _copies.Epoch);
+        await _copies.PutAsync(RecipeKit.Details(3), _copies.Epoch);
 
         await _account.SignedOutAsync();
 
@@ -288,7 +288,7 @@ public sealed class SessionEndTests
         _storage.Set("rsipe.account", "out");
         _account.ReadCache();
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
-        await _copies.PutAsync(RecipeCopyStoreTests.Details(3), _copies.Epoch);
+        await _copies.PutAsync(RecipeKit.Details(3), _copies.Epoch);
 
         await _account.SignedOutAsync();
 
@@ -301,7 +301,7 @@ public sealed class SessionEndTests
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Admin));
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
         FillSearch();
-        await _copies.PutAsync(RecipeCopyStoreTests.Details(3, name: "Ann's secret draft"), _copies.Epoch);
+        await _copies.PutAsync(RecipeKit.Details(3, name: "Ann's secret draft"), _copies.Epoch);
 
         await _account.LoginOffAsync();
 

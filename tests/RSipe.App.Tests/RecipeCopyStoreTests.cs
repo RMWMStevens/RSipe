@@ -18,9 +18,9 @@ public sealed class RecipeCopyStoreTests
         _store = new RecipeCopyStore(_backend, LoggerFactory.Create(builder => builder.AddProvider(_log)).CreateLogger<RecipeCopyStore>());
     }
 
+    // Forwards to RecipeKit.Details: RecipeApiMemoryTests still calls it here.
     internal static RecipeDetails Details(int id, int version = 1, string name = "Soup", RecipeTranslated? translated = null) =>
-        new(id, name, null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList,
-            SourceKind.Own, null, null, null, false, true, "Cook", version, [], [], [], [], Translated: translated);
+        RecipeKit.Details(id, version, name, translated);
 
     [Fact]
     public async Task PutAsync_Recipe_ComesBackWholeAndIsListed()

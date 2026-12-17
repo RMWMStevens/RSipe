@@ -5,7 +5,7 @@ using RSipe.Lib.Week;
 namespace RSipe.DAL.Entities;
 
 /// <summary>
-/// A named set of members who cook together. It only narrows the lists (see docs/features/groups.md): every
+/// A named set of members who cook together. For the lists it only narrows them (see docs/features/groups.md): every
 /// member still sees every published recipe. The database deletes a group's <see cref="GroupMember"/> rows with it.
 /// The code deletes a group when its last member goes: no group stays without people.
 /// </summary>

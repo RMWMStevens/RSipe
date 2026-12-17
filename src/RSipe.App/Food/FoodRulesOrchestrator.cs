@@ -4,7 +4,6 @@ using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
-using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Food;
@@ -27,7 +26,7 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
 
         return new FoodRules(
             user?.Diet,
-            rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, rule) => all | rule.Allergen!.Value),
+            FoodRules.UnionOf(rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Select(rule => rule.Allergen)),
             [.. rules.Where(rule => rule.Kind == FoodRuleKind.AvoidIngredient).Select(rule => names[rule.IngredientId!.Value])],
             [.. rules.Where(rule => rule.Kind == FoodRuleKind.DislikeIngredient).Select(rule => names[rule.IngredientId!.Value])],
             user?.ShareFoodRules ?? true);

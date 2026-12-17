@@ -281,7 +281,7 @@ public static class SharePageRenderer
     // ` lang="en"` for text written in a language other than the page's (WCAG 3.1.2, Language of Parts), else nothing.
     // A recipe with no language gets none.
     private static string LangAttribute(string? written, string pageLanguage) =>
-        RecipeLanguages.IsValid(written) && written != pageLanguage ? $" lang=\"{written}\"" : "";
+        RecipeLanguages.OtherThan(written, pageLanguage) is { } other ? $" lang=\"{other}\"" : "";
 
     private static void Ingredients(StringBuilder html, RecipeDetails recipe, SharePageText text, string lang)
     {

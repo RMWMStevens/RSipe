@@ -35,6 +35,20 @@ public sealed class ClientErrorTests
         Assert.Equal("/app/", AttributeOf(log, "Page"));
     }
 
+    [Fact]
+    public async Task Post_PathWithABarcode_LogsTheRouteInstead()
+    {
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        using var app = factory.WithWebHostBuilder(capture.Configure);
+
+        var response = await app.CreateClient().SendAsync(Post(ValidReport.Replace("/app/", "/app/products/5412345678908", StringComparison.Ordinal)), Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var log = await capture.WaitForLogAsync(log => log.CategoryName == ClientErrorEndpoints.LogCategory, Token);
+        Assert.Equal("/app/products/{barcode}", AttributeOf(log, "Page"));
+    }
+
     [Theory]
     [InlineData("error")]
     [InlineData("rejection")]

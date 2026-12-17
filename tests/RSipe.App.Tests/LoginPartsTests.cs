@@ -79,6 +79,23 @@ public sealed class LoginPartsTests
         Assert.Null(limits.TryCount("a", 2, TimeSpan.FromHours(1)));
     }
 
+    // The clean-up runs on a call with a window of a minute: it must not drop the key of an hourly limit that is still counting.
+    [Fact]
+    public void RequestLimits_CleanUpOnAShortWindowCall_KeepsAKeyOfAnHourlyLimit()
+    {
+        var clock = new TestClock();
+        var limits = new RequestLimits(clock);
+        Assert.Null(limits.TryCount("verify:a", 1, TimeSpan.FromHours(1)));
+        clock.Advance(TimeSpan.FromMinutes(30));
+        // More than 10,000 keys build up, so one of these calls cleans up. Each has a window of a minute.
+        for (var key = 0; key <= 10_001; key++)
+        {
+            Assert.Null(limits.TryCount($"product:{key}", 1, TimeSpan.FromMinutes(1)));
+        }
+
+        Assert.Equal(TimeSpan.FromMinutes(30), limits.WaitFor("verify:a", 1, TimeSpan.FromHours(1)));
+    }
+
     [Fact]
     public void MailSettings_NameWhatIsMissing()
     {

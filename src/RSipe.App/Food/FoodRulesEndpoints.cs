@@ -9,7 +9,8 @@ namespace RSipe.App.Food;
 /// <summary>
 /// The food rules API at <c>/api/v1/me/food-rules</c>: read and replace the caller's own rules. Needs a
 /// signed-in member, and no route takes a user id. A rejected save is logged with the name of the broken
-/// rule only: never a value of the save, and never who called.
+/// rule only: never a value of the save, and never who called. It also serves <c>/api/v1/me/checked-food-rules</c>: the
+/// caller's rules and the part of the others eating, for the Who's eating pick (<c>eating</c>).
 /// </summary>
 public static class FoodRulesEndpoints
 {

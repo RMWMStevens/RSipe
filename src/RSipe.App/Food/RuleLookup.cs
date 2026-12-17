@@ -35,7 +35,7 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
             .ToListAsync(cancellationToken);
 
         var diet = rows.FirstOrDefault()?.Diet;
-        var allergens = rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, row) => all | row.Allergen!.Value);
+        var allergens = FoodRules.UnionOf(rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Select(row => row.Allergen));
         var ingredients = rows.Where(row => row.Kind == FoodRuleKind.AvoidIngredient).Select(row => row.IngredientId!.Value).ToList();
         var disliked = new List<IReadOnlySet<int>> { rows.Where(row => row.Kind == FoodRuleKind.DislikeIngredient).Select(row => row.IngredientId!.Value).ToHashSet() };
 
