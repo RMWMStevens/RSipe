@@ -93,6 +93,9 @@ public static class WeekEndpoints
                 return TypedResults.Json(result.Meal, RSipeJsonContext.Default.WeekMeal, statusCode: StatusCodes.Status201Created);
             case WeekOutcome.Invalid:
                 return Invalid(loggers, result.Problem!);
+            case WeekOutcome.Planned:
+                // 409 with the meal that is there, as JSON; the full plan's 409 has a problem body, so the client tells them apart.
+                return TypedResults.Json(result.Meal, RSipeJsonContext.Default.WeekMeal, statusCode: StatusCodes.Status409Conflict);
             case WeekOutcome.Full:
                 loggers.CreateLogger(LogCategory).LogWarning("Week plan: call rejected, the plan is full");
                 return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The plan is full.");

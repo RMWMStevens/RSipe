@@ -140,6 +140,24 @@ public partial class RecipePage
         await screen;
     }
 
+    // "Add to week plan" of the "+" menu: the form opens under the top row, with the focus on its first field.
+    private async Task OpenWeekAsync()
+    {
+        if (_weekAdd is not null)
+        {
+            await _weekAdd.OpenAsync();
+        }
+    }
+
+    // The week form closed: the focus goes back to the "+" button that opened it.
+    private async Task FocusAddAsync()
+    {
+        if (_topRow is not null)
+        {
+            await _topRow.FocusAddAsync();
+        }
+    }
+
     private void SetServings(decimal servings) => _servings = ServingRules.Fit(_recipe!.YieldUnit, _recipe.YieldAmount, servings);
 
     // Puts the recipe on the shopping list at the servings shown. The list sums the recipe as written: a

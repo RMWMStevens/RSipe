@@ -29,7 +29,7 @@ block-beta
 | Contributed variation | Back | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
 | Find recipes | Recipes | the start screen | Find recipes, and at the end the search and Filters buttons ([search](find.md)) |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes | the Find page, as it was left | none, as the recipe page below |
-| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps Edit (author only) and the round More button, which opens Share, Print and Pin ([recipes](recipes.md#the-more-menu)) |
+| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens Add to shopping list and Add to week plan ([recipes](recipes.md#the-plus-menu)), More opens Share, Print and Pin ([recipes](recipes.md#the-more-menu)). It fits one line at 320 px ([record 17](../decisions/20261210-navigation.md#17-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page)) |
 | Cooking mode, while the recipe loads | Back | the recipe page | none |
 
 - **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. The visible word is also the name a screen reader reads.

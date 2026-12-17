@@ -270,6 +270,53 @@ public sealed class RecipeSwapsTests
     }
 
     [Fact]
+    public void OfferedToReaders_ACodeOfAContributedVariation_HidesTheOption_AsTheAuthorsDoes()
+    {
+        var dairy = FoodKit.Recipe([Rice, Butter], ["Cook."]);
+        var contributed = new ContributedVariation(7, "Bo", false, false, false, Variation("Vegan", VariationCode.Vegan, [Replace(1, Margarine)]), []);
+        var withContributed = dairy with { ContributedVariations = [contributed] };
+        var withAuthors = FoodKit.Recipe([Rice, Butter], ["Cook."], Variation("Vegan", VariationCode.Vegan, [Replace(1, Margarine)]));
+
+        Assert.True(MakeVariation.OfferedToReaders(dairy, VariationCode.Vegan));
+        Assert.False(MakeVariation.OfferedToReaders(withContributed, VariationCode.Vegan));
+        Assert.False(MakeVariation.OfferedToReaders(withAuthors, VariationCode.Vegan));
+        Assert.True(MakeVariation.OfferedToReaders(withContributed, VariationCode.DairyFree));
+
+        // The pages that fill in a variation keep their own rule: a contributed variation does not stop them.
+        Assert.True(MakeVariation.Offered(withContributed, VariationCode.Vegan));
+    }
+
+    [Theory]
+    [InlineData(DietLevel.Vegan, new VariationCode[0])]
+    [InlineData(DietLevel.Vegetarian, new[] { VariationCode.Vegan, VariationCode.Vegetarian })]
+    [InlineData(DietLevel.Fish, new[] { VariationCode.Vegan, VariationCode.Vegetarian })]
+    [InlineData(DietLevel.Meat, new[] { VariationCode.Vegan, VariationCode.Vegetarian })]
+    public void ForDiet_OnlyADietAboveVegan_HasCodes(DietLevel diet, VariationCode[] expected)
+    {
+        Assert.Equal(expected, MakeVariation.ForDiet(diet));
+    }
+
+    [Fact]
+    public void ForAllergen_OnlyMilkAndGluten_HaveACode()
+    {
+        Assert.Equal([VariationCode.DairyFree], MakeVariation.ForAllergen(Allergens.Milk));
+        Assert.Equal([VariationCode.GlutenFree], MakeVariation.ForAllergen(Allergens.Gluten));
+        Assert.All(Enum.GetValues<Allergens>().Where(allergen => allergen is not (Allergens.Milk or Allergens.Gluten or Allergens.None)), allergen => Assert.Empty(MakeVariation.ForAllergen(allergen)));
+    }
+
+    // The pills and the options read the same labels: a code the recipe offers always has a pill that names a code of it.
+    [Fact]
+    public void EveryOfferedCode_HasAPill_ThatLeadsToIt()
+    {
+        var recipe = FoodKit.Recipe([Rice, Butter, Chicken], ["Cook."]);
+        var labels = RecipeLabels.Of(recipe.Ingredients.Select(line => line.Ingredient));
+        var pillCodes = FoodRulesRules.SingleAllergens.Where(flag => labels.Allergens.HasFlag(flag)).SelectMany(MakeVariation.ForAllergen)
+            .Concat(MakeVariation.ForDiet(labels.Diet!.Value)).ToList();
+
+        Assert.All(MakeVariation.Codes.Where(code => MakeVariation.OfferedToReaders(recipe, code)), code => Assert.Contains(code, pillCodes));
+    }
+
+    [Fact]
     public void Offered_AnIngredientWithNoLabels_BreaksNothing()
     {
         Assert.False(MakeVariation.Offered(FoodKit.Recipe([Pesto], ["Cook."]), VariationCode.Vegan));

@@ -1,6 +1,6 @@
 # Shopping list
 
-Source: the features "Shopping list summed across recipes", "Small whole-app fixes" and "Pack sizes", 2026-12-10 to 2026-12-15. Only Roel's decisions are here.
+Source: the features "Shopping list summed across recipes", "Small whole-app fixes", "Pack sizes" and "Recipe page: Make it button and plus menu" (record 9), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. Does the shopping list sort by supermarket section?
 
@@ -34,6 +34,8 @@ Source: the features "Shopping list summed across recipes", "Small whole-app fix
 **Why:** not recorded. **Undo:** the select mode can be added later.
 
 **Replaced by** [record 4](#4-which-icon-does-the-shopping-list-button-show) (2026-12-11): a list icon replaces the cart.
+
+**Replaced by** [record 17 of Navigation and the recipe page top row](20261210-navigation.md#17-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: the button is a row of the "+" menu.
 
 ## 4. Which icon does the shopping list button show?
 
@@ -90,3 +92,13 @@ Source: the features "Shopping list summed across recipes", "Small whole-app fix
 - "500 g butter": the total rounded up to whole packs; hides that it is 2 packs and what is needed.
 
 **Why:** nothing is lost. **Undo:** text only.
+
+## 9. How does a member count a recipe twice on the shopping list?
+
+**Decision:** with the list page's servings − and + of the recipe; no separate "× 2" count (Roel, 2026-12-17, from the autopilot question). The recipe is on the list once, and a second add on the recipe page changes nothing at the same servings.
+
+**Alternatives**
+- **Servings are the count (chosen, recommended):** the same total with the stepper that exists.
+- A separate "× 2" count: a second way to the same total.
+
+**Why:** the list already takes a recipe once. **Undo:** cheap.

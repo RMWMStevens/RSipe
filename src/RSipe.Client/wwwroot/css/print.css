@@ -219,6 +219,12 @@ a.source-badge:hover {
     background: none;
 }
 
+/* A pill that is a button on screen is plain text on paper: the same thin edge, no height of a touch target. */
+.label-chip.label-button {
+    min-height: 0;
+    border: 1px solid currentColor;
+}
+
 .tile dt {
     font-size: 1rem;
 }

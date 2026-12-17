@@ -24,11 +24,32 @@ public static class MakeVariation
     public static bool Offered(RecipeDetails recipe, VariationCode code) =>
         Offered(recipe.Ingredients, recipe.Variations.Select(variation => variation.Code), code);
 
+    /// <summary>
+    /// Returns true when the recipe page offers <paramref name="code"/> to a reader: as <see cref="Offered(RecipeDetails, VariationCode)"/>,
+    /// but a contributed variation the reader can see with that code counts too, so no option is left for what exists already.
+    /// </summary>
+    public static bool OfferedToReaders(RecipeDetails recipe, VariationCode code) =>
+        Offered(
+            recipe.Ingredients,
+            recipe.Variations.Select(variation => variation.Code).Concat(recipe.ContributedVariations.Select(contributed => contributed.Variation.Code)),
+            code);
+
     /// <summary>The same for the lines and the variation codes a caller holds, such as the editor with a draft.</summary>
     public static bool Offered(IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<VariationCode> authorsCodes, VariationCode code) =>
         RulesOf(code) is { } rules
         && authorsCodes.All(have => have != code)
         && lines.Any(line => FoodRuleCheck.Of(rules, line.Ingredient).Status == FoodRuleStatus.Avoid);
+
+    /// <summary>Returns the codes the diet pill of the recipe page can offer: a diet above vegan can be made vegan, and above vegetarian also vegetarian.</summary>
+    public static IReadOnlyList<VariationCode> ForDiet(DietLevel diet) => diet == DietLevel.Vegan ? [] : [VariationCode.Vegan, VariationCode.Vegetarian];
+
+    /// <summary>Returns the codes the pill of an allergen can offer: milk dairy free, gluten gluten free, any other none.</summary>
+    public static IReadOnlyList<VariationCode> ForAllergen(Allergens allergen) => allergen switch
+    {
+        Allergens.Milk => [VariationCode.DairyFree],
+        Allergens.Gluten => [VariationCode.GlutenFree],
+        _ => [],
+    };
 
     /// <summary>Returns the rules a code promises, or <see langword="null"/> for a code with no button.</summary>
     public static FoodRules? RulesOf(VariationCode code) => code switch

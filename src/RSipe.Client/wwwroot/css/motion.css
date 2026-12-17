@@ -11,6 +11,7 @@
     --motion-short: 150ms;
     --motion-base: 200ms;
     --motion-sweep: 1600ms;
+    --motion-pulse: 750ms;
     --motion-ease: cubic-bezier(0.2, 0, 0, 1);
     --motion-rise: 8px;
     --motion-slide: 24px;
@@ -68,6 +69,37 @@
     from {
         opacity: 0;
         transform: translateX(calc(-1 * var(--motion-slide)));
+    }
+}
+
+/* A ring around a pill that can be tapped (.label-button, Components/MakeItPill.razor): it grows from the pill's edge and fades, twice (1.5 s in all), when the pill is inserted, then stops. A scale of 1.15 stays inside the page's side margin. */
+@keyframes motion-pulse-ring {
+    from {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.15);
+    }
+}
+
+.label-button::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--accent);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: motion-pulse-ring var(--motion-pulse) var(--motion-ease) 2;
+}
+
+/* No pulse under "reduce motion": the chevron and the edge show that the pill is a button. */
+@media (prefers-reduced-motion: reduce) {
+    .label-button::after {
+        animation: none;
     }
 }
 

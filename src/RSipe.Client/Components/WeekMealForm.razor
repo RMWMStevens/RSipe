@@ -75,6 +75,10 @@
     }
 
     <FieldError Id="week-error" Message="@_error" Announce />
+    @if (_planned is { } planned)
+    {
+        <p class="notice" role="alert">@Words["PlannedAlready", WeekText.ShortDay(planned.Day)] <a href="week?plan=@_plan.Query">@Words["Open"]</a></p>
+    }
 
     @if (_confirmRemove)
     {
@@ -108,6 +112,9 @@
     private bool _busy;
     private bool _confirmRemove;
     private string? _error;
+
+    // The meal of the same recipe on the same day that the plan has already: the answer to a Save that adds nothing.
+    private WeekMeal? _planned;
 
     // The recipe the meal is for. Null for a meal whose recipe is gone: such a meal can be moved or removed.
     [Parameter]
@@ -203,6 +210,7 @@
     {
         _busy = true;
         _error = null;
+        _planned = null;
         var servings = Recipe is { YieldUnit: YieldUnit.People } ? PeopleServings : Recipe is null ? Meal!.Servings : _servings;
         var request = new WeekMealRequest(Meal is null ? _plan.GroupId : Meal.GroupId, Recipe?.Id ?? Meal!.RecipeId, _day, _days, _people, servings, [.. _ticked]);
         var result = Meal is null ? await Week.CreateAsync(request) : await Week.UpdateAsync(Meal.Id, request);
@@ -220,6 +228,10 @@
                 break;
             case ApiOutcome.NotFound:
                 _error = Words["Gone"];
+                break;
+            case ApiOutcome.Conflict when result.Value is { } planned:
+                // The plan has the recipe on that day: not added again.
+                _planned = planned;
                 break;
             case ApiOutcome.Conflict:
                 _error = Words["Full"];
