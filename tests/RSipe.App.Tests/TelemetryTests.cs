@@ -42,9 +42,9 @@ public sealed class TelemetryTests
     [InlineData("not a url")]
     [InlineData("localhost:5090/api/default")]
     [InlineData("ftp://127.0.0.1:5090/api/default")]
-    public void Startup_EndpointNotAnHttpUrl_StopsWithMessageThatNamesSetting(string endpoint)
+    public async Task Startup_EndpointNotAnHttpUrl_StopsWithMessageThatNamesSetting(string endpoint)
     {
-        using var factory = new AppFactory();
+        await using var factory = new AppFactory();
         using var app = factory.WithWebHostBuilder(builder => builder.UseSetting(TelemetryExtensions.EndpointSetting, endpoint));
 
         var exception = Assert.ThrowsAny<Exception>(app.CreateClient);
