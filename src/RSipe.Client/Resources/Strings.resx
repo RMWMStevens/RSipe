@@ -909,12 +909,6 @@
   <data name="RecipeLanguageAuto" xml:space="preserve">
     <value>Automatic</value>
   </data>
-  <data name="RecipeLanguageHint" xml:space="preserve">
-    <value>The language you write it in. New ingredient names are saved in it.</value>
-  </data>
-  <data name="VariationLanguageHint" xml:space="preserve">
-    <value>The language you write this variation in. New ingredient names are saved in it.</value>
-  </data>
   <data name="Edit" xml:space="preserve">
     <value>Edit</value>
   </data>
