@@ -6,7 +6,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@($"recipes/{Id}/edit")" Text="@Text["Back"]" />
+    <BackLink Href="@($"recipes/{Id}/edit")" />
     @if (Ready)
     {
         <h1>@Text["IngredientsTitle"]</h1>

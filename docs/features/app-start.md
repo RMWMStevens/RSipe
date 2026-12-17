@@ -21,7 +21,7 @@ block-beta
 
 With "reduce motion" set in the system, the spoon and the sauce stand still, and "Preparing…" fades out and in once every 1.6 s, in the brighter text colour. On Windows, **Settings → Accessibility → Visual effects → Animation effects** off counts as "reduce motion": Edge, Chrome and Firefox all read it.
 
-The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a button at the bottom of the [account page](accounts.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Account" and goes to the account page while someone is signed in, else "‹ Recipes" and goes to the start screen:
+The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a button at the bottom of the [account page](accounts.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Back" and goes to the account page while someone is signed in (accessible name "Back to Account"), else to the start screen ("Back to Recipes"):
 
 ```mermaid
 block-beta
@@ -29,7 +29,7 @@ block-beta
     space header["RSipe"]:2 account["List and account buttons"]
     update["New version, tap to update"]:4
     retry["Can't reach RSipe, retrying…"]:4
-    back["‹ Account"] title["About this version"]:3
+    back["‹ Back"] title["About this version"]:3
     space appLabel["App version"] appValue["0.1.0+abc1234"] space
     space apiLabel["API version"] apiValue["0.1.0+abc1234 (from cache)"] space
     space startLabel["Start time"] startValue["n ms"] space
@@ -49,7 +49,7 @@ The start-times page, `/app/start-times`:
 block-beta
     columns 3
     space header["RSipe"] space
-    back["‹ Recipes"] title["Last 5 start times"]:2
+    back["‹ Back"] title["Last 5 start times"]:2
     space t1["1. n ms"] space
     space t2["2. n ms"] space
     space t3["3. n ms"] space
@@ -58,7 +58,7 @@ block-beta
     space median["Median: n ms"] space
 ```
 
-It lists the stored start times, oldest first, and their median. With none stored it shows "No start times yet." An unknown path under `/app/` shows "This page does not exist." with the same "‹ Recipes" button at the top. Both pages go back to the start screen.
+It lists the stored start times, oldest first, and their median. With none stored it shows "No start times yet." An unknown path under `/app/` shows "This page does not exist." with the same "‹ Back" button at the top (its accessible name is "Back to Recipes"). Both pages go back to the start screen.
 
 ## How a cached start works
 

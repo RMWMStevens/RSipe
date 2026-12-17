@@ -7,7 +7,7 @@ A member says what they avoid or don't like: a diet, allergens and single ingred
 ```mermaid
 block-beta
     columns 3
-    back["‹ Account"] title["Food rules"]:2
+    back["‹ Back"] title["Food rules"]:2
     diet["Diet: (•) None  ( ) Vegetarian  ( ) Vegan"]:3
     allergens["Avoid, allergens: [ ] Gluten [x] Milk [ ] Eggs … (14 checkboxes)"]:3
     avoid["Ingredients you avoid: Add an ingredient + chips"]:3

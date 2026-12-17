@@ -4,7 +4,7 @@ Every page that goes back has the same back button at the top, with the page's t
 
 ## The back button
 
-A rounded outline button with a chevron and a word, such as "‹ Recipes" or "‹ Back". `BackLink` draws it, on every page in the table. The word is short: "Back" where the place has no short name of its own, "Account" and "New" instead of "Your account" and "New recipe". It is a link to a fixed address, not the browser's last page: a page opened from a link or after a restart has no page before it. When the entry before this one is that address, the click goes back to it, so the history does not grow ([History entries](#history-entries)).
+A rounded outline button with a chevron and the word "Back" ("Terug" in Dutch), the same on every page. `BackLink` draws it, on every page in the table. Where it goes is in its accessible name, "Back to Recipes" ("Terug naar Recepten"), which starts with the visible word (WCAG 2.5.3); the cooking page's loading row, the editor and the contributed variation page name no target, so their name is plain "Back". The short button keeps the room of a top row on a small phone ([record 21](../decisions/20261210-navigation.md#21-what-do-the-back-buttons-say)). It is a link to a fixed address, not the browser's last page: a page opened from a link or after a restart has no page before it. When the entry before this one is that address, the click goes back to it, so the history does not grow ([History entries](#history-entries)).
 
 ```mermaid
 block-beta
@@ -15,29 +15,29 @@ block-beta
     next["Next"]:3
 ```
 
-| Screen | Button says | Goes to | Title in the row |
-|---|---|---|---|
-| Editor page 1 (new or saved recipe) | Back | the recipe, or the start screen for a recipe never saved | New recipe or Edit recipe, and at the end the Import button (new recipe) or the round bin button that deletes the recipe (saved recipe) |
-| Editor page 2 | Back | page 1 | Ingredients |
-| Editor page 3 | Back | page 2 | Steps |
-| Delete account | Cancel | Your account | Delete your account? |
-| Start times, Not found | Recipes | the start screen | the page's title |
-| Your account, Shopping list, Week plan | Recipes | the start screen | the page's title |
-| Food rules, Settings, People | Account | Your account | the page's title |
-| About this version | Account, or Recipes when signed out | the account page, or the start screen | About this version |
-| Import | New | New recipe | Import a recipe |
-| Scan a box (`/app/scan`) | Import | Import | Scan a box |
-| A scanned box (`/app/products/{barcode}`) | Scan a box | the scan page | the box's name, or "Scan a box" while it loads |
-| Contributed variation | Back | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
-| Find recipes | Recipes | the start screen | Find recipes, and at the end the search and Filters buttons ([search](find.md)) |
-| Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes | the Find page, as it was left | none, as the recipe page below |
-| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens Add to shopping list and Add to week plan ([recipe page](recipe-page.md#the-plus-menu)), More opens Share, Print and Pin ([recipe page](recipe-page.md#the-more-menu)). It fits one line at 320 px ([record 18](../decisions/20261210-navigation.md#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page)) |
-| Cooking mode, while the recipe loads | Back | the recipe page | none |
+| Screen | Goes to (the target in the accessible name) | Title in the row |
+|---|---|---|
+| Editor page 1 (new or saved recipe) | the recipe, or the start screen for a recipe never saved | New recipe or Edit recipe, and at the end the Import button (new recipe) or the round bin button that deletes the recipe (saved recipe) |
+| Editor page 2 | page 1 | Ingredients |
+| Editor page 3 | page 2 | Steps |
+| Delete account | Account | Delete your account? |
+| Start times, Not found | Recipes (the start screen) | the page's title |
+| Your account, Shopping list, Week plan | Recipes (the start screen) | the page's title |
+| Food rules, Settings, People | Account | the page's title |
+| About this version | Account, or Recipes when signed out | About this version |
+| Import | New recipe | Import a recipe |
+| Scan a box (`/app/scan`) | Import a recipe | Scan a box |
+| A scanned box (`/app/products/{barcode}`) | Scan a box (the scan page) | the box's name, or "Scan a box" while it loads |
+| Contributed variation | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
+| Find recipes | Recipes (the start screen) | Find recipes, and at the end the search and Filters buttons ([search](find.md)); the two buttons stay together, see "The title in the middle" below |
+| Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes (the Find page, as it was left) | none, as the recipe page below |
+| Recipe page | Recipes (the start screen) | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens Add to shopping list and Add to week plan ([recipe page](recipe-page.md#the-plus-menu)), More opens Share, Print and Pin ([recipe page](recipe-page.md#the-more-menu)). It fits one line at 320 px, also in Dutch for the author of a recipe opened from Find ([record 18](../decisions/20261210-navigation.md#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page), [record 21](../decisions/20261210-navigation.md#21-what-do-the-back-buttons-say)) |
+| Cooking mode, while the recipe loads | the recipe page | none |
 
-- **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. The visible word is also the name a screen reader reads.
+- **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. It takes no label: the page passes only `Target`, the name of where it goes, and `BackLink` builds the accessible name from the `BackTo` text. `UiTextTests` fails when a page passes a label.
 - **Look:** at least 44 px high, a 1 px edge in `--edge`, text in `--text`, no underline, and the keyboard focus ring of every link. The edge has at least 3:1 and the text at least 4.5:1 on `--bg` in both themes ([Theme](theme.md)).
-- **The title in the middle:** a row that holds the back button and a title is three columns (`1fr`, the title, `1fr`), so the title is in the middle of the row (`.page-top:has(> .back-link + h1)` in `css/page-top-and-buttons.css`). The title's text is centred, and the side columns are equal, so a button at the end (Import, or the bin) keeps it in the middle of the page. A title wider than the space between two equal sides moves away from the wider of the two side items, and wraps between its words only when it is wider than the space left beside them. It never goes under the button. It sits right of the page's middle on every page except New recipe in Dutch, where "Import." is wider than "‹ Terug" and the title sits up to 3 px left of the middle at 360 to 375 px. The largest offset is 58 px (a row with nothing at the end: "Delete your account?" 45 px at 360 px, Dutch "Je account verwijderen?" 58 px at 360 to 412 px, "Last 5 start times" 38 px at 360 px; Edge on Windows, 13 Dec 2026). Measured with the Release build in Edge on 12 Dec 2026: at 390 px, the editor's titles are within 2 px of the middle in English, and in Dutch except "Recept bewerken" (9 px right of the middle, measured without the bin button), and "Nieuw recept" wraps to two lines at 360 px. Rows that do not hold a back button followed by a title (the recipe page, the cooking page while it loads, the start screen's title line) keep their own layout.
-- **Below 22.5 rem (360 px):** the row is a wrapping flex row instead: the title is beside the button, to the left, takes the free space and wraps in it. A title whose longest word is wider than the space beside the button (Dutch "Boodschappenlijst" beside "‹ Recepten") goes to the next line, rather than running out of the window. A centred title could not do this: a single long word does not wrap in its column, and a centred "Boodschappenlijst" runs past the side padding below 356 px and out of the window below 340 px (measured in Edge on Windows, 13 Dec 2026; a phone's font may differ by a few pixels). So below this width the title is not in the middle.
+- **The title in the middle:** a row that holds the back button and a title is three columns (`minmax(max-content, 1fr)`, the title, `minmax(max-content, 1fr)`), so the title is in the middle of the row (`.page-top:has(> .back-link + h1)` in `css/page-top-and-buttons.css`). The title's text is centred, and the side columns are equal, so a button at the end (Import, or the bin) keeps it in the middle of the page. Neither side is narrower than what it holds on one line: with plain `1fr` columns, the Dutch title "Recepten zoeken" left the Find page's two buttons 64 px at 412 px, so they stacked (measured in Edge, 18 Dec 2026). A title wider than the space between two equal sides moves away from the wider of the two side items, and wraps between its words only when it is wider than the space left beside them. It never goes under the button. With the short "‹ Back" button, a title sits at most 42 px off the middle at 360 to 412 px, the largest being a row with nothing at the end (Dutch "Je account verwijderen?" at 360 to 393 px; the real stylesheets in the real markup, Edge on Windows, 18 Dec 2026). A title beside a wider item at the end sits off the middle by the difference of the two sides: Find's title sits 5 px left of the middle in Dutch, because its two buttons (94 px) are wider than "‹ Terug" (83 px). Rows that do not hold a back button followed by a title (the recipe page, the cooking page while it loads, the start screen's title line) keep their own layout.
+- **Below 22.5 rem (360 px):** the row is a wrapping flex row instead: the title is beside the button, to the left, takes the free space and wraps in it. A title whose longest word is wider than the space beside the button (Dutch "Boodschappenlijst" beside "‹ Terug") goes to the next line, rather than running out of the window. A centred title could not do this: a single long word does not wrap in its column, and a centred "Boodschappenlijst" in the three columns runs past the side padding below 332 px and stays in the window down to 320 px (Edge on Windows, 18 Dec 2026; a phone's font may differ by a few pixels). So below this width the title is not in the middle. At 320 px in Dutch, the Find page's title "Recepten zoeken" leaves no room for the buttons beside "‹ Terug": its two buttons stay side by side and sit under the row's first line (Edge, 18 Dec 2026). The Import page's Scan button wraps the same way.
 - **Import** is at the end of the top row on page 1 of a new recipe only (`page-top-action`: the third column, or the right end of the flex row). On page 1 of a saved recipe the same place holds the round bin button ("Delete recipe", 44 px, in the danger colour), which opens a dialog: see [the editor](recipe-editor.md#the-editor). A Dutch "Recept bewerken" is one line from 390 px beside the bin, and two lines below that (measured with the real stylesheets, Edge, 13 Dec 2026). The editor's page count is not in the row: see [the editor](recipe-editor.md#the-editor).
 - **Back on page 1** drops what was typed and not saved (`RecipeEditor.Close`). `BackLink` runs its `OnClick` before the link opens its address, and the [import](import.md) banner's close button puts the focus on it (`BackLink.FocusAsync`).
 - **Not back buttons:** the Cancel buttons inside forms and dialogs, the "Cancel" button at the bottom of a contributed variation, "Keep my account", the cooking page's step "Back" and the recipe page's "Back to 4" (servings) are other controls, styled on their own.
@@ -51,7 +51,7 @@ A recipe being edited stays held, as with the other top bar buttons: opening New
 
 ## History entries
 
-A plain link or `NavigateTo` pushes a history entry. Left alone, "‹ Recipes" from a recipe would leave the start screen, the recipe and the start screen again, and the phone's Back on the start screen would go to the recipe instead of leaving the app. So every back button, "RSipe" in the top bar, the empty shopping list's "Go to the recipes" button and the moves after sign-in, sign-out, deleting the account, deleting a recipe and an ended session on the Find page call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
+A plain link or `NavigateTo` pushes a history entry. Left alone, the back button to Recipes from a recipe would leave the start screen, the recipe and the start screen again, and the phone's Back on the start screen would go to the recipe instead of leaving the app. So every back button, "RSipe" in the top bar, the empty shopping list's "Go to the recipes" button and the moves after sign-in, sign-out, deleting the account, deleting a recipe and an ended session on the Find page call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
 
 ```mermaid
 flowchart TD
@@ -63,10 +63,10 @@ flowchart TD
 ```
 
 - **The trail:** `js/app.js` wraps `history.pushState` and `replaceState`. Each entry the page pushes keeps the address of the entry before it in its state (`rsipePrevious`, next to Blazor's own fields), without a `#fragment`. The browser keeps the state across a reload, so the trail survives one. `rsipe.history.previous()` reads it, and is null for the first entry of a window and for an entry the script did not make. A replace keeps what the entry knows. In a browser tab, Back, a replace, then Forward leaves the old address in the entry ahead; the installed app has no Forward button. `tests/js/app-history.test.mjs` runs the trail in a fake browser.
-- **No dead end:** a page opened with no entry before it (a link, a restart) and its "‹ Recipes" button replace the page with the start screen, so Back there leaves the app.
+- **No dead end:** a page opened with no entry before it (a link, a restart) and its back button to Recipes replace the page with the start screen, so Back there leaves the app.
 - **Other entries:** the cooking page's own entries (`CookingHistory`) and the popup menus' entries (`PopupHistory`, [record 15](../decisions/20261210-navigation.md#15-what-does-the-phones-back-button-do-while-a-popup-menu-is-open)) push and pop entries at the same address. A popup menu that is removed while open (the page took it away with no move) takes its entry off again; after a move to another address nothing is taken off. A choice run through `PopupMenuBase.PickAsync` must not move to another address at once: it does not wait for the Back that takes the entry off, and no such choice exists. The Make it popup's links replace the menu's entry instead (`MakeItPill`).
 - **Modifier clicks:** a back button, "RSipe" and the empty shopping list's button have `@onclick:preventDefault`, so Ctrl+click or Shift+click on them runs the move in the same tab and opens no new tab or window. The long press menu of a link, with "Open in new tab", is off in the app already.
-- **Checked (Zenfone 9, Android 14, Chrome 158, installed app, 17 Dec 2026):** start, a recipe, "‹ Recipes" keeps `history.length` at 2, and Back closes the app, also after a reload of the recipe page.
+- **Checked (Zenfone 9, Android 14, Chrome 158, installed app, 17 Dec 2026):** start, a recipe, the back button to Recipes keeps `history.length` at 2, and Back closes the app, also after a reload of the recipe page.
 - ⚠️ UNCERTAIN: on Roel's Pixel, Back on the start screen of the installed app shows a black, dead page before a second Back closes the app. The Zenfone does not show it, and no code reads or pushes an entry at the start. If it still shows, it is a check on the Pixel after the deploy (requires human review).
 
 ## No text links

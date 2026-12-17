@@ -9,7 +9,7 @@
 }
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@CancelHref" Text="@Text["Back"]" OnClick="Cancel" @ref="_cancel" />
+    <BackLink Href="@CancelHref" OnClick="Cancel" @ref="_cancel" />
     @if (Ready)
     {
         <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>

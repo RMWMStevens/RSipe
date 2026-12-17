@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18) and "Bug list 2026-12-17 (c)" (records 19 and 20), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20) and "Find buttons side by side and Back on every back button" (record 21), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -72,6 +72,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Why:** Roel prefers short button labels in English and Dutch. **Undo:** cheap, the app only.
 
 **Replaced by** [record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button) (2026-12-13): the Edit button says "Edit" ("Bewerken") instead of "Wijzig".
+
+**Replaced by** [record 21](#21-what-do-the-back-buttons-say) (2026-12-17): every back button says "Back".
 
 ## 7. Where does the page title sit in the top row?
 
@@ -238,3 +240,16 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Why:** Roel's pick; the menus open the same, under the title line. **Undo:** easy: the order of the markup.
 
 **Replaces** [record 15 of Groups](20261214-groups.md#15-where-is-the-whos-eating-button), in part: the button is first of the row, not next to "New".
+
+## 21. What do the back buttons say?
+
+**Decision:** every back button says "Back" ("Terug") with its chevron, and its accessible name names the target, "Back to Recipes" (Roel, 2026-12-17, from a note line: "Back everywhere, unless you can think of a better text or icon").
+
+**Alternatives**
+- **"Back" plus the target in the accessible name (chosen):** short, and a screen reader still hears where it goes. No better text or icon was found.
+- The page name on the button (as built, [record 6](#6-which-words-go-on-the-back-buttons)): clearer by sight, but wider, so a title has less room on a small phone.
+- The chevron alone: the smallest, but less clear than a word.
+
+**Why:** Roel's wish; it frees width in every top row. **Undo:** easy: client only (`BackLink` and the pages' targets).
+
+**Replaces** [record 6](#6-which-words-go-on-the-back-buttons).

@@ -2,7 +2,7 @@
 @inherits EditorPage
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@($"recipes/{Id}/edit/ingredients")" Text="@Text["Back"]" />
+    <BackLink Href="@($"recipes/{Id}/edit/ingredients")" />
     @if (Ready)
     {
         <h1>@Text["StepsTitle"]</h1>
