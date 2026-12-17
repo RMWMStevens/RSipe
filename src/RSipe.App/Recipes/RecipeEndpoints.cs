@@ -30,6 +30,8 @@ public static class RecipeEndpoints
         recipes.MapPost("{id:int}/views", CountViewAsync);
         recipes.MapPut("{id:int}/pin", PinAsync);
         recipes.MapDelete("{id:int}/pin", UnpinAsync);
+        recipes.MapPut("{id:int}/add", AddAsync);
+        recipes.MapDelete("{id:int}/add", RemoveAddAsync);
         recipes.MapGet("variations", MyVariationsAsync);
         recipes.MapPost("{id:int}/variations", AddVariationAsync);
         recipes.MapPut("{id:int}/variations/{variationId:int}", SaveVariationAsync);
@@ -118,6 +120,20 @@ public static class RecipeEndpoints
         int id, HttpContext context, RecipeActivityOrchestrator activity, CancellationToken cancellationToken)
     {
         await activity.UnpinAsync(id, Members.Id(context.User), cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<IResult> AddAsync(
+        int id, HttpContext context, RecipeActivityOrchestrator activity, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var outcome = await activity.AddAsync(id, Members.Id(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Refuse(outcome, [], id, "add to my recipes", loggers);
+    }
+
+    private static async Task<NoContent> RemoveAddAsync(
+        int id, HttpContext context, RecipeActivityOrchestrator activity, CancellationToken cancellationToken)
+    {
+        await activity.RemoveAddAsync(id, Members.Id(context.User), cancellationToken);
         return TypedResults.NoContent();
     }
 

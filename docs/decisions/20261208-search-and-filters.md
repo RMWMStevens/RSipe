@@ -92,7 +92,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Why:** one look in both places. **Undo:** cheap: add a setting to the type picker so the editor keeps three.
 
-**Replaces** [record 5 of Recipes and the editor](20261207-recipes.md#5-how-are-recipe-types-shown-on-the-editor-page).
+**Replaces** [record 5 of Recipes and the editor](20261207-recipes.md#5-how-are-recipe-types-shown-on-the-editor-page). **Replaced by** [record 16](#16-how-many-lines-does-the-type-row-show) (2026-12-17): two lines.
 
 ## 9. What does a search show before the server answers?
 
@@ -170,3 +170,15 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 **Why:** the four buttons with the word do not fit next to the title at 360 px. **Undo:** cheap: styling only.
 
 **Replaces** [record 7](#7-where-do-the-search-and-filter-buttons-go).
+
+## 16. How many lines does the type row show?
+
+**Decision:** two lines in both places, the filters panel and the recipe editor, with "…" at the end of line 2; with all nine on two lines there is no "…" (Roel, 2026-12-17, from the autopilot question).
+
+**Alternatives**
+- **Both places (chosen, recommended):** one look everywhere.
+- Filters panel only: the editor keeps one line, and the picker gets a setting for the number of lines.
+
+**Why:** on a phone one line holds two types, so "…" ended at about two thirds of the width. **Undo:** cheap: a setting on the picker.
+
+**Replaces** [record 8](#8-does-the-type-row-also-fill-one-line-in-the-recipe-editor).

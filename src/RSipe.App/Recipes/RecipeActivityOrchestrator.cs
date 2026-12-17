@@ -57,6 +57,37 @@ public sealed class RecipeActivityOrchestrator(RSipeDbContext database, TimeProv
     public Task UnpinAsync(int id, int me, CancellationToken cancellationToken) =>
         database.RecipePins.Where(pin => pin.RecipeId == id && pin.UserId == me).ExecuteDeleteAsync(cancellationToken);
 
+    /// <summary>
+    /// Adds someone else's recipe to the caller's own recipes. A recipe that is added already stays as it is, with its
+    /// time. A recipe of the caller's own is refused: it is on their list already.
+    /// </summary>
+    public async Task<RecipeOutcome> AddAsync(int id, int me, CancellationToken cancellationToken)
+    {
+        var author = await RecipeVisibility.Visible(database.Recipes, me)
+            .Where(recipe => recipe.Id == id)
+            .Select(recipe => (int?)recipe.AuthorId)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (author is null)
+            return RecipeOutcome.NotFound;
+
+        if (author == me)
+            return RecipeOutcome.NotAllowed;
+
+        if (await database.RecipeAdds.AnyAsync(add => add.RecipeId == id && add.UserId == me, cancellationToken))
+            return RecipeOutcome.Ok;
+
+        // Same as a pin: a second add at the same moment, or a recipe gone since the check, stores nothing.
+        database.RecipeAdds.Add(new RecipeAdd { RecipeId = id, UserId = me, AddedAt = clock.GetUtcNow().UtcDateTime });
+        await database.SaveIgnoringConstraintAsync(cancellationToken);
+        return RecipeOutcome.Ok;
+    }
+
+    /// <summary>
+    /// Removes the caller's add. It deletes only the caller's own row and gives the same answer when there is none.
+    /// </summary>
+    public Task RemoveAddAsync(int id, int me, CancellationToken cancellationToken) =>
+        database.RecipeAdds.Where(add => add.RecipeId == id && add.UserId == me).ExecuteDeleteAsync(cancellationToken);
+
     private Task<bool> CanSeeAsync(int id, int me, CancellationToken cancellationToken) =>
         RecipeVisibility.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken);
 }

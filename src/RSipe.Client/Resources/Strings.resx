@@ -286,7 +286,7 @@
     <value>Your food rules and diet are deleted.</value>
   </data>
   <data name="DeleteFactPins" xml:space="preserve">
-    <value>Your pins and the record of which recipes you opened are deleted.</value>
+    <value>Your pins, the recipes you added to your own recipes, and the record of which recipes you opened are deleted.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>You leave all your groups. A group with no one else in it is deleted.</value>
@@ -458,6 +458,21 @@
   </data>
   <data name="Pinned" xml:space="preserve">
     <value>Pinned</value>
+  </data>
+  <data name="OwnerGroup" xml:space="preserve">
+    <value>Whose recipes</value>
+  </data>
+  <data name="OwnerAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="OwnerMine" xml:space="preserve">
+    <value>Mine</value>
+  </data>
+  <data name="OwnerOthers" xml:space="preserve">
+    <value>Others</value>
+  </data>
+  <data name="OwnerNone" xml:space="preserve">
+    <value>No recipes here for this choice.</value>
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Search recipes</value>

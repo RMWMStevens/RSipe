@@ -286,7 +286,7 @@
     <value>Je voedselregels en dieet worden verwijderd.</value>
   </data>
   <data name="DeleteFactPins" xml:space="preserve">
-    <value>Wat je vastmaakte en de lijst van recepten die je opende, worden verwijderd. De recepten zelf blijven.</value>
+    <value>Wat je vastmaakte, de recepten die je aan je eigen recepten toevoegde en de lijst van recepten die je opende, worden verwijderd. De recepten zelf blijven.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>Je verlaat al je groepen. Een groep waar niemand anders in zit, wordt verwijderd.</value>
@@ -458,6 +458,21 @@
   </data>
   <data name="Pinned" xml:space="preserve">
     <value>Vastgemaakt</value>
+  </data>
+  <data name="OwnerGroup" xml:space="preserve">
+    <value>Van wie</value>
+  </data>
+  <data name="OwnerAll" xml:space="preserve">
+    <value>Alles</value>
+  </data>
+  <data name="OwnerMine" xml:space="preserve">
+    <value>Van mij</value>
+  </data>
+  <data name="OwnerOthers" xml:space="preserve">
+    <value>Van anderen</value>
+  </data>
+  <data name="OwnerNone" xml:space="preserve">
+    <value>Geen recepten voor deze keuze.</value>
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Recepten zoeken</value>

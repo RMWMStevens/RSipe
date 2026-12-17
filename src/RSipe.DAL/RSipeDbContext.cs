@@ -39,6 +39,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<RecipePin> RecipePins => Set<RecipePin>();
 
+    public DbSet<RecipeAdd> RecipeAdds => Set<RecipeAdd>();
+
     public DbSet<Group> Groups => Set<Group>();
 
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
@@ -221,6 +223,15 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             pin.HasIndex(p => p.UserId);
             pin.HasOne<Recipe>().WithMany().HasForeignKey(p => p.RecipeId).OnDelete(DeleteBehavior.Cascade);
             pin.HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RecipeAdd>(add =>
+        {
+            // One add per member and recipe. The recipe comes first, so the index also serves the delete with the recipe.
+            add.HasIndex(a => new { a.RecipeId, a.UserId }).IsUnique();
+            add.HasIndex(a => a.UserId);
+            add.HasOne<Recipe>().WithMany().HasForeignKey(a => a.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            add.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Group>(group => group.Property(g => g.Name).HasMaxLength(Group.NameMax));
