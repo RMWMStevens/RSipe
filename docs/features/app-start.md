@@ -29,7 +29,7 @@ block-beta
     space header["RSipe"]:2 account["List and account buttons"]
     update["New version, tap to update"]:4
     retry["Can't reach RSipe, retrying…"]:4
-    back["‹ Account"] title["About this version"]:3
+    back["‹ Back"] title["About this version"]:3
     space appLabel["App version"] appValue["0.1.0+abc1234"] space
     space apiLabel["API version"] apiValue["0.1.0+abc1234 (from cache)"] space
     space startLabel["Start time"] startValue["n ms"] space
@@ -49,7 +49,7 @@ The start-times page, `/app/start-times`:
 block-beta
     columns 3
     space header["RSipe"] space
-    back["‹ Recipes"] title["Last 5 start times"]:2
+    back["‹ Back"] title["Last 5 start times"]:2
     space t1["1. n ms"] space
     space t2["2. n ms"] space
     space t3["3. n ms"] space
@@ -58,7 +58,7 @@ block-beta
     space median["Median: n ms"] space
 ```
 
-It lists the stored start times, oldest first, and their median. With none stored it shows "No start times yet." An unknown path under `/app/` shows "This page does not exist." with the same "‹ Recipes" button at the top. Both pages go back to the start screen.
+It lists the stored start times, oldest first, and their median. With none stored it shows "No start times yet." An unknown path under `/app/` shows "This page does not exist." with the same "‹ Back" button at the top (its accessible name is "Back to Recipes"). Both pages go back to the start screen.
 
 ## How a cached start works
 

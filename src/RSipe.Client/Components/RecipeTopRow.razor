@@ -2,7 +2,7 @@
 
 <div class="page-top page-top-tight no-print">
     @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState). *@
-    <BackLink Href="@(FromFind ? "find" : "")" Text="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
+    <BackLink Href="@(FromFind ? "find" : "")" Target="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
     @if (Recipe is not null)
     {
         @* Add, Edit and More sit together at the right end; Back is alone at the left. Add is for a published recipe. *@

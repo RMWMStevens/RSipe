@@ -9,7 +9,7 @@ There is no API, no table and no migration. The print layout is a stylesheet, an
 ```mermaid
 block-beta
     columns 4
-    back["‹ Recipes"]:2 edit["(pencil, author only)"] more["(⋮ More)"]
+    back["‹ Back"]:2 edit["(pencil, author only)"] more["(⋮ More)"]
     menu["Share (published only) · Print · Pin"]:4
     notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:4
 ```

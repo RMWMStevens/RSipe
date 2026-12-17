@@ -7,7 +7,7 @@
 @inject IStringLocalizer<Strings> Text
 
 <div class="page-top">
-    <BackLink Href="account" Text="@Text["Cancel"]" />
+    <BackLink Href="account" Target="@Text["Account"]" />
     @if (Account.IsSignedIn)
     {
         <h1>@Text["DeleteAccountQuestion"]</h1>

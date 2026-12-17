@@ -8,7 +8,7 @@ A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled 
 block-beta
     columns 4
     space header["RSipe"]:2 account["List and account buttons"]
-    back["‹ Recipes"]:1 plus["+"] edit["(pencil, author only)"] more["(three dots) More"]
+    back["‹ Back"]:1 plus["+"] edit["(pencil, author only)"] more["(three dots) More"]
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
@@ -56,7 +56,7 @@ block-beta
 ```mermaid
 block-beta
     columns 4
-    back["‹ Recipes"]:2 edit["(pencil, author only)"] more["(⋮)"]
+    back["‹ Back"]:2 edit["(pencil, author only)"] more["(⋮)"]
     space:2 menu["(share) Share · (printer) Print · (pin) Pin"]:2
 ```
 

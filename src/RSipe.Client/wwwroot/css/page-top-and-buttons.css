@@ -28,7 +28,7 @@ h2 {
     gap: 0.375rem;
 }
 
-/* The back button (Components/BackLink.razor): a chevron and a word in a rounded outline. */
+/* The back button (Components/BackLink.razor): a chevron and the word "Back" in a rounded outline. */
 .back-link,
 .back-link:hover {
     display: inline-flex;
@@ -58,16 +58,17 @@ h2 {
 }
 
 /* From 22.5rem (360px) the row is three columns, so the title is in the middle of the page. The side columns are
-   equal, so a button at the end keeps the title centred. A title wider than the space between them moves away from
-   the wider of the two side items (the back button, or Import or the bin) and wraps between its words only when it
-   is wider than the space left beside them. It never goes under the button and sits up to 58px off the middle in
+   equal, so a button at the end keeps the title centred. Neither side column gets narrower than what it holds on one
+   line (max-content): the back button, and the buttons at the end (the two of Find recipes need 94px). A title wider
+   than the space between them moves away from the wider of the two side items and wraps between its words only when
+   it is wider than the space left beside them. It never goes under a button and sits up to 58px off the middle in
    the measured cases. A single word wider than the column does not wrap, so a narrower row keeps the flex
    row above: a centred Dutch "Boodschappenlijst" runs past the side padding below 356px and out of the window below
    340px (Edge on Windows). */
 @media (min-width: 22.5rem) {
     .page-top:has(> .back-link + h1) {
         display: grid;
-        grid-template-columns: 1fr minmax(0, auto) 1fr;
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
         gap: 0.5rem;
     }
 

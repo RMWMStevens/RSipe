@@ -12,7 +12,7 @@ The import is metric. A US amount in the source (cups, ounces, pounds, a stick o
 ```mermaid
 block-beta
     columns 1
-    top["‹ New (back button, with what was typed there still in place) · Import a recipe"]
+    top["‹ Back (to New recipe, with what was typed there still in place) · Import a recipe"]
     tabs["[ Link ] [ Text ]"]
     field["Link to the recipe: https://…  (Works with most recipe sites.)"]
     action["Import"]
