@@ -50,7 +50,7 @@ public sealed class AddedRecipesTests
     private async Task KeepCopyAsync(RecipeDetails recipe) => Assert.True(await _store.PutAsync(recipe, _store.Epoch));
 
     [Fact]
-    public async Task Add_Ok_PutsTheRecipeOnTheList_AndSetsItsCopy()
+    public async Task SetAsync_AddOk_PutsTheRecipeOnTheList_AndSetsItsCopy()
     {
         await KeepCopyAsync(OfCleo());
 
@@ -66,7 +66,7 @@ public sealed class AddedRecipesTests
     }
 
     [Fact]
-    public async Task Add_TheNameShownIsTranslated_KeepsTheOriginalNameWithTheTranslationBeside()
+    public async Task SetAsync_AddWithTranslatedName_KeepsTheOriginalNameWithTheTranslationBeside()
     {
         await _mine.SetAsync(OfCleo() with { Language = "nl" }, "Cleo soup in English", add: true);
 
@@ -80,7 +80,7 @@ public sealed class AddedRecipesTests
     [InlineData(HttpStatusCode.ServiceUnavailable, ApiOutcome.Unavailable)]
     [InlineData(HttpStatusCode.Forbidden, ApiOutcome.Forbidden)]
     [InlineData(HttpStatusCode.Unauthorized, ApiOutcome.SignedOut)]
-    public async Task Add_NotOk_ChangesNothingOnTheDevice(HttpStatusCode status, ApiOutcome outcome)
+    public async Task SetAsync_AddNotOk_ChangesNothingOnTheDevice(HttpStatusCode status, ApiOutcome outcome)
     {
         await KeepCopyAsync(OfCleo());
         _answer.Status = status;
@@ -93,7 +93,7 @@ public sealed class AddedRecipesTests
     }
 
     [Fact]
-    public async Task Remove_Ok_LeavesTheListToTheNextFreshList()
+    public async Task SetAsync_RemoveOk_LeavesTheListToTheNextFreshList()
     {
         await _mine.SetAsync(OfCleo(), "Cleo soup", add: true);
 
@@ -105,7 +105,7 @@ public sealed class AddedRecipesTests
     }
 
     [Fact]
-    public async Task Remove_Ok_SetsTheCopyBackToNotAdded()
+    public async Task SetAsync_RemoveOk_SetsTheCopyBackToNotAdded()
     {
         await KeepCopyAsync(OfCleo(added: true));
 
@@ -115,7 +115,7 @@ public sealed class AddedRecipesTests
     }
 
     [Fact]
-    public async Task Remove_Failed_LeavesTheCopyAdded()
+    public async Task SetAsync_RemoveFailed_LeavesTheCopyAdded()
     {
         await KeepCopyAsync(OfCleo(added: true));
         _answer.Status = HttpStatusCode.InternalServerError;

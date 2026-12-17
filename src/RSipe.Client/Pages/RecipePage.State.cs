@@ -59,6 +59,9 @@ public partial class RecipePage
     private bool _addBusy;
     private bool _addFailed;
 
+    // Counts the taps on the add row: a load that was running during a tap does not undo it.
+    private int _addTaps;
+
     // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
     private bool _disposed;
@@ -198,6 +201,7 @@ public partial class RecipePage
         _outcome = null;
         var id = Id;
         _loadedId = id;
+        var addTaps = _addTaps;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
 
@@ -222,25 +226,31 @@ public partial class RecipePage
         if (id != Id || _disposed)
             return;
 
+        var addedNow = _added;
         if (_source is { } shown && shown.Id == id && RecipeCopies.KeepsShown(shown, result))
         {
             // The recipe on screen is the server's too, or the server can't be reached: it stays, at the servings and the variation
             // the cook has picked. Only a copy that stands in for a failed call says so.
             _outcome = ApiOutcome.Ok;
             _fromCopy = result.FromCopy || result.Value is null;
-            // The kept recipe may come from an older answer: what the server says about the add stands, unless a tap is on its way.
-            if (!result.FromCopy && result.Value is { } answer && !_addBusy)
+            // The kept recipe may come from an older answer: what the server says about the add stands.
+            if (!result.FromCopy && result.Value is { } answer)
             {
                 _added = answer.IsAdded;
             }
-            StateHasChanged();
         }
         else
         {
             _outcome = result.Outcome;
             Show(result.Value, result.FromCopy);
-            StateHasChanged();
         }
+
+        // A tap on the add row since this load began: the server may have read the recipe before the add, so the tapped state stays.
+        if (addTaps != _addTaps)
+        {
+            _added = addedNow;
+        }
+        StateHasChanged();
 
         // One count per opening, after the page shows: a reload of the same recipe (a removed variation) is not
         // another opening. The call is not retried and shows nothing when it fails. A recipe opened from its copy,

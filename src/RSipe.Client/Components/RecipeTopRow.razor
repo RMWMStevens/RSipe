@@ -9,7 +9,7 @@
         <div class="page-actions">
             @if (!Recipe.IsDraft)
             {
-                <RecipeAddMenu @ref="_add" OnShopping="OnShopping" OnWeek="OnWeek" ShowMine="@(!Recipe.IsMine)" Added="Added" OnMine="OnMine" />
+                <RecipeAddMenu @ref="_add" OnShopping="OnShopping" OnWeek="OnWeek" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" />
             }
             @if (Recipe.IsMine)
             {
@@ -59,7 +59,7 @@
     public bool Added { get; set; }
 
     [Parameter]
-    public EventCallback OnMine { get; set; }
+    public EventCallback OnAdded { get; set; }
 
     [Parameter]
     public EventCallback OnShare { get; set; }

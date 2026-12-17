@@ -64,11 +64,11 @@ public sealed class RecipeApiMemoryTests
     }
 
     [Fact]
-    public async Task RemoveAddedAsync_DropsTheRecipe()
+    public async Task RemoveAddAsync_DropsTheRecipe()
     {
         Keep(1);
 
-        await _api.RemoveAddedAsync(1);
+        await _api.RemoveAddAsync(1);
 
         Assert.Null(_memory.Get(1));
     }

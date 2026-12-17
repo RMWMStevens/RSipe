@@ -4,7 +4,7 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// "Add to my recipes" and "Remove from my recipes" of the recipe page: the call, and on success the list and the offline
-/// copy kept on the device (docs/features/pins-and-views.md). Scoped like <see cref="RecipeApi"/>.
+/// copy kept on the device (docs/features/added-recipes.md). Scoped like <see cref="RecipeApi"/>.
 /// </summary>
 public sealed class AddedRecipes(RecipeApi recipes, RecipeListStore list, RecipeCopies copies)
 {
@@ -17,7 +17,7 @@ public sealed class AddedRecipes(RecipeApi recipes, RecipeListStore list, Recipe
     /// <param name="shownName">The name the page shows: the translated name, or the original.</param>
     public async Task<ApiResult<bool>> SetAsync(RecipeDetails source, string shownName, bool add)
     {
-        var result = await (add ? recipes.AddAsync(source.Id) : recipes.RemoveAddedAsync(source.Id));
+        var result = await (add ? recipes.AddAsync(source.Id) : recipes.RemoveAddAsync(source.Id));
         if (result.Outcome != ApiOutcome.Ok)
             return result;
 
@@ -36,7 +36,8 @@ public sealed class AddedRecipes(RecipeApi recipes, RecipeListStore list, Recipe
     }
 
     /// <summary>
-    /// The recipe as a list entry, for a recipe that joins the start screen. <see cref="RecipeDetails"/> has no publish time:
+    /// The recipe as a list entry, for a recipe that joins the start screen by an add or a pin (the recipe page calls it for both).
+    /// <see cref="RecipeDetails"/> has no publish time:
     /// <paramref name="listedAt"/> stands in until the fresh list replaces the entry. The name is the original, with the
     /// translated one beside it, as the list carries it.
     /// </summary>

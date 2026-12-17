@@ -66,11 +66,12 @@ public partial class RecipePage
             return;
 
         _addBusy = true;
+        _addTaps++;
         _addFailed = false;
         var source = _source;
         var add = !_added;
         _added = add;
-        var result = await Mine.SetAsync(source, _recipe.Name, add);
+        var result = await Adds.SetAsync(source, _recipe.Name, add);
         _addBusy = false;
         if (result.Outcome == ApiOutcome.Ok)
             return;

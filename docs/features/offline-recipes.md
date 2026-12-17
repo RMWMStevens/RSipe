@@ -40,7 +40,7 @@ Other moments that change a copy:
 
 - **Opening a recipe online** (`RecipeCopies.GetAsync`) saves the answer as the copy when the recipe is on the list.
 - **A save, a publish or a photo change in the editor** fetches the recipe again and keeps it (`RefreshAsync`), so the copy has the photo's name too.
-- **A pin** runs a sync: the recipe is on the list now and gets its copy. An unpin of another member's recipe takes it off the list at the next fresh list, and the sync then deletes the copy.
+- **A pin or an add** runs a sync: the recipe is on the list now and gets its copy. An unpin of another member's recipe takes it off the list at the next fresh list, and the sync then deletes the copy.
 - **Deleting a recipe** deletes its copy.
 - **The pin state** is not kept in the copy: a copy shown offline takes it from the list on the device. **The add state** (`IsAdded`) is kept in the copy: the recipe page sets it there after each add or removal (`RecipeCopies.KeepAddedAsync`, [Added recipes](added-recipes.md#in-the-app)), and an online answer of the server replaces it on the page.
 - **The content stamp:** `Recipe.ContentStamp` is a counter next to the version. It goes up by one for each photo put or remove and each contributed variation add, save or remove (`RaiseContentStampAsync`, in the transaction of the change), and never for the author's save, which raises the version. The version itself can't carry these: the editor's 409 after its own photo upload, the 409s of contributors and the author (`contributed-variations.md`), the paid translation per version and the cooking places keyed on the version all depend on it. The list and `RecipeDetails` carry the stamp (0 in the list kept on the device); a copy keeps the stamp it was made with.
