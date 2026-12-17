@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Hosting;
 using RSipe.DAL;
 
 namespace RSipe.App.Week;
@@ -8,33 +9,12 @@ namespace RSipe.App.Week;
 /// last day is more than 12 months back (<see cref="Months"/>). A failed run is logged without personal data; the next
 /// day's run still runs. See docs/features/week-plan.md.
 /// </summary>
-public sealed class WeekMealSweepService(IServiceScopeFactory scopes, TimeProvider clock, ILogger<WeekMealSweepService> logger) : BackgroundService
+public sealed class WeekMealSweepService(IServiceScopeFactory scopes, TimeProvider clock, ILogger<WeekMealSweepService> logger) : DailySweepService
 {
     public const int Months = 12;
 
-    private static readonly TimeSpan FirstDelay = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan Interval = TimeSpan.FromDays(1);
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        try
-        {
-            await Task.Delay(FirstDelay, stoppingToken);
-            using var timer = new PeriodicTimer(Interval);
-            do
-            {
-                await SweepOnceAsync(stoppingToken);
-            }
-            while (await timer.WaitForNextTickAsync(stoppingToken));
-        }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-        {
-            // The app is stopping.
-        }
-    }
-
     /// <summary>Deletes the old meals once. A failure is logged, not thrown.</summary>
-    public async Task SweepOnceAsync(CancellationToken cancellationToken)
+    public override async Task SweepOnceAsync(CancellationToken cancellationToken)
     {
         try
         {

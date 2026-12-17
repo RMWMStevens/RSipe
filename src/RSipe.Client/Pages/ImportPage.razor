@@ -33,14 +33,9 @@
 }
 else
 {
-    <div class="chips import-tabs" role="tablist" aria-label="@Words["TabsLabel"]">
-        <button type="button" role="tab" id="tab-link" class="chip" aria-selected="@(_tab == Way.Link ? "true" : "false")"
-                aria-controls="panel-link" tabindex="@(_tab == Way.Link ? 0 : -1)" @ref="_linkTab"
-                @onclick="() => Select(Way.Link)" @onkeydown="OnTabKeyAsync">@Words["TabLink"]</button>
-        <button type="button" role="tab" id="tab-text" class="chip" aria-selected="@(_tab == Way.Text ? "true" : "false")"
-                aria-controls="panel-text" tabindex="@(_tab == Way.Text ? 0 : -1)" @ref="_textTab"
-                @onclick="() => Select(Way.Text)" @onkeydown="OnTabKeyAsync">@Words["TabText"]</button>
-    </div>
+    <TwoTabs Class="import-tabs" Label="@Words["TabsLabel"]" FirstKey="link" SecondKey="text"
+             FirstText="@Words["TabLink"]" SecondText="@Words["TabText"]"
+             Second="_tab == Way.Text" SecondChanged="Select" />
 
     <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
         <form @onsubmit="ImportAsync" novalidate>
@@ -96,8 +91,6 @@ else
     private string? _error;
     private bool _busy;
     private bool _signedOut;
-    private ElementReference _linkTab;
-    private ElementReference _textTab;
 
     // Also true when the account is known to be signed out, before any call answers 401.
     private bool SignedOut => _signedOut || Account.State == AccountState.SignedOut;
@@ -123,27 +116,10 @@ else
         }
     }
 
-    private void Select(Way way)
+    private void Select(bool text)
     {
-        _tab = way;
+        _tab = text ? Way.Text : Way.Link;
         _error = null;
-    }
-
-    // The arrow keys, Home and End move between the tabs, as the tab pattern asks and the variation tabs do.
-    private async Task OnTabKeyAsync(KeyboardEventArgs key)
-    {
-        Way? target = key.Key switch
-        {
-            "ArrowLeft" or "ArrowRight" => _tab == Way.Link ? Way.Text : Way.Link,
-            "Home" => Way.Link,
-            "End" => Way.Text,
-            _ => null,
-        };
-        if (target is not { } next)
-            return;
-
-        Select(next);
-        await (next == Way.Link ? _linkTab : _textTab).FocusAsync();
     }
 
     private async Task ImportAsync()

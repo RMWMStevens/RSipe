@@ -24,6 +24,8 @@ public sealed class UsUnitsTests
     [InlineData(UsUnit.Ounce, 16, null, 455, Unit.Gram)]
     [InlineData(UsUnit.Pound, 2, null, 905, Unit.Gram)]
     [InlineData(UsUnit.StickOfButter, 1, null, 115, Unit.Gram)]
+    [InlineData(UsUnit.Pint, 1, null, 475, Unit.Millilitre)]
+    [InlineData(UsUnit.Quart, 1, null, 945, Unit.Millilitre)]
     public void ToMetric_RoundsAsScalingRoundsTheUnit(UsUnit us, double amount, int? gramsPerCup, double expected, Unit unit)
     {
         var (metric, metricUnit) = UsUnits.ToMetric((decimal)amount, us, gramsPerCup);

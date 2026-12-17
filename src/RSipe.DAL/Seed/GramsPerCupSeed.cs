@@ -37,26 +37,14 @@ public static class GramsPerCupSeed
     public static IReadOnlyList<GramsPerCupSeedRow> Read(string fileName) => Parse(IngredientSeed.ReadText(fileName), fileName);
 
     /// <summary>Reads rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
-    public static IReadOnlyList<GramsPerCupSeedRow> Parse(string csv, string source)
-    {
-        var lines = SeedCsv.Rows(csv, source, Header);
-        var rows = new List<GramsPerCupSeedRow>(lines.Count);
-        for (var index = 0; index < lines.Count; index++)
+    public static IReadOnlyList<GramsPerCupSeedRow> Parse(string csv, string source) =>
+        SeedCsv.Parse(csv, source, Header, 3, (fields, line) =>
         {
-            var line = index + 2;
-            var fields = lines[index].Split(',');
-            if (fields.Length != 3)
-                throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of 3.");
-            if (fields[0].Length == 0)
-                throw new InvalidDataException($"{source}, line {line}: name_en is empty.");
             if (!int.TryParse(fields[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var grams) || grams is < 1 or > 1000)
                 throw new InvalidDataException($"{source}, line {line}: grams_per_cup '{fields[1]}' is not a whole number from 1 to 1000.");
             if (fields[2].Length == 0)
                 throw new InvalidDataException($"{source}, line {line}: the source is empty.");
 
-            rows.Add(new GramsPerCupSeedRow(fields[0], grams, fields[2]));
-        }
-
-        return rows;
-    }
+            return new GramsPerCupSeedRow(fields[0], grams, fields[2]);
+        });
 }

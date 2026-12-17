@@ -87,7 +87,7 @@ The three choices and how the theme is applied are in [Theme](theme.md#choosing-
 
 ## Files
 
-- `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Components/ReminderSettings.razor`
+- `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Components/ReminderSettings.razor`, `src/RSipe.Client/Components/NameInSentence.razor` (the device's language name in "Now Nederlands")
 - `src/RSipe.Client/Services/BrowserLanguage.cs`, `src/RSipe.Client/Services/BrowserTheme.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/css/menus-and-settings.css`
 - `src/RSipe.Client/Layout/MainLayout.razor`

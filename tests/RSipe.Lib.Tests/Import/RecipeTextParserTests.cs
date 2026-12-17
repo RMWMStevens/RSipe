@@ -105,6 +105,41 @@ public sealed class RecipeTextParserTests
     }
 
     [Fact]
+    public void Parse_StepNumberWithADash_IsLeftOut_AndARangeIsNot()
+    {
+        var recipe = RecipeTextParser.Parse("Pasta\nIngrediënten\n200 g pasta\n250 - 300 g tomaten\n1 - Kook de pasta.\n2 – Bak de ui in de olie.");
+
+        Assert.Equal(["200 g pasta", "250 - 300 g tomaten"], recipe.Ingredients.Select(line => line.Text));
+        Assert.Equal(["Kook de pasta.", "Bak de ui in de olie."], recipe.Steps);
+    }
+
+    [Theory]
+    [InlineData("Salt to taste.")]
+    [InlineData("Zout naar smaak.")]
+    [InlineData("Pepper, as needed!")]
+    [InlineData("Salt and pepper to taste.")]
+    public void Parse_OnlyAnIngredientsHeading_ASentenceThatGivesTheAmountAfterTheLastAmountLineStaysAnIngredient(string line)
+    {
+        var recipe = RecipeTextParser.Parse($"Soup\nIngredients\n200 g lentils\n1 onion\n{line}\n\nCook the lentils until soft.");
+
+        Assert.Equal(["200 g lentils", "1 onion", line], recipe.Ingredients.Select(item => item.Text));
+        Assert.Equal(["Cook the lentils until soft."], recipe.Steps);
+    }
+
+    [Theory]
+    [InlineData("Voeg zo nodig wat kookvocht toe.")]
+    [InlineData("Season the soup with salt and pepper to taste.")]
+    [InlineData("Add more water as needed, then stir.")]
+    [InlineData("Season with salt and pepper to taste.")]
+    public void Parse_OnlyAnIngredientsHeading_AStepThatHoldsAnAmountPhraseIsStillAStep(string line)
+    {
+        var recipe = RecipeTextParser.Parse($"Soup\nIngredients\n200 g lentils\n1 onion\n{line}\nServe at once.");
+
+        Assert.Equal(["200 g lentils", "1 onion"], recipe.Ingredients.Select(item => item.Text));
+        Assert.Equal([line, "Serve at once."], recipe.Steps);
+    }
+
+    [Fact]
     public void Parse_OnlyAnIngredientsHeading_ReadsSentencesAfterTheListAsSteps()
     {
         var recipe = RecipeTextParser.Parse("Pannenkoeken\nIngrediënten:\n- 250 g bloem\n- 3 eieren\n- zout en peper\n\nMeng de bloem met de eieren tot een glad beslag.\nBak de pannenkoeken in een hete pan.\nTip");

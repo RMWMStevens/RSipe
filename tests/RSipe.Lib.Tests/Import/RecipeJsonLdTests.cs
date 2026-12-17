@@ -30,6 +30,19 @@ public sealed class RecipeJsonLdTests
     }
 
     [Fact]
+    public void TryRead_TextWithDivHeadingAndTableTags_KeepASpaceBetweenTheParts()
+    {
+        var recipe = Read("""
+            {"@type":"Recipe","name":"Soep","description":"<h2>Intro</h2><div>Quick.</div><table><tr><td>Easy</td><td>Warm</td></tr></table><span>one</span><span>word</span>",
+             "recipeIngredient":["1 ui"],
+             "recipeInstructions":[{"@type":"HowToStep","text":"<div>Add flour.</div><div>Stir.</div>"}]}
+            """);
+
+        Assert.Equal("Intro Quick. Easy Warm oneword", recipe.Description);
+        Assert.Equal(["Add flour. Stir."], recipe.Steps);
+    }
+
+    [Fact]
     public void TryRead_RecipeAsAnObject_ReadsEveryField()
     {
         var recipe = Read("""
