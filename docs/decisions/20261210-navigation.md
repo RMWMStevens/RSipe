@@ -196,6 +196,17 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** one place for Back. **Undo:** easy.
 
+## 17. How is the phone's Back on the start screen fixed?
+
+**Decision:** stop stacking history entries, and look for the black page on a phone with the app installed (Roel, 2026-12-17, from the autopilot question).
+
+**Alternatives**
+- **Stop stacking, then reproduce on the Zenfone (chosen):** a move to the start screen adds no entry, and a back button whose target is the entry before goes back to it. A black page that is still there is looked for with the app installed.
+- Only stop stacking: the black page may stay.
+- Wait for Roel to test on his Pixel first.
+
+**Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).
+
 ## 18. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
 
 **Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; the alternatives are missing).
@@ -207,14 +218,3 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Why:** Roel's note asked for them "at the top under a '+' button". **Undo:** cheap: client only.
 
 **Replaces** [record 13](#13-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
-
-## 17. How is the phone's Back on the start screen fixed?
-
-**Decision:** stop stacking history entries, and look for the black page on a phone with the app installed (Roel, 2026-12-17, from the autopilot question).
-
-**Alternatives**
-- **Stop stacking, then reproduce on the Zenfone (chosen):** a move to the start screen adds no entry, and a back button whose target is the entry before goes back to it. A black page that is still there is looked for with the app installed.
-- Only stop stacking: the black page may stay.
-- Wait for Roel to test on his Pixel first.
-
-**Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).

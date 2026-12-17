@@ -24,7 +24,10 @@ public sealed class WeekApiClientTests
         var result = await Api(answer).CreateAsync(Request);
 
         Assert.Equal(ApiOutcome.Conflict, result.Outcome);
-        Assert.Equal(meal, result.Value);
+        // Not Assert.Equal on the records: they hold an array, which a record compares by reference.
+        Assert.NotNull(result.Value);
+        Assert.Equal(meal.Id, result.Value.Id);
+        Assert.Equal(meal.Day, result.Value.Day);
     }
 
     [Fact]
