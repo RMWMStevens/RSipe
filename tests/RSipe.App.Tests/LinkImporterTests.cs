@@ -48,6 +48,20 @@ public sealed class LinkImporterTests : IAsyncLifetime
         Assert.All(_server.Requests, request => Assert.Contains("| RSipe/1.0 (+https://rsipe.com) | cookie=False", request, StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("/meta-latin1")]
+    [InlineData("/meta-http-equiv")]
+    [InlineData("/meta-utf16")]
+    [InlineData("/header-wins")]
+    public async Task ImportAsync_CharsetOfTheHeaderOrElseOfTheMetaTag_ReadsThePage(string path)
+    {
+        using var importer = Importer();
+
+        var answer = await importer.ImportAsync(_server.BaseAddress + path, Token);
+
+        Assert.Equal("Crème brûlée", answer.Recipe!.Name);
+    }
+
     [Fact]
     public async Task ImportAsync_PageInWindows1252_KeepsAccentsQuotesAndDashes()
     {

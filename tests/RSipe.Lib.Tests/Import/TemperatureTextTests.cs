@@ -28,6 +28,8 @@ public sealed class TemperatureTextTests
     [InlineData("Bake at 350 or 375°F.", "Bake at 175 or 190 °C.", 1)]
     [InlineData("Heat to 234-240°F.", "Heat to 110-115 °C.", 1)]
     [InlineData("Freeze at -4°F.", "Freeze at -20 °C.", 1)]
+    [InlineData("Freeze at –4°F.", "Freeze at -20 °C.", 1)]
+    [InlineData("Freeze at −4°F.", "Freeze at -20 °C.", 1)]
     [InlineData("Freeze (-4°F) overnight.", "Freeze (-20 °C) overnight.", 1)]
     [InlineData("Heat from 350° to 375°F.", "Heat from 175 to 190 °C.", 1)]
     [InlineData("Stap 3 tot 350°F.", "Stap 3 tot 175 °C.", 1)]

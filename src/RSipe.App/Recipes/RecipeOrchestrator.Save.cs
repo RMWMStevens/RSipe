@@ -22,7 +22,7 @@ public sealed partial class RecipeOrchestrator
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
-        var now = DateTime.UtcNow;
+        var now = clock.GetUtcNow().UtcDateTime;
         var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1 };
         Apply(recipe, save, lines, targets);
         await MoveMisfiledNamesAsync(0, recipe.Language, lines, targets, cancellationToken);
@@ -90,7 +90,7 @@ public sealed partial class RecipeOrchestrator
             database.RecipePhotos.Remove(boxPhoto);
         }
         recipe.Version++;
-        recipe.UpdatedAt = DateTime.UtcNow;
+        recipe.UpdatedAt = clock.GetUtcNow().UtcDateTime;
         recipe.TranslationTriedAt = null;
         ContributionRefresh.Run(recipe.Contributions, lines, save.Steps, recipe.UpdatedAt);
         if (!await TrySaveAsync(cancellationToken))
@@ -122,7 +122,7 @@ public sealed partial class RecipeOrchestrator
             if (errors.Count > 0)
                 return RecipeResult.Broken(errors);
 
-            var now = DateTime.UtcNow;
+            var now = clock.GetUtcNow().UtcDateTime;
             recipe.PublishedAt = now;
             recipe.UpdatedAt = now;
             recipe.Version++;

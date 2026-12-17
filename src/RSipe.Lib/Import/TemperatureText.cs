@@ -36,8 +36,8 @@ public static class TemperatureText
                 if (fits && TryReadMarker(text, digitsEnd, first, out var markerEnd))
                 {
                     var fahrenheit = first;
-                    // "-4°F": a minus right before the number, after a space or a bracket, is its sign.
-                    if (index > 0 && text[index - 1] == '-' && (index == 1 || text[index - 2] is ' ' or '('))
+                    // "-4°F", "–4°F" (en dash) and "−4°F" (minus sign): a minus right before the number, after a space or a bracket, is its sign.
+                    if (index > 0 && text[index - 1] is '-' or '–' or '−' && (index == 1 || text[index - 2] is ' ' or '('))
                     {
                         result.Length--;
                         fahrenheit = -fahrenheit;

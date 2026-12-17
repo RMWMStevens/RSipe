@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Hosting;
 using RSipe.DAL;
 
 namespace RSipe.App.Recipes;
@@ -9,31 +10,10 @@ namespace RSipe.App.Recipes;
 /// them. The total holds no member and no day. A failed run is logged without personal data; the next day's run
 /// still runs. See docs/features/pins-and-views.md.
 /// </summary>
-public sealed class RecipeViewSweepService(IServiceScopeFactory scopes, TimeProvider clock, ILogger<RecipeViewSweepService> logger) : BackgroundService
+public sealed class RecipeViewSweepService(IServiceScopeFactory scopes, TimeProvider clock, ILogger<RecipeViewSweepService> logger) : DailySweepService
 {
-    private static readonly TimeSpan FirstDelay = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan Interval = TimeSpan.FromDays(1);
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        try
-        {
-            await Task.Delay(FirstDelay, stoppingToken);
-            using var timer = new PeriodicTimer(Interval);
-            do
-            {
-                await SweepOnceAsync(stoppingToken);
-            }
-            while (await timer.WaitForNextTickAsync(stoppingToken));
-        }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-        {
-            // The app is stopping.
-        }
-    }
-
     /// <summary>Folds and deletes the old rows once, in one transaction with one cutoff. A failure is logged, not thrown.</summary>
-    public async Task SweepOnceAsync(CancellationToken cancellationToken)
+    public override async Task SweepOnceAsync(CancellationToken cancellationToken)
     {
         try
         {

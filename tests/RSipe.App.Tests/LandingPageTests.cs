@@ -76,6 +76,20 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
     }
 
     [Fact]
+    public async Task Stylesheet_ButtonSelectsNoTextAndPaintsNoTapBox()
+    {
+        var client = factory.CreateClient();
+
+        var css = await client.GetStringAsync(new Uri("/css/landing.css", UriKind.Relative), Token);
+
+        var rule = css[css.IndexOf("\n.button {", StringComparison.Ordinal)..];
+        rule = rule[..rule.IndexOf('}', StringComparison.Ordinal)];
+        Assert.Contains("user-select: none;", rule, StringComparison.Ordinal);
+        Assert.Contains("-webkit-tap-highlight-color: transparent;", rule, StringComparison.Ordinal);
+        Assert.Contains("-webkit-touch-callout: none;", rule, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task LandingScript_IsCachedLikeTheStylesheet()
     {
         var client = factory.CreateClient();

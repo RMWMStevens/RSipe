@@ -9,4 +9,6 @@ public enum UsUnit
     Ounce,
     Pound,
     StickOfButter,
+    Pint,
+    Quart,
 }
