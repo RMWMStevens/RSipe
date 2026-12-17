@@ -59,7 +59,7 @@ public partial class RecipePage
     private bool _addBusy;
     private bool _addFailed;
 
-    // Counts the taps on the add row: a load that was running during a tap does not undo it.
+    // Counts the starts and the ends of taps on the add row. A load that ran during a tap, or ends while one runs, does not undo it.
     private int _addTaps;
 
     // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
@@ -245,8 +245,8 @@ public partial class RecipePage
             Show(result.Value, result.FromCopy);
         }
 
-        // A tap on the add row since this load began, or one still running: the server may have read the recipe before the add,
-        // so the tapped state stays.
+        // A tap on the add row started or ended since this load began, or one is still running: the server may have read the
+        // recipe before the add, so the tapped state stays.
         if (addTaps != _addTaps || _addBusy)
         {
             _added = addedNow;

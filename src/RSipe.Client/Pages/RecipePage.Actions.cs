@@ -73,6 +73,7 @@ public partial class RecipePage
         _added = add;
         var result = await Adds.SetAsync(source, _recipe.Name, add);
         _addBusy = false;
+        _addTaps++;
         if (result.Outcome == ApiOutcome.Ok)
             return;
 
