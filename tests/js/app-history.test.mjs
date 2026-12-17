@@ -89,6 +89,35 @@ test('a replace changes this entry and keeps the entry before', () => {
     assert.equal(previous(), 'http://rsipe.test/app/account');
 });
 
+test('a replace on the first entry adds no entry before', () => {
+    const { page, previous } = open(fakeBrowser());
+    page.history.replaceState({ _index: 0, userState: null }, '', '/app/account');
+    assert.equal(previous(), null);
+    assert.equal(page.history.state.rsipePrevious, undefined);
+});
+
+test('a state that is not an object passes through unchanged', () => {
+    const browser = fakeBrowser();
+    const { page, previous } = open(browser);
+    page.history.pushState(null, '', '/app/recipes/1');
+    assert.equal(browser.entries()[1].state, null);
+    assert.equal(previous(), null);
+    page.history.replaceState('text', '', '/app/account');
+    assert.equal(browser.entries()[1].state, 'text');
+    assert.equal(previous(), null);
+});
+
+test('after Back and a replace, Forward still holds the old address', () => {
+    const browser = fakeBrowser();
+    const { page, previous, push } = open(browser);
+    push('/app/recipes/1');
+    push('/app/recipes/1/cook');
+    browser.go(-1);
+    page.history.replaceState({ _index: 1, userState: null }, '', '/app/account');
+    browser.go(1);
+    assert.equal(previous(), 'http://rsipe.test/app/recipes/1');
+});
+
 test('the entry before is given without its #fragment', () => {
     const { previous, push } = open(fakeBrowser('http://rsipe.test/app/#top'));
     push('/app/recipes/1');

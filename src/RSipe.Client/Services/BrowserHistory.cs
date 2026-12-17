@@ -21,7 +21,8 @@ internal static partial class BrowserHistory
 
     /// <summary>
     /// The address of the history entry before this one, without its <c>#fragment</c>, or null for the first entry of a
-    /// window. js/app.js keeps it in each entry's state, so it survives a reload (<see cref="NavigationHistory"/>).
+    /// window and for an entry this script did not make. js/app.js keeps it in each entry's state, so it survives a
+    /// reload (<see cref="NavigationHistory"/>).
     /// </summary>
     [JSImport("globalThis.rsipe.history.previous")]
     public static partial string? Previous();
