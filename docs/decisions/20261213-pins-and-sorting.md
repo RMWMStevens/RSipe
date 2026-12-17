@@ -137,3 +137,14 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 - In the Filters popover: no extra line on the page, but two taps, and it lasts only for the session.
 
 **Why:** one tap, and the pick stays. **Undo:** cheap: markup and one device setting.
+
+## 13. Does the "Add to my recipes" row wait for the "+" menu?
+
+**Decision:** no: the server side, the start list, the chips and the type rows are built first, and the row follows in its own small change once the "+" menu has merged (Roel, 2026-12-17, from the autopilot question).
+
+**Alternatives**
+- **Build now without the row (chosen, recommended):** the add table has no button until then, so the list rule is proven by API tests only.
+- Wait for the "+" menu: one change in all, but nothing is built until that menu has a build place.
+- Build the row in the More menu now: all in one change, but the "+" menu change then moves it.
+
+**Why:** the "+" menu was only designed, with no branch. **Undo:** cheap.
