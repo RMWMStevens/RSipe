@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14" and "Seen nearby: client and app code tidy", 2026-12-08 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14" and "Seen nearby: client and app code tidy" and "Home page: own and others' recipes, two type rows", 2026-12-08 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -92,7 +92,9 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Why:** one look in both places. **Undo:** cheap: add a setting to the type picker so the editor keeps three.
 
-**Replaces** [record 5 of Recipes and the editor](20261207-recipes.md#5-how-are-recipe-types-shown-on-the-editor-page). **Replaced by** [record 16](#16-how-many-lines-does-the-type-row-show) (2026-12-17): two lines.
+**Replaces** [record 5 of Recipes and the editor](20261207-recipes.md#5-how-are-recipe-types-shown-on-the-editor-page).
+
+**Replaced by** [record 16](#16-how-many-lines-does-the-type-row-show) (2026-12-17): two lines.
 
 ## 9. What does a search show before the server answers?
 

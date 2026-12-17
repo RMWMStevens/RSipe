@@ -4,8 +4,8 @@
 // (Services/TypeRowScript.cs), so a start that shows no picker loads nothing of it.
 // tests/js/type-row.test.mjs tests it, with fakes for the browser.
 
-/** How many lines of chips the picker shows before "…". */
-export const lineCount = 2;
+// How many lines of chips the picker shows before "…".
+const lineCount = 2;
 
 // How many lines the items take when they wrap the way the browser wraps them: an item that does not fit
 // after the ones before it on its line starts the next line.
@@ -30,18 +30,17 @@ function linesTaken(items, room, gap) {
  * @param {number} moreWidth The width of the "…" button.
  * @param {number} available The width of a line.
  * @param {number} gap The space between two items.
- * @param {number} [lines] How many lines show.
  * @returns {number}
  */
-export function fitCount(widths, moreWidth, available, gap, lines = lineCount) {
+export function fitCount(widths, moreWidth, available, gap) {
     // A little room is kept: a line that fits to the last pixel can still wrap after rounding.
     const room = available - 0.5;
-    if (linesTaken(widths, room, gap) <= lines) {
+    if (linesTaken(widths, room, gap) <= lineCount) {
         return widths.length;
     }
 
     let count = 0;
-    while (count < widths.length && linesTaken([...widths.slice(0, count + 1), moreWidth], room, gap) <= lines) {
+    while (count < widths.length && linesTaken([...widths.slice(0, count + 1), moreWidth], room, gap) <= lineCount) {
         count++;
     }
     // At least one type shows, so the lines are never only "…".
@@ -111,7 +110,7 @@ export function create(env) {
 
     return {
         // Starts watching the lines with the id rowId, and tells onFit how many chips fit: now, and each
-        // time the line changes width. measureId is the row with a copy of each chip.
+        // time the row changes width. measureId is the row with a copy of each chip.
         observe(rowId, measureId, callback) {
             stop();
             row = env.document.getElementById(rowId);

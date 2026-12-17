@@ -70,7 +70,7 @@ public partial class RecipePage
     }
 
     // A pin of another member's recipe adds it to the list kept on the device (the fresh list follows when the start screen opens).
-    // An unpin only clears the pin time: the recipe of a groupmate stays on the start screen, and the fresh list drops any other.
+    // An unpin only clears the pin time: the recipe of a groupmate, or one the member added, stays on the start screen, and the fresh list drops any other.
     private void KeepListInStep(bool pin)
     {
         var recipe = _recipe;

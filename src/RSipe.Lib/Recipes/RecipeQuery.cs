@@ -44,7 +44,7 @@ public sealed record RecipeQuery(
     /// <summary>No search and no filter: the whole list.</summary>
     public static RecipeQuery Empty { get; } = new("", false, null, RecipeTypes.None, null, [], []);
 
-    /// <summary>No search and no filter, on the start screen's recipes: the member's own, the ones they pinned and their groupmates'.</summary>
+    /// <summary>No search and no filter, on the start screen's recipes: the member's own, the ones they pinned or added and their groupmates'.</summary>
     public static RecipeQuery Home { get; } = Empty with { Scope = RecipeScope.Home };
 
     /// <summary>No search and no filter, on the published recipes of members outside the caller's groups: the Find page's list.</summary>

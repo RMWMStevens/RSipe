@@ -17,7 +17,7 @@ public static class RecipeOwnerFilter
     /// <summary>The text that keeps the pick on the device.</summary>
     public static string Key(RecipeOwner owner) => owner.ToString();
 
-    /// <summary>The pick kept as <paramref name="text"/>, or <paramref name="fallback"/> when there is none or it is not one.</summary>
-    public static RecipeOwner Parse(string? text, RecipeOwner fallback = RecipeOwner.All) =>
-        Enum.TryParse<RecipeOwner>(text, ignoreCase: false, out var owner) && Enum.IsDefined(owner) ? owner : fallback;
+    /// <summary>The pick kept as <paramref name="text"/>, or <see cref="RecipeOwner.All"/> when there is none or it is not one.</summary>
+    public static RecipeOwner Parse(string? text) =>
+        Enum.TryParse<RecipeOwner>(text, ignoreCase: false, out var owner) && Enum.IsDefined(owner) ? owner : RecipeOwner.All;
 }

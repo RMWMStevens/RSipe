@@ -11,7 +11,7 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The start screen: the member's own recipes (drafts too), the ones they pinned and the published ones of their groupmates. Its first render shows the list kept on the device,
+@* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the chips "All · Mine · Others". Its first render shows the list kept on the device,
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
@@ -258,18 +258,12 @@ else
         </fieldset>
     };
 
-    private RenderFragment OwnerChip(RecipeOwner owner, string label) => __builder =>
-    {
-        var on = Owner.Value == owner;
-        <label class="chip choice @(on ? "choice-on" : "")">
-            <input type="radio" name="owner" checked="@on" @onchange="() => Owner.Value = owner" />
-            @if (on)
-            {
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-            }
-            @label
-        </label>
-    };
+    private RenderFragment OwnerChip(RecipeOwner owner, string label) =>
+        ChoiceChips.Chip(this, "owner", Owner.Value == owner, label, () =>
+        {
+            Owner.Value = owner;
+            return Task.CompletedTask;
+        });
 
     // The pinned recipes, the latest pin first.
     private static List<RecipeSummary> Pinned(IReadOnlyList<RecipeSummary> recipes) =>

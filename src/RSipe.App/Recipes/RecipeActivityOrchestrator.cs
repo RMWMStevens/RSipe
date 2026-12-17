@@ -6,8 +6,8 @@ using RSipe.DAL.Entities;
 namespace RSipe.App.Recipes;
 
 /// <summary>
-/// What a member does with a recipe besides reading and writing it: opening its page (a view) and pinning it.
-/// Both need a recipe the caller may see, and each row belongs to the caller alone. See docs/features/pins-and-views.md.
+/// What a member does with a recipe besides reading and writing it: opening its page (a view), pinning it
+/// and adding it to their own recipes. Each needs a recipe the caller may see, and each row belongs to the caller alone. See docs/features/pins-and-views.md.
 /// </summary>
 public sealed class RecipeActivityOrchestrator(RSipeDbContext database, TimeProvider clock)
 {

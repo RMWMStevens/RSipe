@@ -58,7 +58,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261210-shopping-list.md](20261210-shopping-list.md) | The shopping list |
 | [20261211-batches.md](20261211-batches.md) | The Start button and batches |
 | [20261213-motion.md](20261213-motion.md) | Page transitions, closing, the stutter test |
-| [20261213-pins-and-sorting.md](20261213-pins-and-sorting.md) | Pinned recipes, sorting, the recently used views |
+| [20261213-pins-and-sorting.md](20261213-pins-and-sorting.md) | Pinned and added recipes, the Mine / Others chips, sorting, the recently used views |
 | [20261214-app-logo.md](20261214-app-logo.md) | The logo and app icon |
 | [20261214-app-updates.md](20261214-app-updates.md) | A new app version applies by itself: when, how long after a start, what blocks it |
 | [20261214-diet-and-allergen-icons.md](20261214-diet-and-allergen-icons.md) | The diet and allergen row: where it shows, which diets, the chips |

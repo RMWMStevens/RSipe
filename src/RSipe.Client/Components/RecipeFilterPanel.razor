@@ -17,10 +17,10 @@
         <fieldset class="field">
             <legend class="field-label">@Text["CookField"]</legend>
             <div class="chips">
-                @Choice("cook", Whose == WhoseKind.Everyone, Text["WhoEveryone"], () => PickWhoseAsync(WhoseKind.Everyone))
+                @ChoiceChips.Chip(this, "cook", Whose == WhoseKind.Everyone, Text["WhoEveryone"], () => PickWhoseAsync(WhoseKind.Everyone))
                 @if (CookChoices.Count > 0)
                 {
-                    @Choice("cook", Whose == WhoseKind.Cook, Text["WhoCook"], () => PickWhoseAsync(WhoseKind.Cook))
+                    @ChoiceChips.Chip(this, "cook", Whose == WhoseKind.Cook, Text["WhoCook"], () => PickWhoseAsync(WhoseKind.Cook))
                 }
             </div>
             @if (Whose == WhoseKind.Cook)
@@ -161,18 +161,6 @@
             await OnSignedOut.InvokeAsync();
         }
     }
-
-    private RenderFragment Choice(string group, bool on, string label, Func<Task> pick) => __builder =>
-    {
-        <label class="chip choice @(on ? "choice-on" : "")">
-            <input type="radio" name="@group" checked="@on" @onchange="pick" />
-            @if (on)
-            {
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-            }
-            @label
-        </label>
-    };
 
     private async Task PickWhoseAsync(WhoseKind kind)
     {

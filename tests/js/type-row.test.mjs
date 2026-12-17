@@ -40,14 +40,10 @@ test('fitCount: at least one chip shows, whatever the width', () => {
     assert.equal(fitCount([], 44, 10, 8), 0);
 });
 
-test('fitCount: with one line, as many as fit next to "…"', () => {
-    // 44 + 8 + 86 + 8 + 80 = 226; the third chip (100) needs 334.
-    assert.equal(fitCount(widths, 44, 328, 8, 1), 2);
-    assert.equal(fitCount(widths, 44, 334.5, 8, 1), 3);
-    assert.equal(fitCount(widths, 44, 334, 8, 1), 2);
-    const all = widths.reduce((sum, width) => sum + width, 0) + 8 * 8;
-    assert.equal(fitCount(widths, 44, all + 1, 8, 1), 9);
-    assert.equal(fitCount(widths, 44, all - 1, 8, 1), 8);
+test('fitCount: a width that holds eight chips and "…" on two lines gives eight', () => {
+    // Line 1 holds 86 + 80 + 100 + 78 = 368 px (a fifth chip needs 466). Line 2 holds 90 + 96 + 70 + 82 = 362 px, and "…" fits after them
+    // at 414 px; a ninth chip would need 458 px.
+    assert.equal(fitCount(widths, 44, 450, 8), 8);
 });
 
 // scale: a transform around the picker (a popover growing in) that draws everything smaller, as getBoundingClientRect reports it.

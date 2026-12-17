@@ -20,8 +20,6 @@ public sealed class GroupListsTests : IAsyncLifetime
     private const string Cleo = "cleo@example.com";
     private const string Dirk = "dirk@example.com";
 
-    private static readonly DateTime Created = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
-
     private readonly AppFactory _app = new() { LoginEnabled = true };
     private HttpClient _mia = null!;
     private HttpClient _bas = null!;
@@ -65,25 +63,7 @@ public sealed class GroupListsTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
-    private Task<int> AddRecipeAsync(int author, string name, bool published = true) =>
-        _app.WithDatabaseAsync(async database =>
-        {
-            var recipe = new Recipe
-            {
-                AuthorId = author,
-                Name = name,
-                NameNormalized = TextNormalizer.Normalize(name),
-                Types = RecipeTypes.Dinner,
-                YieldAmount = 4,
-                CreatedAt = Created,
-                UpdatedAt = Created,
-                PublishedAt = published ? Created.AddMinutes(5) : null,
-                Version = 1,
-            };
-            database.Recipes.Add(recipe);
-            await database.SaveChangesAsync(Token);
-            return recipe.Id;
-        });
+    private Task<int> AddRecipeAsync(int author, string name, bool published = true) => _app.AddRecipeAsync(author, name, published);
 
     private static async Task<int> CreateAsync(HttpClient client, string name) =>
         (await (await client.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest(name), RSipeJsonContext.Default.GroupRequest, Token))

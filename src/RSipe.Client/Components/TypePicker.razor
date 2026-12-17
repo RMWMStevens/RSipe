@@ -39,9 +39,9 @@
 
 @code {
     // Shown until the script has measured, and when it does not load: about two lines on a phone.
-    private const int FirstLines = 5;
+    private const int TypesBeforeMeasure = 5;
 
-    private int _fit = FirstLines;
+    private int _fit = TypesBeforeMeasure;
     private bool _showAll;
     private bool _moreByHand;
     private bool _scriptReady;
@@ -81,7 +81,7 @@
         catch (Exception exception)
         {
             // Offline before the first load, or blocked: the picker keeps its first five types.
-            Logger.LogWarning(exception, "Type row script did not load, so the type picker shows {Count} types on its first lines", FirstLines);
+            Logger.LogWarning(exception, "Type row script did not load, so the type picker shows {Count} types on its first lines", TypesBeforeMeasure);
         }
     }
 

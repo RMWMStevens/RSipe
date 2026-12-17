@@ -53,7 +53,7 @@ public sealed class RecipeOwnerFilterTests
     [InlineData(RecipeOwner.Others)]
     public void Key_ThenParse_GivesTheSamePick(RecipeOwner owner)
     {
-        Assert.Equal(owner, RecipeOwnerFilter.Parse(RecipeOwnerFilter.Key(owner), RecipeOwner.Others == owner ? RecipeOwner.All : RecipeOwner.Others));
+        Assert.Equal(owner, RecipeOwnerFilter.Parse(RecipeOwnerFilter.Key(owner)));
     }
 
     [Theory]
@@ -62,9 +62,8 @@ public sealed class RecipeOwnerFilterTests
     [InlineData("mine")]
     [InlineData("7")]
     [InlineData("Everyone")]
-    public void Parse_ATextThatIsNotAPick_GivesTheFallback(string? text)
+    public void Parse_ATextThatIsNotAPick_GivesAll(string? text)
     {
         Assert.Equal(RecipeOwner.All, RecipeOwnerFilter.Parse(text));
-        Assert.Equal(RecipeOwner.Mine, RecipeOwnerFilter.Parse(text, RecipeOwner.Mine));
     }
 }
