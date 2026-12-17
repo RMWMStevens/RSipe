@@ -80,6 +80,25 @@
     margin: 0.5rem 0 0;
 }
 
+/* A text with a button beside it, on one line while it fits: a status line with the button that opens its page (GoButton),
+   and a Save button with its result ("Name saved."). */
+.status-row,
+.save-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.status-row {
+    margin: 0.5rem 0 0;
+}
+
+.status-row .note,
+.save-row p {
+    margin: 0;
+}
+
 /* The shopping list page (Pages/ShoppingPage.razor). */
 .shopping-recipes,
 .shopping-lines,

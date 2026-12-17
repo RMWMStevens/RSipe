@@ -482,18 +482,10 @@ textarea.input {
     border-top: 1px solid var(--border);
 }
 
-/* The link at the very bottom of the account page, under the danger zone. .link-row is a row with one link
-   (About's "Start times"): the same 44px touch target. */
+/* The button at the very bottom of the account page, under the danger zone. */
 .about-link {
     margin: 1.5rem 0 0;
     text-align: center;
-}
-
-.about-link a,
-.link-row a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
 }
 
 .notice {
@@ -520,6 +512,15 @@ textarea.input {
 
 .notice-warning a {
     color: inherit;
+}
+
+/* A page's error with the button that opens that page (EditorNotices): the button, then the text beside it while it fits. */
+.notice-item {
+    margin: 0.25rem 0;
+}
+
+.notice-item .button {
+    margin-right: 0.5rem;
 }
 
 .notice-warning .button-outline {

@@ -47,6 +47,47 @@ public sealed class RecipeOwnerFilterTests
         Assert.Empty(RecipeOwnerFilter.Apply([], RecipeOwner.Mine));
     }
 
+    [Fact]
+    public void HasOthers_AListWithARecipeOfSomeoneElse_IsTrue()
+    {
+        Assert.True(RecipeOwnerFilter.HasOthers(List));
+    }
+
+    [Fact]
+    public void HasOthers_OnlyOwnRecipes_DraftsToo_IsFalse()
+    {
+        Assert.False(RecipeOwnerFilter.HasOthers([List[0], List[2]]));
+    }
+
+    [Fact]
+    public void HasOthers_AnEmptyList_IsFalse()
+    {
+        Assert.False(RecipeOwnerFilter.HasOthers([]));
+    }
+
+    [Theory]
+    [InlineData(RecipeOwner.All)]
+    [InlineData(RecipeOwner.Mine)]
+    [InlineData(RecipeOwner.Others)]
+    public void Effective_WithRecipesOfOthers_IsThePick(RecipeOwner pick)
+    {
+        Assert.Equal(pick, RecipeOwnerFilter.Effective(List, pick));
+    }
+
+    [Theory]
+    [InlineData(RecipeOwner.All)]
+    [InlineData(RecipeOwner.Mine)]
+    [InlineData(RecipeOwner.Others)]
+    public void Effective_WithOnlyOwnRecipes_IsAll_SoAKeptPickDoesNotHideTheList(RecipeOwner pick)
+    {
+        RecipeSummary[] own = [List[0], List[2]];
+
+        var effective = RecipeOwnerFilter.Effective(own, pick);
+
+        Assert.Equal(RecipeOwner.All, effective);
+        Assert.Equal([1, 3], Ids(RecipeOwnerFilter.Apply(own, effective)));
+    }
+
     [Theory]
     [InlineData(RecipeOwner.All)]
     [InlineData(RecipeOwner.Mine)]

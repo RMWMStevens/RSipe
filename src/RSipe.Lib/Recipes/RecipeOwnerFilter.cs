@@ -14,6 +14,16 @@ public static class RecipeOwnerFilter
         _ => recipes,
     };
 
+    /// <summary>Returns true when <paramref name="recipes"/> holds a recipe of someone else: only then do the chips All, Mine and Others show.</summary>
+    public static bool HasOthers(IReadOnlyList<RecipeSummary> recipes) => recipes.Any(recipe => !recipe.IsMine);
+
+    /// <summary>
+    /// Returns the pick that counts for <paramref name="recipes"/>: <paramref name="pick"/> while the list holds a recipe of
+    /// someone else, else <see cref="RecipeOwner.All"/>, so a kept pick can't hide a list whose chips are gone.
+    /// </summary>
+    public static RecipeOwner Effective(IReadOnlyList<RecipeSummary> recipes, RecipeOwner pick) =>
+        HasOthers(recipes) ? pick : RecipeOwner.All;
+
     /// <summary>The text that keeps the pick on the device.</summary>
     public static string Key(RecipeOwner owner) => owner.ToString();
 
