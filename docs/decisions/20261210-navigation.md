@@ -174,6 +174,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.
 
+**Note (2026-12-17):** the class is on ten pages now, see [Navigation](../features/navigation.md#pull-to-refresh).
+
 ## 15. What does the phone's Back button do while a popup menu is open?
 
 **Decision:** Back closes the More menu and the sort menu and stays on the page. Roel picked "try first, then fix" (2026-12-14, from the autopilot question).

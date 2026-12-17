@@ -26,10 +26,12 @@ block-beta
 | Food rules, Settings, People | Account | Your account | the page's title |
 | About this version | Account, or Recipes when signed out | the account page, or the start screen | About this version |
 | Import | New | New recipe | Import a recipe |
+| Scan a box (`/app/scan`) | Import | Import | Scan a box |
+| A scanned box (`/app/products/{barcode}`) | Scan a box | the scan page | the box's name, or "Scan a box" while it loads |
 | Contributed variation | Back | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
 | Find recipes | Recipes | the start screen | Find recipes, and at the end the search and Filters buttons ([search](find.md)) |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes | the Find page, as it was left | none, as the recipe page below |
-| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens Add to shopping list and Add to week plan ([recipes](recipes.md#the-plus-menu)), More opens Share, Print and Pin ([recipes](recipes.md#the-more-menu)). It fits one line at 320 px ([record 18](../decisions/20261210-navigation.md#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page)) |
+| Recipe page | Recipes | the start screen | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens Add to shopping list and Add to week plan ([recipe page](recipe-page.md#the-plus-menu)), More opens Share, Print and Pin ([recipe page](recipe-page.md#the-more-menu)). It fits one line at 320 px ([record 18](../decisions/20261210-navigation.md#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page)) |
 | Cooking mode, while the recipe loads | Back | the recipe page | none |
 
 - **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. The visible word is also the name a screen reader reads.
@@ -100,14 +102,15 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 | Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
 | People | blocked | the invite form is lost |
 | Groups, one group | blocked | the new-group name, the rename and the add-people forms are in memory |
-| Cooking mode | blocked | full screen and swipe-driven; a pull while scrolling up a long step restarts the app |
+| Cooking mode | blocked | it covers the whole page (no top bar) and is swipe-driven; a pull while scrolling up a long step restarts the app |
 | Editor (new, edit, ingredients, steps) | blocked | the unsaved typing is lost (`RecipeEditor` is memory only) |
 | Contributed variation (new, edit) | blocked | the form is in memory |
 | Import | blocked | the pasted text or photo is lost, and an AI call may run |
 | Food rules | blocked | a half-filled form |
+| Swaps (admin) | blocked | the add form and a swap being edited are in memory |
 | Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the 20 mails a day |
 
-One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of the nine blocked pages. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an [automatic app update](app-updates.md) from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
+One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of the ten blocked pages (the editor has three of them). `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an [automatic app update](app-updates.md) from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
 
 ## Files
 
@@ -115,6 +118,6 @@ One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-fo
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/GoButton.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`), `src/RSipe.Client/wwwroot/css/app.css` (`.app-title`, `.app-mark`) and `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the pull-to-refresh rule next to `html:has(.cook)`)
-- `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor` (with `CookingPage.Loading.cs`), `DeleteAccount.razor`, `FindPage.razor`, `FoodRulesPage.razor`, `GroupPage.razor`, `GroupsPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`), `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`, `WeekPage.razor`
+- `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor` (with `CookingPage.Loading.cs`), `DeleteAccount.razor`, `FindPage.razor`, `FoodRulesPage.razor`, `GroupPage.razor`, `GroupsPage.razor`, `ImportPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`), `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`, `SwapsPage.razor`, `WeekPage.razor`; `src/RSipe.Client/Scanning/ScanPage.razor` and `ProductPage.razor`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditIngredients.razor`, `EditSteps.razor`
 - `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text), `tests/RSipe.App.Tests/UiTextTests.cs` (the status regions)

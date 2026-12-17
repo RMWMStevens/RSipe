@@ -39,7 +39,7 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 - In Production, a request whose `Host` is not in `AllowedHosts` gets 400. The hosts are in [Architecture](../architecture.md#settings).
 - Kestrel sends no `Server` header and refuses request bodies over 1 MB. Apache has the same limit.
 - `GET` or `HEAD /r/{code}`, the [shared recipe page](share-links.md#limits), needs no login either: it has limits per client of 120 pages and 20 unknown codes an hour, and every answer is `no-store`.
-- `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 20 reports a minute. See [Logging](logging.md#what-the-endpoint-answers).
+- `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 20 reports a minute. See [Client error reports](client-errors.md#what-the-endpoint-answers).
 
 ## Calls from other sites
 

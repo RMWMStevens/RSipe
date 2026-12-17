@@ -1,6 +1,6 @@
 # Recipe data
 
-What a member sees and may change, and how a recipe is stored. A draft is seen only by its author; publishing shows it to every member. The recipe list and the recipe page are in [Recipes](recipes.md). The calls that read and write recipes, and the rules of a save, are in [Recipe API](recipe-api.md).
+What a member sees and may change, and how a recipe is stored. A draft is seen only by its author; publishing shows it to every member. The recipe list is in [Recipes](recipes.md) and the recipe page in [Recipe page](recipe-page.md). The calls that read and write recipes, and the rules of a save, are in [Recipe API](recipe-api.md).
 
 ## Who sees and changes what
 
