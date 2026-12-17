@@ -37,7 +37,7 @@ public sealed class RecipeAddApiTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
-    private Task<int> AddRecipeAsync(int author, string name, bool published = true) => _app.AddRecipeAsync(author, name, published);
+    private Task<int> AddRecipeAsync(int author, string name, bool published = true) => _app.AddPlainRecipeAsync(author, name, published);
 
     private static Task<HttpResponseMessage> AddAsync(HttpClient client, int id) => client.PutAsync(RecipePaths.Add(id), null, Token);
 

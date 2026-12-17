@@ -1,12 +1,10 @@
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Tests.Support;
-using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
-using RSipe.Lib.Text;
 
 namespace RSipe.App.Tests;
 
@@ -63,7 +61,7 @@ public sealed class GroupListsTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
-    private Task<int> AddRecipeAsync(int author, string name, bool published = true) => _app.AddRecipeAsync(author, name, published);
+    private Task<int> AddRecipeAsync(int author, string name, bool published = true) => _app.AddPlainRecipeAsync(author, name, published);
 
     private static async Task<int> CreateAsync(HttpClient client, string name) =>
         (await (await client.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest(name), RSipeJsonContext.Default.GroupRequest, Token))

@@ -109,7 +109,7 @@ export function create(env) {
     }
 
     return {
-        // Starts watching the lines with the id rowId, and tells onFit how many chips fit: now, and each
+        // Starts watching the row with the id rowId, and tells onFit how many chips fit: now, and each
         // time the row changes width. measureId is the row with a copy of each chip.
         observe(rowId, measureId, callback) {
             stop();

@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14" and "Seen nearby: client and app code tidy" and "Home page: own and others' recipes, two type rows", 2026-12-08 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy" and "Home page: own and others' recipes, two type rows", 2026-12-08 to 2026-12-17. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 

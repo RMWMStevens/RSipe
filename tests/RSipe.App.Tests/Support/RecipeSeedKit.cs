@@ -10,7 +10,7 @@ internal static class RecipeSeedKit
     private static readonly DateTime Created = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
 
     /// <summary>Adds a Dinner recipe of <paramref name="author"/>, published 5 minutes after it was created or, for a draft, not at all. Returns its id.</summary>
-    public static Task<int> AddRecipeAsync(this AppFactory app, int author, string name, bool published = true) =>
+    public static Task<int> AddPlainRecipeAsync(this AppFactory app, int author, string name, bool published = true) =>
         app.WithDatabaseAsync(async database =>
         {
             var recipe = new Recipe
