@@ -43,7 +43,7 @@ block-beta
 
 ## Views
 
-A view is one opening of a recipe page by a member. The page sends `POST /api/v1/recipes/{id}/views` once per visit, after it loaded the recipe.
+A view is one opening of a recipe page by a member. The page sends `POST /api/v1/recipes/{id}/views` once per visit, after it loaded the recipe. A visit whose call to the server fails (offline) is not counted yet: it is counted when the page loads the same recipe again and the server answers (after a removed variation); otherwise the next opening counts. The code is in `RecipePage.State.cs`.
 
 - A member counts once per recipe and day (UTC). A second opening on the same day only moves that member's last opening to the later time. The next day counts again.
 - A member's own openings count, and so do openings of their own recipes and drafts.
@@ -77,23 +77,7 @@ A pin of another member's recipe keeps it on the start screen: `GET /api/v1/reci
 
 ## Added recipes
 
-A member can add someone else's recipe to their own recipes. It then shows in the start screen's list, with its cook's name, and not in the Pinned row unless it is pinned too. Pin and add are separate: a pinned recipe keeps its Pinned row, and an add keeps the recipe in the list also when the group that showed it ends. An add belongs to one member and one recipe, like a pin: adding twice changes nothing and keeps the first time (`AddedAt`), and removing answers 204 also when there was none.
-
-```mermaid
-flowchart LR
-    Put["PUT recipes/{id}/add"] --> Seen{"The caller may see the recipe?"}
-    Seen -->|"no"| NotFound["404"]
-    Seen -->|"yes"| Own{"The caller wrote it?"}
-    Own -->|"yes"| Refused["403"]
-    Own -->|"no"| Row["RecipeAdds row: recipe, member, time"]
-    Row --> Home["by=home lists the recipe"]
-```
-
-- **Who can add:** a published recipe of another member. A recipe of the caller's own is refused (403): it is on their list already. A recipe the caller may not see (someone else's draft, or none) gives 404.
-- **On the start screen:** `RecipeOrchestrator.Filter` adds "the caller added it" to the `by=home` rule. The summary does not say it was added: the card shows the cook's name as on any recipe of someone else.
-- **Remove:** an add that is removed leaves the list at the next fresh list, unless the member pinned the recipe or it is a groupmate's.
-- **The row:** the third row of the recipe page's [plus menu](recipe-page.md#the-plus-menu), on a published recipe of another member, never on the member's own. It says "Add to my recipes" with an empty bookmark, or "Remove from my recipes" with a filled one while the recipe is added (Dutch: "Zet bij mijn recepten", "Haal uit mijn recepten"). The state comes from `isAdded` in the recipe call and changes at once on a tap. A failed call puts it back and shows "Can't change your recipes right now. Try again in a moment."; a 401 acts as for a pin.
-- **On the device:** `AddedRecipes.SetAsync` makes the call. An add puts the recipe on the device's list (`AddIfMissing`, while a list is known) and starts the sync of the offline copies: it shows on the start screen at once, also offline. An add or a removal also sets `IsAdded` in the recipe's kept copy. A removal leaves the list as it is.
+A member can add someone else's recipe to their own recipes, with the row "Add to my recipes" in the recipe page's "+" menu. The rules, the row and what the device keeps are in [Added recipes](added-recipes.md). The tables and the calls are below.
 
 ## Data
 
@@ -118,7 +102,7 @@ All calls need a signed-in member (401 without one).
 | `PUT /api/v1/recipes/{id}/add` | Adds someone else's recipe to the caller's own recipes: 204, 404 when it is not visible, 403 for the caller's own recipe. |
 | `DELETE /api/v1/recipes/{id}/add` | Removes the add: 204, also when there was none. |
 | `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's), `pinnedAt` (the caller's) and `version` (the recipe's, for the [offline copies](offline-recipes.md)). `by=home` lists the caller's own recipes, the ones they pinned or added and those of their group members, see [Search and filters](search.md#api). |
-| `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`, and `isAdded` (true for a recipe of another member that the caller added; false for the caller's own). |
+| `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`, and `isAdded` ([Added recipes](added-recipes.md#on-the-server)). |
 
 ## Failure
 
@@ -135,7 +119,7 @@ The list call also counts the views of each recipe and looks up the caller's las
 - `src/RSipe.Lib/Recipes/RecipeSortBy.cs`, `RecipeSorter.cs`, `RecipeOwner.cs`, `RecipeOwnerFilter.cs`, `RecipeSummary.cs`, `RecipeListText.cs`, `RecipeScope.cs`, `RecipePaths.cs`, `RecipeDetails.cs`
 - `src/RSipe.DAL/Entities/RecipeView.cs`, `RecipePin.cs`, `RecipeAdd.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261213173655_AddRecipeViewsAndPins.cs`, `20261217183755_AddRecipeAdds.cs`, `src/RSipe.DAL/Entities/Recipe.cs` (`OlderViews`), `src/RSipe.DAL/Migrations/20261215115146_AddRecipeOlderViews.cs`
 - `src/RSipe.App/Recipes/RecipeActivityOrchestrator.cs`, `ViewRetention.cs`, `RecipeViewSweepService.cs`, `RecipeEndpoints.cs`, `RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`
-- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor` and `RecipePage.Actions.cs` (the pin, `ToggleAddedAsync`), `src/RSipe.Client/Components/RecipeTopRow.razor` (the More menu's place), `RecipeAddMenu.razor` (the add row), `ChoiceChips.razor` (the chip of the chips row, shared with the filters, the diet field and the default group), `src/RSipe.Client/Components/RecipeSortMenu.razor`, `RecipeMoreMenu.razor`, `PopupMenuBase.cs`
-- `src/RSipe.Client/Services/RecipeSortChoice.cs`, `FindSortChoice.cs`, `RecipeOwnerChoice.cs`, `RecipeListStore.cs`, `RecipeApi.cs`, `AddedRecipes.cs`, `RecipeCopies.cs`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.Actions.cs` (the pin) and `RecipePage.State.cs` (the view call), `src/RSipe.Client/Components/RecipeTopRow.razor` (the More menu's place), `ChoiceChips.razor` (the chip of the chips row, shared with the filters, the diet field and the default group), `src/RSipe.Client/Components/RecipeSortMenu.razor`, `RecipeMoreMenu.razor`, `PopupMenuBase.cs`
+- `src/RSipe.Client/Services/RecipeSortChoice.cs`, `FindSortChoice.cs`, `RecipeOwnerChoice.cs`, `RecipeListStore.cs`, `RecipeApi.cs`
 - `src/RSipe.Client/wwwroot/css/menus-and-settings.css`, `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (the pinned row and the cards), `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeOwnerFilterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeAddApiTests.cs`, `RecipeAddMigrationTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeActivityOrchestratorTests.cs`, `RecipeViewSweepTests.cs`, `RecipeOlderViewsMigrationTests.cs`, `RecipeSortChoiceTests.cs`, `RecipeListStoreTests.cs`, `AddedRecipesTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeSorterTests.cs`, `RecipeOwnerFilterTests.cs`, `RecipeListTextTests.cs`, `tests/RSipe.App.Tests/RecipeActivityApiTests.cs`, `RecipeAddApiTests.cs`, `RecipeAddMigrationTests.cs`, `RecipeActivityMigrationTests.cs`, `RecipeActivityOrchestratorTests.cs`, `RecipeViewSweepTests.cs`, `RecipeOlderViewsMigrationTests.cs`, `RecipeSortChoiceTests.cs`, `RecipeListStoreTests.cs`

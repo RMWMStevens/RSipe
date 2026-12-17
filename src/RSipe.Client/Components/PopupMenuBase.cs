@@ -87,6 +87,8 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
     /// <summary>
     /// Closes the menu, puts the focus on the button, then runs <paramref name="action"/>. The row that was picked is gone by
     /// then, and a modal dialog that the action opens gives the focus back to the element that had it before, so the button must have it.
+    /// The Back that takes the menu's entry off is not waited for, so an action that moves to another address at once could run
+    /// before it lands. No action does that today: add a wait first if one must.
     /// </summary>
     protected async Task PickAsync(EventCallback action)
     {

@@ -236,8 +236,7 @@ else
 
         if (meals.Value is null || days.Value is null)
         {
-            _mealsOutcome = ApiOutcome.Failed;
-            StateHasChanged();
+            ReadFailed(plan, from);
             return;
         }
 
@@ -247,8 +246,7 @@ else
         if (!await AllReadAsync(results))
         {
             // After a 401 the page shows the sign-in notice; every other failure shows Try again.
-            _mealsOutcome = ApiOutcome.Failed;
-            StateHasChanged();
+            ReadFailed(plan, from);
             return;
         }
 
@@ -269,6 +267,20 @@ else
         }
 
         _shopStatus = null;
+        StateHasChanged();
+    }
+
+    // Try again takes the place of the days, also on a reload after a meal changed: the old days would hide the failure.
+    // A read the user moved on from changes nothing.
+    private void ReadFailed(WeekPlan plan, DateOnly from)
+    {
+        if (plan != _plan || from != From)
+            return;
+
+        // The days (and the button that has the focus) go: the title takes the focus, as after a removed meal.
+        _focusTitle |= _meals is not null;
+        _meals = null;
+        _mealsOutcome = ApiOutcome.Failed;
         StateHasChanged();
     }
 

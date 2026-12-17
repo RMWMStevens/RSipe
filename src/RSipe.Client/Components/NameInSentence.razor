@@ -1,0 +1,24 @@
+@* A name inside a sentence from a resource file, in a span with the name's own language (WCAG 3.1.2). The text around the
+   name comes from the resource file: {0} marks the name's place. The page gives the sentence with Mark in place of {0}:
+   <NameInSentence Sentence="@Text["VariationPrint", NameInSentence.Mark]" Name="@name" Lang="@lang" />.
+   Add each such key to ResourceFileTests.NameInSentenceTexts_HaveExactlyOnePlaceholder. *@
+@Before<span lang="@Lang">@Name</span>@After
+
+@code {
+    /// <summary>Stands in for the name in the sentence, then marks where the sentence splits.</summary>
+    public const char Mark = '\u0001';
+
+    [Parameter, EditorRequired]
+    public string Sentence { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    /// <summary>The <c>lang</c> value of the name; null when it is the page's language.</summary>
+    [Parameter]
+    public string? Lang { get; set; }
+
+    private string Before => Sentence.Split(Mark, 2)[0];
+
+    private string After => Sentence.Split(Mark, 2)[1];
+}

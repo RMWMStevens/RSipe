@@ -244,13 +244,14 @@ public partial class RecipePage
 
         // One count per opening, after the page shows: a reload of the same recipe (a removed variation) is not
         // another opening. The call is not retried and shows nothing when it fails. A recipe opened from its copy,
-        // or kept on screen after a failed call, is not counted: the API can't be reached.
+        // or kept on screen after a failed call, is not counted yet: the API can't be reached. The first reload
+        // that the server answers counts it.
         if (_recipe is not null && _countedId != id)
         {
-            _countedId = id;
             ListStore.Change(id, listed => listed with { LastOpenedAt = DateTime.UtcNow });
             if (!result.FromCopy && result.Value is not null)
             {
+                _countedId = id;
                 _ = Recipes.CountViewAsync(id);
             }
         }

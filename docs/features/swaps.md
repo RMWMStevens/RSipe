@@ -56,7 +56,7 @@ A member who is not the admin gets 403 on the four calls that change. A save is 
 
 ## The admin page
 
-`/app/swaps`, linked from the account page for the admin only. Swaps are grouped by the ingredient they replace, each with its factor, unit, tips and buttons to move it up or down, edit it and remove it (a question asks first). The add form picks both ingredients from the catalogue's checked ingredients (a typed ingredient has no labels and could never fit). Every change loads the list again and puts it in `SwapStore`.
+`/app/swaps`, linked from the account page for the admin only. Swaps are grouped by the ingredient they replace, each with its factor, unit, tips and buttons to move it up or down, edit it and remove it (a question asks first). The add form picks both ingredients from the catalogue's checked ingredients (a typed ingredient has no labels and could never fit). Every change loads the list again and puts it in `SwapStore`. A refusal or failure of the add form shows under the form; one of a change, move or remove shows under that swap, so it is next to the button that was pressed.
 
 ## On the device
 

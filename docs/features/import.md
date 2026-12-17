@@ -19,7 +19,7 @@ block-beta
     error["Error line, with an icon, read out when it appears"]
 ```
 
-- **Tabs:** Link and Text, with the tab pattern: the arrow keys, Home and End move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes.
+- **Tabs:** Link and Text, with the tab pattern: the arrow keys, Home and End move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes. The tabs are the shared `TwoTabs` component, which the [Prep ahead](prep-ahead.md) tabs use too.
 - **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. Both tabs need a value first: an empty field shows an error and sends nothing.
 - **Language:** each tab asks "Language of the recipe": Automatic (the default), Dutch or English. Automatic takes the page's `inLanguage`, else guesses from the text (`RecipeLanguages.Guess`), else keeps the app's language. The editor shows the result on page 1.
 - **While it works** the button says "Importing…" and is off, so a second press does nothing. Under the page the start screen's stirring pan shows with "Reading the recipe…" in a status region (`StirringPan`, [Loading](loading.md#the-import-wait)).
@@ -98,7 +98,7 @@ None. The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, 
 
 - `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `RecipeJsonLd`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`; the text and line parsers are in [Recipe import: reading text](import-text.md#files)), `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with its partial files `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
-- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Components/StirringPan.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor` (the Import button and the banner), `src/RSipe.Client/Pages/Editor/` (the line mark)
+- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Components/TwoTabs.razor`, `src/RSipe.Client/Components/StirringPan.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor` (the Import button and the banner), `src/RSipe.Client/Pages/Editor/` (the line mark)
 - `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportText.cs`, `LanguageChoice.razor`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
 - `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (the "Import" block)
 - `tests/RSipe.Lib.Tests/Import/`, `tests/RSipe.App.Tests/` (`LinkImporterTests`, `ImportApiTests`, `PublicAddressTests`, `ImportClientTests`, `LineDraftTests`, `Support/PageServer.cs`)

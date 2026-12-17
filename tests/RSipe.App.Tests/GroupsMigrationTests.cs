@@ -29,7 +29,7 @@ public sealed class GroupsMigrationTests : IAsyncLifetime
             var target = migrations.Single(name => name.EndsWith("_AddGroups", StringComparison.Ordinal));
             var migrator = database.GetService<IMigrator>();
             await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
-            var before = await TablesAsync(database);
+            var before = await MigrationSchema.TablesAsync(database);
             Assert.DoesNotContain("Groups", before.Keys);
             Assert.DoesNotContain("GroupMembers", before.Keys);
 
@@ -40,7 +40,7 @@ public sealed class GroupsMigrationTests : IAsyncLifetime
                 "VALUES (3, 7, 'Soup', 'soup', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", Token);
 
             await migrator.MigrateAsync(target, Token);
-            var after = await TablesAsync(database);
+            var after = await MigrationSchema.TablesAsync(database);
 
             // Every table is as it was, and the two new ones are empty.
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))
@@ -55,33 +55,5 @@ public sealed class GroupsMigrationTests : IAsyncLifetime
             Assert.Equal(1, await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM Recipes WHERE Id = 3 AND Name = 'Soup'").SingleAsync(Token));
             return 0;
         });
-    }
-
-    // Each table with its columns: name, type and "not null".
-    private static async Task<Dictionary<string, string>> TablesAsync(DbContext database)
-    {
-        var connection = database.Database.GetDbConnection();
-        await connection.OpenAsync(Token);
-        try
-        {
-            var tables = new Dictionary<string, string>(StringComparer.Ordinal);
-            await using var command = connection.CreateCommand();
-            command.CommandText = """
-                SELECT m.name, (SELECT group_concat(c.name || ':' || c.type || ':' || c."notnull", ';') FROM pragma_table_info(m.name) c)
-                FROM sqlite_master m
-                WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%'
-                """;
-            await using var reader = await command.ExecuteReaderAsync(Token);
-            while (await reader.ReadAsync(Token))
-            {
-                tables[reader.GetString(0)] = reader.GetString(1);
-            }
-
-            return tables;
-        }
-        finally
-        {
-            await connection.CloseAsync();
-        }
     }
 }

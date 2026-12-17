@@ -105,7 +105,7 @@ else
                 {
                     <VariationCodeIcon Code="code" />
                 }
-                @Text["VariationPrint", variationName]
+                <NameInSentence Sentence="@Text["VariationPrint", NameInSentence.Mark]" Name="@variationName" Lang="@VariationLang" />
             </p>
         }
     </div>
@@ -132,7 +132,7 @@ else
     <div class="no-print" role="status">
         @if (_shownForRules && _applied?.VariationName is { } shownName)
         {
-            <p class="note food-shown-as">@Food["ShownAs", shownName]</p>
+            <p class="note food-shown-as"><NameInSentence Sentence="@Food["ShownAs", NameInSentence.Mark]" Name="@shownName" Lang="@VariationLang" /></p>
         }
     </div>
 
@@ -181,7 +181,9 @@ else
             }
             @if (found is not null)
             {
-                <PrepAheadTabs Prep="showPrep" PrepChanged="open => _showPrep = open" />
+                <TwoTabs Class="prep-tabs no-print" Label="@Text["StepsViewTabs"]" IdPrefix="prep-" FirstKey="all" SecondKey="prep"
+                         FirstText="@Text["AllSteps"]" SecondText="@Text["PrepAhead"]"
+                         Second="showPrep" SecondChanged="open => _showPrep = open" />
             }
             <div id="prep-panel-all" role="@(found is null ? null : "tabpanel")" aria-labelledby="@(found is null ? null : "prep-tab-all")" class="steps-panel @(showPrep ? "steps-panel-off" : null)">
             @if (recipe.StepLayout == StepLayout.PrepFirst)
