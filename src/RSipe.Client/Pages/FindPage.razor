@@ -127,7 +127,7 @@
     protected override async Task<bool> OnSessionEndedAsync()
     {
         await Account.SessionEndedAsync();
-        Navigation.NavigateTo("", replace: true);
+        Navigation.BackOrTo("");
         return true;
     }
 }

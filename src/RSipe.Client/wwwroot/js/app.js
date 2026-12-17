@@ -1,7 +1,7 @@
 // Browser features .NET can't reach by itself: localStorage, error reports to the API, the start time,
 // when the app comes back to the foreground, the language, the theme, whether the page is zoomed in,
-// printing, dialogs, the share sheet, the clipboard, full screen, the install offer and the context
-// menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
+// printing, dialogs, the share sheet, the clipboard, full screen, the install offer, the history trail
+// and the context menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
 // first paint. The service worker and the app updates are in update.js.
 (() => {
     'use strict';
@@ -193,6 +193,28 @@
         }
     });
 
+    // The history trail: each entry this page pushes keeps the address of the entry before it in its state
+    // (rsipePrevious, next to Blazor's own fields), so a back button can tell when the entry before is its own
+    // target and go back to it, instead of pushing the address again (Services/NavigationHistory.cs,
+    // docs/features/navigation.md). The state survives a reload. The first entry of a window, and one this script did not make, has none.
+    function currentAddress() {
+        return window.location.href.split('#')[0];
+    }
+
+    function withPrevious(state, previous) {
+        return state !== null && typeof state === 'object' && previous !== null ? { ...state, rsipePrevious: previous } : state;
+    }
+
+    const pushState = window.history.pushState;
+    const replaceState = window.history.replaceState;
+    window.history.pushState = function (state, unused, url) {
+        pushState.call(window.history, withPrevious(state, currentAddress()), unused, url);
+    };
+    // The entry before does not change, so a replace keeps what this entry knows of it.
+    window.history.replaceState = function (state, unused, url) {
+        replaceState.call(window.history, withPrevious(state, window.history.state?.rsipePrevious ?? null), unused, url);
+    };
+
     // The install offer (Layout/InstallBanner.razor): only on Android, in a browser tab, until it is closed
     // on this device. Chrome sends beforeinstallprompt early, so it is kept from here, not from the banner.
     const installClosedKey = 'rsipe.install-closed';
@@ -284,6 +306,14 @@
         storage: {
             get: readStorage,
             set: writeStorage,
+        },
+
+        // For Services/NavigationHistory.cs: the address of the history entry before this one without its
+        // #fragment, or null when this entry is the first one of the window or was not made by this script.
+        history: {
+            previous() {
+                return window.history.state?.rsipePrevious ?? null;
+            },
         },
 
         // True when the cook pinched the page larger: cooking mode then takes no swipe (Services/BrowserZoom.cs).

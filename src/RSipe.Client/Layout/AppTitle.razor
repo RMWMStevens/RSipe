@@ -1,9 +1,9 @@
 @implements IDisposable
 @inject NavigationManager Navigation
 
-@* "RSipe" in the top bar: a link to the start screen from every page. index.html has the same link in the static shell. *@
+@* "RSipe" in the top bar: a link to the start screen from every page, which adds no history entry (Services/NavigationHistory.cs). index.html has the same link in the static shell. *@
 
-<a class="app-title" href="" aria-current="@(OnStartScreen ? "page" : null)"><img class="app-mark" src="icons/rsipe-logo-192.png" alt="" width="28" height="28">RSipe</a>
+<a class="app-title" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault aria-current="@(OnStartScreen ? "page" : null)"><img class="app-mark" src="icons/rsipe-logo-192.png" alt="" width="28" height="28">RSipe</a>
 
 @code {
     private bool OnStartScreen => Navigation.ToBaseRelativePath(Navigation.Uri) == "";

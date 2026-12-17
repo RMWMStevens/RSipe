@@ -42,6 +42,8 @@ else
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"
                    PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
 
+    <LanguageChoice Name="recipe-language" Switch Value="@Draft.Language" ValueChanged="code => Draft.Language = code ?? Draft.Language" />
+
     <div class="field">
         <label class="field-label" for="name">@Text["NameField"]</label>
         <input id="name" class="input" maxlength="@RecipeRules.NameMax" autocomplete="off" @bind="Draft.Name"
@@ -55,8 +57,6 @@ else
                   aria-invalid="@Invalid("description")" aria-describedby="@Described("description")"></textarea>
         <FieldError Id="description-error" Message="@ErrorFor("description")" />
     </div>
-
-    <LanguageChoice Name="recipe-language" Value="@Draft.Language" ValueChanged="code => Draft.Language = code ?? Draft.Language" Hint="@Text["RecipeLanguageHint"].Value" />
 
     <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="@(Busy || _deleting)" />
 
@@ -142,7 +142,7 @@ else
 }
 
 @code {
-    private static readonly SourceKind[] Kinds = [SourceKind.Own, SourceKind.Website, SourceKind.Product];
+    private static readonly SourceKind[] Kinds = [SourceKind.Own, SourceKind.Product, SourceKind.Website];
 
     // True from the dialog's Delete until the answer: the bin can't ask again while the delete is on its way. It stays
     // enabled, so the focus stays on it.
@@ -207,7 +207,7 @@ else
             ListStore.Remove(id);
             _ = Copies.RemoveAsync(id);
             Editor.Close();
-            Navigation.NavigateTo("");
+            Navigation.BackOrTo("");
             return;
         }
 
