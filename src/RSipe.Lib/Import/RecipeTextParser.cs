@@ -217,8 +217,24 @@ public static class RecipeTextParser
     // A line of at least three words, with no amount at its start, that ends in "." or "!": a step, not an ingredient.
     // "Salt to taste." is an ingredient line after the last amount line: it says how much.
     private static bool IsSentence(string line) =>
-        !StartsWithAmount(line) && EndsLikeASentence(line) && HasThreeWords(line)
-        && !AmountPhrases.Any(phrase => line.Contains(phrase, StringComparison.OrdinalIgnoreCase));
+        !StartsWithAmount(line) && EndsLikeASentence(line) && HasThreeWords(line) && !EndsWithAmountPhrase(line);
+
+    // A short line that ends in a phrase such as "to taste": at most three words before it ("Salt and pepper to taste.").
+    // A longer one is a step ("Season the soup with salt to taste.", "Voeg zo nodig wat kookvocht toe.").
+    private static bool EndsWithAmountPhrase(string line)
+    {
+        var text = line.TrimEnd('.', '!');
+        foreach (var phrase in AmountPhrases)
+        {
+            if (text.EndsWith(phrase, StringComparison.OrdinalIgnoreCase)
+                && text[..^phrase.Length].Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 3)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static bool HasThreeWords(string line) => line.Count(character => character == ' ') >= 2;
 

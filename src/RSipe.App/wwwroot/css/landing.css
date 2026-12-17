@@ -148,7 +148,8 @@ footer {
     line-height: 1.3;
     text-decoration: none;
     cursor: pointer;
-    /* A long press selects no text and paints no grey tap box, as on a control in the app (css/app.css). */
+    /* A long press selects no text and paints no grey tap box, as on a control in the app (css/app.css). Safari's
+       -webkit-touch-callout also hides the link menu of "Open RSipe"; Chrome and Firefox ignore it. */
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;

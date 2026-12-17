@@ -117,12 +117,25 @@ public sealed class RecipeTextParserTests
     [InlineData("Salt to taste.")]
     [InlineData("Zout naar smaak.")]
     [InlineData("Pepper, as needed!")]
+    [InlineData("Salt and pepper to taste.")]
     public void Parse_OnlyAnIngredientsHeading_ASentenceThatGivesTheAmountAfterTheLastAmountLineStaysAnIngredient(string line)
     {
         var recipe = RecipeTextParser.Parse($"Soup\nIngredients\n200 g lentils\n1 onion\n{line}\n\nCook the lentils until soft.");
 
         Assert.Equal(["200 g lentils", "1 onion", line], recipe.Ingredients.Select(item => item.Text));
         Assert.Equal(["Cook the lentils until soft."], recipe.Steps);
+    }
+
+    [Theory]
+    [InlineData("Voeg zo nodig wat kookvocht toe.")]
+    [InlineData("Season the soup with salt and pepper to taste.")]
+    [InlineData("Add more water as needed, then stir.")]
+    public void Parse_OnlyAnIngredientsHeading_AStepThatHoldsAnAmountPhraseIsStillAStep(string line)
+    {
+        var recipe = RecipeTextParser.Parse($"Soup\nIngredients\n200 g lentils\n1 onion\n{line}\nServe at once.");
+
+        Assert.Equal(["200 g lentils", "1 onion"], recipe.Ingredients.Select(item => item.Text));
+        Assert.Equal([line, "Serve at once."], recipe.Steps);
     }
 
     [Fact]

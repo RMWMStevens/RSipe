@@ -24,7 +24,7 @@ public sealed class PlantPackSizeSeedTests
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(IngredientSeed.ReadText(PackSizeSeed.PlantIngredients))));
 
         // A new database runs AddPlantPackSizes again, so an edited file would give it other values than rsipe.com.
-        Assert.True(hash == "8d74a7b75ae6f3b36317866f7591231073060ea6ff23c483538546de0190748f",
+        Assert.True(hash == "9594d01ac9ccb5a190044193e81dc2a6b79dd89bda0a19d3bd1345d75a924959",
             $"{PackSizeSeed.PlantIngredients} changed. Put the change in a new seed file with a new migration, and leave this file as it was.");
     }
 

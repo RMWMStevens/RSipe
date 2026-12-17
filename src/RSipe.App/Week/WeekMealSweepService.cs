@@ -18,7 +18,7 @@ public sealed class WeekMealSweepService(IServiceScopeFactory scopes, TimeProvid
     {
         try
         {
-            var cutoff = MonthsBack(clock, Months);
+            var cutoff = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddMonths(-Months);
             await using var scope = scopes.CreateAsyncScope();
             var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
             // The first condition is implied by the second on purpose: it lets the query use the Day index.

@@ -51,7 +51,9 @@ public sealed class LinkImporterTests : IAsyncLifetime
     [Theory]
     [InlineData("/meta-latin1")]
     [InlineData("/meta-http-equiv")]
-    public async Task ImportAsync_NoCharsetInTheHeader_ReadsTheCharsetOfTheMetaTag(string path)
+    [InlineData("/meta-utf16")]
+    [InlineData("/header-wins")]
+    public async Task ImportAsync_CharsetOfTheHeaderOrElseOfTheMetaTag_ReadsThePage(string path)
     {
         using var importer = Importer();
 

@@ -12,9 +12,6 @@ public abstract class DailySweepService : BackgroundService
     /// <summary>Sweeps once. A failure is logged, not thrown.</summary>
     public abstract Task SweepOnceAsync(CancellationToken cancellationToken);
 
-    /// <summary>Returns the day <paramref name="months"/> months before today (UTC), the cutoff of a 12-month sweep.</summary>
-    public static DateOnly MonthsBack(TimeProvider clock, int months) => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddMonths(-months);
-
     protected sealed override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         try

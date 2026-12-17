@@ -424,7 +424,7 @@ public static class RecipeJsonLd
         return uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
     }
 
-    // Decodes HTML entities and removes tags; a line break, a paragraph or a list item ends a line (or is a space).
+    // Decodes HTML entities and removes tags; a tag in LineTags ends a line (or is a space).
     private static string Clean(string html, bool keepLines)
     {
         var builder = new StringBuilder(html.Length);

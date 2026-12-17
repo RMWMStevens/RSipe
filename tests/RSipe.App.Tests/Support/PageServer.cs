@@ -52,6 +52,9 @@ public sealed class PageServer : IAsyncDisposable
         // No charset in the header: the page names it in a meta tag only.
         app.MapGet("/meta-latin1", () => Results.Bytes(CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetBytes(Recipe.Replace("<head>", "<head><meta charset=\"windows-1252\">", StringComparison.Ordinal).Replace("Synthetic soup", "Crème brûlée", StringComparison.Ordinal)), "text/html"));
         app.MapGet("/meta-http-equiv", () => Results.Bytes(CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetBytes(Recipe.Replace("<head>", "<head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=ISO-8859-1\">", StringComparison.Ordinal).Replace("Synthetic soup", "Crème brûlée", StringComparison.Ordinal)), "text/html"));
+        // A UTF-16 label in a meta tag reads as UTF-8 (the tag itself is ASCII); the header's charset wins over the tag.
+        app.MapGet("/meta-utf16", () => Results.Bytes(Encoding.UTF8.GetBytes(Recipe.Replace("<head>", "<head><meta charset=\"utf-16\">", StringComparison.Ordinal).Replace("Synthetic soup", "Crème brûlée", StringComparison.Ordinal)), "text/html"));
+        app.MapGet("/header-wins", () => Results.Bytes(Encoding.UTF8.GetBytes(Recipe.Replace("<head>", "<head><meta charset=\"windows-1252\">", StringComparison.Ordinal).Replace("Synthetic soup", "Crème brûlée", StringComparison.Ordinal)), "text/html; charset=utf-8"));
         app.MapGet("/utf7", () => Results.Bytes(Encoding.ASCII.GetBytes(Recipe), "text/html; charset=utf-7"));
         app.MapGet("/badgzip", async (HttpContext context) =>
         {

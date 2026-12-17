@@ -41,7 +41,7 @@ public sealed class TranslationOrchestrator(
     /// <summary>
     /// Translates every recipe and contributed variation that is waiting, the ones tried longest ago first. A recipe with no language
     /// (one saved before the field existed) waits for its next save. Returns false when it stopped before the end: the daily cap, the
-    /// credit, the key or the rate limit stopped it, and the next sweep tries again.
+    /// credit, the key or the rate limit stopped it. The next sweep goes on with the rest; a recipe whose call failed waits RetryAfter.
     /// </summary>
     public async Task<bool> SweepAsync(CancellationToken cancellationToken)
     {
