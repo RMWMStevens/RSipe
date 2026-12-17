@@ -79,9 +79,9 @@ public sealed class HealthTests
     }
 
     [Fact]
-    public void Startup_WithoutConnectionString_StopsWithMessageThatNamesSetting()
+    public async Task Startup_WithoutConnectionString_StopsWithMessageThatNamesSetting()
     {
-        using var factory = new AppFactory { ConnectionString = string.Empty };
+        await using var factory = new AppFactory { ConnectionString = string.Empty };
 
         var exception = Assert.ThrowsAny<Exception>(factory.CreateClient);
 
