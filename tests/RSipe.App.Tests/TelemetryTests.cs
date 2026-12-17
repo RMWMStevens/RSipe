@@ -134,9 +134,12 @@ public sealed class TelemetryTests
             span => QueryTextOf(span)?.Contains("__EFMigrationsHistory", StringComparison.Ordinal) == true, Token);
         Assert.Equal(ActivityKind.Client, historySpan.Kind);
         Assert.True(historySpan.Duration > TimeSpan.Zero);
-        var parameterSpan = await capture.WaitForSpanAsync(
-            span => QueryTextOf(span)?.Contains("AS \"Value\"", StringComparison.Ordinal) == true, Token);
-        Assert.Contains("@p0", QueryTextOf(parameterSpan), StringComparison.Ordinal);
+        // Other tests run queries with AS "Value" too, and their spans reach this capture (see TelemetryCapture):
+        // match the parameter as well.
+        await capture.WaitForSpanAsync(
+            span => QueryTextOf(span) is { } text
+                && text.Contains("AS \"Value\"", StringComparison.Ordinal)
+                && text.Contains("@p0", StringComparison.Ordinal), Token);
         Assert.DoesNotContain(capture.Spans.Snapshot().SelectMany(TagValuesOf), value => value.Contains(ParameterValue, StringComparison.Ordinal));
     }
 

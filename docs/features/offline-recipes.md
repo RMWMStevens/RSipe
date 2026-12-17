@@ -79,7 +79,7 @@ Nothing here runs before the first render: the sync starts after the list's answ
 
 ## Tests
 
-`RecipeCopyPlanTests` (the comparison, the content stamp), `PhotoCopyPlanTests` (which photos to fetch and delete), `RecipeCopyStoreTests` (the store with a failing browser, the epoch, the format, the photo calls), `RecipeCopiesTests` (the sync against a fake API, the photos after the copies, the fall-back and what it never overrides), `SessionEndTests` (sign-out clears the copies), `RecipeApiTests` (the version in the list), `PhotoApiTests` and `ContributedVariationApiTests` (each change raises the stamp and leaves the version alone). `tests/js/copies.test.mjs`: the photo functions of `js/copies.js` with a fake Cache API. The service worker with a real browser is checked with Playwright on the published app.
+`RecipeCopyPlanTests` (the comparison, the content stamp), `PhotoCopyPlanTests` (which photos to fetch and delete), `RecipeCopyStoreTests` (the store with a failing browser, the epoch, the format, the photo calls), `RecipeCopiesTests` (the sync against a fake API, the fall-back and what it never overrides), `RecipeCopyPhotosTests` (the photos after the copies; both start from `Support/RecipeCopiesBase.cs`), `SessionEndTests` (sign-out clears the copies), `RecipeApiTests` (the version in the list), `PhotoApiTests` and `ContributedVariationApiTests` (each change raises the stamp and leaves the version alone). `tests/js/copies.test.mjs`: the photo functions of `js/copies.js` with a fake Cache API. The service worker with a real browser is checked with Playwright on the published app.
 
 ## Files
 

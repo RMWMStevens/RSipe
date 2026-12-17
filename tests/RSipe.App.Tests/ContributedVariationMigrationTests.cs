@@ -29,11 +29,11 @@ public sealed class ContributedVariationMigrationTests : IAsyncLifetime
             var target = migrations.Single(name => name.EndsWith("_AddContributedVariations", StringComparison.Ordinal));
             var migrator = database.GetService<IMigrator>();
             await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
-            var before = await VariationMigrationTests.SchemaAsync(database);
+            var before = await MigrationSchema.SchemaAsync(database);
             Assert.DoesNotContain("ContributedVariations", before.Keys);
 
             await migrator.MigrateAsync(target, Token);
-            var after = await VariationMigrationTests.SchemaAsync(database);
+            var after = await MigrationSchema.SchemaAsync(database);
 
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))
             {

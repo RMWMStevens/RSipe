@@ -6,7 +6,7 @@ namespace RSipe.App.Tests.Support;
 /// The offline recipe copies and their photos in memory, in place of IndexedDB and the Cache API. <see cref="Failing"/> makes every call
 /// throw, as a full disk or a private window does; <see cref="PhotosFailing"/> does that for the photo calls only.
 /// </summary>
-internal sealed class FakeRecipeCopies : IRecipeCopyBackend
+public sealed class FakeRecipeCopies : IRecipeCopyBackend
 {
     private readonly Dictionary<int, (int Version, bool Translated, int Format, string Dish, string Box, int Stamp, string Json)> _copies = [];
     private readonly HashSet<string> _photos = [];
