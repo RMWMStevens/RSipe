@@ -16,7 +16,7 @@
             <select id="week-plan" class="input" @onchange="PickPlan">
                 @foreach (var plan in Plans)
                 {
-                    <option value="@(plan.GroupId?.ToString(CultureInfo.InvariantCulture) ?? "")" selected="@(plan == _plan)">@plan.Name</option>
+                    <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
                 }
             </select>
         </div>
@@ -87,8 +87,8 @@
     {
         <p role="alert">@Words["RemoveConfirm"]</p>
         <div class="person-actions">
-            <button type="button" class="button button-danger" disabled="@_busy" @onclick="RemoveAsync">@Text["Remove"]</button>
-            <button type="button" class="button button-outline" @onclick="() => _confirmRemove = false">@Text["Back"]</button>
+            <button type="button" class="button button-danger" disabled="@_busy" @ref="_confirmButton" @onclick="RemoveAsync">@Text["Remove"]</button>
+            <button type="button" class="button button-outline" @onclick="CancelRemove">@Text["Back"]</button>
         </div>
     }
     else
@@ -98,7 +98,7 @@
             <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Back"]</button>
             @if (Meal is not null)
             {
-                <button type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => _confirmRemove = true">@Words["RemoveMeal"]</button>
+                <button type="button" class="button button-danger-outline" disabled="@_busy" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
             }
         </div>
     }
@@ -106,6 +106,11 @@
 
 @code {
     private ElementReference _dayInput;
+    // The question and the Remove meal button replace each other: the button that comes takes the focus.
+    private ElementReference _confirmButton;
+    private ElementReference _removeButton;
+    private bool _focusConfirm;
+    private bool _focusRemove;
     private WeekPlan _plan = default!;
     private DateOnly _day;
     private int _days = 1;
@@ -172,6 +177,29 @@
         {
             await FocusAsync();
         }
+
+        if (_focusConfirm)
+        {
+            _focusConfirm = false;
+            await _confirmButton.FocusAsync();
+        }
+        else if (_focusRemove)
+        {
+            _focusRemove = false;
+            await _removeButton.FocusAsync();
+        }
+    }
+
+    private void AskRemove()
+    {
+        _confirmRemove = true;
+        _focusConfirm = true;
+    }
+
+    private void CancelRemove()
+    {
+        _confirmRemove = false;
+        _focusRemove = true;
     }
 
     /// <summary>Puts the keyboard focus on the cooking day.</summary>
@@ -182,7 +210,7 @@
 
     private void PickPlan(ChangeEventArgs change)
     {
-        _plan = Plans.First(plan => (plan.GroupId?.ToString(CultureInfo.InvariantCulture) ?? "") == change.Value?.ToString());
+        _plan = Plans.First(plan => plan.Query == change.Value?.ToString());
         _people = _plan.People;
     }
 

@@ -16,7 +16,7 @@
                 @RecipeName(meal)
                 <span class="note">@WeekText.Amount(Words, Text, meal, Recipe)@(meal.Days > 1 ? " · " + WeekText.Days(Words, meal.Days) : "")</span>
             </span>
-            <button type="button" class="button button-outline" aria-expanded="@_editing" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = !_editing">@Text["Edit"]</button>
+            <button type="button" class="button button-outline" aria-expanded="@(_editing ? "true" : "false")" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = !_editing">@Text["Edit"]</button>
         </div>
         @if (meal.Days > WeekFreeze.FridgeDays)
         {

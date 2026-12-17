@@ -28,14 +28,9 @@
         <p class="notice notice-warning" role="alert">@Text[_message]</p>
     }
 
-    @if (_running)
-    {
-        <button type="button" class="button button-outline" @onclick="StopCamera">@Text["ScanStop"]</button>
-    }
-    else if (!_preparing)
-    {
-        <button type="button" class="button button-primary" @onclick="StartAsync">@Text["ScanStart"]</button>
-    }
+    @* One button for both states, so the focus stays on it when the camera starts or stops. Not `disabled` while the camera
+       prepares: a disabled button loses the focus. *@
+    <button type="button" class="button @(_running ? "button-outline" : "button-primary")" aria-disabled="@(_preparing ? "true" : null)" @onclick="ToggleAsync">@Text[_running ? "ScanStop" : "ScanStart"]</button>
 
     <form class="field scanner-type" @onsubmit="SubmitTypedAsync">
         <label class="field-label" for="@TypedId">@Text["ScanTypeLabel"]</label>
@@ -80,6 +75,20 @@
         {
             await StartAsync();
         }
+    }
+
+    private async Task ToggleAsync()
+    {
+        if (_preparing)
+            return;
+
+        if (_running)
+        {
+            StopCamera();
+            return;
+        }
+
+        await StartAsync();
     }
 
     private async Task StartAsync()

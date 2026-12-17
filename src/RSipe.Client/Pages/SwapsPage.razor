@@ -103,7 +103,7 @@ else
                                         TipNl="_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="_editTipEn" TipEnChanged="value => _editTipEn = value" />
                             <div class="field-row field-wrap">
                                 <button type="button" class="button button-primary" disabled="@_busy" @onclick="() => SaveAsync(swap)">@Food["SwapsSave"]</button>
-                                <button type="button" class="button button-outline" @onclick="() => _editing = 0">@Text["Back"]</button>
+                                <button type="button" class="button button-outline" @onclick="() => CloseEdit(swap)">@Text["Back"]</button>
                             </div>
                         }
                         else
@@ -111,8 +111,8 @@ else
                             <div class="field-row field-wrap">
                                 <button type="button" class="button button-outline" disabled="@(position == 0 || _busy)" aria-label="@Food["SwapsMoveUp", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, true)">↑</button>
                                 <button type="button" class="button button-outline" disabled="@(position == group.Count - 1 || _busy)" aria-label="@Food["SwapsMoveDown", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, false)">↓</button>
-                                <button type="button" class="button button-outline" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @onclick="() => StartEdit(swap)">@Text["Edit"]</button>
-                                <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => _askRemove = swap.Id">@Food["SwapsRemove"]</button>
+                                <button type="button" class="button button-outline" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @ref="_editButtons[swap.Id]" @onclick="() => StartEdit(swap)">@Text["Edit"]</button>
+                                <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @ref="_removeButtons[swap.Id]" @onclick="() => _askRemove = swap.Id">@Food["SwapsRemove"]</button>
                             </div>
                             @if (_askRemove == swap.Id)
                             {
@@ -120,7 +120,7 @@ else
                                     <p>@Food["SwapsRemoveAsk", Label(swap.To), Label(swap.From)]</p>
                                     <div class="field-row">
                                         <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
-                                        <button type="button" class="button button-outline" @onclick="() => _askRemove = 0">@Text["KeepIt"]</button>
+                                        <button type="button" class="button button-outline" @onclick="() => KeepSwap(swap)">@Text["KeepIt"]</button>
                                     </div>
                                 </div>
                             }
@@ -161,6 +161,12 @@ else
     // The swap the admin is about to remove: a second tap removes it.
     private int _askRemove;
 
+    // The Edit and Remove button of each swap, and the swap whose button takes the focus after the next render (0: none).
+    private readonly Dictionary<int, ElementReference> _editButtons = [];
+    private readonly Dictionary<int, ElementReference> _removeButtons = [];
+    private int _focusEdit;
+    private int _focusRemove;
+
     protected override void OnInitialized() => Swaps.Changed += OnChanged;
 
     public void Dispose() => Swaps.Changed -= OnChanged;
@@ -169,6 +175,18 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // A button that replaced itself had the focus: it falls to the page, so a button of the same swap takes it.
+        var (edit, remove) = (_focusEdit, _focusRemove);
+        (_focusEdit, _focusRemove) = (0, 0);
+        if (edit != 0 && _editButtons.TryGetValue(edit, out var editButton))
+        {
+            await editButton.FocusAsync();
+        }
+        else if (remove != 0 && _removeButtons.TryGetValue(remove, out var removeButton))
+        {
+            await removeButton.FocusAsync();
+        }
+
         if (!firstRender)
             return;
 
@@ -261,8 +279,22 @@ else
         var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, change), swap.Id);
         if (result is { IsOk: true })
         {
-            _editing = 0;
+            CloseEdit(swap);
         }
+    }
+
+    // The Edit button comes back where the fields were: it takes the focus.
+    private void CloseEdit(CatalogueSwap swap)
+    {
+        _editing = 0;
+        _focusEdit = swap.Id;
+    }
+
+    // The question goes and the Remove button comes back: it takes the focus.
+    private void KeepSwap(CatalogueSwap swap)
+    {
+        _askRemove = 0;
+        _focusRemove = swap.Id;
     }
 
     // The message names the tip and the bit to take out. The server refuses the same, without them.
@@ -306,9 +338,18 @@ else
             }
 
             _message = result.IsOk ? null : (result.Outcome == ApiOutcome.Invalid ? Food["SwapsError_Invalid"] : Food["SwapsError_Failed"]).Value;
-            if (result.IsOk && await SwapCalls.ListAsync() is { IsOk: true } list)
+            if (result.IsOk)
             {
-                Swaps.Set(list.Value!);
+                // The change is made but the list shown is old: say so, as a failed load does.
+                var list = await SwapCalls.ListAsync();
+                if (list.IsOk)
+                {
+                    Swaps.Set(list.Value!);
+                }
+                else
+                {
+                    _loadFailed = true;
+                }
             }
 
             return result;

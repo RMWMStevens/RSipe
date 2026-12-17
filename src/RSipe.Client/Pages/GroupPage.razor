@@ -85,14 +85,25 @@ else
         </ul>
     </section>
 
-    @if (_people is not null)
-    {
-        <section class="account-section" aria-labelledby="group-people-rules-title">
-            <h2 id="group-people-rules-title">@Text["GroupPeopleRulesTitle"]</h2>
-            <p class="note">@Text["GroupPeopleRulesHelp"]</p>
+    <section class="account-section" aria-labelledby="group-people-rules-title">
+        <h2 id="group-people-rules-title">@Text["GroupPeopleRulesTitle"]</h2>
+        <p class="note">@Text["GroupPeopleRulesHelp"]</p>
+        @* Always in the page, so a screen reader announces the text when it appears. *@
+        <div role="status">
+            @if (_peopleFailed)
+            {
+                <p class="notice notice-warning">@Food["GroupPeopleRulesLoadFailed"]</p>
+            }
+        </div>
+        @if (_peopleFailed)
+        {
+            <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+        }
+        else if (_people is not null)
+        {
             <GroupPeopleRules Part="_people" />
-        </section>
-    }
+        }
+    </section>
 
     <section class="account-section" aria-labelledby="group-rules-title">
         <h2 id="group-rules-title">@Text["GroupFoodRulesTitle"]</h2>
@@ -174,14 +185,14 @@ else
             <div class="person-confirm" role="group" aria-label="@Text["DeleteGroup"]">
                 <span>@Text["DeleteGroupConfirm", _group.Name]</span>
                 <span class="person-actions">
-                    <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAsync">@Text["Delete"]</button>
-                    <button type="button" class="button button-outline" @onclick="() => _confirmDelete = false">@Text["Back"]</button>
+                    <button type="button" class="button button-danger" disabled="@_busy" @ref="_deleteConfirmButton" @onclick="DeleteAsync">@Text["Delete"]</button>
+                    <button type="button" class="button button-outline" @onclick="CancelDelete">@Text["Back"]</button>
                 </span>
             </div>
         }
         else
         {
-            <button type="button" class="button button-danger-outline button-wide" @onclick="() => _confirmDelete = true">@Text["DeleteGroup"]</button>
+            <button type="button" class="button button-danger-outline button-wide" @ref="_deleteButton" @onclick="AskDelete">@Text["DeleteGroup"]</button>
         }
     </section>
 }
@@ -192,6 +203,7 @@ else
 
     // What the checks use of the other people here, and who is not checked; null when it did not load.
     private GroupFoodRulePart? _people;
+    private bool _peopleFailed;
 
     // The group's extra food rules, as the form holds them until Save. The catalogue is null when it did not load.
     private IReadOnlyList<IngredientName>? _catalogue;
@@ -206,6 +218,11 @@ else
     private bool _loadStarted;
     private bool _busy;
     private bool _confirmDelete;
+    // "Delete group" and its question replace each other: the button that comes takes the focus.
+    private ElementReference _deleteButton;
+    private ElementReference _deleteConfirmButton;
+    private bool _focusDeleteConfirm;
+    private bool _focusDelete;
     private string _name = "";
     private string _search = "";
     private string? _nameError;
@@ -237,6 +254,17 @@ else
             await _searchInput.FocusAsync();
         }
 
+        if (_focusDeleteConfirm)
+        {
+            _focusDeleteConfirm = false;
+            await _deleteConfirmButton.FocusAsync();
+        }
+        else if (_focusDelete)
+        {
+            _focusDelete = false;
+            await _deleteButton.FocusAsync();
+        }
+
         // Once, as soon as a member is signed in.
         if (_loadStarted || !Account.IsSignedIn)
             return;
@@ -244,6 +272,18 @@ else
         _loadStarted = true;
         await Task.Yield();
         await LoadAsync();
+    }
+
+    private void AskDelete()
+    {
+        _confirmDelete = true;
+        _focusDeleteConfirm = true;
+    }
+
+    private void CancelDelete()
+    {
+        _confirmDelete = false;
+        _focusDelete = true;
     }
 
     // The people who are not in the group yet, whose name holds the search text, ignoring case and accents.
@@ -280,6 +320,7 @@ else
             Show(group.Result.Value!);
             _names = names.Result.Value;
             _people = people.Result.Value;
+            _peopleFailed = _people is null;
             _catalogue = catalogue.Result.Value;
             _extraFailed = extra.Result.Value is null;
             if (extra.Result.Value is { } rules)
@@ -418,6 +459,7 @@ else
         if (result.Value is { } part)
         {
             _people = part;
+            _peopleFailed = false;
         }
     }
 

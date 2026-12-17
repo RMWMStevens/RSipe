@@ -147,6 +147,9 @@
   <data name="GroupFoodRulesLoadFailed" xml:space="preserve">
     <value>De extra voedselregels konden nu niet worden geladen.</value>
   </data>
+  <data name="GroupPeopleRulesLoadFailed" xml:space="preserve">
+    <value>De voedselregels van de anderen in deze groep konden nu niet worden geladen.</value>
+  </data>
   <data name="CookLeaveOut" xml:space="preserve">
     <value>Laat {0} weg</value>
   </data>

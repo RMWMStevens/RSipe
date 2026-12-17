@@ -24,11 +24,9 @@ public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger)
     /// <see cref="ApiOutcome.Conflict"/> with that meal as its value. A 409 with no meal means the plan is full.
     /// </summary>
     public Task<ApiResult<WeekMeal>> CreateAsync(WeekMealRequest request) =>
-        ApiCall.SendAsync(
+        SendAsync(
             () => http.PostAsync(WeekPaths.Meals, JsonContent.Create(request, RSipeJsonContext.Default.WeekMealRequest)),
             RSipeJsonContext.Default.WeekMeal,
-            _ => Task.FromResult(new ApiResult<WeekMeal>(ApiOutcome.Invalid, default, [])),
-            logger,
             ReadPlannedAsync);
 
     public Task<ApiResult<WeekMeal>> UpdateAsync(int id, WeekMealRequest request) =>
@@ -56,6 +54,9 @@ public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger)
     }
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
-    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger);
+    private Task<ApiResult<T>> SendAsync<T>(
+        Func<Task<HttpResponseMessage>> send,
+        JsonTypeInfo<T>? typeInfo,
+        Func<HttpResponseMessage, Task<ApiResult<T>>>? readConflict = null) =>
+        ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger, readConflict);
 }

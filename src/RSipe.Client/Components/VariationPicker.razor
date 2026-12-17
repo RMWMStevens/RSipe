@@ -63,7 +63,7 @@
                 @if (Chosen is { CanManage: true } picked)
                 {
                     <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))">@Text["Edit"]</a>
-                    <button type="button" class="button button-danger-outline" @onclick="() => _askRemove = true">@Text["VariationRemove"]</button>
+                    <button type="button" class="button button-danger-outline" @ref="_removeButton" @onclick="() => _askRemove = true">@Text["VariationRemove"]</button>
                 }
                 @if (CanAdd)
                 {
@@ -77,7 +77,7 @@
                 <p>@Text["VariationRemoveAsk", asked.Variation.Name]</p>
                 <div class="field-row">
                     <button type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => RemoveAsync(asked)">@Text["VariationRemove"]</button>
-                    <button type="button" class="button button-outline" @onclick="() => _askRemove = false">@Text["KeepIt"]</button>
+                    <button type="button" class="button button-outline" @onclick="KeepIt">@Text["KeepIt"]</button>
                 </div>
             </div>
         }
@@ -113,6 +113,8 @@
     public EventCallback OnSessionEnded { get; set; }
 
     private bool _askRemove;
+    private ElementReference _removeButton;
+    private bool _focusRemove;
     private bool _busy;
     private bool _failed;
     private int _lastSelected;
@@ -126,6 +128,22 @@
         _lastSelected = Selected;
         _askRemove = false;
         _failed = false;
+    }
+
+    // The question goes: the Remove button that asked it takes the focus, which "Keep it" had.
+    private void KeepIt()
+    {
+        _askRemove = false;
+        _focusRemove = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusRemove)
+        {
+            _focusRemove = false;
+            await _removeButton.FocusAsync();
+        }
     }
 
     private async Task RemoveAsync(ContributedVariation variation)

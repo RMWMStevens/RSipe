@@ -1,0 +1,24 @@
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The "Not checked" list items of people whose rules are not in a check: invited, or not sharing. A missing rule is never
+   silent. It renders only <li> items: the caller holds the list. Used by FoodRuleBlock and GroupPeopleRules.
+   Docs: docs/features/group-food-rules.md. *@
+
+@foreach (var name in Invited)
+{
+    <li>@Food["BlockNotChecked", Food["BlockInvited", name]]</li>
+}
+@foreach (var name in NotSharing)
+{
+    <li>@Food["BlockNotChecked", Food["BlockNotSharing", name]]</li>
+}
+
+@code {
+    /// <summary>The names of the people who have not accepted the group.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Invited { get; set; } = default!;
+
+    /// <summary>The names of the people who accepted and do not share their rules.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> NotSharing { get; set; } = default!;
+}

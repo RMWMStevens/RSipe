@@ -26,14 +26,7 @@ else
 @if (Part.Invited.Count > 0 || Part.NotSharing.Count > 0)
 {
     <ul class="group-gaps">
-        @foreach (var name in Part.Invited)
-        {
-            <li>@Food["BlockNotChecked", Food["BlockInvited", name]]</li>
-        }
-        @foreach (var name in Part.NotSharing)
-        {
-            <li>@Food["BlockNotChecked", Food["BlockNotSharing", name]]</li>
-        }
+        <NotCheckedItems Invited="Part.Invited" NotSharing="Part.NotSharing" />
     </ul>
 }
 

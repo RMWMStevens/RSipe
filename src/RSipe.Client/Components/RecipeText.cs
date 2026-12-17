@@ -20,7 +20,7 @@ public static class RecipeText
     /// The <c>lang</c> value for text written in <paramref name="written"/> (WCAG 3.1.2, Language of Parts): that language
     /// when it is not the app's, else <see langword="null"/>. Also <see langword="null"/> for a recipe with no language.
     /// </summary>
-    public static string? LangFor(string? written) => RecipeLanguages.IsValid(written) && written != Language ? written : null;
+    public static string? LangFor(string? written) => RecipeLanguages.OtherThan(written, Language);
 
     /// <summary>
     /// The <c>lang</c> value for the text of a recipe on screen. A translated copy is in the app's language, so it gets none.

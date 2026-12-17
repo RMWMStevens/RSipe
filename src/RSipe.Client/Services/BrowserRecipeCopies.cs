@@ -45,7 +45,7 @@ public interface IRecipeCopyBackend
 
 /// <summary>
 /// The offline recipe copies in the browser's IndexedDB, and their photos in its Cache API, through js/copies.js. The module loads on first use with
-/// <see cref="JSHost.ImportAsync"/>: after a fresh list, a failed recipe call, or the end of a session, never before the first render
+/// <see cref="JSHost.ImportAsync"/>: after a fresh list, a failed recipe call, a recipe read while the API is unreachable, or the end of a session, never before the first render
 /// (docs/fast-start.md, rule 7).
 /// Calls go through <c>[JSImport]</c>, as <see cref="PhotoScript"/> does.
 /// </summary>

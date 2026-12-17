@@ -48,14 +48,7 @@
                 <li class="note">@Food["BlockOthersDislike", string.Join(", ", othersDisliked.Select(pair => Food["BlockDislikeWho", Name(pair.Line), string.Join(", ", pair.Check.DislikedBy!)].Value))]</li>
             }
             @* People whose rules are not in the check: a missing rule is never silent. *@
-            @foreach (var name in Report.Invited)
-            {
-                <li>@Food["BlockNotChecked", Food["BlockInvited", name]]</li>
-            }
-            @foreach (var name in Report.NotSharing)
-            {
-                <li>@Food["BlockNotChecked", Food["BlockNotSharing", name]]</li>
-            }
+            <NotCheckedItems Invited="Report.Invited" NotSharing="Report.NotSharing" />
         </ul>
     </details>
 }

@@ -1,5 +1,4 @@
 @page "/week"
-@using System.Globalization
 @using RSipe.Lib.Shopping
 @using RSipe.Lib.Week
 @implements IDisposable
@@ -38,7 +37,7 @@ else
             <select id="week-plan-pick" class="input" @onchange="PickPlanAsync">
                 @foreach (var plan in _plans)
                 {
-                    <option value="@PlanValue(plan)" selected="@(plan == _plan)">@plan.Name</option>
+                    <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
                 }
             </select>
         </div>
@@ -174,8 +173,6 @@ else
             await _title.FocusAsync();
         }
     }
-
-    private static string PlanValue(WeekPlan plan) => plan.GroupId?.ToString(CultureInfo.InvariantCulture) ?? "";
 
     // Reads the plans the member can pick, then the first plan's days.
     private async Task LoadAsync()
@@ -328,7 +325,7 @@ else
 
     private async Task PickPlanAsync(ChangeEventArgs change)
     {
-        _plan = _plans!.First(plan => PlanValue(plan) == change.Value?.ToString());
+        _plan = _plans!.First(plan => plan.Query == change.Value?.ToString());
         await LoadMealsAsync();
     }
 
@@ -370,8 +367,7 @@ else
         {
             // As a failed load: the Try again button takes the place of the days.
             _shopStatus = null;
-            _meals = null;
-            _mealsOutcome = ApiOutcome.Failed;
+            ReadFailed(_plan, From);
             return;
         }
 

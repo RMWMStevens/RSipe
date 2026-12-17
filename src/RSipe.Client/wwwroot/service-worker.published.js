@@ -122,8 +122,9 @@ function onFetch(event) {
 }
 
 async function photoFromCacheOrNetwork(request) {
-    // `ignoreVary`: an <img> sends other Accept headers than the fetch() that kept the photo.
-    const cachedResponse = await caches.open(photoCacheName).then(cache => cache.match(request.url, { ignoreVary: true }), () => undefined);
+    // `ignoreVary`: an <img> sends other Accept headers than the fetch() that kept the photo. `caches.match` with a
+    // `cacheName` makes no empty cache when none was kept, and a failed lookup falls back to the network.
+    const cachedResponse = await caches.match(request.url, { cacheName: photoCacheName, ignoreVary: true }).catch(() => undefined);
     return cachedResponse || fetch(request);
 }
 

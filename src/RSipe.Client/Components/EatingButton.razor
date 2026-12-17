@@ -69,7 +69,7 @@
             @if (_groups is { Length: 0 })
             {
                 <p class="note">@Food["EatingNoGroups"]</p>
-                <GoButton Href="account/groups">@Food["EatingGroupsLink"]</GoButton>
+                <GoButton Href="account/groups" Replace>@Food["EatingGroupsLink"]</GoButton>
             }
             <button type="button" class="button button-primary button-wide" @onclick="Close">@Food["EatingDone"]</button>
         </div>
@@ -93,7 +93,7 @@
     // The accepted members of my accepted groups, each once, without me.
     private IReadOnlyList<GroupMemberName> People =>
         [.. (_groups ?? []).SelectMany(group => group.Members)
-            .Where(member => member.Accepted && member.Id != Account.Me?.Id)
+            .Where(member => member.Accepted && Account.Me is { } me && member.Id != me.Id)
             .DistinctBy(member => member.Id)
             .OrderByName(member => member.Name, member => member.Id)];
 
@@ -111,7 +111,7 @@
             {
                 null => !FoodStore.Loaded ? null : loaded is null ? Text["EatingOnlyMe"] : loaded.GroupName,
                 { IsOnlyMe: true } => Text["EatingOnlyMe"],
-                { GroupId: not null } => Eating.GroupName ?? loaded?.GroupName,
+                { GroupId: { } id } => loaded?.GroupId == id ? loaded.GroupName : Eating.GroupName,
                 var people => Text["EatingCount", people.People.Count + 1],
             };
         }

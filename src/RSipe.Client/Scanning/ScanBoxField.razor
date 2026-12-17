@@ -9,7 +9,7 @@
 
 <div class="field scan-box">
     <div class="scan-box-actions">
-        <button type="button" class="button button-outline" aria-expanded="@(_open ? "true" : "false")" aria-controls="@PanelId" disabled="@Disabled" @onclick="Toggle">
+        <button type="button" class="button button-outline" aria-expanded="@(_open ? "true" : "false")" aria-controls="@PanelId" disabled="@Disabled" @ref="_toggle" @onclick="Toggle">
             @(_open ? Text["ScanBoxClose"] : Text["ScanBox"])
         </button>
         @if (Draft.SourceBarcode.Length > 0)
@@ -51,6 +51,8 @@
 
     private readonly string _suffix = Interlocked.Increment(ref _instances).ToString(System.Globalization.CultureInfo.InvariantCulture);
     private bool _open;
+    private ElementReference _toggle;
+    private bool _focusToggle;
     private bool _credit;
     private string? _message;
     private string? _failed;
@@ -82,9 +84,20 @@
         _message = null;
     }
 
+    // The scanner closes after a scan and takes the focus with it: the toggle button gets it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusToggle)
+        {
+            _focusToggle = false;
+            await _toggle.FocusAsync();
+        }
+    }
+
     private async Task ScannedAsync(string barcode)
     {
         _open = false;
+        _focusToggle = true;
         _failed = null;
         _message = null;
         var result = await Products.GetAsync(barcode);
