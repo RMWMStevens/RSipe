@@ -54,6 +54,26 @@ public sealed class RecipeApiMemoryTests
     }
 
     [Fact]
+    public async Task AddAsync_DropsTheRecipe()
+    {
+        Keep(1);
+
+        await _api.AddAsync(1);
+
+        Assert.Null(_memory.Get(1));
+    }
+
+    [Fact]
+    public async Task RemoveAddedAsync_DropsTheRecipe()
+    {
+        Keep(1);
+
+        await _api.RemoveAddedAsync(1);
+
+        Assert.Null(_memory.Get(1));
+    }
+
+    [Fact]
     public async Task PublishAsync_DropsTheRecipe()
     {
         Keep(1);

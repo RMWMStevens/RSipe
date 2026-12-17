@@ -58,13 +58,53 @@ public partial class RecipePage
         }
     }
 
-    // A 401 on a call made from the page (a pin, a variation's Remove) ends the member's session: the page shows
+    // "Add to my recipes" or "Remove from my recipes" of the "+" menu: the state changes at once and goes back, with a
+    // line that says so, when the call fails. The list and the offline copy are AddedRecipes'.
+    private async Task ToggleAddedAsync()
+    {
+        if (_addBusy || _source is null || _recipe is null || _recipe.IsMine)
+            return;
+
+        _addBusy = true;
+        _addFailed = false;
+        var source = _source;
+        var add = !_added;
+        _added = add;
+        var result = await Mine.SetAsync(source, _recipe.Name, add);
+        _addBusy = false;
+        if (result.Outcome == ApiOutcome.Ok)
+            return;
+
+        // The session ended: forget the member as every other 401 does, and leave the recipe for the sign-in form.
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            if (_loadedId == source.Id)
+            {
+                _added = !add;
+            }
+            if (await Account.SessionEndedAsync() && _loadedId == source.Id)
+            {
+                ShowSignedOut();
+            }
+            return;
+        }
+
+        // Another recipe may have opened meanwhile (a tap on the timers bar): its add state is not this one.
+        if (_loadedId == source.Id)
+        {
+            _added = !add;
+            _addFailed = true;
+        }
+    }
+
+    // A 401 on a call made from the page (a pin, an add, a variation's Remove) ends the member's session: the page shows
     // what it shows for a 401 on load ("You are signed out", or the sign-in form), not the recipe.
     private void ShowSignedOut()
     {
         _recipe = null;
         _source = null;
         _pinFailed = false;
+        _addFailed = false;
         _outcome = ApiOutcome.SignedOut;
         BrowserPrint.SetTitle(null);
     }
@@ -80,14 +120,10 @@ public partial class RecipePage
         var pinnedAt = pin ? DateTime.UtcNow : (DateTime?)null;
         ListStore.Change(recipe.Id, listed => listed with { PinnedAt = pinnedAt });
 
-        // RecipeDetails has no publish time: the pin time stands in until the fresh list replaces this summary.
-        // The name is the original, with the translated one beside it, as the list carries it.
+        // The pin time stands in for the publish time until the fresh list replaces this summary.
         if (pin && !recipe.IsMine && _source is { } source)
         {
-            ListStore.AddIfMissing(new RecipeSummary(source.Id, source.Name, source.Types, source.ReadyInMinutes, source.AuthorName, source.IsDraft, source.IsMine,
-                PhotoName: (source.BoxPhoto ?? source.DishPhoto)?.Name, ListedAt: pinnedAt!.Value, PinnedAt: pinnedAt,
-                Language: source.Language, TranslatedName: recipe.Name != source.Name ? recipe.Name : null, Version: source.Version,
-                DishPhotoName: source.DishPhoto?.Name, DishPhotoWidth: source.DishPhoto?.Width ?? 0, DishPhotoHeight: source.DishPhoto?.Height ?? 0));
+            ListStore.AddIfMissing(AddedRecipes.Summary(source, recipe.Name, pinnedAt!.Value, pinnedAt));
         }
 
         // A recipe that joined the start screen gets its copy now; a pinned recipe of another member that left it loses its copy at the next fresh list.

@@ -37,6 +37,7 @@ builder.Services.AddSingleton<AccountStore>();
 builder.Services.AddScoped<ApiStatus>();
 builder.Services.AddScoped<RecipeApi>();
 builder.Services.AddScoped<RecipeCopies>();
+builder.Services.AddScoped<AddedRecipes>();
 builder.Services.AddScoped<ImportApi>();
 builder.Services.AddScoped<AccountApi>();
 builder.Services.AddScoped<GroupApi>();

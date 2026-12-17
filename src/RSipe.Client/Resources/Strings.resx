@@ -624,6 +624,15 @@
   <data name="PinFailed" xml:space="preserve">
     <value>Can't pin or unpin right now. Try again in a moment.</value>
   </data>
+  <data name="AddToMine" xml:space="preserve">
+    <value>Add to my recipes</value>
+  </data>
+  <data name="RemoveFromMine" xml:space="preserve">
+    <value>Remove from my recipes</value>
+  </data>
+  <data name="AddToMineFailed" xml:space="preserve">
+    <value>Can't change your recipes right now. Try again in a moment.</value>
+  </data>
   <data name="DraftPrivate" xml:space="preserve">
     <value>Only you see this draft. Publish shows it to everyone.</value>
   </data>

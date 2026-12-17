@@ -51,6 +51,34 @@ public sealed class RecipeAddApiTests : IAsyncLifetime
     private Task<List<int>> AddersAsync() =>
         _app.WithDatabaseAsync(database => database.RecipeAdds.OrderBy(add => add.UserId).Select(add => add.UserId).ToListAsync(Token));
 
+    private static async Task<bool> IsAddedAsync(HttpClient client, int id) =>
+        (await client.GetFromJsonAsync(RecipePaths.Recipe(id), RSipeJsonContext.Default.RecipeDetails, Token))!.IsAdded;
+
+    [Fact]
+    public async Task Details_IsAdded_IsTrueOnlyForTheMemberWhoAddedIt()
+    {
+        var id = await AddRecipeAsync(_cleoId, "Cleo soup");
+        Assert.False(await IsAddedAsync(_mia, id));
+
+        await AddAsync(_mia, id);
+
+        Assert.True(await IsAddedAsync(_mia, id));
+        Assert.False(await IsAddedAsync(_bas, id));
+        Assert.False(await IsAddedAsync(_cleo, id));
+
+        await RemoveAsync(_mia, id);
+
+        Assert.False(await IsAddedAsync(_mia, id));
+    }
+
+    [Fact]
+    public async Task Details_IsAdded_IsFalseOnMyOwnRecipe()
+    {
+        var own = await AddRecipeAsync(_miaId, "Mia soup");
+
+        Assert.False(await IsAddedAsync(_mia, own));
+    }
+
     [Fact]
     public async Task Add_PutsSomeoneElsesRecipeOnMyHomeList_WithItsCooksName_NotOnTheOthersLists()
     {

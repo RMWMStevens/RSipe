@@ -6,6 +6,7 @@
 @implements IDisposable
 @inject RecipeApi Recipes
 @inject RecipeCopies Copies
+@inject AddedRecipes Mine
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
@@ -25,7 +26,7 @@
 @* The recipe page. Its state and life are in RecipePage.State.cs, the picked variation in RecipePage.Variations.cs and
    what a tap does in RecipePage.Actions.cs. *@
 
-<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" />
+<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnMine="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" />
 
 @* What the "+" menu did, under the top row: the shopping list's status line and the week plan's status line and form. Always
    in the page, so a screen reader announces the text when it appears. *@
@@ -52,6 +53,10 @@
     @if (_pinFailed)
     {
         <p class="notice notice-warning">@Text["PinFailed"]</p>
+    }
+    @if (_addFailed)
+    {
+        <p class="notice notice-warning">@Text["AddToMineFailed"]</p>
     }
     @if (_fromCopy)
     {

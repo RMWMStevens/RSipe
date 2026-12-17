@@ -54,6 +54,11 @@ public partial class RecipePage
     private bool _pinBusy;
     private bool _pinFailed;
 
+    // "Add to my recipes": true while the recipe of another member is in the member's own recipes.
+    private bool _added;
+    private bool _addBusy;
+    private bool _addFailed;
+
     // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
     private bool _disposed;
@@ -179,6 +184,9 @@ public partial class RecipePage
         _recipe = source is null ? null : Translations.View(source);
         _pinned = _recipe?.IsPinned ?? false;
         _pinFailed = false;
+        // From the recipe as the API sent it: its translated copies are not kept in step with an add.
+        _added = source?.IsAdded ?? false;
+        _addFailed = false;
         ApplyVariation();
         BrowserPrint.SetTitle(_recipe?.Name);
         _servings = _recipe?.YieldAmount ?? 1;
@@ -220,6 +228,11 @@ public partial class RecipePage
             // the cook has picked. Only a copy that stands in for a failed call says so.
             _outcome = ApiOutcome.Ok;
             _fromCopy = result.FromCopy || result.Value is null;
+            // The kept recipe may come from an older answer: what the server says about the add stands, unless a tap is on its way.
+            if (!result.FromCopy && result.Value is { } answer && !_addBusy)
+            {
+                _added = answer.IsAdded;
+            }
             StateHasChanged();
         }
         else

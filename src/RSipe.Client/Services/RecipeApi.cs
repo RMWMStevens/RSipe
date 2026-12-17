@@ -16,7 +16,7 @@ namespace RSipe.Client.Services;
 /// so a page can show the right text for each outcome. Scoped like the HttpClient it uses.
 /// </summary>
 /// <remarks>
-/// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, a photo, a contributed variation) drops the recipe from
+/// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a contributed variation) drops the recipe from
 /// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it.
 /// </remarks>
 public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls? eating = null)
@@ -61,6 +61,11 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     public Task<ApiResult<bool>> PinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null));
 
     public Task<ApiResult<bool>> UnpinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Pin(id)), typeInfo: null));
+
+    /// <summary>Adds another member's recipe to the member's own recipes. The answer is 403 for the member's own recipe.</summary>
+    public Task<ApiResult<bool>> AddAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Add(id), content: null), typeInfo: null));
+
+    public Task<ApiResult<bool>> RemoveAddedAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Add(id)), typeInfo: null));
 
     /// <summary>
     /// Sends the photo the browser holds under <paramref name="handle"/> (<see cref="PhotoScript"/>) as the
