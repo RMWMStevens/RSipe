@@ -29,7 +29,7 @@ public sealed class RecipeAddMigrationTests : IAsyncLifetime
             var target = migrations.Single(name => name.EndsWith("_AddRecipeAdds", StringComparison.Ordinal));
             var migrator = database.GetService<IMigrator>();
             await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
-            var before = await VariationMigrationTests.SchemaAsync(database);
+            var before = await MigrationSchema.SchemaAsync(database);
             Assert.DoesNotContain("RecipeAdds", before.Keys);
 
             // A database with a member, a recipe and a pin.
@@ -40,7 +40,7 @@ public sealed class RecipeAddMigrationTests : IAsyncLifetime
             await database.Database.ExecuteSqlRawAsync("INSERT INTO RecipePins (RecipeId, UserId, PinnedAt) VALUES (3, 7, '2026-12-02')", Token);
 
             await migrator.MigrateAsync(target, Token);
-            var after = await VariationMigrationTests.SchemaAsync(database);
+            var after = await MigrationSchema.SchemaAsync(database);
 
             // Every table is as it was, and the new one is empty.
             foreach (var (table, columns) in before.Where(pair => pair.Key != "__EFMigrationsHistory"))

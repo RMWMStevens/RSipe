@@ -24,7 +24,7 @@ public sealed class SwapMigrationTests
             var target = migrations.Single(name => name.EndsWith("_AddIngredientSwaps", StringComparison.Ordinal));
             var migrator = database.GetService<IMigrator>();
             await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
-            var before = await TablesAsync(database);
+            var before = await MigrationSchema.TablesAsync(database);
             var ingredientsBefore = await CountAsync(database, "Ingredients");
             Assert.DoesNotContain("IngredientSwaps", before.Keys);
 
@@ -44,7 +44,7 @@ public sealed class SwapMigrationTests
             ingredientsBefore += 4;
 
             await migrator.MigrateAsync(target, Token);
-            var after = await TablesAsync(database);
+            var after = await MigrationSchema.TablesAsync(database);
             Assert.Equal(1, await database.Database.SqlQueryRaw<int>(
                 "SELECT COUNT(*) AS \"Value\" FROM Ingredients WHERE NameNlNormalized = 'haverdrink' AND NameEnNormalized = 'oat drink' AND LabelsVerified = 1 AND Allergens = 1 AND Diet = 1").SingleAsync(Token));
             Assert.Equal(2, await database.Database.SqlQueryRaw<int>(
@@ -73,32 +73,4 @@ public sealed class SwapMigrationTests
             "IngredientSwaps" => await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM IngredientSwaps").SingleAsync(Token),
             _ => await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM Recipes WHERE Id = 3 AND Name = 'Soup'").SingleAsync(Token),
         };
-
-    // Each table with its columns: name, type and "not null".
-    private static async Task<Dictionary<string, string>> TablesAsync(DbContext database)
-    {
-        var connection = database.Database.GetDbConnection();
-        await connection.OpenAsync(Token);
-        try
-        {
-            var tables = new Dictionary<string, string>(StringComparer.Ordinal);
-            await using var command = connection.CreateCommand();
-            command.CommandText = """
-                SELECT m.name, (SELECT group_concat(c.name || ':' || c.type || ':' || c."notnull", ';') FROM pragma_table_info(m.name) c)
-                FROM sqlite_master m
-                WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%'
-                """;
-            await using var reader = await command.ExecuteReaderAsync(Token);
-            while (await reader.ReadAsync(Token))
-            {
-                tables[reader.GetString(0)] = reader.GetString(1);
-            }
-
-            return tables;
-        }
-        finally
-        {
-            await connection.CloseAsync();
-        }
-    }
 }
