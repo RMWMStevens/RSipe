@@ -149,13 +149,8 @@
     }
 
     /* The admin pages: a side column (a third) beside a main column (two thirds), in this order in the page. Which
-       column is the one that stays in view is marked in the page (`admin-sticky`). */
-    .admin-columns {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-        gap: 2.5rem;
-        align-items: start;
-    }
+       column is the one that stays in view is marked in the page (`admin-sticky`). The grid is the one of the recipe
+       columns, above. */
 
     /* The padding (taken back by the margin) leaves room for the focus rings the scrolling box would cut off. */
     .admin-sticky {

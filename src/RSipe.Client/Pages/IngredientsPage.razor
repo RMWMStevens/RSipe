@@ -40,7 +40,7 @@ else
         }
     </div>
 
-    var activeId = ActiveId;
+    var activeId = Wide.IsWide ? ActiveId : 0; // only a wide window uses it
     <div class="admin-columns">
         <div class="admin-side">
             <div class="ingredient-search" role="search">
