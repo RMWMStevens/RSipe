@@ -62,7 +62,7 @@
                                Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />
         <div class="field-row field-wrap form-buttons-last">
             <button type="button" class="button button-outline" @onclick="CloseEdit">@Text["Close"]</button>
-            <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Words["RemoveNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
+            <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Words["RemoveFormNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
             <button type="button" class="button button-primary form-save" disabled="@_busy" @onclick="SaveAsync">@Words["Save"]</button>
         </div>
         @if (_message is not null)

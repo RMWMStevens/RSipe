@@ -114,6 +114,9 @@
   <data name="RemoveNamed" xml:space="preserve">
     <value>Remove {0}</value>
   </data>
+  <data name="RemoveFormNamed" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
   <data name="RemoveAsk" xml:space="preserve">
     <value>Remove {0}?</value>
   </data>

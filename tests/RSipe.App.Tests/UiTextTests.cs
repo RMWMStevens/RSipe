@@ -95,18 +95,28 @@ public sealed class UiTextTests
     }
 
     // The ingredient form's Remove button has no dots (the real action is the button inside the question), and its accessible name
-    // still holds the visible word.
+    // starts with the visible word (WCAG 2.5.3, label in name; voice control says the visible word). The button inside the question
+    // keeps its own name.
     [Fact]
-    public void IngredientRemoveButton_HasNoDots_AndItsNameHoldsTheVisibleWord()
+    public void IngredientRemoveButton_HasNoDots_AndItsNameStartsWithTheVisibleWord()
     {
-        foreach (var (file, visible) in new[] { ("IngredientStrings.resx", "Remove"), ("IngredientStrings.nl.resx", "Verwijder") })
+        foreach (var (file, visible, named) in new[] { ("IngredientStrings.resx", "Remove", "Remove Sam"), ("IngredientStrings.nl.resx", "Verwijder", "Verwijder Sam") })
         {
             var texts = ResourceTexts.Read(file);
-            var name = texts["RemoveNamed"].Replace("{0}", "Sam");
+            var name = texts["RemoveFormNamed"].Replace("{0}", "Sam");
             Assert.Equal(visible, texts["RemoveButton"]);
             Assert.DoesNotContain('…', name);
-            Assert.Contains(visible, name, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(named, name);
+            Assert.StartsWith(visible, name, StringComparison.Ordinal);
         }
+        Assert.Equal("{0} verwijderen", ResourceTexts.Read("IngredientStrings.nl.resx")["RemoveNamed"]);
+    }
+
+    [Fact]
+    public void IngredientEditForm_NamesItsRemoveButtonWithRemoveFormNamed()
+    {
+        var row = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Components", "IngredientAdminRow.razor"));
+        Assert.Contains("aria-label=\"@Words[\"RemoveFormNamed\", Primary]\"", row, StringComparison.Ordinal);
     }
 
     // Every back button at the top of a page says only "Back" ("Terug"): BackLink takes no label, only the name of its target, which
