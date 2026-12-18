@@ -205,23 +205,29 @@ public partial class RecipePage
 
     private void SetServings(decimal servings) => _servings = ServingRules.Fit(_recipe!.YieldUnit, _recipe.YieldAmount, servings);
 
-    // Puts the recipe on the shopping list at the servings shown. The list sums the recipe as written: a
-    // picked variation is not on it yet, and the message says so.
+    // Puts the recipe on the shopping list at the servings shown, with the variation shown and whether the swaps are on: the list
+    // sums the lines as this page shows them. The status line names the variation and "with swaps" when a swap was made.
     private void AddToShopping()
     {
         var recipe = _recipe!;
-        var servings = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
-        var set = Shopping.Set(recipe.Id, _servings);
+        var pick = ShoppingVariation.PickOf(_source ?? recipe, _servings, _variation, SwapView.IsOff(recipe.Id, FoodStore));
+        var what = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
+        if (_applied?.VariationName is { } variation)
+        {
+            what += ", " + variation;
+        }
+        if (_applied is { SwapsMade.Count: > 0 } && !pick.SwapsOff)
+        {
+            what += ", " + Text["ShoppingWithSwaps"];
+        }
+
+        var set = Shopping.Set(pick);
         _shoppingStatus = set switch
         {
-            ShoppingSet.Added => Text["ShoppingAdded", servings].Value,
-            ShoppingSet.Changed => Text["ShoppingChanged", servings].Value,
-            ShoppingSet.Same => Text["ShoppingSame", servings].Value,
+            ShoppingSet.Added => Text["ShoppingAdded", what].Value,
+            ShoppingSet.Changed => Text["ShoppingChanged", what].Value,
+            ShoppingSet.Same => Text["ShoppingSame", what].Value,
             _ => Text["ShoppingFull", ShoppingList.Max].Value,
         };
-        if (set != ShoppingSet.Full && _variation != RecipeVariations.Original)
-        {
-            _shoppingStatus += " " + Text["ShoppingOriginalOnly"];
-        }
     }
 }

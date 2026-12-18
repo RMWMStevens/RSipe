@@ -4,7 +4,8 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Lib.Shopping;
 
 /// <summary>
-/// Adds up the ingredient lines of the recipes on the shopping list. Lines of the same catalogue
+/// Adds up the ingredient lines of the recipes on the shopping list, as each recipe reads (<see cref="ShoppingRecipe.Applied"/>:
+/// its variation, with the member's swaps). Lines of the same catalogue
 /// ingredient add up, across recipes and within one. Each line is scaled to the picked servings first
 /// (<see cref="Scaling"/>, the same amounts as the recipe page shows), so a "don't scale" line keeps its written amount.
 /// </summary>
@@ -33,18 +34,19 @@ public static class ShoppingSum
     public static ShoppingResult Of(IEnumerable<ShoppingRecipe> recipes, IReadOnlySet<int> movedStaples, string language)
     {
         var entries = new Dictionary<int, Entry>();
-        foreach (var (recipe, picked) in recipes)
+        foreach (var (recipe, picked, applied, _) in recipes)
         {
             // A value kept before batches, such as 26 pieces for a recipe of 25, sums as the batch value nearest to it.
             var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, picked);
-            foreach (var line in recipe.Ingredients)
+            foreach (var appliedLine in applied.Lines)
             {
+                var line = appliedLine.Line;
                 if (!entries.TryGetValue(line.Ingredient.Id, out var entry))
                 {
                     entries[line.Ingredient.Id] = entry = new Entry(line);
                 }
 
-                entry.Add(recipe, servings, Scaling.Scale(line, recipe.YieldAmount, recipe.YieldUnit, servings), line.Unit);
+                entry.Add(recipe, servings, Scaling.Scale(line, recipe.YieldAmount, recipe.YieldUnit, servings), line.Unit, Replaced(appliedLine));
             }
         }
 
@@ -57,6 +59,10 @@ public static class ShoppingSum
             [.. lines.Where(line => line.IsStaple && !movedStaples.Contains(line.Ingredient.Id))
                 .OrderBy(line => Name(line, language), comparer).ThenBy(line => line.Ingredient.Id)]);
     }
+
+    // What the line stands in place of: the swap's old ingredient, else the one the variation replaced.
+    private static IngredientName? Replaced(AppliedLine line) =>
+        line.Swap?.Was.Ingredient ?? (line.Kind == AppliedLineKind.Replaced ? line.InsteadOf : null);
 
     private static string Name(ShoppingLine line, string language) =>
         IngredientText.Name(line.Ingredient, null, Unit.None, language);
@@ -74,12 +80,17 @@ public static class ShoppingSum
     {
         private readonly List<PartBuilder> _parts = [];
 
-        public void Add(RecipeDetails recipe, decimal servings, decimal? amount, Unit unit)
+        public void Add(RecipeDetails recipe, decimal servings, decimal? amount, Unit unit, IngredientName? replaced)
         {
             var part = _parts.Find(other => other.Recipe.Id == recipe.Id);
             if (part is null)
             {
                 _parts.Add(part = new PartBuilder(recipe, servings));
+            }
+
+            if (replaced is not null && !part.Replaced.Exists(other => other.Id == replaced.Id))
+            {
+                part.Replaced.Add(replaced);
             }
 
             if (amount is > 0)
@@ -105,7 +116,7 @@ public static class ShoppingSum
                 first.ShopSection ?? SupermarketSection.Other,
                 first.IsStaple,
                 Amounts(sum),
-                [.. _parts.Select(part => new ShoppingPart(part.Recipe.Id, part.Recipe.Name, part.Servings, part.Recipe.YieldAmount, part.Recipe.YieldUnit, Amounts(part.Totals)))],
+                [.. _parts.Select(part => new ShoppingPart(part.Recipe.Id, part.Recipe.Name, part.Servings, part.Recipe.YieldAmount, part.Recipe.YieldUnit, Amounts(part.Totals), part.Replaced))],
                 Packs(sum));
         }
 
@@ -130,5 +141,7 @@ public static class ShoppingSum
         public decimal Servings { get; } = servings;
 
         public Dictionary<Unit, decimal> Totals { get; } = [];
+
+        public List<IngredientName> Replaced { get; } = [];
     }
 }

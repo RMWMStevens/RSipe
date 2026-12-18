@@ -1,3 +1,4 @@
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
 
 namespace RSipe.Lib.Tests.Shopping;
@@ -23,6 +24,51 @@ public sealed class ShoppingListTests
         Assert.Equal(ShoppingSet.Changed, list.Set(3, 6));
 
         Assert.Equal([new ShoppingPick(3, 6), new ShoppingPick(5, 2)], list.Picks);
+    }
+
+    [Fact]
+    public void Set_APick_ReplacesTheVariationAndSwapsStateOfARecipeOnTheList()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4, 1, "Vegan"), new ShoppingPick(5, 2)], []);
+
+        Assert.Equal(ShoppingSet.Changed, list.Set(new ShoppingPick(3, 4, 2, "Quick")));
+        Assert.Equal(ShoppingSet.Changed, list.Set(new ShoppingPick(3, 4, 2, "Quick", true)));
+        Assert.Equal(ShoppingSet.Same, list.Set(new ShoppingPick(3, 4, 2, "Quick", true)));
+        Assert.Equal(ShoppingSet.Changed, list.Set(new ShoppingPick(3, 4)));
+
+        Assert.Equal([new ShoppingPick(3, 4), new ShoppingPick(5, 2)], list.Picks);
+    }
+
+    [Fact]
+    public void Set_APickOfANewRecipe_IsAddedAtTheEnd_AndOnlyOnceWhateverItsVariation()
+    {
+        var list = new ShoppingList([new ShoppingPick(5, 2)], []);
+
+        Assert.Equal(ShoppingSet.Added, list.Set(new ShoppingPick(3, 4, 1, "Vegan")));
+        Assert.Equal(ShoppingSet.Changed, list.Set(new ShoppingPick(3, 2, RecipeVariations.Original)));
+
+        Assert.Equal([new ShoppingPick(5, 2), new ShoppingPick(3, 2, RecipeVariations.Original)], list.Picks);
+    }
+
+    [Fact]
+    public void Set_NewServings_KeepTheVariationAndSwapsStateOfTheRecipe()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4, 1, "Vegan", true)], []);
+
+        Assert.Equal(ShoppingSet.Changed, list.Set(3, 6));
+        Assert.Equal(ShoppingSet.Same, list.Set(3, 6));
+
+        Assert.Equal([new ShoppingPick(3, 6, 1, "Vegan", true)], list.Picks);
+    }
+
+    [Fact]
+    public void Set_APickWithAVariationOutOfRange_Throws_AndAStoredOneIsLeftOut()
+    {
+        var tooHigh = new ShoppingPick(3, 4, RecipeRules.VariationsMax + 1);
+        var tooLong = new ShoppingPick(4, 4, 1, new string('x', RecipeRules.VariationNameMax + 1));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ShoppingList().Set(tooHigh));
+        Assert.Equal([5], new ShoppingList([tooHigh, tooLong, new ShoppingPick(5, 4, -3)], []).Picks.Select(pick => pick.RecipeId));
     }
 
     [Fact]

@@ -12,7 +12,7 @@ Decisions: [Week plan, freezer reminders and shopping days](../decisions/2026121
 - **Edit** opens the meal form under the meal: the day, the days, the people or the servings, a tick per ingredient "Take from the freezer", and "Remove meal" (it asks first).
 - **Shopping days** sit under the plan pick: a toggle per weekday, Monday first. See [Shopping days and trips](#shopping-days-and-trips).
 - **For tomorrow** starts the page when the plan shown has something to thaw tomorrow. It shows only on the week that holds today (not after "Earlier" or "Later").
-- **Add these days to the shopping list** puts each recipe cooked on the days shown on the list at its servings. A recipe cooked twice gets the sum (at most 1,000). A recipe already on the list takes these servings, as the recipe page's Add does. A full list (20 recipes) names the recipes it had no room for. With shopping days set, the button first asks which days (below).
+- **Add these days to the shopping list** puts each recipe cooked on the days shown on the list at its servings. A recipe cooked twice gets the sum (at most 1,000). A recipe already on the list takes these servings and keeps its variation and swaps state. A new one is added as the recipe opens: a variation of the author's that fits the member's food rules if there is one, with the swaps on ([record 11](../decisions/20261210-shopping-list.md#11-what-does-the-list-use-for-a-recipe-added-from-the-week-plan-which-has-no-variation)). A full list (20 recipes) names the recipes it had no room for. With shopping days set, the button first asks which days (below).
 
 ## Shopping days and trips
 

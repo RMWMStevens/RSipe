@@ -94,8 +94,11 @@ internal static class RecipeMapping
 
     // A stored line (of the recipe or of a variation's change) with the catalogue's section, staple flag and pack size.
     internal static RecipeIngredientLine LineOf(Ingredient ingredient, decimal? amount, Unit unit, string? section, string? note, bool dontScale) =>
-        new(amount, unit, NameOf(ingredient), section, note, dontScale, ingredient.Section, ingredient.IsStaple == true,
-            ingredient is { PackAmount: { } packAmount, PackUnit: { } packUnit } ? new PackSize(packAmount, packUnit) : null);
+        new(amount, unit, NameOf(ingredient), section, note, dontScale, ingredient.Section, ingredient.IsStaple == true, PackOf(ingredient));
+
+    // The catalogue's pack size of an ingredient, or null for one that is not sold in fixed packs.
+    internal static PackSize? PackOf(Ingredient ingredient) =>
+        ingredient is { PackAmount: { } packAmount, PackUnit: { } packUnit } ? new PackSize(packAmount, packUnit) : null;
 
     // The names of an ingredient as the app sends them: one expression for the query and for a loaded row.
     internal static readonly Expression<Func<Ingredient, IngredientName>> NameExpression = ingredient =>

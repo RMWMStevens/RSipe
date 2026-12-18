@@ -3,8 +3,8 @@ using RSipe.Lib.Shopping;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// The shopping list on the device: the recipes the cook picked, at their servings, and the staples the
-/// cook moved onto the list. A reload, a restart or a tab that the phone closed keeps it, until
+/// The shopping list on the device: the recipes the cook picked, at their servings, with the variation shown and whether the swaps
+/// were on (never the lines themselves), and the staples the cook moved onto the list. A reload, a restart or a tab that the phone closed keeps it, until
 /// "Clear list" or a sign-out. One per app.
 /// </summary>
 /// <remarks>
@@ -31,17 +31,14 @@ public sealed class ShoppingStore(BrowserStorage storage)
     /// <summary>The number of recipes on the list.</summary>
     public int Count => Load().Picks.Count;
 
-    /// <summary>Puts a recipe on the list at <paramref name="servings"/>, or changes its servings.</summary>
-    public ShoppingSet Set(int recipeId, decimal servings)
-    {
-        var result = Load().Set(recipeId, servings);
-        if (result is ShoppingSet.Added or ShoppingSet.Changed)
-        {
-            Persist();
-        }
+    /// <summary>
+    /// Puts a recipe on the list at <paramref name="servings"/>, or changes its servings: a recipe on the list keeps its variation
+    /// and swaps state, a new one reads "as the recipe opens" (<see cref="ShoppingList.Set(int, decimal)"/>).
+    /// </summary>
+    public ShoppingSet Set(int recipeId, decimal servings) => Saved(Load().Set(recipeId, servings));
 
-        return result;
-    }
+    /// <summary>Puts a recipe on the list as <paramref name="pick"/> says, replacing the pick it had (<see cref="ShoppingList.Set(ShoppingPick)"/>).</summary>
+    public ShoppingSet Set(ShoppingPick pick) => Saved(Load().Set(pick));
 
     /// <summary>Takes a recipe off the list.</summary>
     public void Remove(int recipeId)
@@ -62,6 +59,16 @@ public sealed class ShoppingStore(BrowserStorage storage)
     {
         Load().Clear();
         Persist();
+    }
+
+    private ShoppingSet Saved(ShoppingSet result)
+    {
+        if (result is ShoppingSet.Added or ShoppingSet.Changed)
+        {
+            Persist();
+        }
+
+        return result;
     }
 
     private void Persist()

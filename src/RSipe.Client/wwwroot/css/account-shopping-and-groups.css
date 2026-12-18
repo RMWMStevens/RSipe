@@ -127,6 +127,12 @@
     overflow-wrap: anywhere;
 }
 
+/* The variation and "with swaps" under the name. */
+.shopping-recipe-what {
+    flex: 1 1 100%;
+    margin-top: -0.5rem;
+}
+
 .shopping-servings {
     display: inline-flex;
     align-items: center;

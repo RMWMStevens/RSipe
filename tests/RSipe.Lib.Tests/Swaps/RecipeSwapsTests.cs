@@ -70,7 +70,19 @@ public sealed class RecipeSwapsTests
     }
 
     [Fact]
-    public void Swapped_DropsTheCatalogueValuesOfTheOldIngredient()
+    public void Swapped_TakesTheShopSectionStapleFlagAndPackOfTheNewIngredient()
+    {
+        var butter = new RecipeIngredientLine(
+            300, Unit.Gram, Butter, null, null, false, SupermarketSection.DairyEggs, true, new PackSize(250, Unit.Gram));
+        var swap = Swap(9, Butter, PlantButter) with { ToSection = SupermarketSection.Other, ToIsStaple = false, ToPack = new PackSize(200, Unit.Gram) };
+
+        var swapped = SwapPick.Swapped(butter, swap);
+
+        Assert.Equal((SupermarketSection.Other, false, new PackSize(200, Unit.Gram)), (swapped.ShopSection, swapped.IsStaple, swapped.Pack));
+    }
+
+    [Fact]
+    public void Swapped_ASwapThatKnowsNoShopValues_GivesTheLineNone()
     {
         var butter = new RecipeIngredientLine(
             300, Unit.Gram, Butter, null, null, false, SupermarketSection.DairyEggs, true, new PackSize(250, Unit.Gram));

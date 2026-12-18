@@ -1,5 +1,6 @@
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
 
 namespace RSipe.App.Tests;
@@ -23,6 +24,35 @@ public sealed class ShoppingStoreTests
         Assert.Equal([new ShoppingPick(3, 6), new ShoppingPick(5, 2)], restarted.Picks);
         Assert.Equal([9], restarted.MovedStaples);
         Assert.Equal(2, restarted.Count);
+    }
+
+    [Fact]
+    public void Set_APick_KeepsItsVariationAndSwapsStateAcrossARestart()
+    {
+        var first = new ShoppingStore(_storage);
+        first.Set(new ShoppingPick(3, 4, 2, "Vegan"));
+        first.Set(new ShoppingPick(5, 2, RecipeVariations.Original, null, true));
+        first.Set(new ShoppingPick(7, 6));
+        first.Set(3, 8);
+
+        var restarted = new ShoppingStore(_storage);
+
+        Assert.Equal([new ShoppingPick(3, 8, 2, "Vegan"), new ShoppingPick(5, 2, RecipeVariations.Original, null, true), new ShoppingPick(7, 6)], restarted.Picks);
+    }
+
+    [Fact]
+    public void Set_APickThatChangesOnlyTheVariationOrTheSwaps_RaisesChanged_TheSameOneDoesNot()
+    {
+        var store = new ShoppingStore(_storage);
+        var changed = 0;
+        store.Changed += () => changed++;
+
+        Assert.Equal(ShoppingSet.Added, store.Set(new ShoppingPick(3, 4, 1, "Vegan")));
+        Assert.Equal(ShoppingSet.Same, store.Set(new ShoppingPick(3, 4, 1, "Vegan")));
+        Assert.Equal(ShoppingSet.Changed, store.Set(new ShoppingPick(3, 4, 1, "Vegan", true)));
+        Assert.Equal(ShoppingSet.Changed, store.Set(new ShoppingPick(3, 4)));
+
+        Assert.Equal(3, changed);
     }
 
     [Fact]
