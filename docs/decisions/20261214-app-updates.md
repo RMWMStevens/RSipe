@@ -4,21 +4,23 @@ Source: the feature "Apply app update automatically", 2026-12-14. Only Roel's de
 
 ## 1. Does a new version apply by itself?
 
-**Decision:** yes: a waiting new version applies without a tap, as soon as possible and without interrupting the user (Roel, 2026-12-14, from a note line).
+**Decision:** yes: a waiting new version applies without a tap, as soon as possible and without interrupting the user (Roel, 2026-12-14, from a note line; alternatives added with Roel on 2026-12-18).
 
 **Alternatives**
 - **Apply by itself (chosen):** the "New version, tap to update" button stays only as a fallback.
-- Not recorded, to fill in with Roel.
+- **Tap to update only:** the old way: nothing changes without the user, but an open app can stay on an old version for days.
+- **Apply on next start:** never reload a running app; the new version loads the next time the app opens. Safe, but slow to arrive on a phone that keeps the app open.
+- **Ask first:** a prompt asks "Update now?". Clear, but one more interruption.
 
 **Why:** an open app stayed on the old version until a tap, and a plain reload did not change that. **Undo:** easy: `js/update.js` stops calling the apply; the banner and the tap stay.
 
 ## 2. When may a new version not apply by itself?
 
-**Decision:** never while something could be lost or disturbed: an editor draft, cooking mode, a running timer, a write in flight, a form being typed in, a photo upload (Roel, 2026-12-14, from a note line). A tap on the banner still applies at once.
+**Decision:** never while something could be lost or disturbed: an editor draft, cooking mode, a running timer, a write in flight, a form being typed in, a photo upload (Roel, 2026-12-14, from a note line; alternatives added with Roel on 2026-12-18). A tap on the banner still applies at once.
 
 **Alternatives**
 - **Wait while busy (chosen):** the banner shows instead.
-- Not recorded, to fill in with Roel.
+- **Only on the start screen:** apply only when the user is on the home page. Simple, but an update waits longer.
 
 **Why:** a reload loses what is only in memory. The check covers the pages that block pull-to-refresh, a stored step timer and calls that change data. **Undo:** easy: one function, `isSafeToReload`.
 
