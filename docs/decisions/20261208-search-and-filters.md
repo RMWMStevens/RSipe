@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy" and "Home page: own and others' recipes, two type rows", 2026-12-08 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows" and "Recipe list photo lookups", 2026-12-08 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -184,3 +184,24 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 **Why:** on a phone one line holds two types, so "…" ended at about two thirds of the width. **Undo:** cheap: a setting on the picker.
 
 **Replaces** [record 8](#8-does-the-type-row-also-fill-one-line-in-the-recipe-editor).
+
+## 17. Should the recipe list read each photo once?
+
+**Decision:** yes, the dish photo and the box photo are joined once each, not read in six subqueries per recipe (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Read each photo once (chosen):** fewer reads for the same answer; the LINQ is a bit longer.
+- Leave as is (recommended at the time): the change saves only about 1.8 ms of SQL, about 3% of the 67 ms whole list.
+
+**Why:** fewer reads per recipe for the same answer. **Undo:** cheap: a code change only.
+
+## 18. What should the list do about the translated-names query?
+
+**Decision:** fix it in the same work: send its ids as one parameter, not one per recipe (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Take it into this work (chosen, recommended):** the query sent up to 2000 parameters and took 18 to 20 ms, more than the list query.
+- A new row in the plan's Bugs and changes table: the fix waits for its own run.
+- Leave it: the whole list's slowest call stays over the 100 ms budget.
+
+**Why:** it was the bigger cost, and the whole list's slowest call was over the 100 ms budget. **Undo:** cheap: a code change only.

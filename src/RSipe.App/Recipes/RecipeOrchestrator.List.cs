@@ -55,16 +55,23 @@ public sealed partial class RecipeOrchestrator
                 var word = words[index];
                 var ids = matching[index];
                 found = found.Where(r => r.NameNormalized.Contains(word)
-                    || r.Ingredients.Any(line => ids.Contains(line.IngredientId))
+                    || r.Ingredients.Any(line => EF.Parameter(ids).Contains(line.IngredientId))
                     || database.TextTranslations.Any(t => t.RecipeId == r.Id && t.ContributionId == null && t.TextNormalized != null && t.TextNormalized.Contains(word)));
             }
         }
 
         var disliked = rules.Dislikers.SelectMany(person => person).Distinct().ToList();
-        var rows = await found
-            .OrderByDescending(r => r.PublishedAt ?? r.CreatedAt)
-            .ThenByDescending(r => r.Id)
-            .Select(r => new
+        // The dish photo and the box photo are each joined once: a recipe has one photo of each kind at most.
+        var dishPhotos = database.RecipePhotos.Where(p => p.Kind == PhotoKind.Dish);
+        var boxPhotos = database.RecipePhotos.Where(p => p.Kind == PhotoKind.Box);
+        var rows = await (
+            from r in found
+            join d in dishPhotos on r.Id equals d.RecipeId into dishes
+            from dish in dishes.DefaultIfEmpty()
+            join b in boxPhotos on r.Id equals b.RecipeId into boxes
+            from box in boxes.DefaultIfEmpty()
+            orderby r.PublishedAt ?? r.CreatedAt descending, r.Id descending
+            select new
             {
                 // The recipe's ingredients that someone eating doesn't like, as written; counted below.
                 Disliked = r.Ingredients.Where(line => disliked.Contains(line.IngredientId)).Select(line => line.IngredientId).ToList(),
@@ -78,9 +85,7 @@ public sealed partial class RecipeOrchestrator
                 r.AuthorId == me,
                 marked && r.Ingredients.AsQueryable().Any(breaks),
                 // The card shows the box photo of a product recipe that has one, else the dish photo.
-                r.SourceKind == SourceKind.Product && r.Photos.Any(p => p.Kind == PhotoKind.Box)
-                    ? r.Photos.First(p => p.Kind == PhotoKind.Box).FileName
-                    : r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
+                r.SourceKind == SourceKind.Product && box != null ? box.FileName : dish.FileName,
                 r.PublishedAt ?? r.CreatedAt,
                 database.RecipeViews.Count(v => v.RecipeId == r.Id && v.Day >= since),
                 database.RecipeViews.Where(v => v.RecipeId == r.Id && v.UserId == me).Max(v => (DateTime?)v.LastOpenedAt),
@@ -89,12 +94,11 @@ public sealed partial class RecipeOrchestrator
                 null,
                 r.Version,
                 r.ContentStamp,
-                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => p.FileName).FirstOrDefault(),
-                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Width).FirstOrDefault() ?? 0,
-                r.Photos.Where(p => p.Kind == PhotoKind.Dish).Select(p => (int?)p.Height).FirstOrDefault() ?? 0,
+                dish.FileName,
+                dish == null ? 0 : dish.Width,
+                dish == null ? 0 : dish.Height,
                 marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck)),
-            })
-            .ToArrayAsync(cancellationToken);
+            }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
         [
             .. rows.Select(row => row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) }),
@@ -116,7 +120,7 @@ public sealed partial class RecipeOrchestrator
 
         var ids = list.Where(recipe => recipe.Language is not null).Select(recipe => recipe.Id).ToList();
         var stored = await database.TextTranslations.AsNoTracking()
-            .Where(t => t.ContributionId == null && t.Key == "name" && ids.Contains(t.RecipeId))
+            .Where(t => t.ContributionId == null && t.Key == "name" && EF.Parameter(ids).Contains(t.RecipeId))
             .Select(t => new { t.RecipeId, t.SourceHash, t.Text })
             .ToListAsync(cancellationToken);
         var byRecipe = stored.ToDictionary(row => row.RecipeId);
