@@ -97,7 +97,7 @@ Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO see
 **Decision:** nobody by hand: Claude checks the links against the NEVO data and fixes what it finds (Roel, 2026-12-18, from a note line).
 
 **Alternatives**
-- **Claude checks against NEVO, no hand check (chosen):** a link changes only when a NEVO name equals the seed's Dutch name or the food type was wrong. Weights rest on general knowledge: their source column says "estimate".
+- **Claude checks against NEVO, no hand check (chosen):** a link changes only when a NEVO name equals the seed's Dutch name or the food type was wrong; two links are low-confidence stand-ins (thyme, rice noodles). Weights rest on general knowledge: their source column says "estimate".
 - Roel checks both CSVs after the merge ([record 7](#7-where-do-the-weights-per-piece-come-from)): slow for 304 rows.
 
 **Why:** a check of 304 rows by hand is not worth Roel's time. **Undo:** easy, a new seed and migration.

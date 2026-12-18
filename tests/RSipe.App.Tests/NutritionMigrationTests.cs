@@ -7,7 +7,8 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// The nutrition migration only adds two columns that may be empty and a table, so the release before it runs on the new schema
-/// (docs/migrations.md, rule 1). Its seed leaves the admin's work alone (rule 5).
+/// (docs/migrations.md, rule 1). Its seed leaves the admin's work alone (rule 5). <c>FixNevoLinks</c> changes data only, and
+/// leaves the admin's work alone too.
 /// </summary>
 public sealed class NutritionMigrationTests : IAsyncLifetime
 {
@@ -81,18 +82,8 @@ public sealed class NutritionMigrationTests : IAsyncLifetime
 
             // Soy sauce and orange change; bacon lardons (edited) and puff pastry (a removed name) stay; red onion changes.
             Assert.Equal((5470, 1432, 5459, 5238, 140m), await StateAsync(database));
-            return 0;
-        });
-    }
-
-    [Fact]
-    public async Task FixMigration_ClearsTheLinkOfALeftOutIngredient()
-    {
-        await _factory.MigrateDatabaseAsync(Token);
-
-        await _factory.WithDatabaseAsync(async database =>
-        {
-            Assert.Equal(0, await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM Ingredients WHERE NameEnNormalized IN ('puff pastry', 'vegan puff pastry') AND NevoCode IS NOT NULL").SingleAsync(Token));
+            // Vegan puff pastry is left out in the fixes, so its link is cleared.
+            Assert.Equal(1, await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM Ingredients WHERE NameEnNormalized = 'vegan puff pastry' AND NevoCode IS NULL").SingleAsync(Token));
             return 0;
         });
     }

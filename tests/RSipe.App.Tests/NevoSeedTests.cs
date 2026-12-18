@@ -7,7 +7,7 @@ using RSipe.DAL.Seed;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The NEVO foods, the links from the seed ingredients to them, and the weights per piece, with the migration that writes them
+/// The NEVO foods, the links from the seed ingredients to them, and the weights per piece, with the migrations that write them
 /// (docs/features/nutrition.md). Like the other seed files, a file never changes once a migration uses it.
 /// </summary>
 public sealed class NevoSeedTests
@@ -38,7 +38,7 @@ public sealed class NevoSeedTests
     {
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(IngredientSeed.ReadText(file))));
 
-        // A new database runs AddNutrition again, so an edited file would give it other values than rsipe.com.
+        // A new database runs AddNutrition and FixNevoLinks again, so an edited file would give it other values than rsipe.com.
         Assert.True(Hashes[file] == hash, $"{file} changed. Put the change in a new seed file with a new migration, and leave this file as it was.");
     }
 
