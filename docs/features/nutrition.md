@@ -77,7 +77,7 @@ The migration `AddNutrition` adds the table `NevoFoods` and two columns that may
 
 ## The first download
 
-The feature adds code to the client (`RecipeNutrition`, `LineWeight`, the block, the admin fields), and the first download has a budget ([Deployment](deployment.md#download-size)). Two choices keep it under: `RecipeNutrition` is a class, because the members a record generates (equality, `ToString`) would add to `RSipe.Lib` and nothing uses them, and the JSON types of the nutrition fields and of the admin's ingredient page are `Metadata` only in `RSipeJsonContext` (`GenerationMode = JsonSourceGenerationMode.Metadata`): the client only reads or writes them in small calls, so the extra serialization code of the default mode is not needed. The NEVO table never reaches the client.
+The feature adds code to the client (`RecipeNutrition`, `LineWeight`, the block, the admin fields), and the first download has a budget, raised to 3050 KiB for it ([Deployment](deployment.md#download-size), [record 14](../decisions/20261207-start-speed.md#14-may-the-download-budget-go-up-for-the-nutrition-block)). Two choices keep the growth small: `RecipeNutrition` is a class, because the members a record generates (equality, `ToString`) would add to `RSipe.Lib` and nothing uses them, and the JSON types of the nutrition fields and of the admin's ingredient page are `Metadata` only in `RSipeJsonContext` (`GenerationMode = JsonSourceGenerationMode.Metadata`): the client only reads or writes them in small calls, so the extra serialization code of the default mode is not needed. The NEVO table never reaches the client.
 
 ## The admin's part
 
