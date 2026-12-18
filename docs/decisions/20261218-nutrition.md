@@ -1,6 +1,6 @@
 # Nutrition per recipe
 
-Source: the feature "Nutritional info per recipe" (records 1 to 8), on 2026-12-18. Only Roel's decisions are here.
+Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO seed fixes" (record 9), on 2026-12-18. Only Roel's decisions are here.
 
 ## 1. Where do the nutrition values of the ingredients come from?
 
@@ -80,6 +80,8 @@ Source: the feature "Nutritional info per recipe" (records 1 to 8), on 2026-12-1
 
 **Why:** one source, quick, checked like the allergen labels. **Undo:** replace the CSV with a new seed.
 
+**Replaced by** [record 9](#9-who-checks-the-nevo-links-and-the-weights-per-piece) (2026-12-18): Roel does not check by hand.
+
 ## 8. How does the block look on the recipe page?
 
 **Decision:** folded, with the kcal in the title line (Roel, 2026-12-18, from the autopilot question).
@@ -89,3 +91,15 @@ Source: the feature "Nutritional info per recipe" (records 1 to 8), on 2026-12-1
 - Always open: everything at a glance, a longer page.
 
 **Why:** keeps the page short on a phone. **Undo:** easy.
+
+## 9. Who checks the NEVO links and the weights per piece?
+
+**Decision:** nobody by hand: Claude checks the links against the NEVO data and fixes what it finds (Roel, 2026-12-18, from a note line).
+
+**Alternatives**
+- **Claude checks against NEVO, no hand check (chosen):** a link changes only when a NEVO name equals the seed's Dutch name or the food type was wrong. Weights rest on general knowledge: their source column says "estimate".
+- Roel checks both CSVs after the merge ([record 7](#7-where-do-the-weights-per-piece-come-from)): slow for 304 rows.
+
+**Why:** a check of 304 rows by hand is not worth Roel's time. **Undo:** easy, a new seed and migration.
+
+**Replaces** the checking part of [record 7](#7-where-do-the-weights-per-piece-come-from).
