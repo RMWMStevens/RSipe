@@ -14,7 +14,7 @@ block-beta
     title["Share this recipe"] close["✕"]
     intro["Anyone with this link can read the recipe, without an account. Search engines skip it."]:2
     link["https://rsipe.com/r/…"]:2
-    send["Share…"] copy["Copy"]
+    send["Share"] copy["Copy"]
     author["Show the author's name (switch)"]:2
     renew["New link"] stop["Stop sharing"]
     status["Link copied."]:2
@@ -23,8 +23,8 @@ block-beta
 - **Loading:** three grey lines ([Loading](loading.md)), with a status text for a screen reader.
 - **Load failed:** a warning, announced as an alert, and "Try again". After the retry the focus goes to the link, to "Make a link", or back to "Try again" when the load fails again.
 - **No link yet:** the intro, the author switch (on) and "Make a link".
-- **A link:** the link in a read-only field, "Share…" and "Copy", the switch, "New link" and "Stop sharing".
-- **Share…** shows only where the browser has the Web Share API (`navigator.share`). It opens the system share sheet. Cancelling the sheet is not an error. The [shopping list](shopping-list.md) opens the same sheet with text instead of a link (`BrowserShare.SendTextAsync`, `rsipe.share.sendText`). **Copy** uses the clipboard; where the browser refuses, the panel selects the link so the user can copy it, and says it couldn't copy.
+- **A link:** the link in a read-only field, "Share" and "Copy", the switch, "New link" and "Stop sharing".
+- **Share** shows only where the browser has the Web Share API (`navigator.share`). It opens the system share sheet. Cancelling the sheet is not an error. The [shopping list](shopping-list.md) opens the same sheet with text instead of a link (`BrowserShare.SendTextAsync`, `rsipe.share.sendText`). **Copy** uses the clipboard; where the browser refuses, the panel selects the link so the user can copy it, and says it couldn't copy.
 - **The switch** names the recipe's author on the shared page. It is on for a new link and saved at once on a link that exists; a failed save puts it back. It is hidden when the author has left, because the page then names nobody.
 - **New link** and **Stop sharing** ask first, in the panel. The focus moves to the question, and Close puts it back on the button.
 - A line under the buttons has `role="status"`, so a screen reader announces "Link copied.", "New link made. The old link no longer works." and the like.
@@ -121,4 +121,4 @@ The app's access log is not in this: Apache's own log holds the path of every re
 - The photos on the page have their own files, listed in [Photos](photos.md#files).
 - `src/RSipe.App/Sharing/` (`ShareEndpoints`, `ShareOrchestrator`, `SharePageRenderer`, `SharePageText`), `src/RSipe.Lib/Recipes/RecipeWords.cs` (the types, yield and amount texts the page shares with the app), `src/RSipe.Lib/Recipes/RecipeLabels.cs` and `LabelIcons.cs` (the diet and allergen row, shared with the app), `src/RSipe.Lib/Text/RandomName.cs` (the code's generator and shape check), `src/RSipe.App/Hosting/RequestLimits.cs`, `src/RSipe.App/Hosting/RequestLimitsExtensions.cs` (the registration, with the login off too), `src/RSipe.App/Hosting/RequestInfo.cs` (`SiteUrl`, `ClientKey`, `SetRetryAfter`), `src/RSipe.App/Recipes/RecipeVisibility.cs` (`Visible`, `WithDetails`: who sees which recipe), `src/RSipe.App/Recipes/RecipeMapping.cs` (`ToDetails`), `src/RSipe.Lib/Recipes/SourceLabel.cs` (the badge text), `src/RSipe.App/Hosting/LandingPageExtensions.cs` (the language), `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.Client/Components/ShareDialog.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/RecipePage.Actions.cs` (`OpenShareAsync`), `src/RSipe.Client/Services/BrowserDialog.cs` (the modal dialog), `src/RSipe.Client/Services/BrowserShare.cs` (share and copy), `src/RSipe.Client/Services/RecipeApi.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.dialog`, `rsipe.share`), `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (the "share panel" block)
-- `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `SharePageHeadTests.cs`, `SharePageLabelsAndLanguageTests.cs`, `Support/SharePageBase.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`, `Support/Repository.cs`, `tests/RSipe.Lib.Tests/Text/TextCutTests.cs`, `tests/RSipe.Lib.Tests/Text/RandomNameTests.cs` (the code's generator and shape check), `tests/RSipe.Lib.Tests/Recipes/SourceLabelTests.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeWordsTests.cs`, `tests/js/app-share.test.mjs`
+- `tests/RSipe.App.Tests/ShareApiTests.cs`, `SharePageTests.cs`, `SharePageHeadTests.cs`, `SharePageLabelsAndLanguageTests.cs`, `Support/SharePageBase.cs`, `ShareLimitTests.cs`, `ShareLogTests.cs`, `ShareStyleTests.cs`, `Support/ShareKit.cs`, `Support/Repository.cs`, `tests/RSipe.Lib.Tests/Text/TextCutTests.cs`, `tests/RSipe.Lib.Tests/Text/RandomNameTests.cs` (the code's generator and shape check), `tests/RSipe.Lib.Tests/Recipes/SourceLabelTests.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeWordsTests.cs`, `tests/js/app-share.test.mjs`, `tests/RSipe.App.Tests/UiTextTests.cs` (Share without dots)

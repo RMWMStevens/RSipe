@@ -271,7 +271,7 @@
     <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, shown as by "former member". Your drafts, food rules, pins, the record of recipes you opened and your group memberships are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
-    <value>Delete my account…</value>
+    <value>Delete my account</value>
   </data>
   <data name="DeleteAccountQuestion" xml:space="preserve">
     <value>Delete your account?</value>
@@ -382,7 +382,7 @@
     <value>not active yet</value>
   </data>
   <data name="RemoveMember" xml:space="preserve">
-    <value>Remove…</value>
+    <value>Remove</value>
   </data>
   <data name="RemoveMemberLabel" xml:space="preserve">
     <value>Remove {0}</value>
@@ -1522,7 +1522,7 @@
     <value>Copy</value>
   </data>
   <data name="ShareSend" xml:space="preserve">
-    <value>Share…</value>
+    <value>Share</value>
   </data>
   <data name="ShareCopied" xml:space="preserve">
     <value>Link copied.</value>
