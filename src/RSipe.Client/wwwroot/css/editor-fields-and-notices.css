@@ -35,6 +35,16 @@ legend.field-label {
     margin-bottom: 1.125rem;
 }
 
+/* The button row that ends a form has no space under it: the form's own spacing comes after it. */
+.field-wrap.form-buttons-last {
+    margin-bottom: 0;
+}
+
+/* Save at the right end of a form's button row, also when it wraps to a line of its own. */
+.form-save {
+    margin-left: auto;
+}
+
 .field-grow {
     flex: 1;
     min-width: 0;

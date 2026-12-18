@@ -45,6 +45,9 @@
   <data name="Back" xml:space="preserve">
     <value>Back</value>
   </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
   <data name="NotFoundTitle" xml:space="preserve">
     <value>This page does not exist.</value>
   </data>
@@ -1035,9 +1038,6 @@
   <data name="MoreTypes" xml:space="preserve">
     <value>More types</value>
   </data>
-  <data name="Cancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
   <data name="PageOf" xml:space="preserve">
     <value>Page {0} of {1}</value>
   </data>
@@ -1189,7 +1189,7 @@
     <value>Tap a line to change, move or remove it.</value>
   </data>
   <data name="FinishLineFirst" xml:space="preserve">
-    <value>Add or cancel the open ingredient first.</value>
+    <value>Add or close the open ingredient first.</value>
   </data>
   <data name="MoveStepUp" xml:space="preserve">
     <value>Move step {0} up</value>

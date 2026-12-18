@@ -186,7 +186,7 @@ else
                 <span>@Text["DeleteGroupConfirm", _group.Name]</span>
                 <span class="person-actions">
                     <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAsync">@Text["Delete"]</button>
-                    <button type="button" class="button button-outline" @ref="_cancelDeleteButton" @onclick="CancelDelete">@Text["Back"]</button>
+                    <button type="button" class="button button-outline" @ref="_cancelDeleteButton" @onclick="CancelDelete">@Text["Close"]</button>
                 </span>
             </div>
         }
@@ -218,8 +218,8 @@ else
     private bool _loadStarted;
     private bool _busy;
     private bool _confirmDelete;
-    // "Delete group" and its question replace each other. The question takes the focus on its safe choice, Back: a held
-    // Enter key must not repeat into Delete. Back brings the focus back to "Delete group".
+    // "Delete group" and its question replace each other. The question takes the focus on its safe choice, Close: a held
+    // Enter key must not repeat into Delete. Close brings the focus back to "Delete group".
     private ElementReference _deleteButton;
     private ElementReference _cancelDeleteButton;
     private bool _focusCancelDelete;
@@ -498,7 +498,7 @@ else
         }
         else if (result is not null && !_confirmDelete)
         {
-            // Not while the delete question is open: the focus is on its Back button then.
+            // Not while the delete question is open: the focus is on its Close button then.
             _focusLeave = true;
         }
     }
@@ -514,7 +514,7 @@ else
         }
         else if (result is not null && _confirmDelete)
         {
-            // The question stays (Back may have closed it meanwhile) and its Delete button was off while the call ran: the focus goes to Back, the safe choice.
+            // The question stays (Close may have closed it meanwhile) and its Delete button was off while the call ran: the focus goes to Close, the safe choice.
             _focusCancelDelete = true;
         }
     }

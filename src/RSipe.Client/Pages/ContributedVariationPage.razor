@@ -76,7 +76,7 @@ else
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
-        <a class="button button-outline button-wide" href="@RecipeAddress">@Text["Cancel"]</a>
+        <a class="button button-outline button-wide" href="@RecipeAddress">@Text["Close"]</a>
     </div>
 }
 
@@ -124,7 +124,7 @@ else
 
     private bool FromFind => FromAddress == "find";
 
-    // Back and Cancel return to the recipe, on the variation that is being changed (an add has none).
+    // Back and Close return to the recipe, on the variation that is being changed (an add has none).
     private string RecipeAddress => $"recipes/{Id}{RecipeText.WithFromFind(VariationId is { } id ? RecipeText.VariationQuery(ContributedVariation.NumberOf(id)) : "", FromFind)}";
 
     private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
@@ -225,7 +225,7 @@ else
         if (_draft is not { } draft)
             return;
 
-        // An open line could hold typed text: it must be added or cancelled first.
+        // An open line could hold typed text: it must be added or closed first.
         if (_variations is { IsOpen: true })
         {
             _message = Text["FinishLineFirst"];

@@ -44,8 +44,8 @@ else
                         <input id="section-name" class="input" maxlength="@RecipeRules.SectionMax" @bind="_sectionName" />
                     </div>
                     <div class="field-row">
+                        <button type="button" class="button button-outline" @onclick="() => _renaming = -1">@Text["Close"]</button>
                         <button type="button" class="button button-primary field-grow" @onclick="() => RenameSection(group)">@Text["SaveLine"]</button>
-                        <button type="button" class="button button-outline" @onclick="() => _renaming = -1">@Text["Cancel"]</button>
                     </div>
                     <button type="button" class="button button-danger-outline" @onclick="() => RemoveSection(group)">@Text["RemoveSection"]</button>
                 </div>
@@ -111,8 +111,8 @@ else
                 <input id="new-section-name" class="input" maxlength="@RecipeRules.SectionMax" placeholder="@Text["SectionExample"]" @bind="_sectionName" />
             </div>
             <div class="field-row">
+                <button type="button" class="button button-outline" @onclick="CloseForm">@Text["Close"]</button>
                 <button type="button" class="button button-primary field-grow" @onclick="StartSection">@Text["Next"]</button>
-                <button type="button" class="button button-outline" @onclick="CloseForm">@Text["Cancel"]</button>
             </div>
         </div>
     }
@@ -374,7 +374,7 @@ else
 
     private async Task NextAsync()
     {
-        // An open line could hold typed text: it must be added or cancelled first.
+        // An open line could hold typed text: it must be added or closed first.
         if (_form is not null || _newSection || _renaming >= 0 || _variations is { IsOpen: true })
         {
             Message = Text["FinishLineFirst"];

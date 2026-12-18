@@ -1,6 +1,6 @@
 # Admin ingredients
 
-Source: the feature "Admin page for ingredients" (records 1 to 10), on 2026-12-18. Only Roel's decisions are here.
+Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (records 11 to 13), on 2026-12-18. Only Roel's decisions are here.
 
 ## 1. What does the admin page do with an ingredient that recipes use?
 
@@ -108,3 +108,37 @@ Source: the feature "Admin page for ingredients" (records 1 to 10), on 2026-12-1
 - Make a new ingredient again.
 
 **Why:** no reason given. **Undo:** cheap.
+
+## 11. Where do the buttons of the ingredient forms sit?
+
+**Decision:** Close and Remove at the left, Save at the right end, in one row, also on a phone; the add form is Close, Save; the remove question keeps its order (Roel, 2026-12-18, from the autopilot questions).
+
+**Alternatives**
+- **Same row on a phone (chosen):** Save stays at the right end when it wraps.
+- Phone keeps Remove on its own line.
+- Remove kept at the right when the row wraps.
+- **Add form follows, remove question keeps its order (chosen, recommended).**
+- Add form and remove question follow the order.
+- Edit form only.
+
+**Why:** Save is in one place on the page. **Undo:** easy: the markup order and one CSS class.
+
+## 12. What does the ingredient form's Remove button say?
+
+**Decision:** "Remove" / "Verwijder", without the three dots (Roel, 2026-12-18, from a change request on the PR).
+
+**Alternatives**
+- **No dots, the shorter Dutch word (chosen):** "Verwijder" fits the row at 360 px; the action is the button inside the remove question.
+- Keep "Remove…" / "Verwijderen…": the dots say a next step opens.
+
+**Why:** the shorter label fits. **Undo:** easy: four resource values.
+
+## 13. What is the screen reader name of the ingredient form's Remove button?
+
+**Decision:** "Remove {0}" / "Verwijder {0}", its own key `RemoveFormNamed`; the button in the remove question keeps `RemoveNamed`, "{0} verwijderen" (Roel, 2026-12-18, from a second change request on the PR).
+
+**Alternatives**
+- **Own name that starts with the visible word (chosen):** voice control that says the visible word finds the button (WCAG 2.5.3, label in name).
+- Keep one name, "{0} verwijderen", for both buttons: in Dutch the visible "Verwijder" is only a word start of it.
+
+**Why:** the name holds the visible word at its start in both languages. **Undo:** easy: one markup attribute and two resource values.

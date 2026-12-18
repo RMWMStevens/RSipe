@@ -63,8 +63,8 @@
     </label>
 
     <div class="field-row">
+        <button type="button" class="button button-outline" @onclick="OnCancel">@Text["Close"]</button>
         <button type="button" class="button button-primary field-grow" @onclick="SaveAsync">@Text[IsNew ? "Add" : "SaveLine"]</button>
-        <button type="button" class="button button-outline" @onclick="OnCancel">@Text["Cancel"]</button>
     </div>
 
     @if (!IsNew)

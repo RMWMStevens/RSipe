@@ -94,6 +94,36 @@ public sealed class UiTextTests
         }
     }
 
+    // The ingredient form's Remove button has no dots (the real action is the button inside the question), and its accessible name
+    // starts with the visible word (WCAG 2.5.3, label in name; voice control says the visible word). The button inside the question
+    // keeps its own name.
+    [Fact]
+    public void IngredientRemoveButton_HasNoDots_AndItsNameStartsWithTheVisibleWord()
+    {
+        foreach (var (file, visible, named) in new[] { ("IngredientStrings.resx", "Remove", "Remove Sam"), ("IngredientStrings.nl.resx", "Verwijder", "Verwijder Sam") })
+        {
+            var texts = ResourceTexts.Read(file);
+            var name = texts["RemoveFormNamed"].Replace("{0}", "Sam");
+            Assert.Equal(visible, texts["RemoveButton"]);
+            Assert.Equal(named, name);
+            Assert.StartsWith(visible, name, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void IngredientRemoveQuestionButton_KeepsItsOwnName()
+    {
+        Assert.Equal("Remove {0}", ResourceTexts.Read("IngredientStrings.resx")["RemoveNamed"]);
+        Assert.Equal("{0} verwijderen", ResourceTexts.Read("IngredientStrings.nl.resx")["RemoveNamed"]);
+    }
+
+    [Fact]
+    public void IngredientEditForm_NamesItsRemoveButtonWithRemoveFormNamed()
+    {
+        var row = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Components", "IngredientAdminRow.razor"));
+        Assert.Contains("aria-label=\"@Words[\"RemoveFormNamed\", Primary]\"", row, StringComparison.Ordinal);
+    }
+
     // Every back button at the top of a page says only "Back" ("Terug"): BackLink takes no label, only the name of its target, which
     // is in its accessible name. A page that gave a label would name where it goes and bring back the long buttons.
     [Fact]
@@ -111,6 +141,34 @@ public sealed class UiTextTests
         Assert.Contains("Text[\"BackTo\", Target]", link, StringComparison.Ordinal);
         Assert.Equal("Back", ResourceTexts.Read("Strings.resx")["Back"]);
         Assert.Equal("Terug", ResourceTexts.Read("Strings.nl.resx")["Back"]);
+    }
+
+    // A button in a form that closes the form says "Close" ("Sluiten"), not "Back" or "Cancel": "Back" leaves the page, and the same word
+    // for both made the two easy to mix up. Only BackLink (top of a page) and CookingNav (previous step) use "Back"; no "Cancel" key is left.
+    [Fact]
+    public void FormButtons_SayCloseAndNotBackOrCancel()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var backUses = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(file => File.ReadAllText(file).Contains("Text[\"Back\"]", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .Order()
+            .ToList();
+
+        var closeUses = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(file => File.ReadAllText(file).Contains("Text[\"Close\"]", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .ToList();
+
+        Assert.Equal(["BackLink.razor", "CookingNav.razor"], backUses);
+        Assert.All(
+            ["IngredientAdminRow.razor", "IngredientsPage.razor", "WeekMealForm.razor", "GroupPage.razor", "GroupsPage.razor", "SwapsPage.razor",
+             "IngredientForm.razor", "VariationsEditor.razor", "EditIngredients.razor", "People.razor", "ShoppingPage.razor", "ShareDialog.razor", "ContributedVariationPage.razor"],
+            file => Assert.Contains(file, closeUses));
+        Assert.DoesNotContain("Cancel", ResourceTexts.Read("Strings.resx").Keys);
+        Assert.DoesNotContain("Cancel", ResourceTexts.Read("Strings.nl.resx").Keys);
+        Assert.Equal("Close", ResourceTexts.Read("Strings.resx")["Close"]);
+        Assert.Equal("Sluiten", ResourceTexts.Read("Strings.nl.resx")["Close"]);
     }
 
     // The delete page lists what leaving removes: every DeleteFact text is shown there, so none goes stale unseen.

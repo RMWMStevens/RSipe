@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20) and "Find buttons side by side and Back on every back button" (record 21), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20), "Find buttons side by side and Back on every back button" (record 21) and "Ingredients page: Remove button on the far right" (record 24), 2026-12-10 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -274,3 +274,15 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Design it first: a row in Bugs and changes.
 
 **Why:** one habit for both pages. **Undo:** easy: move one element in `FindPage.razor`.
+
+## 24. What does the button that closes a form say?
+
+**Decision:** the form and question buttons that said "Back" or "Cancel" say "Close" ("Sluiten"); `BackLink` at the top of a page keeps "Back" (Roel, 2026-12-18, from the autopilot question and a change request). Where a form has a Save, its row is Close at the left, Save at the right end; the questions and the stacked buttons of the contributed variation page keep their order. Builds on [record 21](#21-what-do-the-back-buttons-say).
+
+**Alternatives**
+- **"Close" on every button that closes a form or question (chosen):** "Back" only leaves the page.
+- "Close" on the ingredients page only (recommended by Claude): the other forms keep "Back".
+- Keep "Back" and "Cancel".
+- "Cancel" on the ingredients page.
+
+**Why:** the form's "Back" closes the form, the top-left one leaves the page: one word for two actions confused Roel. One word for every such button. **Undo:** easy: two resource keys and the button order in the forms.

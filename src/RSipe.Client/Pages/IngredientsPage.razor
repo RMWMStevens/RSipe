@@ -134,8 +134,8 @@ else
         <h2 id="ingredient-add-title" tabindex="@(Wide.IsWide ? "-1" : null)" @ref="_addHeading">@Words["AddTitle"]</h2>
         <IngredientAdminFields Id="ingredient-new" Draft="_draft" Errors="_errors" />
         <div class="field-row field-wrap">
-            <button type="button" class="button button-primary" disabled="@_busy" @onclick="AddAsync">@Words["AddSave"]</button>
-            <button type="button" class="button button-outline" @onclick="CloseAdd">@Text["Back"]</button>
+            <button type="button" class="button button-outline" @onclick="CloseAdd">@Text["Close"]</button>
+            <button type="button" class="button button-primary form-save" disabled="@_busy" @onclick="AddAsync">@Words["AddSave"]</button>
         </div>
         <div role="status">
             @if (_addFailed)

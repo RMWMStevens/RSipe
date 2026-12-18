@@ -119,7 +119,7 @@ else
                                         <span>@Text["RemoveConfirm", member.Name]</span>
                                         <span class="person-actions">
                                             <button type="button" class="button button-danger" disabled="@_busy" @onclick="() => RemoveAsync(member)">@Text["Remove"]</button>
-                                            <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["Cancel"]</button>
+                                            <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["Close"]</button>
                                         </span>
                                     </span>
                                 }
