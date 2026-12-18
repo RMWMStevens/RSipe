@@ -44,6 +44,10 @@ block-beta
 - **Start:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
 - **Scaling:** the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](scaling.md#batches). More in [Scaling](scaling.md#scaling).
 
+## The admin's note
+
+Under the title (after the translation notice) a member sees "The admin replaced X with Y in this recipe.", once, when the admin [replaced an ingredient](admin-ingredients.md#the-note-for-the-author) in the member's recipe or variation. "OK" closes it for good, "Change" opens the editor's ingredients page or the variation's page. It is not printed and not shown from an offline copy (`ReplacedNotice`).
+
 ## The plus menu
 
 `Components/RecipeAddMenu.razor` is a second disclosure of the top row, built like the More menu on `PopupMenuBase` and the same popover and `.more-row` rows. It opens under the title line (`.page-top:has(.add-wrap)` in `css/page-top-and-buttons.css`, anchored to the line, not to its button), so it stays on the screen at 320 px. Its rows are "Add to shopping list", "Add to week plan" and, on a recipe of another member only, "Add to my recipes", in that order; another row is one more button and one more callback.

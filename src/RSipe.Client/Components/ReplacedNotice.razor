@@ -15,9 +15,9 @@
             }
             <div class="field-row">
                 <button type="button" class="button button-outline" aria-label="@Words["ReplacedOkLabel"]" disabled="@_busy" @onclick="CloseAsync">@Words["ReplacedOk"]</button>
-                @if (Notes[0] is { } first)
+                @foreach (var note in Notes)
                 {
-                    <a class="button button-outline" href="@ChangeAddress(first)" aria-label="@Words["ReplacedChangeLabel", first.Now]">@Words["ReplacedChange"]</a>
+                    <a class="button button-outline" href="@ChangeAddress(note)" aria-label="@Words["ReplacedChangeLabel", note.Now]">@Words["ReplacedChange"]</a>
                 }
             </div>
             @if (_failed)

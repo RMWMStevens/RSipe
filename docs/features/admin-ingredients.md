@@ -1,0 +1,79 @@
+# Admin ingredients
+
+The admin has a page, `/app/ingredients` (a card on the account page, after "Swaps"), to look after the ingredient catalogue. It lists every ingredient: the ones members typed first ("Not checked": no diet or allergen labels yet), then the checked ones, with a search box, the number of recipes that use each, and an "Add ingredient" button. The admin fixes names, plurals, diet and allergens in the row, and removes an ingredient by saying which ingredient takes its place. A member sees none of it, only the effects: a fixed spelling, and a note on the recipe page once.
+
+The ingredients are the [recipe data](recipe-data.md#data)'s `Ingredients` table; the decisions are in [Admin ingredients](../decisions/20261218-admin-ingredients.md).
+
+```mermaid
+flowchart LR
+    Page["/app/ingredients"] -->|"GET list, usage"| Read["Read"]
+    Page -->|"POST add, PUT change"| Edit["Names, plurals, diet, allergens"]
+    Page -->|"DELETE with replaceWith"| Move["Move everything to the replacement"]
+    Edit -->|"new spelling"| Steps["Old word becomes the new in steps"]
+    Move --> Steps
+    Move --> Note["A note for each author"]
+    Move --> Gone["Row deleted, names kept in RemovedIngredients"]
+    Note -->|"recipe page"| Notice["ReplacedNotice: OK or Change"]
+```
+
+## What the admin can do
+
+- **Add.** Names and plurals in Dutch and English, a diet and the allergens. The ingredient is checked at once and is in every member's picker. A name another ingredient has in either language, ignoring case and accents, is refused (`NotUnique`).
+- **Change.** The same fields. Both labels set make an unchecked ingredient checked (`LabelsVerified`); a checked one keeps both labels. Names keep their capitals. A name machine-made by the [translation](translations.md) shows a "Machine-made" mark until the admin saves a different text in that slot. Every change sets `EditedByAdminAt`.
+- **Spelling.** A changed name or plural changes the old word in every step that uses it, as a whole word: the steps of recipes, variations and contributed variations, and the "instead of" text of a contributed change (`StepWords.Replace`). Only names and plurals count, never the short words ([Recipe API](recipe-api.md)), because a short word can belong to several ingredients. A phrase of another ingredient of the same recipe keeps its words ("red onion" when "onion" changes). The page says how many recipes this reaches.
+- **Remove.** An ingredient nothing uses is deleted. An ingredient that is used asks first: the page lists what uses it (recipes, with those of former members, variations, food rules, swaps) and needs a replacement from the catalogue. Without one the call is refused (`replaceWith` is `Required`).
+
+## What a remove moves
+
+All in one transaction (`IngredientAdminOrchestrator.RemoveAsync`):
+
+| What | What happens |
+|---|---|
+| Recipe lines, variation changes, contributed changes (also the "instead of" ingredient) | Point at the replacement. Two lines of one recipe with the same ingredient stay two lines |
+| Steps | The old names and plurals, in both languages, become the replacement's in the same language, else in the other one |
+| Food rules, group food rules, frozen-meal ticks | Move to the replacement. A member, group or meal that has a row for it already keeps that row |
+| Swaps | Move behind the replacement's own. A duplicate, a swap of the replacement with itself, and any swap when the replacement is unchecked are dropped. Positions are numbered again |
+| Recipes of former members | Move as well, without a note |
+| Authors | One note for each author of a recipe or variation of their own, and for each member whose contributed variation uses it |
+| The row | Deleted. `RemovedIngredients` keeps its id and normalized names and where it went |
+
+Later, a save that names the removed id, or types a removed name again, gets the replacement (`RecipeOrchestrator.MapRemovedAsync`), so a typo never comes back. The replacement must be visible to that member. An admin add of a removed name deletes that name from its record.
+
+## Offline copies and translations
+
+A rename, a label change and a remove raise `ContentStamp` of every recipe that shows the ingredient, never `Version` (a concurrency token), so the [offline copies](offline-recipes.md) load again. A rewritten step clears `TranslatedVersion` (recipe) or `TranslatedFor` (contribution), so the [translation sweep](translations.md) translates it again; a stored translation of the old text is ignored by its hash.
+
+## The note for the author
+
+`IngredientReplacements` holds a row per author, recipe and contribution: the old and new name in the recipe's language. `GET /api/v1/recipes/{id}` returns the caller's rows as `replacedIngredients` (`null` when there are none, and never another member's). The recipe page shows "The admin replaced X with Y in this recipe." under the title, with OK and Change. OK calls `DELETE /api/v1/recipes/{id}/replaced`, which deletes the caller's notes on that recipe. Change opens the ingredients page of the editor, or the contributed variation's edit page. A copy from the offline cache does not show the note. A recipe or variation deleted later takes its notes with it (cascade).
+
+## API
+
+All calls need the admin (403 for a member). A refusal is 400 with the field (`name`, `nameNl`, `nameEn`, `pluralNl`, `pluralEn`, `diet`, `allergens`, `replaceWith`) and the rule; the log holds the rule names only.
+
+| Call | Does |
+|---|---|
+| `GET /api/v1/admin/ingredients` | Every ingredient, unchecked first, then by name, with `recipes` |
+| `GET /api/v1/admin/ingredients/{id}/usage` | `recipes`, `formerMemberRecipes`, `variations`, `foodRules`, `swaps` |
+| `POST /api/v1/admin/ingredients` | Adds a checked ingredient (201) |
+| `PUT /api/v1/admin/ingredients/{id}` | Changes it (200) |
+| `DELETE /api/v1/admin/ingredients/{id}?replaceWith={id}` | Removes it (204) |
+| `DELETE /api/v1/recipes/{id}/replaced` | A member closes their notes on a recipe |
+
+## Data
+
+The migration `AddIngredientAdmin` adds `Ingredients.EditedByAdminAt` (empty for every row), `RemovedIngredients` and `IngredientReplacements`. It only adds ([Migrations](../migrations.md)); the release before it runs on the new schema, and a revert leaves the tables (`IngredientAdminMigrationTests`). A later seed file must skip a row with `EditedByAdminAt` and a removed name.
+
+## Tests
+
+`IngredientAdminApiTests`, `IngredientRemoveApiTests` (every row of the table above, the notes, the removed-name map), `IngredientAdminMigrationTests`, `StepWordsTests`, `IngredientAdminRulesTests`. `UiTextTests`, `LoadingTests` and `ResourceFileTests` check the page's markup rules and its Dutch texts.
+
+## Files
+
+- `src/RSipe.App/Ingredients/`, `src/RSipe.App/Recipes/RecipeOrchestrator.Lines.cs`, `RecipeActivityOrchestrator.cs`, `RecipeEndpoints.cs`
+- `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Recipes/StepWords.cs`, `RecipePaths.cs`, `RecipeDetails.cs`
+- `src/RSipe.DAL/Entities/RemovedIngredient.cs`, `IngredientReplacement.cs`, `Ingredient.cs`, `src/RSipe.DAL/Migrations/20261218123009_AddIngredientAdmin.cs`
+- `src/RSipe.Client/Pages/IngredientsPage.razor`, `AccountPage.razor`, `RecipePage.razor`
+- `src/RSipe.Client/Components/IngredientAdminRow.razor`, `IngredientAdminFields.razor`, `IngredientPick.razor`, `ReplacedNotice.razor`
+- `src/RSipe.Client/Services/IngredientAdminApi.cs`, `IngredientDraft.cs`, `RecipeApi.cs`
+- `src/RSipe.Client/Resources/IngredientStrings*.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css`
