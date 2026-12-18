@@ -28,6 +28,7 @@ stateDiagram-v2
 - `/app/people` (admin only): invite with a name, an email address and the mail's language; the open invites (name, address and when it was made, from `InviteSummary`) with "Waiting", "Send again" and "Withdraw"; the members with when they were last active, and "Remove…", which asks first.
 - `/app/swaps` (admin only, a card on the account page): the catalogue's [swaps](swaps.md#the-admin-page).
 - `/app/ingredients` (admin only, a card after "Swaps"): the catalogue's [ingredients](admin-ingredients.md).
+- On a wide window (840 x 480 px or more) the People page has "Invite someone" in the left column (in view while the page scrolls) and the open invites and members as cards in the right one ([Wide layout](wide-layout.md#admin-pages)). The account and groups pages keep the column.
 - Every text is in `Strings.resx` and `Strings.nl.resx`. Errors have an icon and `role="alert"`, so they don't rely on colour. The colours are the app's palette ([Theme](theme.md)).
 
 ## Data

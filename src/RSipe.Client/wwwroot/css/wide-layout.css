@@ -1,8 +1,10 @@
 /*
  * The wide layout: a window at least 840px wide and 480px tall (a tablet, a foldable unfolded, a browser on a
  * PC). Below that the phone layout stays as it is, so a phone turned sideways (under 480px tall) keeps it. The
- * rules follow the window live, with no script. Only the recipe page, cooking mode, Home and Find change; every
- * other page keeps its 40rem column. `screen` keeps paper as it is (css/print.css). Docs: docs/features/wide-layout.md.
+ * rules follow the window live. Only the recipe page, cooking mode, Home, Find and the admin pages (Ingredients,
+ * Swaps, People) change; every other page keeps its 40rem column. `screen` keeps paper as it is (css/print.css).
+ * The query is also in js/app.js (rsipe.wide), for the Ingredients page, whose form moves out of its row.
+ * Docs: docs/features/wide-layout.md.
  */
 
 /* Cooking mode's ingredients column is for a wide screen only; its wrapper adds no box below it. */
@@ -16,12 +18,12 @@
 
 @media screen and (min-width: 840px) and (min-height: 480px) {
     /* The pages that change are up to 72rem wide, in the middle of the window. */
-    .app-main:has(> .recipe-top, > .recipes) {
+    .app-main:has(> .recipe-top, > .recipes, > .admin-columns) {
         max-width: 72rem;
     }
 
     /* The timers bar lines up with them. */
-    #app:has(.recipe-top, .recipes, .cook) .timer-rows {
+    #app:has(.recipe-top, .recipes, .cook, .admin-columns) .timer-rows {
         max-width: 72rem;
     }
 
@@ -40,7 +42,9 @@
         width: calc((100% - 2.5rem) / 3);
     }
 
-    .recipe-columns {
+    /* The recipe page and the admin pages: a side column (a third) beside a main column (two thirds), in this order in the page. */
+    .recipe-columns,
+    .admin-columns {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
         gap: 2.5rem;
@@ -52,8 +56,10 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* The ingredients stay in view while the steps scroll; a list taller than the window scrolls by itself. */
-    .recipe-columns > .print-ingredients {
+    /* The ingredients stay in view while the steps scroll; a list taller than the window scrolls by itself. The same for
+       the column of an admin page that is marked `admin-sticky`. */
+    .recipe-columns > .print-ingredients,
+    .admin-sticky {
         position: sticky;
         top: 1rem;
         max-height: calc(100dvh - 2rem);
@@ -61,7 +67,8 @@
     }
 
     /* The timers bar sticks to the bottom: the column ends above its tallest size. */
-    #app:has(.timer-bar) .recipe-columns > .print-ingredients {
+    #app:has(.timer-bar) .recipe-columns > .print-ingredients,
+    #app:has(.timer-bar) .admin-sticky {
         max-height: calc(100dvh - 2rem - var(--timer-bar-max));
     }
 
@@ -140,5 +147,68 @@
         max-width: none;
         margin-left: calc((100% - 2.5rem) / 3 + 2.5rem);
         margin-right: 0;
+    }
+
+    /* The column of an admin page that stays in view is marked in the page (`admin-sticky`); the sticky rule is above.
+       The padding (taken back by the margin) leaves room for the focus rings the scrolling box would cut off. */
+    .admin-sticky {
+        box-sizing: border-box;
+        margin: -0.5rem;
+        padding: 0.5rem;
+    }
+
+    /* Ingredients: the row of the open form is marked, and keeps its place in the list. The fill is faint, so an edge in
+       the accent colour marks it too. */
+    .swap-list > li.picked {
+        margin-inline: -0.5rem;
+        padding-inline: 0.5rem;
+        border-radius: 10px;
+        background: var(--panel);
+        box-shadow: inset 0.25rem 0 0 var(--accent);
+    }
+
+    .ingredient-panel-title {
+        margin: 0 0 0.75rem;
+    }
+
+    .ingredient-panel-title:focus,
+    #ingredient-add-title:focus {
+        outline: none;
+    }
+
+    .ingredient-panel .ingredient-edit {
+        margin-top: 0;
+    }
+
+    /* The hint is for an empty column. */
+    .ingredient-panel:has(.ingredient-edit, .remove-ask) > .ingredient-hint {
+        display: none;
+    }
+
+    /* Swaps: each swap's text and buttons on one line. A swap with its edit fields or remove question open
+       (`swap-open`) stacks as on a phone. */
+    .swap-group .swap-list > li:not(.swap-open) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 1rem;
+        align-items: center;
+    }
+
+    .swap-group .swap-list > li:not(.swap-open) .swap-text p {
+        margin: 0;
+    }
+
+    .swap-group .swap-list > li:not(.swap-open) > .field-row {
+        margin: 0;
+    }
+
+    .swap-group .swap-list > li:not(.swap-open) > .notice {
+        grid-column: 1 / -1;
+    }
+
+    /* People: the cards two across. */
+    .admin-main .people-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
     }
 }

@@ -1,8 +1,8 @@
 # Wide layout
 
-On a window of at least 840 px wide and 480 px tall (a tablet, an unfolded foldable, a browser on a PC) three screens use the width: the recipe page puts the ingredients beside the steps, cooking mode puts the ingredients beside the current step, and Home and Find show the recipe cards in a grid. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
+On a window of at least 840 px wide and 480 px tall (a tablet, an unfolded foldable, a browser on a PC) six screens use the width: the recipe page puts the ingredients beside the steps, cooking mode puts the ingredients beside the current step, Home and Find show the recipe cards in a grid, and the three admin pages (Ingredients, Swaps, People) put a side column beside a main column. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
 
-It is plain CSS in `css/wide-layout.css`: no script, so it adds nothing to the start, and it follows the window live (resize, rotate, fold, unfold) without a reload. Three small pieces of markup carry it: a class on the recipe page's top row, a wrapper around the recipe page's two sections, and a side column and a wrapper in cooking mode's step screen.
+It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate, fold, unfold) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, a wrapper around the recipe page's two sections, a side column and a wrapper in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
 
 ## When it applies
 
@@ -11,13 +11,13 @@ flowchart TD
     Window["Window size"] --> Wide{"At least 840 px wide<br/>and 480 px tall,<br/>on a screen?"}
     Wide -->|yes| Pages{"Which page?"}
     Wide -->|"no: a phone, a phone turned sideways,<br/>a portrait tablet, paper"| Phone["The phone layout, unchanged"]
-    Pages -->|"recipe page, Home, Find, cooking mode"| Layout["Wide layout, up to 72rem (1152 px), centred"]
+    Pages -->|"recipe page, Home, Find, cooking mode,<br/>admin Ingredients, Swaps, People"| Layout["Wide layout, up to 72rem (1152 px), centred"]
     Pages -->|"every other page"| Column["The 40rem (640 px) column"]
 ```
 
 The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the wrapper `display: contents`, so its floats work as before. A window under 480 px tall, such as a phone in landscape, keeps the phone layout. A folded foldable gets the phone layout and an unfolded one gets what its size gets.
 
-The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives) and `.app-main:has(> .recipes)` (Home and Find; the sign-in form on Home has no `.recipes`, so it keeps its column). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar does not change.
+The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives) `.app-main:has(> .recipes)` (Home and Find; the sign-in form on Home has no `.recipes`, so it keeps its column) and `.app-main:has(> .admin-columns)` (an admin page; only the admin's view renders it, so a member or a signed-out visitor keeps the column). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar does not change.
 
 ## Recipe page
 
@@ -56,7 +56,46 @@ block-beta
 
 The recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(18rem, 1fr))`, 3 across at 1152 px) with a gap of 0.75rem. The Pinned row, the chips and the top row stay as they are. "Find recipes" is a button of 24rem in the middle under the grid. The loading shapes keep their phone layout.
 
+## Admin pages
+
+```mermaid
+block-beta
+    columns 3
+    side["Side column (a third)"]:1 main["Main column (two thirds)"]:2
+```
+
+Each admin page has a side column and a main column inside `.admin-columns` (a grid of 1fr and 2fr, a gap of 2.5rem), in this order in the page, so the reading and Tab order is the screen order. Below the breakpoint `.admin-side` and `.admin-main` are plain blocks, so the page is the one column it was. The column marked `admin-sticky` stays in view (`top: 1rem`) while the other scrolls; one taller than the window scrolls inside, and while the [timers bar](step-timers.md) shows it is shorter by the bar's height. The column has 0.5rem of padding, taken back by a negative margin, so a focus ring is not cut off. The pages differ in what goes where:
+
+| Page | Side column | Main column |
+|---|---|---|
+| Ingredients (`/app/ingredients`) | Search, "Add ingredient", the list of rows | The form of the picked row, its remove question, or the add form; a hint when nothing is open. Sticky |
+| Swaps (`/app/swaps`) | "Add a swap". Sticky | The groups. A swap's text and buttons are on one line; a swap with its edit fields or remove question open (`swap-open`) stacks as on a phone |
+| People (`/app/people`) | "Invite someone" with its help text. Sticky | "Invited, not signed in yet" and "Members", the cards two or more across (`minmax(18rem, 1fr)`) |
+
+### The Ingredients page
+
+On a wide window the form leaves its row and shows in the main column, so one form shows at a time, and the list stays in view beside it. The page asks the window size through `WideScreen` (`Services/WideScreen.cs`), which gets it from `rsipe.wide` in `js/app.js`: a `matchMedia` with the query of `wide-layout.css`, answering the current value and each change. Nothing else in the app uses it, and the service reads the size when the page starts.
+
+```mermaid
+flowchart TD
+    Click["Edit on a row"] --> Row["The row opens its form (its own draft)"]
+    Row --> Wide{"Wide window?"}
+    Wide -->|no| InRow["The form shows in the row"]
+    Wide -->|yes| Panel["The row gives the form to the page's right column (SectionContent, one section for each row)"]
+    Panel --> Mark["The row is marked: panel fill, accent edge, aria-current"]
+    Panel --> Focus["The focus goes to the form's heading"]
+    Resize["The window crosses 840 x 480"] --> Where["The form moves between its row and the column; the draft stays with the row"]
+```
+
+- The row keeps its state (the form or the question, the draft, the usage answer), so a form that moves keeps what was typed. The four name fields bind on every key (`oninput`), so a value not yet committed is in the draft when the field is replaced.
+- The page keeps the forms that are open, in the order they were opened (`_open`: a row's id, or -1 for the add form), and a form that closes (Back, a saved change, a removal) leaves the list. The active form is the last one still there. A row that is not the active one closes while the window is wide, and drops what was typed, as Back does, except while its save or remove call is running: it closes when the call ends, and a call that ends with a message takes the column back, so the message shows. Going wide with several forms open (possible on a phone) keeps the active one.
+- Edit and "Add ingredient" move the focus to the form's heading (`tabindex="-1"`, no outline), where the form is not in the row already: then they only move the focus and keep the draft. Save and Back move it back to that row's Edit button, and closing the add form to "Add ingredient", as on a phone. A removed row has no button left, so the focus stays where it was. A save that ends after the admin went on to another form leaves the focus alone.
+- The picked row keeps its Edit button, and a faint fill; an accent edge marks it too, so the mark does not rest on a faint fill.
+- The hint in the empty column shows through CSS: it hides when the column holds `.ingredient-edit` or `.remove-ask`.
+- The list is the page's own scroll; a list of 200 rows is long, so the Tab order goes through the list before the form. After Edit the focus is already in the form.
+
 ## Files
 
 - `src/RSipe.Client/wwwroot/css/wide-layout.css`, `src/RSipe.Client/wwwroot/index.html` (the link), `src/RSipe.Client/wwwroot/css/print.css` (`.recipe-columns`), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (`.cook-lines .amount`, `--timer-bar-max`)
 - `src/RSipe.Client/Pages/RecipePage.razor` (`.recipe-columns`), `src/RSipe.Client/Components/RecipeTopRow.razor` (`.recipe-top`), `src/RSipe.Client/Pages/CookingPage.razor` (`.cook-side`, `.cook-step`), `src/RSipe.Client/Components/CookingIngredients.razor` (`InSideColumn`)
+- The admin pages: `src/RSipe.Client/Pages/IngredientsPage.razor`, `SwapsPage.razor`, `People.razor` (`.admin-columns`), `src/RSipe.Client/Components/IngredientAdminRow.razor` (the form in the row or in the column), `IngredientAdminFields.razor` (`oninput`), `src/RSipe.Client/Services/WideScreen.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.wide`), `src/RSipe.Client/Resources/IngredientStrings*.resx` (`PanelHint`), `tests/js/app-wide.test.mjs`

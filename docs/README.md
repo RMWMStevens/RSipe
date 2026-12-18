@@ -39,7 +39,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
 | [Cooking mode](features/cooking-mode.md) | "Start": ingredients to tick off, a step per screen, swipe, overview, Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
 | [Cooking mode details](features/cooking-mode-details.md) | Timers, screen on, variations, food rules, place kept, fast start | Cooking mode R1 to R15 |
-| [Wide layout](features/wide-layout.md) | A tablet or browser window: ingredients beside the steps, a card grid | Browser and tablet view R1 to R12 |
+| [Wide layout](features/wide-layout.md) | A tablet or browser window: ingredients beside the steps, a card grid, admin pages | Browser and tablet view R1 to R12 |
 | [Printing](features/printing.md) | The Print row, the steps-beside layout, the palette, the PDF's file name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share panel, the read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | Lines by section with whole packs, staples, Share and Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
