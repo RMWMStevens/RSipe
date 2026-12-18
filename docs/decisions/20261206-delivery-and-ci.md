@@ -8,7 +8,8 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Alternatives**
 - **Deploy over SSH from CI (chosen).**
-- No other options were weighed: Roel's wish. Side choices the note turned down: a GitHub environment (not on the Free plan for a private repo), a rollback drill on production (the CI test of the deploy script proves the same switch), one big wiring PR (reviewed files are safer to install).
+- No other options were weighed: Roel's wish.
+- Side choices the note turned down: a GitHub environment (not on the Free plan for a private repo), a rollback drill on production (the CI test of the deploy script proves the same switch), one big wiring PR (reviewed files are safer to install).
 
 **Why:** on the Free plan the deploy uses repository secrets; the real limit is on the server, because the deploy key can do nothing else. A rollback moves only the code, so a migration must also work with the previous release.
 

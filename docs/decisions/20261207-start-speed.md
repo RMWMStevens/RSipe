@@ -28,14 +28,14 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 3. How big may the first download be?
 
-**Decision:** 2900 KiB, compressed, counted over every file of the app (Roel, 2026-12-07; alternatives from the design question and the note). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
+**Decision:** 2900 KiB, compressed, over every file of the app (Roel, 2026-12-07; alternatives from the question and the note). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
 
 **Alternatives**
-- **2900 KiB with language data (chosen):** about 5% over the app as it was (2762 KiB).
+- **2900 KiB with language data (chosen):** Dutch formats and local times work; 5% over the app then (2762 KiB).
 - **No time zone data, 2696 KiB:** local time shows UTC.
-- **No language data, 1685 KiB:** the only one under 2 MB, but a Dutch browser gets English text and dates.
-- **A check that only reports:** it never fails.
-- Not possible: the strongest trimming (2666 KiB) does not start.
+- **No language data, 1685 KiB:** under 2 MB, but the app sets the language and Dutch formats itself, and "é" sorts after "z".
+- **Report only:** the check never fails.
+- Not possible: the strongest trimming (2666 KiB).
 
 **Why:** the budget catches growth, such as a heavy library loaded at start. **Undo:** one number.
 
@@ -69,15 +69,15 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 6. Should every PR have a start-time check?
 
-**Decision:** yes, once a PR leaves draft and again on pushes after that. It fails when the PR's median cached start is more than 10% slower than main's (Roel, 2026-12-07, to save Actions minutes; alternatives from the design question and the note).
+**Decision:** yes, once a PR leaves draft and again on pushes after that. It fails when the PR's median cached start is more than 10% slower than main's (Roel, 2026-12-07, to save Actions minutes; alternatives from the question and the note).
 
 **Alternatives**
 - **When a PR is ready (chosen):** about 70 minutes a month.
 - **Only with a label:** the cheapest, but someone must remember it.
-- **Every push, 3 starts:** about 4.5 minutes a push, noisier, so it catches only a 20% slowdown.
-- **Inside the build job:** a noisy result turns the build red, and a rerun repeats the build.
+- **Every push, 3 starts:** 4.5 minutes a push, noisier: catches only a 20% slowdown.
+- **Inside the build job:** noise turns the build red; a rerun repeats it.
 
-**Why:** both builds are measured on the same runner, in turns, so noise stays low. A red check is Roel's call, not a block. **Undo:** easy.
+**Why:** both builds are measured on the same runner, in turns, so noise stays low; an absolute limit would be flaky on shared runners. A red check is Roel's call, not a block. **Undo:** easy.
 
 **Replaced by** [record 8 of Delivery, CI and code standards](20261206-delivery-and-ci.md#8-how-much-ci-should-run) (2026-12-08): the start-time check runs only when a PR gets the label "start-time".
 

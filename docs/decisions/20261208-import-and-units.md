@@ -27,13 +27,11 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 
 ## 3. How are US units converted on import?
 
-**Decision:** the first import converts them (Roel, 2026-12-08, [record 2](#2-what-does-a-cup-of-a-dry-ingredient-become)). Cups and fluid ounces become ml; ounces and pounds become grams; US tablespoons and teaspoons become the Dutch ones. A liquid cup is 235 ml; a stick of butter is 115 g (113 exactly). Temperatures change from °F to °C, rounded to the nearest 5 (350 °F becomes 175 °C). The allowed units stay metric: a save with a cup unit is refused. Alternatives from the autopilot question.
+**Decision:** the first import converts them (Roel, 2026-12-08, [record 2](#2-what-does-a-cup-of-a-dry-ingredient-become)). Cups and fluid ounces become ml; ounces and pounds become grams; US tablespoons and teaspoons become the Dutch ones. A liquid cup is 235 ml; a stick of butter is 115 g (113 exactly). Temperatures change from °F to °C, rounded to the nearest 5 (350 °F becomes 175 °C). The allowed units stay metric: a save with a cup unit is refused.
 
 **Alternatives**
-- **In the first import (chosen).**
-- **Convert while typing:** the editor reads "2 cups" or "350°F" now.
-- **A converter now:** unused until an import exists.
-- **Wait for the first import:** keep the row open until then.
+- **The first import converts them (chosen).**
+- No options were offered for the conversion itself. When to build it: [record 1](#1-what-happens-to-the-plan-row-metric-only-us-units-converted-on-import).
 
 **Why:** a dry cup follows [record 2](#2-what-does-a-cup-of-a-dry-ingredient-become), which showed 240 ml for a cup; the build uses 235 ml (no reason given). **Undo:** cheap; one conversion function.
 

@@ -14,7 +14,7 @@ A friend who reviews can add a line `Review: {name} agrees / disagrees / comment
 
 Only decisions the project owner made are recorded: a question he answered, or something he said. The many small choices Claude makes alone stay in the feature's note, so the pages stay short and every record is one he can stand behind. When Claude's choice changes what the app does and he may want to undo it, Claude asks him, and his answer becomes a record.
 
-A record says where it comes from: "from the autopilot question" (the options are complete) or "from a note line" (the alternatives are missing and need filling in). The page header names the features whose decisions it holds.
+A record says where its decision comes from: "from the autopilot question" or "from a note line". The Decision line also names where the alternatives come from: "alternatives from Roel, {date}", "the design question" or "the note". The page header names the features whose decisions it holds.
 
 ## Pages and links
 
