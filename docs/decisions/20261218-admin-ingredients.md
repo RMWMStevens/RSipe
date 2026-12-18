@@ -117,6 +117,8 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 - **Same row on a phone (chosen):** Save stays at the right end when it wraps.
 - Phone keeps Remove on its own line.
 - Remove kept at the right when the row wraps.
-- Add form and remove question follow the order, or the edit form only.
+- **Add form follows, remove question keeps its order (chosen, recommended).**
+- Add form and remove question follow the order.
+- Edit form only.
 
 **Why:** Save is in one place on the page. **Undo:** easy: the markup order and one CSS class.

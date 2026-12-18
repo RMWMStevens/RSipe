@@ -125,7 +125,13 @@ public sealed class UiTextTests
             .Order()
             .ToList();
 
+        var closeUses = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(file => File.ReadAllText(file).Contains("Text[\"Close\"]", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .ToList();
+
         Assert.Equal(["BackLink.razor", "CookingNav.razor"], backUses);
+        Assert.All(["IngredientAdminRow.razor", "IngredientsPage.razor", "WeekMealForm.razor", "GroupPage.razor", "GroupsPage.razor", "SwapsPage.razor"], file => Assert.Contains(file, closeUses));
         Assert.Equal("Close", ResourceTexts.Read("Strings.resx")["Close"]);
         Assert.Equal("Sluiten", ResourceTexts.Read("Strings.nl.resx")["Close"]);
     }
