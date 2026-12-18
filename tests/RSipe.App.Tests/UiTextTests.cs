@@ -105,10 +105,10 @@ public sealed class UiTextTests
             var texts = ResourceTexts.Read(file);
             var name = texts["RemoveFormNamed"].Replace("{0}", "Sam");
             Assert.Equal(visible, texts["RemoveButton"]);
-            Assert.DoesNotContain('…', name);
             Assert.Equal(named, name);
             Assert.StartsWith(visible, name, StringComparison.Ordinal);
         }
+        Assert.Equal("Remove {0}", ResourceTexts.Read("IngredientStrings.resx")["RemoveNamed"]);
         Assert.Equal("{0} verwijderen", ResourceTexts.Read("IngredientStrings.nl.resx")["RemoveNamed"]);
     }
 

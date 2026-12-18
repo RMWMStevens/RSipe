@@ -146,7 +146,7 @@
     [Parameter]
     public EventCallback<int> Opened { get; set; }
 
-    /// <summary>Raised with the row's id when its form closes by itself (Back, a saved change), so the page stops counting it as open.</summary>
+    /// <summary>Raised with the row's id when its form closes by itself (Close, a saved change), so the page stops counting it as open.</summary>
     [Parameter]
     public EventCallback<int> Closed { get; set; }
 
@@ -179,7 +179,7 @@
     // This row's form is the one the wide window shows (always true on a phone).
     private bool IsActive => !Wide || ActiveId == Item.Id;
 
-    // One form shows at a time on a wide window: a row that is not the active one closes, and drops what was typed, as Back does.
+    // One form shows at a time on a wide window: a row that is not the active one closes, and drops what was typed, as Close does.
     // A row with a save or remove under way closes when it is done (Reactivate): the answer must not land on a closed form.
     protected override void OnParametersSet()
     {
