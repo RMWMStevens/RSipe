@@ -1239,6 +1239,9 @@
   <data name="Save" xml:space="preserve">
     <value>Opslaan</value>
   </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen</value>
+  </data>
   <data name="Publish" xml:space="preserve">
     <value>Publiceren</value>
   </data>

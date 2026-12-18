@@ -71,9 +71,9 @@ else
             <p class="note">@Food["FoodRulesAid"]</p>
             <p><strong>@Food["FoodRulesPrivate"]</strong></p>
 
-            <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
-            @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). *@
-            <p class="@(_error is null ? "note" : "notice notice-warning")" role="status">@(_error ?? _saved)</p>
+            <SaveButton Class="button-primary button-wide" Disabled="_busy" OnClick="SaveAsync" Saved="@(_saved is not null)">@Text["Save"]</SaveButton>
+            @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). A failure shows as a line; a save shows on the button, and its sentence is hidden. *@
+            <p class="@(_error is null ? "visually-hidden" : "notice notice-warning")" role="status">@(_error ?? _saved)</p>
         </div>
     }
 }
@@ -158,7 +158,7 @@ else
     // The two lists share the limit: what the other one holds is not left for this one.
     private static int IngredientsLeft(List<IngredientName> other) => FoodRulesRules.IngredientsMax - other.Count;
 
-    // A change after a save: the "saved" line is out of date.
+    // A change after a save: "Saved" on the button and its hidden sentence are out of date.
     private void Edited()
     {
         _saved = null;

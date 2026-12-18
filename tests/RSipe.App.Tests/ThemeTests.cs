@@ -61,6 +61,11 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
             pairs.Add(theme, "danger", "field", 4.5);
             pairs.Add(theme, "on-danger", "danger", 4.5);
 
+            // The Save button for a moment after a save: its text on its fill, and the fill (its edge) on the page and in a card.
+            pairs.Add(theme, "on-success", "success", 4.5);
+            pairs.Add(theme, "success", "bg", 3);
+            pairs.Add(theme, "success", "panel", 3);
+
             // A word a variation swapped into a step, in a step card (--panel), on the page (--bg), and in the editor's cards (--field).
             pairs.Add(theme, "swap", "bg", 4.5);
             pairs.Add(theme, "swap", "panel", 4.5);

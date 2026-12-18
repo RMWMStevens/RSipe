@@ -77,7 +77,7 @@ else
         <form class="product-time-form" @onsubmit="SaveTimeAsync">
             <div class="field">
                 <label class="field-label" for="product-minutes">@Text["TimeMinutes"]</label>
-                <input id="product-minutes" class="input input-number" inputmode="numeric" autocomplete="off" maxlength="3" @bind="_minutesText"
+                <input id="product-minutes" class="input input-number" inputmode="numeric" autocomplete="off" maxlength="3" @bind="_minutesText" @bind:event="oninput" @bind:after="TimeEdited"
                        aria-invalid="@(_timeError == "TimeInvalid" ? "true" : null)" aria-describedby="@(_timeError == "TimeInvalid" ? "product-minutes-error" : null)" />
                 <FieldError Id="product-minutes-error" Message="@(_timeError == "TimeInvalid" ? Text["TimeInvalid"].Value : null)" Announce />
             </div>
@@ -85,17 +85,18 @@ else
             {
                 <div class="field">
                     <label class="field-label" for="product-name">@Text["TimeName"] <span class="field-hint">@Common["Optional"]</span></label>
-                    <input id="product-name" class="input" maxlength="@ProductRules.NameMax" autocomplete="off" @bind="_nameText"
+                    <input id="product-name" class="input" maxlength="@ProductRules.NameMax" autocomplete="off" @bind="_nameText" @bind:event="oninput" @bind:after="TimeEdited"
                            aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "product-name-error")" />
                     <FieldError Id="product-name-error" Message="@_nameError" Announce />
                 </div>
             }
-            <button type="submit" class="button button-primary" disabled="@_saving">@Text["TimeSave"]</button>
+            <SaveButton Type="submit" Class="button-primary" Disabled="_saving" Saved="_timeSaved">@Text["TimeSave"]</SaveButton>
         </form>
-        <div role="status">
+        @* The button shows the result; "Saved." is for screen readers. The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+        <div class="visually-hidden" role="status">
             @if (_timeSaved)
             {
-                <p class="note">@Text["TimeSaved"]</p>
+                @Text["TimeSaved"]
             }
         </div>
         @if (_timeError is not null and not "TimeInvalid")
@@ -176,6 +177,9 @@ else
             _nameText = details.StoredName ?? "";
         }
     }
+
+    // A change after a save: the result is out of date.
+    private void TimeEdited() => _timeSaved = false;
 
     private async Task SaveTimeAsync()
     {

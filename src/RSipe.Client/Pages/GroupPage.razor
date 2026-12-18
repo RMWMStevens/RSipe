@@ -53,16 +53,9 @@ else
                    aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-name-error")" />
             <FieldError Id="group-name-error" Message="@_nameError" Announce />
         </div>
-        <div class="save-row">
-            <button type="submit" class="button button-outline" disabled="@_busy">@Text["Save"]</button>
-            @* "Name saved." sits beside the button. The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
-            <div role="status">
-                @if (_nameSaved is not null)
-                {
-                    <p class="note">@_nameSaved</p>
-                }
-            </div>
-        </div>
+        <SaveButton Type="submit" Class="button-outline" Disabled="_busy" Saved="@(_nameSaved is not null)">@Text["Save"]</SaveButton>
+        @* The button shows the result; "Name saved." is for screen readers. The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+        <div class="visually-hidden" role="status">@_nameSaved</div>
     </form>
 
     @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
@@ -132,9 +125,9 @@ else
                     }
                 </div>
 
-                <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveExtraAsync">@Text["Save"]</button>
-                @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). *@
-                <p class="@(_extraError is null ? "note" : "notice notice-warning")" role="status">@(_extraError ?? _extraSaved)</p>
+                <SaveButton Class="button-primary button-wide" Disabled="_busy" OnClick="SaveExtraAsync" Saved="@(_extraSaved is not null)">@Text["Save"]</SaveButton>
+                @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). A failure shows as a line; a save shows on the button, and its sentence is hidden. *@
+                <p class="@(_extraError is null ? "visually-hidden" : "notice notice-warning")" role="status">@(_extraError ?? _extraSaved)</p>
             </div>
         }
     </section>
@@ -350,7 +343,7 @@ else
         _extraAvoid.AddRange(rules.AvoidIngredients);
     }
 
-    // A change after a save: the "saved" line is out of date.
+    // A change after a save: "Saved" on the button and its hidden sentence are out of date.
     private void ExtraEdited()
     {
         _extraSaved = null;
