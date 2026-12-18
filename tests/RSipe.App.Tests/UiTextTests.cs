@@ -89,9 +89,55 @@ public sealed class UiTextTests
         {
             var texts = ResourceTexts.Read(file);
             var name = texts[labelKey].Replace("{0}", "Sam");
-            var visible = texts[visibleKey].TrimEnd('…');
+            var visible = texts[visibleKey];
             Assert.True(name.Contains(visible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{name}\" does not hold \"{visible}\"");
         }
+    }
+
+    // A button that only opens a next step (a question, a page that asks, the share sheet) has no dots: the next step says what happens.
+    // People's Remove also has a name that starts with the visible word (WCAG 2.5.3).
+    [Theory]
+    [InlineData("Strings.resx", "Remove", "Delete my account", "Share", "Remove Sam")]
+    [InlineData("Strings.nl.resx", "Verwijder", "Mijn account verwijderen", "Delen", "Verwijder Sam")]
+    public void ButtonsThatOpenAQuestion_HaveNoDots(string file, string remove, string deleteAccount, string share, string removeName)
+    {
+        var texts = ResourceTexts.Read(file);
+
+        Assert.Equal(remove, texts["RemoveMember"]);
+        Assert.Equal(deleteAccount, texts["DeleteAccountLink"]);
+        Assert.Equal(share, texts["ShareSend"]);
+        Assert.Equal(removeName, texts["RemoveMemberLabel"].Replace("{0}", "Sam"));
+        Assert.StartsWith(texts["RemoveMember"], texts["RemoveMemberLabel"], StringComparison.Ordinal);
+    }
+
+    // Only a status text ends in dots (a wait or a retry, not a button). The list is the keys that may: a new text with dots fails here,
+    // so a button label cannot get them back unseen. The type picker's "…" button is a text of its own, not one that ends in dots.
+    [Fact]
+    public void OnlyStatusTexts_EndInDots()
+    {
+        HashSet<string> status =
+        [
+            "Importing", "ImportReading", "RetryBanner", "Loading", "LoadingRecipe", "LoadingRecipes", "Searching", "LoadingWeek", "ScanPreparing", "ProductLoading",
+        ];
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var files = Directory.EnumerateFiles(client, "*.resx", SearchOption.AllDirectories).ToList();
+        var offenders = new List<string>();
+        foreach (var file in files)
+        {
+            var root = System.Xml.Linq.XDocument.Load(file).Root!;
+            foreach (var data in root.Elements("data"))
+            {
+                var key = (string)data.Attribute("name")!;
+                var value = ((string)data.Element("value")!).TrimEnd();
+                if ((value.EndsWith('…') || value.EndsWith("...", StringComparison.Ordinal)) && !status.Contains(key))
+                {
+                    offenders.Add($"{Path.GetFileName(file)}: {key}");
+                }
+            }
+        }
+
+        Assert.Equal(12, files.Count);
+        Assert.True(offenders.Count == 0, $"A text that ends in dots is not on the status list (a button that opens a next step has no dots): {string.Join(", ", offenders)}");
     }
 
     // The ingredient form's Remove button has no dots (the real action is the button inside the question), and its accessible name

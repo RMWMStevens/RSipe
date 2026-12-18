@@ -271,7 +271,7 @@
     <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, als van "oud-lid". Je concepten, voedselregels, wat je vastmaakte, de lijst van recepten die je opende en je groepslidmaatschappen worden verwijderd.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
-    <value>Mijn account verwijderen…</value>
+    <value>Mijn account verwijderen</value>
   </data>
   <data name="DeleteAccountQuestion" xml:space="preserve">
     <value>Je account verwijderen?</value>
@@ -382,10 +382,10 @@
     <value>nog niet actief</value>
   </data>
   <data name="RemoveMember" xml:space="preserve">
-    <value>Verwijderen…</value>
+    <value>Verwijder</value>
   </data>
   <data name="RemoveMemberLabel" xml:space="preserve">
-    <value>{0} verwijderen</value>
+    <value>Verwijder {0}</value>
   </data>
   <data name="RemoveConfirm" xml:space="preserve">
     <value>{0} verwijderen? De gepubliceerde recepten en de varianten die {0} toevoegde blijven, als van "oud-lid".</value>
@@ -1522,7 +1522,7 @@
     <value>Kopiëren</value>
   </data>
   <data name="ShareSend" xml:space="preserve">
-    <value>Delen…</value>
+    <value>Delen</value>
   </data>
   <data name="ShareCopied" xml:space="preserve">
     <value>Link gekopieerd.</value>

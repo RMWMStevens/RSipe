@@ -18,7 +18,7 @@ function runApp(navigatorExtras) {
 
 const failure = name => Object.assign(new Error(name), { name });
 
-test('Share… is offered only where the browser has the Web Share API', () => {
+test('Share is offered only where the browser has the Web Share API', () => {
     assert.equal(runApp({}).share.canShare(), false);
     assert.equal(runApp({ share: async () => {} }).share.canShare(), true);
 });

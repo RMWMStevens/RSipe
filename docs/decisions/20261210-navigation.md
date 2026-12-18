@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20), "Find buttons side by side and Back on every back button" (record 21) and "Ingredients page: Remove button on the far right" (record 24), 2026-12-10 to 2026-12-18. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20), "Find buttons side by side and Back on every back button" (record 21) and "Ingredients page: Remove button on the far right" (record 24) and "Drop the dots from buttons that open a question" (record 25), 2026-12-10 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -286,3 +286,13 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - "Cancel" on the ingredients page.
 
 **Why:** the form's "Back" closes the form, the top-left one leaves the page: one word for two actions confused Roel. One word for every such button. **Undo:** easy: two resource keys and the button order in the forms.
+
+## 25. Do buttons that open a next step end in dots?
+
+**Decision:** no. A button or link that only opens a next step (a question, a menu, a page that asks) says its word and nothing more: "Remove" / "Verwijder" on People, "Delete my account" / "Mijn account verwijderen", "Share" / "Delen" (Roel, 2026-12-18, from a consistency request). Follows [record 12 of Admin ingredients](20261218-admin-ingredients.md#12-what-does-the-ingredient-forms-remove-button-say) and [record 13](20261218-admin-ingredients.md#13-what-is-the-screen-reader-name-of-the-ingredient-forms-remove-button).
+
+**Alternatives**
+- **No dots on every such button (chosen):** one rule; the next step says what happens.
+- Keep the dots everywhere except the ingredient form's Remove.
+
+**Why:** consistency with the ingredient form. Status texts ("Loading…") keep their dots. **Undo:** easy: six resource values.
