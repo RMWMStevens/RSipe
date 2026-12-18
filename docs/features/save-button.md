@@ -21,10 +21,9 @@ stateDiagram-v2
     Idle --> Showing: Saved turns true
     Showing --> Idle: 2 seconds pass
     Showing --> Idle: Saved turns false (an edit, or a new save)
-    Idle --> Showing: Saved turns true again
 ```
 
-- The page owns the state. It passes `Saved="@(_saved is not null)"`, the same field that holds the sentence for screen readers. It sets the field to `null` when the member edits anything and at the start of a save, as the lines did before.
+- The page owns the state. Each page passes `Saved` from its own state: the field that holds the sentence (`_saved is not null`) on the group and food rules pages, `_timeSaved` on the product page. The page clears it when the member edits anything and at the start of a save. A button that appears with `Saved` already true shows nothing.
 - `SaveButton` starts a 2-second timer (`Task.Delay`) when `Saved` turns true, and cancels it when `Saved` turns false or the page goes (`Dispose`). `Saved` stays true after the 2 seconds, so a second save is a change from false to true again and shows "Saved" again.
 - While it shows "Saved", the button has the class `button-saved` (`css/page-top-and-buttons.css`): `--on-success` text on a `--success` fill and edge, also under the mouse. It keeps its size rules (44 px high, 48 px for `button-wide`). The change is instant: the motion rules allow only `transform` and `opacity` to animate ([Motion](motion.md)). The button stays enabled; a second press saves again.
 - The check mark is an inline SVG with `aria-hidden`; the word carries the meaning, so colour is never the only signal.
@@ -43,4 +42,4 @@ Each page keeps a status region (`role="status"`) in the page from the start, be
 - `src/RSipe.Client/Pages/GroupPage.razor`, `src/RSipe.Client/Pages/FoodRulesPage.razor`, `src/RSipe.Client/Scanning/ProductPage.razor`
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css`, `src/RSipe.Client/wwwroot/css/app.css`, `src/RSipe.Client/wwwroot/css/print.css`
 - `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx` (`Saved`)
-- `tests/RSipe.App.Tests/ThemeTests.cs`
+- `tests/RSipe.App.Tests/ThemeTests.cs`, `tests/RSipe.App.Tests/SaveButtonTests.cs` (the markup, read as text: the client has no component tests)

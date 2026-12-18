@@ -47,6 +47,9 @@
     [Parameter]
     public bool Saved { get; set; }
 
+    // A button that appears with Saved already true (the page drew it again) shows nothing: only a change after it appears is a save.
+    protected override void OnInitialized() => _wasSaved = Saved;
+
     protected override void OnParametersSet()
     {
         if (Saved == _wasSaved)

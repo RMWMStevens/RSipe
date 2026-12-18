@@ -158,7 +158,7 @@ else
     // The two lists share the limit: what the other one holds is not left for this one.
     private static int IngredientsLeft(List<IngredientName> other) => FoodRulesRules.IngredientsMax - other.Count;
 
-    // A change after a save: the "saved" line is out of date.
+    // A change after a save: "Saved" on the button and its hidden sentence are out of date.
     private void Edited()
     {
         _saved = null;

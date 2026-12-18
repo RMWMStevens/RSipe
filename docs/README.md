@@ -57,7 +57,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
 | [Translations](features/translations.md) | Machine translation between Dutch and English: what readers see, the sweep | The translations' R1 to R13 |
-| [Theme](features/theme.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Palettes, contrast, how a device picks one; focus rings, long press; "Saved" on a Save button | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
+| [Theme](features/theme.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Palettes, contrast, how a device picks one; focus rings, long press; Save result | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
 | [Settings](features/settings.md) | The Settings page: a device's language, theme and reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
 | [Loading](features/loading.md) | Grey shapes while content loads, what shows first, recipe memory | Loading R1 to R11 |
@@ -77,7 +77,7 @@ Bare R numbers are the first deploy's; all requirements are in the project notes
 - A PR that changes RSipe updates these pages in the same PR, so they always describe `main`.
 - A page starts with what the feature does for the user, in one or two sentences. Then how it works, then the files involved as paths, such as `src/RSipe.Client/Services/ApiStatus.cs`.
 - Diagrams are in Mermaid: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, and `block-beta` for wireframes.
-- Plain English, short sentences. Describe the code as it is now.
+- Plain English, short sentences. Describe the code as it is now, without its history.
 - Facts come from the code: open the file first.
 - A new page goes in the table above.
 - A page over 20,000 bytes is split by topic, and new text aims at 15,000 (`CLAUDE.md`).
