@@ -21,6 +21,8 @@ public sealed class NutritionTextTests
     [Theory]
     [InlineData(12.4, "12")]
     [InlineData(9.96, "10")]
+    [InlineData(9.6, "9.6")]
+    [InlineData(9.94, "9.9")]
     [InlineData(3.26, "3.3")]
     [InlineData(0.04, "0")]
     [InlineData(0.0, "0")]

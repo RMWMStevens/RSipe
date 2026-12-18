@@ -51,19 +51,12 @@ public static class NevoFoodSeed
     /// <exception cref="InvalidDataException">The header or a line breaks the format, or a code comes twice.</exception>
     public static IReadOnlyList<NevoFoodSeedRow> Parse(string text, string source)
     {
-        var lines = text.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
-        if (lines[^1].Length == 0)
-        {
-            lines.RemoveAt(lines.Count - 1);
-        }
-        if (lines.Count == 0 || lines[0] != Header)
-            throw new InvalidDataException($"{source}: the first line must be '{Header}'.");
-
-        var rows = new List<NevoFoodSeedRow>(lines.Count - 1);
+        var lines = SeedCsv.Rows(text, source, Header);
+        var rows = new List<NevoFoodSeedRow>(lines.Count);
         var codes = new HashSet<int>();
-        for (var index = 1; index < lines.Count; index++)
+        for (var index = 0; index < lines.Count; index++)
         {
-            var number = index + 1;
+            var number = index + 2;
             var fields = lines[index].Split('|');
             if (fields.Length != 7)
                 throw new InvalidDataException($"{source}, line {number}: {fields.Length} fields instead of 7.");

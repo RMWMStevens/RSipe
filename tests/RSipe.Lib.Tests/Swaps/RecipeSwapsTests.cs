@@ -116,6 +116,19 @@ public sealed class RecipeSwapsTests
     }
 
     [Fact]
+    public void Apply_TheNutritionFollowsTheSwappedLines()
+    {
+        var butter = Butter with { Nutrition = new IngredientNutrition(700m, 0m, 0m, 80m, GramsPerPiece: 100m) };
+        var soy = SoyButter with { Nutrition = new IngredientNutrition(500m, 0m, 0m, 55m, GramsPerPiece: 100m) };
+        var recipe = FoodKit.Recipe([butter], ["Melt the butter."]);
+
+        var applied = RecipeSwaps.Apply(recipe, 0, Rules(diet: DietLevel.Vegan), [Swap(1, butter, soy)], "en");
+
+        Assert.Equal(700m, RecipeNutrition.Of(recipe.Ingredients, 1, YieldUnit.People).Kcal);
+        Assert.Equal(500m, RecipeNutrition.Of(applied.PlainLines, 1, YieldUnit.People).Kcal);
+    }
+
+    [Fact]
     public void Apply_ALineWithNoFittingSwap_KeepsItsWarning()
     {
         var applied = RecipeSwaps.Apply(Recipe(["Cook."]), 0, Rules(diet: DietLevel.Vegan, avoid: [Rice]), Swaps, "en");

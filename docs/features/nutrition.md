@@ -73,7 +73,7 @@ The migration `AddNutrition` adds the table `NevoFoods` and two columns that may
 - A recipe line's `IngredientName` has an optional `Nutrition` (`IngredientNutrition`): the four values per 100 g, the grams per piece and the grams per cup. It is empty for an ingredient with no NEVO food.
 - The recipe call (`GET /api/v1/recipes/{id}`, with its variations and contributed variations) and the swaps call (`GET /api/v1/swaps`, for the ingredient a swap brings in) fill it. The catalogue list for the picker does not.
 - The NEVO table stays on the server. The app never downloads it, so the first download does not grow with it.
-- An offline copy made before this feature has no `Nutrition`: the block says "Not counted" for every ingredient until the copy reloads. The admin's changes raise the `ContentStamp` of the recipes that use the ingredient, as a label change does, so a copy reloads.
+- An offline copy made before this feature has no `Nutrition`, so the copy format went up (`RecipeCopyStore.Format`, now 6): every old copy counts as old and the next sync fetches the recipe again. The admin's changes raise the `ContentStamp` of the recipes that use the ingredient, as a label change does, so a copy reloads then too.
 
 ## The first download
 
@@ -81,7 +81,7 @@ The feature adds code to the client (`RecipeNutrition`, `LineWeight`, the block,
 
 ## The admin's part
 
-On the [admin ingredients page](admin-ingredients.md) an ingredient has a "Nutrition" part: the NEVO food linked now (name and kcal per 100 g) with a Clear button, a search by Dutch or English name, and "Grams per piece". The search is `GET /api/v1/admin/ingredients/nevo?q=` (admin only, 403 for a member): at least 2 characters, up to 20 foods, names that start with the text first. The save carries `nevoCode` and `gramsPerPiece`; a save states the whole ingredient, so an empty value clears it. A code that is not in the table is `UnknownValue` on `nevoCode`; grams of 0 or under, or over 2,000, are `OutOfRange` on `gramsPerPiece`.
+On the [admin ingredients page](admin-ingredients.md) an ingredient has a "Nutrition" part: the NEVO food linked now (name and kcal per 100 g) with a Clear button, a search by Dutch or English name (its button waits for 2 characters), and "Grams per piece". The search is `GET /api/v1/admin/ingredients/nevo?q=` (admin only, 403 for a member): at least 2 characters, up to 20 foods, names that start with the text first. The save carries `nevoCode` and `gramsPerPiece`; a save states the whole ingredient, so an empty value clears it. A code that is not in the table is `UnknownValue` on `nevoCode`; grams of 0 or under, or over 2,000, are `OutOfRange` on `gramsPerPiece`.
 
 ## Not here
 
@@ -92,7 +92,7 @@ Health advice or claims, daily-value percentages, other nutrients (saturated fat
 | What | Test |
 |---|---|
 | Grams of a line, per unit | `LineWeightTests` |
-| A portion per person, piece and tin; what is not counted | `RecipeNutritionTests` |
+| A portion per person, piece and tin; what is not counted; a swap changes the numbers | `RecipeNutritionTests`, `RecipeSwapsTests` |
 | The numbers as text, both languages | `NutritionTextTests` |
 | The files, the links of every seed ingredient, the migration and the admin's work left alone | `NevoSeedTests`, `NutritionMigrationTests` |
 | Search, link, clear and the rules; the values in the recipe and swaps calls | `IngredientNutritionApiTests` |
@@ -105,4 +105,4 @@ Health advice or claims, daily-value percentages, other nutrients (saturated fat
 - `src/RSipe.Lib/Ingredients/NevoFoodInfo.cs`, `AdminIngredient.cs`, `IngredientAdminSave.cs`, `IngredientAdminRules.cs`, `IngredientAdminPaths.cs`
 - `src/RSipe.DAL/Entities/NevoFood.cs`, `Ingredient.cs`; `Seed/NevoFoodSeed.cs`, `NevoLinkSeed.cs`, `GramsPerPieceSeed.cs` and the three `20261218-*.csv` files; `Migrations/*_AddNutrition.cs`
 - `src/RSipe.App/Ingredients/IngredientAdminOrchestrator.cs`, `IngredientAdminEndpoints.cs`; `Recipes/RecipeMapping.cs`; `Swaps/SwapOrchestrator.cs`; `Sharing/SharePageRenderer.cs`, `SharePageText.cs`; `wwwroot/css/share.css`
-- `src/RSipe.Client/Components/NutritionBlock.razor`, `IngredientAdminFields.razor`, `CookingIngredients.razor`; `Pages/RecipePage.razor`; `Services/IngredientDraft.cs`, `IngredientAdminApi.cs`; `Resources/FoodStrings*.resx`, `IngredientStrings*.resx`; `wwwroot/css/search-and-recipe-page.css`, `print.css`
+- `src/RSipe.Client/Components/NutritionBlock.razor`, `IngredientAdminFields.razor`, `CookingIngredients.razor`; `Pages/RecipePage.razor`; `Services/IngredientDraft.cs`, `IngredientAdminApi.cs`, `RecipeCopyStore.cs` (the format); `Resources/FoodStrings*.resx`, `IngredientStrings*.resx`; `wwwroot/css/search-and-recipe-page.css`, `variations-and-food-rules.css`, `print.css`
