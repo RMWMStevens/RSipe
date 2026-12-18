@@ -10,7 +10,9 @@ Source: the feature "Browser and tablet view", on 2026-12-18. Only Roel's decisi
 - **Recipe page, cooking mode, Home and Find (chosen):** the recipe page has the ingredients left and the steps right, cooking mode has the ingredients beside the current step, and Home and Find show the recipe cards in a grid. Every other page keeps the 640 px column.
 - Also the week plan and the shopping list: they read well as lists, so they wait for a later change.
 
-**Why:** these screens waste most of a wide screen, and cooking mode makes the cook swipe between ingredients and steps. **Replaces** [record 2 of Start speed and the start animation](20261207-start-speed.md#2-how-are-the-app-pages-laid-out-on-a-wide-screen) for these pages. **Undo:** easy, it is CSS and two wrapper elements.
+**Why:** these screens waste most of a wide screen, and cooking mode makes the cook swipe between ingredients and steps. **Undo:** easy: CSS and a few markup hooks.
+
+**Replaces** [record 2 of Start speed and the start animation](20261207-start-speed.md#2-how-are-the-app-pages-laid-out-on-a-wide-screen) for these pages.
 
 ## 2. From what screen size does the wide layout start?
 

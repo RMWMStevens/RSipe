@@ -31,7 +31,8 @@ block-beta
 
 - The head, the tiles, the labels and "Start" sit across the top. The description keeps 48rem, and the tiles their phone size. "Start" is as wide as the ingredients column under it.
 - `.recipe-columns` is a grid of 1fr and 2fr with a gap of 2.5rem. It wraps the ingredients section and the steps section, which are in this order in the page, so the reading and Tab order is the screen order. A recipe with no steps keeps one column.
-- The ingredients column is sticky (`top: 1rem`): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 2rem` high and scrolls inside.
+- The ingredients column is sticky (`top: 1rem`): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 2rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter, so the bar never covers its end.
+- The loading shapes keep their phone layout (two sections one under the other); the tiles of the loading page use the wide tile size, so they do not jump when the recipe arrives.
 
 ## Cooking mode
 
@@ -43,9 +44,10 @@ block-beta
     space:1 nav["Back and Next"]:2
 ```
 
-- Only the step screens have the side column: an `<aside class="cook-side">` before the step, with the same `CookingIngredients` as the ingredients screen, so ticks, food rules and swaps are the same. It is `display: none` below the breakpoint, so a phone neither shows nor reads it. A tick made there is the tick of the ingredients screen.
+- Only the step screens have the side column: a `<section class="cook-side">` before the step, with a heading "Ingredients" and the same `CookingIngredients` as the ingredients screen, so ticks, the diet and allergen row, food rules and swaps are the same (its section names are level 3, and the "not loaded" alert is left out, so a screen reader does not hear it on every step). It is `display: none` below the breakpoint, so a phone neither shows nor reads it. A tick made there is the tick of the ingredients screen.
+- The column is as high as the free height of the screen and scrolls inside (`contain: size`), so a long list never pushes Back and Next out of the window.
 - The step (heading, text, tips, timer) is wrapped in `.cook-step`, which is `display: contents` on a phone, so its layout is unchanged.
-- `.cook` takes 72rem. The step text is 2rem (1.625rem on a phone). Lines in the side column are 44 px high (48 px on a phone), and the amount keeps 5.5rem so "1 pinch" does not touch the name.
+- `.cook` takes 72rem. The step text is 2rem (1.625rem on a phone). Lines in the side column are 44 px high (48 px on a phone).
 - Back and Next sit under the step column. The ingredients screen and "All steps", and their row, stay a 40rem column in the middle.
 - Swipe, the buttons, the timers bar and Full screen work as before; the swipe listener is still on `.cook`. The swipe hint's arrows show for 4 s on a device with touch and can sit over the ingredients column.
 - The amount in cooking mode's ingredient lines keeps 0.5rem from the name also when its text is wider than the 4.5rem minimum (`.cook-lines .amount`, on every size).

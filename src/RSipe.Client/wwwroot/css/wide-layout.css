@@ -30,7 +30,8 @@
         max-width: 48rem;
     }
 
-    .recipe-facts .tiles {
+    /* Also the tiles of the loading page (RecipeLoading.razor), which sit outside .recipe-facts, so they do not jump. */
+    .tiles {
         grid-template-columns: repeat(auto-fill, minmax(9rem, 12rem));
     }
 
@@ -57,6 +58,11 @@
         top: 1rem;
         max-height: calc(100dvh - 2rem);
         overflow-y: auto;
+    }
+
+    /* The timers bar (up to 3 rows of 48px and the border) sticks to the bottom: the column ends above it. */
+    #app:has(.timer-bar) .recipe-columns > .print-ingredients {
+        max-height: calc(100dvh - 2rem - 3 * 48px - 1px);
     }
 
     /* Home and Find: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */
@@ -88,7 +94,6 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
         gap: 2.5rem;
-        align-content: start;
     }
 
     /* The ingredients and "All steps" screens, and the row under them, stay a 40rem column. */
@@ -100,11 +105,15 @@
         margin-inline: auto;
     }
 
+    /* The column is as high as the free height of the screen (`contain: size` keeps its content out of the row's
+       height) and scrolls inside, so a long list never pushes Back and Next out of the window. */
     .cook-side {
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
         min-width: 0;
+        contain: size;
+        overflow-y: auto;
     }
 
     .cook-step {
@@ -119,12 +128,7 @@
         font-size: 2rem;
     }
 
-    /* So "1 bunch" at this size does not touch the name. */
-    .cook-side .amount {
-        min-width: 5.5rem;
-    }
-
-    /* Lines of 44px (the phone has 48px), so the list and the Back and Next row fit a 834px window. */
+    /* Lines of 44px (the phone has 48px), so more of the list shows without scrolling. */
     .cook-side .cook-line {
         min-height: 44px;
         padding-block: 0.25rem;

@@ -64,7 +64,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Deployment](features/deployment.md) | The checks before a merge, the build and deploy on `main`, and the Cloudflare-only rule | R7 to R10 |
 | [Logging](features/logging.md), [client errors](features/client-errors.md) | Traces, logs and metrics in OpenObserve, uptime check, alerts; the app's error reports | Logging R1 to R15 |
 
-The R numbers are requirements, in the project notes outside this repo.
+Bare R numbers are the first deploy's; all requirements are in the project notes outside this repo.
 
 ## How the pages are organised
 
