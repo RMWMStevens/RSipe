@@ -79,7 +79,7 @@ else
         <ul class="group-rows">
             @foreach (var member in _group.Members)
             {
-                <GroupMemberRow @key="member.Id" Name="@member.Name" IsMe="@(member.Id == Account.Me?.Id)" Invited="@(!member.Accepted)" Busy="_busy" Focus="@(member.Id == _focusId)"
+                <GroupMemberRow @key="member.Id" Name="@member.Name" IsMe="@(member.Id == Account.MemberId)" CanRemove="@(Account.MemberId is not null)" Invited="@(!member.Accepted)" Busy="_busy" Focus="@(member.Id == _focusId)"
                                 OnRemove="() => RemoveAsync(member)" />
             }
         </ul>
@@ -427,7 +427,7 @@ else
         _error = null;
         var members = _group!.Members;
         var index = Array.FindIndex(members, member => member.Id == person.Id);
-        var meId = Account.Me?.Id;
+        var meId = Account.MemberId;
         var next = members.Skip(index + 1).Concat(members.Take(index).Reverse()).FirstOrDefault(member => member.Id != meId && member.Id != person.Id);
         // Off first, so the next row can take the focus once more, also when it took it for an earlier remove.
         _focusId = null;

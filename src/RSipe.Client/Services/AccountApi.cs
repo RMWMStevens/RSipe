@@ -15,7 +15,15 @@ namespace RSipe.Client.Services;
 /// </summary>
 public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, EatingCalls eating)
 {
-    public Task<ApiResult<Me>> MeAsync() => SendAsync(() => http.GetAsync(AccountPaths.Me), RSipeJsonContext.Default.Me);
+    /// <summary>How long <see cref="MeAsync"/> waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
+    public TimeSpan MeTimeout { get; init; } = ApiStatus.RequestTimeout;
+
+    /// <summary>Who is signed in. With no answer within <see cref="MeTimeout"/> the result is <see cref="ApiOutcome.Failed"/>.</summary>
+    public async Task<ApiResult<Me>> MeAsync()
+    {
+        using var timeout = new CancellationTokenSource(MeTimeout);
+        return await SendAsync(() => http.GetAsync(AccountPaths.Me, timeout.Token), RSipeJsonContext.Default.Me);
+    }
 
     /// <summary>Asks for a code. Ok carries the request id, for <see cref="CodeMailFailedAsync"/>.</summary>
     public Task<ApiResult<CodeAccepted>> AskCodeAsync(string email, MailLanguage language) =>
