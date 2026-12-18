@@ -377,7 +377,6 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     return true;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
-                    TakeTooBig();
                     break;
                 case ApiOutcome.Conflict:
                     IsStale = true;

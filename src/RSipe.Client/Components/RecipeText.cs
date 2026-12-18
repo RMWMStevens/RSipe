@@ -217,7 +217,7 @@ public static class RecipeText
         IngredientText.Name(ingredient, amount, unit, Language);
 
     /// <summary>The message at the top of the editor for a recipe over the size budget, also for a 413 answer.</summary>
-    public static string TooBig(IStringLocalizer<Strings> text) => Rule(text, new RuleError(RecipeRules.BodyField, RecipeRule.TooBig));
+    public static string TooBig(IStringLocalizer<Strings> text) => text["RuleTooBig"];
 
     /// <summary>The text for a broken rule, for the field it names.</summary>
     public static string Rule(IStringLocalizer<Strings> text, RuleError error)
@@ -251,7 +251,7 @@ public static class RecipeText
             (RecipeRule.NeedsType, _) => text["RuleNeedsType"],
             (RecipeRule.NeedsIngredient, _) => text["RuleNeedsIngredient"],
             (RecipeRule.NeedsStep, _) => text["RuleNeedsStep"],
-            (RecipeRule.TooBig, _) => text["RuleTooBig"],
+            (RecipeRule.TooBig, _) => TooBig(text),
             _ => text["RuleUnknownValue"],
         };
     }
