@@ -68,6 +68,8 @@ public sealed class EatingChoice(
     public void Fit(EatingPick? pick)
     {
         Store(pick, null);
+
+        // Not while a load runs: that load is the call being fitted, and its second try answers for the new pick.
         if (foodRules.Loaded)
         {
             foodRules.Invalidate();

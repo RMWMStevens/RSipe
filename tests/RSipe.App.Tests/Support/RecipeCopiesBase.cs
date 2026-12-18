@@ -28,8 +28,11 @@ public abstract class RecipeCopiesBase
     }
 
     // The offline copies over the same backend, API and memory, with another start screen list.
-    protected RecipeCopies CopiesWith(RecipeListStore list) =>
-        new(new RecipeApi(new HttpClient(_api) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance, _memory), _store, list, _status, _memory);
+    protected RecipeCopies CopiesWith(RecipeListStore list)
+    {
+        var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
+        return new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory, RecipeKit.Eating(http)), _store, list, _status, _memory);
+    }
 
     public enum ApiMode { Online, Offline, Unavailable, SignedOut, NotFound }
 

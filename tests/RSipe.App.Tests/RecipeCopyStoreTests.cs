@@ -18,16 +18,12 @@ public sealed class RecipeCopyStoreTests
         _store = new RecipeCopyStore(_backend, LoggerFactory.Create(builder => builder.AddProvider(_log)).CreateLogger<RecipeCopyStore>());
     }
 
-    // Forwards to RecipeKit.Details: RecipeApiMemoryTests still calls it here.
-    internal static RecipeDetails Details(int id, int version = 1, string name = "Soup", RecipeTranslated? translated = null) =>
-        RecipeKit.Details(id, version, name, translated);
-
     [Fact]
     public async Task PutAsync_Recipe_ComesBackWholeAndIsListed()
     {
-        var recipe = Details(5, version: 3, translated: new RecipeTranslated(null, Details(5, name: "Soep"))) with { ContentStamp = 4 };
+        var recipe = RecipeKit.Details(5, version: 3, translated: new RecipeTranslated(null, RecipeKit.Details(5, name: "Soep"))) with { ContentStamp = 4 };
 
-        Assert.True(await _store.PutAsync(recipe, _store.Epoch));
+        await _store.PutAsync(recipe, _store.Epoch);
 
         Assert.Equal(recipe.Name, (await _store.GetAsync(5))!.Name);
         Assert.Equal("Soep", (await _store.GetAsync(5))!.Translated!.English!.Name);
@@ -41,7 +37,7 @@ public sealed class RecipeCopyStoreTests
         var line = new RecipeIngredientLine(300, Unit.Gram, new IngredientName(1, "roomboter", null, "butter", null), null, null, false,
             Pack: new PackSize(250, Unit.Gram));
 
-        await _store.PutAsync(Details(5) with { Ingredients = [line] }, _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(5) with { Ingredients = [line] }, _store.Epoch);
 
         Assert.Equal(new PackSize(250, Unit.Gram), Assert.Single((await _store.GetAsync(5))!.Ingredients).Pack);
     }
@@ -59,7 +55,7 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task GetAsync_CopyOfAnotherFormat_IsNull()
     {
-        var json = System.Text.Json.JsonSerializer.Serialize(Details(5), RSipe.Lib.RSipeJsonContext.Default.RecipeDetails);
+        var json = System.Text.Json.JsonSerializer.Serialize(RecipeKit.Details(5), RSipe.Lib.RSipeJsonContext.Default.RecipeDetails);
         await _backend.PutAsync(5, 9, false, RecipeCopyStore.Format + 1, "", "", 0, json);
 
         Assert.Null(await _store.GetAsync(5));
@@ -91,8 +87,8 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task RemoveAsync_Copy_GoesAndTheOthersStay()
     {
-        await _store.PutAsync(Details(1), _store.Epoch);
-        await _store.PutAsync(Details(2), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(1), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(2), _store.Epoch);
 
         await _store.RemoveAsync(1);
 
@@ -103,12 +99,11 @@ public sealed class RecipeCopyStoreTests
     public async Task ClearAsync_Copies_AllGoAndAnOlderJobWritesNothingMore()
     {
         var epoch = _store.Epoch;
-        await _store.PutAsync(Details(1), epoch);
+        await _store.PutAsync(RecipeKit.Details(1), epoch);
 
         await _store.ClearAsync();
-        var kept = await _store.PutAsync(Details(2), epoch);
+        await _store.PutAsync(RecipeKit.Details(2), epoch);
 
-        Assert.False(kept);
         Assert.Empty(_backend.Ids);
     }
 
@@ -117,9 +112,10 @@ public sealed class RecipeCopyStoreTests
     {
         _backend.Failing = true;
 
-        Assert.False(await _store.PutAsync(Details(1), _store.Epoch));
+        await _store.PutAsync(RecipeKit.Details(1), _store.Epoch);
         var callsAfterTheFirst = _backend.Calls;
-        Assert.False(await _store.PutAsync(Details(2), _store.Epoch));
+        await _store.PutAsync(RecipeKit.Details(2), _store.Epoch);
+        Assert.Empty(_backend.Ids);
         Assert.Null(await _store.GetAsync(1));
         Assert.Empty(await _store.ListAsync());
         await _store.RemoveAsync(1);
@@ -133,9 +129,9 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task PutAsync_Refused_KeepsTheOlderCopyWhole()
     {
-        await _store.PutAsync(Details(1, version: 1), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(1, version: 1), _store.Epoch);
         _backend.Failing = true;
-        await _store.PutAsync(Details(1, version: 2, name: "Changed"), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(1, version: 2, name: "Changed"), _store.Epoch);
         _backend.Failing = false;
 
         Assert.Equal("Soup", (await new RecipeCopyStore(_backend, new LoggerFactory().CreateLogger<RecipeCopyStore>()).GetAsync(1))!.Name);
@@ -144,7 +140,7 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task ClearAsync_BrowserRefuses_ReportsOnceAndNoCopyIsReadAfterIt()
     {
-        await _store.PutAsync(Details(3, name: "Ann's secret draft"), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(3, name: "Ann's secret draft"), _store.Epoch);
         _backend.Failing = true;
 
         await _store.ClearAsync();
@@ -158,8 +154,8 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task PutAsync_RecipeWithPhotos_ListsTheirNames()
     {
-        await _store.PutAsync(Details(5) with { DishPhoto = Photo("dishdishdishdishdishdi"), BoxPhoto = Photo("boxboxboxboxboxboxbox") }, _store.Epoch);
-        await _store.PutAsync(Details(6), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(5) with { DishPhoto = Photo("dishdishdishdishdishdi"), BoxPhoto = Photo("boxboxboxboxboxboxbox") }, _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(6), _store.Epoch);
 
         var listed = await _store.ListAsync();
 
@@ -207,7 +203,7 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task ClearAsync_PhotosCantBeCleared_StopsOnlyThePhotosAndStillClearsTheCopies()
     {
-        await _store.PutAsync(Details(1), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(1), _store.Epoch);
         _backend.PhotosFailing = true;
 
         await _store.ClearAsync();
@@ -222,7 +218,7 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task KeepPhotoAsync_BrowserRefuses_ReportsOnceStopsThePhotosAndKeepsTheTextCopies()
     {
-        await _store.PutAsync(Details(1), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(1), _store.Epoch);
         _backend.PhotosFailing = true;
 
         Assert.Equal(PhotoKeep.Stop, await _store.KeepPhotoAsync("/api/v1/recipes/1/photos/a", _store.Epoch));
@@ -242,7 +238,7 @@ public sealed class RecipeCopyStoreTests
     public async Task KeepPhotoAsync_TextCopiesBroken_KeepsNoPhoto()
     {
         _backend.Failing = true;
-        await _store.PutAsync(Details(1), _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(1), _store.Epoch);
         _backend.Failing = false;
 
         Assert.Equal(PhotoKeep.Stop, await _store.KeepPhotoAsync("/api/v1/recipes/1/photos/a", _store.Epoch));

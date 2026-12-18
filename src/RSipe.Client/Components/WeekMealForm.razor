@@ -87,8 +87,8 @@
     {
         <p role="alert">@Words["RemoveConfirm"]</p>
         <div class="person-actions">
-            <button type="button" class="button button-danger" disabled="@_busy" @ref="_confirmButton" @onclick="RemoveAsync">@Text["Remove"]</button>
-            <button type="button" class="button button-outline" @onclick="CancelRemove">@Text["Back"]</button>
+            <button type="button" class="button button-danger" disabled="@_busy" @onclick="RemoveAsync">@Text["Remove"]</button>
+            <button type="button" class="button button-outline" @ref="_cancelButton" @onclick="CancelRemove">@Text["Back"]</button>
         </div>
     }
     else
@@ -106,10 +106,11 @@
 
 @code {
     private ElementReference _dayInput;
-    // The question and the Remove meal button replace each other: the button that comes takes the focus.
-    private ElementReference _confirmButton;
+    // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Back:
+    // a held Enter key must not repeat into Remove. Back, or a failed remove, brings the focus back to Remove meal.
+    private ElementReference _cancelButton;
     private ElementReference _removeButton;
-    private bool _focusConfirm;
+    private bool _focusCancel;
     private bool _focusRemove;
     private WeekPlan _plan = default!;
     private DateOnly _day;
@@ -178,10 +179,10 @@
             await FocusAsync();
         }
 
-        if (_focusConfirm)
+        if (_focusCancel)
         {
-            _focusConfirm = false;
-            await _confirmButton.FocusAsync();
+            _focusCancel = false;
+            await _cancelButton.FocusAsync();
         }
         else if (_focusRemove)
         {
@@ -193,7 +194,7 @@
     private void AskRemove()
     {
         _confirmRemove = true;
-        _focusConfirm = true;
+        _focusCancel = true;
     }
 
     private void CancelRemove()
@@ -292,6 +293,7 @@
         else
         {
             _confirmRemove = false;
+            _focusRemove = true;
             _error = Words["Failed"];
         }
     }

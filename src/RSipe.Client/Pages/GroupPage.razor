@@ -97,7 +97,7 @@ else
         </div>
         @if (_peopleFailed)
         {
-            <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline" @onclick="RetryPeopleAsync">@Text["TryAgain"]</button>
         }
         else if (_people is not null)
         {
@@ -185,8 +185,8 @@ else
             <div class="person-confirm" role="group" aria-label="@Text["DeleteGroup"]">
                 <span>@Text["DeleteGroupConfirm", _group.Name]</span>
                 <span class="person-actions">
-                    <button type="button" class="button button-danger" disabled="@_busy" @ref="_deleteConfirmButton" @onclick="DeleteAsync">@Text["Delete"]</button>
-                    <button type="button" class="button button-outline" @onclick="CancelDelete">@Text["Back"]</button>
+                    <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAsync">@Text["Delete"]</button>
+                    <button type="button" class="button button-outline" @ref="_cancelDeleteButton" @onclick="CancelDelete">@Text["Back"]</button>
                 </span>
             </div>
         }
@@ -218,10 +218,11 @@ else
     private bool _loadStarted;
     private bool _busy;
     private bool _confirmDelete;
-    // "Delete group" and its question replace each other: the button that comes takes the focus.
+    // "Delete group" and its question replace each other. The question takes the focus on its safe choice, Back: a held
+    // Enter key must not repeat into Delete. Back brings the focus back to "Delete group".
     private ElementReference _deleteButton;
-    private ElementReference _deleteConfirmButton;
-    private bool _focusDeleteConfirm;
+    private ElementReference _cancelDeleteButton;
+    private bool _focusCancelDelete;
     private bool _focusDelete;
     private string _name = "";
     private string _search = "";
@@ -254,10 +255,10 @@ else
             await _searchInput.FocusAsync();
         }
 
-        if (_focusDeleteConfirm)
+        if (_focusCancelDelete)
         {
-            _focusDeleteConfirm = false;
-            await _deleteConfirmButton.FocusAsync();
+            _focusCancelDelete = false;
+            await _cancelDeleteButton.FocusAsync();
         }
         else if (_focusDelete)
         {
@@ -277,7 +278,7 @@ else
     private void AskDelete()
     {
         _confirmDelete = true;
-        _focusDeleteConfirm = true;
+        _focusCancelDelete = true;
     }
 
     private void CancelDelete()
@@ -450,6 +451,21 @@ else
         _focusId = next?.Id;
         _focusSearch = next is null;
         await RefreshPeopleAsync();
+    }
+
+    // The Try again button of the people section: only this call again, so the form of the extra rules keeps what was typed.
+    private async Task RetryPeopleAsync()
+    {
+        _peopleFailed = false;
+        var result = await Groups.PeopleFoodRulesAsync(Id);
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        _people = result.Value ?? _people;
+        _peopleFailed = result.Value is null;
     }
 
     // The invited and the people who share change with the members: read them again. A failed call keeps what is shown.

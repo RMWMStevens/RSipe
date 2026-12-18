@@ -46,9 +46,7 @@ public sealed partial class ResourceFileTests
     [MemberData(nameof(NameInSentenceKeys))]
     public void NameInSentenceTexts_HaveExactlyOnePlaceholder(string file, string key)
     {
-        var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
-        var text = (string)XDocument.Load(path).Root!.Elements("data")
-            .Single(data => (string)data.Attribute("name")! == key).Element("value")!;
+        var text = ResourceTexts.Read(file)[key];
 
         Assert.Equal(1, text.Split("{0}").Length - 1);
     }

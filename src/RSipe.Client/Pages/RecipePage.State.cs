@@ -89,9 +89,9 @@ public partial class RecipePage
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
     // The `lang` of the recipe's own text: the author's language when the original shows, none for a translated copy.
-    private string? TextLang => _source is { } source && _recipe is { } shown ? RecipeText.LangOf(source, shown) : null;
+    private string? TextLang => RecipeText.LangOf(_source, _recipe);
 
-    private string? VariationLang => _source is { } source && _recipe is { } shown ? RecipeText.VariationLang(source, shown, _variation) : null;
+    private string? VariationLang => RecipeText.VariationLang(_source, _recipe, _variation);
 
     // A recipe opened earlier in this session shows complete in the first render; the server is asked after it (LoadAsync).
     // The memory is empty when the app starts on this page, so this adds nothing to a start (docs/fast-start.md).

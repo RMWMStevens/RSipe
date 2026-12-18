@@ -119,6 +119,8 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
+    // The scan texts are asked for when a box timer rings, not injected: this bar is in the layout of every page, so an
+    // inject would build their localizer at every start.
     private void OnAlerted(IReadOnlyList<StepTimer> alerts)
     {
         _announced = [.. alerts.Select(timer => timer.Key)];

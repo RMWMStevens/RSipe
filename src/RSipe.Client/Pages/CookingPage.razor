@@ -93,9 +93,9 @@ else
     private RecipeDetails? _source;
 
     // The `lang` of the recipe's own text: the author's language when the original shows, none for a translated copy.
-    private string? TextLang => _source is { } source && _recipe is { } shown ? RecipeText.LangOf(source, shown) : null;
+    private string? TextLang => RecipeText.LangOf(_source, _recipe);
 
-    private string? VariationLang => _source is { } source && _recipe is { } shown ? RecipeText.VariationLang(source, shown, _variation) : null;
+    private string? VariationLang => RecipeText.VariationLang(_source, _recipe, _variation);
 
     private CookingSteps? _steps;
     private StepAmounts? _amounts;

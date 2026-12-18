@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
 
@@ -8,8 +9,11 @@ namespace RSipe.App.Tests;
 /// <summary>A recipe list call that gets no answer ends as a failure after its own limit, not after the HttpClient's 100 seconds.</summary>
 public sealed class RecipeApiListTimeoutTests
 {
-    private static RecipeApi Api(HttpMessageHandler handler, TimeSpan timeout) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance, new RecipeMemory()) { ListTimeout = timeout };
+    private static RecipeApi Api(HttpMessageHandler handler, TimeSpan timeout)
+    {
+        var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost") };
+        return new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http)) { ListTimeout = timeout };
+    }
 
     [Fact]
     public async Task ListAsync_NoAnswerInTime_IsFailed()
@@ -36,7 +40,8 @@ public sealed class RecipeApiListTimeoutTests
     [Fact]
     public void ListTimeout_Default_IsTheHealthChecksTenSeconds()
     {
-        var api = new RecipeApi(new HttpClient(new SilentHandler()), NullLogger<RecipeApi>.Instance, new RecipeMemory());
+        var http = new HttpClient(new SilentHandler());
+        var api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http));
 
         Assert.Equal(ApiStatus.RequestTimeout, api.ListTimeout);
         Assert.Equal(TimeSpan.FromSeconds(10), api.ListTimeout);

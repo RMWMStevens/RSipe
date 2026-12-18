@@ -25,8 +25,10 @@ public static class RecipeText
     /// <summary>
     /// The <c>lang</c> value for the text of a recipe on screen. A translated copy is in the app's language, so it gets none.
     /// The original (<paramref name="shown"/> is <paramref name="source"/>) is in the language its author wrote it in.
+    /// <see langword="null"/> while the page has no recipe yet.
     /// </summary>
-    public static string? LangOf(RecipeDetails source, RecipeDetails shown) => ReferenceEquals(source, shown) ? LangFor(source.Language) : null;
+    public static string? LangOf(RecipeDetails? source, RecipeDetails? shown) =>
+        source is not null && ReferenceEquals(source, shown) ? LangFor(source.Language) : null;
 
     /// <summary>
     /// The <c>lang</c> value for one name. A name that is still the original's is in the language it was written in.
@@ -39,8 +41,13 @@ public static class RecipeText
     /// has the language its maker wrote it in, so it follows <see cref="NameLang"/>. The recipe's own variations are
     /// in the recipe's language: <see cref="LangOf"/>.
     /// </summary>
-    public static string? VariationLang(RecipeDetails source, RecipeDetails shown, int number)
+    public static string? VariationLang(RecipeDetails? source, RecipeDetails? shown, int number)
     {
+        if (source is null || shown is null)
+        {
+            return null;
+        }
+
         if (number < 0 && shown.ContributedVariations.FirstOrDefault(contributed => contributed.Number == number) is { } picked)
             return ContributedNameLang(source, picked);
 

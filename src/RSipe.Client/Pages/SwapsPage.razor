@@ -34,7 +34,7 @@ else
     <p class="note">@Food["SwapsIntro"]</p>
     @* Always in the page, so a screen reader announces the text when it appears. *@
     <div role="status">
-        @if (_loadFailed)
+        @if (_loadFailed || _listFailed)
         {
             <p class="notice notice-warning">@Food["SwapsLoadFailed"]</p>
         }
@@ -140,6 +140,8 @@ else
 @code {
     private IReadOnlyList<IngredientName> _catalogue = [];
     private bool _loadFailed;
+    // The list could not be read again after a change: the list shown is old. Cleared by the next read that works.
+    private bool _listFailed;
     private bool _busy;
     private string? _message;
     // The swap the message is about; 0 for the add form (its message shows under it, above the list).
@@ -312,7 +314,13 @@ else
     private async Task RemoveAsync(CatalogueSwap swap)
     {
         _askRemove = 0;
-        await RunAsync(() => SwapCalls.RemoveAsync(swap.Id), swap.Id);
+        var result = await RunAsync(() => SwapCalls.RemoveAsync(swap.Id), swap.Id);
+
+        // The question is gone, so a failed remove would drop the focus: it goes to the swap's Remove button.
+        if (!result.IsOk && result.Outcome != ApiOutcome.SignedOut)
+        {
+            _focusRemove = swap.Id;
+        }
     }
 
     private async Task MoveAsync(CatalogueSwap swap, bool up)
@@ -342,13 +350,10 @@ else
             {
                 // The change is made but the list shown is old: say so, as a failed load does.
                 var list = await SwapCalls.ListAsync();
+                _listFailed = !list.IsOk;
                 if (list.IsOk)
                 {
                     Swaps.Set(list.Value!);
-                }
-                else
-                {
-                    _loadFailed = true;
                 }
             }
 

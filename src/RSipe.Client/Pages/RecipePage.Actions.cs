@@ -6,7 +6,7 @@ using RSipe.Lib.Shopping;
 
 namespace RSipe.Client.Pages;
 
-// What a tap on the recipe page does: share, pin, print, start cooking, servings and the shopping list.
+// What a tap on the recipe page does: share, pin, print, start cooking, servings, the shopping list and the week plan form.
 public partial class RecipePage
 {
     private async Task OpenShareAsync()
@@ -103,12 +103,9 @@ public partial class RecipePage
     // what it shows for a 401 on load ("You are signed out", or the sign-in form), not the recipe.
     private void ShowSignedOut()
     {
-        _recipe = null;
-        _source = null;
-        _pinFailed = false;
-        _addFailed = false;
+        Show(null, fromCopy: false);
+        _printFailed = false;
         _outcome = ApiOutcome.SignedOut;
-        BrowserPrint.SetTitle(null);
     }
 
     // A pin of another member's recipe adds it to the list kept on the device (the fresh list follows when the start screen opens).

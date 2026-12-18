@@ -128,10 +128,12 @@ public sealed class SessionEndTests
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         await _copies.PutAsync(RecipeKit.Details(3, name: "Ann's secret draft"), _copies.Epoch);
+        await _copies.KeepPhotoAsync("/api/v1/recipes/3/photos/a", _copies.Epoch);
 
         await _account.SignedOutAsync();
 
         Assert.Empty(_copyBackend.Ids);
+        Assert.Empty(_copyBackend.Photos);
     }
 
     [Fact]
@@ -164,7 +166,7 @@ public sealed class SessionEndTests
         Assert.Empty(TimerText.Decode(_storage.Get(TimersKey)));
         AssertSearchForgotten();
         Assert.False(_food.Loaded);
-        Assert.False(_food.Mine.HasRules);
+        Assert.False(_food.Checked.Mine.HasRules);
         Assert.Null(_food.Checked.Group);
     }
 
@@ -275,6 +277,18 @@ public sealed class SessionEndTests
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         _copyBackend.Failing = true;
+
+        await _account.SignedOutAsync();
+
+        Assert.Equal(AccountState.SignedOut, _account.State);
+        Assert.Equal("out-uncleared", _storage.Get("rsipe.account"));
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_WhenThePhotoClearFails_KeepsTheSignOutUnclean_SoTheNextStartClearsAgain()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _copyBackend.PhotosFailing = true;
 
         await _account.SignedOutAsync();
 

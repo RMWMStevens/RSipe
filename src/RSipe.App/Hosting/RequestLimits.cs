@@ -29,7 +29,7 @@ public sealed class RequestLimits(TimeProvider clock)
         {
             if (_calls.Count > PruneAbove && now - _lastPrune >= LongestWindow)
             {
-                Prune(now, LongestWindow);
+                Prune(now);
             }
 
             if (!_calls.TryGetValue(key, out var calls))
@@ -70,12 +70,12 @@ public sealed class RequestLimits(TimeProvider clock)
     }
 
     // Keys with no call in the longest window (an hour) are idle for every limit.
-    private void Prune(DateTimeOffset now, TimeSpan window)
+    private void Prune(DateTimeOffset now)
     {
         _lastPrune = now;
         foreach (var (key, calls) in _calls)
         {
-            if (calls.Count == 0 || calls.Last() <= now - window)
+            if (calls.Count == 0 || calls.Last() <= now - LongestWindow)
             {
                 _calls.Remove(key);
             }

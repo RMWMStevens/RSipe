@@ -5,9 +5,10 @@
 @* The "+" button of the recipe page's top row, and the menu it opens: "Add to shopping list", "Add to week plan" and, for
    a recipe of another member, "Add to my recipes" or "Remove from my recipes". A published recipe only. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves
    through the rows. The menu is the More menu's popover (.popup-menu, .menu-backdrop, .more-row); the open, close, focus
-   and Back code is in PopupMenuBase. The menu is anchored to the right end of the title line (.add-menu), not to its button,
-   so it stays on a 320 px screen. Another row is one more <button class="more-row"> and one more EventCallback.
-   Docs: docs/features/navigation.md. *@
+   and Back code is in PopupMenuBase. The menu is anchored to the right end of the title line (.page-top:has(.add-wrap) in
+   css/page-top-and-buttons.css), not to its button, so it stays on a 320 px screen. Another row is one more
+   <button class="more-row"> and one more EventCallback.
+   Docs: docs/features/recipe-page.md. *@
 
 <div class="more add-wrap" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
     <button type="button" class="round-button add-button" @ref="Button" @onclick="Toggle"
