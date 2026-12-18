@@ -44,6 +44,7 @@ builder.Services.AddScoped<AccountRefresh>();
 builder.Services.AddScoped<GroupApi>();
 builder.Services.AddScoped<ProductApi>();
 builder.Services.AddScoped<SwapApi>();
+builder.Services.AddScoped<IngredientAdminApi>();
 builder.Services.AddScoped<WeekApi>();
 
 await builder.Build().RunAsync();

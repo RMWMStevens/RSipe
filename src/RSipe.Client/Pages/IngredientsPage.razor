@@ -1,0 +1,225 @@
+@page "/ingredients"
+@using RSipe.Lib.Ingredients
+@using RSipe.Lib.Text
+@inject AccountStore Account
+@inject IngredientAdminApi Api
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<IngredientStrings> Words
+
+@* The admin's page of the ingredient catalogue: the ingredients members typed first, to check them, then the checked ones. An
+   admin fixes names and labels, adds an ingredient, and removes one by replacing it with another. Docs: docs/features/admin-ingredients.md. *@
+
+<div class="page-top no-pull-refresh">
+    <BackLink Href="account" Target="@Text["Account"]" />
+    @if (Account.IsSignedIn)
+    {
+        <h1>@Words["Title"]</h1>
+    }
+</div>
+
+@if (!Account.IsSignedIn)
+{
+    <SignedOutNotice />
+}
+else if (!Account.IsAdmin)
+{
+    <p>@Text["AdminOnly"]</p>
+}
+else
+{
+    <p class="note">@Words["Intro"]</p>
+    @* Always in the page, so a screen reader announces the text when it appears. *@
+    <div role="status">
+        @if (_loadFailed)
+        {
+            <p class="notice notice-warning">@Words["LoadFailed"]</p>
+        }
+    </div>
+
+    <div class="ingredient-search" role="search">
+        <label class="field-label search-label" for="ingredient-search">@Words["SearchLabel"]</label>
+        <div class="search-field">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+            <input id="ingredient-search" class="input search-input" type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   placeholder="@Words["SearchPlaceholder"]" value="@_search" @oninput="e => _search = e.Value?.ToString() ?? string.Empty" />
+        </div>
+    </div>
+
+    @if (_adding)
+    {
+        <section class="ingredient-add ingredient-edit" aria-labelledby="ingredient-add-title">
+            <h2 id="ingredient-add-title">@Words["AddTitle"]</h2>
+            <IngredientAdminFields Id="ingredient-new" Draft="_draft" Errors="_errors" />
+            <div class="field-row field-wrap">
+                <button type="button" class="button button-primary" disabled="@_busy" @onclick="AddAsync">@Words["AddSave"]</button>
+                <button type="button" class="button button-outline" @onclick="CloseAdd">@Text["Back"]</button>
+            </div>
+            <div role="status">
+                @if (_addFailed)
+                {
+                    <p class="notice notice-warning">@Words["ErrorFailed"]</p>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <p class="ingredient-add">
+            <button type="button" class="button button-outline button-wide" @ref="_addButton" @onclick="StartAdd">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                @Words["Add"]
+            </button>
+        </p>
+    }
+
+    @if (_all is null && !_loadFailed)
+    {
+        <Loading Shape="LoadingShape.Lines" />
+    }
+    else if (_all is not null)
+    {
+        var shown = Shown();
+        var notChecked = shown.Where(ingredient => !ingredient.IsChecked).ToList();
+        var checkedOnes = shown.Where(ingredient => ingredient.IsChecked).ToList();
+        <div role="status">
+            @if (shown.Count == 0)
+            {
+                <p class="note">@Words["NoMatch"]</p>
+            }
+        </div>
+        @if (notChecked.Count > 0)
+        {
+            <section class="ingredient-group" aria-labelledby="group-new">
+                <h2 id="group-new">@Words["NotCheckedTitle"]</h2>
+                <p class="note">@Words["NotCheckedHelp"]</p>
+                <ul class="swap-list">
+                    @foreach (var ingredient in notChecked)
+                    {
+                        <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" />
+                    }
+                </ul>
+            </section>
+        }
+        @if (checkedOnes.Count > 0)
+        {
+            <section class="ingredient-group" aria-labelledby="group-checked">
+                <h2 id="group-checked">@Words["CheckedTitle"]</h2>
+                <ul class="swap-list">
+                    @foreach (var ingredient in checkedOnes)
+                    {
+                        <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" />
+                    }
+                </ul>
+            </section>
+        }
+    }
+}
+
+@code {
+    private IReadOnlyList<AdminIngredient>? _all;
+    private bool _loadFailed;
+    private string _search = "";
+    private bool _adding;
+    private bool _busy;
+    private bool _addFailed;
+    private bool _focusAdd;
+    private IngredientDraft _draft = new();
+    private IReadOnlyList<RuleError> _errors = [];
+    private ElementReference _addButton;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusAdd)
+        {
+            _focusAdd = false;
+            await _addButton.FocusAsync();
+        }
+
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        if (Account.IsAdmin)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Api.ListAsync();
+        if (result.IsOk)
+        {
+            _all = result.Value;
+        }
+        _loadFailed = !result.IsOk;
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        StateHasChanged();
+    }
+
+    // The ingredients whose English or Dutch name holds the search text, ignoring case and accents. The server's order stays.
+    private List<AdminIngredient> Shown()
+    {
+        var query = TextNormalizer.Normalize(_search);
+        return [.. _all!.Where(ingredient => query.Length == 0
+            || (ingredient.NameEn is { } english && TextNormalizer.Normalize(english).Contains(query, StringComparison.Ordinal))
+            || (ingredient.NameNl is { } dutch && TextNormalizer.Normalize(dutch).Contains(query, StringComparison.Ordinal)))];
+    }
+
+    private void StartAdd()
+    {
+        _draft = new IngredientDraft();
+        _errors = [];
+        _addFailed = false;
+        _adding = true;
+    }
+
+    private void CloseAdd()
+    {
+        _adding = false;
+        _focusAdd = true;
+    }
+
+    private async Task AddAsync()
+    {
+        _busy = true;
+        _addFailed = false;
+        try
+        {
+            var result = await Api.AddAsync(_draft.ToSave());
+            if (result.Outcome == ApiOutcome.SignedOut)
+            {
+                await Account.SessionEndedAsync();
+                return;
+            }
+
+            if (result.Outcome == ApiOutcome.Invalid)
+            {
+                _errors = result.Errors;
+                _addFailed = result.Errors.Count == 0;
+                return;
+            }
+
+            if (!result.IsOk)
+            {
+                _addFailed = true;
+                return;
+            }
+
+            _adding = false;
+            _focusAdd = true;
+            _search = "";
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

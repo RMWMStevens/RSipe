@@ -150,7 +150,13 @@ public sealed class IngredientRemoveApiTests : IAsyncLifetime
                 new GroupFoodRule { GroupId = two.Id, Kind = FoodRuleKind.AvoidIngredient, IngredientId = _lovage });
             var meals = new[] { 1, 2 }.Select(day => new PlannedMeal
             {
-                OwnerId = _boId, RecipeId = recipe, Day = new DateOnly(2026, 12, day), Days = 1, People = 2, Servings = 2, CreatedAt = DateTime.UtcNow,
+                OwnerId = _boId,
+                RecipeId = recipe,
+                Day = new DateOnly(2026, 12, day),
+                Days = 1,
+                People = 2,
+                Servings = 2,
+                CreatedAt = DateTime.UtcNow,
             }).ToList();
             database.PlannedMeals.AddRange(meals);
             await database.SaveChangesAsync(Token);

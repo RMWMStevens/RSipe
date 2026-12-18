@@ -109,8 +109,14 @@ internal static class IngredientAdminKit
             var contribution = new Contribution { RecipeId = recipe, CreatorId = creator, CreatedAt = now, UpdatedAt = now, Name = "Mine", Code = VariationCode.Other };
             contribution.Changes.Add(new ContributionChange
             {
-                Kind = VariationChangeKind.Replace, FromLine = 0, WasIngredientId = was, WasAmount = 400, WasUnit = Unit.Gram,
-                IngredientId = ingredient, Amount = 300, Unit = Unit.Gram,
+                Kind = VariationChangeKind.Replace,
+                FromLine = 0,
+                WasIngredientId = was,
+                WasAmount = 400,
+                WasUnit = Unit.Gram,
+                IngredientId = ingredient,
+                Amount = 300,
+                Unit = Unit.Gram,
             });
             contribution.Steps.Add(new ContributionStep { Position = 0, Text = step, ReplacesStep = 0, WasText = wasStep });
             database.Contributions.Add(contribution);

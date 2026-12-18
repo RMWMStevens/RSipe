@@ -1,0 +1,268 @@
+@using RSipe.Lib.Ingredients
+@inject AccountStore Account
+@inject IngredientAdminApi Api
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<IngredientStrings> Words
+
+@* One ingredient in the admin's list. Its buttons open the edit fields or the remove question in the row. The remove question says
+   what uses the ingredient and asks for the ingredient that takes its place. Docs: docs/features/admin-ingredients.md. *@
+
+<li>
+    <div class="ingredient-row">
+        <div>
+            <p><span class="swap-to" lang="@(English is null ? "nl" : null)">@Primary</span></p>
+            @if (Secondary is { } other)
+            {
+                <p><span lang="@(English is null ? null : "nl")">@other</span> <span class="note">· @Used</span></p>
+            }
+            else
+            {
+                <p class="note">@(English is null ? Words["NoEnglishName"] : Words["NoDutchName"]) · @Used</p>
+            }
+        </div>
+        @if (_mode != Mode.Edit)
+        {
+            <button type="button" class="button button-outline" aria-label="@Words["EditNamed", Primary]" @ref="_editButton" @onclick="StartEdit">@Text["Edit"]</button>
+        }
+    </div>
+
+    @if (_mode == Mode.Edit)
+    {
+        <div class="ingredient-edit" role="group" aria-label="@Words["EditGroup", Primary]">
+            <IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
+                                   Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />
+            <div class="field-row field-wrap">
+                <button type="button" class="button button-primary" disabled="@_busy" @onclick="SaveAsync">@Words["Save"]</button>
+                <button type="button" class="button button-outline" @onclick="CloseEdit">@Text["Back"]</button>
+            </div>
+            <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Words["RemoveNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
+            @if (_message is not null)
+            {
+                <p class="notice notice-warning" role="alert">@_message</p>
+            }
+        </div>
+    }
+    else if (_mode == Mode.Remove)
+    {
+        <div class="notice notice-warning remove-ask" role="alert">
+            <p><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : _used ? Words["RemoveUsedIn"] : Words["RemoveUnused"])</p>
+            @if (_usage is { } usage && _used)
+            {
+                <ul class="uses">
+                    <li>@RecipesText(usage)</li>
+                    @if (usage.Variations > 0)
+                    {
+                        <li>@(usage.Variations == 1 ? Words["UsageVariationOne"] : Words["UsageVariationMany", usage.Variations])</li>
+                    }
+                    @if (usage.FoodRules > 0)
+                    {
+                        <li>@(usage.FoodRules == 1 ? Words["UsageRuleOne"] : Words["UsageRuleMany", usage.FoodRules])</li>
+                    }
+                    @if (usage.Swaps > 0)
+                    {
+                        <li>@(usage.Swaps == 1 ? Words["UsageSwapOne"] : Words["UsageSwapMany", usage.Swaps])</li>
+                    }
+                </ul>
+            }
+            @if (_usage is not null && (_used || _needsReplacement))
+            {
+                <div class="field">
+                    <label class="field-label" for="replace-@Item.Id">@Words["ReplaceWith"]</label>
+                    <IngredientPick Id="@($"replace-{Item.Id}")" Label="@Words["ReplaceWith"]" Catalogue="Catalogue" Except="Item.Id" Value="_replaceWith" ValueChanged="PickReplacement"
+                                    Required="true" Invalid="_replaceMissing" DescribedBy="@(_replaceMissing ? $"replace-{Item.Id}-error" : null)" />
+                    <FieldError Id="@($"replace-{Item.Id}-error")" Message="@(_replaceMissing ? Words["ErrorReplace"].Value : null)" Announce="true" />
+                </div>
+                <p>@Words["ReplaceNote"]</p>
+            }
+            <div class="field-row field-wrap">
+                <button type="button" class="button button-danger-outline" disabled="@(_busy || _usage is null)" aria-label="@(_used || _needsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(_used || _needsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
+                <button type="button" class="button button-outline" @onclick="CloseRemove">@Text["Back"]</button>
+            </div>
+            @if (_message is not null)
+            {
+                <p>@_message</p>
+            }
+        </div>
+    }
+</li>
+
+@code {
+    private enum Mode
+    {
+        None,
+        Edit,
+        Remove,
+    }
+
+    private Mode _mode;
+    private IngredientDraft _draft = new();
+    private IReadOnlyList<RuleError> _errors = [];
+    private bool _busy;
+    private string? _message;
+    private IngredientUsage? _usage;
+    private int _replaceWith;
+    private bool _replaceMissing;
+    private bool _needsReplacement;
+    private bool _focusEdit;
+    private ElementReference _editButton;
+
+    [Parameter, EditorRequired]
+    public AdminIngredient Item { get; set; } = default!;
+
+    /// <summary>Every ingredient, for the pick of the replacement.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<AdminIngredient> Catalogue { get; set; } = default!;
+
+    /// <summary>Raised after a save or a remove that worked, and after an answer that says the list is old: the page loads it again.</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private string? English => Item.NameEn;
+
+    private string Primary => Item.NameEn ?? Item.NameNl ?? "";
+
+    private string? Secondary => Item.NameEn is not null ? Item.NameNl : null;
+
+    private string Used => Item.Recipes == 1 ? Words["UsedByOne"] : Words["UsedByMany", Item.Recipes];
+
+    private bool _used => _usage is { } usage && usage.Recipes + usage.Variations + usage.FoodRules + usage.Swaps > 0;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusEdit)
+        {
+            _focusEdit = false;
+            await _editButton.FocusAsync();
+        }
+    }
+
+    private string RecipesText(IngredientUsage usage)
+    {
+        var recipes = usage.Recipes == 1 ? Words["UsedByOne"].Value : Words["UsedByMany", usage.Recipes].Value;
+        return usage.FormerMemberRecipes > 0 ? $"{recipes} ({Words["UsageFormer", usage.FormerMemberRecipes]})" : recipes;
+    }
+
+    private void StartEdit()
+    {
+        _draft = IngredientDraft.Of(Item);
+        _errors = [];
+        _message = null;
+        _mode = Mode.Edit;
+    }
+
+    private void CloseEdit()
+    {
+        _mode = Mode.None;
+        _focusEdit = true;
+    }
+
+    private void CloseRemove()
+    {
+        _mode = Mode.None;
+        _focusEdit = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _message = null;
+        try
+        {
+            var result = await Api.ChangeAsync(Item.Id, _draft.ToSave());
+            if (await Failed(result))
+                return;
+
+            if (result.Outcome == ApiOutcome.Invalid)
+            {
+                _errors = result.Errors;
+                _message = result.Errors.Count == 0 ? Words["ErrorFailed"].Value : null;
+                return;
+            }
+
+            _mode = Mode.None;
+            _focusEdit = true;
+            await OnChanged.InvokeAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task AskRemoveAsync()
+    {
+        _mode = Mode.Remove;
+        _usage = null;
+        _replaceWith = 0;
+        _replaceMissing = false;
+        _needsReplacement = false;
+        _message = null;
+        var result = await Api.UsageAsync(Item.Id);
+        if (await Failed(result))
+            return;
+
+        _usage = result.Value;
+        if (!result.IsOk)
+        {
+            _message = Words["ErrorFailed"].Value;
+        }
+    }
+
+    private void PickReplacement(int id)
+    {
+        _replaceWith = id;
+        _replaceMissing = false;
+    }
+
+    private async Task RemoveAsync()
+    {
+        if ((_used || _needsReplacement) && _replaceWith == 0)
+        {
+            _replaceMissing = true;
+            return;
+        }
+
+        _busy = true;
+        _message = null;
+        try
+        {
+            var result = await Api.RemoveAsync(Item.Id, _replaceWith == 0 ? null : _replaceWith);
+            if (await Failed(result))
+                return;
+
+            if (result.Outcome == ApiOutcome.Invalid)
+            {
+                // The server wants a replacement the usage did not show (a removed name points here).
+                _needsReplacement = true;
+                _replaceMissing = true;
+                return;
+            }
+
+            await OnChanged.InvokeAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // Handles the answers that are no result for the form. Returns true when the call is dealt with.
+    private async Task<bool> Failed<T>(ApiResult<T> result)
+    {
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok or ApiOutcome.Invalid:
+                return false;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                return true;
+            case ApiOutcome.NotFound:
+                _message = Words["ErrorGone"].Value;
+                await OnChanged.InvokeAsync();
+                return true;
+            default:
+                _message = Words["ErrorFailed"].Value;
+                return true;
+        }
+    }
+}

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Link" xml:space="preserve">
+    <value>Ingredients</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Ingredients</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Check the ingredients members typed, and fix names and labels.</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The ingredients could not be loaded. Try again later.</value>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Search ingredients</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Name in English or Dutch</value>
+  </data>
+  <data name="NoMatch" xml:space="preserve">
+    <value>No ingredient matches.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add ingredient</value>
+  </data>
+  <data name="AddTitle" xml:space="preserve">
+    <value>New ingredient</value>
+  </data>
+  <data name="AddSave" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="NotCheckedTitle" xml:space="preserve">
+    <value>Not checked</value>
+  </data>
+  <data name="NotCheckedHelp" xml:space="preserve">
+    <value>Typed by members. No diet or allergen labels yet.</value>
+  </data>
+  <data name="CheckedTitle" xml:space="preserve">
+    <value>Checked</value>
+  </data>
+  <data name="NoDutchName" xml:space="preserve">
+    <value>No Dutch name</value>
+  </data>
+  <data name="NoEnglishName" xml:space="preserve">
+    <value>No English name</value>
+  </data>
+  <data name="UsedByOne" xml:space="preserve">
+    <value>1 recipe</value>
+  </data>
+  <data name="UsedByMany" xml:space="preserve">
+    <value>{0} recipes</value>
+  </data>
+  <data name="EditNamed" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="EditGroup" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="NameEn" xml:space="preserve">
+    <value>Name (English)</value>
+  </data>
+  <data name="PluralEn" xml:space="preserve">
+    <value>Plural (English)</value>
+  </data>
+  <data name="NameNl" xml:space="preserve">
+    <value>Name (Dutch)</value>
+  </data>
+  <data name="PluralNl" xml:space="preserve">
+    <value>Plural (Dutch)</value>
+  </data>
+  <data name="MachineMade" xml:space="preserve">
+    <value>Machine-made</value>
+  </data>
+  <data name="SpellingHintOne" xml:space="preserve">
+    <value>A spelling change also changes the word in the steps of the recipe that uses it.</value>
+  </data>
+  <data name="SpellingHintMany" xml:space="preserve">
+    <value>A spelling change also changes the word in the steps of the {0} recipes that use it.</value>
+  </data>
+  <data name="DietField" xml:space="preserve">
+    <value>Diet</value>
+  </data>
+  <data name="DietUnknown" xml:space="preserve">
+    <value>Not known</value>
+  </data>
+  <data name="AllergensField" xml:space="preserve">
+    <value>Allergens</value>
+  </data>
+  <data name="NoneOfThese" xml:space="preserve">
+    <value>None of these</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="RemoveButton" xml:space="preserve">
+    <value>Remove…</value>
+  </data>
+  <data name="RemoveNamed" xml:space="preserve">
+    <value>Remove {0}…</value>
+  </data>
+  <data name="RemoveAsk" xml:space="preserve">
+    <value>Remove {0}?</value>
+  </data>
+  <data name="RemoveUsedIn" xml:space="preserve">
+    <value>It is used in:</value>
+  </data>
+  <data name="RemoveUnused" xml:space="preserve">
+    <value>Nothing uses it.</value>
+  </data>
+  <data name="UsageFormer" xml:space="preserve">
+    <value>{0} by a former member</value>
+  </data>
+  <data name="UsageVariationOne" xml:space="preserve">
+    <value>1 variation</value>
+  </data>
+  <data name="UsageVariationMany" xml:space="preserve">
+    <value>{0} variations</value>
+  </data>
+  <data name="UsageRuleOne" xml:space="preserve">
+    <value>1 food rule</value>
+  </data>
+  <data name="UsageRuleMany" xml:space="preserve">
+    <value>{0} food rules</value>
+  </data>
+  <data name="UsageSwapOne" xml:space="preserve">
+    <value>1 swap</value>
+  </data>
+  <data name="UsageSwapMany" xml:space="preserve">
+    <value>{0} swaps</value>
+  </data>
+  <data name="ReplaceWith" xml:space="preserve">
+    <value>Replace with</value>
+  </data>
+  <data name="ReplaceWithOptional" xml:space="preserve">
+    <value>Replace with (optional)</value>
+  </data>
+  <data name="ReplaceNote" xml:space="preserve">
+    <value>Every line moves to the ingredient you pick, and the word changes in the steps. Each author sees a note once.</value>
+  </data>
+  <data name="ReplaceAndRemove" xml:space="preserve">
+    <value>Replace and remove</value>
+  </data>
+  <data name="ReplaceAndRemoveNamed" xml:space="preserve">
+    <value>Replace and remove {0}</value>
+  </data>
+  <data name="RemoveOnly" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ErrorTaken" xml:space="preserve">
+    <value>Another ingredient has this name already.</value>
+  </data>
+  <data name="ErrorName" xml:space="preserve">
+    <value>Give a name of up to 80 characters, in English or Dutch.</value>
+  </data>
+  <data name="ErrorLabels" xml:space="preserve">
+    <value>Pick a diet, and the allergens or "None of these".</value>
+  </data>
+  <data name="ErrorReplace" xml:space="preserve">
+    <value>Pick the ingredient that takes its place.</value>
+  </data>
+  <data name="ErrorFailed" xml:space="preserve">
+    <value>That did not work. Try again.</value>
+  </data>
+  <data name="ErrorGone" xml:space="preserve">
+    <value>This ingredient is not there any more. The list is loaded again.</value>
+  </data>
+  <data name="ReplacedInRecipe" xml:space="preserve">
+    <value>The admin replaced {0} with {1} in this recipe.</value>
+  </data>
+  <data name="ReplacedInVariation" xml:space="preserve">
+    <value>The admin replaced {0} with {1} in your variation of this recipe.</value>
+  </data>
+  <data name="ReplacedOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ReplacedOkLabel" xml:space="preserve">
+    <value>OK, close this note</value>
+  </data>
+  <data name="ReplacedChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="ReplacedChangeLabel" xml:space="preserve">
+    <value>Change the {0} line</value>
+  </data>
+  <data name="ReplacedFailed" xml:space="preserve">
+    <value>The note could not be closed. Try again.</value>
+  </data>
+</root>

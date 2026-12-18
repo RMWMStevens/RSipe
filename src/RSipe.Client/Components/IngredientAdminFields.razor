@@ -1,0 +1,134 @@
+@using RSipe.Lib.Food
+@using RSipe.Lib.Ingredients
+@inject IStringLocalizer<IngredientStrings> Words
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The fields of the admin's add and edit form of an ingredient: both names and plurals, the diet and the allergens. A name
+   that the translation service made says so under its field. Not a <form>: the page's buttons save. Docs: docs/features/admin-ingredients.md. *@
+
+<div class="name-pair">
+    <div class="field">
+        <label class="field-label" for="@(Id)-name-en">@Words["NameEn"]</label>
+        <input id="@(Id)-name-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameEn"
+               aria-invalid="@(Error("nameEn") is null ? null : "true")" aria-describedby="@Describe("nameEn", MachineLanguage == "en" ? "-en-made" : null)" />
+        @if (MachineLanguage == "en")
+        {
+            <p id="@(Id)-en-made" class="line-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 17.5v.5" /></svg>@Words["MachineMade"]</p>
+        }
+        <FieldError Id="@($"{Id}-nameEn-error")" Message="@Error("nameEn")" Announce="true" />
+    </div>
+    <div class="field">
+        <label class="field-label" for="@(Id)-plural-en">@Words["PluralEn"]</label>
+        <input id="@(Id)-plural-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralEn" />
+    </div>
+    <div class="field">
+        <label class="field-label" for="@(Id)-name-nl">@Words["NameNl"]</label>
+        <input id="@(Id)-name-nl" class="input" lang="nl" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameNl"
+               aria-invalid="@(Error("nameNl") is null ? null : "true")" aria-describedby="@Describe("nameNl", MachineLanguage == "nl" ? "-nl-made" : null)" />
+        @if (MachineLanguage == "nl")
+        {
+            <p id="@(Id)-nl-made" class="line-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 17.5v.5" /></svg>@Words["MachineMade"]</p>
+        }
+        <FieldError Id="@($"{Id}-nameNl-error")" Message="@Error("nameNl")" Announce="true" />
+    </div>
+    <div class="field">
+        <label class="field-label" for="@(Id)-plural-nl">@Words["PluralNl"]</label>
+        <input id="@(Id)-plural-nl" class="input" lang="nl" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralNl" />
+    </div>
+</div>
+<FieldError Id="@($"{Id}-name-error")" Message="@Error("name")" Announce="true" />
+@if (!string.IsNullOrEmpty(Hint))
+{
+    <p class="note edit-hint">@Hint</p>
+}
+
+<div class="field">
+    <label class="field-label" for="@(Id)-diet">@Words["DietField"]</label>
+    @* No @bind on an enum: its converter pulls System.ComponentModel.TypeConverter into the download. *@
+    <select id="@(Id)-diet" class="input" value="@(Draft.Diet?.ToString() ?? "")" aria-invalid="@(Error("diet") is null ? null : "true")" aria-describedby="@(Error("diet") is null ? null : Id + "-diet-error")"
+            @onchange="change => Draft.Diet = Enum.TryParse<DietLevel>(change.Value?.ToString(), out var diet) ? diet : null">
+        <option value="">@Words["DietUnknown"]</option>
+        <option value="@DietLevel.Vegan">@Food["LabelDietVegan"]</option>
+        <option value="@DietLevel.Vegetarian">@Food["LabelDietVegetarian"]</option>
+        <option value="@DietLevel.Fish">@Food["LabelDietFish"]</option>
+        <option value="@DietLevel.Meat">@Food["LabelDietMeat"]</option>
+    </select>
+    <FieldError Id="@($"{Id}-diet-error")" Message="@Error("diet")" Announce="true" />
+</div>
+
+<fieldset class="field">
+    <legend class="field-label">@Words["AllergensField"]</legend>
+    <div class="food-allergens">
+        @foreach (var allergen in FoodRulesRules.SingleAllergens)
+        {
+            var one = allergen;
+            <label class="food-check">
+                <input type="checkbox" checked="@Draft.Ticked.HasFlag(one)" @onchange="e => Tick(one, e.Value is true)" />
+                @FoodText.Allergen(Food, one)
+            </label>
+        }
+    </div>
+    <label class="food-check food-none">
+        <input type="checkbox" checked="@Draft.NoneOfThese" @onchange="e => TickNone(e.Value is true)" />
+        @Words["NoneOfThese"]
+    </label>
+    <FieldError Id="@($"{Id}-allergens-error")" Message="@Error("allergens")" Announce="true" />
+</fieldset>
+
+@code {
+    /// <summary>Put before every id, so the add form and a row's form keep their ids apart.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IngredientDraft Draft { get; set; } = default!;
+
+    /// <summary>The language (<c>nl</c> or <c>en</c>) of the name the translation service made, or empty.</summary>
+    [Parameter]
+    public string? MachineLanguage { get; set; }
+
+    /// <summary>The rules the last save broke.</summary>
+    [Parameter]
+    public IReadOnlyList<RuleError> Errors { get; set; } = [];
+
+    /// <summary>A line under the names, such as which recipes a new spelling reaches.</summary>
+    [Parameter]
+    public string? Hint { get; set; }
+
+    // A box and "None of these" exclude each other.
+    private void Tick(Allergens allergen, bool on)
+    {
+        Draft.Ticked = on ? Draft.Ticked | allergen : Draft.Ticked & ~allergen;
+        if (on)
+        {
+            Draft.NoneOfThese = false;
+        }
+    }
+
+    private void TickNone(bool on)
+    {
+        Draft.NoneOfThese = on;
+        if (on)
+        {
+            Draft.Ticked = Allergens.None;
+        }
+    }
+
+    // The text under a field for the first rule it broke. A name rule on the form as a whole is "name".
+    private string? Error(string field)
+    {
+        var error = Errors.FirstOrDefault(e => e.Field == field);
+        if (error is null)
+            return null;
+
+        return (field, error.Rule) switch
+        {
+            (_, RecipeRule.NotUnique) => Words["ErrorTaken"],
+            ("diet" or "allergens", _) => Words["ErrorLabels"],
+            _ => Words["ErrorName"],
+        };
+    }
+
+    private string? Describe(string field, string? suffix) =>
+        string.Join(' ', new[] { Error(field) is null ? null : $"{Id}-{field}-error", suffix is null ? null : Id + suffix }.OfType<string>()) is { Length: > 0 } ids ? ids : null;
+}

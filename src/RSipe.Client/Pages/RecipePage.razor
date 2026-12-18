@@ -104,6 +104,10 @@ else
             <p class="recipe-description" lang="@TextLang">@recipe.Description</p>
         }
         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
+        @if (_source?.ReplacedIngredients is { Count: > 0 } replaced && !_fromCopy)
+        {
+            <ReplacedNotice RecipeId="recipe.Id" Notes="replaced" />
+        }
         @if (_applied?.VariationName is { } variationName)
         {
             <p class="print-only print-variation">

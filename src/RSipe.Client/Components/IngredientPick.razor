@@ -1,0 +1,125 @@
+@using RSipe.Lib.Ingredients
+@using RSipe.Lib.Text
+
+@* A field that picks one catalogue ingredient from the suggestions under it: a combobox. The typed text matches either name,
+   ignoring case and accents. Value is the id of the pick, or 0 while nothing is picked. Used by the remove question of the admin's
+   ingredient page. Docs: docs/features/admin-ingredients.md. *@
+
+<input id="@Id" class="input" role="combobox" autocomplete="off" aria-autocomplete="list" aria-required="@(Required ? "true" : null)"
+       aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Id)-options" aria-activedescendant="@(Open ? $"{Id}-option-{_active}" : null)"
+       aria-invalid="@(Invalid ? "true" : null)" aria-describedby="@DescribedBy"
+       value="@_text" @oninput="OnInput" @onkeydown="OnKey" @onfocusout="OnFocusOut" />
+@if (Open)
+{
+    <ul id="@(Id)-options" class="options" role="listbox" aria-label="@Label">
+        @for (var index = 0; index < _options.Count; index++)
+        {
+            var number = index;
+            var option = _options[index];
+            <li id="@(Id)-option-@number" class="option" role="option" aria-selected="@(number == _active ? "true" : "false")" @onmousedown:preventDefault @onclick="() => Pick(number)">
+                @(Names(option))
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private const int MostOptions = 8;
+    private const int CloseDelayMilliseconds = 200;
+
+    private string _text = "";
+    private int _active;
+    private bool _open;
+    private List<AdminIngredient> _options = [];
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = default!;
+
+    /// <summary>The name of the field, also for the list of suggestions.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<AdminIngredient> Catalogue { get; set; } = default!;
+
+    /// <summary>The ingredient that can't be picked: the one that is being removed.</summary>
+    [Parameter]
+    public int Except { get; set; }
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool Required { get; set; }
+
+    [Parameter]
+    public bool Invalid { get; set; }
+
+    [Parameter]
+    public string? DescribedBy { get; set; }
+
+    private bool Open => _open && _options.Count > 0;
+
+    // "English / Dutch", or the one name there is.
+    private static string Names(AdminIngredient ingredient) =>
+        ingredient.NameEn is { } english && ingredient.NameNl is { } dutch && TextNormalizer.Normalize(english) != TextNormalizer.Normalize(dutch)
+            ? $"{english} / {dutch}"
+            : ingredient.NameEn ?? ingredient.NameNl ?? "";
+
+    private async Task OnInput(ChangeEventArgs change)
+    {
+        _text = change.Value?.ToString() ?? "";
+        var query = TextNormalizer.Normalize(_text);
+        _options = query.Length == 0
+            ? []
+            : [.. Catalogue
+                .Where(ingredient => ingredient.Id != Except && new[] { ingredient.NameEn, ingredient.NameNl }.OfType<string>().Any(name => TextNormalizer.Normalize(name).Contains(query, StringComparison.Ordinal)))
+                .OrderBy(ingredient => !(ingredient.NameEn ?? ingredient.NameNl ?? "").StartsWith(_text.Trim(), StringComparison.CurrentCultureIgnoreCase))
+                .ThenBy(ingredient => TextNormalizer.Normalize(ingredient.NameEn ?? ingredient.NameNl ?? ""), StringComparer.Ordinal)
+                .Take(MostOptions)];
+        _active = 0;
+        _open = true;
+        // Typing again drops the pick until a suggestion is chosen.
+        if (Value != 0)
+        {
+            await ValueChanged.InvokeAsync(0);
+        }
+    }
+
+    private async Task OnKey(KeyboardEventArgs key)
+    {
+        switch (key.Key)
+        {
+            case "ArrowDown" when Open:
+                _active = (_active + 1) % _options.Count;
+                break;
+            case "ArrowUp" when Open:
+                _active = (_active + _options.Count - 1) % _options.Count;
+                break;
+            case "Enter" when Open:
+                await Pick(_active);
+                break;
+            case "Escape" when Open:
+                _open = false;
+                break;
+        }
+    }
+
+    // Closes a moment late: the list shifts the buttons under it, and a tap on one of them would land on the gap.
+    private async Task OnFocusOut()
+    {
+        await Task.Delay(CloseDelayMilliseconds);
+        _open = false;
+    }
+
+    private async Task Pick(int number)
+    {
+        var option = _options[number];
+        _text = Names(option);
+        _open = false;
+        await ValueChanged.InvokeAsync(option.Id);
+    }
+}
