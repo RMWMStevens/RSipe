@@ -8,22 +8,19 @@ namespace RSipe.Lib.Import;
 /// <summary>
 /// Reads one ingredient line such as "1 1/2 cups plain flour, sifted": amount, unit, ingredient and
 /// note. It matches the name exactly (ignoring case, accents, and singular or plural, in either
-/// language) with the catalogue, turns US units into metric ones and keeps what it can't read as a
+/// language) with the catalogue, or with a short name that only one ingredient has, turns US units into metric ones and keeps what it can't read as a
 /// name for the author to check. One parser serves every way of importing.
 /// </summary>
 public sealed class IngredientLineParser
 {
     // US names of baking ingredients that a US recipe measures in cups, with the English catalogue name they stand for.
+    // Only names the catalogue's short names lack: "flour", "powdered sugar", "cornstarch" and the like come from there.
+    // The normalizer keeps the apostrophe, so "confectioners' sugar" is a name of its own.
     private static readonly (string Alias, string Name)[] UsNames =
     [
         ("all-purpose flour", "plain flour"),
         ("all purpose flour", "plain flour"),
-        ("granulated sugar", "sugar"),
-        ("white sugar", "sugar"),
-        ("powdered sugar", "icing sugar"),
-        ("confectioners sugar", "icing sugar"),
         ("confectioners' sugar", "icing sugar"),
-        ("cornstarch", "cornflour"),
     ];
 
     private readonly Dictionary<string, IngredientName> _byName = new(StringComparer.Ordinal);
@@ -46,12 +43,41 @@ public sealed class IngredientLineParser
             }
         }
 
+        AddShortNames(catalogue);
+
         // A catalogue name always wins: an alias fills only a name that no ingredient has.
         foreach (var (alias, name) in UsNames)
         {
             if (_byName.TryGetValue(TextNormalizer.Normalize(name), out var ingredient))
             {
                 _byName.TryAdd(TextNormalizer.Normalize(alias), ingredient);
+            }
+        }
+    }
+
+    // The short names ("flour" for plain flour) fill only names that no ingredient has, and only when one
+    // ingredient owns the short name: "kaas" belongs to several, and a guess would be a silent wrong match.
+    private void AddShortNames(IReadOnlyList<IngredientName> catalogue)
+    {
+        var owners = new Dictionary<string, List<IngredientName>>(StringComparer.Ordinal);
+        foreach (var ingredient in catalogue)
+        {
+            var words = (ingredient.ShortNames ?? "").Split(IngredientName.ShortNamesSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            foreach (var word in words.Select(TextNormalizer.Normalize).Where(word => word.Length > 0).Distinct(StringComparer.Ordinal))
+            {
+                if (!owners.TryGetValue(word, out var list))
+                {
+                    owners[word] = list = [];
+                }
+                list.Add(ingredient);
+            }
+        }
+
+        foreach (var (word, list) in owners)
+        {
+            if (list.Count == 1)
+            {
+                _byName.TryAdd(word, list[0]);
             }
         }
     }

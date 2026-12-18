@@ -1,5 +1,6 @@
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
+using RSipe.Lib.Accounts;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
@@ -86,6 +87,36 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
         await _copies.SyncAsync();
 
         Assert.Empty(_backend.Ids);
+    }
+
+    [Fact]
+    public async Task SyncAsync_ApiAnswers401_EndsTheSessionAndClearsTheCopies()
+    {
+        ServerHolds((1, 1), (2, 1), (3, 1), (4, 1));
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        // Recipe 1 has a current copy, so the sync fetches only the others.
+        await _store.PutAsync(RecipeKit.Details(1), _store.Epoch);
+        var epoch = _store.Epoch;
+        _api.Mode = ApiMode.SignedOut;
+
+        await _copies.SyncAsync();
+
+        Assert.Equal(AccountState.SignedOut, _account.State);
+        Assert.Equal(epoch + 1, _store.Epoch);
+        Assert.Empty(_backend.Ids);
+        Assert.Empty(_backend.PhotoCalls);
+    }
+
+    [Fact]
+    public async Task SyncAsync_ApiAnswers401WithNobodySignedIn_ChangesNothing()
+    {
+        ServerHolds((1, 1));
+        _api.Mode = ApiMode.SignedOut;
+
+        await _copies.SyncAsync();
+
+        Assert.Equal(AccountState.Unknown, _account.State);
+        Assert.Equal(0, _store.Epoch);
     }
 
     [Fact]

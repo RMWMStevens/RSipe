@@ -20,10 +20,12 @@ public abstract class RecipeCopiesBase
     protected readonly RecipeCopyStore _store;
     protected readonly RecipeCopies _copies;
     protected readonly FakeStatus _status = new();
+    protected readonly AccountStore _account;
 
     protected RecipeCopiesBase()
     {
         _store = new RecipeCopyStore(_backend, NullLogger<RecipeCopyStore>.Instance);
+        _account = RecipeKit.Account(_store, _list, _memory);
         _copies = CopiesWith(_list);
     }
 
@@ -31,7 +33,7 @@ public abstract class RecipeCopiesBase
     protected RecipeCopies CopiesWith(RecipeListStore list)
     {
         var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
-        return new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory, RecipeKit.Eating(http)), _store, list, _status, _memory);
+        return new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory, RecipeKit.Eating(http)), _store, list, _status, _memory, _account);
     }
 
     public enum ApiMode { Online, Offline, Unavailable, SignedOut, NotFound }

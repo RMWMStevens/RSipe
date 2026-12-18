@@ -21,7 +21,7 @@ public sealed class AddedRecipesTests
         var memory = new RecipeMemory();
         var http = new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") };
         var api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, memory, RecipeKit.Eating(http));
-        var copies = new RecipeCopies(api, _store, _list, new FakeStatus(), memory);
+        var copies = new RecipeCopies(api, _store, _list, new FakeStatus(), memory, RecipeKit.Account(_store, _list, memory));
         _adds = new AddedRecipes(api, _list, copies);
         _list.Update([new RecipeSummary(1, "Own soup", RecipeTypes.Dinner, null, "Me", false, true)]);
     }

@@ -67,3 +67,14 @@ Source: the features "My recipes, Find recipes and offline recipes", "Seen nearb
 - Keep showing it with empty fields.
 
 **Why:** never show a recipe with parts missing. The sync already checks the format. **Undo:** easy: one check in `RecipeCopyStore.GetAsync`.
+
+## 7. What does a 401 in the sync do?
+
+**Decision:** it ends the session, as the other calls do (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **End the session (chosen):** a sync in a second tab that was mid-fetch when the first tab signed out can no longer keep a copy for the signed-out member.
+- Only stop the sync (as built): the session stays open in that tab and a late copy can be written.
+- Design it first: a row in Bugs and changes.
+
+**Why:** a signed-out member's recipes must not stay on the device. **Undo:** easy: one call in `RecipeCopies`.

@@ -284,11 +284,80 @@ public sealed class IngredientLineParserTests
     [Fact]
     public void Parse_UsNameWhoseCatalogueIngredientIsMissing_StaysAName()
     {
-        // The test catalogue has no sugar.
-        var parsed = Parse("1 cup granulated sugar");
+        // This catalogue has no flour.
+        var parsed = new IngredientLineParser([new(Egg, "ei", "eieren", "egg", "eggs")], GramsPerCup).Parse("1 cup all-purpose flour");
 
         Assert.Null(parsed.Ingredient);
-        Assert.Equal("granulated sugar", parsed.NewName);
+        Assert.Equal("all-purpose flour", parsed.NewName);
+    }
+
+    [Fact]
+    public void Parse_UsNameWithAnApostrophe_FindsTheCatalogueIngredient()
+    {
+        var parsed = new IngredientLineParser([new(20, "poedersuiker", null, "icing sugar", null)], GramsPerCup).Parse("2 tbsp confectioners' sugar");
+
+        Assert.Equal(20, parsed.Ingredient?.Id);
+    }
+
+    // Short names as the catalogue holds them: "flour" for plain flour, "kaas" for two cheeses.
+    private static readonly IngredientName[] ShortNameCatalogue =
+    [
+        new(Flour, "bloem", null, "plain flour", null, ShortNames: "meel;flour;tarwebloem"),
+        new(10, "poedersuiker", null, "icing sugar", null, ShortNames: "powdered sugar;confectioners sugar"),
+        new(11, "geraspte kaas", null, "grated cheese", null, ShortNames: "kaas;cheese"),
+        new(12, "parmezaanse kaas", null, "parmesan", null, ShortNames: "kaas;cheese;parmezaan"),
+        new(13, "maïszetmeel", null, "cornflour", null, ShortNames: "cornstarch"),
+        new(14, "zuivelspread", null, "dairy spread", null, ShortNames: "melk"),
+        new(Milk, "melk", null, "milk", null),
+    ];
+
+    private static ParsedLine ParseWithShortNames(string line) =>
+        new IngredientLineParser(ShortNameCatalogue, new Dictionary<int, int> { [Flour] = 120 }).Parse(line);
+
+    [Theory]
+    [InlineData("2 cups flour")]
+    [InlineData("2 cups Meel")]
+    [InlineData("2 cups all-purpose flour")]
+    public void Parse_CupsOfAShortName_GivesTheCatalogueIngredientInGrams(string line)
+    {
+        var parsed = ParseWithShortNames(line);
+
+        Assert.Equal(Flour, parsed.Ingredient?.Id);
+        Assert.Equal((240m, Unit.Gram), (parsed.Amount, parsed.Unit));
+        Assert.Equal("", parsed.NewName);
+    }
+
+    [Theory]
+    [InlineData("1 cup powdered sugar", 10)]
+    [InlineData("1 cup confectioners sugar", 10)]
+    [InlineData("1 tbsp cornstarch", 13)]
+    public void Parse_UsNameThatIsAShortName_GivesTheCatalogueIngredient(string line, int id)
+    {
+        Assert.Equal(id, ParseWithShortNames(line).Ingredient?.Id);
+    }
+
+    [Theory]
+    [InlineData("100 g kaas")]
+    [InlineData("100 g cheese")]
+    public void Parse_ShortNameOfTwoIngredients_IsNotMatched(string line)
+    {
+        var parsed = ParseWithShortNames(line);
+
+        Assert.Null(parsed.Ingredient);
+        Assert.NotEqual("", parsed.NewName);
+    }
+
+    [Fact]
+    public void Parse_ShortNameOfOneIngredientBesideSharedOnes_Matches()
+    {
+        Assert.Equal(12, ParseWithShortNames("1 parmezaan").Ingredient?.Id);
+    }
+
+    [Fact]
+    public void Parse_CatalogueNameAndShortNameClash_TheCatalogueNameWins()
+    {
+        // "melk" is the name of milk and a short name of the dairy spread.
+        Assert.Equal(Milk, ParseWithShortNames("1 dl melk").Ingredient?.Id);
     }
 
     [Fact]
