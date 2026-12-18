@@ -350,6 +350,26 @@ public sealed class IngredientRemoveApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Remove_InUse_ANameBothSlotsHave_ASwapInAContributionTakesTheContributionsLanguage()
+    {
+        var old = await _app.AddIngredientAsync("kardoen", "kardoen");
+        var chard = await _app.AddIngredientAsync("snijbiet", "chard", verified: true);
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Steam", old, ["Steam the kardoen."], language: "en");
+        var contribution = await _app.AddContributionAsync(recipe, _cyId, _rice, old, "Steam the kardoen.", "Stoom de kardoen.");
+        await InDatabaseAsync(async database =>
+        {
+            (await database.Contributions.SingleAsync(c => c.Id == contribution, Token)).Language = "nl";
+            await database.SaveChangesAsync(Token);
+            return 0;
+        });
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.RemoveAsync(old, chard)).StatusCode);
+
+        var step = await InDatabaseAsync(database => database.Set<ContributionStep>().SingleAsync(Token));
+        Assert.Equal(("Stoom de snijbiet.", "Steam the chard."), (step.Text, step.WasText));
+    }
+
+    [Fact]
     public async Task Save_OfAPublishedRecipe_WithTheRemovedNameInAVariationStep_UsesTheReplacementInTheStep()
     {
         var recipe = await _app.AddRecipeUsingAsync(_boId, "Soup", _lovage, ["Chop the lovage."], language: "en");

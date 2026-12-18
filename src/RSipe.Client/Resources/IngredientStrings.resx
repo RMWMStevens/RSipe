@@ -118,7 +118,7 @@
     <value>It is used in:</value>
   </data>
   <data name="RemoveNeedsReplacement" xml:space="preserve">
-    <value>No recipe uses it, but a rule, a tick or an earlier removal still points at it.</value>
+    <value>No recipe uses it, but a frozen meal tick or an earlier removal still points at it.</value>
   </data>
   <data name="RemoveUnused" xml:space="preserve">
     <value>Nothing uses it.</value>
