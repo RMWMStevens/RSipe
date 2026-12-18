@@ -95,7 +95,7 @@ A deploy restarts the app in a few seconds, so it gives no "down". Uptime Kuma r
 OpenObserve runs as its own service, `deploy/openobserve.service`, next to the app:
 
 - It listens on `127.0.0.1` only: HTTP on 5090 and gRPC on 5091. Its default ports are 5080 and 5081. In the server's port plan 5080 is {other-site}'s, so it does not use the defaults.
-- `MemoryMax=512M`; OpenObserve sizes its caches from that limit too.
+- `MemoryMax=768M`. OpenObserve sizes its memory budgets from that limit, so the two biggest are fixed at their size under a 512M limit: 128 MiB for data waiting to be written (`ZO_MEM_TABLE_MAX_SIZE`) and 192 MiB for searches (`ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE`). The rest is headroom for its own memory, which grew about 6 MiB a day at 512M.
 - It keeps 30 days of data.
 - It sends nothing out: no heartbeat to its makers (`ZO_TELEMETRY=false`), no GeoIP download and no AI model prices from GitHub. Its Synthetics and Profiling modules are off.
 - systemd makes its user (`DynamicUser`) and its data folder, `/var/lib/openobserve`. The admin login sits in `/etc/openobserve/root.env`, readable by root only.

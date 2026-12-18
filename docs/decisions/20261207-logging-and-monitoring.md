@@ -1,6 +1,6 @@
 # Logging and monitoring
 
-Source: project notes and chats, 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
+Source: project notes and chats, 2026-12-07 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. Where do the app's logs and traces go?
 
@@ -80,3 +80,14 @@ Source: project notes and chats, 2026-12-07 to 2026-12-14. Only Roel's decisions
 - Leave the query string out for rsipe.com: a log format of its own in the vhost. One more server setting outside the repo, and less to go on when a request goes wrong.
 
 **Why:** the log stays on Roel's own server; the app's logs and OpenObserve already keep the query string out. **Undo:** easy: a log format of its own, used by both `CustomLog` lines of the vhost file, and an Apache reload.
+
+## 9. What happens when OpenObserve nears its memory limit?
+
+**Decision:** raise the limit from 512 to 768 MiB, and keep its two biggest memory budgets at their old size (Roel, 2026-12-18, from a chat question).
+
+**Alternatives**
+- **Raise to 768 MiB (chosen):** cheap on a server with 8 GB, and it buys months.
+- **Check again in a week:** no change now, but a restart comes around early January if the growth goes on.
+- **Set OpenObserve's own memory settings lower:** test smaller budgets on the PC first. More work, and Roel had parked it on 2026-12-09.
+
+**Why:** its own memory grew from 352 to 395 MiB in a week with no restarts, so it would reach 512 MiB around 6 January (an estimate). Its budgets grow with the limit, so they are fixed to keep the extra room free. **Undo:** easy: the old unit file and a restart.
