@@ -280,6 +280,22 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Usage_NeedsReplacement_IsFalseForAnUnusedIngredient_AndTrueForOneAnEarlierRemovalPointsTo()
+    {
+        var lone = await _app.AddIngredientAsync(null, "kardoen");
+        var chard = await _app.AddIngredientAsync("snijbiet", "chard", verified: true);
+        await _app.WithDatabaseAsync(async database =>
+        {
+            database.RemovedIngredients.Add(new RemovedIngredient { OldId = 999999, NameEnNormalized = "swiss chard", ReplacedById = chard, RemovedAt = DateTime.UtcNow });
+            await database.SaveChangesAsync(Token);
+            return 0;
+        });
+
+        Assert.False((await _admin.UsageAsync(lone)).NeedsReplacement);
+        Assert.True((await _admin.UsageAsync(chard)).NeedsReplacement);
+    }
+
+    [Fact]
     public async Task Change_MovingANameToTheOtherSlot_LeavesTheDutchStepsAlone()
     {
         var seeds = await _app.AddIngredientAsync(null, "pompoenpitten");

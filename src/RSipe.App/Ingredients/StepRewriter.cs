@@ -46,29 +46,36 @@ internal sealed class StepRewriter(RSipeDbContext database)
                 .Where(catalogue.ContainsKey)
                 .Select(id => CoverageIngredient.Of(RecipeMapping.NameOf(catalogue[id])))
                 .ToList();
-            // A word that both slots of the old ingredient have takes the swap of the recipe's own language.
-            var own = swaps.OrderBy(swap => swap.Language == recipe.Language ? 0 : 1).ToList();
-            string Swap(string text) => StepWords.Replace(text, own, others);
+            // A word that both slots of the old ingredient have takes the swap of the language of the text.
+            Func<string, string> SwapIn(string? language)
+            {
+                var own = swaps.OrderBy(swap => swap.Language == language ? 0 : 1).ToList();
+                return text => StepWords.Replace(text, own, others);
+            }
+
+            var inRecipe = SwapIn(recipe.Language);
 
             var recipeChanged = false;
             foreach (var step in recipe.Steps)
             {
-                recipeChanged |= Set(step.Text, Swap, text => step.Text = text);
+                recipeChanged |= Set(step.Text, inRecipe, text => step.Text = text);
             }
             foreach (var step in recipe.Variations.SelectMany(variation => variation.Steps))
             {
-                recipeChanged |= Set(step.Text, Swap, text => step.Text = text);
+                recipeChanged |= Set(step.Text, inRecipe, text => step.Text = text);
             }
 
             foreach (var contribution in recipe.Contributions)
             {
                 var contributionChanged = false;
+                var inContribution = SwapIn(contribution.Language ?? recipe.Language);
                 foreach (var step in contribution.Steps)
                 {
-                    contributionChanged |= Set(step.Text, Swap, text => step.Text = text);
+                    contributionChanged |= Set(step.Text, inContribution, text => step.Text = text);
                     if (step.WasText is { } was)
                     {
-                        contributionChanged |= Set(was, Swap, text => step.WasText = text);
+                        // The copy of the recipe's own step is in the recipe's language.
+                        contributionChanged |= Set(was, inRecipe, text => step.WasText = text);
                     }
                 }
 

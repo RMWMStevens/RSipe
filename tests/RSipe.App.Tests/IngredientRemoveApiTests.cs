@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RSipe.App.Tests.Support;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
+using RSipe.Lib;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
@@ -338,14 +339,56 @@ public sealed class IngredientRemoveApiTests : IAsyncLifetime
     public async Task Remove_InUse_ANameBothSlotsHave_GivesEachRecipeTheWordOfItsOwnLanguage()
     {
         var old = await _app.AddIngredientAsync("kardoen", "kardoen");
-        var cauliflower = await _app.AddIngredientAsync("snijbiet", "chard", verified: true);
+        var chard = await _app.AddIngredientAsync("snijbiet", "chard", verified: true);
         var english = await _app.AddRecipeUsingAsync(_boId, "Steam", old, ["Steam the kardoen."], language: "en");
         var dutch = await _app.AddRecipeUsingAsync(_boId, "Stoom", old, ["Stoom de kardoen."], language: "nl");
 
-        Assert.Equal(HttpStatusCode.NoContent, (await _admin.RemoveAsync(old, cauliflower)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.RemoveAsync(old, chard)).StatusCode);
 
         var steps = await InDatabaseAsync(database => database.Set<Step>().ToDictionaryAsync(step => step.RecipeId, step => step.Text, Token));
         Assert.Equal(("Steam the chard.", "Stoom de snijbiet."), (steps[english], steps[dutch]));
+    }
+
+    [Fact]
+    public async Task Save_OfAPublishedRecipe_WithTheRemovedNameInAVariationStep_UsesTheReplacementInTheStep()
+    {
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soup", _lovage, ["Chop the lovage."], language: "en");
+        await _admin.RemoveAsync(_typo, _lovage);
+        var extra = new RecipeVariationSave(
+            "Extra",
+            [new RecipeVariationChangeSave(VariationChangeKind.Add, null, new RecipeIngredientSave(100m, Unit.Gram, _typo, null, null, null, null, false))],
+            [new RecipeVariationStep("Add the lovaje.", null, false, null, 0)],
+            VariationCode.Other);
+        var save = RecipeApiKit.Satay(version: 3) with
+        {
+            Ingredients = [new RecipeIngredientSave(400m, Unit.Gram, _lovage, null, null, null, null, false)],
+            Steps = [new RecipeStep("Chop the lovage.", null, false)],
+            Variations = [extra],
+        };
+
+        var response = await RecipeApiKit.PutAsync(_bo, recipe, save);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var step = await InDatabaseAsync(database => database.Set<VariationStep>().Select(s => s.Text).SingleAsync(Token));
+        Assert.Equal("Add the lovage.", step);
+    }
+
+    [Fact]
+    public async Task Save_OfAContributedVariation_WithTheRemovedNameInAStep_UsesTheReplacementInTheStep()
+    {
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soup", _rice, ["Boil the rijst."], language: "en");
+        await _admin.RemoveAsync(_typo, _lovage);
+        var save = new ContributedVariationSave(
+            3,
+            "Mine",
+            [new RecipeVariationChangeSave(VariationChangeKind.Add, null, new RecipeIngredientSave(100m, Unit.Gram, _typo, null, null, null, null, false))],
+            [new RecipeVariationStep("Add the lovaje.", null, false, null, 0)]);
+
+        var response = await _cy.PostAsync(RecipePaths.Variations(recipe), JsonContent.Create(save, RSipeJsonContext.Default.ContributedVariationSave), Token);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var step = await InDatabaseAsync(database => database.Set<ContributionStep>().Select(s => s.Text).SingleAsync(Token));
+        Assert.Equal("Add the lovage.", step);
     }
 
     [Fact]

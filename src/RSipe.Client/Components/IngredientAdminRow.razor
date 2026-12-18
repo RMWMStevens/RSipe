@@ -45,7 +45,7 @@
     else if (_mode == Mode.Remove)
     {
         <div class="notice notice-warning remove-ask" role="alert">
-            <p><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : _used ? Words["RemoveUsedIn"] : Words["RemoveUnused"])</p>
+            <p><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : _used ? Words["RemoveUsedIn"] : _needsReplacement ? Words["RemoveNeedsReplacement"] : Words["RemoveUnused"])</p>
             @if (_usage is { } usage && _used)
             {
                 <ul class="uses">
@@ -232,8 +232,9 @@
 
             if (result.Outcome == ApiOutcome.Invalid)
             {
-                // The list is old: the replacement is gone, or something started to use the ingredient after the question.
-                _message = Words["ErrorFailed"].Value;
+                // The question is old: the replacement is gone, or something started to use the ingredient after it. Ask again.
+                await AskRemoveAsync();
+                _message ??= Words["ErrorFailed"].Value;
                 return;
             }
 
