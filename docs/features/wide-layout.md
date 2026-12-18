@@ -58,5 +58,5 @@ The recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/css/wide-layout.css`, `src/RSipe.Client/wwwroot/index.html` (the link), `src/RSipe.Client/wwwroot/css/print.css` (`.recipe-columns`), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (`.cook-lines .amount`)
-- `src/RSipe.Client/Pages/RecipePage.razor` (`.recipe-columns`), `src/RSipe.Client/Components/RecipeTopRow.razor` (`.recipe-top`), `src/RSipe.Client/Pages/CookingPage.razor` (`.cook-side`, `.cook-step`)
+- `src/RSipe.Client/wwwroot/css/wide-layout.css`, `src/RSipe.Client/wwwroot/index.html` (the link), `src/RSipe.Client/wwwroot/css/print.css` (`.recipe-columns`), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (`.cook-lines .amount`, `--timer-bar-max`)
+- `src/RSipe.Client/Pages/RecipePage.razor` (`.recipe-columns`), `src/RSipe.Client/Components/RecipeTopRow.razor` (`.recipe-top`), `src/RSipe.Client/Pages/CookingPage.razor` (`.cook-side`, `.cook-step`), `src/RSipe.Client/Components/CookingIngredients.razor` (`InSideColumn`)
