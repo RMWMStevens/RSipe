@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using RSipe.App.Tests.Support;
 using RSipe.Lib.Ingredients;
@@ -8,7 +9,7 @@ namespace RSipe.App.Tests;
 /// Every resource file under <c>src/</c> has a Dutch and an English version with the same keys.
 /// Without this test, a key that is missing from the Dutch file quietly shows the English text.
 /// </summary>
-public sealed class ResourceFileTests
+public sealed partial class ResourceFileTests
 {
     private const string Extension = ".resx";
     private const string DutchExtension = ".nl.resx";
@@ -40,19 +41,12 @@ public sealed class ResourceFileTests
     }
 
     // NameInSentence puts a name in the place of {0}, in a span of its own language (WCAG 3.1.2): it splits the text at
-    // that one place. Used for the device's language on the Settings page and for a variation's name on the recipe page.
+    // that one place. The keys come from the pages: each `Text["Key", NameInSentence.Mark]` or `Food[...]` call.
     [Theory]
-    [InlineData("Strings.resx", "LanguageNow")]
-    [InlineData("Strings.nl.resx", "LanguageNow")]
-    [InlineData("Strings.resx", "VariationPrint")]
-    [InlineData("Strings.nl.resx", "VariationPrint")]
-    [InlineData("FoodStrings.resx", "ShownAs")]
-    [InlineData("FoodStrings.nl.resx", "ShownAs")]
+    [MemberData(nameof(NameInSentenceKeys))]
     public void NameInSentenceTexts_HaveExactlyOnePlaceholder(string file, string key)
     {
-        var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
-        var text = (string)XDocument.Load(path).Root!.Elements("data")
-            .Single(data => (string)data.Attribute("name")! == key).Element("value")!;
+        var text = ResourceTexts.Read(file)[key];
 
         Assert.Equal(1, text.Split("{0}").Length - 1);
     }
@@ -66,9 +60,7 @@ public sealed class ResourceFileTests
     [InlineData("Strings.nl.resx", "CodeFormat")]
     public void CodeLengthTexts_HaveExactlyOnePlaceholder_AndNoFixedLength(string file, string key)
     {
-        var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
-        var text = (string)XDocument.Load(path).Root!.Elements("data")
-            .Single(data => (string)data.Attribute("name")! == key).Element("value")!;
+        var text = ResourceTexts.Read(file)[key];
 
         Assert.Equal(1, text.Split("{0}").Length - 1);
         Assert.DoesNotContain("6", text);
@@ -84,12 +76,32 @@ public sealed class ResourceFileTests
     [InlineData("Strings.nl.resx", "PhotoTooMany", "is opgeslagen")]
     public void PhotoMessagesAfterASave_SayTheRecipeIsSaved(string file, string key, string saved)
     {
-        var path = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Resources", file);
-        var text = (string)XDocument.Load(path).Root!.Elements("data")
-            .Single(data => (string)data.Attribute("name")! == key).Element("value")!;
+        var text = ResourceTexts.Read(file)[key];
 
         Assert.Contains(saved, text);
     }
+
+    // Each key of a `NameInSentence.Mark` call in a .razor file, with its resource file, in both languages.
+    public static TheoryData<string, string> NameInSentenceKeys()
+    {
+        var data = new TheoryData<string, string>();
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var calls = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .SelectMany(file => NameInSentenceCall().Matches(File.ReadAllText(file)))
+            .Select(call => (File: call.Groups[1].Value == "Food" ? "FoodStrings" : "Strings", Key: call.Groups[2].Value))
+            .Distinct();
+
+        foreach (var (file, key) in calls)
+        {
+            data.Add(file + Extension, key);
+            data.Add(file + DutchExtension, key);
+        }
+
+        return data;
+    }
+
+    [GeneratedRegex(@"(Text|Food)\[""(\w+)"", NameInSentence\.Mark\]")]
+    private static partial Regex NameInSentenceCall();
 
     // Each file reports the keys its partner lacks, so a key missing from either side shows once.
     private static IEnumerable<string> Problems(string root, string file)

@@ -227,6 +227,7 @@ public static class RecipeTextParser
         foreach (var phrase in AmountPhrases)
         {
             if (text.EndsWith(phrase, StringComparison.OrdinalIgnoreCase)
+                && (text.Length == phrase.Length || text[^(phrase.Length + 1)] == ' ')
                 && text[..^phrase.Length].Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 3)
             {
                 return true;

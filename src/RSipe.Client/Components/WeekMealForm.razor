@@ -8,7 +8,9 @@
 @* The form of a meal: it puts a recipe on a plan (Meal is null) or edits a meal of the week page. A recipe in people
    takes its servings from the people and the days; another recipe has its own servings stepper. Docs: docs/features/week-plan.md. *@
 
-<form class="week-form" @onsubmit="SaveAsync" novalidate>
+@* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
+   (docs/features/navigation.md, "Pull-to-refresh"). *@
+<form class="week-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
     @if (Meal is null && Plans.Count > 1)
     {
         <div class="field">
@@ -16,7 +18,7 @@
             <select id="week-plan" class="input" @onchange="PickPlan">
                 @foreach (var plan in Plans)
                 {
-                    <option value="@(plan.GroupId?.ToString(CultureInfo.InvariantCulture) ?? "")" selected="@(plan == _plan)">@plan.Name</option>
+                    <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
                 }
             </select>
         </div>
@@ -88,7 +90,7 @@
         <p role="alert">@Words["RemoveConfirm"]</p>
         <div class="person-actions">
             <button type="button" class="button button-danger" disabled="@_busy" @onclick="RemoveAsync">@Text["Remove"]</button>
-            <button type="button" class="button button-outline" @onclick="() => _confirmRemove = false">@Text["Back"]</button>
+            <button type="button" class="button button-outline" @ref="_cancelButton" @onclick="CancelRemove">@Text["Back"]</button>
         </div>
     }
     else
@@ -98,7 +100,7 @@
             <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Back"]</button>
             @if (Meal is not null)
             {
-                <button type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => _confirmRemove = true">@Words["RemoveMeal"]</button>
+                <button type="button" class="button button-danger-outline" disabled="@_busy" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
             }
         </div>
     }
@@ -106,6 +108,12 @@
 
 @code {
     private ElementReference _dayInput;
+    // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Back:
+    // a held Enter key must not repeat into Remove. Back, or a failed remove, brings the focus back to Remove meal.
+    private ElementReference _cancelButton;
+    private ElementReference _removeButton;
+    private bool _focusCancel;
+    private bool _focusRemove;
     private WeekPlan _plan = default!;
     private DateOnly _day;
     private int _days = 1;
@@ -172,6 +180,29 @@
         {
             await FocusAsync();
         }
+
+        if (_focusCancel)
+        {
+            _focusCancel = false;
+            await _cancelButton.FocusAsync();
+        }
+        else if (_focusRemove)
+        {
+            _focusRemove = false;
+            await _removeButton.FocusAsync();
+        }
+    }
+
+    private void AskRemove()
+    {
+        _confirmRemove = true;
+        _focusCancel = true;
+    }
+
+    private void CancelRemove()
+    {
+        _confirmRemove = false;
+        _focusRemove = true;
     }
 
     /// <summary>Puts the keyboard focus on the cooking day.</summary>
@@ -182,7 +213,7 @@
 
     private void PickPlan(ChangeEventArgs change)
     {
-        _plan = Plans.First(plan => (plan.GroupId?.ToString(CultureInfo.InvariantCulture) ?? "") == change.Value?.ToString());
+        _plan = Plans.First(plan => plan.Query == change.Value?.ToString());
         _people = _plan.People;
     }
 
@@ -264,6 +295,7 @@
         else
         {
             _confirmRemove = false;
+            _focusRemove = true;
             _error = Words["Failed"];
         }
     }

@@ -80,7 +80,7 @@
                 </button>
             }
             <span class="field-grow"></span>
-            <button type="button" class="button button-danger-outline" @onclick="OnRemove">@Text["RemoveLine"]</button>
+            <button type="button" class="button button-danger-outline" @ref="_removeButton" @onclick="OnRemove">@Text["RemoveLine"]</button>
         </div>
     }
 </div>
@@ -92,6 +92,7 @@
     private sealed record Option(IngredientName? Ingredient, string Label);
 
     private ElementReference _ingredientInput;
+    private ElementReference _removeButton;
     private string _query = "";
     private bool _open;
     private int _active;
@@ -162,6 +163,9 @@
             await _ingredientInput.FocusAsync();
         }
     }
+
+    /// <summary>Puts the keyboard focus on the Remove button of a saved line.</summary>
+    public ValueTask FocusRemoveAsync() => _removeButton.FocusAsync();
 
     private static string Label(IngredientName ingredient) => RecipeText.IngredientName(ingredient, null, Unit.None);
 

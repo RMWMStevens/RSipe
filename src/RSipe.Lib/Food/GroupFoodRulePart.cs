@@ -5,13 +5,14 @@ namespace RSipe.Lib.Food;
 
 /// <summary>
 /// What the others eating add to the member's own food rules in their checks: a group (the pick, or without one the
-/// default group) or picked people. Only people who accepted the
-/// group and share their rules are in it, and the group's own extra rules. It comes in two forms: the merge of all of
+/// default group) or picked people. Only people who accepted the group and share their rules are in it, and the
+/// group's own extra rules. It comes in two forms: the merge of all of
 /// them (<paramref name="Diet"/>, <paramref name="AvoidAllergens"/>, <paramref name="AvoidIngredients"/>, for clients
 /// that do not name people), and the same rules per person and for the group (<see cref="People"/>, <see cref="Extra"/>),
 /// so a warning can say whose rule it is. A member who has not accepted yet, or who does not share, is only a name in
 /// <see cref="Invited"/> or <see cref="NotSharing"/>: no rule of theirs is in any field. Only the member's own checks
-/// read it, from <c>GET /api/v1/me/checked-food-rules</c>.
+/// read it, from <c>GET /api/v1/me/checked-food-rules</c>, and the group page, from
+/// <c>GET /api/v1/groups/{id}/people-food-rules</c>.
 /// </summary>
 /// <param name="GroupId">The group; 0 for picked people.</param>
 /// <param name="GroupName">The name of the group, which warnings say as "rule of group {name}"; empty for picked people.</param>

@@ -62,12 +62,19 @@ public sealed class EatingChoice(
     }
 
     /// <summary>
-    /// Takes what is left of a pick the server does not know (<see cref="EatingPick.Fit"/>). The calls for the old pick
-    /// failed, so nothing was checked against it and nothing has to go.
+    /// Takes what is left of a pick the server does not know (<see cref="EatingPick.Fit"/>). Rules loaded for the old
+    /// pick are marked old, so the next page loads them for the new one.
     /// </summary>
     public void Fit(EatingPick? pick)
     {
         Store(pick, null);
+
+        // Not while a load runs: that load is the call being fitted, and its second try answers for the new pick.
+        if (foodRules.Loaded)
+        {
+            foodRules.Invalidate();
+        }
+
         Changed?.Invoke();
     }
 

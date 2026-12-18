@@ -31,6 +31,15 @@ public sealed class RecipeLanguagesTests
     public void IsValid_OnlyTheTwoCodes(string? language, bool expected) =>
         Assert.Equal(expected, RecipeLanguages.IsValid(language));
 
+    [Theory]
+    [InlineData("nl", "en", "nl")]
+    [InlineData("en", "nl", "en")]
+    [InlineData("en", "en", null)]
+    [InlineData("de", "en", null)]
+    [InlineData(null, "en", null)]
+    public void OtherThan_OnlyAStoredLanguageThatIsNotThePages(string? written, string page, string? expected) =>
+        Assert.Equal(expected, RecipeLanguages.OtherThan(written, page));
+
     [Fact]
     public void Guess_DutchSteps_IsDutch() =>
         Assert.Equal("nl", RecipeLanguages.Guess(["Snijd de ui en doe hem in een pan.", "Voeg de rijst toe en kook tot de rijst gaar is.", "Breng op smaak met zout en peper."]));

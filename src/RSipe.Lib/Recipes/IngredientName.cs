@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using RSipe.Lib.Ingredients;
 
 namespace RSipe.Lib.Recipes;
@@ -15,4 +16,9 @@ public sealed record IngredientName(
 {
     /// <summary>The character between the words of <see cref="ShortNames"/>.</summary>
     public const char ShortNamesSeparator = ';';
+
+    /// <summary>The words of <see cref="ShortNames"/>, trimmed; empty for none. Not in the JSON.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> ShortWords =>
+        (ShortNames ?? "").Split(ShortNamesSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

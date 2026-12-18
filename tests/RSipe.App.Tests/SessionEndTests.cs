@@ -127,11 +127,13 @@ public sealed class SessionEndTests
     public async Task SignedOutAsync_ForgetsTheOfflineCopiesOfRecipes()
     {
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
-        await _copies.PutAsync(RecipeCopyStoreTests.Details(3, name: "Ann's secret draft"), _copies.Epoch);
+        await _copies.PutAsync(RecipeKit.Details(3, name: "Ann's secret draft"), _copies.Epoch);
+        await _copies.KeepPhotoAsync("/api/v1/recipes/3/photos/a", _copies.Epoch);
 
         await _account.SignedOutAsync();
 
         Assert.Empty(_copyBackend.Ids);
+        Assert.Empty(_copyBackend.Photos);
     }
 
     [Fact]
@@ -164,14 +166,14 @@ public sealed class SessionEndTests
         Assert.Empty(TimerText.Decode(_storage.Get(TimersKey)));
         AssertSearchForgotten();
         Assert.False(_food.Loaded);
-        Assert.False(_food.Mine.HasRules);
+        Assert.False(_food.Checked.Mine.HasRules);
         Assert.Null(_food.Checked.Group);
     }
 
     [Fact]
     public async Task SignedOutAsync_ForgetsTheRecipesKeptInMemory()
     {
-        _memory.Put(RecipeCopyStoreTests.Details(3, name: "Ann's secret draft"), _memory.Generation);
+        _memory.Put(RecipeKit.Details(3, name: "Ann's secret draft"), _memory.Generation);
 
         await _account.SignedOutAsync();
 
@@ -262,7 +264,7 @@ public sealed class SessionEndTests
         }
 
         _account.ReadCache();
-        await _copies.PutAsync(RecipeCopyStoreTests.Details(3), _copies.Epoch);
+        await _copies.PutAsync(RecipeKit.Details(3), _copies.Epoch);
 
         await _account.SignedOutAsync();
 
@@ -283,12 +285,24 @@ public sealed class SessionEndTests
     }
 
     [Fact]
+    public async Task SignedOutAsync_WhenThePhotoClearFails_KeepsTheSignOutUnclean_SoTheNextStartClearsAgain()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _copyBackend.PhotosFailing = true;
+
+        await _account.SignedOutAsync();
+
+        Assert.Equal(AccountState.SignedOut, _account.State);
+        Assert.Equal("out-uncleared", _storage.Get("rsipe.account"));
+    }
+
+    [Fact]
     public async Task SignedOutAsync_AfterASignInInTheSameSession_ClearsAgain()
     {
         _storage.Set("rsipe.account", "out");
         _account.ReadCache();
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
-        await _copies.PutAsync(RecipeCopyStoreTests.Details(3), _copies.Epoch);
+        await _copies.PutAsync(RecipeKit.Details(3), _copies.Epoch);
 
         await _account.SignedOutAsync();
 
@@ -301,7 +315,7 @@ public sealed class SessionEndTests
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Admin));
         _list.Update([new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)]);
         FillSearch();
-        await _copies.PutAsync(RecipeCopyStoreTests.Details(3, name: "Ann's secret draft"), _copies.Epoch);
+        await _copies.PutAsync(RecipeKit.Details(3, name: "Ann's secret draft"), _copies.Epoch);
 
         await _account.LoginOffAsync();
 

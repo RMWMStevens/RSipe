@@ -115,7 +115,7 @@ internal static class GroupRuleSource
             group.Id,
             group.Name,
             group.Diet,
-            extraRules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, rule) => all | rule.Allergen!.Value),
+            FoodRules.UnionOf(extraRules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Select(rule => rule.Allergen)),
             [.. extraRules.Where(rule => rule.Kind == FoodRuleKind.AvoidIngredient).Select(rule => rule.IngredientId!.Value)],
             people,
             notSharing,
@@ -161,7 +161,7 @@ internal static class GroupRuleSource
                     person.Id,
                     person.Name,
                     person.Diet,
-                    rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, rule) => all | rule.Allergen!.Value),
+                    FoodRules.UnionOf(rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Select(rule => rule.Allergen)),
                     [.. rules.Where(rule => rule.Kind == FoodRuleKind.AvoidIngredient).Select(rule => rule.IngredientId!.Value)],
                     [.. rules.Where(rule => rule.Kind == FoodRuleKind.DislikeIngredient).Select(rule => rule.IngredientId!.Value)]);
             })

@@ -253,3 +253,24 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Why:** Roel's wish; it frees width in every top row. **Undo:** easy: client only (`BackLink` and the pages' targets).
 
 **Replaces** [record 6](#6-which-words-go-on-the-back-buttons).
+
+## 22. Does an open meal form block pull-to-refresh and the automatic update?
+
+**Decision:** yes: the open meal form of the week plan carries `no-pull-refresh` (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Block them while the form is open (chosen):** the typed days, people and servings are not lost. The pages keep the pull when no form is open.
+- Design it first: a row in Bugs and changes, the form stays as it is for now.
+
+**Why:** the form lives only in memory, and [record 14](#14-which-pages-block-pull-to-refresh) says such pages block the pull. **Undo:** easy: one class on `WeekMealForm`.
+
+## 23. In which order are the Find page's buttons?
+
+**Decision:** Filters, then search, the start screen's order (Roel, 2026-12-18, from the autopilot question). Builds on [record 20](#20-in-which-order-are-the-start-screens-buttons).
+
+**Alternatives**
+- **Filters, then search (chosen):** the same two buttons keep their place on both pages.
+- Search, then Filters (as built): the two buttons swap places between the start screen and Find.
+- Design it first: a row in Bugs and changes.
+
+**Why:** one habit for both pages. **Undo:** easy: move one element in `FindPage.razor`.

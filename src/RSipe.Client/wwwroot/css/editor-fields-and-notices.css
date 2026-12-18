@@ -154,23 +154,11 @@ textarea.input {
     border-left: 1px solid var(--edge);
 }
 
-.lang-option input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-}
-
+/* The hidden input and the focus ring come from the .choice rules in search-and-recipe-page.css. */
 .lang-option:has(input:checked) {
     background: var(--accent);
     color: var(--on-accent);
     font-weight: 600;
-}
-
-.lang-option:has(input:focus-visible) {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
 }
 
 .lang-option svg {

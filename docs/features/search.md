@@ -7,7 +7,7 @@ The start screen and the [Find page](find.md) each have a search button and a Fi
 ```mermaid
 block-beta
     columns 4
-    title["Recipes"] search["(search icon)"] filters["(filters icon, badge 3)"] new["+ New"]
+    title["Recipes"] filters["(filters icon, badge 3)"] search["(search icon)"] new["+ New"]
     box["Search recipes: Name or ingredient (x clears)"]:4
     chips["(Dinner x) (Up to 30 min x) (With chicken thigh x) Clear all"]:4
     status["2 recipes"]:3 sort["(sort icon) Newest"]

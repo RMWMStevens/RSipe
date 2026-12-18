@@ -10,7 +10,7 @@ public sealed class RecipeCopyPhotosTests : RecipeCopiesBase
     // A photo change raises the stamp and leaves the version alone.
     private void ServerHoldsPhotos(int id, string? dish, string? box = null, int version = 1, int stamp = 0)
     {
-        _api.Recipes[id] = RecipeCopyStoreTests.Details(id, version) with
+        _api.Recipes[id] = RecipeKit.Details(id, version) with
         {
             DishPhoto = dish is null ? null : new PhotoInfo(dish, 1600, 1200, 320, 240),
             BoxPhoto = box is null ? null : new PhotoInfo(box, 1600, 1200, 320, 240),

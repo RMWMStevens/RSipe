@@ -210,7 +210,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Alternatives**
 - **Own branch (chosen):** the lock files are regenerated once, after the other NuGet changes. It also holds the `start-time.yml` change that the base needs.
-- Push the lock files to Dependabot's branch: works too, and stays the documented route in [Architecture](../architecture.md#the-net-sdk) when no other PR is in the way.
+- Push the lock files to Dependabot's branch: works too, and stays the documented route in [The .NET SDK](../dotnet-sdk.md) when no other PR is in the way.
 
 **Why:** one regeneration instead of one per merged PR. **Undo:** easy, the next SDK PR can use the other route.
 

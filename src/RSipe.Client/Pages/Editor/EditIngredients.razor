@@ -65,7 +65,7 @@ else
                 <li @key="line">
                     @if (_editing == number && _form is not null)
                     {
-                        <IngredientForm Line="_form" Catalogue="_catalogue" Title="@Text["ChangeLine"]"
+                        <IngredientForm @ref="_lineForm" Line="_form" Catalogue="_catalogue" Title="@Text["ChangeLine"]"
                                         CanMoveUp="number > 0" CanMoveDown="number < Draft.Lines.Count - 1"
                                         OnSave="SaveLine" OnCancel="CloseForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
                                         OnRemove="() => Remove(number)" />
@@ -75,7 +75,7 @@ else
                                 <p>@Text["RemoveLineChanges", string.Join(", ", Draft.VariationsChanging(line).Select(name => RecipeText.VariationName(Text, name)))]</p>
                                 <div class="field-row">
                                     <button type="button" class="button button-danger-outline" @onclick="() => Remove(number)">@Text["RemoveLine"]</button>
-                                    <button type="button" class="button button-outline" @onclick="() => _askRemove = null">@Text["KeepIt"]</button>
+                                    <button type="button" class="button button-outline" @onclick="KeepLine">@Text["KeepIt"]</button>
                                 </div>
                             </div>
                         }
@@ -143,6 +143,8 @@ else
     private int _renaming = -1;
     private string _sectionName = "";
     private LineDraft? _askRemove;
+    private IngredientForm? _lineForm;
+    private bool _focusRemove;
     private VariationsEditor? _variations;
 
     private sealed record Group(string? Section, int Start, int End);
@@ -185,6 +187,15 @@ else
     {
         await base.OnAfterRenderAsync(firstRender);
         await MakeItAsync();
+        if (_focusRemove)
+        {
+            _focusRemove = false;
+            if (_lineForm is not null)
+            {
+                await _lineForm.FocusRemoveAsync();
+            }
+        }
+
         if (!firstRender)
             return;
 
@@ -299,6 +310,13 @@ else
         }
 
         _form!.Section = line.Section;
+    }
+
+    // The question goes with the Keep it button that had the focus: the form's Remove button, which asked it, takes the focus.
+    private void KeepLine()
+    {
+        _askRemove = null;
+        _focusRemove = true;
     }
 
     // A line that variations change asks first: those changes go with it.

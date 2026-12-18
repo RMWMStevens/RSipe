@@ -50,7 +50,7 @@ public sealed class SwapOrchestrator(RSipeDbContext database)
         return SwapResult.Done((await NamedAsync([row], cancellationToken))[0]);
     }
 
-    /// <summary>Changes the factor, the unit and the tips of a swap. Returns it, <see langword="null"/> swap when it is not there, or the rule the change breaks.</summary>
+    /// <summary>Changes the factor, the unit and the tips of a swap. Returns the swap, <see cref="SwapResult.Missing"/> when it is not there, or the rule the change breaks.</summary>
     public async Task<SwapResult> ChangeAsync(int id, SwapChange change, CancellationToken cancellationToken)
     {
         if (SwapRules.Check(change) is { } problem)

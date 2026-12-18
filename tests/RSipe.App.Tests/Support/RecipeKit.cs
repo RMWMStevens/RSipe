@@ -1,0 +1,34 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.Client.Services;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.App.Tests.Support;
+
+/// <summary>Builds the recipe, and the calls around it, that a client test works with.</summary>
+internal static class RecipeKit
+{
+    /// <summary>Returns the who's eating calls of a device where nobody is picked: a call goes out once, as it is.</summary>
+    public static EatingCalls Eating(HttpClient http)
+    {
+        var storage = new FakeStorage();
+        var choice = new EatingChoice(storage, new FoodRulesStore(), new RecipeListStore(storage), new RecipeSearchState(), new FindSearchState());
+        return new EatingCalls(choice, new GroupApi(http, NullLogger<GroupApi>.Instance));
+    }
+
+    /// <summary>Returns the account store of a device with nobody signed in, over fake storage: it clears <paramref name="copies"/> when a session ends.</summary>
+    public static AccountStore Account(RecipeCopyStore copies, RecipeListStore list, RecipeMemory memory)
+    {
+        var storage = new FakeStorage();
+        var food = new FoodRulesStore();
+        var search = new RecipeSearchState();
+        var find = new FindSearchState();
+        return new AccountStore(storage, list, new RecipeEditor(), new StepTimerService(storage, NullLogger<StepTimerService>.Instance),
+            new CookingStore(storage), search, find, food, new ShoppingStore(storage), copies, memory,
+            new EatingChoice(storage, food, list, search, find));
+    }
+
+    /// <summary>Returns a published recipe of the author "Cook", with no lines, steps or labels.</summary>
+    public static RecipeDetails Details(int id, int version = 1, string name = "Soup", RecipeTranslated? translated = null) =>
+        new(id, name, null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList,
+            SourceKind.Own, null, null, null, false, true, "Cook", version, [], [], [], [], Translated: translated);
+}

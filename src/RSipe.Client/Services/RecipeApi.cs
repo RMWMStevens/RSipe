@@ -19,7 +19,7 @@ namespace RSipe.Client.Services;
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a contributed variation) drops the recipe from
 /// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it.
 /// </remarks>
-public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls? eating = null)
+public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating)
 {
     /// <summary>How long a recipe list call waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
     public TimeSpan ListTimeout { get; init; } = ApiStatus.RequestTimeout;
@@ -34,7 +34,7 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
         using var timeout = new CancellationTokenSource(ListTimeout);
         Task<ApiResult<RecipeSummary[]>> Call(EatingPick? pick) =>
             SendAsync(() => http.GetAsync(RecipePaths.Recipes + EatingPick.AddTo(query.ToQueryString(), pick), timeout.Token), RSipeJsonContext.Default.RecipeSummaryArray);
-        return await (eating is null ? Call(null) : eating.SendAsync(Call));
+        return await eating.SendAsync(Call);
     }
 
     /// <summary>The members the Find page's Cook filter offers.</summary>

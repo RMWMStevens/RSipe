@@ -5,7 +5,9 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Lib.Food;
 
 /// <summary>
-/// A member's food rules, as <c>GET /api/v1/me/food-rules</c> returns them. Only the member sees them.
+/// A member's food rules, as <c>GET /api/v1/me/food-rules</c> returns them. Only the member changes them; while sharing
+/// is on, the people in a group they accepted see them. Also the shape of a group's extra rules
+/// (<c>GET /api/v1/groups/{id}/food-rules</c>).
 /// </summary>
 /// <param name="Diet">Vegetarian or Vegan; <see langword="null"/> for none.</param>
 /// <param name="AvoidAllergens">The allergens to avoid, as flags.</param>
@@ -21,6 +23,9 @@ public sealed record FoodRules(
 {
     /// <summary>No diet and no rules.</summary>
     public static FoodRules None { get; } = new(null, Allergens.None, [], []);
+
+    /// <summary>Returns the allergens of the stored avoid-allergen rules as one set of flags. A rule row always holds its allergen.</summary>
+    public static Allergens UnionOf(IEnumerable<Allergens?> flags) => flags.Aggregate(Allergens.None, (all, one) => all | one!.Value);
 
     /// <summary>True when the member has a diet or at least one rule.</summary>
     [JsonIgnore]

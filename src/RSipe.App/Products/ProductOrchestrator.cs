@@ -86,11 +86,14 @@ public sealed class ProductOrchestrator(RSipeDbContext database, ProductLookups 
             {
                 await database.SaveChangesAsync(cancellationToken);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception) when (DatabaseExtensions.IsConstraintError(exception))
             {
                 // Two members saved the first time together: the unique index refused this row, so this call updates the other one.
                 database.ChangeTracker.Clear();
-                await UpdateAsync(barcode, save.Minutes, name, now, cancellationToken);
+                if (await UpdateAsync(barcode, save.Minutes, name, now, cancellationToken) == 0)
+                {
+                    throw new InvalidOperationException("The product time row of a barcode was refused as a duplicate, but no row was found to update.");
+                }
             }
         }
 

@@ -46,13 +46,13 @@ public sealed record RecipeDetails(
     /// Returns the recipe as a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) reads it: the translated copy, or the
     /// recipe itself when nothing is translated into that language.
     /// </summary>
-    public RecipeDetails In(string language) => (language == "nl" ? Translated?.Dutch : Translated?.English) ?? this;
+    public RecipeDetails In(string language) => (language == RecipeLanguages.Dutch ? Translated?.Dutch : Translated?.English) ?? this;
 
     /// <summary>True when a reader in <paramref name="language"/> gets a translated copy.</summary>
     public bool IsTranslatedFor(string language) => !ReferenceEquals(In(language), this);
 
-    // A release that does not know variations sends no such list, and a client that is still open (it updates only
-    // when the member taps the banner) reads it as an empty one.
+    // A release that does not know variations sends no such list, and a client that is still open (it runs the old
+    // version until an update applies: docs/features/app-updates.md) reads it as an empty one.
     public IReadOnlyList<RecipeVariation> Variations { get; init; } = Variations ?? [];
 
     public IReadOnlyList<ContributedVariation> ContributedVariations { get; init; } = ContributedVariations ?? [];

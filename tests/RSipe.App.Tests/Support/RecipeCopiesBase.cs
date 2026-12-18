@@ -20,12 +20,20 @@ public abstract class RecipeCopiesBase
     protected readonly RecipeCopyStore _store;
     protected readonly RecipeCopies _copies;
     protected readonly FakeStatus _status = new();
+    protected readonly AccountStore _account;
 
     protected RecipeCopiesBase()
     {
         _store = new RecipeCopyStore(_backend, NullLogger<RecipeCopyStore>.Instance);
+        _account = RecipeKit.Account(_store, _list, _memory);
+        _copies = CopiesWith(_list);
+    }
+
+    // The offline copies over the same backend, API and memory, with another start screen list.
+    protected RecipeCopies CopiesWith(RecipeListStore list)
+    {
         var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
-        _copies = new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory), _store, _list, _status, _memory);
+        return new RecipeCopies(new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory, RecipeKit.Eating(http)), _store, list, _status, _memory, _account);
     }
 
     public enum ApiMode { Online, Offline, Unavailable, SignedOut, NotFound }
@@ -37,7 +45,7 @@ public abstract class RecipeCopiesBase
     {
         foreach (var (id, version) in recipes)
         {
-            _api.Recipes[id] = RecipeCopyStoreTests.Details(id, version);
+            _api.Recipes[id] = RecipeKit.Details(id, version);
         }
         _list.Update([.. recipes.Select(recipe => Summary(recipe.Id, recipe.Version))]);
     }

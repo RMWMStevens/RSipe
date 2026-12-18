@@ -192,8 +192,13 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     Editor.Saved(result.Value!);
                     // The recipe is saved either way; a photo that failed keeps the page, with "Try again".
                     var photosDone = await ApplyPhotosAsync();
-                    // The copy on the device follows the save and the photo change that came with it.
-                    _ = Copies.RefreshAsync(result.Value!.Id);
+                    // The copy on the device follows the save and the photo change that came with it. A photo call that
+                    // answers 401 ends the session and closes the editor: no recipe to refresh then.
+                    if (Editor.Id is { } savedId)
+                    {
+                        _ = Copies.RefreshAsync(savedId);
+                    }
+
                     return photosDone;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
@@ -243,8 +248,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
     }
 
-    // Sends the photo changes of the saved recipe: the dish's, then the box's. Returns true when none
-    // waits any more. A recipe that is not a product has no box photo: a picked one is dropped.
+    // Sends the photo changes of the saved recipe: the dish's, then the box's, then the box photo from the product.
+    // Returns true when none waits any more and none failed. A recipe that is not a product has no box photo: a picked one is dropped.
     private async Task<bool> ApplyPhotosAsync()
     {
         PhotoMessage = null;
@@ -263,26 +268,39 @@ public abstract class EditorPage : ComponentBase, IDisposable
             }
         }
 
-        await TakeBoxPhotoFromProductAsync();
-        return true;
+        return await TakeBoxPhotoFromProductAsync();
     }
 
     // After a scan, the saved recipe asks the server for the box photo from Open Food Facts, once, and only when the recipe is still a
-    // product recipe with no box photo and the author picked none. A box without a photo, or a failure, leaves the recipe as it is.
-    private async Task TakeBoxPhotoFromProductAsync()
+    // product recipe with no box photo and the author picked none. A box without a photo leaves the recipe as it is. Returns false
+    // after another failure, which shows the photo message, as a failed upload does.
+    private async Task<bool> TakeBoxPhotoFromProductAsync()
     {
         var draft = Draft;
         if (!draft.BoxPhotoFromProduct)
-            return;
+            return true;
 
         draft.BoxPhotoFromProduct = false;
         if (draft.Source != SourceKind.Product || draft.SourceBarcode.Length == 0 || Editor.Box.HasPhoto || Editor.Id is not { } id)
-            return;
+            return true;
 
         var taken = await Products.BoxPhotoAsync(id);
-        if (taken.IsOk)
+        switch (taken.Outcome)
         {
-            Editor.Box.Done(taken.Value);
+            case ApiOutcome.Ok:
+                Editor.Box.Done(taken.Value);
+                return true;
+            case ApiOutcome.NotFound:
+                return true;
+            case ApiOutcome.SignedOut:
+                await EndSessionAsync();
+                return false;
+            case ApiOutcome.TooMany:
+                PhotoMessage = Text["PhotoTooMany"];
+                return false;
+            default:
+                PhotoMessage = Text["PhotoNotSent"];
+                return false;
         }
     }
 

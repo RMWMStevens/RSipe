@@ -1,14 +1,17 @@
 namespace RSipe.App.Hosting;
 
 /// <summary>
-/// Counts calls per key (a client address, or a member for the link import) in memory, over a sliding
-/// window: at most <c>limit</c> calls in any <c>window</c>. A restart empties it, which is fine for hourly
-/// limits. On <see cref="TimeProvider"/>, so a test can move the clock.
+/// Counts calls per key (a client address, or a member for the link import, photos and products) in memory, over a
+/// sliding window: at most <c>limit</c> calls in any <c>window</c>. A restart empties it, which is fine for limits of a
+/// minute or an hour. On <see cref="TimeProvider"/>, so a test can move the clock.
 /// </summary>
 public sealed class RequestLimits(TimeProvider clock)
 {
-    /// <summary>Above this many keys, the keys with no call left in their window are dropped, at most once a window.</summary>
+    /// <summary>Above this many keys, the keys with no call in the longest window are dropped, at most once in that window.</summary>
     private const int PruneAbove = 10_000;
+
+    // The longest window of any limit: a key with no call in it is idle for every limit.
+    private static readonly TimeSpan LongestWindow = TimeSpan.FromHours(1);
 
     private readonly Dictionary<string, Queue<DateTimeOffset>> _calls = new(StringComparer.Ordinal);
     private readonly Lock _lock = new();
@@ -24,9 +27,9 @@ public sealed class RequestLimits(TimeProvider clock)
         var now = clock.GetUtcNow();
         lock (_lock)
         {
-            if (_calls.Count > PruneAbove && now - _lastPrune >= window)
+            if (_calls.Count > PruneAbove && now - _lastPrune >= LongestWindow)
             {
-                Prune(now, window);
+                Prune(now);
             }
 
             if (!_calls.TryGetValue(key, out var calls))
@@ -66,13 +69,13 @@ public sealed class RequestLimits(TimeProvider clock)
         }
     }
 
-    // Every limit here has a window of an hour, so a key with no call in the last window is idle.
-    private void Prune(DateTimeOffset now, TimeSpan window)
+    // Keys with no call in the longest window (an hour) are idle for every limit.
+    private void Prune(DateTimeOffset now)
     {
         _lastPrune = now;
         foreach (var (key, calls) in _calls)
         {
-            if (calls.Count == 0 || calls.Last() <= now - window)
+            if (calls.Count == 0 || calls.Last() <= now - LongestWindow)
             {
                 _calls.Remove(key);
             }

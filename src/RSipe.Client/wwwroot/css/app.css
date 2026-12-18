@@ -86,7 +86,7 @@ body {
 }
 
 /*
- * Two columns: "RSipe" at the start and the buttons at the end (the shopping list and the account).
+ * Two columns: "RSipe" at the start and the buttons at the end (the week plan, the shopping list and the account).
  * The static shell has the same link without the buttons, so "RSipe" does not move when Blazor takes over.
  */
 .app-header {

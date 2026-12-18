@@ -76,7 +76,7 @@ The feature adds a page and a few components to the client. The download size an
 
 ## Tests
 
-`tests/RSipe.Lib.Tests/Swaps/RecipeSwapsTests.cs` (pick, amount, overlay on variations, tips, Make it builder, offer and pill map, rules), `tests/RSipe.App.Tests/SwapApiTests.cs`, `SwapSeedTests.cs`, `SwapMigrationTests.cs`, `SwapListTests.cs`.
+`tests/RSipe.Lib.Tests/Swaps/RecipeSwapsTests.cs` (pick, amount, overlay on variations, tips, Make it builder, offer and pill map, rules), `tests/RSipe.App.Tests/SwapApiTests.cs`, `SwapSeedTests.cs`, `SwapMigrationTests.cs`, `SwapListTests.cs`, `MakeItOfferTests.cs` (who gets which Make it option, and its address).
 
 ## Files
 

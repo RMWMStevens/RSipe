@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Hosting;
 using RSipe.App.Photos;
 using RSipe.App.Products;
@@ -59,7 +60,7 @@ public sealed class PhotoFailureTests : IAsyncLifetime
                 new PhotoFiles(_app.PhotoFolder),
                 TimeProvider.System,
                 new RequestLimits(TimeProvider.System),
-                new ProductLookups(new FakeProductSource(), new ProductCache(TimeProvider.System), new RequestLimits(TimeProvider.System)))
+                new ProductLookups(new FakeProductSource(), new ProductCache(TimeProvider.System), new RequestLimits(TimeProvider.System), NullLogger<ProductLookups>.Instance))
             .PutAsync(_recipe, PhotoKind.Dish, PhotoKit.Body(), _member, Token);
 
     [Fact]

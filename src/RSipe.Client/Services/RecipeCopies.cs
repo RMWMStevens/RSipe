@@ -10,10 +10,10 @@ namespace RSipe.Client.Services;
 /// </summary>
 /// <remarks>
 /// Nothing here runs before the first render: the sync starts when the start screen has its fresh list, and a copy is
-/// read only after a call failed, or by a page that shows a copy that matches the fresh list while the API answers
-/// (<see cref="CurrentCopyAsync"/>). The photos are shown from the cache by the service worker, not by this class.
+/// read only when the health check says the API is unreachable or a call failed, or by a page that shows a copy that
+/// matches the fresh list while the API answers (<see cref="CurrentCopyAsync"/>). The photos are shown from the cache by the service worker, not by this class.
 /// </remarks>
-public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, RecipeListStore list, ApiStatus status, RecipeMemory memory)
+public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, RecipeListStore list, ApiStatus status, RecipeMemory memory, AccountStore account)
 {
     // How many recipes the sync fetches at once: quick enough for a first start, gentle on a small server.
     private const int FetchesAtOnce = 3;
@@ -172,7 +172,7 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
     private bool IsOnStartScreen(int id) => list.Recipes?.Any(listed => listed.Id == id) == true;
 
     // After the copies: keeps the photos of the recipes on the list, one at a time, and deletes the others. Stops at the first
-    // photo that can't be kept, and when another sync is waiting: a pin should not wait for the photos of the last start.
+    // photo that can't be kept (a 404 is skipped: the API has dropped that photo), and when another sync is waiting: a pin should not wait for the photos of the last start.
     private async Task KeepPhotosAsync(IReadOnlyList<RecipeSummary> listed, int epoch)
     {
         if (epoch != store.Epoch || store.IsBroken || store.PhotosBroken)
@@ -208,7 +208,15 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
 
         var queue = new ConcurrentQueue<int>(plan.Fetch);
         var stopped = false;
+        var signedOut = false;
         await Task.WhenAll(Enumerable.Range(0, FetchesAtOnce).Select(_ => WorkAsync()));
+
+        // A 401 means the session ended, maybe in another tab: end it here too, so the copies are cleared and this tab
+        // does not write a copy for a member who is signed out. Once, after the fetches have stopped.
+        if (signedOut)
+        {
+            await account.SessionEndedAsync();
+        }
 
         if (!stopped)
         {
@@ -229,6 +237,10 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
                         break;
                     case ApiOutcome.NotFound or ApiOutcome.Forbidden:
                         // Gone or hidden since the list: the next list drops it.
+                        break;
+                    case ApiOutcome.SignedOut:
+                        signedOut = true;
+                        stopped = true;
                         break;
                     default:
                         stopped = true;

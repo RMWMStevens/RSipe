@@ -3,7 +3,6 @@ using RSipe.App.Food;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
-using RSipe.Lib.Ingredients;
 
 namespace RSipe.App.Groups;
 
@@ -72,7 +71,7 @@ public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRule
         var names = await food.VisibleNamesAsync(me, [.. rules.Where(rule => rule.IngredientId is not null).Select(rule => rule.IngredientId!.Value)], cancellationToken);
         return new FoodRules(
             diet,
-            rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Aggregate(Allergens.None, (all, rule) => all | rule.Allergen!.Value),
+            FoodRules.UnionOf(rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Select(rule => rule.Allergen)),
             names,
             []);
     }

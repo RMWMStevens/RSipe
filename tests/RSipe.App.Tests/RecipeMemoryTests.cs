@@ -1,3 +1,4 @@
+using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
 
@@ -8,7 +9,7 @@ public sealed class RecipeMemoryTests
 {
     private readonly RecipeMemory _memory = new();
 
-    private void Keep(int id, string name = "Soup") => _memory.Put(RecipeCopyStoreTests.Details(id, name: name), _memory.Generation);
+    private void Keep(int id, string name = "Soup") => _memory.Put(RecipeKit.Details(id, name: name), _memory.Generation);
 
     [Fact]
     public void Put_ThenGet_GivesTheRecipe_AndAnotherIdGivesNothing()
@@ -63,7 +64,7 @@ public sealed class RecipeMemoryTests
         var started = _memory.Generation;
         _memory.Drop(1);
 
-        _memory.Put(RecipeCopyStoreTests.Details(1, name: "Old"), started);
+        _memory.Put(RecipeKit.Details(1, name: "Old"), started);
 
         Assert.Null(_memory.Get(1));
     }
@@ -75,7 +76,7 @@ public sealed class RecipeMemoryTests
         var started = _memory.Generation;
 
         _memory.Clear();
-        _memory.Put(RecipeCopyStoreTests.Details(2), started);
+        _memory.Put(RecipeKit.Details(2), started);
 
         Assert.Null(_memory.Get(1));
         Assert.Null(_memory.Get(2));

@@ -78,7 +78,8 @@ else
             <div class="field">
                 <label class="field-label" for="product-minutes">@Text["TimeMinutes"]</label>
                 <input id="product-minutes" class="input input-number" inputmode="numeric" autocomplete="off" maxlength="3" @bind="_minutesText"
-                       aria-invalid="@(_timeError == "TimeInvalid" ? "true" : null)" />
+                       aria-invalid="@(_timeError == "TimeInvalid" ? "true" : null)" aria-describedby="@(_timeError == "TimeInvalid" ? "product-minutes-error" : null)" />
+                <FieldError Id="product-minutes-error" Message="@(_timeError == "TimeInvalid" ? Text["TimeInvalid"].Value : null)" Announce />
             </div>
             @if (!details.Found)
             {
@@ -97,7 +98,7 @@ else
                 <p class="note">@Text["TimeSaved"]</p>
             }
         </div>
-        @if (_timeError is not null)
+        @if (_timeError is not null and not "TimeInvalid")
         {
             <p class="field-error" role="alert">@Text[_timeError]</p>
         }

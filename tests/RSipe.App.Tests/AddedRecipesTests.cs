@@ -19,8 +19,9 @@ public sealed class AddedRecipesTests
     {
         _store = new RecipeCopyStore(_backend, NullLogger<RecipeCopyStore>.Instance);
         var memory = new RecipeMemory();
-        var api = new RecipeApi(new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance, memory);
-        var copies = new RecipeCopies(api, _store, _list, new FakeStatus(), memory);
+        var http = new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") };
+        var api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, memory, RecipeKit.Eating(http));
+        var copies = new RecipeCopies(api, _store, _list, new FakeStatus(), memory, RecipeKit.Account(_store, _list, memory));
         _adds = new AddedRecipes(api, _list, copies);
         _list.Update([new RecipeSummary(1, "Own soup", RecipeTypes.Dinner, null, "Me", false, true)]);
     }
@@ -45,9 +46,9 @@ public sealed class AddedRecipesTests
 
     // A recipe of another member, as the API sent it.
     private static RecipeDetails OfCleo(bool added = false) =>
-        RecipeCopyStoreTests.Details(7, name: "Cleo soup") with { IsMine = false, AuthorName = "Cleo", IsAdded = added };
+        RecipeKit.Details(7, name: "Cleo soup") with { IsMine = false, AuthorName = "Cleo", IsAdded = added };
 
-    private async Task KeepCopyAsync(RecipeDetails recipe) => Assert.True(await _store.PutAsync(recipe, _store.Epoch));
+    private Task KeepCopyAsync(RecipeDetails recipe) => _store.PutAsync(recipe, _store.Epoch);
 
     [Fact]
     public async Task SetAsync_AddOk_PutsTheRecipeOnTheList_AndSetsItsCopy()
@@ -63,6 +64,14 @@ public sealed class AddedRecipesTests
         Assert.False(listed.IsMine);
         Assert.False(listed.IsPinned);
         Assert.True((await _store.GetAsync(7))!.IsAdded);
+    }
+
+    [Fact]
+    public async Task SetAsync_AddOk_KeepsTheContentStampOfTheRecipeOnTheList()
+    {
+        await _adds.SetAsync(OfCleo() with { ContentStamp = 4 }, "Cleo soup", add: true);
+
+        Assert.Equal(4, Assert.Single(_list.Recipes!, recipe => recipe.Id == 7).ContentStamp);
     }
 
     [Fact]

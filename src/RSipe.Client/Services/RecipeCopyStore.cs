@@ -108,15 +108,17 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
 
     /// <summary>
     /// Keeps the recipe as its copy. Does nothing when the copies were cleared since <paramref name="epoch"/> was read, or when the
-    /// browser refuses. Returns true when the copy is kept.
+    /// browser refuses.
     /// </summary>
-    public async Task<bool> PutAsync(RecipeDetails recipe, int epoch)
+    public async Task PutAsync(RecipeDetails recipe, int epoch)
     {
         if (epoch != Epoch)
-            return false;
+        {
+            return;
+        }
 
         var json = JsonSerializer.Serialize(recipe, RSipeJsonContext.Default.RecipeDetails);
-        return await TryAsync(async () =>
+        await TryAsync(async () =>
         {
             await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, Format, recipe.DishPhoto?.Name ?? "", recipe.BoxPhoto?.Name ?? "", recipe.ContentStamp, json);
             return true;

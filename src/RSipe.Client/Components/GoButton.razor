@@ -11,5 +11,9 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private void Go() => Navigation.NavigateTo(Href);
+    /// <summary>True inside a popup menu: the move replaces the menu's history entry, as <c>MakeItPill</c> does.</summary>
+    [Parameter]
+    public bool Replace { get; set; }
+
+    private void Go() => Navigation.NavigateTo(Href, replace: Replace);
 }

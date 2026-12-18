@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
@@ -66,10 +65,7 @@ public sealed partial class LoadingTests
     [InlineData("ImportStrings.nl.resx", "ImportReading")]
     public void LoadingTexts_ExistInBothLanguages(string file, string key)
     {
-        var data = XDocument.Load(Path.Combine(Client, "Resources", file)).Root!.Elements("data")
-            .Single(element => (string)element.Attribute("name")! == key);
-
-        Assert.False(string.IsNullOrWhiteSpace((string)data.Element("value")!));
+        Assert.False(string.IsNullOrWhiteSpace(ResourceTexts.Read(file)[key]));
     }
 
     // R11: the import page draws the pan of the start screen. index.html is static, so the pan is written twice: this keeps both the same.

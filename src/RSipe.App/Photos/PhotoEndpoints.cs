@@ -14,7 +14,8 @@ namespace RSipe.App.Photos;
 
 /// <summary>
 /// The photo calls. For members, under <c>/api/v1/recipes/{id}/photos</c>: <c>PUT</c> and <c>DELETE</c>
-/// on <c>dish</c> or <c>box</c> (the author), and <c>GET</c> on a photo's name. The shared page's
+/// on <c>dish</c> or <c>box</c> (the author), <c>POST</c> on <c>box/product</c> to take the box photo from Open Food
+/// Facts (the author), and <c>GET</c> on a photo's name. The shared page's
 /// photos are under <c>/r/{code}/photo/{name}</c>, with the page's limits and no account. A log line
 /// names the recipe and the rule a call broke, never the photo's name or its bytes, and for the
 /// shared page never the code.

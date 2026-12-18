@@ -32,7 +32,7 @@ sequenceDiagram
 
 - Each distinct error is reported once per start, and at most 10 per start. A failed send is dropped with a console warning.
 - `js/app.js` cuts the message to 1,000, the stack to 8,000 and the path to 300 characters before it sends, so a report of mostly ASCII text, such as a long .NET exception, fits in the 16 KB the endpoint takes. The cuts count characters, so a report with much other text can still get 413, and is lost with a console warning.
-- The path is `location.pathname`, without query string or hash.
+- The path is `location.pathname`, without query string or hash. A path with a secret, such as a product's barcode, is logged as its route (`SecretPaths`): `/app/products/{barcode}`.
 - Nothing runs for it at start unless an error happens: `js/app.js` only adds two listeners, and a filter keeps every log below `Critical` away from `ClientErrorLogger`. `ReportHandled` runs only when something fails. The version is asked for only when an error is reported.
 - An error in the client's `Program.cs` before the host is built shows the error bar, but is not reported: Blazor catches it itself.
 - `tests/js/app-errors.test.mjs` runs `js/app.js` in a fake browser in CI and checks the once-per-start rule, the limit of 10, the cuts and the version.
@@ -54,6 +54,6 @@ The endpoint needs no login: errors before sign-in count too. Every refusal is a
 
 ## Files
 
-- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`, `src/RSipe.App/ClientErrors/ClientErrorJsonContext.cs`
+- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`, `src/RSipe.App/ClientErrors/ClientErrorJsonContext.cs`, `src/RSipe.App/Telemetry/SecretPaths.cs` (hides a secret in the page)
 - `src/RSipe.Client/Services/ClientErrorLogger.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/wwwroot/js/app.js`
 - `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/js/app-errors.test.mjs`

@@ -101,7 +101,7 @@ All calls need a signed-in member (401 without one).
 | `DELETE /api/v1/recipes/{id}/pin` | Unpins it: 204. |
 | `PUT /api/v1/recipes/{id}/add` | Adds someone else's recipe to the caller's own recipes: 204, 404 when it is not visible, 403 for the caller's own recipe. |
 | `DELETE /api/v1/recipes/{id}/add` | Removes the add: 204, also when there was none. |
-| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's), `pinnedAt` (the caller's) and `version` (the recipe's, for the [offline copies](offline-recipes.md)). `by=home` lists the caller's own recipes, the ones they pinned or added and those of their group members, see [Search and filters](search.md#api). |
+| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's), `pinnedAt` (the caller's) and `version` and `contentStamp` (the recipe's, for the [offline copies](offline-recipes.md#the-sync)). `by=home` lists the caller's own recipes, the ones they pinned or added and those of their group members, see [Search and filters](search.md#api). |
 | `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`, and `isAdded` ([Added recipes](added-recipes.md#on-the-server)). |
 
 ## Failure

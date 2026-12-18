@@ -27,8 +27,7 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
 
         // A meal that started up to DaysMax - 1 days before the range can still cover its first day.
         var earliest = from.AddDays(1 - WeekRules.DaysMax);
-        var plan = database.PlannedMeals.AsNoTracking()
-            .Where(meal => groupId == null ? meal.OwnerId == me : meal.GroupId == groupId)
+        var plan = PlanOf(me, groupId).AsNoTracking()
             .Where(meal => meal.Day >= earliest && meal.Day <= to);
         var meals = await plan.Include(meal => meal.Frozen).OrderBy(meal => meal.Day).ThenBy(meal => meal.Id).ToArrayAsync(cancellationToken);
         return [.. meals.Select(ToMeal).Where(meal => meal.LastDay >= from)];
@@ -110,17 +109,15 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         }
 
         // The same recipe on the same start day of the same plan is added once: a second add answers with the meal that is there.
-        var planned = await database.PlannedMeals.AsNoTracking().Include(meal => meal.Frozen).OrderBy(meal => meal.Id)
-            .FirstOrDefaultAsync(meal => (request.GroupId == null ? meal.OwnerId == me : meal.GroupId == request.GroupId)
-                && meal.RecipeId == request.RecipeId && meal.Day == request.Day, cancellationToken);
+        var planned = await PlanOf(me, request.GroupId).AsNoTracking().Include(meal => meal.Frozen).OrderBy(meal => meal.Id)
+            .FirstOrDefaultAsync(meal => meal.RecipeId == request.RecipeId && meal.Day == request.Day, cancellationToken);
         if (planned is not null)
         {
             return new WeekResult(WeekOutcome.Planned, ToMeal(planned));
         }
 
         // Every meal of the plan counts, whatever its day, so an edit of a day can never make room.
-        var counted = await database.PlannedMeals.CountAsync(
-            meal => request.GroupId == null ? meal.OwnerId == me : meal.GroupId == request.GroupId, cancellationToken);
+        var counted = await PlanOf(me, request.GroupId).CountAsync(cancellationToken);
         if (counted >= WeekRules.PlanMax)
         {
             return WeekResult.Full;
@@ -187,6 +184,10 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
     internal static IQueryable<PlannedMeal> MealsOf(RSipeDbContext database, int me) =>
         database.PlannedMeals.Where(meal => meal.OwnerId == me
             || database.GroupMembers.Any(row => row.GroupId == meal.GroupId && row.UserId == me && row.AcceptedAt != null));
+
+    // The meals of one plan: a group's, or the member's own with a null group.
+    private IQueryable<PlannedMeal> PlanOf(int me, int? groupId) =>
+        database.PlannedMeals.Where(meal => groupId == null ? meal.OwnerId == me : meal.GroupId == groupId);
 
     private Task<PlannedMeal?> FindAsync(int id, int me, CancellationToken cancellationToken) =>
         MealsOf(database, me).Include(meal => meal.Frozen).FirstOrDefaultAsync(meal => meal.Id == id, cancellationToken);

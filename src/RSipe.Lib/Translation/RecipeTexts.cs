@@ -27,11 +27,11 @@ public static class RecipeTexts
         return texts;
     }
 
-    /// <summary>Returns the texts of one variation by key, each key starting with <paramref name="prefix"/>.</summary>
-    public static Dictionary<string, string> Of(RecipeVariation variation, string prefix = "")
+    /// <summary>Returns the texts of one variation by key.</summary>
+    public static Dictionary<string, string> Of(RecipeVariation variation)
     {
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
-        Map(variation, prefix, (key, text) =>
+        Map(variation, "", (key, text) =>
         {
             texts[key] = text;
             return null;

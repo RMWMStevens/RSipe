@@ -33,8 +33,8 @@ public sealed class FoodRulesStoreTests
         await store.EnsureLoadedAsync(Api(handler));
 
         Assert.True(store.Loaded);
-        Assert.Equal((DietLevel.Vegan, Allergens.Milk), (store.Mine.Diet, store.Mine.AvoidAllergens));
-        Assert.Equal("boter", Assert.Single(store.Mine.AvoidIngredients).NameNl);
+        Assert.Equal((DietLevel.Vegan, Allergens.Milk), (store.Checked.Mine.Diet, store.Checked.Mine.AvoidAllergens));
+        Assert.Equal("boter", Assert.Single(store.Checked.Mine.AvoidIngredients).NameNl);
         Assert.Equal("Home", store.Checked.Group!.GroupName);
         Assert.Equal(1, handler.Calls);
         Assert.Equal(1, changed);
@@ -80,7 +80,7 @@ public sealed class FoodRulesStoreTests
         await loading;
 
         Assert.False(store.Loaded);
-        Assert.False(store.Mine.HasRules);
+        Assert.False(store.Checked.Mine.HasRules);
         Assert.Null(store.Checked.Group);
     }
 
@@ -98,8 +98,8 @@ public sealed class FoodRulesStoreTests
         await loading;
 
         Assert.True(store.Loaded);
-        Assert.Equal(Allergens.Eggs, store.Mine.AvoidAllergens);
-        Assert.Empty(store.Mine.AvoidIngredients);
+        Assert.Equal(Allergens.Eggs, store.Checked.Mine.AvoidAllergens);
+        Assert.Empty(store.Checked.Mine.AvoidIngredients);
         Assert.Null(store.Checked.Group);
     }
 
@@ -111,7 +111,7 @@ public sealed class FoodRulesStoreTests
 
         store.SetMine(new FoodRules(null, Allergens.Eggs, [], []));
 
-        Assert.Equal(Allergens.Eggs, store.Mine.AvoidAllergens);
+        Assert.Equal(Allergens.Eggs, store.Checked.Mine.AvoidAllergens);
         Assert.Equal("Home", store.Checked.Group!.GroupName);
         Assert.Equal(Allergens.Eggs | Allergens.Peanuts, store.Checked.Merged.AvoidAllergens);
     }

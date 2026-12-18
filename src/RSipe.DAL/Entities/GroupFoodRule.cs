@@ -6,7 +6,7 @@ namespace RSipe.DAL.Entities;
 /// <summary>
 /// One extra food rule of a group, for the people it cooks for who don't use the app: an ingredient or one allergen to
 /// avoid (the group's diet is <see cref="Group.Diet"/>). Like <see cref="FoodRule"/>, but with no dislikes. The database
-/// deletes a group's rules with it. Every member's checks count them, without saying which member holds them.
+/// deletes a group's rules with it. Every member's checks count them, without saying which member holds them. A warning from one names the group.
 /// </summary>
 public sealed class GroupFoodRule
 {

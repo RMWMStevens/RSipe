@@ -10,7 +10,7 @@ namespace RSipe.App.Telemetry;
 
 /// <summary>
 /// Finds the request paths that hold a secret: a share link's code, a sign-in mail check's request id,
-/// a photo's name and a product's barcode. Their spans show the route instead.
+/// a photo's name and a product's barcode. Their spans, and the page of a client error report, show the route instead.
 /// </summary>
 public static class SecretPaths
 {

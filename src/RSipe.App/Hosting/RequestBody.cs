@@ -20,11 +20,9 @@ public static class RequestBody
         return body;
     }
 
-    /// <summary>
-    /// Returns at most <paramref name="maxBytes"/> bytes of <paramref name="stream"/>. A caller that must
-    /// know whether the body is too big asks for its limit plus one and checks the length.
-    /// </summary>
-    public static async Task<ReadOnlyMemory<byte>> ReadAtMostAsync(Stream stream, int maxBytes, CancellationToken cancellationToken)
+    // Returns at most maxBytes bytes of the stream. A caller that must know whether the body is too big
+    // asks for its limit plus one and checks the length.
+    private static async Task<ReadOnlyMemory<byte>> ReadAtMostAsync(Stream stream, int maxBytes, CancellationToken cancellationToken)
     {
         var buffer = new byte[maxBytes];
         var length = 0;

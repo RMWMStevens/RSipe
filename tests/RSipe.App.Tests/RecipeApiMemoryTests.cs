@@ -1,6 +1,9 @@
 using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
+using RSipe.Lib.Photos;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
@@ -13,10 +16,11 @@ public sealed class RecipeApiMemoryTests
 
     public RecipeApiMemoryTests()
     {
-        _api = new RecipeApi(new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") }, NullLogger<RecipeApi>.Instance, _memory);
+        var http = new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") };
+        _api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory, RecipeKit.Eating(http));
     }
 
-    private void Keep(int id) => _memory.Put(RecipeCopyStoreTests.Details(id), _memory.Generation);
+    private void Keep(int id) => _memory.Put(RecipeKit.Details(id), _memory.Generation);
 
     [Theory]
     [InlineData(HttpStatusCode.OK)]
@@ -79,6 +83,56 @@ public sealed class RecipeApiMemoryTests
         Keep(1);
 
         await _api.PublishAsync(1);
+
+        Assert.Null(_memory.Get(1));
+    }
+
+    [Fact]
+    public async Task SaveAsync_DropsTheRecipe()
+    {
+        Keep(1);
+
+        await _api.SaveAsync(1, RecipeApiKit.Draft("Soup"));
+
+        Assert.Null(_memory.Get(1));
+    }
+
+    [Fact]
+    public async Task DeletePhotoAsync_DropsTheRecipe()
+    {
+        Keep(1);
+
+        await _api.DeletePhotoAsync(1, PhotoKind.Dish);
+
+        Assert.Null(_memory.Get(1));
+    }
+
+    [Fact]
+    public async Task AddVariationAsync_DropsTheRecipe()
+    {
+        Keep(1);
+
+        await _api.AddVariationAsync(1, new ContributedVariationSave(1, "Plain", [], []));
+
+        Assert.Null(_memory.Get(1));
+    }
+
+    [Fact]
+    public async Task SaveVariationAsync_DropsTheRecipe()
+    {
+        Keep(1);
+
+        await _api.SaveVariationAsync(1, 5, new ContributedVariationSave(1, "Plain", [], []));
+
+        Assert.Null(_memory.Get(1));
+    }
+
+    [Fact]
+    public async Task RemoveVariationAsync_DropsTheRecipe()
+    {
+        Keep(1);
+
+        await _api.RemoveVariationAsync(1, 5);
 
         Assert.Null(_memory.Get(1));
     }

@@ -151,3 +151,14 @@ Source: the features "Recipe import", "Import changes" and "Navigation: back but
 - A round icon button: the narrowest, but an icon alone is harder to understand.
 
 **Why:** short enough for the title to stay on one line on most phones. **Undo:** cheap, the app only.
+
+## 14. Does the ingredient reader use the catalogue's short names?
+
+**Decision:** yes, the names that belong to exactly one ingredient; a catalogue name always wins (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Use them (chosen):** "2 cups flour" finds plain flour and becomes grams. The reader's own list keeps only what the catalogue lacks.
+- Own list only (as built): about 20 US names; "2 cups flour" becomes a new ingredient in ml.
+- Design it first: a row in Bugs and changes.
+
+**Why:** one list to keep, and the units rule of [record 2](#2-what-does-a-cup-of-a-dry-ingredient-become) works for flour. **Undo:** cheap: a change in the reader; what an import matches changes.

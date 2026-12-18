@@ -67,7 +67,7 @@ public sealed class HealthTests
     [Fact]
     public async Task Health_MigrationPending_Returns503()
     {
-        // A new in-memory database has no migration history, as an empty file had.
+        // A new in-memory database has no migration history.
         await using var factory = new AppFactory();
 
         var response = await factory.CreateClient().GetAsync(new Uri(HealthResponse.Path, UriKind.Relative), Token);

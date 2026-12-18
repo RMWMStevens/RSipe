@@ -51,8 +51,8 @@ updates:
 
   # global.json pins the .NET SDK, so CI's SDK and wasm workload change only in a PR. The PR changes
   # only global.json: a CI run on its branch (started by hand) fails at "Restore (locked)" until the
-  # lock files are regenerated with the new SDK and pushed to it (docs/architecture.md, "The .NET
-  # SDK"). Run CI on the branch before the merge. Whoever regenerates the lock files needs the new
+  # lock files are regenerated with the new SDK and pushed to it (docs/dotnet-sdk.md).
+  # Run CI on the branch before the merge. Whoever regenerates the lock files needs the new
   # SDK; every other PC needs it once the PR has merged. .NET 10 (LTS) stays.
   - package-ecosystem: dotnet-sdk
     directory: /

@@ -5,7 +5,7 @@ using RSipe.Lib.Text;
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
-/// What the start screen asks the recipe list for: a search text and filters. The client builds the
+/// What the start screen and the Find page ask the recipe list for: a search text and filters. The client builds the
 /// query string with <see cref="ToQueryString"/>, and the server reads it with <see cref="TryParse"/>.
 /// A query with nothing set is the whole list.
 /// </summary>
