@@ -27,8 +27,10 @@ All three stop a broken-into server from deleting older copies.
 
 ## 3. Is the database treated as real data before go-live?
 
-**Decision:** build as if the database already holds important data (additive migrations, backups, restore steps, no destructive shortcuts); the data in it now does not matter, and Roel empties the database before go-live and starts anew. With that wipe, the migrations may be replaced by one baseline migration of the stable state, as its own piece of work (Roel, 2026-12-08, from a note line).
+**Decision:** build as if the database already holds important data (additive migrations, backups, restore steps, no destructive shortcuts); the data in it now does not matter, and Roel empties the database before go-live and starts anew. With that wipe, the migrations may be replaced by one baseline migration of the stable state, as its own piece of work (Roel, 2026-12-08, from a note line; alternatives from Roel, 2026-12-18).
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Treat it as real, wipe it at go-live (chosen).**
+- **Keep the data at go-live:** no wipe, and today's recipes carry over, but no baseline migration, and the test rows stay.
 
 **Why:** the work is right after go-live and the habit is there. **Undo:** not recorded.

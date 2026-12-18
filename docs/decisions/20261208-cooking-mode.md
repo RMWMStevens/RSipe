@@ -48,10 +48,12 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 
 ## 5. How does a cook move between steps by touch?
 
-**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (Roel, 2026-12-08).
+**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (Roel, 2026-12-08; alternatives from Roel, 2026-12-18).
 
-**Alternatives:** not recorded, to fill in with Roel.
-- Dropped: a style rule that blocks panning, because it blocked panning along zoomed text.
+**Alternatives**
+- **Swipe anywhere (chosen).**
+- **Buttons only:** no page turns by accident, but each step change needs a precise tap.
+- Dropped while building: a style rule that blocks panning, because it blocked panning along zoomed text.
 
 **Why:** not recorded. **Undo:** not recorded.
 

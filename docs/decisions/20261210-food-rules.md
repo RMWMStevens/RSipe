@@ -48,9 +48,12 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 
 ## 5. Are food rules per member or per group?
 
-**Decision:** per member only. Group rules come with the Groups row (Roel, through the autopilot notes, 2026-12-10).
+**Decision:** per member only. Group rules come with the Groups row (Roel, through the autopilot notes, 2026-12-10; alternatives from Roel, 2026-12-18).
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Per member, groups later (chosen).**
+- **Per member and per group now:** matches the plan row, but groups had to be built first.
+- **Per group only:** one set per household, but no rule for one member alone, such as an allergy.
 
 **Why:** no group exists in the code yet. **Undo:** group rules are planned with the Groups row.
 

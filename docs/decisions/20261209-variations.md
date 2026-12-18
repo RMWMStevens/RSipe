@@ -37,9 +37,13 @@ Source: the features "Variations" and "Contributed variations", 2026-12-09 to 20
 
 ## 4. Which codes and icons do variations have?
 
-**Decision:** Roel's four points (2026-12-09). (1) A code from a fixed list, with an icon (a leaf for vegan and vegetarian, a pepper for spicy). (2) Each code has a colour, never the colour alone, with contrast calculated in both themes. (3) A vegan or vegetarian original shows that icon on "Original". (4) A recipe with no variations shows no variation button.
+**Decision:** Roel's four points (2026-12-09). (1) A code from a fixed list, with an icon (a leaf for vegan and vegetarian, a pepper for spicy). (2) Each code has a colour, never the colour alone, with contrast calculated in both themes. (3) A vegan or vegetarian original shows that icon on "Original". (4) A recipe with no variations shows no variation button. Alternatives from Roel, 2026-12-18.
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Codes with icons and colours (chosen).**
+- **A free name only:** the state before. The simplest, but no icon and no link to diets or food rules.
+- **The author picks any icon:** more freedom, but the icon has no meaning the app can match to a diet.
+- **Codes and icons, no colours:** no contrast work in two themes, but harder to spot.
 
 **Why:** Roel's four points, as listed. **Undo:** mostly cheap; a new code goes at the end of the list.
 

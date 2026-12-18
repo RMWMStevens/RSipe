@@ -39,9 +39,11 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 ## 4. How does the ingredient filter work?
 
-**Decision:** the picker offers catalogue ingredients only. "Must have" means all the picked ingredients, and "leave out" means none of the picked ones. Words typed in the search box cover word matches. From Roel's plan text ("required or excluded with a picker").
+**Decision:** the picker offers catalogue ingredients only. "Must have" means all the picked ingredients, and "leave out" means none of the picked ones. Words typed in the search box cover word matches. From Roel's plan text ("required or excluded with a picker"). Alternatives from Roel, 2026-12-18.
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **A catalogue picker (chosen).**
+- **Only the search box:** less on screen, but no way to leave an ingredient out.
 
 **Why:** not recorded. **Undo:** not recorded.
 
@@ -98,9 +100,12 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 ## 9. What does a search show before the server answers?
 
-**Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely."
+**Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table; alternatives from Roel, 2026-12-18). Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely."
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **The device first, then the server (chosen).**
+- **Wait for the server:** the old way: one list and no changing cards, but "Searching…" each time and nothing offline.
+- **Only the device:** at once, but no ingredient or author matches, because the device holds only names.
 
 **Why:** the device holds the names already, so nothing shows "Searching…" for a round trip, and an offline member can still find a recipe. **Undo:** cheap: the client only.
 
