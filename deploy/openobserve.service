@@ -40,8 +40,12 @@ Environment=ZO_FEATURE_PROFILING_ENABLED=false
 # systemd reads the file as root, before it drops to the service's user.
 EnvironmentFile=/etc/openobserve/root.env
 
-# OpenObserve sizes its caches from this limit, so it also keeps them small.
-MemoryMax=512M
+# OpenObserve sizes its memory budgets from this limit. Its two biggest (data waiting to be
+# written, and searches; in MiB) are fixed at their size under 512M, so the extra room is
+# headroom for its own memory, which grew about 6 MiB a day at 512M (2026-12-11 to 2026-12-18).
+Environment=ZO_MEM_TABLE_MAX_SIZE=128
+Environment=ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE=192
+MemoryMax=768M
 
 # Sandbox: the same as rsipe-com.service.
 NoNewPrivileges=true
