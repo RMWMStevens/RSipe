@@ -33,7 +33,7 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 - Warn "check", filter hides it: safer for allergies, but new recipes with a new ingredient drop out of the filtered list until someone labels it.
 - Ignore unlabelled: only known labels count, no extra warning.
 
-**Why:** a new ingredient typed in by a member has no labels until someone sets them. All 206 seed ingredients are labelled (81 with an allergen, 125 with none, none unknown, measured on a migrated database). **Undo:** cheap: one check on the server.
+**Why:** a new ingredient typed in by a member has no labels until someone sets them. All 206 seed ingredients are labelled (81 with an allergen, 125 with none, none unknown, measured on a migrated database). **Undo:** cheap: one shared rule, and its copy in the server's swap check.
 
 ## 4. How do food rules show on the recipe list?
 

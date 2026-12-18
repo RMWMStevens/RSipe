@@ -55,7 +55,7 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 - **Buttons only:** no page turns by accident, but each step change needs a precise tap.
 - Dropped while building: a style rule that blocks panning, because it blocked panning along zoomed text.
 
-**Why:** it works with wet or floury hands, the whole screen is the target, and phone apps already move between pages this way (Roel, 2026-12-18). **Undo:** cheap: the client only, the swipe handling and the hint arrows.
+**Why:** it works with messy hands, the whole screen is the target, and phone apps already move between pages this way (Roel, 2026-12-18). **Undo:** cheap: the client only, the swipe handling and the hint arrows.
 
 ## 6. How does a first-time cook learn about the swipe?
 

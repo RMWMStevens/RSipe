@@ -22,7 +22,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Filters on their own page: the Filters button opens a page with the same controls and a "Show n recipes" button back to the list.
 - Pop-up window: rejected, as it needs a focus trap.
 
-**Why:** the results show right under the filters. **Undo:** not applicable: already replaced (below).
+**Why:** the results show right under the filters. **Undo:** not applicable: replaced by [record 14](#14-how-do-the-filters-open).
 
 **Replaced by** [record 14](#14-how-do-the-filters-open) (2026-12-15): a popover.
 

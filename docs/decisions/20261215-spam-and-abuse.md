@@ -60,6 +60,6 @@ Source: the feature "Spam and abuse" (2026-12-15). Only Roel's decisions are her
 - Drop them: an AI agrees with food experts only 40 to 80% of the time.
 - Build them now: this work would wait for the AI translation.
 
-**Why:** an AI agrees with food experts only 40 to 80% of the time, the spam check should not wait for the AI service, and nobody asked for the hints (Roel, 2026-12-18).
+**Why:** an AI agrees with food experts only 40 to 80% of the time, the spam check should not wait for the AI service, and the hints are only nice to have (Roel, 2026-12-18).
 
 **Undo:** not built yet.

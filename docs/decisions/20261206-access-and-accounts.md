@@ -124,7 +124,7 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - **Only the admin (chosen):** the People page is admin-only and others ask the admin. One place decides who gets in, and invite mails stay well inside the app's cap of 10 mails a day.
 - Every member: every member sees "Invite someone", for example to invite their own parent. The admin still sees every invite and member and can withdraw or remove. More invite mails count against the shared cap.
 
-**Why:** one place decides who gets in. **Undo:** easy: one access rule on the invite calls, and the People page. Roel says members may invite later.
+**Why:** one place decides who gets in. **Undo:** moderate: one admin-only rule covers all the People calls, so invites need their own rule, and members a smaller People page. Roel says members may invite later.
 
 ## 13. Which service sends the login code mails?
 
