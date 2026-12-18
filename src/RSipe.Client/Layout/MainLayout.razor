@@ -1,8 +1,7 @@
 @inherits LayoutComponentBase
-@implements IDisposable
 @inject ApiStatus Api
 @inject AccountStore Account
-@inject AccountApi Accounts
+@inject AccountRefresh Refresh
 @inject NavigationManager Navigation
 
 @* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. *@
@@ -23,8 +22,6 @@
 <StepTimerBar />
 
 @code {
-    private bool _accountFailed;
-
     // A class on main (css/motion.css), set only after a change of path that follows the first
     // render, so the start shows no animation, and the address is read only after the first render
     // (docs/fast-start.md). page-motion plays the enter animation on
@@ -73,10 +70,7 @@
     {
         Api.ReadCache();
         Account.ReadCache();
-        Api.Changed += OnApiChanged;
     }
-
-    public void Dispose() => Api.Changed -= OnApiChanged;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -95,42 +89,8 @@
         _path = new Uri(Navigation.Uri).AbsolutePath;
         _rendered = true;
 
-        // Both start now; the account's task is awaited first, so an error in it is not lost while
-        // the health checks retry.
-        var checks = Api.StartChecksAsync();
-        await RefreshAccountAsync();
-        await checks;
-    }
-
-    // Asks who is signed in, after the first render: 404 means the login is off on the server.
-    private async Task RefreshAccountAsync()
-    {
-        await Task.Yield();
-        var result = await Accounts.MeAsync();
-        _accountFailed = false;
-        switch (result.Outcome)
-        {
-            case ApiOutcome.Ok:
-                Account.SignedIn(result.Value!);
-                break;
-            case ApiOutcome.SignedOut:
-                await Account.SignedOutAsync();
-                break;
-            case ApiOutcome.NotFound:
-                await Account.LoginOffAsync();
-                break;
-            default:
-                _accountFailed = true;
-                break;
-        }
-    }
-
-    // Asks again when the API answers after it could not be reached, as the start screen does for the list.
-    private void OnApiChanged()
-    {
-        if (_accountFailed && !Api.IsUnreachable)
-        {
-            _ = InvokeAsync(RefreshAccountAsync);
-        }
+        // Both start now. The account asks who is signed in and keeps asking after a failure (AccountRefresh; a 404 means the
+        // login is off on the server); the health checks retry while the API is unreachable.
+        await Task.WhenAll(Api.StartChecksAsync(), Refresh.StartAsync());
     }
 }

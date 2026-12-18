@@ -10,7 +10,7 @@
     {
         <span class="group-count"> · @Text["GroupInvitedMarker"]</span>
     }</span>
-    @if (!IsMe)
+    @if (!IsMe && CanRemove)
     {
         <button type="button" class="button button-outline" disabled="@Busy" aria-label="@(Invited ? Text["GroupInviteBackLabel", Name] : Text["GroupRemoveLabel", Name])" @onclick="OnRemove" @ref="_button">@Text["Remove"]</button>
     }
@@ -25,6 +25,10 @@
 
     [Parameter]
     public bool IsMe { get; set; }
+
+    /// <summary>False while the page does not know which row is the member's own: no row offers Remove then.</summary>
+    [Parameter]
+    public bool CanRemove { get; set; } = true;
 
     /// <summary>True for a person who has not accepted the group yet.</summary>
     [Parameter]
@@ -49,7 +53,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!Focus || _focused || IsMe)
+        if (!Focus || _focused || IsMe || !CanRemove)
             return;
 
         _focused = true;

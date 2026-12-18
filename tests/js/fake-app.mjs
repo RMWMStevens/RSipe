@@ -22,7 +22,7 @@ export function runApp({ navigator = { language: 'en' }, document = {}, stored =
         navigator,
         document: { documentElement: { lang: '', dataset: {} }, addEventListener: noop, querySelector: () => null, ...document },
         addEventListener: noop,
-        history: { state: null, pushState: noop, replaceState: noop },
+        history: { state: null, pushState: noop, replaceState: noop, back: noop },
         location: { href: 'http://rsipe.test/app/', pathname: '/app/' },
         console: { ...console, warn: (...args) => warnings.push(args.join(' ')) },
         ...globals,

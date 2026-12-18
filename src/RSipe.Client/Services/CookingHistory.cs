@@ -34,23 +34,41 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     // Close on "All steps" whose cook's entry is not known to follow the recipe page: the recipe page replaces that entry once "All steps" is popped.
     private bool _replaceAfterPop;
 
+    // Start popped an "All steps" entry and no move has come back yet: a second Start (the server's copy opens after the device's) must not pop again.
+    private bool _popPending;
+
     /// <summary>True once Close has started: a second call does nothing, because it would go back once more.</summary>
     public bool Closing { get; private set; }
 
     /// <summary>True while the "All steps" entry is on top of the history.</summary>
     public bool OnOverviewEntry => _overviewState is not null;
 
+    // The state of the current history entry. After a reload Blazor has none until the first move, so the browser's is read.
+    private string? EntryState => navigation.HistoryEntryState ?? BrowserHistory.EntryState();
+
     /// <summary>
     /// Starts at the page's current address. A kept "All steps" screen that opens from "Start" has no entry of its own yet:
-    /// it gets one at once. After a reload the page does not read the history state (Blazor starts with none), so it does
-    /// not know the entry that is there: the X still shows the step, and the phone's Back first pops that entry with no
-    /// change on the screen.
+    /// it gets one at once. After a reload the entry that is there is known from the browser's state: an "All steps" entry
+    /// under a kept "All steps" screen is taken over, and under any other screen it is taken off.
     /// </summary>
     public void Start(bool onOverview)
     {
         _overviewState = null;
         _overviewAddress = navigation.Uri;
-        if (onOverview && navigation.HistoryEntryState == CookingStore.FromRecipePage)
+        var state = EntryState;
+        if (IsOverviewState(state))
+        {
+            if (onOverview)
+            {
+                _overviewState = state;
+            }
+            else if (!_popPending)
+            {
+                _popPending = true;
+                PopOverview();
+            }
+        }
+        else if (onOverview && state == CookingStore.FromRecipePage)
         {
             PushOverview();
         }
@@ -62,7 +80,7 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     /// </summary>
     public void PushOverview()
     {
-        _overviewState = navigation.HistoryEntryState == CookingStore.FromRecipePage ? CookingStore.OverviewFromRecipePage : CookingStore.OverviewNotFromRecipePage;
+        _overviewState = EntryState == CookingStore.FromRecipePage ? CookingStore.OverviewFromRecipePage : CookingStore.OverviewNotFromRecipePage;
         _overviewAddress = navigation.Uri;
         navigation.NavigateTo(_overviewAddress, new NavigationOptions { HistoryEntryState = _overviewState });
     }
@@ -82,22 +100,25 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     /// <param name="location">The address that the router went to.</param>
     public HistoryMove Moved(string location)
     {
+        _popPending = false;
         if (location != _overviewAddress)
             return HistoryMove.None;
 
+        var state = EntryState;
+
         // The "All steps" entry is popped (by Close): the cook's entry is on top, and it is replaced at this point.
-        if (_replaceAfterPop && !IsOverviewState(navigation.HistoryEntryState))
+        if (_replaceAfterPop && !IsOverviewState(state))
         {
             _replaceAfterPop = false;
             ReplaceWithRecipePage();
             return HistoryMove.None;
         }
 
-        var onOverviewEntry = IsOverviewState(navigation.HistoryEntryState);
+        var onOverviewEntry = IsOverviewState(state);
         if (onOverviewEntry == OnOverviewEntry)
             return HistoryMove.None;
 
-        _overviewState = onOverviewEntry ? navigation.HistoryEntryState : null;
+        _overviewState = onOverviewEntry ? state : null;
         return onOverviewEntry ? HistoryMove.EnteredOverview : HistoryMove.LeftOverview;
     }
 
@@ -105,8 +126,8 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     /// Leaves cooking mode (the X on the ingredients or a step, "Finish", a recipe with no steps). After "Start" the recipe
     /// page is the entry before this one, so Close is the phone's Back: the recipe page stays in the history once. On "All
     /// steps" after "Start" there is one more entry on top, so it goes back two. On "All steps" with another entry it pops
-    /// that entry, then replaces the cook's entry. Else (a restored or typed address, or a reload on "All steps") the page
-    /// before this one is not known to be the recipe page, so the address is replaced.
+    /// that entry, then replaces the cook's entry. Else (a typed address) the page before this one is not known to be the
+    /// recipe page, so the address is replaced.
     /// </summary>
     public void Close()
     {
@@ -125,7 +146,7 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
             _replaceAfterPop = true;
             PopOverview();
         }
-        else if (navigation.HistoryEntryState == CookingStore.FromRecipePage)
+        else if (EntryState == CookingStore.FromRecipePage)
         {
             BrowserHistory.Back();
         }

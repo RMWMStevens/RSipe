@@ -26,4 +26,12 @@ internal static partial class BrowserHistory
     /// </summary>
     [JSImport("globalThis.rsipe.history.previous")]
     public static partial string? Previous();
+
+    /// <summary>
+    /// The state the current history entry was pushed with (Blazor's <c>HistoryEntryState</c>), or null. After a reload
+    /// Blazor starts with no state until the first move, so this is the only way to know the entry that is there
+    /// (<see cref="CookingHistory"/>).
+    /// </summary>
+    [JSImport("globalThis.rsipe.history.entryState")]
+    public static partial string? EntryState();
 }

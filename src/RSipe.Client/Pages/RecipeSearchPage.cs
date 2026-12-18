@@ -20,6 +20,10 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
 
     private bool _focusSearch;
     private CancellationTokenSource? _pause;
+    // Ends the retry loops when the page goes.
+    private readonly CancellationTokenSource _stop = new();
+    private bool _listRetrying;
+    private bool _searchRetrying;
 
     [Inject]
     protected RecipeApi Recipes { get; set; } = default!;
@@ -118,6 +122,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     public virtual void Dispose()
     {
         Disposed = true;
+        _stop.Cancel();
+        _stop.Dispose();
         CancelPause();
         Api.Changed -= OnApiChanged;
         FoodStore.Changed -= OnRulesChanged;
@@ -239,8 +245,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
                 var signedOut = await OnSessionEndedAsync();
                 if (request != Search.Request)
                     return;
-                // When that call is not a 401, the session is back: the search shows its failure until the
-                // member changes the query or the health check answers again (`OnApiChanged`).
+                // When that call is not a 401, the session is back: the search shows its failure and is asked again on the
+                // `RetryLoop` schedule, when the member changes the query, or when the health check answers again (`OnApiChanged`).
                 Search.Failed = !signedOut;
                 Search.Results = null;
                 break;
@@ -254,6 +260,10 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         if (!Disposed)
         {
             StateHasChanged();
+            if (Search.Failed)
+            {
+                RetrySearchLater();
+            }
         }
     }
 
@@ -270,8 +280,52 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         _pause = null;
     }
 
-    /// <summary>True when the last call for the list failed: the page loads it again once the API answers.</summary>
+    /// <summary>True when the last call for the list failed: the page loads it again on the <see cref="RetryLoop"/> schedule.</summary>
     protected bool ListFailed { get; set; }
+
+    /// <summary>
+    /// The page's list call failed: loads it again on the <see cref="RetryLoop"/> schedule until it works. The page has no
+    /// Try again button for it. Does nothing while a loop runs, and the loop stops while the API is unreachable: the next
+    /// good health check loads the list (<see cref="OnApiChanged"/>).
+    /// </summary>
+    protected void RetryListLater()
+    {
+        if (_listRetrying || Disposed)
+            return;
+
+        _listRetrying = true;
+        _ = KeepTryingAsync(() => ListFailed, LoadListAsync, () => _listRetrying = false);
+    }
+
+    // The same for the search, which has its own failure flag.
+    private void RetrySearchLater()
+    {
+        if (_searchRetrying || Disposed || !Searching)
+            return;
+
+        _searchRetrying = true;
+        _ = KeepTryingAsync(() => Search.Failed && Searching, SearchAsync, () => _searchRetrying = false);
+    }
+
+    // Another path (a pick, a changed query, a good health check) may have settled the load while the loop waited: then it ends.
+    private async Task KeepTryingAsync(Func<bool> failed, Func<Task> load, Action done)
+    {
+        try
+        {
+            await RetryLoop.RunAsync(TimeSpan.Zero, async () =>
+            {
+                if (!failed())
+                    return null;
+
+                await InvokeAsync(load);
+                return failed() ? TimeSpan.Zero : null;
+            }, () => Api.IsUnreachable, _stop.Token);
+        }
+        finally
+        {
+            done();
+        }
+    }
 
     // Loads the list again, and the search, when the API answers after it could not be reached.
     private void OnApiChanged()
