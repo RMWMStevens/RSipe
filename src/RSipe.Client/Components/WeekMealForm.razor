@@ -90,14 +90,14 @@
         <p role="alert">@Words["RemoveConfirm"]</p>
         <div class="person-actions">
             <button type="button" class="button button-danger" disabled="@_busy" @onclick="RemoveAsync">@Text["Remove"]</button>
-            <button type="button" class="button button-outline" @ref="_cancelButton" @onclick="CancelRemove">@Text["Back"]</button>
+            <button type="button" class="button button-outline" @ref="_cancelButton" @onclick="CancelRemove">@Text["Close"]</button>
         </div>
     }
     else
     {
         <div class="person-actions">
             <button type="submit" class="button button-primary" disabled="@_busy">@Text["Save"]</button>
-            <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Back"]</button>
+            <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
             @if (Meal is not null)
             {
                 <button type="button" class="button button-danger-outline" disabled="@_busy" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
@@ -108,8 +108,8 @@
 
 @code {
     private ElementReference _dayInput;
-    // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Back:
-    // a held Enter key must not repeat into Remove. Back, or a failed remove, brings the focus back to Remove meal.
+    // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Close:
+    // a held Enter key must not repeat into Remove. Close, or a failed remove, brings the focus back to Remove meal.
     private ElementReference _cancelButton;
     private ElementReference _removeButton;
     private bool _focusCancel;

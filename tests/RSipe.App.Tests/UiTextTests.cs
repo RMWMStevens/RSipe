@@ -113,6 +113,23 @@ public sealed class UiTextTests
         Assert.Equal("Terug", ResourceTexts.Read("Strings.nl.resx")["Back"]);
     }
 
+    // A button in a form that closes the form says "Close" ("Sluiten"), not "Back": "Back" leaves the page, and the same word for both
+    // made the two easy to mix up. Only BackLink (top of a page) and CookingNav (previous step) use "Back".
+    [Fact]
+    public void FormButtons_SayCloseAndNotBack()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var buttons = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"<button\b[^>]*>[^<]*</button>").Select(match => (File: Path.GetFileName(file), Tag: match.Value)))
+            .ToList();
+
+        Assert.NotEmpty(buttons);
+        Assert.All(buttons, button => Assert.DoesNotContain("Text[\"Back\"]", button.Tag, StringComparison.Ordinal));
+        Assert.Equal(8, buttons.Count(button => button.Tag.Contains("Text[\"Close\"]", StringComparison.Ordinal)));
+        Assert.Equal("Close", ResourceTexts.Read("Strings.resx")["Close"]);
+        Assert.Equal("Sluiten", ResourceTexts.Read("Strings.nl.resx")["Close"]);
+    }
+
     // The delete page lists what leaving removes: every DeleteFact text is shown there, so none goes stale unseen.
     [Fact]
     public void DeleteAccountPage_ShowsEveryDeleteFact()

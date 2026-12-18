@@ -45,6 +45,9 @@
   <data name="Back" xml:space="preserve">
     <value>Terug</value>
   </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
   <data name="NotFoundTitle" xml:space="preserve">
     <value>Deze pagina bestaat niet.</value>
   </data>

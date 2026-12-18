@@ -31,11 +31,11 @@
         <div class="ingredient-edit" role="group" aria-label="@Words["EditGroup", Primary]">
             <IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
                                    Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />
-            <div class="field-row field-wrap">
-                <button type="button" class="button button-primary" disabled="@_busy" @onclick="SaveAsync">@Words["Save"]</button>
-                <button type="button" class="button button-outline" @onclick="CloseEdit">@Text["Back"]</button>
+            <div class="field-row field-wrap form-buttons-last">
+                <button type="button" class="button button-outline" @onclick="CloseEdit">@Text["Close"]</button>
+                <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Words["RemoveNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
+                <button type="button" class="button button-primary form-save" disabled="@_busy" @onclick="SaveAsync">@Words["Save"]</button>
             </div>
-            <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Words["RemoveNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
             @if (_message is not null)
             {
                 <p class="notice notice-warning" role="alert">@_message</p>
@@ -76,7 +76,7 @@
             }
             <div class="field-row field-wrap">
                 <button type="button" class="button button-danger-outline" disabled="@(_busy || _usage is null)" aria-label="@(_needsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(_needsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
-                <button type="button" class="button button-outline" @onclick="CloseRemove">@Text["Back"]</button>
+                <button type="button" class="button button-outline" @onclick="CloseRemove">@Text["Close"]</button>
             </div>
             @if (_message is not null)
             {
