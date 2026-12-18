@@ -77,7 +77,7 @@ public sealed class SmtpMailSenderTests
     [Fact]
     public async Task Send_ServerRefusesTheLogin_IsNotTriedAgain_AndHoldsNoServerText()
     {
-        // MailKit 5.0.0 throws an AuthenticationException for a 535, with the server's text (and the address) in its message.
+        // MailKit throws an AuthenticationException for a 535, with the server's text (and the address) in its message.
         var refusal = new AuthenticationException(
             $"535: 5.7.8 no account for {Address}",
             new SmtpCommandException(SmtpErrorCode.UnexpectedStatusCode, SmtpStatusCode.AuthenticationInvalidCredentials, $"535 no account for {Address}"));
