@@ -21,7 +21,10 @@ public sealed class LineDraft
 
     public bool DontScale { get; set; }
 
-    /// <summary>True for an imported line that could not be read whole, until the author saves it in the line form.</summary>
+    /// <summary>
+    /// True for an imported line the author must look at, until they save it in the line form: it could not be read
+    /// whole, or it was read with a US unit that has a UK size.
+    /// </summary>
     public bool ToCheck { get; set; }
 
     /// <summary>

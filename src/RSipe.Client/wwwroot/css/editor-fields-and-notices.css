@@ -576,7 +576,7 @@ textarea.input {
     margin-top: 0.75rem;
 }
 
-/* Under an imported line that was not read whole: an icon and words, so it does not rely on colour. */
+/* Under an imported line the author must look at (not read whole, or read with a US unit that has a UK size): an icon and words, so it does not rely on colour. */
 .line-check {
     display: flex;
     align-items: center;

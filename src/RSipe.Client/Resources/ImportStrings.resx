@@ -124,7 +124,7 @@
     <value>Check this line</value>
   </data>
   <data name="LineCheckUk" xml:space="preserve">
-    <value>Read as a US {0}. A UK {0} gives {1}.</value>
+    <value>Read with the US {0}. With the UK {0} this is {1}.</value>
   </data>
   <data name="UsPint" xml:space="preserve">
     <value>pint</value>

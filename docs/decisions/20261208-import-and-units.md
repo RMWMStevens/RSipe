@@ -1,6 +1,6 @@
 # Recipe import and units
 
-Source: the features "Recipe import", "Import changes" and "Navigation: back button everywhere", 2026-12-08 to 2026-12-12. Only Roel's decisions are here.
+Source: the features "Recipe import", "Import changes" and "Navigation: back button everywhere" and "Import and British units", 2026-12-08 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. What happens to the plan row "Metric only, US units converted on import"?
 
