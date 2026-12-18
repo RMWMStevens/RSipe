@@ -58,6 +58,13 @@ public sealed class IngredientNutritionApiTests : IAsyncLifetime
         Assert.Equal(20, many.Length);
     }
 
+    [Fact]
+    public async Task Search_TwoCharacters_IsTheShortestQueryThatSearches()
+    {
+        Assert.Equal(2, IngredientAdminRules.NevoSearchMinLength);
+        Assert.Contains(await _admin.SearchNevoAsync("aa"), food => food.Code == 1);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("a")]

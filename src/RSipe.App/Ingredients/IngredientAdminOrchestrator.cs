@@ -141,7 +141,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
 
     /// <summary>
     /// Returns up to <see cref="NevoSearchMax"/> NEVO foods whose Dutch or English name holds <paramref name="query"/>, the names that
-    /// start with it first. A query shorter than two characters finds none. The match ignores case for plain letters only.
+    /// start with it first. A query shorter than <see cref="IngredientAdminRules.NevoSearchMinLength"/> characters finds none. The match ignores case for plain letters only.
     /// </summary>
     public async Task<NevoFoodInfo[]> SearchNevoAsync(string? query, CancellationToken cancellationToken)
     {

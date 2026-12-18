@@ -94,7 +94,7 @@
     {
         <p class="note">@Words["NevoNone"]</p>
     }
-    <label class="field-label" for="@(Id)-nevo-search">@Words["NevoSearch"]</label>
+    <label class="field-label" for="@(Id)-nevo-search">@Words["NevoSearch", IngredientAdminRules.NevoSearchMinLength]</label>
     <div class="field-row">
         <input id="@(Id)-nevo-search" type="search" class="input" autocomplete="off" @bind="_query" @bind:event="oninput" @onkeydown="SearchKey" />
         <button type="button" class="button button-outline" disabled="@(_searching || _query.Trim().Length < IngredientAdminRules.NevoSearchMinLength)" @onclick="SearchAsync">@Words["NevoSearchButton"]</button>

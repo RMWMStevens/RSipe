@@ -173,11 +173,11 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 14. May the download budget go up for the nutrition block?
 
-**Decision:** yes, to 3050 KiB (Roel, 2026-12-18, from the autopilot question). The block, the admin's NEVO search and their wire types add about 10 KiB: local publishes gave 3011.9 KiB for `main` and 3019.5 to 3021.5 KiB for the branch.
+**Decision:** yes, to 3050 KiB (Roel, 2026-12-18, from the autopilot question). The block, the admin's NEVO search and their wire types add about 8 to 10 KiB: local publishes gave 3011.9 KiB for `main` and 3019.5 to 3021.5 KiB for the branch.
 
 **Alternatives**
 - **3050 KiB (chosen):** more room before the next feature, a looser check.
-- 3040 KiB: about 18 KiB of room over `main`, as record 13 gave.
+- 3040 KiB: about 19 KiB of room over the branch (record 13 gave about 13).
 - Keep 3020 KiB and drop the admin's NEVO search: about 1 KiB, not measured, and it may not hold after a rebuild.
 
 **Why:** the growth is a feature Roel asked for, and a rebuild moves the size by 1 to 2 KiB. **Undo:** one number, its test and the docs.
