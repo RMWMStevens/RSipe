@@ -36,6 +36,9 @@
     --code-yellow: #f2cc4a;
     --code-purple: #c9a8ff;
     --on-danger: #161616;
+    /* A Save button for a moment after a save (Components/SaveButton.razor). Not --code-green: that one means "vegan". */
+    --success: #6fd68a;
+    --on-success: #161616;
     --hand-line: #b9b2a8;
     /* Only here: the spiral is golden yellow on the sauce in both palettes, not the accent (3.5:1 on the sauce at opacity 0.9). */
     --spiral: #f2c14e;
@@ -75,6 +78,8 @@
     --code-yellow: #755000;
     --code-purple: #6a3fb5;
     --on-danger: #f8f8f8;
+    --success: #17692f;
+    --on-success: #f8f8f8;
     --hand-line: #8c8478;
     --pulse-faintest: 0.65;
 

@@ -260,6 +260,14 @@ h2 {
     border-color: var(--accent);
 }
 
+/* A Save button for 2 seconds after a save (Components/SaveButton.razor): green fill, check mark and "Saved". It changes at once: no transition. */
+.button-saved,
+.button-saved:hover {
+    color: var(--on-success);
+    background: var(--success);
+    border-color: var(--success);
+}
+
 .button-danger {
     color: var(--on-danger);
     background: var(--danger);

@@ -25,7 +25,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Scaling and amounts in steps](features/scaling.md) | The servings stepper and its rounding, batches for recipes in pieces, and the amount shown in a step | Recipes R1 to R19 |
 | [Variations](features/variations.md) | The author's variations: code, icon, picker, editor, rules, data | Variations R1 to R17 |
 | [Contributed variations](features/contributed-variations.md) | A member adds a variation to another's recipe: rights, API, check | Contributed variations R1 to R14 |
-| [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles, from the labels | Diet and allergen icons R1 to R12 |
+| [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, admin page, Make it, Fits with swaps; the admin's ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Food rules](features/food-rules.md) | A member's diet and avoided allergens and ingredients, warnings, fitting variation, list filter, privacy | Food rules R1 to R17 |
 | [Recipe import](features/import.md) | "Import" on a new recipe: a link or text, the safe fetch, the screen and its summary | Import R1 to R12, import changes R1 to R7 |
@@ -57,7 +57,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
 | [Translations](features/translations.md) | Machine translation between Dutch and English: what readers see, the sweep | The translations' R1 to R13 |
-| [Theme](features/theme.md), [focus and long press](features/focus-and-long-press.md) | Palettes, contrast, how a device picks one; focus rings, long press | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
+| [Theme](features/theme.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Palettes, contrast, how a device picks one; focus rings, long press; "Saved" on a Save button | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
 | [Settings](features/settings.md) | The Settings page: a device's language, theme and reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
 | [Loading](features/loading.md) | Grey shapes while content loads, what shows first, recipe memory | Loading R1 to R11 |
@@ -76,8 +76,8 @@ Bare R numbers are the first deploy's; all requirements are in the project notes
 
 - A PR that changes RSipe updates these pages in the same PR, so they always describe `main`.
 - A page starts with what the feature does for the user, in one or two sentences. Then how it works, then the files involved as paths, such as `src/RSipe.Client/Services/ApiStatus.cs`.
-- Diagrams are in Mermaid, which GitHub draws: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, and `block-beta` for wireframes.
-- Plain English, short sentences. Describe the code as it is now, without its history.
-- Facts come from the code: open the file before describing it.
+- Diagrams are in Mermaid: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, and `block-beta` for wireframes.
+- Plain English, short sentences. Describe the code as it is now.
+- Facts come from the code: open the file first.
 - A new page goes in the table above.
 - A page over 20,000 bytes is split by topic, and new text aims at 15,000 (`CLAUDE.md`).
