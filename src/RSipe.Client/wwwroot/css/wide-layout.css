@@ -1,0 +1,144 @@
+/*
+ * The wide layout: a window at least 840px wide and 480px tall (a tablet, a foldable unfolded, a browser on a
+ * PC). Below that the phone layout stays as it is, so a phone turned sideways (under 480px tall) keeps it. The
+ * rules follow the window live, with no script. Only the recipe page, cooking mode, Home and Find change; every
+ * other page keeps its 40rem column. `screen` keeps paper as it is (css/print.css). Docs: docs/features/wide-layout.md.
+ */
+
+/* Cooking mode's ingredients column is for a wide screen only; its wrapper adds no box below it. */
+.cook-side {
+    display: none;
+}
+
+.cook-step {
+    display: contents;
+}
+
+@media screen and (min-width: 840px) and (min-height: 480px) {
+    /* The pages that change are up to 72rem wide, in the middle of the window. */
+    .app-main:has(> .recipe-top, > .recipes) {
+        max-width: 72rem;
+    }
+
+    /* The timers bar lines up with them. */
+    #app:has(.recipe-top, .recipes, .cook) .timer-rows {
+        max-width: 72rem;
+    }
+
+    /* Recipe page: the head across the top, then the ingredients (a third) beside the steps. */
+    .recipe-description {
+        max-width: 48rem;
+    }
+
+    /* Also the tiles of the loading page (RecipeLoading.razor), which sit outside .recipe-facts, so they do not jump. */
+    .tiles {
+        grid-template-columns: repeat(auto-fill, minmax(9rem, 12rem));
+    }
+
+    /* As wide as the ingredients column under it: (the width - the gap) / 3. */
+    .cook-start {
+        width: calc((100% - 2.5rem) / 3);
+    }
+
+    .recipe-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 2.5rem;
+        align-items: start;
+    }
+
+    /* A recipe with no steps keeps its ingredients in one column. */
+    .recipe-columns:not(:has(> .print-steps)) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The ingredients stay in view while the steps scroll; a list taller than the window scrolls by itself. */
+    .recipe-columns > .print-ingredients {
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
+    }
+
+    /* The timers bar sticks to the bottom: the column ends above its tallest size. */
+    #app:has(.timer-bar) .recipe-columns > .print-ingredients {
+        max-height: calc(100dvh - 2rem - var(--timer-bar-max));
+    }
+
+    /* Home and Find: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */
+    .recipes .recipe-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+        gap: 0.75rem;
+    }
+
+    .recipes .recipe-list > li {
+        display: flex;
+    }
+
+    .recipes .recipe-list .recipe-card {
+        flex: 1;
+    }
+
+    .recipes > .button-wide {
+        align-self: center;
+        width: 24rem;
+    }
+
+    /* Cooking mode: the page 72rem wide; a step screen has the ingredients (a third) beside the step. */
+    .cook {
+        padding-inline: max(1rem, calc((100% - 72rem) / 2));
+    }
+
+    .cook-screen:has(> .cook-side) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 2.5rem;
+    }
+
+    /* The ingredients and "All steps" screens, and the row under them, stay a 40rem column. */
+    .cook-screen:not(:has(> .cook-side)),
+    .cook-nav {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 40rem;
+        margin-inline: auto;
+    }
+
+    /* The column is as high as the free height of the screen (`contain: size` keeps its content out of the row's
+       height) and scrolls inside, so a long list never pushes Back and Next out of the window. */
+    .cook-side {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+        contain: size;
+        overflow-y: auto;
+    }
+
+    .cook-step {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    /* A size larger, to read from a step away. */
+    .cook-step .cook-step-text {
+        font-size: 2rem;
+    }
+
+    /* Lines of 44px (the phone has 48px), so more of the list shows without scrolling. */
+    .cook-side .cook-line {
+        min-height: 44px;
+        padding-block: 0.25rem;
+    }
+
+    /* Back and Next sit under the step, not under the ingredients. */
+    .cook:has(.cook-side) .cook-nav {
+        width: auto;
+        max-width: none;
+        margin-left: calc((100% - 2.5rem) / 3 + 2.5rem);
+        margin-right: 0;
+    }
+}

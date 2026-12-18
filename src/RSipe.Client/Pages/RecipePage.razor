@@ -157,6 +157,8 @@ else
     <FoodRulesNotice />
     <FoodRuleBlock Report="_report" Swapped="_applied!.SwapsMade" SwapsAvailable="_swapsAvailable" OnShowOriginal="() => PickVariation(RecipeVariations.Original)" OnShowSwaps="ShowSwaps" />
 
+    @* The ingredients and the steps: two columns on a wide screen (css/wide-layout.css), one after the other otherwise, and as before on paper. *@
+    <div class="recipe-columns">
     <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
         <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
         <RecipeServings Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
@@ -234,6 +236,7 @@ else
             }
         </section>
     }
+    </div>
 
     @if (!recipe.IsDraft)
     {

@@ -24,6 +24,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** one readable width for all pages. **Undo:** easy.
 
+**Replaced by** [record 1 of Wide layout](20261218-wide-layout.md#1-which-screens-get-a-wide-layout) (2026-12-18): the recipe page, cooking mode, Home and Find are up to 72rem wide on a screen of 840 x 480 px or more; every other page keeps the 640 px column.
+
 ## 3. How big may the first download be?
 
 **Decision:** 2900 KiB, compressed, counted over every file of the app (Roel, 2026-12-07). The first idea was 2 MB, but the empty .NET 10 template alone is over it.

@@ -1,6 +1,7 @@
 @inject IStringLocalizer<Strings> Text
 
-<div class="page-top page-top-tight no-print">
+@* recipe-top marks the recipe page for css/wide-layout.css (.app-main:has(> .recipe-top)). *@
+<div class="page-top page-top-tight no-print recipe-top">
     @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState). *@
     <BackLink Href="@(FromFind ? "find" : "")" Target="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
     @if (Recipe is not null)
