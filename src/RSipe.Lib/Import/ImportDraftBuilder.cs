@@ -53,7 +53,8 @@ public static class ImportDraftBuilder
                 name,
                 section.Length > 0 ? section : null,
                 Fit(parsed.Note, RecipeRules.NoteMax, oneLine: true),
-                parsed.ToCheck || shortened));
+                parsed.ToCheck || shortened,
+                parsed.Uk));
         }
 
         var steps = new List<string>();

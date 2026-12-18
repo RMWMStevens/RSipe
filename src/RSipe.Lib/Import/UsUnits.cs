@@ -19,6 +19,9 @@ public static class UsUnits
 
     public const decimal MillilitresPerQuart = 4 * MillilitresPerCup;
 
+    /// <summary>A US gallon is 4 quarts (NIST Handbook 44, Appendix C).</summary>
+    public const decimal MillilitresPerGallon = 4 * MillilitresPerQuart;
+
     /// <summary>A US stick of butter is 4 oz, about 113 g.</summary>
     public const decimal GramsPerStickOfButter = 113m;
 
@@ -37,6 +40,7 @@ public static class UsUnits
         UsUnit.StickOfButter => (Scaling.Round(amount * GramsPerStickOfButter, Unit.Gram), Unit.Gram),
         UsUnit.Pint => (Scaling.Round(amount * MillilitresPerPint, Unit.Millilitre), Unit.Millilitre),
         UsUnit.Quart => (Scaling.Round(amount * MillilitresPerQuart, Unit.Millilitre), Unit.Millilitre),
+        UsUnit.Gallon => (Scaling.Round(amount * MillilitresPerGallon, Unit.Millilitre), Unit.Millilitre),
         _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Not a US unit."),
     };
 }

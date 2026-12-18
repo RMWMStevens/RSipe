@@ -87,7 +87,7 @@ else
                         </button>
                         @if (line.ToCheck)
                         {
-                            <ImportLineMark />
+                            <ImportLineMark Uk="line.Uk" />
                         }
                         <FieldError Id="@($"line-{number}-error")" Message="@LineError(number)" />
                     }
@@ -267,7 +267,7 @@ else
     private void SaveLine(LineDraft line)
     {
         // Saving the line is the author's check of an imported line.
-        line.ToCheck = false;
+        line.MarkChecked();
         if (_adding)
         {
             Draft.Lines.Add(line);

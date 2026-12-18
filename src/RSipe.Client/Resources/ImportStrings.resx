@@ -123,6 +123,21 @@
   <data name="LineCheck" xml:space="preserve">
     <value>Check this line</value>
   </data>
+  <data name="LineCheckUk" xml:space="preserve">
+    <value>Read with the US {0}. With the UK {0} this is {1}.</value>
+  </data>
+  <data name="UsPint" xml:space="preserve">
+    <value>pint</value>
+  </data>
+  <data name="UsQuart" xml:space="preserve">
+    <value>quart</value>
+  </data>
+  <data name="UsGallon" xml:space="preserve">
+    <value>gallon</value>
+  </data>
+  <data name="UsFluidOunce" xml:space="preserve">
+    <value>fl oz</value>
+  </data>
   <data name="OwnWords" xml:space="preserve">
     <value>Imported steps: put them in your own words before you publish.</value>
   </data>

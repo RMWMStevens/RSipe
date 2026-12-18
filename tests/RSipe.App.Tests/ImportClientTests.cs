@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Tests.Support;
 using RSipe.Client.Components;
 using RSipe.Client.Resources;
 using RSipe.Client.Services;
@@ -96,6 +97,29 @@ public sealed class ImportClientTests
     }
 
     [Fact]
+    public void UkHint_LineReadAsAUsPint_NamesTheUnitAndTheUkAmount()
+    {
+        var text = ImportText.UkHint(new KeyLocalizer(), new StringsKeyLocalizer(), new UkValue(UsUnit.Pint, 570));
+
+        Assert.Equal("LineCheckUk(UsPint, 570 UnitMillilitre)", text);
+    }
+
+    [Theory]
+    [InlineData("ImportStrings.resx")]
+    [InlineData("ImportStrings.nl.resx")]
+    public void UkHintTexts_ExistForEveryUnitWithAUkTwin_InBothLanguages(string file)
+    {
+        var texts = ResourceTexts.Read(file);
+
+        Assert.Contains("{0}", texts["LineCheckUk"], StringComparison.Ordinal);
+        Assert.Contains("{1}", texts["LineCheckUk"], StringComparison.Ordinal);
+        foreach (var unit in new[] { UsUnit.Pint, UsUnit.Quart, UsUnit.Gallon, UsUnit.FluidOunce })
+        {
+            Assert.False(string.IsNullOrWhiteSpace(texts[$"Us{unit}"]), unit.ToString());
+        }
+    }
+
+    [Fact]
     public void StartImported_AfterABannerWasClosed_ShowsTheBannerAgain()
     {
         var editor = new RecipeEditor();
@@ -136,6 +160,16 @@ public sealed class ImportClientTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+    }
+
+    /// <summary>Gives each text of the editor's strings as its key.</summary>
+    private sealed class StringsKeyLocalizer : IStringLocalizer<Strings>
+    {
+        public LocalizedString this[string name] => new(name, name);
+
+        public LocalizedString this[string name, params object[] arguments] => new(name, name);
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
     }
 
     /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>

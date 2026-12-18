@@ -45,7 +45,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT and its start list, the start animation, the wide-screen layout, keeping Blazor, the start-time check, a check of the ingredient list |
 | [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |
 | [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server, the database before go-live |
-| [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, photo import, units |
+| [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, photo import, units, British units |
 | [20261208-ingredients-in-steps.md](20261208-ingredients-in-steps.md) | Ingredient names and amounts in steps, the missing-ingredients list |
 | [20261208-light-mode.md](20261208-light-mode.md) | Light and dark theme |
 | [20261208-printing.md](20261208-printing.md) | The printed recipe |

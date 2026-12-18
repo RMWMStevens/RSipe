@@ -252,14 +252,8 @@ public sealed class IngredientLineParserTests
     [InlineData("8 oz butter", 225, Unit.Gram)]
     [InlineData("1 lb flour", 455, Unit.Gram)]
     [InlineData("1 lbs plain flour", 455, Unit.Gram)]
-    [InlineData("4 fl oz milk", 120, Unit.Millilitre)]
-    [InlineData("4 fluid ounces milk", 120, Unit.Millilitre)]
     [InlineData("1 stick butter", 115, Unit.Gram)]
     [InlineData("2 sticks of butter", 225, Unit.Gram)]
-    [InlineData("1 pt milk", 475, Unit.Millilitre)]
-    [InlineData("1 pint milk", 475, Unit.Millilitre)]
-    [InlineData("1 qt milk", 945, Unit.Millilitre)]
-    [InlineData("2 quarts milk", 1895, Unit.Millilitre)]
     public void Parse_UsUnit_BecomesMetric(string line, double amount, Unit unit)
     {
         var parsed = Parse(line);
@@ -268,6 +262,73 @@ public sealed class IngredientLineParserTests
         Assert.Equal(unit, parsed.Unit);
         Assert.True(parsed.UsConverted);
         Assert.False(parsed.ToCheck);
+        Assert.Null(parsed.Uk);
+    }
+
+    // A pint, quart, gallon or fluid ounce is also a UK unit with another size: the line keeps the US value, is marked and names the UK one.
+    [Theory]
+    [InlineData("1 pt milk", 475, UsUnit.Pint, 570)]
+    [InlineData("1 pint milk", 475, UsUnit.Pint, 570)]
+    [InlineData("1 1/4 pints milk", 590, UsUnit.Pint, 710)]
+    [InlineData("1 pint/600ml milk", 475, UsUnit.Pint, 570)]
+    [InlineData("1 qt milk", 945, UsUnit.Quart, 1135)]
+    [InlineData("2 quarts milk", 1895, UsUnit.Quart, 2275)]
+    [InlineData("1 gallon milk", 3785, UsUnit.Gallon, 4545)]
+    [InlineData("1 gal milk", 3785, UsUnit.Gallon, 4545)]
+    [InlineData("2 gallons of milk", 7570, UsUnit.Gallon, 9090)]
+    [InlineData("4 fl oz milk", 120, UsUnit.FluidOunce, 115)]
+    [InlineData("4 fluid ounces milk", 120, UsUnit.FluidOunce, 115)]
+    [InlineData("1 fl oz milk", 30, UsUnit.FluidOunce, 28)]
+    public void Parse_UsUnitWithAUkTwin_KeepsTheUsValueMarksTheLineAndGivesTheUkValue(string line, double amount, UsUnit us, double uk)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(Unit.Millilitre, parsed.Unit);
+        Assert.Equal(Milk, parsed.Ingredient?.Id);
+        Assert.True(parsed.UsConverted);
+        Assert.True(parsed.ToCheck);
+        Assert.Equal(new UkValue(us, (decimal)uk), parsed.Uk);
+    }
+
+    [Theory]
+    [InlineData("600ml/1 pint full-fat milk", 600, Unit.Millilitre)]
+    [InlineData("568ml/1 pint milk", 568, Unit.Millilitre)]
+    [InlineData("600ml/20fl oz milk", 600, Unit.Millilitre)]
+    [InlineData("1.5 litres/2½ pints milk", 1.5, Unit.Litre)]
+    [InlineData("1.5 litres/2 1/2 pints milk", 1.5, Unit.Litre)]
+    public void Parse_MetricAmountFirst_IsNotMarked(string line, double amount, Unit unit)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(unit, parsed.Unit);
+        Assert.False(parsed.ToCheck);
+        Assert.Null(parsed.Uk);
+    }
+
+    [Theory]
+    [InlineData("300ml/½ pint milk", 300)]
+    [InlineData("150ml/¼ pint milk", 150)]
+    [InlineData("300ml/ 1/2 pint milk", 300)]
+    public void Parse_FractionSignAfterTheSlash_IsRead(string line, double amount)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((decimal)amount, parsed.Amount);
+        Assert.Equal(Unit.Millilitre, parsed.Unit);
+        Assert.False(parsed.ToCheck);
+        Assert.Null(parsed.Uk);
+    }
+
+    [Fact]
+    public void Parse_QuarteredAfterAQuart_StaysANote()
+    {
+        var parsed = Parse("1 quart milk, quartered");
+
+        Assert.Equal(945m, parsed.Amount);
+        Assert.Equal("quartered", parsed.Note);
+        Assert.Equal(UsUnit.Quart, parsed.Uk?.Unit);
     }
 
     [Theory]
