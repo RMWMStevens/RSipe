@@ -73,6 +73,13 @@ else
         </p>
     }
 
+    <div role="status">
+        @if (_all is not null && Shown().Count == 0)
+        {
+            <p class="note">@Words["NoMatch"]</p>
+        }
+    </div>
+
     @if (_all is null && !_loadFailed)
     {
         <Loading Shape="LoadingShape.Lines" />
@@ -82,12 +89,6 @@ else
         var shown = Shown();
         var notChecked = shown.Where(ingredient => !ingredient.IsChecked).ToList();
         var checkedOnes = shown.Where(ingredient => ingredient.IsChecked).ToList();
-        <div role="status">
-            @if (shown.Count == 0)
-            {
-                <p class="note">@Words["NoMatch"]</p>
-            }
-        </div>
         @if (notChecked.Count > 0)
         {
             <section class="ingredient-group" aria-labelledby="group-new">
