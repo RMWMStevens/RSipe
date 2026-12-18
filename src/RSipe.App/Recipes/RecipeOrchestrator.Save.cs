@@ -115,7 +115,10 @@ public sealed partial class RecipeOrchestrator
         if (recipe!.PublishedAt is null)
         {
             var save = RecipeMapping.ToSave(recipe);
+            // The publish has no body, and the stored recipe passed the size rule when it was saved: written back
+            // from the database it can count a few bytes more (a version with another digit), which is no reason to refuse it.
             var errors = RecipeRules.CheckPublish(save)
+                .Where(error => error.Rule != RecipeRule.TooBig)
                 .Concat(CheckCoverage(
                     save,
                     recipe.Ingredients.OrderBy(line => line.Position).Select(line => line.Ingredient),

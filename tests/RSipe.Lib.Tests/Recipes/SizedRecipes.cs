@@ -11,11 +11,12 @@ public static class SizedRecipes
     /// <summary>
     /// A save that keeps to every field rule and whose body is exactly <paramref name="bytes"/>: variations with steps of the longest
     /// length, then the description, the name and a note take the rest. Works from about 1,000 to 1,000,000 bytes.
+    /// With <paramref name="ingredientId"/> the line names that catalogue ingredient, as a stored recipe does when it is read back.
     /// </summary>
-    public static RecipeSave Recipe(long bytes)
+    public static RecipeSave Recipe(long bytes, int? ingredientId = null)
     {
-        var count = FullSteps(bytes, steps => RecipeRules.BodyBytes(Build(steps, 0)));
-        var recipe = Build(count, (int)(bytes - RecipeRules.BodyBytes(Build(count, 0))));
+        var count = FullSteps(bytes, steps => RecipeRules.BodyBytes(Build(steps, 0, ingredientId)));
+        var recipe = Build(count, (int)(bytes - RecipeRules.BodyBytes(Build(count, 0, ingredientId))), ingredientId);
         if (RecipeRules.BodyBytes(recipe) != bytes || RecipeRules.CheckSave(recipe).Any(error => error.Rule != RecipeRule.TooBig))
         {
             throw new InvalidOperationException($"No valid recipe of {bytes} bytes.");
@@ -54,7 +55,7 @@ public static class SizedRecipes
 
     // `count` steps of the longest length, spread over variations. `extra` more bytes go into the description
     // (up to its limit), then the name, then the ingredient's note.
-    private static RecipeSave Build(int count, int extra)
+    private static RecipeSave Build(int count, int extra, int? ingredientId)
     {
         var description = Math.Min(extra, RecipeRules.DescriptionMax);
         var name = Math.Min(extra - description, RecipeRules.NameMax - 1);
@@ -81,7 +82,9 @@ public static class SizedRecipes
             null,
             null,
             1,
-            [new RecipeIngredientSave(1m, Unit.Piece, null, "onion", "en", null, new string('a', note), false)],
+            [ingredientId is { } id
+                ? new RecipeIngredientSave(1m, Unit.Piece, id, null, null, null, new string('a', note), false)
+                : new RecipeIngredientSave(1m, Unit.Piece, null, "onion", "en", null, new string('a', note), false)],
             [new RecipeStep("Chop the onion.", 5, false)],
             variations);
     }

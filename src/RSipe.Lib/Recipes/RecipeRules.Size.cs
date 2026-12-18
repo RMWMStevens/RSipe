@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 namespace RSipe.Lib.Recipes;
 
@@ -18,18 +19,15 @@ public static partial class RecipeRules
     /// Returns the bytes of the JSON body that sends <paramref name="recipe"/>, written the way the client writes it
     /// (<see cref="RSipeJsonContext"/>, so a letter such as <c>é</c> takes 6 bytes). It counts while writing and holds no copy of the body.
     /// </summary>
-    public static long BodyBytes(RecipeSave recipe)
-    {
-        using var counter = new ByteCounter();
-        JsonSerializer.Serialize(counter, recipe, RSipeJsonContext.Default.RecipeSave);
-        return counter.Length;
-    }
+    public static long BodyBytes(RecipeSave recipe) => CountBytes(recipe, RSipeJsonContext.Default.RecipeSave);
 
     /// <summary>Returns the bytes of the JSON body that sends <paramref name="save"/>, as <see cref="BodyBytes(RecipeSave)"/> does.</summary>
-    public static long BodyBytes(ContributedVariationSave save)
+    public static long BodyBytes(ContributedVariationSave save) => CountBytes(save, RSipeJsonContext.Default.ContributedVariationSave);
+
+    private static long CountBytes<T>(T value, JsonTypeInfo<T> type)
     {
         using var counter = new ByteCounter();
-        JsonSerializer.Serialize(counter, save, RSipeJsonContext.Default.ContributedVariationSave);
+        JsonSerializer.Serialize(counter, value, type);
         return counter.Length;
     }
 

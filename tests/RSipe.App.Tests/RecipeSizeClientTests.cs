@@ -46,9 +46,10 @@ public sealed class RecipeSizeClientTests
     }
 
     [Fact]
-    public void Rule_TooBig_IsTheMessageForTheWholeRecipe()
+    public void TooBig_IsTheMessageForTheWholeRecipe()
     {
-        Assert.Equal(TooBigEnglish, RecipeText.Rule(new EnglishWords(), new RuleError("recipe", RecipeRule.TooBig)));
+        Assert.Equal(TooBigEnglish, RecipeText.TooBig(new EnglishWords()));
+        Assert.Equal(TooBigEnglish, RecipeText.Rule(new EnglishWords(), new RuleError(RecipeRules.BodyField, RecipeRule.TooBig)));
     }
 
     [Fact]

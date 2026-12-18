@@ -206,7 +206,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     TakeTooBig();
                     break;
                 case ApiOutcome.TooLarge:
-                    Message = Text["RuleTooBig"];
+                    Message = RecipeText.TooBig(Text);
                     break;
                 case ApiOutcome.Conflict:
                     IsStale = true;
@@ -238,7 +238,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
             return false;
 
         Errors = [.. Errors.Where(error => error.Rule != RecipeRule.TooBig)];
-        Message = Text["RuleTooBig"];
+        Message = RecipeText.TooBig(Text);
         return true;
     }
 

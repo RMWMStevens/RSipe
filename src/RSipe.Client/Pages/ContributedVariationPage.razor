@@ -264,7 +264,7 @@ else
             return false;
 
         _errors = [.. _errors.Where(error => error.Rule != RecipeRule.TooBig)];
-        _message = Text["RuleTooBig"];
+        _message = RecipeText.TooBig(Text);
         return true;
     }
 
@@ -282,7 +282,7 @@ else
                 CountRefusal();
                 break;
             case ApiOutcome.TooLarge:
-                _message = Text["RuleTooBig"];
+                _message = RecipeText.TooBig(Text);
                 break;
             case ApiOutcome.Conflict:
                 _stale = true;

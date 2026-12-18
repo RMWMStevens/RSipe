@@ -216,6 +216,9 @@ public static class RecipeText
     public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit) =>
         IngredientText.Name(ingredient, amount, unit, Language);
 
+    /// <summary>The message at the top of the editor for a recipe over the size budget, also for a 413 answer.</summary>
+    public static string TooBig(IStringLocalizer<Strings> text) => Rule(text, new RuleError(RecipeRules.BodyField, RecipeRule.TooBig));
+
     /// <summary>The text for a broken rule, for the field it names.</summary>
     public static string Rule(IStringLocalizer<Strings> text, RuleError error)
     {

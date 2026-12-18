@@ -15,7 +15,7 @@ public sealed class RecipeSizeApiTests : ContributedVariationApiBase
     private static async Task<int> CountAsync(HttpClient client) => (await RecipeApiKit.ListAsync(client)).Length;
 
     [Fact]
-    public async Task Create_AtTheBudget_Saves_AndOverIt_Returns400AndStoresNothing()
+    public async Task Create_AtAndOverTheBudget_SavesOnlyAtIt()
     {
         var atBudget = await _ann.PostAsync(RecipePaths.Recipes, JsonContent.Create(SizedRecipes.Recipe(RecipeRules.BodyMax), RSipeJsonContext.Default.RecipeSave), Token);
         Assert.Equal(HttpStatusCode.Created, atBudget.StatusCode);
@@ -53,9 +53,26 @@ public sealed class RecipeSizeApiTests : ContributedVariationApiBase
     }
 
     [Fact]
+    public async Task Publish_ADraftSavedAtTheBudgetOnItsTenthVersion_IsNotRefusedForItsSize()
+    {
+        // Read back from the database, the recipe is the same save with a two-digit version: one byte over the budget.
+        var onion = (await RecipeApiKit.IngredientsAsync(_ann)).First(ingredient => ingredient.NameEn == "onion");
+        var save = SizedRecipes.Recipe(RecipeRules.BodyMax, onion.Id);
+        var recipe = await RecipeApiKit.CreateAsync(_ann, save);
+        for (var version = recipe.Version; version < 10; version++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await RecipeApiKit.PutAsync(_ann, recipe.Id, save with { Version = version })).StatusCode);
+        }
+
+        var published = await RecipeApiKit.PublishAsync(_ann, recipe.Id);
+
+        Assert.Equal(HttpStatusCode.OK, published.StatusCode);
+    }
+
+    [Fact]
     public async Task AddAndSaveVariation_OverTheBudget_Return400AndStoreNothing()
     {
-        // A contributed variation cannot reach the budget with valid fields (about 100,000 bytes at most), so this body also breaks the step rules.
+        // A contributed variation cannot reach the budget with valid fields (about 670,000 bytes at most, all non-ASCII), so this body also breaks the step rules.
         var recipe = await PublishedSatayAsync();
         // 5,000 over, so that the shorter names below keep it over.
         var big = SizedRecipes.Contributed(RecipeRules.BodyMax + 5_000) with { Version = recipe.Version };
@@ -72,7 +89,7 @@ public sealed class RecipeSizeApiTests : ContributedVariationApiBase
     }
 
     [Fact]
-    public async Task Middleware_ABodyOverTheServerLimit_Answers413InsteadOfThrowing()
+    public async Task InvokeAsync_ABodyOverTheServerLimit_Answers413InsteadOfThrowing()
     {
         var context = new DefaultHttpContext();
         var middleware = new BodyTooLargeMiddleware(
@@ -84,7 +101,7 @@ public sealed class RecipeSizeApiTests : ContributedVariationApiBase
     }
 
     [Fact]
-    public async Task Middleware_AnotherBadRequest_PassesThrough()
+    public async Task InvokeAsync_AnotherBadRequest_PassesThrough()
     {
         var context = new DefaultHttpContext();
         var middleware = new BodyTooLargeMiddleware(
