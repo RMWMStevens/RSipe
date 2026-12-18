@@ -143,10 +143,10 @@ public sealed class UiTextTests
         Assert.Equal("Terug", ResourceTexts.Read("Strings.nl.resx")["Back"]);
     }
 
-    // A button in a form that closes the form says "Close" ("Sluiten"), not "Back": "Back" leaves the page, and the same word for both
-    // made the two easy to mix up. Only BackLink (top of a page) and CookingNav (previous step) use "Back".
+    // A button in a form that closes the form says "Close" ("Sluiten"), not "Back" or "Cancel": "Back" leaves the page, and the same word
+    // for both made the two easy to mix up. Only BackLink (top of a page) and CookingNav (previous step) use "Back"; no "Cancel" key is left.
     [Fact]
-    public void FormButtons_SayCloseAndNotBack()
+    public void FormButtons_SayCloseAndNotBackOrCancel()
     {
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
         var backUses = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
@@ -161,7 +161,12 @@ public sealed class UiTextTests
             .ToList();
 
         Assert.Equal(["BackLink.razor", "CookingNav.razor"], backUses);
-        Assert.All(["IngredientAdminRow.razor", "IngredientsPage.razor", "WeekMealForm.razor", "GroupPage.razor", "GroupsPage.razor", "SwapsPage.razor"], file => Assert.Contains(file, closeUses));
+        Assert.All(
+            ["IngredientAdminRow.razor", "IngredientsPage.razor", "WeekMealForm.razor", "GroupPage.razor", "GroupsPage.razor", "SwapsPage.razor",
+             "IngredientForm.razor", "VariationsEditor.razor", "EditIngredients.razor", "People.razor", "ShoppingPage.razor", "ShareDialog.razor", "ContributedVariationPage.razor"],
+            file => Assert.Contains(file, closeUses));
+        Assert.DoesNotContain("Cancel", ResourceTexts.Read("Strings.resx").Keys);
+        Assert.DoesNotContain("Cancel", ResourceTexts.Read("Strings.nl.resx").Keys);
         Assert.Equal("Close", ResourceTexts.Read("Strings.resx")["Close"]);
         Assert.Equal("Sluiten", ResourceTexts.Read("Strings.nl.resx")["Close"]);
     }

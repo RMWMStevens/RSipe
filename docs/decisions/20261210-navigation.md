@@ -277,12 +277,12 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 24. What does the button that closes a form say?
 
-**Decision:** the 8 form and question buttons that said "Back" say "Close" ("Sluiten"); `BackLink` at the top of a page keeps "Back" (Roel, 2026-12-18, from the autopilot question). Builds on [record 21](#21-what-do-the-back-buttons-say).
+**Decision:** the 8 form and question buttons that said "Back" say "Close" ("Sluiten"); `BackLink` at the top of a page keeps "Back" (Roel, 2026-12-18, from the autopilot question). The same day Roel added: the buttons that said "Cancel" ("Annuleren") say "Close" too, in the same change, and where a form has a Save its row is Close at the left, Save at the right end. Builds on [record 21](#21-what-do-the-back-buttons-say).
 
 **Alternatives**
-- **"Close" on every button that said "Back" (chosen):** "Back" only leaves the page.
+- **"Close" on every button that closes a form or question (chosen):** "Back" only leaves the page.
 - "Close" on the ingredients page only (recommended by Claude): the other forms keep a "Back" that looks like the top-left one.
-- Keep "Back".
+- Keep "Back" and "Cancel".
 - "Cancel" on the ingredients page.
 
-**Why:** the form's "Back" closes the form and stays on the page, the top-left one leaves it: one word for two actions confused Roel. **Undo:** easy: one resource key.
+**Why:** the form's "Back" closes the form and stays on the page, the top-left one leaves it: one word for two actions confused Roel. One word for every such button. **Undo:** easy: one resource key.

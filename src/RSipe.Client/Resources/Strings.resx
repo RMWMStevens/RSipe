@@ -1038,9 +1038,6 @@
   <data name="MoreTypes" xml:space="preserve">
     <value>More types</value>
   </data>
-  <data name="Cancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
   <data name="PageOf" xml:space="preserve">
     <value>Page {0} of {1}</value>
   </data>

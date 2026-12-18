@@ -1038,9 +1038,6 @@
   <data name="MoreTypes" xml:space="preserve">
     <value>Meer soorten</value>
   </data>
-  <data name="Cancel" xml:space="preserve">
-    <value>Annuleren</value>
-  </data>
   <data name="PageOf" xml:space="preserve">
     <value>Pagina {0} van {1}</value>
   </data>
