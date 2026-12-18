@@ -48,7 +48,7 @@ Measured with `20261218-time-list-photos.mjs` (the `projects/rsipe/20261218-reci
 | text, one word | 31 to 41 (43 to 45) | 24 to 28 (36 to 42; 1145 once) |
 | text, 100 characters of short words | 84 to 101 (143 to 150; 1170 once) | 45 to 64 (61 to 91) |
 
-The whole list's slowest call is not reliably under the 100 ms budget: 89, 89 and 100.1 ms in the three branch runs. The one-word text and the 100-character text are no slower on the branch, so the search words use `EF.Parameter` too. A call of 1.1 s showed up once on each build, on a different shape: most likely noise from other work on the PC (not proven).
+The whole list's slowest call is not reliably under the 100 ms budget: 90, 100.1 and 89 ms in the three branch runs. The one-word text and the 100-character text are no slower on the branch, so the search words use `EF.Parameter` too. A call of 1.1 to 1.2 s showed up once on each build, on a different shape: most likely noise from other work on the PC (not proven).
 
 When a library of tens of thousands of recipes makes the scan slow, the next step is a full-text index (FTS5).
 
