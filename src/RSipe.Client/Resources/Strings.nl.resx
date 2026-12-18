@@ -630,6 +630,12 @@
   <data name="RemoveFromMyRecipes" xml:space="preserve">
     <value>Haal uit mijn recepten</value>
   </data>
+  <data name="AddedToMyRecipes" xml:space="preserve">
+    <value>Bij je recepten gezet.</value>
+  </data>
+  <data name="RemovedFromMyRecipes" xml:space="preserve">
+    <value>Uit je recepten gehaald.</value>
+  </data>
   <data name="AddToMyRecipesFailed" xml:space="preserve">
     <value>Je recepten aanpassen lukt nu niet. Probeer het zo nog eens.</value>
   </data>

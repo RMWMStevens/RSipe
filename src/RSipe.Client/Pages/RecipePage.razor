@@ -28,7 +28,7 @@
 
 <RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" />
 
-@* What the "+" menu did, under the top row: the shopping list's status line and the week plan's status line and form. Always
+@* What the "+" menu did, under the top row: the status lines of the shopping list, of "Add to my recipes" and of the week plan, and the week plan's form. Always
    in the page, so a screen reader announces the text when it appears. *@
 @if (_recipe is { IsDraft: false } published)
 {
@@ -38,6 +38,12 @@
             {
                 <p class="note">@_shoppingStatus</p>
                 <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
+            }
+        </div>
+        <div class="status-row" role="status">
+            @if (_addStatus is not null)
+            {
+                <p class="note">@_addStatus</p>
             }
         </div>
     </div>

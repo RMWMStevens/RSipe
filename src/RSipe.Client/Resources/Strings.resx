@@ -630,6 +630,12 @@
   <data name="RemoveFromMyRecipes" xml:space="preserve">
     <value>Remove from my recipes</value>
   </data>
+  <data name="AddedToMyRecipes" xml:space="preserve">
+    <value>Added to your recipes.</value>
+  </data>
+  <data name="RemovedFromMyRecipes" xml:space="preserve">
+    <value>Removed from your recipes.</value>
+  </data>
   <data name="AddToMyRecipesFailed" xml:space="preserve">
     <value>Can't change your recipes right now. Try again in a moment.</value>
   </data>

@@ -59,8 +59,12 @@ public partial class RecipePage
     private bool _addBusy;
     private bool _addFailed;
 
-    // Counts the starts and the ends of taps on the add row. A load that ran during a tap, or ends while one runs, does not undo it.
+    // The line under the top row that says what the last tap on the add row did, after the API took it.
+    private string? _addStatus;
+
+    // Count the starts and the ends of taps on the add row and on the pin. A load that ran during a tap, or ends while one runs, does not undo it.
     private int _addTaps;
+    private int _pinTaps;
 
     // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
@@ -137,6 +141,7 @@ public partial class RecipePage
             _source = null;
             _printFailed = false;
             _pinFailed = false;
+            _addStatus = null;
             _shoppingStatus = null;
             SetKnown();
             await LoadAsync();
@@ -202,6 +207,7 @@ public partial class RecipePage
         var id = Id;
         _loadedId = id;
         var addTaps = _addTaps;
+        var pinTaps = _pinTaps;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
 
@@ -227,16 +233,18 @@ public partial class RecipePage
             return;
 
         var addedNow = _added;
+        var pinnedNow = _pinned;
         if (_source is { } shown && shown.Id == id && RecipeCopies.KeepsShown(shown, result))
         {
             // The recipe on screen is the server's too, or the server can't be reached: it stays, at the servings and the variation
             // the cook has picked. Only a copy that stands in for a failed call says so.
             _outcome = ApiOutcome.Ok;
             _fromCopy = result.FromCopy || result.Value is null;
-            // The kept recipe may come from an older answer: what the server says about the add stands.
+            // The kept recipe may come from an older answer: what the server says about the add and the pin stands.
             if (!result.FromCopy && result.Value is { } answer)
             {
                 _added = answer.IsAdded;
+                _pinned = answer.IsPinned;
             }
         }
         else
@@ -245,11 +253,16 @@ public partial class RecipePage
             Show(result.Value, result.FromCopy);
         }
 
-        // A tap on the add row started or ended since this load began, or one is still running: the server may have read the
-        // recipe before the add, so the tapped state stays.
+        // A tap on the add row or the pin started or ended since this load began, or one is still running: the server may have read the
+        // recipe before the tap, so the tapped state stays.
         if (addTaps != _addTaps || _addBusy)
         {
             _added = addedNow;
+        }
+
+        if (pinTaps != _pinTaps || _pinBusy)
+        {
+            _pinned = pinnedNow;
         }
         StateHasChanged();
 

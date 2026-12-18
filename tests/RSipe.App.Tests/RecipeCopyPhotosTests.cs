@@ -1,4 +1,6 @@
 using RSipe.App.Tests.Support;
+using RSipe.Client.Services;
+using RSipe.Lib.Accounts;
 using RSipe.Lib.Photos;
 
 namespace RSipe.App.Tests;
@@ -103,6 +105,24 @@ public sealed class RecipeCopyPhotosTests : RecipeCopiesBase
         Assert.Single(_backend.PhotoCalls);
         Assert.Equal([1, 2], _backend.Ids);
         Assert.Empty(_backend.Reports);
+    }
+
+    [Fact]
+    public async Task SyncAsync_PhotoAnswers401_EndsTheSessionAndClearsTheCopies()
+    {
+        ServerHoldsPhotos(1, "dish1");
+        ServerHoldsPhotos(2, "dish2");
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _backend.PhotoStatus = 401;
+        var epoch = _store.Epoch;
+
+        await _copies.SyncAsync();
+
+        Assert.Single(_backend.PhotoCalls);
+        Assert.Equal(AccountState.SignedOut, _account.State);
+        Assert.Equal(epoch + 1, _store.Epoch);
+        Assert.Empty(_backend.Ids);
+        Assert.Empty(_backend.Photos);
     }
 
     [Fact]

@@ -179,7 +179,7 @@ else
         {
             <p class="note">@Text["LeaveGroupLast"]</p>
         }
-        <button type="button" class="button button-outline button-wide" disabled="@_busy" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
+        <button type="button" class="button button-outline button-wide" disabled="@_busy" @ref="_leaveButton" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
         @if (_confirmDelete)
         {
             <div class="person-confirm" role="group" aria-label="@Text["DeleteGroup"]">
@@ -224,6 +224,9 @@ else
     private ElementReference _cancelDeleteButton;
     private bool _focusCancelDelete;
     private bool _focusDelete;
+    // A button that is off while its call runs loses the focus: after a failed Leave the focus goes back to "Leave group".
+    private ElementReference _leaveButton;
+    private bool _focusLeave;
     private string _name = "";
     private string _search = "";
     private string? _nameError;
@@ -264,6 +267,12 @@ else
         {
             _focusDelete = false;
             await _deleteButton.FocusAsync();
+        }
+
+        if (_focusLeave)
+        {
+            _focusLeave = false;
+            await _leaveButton.FocusAsync();
         }
 
         // Once, as soon as a member is signed in.
@@ -482,9 +491,14 @@ else
     {
         _status = null;
         _error = null;
-        if ((await RunAsync(() => Groups.LeaveAsync(Id)))?.IsOk == true)
+        var result = await RunAsync(() => Groups.LeaveAsync(Id));
+        if (result?.IsOk == true)
         {
             Navigation.NavigateTo("account/groups");
+        }
+        else if (result is not null)
+        {
+            _focusLeave = true;
         }
     }
 
@@ -492,9 +506,15 @@ else
     {
         _status = null;
         _error = null;
-        if ((await RunAsync(() => Groups.DeleteAsync(Id)))?.IsOk == true)
+        var result = await RunAsync(() => Groups.DeleteAsync(Id));
+        if (result?.IsOk == true)
         {
             Navigation.NavigateTo("account/groups");
+        }
+        else if (result is not null)
+        {
+            // The question stays and its Delete button was off while the call ran: the focus goes to Back, the safe choice.
+            _focusCancelDelete = true;
         }
     }
 
