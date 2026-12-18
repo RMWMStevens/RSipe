@@ -36,15 +36,26 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         if (!await database.Ingredients.AnyAsync(ingredient => ingredient.Id == id, cancellationToken))
             return null;
 
-        var recipes = (await IngredientUses.FindAsync(database, id, null, cancellationToken)).Select(use => use.RecipeId).Distinct().ToArray();
+        var uses = await IngredientUses.FindAsync(database, id, null, cancellationToken);
+        var recipes = uses.Select(use => use.RecipeId).Distinct().ToArray();
         var former = await database.Recipes.CountAsync(recipe => recipes.Contains(recipe.Id) && recipe.Author.LeftAt != null, cancellationToken);
         var variations = await database.Set<VariationChange>().Where(change => change.IngredientId == id).Select(change => change.VariationId).Distinct().CountAsync(cancellationToken)
             + await database.Set<ContributionChange>().Where(change => change.IngredientId == id || change.WasIngredientId == id).Select(change => change.ContributionId).Distinct().CountAsync(cancellationToken);
         var rules = await database.FoodRules.CountAsync(rule => rule.IngredientId == id, cancellationToken)
             + await database.GroupFoodRules.CountAsync(rule => rule.IngredientId == id, cancellationToken);
         var swaps = await database.IngredientSwaps.CountAsync(swap => swap.FromIngredientId == id || swap.ToIngredientId == id, cancellationToken);
-        return new IngredientUsage(recipes.Length, former, variations, rules, swaps);
+        return new IngredientUsage(recipes.Length, former, variations, rules, swaps, await NeedsReplacementAsync(id, uses.Count, cancellationToken));
     }
+
+    // True when a remove needs a replacement: a line, a change, a rule, a frozen tick, a swap or the record of an earlier
+    // removal points at the ingredient.
+    private async Task<bool> NeedsReplacementAsync(int id, int uses, CancellationToken cancellationToken) =>
+        uses > 0
+        || await database.FoodRules.AnyAsync(rule => rule.IngredientId == id, cancellationToken)
+        || await database.GroupFoodRules.AnyAsync(rule => rule.IngredientId == id, cancellationToken)
+        || await database.PlannedMealFrozen.AnyAsync(tick => tick.IngredientId == id, cancellationToken)
+        || await database.IngredientSwaps.AnyAsync(swap => swap.FromIngredientId == id || swap.ToIngredientId == id, cancellationToken)
+        || await database.RemovedIngredients.AnyAsync(removed => removed.ReplacedById == id, cancellationToken);
 
     /// <summary>
     /// Adds a checked ingredient. Returns it, or the rules the save breaks: a name that another ingredient has in either
@@ -60,6 +71,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         var row = new Ingredient { LabelsVerified = true, EditedByAdminAt = clock.GetUtcNow().UtcDateTime };
         Apply(row, save);
         database.Ingredients.Add(row);
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         try
         {
             await database.SaveChangesAsync(cancellationToken);
@@ -72,6 +84,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         }
 
         await ForgetRemovedNamesAsync(row, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return IngredientAdminResult.Done(Mapped(row, 0));
     }
 
@@ -124,7 +137,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         return IngredientAdminResult.Done(Mapped(row, recipes.Length));
     }
 
-    internal static AdminIngredient Mapped(Ingredient row, int recipes) =>
+    private static AdminIngredient Mapped(Ingredient row, int recipes) =>
         new(row.Id, row.NameNl, row.PluralNl, row.NameEn, row.PluralEn, row.Diet, row.Allergens, row.LabelsVerified, row.MachineNameLanguage, recipes);
 
     private async Task<AdminIngredient> WithCountAsync(AdminIngredient ingredient, CancellationToken cancellationToken) =>
@@ -150,19 +163,25 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
     }
 
     // The words that change in steps when the names go from what the row has to what the save says: a name or plural that
-    // has a different normalized text now. A plural that goes becomes the singular.
+    // has a different normalized text now. A plural that goes becomes the singular. A word the ingredient still has in
+    // another slot stays: it still names the ingredient, and a swap would put the other language's word in the steps.
     private static IReadOnlyList<WordSwap> RenameSwaps(Ingredient row, IngredientAdminSave save)
     {
         var nameNl = IngredientAdminRules.Clean(save.NameNl);
         var nameEn = IngredientAdminRules.Clean(save.NameEn);
-        var pairs = new (string? Was, string? Now)[]
+        var pluralNl = IngredientAdminRules.Clean(save.PluralNl) ?? nameNl;
+        var pluralEn = IngredientAdminRules.Clean(save.PluralEn) ?? nameEn;
+        var kept = new[] { nameNl, pluralNl, nameEn, pluralEn }.OfType<string>().Select(TextNormalizer.Normalize).ToHashSet(StringComparer.Ordinal);
+        var pairs = new (string? Was, string? Now, string Language)[]
         {
-            (row.NameNl, nameNl),
-            (row.PluralNl, IngredientAdminRules.Clean(save.PluralNl) ?? nameNl),
-            (row.NameEn, nameEn),
-            (row.PluralEn, IngredientAdminRules.Clean(save.PluralEn) ?? nameEn),
+            (row.NameNl, nameNl, RecipeLanguages.Dutch),
+            (row.PluralNl, pluralNl, RecipeLanguages.Dutch),
+            (row.NameEn, nameEn, RecipeLanguages.English),
+            (row.PluralEn, pluralEn, RecipeLanguages.English),
         };
-        return [.. pairs.Where(pair => pair.Was is not null && pair.Now is not null).Select(pair => new WordSwap(pair.Was!, pair.Now!))];
+        return [.. pairs
+            .Where(pair => pair.Was is not null && pair.Now is not null && !kept.Contains(TextNormalizer.Normalize(pair.Was)))
+            .Select(pair => new WordSwap(pair.Was!, pair.Now!, pair.Language))];
     }
 
     // A name that another ingredient has, in either language, is taken. A name two slots of this save share is not.

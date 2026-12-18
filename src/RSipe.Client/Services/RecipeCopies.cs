@@ -149,6 +149,22 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
         }
     }
 
+    /// <summary>
+    /// Clears the notes about replaced ingredients in the recipe's kept copy, once the API closed them: the copy shows no
+    /// note on the next open. Does nothing when there is no copy.
+    /// </summary>
+    public async Task KeepClosedAsync(int id)
+    {
+        if (store.IsBroken)
+            return;
+
+        var epoch = store.Epoch;
+        if (await store.GetAsync(id) is { ReplacedIngredients: { Count: > 0 } } copy)
+        {
+            await store.PutAsync(copy with { ReplacedIngredients = null }, epoch);
+        }
+    }
+
     /// <summary>Deletes the copy of a recipe that was deleted.</summary>
     public Task RemoveAsync(int id)
     {

@@ -64,7 +64,7 @@
                     }
                 </ul>
             }
-            @if (_usage is not null && (_used || _needsReplacement))
+            @if (_needsReplacement)
             {
                 <div class="field">
                     <label class="field-label" for="replace-@Item.Id">@Words["ReplaceWith"]</label>
@@ -75,7 +75,7 @@
                 <p>@Words["ReplaceNote"]</p>
             }
             <div class="field-row field-wrap">
-                <button type="button" class="button button-danger-outline" disabled="@(_busy || _usage is null)" aria-label="@(_used || _needsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(_used || _needsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
+                <button type="button" class="button button-danger-outline" disabled="@(_busy || _usage is null)" aria-label="@(_needsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(_needsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
                 <button type="button" class="button button-outline" @onclick="CloseRemove">@Text["Back"]</button>
             </div>
             @if (_message is not null)
@@ -102,7 +102,6 @@
     private IngredientUsage? _usage;
     private int _replaceWith;
     private bool _replaceMissing;
-    private bool _needsReplacement;
     private bool _focusEdit;
     private ElementReference _editButton;
 
@@ -126,6 +125,8 @@
     private string Used => Item.Recipes == 1 ? Words["UsedByOne"] : Words["UsedByMany", Item.Recipes];
 
     private bool _used => _usage is { } usage && usage.Recipes + usage.Variations + usage.FoodRules + usage.Swaps > 0;
+
+    private bool _needsReplacement => _usage is { NeedsReplacement: true };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -195,7 +196,6 @@
         _usage = null;
         _replaceWith = 0;
         _replaceMissing = false;
-        _needsReplacement = false;
         _message = null;
         var result = await Api.UsageAsync(Item.Id);
         if (await Failed(result))
@@ -216,7 +216,7 @@
 
     private async Task RemoveAsync()
     {
-        if ((_used || _needsReplacement) && _replaceWith == 0)
+        if (_needsReplacement && _replaceWith == 0)
         {
             _replaceMissing = true;
             return;
@@ -232,9 +232,8 @@
 
             if (result.Outcome == ApiOutcome.Invalid)
             {
-                // The server wants a replacement the usage did not show (a removed name points here).
-                _needsReplacement = true;
-                _replaceMissing = true;
+                // The list is old: the replacement is gone, or something started to use the ingredient after the question.
+                _message = Words["ErrorFailed"].Value;
                 return;
             }
 

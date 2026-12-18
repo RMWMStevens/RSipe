@@ -333,4 +333,36 @@ public sealed class IngredientRemoveApiTests : IAsyncLifetime
         var record = await InDatabaseAsync(database => database.RemovedIngredients.SingleAsync(row => row.OldId == _typo, Token));
         Assert.Equal((null, _lovage), (record.NameEnNormalized, record.ReplacedById));
     }
+
+    [Fact]
+    public async Task Remove_InUse_ANameBothSlotsHave_GivesEachRecipeTheWordOfItsOwnLanguage()
+    {
+        var old = await _app.AddIngredientAsync("kardoen", "kardoen");
+        var cauliflower = await _app.AddIngredientAsync("snijbiet", "chard", verified: true);
+        var english = await _app.AddRecipeUsingAsync(_boId, "Steam", old, ["Steam the kardoen."], language: "en");
+        var dutch = await _app.AddRecipeUsingAsync(_boId, "Stoom", old, ["Stoom de kardoen."], language: "nl");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.RemoveAsync(old, cauliflower)).StatusCode);
+
+        var steps = await InDatabaseAsync(database => database.Set<Step>().ToDictionaryAsync(step => step.RecipeId, step => step.Text, Token));
+        Assert.Equal(("Steam the chard.", "Stoom de snijbiet."), (steps[english], steps[dutch]));
+    }
+
+    [Fact]
+    public async Task Save_OfAPublishedRecipe_WithTheRemovedNameInAStep_UsesTheReplacementInTheStep()
+    {
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soup", _lovage, ["Chop the lovage."], language: "en");
+        await _admin.RemoveAsync(_typo, _lovage);
+        var save = RecipeApiKit.Satay(version: 3) with
+        {
+            Ingredients = [new RecipeIngredientSave(400m, Unit.Gram, _typo, null, null, null, null, false)],
+            Steps = [new RecipeStep("Chop the lovaje.", null, false)],
+        };
+
+        var response = await RecipeApiKit.PutAsync(_bo, recipe, save);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var step = await InDatabaseAsync(database => database.Set<Step>().Where(s => s.RecipeId == recipe).Select(s => s.Text).SingleAsync(Token));
+        Assert.Equal("Chop the lovage.", step);
+    }
 }

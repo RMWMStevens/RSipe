@@ -1,5 +1,6 @@
 @using RSipe.Lib.Ingredients
 @inject RecipeApi Recipes
+@inject RecipeCopies Copies
 @inject IStringLocalizer<IngredientStrings> Words
 
 @* The note an author sees once, under the title, after the admin replaced an ingredient in their recipe or contributed variation.
@@ -71,6 +72,10 @@
             var result = await Recipes.CloseReplacedAsync(RecipeId);
             _closed = result.IsOk;
             _failed = !result.IsOk;
+            if (result.IsOk)
+            {
+                await Copies.KeepClosedAsync(RecipeId);
+            }
         }
         finally
         {

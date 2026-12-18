@@ -46,7 +46,7 @@ block-beta
 
 ## The admin's note
 
-Under the title (after the translation notice) a member sees "The admin replaced X with Y in this recipe.", once, when the admin [replaced an ingredient](admin-ingredients.md#the-note-for-the-author) in the member's recipe or variation. "OK" closes it for good, "Change" opens the editor's ingredients page or the variation's page. It is not printed and not shown from an offline copy (`ReplacedNotice`).
+Under the title (after the translation notice) a member sees "The admin replaced X with Y in this recipe.", once, when the admin [replaced an ingredient](admin-ingredients.md#the-note-for-the-author) in the member's recipe or variation. "OK" closes it for good, "Change" opens the editor's ingredients page or the variation's page. It is not printed and not shown when the page has a copy only because the API did not answer (`ReplacedNotice`). OK clears the note in the kept offline copy too.
 
 ## The plus menu
 

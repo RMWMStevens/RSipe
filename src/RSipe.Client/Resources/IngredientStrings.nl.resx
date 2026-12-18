@@ -105,9 +105,6 @@
   <data name="Save" xml:space="preserve">
     <value>Opslaan</value>
   </data>
-  <data name="Saved" xml:space="preserve">
-    <value>Opgeslagen.</value>
-  </data>
   <data name="RemoveButton" xml:space="preserve">
     <value>Verwijderen…</value>
   </data>
@@ -146,9 +143,6 @@
   </data>
   <data name="ReplaceWith" xml:space="preserve">
     <value>Vervangen door</value>
-  </data>
-  <data name="ReplaceWithOptional" xml:space="preserve">
-    <value>Vervangen door (niet verplicht)</value>
   </data>
   <data name="ReplaceNote" xml:space="preserve">
     <value>Elke regel gaat naar het ingrediënt dat je kiest, en het woord in de stappen verandert mee. Elke auteur ziet één keer een bericht.</value>

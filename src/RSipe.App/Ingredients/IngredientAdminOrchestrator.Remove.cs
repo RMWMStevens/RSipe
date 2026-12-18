@@ -30,13 +30,7 @@ public sealed partial class IngredientAdminOrchestrator
         }
 
         var uses = await IngredientUses.FindAsync(database, id, null, cancellationToken);
-        var used = uses.Count > 0
-            || await database.FoodRules.AnyAsync(rule => rule.IngredientId == id, cancellationToken)
-            || await database.GroupFoodRules.AnyAsync(rule => rule.IngredientId == id, cancellationToken)
-            || await database.PlannedMealFrozen.AnyAsync(tick => tick.IngredientId == id, cancellationToken)
-            || await database.IngredientSwaps.AnyAsync(swap => swap.FromIngredientId == id || swap.ToIngredientId == id, cancellationToken)
-            || await database.RemovedIngredients.AnyAsync(removed => removed.ReplacedById == id, cancellationToken);
-        if (used && replacement is null)
+        if (replacement is null && await NeedsReplacementAsync(id, uses.Count, cancellationToken))
             return IngredientAdminResult.Rejected("replaceWith", RecipeRule.Required);
 
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
@@ -128,27 +122,23 @@ public sealed partial class IngredientAdminOrchestrator
             RecipeId = recipeId,
             UserId = userId,
             ContributionId = contributionId,
-            Was = NameIn(old, language),
-            Now = NameIn(replacement, language),
+            Was = RecipeMapping.NameIn(old, language),
+            Now = RecipeMapping.NameIn(replacement, language),
             CreatedAt = now,
         };
     }
 
-    // The name in the recipe's language, else the other one.
-    private static string NameIn(Ingredient ingredient, string? language) =>
-        (language == RecipeLanguages.Dutch ? ingredient.NameNl ?? ingredient.NameEn : ingredient.NameEn ?? ingredient.NameNl) ?? "";
-
     // The words of the old ingredient and the words the replacement has in the same language, else in the other one.
     private static IReadOnlyList<WordSwap> ReplaceSwaps(Ingredient old, Ingredient replacement)
     {
-        var pairs = new (string? Was, string? Now)[]
+        var pairs = new (string? Was, string? Now, string Language)[]
         {
-            (old.NameNl, replacement.NameNl ?? replacement.NameEn),
-            (old.PluralNl, replacement.PluralNl ?? replacement.NameNl ?? replacement.PluralEn ?? replacement.NameEn),
-            (old.NameEn, replacement.NameEn ?? replacement.NameNl),
-            (old.PluralEn, replacement.PluralEn ?? replacement.NameEn ?? replacement.PluralNl ?? replacement.NameNl),
+            (old.NameNl, replacement.NameNl ?? replacement.NameEn, RecipeLanguages.Dutch),
+            (old.PluralNl, replacement.PluralNl ?? replacement.NameNl ?? replacement.PluralEn ?? replacement.NameEn, RecipeLanguages.Dutch),
+            (old.NameEn, replacement.NameEn ?? replacement.NameNl, RecipeLanguages.English),
+            (old.PluralEn, replacement.PluralEn ?? replacement.NameEn ?? replacement.PluralNl ?? replacement.NameNl, RecipeLanguages.English),
         };
-        return [.. pairs.Where(pair => pair.Was is not null && pair.Now is not null).Select(pair => new WordSwap(pair.Was!, pair.Now!))];
+        return [.. pairs.Where(pair => pair.Was is not null && pair.Now is not null).Select(pair => new WordSwap(pair.Was!, pair.Now!, pair.Language))];
     }
 
     // A member, a group or a meal that has a row for the replacement already keeps that row, and the old one goes.

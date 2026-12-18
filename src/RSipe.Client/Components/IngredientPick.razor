@@ -1,8 +1,9 @@
 @using RSipe.Lib.Ingredients
+@using RSipe.Lib.Recipes
 @using RSipe.Lib.Text
 
 @* A field that picks one catalogue ingredient from the suggestions under it: a combobox. The typed text matches either name,
-   ignoring case and accents. Value is the id of the pick, or 0 while nothing is picked. Used by the remove question of the admin's
+   ignoring case and accents (IngredientMatch, as the editor's picker does). Value is the id of the pick, or 0 while nothing is picked. Used by the remove question of the admin's
    ingredient page. Docs: docs/features/admin-ingredients.md. *@
 
 <input id="@Id" class="input" role="combobox" autocomplete="off" aria-autocomplete="list" aria-required="@(Required ? "true" : null)"
@@ -24,13 +25,12 @@
 }
 
 @code {
-    private const int MostOptions = 8;
     private const int CloseDelayMilliseconds = 200;
 
     private string _text = "";
     private int _active;
     private bool _open;
-    private List<AdminIngredient> _options = [];
+    private List<IngredientName> _options = [];
 
     [Parameter, EditorRequired]
     public string Id { get; set; } = default!;
@@ -64,7 +64,7 @@
     private bool Open => _open && _options.Count > 0;
 
     // "English / Dutch", or the one name there is.
-    private static string Names(AdminIngredient ingredient) =>
+    private static string Names(IngredientName ingredient) =>
         ingredient.NameEn is { } english && ingredient.NameNl is { } dutch && TextNormalizer.Normalize(english) != TextNormalizer.Normalize(dutch)
             ? $"{english} / {dutch}"
             : ingredient.NameEn ?? ingredient.NameNl ?? "";
@@ -72,14 +72,10 @@
     private async Task OnInput(ChangeEventArgs change)
     {
         _text = change.Value?.ToString() ?? "";
-        var query = TextNormalizer.Normalize(_text);
-        _options = query.Length == 0
-            ? []
-            : [.. Catalogue
-                .Where(ingredient => ingredient.Id != Except && new[] { ingredient.NameEn, ingredient.NameNl }.OfType<string>().Any(name => TextNormalizer.Normalize(name).Contains(query, StringComparison.Ordinal)))
-                .OrderBy(ingredient => !(ingredient.NameEn ?? ingredient.NameNl ?? "").StartsWith(_text.Trim(), StringComparison.CurrentCultureIgnoreCase))
-                .ThenBy(ingredient => TextNormalizer.Normalize(ingredient.NameEn ?? ingredient.NameNl ?? ""), StringComparer.Ordinal)
-                .Take(MostOptions)];
+        var names = Catalogue.Where(ingredient => ingredient.Id != Except)
+            .Select(ingredient => new IngredientName(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn))
+            .ToList();
+        _options = [.. IngredientMatch.Find(names, _text, Names, out _)];
         _active = 0;
         _open = true;
         // Typing again drops the pick until a suggestion is chosen.

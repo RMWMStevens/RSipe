@@ -11,7 +11,7 @@ public sealed partial class RecipeOrchestrator
     // Finds the catalogue ingredient of every line of the save: the recipe's own lines, and the new line of
     // each variation's change. Targets holds, for each variation and each of its changes, the resolved line
     // (null for a leave-out). A new ingredient typed in two places is one ingredient.
-    private async Task<(List<RecipeIngredient> Lines, List<List<RecipeIngredient?>> Targets, List<RuleError> Errors)> ResolveAsync(
+    private async Task<(List<RecipeIngredient> Lines, List<List<RecipeIngredient?>> Targets, List<RuleError> Errors, IReadOnlyList<WordSwap> Swaps)> ResolveAsync(
         RecipeSave save, string? language, int me, CancellationToken cancellationToken)
     {
         var saves = new List<RecipeIngredientSave>(save.Ingredients);
@@ -29,21 +29,22 @@ public sealed partial class RecipeOrchestrator
             }
         }
 
-        var (resolved, errors) = await ResolveLinesAsync(saves, fields, language, me, cancellationToken);
+        var (resolved, errors, swaps) = await ResolveLinesAsync(saves, fields, language, me, cancellationToken);
         if (errors.Count > 0)
-            return ([], [], errors);
+            return ([], [], errors, []);
 
         var next = save.Ingredients.Count;
         var targets = variations
             .Select(variation => variation.Changes.Select(change => change.To is null ? null : resolved[next++]).ToList())
             .ToList();
-        return (resolved[..save.Ingredients.Count], targets, errors);
+        return (resolved[..save.Ingredients.Count], targets, errors, swaps);
     }
 
     // Finds each line's catalogue ingredient: by id, or by name for a new one. A new name reuses an
     // ingredient with the same normalized name in either language, else becomes a new ingredient in the
-    // language of the recipe (or variation), or the language its line names when there is none.
-    internal async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors)> ResolveLinesAsync(
+    // language of the recipe (or variation), or the language its line names when there is none. Swaps holds the words of
+    // the removed ingredients the lines were mapped from, with the replacement's words, for the steps of the save.
+    internal async Task<(List<RecipeIngredient> Lines, List<RuleError> Errors, IReadOnlyList<WordSwap> Swaps)> ResolveLinesAsync(
         IReadOnlyList<RecipeIngredientSave> saves, IReadOnlyList<string> fields, string? language, int me, CancellationToken cancellationToken)
     {
         var ids = saves.Where(s => s.IngredientId is not null).Select(s => s.IngredientId!.Value).Distinct().ToArray();
@@ -70,7 +71,7 @@ public sealed partial class RecipeOrchestrator
             }
         }
 
-        await MapRemovedAsync(me, ids, byId, newNames, byName, cancellationToken);
+        var swaps = await MapRemovedAsync(me, ids, byId, newNames, byName, language, cancellationToken);
 
         var lines = new List<RecipeIngredient>(saves.Count);
         var errors = new List<RuleError>();
@@ -111,18 +112,19 @@ public sealed partial class RecipeOrchestrator
             });
         }
 
-        return (lines, errors);
+        return (lines, errors, swaps);
     }
 
     // An ingredient the admin removed: an id that an editor still holds (the editor was open during the remove), or a name typed
-    // again, finds the ingredient that took its place. A name or id of an ingredient that is there is left alone.
-    private async Task MapRemovedAsync(
-        int me, int[] ids, Dictionary<int, Ingredient> byId, string[] newNames, Dictionary<string, Ingredient> byName, CancellationToken cancellationToken)
+    // again, finds the ingredient that took its place. A name or id of an ingredient that is there is left alone. Returns the
+    // swaps from the removed names to the replacement's name in the language of the save.
+    private async Task<IReadOnlyList<WordSwap>> MapRemovedAsync(
+        int me, int[] ids, Dictionary<int, Ingredient> byId, string[] newNames, Dictionary<string, Ingredient> byName, string? language, CancellationToken cancellationToken)
     {
         var goneIds = ids.Where(id => !byId.ContainsKey(id)).ToArray();
         var goneNames = newNames.Where(name => !byName.ContainsKey(name)).ToArray();
         if (goneIds.Length == 0 && goneNames.Length == 0)
-            return;
+            return [];
 
         var removed = await database.RemovedIngredients.AsNoTracking()
             .Where(row => row.ReplacedById != null
@@ -131,18 +133,25 @@ public sealed partial class RecipeOrchestrator
             .ToListAsync(cancellationToken);
         var targetIds = removed.Select(row => row.ReplacedById!.Value).Distinct().ToArray();
         var targets = await VisibleIngredients(me).Where(ingredient => targetIds.Contains(ingredient.Id)).ToDictionaryAsync(ingredient => ingredient.Id, cancellationToken);
+        var swaps = new List<WordSwap>();
         foreach (var row in removed.Where(row => targets.ContainsKey(row.ReplacedById!.Value)))
         {
             var target = targets[row.ReplacedById!.Value];
-            if (goneIds.Contains(row.OldId))
+            var to = RecipeMapping.NameIn(target, language);
+            if (goneIds.Contains(row.OldId) && byId.TryAdd(row.OldId, target))
             {
-                byId.TryAdd(row.OldId, target);
+                swaps.AddRange(new[] { row.NameNlNormalized, row.NameEnNormalized }.OfType<string>().Select(name => new WordSwap(name, to)));
             }
             foreach (var name in new[] { row.NameNlNormalized, row.NameEnNormalized }.OfType<string>().Where(goneNames.Contains))
             {
-                byName.TryAdd(name, target);
+                if (byName.TryAdd(name, target))
+                {
+                    swaps.Add(new WordSwap(name, to));
+                }
             }
         }
+
+        return swaps;
     }
 
     // A member-added ingredient has one name. One typed in the app's language instead of the recipe's sits in the wrong slot:
@@ -156,7 +165,7 @@ public sealed partial class RecipeOrchestrator
             return;
 
         var toDutch = language == RecipeLanguages.Dutch;
-        foreach (var ingredient in lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Select(line => line.Ingredient).Where(i => i.Id != 0 && !i.LabelsVerified).DistinctBy(i => i.Id))
+        foreach (var ingredient in lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Select(line => line.Ingredient).Where(i => i.Id != 0 && !i.LabelsVerified && i.EditedByAdminAt == null).DistinctBy(i => i.Id))
         {
             // The name the translation service made is not the member's: the member's own name is the one that may sit in the wrong slot.
             var inDutch = ingredient.NameNl is not null && ingredient.MachineNameLanguage != RecipeLanguages.Dutch;

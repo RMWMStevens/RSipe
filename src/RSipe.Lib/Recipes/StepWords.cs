@@ -3,8 +3,12 @@ using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Recipes;
 
-/// <summary>One word to swap in a step: <see cref="From"/> as the ingredient had it, <see cref="To"/> as it reads now.</summary>
-public sealed record WordSwap(string From, string To);
+/// <summary>
+/// One word to swap in a step: <see cref="From"/> as the ingredient had it, <see cref="To"/> as it reads now. <see cref="Language"/>
+/// is the language of the name slot the word came from. When two swaps have the same <see cref="From"/>, a recipe in that
+/// language takes its own swap first.
+/// </summary>
+public sealed record WordSwap(string From, string To, string? Language = null);
 
 /// <summary>
 /// Swaps the name of one ingredient in the text of a step, where the coverage check finds it: whole words, ignoring case and

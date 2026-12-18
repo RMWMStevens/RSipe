@@ -105,9 +105,6 @@
   <data name="Save" xml:space="preserve">
     <value>Save</value>
   </data>
-  <data name="Saved" xml:space="preserve">
-    <value>Saved.</value>
-  </data>
   <data name="RemoveButton" xml:space="preserve">
     <value>Remove…</value>
   </data>
@@ -146,9 +143,6 @@
   </data>
   <data name="ReplaceWith" xml:space="preserve">
     <value>Replace with</value>
-  </data>
-  <data name="ReplaceWithOptional" xml:space="preserve">
-    <value>Replace with (optional)</value>
   </data>
   <data name="ReplaceNote" xml:space="preserve">
     <value>Every line moves to the ingredient you pick, and the word changes in the steps. Each author sees a note once.</value>

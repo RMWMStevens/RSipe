@@ -46,7 +46,9 @@ internal sealed class StepRewriter(RSipeDbContext database)
                 .Where(catalogue.ContainsKey)
                 .Select(id => CoverageIngredient.Of(RecipeMapping.NameOf(catalogue[id])))
                 .ToList();
-            string Swap(string text) => StepWords.Replace(text, swaps, others);
+            // A word that both slots of the old ingredient have takes the swap of the recipe's own language.
+            var own = swaps.OrderBy(swap => swap.Language == recipe.Language ? 0 : 1).ToList();
+            string Swap(string text) => StepWords.Replace(text, own, others);
 
             var recipeChanged = false;
             foreach (var step in recipe.Steps)

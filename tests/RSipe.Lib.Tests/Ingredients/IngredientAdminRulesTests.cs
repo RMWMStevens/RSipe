@@ -1,7 +1,7 @@
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
-namespace RSipe.Lib.Tests.Recipes;
+namespace RSipe.Lib.Tests.Ingredients;
 
 public sealed class IngredientAdminRulesTests
 {

@@ -97,9 +97,11 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
             return ContributionResult.Broken(errors);
 
         var language = save.Language ?? existing?.Language ?? recipe.Language;
-        var (targets, lineErrors) = await ResolveAsync(save, language, me, cancellationToken);
+        var (targets, lineErrors, swaps) = await ResolveAsync(save, language, me, cancellationToken);
         if (lineErrors.Count > 0)
             return ContributionResult.Broken(lineErrors);
+
+        save = RemovedWords.Rewrite(save, swaps, lines.Select(line => line.Ingredient).Concat(targets.OfType<RecipeIngredient>().Select(target => target.Ingredient)));
 
         var baseLines = lines.Select(line => (CoverageIngredient?)RecipeMapping.CoverageOf(line.Ingredient)).ToList();
         var baseSteps = steps.Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToList();
@@ -147,7 +149,7 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
     }
 
     // The catalogue ingredient of the new line of each change, null for a leave-out; a new ingredient typed twice is one ingredient.
-    private async Task<(List<RecipeIngredient?> Targets, List<RuleError> Errors)> ResolveAsync(
+    private async Task<(List<RecipeIngredient?> Targets, List<RuleError> Errors, IReadOnlyList<WordSwap> Swaps)> ResolveAsync(
         ContributedVariationSave save, string? language, int me, CancellationToken cancellationToken)
     {
         var saves = new List<RecipeIngredientSave>();
@@ -161,12 +163,12 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
             }
         }
 
-        var (resolved, errors) = await recipes.ResolveLinesAsync(saves, fields, language, me, cancellationToken);
+        var (resolved, errors, swaps) = await recipes.ResolveLinesAsync(saves, fields, language, me, cancellationToken);
         if (errors.Count > 0)
-            return ([], errors);
+            return ([], errors, []);
 
         var next = 0;
-        return ([.. save.Changes.Select(change => change.To is null ? null : resolved[next++])], errors);
+        return ([.. save.Changes.Select(change => change.To is null ? null : resolved[next++])], errors, swaps);
     }
 
     // A change with the copy of the base line it points at.

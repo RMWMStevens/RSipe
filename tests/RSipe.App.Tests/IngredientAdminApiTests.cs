@@ -93,7 +93,7 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
 
         var usage = await _admin.UsageAsync(typo);
 
-        Assert.Equal(new IngredientUsage(Recipes: 2, FormerMemberRecipes: 1, Variations: 2, FoodRules: 1, Swaps: 1), usage);
+        Assert.Equal(new IngredientUsage(Recipes: 2, FormerMemberRecipes: 1, Variations: 2, FoodRules: 1, Swaps: 1, NeedsReplacement: true), usage);
         Assert.Equal(HttpStatusCode.NotFound, (await _admin.GetAsync(IngredientAdminPaths.Usage(999999), Token)).StatusCode);
     }
 
@@ -277,5 +277,46 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
 
         var step = await _app.WithDatabaseAsync(database => database.Set<Step>().Where(s => s.RecipeId == recipe).Select(s => s.Text).SingleAsync(Token));
         Assert.Equal("Fry the red chervil and the lovage.", step);
+    }
+
+    [Fact]
+    public async Task Change_MovingANameToTheOtherSlot_LeavesTheDutchStepsAlone()
+    {
+        var seeds = await _app.AddIngredientAsync(null, "pompoenpitten");
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soep", seeds, ["Rooster de pompoenpitten."], language: "nl");
+
+        var response = await _admin.ChangeAsync(seeds, IngredientAdminKit.Save(nameNl: "pompoenpitten", nameEn: "pumpkin seeds", diet: null, allergens: null));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var step = await _app.WithDatabaseAsync(database => database.Set<Step>().Where(s => s.RecipeId == recipe).Select(s => s.Text).SingleAsync(Token));
+        Assert.Equal("Rooster de pompoenpitten.", step);
+    }
+
+    [Fact]
+    public async Task Change_ANameTheOtherSlotKeeps_LeavesTheStepsAlone()
+    {
+        var cardoon = await _app.AddIngredientAsync("kardoen", "kardoen");
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soep", cardoon, ["Snijd de kardoen."], language: "nl");
+
+        var response = await _admin.ChangeAsync(cardoon, IngredientAdminKit.Save(nameNl: "kardoen", nameEn: "cardoon", diet: null, allergens: null));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var step = await _app.WithDatabaseAsync(database => database.Set<Step>().Where(s => s.RecipeId == recipe).Select(s => s.Text).SingleAsync(Token));
+        Assert.Equal("Snijd de kardoen.", step);
+    }
+
+    [Fact]
+    public async Task Save_OfARecipeInADifferentLanguage_KeepsTheNameTheAdminSaved()
+    {
+        var seeds = await _app.AddIngredientAsync(null, "pumpkin sedes");
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soep", seeds, ["Roast the pumpkin sedes."], published: false);
+        await _admin.ChangeAsync(seeds, IngredientAdminKit.Save(nameEn: "pumpkin seeds", diet: null, allergens: null));
+        var line = new RecipeIngredientSave(1m, Unit.Piece, seeds, null, null, null, null, false);
+
+        var response = await RecipeApiKit.PutAsync(_bo, recipe, RecipeApiKit.Draft("Soep") with { Version = 3, Language = "nl", Ingredients = [line] });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var row = await RowAsync(seeds);
+        Assert.Equal((null, "pumpkin seeds"), (row.NameNl, row.NameEn));
     }
 }

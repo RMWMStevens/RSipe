@@ -53,7 +53,7 @@ Other moments that change a copy:
 - **Recipe page, cooking mode:** the line "No connection: this is the copy kept on this device." (`OfflineCopyNotice`). The page does not count a view then.
 - **Shown while the API answers:** when the fresh list's version and content stamp equal the copy's (`RecipeCopies.CurrentCopyAsync`), the recipe page and cooking mode draw the copy at once, with no line, and keep it when the answer is the same ([Loading](loading.md#recipes-kept-for-the-session)).
 - **Shopping list:** reads each recipe on it the same way, with the same line when any is a copy. A list that holds a recipe with no copy shows the usual failure for the whole list.
-- **The admin's note:** a copy shows no ["The admin replaced X with Y"](admin-ingredients.md#the-note-for-the-author) note. The notes arrive with the fresh answer. An admin's rename, label change or replacement raises the recipe's content stamp, so the copy is fetched again.
+- **The admin's note:** a copy holds the ["The admin replaced X with Y"](admin-ingredients.md#the-note-for-the-author) notes as the last answer had them, and a page that shows a copy because the API did not answer leaves them out. OK on a note clears them in the kept copy (`RecipeCopies.KeepClosedAsync`). An admin's rename, label change or replacement raises the recipe's content stamp, so the copy is fetched again.
 - **Not offline:** the editor, pinning, sharing, importing, creating and the Find page need the API, and fail as they do without a copy ([Retry banner](retry-banner.md)).
 
 ## Photos

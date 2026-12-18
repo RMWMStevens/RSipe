@@ -211,11 +211,8 @@ public static class RecipeEndpoints
                 logger.LogInformation("Recipe {RecipeId}: {Action} refused, based on an older version", id, action);
                 return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The recipe changed since this version.");
             default:
-                var rules = string.Join(", ", errors.Select(error => $"{error.Field} {error.Rule}"));
-                logger.LogWarning("Recipe {RecipeId}: {Action} rejected, it breaks rules: {Rules}", id, action, rules);
-                return TypedResults.ValidationProblem(errors
-                    .GroupBy(error => error.Field, StringComparer.Ordinal)
-                    .ToDictionary(group => group.Key, group => group.Select(error => error.Rule.ToString()).Distinct().ToArray(), StringComparer.Ordinal));
+                logger.LogWarning("Recipe {RecipeId}: {Action} rejected, it breaks rules: {Rules}", id, action, RuleProblem.Text(errors));
+                return RuleProblem.Of(errors);
         }
     }
 

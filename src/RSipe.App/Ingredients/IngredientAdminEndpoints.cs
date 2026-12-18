@@ -38,7 +38,7 @@ public static class IngredientAdminEndpoints
         var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.IngredientAdminSave, cancellationToken);
         return save is null
             ? NotJson(loggers)
-            : Respond(await ingredients.AddAsync(save, cancellationToken), "add", loggers, StatusCodes.Status201Created);
+            : Respond(await ingredients.AddAsync(save, cancellationToken), "add", null, loggers, StatusCodes.Status201Created);
     }
 
     private static async Task<IResult> ChangeAsync(int id, HttpContext context, IngredientAdminOrchestrator ingredients, ILoggerFactory loggers, CancellationToken cancellationToken)
@@ -46,27 +46,28 @@ public static class IngredientAdminEndpoints
         var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.IngredientAdminSave, cancellationToken);
         return save is null
             ? NotJson(loggers)
-            : Respond(await ingredients.ChangeAsync(id, save, cancellationToken), "change", loggers, StatusCodes.Status200OK);
+            : Respond(await ingredients.ChangeAsync(id, save, cancellationToken), "change", id, loggers, StatusCodes.Status200OK);
     }
 
     private static async Task<IResult> RemoveAsync(int id, IngredientAdminOrchestrator ingredients, ILoggerFactory loggers, CancellationToken cancellationToken, int? replaceWith = null)
     {
         var result = await ingredients.RemoveAsync(id, replaceWith, cancellationToken);
-        return result.Outcome == IngredientAdminOutcome.Ok ? TypedResults.NoContent() : Respond(result, "remove", loggers, StatusCodes.Status200OK);
+        if (result.Outcome != IngredientAdminOutcome.Ok)
+            return Respond(result, "remove", id, loggers, StatusCodes.Status200OK);
+
+        loggers.CreateLogger(LogCategory).LogInformation("Ingredient {IngredientId}: removed, replaced by {ReplacementId}", id, replaceWith);
+        return TypedResults.NoContent();
     }
 
-    private static IResult Respond(IngredientAdminResult result, string action, ILoggerFactory loggers, int status)
+    private static IResult Respond(IngredientAdminResult result, string action, int? id, ILoggerFactory loggers, int status)
     {
         switch (result.Outcome)
         {
             case IngredientAdminOutcome.NotFound:
                 return TypedResults.NotFound();
             case IngredientAdminOutcome.Invalid:
-                var rules = string.Join(", ", result.Errors.Select(error => $"{error.Field} {error.Rule}"));
-                loggers.CreateLogger(LogCategory).LogWarning("Ingredient {Action}: rejected, it breaks rules: {Rules}", action, rules);
-                return TypedResults.ValidationProblem(result.Errors
-                    .GroupBy(error => error.Field, StringComparer.Ordinal)
-                    .ToDictionary(group => group.Key, group => group.Select(error => error.Rule.ToString()).Distinct().ToArray(), StringComparer.Ordinal));
+                loggers.CreateLogger(LogCategory).LogWarning("Ingredient {IngredientId}: {Action} rejected, it breaks rules: {Rules}", id, action, RuleProblem.Text(result.Errors));
+                return RuleProblem.Of(result.Errors);
             default:
                 return TypedResults.Json(result.Ingredient, RSipeJsonContext.Default.AdminIngredient, statusCode: status);
         }
