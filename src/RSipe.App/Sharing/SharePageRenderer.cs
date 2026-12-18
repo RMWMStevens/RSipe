@@ -75,6 +75,7 @@ public static class SharePageRenderer
 
         Tiles(html, recipe, text);
         Labels(html, recipe, text);
+        Nutrition(html, recipe, text);
         Ingredients(html, recipe, text, lang);
         Steps(html, recipe, text, lang);
         html.Append("</article>\n</main>\n<footer>").Append(Encode(text["ShareFooter"])).Append("</footer>\n</body>\n</html>\n");
@@ -273,6 +274,44 @@ public static class SharePageRenderer
 
         html.Append("</div>\n");
     }
+
+    // The nutrition of one portion, as the app's NutritionBlock shows it, but open: a page that is read has no use for a fold.
+    // The numbers come from the same RecipeNutrition, for the recipe as written.
+    private static void Nutrition(StringBuilder html, RecipeDetails recipe, SharePageText text)
+    {
+        var nutrition = RecipeNutrition.Of(recipe.Ingredients, recipe.YieldAmount, recipe.YieldUnit);
+        if (nutrition.IsEmpty)
+            return;
+
+        var notCounted = nutrition.NotCounted.Count == 0
+            ? ""
+            : text["ShareNutritionNotCounted", string.Join(", ", nutrition.NotCounted.Select(ingredient => IngredientText.Name(ingredient, null, Unit.None, text.Language)))];
+        if (nutrition.Counted == 0)
+        {
+            html.Append("<p class=\"note nutrition-none\">").Append(Encode(notCounted)).Append("</p>\n");
+            return;
+        }
+
+        html.Append("<section class=\"nutrition\" aria-labelledby=\"nutrition-title\">\n<p id=\"nutrition-title\" class=\"nutrition-title\">")
+            .Append(Encode($"{text[$"ShareNutritionPer{nutrition.Portion}"]} · {text["ShareNutritionAbout", text.Kcal(nutrition.Kcal) + " kcal"]}"))
+            .Append("</p>\n<dl class=\"nutrition-facts\">\n");
+        Fact(html, text["ShareNutritionProtein"], text.Grams(nutrition.Protein), text);
+        Fact(html, text["ShareNutritionCarbohydrate"], text.Grams(nutrition.Carbohydrate), text);
+        Fact(html, text["ShareNutritionFat"], text.Grams(nutrition.Fat), text);
+        html.Append("</dl>\n");
+        if (notCounted.Length > 0)
+        {
+            html.Append("<p class=\"note nutrition-not-counted\">").Append(Encode(notCounted)).Append("</p>\n");
+        }
+
+        html.Append("<p class=\"note\">").Append(Encode(text["ShareNutritionNote"])).Append("</p>\n")
+            .Append("<p class=\"note nutrition-source\">").Append(Encode(text["ShareNutritionSource"]))
+            .Append(" <a href=\"").Append(Encode(text["ShareNutritionLicenseLink"])).Append("\" target=\"_blank\" rel=\"noopener\">CC BY 4.0 <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span></a>. ")
+            .Append(Encode(text["ShareNutritionAdapted"])).Append("</p>\n</section>\n");
+    }
+
+    private static void Fact(StringBuilder html, string name, string grams, SharePageText text) =>
+        html.Append("<dt>").Append(Encode(name)).Append("</dt><dd>").Append(Encode(text["ShareNutritionAbout", grams + " g"])).Append("</dd>\n");
 
     private static void Chip(StringBuilder html, string iconPath, string word, string classes) =>
         html.Append("<li class=\"").Append(classes).Append("\"><svg class=\"label-icon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"")

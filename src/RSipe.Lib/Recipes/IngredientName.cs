@@ -9,10 +9,12 @@ namespace RSipe.Lib.Recipes;
 /// (<c>null</c> when they are not known; <see cref="Ingredients.Allergens.None"/> when it has none).
 /// <paramref name="ShortNames"/> holds the shorter words cooks write for it, in both languages, separated by
 /// <see cref="ShortNamesSeparator"/> ("boter" for roomboter), or <c>null</c> for none. It is one string, so two
-/// copies of an ingredient are equal by value.
+/// copies of an ingredient are equal by value. <paramref name="Nutrition"/> holds the values for the nutrition block
+/// (<c>null</c> for an ingredient with no NEVO food linked, and in the catalogue list, which has no use for them).
 /// </summary>
 public sealed record IngredientName(
-    int Id, string? NameNl, string? PluralNl, string? NameEn, string? PluralEn, DietLevel? Diet = null, Allergens? Allergens = null, string? ShortNames = null)
+    int Id, string? NameNl, string? PluralNl, string? NameEn, string? PluralEn, DietLevel? Diet = null, Allergens? Allergens = null, string? ShortNames = null,
+    IngredientNutrition? Nutrition = null)
 {
     /// <summary>The character between the words of <see cref="ShortNames"/>.</summary>
     public const char ShortNamesSeparator = ';';

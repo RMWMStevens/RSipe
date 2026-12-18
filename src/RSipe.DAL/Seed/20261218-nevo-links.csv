@@ -1,0 +1,225 @@
+name_en,nevo_code,confidence,note
+apple,875,high,raw apple with skin average
+aubergine,10,high,raw aubergine
+avocado,689,high,avocado
+banana,151,high,banana
+basil,2177,high,fresh basil
+bean sprouts,58,high,raw bean sprouts
+beetroot,12,high,raw beetroot
+broccoli,921,high,raw broccoli
+brussels sprouts,564,high,raw Brussels sprouts
+carrot,71,high,raw average carrot
+cauliflower,14,high,raw cauliflower
+celeriac,558,high,raw celeriac
+celery,557,high,raw celery stalk
+cherry tomato,2731,high,raw cherry tomato
+chicory,67,high,raw chicory (witlof)
+chives,829,high,fresh chives
+coriander,128,low,fresh parsley as stand-in (no coriander in NEVO)
+courgette,922,high,raw courgette
+cucumber,27,high,raw cucumber without skin
+endive,7,high,raw endive (andijvie)
+garlic clove,830,high,raw garlic
+ginger,832,high,ginger root
+green beans,50,high,raw French beans
+iceberg lettuce,1399,high,raw iceberg lettuce
+kale,959,high,raw curly kale
+leek,562,high,raw leek
+lemon,158,high,lemon
+lime,691,high,lime
+mangetout,35,high,raw mange-tout
+mint,3450,high,fresh mint
+mushrooms,19,high,raw mushroom
+onion,63,high,raw onion
+orange,171,high,orange
+parsley,128,high,fresh parsley
+pointed cabbage,53,high,raw oxheart (pointed) cabbage
+potato,1,high,raw potatoes generic
+pumpkin,682,high,raw pumpkin
+red cabbage,41,high,raw red cabbage
+red chilli,2524,medium,raw chili pepper (not specific to red)
+red onion,63,medium,raw onion (no red onion entry)
+red pepper,884,high,raw red sweet pepper
+rocket,2736,high,raw rocket
+sauerkraut,73,high,raw sauerkraut
+shallot,63,medium,raw onion (no shallot entry)
+soup vegetables,75,high,raw vegetable mix for soup
+spinach,51,high,raw spinach
+spring onion,2737,medium,raw Welsh onion (closest to spring onion)
+strawberries,148,high,strawberries
+sweet potato,671,high,raw sweet potato
+thyme,,low,left out: no thyme entry in NEVO
+tomato,60,high,raw classic round tomato
+bacon lardons,1432,medium,raw bacon rasher as stand-in for diced bacon
+beef mince,1405,high,raw minced beef
+chicken breast,1634,high,raw chicken fillet
+chicken thigh,1305,low,raw chicken without skin (no thigh entry)
+cod fillet,820,high,raw cod
+mussels,5326,high,raw mussels
+pork and beef mince,1434,high,raw minced beef/pork
+pork chop,1424,medium,raw pork loin chop
+pork tenderloin,1422,high,raw pork tenderloin
+prawn,3320,medium,cooked prawns (no raw prawn entry)
+salmon fillet,1587,high,raw farmed salmon
+smoked sausage,324,high,smoked sausage cooked average
+steak,1400,medium,raw beef rump steak
+stewing beef,1408,high,raw beef stewing meat
+streaky bacon,639,high,streaky bacon rasher
+tempeh,5573,high,unprepared tempeh
+tofu,5519,high,unprepared tofu
+vegetarian mince,2047,medium,soya based vegetarian mince unprepared
+chorizo,2996,high,chorizo sausage
+cream cheese,719,low,soft cream cheese brand as stand-in (fat higher)
+feta,3362,high,feta
+goat's cheese,1650,medium,fresh goat cheese
+gouda,513,high,Gouda 48+ average
+grated cheese,513,medium,Gouda 48+ average
+ham,784,medium,lean boiled ham
+mascarpone,2925,high,mascarpone
+mozzarella,1955,high,mozzarella cow's milk
+parmesan,718,high,Parmesan
+butter,310,high,unsalted butter (same values as salted)
+cooking cream,2275,high,cooking cream
+crème fraîche,1808,high,full fat creme fraiche
+egg,83,high,raw whole chicken egg
+greek yoghurt,2503,high,full fat Greek yoghurt
+milk,279,medium,whole milk
+quark,305,medium,low fat quark (halfvolle is 306)
+soured cream,812,high,sour cream
+whipping cream,299,high,whipping cream unprepared
+yoghurt,1502,medium,half fat yoghurt
+baguette,248,medium,white water based bread
+bread,2351,medium,white bread average
+breadcrumbs,1013,high,bread crumbs
+burger bun,230,medium,soft white wheat bread roll
+pitta bread,2790,high,white pita bread
+apple syrup,427,high,apple syrup (rinse)
+chocolate sprinkles,1311,high,chocolate sprinkles average
+honey,443,high,honey
+jam,445,high,jam
+muesli,213,low,oat flakes as stand-in (no plain muesli in NEVO)
+peanut butter,455,high,peanut butter
+porridge oats,213,high,oat flakes
+basmati rice,5,medium,raw white rice (no basmati entry)
+brown rice,712,high,raw brown rice
+coconut milk,2290,high,coconut milk
+couscous,1889,high,dry couscous
+fish sauce,,low,left out: no fish sauce entry in NEVO
+jasmine rice,5,medium,raw white rice (no jasmine entry)
+kecap manis,1215,high,sweet soy sauce (ketjap zoet)
+lasagne sheet,4,medium,raw white pasta
+macaroni,4,high,raw white pasta
+noodles,4,low,raw white pasta as stand-in for dry noodles
+oyster sauce,5153,high,oyster sauce
+penne,4,high,raw dry white pasta
+pesto,2178,high,green pesto
+red curry paste,,,left out: no Thai curry paste in NEVO
+red lentils,120,low,dried green/brown lentils; no raw red entry
+rice,5,high,raw white rice
+rice noodles,4,low,dry rice noodles approximated by raw pasta
+risotto rice,5,medium,raw white rice
+sambal oelek,1232,high,sambal oelek
+sesame oil,3376,high,sesame oil
+sesame seeds,838,high,sesame seeds
+soy sauce,1213,medium,salty soy sauce (ketjap zout)
+spaghetti,4,high,raw dry white pasta
+split peas,686,high,dried split peas
+sweet chilli sauce,3343,medium,chilli sauce
+taco seasoning,2613,medium,Mexican seasoning mix
+tagliatelle,4,high,raw dry white pasta
+tortilla wrap,2359,high,wheat wrap/tortilla
+balsamic vinegar,5253,high,balsamic vinegar
+bay leaf,,,left out: no bay leaf in NEVO
+beef stock cube,429,medium,generic stock cube
+black pepper,823,high,black/white pepper
+chicken stock cube,429,medium,generic stock cube
+chilli flakes,1221,medium,chilli powder
+cinnamon,826,high,cinnamon
+clove,828,high,cloves
+curry powder,1223,high,curry powder
+dijon mustard,824,medium,generic mustard
+dried basil,1220,high,dried basil
+dried thyme,1228,low,dried oregano as stand-in; no thyme in NEVO
+ground coriander,827,low,dried cumin seed as stand-in; no coriander
+ground cumin,827,high,dried cumin seed
+ground ginger,,,left out: only fresh ginger root in NEVO
+italian herbs,1228,low,dried oregano as stand-in; no herb mix
+ketchup,462,high,tomato ketchup
+mayonnaise,451,high,mayonnaise
+mustard,824,high,mustard
+nutmeg,825,high,nutmeg powder
+olive oil,601,high,olive oil
+oregano,1228,high,dried oregano
+paprika,1229,high,paprika powder
+salt,841,high,table salt
+smoked paprika,1229,medium,paprika powder; not smoked
+speculaas spice,,,left out: no speculaas spice mix in NEVO
+sunflower oil,317,high,sunflower oil
+turmeric,1223,low,curry powder as stand-in; no turmeric
+vegetable stock cube,429,medium,generic stock cube
+white vinegar,2615,high,vinegar
+white wine vinegar,2615,medium,generic vinegar
+worcestershire sauce,,,left out: no Worcestershire sauce in NEVO
+apple sauce,179,high,tinned apple sauce
+brown beans,660,high,tinned brown beans
+capers,2402,high,capers
+chickpeas,3185,high,tinned chickpeas
+chopped tomatoes,2293,high,tinned tomatoes
+kidney beans,3184,high,tinned red kidney beans
+lentils,5169,medium,tinned brown lentils
+olives,3336,high,average olives in brine
+passata,2498,medium,sieved tomato pack
+sweetcorn,2900,high,tinned sweetcorn
+tomato purée,141,high,tinned concentrated puree
+tuna,1590,medium,tinned tuna in water; oil also exists
+white beans,3049,high,tinned white beans
+baking powder,,,left out: no baking powder in NEVO
+bicarbonate of soda,,,left out: no baking soda in NEVO
+brown sugar,374,high,brown castor sugar
+cocoa powder,430,high,cocoa powder
+cornflour,215,high,corn starch (Maizena)
+dark chocolate,432,high,dark chocolate
+dried apricot,175,high,dried apricots
+dried yeast,1025,high,dried yeast
+gelatine,439,high,gelatin
+ground almonds,198,medium,blanched almonds; same nutrition as ground
+icing sugar,377,medium,sugar; same nutrition as icing sugar
+plain flour,220,high,white wheat flour
+raisins,33,high,dried raisins
+self-raising flour,1020,high,self-raising wheat flour
+sugar,377,high,granulated sugar
+vanilla extract,,,left out: no vanilla extract in NEVO
+vanilla sugar,377,low,plain sugar as stand-in; no vanilla sugar
+fish finger,815,high,fish fingers unprepared
+frozen spinach,1146,high,frozen cut spinach unprepared
+mixed berries,161,low,raspberries as stand-in; no berry mix
+peas,23,medium,raw peas; frozen unprepared not in NEVO
+puff pastry,5238,low,only baked puff pastry in NEVO
+beer,390,medium,pilsner beer
+orange juice,410,medium,pasteurized orange juice
+red wine,422,high,red wine
+white wine,423,high,dry white wine
+almonds,198,medium,blanched unsalted almonds
+cashew nuts,199,high,unsalted cashews
+hazelnuts,200,high,unsalted hazelnuts
+pine nuts,2176,high,pine nuts
+salted peanuts,876,high,salted peanuts
+walnuts,206,high,unsalted walnuts
+plant butter,2063,medium,80% fat margarine
+soy drink,870,high,soya drink unsweetened
+oat drink,5463,high,oat drink unsweetened
+plant cooking cream,2262,medium,soya-based plant cream
+plant whipping cream,2262,low,soya plant cream; fat lower than whipping
+soy yoghurt,5247,high,soya yoghurt unsweetened
+vegan cheese,5465,medium,plant-based Gouda alternative
+vegan grated cheese,5465,medium,plant-based Gouda alternative
+vegan cream cheese,,,left out: no plant cream cheese in NEVO
+nutritional yeast,1025,low,dried baking yeast as stand-in
+aquafaba,599,low,water as stand-in; liquid is near zero kcal
+vegan mayonnaise,451,medium,mayonnaise; vegan version may differ
+vegan pesto,2178,medium,green pesto; vegan has less cheese
+vegan red curry paste,,,left out: no Thai curry paste in NEVO
+smoked tofu,5519,medium,plain tofu; smoked is a bit richer
+vegan sausage,5564,medium,vegetarian soya/wheat roast sausage
+egg-free lasagne sheet,4,medium,raw dry white pasta
+vegan puff pastry,265,low,baked puff pastry without butter

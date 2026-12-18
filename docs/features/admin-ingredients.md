@@ -20,6 +20,7 @@ flowchart LR
 
 - **Add.** Names and plurals in Dutch and English, a diet and the allergens. The ingredient is checked at once and is in every member's picker. A name another ingredient has in either language, ignoring case and accents, is refused (`NotUnique`).
 - **Change.** The same fields. Both labels set make an unchecked ingredient checked (`LabelsVerified`); a checked one keeps both labels. Names keep their capitals. A name machine-made by the [translation](translations.md) shows a "Machine-made" mark until the admin saves a different text in that slot. Every change sets `EditedByAdminAt`, and a row with it set is never moved to the other language slot when a member saves a recipe in the other language (`MoveMisfiledNamesAsync`), also while it is unchecked.
+- **Nutrition.** Add and change also set the NEVO food the ingredient is linked to (found by a search on the server) and its grams per piece, so a recipe can count it. An empty value clears the link or the weight. The fields, the search call and the rules are in [Nutrition](nutrition.md#the-admins-part). A change in them raises the `ContentStamp` of the recipes that use the ingredient, as a label change does.
 - **Spelling.** A changed name or plural changes the old word in every step that uses it, as a whole word: the steps of recipes, variations and contributed variations, and the "instead of" text of a contributed change (`StepWords.Replace`). Only names and plurals count, never the short words ([Recipe API](recipe-api.md)), because a short word can belong to several ingredients. A phrase of another ingredient of the same recipe keeps its words ("red onion" when "onion" changes). A word the ingredient still has in another name or plural slot is not swapped (a name moved from one language slot to the other, or one slot of a name both languages share), so a step never gets the other language's word. When a remove swaps a word that both slots of the old ingredient share, a recipe takes the replacement's name in its own language (`WordSwap.Language`, `StepRewriter`). The page says how many recipes this reaches.
 - **The form's buttons.** One row in the open edit form: "Close" and "Remove" at the left, "Save" at the right end (`form-save`, `margin-left: auto`, so Save stays at the right end also when it wraps to a line of its own, as the Dutch "Sluiten" does on a phone of 320 px, [record 11](../decisions/20261218-admin-ingredients.md#11-where-do-the-buttons-of-the-ingredient-forms-sit)). The add form has "Close" at the left and "Save" at the right end. "Close" closes the form, drops what was typed and stays on the page; the "Back" at the top of the page leaves for the account page ([record 24 of Navigation](../decisions/20261210-navigation.md#24-what-does-the-button-that-closes-a-form-say)). The form's "Remove" has no dots, and its screen reader name starts with the visible word ("Remove lovage" / "Verwijder lovage", its English name, else the Dutch one, `RemoveFormNamed`; [records 12 and 13](../decisions/20261218-admin-ingredients.md#12-what-does-the-ingredient-forms-remove-button-say)). The remove question keeps its order, "Remove" first and then "Close".
 - **Remove.** An ingredient nothing uses is deleted. An ingredient that is used asks first: the page lists what uses it (recipes, with those of former members, variations, food rules, swaps) and needs a replacement from the catalogue. Without one the call is refused (`replaceWith` is `Required`). An ingredient no recipe uses can still need one, when a frozen meal tick or the record of an earlier removal points at it: the usage answer says so (`needsReplacement`) and the page asks. After a refused remove the page asks the usage question again, so it shows what is true now.
@@ -50,12 +51,13 @@ A rename, a label change and a remove raise `ContentStamp` of every recipe that 
 
 ## API
 
-All calls need the admin (403 for a member). A refusal is 400 with the field (`name`, `nameNl`, `nameEn`, `pluralNl`, `pluralEn`, `diet`, `allergens`, `replaceWith`) and the rule; the log holds the rule names only.
+All calls need the admin (403 for a member). A refusal is 400 with the field (`name`, `nameNl`, `nameEn`, `pluralNl`, `pluralEn`, `diet`, `allergens`, `nevoCode`, `gramsPerPiece`, `replaceWith`) and the rule; the log holds the rule names only.
 
 | Call | Does |
 |---|---|
 | `GET /api/v1/admin/ingredients` | Every ingredient, unchecked first, then by name, with `recipes` |
 | `GET /api/v1/admin/ingredients/{id}/usage` | `recipes`, `formerMemberRecipes`, `variations`, `foodRules`, `swaps`, `needsReplacement` (the remove needs a replacement: the same test as the remove call) |
+| `GET /api/v1/admin/ingredients/nevo?q={text}` | Up to 20 NEVO foods whose Dutch or English name holds the text (2 characters at least) |
 | `POST /api/v1/admin/ingredients` | Adds a checked ingredient (201) |
 | `PUT /api/v1/admin/ingredients/{id}` | Changes it (200) |
 | `DELETE /api/v1/admin/ingredients/{id}?replaceWith={id}` | Removes it (204) |
@@ -67,13 +69,13 @@ The migration `AddIngredientAdmin` adds `Ingredients.EditedByAdminAt` (empty for
 
 ## Tests
 
-`IngredientAdminApiTests`, `IngredientRemoveApiTests` (every row of the table above, the notes, the removed-name map), `IngredientAdminMigrationTests`, `StepWordsTests`, `IngredientAdminRulesTests`. `UiTextTests`, `LoadingTests` and `ResourceFileTests` check the page's markup rules and its Dutch texts.
+`IngredientAdminApiTests`, `IngredientRemoveApiTests` (every row of the table above, the notes, the removed-name map), `IngredientAdminMigrationTests`, `IngredientNutritionApiTests` (the nutrition fields and the search), `StepWordsTests`, `IngredientAdminRulesTests`. `UiTextTests`, `LoadingTests` and `ResourceFileTests` check the page's markup rules and its Dutch texts.
 
 ## Files
 
 - `src/RSipe.App/Ingredients/`, `src/RSipe.App/Recipes/RecipeOrchestrator.Lines.cs`, `RemovedWords.cs`, `RecipeActivityOrchestrator.cs`, `RecipeEndpoints.cs`
 - `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Recipes/StepWords.cs`, `RecipePaths.cs`, `RecipeDetails.cs`
-- `src/RSipe.DAL/Entities/RemovedIngredient.cs`, `IngredientReplacement.cs`, `Ingredient.cs`, `src/RSipe.DAL/Migrations/20261218123009_AddIngredientAdmin.cs`
+- `src/RSipe.DAL/Entities/RemovedIngredient.cs`, `IngredientReplacement.cs`, `Ingredient.cs`, `NevoFood.cs`, `src/RSipe.DAL/Migrations/20261218123009_AddIngredientAdmin.cs`
 - `src/RSipe.Client/Pages/IngredientsPage.razor`, `AccountPage.razor`, `RecipePage.razor`
 - `src/RSipe.Client/Components/IngredientAdminRow.razor`, `IngredientAdminFields.razor`, `IngredientPick.razor`, `ReplacedNotice.razor`
 - `src/RSipe.Client/Services/IngredientAdminApi.cs`, `IngredientDraft.cs`, `RecipeApi.cs`, `WideScreen.cs` (the form's place, see [Wide layout](wide-layout.md))

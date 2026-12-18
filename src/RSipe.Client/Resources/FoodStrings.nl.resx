@@ -402,4 +402,43 @@
   <data name="FitsHelpPeople" xml:space="preserve">
     <value>Laat recepten weg met een ingrediënt dat iemand die mee-eet vermijdt. Een ingrediënt zonder labels verbergt geen recept.</value>
   </data>
+  <data name="NutritionLabel" xml:space="preserve">
+    <value>Voedingswaarde</value>
+  </data>
+  <data name="NutritionPerPeople" xml:space="preserve">
+    <value>Voedingswaarde per persoon</value>
+  </data>
+  <data name="NutritionPerPieces" xml:space="preserve">
+    <value>Voedingswaarde per stuk</value>
+  </data>
+  <data name="NutritionPerTins" xml:space="preserve">
+    <value>Voedingswaarde per vorm</value>
+  </data>
+  <data name="NutritionAbout" xml:space="preserve">
+    <value>ongeveer {0}</value>
+  </data>
+  <data name="NutritionProtein" xml:space="preserve">
+    <value>Eiwit</value>
+  </data>
+  <data name="NutritionCarbohydrate" xml:space="preserve">
+    <value>Koolhydraten</value>
+  </data>
+  <data name="NutritionFat" xml:space="preserve">
+    <value>Vet</value>
+  </data>
+  <data name="NutritionNotCounted" xml:space="preserve">
+    <value>Niet meegeteld: {0}</value>
+  </data>
+  <data name="NutritionNote" xml:space="preserve">
+    <value>Ruwe waarden uit voedingstabellen, geen advies.</value>
+  </data>
+  <data name="NutritionSource" xml:space="preserve">
+    <value>Bron: Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie:</value>
+  </data>
+  <data name="NutritionLicenseLink" xml:space="preserve">
+    <value>https://creativecommons.org/licenses/by/4.0/deed.nl</value>
+  </data>
+  <data name="NutritionAdapted" xml:space="preserve">
+    <value>Bewerkt: een selectie van de waarden, aangevuld met eigen gegevens over gewichten.</value>
+  </data>
 </root>

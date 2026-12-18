@@ -64,6 +64,7 @@ The words are in `FoodStrings.resx` and `FoodStrings.nl.resx`: `LabelsTitle`, `L
 - The recipe cards on the home page (they need list fields and a new version of the list copy on the device).
 - A way to set the labels of a member-added ingredient.
 - Filters by diet or allergen, and the shopping list.
+- The nutrition of a portion, which sits right under this row ([Nutrition](nutrition.md)).
 
 ## Files
 

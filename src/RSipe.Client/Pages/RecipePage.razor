@@ -136,6 +136,7 @@ else
     </div>
 
     <RecipeLabelRow Lines="_applied!.PlainLines" Offer="new MakeItOffer(_source ?? recipe, FromFind)" />
+    <NutritionBlock Lines="_applied!.PlainLines" YieldAmount="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" />
 
     <VariationPicker Recipe="recipe" Source="_source" Selected="_variation" FromFind="FromFind" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" OnSessionEnded="ShowSignedOut" />
     @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@

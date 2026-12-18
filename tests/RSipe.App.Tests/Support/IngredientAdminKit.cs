@@ -14,8 +14,11 @@ internal static class IngredientAdminKit
 
     public static IngredientAdminSave Save(
         string? nameNl = null, string? nameEn = "Lovage", string? pluralNl = null, string? pluralEn = null,
-        DietLevel? diet = DietLevel.Vegan, Allergens? allergens = Allergens.None) =>
-        new(nameNl, pluralNl, nameEn, pluralEn, diet, allergens);
+        DietLevel? diet = DietLevel.Vegan, Allergens? allergens = Allergens.None, int? nevoCode = null, decimal? gramsPerPiece = null) =>
+        new(nameNl, pluralNl, nameEn, pluralEn, diet, allergens, nevoCode, gramsPerPiece);
+
+    public static async Task<NevoFoodInfo[]> SearchNevoAsync(this HttpClient client, string query) =>
+        (await client.GetFromJsonAsync(IngredientAdminPaths.NevoSearch(query), RSipeJsonContext.Default.NevoFoodInfoArray, TestContext.Current.CancellationToken))!;
 
     public static Task<HttpResponseMessage> AddAsync(this HttpClient client, IngredientAdminSave save) =>
         client.PostAsync(IngredientAdminPaths.Ingredients, JsonContent.Create(save, RSipeJsonContext.Default.IngredientAdminSave), Token);

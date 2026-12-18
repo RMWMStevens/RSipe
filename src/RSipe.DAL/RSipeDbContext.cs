@@ -15,6 +15,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<Ingredient> Ingredients => Set<Ingredient>();
 
+    public DbSet<NevoFood> NevoFoods => Set<NevoFood>();
+
     public DbSet<Recipe> Recipes => Set<Recipe>();
 
     public DbSet<Contribution> Contributions => Set<Contribution>();
@@ -140,8 +142,18 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             ingredient.Property(i => i.NameEnNormalized).HasMaxLength(RecipeRules.IngredientNameMax);
             ingredient.HasIndex(i => i.NameNlNormalized).IsUnique();
             ingredient.HasIndex(i => i.NameEnNormalized).IsUnique();
+            ingredient.HasOne(i => i.Nevo).WithMany().HasForeignKey(i => i.NevoCode).OnDelete(DeleteBehavior.Restrict);
+            ingredient.Navigation(i => i.Nevo).AutoInclude();
             ingredient.ToTable(table => table.HasCheckConstraint(
                 "CK_Ingredients_HasName", "\"NameNl\" IS NOT NULL OR \"NameEn\" IS NOT NULL"));
+        });
+
+        modelBuilder.Entity<NevoFood>(food =>
+        {
+            food.HasKey(f => f.Code);
+            food.Property(f => f.Code).ValueGeneratedNever();
+            food.Property(f => f.NameNl).HasMaxLength(200);
+            food.Property(f => f.NameEn).HasMaxLength(200);
         });
 
         modelBuilder.Entity<RemovedIngredient>(removed =>

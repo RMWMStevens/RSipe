@@ -95,7 +95,7 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 
 ## Download size
 
-`.github/scripts/check-download-size.sh` adds up every file under `wwwroot/app/` in the publish output, without `.map` files, each at the size of its `.br` copy where one exists. Above 3020 KiB the build fails ([record 13](../decisions/20261207-start-speed.md#13-may-the-download-budget-go-up-for-the-admin-ingredients-page)). The job summary lists the total and the 10 largest files. It also adds up `wwwroot/scanner/` (the [barcode reader](barcode-scan.md#the-scan-in-the-browser), loaded on demand) the same way, fails above 400 KiB, and fails when `service-worker-assets.js` names the folder, so it can't slip into the first download.
+`.github/scripts/check-download-size.sh` adds up every file under `wwwroot/app/` in the publish output, without `.map` files, each at the size of its `.br` copy where one exists. Above 3050 KiB the build fails ([record 14](../decisions/20261207-start-speed.md#14-may-the-download-budget-go-up-for-the-nutrition-block)). The job summary lists the total and the 10 largest files. It also adds up `wwwroot/scanner/` (the [barcode reader](barcode-scan.md#the-scan-in-the-browser), loaded on demand) the same way, fails above 400 KiB, and fails when `service-worker-assets.js` names the folder, so it can't slip into the first download.
 
 ## Start-time check
 

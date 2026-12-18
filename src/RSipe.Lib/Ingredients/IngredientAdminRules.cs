@@ -9,13 +9,20 @@ public static class IngredientAdminRules
     /// <summary>Every allergen together: an allergens value with a bit outside it is not valid.</summary>
     public static Allergens AllAllergens { get; } = Enum.GetValues<Allergens>().Aggregate(Allergens.None, (all, one) => all | one);
 
+    /// <summary>The most grams one piece may weigh.</summary>
+    public const int GramsPerPieceMax = 2000;
+
+    /// <summary>The fewest characters a NEVO search needs; a shorter query finds none.</summary>
+    public const int NevoSearchMinLength = 2;
+
     /// <summary>Returns the text trimmed, or <see langword="null"/> when it holds only white space.</summary>
     public static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <summary>
     /// Returns the rules the save breaks. A name has at most <see cref="RecipeRules.IngredientNameMax"/> characters and no control
     /// character, a plural needs its name, an ingredient needs a name in one language at least, and the diet and the allergens
-    /// come together (always, when <paramref name="labelsRequired"/>). Whether a name is taken is for the server.
+    /// come together (always, when <paramref name="labelsRequired"/>), and the grams per piece are above 0 and at most
+    /// <see cref="GramsPerPieceMax"/>. Whether a name is taken, and whether a NEVO code exists, is for the server.
     /// </summary>
     public static IReadOnlyList<RuleError> Check(IngredientAdminSave save, bool labelsRequired)
     {
@@ -35,6 +42,11 @@ public static class IngredientAdminRules
         if (Clean(save.NameNl) is null && Clean(save.NameEn) is null)
         {
             errors.Add(new("name", RecipeRule.Required));
+        }
+
+        if (save.GramsPerPiece is { } grams && (grams <= 0 || grams > GramsPerPieceMax))
+        {
+            errors.Add(new("gramsPerPiece", RecipeRule.OutOfRange));
         }
 
         if (save.Diet is { } diet && !Enum.IsDefined(diet))

@@ -26,7 +26,7 @@ Two exceptions on `main`:
 
 R7 asks for it. The publish compiles the methods that run at start to WebAssembly ahead of time (`RunAOTCompilation` and `WasmAotProfilePath` in `RSipe.Client.csproj`). The list of those methods is `src/RSipe.Client/AotProfile/startup.aotprofile`. All other code stays in the interpreter. Measured on an ASUS Zenfone 9 (7 Dec 2026, see the comment in `RSipe.Client.csproj`), a cached start is about 85 ms faster than without AOT. It is also 65 ms faster than AOT for all code, whose 14 MB of WebAssembly take longer to load.
 
-Record the list again after bigger code changes and after a .NET update. Before you commit the new list, publish and run `.github/scripts/check-download-size.sh`: a new list can grow the first download over its 3,000 KiB budget (see the bullet on the recipe page crash below):
+Record the list again after bigger code changes and after a .NET update. Before you commit the new list, publish and run `.github/scripts/check-download-size.sh`: a new list can grow the first download over its 3,050 KiB budget (see the bullet on the recipe page crash below):
 
 ```sh
 cd tools/record-aot-profile
@@ -52,7 +52,7 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 - **The AOT recording** answers the health check, `GET /api/v1/me` and the recipe list itself, with a member and 30 synthetic recipes, so the recorded start takes a signed-in member's path: the cached member and list at the first render, then the fresh ones.
 - **Two builds on a phone:** a script in the project notes runs build A and build B on a phone connected over adb, in the order A B B A. Compare builds only within one batch: the phone's speed drifted 5 to 8% between batches.
 - **Two builds in CI:** the [start-time check](features/deployment.md#start-time-check) compares a PR's cached start with its base's on a GitHub runner, when the PR gets the label `start-time`.
-- **The first download:** CI reports its size and fails above 3020 KiB. See [Deployment](features/deployment.md#download-size).
+- **The first download:** CI reports its size and fails above 3050 KiB. See [Deployment](features/deployment.md#download-size).
 
 ## Files
 

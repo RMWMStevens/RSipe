@@ -2,6 +2,7 @@
 @using RSipe.Lib.Ingredients
 @inject IStringLocalizer<IngredientStrings> Words
 @inject IStringLocalizer<FoodStrings> Food
+@inject IngredientAdminApi Api
 
 @* The fields of the admin's add and edit form of an ingredient: both names and plurals, the diet and the allergens. A name
    that the translation service made says so under its field. Not a <form>: the page's buttons save. The names bind on every
@@ -77,6 +78,59 @@
     <FieldError Id="@($"{Id}-allergens-error")" Message="@Error("allergens")" Announce="true" />
 </fieldset>
 
+@* The nutrition of the ingredient: the NEVO food whose values stand for it (picked from a search on the server, which holds the
+   table), and the weight of one piece. Docs: docs/features/nutrition.md. *@
+<fieldset class="field nevo-field">
+    <legend class="field-label">@Words["NutritionField"]</legend>
+    @if (Draft.Nevo is { } food)
+    {
+        <p class="nevo-chosen" id="@(Id)-nevo-chosen">
+            <strong>@FoodName(food)</strong>
+            <span class="note">@Words["NevoKcal", food.Kcal.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)]</span>
+        </p>
+        <button type="button" class="button button-outline" @onclick="() => Draft.Nevo = null">@Words["NevoClear"]</button>
+    }
+    else
+    {
+        <p class="note">@Words["NevoNone"]</p>
+    }
+    <label class="field-label" for="@(Id)-nevo-search">@Words["NevoSearch", IngredientAdminRules.NevoSearchMinLength]</label>
+    <div class="field-row">
+        <input id="@(Id)-nevo-search" type="search" class="input" autocomplete="off" @bind="_query" @bind:event="oninput" @onkeydown="SearchKey" />
+        <button type="button" class="button button-outline" disabled="@(_searching || _query.Trim().Length < IngredientAdminRules.NevoSearchMinLength)" @onclick="SearchAsync">@Words["NevoSearchButton"]</button>
+    </div>
+    <div role="status">
+        @if (_found is { Length: 0 })
+        {
+            <p class="note">@Words["NevoNoResults"]</p>
+        }
+        @if (_searchFailed)
+        {
+            <p class="note">@Words["NevoSearchFailed"]</p>
+        }
+    </div>
+    @if (_found is { Length: > 0 } found)
+    {
+        <ul class="nevo-results">
+            @foreach (var option in found)
+            {
+                var pick = option;
+                <li>
+                    <button type="button" class="button button-outline nevo-pick" @onclick="() => Pick(pick)">
+                        @FoodName(pick) <span class="note">@Words["NevoKcal", pick.Kcal.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)]</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+    <FieldError Id="@($"{Id}-nevoCode-error")" Message="@Error("nevoCode")" Announce="true" />
+
+    <label class="field-label" for="@(Id)-grams-piece">@Words["GramsPerPiece"]</label>
+    <input id="@(Id)-grams-piece" class="input" inputmode="decimal" autocomplete="off" @bind="Draft.GramsPerPiece" @bind:event="oninput"
+           aria-invalid="@(Error("gramsPerPiece") is null ? null : "true")" aria-describedby="@(Error("gramsPerPiece") is null ? null : Id + "-gramsPerPiece-error")" />
+    <FieldError Id="@($"{Id}-gramsPerPiece-error")" Message="@Error("gramsPerPiece")" Announce="true" />
+</fieldset>
+
 @code {
     /// <summary>Put before every id, so the add form and a row's form keep their ids apart.</summary>
     [Parameter, EditorRequired]
@@ -96,6 +150,49 @@
     /// <summary>A line under the names, such as which recipes a new spelling reaches.</summary>
     [Parameter]
     public string? Hint { get; set; }
+
+    private string _query = "";
+    private NevoFoodInfo[]? _found;
+    private bool _searching;
+    private bool _searchFailed;
+
+    // The food's name in the page's language, else the other one.
+    private string FoodName(NevoFoodInfo food) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RecipeLanguages.Dutch ? food.NameNl : food.NameEn;
+
+    private async Task SearchKey(KeyboardEventArgs key)
+    {
+        if (key.Key == "Enter")
+        {
+            await SearchAsync();
+        }
+    }
+
+    private async Task SearchAsync()
+    {
+        if (_searching || _query.Trim().Length < IngredientAdminRules.NevoSearchMinLength)
+            return;
+
+        _searching = true;
+        _searchFailed = false;
+        try
+        {
+            var result = await Api.SearchNevoAsync(_query.Trim());
+            _found = result.Outcome == ApiOutcome.Ok ? result.Value : null;
+            _searchFailed = result.Outcome != ApiOutcome.Ok;
+        }
+        finally
+        {
+            _searching = false;
+        }
+    }
+
+    private void Pick(NevoFoodInfo food)
+    {
+        Draft.Nevo = food;
+        _found = null;
+        _query = "";
+    }
 
     // A box and "None of these" exclude each other.
     private void Tick(Allergens allergen, bool on)
@@ -127,6 +224,8 @@
         {
             (_, RecipeRule.NotUnique) => Words["ErrorTaken"],
             ("diet" or "allergens", _) => Words["ErrorLabels"],
+            ("gramsPerPiece", _) => Words["ErrorGramsPerPiece", IngredientAdminRules.GramsPerPieceMax],
+            ("nevoCode", _) => Words["ErrorNevo"],
             _ => Words["ErrorName"],
         };
     }

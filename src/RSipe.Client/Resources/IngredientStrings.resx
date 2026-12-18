@@ -204,4 +204,37 @@
   <data name="ReplacedFailed" xml:space="preserve">
     <value>The note could not be closed. Try again.</value>
   </data>
+  <data name="NutritionField" xml:space="preserve">
+    <value>Nutrition</value>
+  </data>
+  <data name="NevoKcal" xml:space="preserve">
+    <value>{0} kcal per 100 g</value>
+  </data>
+  <data name="NevoClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="NevoNone" xml:space="preserve">
+    <value>No food linked: recipes show this ingredient as not counted.</value>
+  </data>
+  <data name="NevoSearch" xml:space="preserve">
+    <value>Find a food in the NEVO table (Dutch or English name, at least {0} characters)</value>
+  </data>
+  <data name="NevoSearchButton" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="NevoNoResults" xml:space="preserve">
+    <value>No food found.</value>
+  </data>
+  <data name="NevoSearchFailed" xml:space="preserve">
+    <value>The search failed. Try again.</value>
+  </data>
+  <data name="GramsPerPiece" xml:space="preserve">
+    <value>Grams per piece (for "2 onions" and lines with no unit)</value>
+  </data>
+  <data name="ErrorGramsPerPiece" xml:space="preserve">
+    <value>Give a number of grams above 0, up to {0}.</value>
+  </data>
+  <data name="ErrorNevo" xml:space="preserve">
+    <value>That food is not in the NEVO table. Search again.</value>
+  </data>
 </root>

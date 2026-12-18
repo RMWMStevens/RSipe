@@ -249,6 +249,37 @@ span.source-badge {
     margin: 0;
 }
 
+/* The nutrition of one portion, open (Sharing/SharePageRenderer.cs). */
+.nutrition {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0 0 1.25rem;
+}
+
+.nutrition p,
+.nutrition-facts {
+    margin: 0;
+}
+
+.nutrition-title {
+    font-weight: 600;
+}
+
+.nutrition-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.125rem 1rem;
+}
+
+.nutrition-facts dd {
+    margin: 0;
+}
+
+.nutrition-none {
+    margin: 0 0 1.25rem;
+}
+
 .ingredient-lines {
     margin: 0;
     padding: 0;

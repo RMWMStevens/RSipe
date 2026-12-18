@@ -18,6 +18,7 @@ public static class IngredientAdminEndpoints
         var admin = endpoints.MapGroup(IngredientAdminPaths.Ingredients)
             .AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<RequireAdminFilter>().AddEndpointFilter<JsonOnlyFilter>();
         admin.MapGet("", ListAsync);
+        admin.MapGet("nevo", SearchNevoAsync);
         admin.MapPost("", AddAsync);
         admin.MapPut("{id:int}", ChangeAsync);
         admin.MapDelete("{id:int}", RemoveAsync);
@@ -27,6 +28,9 @@ public static class IngredientAdminEndpoints
 
     private static async Task<IResult> ListAsync(IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
         TypedResults.Json(await ingredients.ListAsync(cancellationToken), RSipeJsonContext.Default.AdminIngredientArray);
+
+    private static async Task<IResult> SearchNevoAsync(string? q, IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
+        TypedResults.Json(await ingredients.SearchNevoAsync(q, cancellationToken), RSipeJsonContext.Default.NevoFoodInfoArray);
 
     private static async Task<IResult> UsageAsync(int id, IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
         await ingredients.UsageAsync(id, cancellationToken) is { } usage

@@ -204,4 +204,37 @@
   <data name="ReplacedFailed" xml:space="preserve">
     <value>Het bericht kon niet worden gesloten. Probeer het opnieuw.</value>
   </data>
+  <data name="NutritionField" xml:space="preserve">
+    <value>Voedingswaarde</value>
+  </data>
+  <data name="NevoKcal" xml:space="preserve">
+    <value>{0} kcal per 100 g</value>
+  </data>
+  <data name="NevoClear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="NevoNone" xml:space="preserve">
+    <value>Geen voedingsmiddel gekoppeld: recepten tonen dit ingrediënt als niet meegeteld.</value>
+  </data>
+  <data name="NevoSearch" xml:space="preserve">
+    <value>Zoek een voedingsmiddel in de NEVO-tabel (Nederlandse of Engelse naam, minstens {0} tekens)</value>
+  </data>
+  <data name="NevoSearchButton" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="NevoNoResults" xml:space="preserve">
+    <value>Geen voedingsmiddel gevonden.</value>
+  </data>
+  <data name="NevoSearchFailed" xml:space="preserve">
+    <value>Zoeken is mislukt. Probeer het opnieuw.</value>
+  </data>
+  <data name="GramsPerPiece" xml:space="preserve">
+    <value>Gram per stuk (voor "2 uien" en regels zonder eenheid)</value>
+  </data>
+  <data name="ErrorGramsPerPiece" xml:space="preserve">
+    <value>Geef een aantal gram boven 0, tot {0}.</value>
+  </data>
+  <data name="ErrorNevo" xml:space="preserve">
+    <value>Dat voedingsmiddel staat niet in de NEVO-tabel. Zoek opnieuw.</value>
+  </data>
 </root>

@@ -8,7 +8,7 @@ internal static class SeedCsv
     /// at index <c>i</c> of the result is line <c>i + 2</c> of the file.
     /// </summary>
     /// <exception cref="InvalidDataException">The first line is not <paramref name="header"/>; the message names <paramref name="source"/>.</exception>
-    private static IReadOnlyList<string> Rows(string csv, string source, string header)
+    internal static IReadOnlyList<string> Rows(string csv, string source, string header)
     {
         var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
         if (lines[^1].Length == 0)
