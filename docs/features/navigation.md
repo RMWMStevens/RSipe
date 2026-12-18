@@ -115,7 +115,7 @@ One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-fo
 
 ## Files
 
-- `src/RSipe.Client/Services/NavigationHistory.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (the history trail), `tests/js/app-history.test.mjs`
+- `src/RSipe.Client/Services/NavigationHistory.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (the history trail and the drop of a leftover popup menu entry at start), `tests/js/app-history.test.mjs`
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/GoButton.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
 - `src/RSipe.Client/Components/PopupHistory.cs`, `src/RSipe.Client/Components/PopupMenuBase.cs`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`

@@ -34,6 +34,9 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     // Close on "All steps" whose cook's entry is not known to follow the recipe page: the recipe page replaces that entry once "All steps" is popped.
     private bool _replaceAfterPop;
 
+    // Start popped an "All steps" entry and no move has come back yet: a second Start (the server's copy opens after the device's) must not pop again.
+    private bool _popPending;
+
     /// <summary>True once Close has started: a second call does nothing, because it would go back once more.</summary>
     public bool Closing { get; private set; }
 
@@ -59,8 +62,9 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
             {
                 _overviewState = state;
             }
-            else
+            else if (!_popPending)
             {
+                _popPending = true;
                 PopOverview();
             }
         }
@@ -96,6 +100,7 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     /// <param name="location">The address that the router went to.</param>
     public HistoryMove Moved(string location)
     {
+        _popPending = false;
         if (location != _overviewAddress)
             return HistoryMove.None;
 
@@ -121,8 +126,8 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     /// Leaves cooking mode (the X on the ingredients or a step, "Finish", a recipe with no steps). After "Start" the recipe
     /// page is the entry before this one, so Close is the phone's Back: the recipe page stays in the history once. On "All
     /// steps" after "Start" there is one more entry on top, so it goes back two. On "All steps" with another entry it pops
-    /// that entry, then replaces the cook's entry. Else (a restored or typed address) the page before this one is not known
-    /// to be the recipe page, so the address is replaced.
+    /// that entry, then replaces the cook's entry. Else (a typed address) the page before this one is not known to be the
+    /// recipe page, so the address is replaced.
     /// </summary>
     public void Close()
     {

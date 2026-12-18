@@ -187,4 +187,6 @@ test('entryState gives the state a page was pushed with, or null', () => {
     assert.equal(page.rsipe.history.entryState(), null);
     page.history.pushState('text', '', '/app/account');
     assert.equal(page.rsipe.history.entryState(), null);
+    page.history.pushState({ _index: 4, userState: 5 }, '', '/app/settings');
+    assert.equal(page.rsipe.history.entryState(), null);
 });
