@@ -173,6 +173,7 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
 
     // After the copies: keeps the photos of the recipes on the list, one at a time, and deletes the others. Stops at the first
     // photo that can't be kept (a 404 is skipped: the API has dropped that photo), and when another sync is waiting: a pin should not wait for the photos of the last start.
+    // A 401 on a photo ends the session, as one on a recipe does.
     private async Task KeepPhotosAsync(IReadOnlyList<RecipeSummary> listed, int epoch)
     {
         if (epoch != store.Epoch || store.IsBroken || store.PhotosBroken)
@@ -189,8 +190,17 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
 
         foreach (var path in plan.Fetch)
         {
-            if (_again || epoch != store.Epoch || store.IsBroken || store.PhotosBroken || await store.KeepPhotoAsync(path, epoch) == PhotoKeep.Stop)
+            if (_again || epoch != store.Epoch || store.IsBroken || store.PhotosBroken)
                 return;
+
+            switch (await store.KeepPhotoAsync(path, epoch))
+            {
+                case PhotoKeep.Stop:
+                    return;
+                case PhotoKeep.SignedOut:
+                    await account.SessionEndedAsync();
+                    return;
+            }
         }
     }
 

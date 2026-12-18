@@ -24,12 +24,14 @@ public partial class RecipePage
             return;
 
         _pinBusy = true;
+        _pinTaps++;
         _pinFailed = false;
         var id = _recipe.Id;
         var pin = !_pinned;
         _pinned = pin;
         var result = await (pin ? Recipes.PinAsync(id) : Recipes.UnpinAsync(id));
         _pinBusy = false;
+        _pinTaps++;
         if (result.Outcome == ApiOutcome.Ok)
         {
             KeepListInStep(pin);
@@ -68,6 +70,7 @@ public partial class RecipePage
         _addBusy = true;
         _addTaps++;
         _addFailed = false;
+        _addStatus = null;
         var source = _source;
         var add = !_added;
         _added = add;
@@ -75,7 +78,14 @@ public partial class RecipePage
         _addBusy = false;
         _addTaps++;
         if (result.Outcome == ApiOutcome.Ok)
+        {
+            // Another recipe may have opened meanwhile (a tap on the timers bar): the line is not for that one.
+            if (_loadedId == source.Id)
+            {
+                _addStatus = Text[add ? "AddedToMyRecipes" : "RemovedFromMyRecipes"];
+            }
             return;
+        }
 
         // The session ended: forget the member as every other 401 does, and leave the recipe for the sign-in form.
         if (result.Outcome == ApiOutcome.SignedOut)

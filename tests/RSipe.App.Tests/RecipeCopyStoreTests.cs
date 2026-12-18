@@ -168,7 +168,7 @@ public sealed class RecipeCopyStoreTests
     [Theory]
     [InlineData(200, PhotoKeep.Kept)]
     [InlineData(404, PhotoKeep.Gone)]
-    [InlineData(401, PhotoKeep.Stop)]
+    [InlineData(401, PhotoKeep.SignedOut)]
     [InlineData(403, PhotoKeep.Stop)]
     [InlineData(503, PhotoKeep.Stop)]
     [InlineData(0, PhotoKeep.Stop)]

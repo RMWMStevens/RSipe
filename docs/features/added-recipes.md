@@ -23,7 +23,7 @@ flowchart LR
 
 - **The row:** the third row of the recipe page's [plus menu](recipe-page.md#the-plus-menu), on a published recipe of another member, never on the member's own. It says "Add to my recipes" with an empty bookmark, or "Remove from my recipes" with a filled one while the recipe is added (Dutch: "Zet bij mijn recepten", "Haal uit mijn recepten"). The state comes from `isAdded` in the recipe call and changes at once on a tap. A failed call puts it back and shows "Can't change your recipes right now. Try again in a moment."; a 401 acts as for a pin.
 - **On the device:** `AddedRecipes.SetAsync` makes the call. An add puts the recipe on the device's list (`RecipeListStore.AddIfMissing`, while a list is known) and starts the sync of the [offline copies](offline-recipes.md): it shows on the start screen at once, also offline. An add or a removal also sets `IsAdded` in the recipe's kept copy (`RecipeCopies.KeepAddedAsync`). A removal leaves the list as it is.
-- **The page's state:** `RecipePage` keeps the add state from the recipe as the API sent it (`_source`), not from its translated copies. A recipe shown from memory or from a copy takes the state of the server's answer once that arrives, except while a tap runs, or after a tap that started or ended while the recipe loaded: the tapped state stays.
+- **The page's state:** `RecipePage` keeps the add state from the recipe as the API sent it (`_source`), not from its translated copies. A recipe shown from memory or from a copy takes the add state and the pin state of the server's answer once that arrives. A tap on the add row or on the pin that runs, or that started or ended while the recipe loaded, keeps its tapped state (each has its own count of taps).
 
 ## Files
 

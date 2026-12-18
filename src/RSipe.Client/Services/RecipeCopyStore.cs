@@ -23,8 +23,11 @@ public enum PhotoKeep
     /// <summary>The API has no such photo for this member (it was replaced, or the recipe is gone or hidden): go on with the next one.</summary>
     Gone,
 
-    /// <summary>Not kept, and the others would fail too: no connection, the session ended, the browser refused, or the member signed out.</summary>
+    /// <summary>Not kept, and the others would fail too: no connection, no right to the photo, the browser refused, or the copies were cleared meanwhile.</summary>
     Stop,
+
+    /// <summary>The API answered 401: the session ended, maybe in another tab. Not kept, and the caller ends the session here too.</summary>
+    SignedOut,
 }
 
 /// <summary>
@@ -134,7 +137,8 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
 
     /// <summary>
     /// Fetches the photo and keeps it. Says to stop the photos of this sync (<see cref="PhotoKeep.Stop"/>) when the copies were
-    /// cleared since <paramref name="epoch"/> was read, when the call failed or the session ended, and when the browser refuses.
+    /// cleared since <paramref name="epoch"/> was read, when the call failed, and when the browser refuses. A 401 says
+    /// <see cref="PhotoKeep.SignedOut"/>.
     /// </summary>
     public async Task<PhotoKeep> KeepPhotoAsync(string path, int epoch)
     {
@@ -146,6 +150,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         {
             200 => epoch == Epoch ? PhotoKeep.Kept : PhotoKeep.Stop,
             404 => PhotoKeep.Gone,
+            401 => PhotoKeep.SignedOut,
             _ => PhotoKeep.Stop,
         };
     }
