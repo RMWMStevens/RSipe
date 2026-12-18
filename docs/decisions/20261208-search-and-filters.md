@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy" "Home page: own and others' recipes, two type rows" and "Recipe list photo lookups", 2026-12-08 to 2026-12-18. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows" and "Recipe list photo lookups", 2026-12-08 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -191,7 +191,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Alternatives**
 - **Read each photo once (chosen):** fewer reads for the same answer; the LINQ is a bit longer.
-- Leave as is (recommended at the time): it saves about 1.8 ms of SQL, about 3% of the 67 ms whole list.
+- Leave as is (recommended at the time): the change saves only about 1.8 ms of SQL, about 3% of the 67 ms whole list.
 
 **Why:** fewer reads per recipe for the same answer. **Undo:** cheap: a code change only.
 
@@ -201,7 +201,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Alternatives**
 - **Take it into this work (chosen, recommended):** the query sent up to 2000 parameters and took 18 to 20 ms, more than the list query.
-- A new row in the plan's Bugs and changes table.
-- Leave it.
+- A new row in the plan's Bugs and changes table: the fix waits for its own run.
+- Leave it: the whole list's slowest call stays over the 100 ms budget.
 
 **Why:** it was the bigger cost, and the whole list's slowest call was over the 100 ms budget. **Undo:** cheap: a code change only.
