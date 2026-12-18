@@ -1,3 +1,4 @@
+using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
@@ -23,6 +24,12 @@ public sealed class LineDraft
     /// <summary>True for an imported line that could not be read whole, until the author saves it in the line form.</summary>
     public bool ToCheck { get; set; }
 
+    /// <summary>
+    /// For an imported line read with a US pint, quart, gallon or fluid ounce: the UK value, shown under the mark
+    /// until the author saves the line. Never saved in the recipe.
+    /// </summary>
+    public UkValue? Uk { get; set; }
+
     /// <summary>The amount as a number, or <see langword="null"/> when empty or not a number.</summary>
     public decimal? Amount => RSipe.Lib.Recipes.AmountText.TryParse(AmountText, out var amount) ? amount : null;
 
@@ -42,5 +49,13 @@ public sealed class LineDraft
         Note = other.Note;
         DontScale = other.DontScale;
         ToCheck = other.ToCheck;
+        Uk = other.Uk;
+    }
+
+    /// <summary>The author's check of an imported line: the mark and its hint go.</summary>
+    public void MarkChecked()
+    {
+        ToCheck = false;
+        Uk = null;
     }
 }

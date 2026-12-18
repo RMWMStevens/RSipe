@@ -39,6 +39,17 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
+    public void Build_PintAndFluidOunceLines_KeepTheUsValueAreMarkedAndCarryTheUkValue()
+    {
+        var draft = Build(Recipe([new ImportedLine("1 pint milk", null), new ImportedLine("4 fl oz cream", null), new ImportedLine("600ml/1 pint stock", null)]));
+
+        Assert.Equal(new ImportDraftLine(475, Unit.Millilitre, null, "milk", null, "", true, new UkValue(UsUnit.Pint, 570)), draft.Lines[0]);
+        Assert.Equal(new ImportDraftLine(120, Unit.Millilitre, null, "cream", null, "", true, new UkValue(UsUnit.FluidOunce, 115)), draft.Lines[1]);
+        Assert.Equal(new ImportDraftLine(600, Unit.Millilitre, null, "stock", null, "", false), draft.Lines[2]);
+        Assert.Equal(2, draft.Lines.Count(line => line.ToCheck));
+    }
+
+    [Fact]
     public void Build_LinkWithASourceName_BecomesAWebsiteSource()
     {
         var draft = Build(Recipe(link: "https://example.com/cake", sourceName: "Example"));

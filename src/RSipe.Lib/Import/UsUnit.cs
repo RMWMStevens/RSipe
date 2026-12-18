@@ -11,4 +11,5 @@ public enum UsUnit
     StickOfButter,
     Pint,
     Quart,
+    Gallon,
 }

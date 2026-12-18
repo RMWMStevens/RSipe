@@ -162,3 +162,36 @@ Source: the features "Recipe import", "Import changes" and "Navigation: back but
 - Design it first: a row in Bugs and changes.
 
 **Why:** one list to keep, and the units rule of [record 2](#2-what-does-a-cup-of-a-dry-ingredient-become) works for flour. **Undo:** cheap: a change in the reader; what an import matches changes.
+
+## 15. What does the import do with a bare pint or quart?
+
+**Decision:** keep the US value and mark the line to check, with the UK value (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **US value, marked to check (chosen):** no silent wrong value, the same for a link and for pasted text.
+- Guess UK from cues (en-GB tag, .uk site, UK words), no mark.
+- Guess, and mark.
+- Leave it as it was: pint and quart read as US, no mark.
+
+**Why:** a region tag is rare and sometimes wrong (the Recipe tag had a region on 1 of 16 sites, and 2 sites showed a wrong en-US). **Undo:** cheap: the import only.
+
+## 16. Where does the hint with the other value go?
+
+**Decision:** under the "Check this line" mark (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Under the mark (chosen):** it goes when the mark goes; nothing is saved.
+- In the line's note: no editor change, but it is saved with the recipe unless the author deletes it.
+
+**Why:** nothing stays in the recipe. **Undo:** cheap: the app only.
+
+## 17. Which more units get the rule?
+
+**Decision:** gallon and fl oz, as well as pint and quart (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Gallon too (chosen):** "1 gallon milk" stops becoming a new ingredient "gallon milk".
+- **fl oz too (chosen):** UK 28.4 ml against US 29.6 ml; many US lines get a mark.
+- Neither: only pint and quart.
+
+**Why:** one rule for every unit where UK and US differ. **Undo:** cheap: the import only.

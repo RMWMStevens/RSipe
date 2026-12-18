@@ -47,6 +47,7 @@ internal static class UnitWords
         Add("stick sticks", Unit.Gram, 1m, UsUnit.StickOfButter);
         Add("pt pint pints", Unit.Millilitre, 1m, UsUnit.Pint);
         Add("qt quart quarts", Unit.Millilitre, 1m, UsUnit.Quart);
+        Add("gal gallon gallons", Unit.Millilitre, 1m, UsUnit.Gallon);
         return words;
     }
 }

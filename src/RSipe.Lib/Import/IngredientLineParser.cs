@@ -122,8 +122,11 @@ public sealed class IngredientLineParser
         _byName.TryGetValue(TextNormalizer.Normalize(name), out var ingredient);
 
         var converted = us != UsUnit.None;
+        UkValue? uk = null;
         if (converted)
         {
+            // A pint, quart, gallon or fluid ounce may be a UK one: the line keeps the US value, and the author checks it.
+            uk = UkUnits.Of(amount!.Value, us);
             int? gramsPerCup = ingredient is not null && _gramsPerCup.TryGetValue(ingredient.Id, out var grams) ? grams : null;
             (var metricAmount, unit) = UsUnits.ToMetric(amount!.Value, us, gramsPerCup);
             amount = metricAmount;
@@ -137,7 +140,7 @@ public sealed class IngredientLineParser
         if (amount > RecipeRules.AmountMax)
             return Unread(text);
 
-        return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "", note, ToCheck: false, converted);
+        return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "", note, ToCheck: uk is not null, converted, uk);
     }
 
     // A line that can't be read whole: its text is the name, and the author checks it.
@@ -231,14 +234,15 @@ public sealed class IngredientLineParser
         return _byName.ContainsKey(TextNormalizer.Normalize(name));
     }
 
-    // UK lines give a second amount in another unit: "250g/9oz plain flour". Returns where the line goes
-    // on after "/9oz", or end when there is no such part.
+    // UK lines give a second amount in another unit: "250g/9oz plain flour", "300ml/½ pint double cream".
+    // Returns where the line goes on after "/9oz", or end when there is no such part.
     private static int SkipAlternativeAmount(string text, int end)
     {
         if (end >= text.Length || text[end] != '/')
             return end;
 
-        var index = end + 1;
+        // Clean puts spaces around a fraction sign, so "300ml/½ pint" reads "300ml/ 1/2 pint".
+        var index = SkipSpaces(text, end + 1);
         if (!TryReadAmount(text, ref index, out _, out var unreadable) || unreadable)
             return end;
 

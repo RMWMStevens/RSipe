@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
 using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Components;
 
@@ -37,6 +38,13 @@ public static class ImportText
         sentences.Add(words["OwnWords"]);
         return string.Join(' ', sentences);
     }
+
+    /// <summary>
+    /// The hint under the mark of a line read with a US pint, quart, gallon or fluid ounce: "Read as a US
+    /// pint. A UK pint gives 570 ml."
+    /// </summary>
+    public static string UkHint(IStringLocalizer<ImportStrings> words, IStringLocalizer<Strings> text, UkValue uk) =>
+        words["LineCheckUk", words[$"Us{uk.Unit}"], RecipeText.Amount(text, uk.Millilitres, Unit.Millilitre)];
 
     private static string Count(IStringLocalizer<ImportStrings> words, string key, int count) =>
         count == 1 ? words[key + "One"] : words[key + "Many", count];
