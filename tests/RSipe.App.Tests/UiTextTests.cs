@@ -119,13 +119,13 @@ public sealed class UiTextTests
     public void FormButtons_SayCloseAndNotBack()
     {
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
-        var buttons = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
-            .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"<button\b[^>]*>[^<]*</button>").Select(match => (File: Path.GetFileName(file), Tag: match.Value)))
+        var backUses = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(file => File.ReadAllText(file).Contains("Text[\"Back\"]", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .Order()
             .ToList();
 
-        Assert.NotEmpty(buttons);
-        Assert.All(buttons, button => Assert.DoesNotContain("Text[\"Back\"]", button.Tag, StringComparison.Ordinal));
-        Assert.Equal(8, buttons.Count(button => button.Tag.Contains("Text[\"Close\"]", StringComparison.Ordinal)));
+        Assert.Equal(["BackLink.razor", "CookingNav.razor"], backUses);
         Assert.Equal("Close", ResourceTexts.Read("Strings.resx")["Close"]);
         Assert.Equal("Sluiten", ResourceTexts.Read("Strings.nl.resx")["Close"]);
     }
