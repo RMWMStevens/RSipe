@@ -4,11 +4,13 @@ Source: the features "My recipes, Find recipes and offline recipes", "Seen nearb
 
 ## 1. Does the device keep the recipes for use without a connection?
 
-**Decision:** yes: the device downloads a full copy of the recipes on the start screen, so they open without a connection (Roel, 2026-12-14, from a note line at the hand-over).
+**Decision:** yes: the device downloads a full copy of the recipes on the start screen, so they open without a connection (Roel, 2026-12-14, from a note line at the hand-over; alternatives from Roel, 2026-12-18).
 
 **Alternatives**
 - **Download them (chosen):** nothing to ask for: the recipes are there when the signal is not.
-- Not recorded, to fill in with Roel.
+- **Online only:** no copy on the device. Less storage, but no recipes in a kitchen or shop without signal.
+- **Only recipes opened before:** keep what the user viewed. Less data, but a recipe never opened is missing offline.
+- **Only pinned recipes:** the user picks what to keep by pinning. Small, but needs a step in advance.
 
 **Why:** use recipes later, in a kitchen or a shop with no signal. **Undo:** easy: remove the sync. The copies go at sign-out.
 
