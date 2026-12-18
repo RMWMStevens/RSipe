@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Logging;
-
 namespace RSipe.Client.Services;
 
 /// <summary>
@@ -13,7 +11,7 @@ namespace RSipe.Client.Services;
 /// the schedule from the top. An answer that comes after who is signed in changed another way (a sign-in, a sign-out, a 401
 /// on a page) is dropped. Docs: docs/features/accounts.md.
 /// </remarks>
-public sealed class AccountRefresh(AccountApi accounts, AccountStore account, ApiStatus api, ILogger<AccountRefresh> logger) : IDisposable
+public sealed class AccountRefresh(AccountApi accounts, AccountStore account, ApiStatus api) : IDisposable
 {
     private CancellationTokenSource? _run;
     private bool _subscribed;
@@ -46,7 +44,6 @@ public sealed class AccountRefresh(AccountApi accounts, AccountStore account, Ap
                 older.Dispose();
             }
 
-
             // Behind the health check's start, as the first screen needs neither (docs/fast-start.md, rule 5).
             await Task.Yield();
             if (await TryAsync(run.Token) is { } first)
@@ -56,8 +53,8 @@ public sealed class AccountRefresh(AccountApi accounts, AccountStore account, Ap
         }
         catch (Exception exception)
         {
-            // Runs in the background: an unexpected error is logged to the browser console instead of lost.
-            logger.LogError(exception, "Asking who is signed in failed unexpectedly");
+            // Runs in the background, so nobody awaits it: an unexpected error is reported (without the error bar) instead of lost.
+            ClientErrorLogger.ReportHandled($"Asking who is signed in failed unexpectedly: {exception.Message}", exception.ToString());
         }
     }
 
@@ -86,14 +83,11 @@ public sealed class AccountRefresh(AccountApi accounts, AccountStore account, Ap
         if (cancellation.IsCancellationRequested)
             return null;
 
-        if (account.Version != version)
-        {
-            // Settled by another way.
-            Failed = false;
-            return null;
-        }
-
         Failed = false;
+        // Who is signed in was settled another way while the call was on its way.
+        if (account.Version != version)
+            return null;
+
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:

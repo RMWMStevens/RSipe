@@ -2,7 +2,8 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// The one schedule for asking again after a call failed that the app has no Try again button for: after 2, 5, 15 and 30
-/// seconds, then every 60. Who is signed in (<see cref="AccountRefresh"/>) and the start screen's recipe list use it.
+/// seconds, then every 60. Who is signed in (<see cref="AccountRefresh"/>) and the recipe lists and searches of the start screen and
+/// the Find page (<c>RecipeSearchPage</c>) use it.
 /// </summary>
 /// <remarks>
 /// The caller makes the first call itself. Only a failure starts the loop, so a start where every call works has no timer

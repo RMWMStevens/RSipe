@@ -17,7 +17,7 @@ public sealed class AccountStoreCacheTests
     [Fact]
     public void SignedIn_KeepsTheRoleTheIdAndTheNameOnFourLines()
     {
-        var account = AccountRefreshTests.Account(_storage);
+        var account = RecipeKit.Account(_storage);
 
         account.SignedIn(new Me(12, "Ann", "ann@example.com", UserRole.Admin));
 
@@ -28,7 +28,7 @@ public sealed class AccountStoreCacheTests
     public void ReadCache_TheNewEntry_KnowsTheMemberBeforeTheApiAnswers()
     {
         _storage.Set(Key, "in\nAdmin\n12\nAnn Lee");
-        var account = AccountRefreshTests.Account(_storage);
+        var account = RecipeKit.Account(_storage);
 
         account.ReadCache();
 
@@ -43,7 +43,7 @@ public sealed class AccountStoreCacheTests
     public void ReadCache_TheOlderThreeLineEntry_IsSignedInWithTheIdUnknown()
     {
         _storage.Set(Key, "in\nMember\nAnn Lee");
-        var account = AccountRefreshTests.Account(_storage);
+        var account = RecipeKit.Account(_storage);
 
         account.ReadCache();
 
@@ -57,7 +57,7 @@ public sealed class AccountStoreCacheTests
     public void ReadCache_ANameThatStartsWithANumber_IsNotTakenAsAnId()
     {
         _storage.Set(Key, "in\nMember\n3 Ann");
-        var account = AccountRefreshTests.Account(_storage);
+        var account = RecipeKit.Account(_storage);
 
         account.ReadCache();
 
@@ -69,12 +69,12 @@ public sealed class AccountStoreCacheTests
     public void ReadCache_AnOlderEntryThatIsRewrittenBySignedIn_ReadsAsTheNewForm()
     {
         _storage.Set(Key, "in\nMember\nAnn");
-        var account = AccountRefreshTests.Account(_storage);
+        var account = RecipeKit.Account(_storage);
         account.ReadCache();
 
         account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
 
-        var again = AccountRefreshTests.Account(_storage);
+        var again = RecipeKit.Account(_storage);
         again.ReadCache();
         Assert.Equal(7, again.MemberId);
         Assert.Equal("Ann", again.Name);
@@ -83,24 +83,24 @@ public sealed class AccountStoreCacheTests
     [Fact]
     public async Task SignedOutAsync_ForgetsTheIdAsWell()
     {
-        var account = AccountRefreshTests.Account(_storage);
+        var account = RecipeKit.Account(_storage);
         account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         Assert.Equal(7, account.MemberId);
 
         await account.SignedOutAsync();
 
         Assert.Null(account.MemberId);
-        var again = AccountRefreshTests.Account(_storage);
+        var again = RecipeKit.Account(_storage);
         again.ReadCache();
         Assert.Null(again.MemberId);
         Assert.False(again.IsSignedIn);
     }
 
     [Fact]
-    public void MemberId_TheApiAnswerWinsOverTheDevice()
+    public void SignedIn_AnApiAnswerAfterADeviceId_MemberIdIsTheApiId()
     {
         _storage.Set(Key, "in\nMember\n3\nAnn");
-        var account = AccountRefreshTests.Account(_storage);
+        var account = RecipeKit.Account(_storage);
         account.ReadCache();
 
         account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));

@@ -26,8 +26,8 @@ public sealed class AccountRefreshTests
 
     public AccountRefreshTests()
     {
-        _account = Account(_storage);
-        _refresh = new AccountRefresh(Api(_handler), _account, _status, NullLogger<AccountRefresh>.Instance) { Delay = Wait };
+        _account = RecipeKit.Account(_storage);
+        _refresh = new AccountRefresh(Api(_handler), _account, _status) { Delay = Wait };
     }
 
     [Fact]
@@ -259,18 +259,6 @@ public sealed class AccountRefreshTests
             Assert.True(DateTime.UtcNow < until, "The condition did not come true in 5 seconds.");
             await Task.Delay(5);
         }
-    }
-
-    internal static AccountStore Account(FakeStorage storage)
-    {
-        var list = new RecipeListStore(storage);
-        var food = new FoodRulesStore();
-        var search = new RecipeSearchState();
-        var find = new FindSearchState();
-        return new AccountStore(storage, list, new RecipeEditor(), new StepTimerService(storage, NullLogger<StepTimerService>.Instance),
-            new CookingStore(storage), search, find, food, new ShoppingStore(storage),
-            new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance), new RecipeMemory(),
-            new EatingChoice(storage, food, list, search, find));
     }
 
     private static AccountApi Api(Handler handler, TimeSpan? timeout = null)

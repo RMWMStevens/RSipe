@@ -2,7 +2,7 @@ using RSipe.Client.Services;
 
 namespace RSipe.App.Tests;
 
-/// <summary>The schedule that who is signed in and the start screen's recipe list share (docs/features/accounts.md).</summary>
+/// <summary>The schedule that who is signed in and the recipe lists and searches share (docs/features/accounts.md).</summary>
 public sealed class RetryLoopTests
 {
     private readonly List<TimeSpan> _waits = [];
@@ -14,7 +14,7 @@ public sealed class RetryLoopTests
     }
 
     [Fact]
-    public async Task RunAsync_StopsAtTheFirstSettledAttempt()
+    public async Task RunAsync_AnAttemptSettles_StopsWithoutAnotherWait()
     {
         var calls = 0;
 
@@ -25,7 +25,7 @@ public sealed class RetryLoopTests
     }
 
     [Fact]
-    public async Task RunAsync_ALongerMinimumWinsOverTheStep()
+    public async Task RunAsync_AMinimumLongerThanTheStep_WaitsTheMinimum()
     {
         var calls = 0;
 

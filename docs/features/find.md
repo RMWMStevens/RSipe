@@ -26,6 +26,6 @@ flowchart LR
 ## Files
 
 - `src/RSipe.Lib/Recipes/RecipeScope.cs`
-- `src/RSipe.Client/Pages/FindPage.razor`, `RecipeSearchPage.cs` (shared with the start screen)
+- `src/RSipe.Client/Pages/FindPage.razor`, `RecipeSearchPage.cs` (shared with the start screen), `src/RSipe.Client/Services/RetryLoop.cs`
 - `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeListHead.razor`, `RecipeFilterPanel.razor` (its Cook group)
 - `src/RSipe.Client/Services/FindSearchState.cs`, `FindSortChoice.cs`

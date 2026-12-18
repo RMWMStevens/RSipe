@@ -40,6 +40,7 @@ The start screen follows [Fast start](../fast-start.md):
 ## Files
 
 - `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- The start screen's list retries on the schedule in `src/RSipe.Client/Services/RetryLoop.cs`, started from `src/RSipe.Client/Pages/RecipeSearchPage.cs`.
 - The sort, pins and views have their own files, listed in [Pins and views](pins-and-views.md#files).
 - The share links have their own files, listed in [Share links](share-links.md#files).
 - What a recipe's texts may not hold (links, email addresses, phone numbers) is in [Recipe API](recipe-api.md#links-contact-details-and-invisible-characters).

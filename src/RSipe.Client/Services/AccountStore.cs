@@ -42,6 +42,9 @@ public sealed class AccountStore(
     // session's clear was clean. A new sign-in resets it.
     private bool _copiesCleared;
 
+    // The member id kept on the device, for the pages that ask "is this me" before /api/v1/me has answered.
+    private int? _cachedId;
+
     /// <summary>Raised when <see cref="State"/> or the signed-in member changes.</summary>
     public event Action? Changed;
 
@@ -55,9 +58,6 @@ public sealed class AccountStore(
     public string? Name { get; private set; }
 
     public UserRole Role { get; private set; }
-
-    // The member id kept on the device, for the pages that ask "is this me" before /api/v1/me has answered.
-    private int? _cachedId;
 
     /// <summary>
     /// The signed-in member's id: from <see cref="Me"/> once the API answered, else from the copy on the device, else null
@@ -98,20 +98,16 @@ public sealed class AccountStore(
                 State = AccountState.SignedOut;
                 break;
             default:
-                // A name has no control character (SignInRules.IsValidName), so it never adds a line.
+                // A name has no control character (SignInRules.IsValidName), so it is always the last line.
                 var lines = text?.Split('\n', 4);
-                if (lines is [SignedInText, var role, _, ..] && Enum.TryParse<UserRole>(role, out var parsed))
+                if (lines is [SignedInText, var role, .., var name] && Enum.TryParse<UserRole>(role, out var parsed))
                 {
                     State = AccountState.SignedIn;
                     Role = parsed;
-                    if (lines is [_, _, var id, var named] && int.TryParse(id, out var memberId))
+                    Name = name;
+                    if (lines is [_, _, var id, _] && int.TryParse(id, out var memberId))
                     {
                         _cachedId = memberId;
-                        Name = named;
-                    }
-                    else
-                    {
-                        Name = string.Join('\n', lines[2..]);
                     }
                 }
 
@@ -123,7 +119,6 @@ public sealed class AccountStore(
     {
         _copiesCleared = false;
         Me = me;
-        _cachedId = me.Id;
         Name = me.Name;
         Role = me.Role;
         Set(AccountState.SignedIn, $"{SignedInText}\n{me.Role}\n{me.Id}\n{me.Name}");

@@ -245,8 +245,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
                 var signedOut = await OnSessionEndedAsync();
                 if (request != Search.Request)
                     return;
-                // When that call is not a 401, the session is back: the search shows its failure until the
-                // member changes the query or the health check answers again (`OnApiChanged`).
+                // When that call is not a 401, the session is back: the search shows its failure and is asked again on the
+                // `RetryLoop` schedule, when the member changes the query, or when the health check answers again (`OnApiChanged`).
                 Search.Failed = !signedOut;
                 Search.Results = null;
                 break;
