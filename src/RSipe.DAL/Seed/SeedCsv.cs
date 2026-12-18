@@ -23,8 +23,8 @@ internal static class SeedCsv
 
     /// <summary>
     /// Reads the data lines of <paramref name="csv"/> as rows, for a seed file whose first column names an ingredient. Each line is
-    /// split on commas, must hold <paramref name="fieldCount"/> fields and a first field that is not empty; <paramref name="read"/>
-    /// turns the fields and the file's line number into a row.
+    /// split on commas only: a line with a quote is refused. A line must hold <paramref name="fieldCount"/> fields and a first
+    /// field that is not empty. <paramref name="read"/> turns the fields and the file's line number into a row.
     /// </summary>
     /// <exception cref="InvalidDataException">The header or a line breaks the format; the message names the line.</exception>
     public static IReadOnlyList<T> Parse<T>(string csv, string source, string header, int fieldCount, Func<string[], int, T> read)
@@ -34,6 +34,9 @@ internal static class SeedCsv
         for (var index = 0; index < lines.Count; index++)
         {
             var line = index + 2;
+            if (lines[index].Contains('"', StringComparison.Ordinal))
+                throw new InvalidDataException($"{source}, line {line}: holds a quote; fields are split on commas only.");
+
             var fields = lines[index].Split(',');
             if (fields.Length != fieldCount)
                 throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of {fieldCount}.");

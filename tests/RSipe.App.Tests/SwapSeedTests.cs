@@ -99,6 +99,7 @@ public sealed class SwapSeedTests
     [InlineData("butter,milk,1,,,\nbutter,milk,2,,,\n", "twice")]
     [InlineData("butter,milk,1,\n", "fields")]
     [InlineData(",milk,1,,,\n", "empty")]
+    [InlineData("butter,\"milk\",1,,,\n", "quote")]
     public void Parse_ABrokenRow_ThrowsWithTheLine(string row, string reason)
     {
         var error = Assert.Throws<InvalidDataException>(() => SwapSeed.Parse(Header + row, "test.csv"));
