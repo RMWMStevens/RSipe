@@ -1,3 +1,4 @@
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Photos;
 
 namespace RSipe.Lib.Recipes;
@@ -7,6 +8,7 @@ namespace RSipe.Lib.Recipes;
 /// <see cref="ContributedVariations"/> are the variations of other members that the caller may see, oldest first.
 /// <see cref="IsPinned"/> is true only in the answer of the read call, when the caller pinned the recipe.
 /// <see cref="IsAdded"/> is true only in the answer of the read call, for a recipe of another member that is in the caller's own recipes.
+/// <see cref="ReplacedIngredients"/> holds the notes the caller has not closed yet, about an ingredient the admin swapped out of this recipe, and only the read call fills it.
 /// <see cref="Language"/> is the language the author wrote it in, <c>nl</c> or <c>en</c>; empty for a recipe saved before the field existed.
 /// <see cref="Translated"/> is set only in the answer of the read call and on the share page, and only for a published recipe.
 /// <see cref="ContentStamp"/> grows with each photo change and each contributed variation change, which leave <see cref="Version"/> alone.
@@ -40,7 +42,8 @@ public sealed record RecipeDetails(
     RecipeTranslated? Translated = null,
     int ContentStamp = 0,
     string? SourceBarcode = null,
-    bool IsAdded = false)
+    bool IsAdded = false,
+    IReadOnlyList<IngredientReplaced>? ReplacedIngredients = null)
 {
     /// <summary>
     /// Returns the recipe as a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) reads it: the translated copy, or the

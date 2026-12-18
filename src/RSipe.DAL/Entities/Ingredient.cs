@@ -65,4 +65,10 @@ public sealed class Ingredient
 
     /// <summary>True when a person checked the labels; the seed list counts as checked.</summary>
     public bool LabelsVerified { get; set; }
+
+    /// <summary>
+    /// The time of the admin's last save of this row on the admin page, or of its creation there. Empty for a row nobody
+    /// touched. A later seed migration skips a row that has a time here, so the admin's work stays.
+    /// </summary>
+    public DateTime? EditedByAdminAt { get; set; }
 }

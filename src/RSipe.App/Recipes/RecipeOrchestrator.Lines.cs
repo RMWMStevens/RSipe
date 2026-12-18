@@ -70,6 +70,8 @@ public sealed partial class RecipeOrchestrator
             }
         }
 
+        await MapRemovedAsync(me, ids, byId, newNames, byName, cancellationToken);
+
         var lines = new List<RecipeIngredient>(saves.Count);
         var errors = new List<RuleError>();
         for (var index = 0; index < saves.Count; index++)
@@ -110,6 +112,37 @@ public sealed partial class RecipeOrchestrator
         }
 
         return (lines, errors);
+    }
+
+    // An ingredient the admin removed: an id that an editor still holds (the editor was open during the remove), or a name typed
+    // again, finds the ingredient that took its place. A name or id of an ingredient that is there is left alone.
+    private async Task MapRemovedAsync(
+        int me, int[] ids, Dictionary<int, Ingredient> byId, string[] newNames, Dictionary<string, Ingredient> byName, CancellationToken cancellationToken)
+    {
+        var goneIds = ids.Where(id => !byId.ContainsKey(id)).ToArray();
+        var goneNames = newNames.Where(name => !byName.ContainsKey(name)).ToArray();
+        if (goneIds.Length == 0 && goneNames.Length == 0)
+            return;
+
+        var removed = await database.RemovedIngredients.AsNoTracking()
+            .Where(row => row.ReplacedById != null
+                && (goneIds.Contains(row.OldId) || goneNames.Contains(row.NameNlNormalized!) || goneNames.Contains(row.NameEnNormalized!)))
+            .OrderBy(row => row.Id)
+            .ToListAsync(cancellationToken);
+        var targetIds = removed.Select(row => row.ReplacedById!.Value).Distinct().ToArray();
+        var targets = await VisibleIngredients(me).Where(ingredient => targetIds.Contains(ingredient.Id)).ToDictionaryAsync(ingredient => ingredient.Id, cancellationToken);
+        foreach (var row in removed.Where(row => targets.ContainsKey(row.ReplacedById!.Value)))
+        {
+            var target = targets[row.ReplacedById!.Value];
+            if (goneIds.Contains(row.OldId))
+            {
+                byId.TryAdd(row.OldId, target);
+            }
+            foreach (var name in new[] { row.NameNlNormalized, row.NameEnNormalized }.OfType<string>().Where(goneNames.Contains))
+            {
+                byName.TryAdd(name, target);
+            }
+        }
     }
 
     // A member-added ingredient has one name. One typed in the app's language instead of the recipe's sits in the wrong slot:

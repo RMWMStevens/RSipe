@@ -3,6 +3,7 @@ using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Import;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Recipes;
@@ -32,7 +33,12 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
         // A recipe of the caller's own is on their list already, so it is never "added".
         var added = recipe.AuthorId != me && await database.RecipeAdds.AnyAsync(add => add.RecipeId == id && add.UserId == me, cancellationToken);
         // The pin and the add go in first: the translated copies are made from these details.
-        var details = RecipeMapping.ToDetails(recipe, me, admin) with { IsPinned = pinned, IsAdded = added };
+        var replaced = await database.IngredientReplacements.AsNoTracking()
+            .Where(note => note.RecipeId == id && note.UserId == me)
+            .OrderBy(note => note.Id)
+            .Select(note => new IngredientReplaced(note.Was, note.Now, note.ContributionId))
+            .ToListAsync(cancellationToken);
+        var details = RecipeMapping.ToDetails(recipe, me, admin) with { IsPinned = pinned, IsAdded = added, ReplacedIngredients = replaced.Count == 0 ? null : replaced };
         return new RecipeResult(RecipeOutcome.Ok, details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) }, []);
     }
 

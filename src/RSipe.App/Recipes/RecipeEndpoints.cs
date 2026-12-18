@@ -30,6 +30,7 @@ public static class RecipeEndpoints
         recipes.MapPost("{id:int}/views", CountViewAsync);
         recipes.MapPut("{id:int}/pin", PinAsync);
         recipes.MapDelete("{id:int}/pin", UnpinAsync);
+        recipes.MapDelete("{id:int}/replaced", CloseReplacedAsync);
         recipes.MapPut("{id:int}/add", AddAsync);
         recipes.MapDelete("{id:int}/add", RemoveAddAsync);
         recipes.MapGet("variations", MyVariationsAsync);
@@ -120,6 +121,13 @@ public static class RecipeEndpoints
         int id, HttpContext context, RecipeActivityOrchestrator activity, CancellationToken cancellationToken)
     {
         await activity.UnpinAsync(id, Members.Id(context.User), cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> CloseReplacedAsync(
+        int id, HttpContext context, RecipeActivityOrchestrator activity, CancellationToken cancellationToken)
+    {
+        await activity.CloseReplacedAsync(id, Members.Id(context.User), cancellationToken);
         return TypedResults.NoContent();
     }
 
