@@ -77,4 +77,4 @@ The migration `AddIngredientAdmin` adds `Ingredients.EditedByAdminAt` (empty for
 - `src/RSipe.Client/Pages/IngredientsPage.razor`, `AccountPage.razor`, `RecipePage.razor`
 - `src/RSipe.Client/Components/IngredientAdminRow.razor`, `IngredientAdminFields.razor`, `IngredientPick.razor`, `ReplacedNotice.razor`
 - `src/RSipe.Client/Services/IngredientAdminApi.cs`, `IngredientDraft.cs`, `RecipeApi.cs`, `WideScreen.cs` (the form's place, see [Wide layout](wide-layout.md))
-- `src/RSipe.Client/Resources/IngredientStrings*.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css`
+- `src/RSipe.Client/Resources/IngredientStrings*.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css`, `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (`form-save`, `form-buttons-last`)

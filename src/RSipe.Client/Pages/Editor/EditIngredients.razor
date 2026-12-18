@@ -374,7 +374,7 @@ else
 
     private async Task NextAsync()
     {
-        // An open line could hold typed text: it must be added or cancelled first.
+        // An open line could hold typed text: it must be added or closed first.
         if (_form is not null || _newSection || _renaming >= 0 || _variations is { IsOpen: true })
         {
             Message = Text["FinishLineFirst"];

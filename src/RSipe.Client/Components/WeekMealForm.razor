@@ -96,12 +96,12 @@
     else
     {
         <div class="person-actions">
-            <button type="submit" class="button button-primary" disabled="@_busy">@Text["Save"]</button>
             <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
             @if (Meal is not null)
             {
                 <button type="button" class="button button-danger-outline" disabled="@_busy" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
             }
+            <button type="submit" class="button button-primary" disabled="@_busy">@Text["Save"]</button>
         </div>
     }
 </form>

@@ -1189,7 +1189,7 @@
     <value>Tik op een regel om hem te wijzigen, te verplaatsen of te verwijderen.</value>
   </data>
   <data name="FinishLineFirst" xml:space="preserve">
-    <value>Voeg het open ingrediënt eerst toe, of annuleer het.</value>
+    <value>Voeg het open ingrediënt eerst toe, of sluit het.</value>
   </data>
   <data name="MoveStepUp" xml:space="preserve">
     <value>Stap {0} omhoog</value>

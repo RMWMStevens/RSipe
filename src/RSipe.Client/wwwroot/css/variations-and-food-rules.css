@@ -478,16 +478,6 @@
     margin-top: 0.75rem;
 }
 
-/* Save at the right end of a form's button row, also when it wraps to a line of its own. */
-.form-save {
-    margin-left: auto;
-}
-
-/* The button row that ends a form has no space under it: the form's own spacing comes after it. */
-.field-wrap.form-buttons-last {
-    margin-bottom: 0;
-}
-
 .ingredient-edit > p {
     margin: 0 0 0.25rem;
 }

@@ -225,7 +225,7 @@ else
         if (_draft is not { } draft)
             return;
 
-        // An open line could hold typed text: it must be added or cancelled first.
+        // An open line could hold typed text: it must be added or closed first.
         if (_variations is { IsOpen: true })
         {
             _message = Text["FinishLineFirst"];
