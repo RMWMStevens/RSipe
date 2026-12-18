@@ -78,6 +78,9 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
 
     public void Dispose() => _reference?.Dispose();
 
+    // Protected only so a test can raise the event of a replacement.
+    protected void RaiseChanged() => Changed?.Invoke();
+
     // One check at a time: while the API is unreachable, the retry loop is the check.
     private async Task CheckAsync()
     {
@@ -96,14 +99,14 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
                     HealthIsFresh = true;
                     IsUnreachable = false;
                     storage.Set(VersionStorageKey, fresh.Version);
-                    Changed?.Invoke();
+                    RaiseChanged();
                     return;
                 }
 
                 if (!IsUnreachable)
                 {
                     IsUnreachable = true;
-                    Changed?.Invoke();
+                    RaiseChanged();
                 }
 
                 await Task.Delay(RetryInterval);

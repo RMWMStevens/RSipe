@@ -9,7 +9,8 @@ namespace RSipe.Client.Services;
 /// <remarks>
 /// The copy is plain text in <c>localStorage</c> (<c>rsipe.account</c>): <c>off</c>, <c>out</c> (signed out, the offline
 /// copies cleared cleanly), <c>out-uncleared</c> (signed out, a clear failed), or
-/// <c>in</c>, the role and the name on three lines. So the first render can read it without JSON
+/// <c>in</c>, the role, the member id and the name on four lines (an older copy has no id line: it reads as signed in, with the id
+/// unknown until <c>/api/v1/me</c> answers). So the first render can read it without JSON
 /// (docs/fast-start.md, rules 3 and 6). The email address stays in memory only.
 /// <para>
 /// <see cref="SignedOutAsync"/> is the one place where the app forgets a member's data on the device
@@ -41,6 +42,9 @@ public sealed class AccountStore(
     // session's clear was clean. A new sign-in resets it.
     private bool _copiesCleared;
 
+    // The member id kept on the device, for the pages that ask "is this me" before /api/v1/me has answered.
+    private int? _cachedId;
+
     /// <summary>Raised when <see cref="State"/> or the signed-in member changes.</summary>
     public event Action? Changed;
 
@@ -54,6 +58,19 @@ public sealed class AccountStore(
     public string? Name { get; private set; }
 
     public UserRole Role { get; private set; }
+
+    /// <summary>
+    /// The signed-in member's id: from <see cref="Me"/> once the API answered, else from the copy on the device, else null
+    /// (an older copy, or <c>/api/v1/me</c> has not answered). A page that offers an action on a person asks this, and offers
+    /// none while it is null.
+    /// </summary>
+    public int? MemberId => Me?.Id ?? _cachedId;
+
+    /// <summary>
+    /// Counts each change of who is signed in (a sign-in, a sign-out, the login switched off). A call that started before a
+    /// change drops its answer when the count has moved (<see cref="AccountRefresh"/>).
+    /// </summary>
+    public int Version { get; private set; }
 
     public bool IsAdmin => IsSignedIn && Role == UserRole.Admin;
 
@@ -81,12 +98,17 @@ public sealed class AccountStore(
                 State = AccountState.SignedOut;
                 break;
             default:
-                var lines = text?.Split('\n', 3);
-                if (lines is [SignedInText, var role, var name] && Enum.TryParse<UserRole>(role, out var parsed))
+                // A name has no control character (SignInRules.IsValidName), so it is always the last line.
+                var lines = text?.Split('\n', 4);
+                if (lines is [SignedInText, var role, .., var name] && Enum.TryParse<UserRole>(role, out var parsed))
                 {
                     State = AccountState.SignedIn;
                     Role = parsed;
                     Name = name;
+                    if (lines is [_, _, var id, _] && int.TryParse(id, out var memberId))
+                    {
+                        _cachedId = memberId;
+                    }
                 }
 
                 break;
@@ -99,7 +121,7 @@ public sealed class AccountStore(
         Me = me;
         Name = me.Name;
         Role = me.Role;
-        Set(AccountState.SignedIn, $"{SignedInText}\n{me.Role}\n{me.Name}");
+        Set(AccountState.SignedIn, $"{SignedInText}\n{me.Role}\n{me.Id}\n{me.Name}");
     }
 
     /// <summary>
@@ -111,6 +133,7 @@ public sealed class AccountStore(
         await ForgetAsync();
 
         Me = null;
+        _cachedId = null;
         Name = null;
         Role = UserRole.Member;
         Set(AccountState.SignedOut, _copiesCleared ? SignedOutText : SignedOutUnclearedText);
@@ -166,12 +189,14 @@ public sealed class AccountStore(
         }
 
         Me = null;
+        _cachedId = null;
         Name = null;
         Set(AccountState.Off, OffText);
     }
 
     private void Set(AccountState state, string text)
     {
+        Version++;
         State = state;
         storage.Set(StorageKey, text);
         Changed?.Invoke();

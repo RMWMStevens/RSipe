@@ -103,7 +103,7 @@ else
             <ul class="people-list">
                 @foreach (var member in _people.Members)
                 {
-                    var isMe = member.Id == Account.Me?.Id;
+                    var isMe = member.Id == Account.MemberId;
                     <li @key="member.Id" class="person-card">
                         <span class="person-name">@(member.Name) @(isMe ? Text["YouMarker"] : "")</span>
                         <span class="person-meta">@PersonMeta(member)</span>
@@ -117,7 +117,7 @@ else
                                 </span>
                             </span>
                         }
-                        else if (Account.Me is not null && !isMe)
+                        else if (Account.MemberId is not null && !isMe)
                         {
                             <span class="person-actions">
                                 <button type="button" class="button button-outline" aria-label="@Text["RemoveMemberLabel", member.Name]" @onclick="() => _removing = member.Id">@Text["RemoveMember"]</button>

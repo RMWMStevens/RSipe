@@ -22,7 +22,7 @@ sequenceDiagram
         Page->>Local: Offline(list on the device, query)
         Local-->>Page: name matches narrowed by Type and Ready in
         Page-->>Member: those cards, "Searching names only"
-        Note over Page,API: the retry banner's health check reaches the API again: the search runs again
+        Note over Page,API: the health check reaches the API again, or the retry wait is over: the search runs again
     end
 ```
 
@@ -36,7 +36,7 @@ sequenceDiagram
 | Ready in | the shortest and the longest time; a recipe without a time drops out when a limit is on, as on the server |
 | Must have, Leave out, Fits my food rules | not applied: a summary has no ingredients, and the food rule flag is not kept on the device |
 
-  The status line says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [retry banner](retry-banner.md)'s health check reaches the API again (`OnApiChanged`; it runs at the start and when the app comes back to the foreground), or the query changes, the search runs again and the server's answer replaces the device's cards.
+  The status line says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [retry banner](retry-banner.md)'s health check reaches the API again (`OnApiChanged`; it runs at the start and when the app comes back to the foreground), after 2, 5, 15 and 30 seconds, then every 60 while the API is reachable (`RetryLoop`, started by `RecipeSearchPage.RetrySearchLater`), or the query changes, the search runs again and the server's answer replaces the device's cards.
 - **What the matches cover:** the device's list is the start screen's, so only the server finds the others.
 
 ## Files

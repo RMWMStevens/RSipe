@@ -16,9 +16,15 @@ internal static class RecipeKit
     }
 
     /// <summary>Returns the account store of a device with nobody signed in, over fake storage: it clears <paramref name="copies"/> when a session ends.</summary>
-    public static AccountStore Account(RecipeCopyStore copies, RecipeListStore list, RecipeMemory memory)
+    public static AccountStore Account(RecipeCopyStore copies, RecipeListStore list, RecipeMemory memory) =>
+        Account(new FakeStorage(), copies, list, memory);
+
+    /// <summary>Returns an account store over <paramref name="storage"/>, where a test can read and write <c>rsipe.account</c>.</summary>
+    public static AccountStore Account(FakeStorage storage) =>
+        Account(storage, new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance), new RecipeListStore(storage), new RecipeMemory());
+
+    private static AccountStore Account(FakeStorage storage, RecipeCopyStore copies, RecipeListStore list, RecipeMemory memory)
     {
-        var storage = new FakeStorage();
         var food = new FoodRulesStore();
         var search = new RecipeSearchState();
         var find = new FindSearchState();

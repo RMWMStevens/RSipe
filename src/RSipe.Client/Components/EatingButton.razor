@@ -93,7 +93,7 @@
     // The accepted members of my accepted groups, each once, without me.
     private IReadOnlyList<GroupMemberName> People =>
         [.. (_groups ?? []).SelectMany(group => group.Members)
-            .Where(member => member.Accepted && Account.Me is { } me && member.Id != me.Id)
+            .Where(member => member.Accepted && Account.MemberId is { } meId && member.Id != meId)
             .DistinctBy(member => member.Id)
             .OrderByName(member => member.Name, member => member.Id)];
 
@@ -134,6 +134,8 @@
         base.OnInitialized();
         FoodStore.Changed += OnChanged;
         Eating.Changed += OnChanged;
+        // An open panel fills in when /api/v1/me answers and the id was not on the device.
+        Account.Changed += OnChanged;
     }
 
     public override void Dispose()
@@ -141,6 +143,7 @@
         base.Dispose();
         FoodStore.Changed -= OnChanged;
         Eating.Changed -= OnChanged;
+        Account.Changed -= OnChanged;
     }
 
     protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();

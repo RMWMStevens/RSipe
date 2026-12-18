@@ -1,6 +1,6 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry" and "Bug list 2026-12-13", 2026-12-07 to 2026-12-14. Only Roel's decisions are here.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13" and "Signed-in name missing for the whole session", 2026-12-07 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. Is the login switched on while it is built?
 
@@ -141,3 +141,36 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Keep as is: the catalogue stays shared at once. Only the ingredient name shows, never the draft. Simplest, no change.
 
 **Why:** a new ingredient typed in a draft went into the shared catalogue at once, so every member's picker suggested it before the draft was published. **Undo:** cheap, one query.
+
+## 15. When does the app ask again who is signed in after a failed call?
+
+**Decision:** after 2, 5, 15 and 30 seconds, then every 60, until the answer is a 200, 401 or 404; it pauses while the API is unreachable (Roel, 2026-12-18, from the autopilot question: "Back off, then every minute").
+
+**Alternatives**
+- **Back off, then every minute (chosen):** a tab that stays open fixes itself; at most one call a minute per open app.
+- Three tries, then wait for the foreground or the API to come back: fewer calls, but a visible desktop tab can stay unknown.
+- No timer: each page asks when it needs the member.
+
+**Why:** a desktop tab never gets another trigger. **Undo:** easy, a code change.
+
+## 16. What does the app know about the member while the call has not answered?
+
+**Decision:** the member id is kept on the device next to the name and role; an older entry still reads, and Remove stays hidden until the id is known (Roel, 2026-12-18, from the autopilot question: "Keep your id on the device").
+
+**Alternatives**
+- **Keep the id on the device (chosen):** pages know the member from the first screen, also when the call is slow or fails.
+- Only hide Remove and show a loading shape until the call answers.
+- Leave the pages as they are.
+
+**Why:** the group page showed Remove on the member's own row. **Undo:** easy; an older app reads the id as part of the name until the next answer rewrites it.
+
+## 17. Does the start screen's recipe list ask again on its own too?
+
+**Decision:** yes, on the same schedule, with no new button (Roel, 2026-12-18, from the autopilot question: "Yes, same retry").
+
+**Alternatives**
+- **Same retry (chosen):** the same gap, and nothing changes on screen.
+- Add a Try again button to the list.
+- Treat it as a row of its own in the bugs table.
+
+**Why:** a visible desktop tab kept the "couldn't load" note. **Undo:** easy, a code change.
