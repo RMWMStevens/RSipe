@@ -15,4 +15,8 @@ public sealed record IngredientName(
 {
     /// <summary>The character between the words of <see cref="ShortNames"/>.</summary>
     public const char ShortNamesSeparator = ';';
+
+    /// <summary>The words of <see cref="ShortNames"/>, trimmed; empty for none.</summary>
+    public IReadOnlyList<string> ShortWords =>
+        (ShortNames ?? "").Split(ShortNamesSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

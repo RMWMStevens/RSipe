@@ -456,7 +456,6 @@ else
     // The Try again button of the people section: only this call again, so the form of the extra rules keeps what was typed.
     private async Task RetryPeopleAsync()
     {
-        _peopleFailed = false;
         var result = await Groups.PeopleFoodRulesAsync(Id);
         if (result.Outcome == ApiOutcome.SignedOut)
         {
@@ -464,8 +463,8 @@ else
             return;
         }
 
-        _people = result.Value ?? _people;
-        _peopleFailed = result.Value is null;
+        _people = result.Value;
+        _peopleFailed = _people is null;
     }
 
     // The invited and the people who share change with the members: read them again. A failed call keeps what is shown.

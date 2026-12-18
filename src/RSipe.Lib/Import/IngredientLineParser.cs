@@ -62,8 +62,7 @@ public sealed class IngredientLineParser
         var owners = new Dictionary<string, List<IngredientName>>(StringComparer.Ordinal);
         foreach (var ingredient in catalogue)
         {
-            var words = (ingredient.ShortNames ?? "").Split(IngredientName.ShortNamesSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            foreach (var word in words.Select(TextNormalizer.Normalize).Where(word => word.Length > 0).Distinct(StringComparer.Ordinal))
+            foreach (var word in ingredient.ShortWords.Select(TextNormalizer.Normalize).Where(word => word.Length > 0).Distinct(StringComparer.Ordinal))
             {
                 if (!owners.TryGetValue(word, out var list))
                 {

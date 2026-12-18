@@ -19,7 +19,7 @@ public sealed record CoverageIngredient(string Key, IReadOnlyList<string> Names,
     public static CoverageIngredient Of(IngredientName ingredient) =>
         new($"#{ingredient.Id}",
             Present(ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn),
-            (ingredient.ShortNames ?? "").Split(IngredientName.ShortNamesSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+            ingredient.ShortWords);
 
     /// <summary>An ingredient the author typed, that is not in the catalogue yet.</summary>
     public static CoverageIngredient New(string name) =>
