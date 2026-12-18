@@ -8,7 +8,7 @@ namespace RSipe.DAL.Seed;
 /// <see cref="IngredientSeed"/>, the file never changes once a migration uses it.
 /// </summary>
 /// <remarks>
-/// Columns: <c>name_en,name_nl,short_names</c>. Fields are split on commas only, so no field holds one. The words
+/// Columns: <c>name_en,name_nl,short_names</c>. Fields are split on commas only, so no field holds a comma or a quote. The words
 /// of both languages sit in <c>short_names</c>, separated by <c>;</c>. The ingredient is found by its normalized
 /// English name; a name that is not in the catalogue changes nothing.
 /// </remarks>

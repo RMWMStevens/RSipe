@@ -11,7 +11,7 @@ namespace RSipe.DAL.Seed;
 /// overwrites an edit.
 /// </summary>
 /// <remarks>
-/// Columns: <c>from_en,to_en,factor,unit,tip_en,tip_nl</c>. Fields are split on commas only, so a tip holds none. The
+/// Columns: <c>from_en,to_en,factor,unit,tip_en,tip_nl</c>. Fields are split on commas only, so a tip holds no comma and no quote. The
 /// ingredients are found by their normalized English name, and a name that is not in the catalogue stops the migration. The
 /// rows of one <c>from_en</c> are in preference order. The unit is one of <c>g kg ml l tbsp tsp piece pinch</c>, or empty
 /// for the line's own unit.
@@ -98,21 +98,13 @@ public static class SwapSeed
     /// <summary>Reads rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
     public static IReadOnlyList<SwapSeedRow> Parse(string csv, string source)
     {
-        var lines = SeedCsv.Rows(csv, source, Header);
-        var rows = new List<SwapSeedRow>(lines.Count);
         var perFrom = new Dictionary<string, int>(StringComparer.Ordinal);
         var pairs = new HashSet<(string, string)>();
-        for (var index = 0; index < lines.Count; index++)
+        return SeedCsv.Parse(csv, source, Header, 6, (fields, line) =>
         {
-            var line = index + 2;
-            var fields = lines[index].Split(',');
-            if (fields.Length != 6)
+            if (fields[1].Length == 0)
             {
-                throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of 6.");
-            }
-            if (fields[0].Length == 0 || fields[1].Length == 0)
-            {
-                throw new InvalidDataException($"{source}, line {line}: from_en and to_en must not be empty.");
+                throw new InvalidDataException($"{source}, line {line}: to_en is empty.");
             }
             if (!decimal.TryParse(fields[2], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var factor))
             {
@@ -143,10 +135,8 @@ public static class SwapSeed
 
             perFrom.TryGetValue(row.FromEnNormalized, out var position);
             perFrom[row.FromEnNormalized] = position + 1;
-            rows.Add(row with { Position = position });
-        }
-
-        return rows;
+            return row with { Position = position };
+        });
     }
 
     private static string? Tip(string field) => field.Length > 0 ? field : null;

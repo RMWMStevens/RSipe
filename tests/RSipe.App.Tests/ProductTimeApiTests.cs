@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Hosting;
 using RSipe.App.Products;
 using RSipe.App.Tests.Support;
+using RSipe.DAL;
 using RSipe.Lib.Products;
 
 namespace RSipe.App.Tests;
@@ -117,12 +120,27 @@ public sealed class ProductTimeApiTests : ProductApiBase
     }
 
     [Fact]
-    public async Task Put_TwoMembersAtOnce_LeaveOneRow()
+    public async Task SetTime_TwoMembersSaveTheFirstTimeTogether_BothSucceed_AndTheBoxKeepsOneRow()
     {
-        var calls = await Task.WhenAll(Enumerable.Range(0, 6).Select(index => SetTimeAsync(index % 2 == 0 ? _author : _other, FakeProductSource.Rice, 10 + index)));
+        // Each call finds no row, then waits before its save until the other has found none too: both then add a row, and the
+        // unique index refuses one of them.
+        using var bothFoundNoRow = new Barrier(2);
+        var wait = new BeforeSave(() =>
+        {
+            if (!bothFoundNoRow.SignalAndWait(Limit))
+                throw new TimeoutException("The other call never reached its save.");
+        });
+        await using var firstContext = _app.NewContext(wait);
+        await using var secondContext = _app.NewContext(wait);
 
-        Assert.All(calls, response => Assert.Equal(HttpStatusCode.NoContent, response.StatusCode));
-        Assert.Equal(1, await _app.WithDatabaseAsync(database => database.ProductTimes.CountAsync(Token)));
+        // Task.Run: the interceptor blocks the thread of a call until the other call arrives.
+        var results = await Task.WhenAll(
+            Task.Run(() => SetTimeAsync(firstContext, 1, 10), Token),
+            Task.Run(() => SetTimeAsync(secondContext, 2, 12), Token));
+
+        Assert.All(results, result => Assert.Equal(ProductOutcome.Ok, result.Outcome));
+        var rows = await _app.WithDatabaseAsync(database => database.ProductTimes.ToArrayAsync(Token));
+        Assert.Contains(Assert.Single(rows).CookingMinutes, new[] { 10, 12 });
     }
 
     [Fact]
@@ -134,5 +152,15 @@ public sealed class ProductTimeApiTests : ProductApiBase
             database.Database.SqlQueryRaw<string>("SELECT name AS \"Value\" FROM pragma_table_info('ProductTimes')").ToListAsync(Token));
 
         Assert.Equal(["Barcode", "CookingMinutes", "Id", "Name", "UpdatedAt"], columns.Order());
+    }
+
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
+
+    private static Task<ProductResult> SetTimeAsync(RSipeDbContext database, int member, int minutes)
+    {
+        var limits = new RequestLimits(TimeProvider.System);
+        var lookups = new ProductLookups(new FakeProductSource(), new ProductCache(TimeProvider.System), limits, NullLogger<ProductLookups>.Instance);
+        return new ProductOrchestrator(database, lookups, limits, TimeProvider.System)
+            .SetTimeAsync(FakeProductSource.Rice, new ProductTimeSave(minutes, null), member, Token);
     }
 }
