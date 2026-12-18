@@ -22,7 +22,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Filters on their own page: the Filters button opens a page with the same controls and a "Show n recipes" button back to the list.
 - Pop-up window: rejected, as it needs a focus trap.
 
-**Why:** the results show right under the filters. **Undo:** not recorded.
+**Why:** the results show right under the filters. **Undo:** not applicable: already replaced (below).
 
 **Replaced by** [record 14](#14-how-do-the-filters-open) (2026-12-15): a popover.
 
@@ -35,7 +35,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Trim only the ends of each space-separated word: "kip," becomes "kip", but "kip,curry" (no space) stays one word, and that slip is common.
 - Fuzzy matching, spelling correction, stemming: not added. Roel asked to be told before any such thing is built; they are listed for him in the note.
 
-**Why:** each word is part of the typed text, so whatever the old search found, the new one still finds. **Undo:** not recorded.
+**Why:** each word is part of the typed text, so whatever the old search found, the new one still finds. **Undo:** cheap: one shared method.
 
 ## 4. How does the ingredient filter work?
 
@@ -45,7 +45,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - **A catalogue picker (chosen).**
 - **Only the search box:** less on screen, but no way to leave an ingredient out.
 
-**Why:** not recorded. **Undo:** not recorded.
+**Why:** not recorded. **Undo:** cheap: the client only.
 
 ## 5. Does the ready-in filter have one handle or two?
 

@@ -10,7 +10,7 @@ Source: the features "Install page", on 2026-12-07, and "App without browser too
 - **As soon as it is built (chosen).**
 - **Later, just before v1:** design it now, build it when login and recipes are close; "coming soon" stays until then.
 
-**Why:** family and the iPhone tester can then install the early app and try the steps. **Undo:** not recorded.
+**Why:** family and the iPhone tester can then install the early app and try the steps. **Undo:** not applicable: the page went live when built.
 
 ## 2. Should the page also download the app in the background?
 
@@ -20,7 +20,7 @@ Source: the features "Install page", on 2026-12-07, and "App without browser too
 - **Yes, in this piece (chosen).**
 - **Later, on its own:** only the install page now; the pre-download gets its own note.
 
-**Why:** the app downloads itself on its first start (2762 KiB on the main version at the time); the page can do it earlier. **Undo:** not recorded.
+**Why:** the app downloads itself on its first start (2762 KiB on the main version at the time); the page can do it earlier. **Undo:** cheap: one block of the page's script.
 
 ## 3. Which colours does the install page use?
 
@@ -30,7 +30,7 @@ Source: the features "Install page", on 2026-12-07, and "App without browser too
 - **Blue on neutral dark (chosen).**
 - **The first mockup's orange:** `#e8895c` on the blue-tinted `#16181d`.
 
-**Why:** the orange "reminds me too much of your color scheme" (Roel). **Undo:** not recorded.
+**Why:** the orange "reminds me too much of your color scheme" (Roel). **Undo:** easy: the colour values, with a contrast check.
 
 ## 4. Does the whole product get the new palette?
 
@@ -40,7 +40,7 @@ Source: the features "Install page", on 2026-12-07, and "App without browser too
 - **The whole product (chosen).**
 - **Only the install page:** the app and the down page keep the orange for now; decide later.
 
-**Why:** one look everywhere (the option's own words). **Undo:** not recorded.
+**Why:** one look everywhere (the option's own words). **Undo:** moderate: the colours of the app, the install page and the share page, with contrast checks.
 
 ## 5. Does iPad get its own install steps?
 

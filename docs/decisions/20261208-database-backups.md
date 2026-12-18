@@ -33,4 +33,4 @@ All three stop a broken-into server from deleting older copies.
 - **Treat it as real, wipe it at go-live (chosen).**
 - **Keep the data at go-live:** no wipe, and today's recipes carry over, but no baseline migration, and the test rows stay.
 
-**Why:** the work is right after go-live and the habit is there. **Undo:** not recorded.
+**Why:** the work is right after go-live and the habit is there. **Undo:** none: a habit; skip the wipe at go-live to keep the data.

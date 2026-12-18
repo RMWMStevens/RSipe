@@ -124,7 +124,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - **Check once where a value enters (chosen).**
 - No other options were weighed: Roel's wish.
 
-**Why:** the compiler already warns about null for these parameters. **Undo:** not recorded.
+**Why:** the compiler already warns about null for these parameters. **Undo:** none: a coding habit.
 
 ## 12. Which CI savings come first?
 

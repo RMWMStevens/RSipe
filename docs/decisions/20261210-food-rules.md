@@ -4,14 +4,14 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 
 ## 1. What does a diet setting do in food rules?
 
-**Decision:** a diet setting (none, vegetarian or vegan) on the food rules page, and a fitting variation is picked automatically. When the original recipe breaks the diet or an allergen rule and the recipe has a variation with the matching code (Vegan, Vegetarian, Gluten free, Dairy free), the page opens in it with the line "Shown as {name} for your food rules". The picker switches back, and a link that names a variation still wins (Roel, 2026-12-10).
+**Decision:** a diet setting (none, vegetarian or vegan) on the food rules page, and a fitting variation is picked automatically. When the original breaks the diet or an allergen rule and a variation has the matching code (Vegan, Vegetarian, Gluten free, Dairy free), the page opens in it with the line "Shown as {name} for your food rules". The picker switches back, and a link that names a variation still wins (Roel, 2026-12-10).
 
 **Alternatives**
-- **Diet + pick a fitting variation (chosen):** the page may open in a variation the cook did not pick; the line says so.
+- **Diet + pick a variation (chosen):** the page may open in a variation the cook did not pick; the line says so.
 - Diet setting, warnings only: warns and filters like an avoid rule, but the page always opens at Original.
-- No diet setting now: only rules on an ingredient or an allergen. The diet setting comes later with swaps.
+- No diet setting now: only ingredient and allergen rules. The diet setting comes later with swaps.
 
-**Why:** recipes already know their diet from the catalogue. Vegetarian: meat and fish; vegan: also the rest. **Undo:** not recorded.
+**Why:** recipes already know their diet from the catalogue. Vegetarian: meat and fish; vegan: also the rest. **Undo:** the pick: cheap, client only; the diet is stored.
 
 ## 2. What does a "dislike" rule do?
 
@@ -33,7 +33,7 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 - Warn "check", filter hides it: safer for allergies, but new recipes with a new ingredient drop out of the filtered list until someone labels it.
 - Ignore unlabelled: only known labels count, no extra warning.
 
-**Why:** a new ingredient typed in by a member has no labels until someone sets them. All 206 seed ingredients are labelled (81 with an allergen, 125 with none, none unknown, measured on a migrated database). **Undo:** not recorded.
+**Why:** a new ingredient typed in by a member has no labels until someone sets them. All 206 seed ingredients are labelled (81 with an allergen, 125 with none, none unknown, measured on a migrated database). **Undo:** cheap: one check on the server.
 
 ## 4. How do food rules show on the recipe list?
 
@@ -44,7 +44,7 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 - Filter only: no mark on the cards; the switch in Filters, off at each start. No warning on the cards.
 - Filter on by default: for a member with rules, the list starts with the filter on, shown as a chip that can be removed. Conflicting recipes are out of sight until it is turned off.
 
-**Why:** filters on the recipe list last for the app session only. **Undo:** not recorded.
+**Why:** filters on the recipe list last for the app session only. **Undo:** cheap: the client only.
 
 ## 5. Are food rules per member or per group?
 

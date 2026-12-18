@@ -22,4 +22,4 @@ Source: the feature "Step timers", on 2026-12-08. Only Roel's decisions are here
 - Once: one chime of about 2 seconds, then Done. Quiet, but easy to miss across the kitchen.
 - Until Stop, no limit: like an alarm clock. Keeps ringing when the cook left the room.
 
-**Why:** kitchen-timer behaviour without the empty-kitchen problem. **Undo:** not recorded.
+**Why:** kitchen-timer behaviour without the empty-kitchen problem. **Undo:** cheap: one number.
