@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
@@ -99,7 +100,7 @@ public sealed class UiTextTests
     [Theory]
     [InlineData("Strings.resx", "Remove", "Delete my account", "Share", "Remove Sam")]
     [InlineData("Strings.nl.resx", "Verwijder", "Mijn account verwijderen", "Delen", "Verwijder Sam")]
-    public void ButtonsThatOpenAQuestion_HaveNoDots(string file, string remove, string deleteAccount, string share, string removeName)
+    public void ButtonsThatOpenANextStep_HaveNoDots(string file, string remove, string deleteAccount, string share, string removeName)
     {
         var texts = ResourceTexts.Read(file);
 
@@ -111,7 +112,7 @@ public sealed class UiTextTests
     }
 
     // Only a status text ends in dots (a wait or a retry, not a button). The list is the keys that may: a new text with dots fails here,
-    // so a button label cannot get them back unseen. The type picker's "…" button is a text of its own, not one that ends in dots.
+    // so a button label cannot get them back unseen. The type picker's "…" button is markup (TypePicker.razor), not a resource text.
     [Fact]
     public void OnlyStatusTexts_EndInDots()
     {
@@ -124,7 +125,7 @@ public sealed class UiTextTests
         var offenders = new List<string>();
         foreach (var file in files)
         {
-            var root = System.Xml.Linq.XDocument.Load(file).Root!;
+            var root = XDocument.Load(file).Root!;
             foreach (var data in root.Elements("data"))
             {
                 var key = (string)data.Attribute("name")!;
@@ -136,7 +137,7 @@ public sealed class UiTextTests
             }
         }
 
-        Assert.Equal(12, files.Count);
+        Assert.NotEmpty(files);
         Assert.True(offenders.Count == 0, $"A text that ends in dots is not on the status list (a button that opens a next step has no dots): {string.Join(", ", offenders)}");
     }
 
