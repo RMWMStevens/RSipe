@@ -64,15 +64,23 @@ else
                     break;
 
                 case CookingScreenKind.Step:
-                    <h1 class="cook-step-title" tabindex="-1" @ref="_heading">
-                        @if (steps.Grouped)
-                        {
-                            <span class="cook-kicker">@Text[steps[step].IsPrep ? "Prep" : "Cook"]</span>
-                        }
-                        @Text["CookingStepOf", step, steps.Count]
-                    </h1>
-                    <CookingStepBody Recipe="recipe" Steps="steps" Step="step" Amounts="_amounts!" Report="_report" Tips="_tips" Applied="_applied" Servings="_servings"
-                                     Variation="_variation" TextLang="@TextLang" VariationLang="@VariationLang" />
+                    @* The ingredients beside the step on a wide screen (css/wide-layout.css); hidden, and out of the reading order, below it. *@
+                    <section class="cook-side" aria-labelledby="cook-side-title">
+                        <h2 id="cook-side-title">@Text["IngredientsTitle"]</h2>
+                        <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
+                                             SwapsAvailable="_swapsAvailable" OnShowOriginal="ShowOriginal" OnShowSwaps="ShowSwaps" InSideColumn="true" />
+                    </section>
+                    <div class="cook-step">
+                        <h1 class="cook-step-title" tabindex="-1" @ref="_heading">
+                            @if (steps.Grouped)
+                            {
+                                <span class="cook-kicker">@Text[steps[step].IsPrep ? "Prep" : "Cook"]</span>
+                            }
+                            @Text["CookingStepOf", step, steps.Count]
+                        </h1>
+                        <CookingStepBody Recipe="recipe" Steps="steps" Step="step" Amounts="_amounts!" Report="_report" Tips="_tips" Applied="_applied" Servings="_servings"
+                                         Variation="_variation" TextLang="@TextLang" VariationLang="@VariationLang" />
+                    </div>
                     break;
 
                 default:

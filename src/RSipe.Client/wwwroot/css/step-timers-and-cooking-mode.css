@@ -66,16 +66,21 @@
     width: 100%;
 }
 
+/* The tallest the timers bar gets: three rows of 48px and the border. Also used by css/wide-layout.css. */
+:root {
+    --timer-bar-max: calc(3 * 48px + 1px);
+}
+
 /* A focused element scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). */
 html:has(.timer-bar) {
-    scroll-padding-bottom: calc(3 * 48px + 1px);
+    scroll-padding-bottom: var(--timer-bar-max);
 }
 
 .timer-bar {
     position: sticky;
     bottom: 0;
-    /* Three rows of 48px and the border: more rows scroll inside the bar. */
-    max-height: calc(3 * 48px + 1px);
+    /* More rows than fit scroll inside the bar. */
+    max-height: var(--timer-bar-max);
     overflow-y: auto;
     background: var(--panel);
     border-top: 1px solid var(--border);
@@ -280,6 +285,12 @@ html:has(.cook, .sign-in-form, .no-pull-refresh) {
 .cook-lines {
     font-size: 1.25rem;
     line-height: 1.4;
+}
+
+/* The amount keeps 0.5rem clear of the name when its text is wider than the minimum of 4.5rem ("1½ tbsp" at this size). */
+.cook-lines .amount {
+    box-sizing: border-box;
+    padding-right: 0.5rem;
 }
 
 .cook-lines li {

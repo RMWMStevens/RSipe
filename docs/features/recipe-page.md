@@ -1,6 +1,6 @@
 # Recipe page
 
-A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md).
+A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md). On a window of 840 x 480 px or more the page is up to 72rem wide, with the ingredients in a column beside the steps ([Wide layout](wide-layout.md)); the rest of this page describes the phone layout, which is also the reading and Tab order.
 
 ## What the page shows
 

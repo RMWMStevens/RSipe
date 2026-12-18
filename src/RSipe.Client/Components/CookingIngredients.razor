@@ -13,14 +13,17 @@
 
 <RecipeLabelRow Lines="Applied.PlainLines" />
 
-<FoodRulesNotice />
+@if (!InSideColumn)
+{
+    <FoodRulesNotice />
+}
 <FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowOriginal="OnShowOriginal" OnShowSwaps="OnShowSwaps" />
 
 @foreach (var group in IngredientGroup.Of(Applied.PlainLines))
 {
     @if (group.Section is not null)
     {
-        <h2 class="ingredient-section" lang="@Lang">@group.Section</h2>
+        <h2 class="ingredient-section" lang="@Lang" aria-level="@(InSideColumn ? 3 : null)">@group.Section</h2>
     }
     <ul class="cook-lines">
         @for (var index = 0; index < group.Lines.Count; index++)
@@ -44,6 +47,13 @@
 }
 
 @code {
+    /// <summary>
+    /// True in the side column of a step screen (wide layout). An "Ingredients" heading is then above the lines, so the section names are level 3,
+    /// and the "not loaded" alert is left out: it would be announced again on each step. The ingredients screen keeps it.
+    /// </summary>
+    [Parameter]
+    public bool InSideColumn { get; set; }
+
     /// <summary>True when the member showed the recipe as written and their rules would swap lines: the block offers "Show swaps".</summary>
     [Parameter]
     public bool SwapsAvailable { get; set; }
