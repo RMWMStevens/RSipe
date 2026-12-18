@@ -4,7 +4,7 @@ Source: the features "My recipes, Find recipes and offline recipes", "Seen nearb
 
 ## 1. Does the device keep the recipes for use without a connection?
 
-**Decision:** yes: the device downloads a full copy of the recipes on the start screen, so they open without a connection (Roel, 2026-12-14, from a note line at the hand-over; alternatives added with Roel on 2026-12-18).
+**Decision:** yes: the device downloads a full copy of the recipes on the start screen, so they open without a connection (Roel, 2026-12-14, from a note line at the hand-over; alternatives from Roel, 2026-12-18).
 
 **Alternatives**
 - **Download them (chosen):** nothing to ask for: the recipes are there when the signal is not.

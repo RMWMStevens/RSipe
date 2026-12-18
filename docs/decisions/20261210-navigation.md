@@ -213,7 +213,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 18. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
 
-**Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; alternatives added with Roel on 2026-12-18).
+**Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
 
 **Alternatives**
 - **"+" popup in the top row (chosen):** the Ingredients section loses two buttons, and an "Add to my recipes" row can join later.
