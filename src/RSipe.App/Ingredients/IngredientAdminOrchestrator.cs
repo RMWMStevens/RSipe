@@ -146,7 +146,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
     public async Task<NevoFoodInfo[]> SearchNevoAsync(string? query, CancellationToken cancellationToken)
     {
         var text = query?.Trim() ?? "";
-        if (text.Length < 2)
+        if (text.Length < IngredientAdminRules.NevoSearchMinLength)
             return [];
 
         var pattern = "%" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";

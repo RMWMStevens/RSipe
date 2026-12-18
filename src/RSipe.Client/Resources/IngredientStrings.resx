@@ -217,7 +217,7 @@
     <value>No food linked: recipes show this ingredient as not counted.</value>
   </data>
   <data name="NevoSearch" xml:space="preserve">
-    <value>Find a food in the NEVO table (Dutch or English name)</value>
+    <value>Find a food in the NEVO table (Dutch or English name, at least 2 characters)</value>
   </data>
   <data name="NevoSearchButton" xml:space="preserve">
     <value>Search</value>

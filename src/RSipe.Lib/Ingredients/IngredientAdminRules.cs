@@ -12,6 +12,9 @@ public static class IngredientAdminRules
     /// <summary>The most grams one piece may weigh.</summary>
     public const int GramsPerPieceMax = 2000;
 
+    /// <summary>The fewest characters a NEVO search needs; a shorter query finds none.</summary>
+    public const int NevoSearchMinLength = 2;
+
     /// <summary>Returns the text trimmed, or <see langword="null"/> when it holds only white space.</summary>
     public static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 

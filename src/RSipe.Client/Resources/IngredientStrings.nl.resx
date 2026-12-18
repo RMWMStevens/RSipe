@@ -217,7 +217,7 @@
     <value>Geen voedingsmiddel gekoppeld: recepten tonen dit ingrediënt als niet meegeteld.</value>
   </data>
   <data name="NevoSearch" xml:space="preserve">
-    <value>Zoek een voedingsmiddel in de NEVO-tabel (Nederlandse of Engelse naam)</value>
+    <value>Zoek een voedingsmiddel in de NEVO-tabel (Nederlandse of Engelse naam, minstens 2 tekens)</value>
   </data>
   <data name="NevoSearchButton" xml:space="preserve">
     <value>Zoeken</value>
