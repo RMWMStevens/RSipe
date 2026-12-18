@@ -142,9 +142,13 @@
     [Parameter]
     public int ActiveId { get; set; }
 
-    /// <summary>Raised with the row's id when its form opens, so the page knows which row is the active one.</summary>
+    /// <summary>Raised with the row's id when its form opens (or takes the column back), so the page knows which row is the active one.</summary>
     [Parameter]
     public EventCallback<int> Opened { get; set; }
+
+    /// <summary>Raised with the row's id when its form closes by itself (Back, a saved change), so the page stops counting it as open.</summary>
+    [Parameter]
+    public EventCallback<int> Closed { get; set; }
 
     /// <summary>The name of the section that holds the form of the ingredient with this id: the page shows the section of the active row.</summary>
     public static string SectionName(int id) => $"ingredient-form-{id}";
@@ -172,12 +176,25 @@
 
     private bool _needsReplacement => _usage is { NeedsReplacement: true };
 
+    // This row's form is the one the wide window shows (always true on a phone).
+    private bool IsActive => !Wide || ActiveId == Item.Id;
+
     // One form shows at a time on a wide window: a row that is not the active one closes, and drops what was typed, as Back does.
+    // A row with a save or remove under way closes when it is done (Reactivate): the answer must not land on a closed form.
     protected override void OnParametersSet()
     {
-        if (Wide && ActiveId != Item.Id && _mode != Mode.None)
+        if (!IsActive && _mode != Mode.None && !_busy)
         {
             _mode = Mode.None;
+        }
+    }
+
+    // A call that ended with the form still open (a refusal, a failure) takes the column back, so its message shows.
+    private async Task ReactivateAsync()
+    {
+        if (!IsActive && _mode != Mode.None)
+        {
+            await Opened.InvokeAsync(Item.Id);
         }
     }
 
@@ -219,16 +236,18 @@
         await Opened.InvokeAsync(Item.Id);
     }
 
-    private void CloseEdit()
+    private async Task CloseEdit()
     {
         _mode = Mode.None;
         _focusEdit = true;
+        await Closed.InvokeAsync(Item.Id);
     }
 
-    private void CloseRemove()
+    private async Task CloseRemove()
     {
         _mode = Mode.None;
         _focusEdit = true;
+        await Closed.InvokeAsync(Item.Id);
     }
 
     private async Task SaveAsync()
@@ -249,12 +268,15 @@
             }
 
             _mode = Mode.None;
-            _focusEdit = true;
+            // Not when the admin has gone on to another form meanwhile: the focus stays where they are typing.
+            _focusEdit = IsActive;
+            await Closed.InvokeAsync(Item.Id);
             await OnChanged.InvokeAsync();
         }
         finally
         {
             _busy = false;
+            await ReactivateAsync();
         }
     }
 
@@ -306,11 +328,13 @@
                 return;
             }
 
+            await Closed.InvokeAsync(Item.Id);
             await OnChanged.InvokeAsync();
         }
         finally
         {
             _busy = false;
+            await ReactivateAsync();
         }
     }
 

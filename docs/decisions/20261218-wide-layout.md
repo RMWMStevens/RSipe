@@ -7,14 +7,14 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 **Decision:** the recipe page, cooking mode, and Home with Find (Roel, 2026-12-18).
 
 **Alternatives**
-- **Recipe page, cooking mode, Home and Find (chosen):** the ingredients beside the steps, the ingredients beside the current step, and a grid of cards. Other pages keep the 640 px column.
-- Also the week plan and the shopping list: they read well as lists, so they wait.
+- **Recipe page, cooking mode, Home and Find (chosen):** the recipe page has the ingredients left and the steps right, cooking mode has the ingredients beside the current step, and Home and Find show the recipe cards in a grid. Every other page keeps the 640 px column.
+- Also the week plan and the shopping list: they read well as lists, so they wait for a later change.
 
-**Why:** these screens waste most of a wide screen, and cooking mode makes the cook swipe. **Undo:** easy: CSS and a few markup hooks.
+**Why:** these screens waste most of a wide screen, and cooking mode makes the cook swipe between ingredients and steps. **Undo:** easy: CSS and a few markup hooks.
 
 **Replaces** [record 2 of Start speed and the start animation](20261207-start-speed.md#2-how-are-the-app-pages-laid-out-on-a-wide-screen) for these pages.
 
-**Replaced in part by** [6](#6-how-does-the-admin-ingredients-page-use-a-wide-screen), [7](#7-how-does-the-admin-swaps-page-use-a-wide-screen) and [8](#8-how-does-the-admin-people-page-use-a-wide-screen) (2026-12-18): the admin Ingredients, Swaps and People pages get it too.
+**Replaced in part by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18): the admin pages too.
 
 ## 2. From what screen size does the wide layout start?
 
@@ -71,6 +71,8 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** the form stays in view next to a long list. **Undo:** medium: the page code and CSS.
 
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout) in part.
+
 ## 7. How does the admin Swaps page use a wide screen?
 
 **Decision:** "Add a swap" on the left, the groups on the right (Roel, 2026-12-18), from the autopilot question.
@@ -82,6 +84,8 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** the same split as the other wide pages. **Undo:** easy: CSS.
 
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout) in part.
+
 ## 8. How does the admin People page use a wide screen?
 
 **Decision:** "Invite someone" on the left, the invites and members as cards two across on the right (Roel, 2026-12-18), from the autopilot question.
@@ -92,6 +96,8 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 - Keep the 640 px column.
 
 **Why:** the same split as Swaps. **Undo:** easy: CSS.
+
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout) in part.
 
 ## 9. Do the other pages get the wide layout now?
 

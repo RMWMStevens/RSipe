@@ -40,6 +40,7 @@ else
         }
     </div>
 
+    var activeId = ActiveId;
     <div class="admin-columns">
         <div class="admin-side">
             <div class="ingredient-search" role="search">
@@ -91,7 +92,7 @@ else
                             @foreach (var ingredient in notChecked)
                             {
                                 <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync"
-                                                    Wide="Wide.IsWide" ActiveId="_activeId" Opened="RowOpened" />
+                                                    Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
                             }
                         </ul>
                     </section>
@@ -104,7 +105,7 @@ else
                             @foreach (var ingredient in checkedOnes)
                             {
                                 <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync"
-                                                    Wide="Wide.IsWide" ActiveId="_activeId" Opened="RowOpened" />
+                                                    Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
                             }
                         </ul>
                     </section>
@@ -116,11 +117,11 @@ else
         {
             @* The form of the picked row (it shows its own section here), or the add form; with nothing open, a hint. *@
             <div class="admin-main admin-sticky ingredient-panel">
-                @if (_adding)
+                @if (_adding && activeId == AddFormId)
                 {
                     @AddForm
                 }
-                <SectionOutlet SectionName="@IngredientAdminRow.SectionName(_activeId)" />
+                <SectionOutlet SectionName="@IngredientAdminRow.SectionName(activeId)" />
                 <p class="note ingredient-hint">@Words["PanelHint"]</p>
             </div>
         }
@@ -157,9 +158,19 @@ else
     private ElementReference _addButton;
     private ElementReference _addHeading;
 
-    // The form that was opened last, which is the one a wide window shows: the id of a row, AddForm's id for the add form, or 0.
+    // The forms that are open, in the order they were opened: a row's id, or AddFormId for the add form. On a phone they can be
+    // several. A wide window shows the last one that is still there (ActiveId) and closes the others.
     private const int AddFormId = -1;
-    private int _activeId;
+    private readonly List<int> _open = [];
+
+    // 0 when none is open. A form whose row is not in the list any more (a search, a remove) does not count.
+    private int ActiveId => _open.LastOrDefault(id => id == AddFormId ? _adding : _all is not null && Shown().Any(ingredient => ingredient.Id == id));
+
+    private void Activate(int id)
+    {
+        _open.Remove(id);
+        _open.Add(id);
+    }
 
     protected override void OnInitialized()
     {
@@ -169,25 +180,38 @@ else
 
     public void Dispose() => Wide.Changed -= OnWideChanged;
 
-    // Going wide keeps the form that was opened last: the rows close themselves (Wide and ActiveId), and so does the add form.
+    // Going wide keeps the form that is open and was opened last: the rows close themselves (Wide and ActiveId), and so does the add form.
     private void OnWideChanged()
     {
-        if (Wide.IsWide && _adding && _activeId != AddFormId)
+        if (Wide.IsWide)
         {
-            _adding = false;
+            var keep = ActiveId;
+            _open.Clear();
+            if (keep != 0)
+            {
+                _open.Add(keep);
+            }
+
+            if (_adding && keep != AddFormId)
+            {
+                _adding = false;
+            }
         }
 
         _ = InvokeAsync(StateHasChanged);
     }
 
+    // On a wide window the add form gives way to the row's form, unless its own call is still running (then it takes the column back when that ends).
     private void RowOpened(int id)
     {
-        _activeId = id;
-        if (Wide.IsWide)
+        Activate(id);
+        if (Wide.IsWide && !_busy)
         {
             _adding = false;
         }
     }
+
+    private void RowClosed(int id) => _open.Remove(id);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -244,6 +268,7 @@ else
         // The form is open in the right column already: the button takes the focus there and keeps what was typed.
         if (_adding && Wide.IsWide)
         {
+            Activate(AddFormId);
             _focusAddForm = true;
             return;
         }
@@ -252,13 +277,14 @@ else
         _errors = [];
         _addFailed = false;
         _adding = true;
-        _activeId = AddFormId;
+        Activate(AddFormId);
         _focusAddForm = Wide.IsWide;
     }
 
     private void CloseAdd()
     {
         _adding = false;
+        _open.Remove(AddFormId);
         _focusAdd = true;
     }
 
@@ -288,14 +314,21 @@ else
                 return;
             }
 
+            // The focus stays where the admin is typing when they went on to a row's form meanwhile.
+            _focusAdd = !Wide.IsWide || ActiveId == AddFormId;
             _adding = false;
-            _focusAdd = true;
+            _open.Remove(AddFormId);
             _search = "";
             await LoadAsync();
         }
         finally
         {
             _busy = false;
+            // A call that ended with the form still open (a refusal, a failure) takes the column back, so its message shows.
+            if (_adding && Wide.IsWide && ActiveId != AddFormId)
+            {
+                Activate(AddFormId);
+            }
         }
     }
 }

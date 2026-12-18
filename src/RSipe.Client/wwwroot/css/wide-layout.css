@@ -42,7 +42,8 @@
         width: calc((100% - 2.5rem) / 3);
     }
 
-    .recipe-columns {
+    .recipe-columns,
+    .admin-columns {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
         gap: 2.5rem;
@@ -54,8 +55,10 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* The ingredients stay in view while the steps scroll; a list taller than the window scrolls by itself. */
-    .recipe-columns > .print-ingredients {
+    /* The ingredients stay in view while the steps scroll; a list taller than the window scrolls by itself. The same for
+       the column of an admin page that is marked `admin-sticky`. */
+    .recipe-columns > .print-ingredients,
+    .admin-sticky {
         position: sticky;
         top: 1rem;
         max-height: calc(100dvh - 2rem);
@@ -63,7 +66,8 @@
     }
 
     /* The timers bar sticks to the bottom: the column ends above its tallest size. */
-    #app:has(.timer-bar) .recipe-columns > .print-ingredients {
+    #app:has(.timer-bar) .recipe-columns > .print-ingredients,
+    #app:has(.timer-bar) .admin-sticky {
         max-height: calc(100dvh - 2rem - var(--timer-bar-max));
     }
 
@@ -153,20 +157,11 @@
         align-items: start;
     }
 
-    /* The column stays in view while the other scrolls; one taller than the window scrolls by itself. The padding
-       (taken back by the margin) leaves room for the focus rings the scrolling box would cut off. */
+    /* The padding (taken back by the margin) leaves room for the focus rings the scrolling box would cut off. */
     .admin-sticky {
-        position: sticky;
-        top: 1rem;
         box-sizing: border-box;
-        max-height: calc(100dvh - 2rem);
         margin: -0.5rem;
         padding: 0.5rem;
-        overflow-y: auto;
-    }
-
-    #app:has(.timer-bar) .admin-sticky {
-        max-height: calc(100dvh - 2rem - var(--timer-bar-max));
     }
 
     /* Ingredients: the row of the open form is marked, and keeps its place in the list. The fill is faint, so an edge in
@@ -183,7 +178,8 @@
         margin: 0 0 0.75rem;
     }
 
-    .ingredient-panel-title:focus {
+    .ingredient-panel-title:focus,
+    #ingredient-add-title:focus {
         outline: none;
     }
 
