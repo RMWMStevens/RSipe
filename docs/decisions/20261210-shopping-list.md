@@ -1,6 +1,6 @@
 # Shopping list
 
-Source: the features "Shopping list summed across recipes", "Small whole-app fixes", "Pack sizes" and "Recipe page: Make it button and plus menu" (record 9), 2026-12-10 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Shopping list summed across recipes", "Small whole-app fixes", "Pack sizes", "Recipe page: Make it button and plus menu" (record 9) and "Shopping list follows swaps" (records 10 to 13), 2026-12-10 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. Does the shopping list sort by supermarket section?
 
@@ -102,3 +102,45 @@ Source: the features "Shopping list summed across recipes", "Small whole-app fix
 - A separate "× 2" count: a second way to the same total.
 
 **Why:** the list already takes a recipe once. **Undo:** cheap.
+
+## 10. What does a second Add do when the cook shows another variation of a recipe on the list?
+
+**Decision:** it replaces the first: the recipe stays on the list once, and the new variation and servings replace the old (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Replace it (chosen, recommended):** one entry per recipe, as with the servings in [record 9](#9-how-does-a-member-count-a-recipe-twice-on-the-shopping-list); the status line says "Changed to …".
+- Add it beside: one entry per variation (Original for 2 and Vegan for 2). One meal can serve two diets, but the 20-recipe limit, the stepper and Remove then work per variation.
+
+**Why:** the same rule as the servings. **Undo:** cheap: the list is on the device only.
+
+## 11. What does the list use for a recipe added from the week plan, which has no variation?
+
+**Decision:** the recipe as it opens: a variation of the author's that fits the member's food rules if there is one, with the swaps on (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **As the recipe opens (chosen, recommended):** the list matches what the member sees on opening the recipe. A recipe already on the list keeps its variation and takes the new servings.
+- As written, with swaps: the original recipe with the member's swaps.
+- As written (as before): no variation, no swaps.
+
+**Why:** the list matches what the member sees on opening the recipe. **Undo:** cheap.
+
+## 12. Does the shopping page show what was changed?
+
+**Decision:** yes: the variation and "with swaps" on the recipe's row, and "instead of …" in the recipes behind a tapped line. Share and Copy stay plain (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Recipe row and tap (chosen, recommended):** "Pasta carbonara, Vegan, with swaps", and "100 g plant butter, instead of butter" behind a line.
+- Recipe row only: no "instead of …".
+- Nothing extra: the lines change and the page says nothing.
+
+**Why:** the cook sees why an ingredient is there. **Undo:** cheap: text on the page only.
+
+## 13. After Add with the swaps off, what does the list do later?
+
+**Decision:** it keeps that choice with the recipe, also after a restart: the list sums it without swaps until it is added again with swaps on (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Keep it with the pick (chosen, recommended):** one stored flag per recipe, no food rule or swap on the device.
+- Follow the session: nothing stored, so the swaps come back after a restart.
+
+**Why:** the list stays what the cook added. **Undo:** cheap.

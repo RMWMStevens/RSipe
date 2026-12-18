@@ -16,7 +16,7 @@ public sealed class ShoppingList
 
     /// <summary>
     /// Makes a list of <paramref name="picks"/> and <paramref name="movedStaples"/> (catalogue ingredient
-    /// ids). A pick with servings outside the recipe rules, a repeated recipe and any pick past
+    /// ids). A pick with servings or a variation outside the recipe rules, a repeated recipe and any pick past
     /// <see cref="Max"/> are left out, so a damaged copy never gives a list the rules forbid.
     /// </summary>
     public ShoppingList(IEnumerable<ShoppingPick> picks, IEnumerable<int> movedStaples)
@@ -47,19 +47,32 @@ public sealed class ShoppingList
     public IReadOnlySet<int> MovedStaples => _staples;
 
     /// <summary>
-    /// Puts a recipe on the list at <paramref name="servings"/>, as the newest one; a recipe that is on the
-    /// list keeps its place and takes the new servings.
+    /// Puts a recipe on the list at <paramref name="servings"/>, as the newest one. A recipe that is on the list keeps its place,
+    /// its variation and its swaps state, and takes the new servings (the stepper and the week plan use this). A new one reads
+    /// "as the recipe opens" (<see cref="ShoppingPick.Variation"/> is <see langword="null"/>), with the swaps on.
     /// </summary>
     public ShoppingSet Set(int recipeId, decimal servings)
     {
-        var pick = new ShoppingPick(recipeId, servings);
-        if (!IsValid(pick))
+        if (!ServingRules.IsStorable(servings))
             throw new ArgumentOutOfRangeException(nameof(servings), servings, "Not a valid number of servings.");
 
-        var index = _picks.FindIndex(other => other.RecipeId == recipeId);
+        var existing = _picks.Find(other => other.RecipeId == recipeId);
+        return Set(existing is null ? new ShoppingPick(recipeId, servings) : existing with { Servings = servings });
+    }
+
+    /// <summary>
+    /// Puts <paramref name="pick"/> on the list as the newest recipe; a recipe that is on the list keeps its place, and the pick
+    /// replaces the one it had (the recipe page's Add). A recipe is on the list once, whatever its variation.
+    /// </summary>
+    public ShoppingSet Set(ShoppingPick pick)
+    {
+        if (!IsValid(pick))
+            throw new ArgumentOutOfRangeException(nameof(pick), pick, "Not a valid shopping list pick.");
+
+        var index = _picks.FindIndex(other => other.RecipeId == pick.RecipeId);
         if (index >= 0)
         {
-            if (_picks[index].Servings == servings)
+            if (_picks[index] == pick)
                 return ShoppingSet.Same;
 
             _picks[index] = pick;
@@ -99,5 +112,7 @@ public sealed class ShoppingList
     }
 
     private static bool IsValid(ShoppingPick pick) =>
-        pick.RecipeId >= 1 && ServingRules.IsStorable(pick.Servings);
+        pick.RecipeId >= 1 && ServingRules.IsStorable(pick.Servings)
+        && (pick.Variation is null || pick.Variation <= RecipeRules.VariationsMax)
+        && (pick.VariationName is null || pick.VariationName.Length <= RecipeRules.VariationNameMax);
 }

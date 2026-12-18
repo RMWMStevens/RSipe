@@ -49,11 +49,16 @@ internal static class ShoppingKit
     public static ShoppingRecipe Cookies(int id, string name, int yield, decimal servings, params RecipeIngredientLine[] lines) =>
         RecipeOf(YieldUnit.Pieces, id, name, yield, servings, lines);
 
-    private static ShoppingRecipe RecipeOf(YieldUnit unit, int id, string name, int yield, decimal servings, RecipeIngredientLine[] lines) =>
-        new(
-            new RecipeDetails(id, name, null, RecipeTypes.Dinner, yield, unit, null, StepLayout.OneList,
-                SourceKind.Own, null, null, null, false, false, null, 1, lines, [], [], []),
-            servings);
+    private static ShoppingRecipe RecipeOf(YieldUnit unit, int id, string name, int yield, decimal servings, RecipeIngredientLine[] lines)
+    {
+        var recipe = Details(unit, id, name, yield, lines);
+        return new ShoppingRecipe(recipe, servings, RecipeVariations.Apply(recipe, RecipeVariations.Original, "en"));
+    }
+
+    /// <summary>A recipe with these lines and no steps, for the variation and swap tests.</summary>
+    public static RecipeDetails Details(YieldUnit unit, int id, string name, int yield, RecipeIngredientLine[] lines, params RecipeVariation[] variations) =>
+        new(id, name, null, RecipeTypes.Dinner, yield, unit, null, StepLayout.OneList,
+            SourceKind.Own, null, null, null, false, false, null, 1, lines, [], variations, []);
 
     public static ShoppingResult Sum(IEnumerable<ShoppingRecipe> recipes, params int[] movedStaples) =>
         ShoppingSum.Of(recipes, new HashSet<int>(movedStaples), "en");

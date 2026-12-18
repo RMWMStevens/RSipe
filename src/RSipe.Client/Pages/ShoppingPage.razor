@@ -2,6 +2,10 @@
 @using RSipe.Lib.Shopping
 @implements IDisposable
 @inject AccountStore Account
+@inject AccountApi Accounts
+@inject FoodRulesStore FoodStore
+@inject SwapStore Swaps
+@inject SwapApi SwapCalls
 @inject NavigationManager Navigation
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
@@ -9,9 +13,10 @@
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 
-@* The shopping list: the recipes the cook picked with their servings, the summed ingredients by
-   supermarket section (each line opens to show which recipe needs how much), the staples to check, and
-   Share or Copy as plain text for a Keep checklist. Docs: docs/features/shopping-list.md. *@
+@* The shopping list: the recipes the cook picked with their servings and the variation added, the summed ingredients (as the
+   recipe page shows them, with the member's swaps) by supermarket section (each line opens to show which recipe needs how
+   much), the staples to check, and Share or Copy as plain text for a Keep checklist. Nothing is summed until the food rules and
+   the swaps are in or failed, so a line never shows unswapped first. Docs: docs/features/shopping-list.md. *@
 
 <div class="page-top">
     <BackLink Href="" Target="@Text["Recipes"]" />
@@ -28,13 +33,17 @@
     {
         <p class="notice notice-warning">@Text[_gone == 1 ? "ShoppingGoneOne" : "ShoppingGoneMany", _gone]</p>
     }
+    @if (_variationGone.Count > 0)
+    {
+        <p class="notice notice-warning">@Text["ShoppingVariationGone", string.Join(", ", _variationGone)]</p>
+    }
 </div>
 
 @if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
-else if (_recipes is null)
+else if (_recipes is null || _result is null)
 {
     <LoadState Outcome="_outcome" OnRetry="LoadAsync" LoadingLabel="@Text["LoadingRecipes"]" FailedText="@Text["ShoppingLoadFailed"]" />
 }
@@ -47,6 +56,8 @@ else
     }
     else
     {
+        @* The food rules or the swaps could not be loaded: the lines are summed without swaps, and the notice says so. *@
+        <FoodRulesNotice ForShopping="true" />
         <section aria-labelledby="shopping-recipes-title">
             <h2 id="shopping-recipes-title" class="shopping-heading" tabindex="-1" @ref="_recipesHeading">@Text["ShoppingRecipes", Shopping.Picks.Count]</h2>
             <ul class="shopping-recipes">
@@ -54,10 +65,15 @@ else
                 {
                     var recipe = _recipes[pick.RecipeId];
                     var id = pick.RecipeId;
+                    var what = RecipeText.VariationAndSwaps(Text, _shown[id].Applied);
                     // A value kept before batches shows as the nearest batch value, and is kept so at the next change.
                     var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, pick.Servings);
                     <li class="shopping-recipe">
                         <a class="shopping-recipe-name" href="recipes/@id">@recipe.Name</a>
+                        @if (what is not null)
+                        {
+                            <span class="note shopping-recipe-what">@what</span>
+                        }
                         <span class="shopping-servings">
                             <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
                                     disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, -1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, -1))">−</button>
@@ -114,7 +130,7 @@ else
                                     <ul class="shopping-parts">
                                         @foreach (var part in line.Parts)
                                         {
-                                            <li>@Text["ShoppingPart", part.RecipeName, RecipeText.ServingsText(Text, part.YieldUnit, part.RecipeYield, part.Servings), LineText(line.Ingredient, part.Amounts)]</li>
+                                            <li>@Text[part.Replaced.Count == 0 ? "ShoppingPart" : "ShoppingPartInstead", part.RecipeName, RecipeText.ServingsText(Text, part.YieldUnit, part.RecipeYield, part.Servings), LineText(line.Ingredient, part.Amounts), ReplacedText(part)]</li>
                                         }
                                     </ul>
                                 </details>
@@ -161,11 +177,22 @@ else
 @code {
     private enum FocusTarget { None, Title, Recipes, ToBuy, Staples, Clear, Confirm, Text }
 
-    // The loaded recipes by id; null until the first load has finished.
+    // The loaded recipes by id as shown (the reader's translation); null until the first load has finished.
     private Dictionary<int, RecipeDetails>? _recipes;
+
+    // The same recipes as the API sent them: a pick finds its variation here, before any translation.
+    private Dictionary<int, RecipeDetails> _sources = [];
+
+    // Each recipe on the list as the list reads it: its variation, with the member's swaps on top.
+    private Dictionary<int, ShoppingRecipe> _shown = [];
+
+    // Null while the food rules and the swaps are still on their way: the page shows no lines until they are in or failed.
     private ShoppingResult? _result;
     private ApiOutcome? _outcome;
     private int _gone;
+
+    // The names of the recipes whose picked variation is gone.
+    private List<string> _variationGone = [];
 
     // True when a recipe on the list is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
@@ -183,11 +210,70 @@ else
     private ElementReference _textField;
 
     // The page follows the account: a session that ends while it is open shows the sign-in notice.
-    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnAccountChanged;
+        FoodStore.Changed += OnRulesChanged;
+        Swaps.Changed += OnRulesChanged;
+    }
 
-    public void Dispose() => Account.Changed -= OnAccountChanged;
+    public void Dispose()
+    {
+        Account.Changed -= OnAccountChanged;
+        FoodStore.Changed -= OnRulesChanged;
+        Swaps.Changed -= OnRulesChanged;
+    }
 
     private void OnAccountChanged() => InvokeAsync(StateHasChanged);
+
+    // The rules or the swaps arrived, failed, changed or were forgotten (a "who's eating" change, a late load): sum again.
+    private void OnRulesChanged() => _ = InvokeAsync(() =>
+    {
+        if (_recipes is null)
+            return;
+
+        // Forgotten rules are loaded again; a sign-out has no rules to load.
+        if (Account.IsSignedIn && !_settling && !FoodStore.Loaded && !FoodStore.LoadFailed)
+        {
+            _ = SettleRulesAsync();
+        }
+
+        Recompute();
+    });
+
+    // True once the food rules (and the swaps, when the rules avoid something) are in or their load ended without them.
+    // It follows the load tasks, not the stores' flags: a reload after a group change that fails sets no flag and raises no event.
+    private bool _rulesSettled;
+    private int _settleRun;
+    private bool _settling;
+
+    // The rules in memory count whether or not they are marked old (Invalidate): they stay in use until a reload replaces them.
+    // A "Try again" on the rules while the swaps still load waits for the swaps too.
+    private bool Ready => _rulesSettled && (!FoodStore.Checked.Merged.HasAvoidRules || Swaps.Loaded || Swaps.LoadFailed);
+
+    // Loads the rules and the swaps, side by side, and sums when both are in or failed. A newer run takes over from an older one.
+    private async Task SettleRulesAsync()
+    {
+        var run = ++_settleRun;
+        _rulesSettled = false;
+        _settling = true;
+        var swaps = Swaps.EnsureLoadedAsync(SwapCalls);
+        await FoodStore.EnsureLoadedAsync(Accounts);
+        if (FoodStore.Checked.Merged.HasAvoidRules)
+        {
+            await swaps;
+        }
+
+        if (run != _settleRun)
+            return;
+
+        _rulesSettled = true;
+        _settling = false;
+        if (_recipes is not null)
+        {
+            await InvokeAsync(Recompute);
+        }
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -234,6 +320,12 @@ else
         _fromCopy = false;
         StateHasChanged();
         var picks = Shopping.Picks.ToArray();
+        if (picks.Length > 0 && Account.IsSignedIn)
+        {
+            // Next to the recipes: the lines are summed once all three are in or failed.
+            _ = SettleRulesAsync();
+        }
+
         var results = await Task.WhenAll(picks.Select(pick => Copies.GetAsync(pick.RecipeId)));
 
         if (results.Any(result => result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound)))
@@ -254,11 +346,13 @@ else
         // Only when every recipe loaded: a page that fails shows the failure alone.
         _fromCopy = results.Any(result => result.FromCopy);
         var loaded = new Dictionary<int, RecipeDetails>();
+        _sources = [];
         _gone = 0;
         for (var index = 0; index < picks.Length; index++)
         {
             if (results[index] is { Outcome: ApiOutcome.Ok, Value: { IsDraft: false } recipe })
             {
+                _sources[picks[index].RecipeId] = recipe;
                 loaded[picks[index].RecipeId] = Translations.View(recipe);
             }
             else
@@ -273,19 +367,44 @@ else
         Recompute();
     }
 
-    private void Recompute()
+    // The list itself changed (servings, a recipe, a staple, Clear): the export status and the copy-by-hand field are out of date.
+    private void ListChanged()
     {
-        var recipes = Shopping.Picks.Select(pick => new ShoppingRecipe(_recipes![pick.RecipeId], pick.Servings));
-        _result = ShoppingSum.Of(recipes, Shopping.MovedStaples, RecipeText.Language);
         _status = null;
         _showText = false;
+        Recompute();
+    }
+
+    private void Recompute()
+    {
+        if (Shopping.Picks.Count > 0 && !Ready)
+        {
+            // No lines until the rules and the swaps are in or failed: unswapped lines would show first and then change.
+            _result = null;
+            _shown = [];
+            _variationGone = [];
+            StateHasChanged();
+            return;
+        }
+
+        // When the rules or the swaps failed, nothing is swapped, and a pick with no variation reads as written.
+        var rules = FoodStore.Checked.Merged;
+        var swaps = Swaps.Loaded ? Swaps.Swaps : null;
+        _shown = Shopping.Picks.ToDictionary(
+            pick => pick.RecipeId, pick => ShoppingVariation.Apply(pick, _sources[pick.RecipeId], _recipes![pick.RecipeId], rules, swaps, RecipeText.Language));
+        _variationGone = [.. Shopping.Picks.Where(pick => _shown[pick.RecipeId].VariationGone).Select(pick => _recipes![pick.RecipeId].Name)];
+        _result = ShoppingSum.Of(Shopping.Picks.Select(pick => _shown[pick.RecipeId]), Shopping.MovedStaples, RecipeText.Language);
         StateHasChanged();
     }
+
+    // The ingredients a recipe's line stands in place of: "butter" or "onion, butter".
+    private static string ReplacedText(ShoppingPart part) =>
+        string.Join(", ", part.Replaced.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)));
 
     private void SetServings(int recipeId, decimal servings)
     {
         Shopping.Set(recipeId, servings);
-        Recompute();
+        ListChanged();
     }
 
     private void RemoveRecipe(int recipeId)
@@ -293,14 +412,14 @@ else
         Shopping.Remove(recipeId);
         _recipes!.Remove(recipeId);
         _focusNext = Shopping.Picks.Count == 0 ? FocusTarget.Title : FocusTarget.Recipes;
-        Recompute();
+        ListChanged();
     }
 
     private void MoveStaple(int ingredientId)
     {
         Shopping.MoveStaple(ingredientId);
-        Recompute();
-        _focusNext = _result!.Staples.Count > 0 ? FocusTarget.Staples : FocusTarget.ToBuy;
+        ListChanged();
+        _focusNext = _result is { Staples.Count: > 0 } ? FocusTarget.Staples : FocusTarget.ToBuy;
     }
 
     private void AskClear()
@@ -321,7 +440,7 @@ else
         _recipes!.Clear();
         _confirmClear = false;
         _focusNext = FocusTarget.Title;
-        Recompute();
+        ListChanged();
     }
 
     private async Task SendAsync() =>

@@ -1,3 +1,4 @@
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
 
 namespace RSipe.Lib.Tests.Shopping;
@@ -66,6 +67,71 @@ public sealed class ShoppingTextTests
         var text = string.Join(RecordSeparator, "v1", "", $"3{FieldSeparator}0.4", $"4{FieldSeparator}1001", $"5{FieldSeparator}1e1", $"6{FieldSeparator}0.5");
 
         Assert.Equal([new ShoppingPick(6, 0.5m)], ShoppingText.Decode(text).Picks);
+    }
+
+    [Fact]
+    public void Encode_ADefaultPick_KeepsTwoFields_AnyOtherPickGetsFive()
+    {
+        var list = new ShoppingList(
+            [new ShoppingPick(3, 4), new ShoppingPick(4, 2, 2, "Vegan"), new ShoppingPick(5, 2, null, null, true), new ShoppingPick(6, 2, RecipeVariations.Original, null, true), new ShoppingPick(7, 2, -9)], []);
+
+        var text = ShoppingText.Encode(list);
+
+        var fields = text.Split(RecordSeparator).Skip(2).Select(record => record.Split(FieldSeparator)).ToList();
+        Assert.Equal([2, 5, 5, 5, 5], fields.Select(record => record.Length));
+        Assert.Equal(["4", "2", "2", "Vegan", "0"], fields[1]);
+        Assert.Equal(["5", "2", "", "", "1"], fields[2]);
+        Assert.Equal(["6", "2", "0", "", "1"], fields[3]);
+        Assert.Equal(["7", "2", "-9", "", "0"], fields[4]);
+        Assert.Equal(list.Picks, ShoppingText.Decode(text).Picks);
+    }
+
+    [Fact]
+    public void Decode_ARecordFromBeforeVariations_ReadsAsAsTheRecipeOpens_WithSwapsOn()
+    {
+        var pick = Assert.Single(ShoppingText.Decode($"v1{RecordSeparator}{RecordSeparator}3{FieldSeparator}4").Picks);
+
+        Assert.Equal((null, null, false), (pick.Variation, pick.VariationName, pick.SwapsOff));
+    }
+
+    [Fact]
+    public void Decode_ARecordWithABrokenVariationField_IsLeftOut_TheOthersStay()
+    {
+        var text = string.Join(RecordSeparator, "v1", "",
+            $"3{FieldSeparator}4{FieldSeparator}x{FieldSeparator}{FieldSeparator}0",
+            $"4{FieldSeparator}4{FieldSeparator}{FieldSeparator}{FieldSeparator}2",
+            $"5{FieldSeparator}4{FieldSeparator}1{FieldSeparator}Vegan",
+            $"6{FieldSeparator}4{FieldSeparator}99{FieldSeparator}{FieldSeparator}0",
+            $"7{FieldSeparator}4{FieldSeparator}1{FieldSeparator}{new string('x', RecipeRules.VariationNameMax + 1)}{FieldSeparator}0",
+            $"8{FieldSeparator}4{FieldSeparator}1{FieldSeparator}Vegan{FieldSeparator}0");
+
+        Assert.Equal([new ShoppingPick(8, 4, 1, "Vegan")], ShoppingText.Decode(text).Picks);
+    }
+
+    [Fact]
+    public void Decode_ANameOnAnythingButAnAuthorsVariation_IsDropped()
+    {
+        var text = $"v1{RecordSeparator}{RecordSeparator}3{FieldSeparator}4{FieldSeparator}-2{FieldSeparator}Bo's{FieldSeparator}0";
+
+        Assert.Equal([new ShoppingPick(3, 4, -2)], ShoppingText.Decode(text).Picks);
+    }
+
+    [Fact]
+    public void Encode_AVariationNameWithASeparator_StaysOneRecord()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4, 1, $"Va{FieldSeparator}gan{RecordSeparator}"), new ShoppingPick(4, 2)], []);
+
+        var back = ShoppingText.Decode(ShoppingText.Encode(list));
+
+        Assert.Equal([new ShoppingPick(3, 4, 1, "Va gan "), new ShoppingPick(4, 2)], back.Picks);
+    }
+
+    [Fact]
+    public void Encode_KeepsOnlyTheVariationAndTheSwapsFlag_NoRuleSwapOrLine()
+    {
+        var text = ShoppingText.Encode(new ShoppingList([new ShoppingPick(3, 4, 1, "Vegan", true)], []));
+
+        Assert.Equal($"v1{RecordSeparator}{RecordSeparator}3{FieldSeparator}4{FieldSeparator}1{FieldSeparator}Vegan{FieldSeparator}1", text);
     }
 
     [Fact]

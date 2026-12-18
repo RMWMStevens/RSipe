@@ -12,8 +12,15 @@ namespace RSipe.Lib.Shopping;
 /// <remarks>
 /// The text starts with a version, then the ingredient ids of the moved staples separated by commas
 /// (empty for none), then one record per recipe. Records are separated by the ASCII record separator
-/// (U+001E), the recipe id and the servings by the unit separator (U+001F). The servings are a whole number, or
+/// (U+001E), the fields of a record by the unit separator (U+001F). The servings are a whole number, or
 /// a half with a full stop (<c>12.5</c> for half a batch of 25): an older release skips that record.
+/// <para>
+/// A record has 2 fields for a pick that reads "as the recipe opens" with the swaps on (every record before variations were
+/// kept): the recipe id and the servings. Any other pick has 5: the recipe id, the servings, the variation number (empty for
+/// "as the recipe opens"), the variation's name (empty unless it is an author's variation) and <c>1</c> when the swaps are off,
+/// else <c>0</c>. An older release skips a record with 5 fields, as it does for half a batch. Nothing about the member's food
+/// rules or swaps is kept (<see cref="ShoppingPick"/>).
+/// </para>
 /// </remarks>
 public static class ShoppingText
 {
@@ -29,6 +36,12 @@ public static class ShoppingText
             text.Append(RecordSeparator)
                 .Append(Number(pick.RecipeId)).Append(FieldSeparator)
                 .Append(ServingRules.ToStoredText(pick.Servings));
+            if (pick.Variation is not null || pick.SwapsOff)
+            {
+                text.Append(FieldSeparator).Append(pick.Variation is { } variation ? Number(variation) : "")
+                    .Append(FieldSeparator).Append(Clean(pick.VariationName))
+                    .Append(FieldSeparator).Append(pick.SwapsOff ? '1' : '0');
+            }
         }
 
         return text.ToString();
@@ -58,12 +71,36 @@ public static class ShoppingText
     {
         pick = null;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length != 2 || !TryNumber(fields[0], out var recipeId) || !ServingRules.TryParseStored(fields[1], out var servings))
+        if (fields.Length is not (2 or 5) || !TryNumber(fields[0], out var recipeId) || !ServingRules.TryParseStored(fields[1], out var servings))
             return false;
 
-        pick = new ShoppingPick(recipeId, servings);
+        if (fields.Length == 2)
+        {
+            pick = new ShoppingPick(recipeId, servings);
+            return true;
+        }
+
+        int? variation = null;
+        if (fields[2].Length > 0)
+        {
+            if (!RecipeVariations.TryParseNumber(fields[2], out var number))
+                return false;
+
+            variation = (int)number;
+        }
+
+        if (fields[4] is not ("0" or "1"))
+            return false;
+
+        // Only an author's variation has a name to find it by.
+        var name = variation > 0 && fields[3].Length > 0 ? fields[3] : null;
+        pick = new ShoppingPick(recipeId, servings, variation, name, fields[4] == "1");
         return true;
     }
+
+    // A name never holds the separators; a stray one would split the record.
+    private static string Clean(string? name) =>
+        name is null ? "" : name.Replace(RecordSeparator, ' ').Replace(FieldSeparator, ' ');
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 

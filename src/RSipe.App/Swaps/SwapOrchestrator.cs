@@ -116,8 +116,14 @@ public sealed class SwapOrchestrator(RSipeDbContext database)
     private async Task<CatalogueSwap[]> NamedAsync(IReadOnlyList<IngredientSwap> rows, CancellationToken cancellationToken)
     {
         var ids = rows.SelectMany(swap => new[] { swap.FromIngredientId, swap.ToIngredientId }).Distinct().ToList();
-        var names = (await database.Ingredients.AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id)).ToListAsync(cancellationToken))
-            .ToDictionary(ingredient => ingredient.Id, RecipeMapping.NameOf);
-        return [.. rows.Select(swap => new CatalogueSwap(swap.Id, names[swap.FromIngredientId], names[swap.ToIngredientId], swap.Factor, swap.Unit, swap.TipNl, swap.TipEn))];
+        var ingredients = (await database.Ingredients.AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id)).ToListAsync(cancellationToken))
+            .ToDictionary(ingredient => ingredient.Id);
+        return [.. rows.Select(swap =>
+        {
+            var to = ingredients[swap.ToIngredientId];
+            return new CatalogueSwap(
+                swap.Id, RecipeMapping.NameOf(ingredients[swap.FromIngredientId]), RecipeMapping.NameOf(to), swap.Factor, swap.Unit, swap.TipNl, swap.TipEn,
+                to.Section, to.IsStaple == true, RecipeMapping.PackOf(to));
+        })];
     }
 }

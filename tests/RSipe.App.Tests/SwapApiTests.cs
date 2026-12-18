@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Tests.Support;
 using RSipe.Lib;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Swaps;
 
@@ -41,6 +42,16 @@ public sealed class SwapApiTests : IAsyncLifetime
 
     private static Task<HttpResponseMessage> ChangeAsync(HttpClient client, int id, SwapChange change) =>
         client.PutAsync(SwapPaths.Swap(id), JsonContent.Create(change, RSipeJsonContext.Default.SwapChange), Token);
+
+    [Fact]
+    public async Task Get_EachSwapCarriesTheShopSectionStapleFlagAndPackOfItsNewIngredient()
+    {
+        var swaps = await ListAsync(_bo);
+
+        var butter = Assert.Single(swaps, swap => swap.From.NameEn == "butter" && swap.To.NameEn == "plant butter");
+        Assert.Equal((SupermarketSection.DairyEggs, false, new PackSize(250, Unit.Gram)), (butter.ToSection, butter.ToIsStaple, butter.ToPack));
+        Assert.All(swaps, swap => Assert.NotNull(swap.ToSection));
+    }
 
     [Fact]
     public async Task Get_EveryMemberReadsTheSeededSwaps_ByIngredientAndInOrder()

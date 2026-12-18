@@ -1626,8 +1626,11 @@
   <data name="ShoppingFull" xml:space="preserve">
     <value>Je boodschappenlijst heeft al {0} recepten. Haal er eerst een weg.</value>
   </data>
-  <data name="ShoppingOriginalOnly" xml:space="preserve">
-    <value>De lijst gebruikt het recept zoals geschreven, niet de variant.</value>
+  <data name="ShoppingWithSwaps" xml:space="preserve">
+    <value>met vervangers</value>
+  </data>
+  <data name="ShoppingVariationGone" xml:space="preserve">
+    <value>De variant die je van {0} hebt toegevoegd bestaat niet meer, dus de lijst gebruikt het recept zoals geschreven.</value>
   </data>
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Open de lijst</value>
@@ -1685,6 +1688,9 @@
   </data>
   <data name="ShoppingPart" xml:space="preserve">
     <value>{0} ({1}): {2}</value>
+  </data>
+  <data name="ShoppingPartInstead" xml:space="preserve">
+    <value>{0} ({1}): {2}, in plaats van {3}</value>
   </data>
   <data name="ShoppingStaplesTitle" xml:space="preserve">
     <value>Je hebt ook nodig</value>
