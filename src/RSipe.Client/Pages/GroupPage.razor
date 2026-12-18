@@ -496,8 +496,9 @@ else
         {
             Navigation.NavigateTo("account/groups");
         }
-        else if (result is not null)
+        else if (result is not null && !_confirmDelete)
         {
+            // Not while the delete question is open: the focus is on its Back button then.
             _focusLeave = true;
         }
     }
@@ -511,9 +512,9 @@ else
         {
             Navigation.NavigateTo("account/groups");
         }
-        else if (result is not null)
+        else if (result is not null && _confirmDelete)
         {
-            // The question stays and its Delete button was off while the call ran: the focus goes to Back, the safe choice.
+            // The question stays (Back may have closed it meanwhile) and its Delete button was off while the call ran: the focus goes to Back, the safe choice.
             _focusCancelDelete = true;
         }
     }

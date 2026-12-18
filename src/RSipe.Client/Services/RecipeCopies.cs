@@ -173,15 +173,15 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
 
     // After the copies: keeps the photos of the recipes on the list, one at a time, and deletes the others. Stops at the first
     // photo that can't be kept (a 404 is skipped: the API has dropped that photo), and when another sync is waiting: a pin should not wait for the photos of the last start.
-    // Returns true when a photo got a 401: the caller ends the session.
-    private async Task<bool> KeepPhotosAsync(IReadOnlyList<RecipeSummary> listed, int epoch)
+    // A 401 on a photo ends the session, as one on a recipe does.
+    private async Task KeepPhotosAsync(IReadOnlyList<RecipeSummary> listed, int epoch)
     {
         if (epoch != store.Epoch || store.IsBroken || store.PhotosBroken)
-            return false;
+            return;
 
         var plan = PhotoCopyPlan.Of(listed, await store.ListAsync(), await store.ListPhotosAsync());
         if (epoch != store.Epoch || store.IsBroken || store.PhotosBroken)
-            return false;
+            return;
 
         foreach (var path in plan.Delete)
         {
@@ -191,18 +191,17 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
         foreach (var path in plan.Fetch)
         {
             if (_again || epoch != store.Epoch || store.IsBroken || store.PhotosBroken)
-                return false;
+                return;
 
             switch (await store.KeepPhotoAsync(path, epoch))
             {
                 case PhotoKeep.Stop:
-                    return false;
+                    return;
                 case PhotoKeep.SignedOut:
-                    return true;
+                    await account.SessionEndedAsync();
+                    return;
             }
         }
-
-        return false;
     }
 
     private async Task SyncOnceAsync()
@@ -229,10 +228,9 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
             await account.SessionEndedAsync();
         }
 
-        // The same for a photo: its 401 ends the session as a recipe's does.
-        if (!stopped && await KeepPhotosAsync(listed, epoch))
+        if (!stopped)
         {
-            await account.SessionEndedAsync();
+            await KeepPhotosAsync(listed, epoch);
         }
 
         // Takes the next recipe until none is left, the member signed out, the browser refused or a call failed:

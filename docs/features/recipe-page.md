@@ -50,7 +50,7 @@ block-beta
 
 - **Add to shopping list** puts the recipe on the [shopping list](shopping-list.md) at the servings shown (`RecipePage.Actions.cs`, `AddToShopping`). A status line under the top row (`role="status"`, always in the page) says what happened and links to the list. Adding again at the same servings says "Already on your shopping list for 4 people."; the list holds the recipe once. The count of the recipe is its servings, changed with the − and + of the list page.
 - **Add to week plan** opens the meal form under the top row, with the focus on the cooking day ([Week plan](week-plan.md)). Its status line sits there too. After the form closes, the focus goes back to the "+" button.
-- **Add to my recipes** (or "Remove from my recipes" while the recipe is added) puts the recipe of another member on the member's own recipes, or takes it off: see [Added recipes](added-recipes.md#in-the-app). The row changes at once. When the API took the tap, a status line under the top row says "Added to your recipes." or "Removed from your recipes." (the same status region as the shopping line, always in the page); a failed call puts the row back and shows a warning line instead.
+- **Add to my recipes** (or "Remove from my recipes" while the recipe is added) puts the recipe of another member on the member's own recipes, or takes it off: see [Added recipes](added-recipes.md#in-the-app). The row changes at once. When the API took the tap, a status line under the top row says "Added to your recipes." or "Removed from your recipes." (its own status region under the shopping line's, always in the page); a failed call puts the row back and shows a warning line instead.
 
 ## The More menu
 
