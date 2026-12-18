@@ -179,7 +179,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
         // A number that could not be read also breaks its range rule: show only "type a number".
         Errors = [.. unreadable, .. rules.Where(rule => unreadable.All(error => error.Field != rule.Field))];
-        if (Errors.Count > 0)
+        var tooBig = TakeTooBig();
+        if (Errors.Count > 0 || tooBig)
             return false;
 
         Busy = true;
@@ -202,6 +203,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     return photosDone;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
+                    TakeTooBig();
+                    break;
+                case ApiOutcome.TooLarge:
+                    Message = Text["RuleTooBig"];
                     break;
                 case ApiOutcome.Conflict:
                     IsStale = true;
@@ -223,6 +228,18 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             Busy = false;
         }
+    }
+
+    // The size rule is about the whole recipe, not a field: it leaves Errors and shows as the message at the top of the
+    // page. Returns true when it was there.
+    private bool TakeTooBig()
+    {
+        if (Errors.All(error => error.Rule != RecipeRule.TooBig))
+            return false;
+
+        Errors = [.. Errors.Where(error => error.Rule != RecipeRule.TooBig)];
+        Message = Text["RuleTooBig"];
+        return true;
     }
 
     /// <summary>Sends the photo changes that wait again, after one failed.</summary>
@@ -360,6 +377,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     return true;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
+                    TakeTooBig();
                     break;
                 case ApiOutcome.Conflict:
                     IsStale = true;

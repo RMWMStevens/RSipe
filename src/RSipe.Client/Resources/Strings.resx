@@ -873,6 +873,9 @@
   <data name="RuleTooManySteps" xml:space="preserve">
     <value>A recipe has at most {0} steps.</value>
   </data>
+  <data name="RuleTooBig" xml:space="preserve">
+    <value>This recipe is too long to save. Shorten a step, the description or a variation, or remove one.</value>
+  </data>
   <data name="RuleNeedsType" xml:space="preserve">
     <value>Pick at least one type to publish.</value>
   </data>

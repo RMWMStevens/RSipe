@@ -77,10 +77,11 @@ internal static class ApiCall
 
     /// <summary>
     /// The result for a status that has a meaning of its own on every call (sign-in needed, no rights,
-    /// not found, conflict, too many calls, unavailable), or null for any other status.
+    /// not found, conflict, body too large, too many calls, unavailable), or null for any other status.
     /// </summary>
     public static ApiResult<T>? OfStatus<T>(HttpStatusCode status, TimeSpan? retryAfter) => status switch
     {
+        HttpStatusCode.RequestEntityTooLarge => new(ApiOutcome.TooLarge, default, []),
         HttpStatusCode.Unauthorized => new(ApiOutcome.SignedOut, default, []),
         HttpStatusCode.Forbidden => new(ApiOutcome.Forbidden, default, []),
         HttpStatusCode.NotFound => new(ApiOutcome.NotFound, default, []),

@@ -235,7 +235,8 @@ else
         _message = null;
         _stale = false;
         _errors = draft.Check(RecipeText.Language, out var save);
-        if (_errors.Count > 0)
+        var tooBig = TakeTooBig();
+        if (_errors.Count > 0 || tooBig)
         {
             CountRefusal();
             return;
@@ -255,6 +256,18 @@ else
         }
     }
 
+    // The size rule is about the whole recipe, not a field: it leaves the errors and shows as the message at the top.
+    // Returns true when it was there.
+    private bool TakeTooBig()
+    {
+        if (_errors.All(error => error.Rule != RecipeRule.TooBig))
+            return false;
+
+        _errors = [.. _errors.Where(error => error.Rule != RecipeRule.TooBig)];
+        _message = Text["RuleTooBig"];
+        return true;
+    }
+
     // What each answer means for the page: a saved variation opens on the recipe page.
     private async Task HandleAsync(ApiResult<ContributedVariation> result)
     {
@@ -265,7 +278,11 @@ else
                 break;
             case ApiOutcome.Invalid:
                 _errors = result.Errors;
+                TakeTooBig();
                 CountRefusal();
+                break;
+            case ApiOutcome.TooLarge:
+                _message = Text["RuleTooBig"];
                 break;
             case ApiOutcome.Conflict:
                 _stale = true;

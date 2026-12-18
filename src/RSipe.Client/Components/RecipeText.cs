@@ -248,6 +248,7 @@ public static class RecipeText
             (RecipeRule.NeedsType, _) => text["RuleNeedsType"],
             (RecipeRule.NeedsIngredient, _) => text["RuleNeedsIngredient"],
             (RecipeRule.NeedsStep, _) => text["RuleNeedsStep"],
+            (RecipeRule.TooBig, _) => text["RuleTooBig"],
             _ => text["RuleUnknownValue"],
         };
     }
