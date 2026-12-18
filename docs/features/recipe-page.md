@@ -46,10 +46,11 @@ block-beta
 
 ## The plus menu
 
-`Components/RecipeAddMenu.razor` is a second disclosure of the top row, built like the More menu on `PopupMenuBase` and the same popover and `.more-row` rows. It opens under the title line (`.add-menu`, anchored to the line, not to its button), so it stays on the screen at 320 px. Its rows are "Add to shopping list" and "Add to week plan", in that order; another row is one more button and one more callback.
+`Components/RecipeAddMenu.razor` is a second disclosure of the top row, built like the More menu on `PopupMenuBase` and the same popover and `.more-row` rows. It opens under the title line (`.add-menu`, anchored to the line, not to its button), so it stays on the screen at 320 px. Its rows are "Add to shopping list", "Add to week plan" and, on a recipe of another member only, "Add to my recipes", in that order; another row is one more button and one more callback.
 
 - **Add to shopping list** puts the recipe on the [shopping list](shopping-list.md) at the servings shown (`RecipePage.Actions.cs`, `AddToShopping`). A status line under the top row (`role="status"`, always in the page) says what happened and links to the list. Adding again at the same servings says "Already on your shopping list for 4 people."; the list holds the recipe once. The count of the recipe is its servings, changed with the − and + of the list page.
 - **Add to week plan** opens the meal form under the top row, with the focus on the cooking day ([Week plan](week-plan.md)). Its status line sits there too. After the form closes, the focus goes back to the "+" button.
+- **Add to my recipes** (or "Remove from my recipes" while the recipe is added) puts the recipe of another member on the member's own recipes, or takes it off: see [Added recipes](added-recipes.md#in-the-app). It has no status line: the row changes at once, and a failed call puts it back and shows a warning line under the top row.
 
 ## The More menu
 
@@ -69,5 +70,5 @@ block-beta
 ## Files
 
 - `src/RSipe.Client/Pages/RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`)
-- `src/RSipe.Client/Components/` (`RecipeTopRow.razor`, `RecipeAddMenu.razor` is the "+" menu, `RecipeWeekAdd.razor`, `RecipeMoreMenu.razor` is the More menu, `PopupMenuBase.cs` its open, close and focus code, `PopupHistory.cs` gives an open menu its history entry)
+- `src/RSipe.Client/Components/` (`RecipeTopRow.razor`, `RecipeAddMenu.razor` is the "+" menu with the add row, `RecipeWeekAdd.razor`, `RecipeMoreMenu.razor` is the More menu, `PopupMenuBase.cs` its open, close and focus code, `PopupHistory.cs` gives an open menu its history entry)
 - `src/RSipe.Client/Services/BrowserPrint.cs`

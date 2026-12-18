@@ -80,7 +80,7 @@ public sealed class RecipeListStore(BrowserStorage storage)
 
     /// <summary>
     /// Adds a recipe to the list when it is not in it, and keeps the copy on the device: another member's recipe the member just
-    /// pinned, which the start screen then shows at once. Does nothing while no list is known.
+    /// pinned or added, which the start screen then shows at once. Does nothing while no list is known.
     /// </summary>
     public void AddIfMissing(RecipeSummary recipe)
     {

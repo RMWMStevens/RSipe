@@ -624,6 +624,15 @@
   <data name="PinFailed" xml:space="preserve">
     <value>Vastmaken of losmaken lukt nu niet. Probeer het zo nog eens.</value>
   </data>
+  <data name="AddToMyRecipes" xml:space="preserve">
+    <value>Zet bij mijn recepten</value>
+  </data>
+  <data name="RemoveFromMyRecipes" xml:space="preserve">
+    <value>Haal uit mijn recepten</value>
+  </data>
+  <data name="AddToMyRecipesFailed" xml:space="preserve">
+    <value>Je recepten aanpassen lukt nu niet. Probeer het zo nog eens.</value>
+  </data>
   <data name="DraftPrivate" xml:space="preserve">
     <value>Alleen jij ziet dit concept. Publiceren laat het aan iedereen zien.</value>
   </data>

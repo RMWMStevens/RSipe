@@ -133,6 +133,22 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
         }
     }
 
+    /// <summary>
+    /// Sets <see cref="RecipeDetails.IsAdded"/> in the recipe's kept copy, once the API took the member's add or its removal: nothing
+    /// else in the recipe differs, so it is not fetched again. Does nothing when there is no copy.
+    /// </summary>
+    public async Task KeepAddedAsync(int id, bool added)
+    {
+        if (store.IsBroken)
+            return;
+
+        var epoch = store.Epoch;
+        if (await store.GetAsync(id) is { } copy && copy.IsAdded != added)
+        {
+            await store.PutAsync(copy with { IsAdded = added }, epoch);
+        }
+    }
+
     /// <summary>Deletes the copy of a recipe that was deleted.</summary>
     public Task RemoveAsync(int id)
     {

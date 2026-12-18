@@ -77,22 +77,7 @@ A pin of another member's recipe keeps it on the start screen: `GET /api/v1/reci
 
 ## Added recipes
 
-A member can add someone else's recipe to their own recipes. It then shows in the start screen's list, with its cook's name, and not in the Pinned row unless it is pinned too. Pin and add are separate: a pinned recipe keeps its Pinned row, and an add keeps the recipe in the list also when the group that showed it ends. An add belongs to one member and one recipe, like a pin: adding twice changes nothing and keeps the first time (`AddedAt`), and removing answers 204 also when there was none.
-
-```mermaid
-flowchart LR
-    Put["PUT recipes/{id}/add"] --> Seen{"The caller may see the recipe?"}
-    Seen -->|"no"| NotFound["404"]
-    Seen -->|"yes"| Own{"The caller wrote it?"}
-    Own -->|"yes"| Refused["403"]
-    Own -->|"no"| Row["RecipeAdds row: recipe, member, time"]
-    Row --> Home["by=home lists the recipe"]
-```
-
-- **Who can add:** a published recipe of another member. A recipe of the caller's own is refused (403): it is on their list already. A recipe the caller may not see (someone else's draft, or none) gives 404.
-- **On the start screen:** `RecipeOrchestrator.Filter` adds "the caller added it" to the `by=home` rule. The summary does not say it was added: the card shows the cook's name as on any recipe of someone else, and the offline copy needs nothing new.
-- **Remove:** an add that is removed leaves the list at the next fresh list, unless the member pinned the recipe or it is a groupmate's.
-- **The app has no button for it yet:** the calls and the list rule are in place. The row "Add to my recipes" in the recipe page's "+" menu comes with that menu.
+A member can add someone else's recipe to their own recipes, with the row "Add to my recipes" in the recipe page's "+" menu. The rules, the row and what the device keeps are in [Added recipes](added-recipes.md). The tables and the calls are below.
 
 ## Data
 
@@ -117,7 +102,7 @@ All calls need a signed-in member (401 without one).
 | `PUT /api/v1/recipes/{id}/add` | Adds someone else's recipe to the caller's own recipes: 204, 404 when it is not visible, 403 for the caller's own recipe. |
 | `DELETE /api/v1/recipes/{id}/add` | Removes the add: 204, also when there was none. |
 | `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's), `pinnedAt` (the caller's) and `version` (the recipe's, for the [offline copies](offline-recipes.md)). `by=home` lists the caller's own recipes, the ones they pinned or added and those of their group members, see [Search and filters](search.md#api). |
-| `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`. |
+| `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`, and `isAdded` ([Added recipes](added-recipes.md#on-the-server)). |
 
 ## Failure
 
