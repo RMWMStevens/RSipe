@@ -27,7 +27,7 @@ public static class ShoppingVariation
     /// <param name="pick">The pick.</param>
     /// <param name="source">The recipe as the API sent it: the pick's variation is found in it, before any translation.</param>
     /// <param name="shown">The recipe as shown, the translated copy when the reader picked one; the same positions as <paramref name="source"/>.</param>
-    /// <param name="rules">The member's merged food rules, or <see langword="null"/> before they have arrived (or when they failed).</param>
+    /// <param name="rules">The member's merged food rules, or <see langword="null"/> when there are none: the recipe is not swapped and a pick with no variation reads as written.</param>
     /// <param name="swaps">The catalogue swaps, or <see langword="null"/> before they have arrived (or when they failed): no line is swapped then.</param>
     /// <param name="language">"nl" or "en".</param>
     public static ShoppingRecipe Apply(

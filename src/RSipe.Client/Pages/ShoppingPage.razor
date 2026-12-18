@@ -233,7 +233,7 @@ else
             return;
 
         // Forgotten rules are loaded again; a sign-out has no rules to load.
-        if (Account.IsSignedIn && !FoodStore.Loaded && !FoodStore.LoadFailed)
+        if (Account.IsSignedIn && !_settling && !FoodStore.Loaded && !FoodStore.LoadFailed)
         {
             _ = SettleRulesAsync();
         }
@@ -245,15 +245,21 @@ else
     // It follows the load tasks, not the stores' flags: a reload after a group change that fails sets no flag and raises no event.
     private bool _rulesSettled;
     private int _settleRun;
+    private bool _settling;
+
+    // The rules in memory count whether or not they are marked old (Invalidate): they stay in use until a reload replaces them.
+    // A "Try again" on the rules while the swaps still load waits for the swaps too.
+    private bool Ready => _rulesSettled && (!FoodStore.Checked.Merged.HasAvoidRules || Swaps.Loaded || Swaps.LoadFailed);
 
     // Loads the rules and the swaps, side by side, and sums when both are in or failed. A newer run takes over from an older one.
     private async Task SettleRulesAsync()
     {
         var run = ++_settleRun;
         _rulesSettled = false;
+        _settling = true;
         var swaps = Swaps.EnsureLoadedAsync(SwapCalls);
         await FoodStore.EnsureLoadedAsync(Accounts);
-        if (FoodStore.Loaded && FoodStore.Checked.Merged.HasAvoidRules)
+        if (FoodStore.Checked.Merged.HasAvoidRules)
         {
             await swaps;
         }
@@ -262,6 +268,7 @@ else
             return;
 
         _rulesSettled = true;
+        _settling = false;
         if (_recipes is not null)
         {
             await InvokeAsync(Recompute);
@@ -370,7 +377,7 @@ else
 
     private void Recompute()
     {
-        if (Shopping.Picks.Count > 0 && !_rulesSettled)
+        if (Shopping.Picks.Count > 0 && !Ready)
         {
             // No lines until the rules and the swaps are in or failed: unswapped lines would show first and then change.
             _result = null;
@@ -381,7 +388,7 @@ else
         }
 
         // When the rules or the swaps failed, nothing is swapped, and a pick with no variation reads as written.
-        var rules = FoodStore.Loaded ? FoodStore.Checked.Merged : null;
+        var rules = FoodStore.Checked.Merged;
         var swaps = Swaps.Loaded ? Swaps.Swaps : null;
         _shown = Shopping.Picks.ToDictionary(
             pick => pick.RecipeId, pick => ShoppingVariation.Apply(pick, _sources[pick.RecipeId], _recipes![pick.RecipeId], rules, swaps, RecipeText.Language));
