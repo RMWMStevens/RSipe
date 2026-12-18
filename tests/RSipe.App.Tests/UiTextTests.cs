@@ -108,6 +108,11 @@ public sealed class UiTextTests
             Assert.Equal(named, name);
             Assert.StartsWith(visible, name, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public void IngredientRemoveQuestionButton_KeepsItsOwnName()
+    {
         Assert.Equal("Remove {0}", ResourceTexts.Read("IngredientStrings.resx")["RemoveNamed"]);
         Assert.Equal("{0} verwijderen", ResourceTexts.Read("IngredientStrings.nl.resx")["RemoveNamed"]);
     }

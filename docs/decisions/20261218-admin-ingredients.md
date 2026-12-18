@@ -125,7 +125,7 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 
 ## 12. What does the ingredient form's Remove button say?
 
-**Decision:** "Remove" / "Verwijder", without the three dots, also in its screen reader label (Roel, 2026-12-18, from a change request on the PR); record 13 then gives the label its own name.
+**Decision:** "Remove" / "Verwijder", without the three dots (Roel, 2026-12-18, from a change request on the PR).
 
 **Alternatives**
 - **No dots, the shorter Dutch word (chosen):** "Verwijder" fits the row at 360 px; the action is the button inside the remove question.
