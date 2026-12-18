@@ -60,9 +60,9 @@
         overflow-y: auto;
     }
 
-    /* The timers bar (up to 3 rows of 48px and the border) sticks to the bottom: the column ends above it. */
+    /* The timers bar sticks to the bottom: the column ends above its tallest size. */
     #app:has(.timer-bar) .recipe-columns > .print-ingredients {
-        max-height: calc(100dvh - 2rem - 3 * 48px - 1px);
+        max-height: calc(100dvh - 2rem - var(--timer-bar-max));
     }
 
     /* Home and Find: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */

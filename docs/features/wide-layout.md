@@ -29,7 +29,7 @@ block-beta
     ing["Ingredients (a third, stays in view)"]:1 steps["Steps (two thirds)"]:2
 ```
 
-- The head, the tiles, the labels and "Start" sit across the top. The description keeps 48rem, and the tiles their phone size. "Start" is as wide as the ingredients column under it.
+- The head, the tiles, the labels and "Start" sit across the top. The description keeps 48rem, and each tile is at most 12rem wide. "Start" is as wide as the ingredients column under it.
 - `.recipe-columns` is a grid of 1fr and 2fr with a gap of 2.5rem. It wraps the ingredients section and the steps section, which are in this order in the page, so the reading and Tab order is the screen order. A recipe with no steps keeps one column.
 - The ingredients column is sticky (`top: 1rem`): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 2rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter, so the bar never covers its end.
 - The loading shapes keep their phone layout (two sections one under the other); the tiles of the loading page use the wide tile size, so they do not jump when the recipe arrives.
