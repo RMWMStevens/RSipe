@@ -19,6 +19,8 @@
   <ItemGroup>
     <!-- The synthetic JPEGs of the Lib tests, so both projects check photos with the same bytes. -->
     <Compile Include="..\RSipe.Lib.Tests\Photos\JpegKit.cs" Link="Support\JpegKit.cs" />
+    <!-- The saves of an exact size, so both projects check the size rule with the same recipes. -->
+    <Compile Include="..\RSipe.Lib.Tests\Recipes\SizedRecipes.cs" Link="Support\SizedRecipes.cs" />
   </ItemGroup>
 
   <ItemGroup>

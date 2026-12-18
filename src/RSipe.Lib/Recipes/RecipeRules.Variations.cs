@@ -57,6 +57,7 @@ public static partial class RecipeRules
         {
             errors.Add(new("language", RecipeRule.UnknownValue));
         }
+        CheckBodySize(errors, BodyBytes(save));
         return errors;
     }
 

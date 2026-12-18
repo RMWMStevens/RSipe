@@ -30,4 +30,7 @@ public enum RecipeRule
 
     /// <summary>A phone number in a text.</summary>
     PhoneInText,
+
+    /// <summary>A recipe (or a contributed variation) whose save body is over <see cref="RecipeRules.BodyMax"/> bytes.</summary>
+    TooBig,
 }

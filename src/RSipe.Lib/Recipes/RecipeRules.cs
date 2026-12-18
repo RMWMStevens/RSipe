@@ -72,6 +72,7 @@ public static partial class RecipeRules
         CheckIngredients(errors, recipe.Ingredients);
         CheckSteps(errors, recipe.Steps);
         CheckVariations(errors, recipe);
+        CheckBodySize(errors, BodyBytes(recipe));
 
         return errors;
     }

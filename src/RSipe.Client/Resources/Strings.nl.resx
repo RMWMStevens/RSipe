@@ -873,6 +873,9 @@
   <data name="RuleTooManySteps" xml:space="preserve">
     <value>Een recept heeft hoogstens {0} stappen.</value>
   </data>
+  <data name="RuleTooBig" xml:space="preserve">
+    <value>Dit recept is te lang om op te slaan. Maak een stap, de beschrijving of een variatie korter, of haal er een weg.</value>
+  </data>
   <data name="RuleNeedsType" xml:space="preserve">
     <value>Kies minstens één soort om te publiceren.</value>
   </data>

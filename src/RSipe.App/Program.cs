@@ -19,6 +19,7 @@ using RSipe.App.Translations;
 using RSipe.App.Week;
 using RSipe.DAL;
 
+// RecipeRules.BodyMax (the size budget of a recipe save) is below this and Apache's LimitRequestBody: keep it that way.
 const long MaxRequestBodyBytes = 1024 * 1024;
 const string ConnectionStringName = "RSipe";
 
