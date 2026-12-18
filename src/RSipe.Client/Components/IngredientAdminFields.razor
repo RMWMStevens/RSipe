@@ -4,12 +4,14 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The fields of the admin's add and edit form of an ingredient: both names and plurals, the diet and the allergens. A name
-   that the translation service made says so under its field. Not a <form>: the page's buttons save. Docs: docs/features/admin-ingredients.md. *@
+   that the translation service made says so under its field. Not a <form>: the page's buttons save. The names bind on every
+   key, so a form that moves on a wide window (IngredientAdminRow.razor) loses nothing that was typed.
+   Docs: docs/features/admin-ingredients.md. *@
 
 <div class="name-pair">
     <div class="field">
         <label class="field-label" for="@(Id)-name-en">@Words["NameEn"]</label>
-        <input id="@(Id)-name-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameEn"
+        <input id="@(Id)-name-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameEn" @bind:event="oninput"
                aria-invalid="@(Error("nameEn") is null ? null : "true")" aria-describedby="@Describe("nameEn", MachineLanguage == "en" ? "-en-made" : null)" />
         @if (MachineLanguage == "en")
         {
@@ -19,11 +21,11 @@
     </div>
     <div class="field">
         <label class="field-label" for="@(Id)-plural-en">@Words["PluralEn"]</label>
-        <input id="@(Id)-plural-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralEn" />
+        <input id="@(Id)-plural-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralEn" @bind:event="oninput" />
     </div>
     <div class="field">
         <label class="field-label" for="@(Id)-name-nl">@Words["NameNl"]</label>
-        <input id="@(Id)-name-nl" class="input" lang="nl" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameNl"
+        <input id="@(Id)-name-nl" class="input" lang="nl" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameNl" @bind:event="oninput"
                aria-invalid="@(Error("nameNl") is null ? null : "true")" aria-describedby="@Describe("nameNl", MachineLanguage == "nl" ? "-nl-made" : null)" />
         @if (MachineLanguage == "nl")
         {
@@ -33,7 +35,7 @@
     </div>
     <div class="field">
         <label class="field-label" for="@(Id)-plural-nl">@Words["PluralNl"]</label>
-        <input id="@(Id)-plural-nl" class="input" lang="nl" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralNl" />
+        <input id="@(Id)-plural-nl" class="input" lang="nl" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralNl" @bind:event="oninput" />
     </div>
 </div>
 <FieldError Id="@($"{Id}-name-error")" Message="@Error("name")" Announce="true" />

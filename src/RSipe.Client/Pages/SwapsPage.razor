@@ -40,101 +40,112 @@ else
         }
     </div>
 
-    <section class="account-section swap-add" aria-labelledby="swap-add-title">
-        <h2 id="swap-add-title">@Food["SwapsAdd"]</h2>
-        <form @onsubmit="AddAsync" novalidate>
-            <div class="field">
-                <label class="field-label" for="swap-from">@Food["SwapsFrom"]</label>
-                <select id="swap-from" class="input" @bind="_from">
-                    <option value="0">@Food["SwapsPick"]</option>
-                    @foreach (var ingredient in _catalogue)
-                    {
-                        <option value="@ingredient.Id">@Label(ingredient)</option>
-                    }
-                </select>
-            </div>
-            <div class="field">
-                <label class="field-label" for="swap-to">@Food["SwapsTo"]</label>
-                <select id="swap-to" class="input" @bind="_to">
-                    <option value="0">@Food["SwapsPick"]</option>
-                    @foreach (var ingredient in _catalogue)
-                    {
-                        <option value="@ingredient.Id">@Label(ingredient)</option>
-                    }
-                </select>
-            </div>
-            <SwapFields Id="swap-new" Factor="_factor" FactorChanged="value => _factor = value" Chosen="_unit" ChosenChanged="value => _unit = value"
-                        TipNl="_tipNl" TipNlChanged="value => _tipNl = value" TipEn="_tipEn" TipEnChanged="value => _tipEn = value" />
-            <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Food["SwapsAddButton"]</button>
-        </form>
-    </section>
-    <div role="status">
-        @if (_message is not null && _messageAt == 0)
-        {
-            <p class="notice notice-warning">@_message</p>
-        }
-    </div>
-
-    @foreach (var group in Groups())
-    {
-        <section class="swap-group" aria-labelledby="swap-group-@group[0].From.Id">
-            <h2 id="swap-group-@group[0].From.Id">@Label(group[0].From)</h2>
-            <ol class="swap-list">
-                @for (var index = 0; index < group.Count; index++)
-                {
-                    var swap = group[index];
-                    var position = index;
-                    <li>
-                        <p>
-                            <span class="swap-to">@Label(swap.To)</span>
-                            <span class="note">· @Food["SwapsFactorLine", swap.Factor.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture), swap.Unit is { } unit ? RecipeText.UnitChoice(Text, unit) : Food["SwapsUnitSame"]]</span>
-                        </p>
-                        @if (!string.IsNullOrEmpty(swap.TipNl))
-                        {
-                            <p class="note">NL: @swap.TipNl</p>
-                        }
-                        @if (!string.IsNullOrEmpty(swap.TipEn))
-                        {
-                            <p class="note">EN: @swap.TipEn</p>
-                        }
-                        @if (_editing == swap.Id)
-                        {
-                            <SwapFields Id="@($"swap-{swap.Id}")" Factor="_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
-                                        TipNl="_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="_editTipEn" TipEnChanged="value => _editTipEn = value" />
-                            <div class="field-row field-wrap">
-                                <button type="button" class="button button-primary" disabled="@_busy" @onclick="() => SaveAsync(swap)">@Food["SwapsSave"]</button>
-                                <button type="button" class="button button-outline" @onclick="() => CloseEdit(swap)">@Text["Close"]</button>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="field-row field-wrap">
-                                <button type="button" class="button button-outline" disabled="@(position == 0 || _busy)" aria-label="@Food["SwapsMoveUp", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, true)">↑</button>
-                                <button type="button" class="button button-outline" disabled="@(position == group.Count - 1 || _busy)" aria-label="@Food["SwapsMoveDown", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, false)">↓</button>
-                                <button type="button" class="button button-outline" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @ref="_editButtons[swap.Id]" @onclick="() => StartEdit(swap)">@Text["Edit"]</button>
-                                <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @ref="_removeButtons[swap.Id]" @onclick="() => _askRemove = swap.Id">@Food["SwapsRemove"]</button>
-                            </div>
-                            @if (_askRemove == swap.Id)
+    @* On a wide window the add form is the side column and the groups the main column (css/wide-layout.css); below that the two
+       wrappers are plain blocks. Docs: docs/features/wide-layout.md. *@
+    <div class="admin-columns">
+        <div class="admin-side admin-sticky">
+            <section class="account-section swap-add" aria-labelledby="swap-add-title">
+                <h2 id="swap-add-title">@Food["SwapsAdd"]</h2>
+                <form @onsubmit="AddAsync" novalidate>
+                    <div class="field">
+                        <label class="field-label" for="swap-from">@Food["SwapsFrom"]</label>
+                        <select id="swap-from" class="input" @bind="_from">
+                            <option value="0">@Food["SwapsPick"]</option>
+                            @foreach (var ingredient in _catalogue)
                             {
-                                <div class="notice notice-warning" role="alert">
-                                    <p>@Food["SwapsRemoveAsk", Label(swap.To), Label(swap.From)]</p>
-                                    <div class="field-row">
-                                        <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
-                                        <button type="button" class="button button-outline" @onclick="() => KeepSwap(swap)">@Text["KeepIt"]</button>
-                                    </div>
-                                </div>
+                                <option value="@ingredient.Id">@Label(ingredient)</option>
                             }
-                        }
-                        @* A refusal or a failed call on this swap shows here, next to its buttons. *@
-                        @if (_message is not null && _messageAt == swap.Id)
-                        {
-                            <p class="notice notice-warning" role="alert">@_message</p>
-                        }
-                    </li>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="swap-to">@Food["SwapsTo"]</label>
+                        <select id="swap-to" class="input" @bind="_to">
+                            <option value="0">@Food["SwapsPick"]</option>
+                            @foreach (var ingredient in _catalogue)
+                            {
+                                <option value="@ingredient.Id">@Label(ingredient)</option>
+                            }
+                        </select>
+                    </div>
+                    <SwapFields Id="swap-new" Factor="_factor" FactorChanged="value => _factor = value" Chosen="_unit" ChosenChanged="value => _unit = value"
+                                TipNl="_tipNl" TipNlChanged="value => _tipNl = value" TipEn="_tipEn" TipEnChanged="value => _tipEn = value" />
+                    <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Food["SwapsAddButton"]</button>
+                </form>
+            </section>
+            <div role="status">
+                @if (_message is not null && _messageAt == 0)
+                {
+                    <p class="notice notice-warning">@_message</p>
                 }
-            </ol>
-        </section>
-    }
+            </div>
+        </div>
+
+        <div class="admin-main">
+            @foreach (var group in Groups())
+            {
+                <section class="swap-group" aria-labelledby="swap-group-@group[0].From.Id">
+                    <h2 id="swap-group-@group[0].From.Id">@Label(group[0].From)</h2>
+                    <ol class="swap-list">
+                        @for (var index = 0; index < group.Count; index++)
+                        {
+                            var swap = group[index];
+                            var position = index;
+                            @* A swap with its edit fields or remove question open stacks as on a phone, also on a wide window. *@
+                            <li class="@(_editing == swap.Id || _askRemove == swap.Id ? "swap-open" : null)">
+                                <div class="swap-text">
+                                    <p>
+                                        <span class="swap-to">@Label(swap.To)</span>
+                                        <span class="note">· @Food["SwapsFactorLine", swap.Factor.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture), swap.Unit is { } unit ? RecipeText.UnitChoice(Text, unit) : Food["SwapsUnitSame"]]</span>
+                                    </p>
+                                    @if (!string.IsNullOrEmpty(swap.TipNl))
+                                    {
+                                        <p class="note">NL: @swap.TipNl</p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(swap.TipEn))
+                                    {
+                                        <p class="note">EN: @swap.TipEn</p>
+                                    }
+                                </div>
+                                @if (_editing == swap.Id)
+                                {
+                                    <SwapFields Id="@($"swap-{swap.Id}")" Factor="_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
+                                                TipNl="_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="_editTipEn" TipEnChanged="value => _editTipEn = value" />
+                                    <div class="field-row field-wrap">
+                                        <button type="button" class="button button-primary" disabled="@_busy" @onclick="() => SaveAsync(swap)">@Food["SwapsSave"]</button>
+                                        <button type="button" class="button button-outline" @onclick="() => CloseEdit(swap)">@Text["Close"]</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="field-row field-wrap">
+                                        <button type="button" class="button button-outline" disabled="@(position == 0 || _busy)" aria-label="@Food["SwapsMoveUp", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, true)">↑</button>
+                                        <button type="button" class="button button-outline" disabled="@(position == group.Count - 1 || _busy)" aria-label="@Food["SwapsMoveDown", Label(swap.To), Label(swap.From)]" @onclick="() => MoveAsync(swap, false)">↓</button>
+                                        <button type="button" class="button button-outline" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @ref="_editButtons[swap.Id]" @onclick="() => StartEdit(swap)">@Text["Edit"]</button>
+                                        <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @ref="_removeButtons[swap.Id]" @onclick="() => _askRemove = swap.Id">@Food["SwapsRemove"]</button>
+                                    </div>
+                                    @if (_askRemove == swap.Id)
+                                    {
+                                        <div class="notice notice-warning" role="alert">
+                                            <p>@Food["SwapsRemoveAsk", Label(swap.To), Label(swap.From)]</p>
+                                            <div class="field-row">
+                                                <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
+                                                <button type="button" class="button button-outline" @onclick="() => KeepSwap(swap)">@Text["KeepIt"]</button>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                @* A refusal or a failed call on this swap shows here, next to its buttons. *@
+                                @if (_message is not null && _messageAt == swap.Id)
+                                {
+                                    <p class="notice notice-warning" role="alert">@_message</p>
+                                }
+                            </li>
+                        }
+                    </ol>
+                </section>
+            }
+        </div>
+    </div>
 }
 
 @code {
