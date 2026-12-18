@@ -11,8 +11,9 @@ public static class WeekShopping
 {
     /// <summary>
     /// Puts each recipe cooked from <paramref name="from"/> to <paramref name="to"/> onto the shopping list at its
-    /// servings, through <paramref name="set"/> (<see cref="ShoppingList.Set"/> as the recipe page does): a recipe cooked
-    /// twice gets the sum, and one that is on the list already takes these servings. Recipes go on in the order they are
+    /// servings, through <paramref name="set"/> (<see cref="ShoppingList.Set(int, decimal)"/>, as the shopping page's
+    /// stepper does): a recipe cooked twice gets the sum. One that is on the list already takes these servings and keeps its variation
+    /// and swaps state; a new one reads "as the recipe opens". Recipes go on in the order they are
     /// cooked. A meal whose recipe is missing from <paramref name="recipes"/> or not available is left out.
     /// </summary>
     public static WeekShoppingResult AddTo(

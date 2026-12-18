@@ -11,15 +11,15 @@ namespace RSipe.Lib.Shopping;
 public static class ShoppingVariation
 {
     /// <summary>
-    /// Returns the pick for a recipe the cook adds from the recipe page, which shows variation number <paramref name="shown"/> of
+    /// Returns the pick for a recipe the cook adds from the recipe page, which shows variation number <paramref name="variation"/> of
     /// <paramref name="source"/> (the recipe as the API sent it). The original with the swaps on is "as the recipe opens", so the
     /// pick stays the 2 fields an older release reads (<see cref="ShoppingText"/>). Any other pick keeps the number, and for an
     /// author's variation its name.
     /// </summary>
-    public static ShoppingPick PickOf(RecipeDetails source, decimal servings, int shown, bool swapsOff) =>
-        shown == RecipeVariations.Original && !swapsOff
+    public static ShoppingPick PickOf(RecipeDetails source, decimal servings, int variation, bool swapsOff) =>
+        variation == RecipeVariations.Original && !swapsOff
             ? new ShoppingPick(source.Id, servings)
-            : new ShoppingPick(source.Id, servings, shown, shown >= 1 && shown <= source.Variations.Count ? source.Variations[shown - 1].Name : null, swapsOff);
+            : new ShoppingPick(source.Id, servings, variation, variation >= 1 && variation <= source.Variations.Count ? source.Variations[variation - 1].Name : null, swapsOff);
 
     /// <summary>
     /// Returns the recipe of <paramref name="pick"/> as the list sums it.

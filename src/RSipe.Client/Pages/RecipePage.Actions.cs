@@ -212,13 +212,9 @@ public partial class RecipePage
         var recipe = _recipe!;
         var pick = ShoppingVariation.PickOf(_source ?? recipe, _servings, _variation, SwapView.IsOff(recipe.Id, FoodStore));
         var what = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
-        if (_applied?.VariationName is { } variation)
+        if (_applied is { } applied && RecipeText.VariationAndSwaps(Text, applied) is { } extra)
         {
-            what += ", " + variation;
-        }
-        if (_applied is { SwapsMade.Count: > 0 } && !pick.SwapsOff)
-        {
-            what += ", " + Text["ShoppingWithSwaps"];
+            what += ", " + extra;
         }
 
         var set = Shopping.Set(pick);

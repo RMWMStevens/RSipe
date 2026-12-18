@@ -147,6 +147,25 @@ public static class RecipeText
         return whole == servings ? pieces : text["PiecesAbout", pieces];
     }
 
+    /// <summary>
+    /// What a shopping list entry says next to its recipe: the variation's name, then "with swaps" when a swap was made ("Vegan, with swaps").
+    /// <see langword="null"/> for the original with no swap.
+    /// </summary>
+    public static string? VariationAndSwaps(IStringLocalizer<Strings> text, AppliedRecipe applied)
+    {
+        var parts = new List<string>();
+        if (applied.VariationName is { } variation)
+        {
+            parts.Add(variation);
+        }
+        if (applied.SwapsMade.Count > 0)
+        {
+            parts.Add(text["ShoppingWithSwaps"]);
+        }
+
+        return parts.Count == 0 ? null : string.Join(", ", parts);
+    }
+
     /// <summary>The servings as the cook counts them: "2 batches" for a recipe in batches, else "6 people".</summary>
     public static string ServingsText(IStringLocalizer<Strings> text, YieldUnit unit, int recipeYield, decimal servings) =>
         ServingRules.InBatches(unit)

@@ -114,6 +114,9 @@
   <data name="AllergenMolluscs" xml:space="preserve">
     <value>Weekdieren</value>
   </data>
+  <data name="NoticeNotLoadedShopping" xml:space="preserve">
+    <value>Je voedselregels konden niet worden geladen, dus de lijst toont de ingrediënten zonder vervangers.</value>
+  </data>
   <data name="NoticeNotLoaded" xml:space="preserve">
     <value>Je voedselregels konden niet worden geladen, dus deze pagina waarschuwt er niet voor.</value>
   </data>
