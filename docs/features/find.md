@@ -1,6 +1,6 @@
 # Find recipes
 
-The start screen lists "my recipes" only: the member's own recipes, the ones they pinned or added and those of the people in their [groups](groups.md) (see [Recipes](recipes.md#the-start-screen-and-fast-start)). A "Find recipes" button under its list opens the Find page, `/find`, which lists the published recipes of everyone else: the members who share no group with the member (a recipe of one of them that the member added is on the start screen and here). It uses the same [search and filters](search.md) as the start screen, over its own list.
+The start screen lists "my recipes" only: the member's own recipes, the ones they pinned or added and those of the people in their [groups](groups.md) (see [Recipes](recipes.md#the-start-screen-and-fast-start)). A "Find recipes" button under its list opens the Find page, `/find`, which lists the published recipes of everyone else: the members who share no group with the member (a recipe of one of them that the member added is on the start screen and here). It uses the same [search and filters](search.md) as the start screen, over its own list. On a window of 840 x 480 px or more the cards are a grid, up to 72rem wide ([Wide layout](wide-layout.md)).
 
 ```mermaid
 flowchart LR

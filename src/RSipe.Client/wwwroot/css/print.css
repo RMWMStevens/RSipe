@@ -261,7 +261,8 @@ a.source-badge:hover {
 /* Layout B: each group of ingredient lines is a float on the left, stacked under the one before.
    Each group is a float of its own because Chrome moves a float that does not fit the rest of a page, but would fit
    a page of its own, to the next page whole: that is one group, not the whole column. */
-.print-ingredients {
+.print-ingredients,
+.recipe-columns {
     display: contents;
 }
 

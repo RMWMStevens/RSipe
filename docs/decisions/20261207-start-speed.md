@@ -22,7 +22,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Centre only the About block: Start times and Not found stay on the left.
 - Centre the text too: the label and value columns lose their straight left edge.
 
-**Why:** one readable width for all pages. **Undo:** easy.
+**Why:** one readable width for all pages. **Undo:** easy. **Replaced by** [record 1 of Wide layout](20261218-wide-layout.md#1-which-screens-get-a-wide-layout) (2026-12-18): the recipe page, cooking mode, Home and Find are up to 72rem wide on a screen of 840 x 480 px or more; every other page keeps the 640 px column.
 
 ## 3. How big may the first download be?
 

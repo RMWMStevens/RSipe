@@ -282,6 +282,12 @@ html:has(.cook, .sign-in-form, .no-pull-refresh) {
     line-height: 1.4;
 }
 
+/* The amount keeps 0.5rem clear of the name when its text is wider than the minimum of 4.5rem ("1½ tbsp" at this size). */
+.cook-lines .amount {
+    box-sizing: border-box;
+    padding-right: 0.5rem;
+}
+
 .cook-lines li {
     border-bottom: 1px solid var(--border);
 }
