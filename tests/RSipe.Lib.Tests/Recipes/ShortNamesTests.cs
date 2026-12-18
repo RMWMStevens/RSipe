@@ -1,3 +1,4 @@
+using System.Text.Json;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
@@ -87,6 +88,15 @@ public sealed class ShortNamesTests
 
         Assert.Equal(["x", "y"], ingredient.ShortNames);
         Assert.Empty(Of(ButterName with { ShortNames = null }).ShortNames!);
+    }
+
+    [Fact]
+    public void Json_HoldsShortNamesOnly_NotTheSplitWords()
+    {
+        var json = JsonSerializer.Serialize(ButterName, RSipeJsonContext.Default.IngredientName);
+
+        Assert.Contains("\"shortNames\":\"boter\"", json);
+        Assert.DoesNotContain("shortWords", json);
     }
 
     [Fact]

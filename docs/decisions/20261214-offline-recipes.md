@@ -73,7 +73,7 @@ Source: the features "My recipes, Find recipes and offline recipes", "Seen nearb
 **Decision:** it ends the session, as the other calls do (Roel, 2026-12-18, from the autopilot question).
 
 **Alternatives**
-- **End the session (chosen):** a sync in a second tab that was mid-fetch when the first tab signed out keeps a copy for the signed-out member only in a narrow case (its last fetch answered before the 401).
+- **End the session (chosen):** a sync in a second tab that was mid-fetch when the first tab signed out keeps a copy for the signed-out member only when its last fetch was already answered 200 when the other tab signed out.
 - Only stop the sync (as built): the session stays open in that tab and a late copy can be written.
 - Design it first: a row in Bugs and changes.
 
