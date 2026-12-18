@@ -4,11 +4,11 @@ Source: project notes and chats, 2026-12-07 to 2026-12-18. Only Roel's decisions
 
 ## 1. Where do the app's logs and traces go?
 
-**Decision:** OpenObserve on the server itself: one open-source program, its own sandboxed service, reachable only from the server (through an SSH tunnel), 30 days of data, no reports to its maker. The app sends it standard OpenTelemetry data (a vendor-neutral format for logs and traces). From Roel's product plan (revision 290), handed to the autopilot on 2026-12-07; Roel installed it on 2026-12-08.
+**Decision:** OpenObserve on the server itself: one open-source program, its own sandboxed service, reachable only from the server (SSH tunnel), 30 days of data, no reports to its maker. The app sends it OpenTelemetry, a vendor-neutral format for logs and traces. From Roel's product plan (revision 290), 2026-12-07; installed 2026-12-08.
 
 **Alternatives:** not recorded, to fill in with Roel.
 
-**Why:** self-hosted and free; changing the backend later only means changing the exporter. It is capped at 512 MiB of memory so it cannot squeeze {other-site} (218 MiB measured right after the start). It has had 5 critical advisories, so it listens on the server's own address only and is updated by hand. Never logged: login codes, tokens, email addresses (user numbers instead), allergies and photos. The user agent stays in request traces. **Undo:** only the exporter changes.
+**Why:** self-hosted and free; another backend later only means another exporter. Capped at 512 MiB so it cannot squeeze {other-site} (218 MiB right after the start). After 5 critical advisories, it listens on the server's own address only and is updated by hand. Never logged: login codes, tokens, email addresses (user numbers instead), allergies, photos. The user agent stays in request traces. **Undo:** only the exporter changes.
 
 **Replaced by** [record 9](#9-what-happens-when-openobserve-nears-its-memory-limit) (2026-12-18), in part: the cap is 768 MiB.
 
