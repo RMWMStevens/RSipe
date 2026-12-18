@@ -8,7 +8,7 @@ namespace RSipe.DAL.Seed;
 /// </summary>
 /// <remarks>
 /// Columns: <c>name_en,grams_per_cup,source</c>. Fields are split on commas only, so the source holds
-/// none. The ingredient is found by its normalized English name; a name that is not in the
+/// no comma and no quote. The ingredient is found by its normalized English name; a name that is not in the
 /// catalogue changes nothing.
 /// </remarks>
 public static class GramsPerCupSeed

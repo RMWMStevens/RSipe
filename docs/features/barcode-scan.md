@@ -77,7 +77,7 @@ The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `c
 ## Tests
 
 - `tests/RSipe.Lib.Tests/Products/BarcodeTests.cs`: the check digit, the forms, the UPC-E rule.
-- `tests/RSipe.App.Tests/ProductApiTests.cs`, `ProductTimeApiTests.cs`, `ProductPhotoApiTests.cs`, `ProductCacheTests.cs`, `OpenFoodFactsSourceTests.cs`, `ProductBarcodesMigrationTests.cs`: the API against a fake source (found, unknown, down, limits, two members, recipes by barcode, the photo and its credit), the source against fake answers, and the migration on a filled database.
+- `tests/RSipe.App.Tests/ProductApiTests.cs`, `ProductTimeApiTests.cs`, `ProductPhotoApiTests.cs`, `ProductCacheTests.cs`, `OpenFoodFactsSourceTests.cs`, `ProductBarcodesMigrationTests.cs`: the API against a fake source (found, unknown, down, limits per member, recipes by barcode, the photo and its credit), two members saving a first time together (called on the orchestrator and held at the save by a barrier, so the overlap is certain), the source against fake answers, and the migration on a filled database.
 - `tests/js/barcode.test.mjs`: the code that leaves the script, the reader choice and the camera states with fakes, and the real ZXing reading drawn EAN-13, EAN-8, UPC-A and UPC-E.
 - By hand, on the published app: in a browser without `BarcodeDetector` the reader loads from `/scanner/` and only the app's own origin is asked; on Chrome for Android the scan page loads nothing from `/scanner/`; a live read of a printed barcode with the phone camera.
 - `.github/scripts/tests/test-check-download-size.sh`: the budget, the reader's limit and the service worker's file list.

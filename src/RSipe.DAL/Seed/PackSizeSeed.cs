@@ -10,7 +10,7 @@ namespace RSipe.DAL.Seed;
 /// </summary>
 /// <remarks>
 /// Columns: <c>name_en,pack,unit,source</c>, the unit <c>g</c>, <c>ml</c> or <c>piece</c>. Fields are split on commas
-/// only, so the source holds none. The ingredient is found by its normalized English name; a name that is not in the
+/// only, so the source holds no comma and no quote. The ingredient is found by its normalized English name; a name that is not in the
 /// catalogue changes nothing.
 /// </remarks>
 public static class PackSizeSeed

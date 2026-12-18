@@ -1,6 +1,6 @@
 namespace RSipe.DAL.Seed;
 
-/// <summary>What the seed readers share: splitting the text of a seed file into its data lines.</summary>
+/// <summary>What the seed readers share: reading the data lines of a seed file as rows.</summary>
 internal static class SeedCsv
 {
     /// <summary>
@@ -8,7 +8,7 @@ internal static class SeedCsv
     /// at index <c>i</c> of the result is line <c>i + 2</c> of the file.
     /// </summary>
     /// <exception cref="InvalidDataException">The first line is not <paramref name="header"/>; the message names <paramref name="source"/>.</exception>
-    public static IReadOnlyList<string> Rows(string csv, string source, string header)
+    private static IReadOnlyList<string> Rows(string csv, string source, string header)
     {
         var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
         if (lines[^1].Length == 0)
@@ -23,8 +23,8 @@ internal static class SeedCsv
 
     /// <summary>
     /// Reads the data lines of <paramref name="csv"/> as rows, for a seed file whose first column names an ingredient. Each line is
-    /// split on commas, must hold <paramref name="fieldCount"/> fields and a first field that is not empty; <paramref name="read"/>
-    /// turns the fields and the file's line number into a row.
+    /// split on commas only: a line with a quote is refused. A line must hold <paramref name="fieldCount"/> fields and a first
+    /// field that is not empty. <paramref name="read"/> turns the fields and the file's line number into a row.
     /// </summary>
     /// <exception cref="InvalidDataException">The header or a line breaks the format; the message names the line.</exception>
     public static IReadOnlyList<T> Parse<T>(string csv, string source, string header, int fieldCount, Func<string[], int, T> read)
@@ -34,6 +34,9 @@ internal static class SeedCsv
         for (var index = 0; index < lines.Count; index++)
         {
             var line = index + 2;
+            if (lines[index].Contains('"', StringComparison.Ordinal))
+                throw new InvalidDataException($"{source}, line {line}: holds a quote; fields are split on commas only.");
+
             var fields = lines[index].Split(',');
             if (fields.Length != fieldCount)
                 throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of {fieldCount}.");

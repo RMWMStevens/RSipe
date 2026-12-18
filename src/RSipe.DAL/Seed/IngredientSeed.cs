@@ -115,22 +115,10 @@ public static class IngredientSeed
     }
 
     /// <summary>Reads seed rows from CSV text; <paramref name="source"/> names it in error messages.</summary>
-    public static IReadOnlyList<IngredientSeedRow> Parse(string csv, string source)
-    {
-        var lines = SeedCsv.Rows(csv, source, string.Join(',', Header));
-        var rows = new List<IngredientSeedRow>(lines.Count);
-        for (var index = 0; index < lines.Count; index++)
-        {
-            var line = index + 2;
-            if (lines[index].Contains('"', StringComparison.Ordinal))
-                throw new InvalidDataException($"{source}, line {line}: holds a quote; fields are split on commas only.");
-
-            var fields = lines[index].Split(',');
-            if (fields.Length != Header.Length)
-                throw new InvalidDataException($"{source}, line {line}: {fields.Length} fields instead of {Header.Length}.");
-
-            rows.Add(new IngredientSeedRow(
-                Required(fields[0], source, line, "name_nl"),
+    public static IReadOnlyList<IngredientSeedRow> Parse(string csv, string source) =>
+        SeedCsv.Parse(csv, source, string.Join(',', Header), Header.Length, (fields, line) =>
+            new IngredientSeedRow(
+                fields[0],
                 Optional(fields[1]),
                 Required(fields[2], source, line, "name_en"),
                 Optional(fields[3]),
@@ -143,10 +131,6 @@ public static class IngredientSeed
                     "no" => false,
                     _ => throw new InvalidDataException($"{source}, line {line}: staple is '{fields[7]}', not yes or no."),
                 }));
-        }
-
-        return rows;
-    }
 
     private static string Required(string value, string source, int line, string column) =>
         value.Length > 0 ? value : throw new InvalidDataException($"{source}, line {line}: {column} is empty.");
