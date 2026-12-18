@@ -1,6 +1,6 @@
 namespace RSipe.DAL.Seed;
 
-/// <summary>What the seed readers share: splitting the text of a seed file into its data lines.</summary>
+/// <summary>What the seed readers share: reading the data lines of a seed file as rows.</summary>
 internal static class SeedCsv
 {
     /// <summary>
@@ -8,7 +8,7 @@ internal static class SeedCsv
     /// at index <c>i</c> of the result is line <c>i + 2</c> of the file.
     /// </summary>
     /// <exception cref="InvalidDataException">The first line is not <paramref name="header"/>; the message names <paramref name="source"/>.</exception>
-    public static IReadOnlyList<string> Rows(string csv, string source, string header)
+    private static IReadOnlyList<string> Rows(string csv, string source, string header)
     {
         var lines = csv.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
         if (lines[^1].Length == 0)
