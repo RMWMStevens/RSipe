@@ -18,10 +18,11 @@ public sealed partial class RecipeOrchestrator
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, targets, lineErrors) = await ResolveAsync(save, save.Language, me, cancellationToken);
+        var (lines, targets, lineErrors, swaps) = await ResolveAsync(save, save.Language, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
 
+        save = RemovedWords.Rewrite(save, swaps, lines.Select(line => line.Ingredient));
         var now = clock.GetUtcNow().UtcDateTime;
         var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1 };
         Apply(recipe, save, lines, targets);
@@ -59,9 +60,11 @@ public sealed partial class RecipeOrchestrator
         if (errors.Count > 0)
             return RecipeResult.Broken(errors);
 
-        var (lines, targets, lineErrors) = await ResolveAsync(save, save.Language ?? recipe.Language, me, cancellationToken);
+        var (lines, targets, lineErrors, swaps) = await ResolveAsync(save, save.Language ?? recipe.Language, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
+
+        save = RemovedWords.Rewrite(save, swaps, lines.Select(line => line.Ingredient).Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>().Select(target => target.Ingredient)));
 
         // Only now are the names of the ingredients known, also for a line that came by id.
         if (recipe.PublishedAt is not null)

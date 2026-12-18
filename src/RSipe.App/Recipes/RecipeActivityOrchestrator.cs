@@ -88,6 +88,13 @@ public sealed class RecipeActivityOrchestrator(RSipeDbContext database, TimeProv
     public Task RemoveAddAsync(int id, int me, CancellationToken cancellationToken) =>
         database.RecipeAdds.Where(add => add.RecipeId == id && add.UserId == me).ExecuteDeleteAsync(cancellationToken);
 
+    /// <summary>
+    /// Closes the caller's notes about ingredients the admin swapped in the recipe. It deletes only the caller's own rows and
+    /// gives the same answer when there are none.
+    /// </summary>
+    public Task CloseReplacedAsync(int id, int me, CancellationToken cancellationToken) =>
+        database.IngredientReplacements.Where(note => note.RecipeId == id && note.UserId == me).ExecuteDeleteAsync(cancellationToken);
+
     private Task<bool> CanSeeAsync(int id, int me, CancellationToken cancellationToken) =>
         RecipeVisibility.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken);
 }

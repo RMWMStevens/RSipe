@@ -51,6 +51,10 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<IngredientSwap> IngredientSwaps => Set<IngredientSwap>();
 
+    public DbSet<RemovedIngredient> RemovedIngredients => Set<RemovedIngredient>();
+
+    public DbSet<IngredientReplacement> IngredientReplacements => Set<IngredientReplacement>();
+
     public DbSet<PlannedMeal> PlannedMeals => Set<PlannedMeal>();
 
     public DbSet<PlannedMealFrozen> PlannedMealFrozen => Set<PlannedMealFrozen>();
@@ -138,6 +142,31 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             ingredient.HasIndex(i => i.NameEnNormalized).IsUnique();
             ingredient.ToTable(table => table.HasCheckConstraint(
                 "CK_Ingredients_HasName", "\"NameNl\" IS NOT NULL OR \"NameEn\" IS NOT NULL"));
+        });
+
+        modelBuilder.Entity<RemovedIngredient>(removed =>
+        {
+            removed.Property(r => r.NameNlNormalized).HasMaxLength(RecipeRules.IngredientNameMax);
+            removed.Property(r => r.NameEnNormalized).HasMaxLength(RecipeRules.IngredientNameMax);
+            removed.HasIndex(r => r.OldId).IsUnique();
+            // A typed name finds its row by the name, a removal finds the rows that point to the removed replacement.
+            removed.HasIndex(r => r.NameNlNormalized);
+            removed.HasIndex(r => r.NameEnNormalized);
+            removed.HasIndex(r => r.ReplacedById);
+            removed.HasOne<Ingredient>().WithMany().HasForeignKey(r => r.ReplacedById).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<IngredientReplacement>(note =>
+        {
+            note.Property(n => n.Was).HasMaxLength(RecipeRules.IngredientNameMax);
+            note.Property(n => n.Now).HasMaxLength(RecipeRules.IngredientNameMax);
+            // The recipe comes first: the recipe page reads the notes of one member on one recipe.
+            note.HasIndex(n => new { n.RecipeId, n.UserId });
+            note.HasIndex(n => n.UserId);
+            note.HasIndex(n => n.ContributionId);
+            note.HasOne<Recipe>().WithMany().HasForeignKey(n => n.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            note.HasOne<User>().WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+            note.HasOne<Contribution>().WithMany().HasForeignKey(n => n.ContributionId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<IngredientSwap>(swap =>

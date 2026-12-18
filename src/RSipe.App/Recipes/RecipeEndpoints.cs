@@ -30,6 +30,7 @@ public static class RecipeEndpoints
         recipes.MapPost("{id:int}/views", CountViewAsync);
         recipes.MapPut("{id:int}/pin", PinAsync);
         recipes.MapDelete("{id:int}/pin", UnpinAsync);
+        recipes.MapDelete("{id:int}/replaced", CloseReplacedAsync);
         recipes.MapPut("{id:int}/add", AddAsync);
         recipes.MapDelete("{id:int}/add", RemoveAddAsync);
         recipes.MapGet("variations", MyVariationsAsync);
@@ -123,6 +124,13 @@ public static class RecipeEndpoints
         return TypedResults.NoContent();
     }
 
+    private static async Task<NoContent> CloseReplacedAsync(
+        int id, HttpContext context, RecipeActivityOrchestrator activity, CancellationToken cancellationToken)
+    {
+        await activity.CloseReplacedAsync(id, Members.Id(context.User), cancellationToken);
+        return TypedResults.NoContent();
+    }
+
     private static async Task<IResult> AddAsync(
         int id, HttpContext context, RecipeActivityOrchestrator activity, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
@@ -203,11 +211,8 @@ public static class RecipeEndpoints
                 logger.LogInformation("Recipe {RecipeId}: {Action} refused, based on an older version", id, action);
                 return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The recipe changed since this version.");
             default:
-                var rules = string.Join(", ", errors.Select(error => $"{error.Field} {error.Rule}"));
-                logger.LogWarning("Recipe {RecipeId}: {Action} rejected, it breaks rules: {Rules}", id, action, rules);
-                return TypedResults.ValidationProblem(errors
-                    .GroupBy(error => error.Field, StringComparer.Ordinal)
-                    .ToDictionary(group => group.Key, group => group.Select(error => error.Rule.ToString()).Distinct().ToArray(), StringComparer.Ordinal));
+                logger.LogWarning("Recipe {RecipeId}: {Action} rejected, it breaks rules: {Rules}", id, action, RuleProblem.Text(errors));
+                return RuleProblem.Of(errors);
         }
     }
 

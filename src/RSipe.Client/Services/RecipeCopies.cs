@@ -77,10 +77,12 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
 
     /// <summary>
     /// True when a page that shows <paramref name="shown"/> can keep it as it is for the server's <paramref name="answer"/>: same version,
-    /// same content stamp, and both with or both without translated copies.
+    /// same content stamp, both with or both without translated copies, and the same number of replaced-ingredient notes (closing a
+    /// note, also on another device, does not change the stamp).
     /// </summary>
     public static bool IsSame(RecipeDetails shown, RecipeDetails answer) =>
-        shown.Version == answer.Version && shown.ContentStamp == answer.ContentStamp && (shown.Translated is null) == (answer.Translated is null);
+        shown.Version == answer.Version && shown.ContentStamp == answer.ContentStamp && (shown.Translated is null) == (answer.Translated is null)
+        && (shown.ReplacedIngredients?.Count ?? 0) == (answer.ReplacedIngredients?.Count ?? 0);
 
     /// <summary>
     /// True when a page keeps the recipe it shows for this answer of <see cref="GetAsync"/>: the answer is a copy, the call failed
@@ -146,6 +148,22 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
         if (await store.GetAsync(id) is { } copy && copy.IsAdded != added)
         {
             await store.PutAsync(copy with { IsAdded = added }, epoch);
+        }
+    }
+
+    /// <summary>
+    /// Clears the notes about replaced ingredients in the recipe's kept copy, once the API closed them: the copy shows no
+    /// note on the next open. Does nothing when there is no copy.
+    /// </summary>
+    public async Task KeepClosedAsync(int id)
+    {
+        if (store.IsBroken)
+            return;
+
+        var epoch = store.Epoch;
+        if (await store.GetAsync(id) is { ReplacedIngredients: { Count: > 0 } } copy)
+        {
+            await store.PutAsync(copy with { ReplacedIngredients = null }, epoch);
         }
     }
 

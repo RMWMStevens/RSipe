@@ -52,7 +52,7 @@ One migration, `AddIngredientSwaps`, adds the table `IngredientSwaps` and rows t
 | `DELETE /api/v1/swaps/{id}` | admin | removes it and closes the gap |
 | `POST /api/v1/swaps/{id}/up`, `/down` | admin | moves it one place |
 
-A member who is not the admin gets 403 on the four calls that change. A save is refused with 400 when the ingredients are the same or not checked catalogue ingredients (`LabelsVerified`), the pair has a swap, the factor is outside 0.01 to 100, the unit is unknown, a tip is over 200 characters or a tip holds contact details (`SwapRules`). The swaps page checks the tips first and names the bit to take out. A refusal is logged with the rule's name only.
+When the admin [removes an ingredient](admin-ingredients.md#what-a-remove-moves), its swaps move to the replacement, behind the replacement's own; a duplicate, a swap of the replacement with itself and every swap with an unchecked replacement are dropped. A member who is not the admin gets 403 on the four calls that change. A save is refused with 400 when the ingredients are the same or not checked catalogue ingredients (`LabelsVerified`), the pair has a swap, the factor is outside 0.01 to 100, the unit is unknown, a tip is over 200 characters or a tip holds contact details (`SwapRules`). The swaps page checks the tips first and names the bit to take out. A refusal is logged with the rule's name only.
 
 ## The admin page
 

@@ -15,6 +15,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
 | `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names, short words, diet and allergens (`null` when not known), as [Who sees and changes what](recipe-data.md#who-sees-and-changes-what) says |
 | `POST /api/v1/recipes/{id}/views`, `PUT` and `DELETE /api/v1/recipes/{id}/pin`, `PUT` and `DELETE /api/v1/recipes/{id}/add` | Count a view, pin and unpin, add to and remove from the caller's own recipes, see [Pins and views](pins-and-views.md#api). `GET /api/v1/recipes/{id}` has `isPinned` and `isAdded` |
+| `DELETE /api/v1/recipes/{id}/replaced` | Closes the caller's notes about ingredients the admin replaced in the recipe (`replacedIngredients` in the answer of `GET`), see [Admin ingredients](admin-ingredients.md#the-note-for-the-author) |
 | `/api/v1/recipes/{id}/share` | The recipe's share link, see [Share links](share-links.md#api) |
 | `/api/v1/recipes/{id}/variations`, `/api/v1/recipes/variations` | Variations other members add to a recipe, and a member's own list, see [Contributed variations](contributed-variations.md#api) |
 | `/api/v1/recipes/{id}/photos/…` | The recipe's photos: `PUT` and `DELETE` on `…/photos/dish` and `…/photos/box`, `GET` on `…/photos/{name}`, see [Photos](photos.md#on-the-server). `GET /api/v1/recipes/{id}` has `dishPhoto` and `boxPhoto` (name and sizes, or `null`), and the list has `photoName` |

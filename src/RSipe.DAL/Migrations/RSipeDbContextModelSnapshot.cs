@@ -303,6 +303,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("Diet")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("EditedByAdminAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("GramsPerCup")
                         .HasColumnType("INTEGER");
 
@@ -363,6 +366,45 @@ namespace RSipe.DAL.Migrations
                         {
                             t.HasCheckConstraint("CK_Ingredients_HasName", "\"NameNl\" IS NOT NULL OR \"NameEn\" IS NOT NULL");
                         });
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.IngredientReplacement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ContributionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Now")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Was")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContributionId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("RecipeId", "UserId");
+
+                    b.ToTable("IngredientReplacements");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.IngredientSwap", b =>
@@ -883,6 +925,43 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("RecipeViews");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.RemovedIngredient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NameEnNormalized")
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NameNlNormalized")
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OldId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("RemovedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ReplacedById")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NameEnNormalized");
+
+                    b.HasIndex("NameNlNormalized");
+
+                    b.HasIndex("OldId")
+                        .IsUnique();
+
+                    b.HasIndex("ReplacedById");
+
+                    b.ToTable("RemovedIngredients");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.SentMail", b =>
                 {
                     b.Property<int>("Id")
@@ -1336,6 +1415,26 @@ namespace RSipe.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.IngredientReplacement", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Contribution", null)
+                        .WithMany()
+                        .HasForeignKey("ContributionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RSipe.DAL.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.IngredientSwap", b =>
                 {
                     b.HasOne("RSipe.DAL.Entities.Ingredient", null)
@@ -1488,6 +1587,14 @@ namespace RSipe.DAL.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.RemovedIngredient", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
+                        .WithMany()
+                        .HasForeignKey("ReplacedById")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Session", b =>

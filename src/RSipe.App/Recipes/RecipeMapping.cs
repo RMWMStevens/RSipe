@@ -105,6 +105,10 @@ internal static class RecipeMapping
 
     internal static IngredientName NameOf(Ingredient ingredient) => NameFunction(ingredient);
 
+    // The name in the language, else the other one: the word a step uses for the ingredient.
+    internal static string NameIn(Ingredient ingredient, string? language) =>
+        (language == RecipeLanguages.Dutch ? ingredient.NameNl ?? ingredient.NameEn : ingredient.NameEn ?? ingredient.NameNl) ?? "";
+
     // An ingredient that is not saved yet has no id: key it by its name, as the editor does.
     internal static CoverageIngredient CoverageOf(Ingredient ingredient) =>
         ingredient.Id == 0

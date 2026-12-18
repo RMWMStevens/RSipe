@@ -1,6 +1,7 @@
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
@@ -348,6 +349,22 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
         Assert.False(RecipeCopies.IsSame(shown, shown with { Version = 3 }));
         Assert.False(RecipeCopies.IsSame(shown, shown with { ContentStamp = 1 }));
         Assert.False(RecipeCopies.IsSame(shown, shown with { Translated = new RecipeTranslated(null, shown) }));
+        Assert.False(RecipeCopies.IsSame(shown with { ReplacedIngredients = [new IngredientReplaced("tomatoes", "tomato", null)] }, shown));
+    }
+
+    [Fact]
+    public async Task KeepClosedAsync_ClearsTheNotesOfTheKeptCopy_AndLeavesTheRest()
+    {
+        _api.Recipes[1] = RecipeKit.Details(1, 1) with { ReplacedIngredients = [new IngredientReplaced("tomatoes", "tomato", null)] };
+        _list.Update([Summary(1)]);
+        await _copies.SyncAsync();
+        Assert.NotNull((await _store.GetAsync(1))!.ReplacedIngredients);
+
+        await _copies.KeepClosedAsync(1);
+
+        var copy = (await _store.GetAsync(1))!;
+        Assert.Null(copy.ReplacedIngredients);
+        Assert.Equal(1, copy.Version);
     }
 
     [Fact]

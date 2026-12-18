@@ -1,0 +1,110 @@
+# Admin ingredients
+
+Source: the feature "Admin page for ingredients" (records 1 to 10), on 2026-12-18. Only Roel's decisions are here.
+
+## 1. What does the admin page do with an ingredient that recipes use?
+
+**Decision:** the admin can remove it, and the recipes that use it get another ingredient instead (Roel, 2026-12-18, from the request).
+
+**Alternatives**
+- **Remove with a replacement (chosen):** every use moves to the ingredient the admin picks.
+- Refuse to remove an ingredient in use: the catalogue keeps its typos.
+
+**Why:** no reason given beyond cleaning the catalogue. **Undo:** medium, a removed row is not brought back.
+
+## 2. Which things can the admin change?
+
+**Decision:** names and plurals in both languages, the diet and the allergens. Setting both labels marks the ingredient checked (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Names, plurals, diet, allergens (chosen):** also the capitals of a name and a name in the other language.
+- Every column of the row: also supermarket section, staple, days fresh.
+- Names only.
+
+**Why:** the labels are what makes an ingredient usable in rules and swaps. **Undo:** cheap, the page and API only.
+
+## 3. How does a recipe's author hear about a replacement?
+
+**Decision:** the admin replaces at once. The author sees "X was replaced by Y" once on the recipe and can change it (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Replace at once, tell the author once (chosen):** no recipe is left with a removed ingredient.
+- The admin suggests and the author picks (recommended by Claude): the row stays until every author answers.
+- The author picks with no suggestion.
+
+**Why:** no reason given. **Undo:** medium, the note and its table are built.
+
+## 4. What happens to the recipes of a member who left?
+
+**Decision:** the admin's replacement applies to them as well, with no note (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **The replacement applies (chosen, recommended):** the row can be removed.
+- They keep the old ingredient: the row never goes.
+- The admin may edit those recipes.
+
+**Why:** nobody is left to answer a note. **Undo:** cheap.
+
+## 5. What happens to food rules that name a removed ingredient?
+
+**Decision:** they move to the replacement. A rule already on it stays (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Move to the replacement (chosen, recommended):** also the rules of groups and the frozen-meal ticks.
+- A replacement is required whenever rules exist.
+- Delete the rules: risky for an allergy.
+
+**Why:** an avoided allergen must not silently stop being avoided. **Undo:** cheap.
+
+## 6. What happens to a step that names the old word?
+
+**Decision:** the word is rewritten in every step, for a spelling fix and for a replacement (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Rewrite the word in every step (chosen):** the coverage check keeps passing.
+- Keep the old spelling as a hidden match word (recommended by Claude): the text keeps the typo.
+- Leave it to the author: their next save is blocked.
+
+**Why:** no reason given. **Undo:** medium, a rewrite cannot be taken back per recipe.
+
+## 7. Which ingredients does the page list?
+
+**Decision:** all of them, the unchecked ones first, with a search box and the number of recipes that use each (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **All, unchecked first (chosen, recommended).**
+- Only the ingredients members added.
+
+**Why:** the admin can also fix a checked one. **Undo:** cheap, client only.
+
+## 8. How is the look of the page settled?
+
+**Decision:** four mockups first, then built as shown (Roel, 2026-12-18, from the autopilot questions).
+
+**Alternatives**
+- **Mockups of the phone screens first (chosen):** list, edit, remove and the author's note.
+- Reuse the look of the swaps page (recommended by Claude).
+- After the mockups: change them first.
+
+**Why:** no reason given. **Undo:** cheap, client only.
+
+## 9. Are the admin's edits kept through the wipe before go-live?
+
+**Decision:** no. The catalogue is cleaned up after go-live, and nothing is built for it now (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Clean up after go-live (chosen, recommended).**
+- A "Download as seed file" export later.
+- The export in this feature.
+
+**Why:** the database is emptied before go-live. **Undo:** cheap.
+
+## 10. What if a member types a name that was removed?
+
+**Decision:** the line uses the replacement, so the typo does not come back (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Use the replacement (chosen, recommended):** also for a recipe form that still holds the removed id.
+- Make a new ingredient again.
+
+**Why:** no reason given. **Undo:** cheap.

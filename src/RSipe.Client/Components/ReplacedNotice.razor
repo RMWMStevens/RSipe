@@ -1,0 +1,85 @@
+@using RSipe.Lib.Ingredients
+@inject RecipeApi Recipes
+@inject RecipeCopies Copies
+@inject IStringLocalizer<IngredientStrings> Words
+
+@* The note an author sees once, under the title, after the admin replaced an ingredient in their recipe or contributed variation.
+   OK closes it for good; Change opens the line to edit. Docs: docs/features/admin-ingredients.md. *@
+
+<div role="status">
+    @if (Notes.Count > 0 && !_closed)
+    {
+        <div class="notice notice-warning replaced-note no-print">
+            @foreach (var note in Notes)
+            {
+                <p>@Sentence(note)</p>
+            }
+            <div class="field-row">
+                <button type="button" class="button button-outline" aria-label="@Words["ReplacedOkLabel"]" disabled="@_busy" @onclick="CloseAsync">@Words["ReplacedOk"]</button>
+                @foreach (var note in Notes)
+                {
+                    <a class="button button-outline" href="@ChangeAddress(note)" aria-label="@Words["ReplacedChangeLabel", note.Now]">@Words["ReplacedChange"]</a>
+                }
+            </div>
+            @if (_failed)
+            {
+                <p>@Words["ReplacedFailed"]</p>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool _closed;
+    private bool _busy;
+    private bool _failed;
+
+    [Parameter, EditorRequired]
+    public int RecipeId { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IngredientReplaced> Notes { get; set; } = [];
+
+    // Another recipe, or the recipe again after a close, starts open.
+    private int _shownFor;
+
+    protected override void OnParametersSet()
+    {
+        if (_shownFor != RecipeId)
+        {
+            _shownFor = RecipeId;
+            _closed = false;
+            _failed = false;
+        }
+    }
+
+    private MarkupString Sentence(IngredientReplaced note) =>
+        new(string.Format(
+            System.Globalization.CultureInfo.CurrentCulture,
+            Words[note.VariationId is null ? "ReplacedInRecipe" : "ReplacedInVariation"].Value,
+            $"<strong>{System.Net.WebUtility.HtmlEncode(note.Was)}</strong>",
+            $"<strong>{System.Net.WebUtility.HtmlEncode(note.Now)}</strong>"));
+
+    private string ChangeAddress(IngredientReplaced note) =>
+        note.VariationId is { } variation ? $"recipes/{RecipeId}/variations/{variation}/edit" : $"recipes/{RecipeId}/edit/ingredients";
+
+    private async Task CloseAsync()
+    {
+        _busy = true;
+        _failed = false;
+        try
+        {
+            var result = await Recipes.CloseReplacedAsync(RecipeId);
+            _closed = result.IsOk;
+            _failed = !result.IsOk;
+            if (result.IsOk)
+            {
+                await Copies.KeepClosedAsync(RecipeId);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

@@ -147,3 +147,18 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is features Roel asked for, not a library loaded by accident. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 3](#3-how-big-may-the-first-download-be).
+
+**Replaced by** [record 13](#13-may-the-download-budget-go-up-for-the-admin-ingredients-page) (2026-12-18): 3020 KiB.
+
+## 13. May the download budget go up for the admin ingredients page?
+
+**Decision:** yes, to 3020 KiB (Roel, 2026-12-18, from the autopilot question). The page, its texts and its wire types add about 17 KiB: CI measured 3006.8 KiB for the branch and 2990.8 KiB for `main`.
+
+**Alternatives**
+- **3020 KiB (chosen):** about the same room under the budget as `main` has (about 10 KiB).
+- 3050 KiB: more room before the next feature, a looser check.
+- Keep 3000 KiB and cut part of the page: the saving was not measured.
+
+**Why:** the growth is a feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 12](#12-may-the-download-budget-go-up-for-the-week-plan).
