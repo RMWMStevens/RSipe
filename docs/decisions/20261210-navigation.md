@@ -139,9 +139,11 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 12. How does the recipe page's top row fit Share, Print and Pin?
 
-**Decision:** a round More button with three vertical dots opens a menu with Share, Print and Pin; Edit stays visible next to Back (Roel, 2026-12-13, from a line of the plan's Bugs and changes table).
+**Decision:** a round More button with three vertical dots opens a menu with Share, Print and Pin; Edit stays visible next to Back (Roel, 2026-12-13, from a line of the plan's Bugs and changes table; alternatives from Roel, 2026-12-18).
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **A More menu (chosen).**
+- No other options were weighed: Roel's wish.
 
 **Why:** the row held five buttons, and at 320 px Pin wrapped to a second line ([record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** cheap: the four buttons come back in one client change.
 
@@ -225,17 +227,23 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 19. Are there text links in the app?
 
-**Decision:** no: an in-app move in or beside a sentence is a button (Roel, 2026-12-17, from a note line: "Don't use those at all anymore"). Cards, back buttons, the name of a recipe or variation in a list, timer rows and outside links stay.
+**Decision:** no: an in-app move in or beside a sentence is a button (Roel, 2026-12-17, from a note line: "Don't use those at all anymore"; alternatives from Roel, 2026-12-18). Cards, back buttons, the name of a recipe or variation in a list, timer rows and outside links stay.
 
-**Alternatives:** not recorded, to fill in with Roel. Built: a `GoButton`, 44 px, with the same address.
+**Alternatives**
+- **Buttons, some links stay (chosen):** a `GoButton`, 44 px, with the same address.
+- **Links styled as buttons:** 44 px, and they keep the address, but they are still links, if links are what fails in the installed app.
+- **Buttons everywhere:** one rule, but cards and names in lists lose what a link does.
 
 **Why:** Roel says text links do not work in the installed app; the cause was not measured. **Undo:** easy: markup only.
 
 ## 20. In which order are the start screen's buttons?
 
-**Decision:** from the left: the person button, Filters, Search, New (Roel, 2026-12-17, from a note line).
+**Decision:** from the left: the person button, Filters, Search, New (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
 
-**Alternatives:** not recorded, to fill in with Roel. Before: Search, Filters, person, New.
+**Alternatives**
+- **Person, Filters, Search, New (chosen).**
+- **The old order:** Search, Filters, person, New: the person button sits between other buttons.
+- **The person button next to New:** its place in [record 15 of Groups](20261214-groups.md#15-where-is-the-whos-eating-button).
 
 **Why:** Roel's pick; the menus open the same, under the title line. **Undo:** easy: the order of the markup.
 

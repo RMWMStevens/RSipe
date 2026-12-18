@@ -22,7 +22,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Filters on their own page: the Filters button opens a page with the same controls and a "Show n recipes" button back to the list.
 - Pop-up window: rejected, as it needs a focus trap.
 
-**Why:** the results show right under the filters. **Undo:** not recorded.
+**Why:** the results show right under the filters. **Undo:** not applicable: replaced by [record 14](#14-how-do-the-filters-open).
 
 **Replaced by** [record 14](#14-how-do-the-filters-open) (2026-12-15): a popover.
 
@@ -35,15 +35,17 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Trim only the ends of each space-separated word: "kip," becomes "kip", but "kip,curry" (no space) stays one word, and that slip is common.
 - Fuzzy matching, spelling correction, stemming: not added. Roel asked to be told before any such thing is built; they are listed for him in the note.
 
-**Why:** each word is part of the typed text, so whatever the old search found, the new one still finds. **Undo:** not recorded.
+**Why:** each word is part of the typed text, so whatever the old search found, the new one still finds. **Undo:** cheap: one shared method.
 
 ## 4. How does the ingredient filter work?
 
-**Decision:** the picker offers catalogue ingredients only. "Must have" means all the picked ingredients, and "leave out" means none of the picked ones. Words typed in the search box cover word matches. From Roel's plan text ("required or excluded with a picker").
+**Decision:** the picker offers catalogue ingredients only. "Must have" means all the picked ingredients, and "leave out" means none of the picked ones. Words typed in the search box cover word matches. From Roel's plan text ("required or excluded with a picker"). Alternatives from Roel, 2026-12-18.
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **A catalogue picker (chosen).**
+- **Only the search box:** less on screen, but no way to leave an ingredient out.
 
-**Why:** not recorded. **Undo:** not recorded.
+**Why:** not recorded. **Undo:** cheap: the client only.
 
 ## 5. Does the ready-in filter have one handle or two?
 
@@ -98,9 +100,12 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 ## 9. What does a search show before the server answers?
 
-**Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table). Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely."
+**Decision:** the recipes of the list kept on the device whose name holds every search word, at once on each key; then the server's answer replaces them (Roel, 2026-12-13, from a line of the plan's Bugs and changes table; alternatives from Roel, 2026-12-18). Roel's reason (2026-12-14): "I want this local search in case the server doesn't reply at all, so when offline entirely."
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **The device first, then the server (chosen).**
+- **Wait for the server:** the old way: one list and no changing cards, but "Searching…" each time and nothing offline.
+- **Only the device:** at once, but no ingredient or author matches, because the device holds only names.
 
 **Why:** the device holds the names already, so nothing shows "Searching…" for a round trip, and an offline member can still find a recipe. **Undo:** cheap: the client only.
 

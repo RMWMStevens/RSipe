@@ -4,9 +4,12 @@ Source: the features "Buttons: no text selection on long press", 2026-12-14, and
 
 ## 1. What does a long press on a button do?
 
-**Decision:** nothing: no selected text, no Copy toolbar and no tap box over the button (Roel, 2026-12-14, from a note line). This holds for every button and every link or label that looks like one. Text elsewhere (recipe text, ingredients, steps, notes) stays selectable.
+**Decision:** nothing: no selected text, no Copy toolbar and no tap box over the button (Roel, 2026-12-14, from a note line; alternatives from Roel, 2026-12-18). This holds for every button and every link or label that looks like one. Text elsewhere (recipe text, ingredients, steps, notes) stays selectable.
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Nothing on controls, text stays selectable (chosen).**
+- **The browser's default:** no code, but each long press selects a word and shows Copy.
+- **No selection anywhere:** a simpler rule, but recipe text cannot be copied.
 
 **Why:** the selection and the box feel strange on a control. On the phones, Chrome and Firefox select the word under the finger, and Chrome first paints its tap box over the whole button (measured on an ASUS Zenfone 9). **Undo:** easy: remove one CSS rule in `app.css`.
 

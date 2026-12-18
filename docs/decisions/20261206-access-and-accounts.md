@@ -4,9 +4,11 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 
 ## 1. Is the login switched on while it is built?
 
-**Decision:** the login is built but switched off, so it can be tested without being live (Roel, 2026-12-07: "keep the login switched off in code for now"). While it was off, no login mail went out, so the temporary strict mail records on rsipe.com could stay. Changed later: the login was switched on for rsipe.com on 2026-12-10, by a separate change after the mail setup and the server checks were done (RSipe pull request 49, "Switch the login on in Production").
+**Decision:** the login is built but switched off, so it can be tested without being live (Roel, 2026-12-07: "keep the login switched off in code for now"; alternatives from Roel, 2026-12-18). While it was off, no login mail went out, so the temporary strict mail records on rsipe.com could stay. Changed later: the login was switched on for rsipe.com on 2026-12-10, by a separate change after the mail setup and the server checks were done (RSipe pull request 49, "Switch the login on in Production").
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Off until go-live (chosen):** built and tested while no login mail goes out.
+- **On from the first merge:** no separate switch-on change, but login mails would go out while the strict mail records still block them.
 
 **Why:** a login that is off can be tested without being live. **Undo:** cheap, one setting.
 
@@ -60,7 +62,7 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - **Light server page (chosen):** one small page with name, ingredients, steps and source. Opens at once in a chat app's browser, with no app download (the app is a 2.4 MB download) and no mode without an account. The words of the screens exist twice (app and page).
 - The app, read-only: the link opens the app in a read-only mode. Same look and features as for members, but every visitor downloads the app first, and the app needs a mode without an account.
 
-**Why:** it opens at once in a chat app's browser and needs no app download or visitor mode. **Undo:** not recorded.
+**Why:** it opens at once in a chat app's browser and needs no app download or visitor mode. **Undo:** costly: the app would need a read-only mode without an account.
 
 ## 7. Who may make, copy and stop a recipe's share link?
 
@@ -122,15 +124,17 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - **Only the admin (chosen):** the People page is admin-only and others ask the admin. One place decides who gets in, and invite mails stay well inside the app's cap of 10 mails a day.
 - Every member: every member sees "Invite someone", for example to invite their own parent. The admin still sees every invite and member and can withdraw or remove. More invite mails count against the shared cap.
 
-**Why:** one place decides who gets in. **Undo:** not recorded, Roel says members may invite later.
+**Why:** one place decides who gets in. **Undo:** moderate: one admin-only rule covers all the People calls, so invites need their own rule, and members a smaller People page. Roel says members may invite later.
 
 ## 13. Which service sends the login code mails?
 
-**Decision:** Migadu, as in the plan (Roel, 2026-12-06, from a note line): "I don't expect high traffic". The plan names its limit of 20 mails a day.
+**Decision:** Migadu, as in the plan (Roel, 2026-12-06, from a note line; alternatives from Roel, 2026-12-18): "I don't expect high traffic". The plan names its limit of 20 mails a day.
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Migadu (chosen):** the mail service already in use.
+- No other options were weighed: Roel's wish.
 
-**Why:** low traffic is expected. The 20 mails a day are shared with {other-site}. **Undo:** not recorded.
+**Why:** low traffic is expected. The 20 mails a day are shared with {other-site}. **Undo:** a new mail account, its DNS records and the mail settings; the code sends plain SMTP.
 
 ## 14. Does the ingredient picker show another member's draft-only ingredients?
 

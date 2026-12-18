@@ -151,8 +151,10 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 
 ## 14. When do the All, Mine and Others chips show?
 
-**Decision:** only while the start list holds a recipe of someone else; without one the list is All (Roel, 2026-12-17, from a note line).
+**Decision:** only while the start list holds a recipe of someone else; without one the list is All (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
 
-**Alternatives:** not recorded, to fill in with Roel. Built: the kept pick stays on the device and counts as All while the chips are gone, so it applies again when they come back.
+**Alternatives**
+- **Only with someone else's recipe (chosen):** the kept pick stays on the device and counts as All while the chips are gone, so it applies again when they come back.
+- **Always shown:** the state before. The layout stays the same, but with only own recipes Mine and Others do nothing.
 
 **Why:** with only own recipes the chips do nothing. **Undo:** easy: one rule in `RecipeOwnerFilter`.

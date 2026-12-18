@@ -33,7 +33,7 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 - Always while open: simplest. A phone left on the counter stays lit until cooking mode is closed or the battery runs out.
 - Only with a timer: the screen stays on only while a timer runs. Does not meet the plan's "screen kept on".
 
-**Why:** the recommended option, chosen by Roel. **Undo:** not recorded. Caveat: not proven on an iPhone (check 6 in the Apple device checks).
+**Why:** the recommended option, chosen by Roel. **Undo:** cheap: one number, the idle time. Caveat: not proven on an iPhone (check 6 in the Apple device checks).
 
 ## 4. Is the cooking mode mockup the design to build?
 
@@ -44,16 +44,18 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 - Comments on the mockup: Roel comments first, the design waits and the mockup changes. Slower.
 - Build, steer on the PR: build now; Roel looks at the PR's screenshots and steers there. Changes come after the build.
 
-**Why:** the mockup shows five screens ("Start cooking" button, ingredients with checkboxes, a step in large text with its timer, a ticked step, the steps overview with "Finish cooking"). **Undo:** not recorded.
+**Why:** the mockup shows five screens ("Start cooking" button, ingredients with checkboxes, a step in large text with its timer, a ticked step, the steps overview with "Finish cooking"). **Undo:** costly: cooking mode's screens are built on it.
 
 ## 5. How does a cook move between steps by touch?
 
-**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (Roel, 2026-12-08).
+**Decision:** swipe left for Next, swipe right for Back, anywhere on the cooking screen. The steps overview ignores swipes. While the page is zoomed in by pinching, a sideways drag is not a swipe, so the cook can still pan along the text (Roel, 2026-12-08; alternatives from Roel, 2026-12-18).
 
-**Alternatives:** not recorded, to fill in with Roel.
-- Dropped: a style rule that blocks panning, because it blocked panning along zoomed text.
+**Alternatives**
+- **Swipe anywhere (chosen).**
+- **Buttons only:** no page turns by accident, but each step change needs a precise tap.
+- Dropped while building: a style rule that blocks panning, because it blocked panning along zoomed text.
 
-**Why:** not recorded. **Undo:** not recorded.
+**Why:** it works with messy hands, the whole screen is the target, and phone apps already move between pages this way (Roel, 2026-12-18). **Undo:** cheap: the client only, the swipe handling and the hint arrows.
 
 ## 6. How does a first-time cook learn about the swipe?
 
@@ -63,7 +65,7 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 - **Pulsing arrows (chosen):** one glance, no reading with messy hands, no tap, no space. A first-time cook may not read a pulsing arrow as "swipe".
 - Text popup: a sentence that says swipe. Better for a first-time cook, but it would cover the step or need a dismiss.
 
-**Why:** the arrows cost nothing, and a cook who forgot the swipe sees them again (R15). **Undo:** not recorded.
+**Why:** the arrows cost nothing, and a cook who forgot the swipe sees them again (R15). **Undo:** cheap: one component and its style.
 
 ## 7. What does the button that opens cooking mode say?
 
@@ -103,7 +105,7 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 - **Back to the recipe page (chosen):** needs a small script call (`history.back()`) and tracking for a restored tab. After a page reload, Close leaves the recipe page twice in the history (one extra Back press). Accepted.
 - Back to the page before the recipe page (as first built): "Start cooking" replaces the address, so the recipe page is in the history once. Simpler, but Back skips the recipe page.
 
-**Why:** Roel chose it over the build's own choice (replace the address). **Undo:** not recorded.
+**Why:** Roel chose it over the build's own choice (replace the address). **Undo:** easy: the client only.
 
 **Replaced by** [record 15](#15-what-does-cooking-mode-do-after-a-reload-on-all-steps) (2026-12-18): a reload no longer leaves the extra entry.
 

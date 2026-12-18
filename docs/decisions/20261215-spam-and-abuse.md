@@ -10,7 +10,7 @@ Source: the feature "Spam and abuse" (2026-12-15). Only Roel's decisions are her
 - **Check on save only (chosen):** no queue for anyone to read. Nobody can flag what slips through.
 - Check and a report button: a member can flag a recipe, and someone has to handle it.
 
-**Why:** not recorded.
+**Why:** only invited people use the app, and spam is better stopped on save than cleaned up after (Roel, 2026-12-18).
 
 **Undo:** a report button is its own later piece of work.
 
@@ -47,7 +47,7 @@ Source: the feature "Spam and abuse" (2026-12-15). Only Roel's decisions are her
 - Nothing for now: the app is for an invited circle.
 - A short swear-word list on save: easy to get around and blocks innocent words.
 
-**Why:** not recorded.
+**Why:** a word list is easy to get around and blocks innocent words (Roel, 2026-12-18).
 
 **Undo:** not built yet.
 
@@ -60,6 +60,6 @@ Source: the feature "Spam and abuse" (2026-12-15). Only Roel's decisions are her
 - Drop them: an AI agrees with food experts only 40 to 80% of the time.
 - Build them now: this work would wait for the AI translation.
 
-**Why:** not recorded.
+**Why:** an AI agrees with food experts only 40 to 80% of the time, the spam check should not wait for the AI service, and the hints are only nice to have (Roel, 2026-12-18).
 
 **Undo:** not built yet.

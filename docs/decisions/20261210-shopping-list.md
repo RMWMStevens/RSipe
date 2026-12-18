@@ -28,10 +28,10 @@ Source: the features "Shopping list summed across recipes", "Small whole-app fix
 **Decision:** with an "Add to shopping list" button on the recipe page, next to Print and Share, at the servings shown. The list page sits behind a cart button in the header with a count. There the servings change or a recipe is removed (Roel, 2026-12-10).
 
 **Alternatives**
-- **Button on the recipe page (chosen):** one recipe at a time.
-- Also tick on the recipe list: the button, plus a select mode on the recipe list to add several recipes at their own yield in one go. More screen work on the busiest screen.
+- **Button on the recipe page (chosen).**
+- Also a select mode on the recipe list: add several recipes, each at its own yield. More work on the busiest screen.
 
-**Why:** not recorded. **Undo:** the select mode can be added later.
+**Why:** the recipe list stays simple, servings are picked first, and one at a time is enough (Roel, 2026-12-18). **Undo:** a select mode can still be added.
 
 **Replaced by** [record 4](#4-which-icon-does-the-shopping-list-button-show) (2026-12-11): a list icon replaces the cart.
 
