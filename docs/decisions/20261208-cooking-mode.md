@@ -1,6 +1,6 @@
 # Cooking mode
 
-Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhere", "Bug list 2026-12-14" and "App without browser toolbars", 2026-12-08 to 2026-12-15. Only Roel's decisions are here.
+Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhere", "Bug list 2026-12-14", "App without browser toolbars" and "Back after a reload with a menu open", 2026-12-08 to 2026-12-18. Only Roel's decisions are here.
 
 ## 1. What does cooking mode do about allergy warnings?
 
@@ -105,6 +105,8 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 
 **Why:** Roel chose it over the build's own choice (replace the address). **Undo:** not recorded.
 
+**Replaced by** [record 15](#15-what-does-cooking-mode-do-after-a-reload-on-all-steps) (2026-12-18): a reload no longer leaves the extra entry.
+
 ## 11. Do the Back and Next buttons slide with the step?
 
 **Decision:** when the cook swipes or taps between screens, Back, Next and the progress bar stay in place, and only the screen between them slides (Roel, 2026-12-14, from a line of the plan's Bugs and changes table).
@@ -145,3 +147,16 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 - No button.
 
 **Why:** the screen matters most while cooking. **Undo:** easy: one button.
+
+## 15. What does cooking mode do after a reload on "All steps"?
+
+**Decision:** at start, cooking mode reads the history entry's real state from the browser, so it knows its own entries as before the reload (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Take the entry back (chosen):** Back on All steps shows the step, and the X and Finish leave with the recipe page in the history once, also after a reload on a step. One more script call at the cooking page's start.
+- Drop the entry at start, as for the popup menus: one rule, but Back on the kept All steps screen then leaves cooking mode, and a reload on a step followed by the X stays wrong.
+- Keep the limit and fix only the menus.
+
+**Why:** All steps works the same before and after a reload. **Undo:** easy: client code only, no stored data.
+
+**Replaces** the reload limit of [record 10](#10-what-does-the-phones-back-button-do-in-cooking-mode).

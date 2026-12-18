@@ -215,6 +215,14 @@
         replaceState.call(window.history, withPrevious(state, window.history.state?.rsipePrevious ?? null), unused, url);
     };
 
+    // A reload keeps an open popup menu's history entry, but the menu is closed again and Blazor starts with no
+    // history state, so no menu owns the entry and the first Back would do nothing. At the start this script
+    // takes that entry off with a Back, before .NET starts. A move to the entry before is no page load.
+    // The state is PopupHistory.State (Components/PopupHistory.cs), kept in Blazor's userState.
+    if (window.history.state?.userState === 'popup-menu') {
+        window.history.back();
+    }
+
     // The install offer (Layout/InstallBanner.razor): only on Android, in a browser tab, until it is closed
     // on this device. Chrome sends beforeinstallprompt early, so it is kept from here, not from the banner.
     const installClosedKey = 'rsipe.install-closed';
@@ -314,6 +322,13 @@
         history: {
             previous() {
                 return window.history.state?.rsipePrevious ?? null;
+            },
+
+            // For Services/BrowserHistory.cs: the state this entry was pushed with (Blazor's userState, a string), or
+            // null. Blazor reads it only on a move, so after a reload this is the only way to know it.
+            entryState() {
+                const state = window.history.state?.userState;
+                return typeof state === 'string' ? state : null;
             },
         },
 

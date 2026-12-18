@@ -12,6 +12,7 @@ namespace RSipe.Client.Components;
 /// </summary>
 public sealed class PopupHistory : IDisposable
 {
+    // A reload keeps an open menu's entry. js/app.js takes it off at the start by this same string: keep both in step.
     private const string State = "popup-menu";
 
     private readonly NavigationManager _navigation;

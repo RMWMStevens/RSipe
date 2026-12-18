@@ -1,6 +1,7 @@
 // Tests the history trail in src/RSipe.Client/wwwroot/js/app.js: it wraps pushState and replaceState so each entry's
 // state keeps the address of the entry before it, and rsipe.history.previous() gives that address
-// (Services/NavigationHistory.cs). It runs the real file in a fake browser with a history that keeps its entries.
+// (Services/NavigationHistory.cs). It also tests the start on a popup menu's entry, which app.js takes off, and
+// rsipe.history.entryState(). It runs the real file in a fake browser with a history that keeps its entries.
 // Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -25,6 +26,8 @@ function fakeBrowser(startUrl = start, startState = null) {
             replaceState(state, unused, url) {
                 entries[index] = { state, url: resolve(url) };
             },
+            back() { index--; },
+            get length() { return entries.length; },
         },
         location: {
             get href() { return entries[index].url; },
@@ -139,4 +142,49 @@ test('a page that was reloaded still knows the entry before it', () => {
     assert.equal(previous(), start);
     push('/app/recipes/1/cook');
     assert.equal(previous(), 'http://rsipe.test/app/recipes/1');
+});
+
+// A start on the entry of a popup menu (the page was reloaded with the menu open): the first Back must go to the page before.
+const recipeAddress = 'http://rsipe.test/app/recipes/1';
+
+test('a start on a popup menu entry takes it off', () => {
+    const fresh = fakeBrowser(start);
+    fresh.history.pushState({ _index: 1, userState: null }, '', recipeAddress);
+    fresh.history.pushState({ _index: 2, userState: 'popup-menu' }, '', recipeAddress);
+    open(fresh);
+    assert.equal(fresh.history.state.userState, null);
+    assert.equal(fresh.location.href, recipeAddress);
+    assert.equal(fresh.history.length, 3);
+});
+
+test('a start on any other entry takes nothing off', () => {
+    for (const state of [null, 'cooking-from-recipe', 'cooking-overview', 'cooking-overview-from-recipe', 'something-else']) {
+        const fresh = fakeBrowser(start);
+        fresh.history.pushState({ _index: 1, userState: state }, '', recipeAddress);
+        const before = fresh.history.length;
+        open(fresh);
+        assert.equal(fresh.history.state.userState, state, `state ${state}`);
+        assert.equal(fresh.location.href, recipeAddress, `state ${state}`);
+        assert.equal(fresh.history.length, before, `state ${state}`);
+    }
+});
+
+test('a start with no state or a state that is not an object takes nothing off', () => {
+    for (const state of [null, 'text', 5]) {
+        const fresh = fakeBrowser(start, state);
+        open(fresh);
+        assert.equal(fresh.location.href, start);
+    }
+});
+
+test('entryState gives the state a page was pushed with, or null', () => {
+    const browser = fakeBrowser();
+    const { page, push } = open(browser);
+    assert.equal(page.rsipe.history.entryState(), null);
+    page.history.pushState({ _index: 1, userState: 'cooking-from-recipe' }, '', '/app/recipes/1/cook');
+    assert.equal(page.rsipe.history.entryState(), 'cooking-from-recipe');
+    push('/app/recipes/1');
+    assert.equal(page.rsipe.history.entryState(), null);
+    page.history.pushState('text', '', '/app/account');
+    assert.equal(page.rsipe.history.entryState(), null);
 });
