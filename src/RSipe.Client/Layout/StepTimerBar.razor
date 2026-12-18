@@ -1,9 +1,10 @@
+@using Microsoft.Extensions.DependencyInjection
 @using RSipe.Lib.Timers
 @implements IDisposable
 @inject StepTimerService Timers
 @inject CookingStore Cooking
 @inject IStringLocalizer<Strings> Text
-@inject IStringLocalizer<ScanStrings> ScanText
+@inject IServiceProvider Services
 
 @* The timers bar: at the bottom of every app page while a timer runs, is paused or is done. One row per
    timer: the recipe, the step and the time left, as a link to that step, and Stop, so a ringing timer
@@ -122,7 +123,7 @@
     {
         _announced = [.. alerts.Select(timer => timer.Key)];
         _announcement = string.Join(" ", alerts.Select(timer => timer.Key.IsProduct
-            ? (string)ScanText["TimerDoneProduct", timer.RecipeName]
+            ? (string)Services.GetRequiredService<IStringLocalizer<ScanStrings>>()["TimerDoneProduct", timer.RecipeName]
             : (string)Text["TimerDoneAnnounce", timer.Key.Step, timer.RecipeName]));
         _ = InvokeAsync(StateHasChanged);
     }

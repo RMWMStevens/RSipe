@@ -46,7 +46,7 @@ block-beta
 
 ## The plus menu
 
-`Components/RecipeAddMenu.razor` is a second disclosure of the top row, built like the More menu on `PopupMenuBase` and the same popover and `.more-row` rows. It opens under the title line (`.add-menu`, anchored to the line, not to its button), so it stays on the screen at 320 px. Its rows are "Add to shopping list", "Add to week plan" and, on a recipe of another member only, "Add to my recipes", in that order; another row is one more button and one more callback.
+`Components/RecipeAddMenu.razor` is a second disclosure of the top row, built like the More menu on `PopupMenuBase` and the same popover and `.more-row` rows. It opens under the title line (`.page-top:has(.add-wrap)` in `css/page-top-and-buttons.css`, anchored to the line, not to its button), so it stays on the screen at 320 px. Its rows are "Add to shopping list", "Add to week plan" and, on a recipe of another member only, "Add to my recipes", in that order; another row is one more button and one more callback.
 
 - **Add to shopping list** puts the recipe on the [shopping list](shopping-list.md) at the servings shown (`RecipePage.Actions.cs`, `AddToShopping`). A status line under the top row (`role="status"`, always in the page) says what happened and links to the list. Adding again at the same servings says "Already on your shopping list for 4 people."; the list holds the recipe once. The count of the recipe is its servings, changed with the − and + of the list page.
 - **Add to week plan** opens the meal form under the top row, with the focus on the cooking day ([Week plan](week-plan.md)). Its status line sits there too. After the form closes, the focus goes back to the "+" button.

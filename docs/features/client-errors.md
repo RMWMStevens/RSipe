@@ -54,6 +54,6 @@ The endpoint needs no login: errors before sign-in count too. Every refusal is a
 
 ## Files
 
-- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`, `src/RSipe.App/ClientErrors/ClientErrorJsonContext.cs`
+- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`, `src/RSipe.App/ClientErrors/ClientErrorJsonContext.cs`, `src/RSipe.App/Telemetry/SecretPaths.cs` (hides a secret in the page)
 - `src/RSipe.Client/Services/ClientErrorLogger.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/wwwroot/js/app.js`
 - `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/js/app-errors.test.mjs`

@@ -10,14 +10,14 @@ The recipe page, the editor, the data, the API, scaling and the variations have 
 
 ```mermaid
 block-beta
-    columns 4
-    space header["RSipe"]:2 account["List and account buttons"]
+    columns 5
+    space header["RSipe"]:3 account["List and account buttons"]
     title["Recipes"] people["(who's eating icon)"] filters["(filters icon)"] search["(search icon)"] new["+ New"]
-    pinned["Pinned: (Thaise curry · 35 min) (Overnight oats · 10 min)"]:4
-    sort["2 recipes"]:2 sortbutton["(sort icon) Newest"]:2
-    card1["Chicken satay with rice · (clock) 40 min · Dinner"]:4
-    card2["Lentil soup [Draft] · (clock) 45 min · Dinner"]:4
-    find["(search icon) Find recipes"]:4
+    pinned["Pinned: (Thaise curry · 35 min) (Overnight oats · 10 min)"]:5
+    sort["2 recipes"]:3 sortbutton["(sort icon) Newest"]:2
+    card1["Chicken satay with rice · (clock) 40 min · Dinner"]:5
+    card2["Lentil soup [Draft] · (clock) 45 min · Dinner"]:5
+    find["(search icon) Find recipes"]:5
 ```
 
 - "My recipes": the member's own recipes, published and drafts, every recipe the member pinned or [added](added-recipes.md), whoever wrote it, and the published recipes of the people who share a [group](groups.md#the-lists) with the member (`by=home`). They show in the order the member picked in the sort button (newest first until they pick another), and the chips "All · Mine · Others" narrow them to the member's own recipes or to the others: see [Pins and views](pins-and-views.md). A card shows the name and a "Draft" badge for a draft. Its second line starts with a clock and the ready-in time, then the types, then the author, only for another member's recipe: the member's own recipes and drafts show no name, and another member's recipe shows in the Pinned row, or in the list when the author shares a group with the member or the member added it. A pinned recipe of another member shows its author in the Pinned row too. A recipe without a ready-in time starts with its types. A recipe that breaks the member's [food rules](food-rules.md) also gets a warning icon with "Breaks your food rules", or two arrows with "Fits with swaps" when every breaking line has a fitting [swap](swaps.md). An author who left shows as "former member". A recipe with a photo shows it as a 72 px square at the left of the card, see [Photos](photos.md).
