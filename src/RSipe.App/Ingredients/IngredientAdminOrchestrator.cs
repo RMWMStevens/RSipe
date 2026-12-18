@@ -65,11 +65,12 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
     {
         var errors = IngredientAdminRules.Check(save, labelsRequired: true).ToList();
         errors.AddRange(await TakenAsync(save, 0, cancellationToken));
+        var food = await FoodAsync(save, errors, cancellationToken);
         if (errors.Count > 0)
             return IngredientAdminResult.Rejected(errors);
 
         var row = new Ingredient { LabelsVerified = true, EditedByAdminAt = clock.GetUtcNow().UtcDateTime };
-        Apply(row, save);
+        Apply(row, save, food);
         database.Ingredients.Add(row);
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         try
@@ -101,12 +102,13 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
 
         var errors = IngredientAdminRules.Check(save, labelsRequired: row.LabelsVerified).ToList();
         errors.AddRange(await TakenAsync(save, id, cancellationToken));
+        var food = await FoodAsync(save, errors, cancellationToken);
         if (errors.Count > 0)
             return IngredientAdminResult.Rejected(errors);
 
         var before = Mapped(row, 0);
         var swaps = RenameSwaps(row, save);
-        Apply(row, save);
+        Apply(row, save, food);
         if (save.Diet is not null && save.Allergens is not null)
         {
             row.LabelsVerified = true;
@@ -137,16 +139,64 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         return IngredientAdminResult.Done(Mapped(row, recipes.Length));
     }
 
+    /// <summary>
+    /// Returns up to <see cref="NevoSearchMax"/> NEVO foods whose Dutch or English name holds <paramref name="query"/>, the names that
+    /// start with it first. A query shorter than two characters finds none. The match ignores case for plain letters only.
+    /// </summary>
+    public async Task<NevoFoodInfo[]> SearchNevoAsync(string? query, CancellationToken cancellationToken)
+    {
+        var text = query?.Trim() ?? "";
+        if (text.Length < 2)
+            return [];
+
+        var pattern = "%" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
+        var found = await database.NevoFoods.AsNoTracking()
+            .Where(food => EF.Functions.Like(food.NameNl, pattern, "\\") || EF.Functions.Like(food.NameEn, pattern, "\\"))
+            .Take(NevoSearchPool)
+            .ToListAsync(cancellationToken);
+        return [.. found
+            .OrderBy(food => food.NameNl.StartsWith(text, StringComparison.OrdinalIgnoreCase) || food.NameEn.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .ThenBy(food => Math.Min(food.NameNl.Length, food.NameEn.Length))
+            .ThenBy(food => food.Code)
+            .Take(NevoSearchMax)
+            .Select(food => new NevoFoodInfo(food.Code, food.NameNl, food.NameEn, food.Kcal))];
+    }
+
+    /// <summary>The most foods a search answers with.</summary>
+    public const int NevoSearchMax = 20;
+
+    // The foods read before the best are picked: a short query matches many, and the table is small.
+    private const int NevoSearchPool = 500;
+
+    // The food a save links, or null for none. A code the table does not hold is a broken rule.
+    private async Task<NevoFood?> FoodAsync(IngredientAdminSave save, List<RuleError> errors, CancellationToken cancellationToken)
+    {
+        if (save.NevoCode is not { } code)
+            return null;
+
+        var food = await database.NevoFoods.FirstOrDefaultAsync(known => known.Code == code, cancellationToken);
+        if (food is null)
+        {
+            errors.Add(new("nevoCode", RecipeRule.UnknownValue));
+        }
+
+        return food;
+    }
+
     private static AdminIngredient Mapped(Ingredient row, int recipes) =>
-        new(row.Id, row.NameNl, row.PluralNl, row.NameEn, row.PluralEn, row.Diet, row.Allergens, row.LabelsVerified, row.MachineNameLanguage, recipes);
+        new(row.Id, row.NameNl, row.PluralNl, row.NameEn, row.PluralEn, row.Diet, row.Allergens, row.LabelsVerified, row.MachineNameLanguage, recipes,
+            row.Nevo is { } food ? new NevoFoodInfo(food.Code, food.NameNl, food.NameEn, food.Kcal) : null, row.GramsPerPiece);
 
     private async Task<AdminIngredient> WithCountAsync(AdminIngredient ingredient, CancellationToken cancellationToken) =>
         ingredient with { Recipes = (await IngredientUses.FindAsync(database, ingredient.Id, null, cancellationToken)).Select(use => use.RecipeId).Distinct().Count() };
 
     // Sets the names, the normalized names and the labels. The language of a machine-made name goes when its text changes:
     // a text the admin saved is a person's.
-    private static void Apply(Ingredient row, IngredientAdminSave save)
+    private static void Apply(Ingredient row, IngredientAdminSave save, NevoFood? food)
     {
+        row.Nevo = food;
+        row.NevoCode = food?.Code;
+        row.GramsPerPiece = save.GramsPerPiece;
         var (nameNl, nameEn) = (row.NameNl, row.NameEn);
         row.NameNl = IngredientAdminRules.Clean(save.NameNl);
         row.PluralNl = row.NameNl is null ? null : IngredientAdminRules.Clean(save.PluralNl);

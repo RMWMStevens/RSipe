@@ -1,0 +1,81 @@
+name_en,grams_per_piece,confidence,source
+apple,150,medium,estimate: medium apple
+aubergine,250,medium,estimate: medium aubergine
+avocado,150,medium,estimate: edible flesh of one ripe avocado
+banana,120,medium,estimate: peeled medium banana
+beetroot,100,low,estimate: one medium raw beetroot
+broccoli,300,low,estimate: one head of broccoli
+carrot,100,medium,estimate: medium carrot
+cauliflower,600,low,estimate: one medium head trimmed
+celeriac,600,low,estimate: one medium celeriac
+celery,40,medium,estimate: one stalk
+cherry tomato,15,medium,estimate: one cherry tomato
+chicory,100,medium,estimate: one medium head of witlof
+courgette,250,medium,estimate: medium courgette
+cucumber,350,medium,estimate: one medium cucumber
+garlic clove,5,high,estimate: average clove
+ginger,20,low,estimate: thumb sized piece
+iceberg lettuce,400,low,estimate: one trimmed head
+leek,200,low,estimate: one medium leek trimmed
+lemon,100,medium,estimate: one medium lemon
+lime,70,medium,estimate: one medium lime
+mushrooms,20,low,estimate: one medium champignon
+onion,150,medium,estimate: medium onion
+orange,180,medium,estimate: peeled medium orange
+pointed cabbage,700,low,estimate: one medium pointed cabbage
+potato,100,medium,estimate: medium potato
+red cabbage,900,low,estimate: one medium red cabbage
+red chilli,10,medium,estimate: one red chilli
+red onion,120,medium,estimate: medium red onion
+red pepper,170,medium,estimate: one red pepper deseeded
+shallot,30,medium,estimate: medium shallot
+spring onion,15,medium,estimate: one trimmed spring onion
+strawberries,15,medium,estimate: one medium strawberry
+sweet potato,250,low,estimate: one medium sweet potato
+tomato,100,medium,estimate: medium tomato
+streaky bacon,15,medium,estimate: one rasher
+chicken breast,150,medium,estimate: one chicken fillet
+chicken thigh,100,low,estimate: one boneless thigh fillet
+cod fillet,150,medium,estimate: one portion fillet
+pork chop,150,low,estimate: one boneless chop
+pork tenderloin,400,low,estimate: one whole tenderloin
+prawn,10,low,estimate: one medium cooked peeled prawn
+salmon fillet,125,medium,estimate: one portion fillet
+smoked sausage,250,medium,estimate: one rookworst
+steak,150,low,estimate: one steak portion
+tofu,200,low,estimate: one block
+egg,50,high,estimate: medium egg without shell
+mozzarella,125,medium,estimate: one ball
+ham,20,medium,estimate: one slice
+baguette,250,low,estimate: one baguette
+bread,35,medium,estimate: one slice
+burger bun,70,medium,estimate: one bun
+pitta bread,60,medium,estimate: one pitta
+lasagne sheet,20,medium,estimate: one dry sheet
+noodles,50,low,estimate: one dry nest
+beef stock cube,10,medium,estimate: usual 10 g cube
+chicken stock cube,10,medium,estimate: usual 10 g cube
+vegetable stock cube,10,medium,estimate: usual 10 g cube
+tortilla wrap,60,medium,estimate: medium supermarket wrap
+fish finger,30,medium,estimate: usual frozen fish finger
+egg-free lasagne sheet,20,medium,estimate: dry sheet from a 250 g pack
+olives,4,low,estimate: one olive
+dried apricot,8,medium,estimate: one dried apricot
+gelatine,2,medium,estimate: one gelatine leaf
+puff pastry,28,low,estimate: one square sheet from a 275 g pack
+vegan puff pastry,28,low,estimate: one square sheet from a 275 g pack
+smoked tofu,175,low,estimate: one block of smoked tofu
+vegan sausage,75,low,estimate: one vegetarian roast sausage
+vanilla sugar,8,medium,estimate: one sachet
+dried yeast,7,medium,estimate: one sachet
+taco seasoning,35,low,estimate: one sachet
+chopped tomatoes,400,medium,estimate: one standard 400 g tin
+chickpeas,240,medium,estimate: one 400 g tin drained
+kidney beans,240,medium,estimate: one 400 g tin drained
+brown beans,250,medium,estimate: one 400 g tin drained
+white beans,240,medium,estimate: one 400 g tin drained
+lentils,250,low,estimate: one 400 g tin drained
+sweetcorn,285,low,estimate: one 340 g tin drained
+tuna,110,low,estimate: one 145 g tin drained
+passata,500,medium,estimate: one 500 g pack
+tomato purée,70,low,estimate: one small 70 g tin

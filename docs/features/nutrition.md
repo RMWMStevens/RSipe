@@ -1,0 +1,108 @@
+# Nutrition per recipe
+
+A recipe shows roughly how much energy, protein, carbohydrate and fat one portion has. The values come from the Dutch food table NEVO, linked to the catalogue's ingredients, and from each line's weight. They are rough values, not advice. Decisions: [Nutrition per recipe](../decisions/20261218-nutrition.md).
+
+## What the reader sees
+
+- **Where:** right under the diet and allergen row, on the [recipe page](recipe-page.md), on cooking mode's ingredients screen ([cooking mode](cooking-mode.md)), on [paper](printing.md) and on the [shared page](share-links.md#the-shared-page-rcode). One shared calculation ([`RecipeNutrition`](#how-a-portion-is-worked-out)) feeds all four, so they agree.
+- **In the app** it is one folded line, a button of 44 px at least: "Nutrition per person · about 540 kcal". It opens to protein, carbohydrate and fat, the ingredients that were not counted, "Rough values from ingredient tables, not advice." and the source line. The button says whether it is open (`aria-expanded`) and names the part it opens (`aria-controls`). The block is a labelled group.
+- **On paper and on the shared page** it is open, and the title is text.
+- **The word in the title** follows the recipe's yield: "per person" for people, "per piece" for pieces, "per tin" for tins ("per persoon", "per stuk", "per vorm" in Dutch).
+- **Numbers:** energy in whole kcal; grams to 1 g from 10 g and to 0.1 g below ([`NutritionText`](../../src/RSipe.Lib/Recipes/NutritionText.cs)). Every value says "about".
+- **Not counted:** a line with no amount, an ingredient with no NEVO food, or a line in pieces (or with no unit) for an ingredient with no grams per piece adds nothing. The block names those ingredients once: "Not counted: salt, dragon fruit powder". The sum of the other lines still shows. With no countable line only the "Not counted" line shows.
+- **Variations and swaps:** the block follows the lines shown, as the label row does. Picking a variation or a swap changes the numbers on the recipe page and in cooking mode. Paper follows the recipe page. The shared page shows the recipe as written.
+- **The servings** the reader picks do not change the values: a portion is a portion.
+
+## How a portion is worked out
+
+`RecipeNutrition.Of(lines, yieldAmount, yieldUnit)` adds up the lines as the author wrote them and divides the four sums by the yield. For people that is per person, for pieces per piece (also while the page shows batches), and for tins per tin.
+
+`LineWeight.Grams(line)` gives the grams of one line, or null:
+
+| Unit | Grams |
+|---|---|
+| g, kg | the amount, or 1,000 times it |
+| ml, l, tbsp (15 ml), tsp (5 ml) | the millilitres times the density: the ingredient's grams per US cup over 236.6, else 1 g/ml |
+| pinch | 0.5 g, for every ingredient |
+| piece, no unit | the amount times the ingredient's grams per piece; null without one |
+
+The spoon sizes, the pinch and the density are RSipe's own data, as are the grams per piece. A few NEVO foods (53, drinks) are stated per 100 ml; RSipe reads them as per 100 g, which counts 1 ml as 1 g.
+
+```mermaid
+flowchart LR
+    NEVO["NEVO foods<br/>(NevoFoods table)"] -->|"Ingredients.NevoCode"| Line["Recipe line:<br/>IngredientName.Nutrition"]
+    Own["Grams per piece,<br/>grams per cup"] --> Line
+    Line --> Weight["LineWeight.Grams"]
+    Weight --> Sum["RecipeNutrition.Of"]
+    Sum --> App["Recipe page,<br/>cooking mode, paper"]
+    Sum --> Share["Shared page"]
+```
+
+## Where the values come from
+
+- **NEVO 2025/9.0** (RIVM, the Dutch Food Composition Database), licence CC BY 4.0. `Seed/20261218-nevo-foods.csv` holds its 2,328 foods reduced to the code, both names and four values per 100 g: energy (kcal), protein, available carbohydrate and fat. The numbers are NEVO's own; only the decimal comma became a point, and the file uses `|` as NEVO's does. Columns: `nevo_code|name_nl|name_en|kcal|protein_g|carbohydrate_g|fat_g`.
+- **The licence** asks for a reference and a mention of changes. The block says "Source: Dutch Food Composition Database, NEVO-online version 2025/9.0, National Institute for Public Health and the Environment (RIVM). License: CC BY 4.0. Adapted: a selection of the values, with RSipe's own data on weights.", with the licence name as a link. In Dutch it is the reference RIVM gives in Dutch.
+- **The links** are in `Seed/20261218-nevo-links.csv` (`name_en,nevo_code,confidence,note`): one row for each of the 224 seed ingredients, 212 of them linked to a NEVO food and 12 left out on purpose (their note starts with `left out:`, for example thyme, which NEVO does not hold). A person chose the matches, so the confidence column says how sure each is.
+- **The weights per piece** are in `Seed/20261218-grams-per-piece.csv` (`name_en,grams_per_piece,confidence,source`), 80 estimates of the weight of one typical piece. Roel checks both CSVs after the merge.
+- A seed file never changes once a migration used it (a test pins each one), and the seed leaves the admin's work alone: it skips an ingredient with `EditedByAdminAt` and a name in `RemovedIngredients` ([Migrations](../migrations.md), rule 5).
+
+## Data
+
+```mermaid
+erDiagram
+    NevoFoods ||--o{ Ingredients : "stands for"
+    NevoFoods {
+        int Code "NEVO code, the key"
+        string NameNl
+        string NameEn
+        decimal Kcal "per 100 g"
+        decimal Protein
+        decimal Carbohydrate
+        decimal Fat
+    }
+    Ingredients {
+        int NevoCode "empty: not linked"
+        decimal GramsPerPiece "empty: unknown"
+    }
+```
+
+The migration `AddNutrition` adds the table `NevoFoods` and two columns that may be empty, then loads the seed files. It only adds, so the release before it runs on the new schema ([Migrations](../migrations.md)). `Ingredient.Nevo` is always loaded with the ingredient (`AutoInclude`), so every query that loads a recipe's lines has the values.
+
+## How the values travel
+
+- A recipe line's `IngredientName` has an optional `Nutrition` (`IngredientNutrition`): the four values per 100 g, the grams per piece and the grams per cup. It is empty for an ingredient with no NEVO food.
+- The recipe call (`GET /api/v1/recipes/{id}`, with its variations and contributed variations) and the swaps call (`GET /api/v1/swaps`, for the ingredient a swap brings in) fill it. The catalogue list for the picker does not.
+- The NEVO table stays on the server. The app never downloads it, so the first download does not grow with it.
+- An offline copy made before this feature has no `Nutrition`: the block says "Not counted" for every ingredient until the copy reloads. The admin's changes raise the `ContentStamp` of the recipes that use the ingredient, as a label change does, so a copy reloads.
+
+## The first download
+
+The feature adds code to the client (`RecipeNutrition`, `LineWeight`, the block, the admin fields), and the first download has a budget ([Deployment](deployment.md#download-size)). Two choices keep it under: `RecipeNutrition` is a class, because the members a record generates (equality, `ToString`) would add to `RSipe.Lib` and nothing uses them, and the JSON types of the nutrition fields and of the admin's ingredient page are `Metadata` only in `RSipeJsonContext` (`GenerationMode = JsonSourceGenerationMode.Metadata`): the client only reads or writes them in small calls, so the extra serialization code of the default mode is not needed. The NEVO table never reaches the client.
+
+## The admin's part
+
+On the [admin ingredients page](admin-ingredients.md) an ingredient has a "Nutrition" part: the NEVO food linked now (name and kcal per 100 g) with a Clear button, a search by Dutch or English name, and "Grams per piece". The search is `GET /api/v1/admin/ingredients/nevo?q=` (admin only, 403 for a member): at least 2 characters, up to 20 foods, names that start with the text first. The save carries `nevoCode` and `gramsPerPiece`; a save states the whole ingredient, so an empty value clears it. A code that is not in the table is `UnknownValue` on `nevoCode`; grams of 0 or under, or over 2,000, are `OutOfRange` on `gramsPerPiece`.
+
+## Not here
+
+Health advice or claims, daily-value percentages, other nutrients (saturated fat, sugars, fibre, salt), nutrition on the home page cards, filters by nutrient, the shopping list, cooking losses, and slices per tin.
+
+## Tests
+
+| What | Test |
+|---|---|
+| Grams of a line, per unit | `LineWeightTests` |
+| A portion per person, piece and tin; what is not counted | `RecipeNutritionTests` |
+| The numbers as text, both languages | `NutritionTextTests` |
+| The files, the links of every seed ingredient, the migration and the admin's work left alone | `NevoSeedTests`, `NutritionMigrationTests` |
+| Search, link, clear and the rules; the values in the recipe and swaps calls | `IngredientNutritionApiTests` |
+| The shared page agrees with the app's calculation, both languages | `SharePageNutritionTests` |
+| The fold's markup, the 44 px target, paper | `NutritionBlockMarkupTests` |
+
+## Files
+
+- `src/RSipe.Lib/Recipes/IngredientNutrition.cs`, `LineWeight.cs`, `RecipeNutrition.cs`, `NutritionText.cs`, `IngredientName.cs`
+- `src/RSipe.Lib/Ingredients/NevoFoodInfo.cs`, `AdminIngredient.cs`, `IngredientAdminSave.cs`, `IngredientAdminRules.cs`, `IngredientAdminPaths.cs`
+- `src/RSipe.DAL/Entities/NevoFood.cs`, `Ingredient.cs`; `Seed/NevoFoodSeed.cs`, `NevoLinkSeed.cs`, `GramsPerPieceSeed.cs` and the three `20261218-*.csv` files; `Migrations/*_AddNutrition.cs`
+- `src/RSipe.App/Ingredients/IngredientAdminOrchestrator.cs`, `IngredientAdminEndpoints.cs`; `Recipes/RecipeMapping.cs`; `Swaps/SwapOrchestrator.cs`; `Sharing/SharePageRenderer.cs`, `SharePageText.cs`; `wwwroot/css/share.css`
+- `src/RSipe.Client/Components/NutritionBlock.razor`, `IngredientAdminFields.razor`, `CookingIngredients.razor`; `Pages/RecipePage.razor`; `Services/IngredientDraft.cs`, `IngredientAdminApi.cs`; `Resources/FoodStrings*.resx`, `IngredientStrings*.resx`; `wwwroot/css/search-and-recipe-page.css`, `print.css`

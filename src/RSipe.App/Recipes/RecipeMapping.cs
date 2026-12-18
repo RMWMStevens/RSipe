@@ -94,7 +94,7 @@ internal static class RecipeMapping
 
     // A stored line (of the recipe or of a variation's change) with the catalogue's section, staple flag and pack size.
     internal static RecipeIngredientLine LineOf(Ingredient ingredient, decimal? amount, Unit unit, string? section, string? note, bool dontScale) =>
-        new(amount, unit, NameOf(ingredient), section, note, dontScale, ingredient.Section, ingredient.IsStaple == true, PackOf(ingredient));
+        new(amount, unit, NameWithNutritionOf(ingredient), section, note, dontScale, ingredient.Section, ingredient.IsStaple == true, PackOf(ingredient));
 
     // The catalogue's pack size of an ingredient, or null for one that is not sold in fixed packs.
     internal static PackSize? PackOf(Ingredient ingredient) =>
@@ -107,6 +107,16 @@ internal static class RecipeMapping
     private static readonly Func<Ingredient, IngredientName> NameFunction = NameExpression.Compile();
 
     internal static IngredientName NameOf(Ingredient ingredient) => NameFunction(ingredient);
+
+    // The name with the values of its NEVO food, for the lines and swaps that the nutrition block works from. The row must be
+    // loaded with its food (the model includes it by itself).
+    internal static IngredientName NameWithNutritionOf(Ingredient ingredient) =>
+        NameFunction(ingredient) with
+        {
+            Nutrition = ingredient.Nevo is { } food
+                ? new IngredientNutrition(food.Kcal, food.Protein, food.Carbohydrate, food.Fat, ingredient.GramsPerPiece, ingredient.GramsPerCup)
+                : null,
+        };
 
     // The name in the language, else the other one: the word a step uses for the ingredient.
     internal static string NameIn(Ingredient ingredient, string? language) =>

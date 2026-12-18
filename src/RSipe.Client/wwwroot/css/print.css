@@ -221,6 +221,22 @@ a.source-badge:hover {
     background: none;
 }
 
+/* The nutrition block is open on paper: the title is text (the button is not printed) and the open part shows. */
+.nutrition-toggle {
+    display: none !important;
+}
+
+.nutrition-print-title {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+}
+
+.nutrition-body,
+.nutrition-body[hidden] {
+    display: flex !important;
+    padding: 0;
+}
+
 /* A pill that is a button on screen is a plain pill on paper: the rule above hides every button, so this one (more specific, also
    !important) shows it again, with the thin edge and no height of a touch target. */
 .label-chips .label-button {

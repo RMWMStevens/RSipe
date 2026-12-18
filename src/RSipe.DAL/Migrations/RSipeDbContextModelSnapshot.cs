@@ -309,6 +309,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("GramsPerCup")
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal?>("GramsPerPiece")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool?>("IsStaple")
                         .HasColumnType("INTEGER");
 
@@ -333,6 +336,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<string>("NameNlNormalized")
                         .HasMaxLength(80)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("NevoCode")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("PackAmount")
                         .HasColumnType("INTEGER");
@@ -361,6 +367,8 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("NameNlNormalized")
                         .IsUnique();
+
+                    b.HasIndex("NevoCode");
 
                     b.ToTable("Ingredients", t =>
                         {
@@ -493,6 +501,38 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Invites");
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.NevoFood", b =>
+                {
+                    b.Property<int>("Code")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Carbohydrate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Fat")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Kcal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NameNl")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Protein")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("NevoFoods");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.PlannedMeal", b =>
@@ -1413,6 +1453,16 @@ namespace RSipe.DAL.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.Ingredient", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.NevoFood", "Nevo")
+                        .WithMany()
+                        .HasForeignKey("NevoCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Nevo");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.IngredientReplacement", b =>

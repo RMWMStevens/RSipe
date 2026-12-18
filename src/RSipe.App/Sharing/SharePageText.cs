@@ -68,6 +68,18 @@ public sealed class SharePageText
         ["ShareLabelsTitle"] = "Diet and allergens",
         ["ShareLabelsNoAllergens"] = "No allergens listed",
         ["ShareLabelsUnknown"] = "Not known yet: {0}",
+        ["ShareNutritionPerPeople"] = "Nutrition per person",
+        ["ShareNutritionPerPieces"] = "Nutrition per piece",
+        ["ShareNutritionPerTins"] = "Nutrition per tin",
+        ["ShareNutritionAbout"] = "about {0}",
+        ["ShareNutritionProtein"] = "Protein",
+        ["ShareNutritionCarbohydrate"] = "Carbohydrate",
+        ["ShareNutritionFat"] = "Fat",
+        ["ShareNutritionNotCounted"] = "Not counted: {0}",
+        ["ShareNutritionNote"] = "Rough values from ingredient tables, not advice.",
+        ["ShareNutritionSource"] = "Source: Dutch Food Composition Database, NEVO-online version 2025/9.0, National Institute for Public Health and the Environment (RIVM). License:",
+        ["ShareNutritionLicenseLink"] = "https://creativecommons.org/licenses/by/4.0/deed.en",
+        ["ShareNutritionAdapted"] = "Adapted: a selection of the values, with RSipe's own data on weights.",
         ["ShareLabelDietVegan"] = "Vegan",
         ["ShareLabelDietVegetarian"] = "Vegetarian",
         ["ShareLabelDietFish"] = "Pescatarian",
@@ -141,6 +153,18 @@ public sealed class SharePageText
         ["ShareLabelsTitle"] = "Dieet en allergenen",
         ["ShareLabelsNoAllergens"] = "Geen allergenen vermeld",
         ["ShareLabelsUnknown"] = "Nog niet bekend: {0}",
+        ["ShareNutritionPerPeople"] = "Voedingswaarde per persoon",
+        ["ShareNutritionPerPieces"] = "Voedingswaarde per stuk",
+        ["ShareNutritionPerTins"] = "Voedingswaarde per vorm",
+        ["ShareNutritionAbout"] = "ongeveer {0}",
+        ["ShareNutritionProtein"] = "Eiwit",
+        ["ShareNutritionCarbohydrate"] = "Koolhydraten",
+        ["ShareNutritionFat"] = "Vet",
+        ["ShareNutritionNotCounted"] = "Niet meegeteld: {0}",
+        ["ShareNutritionNote"] = "Ruwe waarden uit voedingstabellen, geen advies.",
+        ["ShareNutritionSource"] = "Bron: Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie:",
+        ["ShareNutritionLicenseLink"] = "https://creativecommons.org/licenses/by/4.0/deed.nl",
+        ["ShareNutritionAdapted"] = "Bewerkt: een selectie van de waarden, aangevuld met eigen gegevens over gewichten.",
         ["ShareLabelDietVegan"] = "Vegan",
         ["ShareLabelDietVegetarian"] = "Vegetarisch",
         ["ShareLabelDietFish"] = "Pescotarisch",
@@ -186,6 +210,12 @@ public sealed class SharePageText
     private string Word(string key) => this[key];
 
     public string Minutes(int minutes) => this["Minutes", minutes];
+
+    /// <summary>Energy in whole kcal, in the page's number format.</summary>
+    public string Kcal(decimal kcal) => NutritionText.Kcal(kcal, Culture);
+
+    /// <summary>Grams to 1 g from 10 g and to 0.1 g below, in the page's number format.</summary>
+    public string Grams(decimal grams) => NutritionText.Grams(grams, Culture);
 
     /// <summary>"4 people", "1 tin", "24 pieces".</summary>
     public string Yield(int amount, YieldUnit unit) => RecipeWords.Yield(Word, Culture, amount, unit);

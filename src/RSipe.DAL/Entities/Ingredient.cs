@@ -41,6 +41,15 @@ public sealed class Ingredient
     /// </summary>
     public int? GramsPerCup { get; set; }
 
+    /// <summary>The code of the NEVO food whose values stand for this ingredient (<see cref="Nevo"/>). Empty for an ingredient with none.</summary>
+    public int? NevoCode { get; set; }
+
+    /// <summary>The NEVO food of <see cref="NevoCode"/>; always loaded with the ingredient.</summary>
+    public NevoFood? Nevo { get; set; }
+
+    /// <summary>The grams of one piece, for a recipe line counted in pieces or with no unit. Empty for an ingredient with no value.</summary>
+    public decimal? GramsPerPiece { get; set; }
+
     /// <summary>
     /// The content of the pack this ingredient is sold in, in <see cref="PackUnit"/>, for the shopping list.
     /// Empty for an ingredient that is not sold in fixed packs; set together with <see cref="PackUnit"/>.

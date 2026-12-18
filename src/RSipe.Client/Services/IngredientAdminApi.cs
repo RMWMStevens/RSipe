@@ -16,6 +16,10 @@ public sealed class IngredientAdminApi(HttpClient http, ILogger<IngredientAdminA
     public Task<ApiResult<AdminIngredient[]>> ListAsync() =>
         SendAsync(() => http.GetAsync(IngredientAdminPaths.Ingredients), RSipeJsonContext.Default.AdminIngredientArray);
 
+    /// <summary>The NEVO foods whose name holds the text, best matches first. The table stays on the server.</summary>
+    public Task<ApiResult<NevoFoodInfo[]>> SearchNevoAsync(string query) =>
+        SendAsync(() => http.GetAsync(IngredientAdminPaths.NevoSearch(query)), RSipeJsonContext.Default.NevoFoodInfoArray);
+
     /// <summary>What uses the ingredient, for the question before a remove.</summary>
     public Task<ApiResult<IngredientUsage>> UsageAsync(int id) =>
         SendAsync(() => http.GetAsync(IngredientAdminPaths.Usage(id)), RSipeJsonContext.Default.IngredientUsage);

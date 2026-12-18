@@ -1,4 +1,6 @@
+using System.Globalization;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 using Flags = RSipe.Lib.Ingredients.Allergens;
 
 namespace RSipe.Client.Services;
@@ -26,8 +28,16 @@ public sealed class IngredientDraft
     /// <summary>Returns the allergens the form says, or <see langword="null"/> when neither a box nor "None of these" is ticked.</summary>
     public Flags? Allergens => Ticked != Flags.None ? Ticked : NoneOfThese ? Flags.None : null;
 
+    /// <summary>The NEVO food linked, or <see langword="null"/> for none.</summary>
+    public NevoFoodInfo? Nevo { get; set; }
+
+    /// <summary>The grams of one piece as typed; empty for none.</summary>
+    public string GramsPerPiece { get; set; } = "";
+
     public static IngredientDraft Of(AdminIngredient ingredient) => new()
     {
+        Nevo = ingredient.Nevo,
+        GramsPerPiece = ingredient.GramsPerPiece is { } grams ? grams.ToString("0.##", CultureInfo.InvariantCulture) : "",
         NameNl = ingredient.NameNl ?? "",
         PluralNl = ingredient.PluralNl ?? "",
         NameEn = ingredient.NameEn ?? "",
@@ -37,5 +47,12 @@ public sealed class IngredientDraft
         NoneOfThese = ingredient.Allergens == Flags.None,
     };
 
-    public IngredientAdminSave ToSave() => new(NameNl, PluralNl, NameEn, PluralEn, Diet, Allergens);
+    /// <summary>
+    /// Returns what the form says. Grams per piece that are not a number go as 0, which the server refuses with the rule for
+    /// that field, so the form shows its error under it.
+    /// </summary>
+    public IngredientAdminSave ToSave() => new(NameNl, PluralNl, NameEn, PluralEn, Diet, Allergens, Nevo?.Code, Grams());
+
+    private decimal? Grams() =>
+        string.IsNullOrWhiteSpace(GramsPerPiece) ? null : AmountText.TryParse(GramsPerPiece, out var grams) ? grams : 0m;
 }

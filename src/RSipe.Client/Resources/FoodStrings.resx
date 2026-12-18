@@ -402,4 +402,43 @@
   <data name="FitsHelpPeople" xml:space="preserve">
     <value>Leaves out recipes with an ingredient that someone who is eating avoids. An ingredient with no labels yet does not hide a recipe.</value>
   </data>
+  <data name="NutritionLabel" xml:space="preserve">
+    <value>Nutrition</value>
+  </data>
+  <data name="NutritionPerPeople" xml:space="preserve">
+    <value>Nutrition per person</value>
+  </data>
+  <data name="NutritionPerPieces" xml:space="preserve">
+    <value>Nutrition per piece</value>
+  </data>
+  <data name="NutritionPerTins" xml:space="preserve">
+    <value>Nutrition per tin</value>
+  </data>
+  <data name="NutritionAbout" xml:space="preserve">
+    <value>about {0}</value>
+  </data>
+  <data name="NutritionProtein" xml:space="preserve">
+    <value>Protein</value>
+  </data>
+  <data name="NutritionCarbohydrate" xml:space="preserve">
+    <value>Carbohydrate</value>
+  </data>
+  <data name="NutritionFat" xml:space="preserve">
+    <value>Fat</value>
+  </data>
+  <data name="NutritionNotCounted" xml:space="preserve">
+    <value>Not counted: {0}</value>
+  </data>
+  <data name="NutritionNote" xml:space="preserve">
+    <value>Rough values from ingredient tables, not advice.</value>
+  </data>
+  <data name="NutritionSource" xml:space="preserve">
+    <value>Source: Dutch Food Composition Database, NEVO-online version 2025/9.0, National Institute for Public Health and the Environment (RIVM). License:</value>
+  </data>
+  <data name="NutritionLicenseLink" xml:space="preserve">
+    <value>https://creativecommons.org/licenses/by/4.0/deed.en</value>
+  </data>
+  <data name="NutritionAdapted" xml:space="preserve">
+    <value>Adapted: a selection of the values, with RSipe's own data on weights.</value>
+  </data>
 </root>

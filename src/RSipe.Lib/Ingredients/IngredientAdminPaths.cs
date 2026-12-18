@@ -7,6 +7,9 @@ public static class IngredientAdminPaths
 
     public static string Ingredient(int id) => $"{Ingredients}/{id}";
 
+    /// <summary>The address of the search of NEVO foods by Dutch or English name.</summary>
+    public static string NevoSearch(string query) => $"{Ingredients}/nevo?q={Uri.EscapeDataString(query)}";
+
     public static string Usage(int id) => $"{Ingredients}/{id}/usage";
 
     /// <summary>The address of a remove. Without <paramref name="replaceWith"/> it works only for an ingredient nothing uses.</summary>

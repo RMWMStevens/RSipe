@@ -1,0 +1,91 @@
+# Nutrition per recipe
+
+Source: the feature "Nutritional info per recipe" (records 1 to 8), on 2026-12-18. Only Roel's decisions are here.
+
+## 1. Where do the nutrition values of the ingredients come from?
+
+**Decision:** the NEVO table of RIVM, the Dutch one (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **NEVO (chosen):** 2,328 Dutch foods with Dutch and English names, free to use with a source line.
+- CIQUAL (French): open licence, but no Dutch names, so matching is more work.
+- USDA (US): public domain, has piece weights, but US foods match Dutch products less well.
+- The admin types the values: no outside table, most work for the admin.
+
+**Why:** Dutch foods, Dutch and English names, free. **Undo:** a new import and seed, medium.
+
+## 2. Which values does a recipe show per portion?
+
+**Decision:** energy plus protein, carbohydrate and fat (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Energy and the 3 main nutrients (chosen):** short on a phone.
+- The EU label's 8 values: more complete, a longer block.
+- The 4 values, the rest behind "More": one more button.
+- Energy only: the smallest block.
+
+**Why:** short on a phone, and what most recipe sites show. **Undo:** easy, the data holds only these 4 values.
+
+## 3. What is a portion for a recipe in tins or in pieces?
+
+**Decision:** per piece for pieces, and per whole tin for tins (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Per piece, and per whole tin (chosen):** the title says which.
+- The author sets the slices per tin: a new editor field, values per slice.
+- Tins show the whole recipe.
+
+**Why:** RSipe does not know how many slices a tin gives. **Undo:** easy.
+
+## 4. What does the block do with lines it cannot count?
+
+**Decision:** show the sum of the lines it can count and name the rest (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Show the sum, name the rest (chosen):** "Not counted: salt, dragon fruit powder".
+- Hide the numbers until every line is known: many recipes would show nothing.
+- Show the numbers only above 90% of the known weight: a rule readers do not see.
+
+**Why:** honest, and it nearly always shows something, like "Not known yet" on the labels. **Undo:** easy.
+
+## 5. Where does the nutrition block show?
+
+**Decision:** on the same four places as the diet and allergen row (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **The recipe page, cooking mode's ingredients screen, paper and the shared page (chosen):** one shared calculation.
+- The recipe page and paper only.
+- The recipe page only.
+
+**Why:** the four places agree. **Undo:** easy.
+
+## 6. How do ingredients that members add get values?
+
+**Decision:** the admin links a NEVO food and sets the grams per piece on the ingredients page (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **The admin links them (chosen):** search the NEVO table by name, pick one.
+- Seed only for now: member-added ingredients stay "Not counted".
+
+**Why:** otherwise they stay "Not counted" for good. **Undo:** easy.
+
+## 7. Where do the weights per piece come from?
+
+**Decision:** Claude estimates them and Roel checks them after the merge (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Claude estimates, Roel checks (chosen):** a CSV of common average weights, checked like the allergen labels.
+- From the USDA table: US sizes and a second source to match.
+- Pieces are not counted: many recipes would have a gap (eggs, onions).
+
+**Why:** one source, quick, checked like the allergen labels. **Undo:** replace the CSV with a new seed.
+
+## 8. How does the block look on the recipe page?
+
+**Decision:** folded, with the kcal in the title line (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Folded, "Nutrition per person · about 540 kcal" (chosen):** opens to the rest.
+- Always open: everything at a glance, a longer page.
+
+**Why:** keeps the page short on a phone. **Undo:** easy.

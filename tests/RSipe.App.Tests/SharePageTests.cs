@@ -72,9 +72,9 @@ public sealed partial class SharePageTests : SharePageBase
         Assert.DoesNotContain("style=", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("onclick", html, StringComparison.OrdinalIgnoreCase);
-        // Its links are the stylesheet, the icon and the source's own link: none to the app or an edit page.
+        // Its links are the stylesheet, the icon, the source's own link and the license of the nutrition values: none to the app or an edit page.
         Assert.Equal(
-            ["/app/icons/rsipe-logo-192.png", "/css/share.css", "https://example.com/satay"],
+            ["/app/icons/rsipe-logo-192.png", "/css/share.css", "https://creativecommons.org/licenses/by/4.0/deed.en", "https://example.com/satay"],
             Hrefs(html).Order(StringComparer.Ordinal).ToArray());
         Assert.DoesNotContain($"/recipes/{_recipe.Id}", html, StringComparison.Ordinal);
     }

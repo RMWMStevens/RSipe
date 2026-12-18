@@ -1,0 +1,71 @@
+@using System.Globalization
+@using RSipe.Lib.Food
+@inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<Strings> Common
+
+@* The nutrition of one portion of the recipe: one folded line "Nutrition per person · about 540 kcal" that opens to protein,
+   carbohydrate and fat, the ingredients that were not counted, a note that the values are rough, and the source line NEVO asks
+   for. The numbers come from RecipeNutrition, which every place that shows them uses, so they agree. The servings the reader
+   picks do not change them. With nothing countable only the "Not counted" line shows. The open part is always in the page and
+   hidden while folded, so paper shows it open (css/print.css), with the title as text since the button is not printed.
+   Docs: docs/features/nutrition.md. *@
+
+@if (_nutrition is { IsEmpty: false } nutrition)
+{
+    @if (nutrition.Counted == 0)
+    {
+        <p class="note nutrition-none">@Food["NutritionNotCounted", NotCountedNames(nutrition)]</p>
+    }
+    else
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var title = $"{Food[$"NutritionPer{nutrition.Portion}"].Value} · {Food["NutritionAbout", NutritionText.Kcal(nutrition.Kcal, culture) + " kcal"].Value}";
+        <div class="nutrition" role="group" aria-label="@Food["NutritionLabel"]">
+            <button type="button" class="nutrition-toggle" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_bodyId" @onclick="() => _open = !_open">
+                <span>@title</span>
+                <svg class="nutrition-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <p class="print-only nutrition-print-title">@title</p>
+            <div id="@_bodyId" class="nutrition-body" hidden="@(!_open)">
+                <dl class="nutrition-facts">
+                    <dt>@Food["NutritionProtein"]</dt>
+                    <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Protein, culture) + " g"]</dd>
+                    <dt>@Food["NutritionCarbohydrate"]</dt>
+                    <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Carbohydrate, culture) + " g"]</dd>
+                    <dt>@Food["NutritionFat"]</dt>
+                    <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Fat, culture) + " g"]</dd>
+                </dl>
+                @if (nutrition.NotCounted.Count > 0)
+                {
+                    <p class="note nutrition-not-counted">@Food["NutritionNotCounted", NotCountedNames(nutrition)]</p>
+                }
+                <p class="note">@Food["NutritionNote"]</p>
+                <p class="note nutrition-source">@Food["NutritionSource"] <a href="@Food["NutritionLicenseLink"]" target="_blank" rel="noopener">CC BY 4.0<span class="visually-hidden"> @Common["OpensInNewTab"]</span></a>. @Food["NutritionAdapted"]</p>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private static int _nextId;
+
+    private readonly string _bodyId = $"nutrition-{Interlocked.Increment(ref _nextId)}";
+    private RecipeNutrition? _nutrition;
+    private bool _open;
+
+    /// <summary>The ingredient lines shown now (the picked variation's), as the author wrote them.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RecipeIngredientLine> Lines { get; set; } = default!;
+
+    /// <summary>The recipe's yield: the sums are divided by it.</summary>
+    [Parameter, EditorRequired]
+    public int YieldAmount { get; set; }
+
+    [Parameter, EditorRequired]
+    public YieldUnit YieldUnit { get; set; }
+
+    protected override void OnParametersSet() => _nutrition = RecipeNutrition.Of(Lines, YieldAmount, YieldUnit);
+
+    private static string NotCountedNames(RecipeNutrition nutrition) =>
+        string.Join(", ", nutrition.NotCounted.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)));
+}

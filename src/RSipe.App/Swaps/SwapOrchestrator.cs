@@ -122,7 +122,7 @@ public sealed class SwapOrchestrator(RSipeDbContext database)
         {
             var to = ingredients[swap.ToIngredientId];
             return new CatalogueSwap(
-                swap.Id, RecipeMapping.NameOf(ingredients[swap.FromIngredientId]), RecipeMapping.NameOf(to), swap.Factor, swap.Unit, swap.TipNl, swap.TipEn,
+                swap.Id, RecipeMapping.NameOf(ingredients[swap.FromIngredientId]), RecipeMapping.NameWithNutritionOf(to), swap.Factor, swap.Unit, swap.TipNl, swap.TipEn,
                 to.Section, to.IsStaple == true, RecipeMapping.PackOf(to));
         })];
     }
