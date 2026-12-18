@@ -25,110 +25,118 @@ else if (!Account.IsAdmin || _notAdmin)
 }
 else
 {
-    <section class="account-section">
-        <h2>@Text["InviteTitle"]</h2>
-        <form class="invite-form" @onsubmit="InviteAsync" novalidate>
-            <div class="field">
-                <label class="field-label" for="invite-name">@Text["NameLabel"]</label>
-                <input id="invite-name" class="input" autocomplete="off" maxlength="@SignInRules.NameMax" @bind="_name" @bind:event="oninput"
-                       aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "invite-name-error")" />
-                <FieldError Id="invite-name-error" Message="@_nameError" Announce />
-            </div>
-            <div class="field">
-                <label class="field-label" for="invite-email">@Text["EmailField"]</label>
-                <input id="invite-email" class="input" type="email" autocomplete="off" maxlength="@EmailAddress.MaxLength" @bind="_email" @bind:event="oninput"
-                       aria-invalid="@(_emailError is null ? null : "true")" aria-describedby="@(_emailError is null ? null : "invite-email-error")" />
-                <FieldError Id="invite-email-error" Message="@_emailError" Announce />
-            </div>
-            <fieldset class="field">
-                <legend class="field-label">@Text["MailLanguageField"]</legend>
-                <label class="radio"><input type="radio" name="invite-language" value="nl" checked="@_dutch" @onchange="() => _dutch = true" />@Text["LanguageDutch"]</label>
-                <label class="radio"><input type="radio" name="invite-language" value="en" checked="@(!_dutch)" @onchange="() => _dutch = false" />@Text["LanguageEnglish"]</label>
-            </fieldset>
-            <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SendInvite"]</button>
-        </form>
-        <p class="note">@Text["InviteHelp"]</p>
-        @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
-        <div role="status">
-            @if (_status is not null)
+    @* On a wide window the invite form is the side column and the two lists the main column (css/wide-layout.css); below that
+       the two wrappers are plain blocks, so the page is the one column it was. Docs: docs/features/wide-layout.md. *@
+    <div class="admin-columns">
+        <div class="admin-side admin-sticky">
+            <section class="account-section">
+                <h2>@Text["InviteTitle"]</h2>
+                <form class="invite-form" @onsubmit="InviteAsync" novalidate>
+                    <div class="field">
+                        <label class="field-label" for="invite-name">@Text["NameLabel"]</label>
+                        <input id="invite-name" class="input" autocomplete="off" maxlength="@SignInRules.NameMax" @bind="_name" @bind:event="oninput"
+                               aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "invite-name-error")" />
+                        <FieldError Id="invite-name-error" Message="@_nameError" Announce />
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="invite-email">@Text["EmailField"]</label>
+                        <input id="invite-email" class="input" type="email" autocomplete="off" maxlength="@EmailAddress.MaxLength" @bind="_email" @bind:event="oninput"
+                               aria-invalid="@(_emailError is null ? null : "true")" aria-describedby="@(_emailError is null ? null : "invite-email-error")" />
+                        <FieldError Id="invite-email-error" Message="@_emailError" Announce />
+                    </div>
+                    <fieldset class="field">
+                        <legend class="field-label">@Text["MailLanguageField"]</legend>
+                        <label class="radio"><input type="radio" name="invite-language" value="nl" checked="@_dutch" @onchange="() => _dutch = true" />@Text["LanguageDutch"]</label>
+                        <label class="radio"><input type="radio" name="invite-language" value="en" checked="@(!_dutch)" @onchange="() => _dutch = false" />@Text["LanguageEnglish"]</label>
+                    </fieldset>
+                    <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SendInvite"]</button>
+                </form>
+                <p class="note">@Text["InviteHelp"]</p>
+                @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+                <div role="status">
+                    @if (_status is not null)
+                    {
+                        <p class="notice">@_status</p>
+                    }
+                </div>
+                <FieldError Id="invite-error" Message="@_error" Announce />
+            </section>
+        </div>
+
+        <div class="admin-main">
+            <section class="account-section">
+                <h2>@Text["OpenInvitesTitle"]</h2>
+                @if (_people is null)
+                {
+                    @if (_loadFailed)
+                    {
+                        <p class="note" role="alert">@Text["AccountFailed"]</p>
+                    }
+                    else
+                    {
+                        <Loading Shape="LoadingShape.Lines" />
+                    }
+                }
+                else if (_people.Invites.Length == 0)
+                {
+                    <p class="note">@Text["NoOpenInvites"]</p>
+                }
+                else
+                {
+                    <ul class="people-list">
+                        @foreach (var invite in _people.Invites)
+                        {
+                            <li @key="invite.Id" class="person-card">
+                                <span class="person-name">
+                                    @invite.Name
+                                    <span class="badge-draft">@Text["Waiting"]</span>
+                                </span>
+                                <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
+                                <span class="person-actions">
+                                    <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["SendAgainLabel", invite.Name]" @onclick="() => SendAgainAsync(invite)">@Text["SendAgain"]</button>
+                                    <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["WithdrawLabel", invite.Name]" @onclick="() => WithdrawAsync(invite)">@Text["Withdraw"]</button>
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            @if (_people is not null)
             {
-                <p class="notice">@_status</p>
+                <section class="account-section">
+                    <h2>@Text["MembersTitle"]</h2>
+                    <ul class="people-list">
+                        @foreach (var member in _people.Members)
+                        {
+                            var isMe = member.Id == Account.MemberId;
+                            <li @key="member.Id" class="person-card">
+                                <span class="person-name">@(member.Name) @(isMe ? Text["YouMarker"] : "")</span>
+                                <span class="person-meta">@PersonMeta(member)</span>
+                                @if (_removing == member.Id)
+                                {
+                                    <span class="person-confirm" role="group" aria-label="@Text["RemoveMemberLabel", member.Name]">
+                                        <span>@Text["RemoveConfirm", member.Name]</span>
+                                        <span class="person-actions">
+                                            <button type="button" class="button button-danger" disabled="@_busy" @onclick="() => RemoveAsync(member)">@Text["Remove"]</button>
+                                            <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["Cancel"]</button>
+                                        </span>
+                                    </span>
+                                }
+                                else if (Account.MemberId is not null && !isMe)
+                                {
+                                    <span class="person-actions">
+                                        <button type="button" class="button button-outline" aria-label="@Text["RemoveMemberLabel", member.Name]" @onclick="() => _removing = member.Id">@Text["RemoveMember"]</button>
+                                    </span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    <p class="note">@Text["RemoveNote"]</p>
+                </section>
             }
         </div>
-        <FieldError Id="invite-error" Message="@_error" Announce />
-    </section>
-
-    <section class="account-section">
-        <h2>@Text["OpenInvitesTitle"]</h2>
-        @if (_people is null)
-        {
-            @if (_loadFailed)
-            {
-                <p class="note" role="alert">@Text["AccountFailed"]</p>
-            }
-            else
-            {
-                <Loading Shape="LoadingShape.Lines" />
-            }
-        }
-        else if (_people.Invites.Length == 0)
-        {
-            <p class="note">@Text["NoOpenInvites"]</p>
-        }
-        else
-        {
-            <ul class="people-list">
-                @foreach (var invite in _people.Invites)
-                {
-                    <li @key="invite.Id" class="person-card">
-                        <span class="person-name">
-                            @invite.Name
-                            <span class="badge-draft">@Text["Waiting"]</span>
-                        </span>
-                        <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
-                        <span class="person-actions">
-                            <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["SendAgainLabel", invite.Name]" @onclick="() => SendAgainAsync(invite)">@Text["SendAgain"]</button>
-                            <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["WithdrawLabel", invite.Name]" @onclick="() => WithdrawAsync(invite)">@Text["Withdraw"]</button>
-                        </span>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-
-    @if (_people is not null)
-    {
-        <section class="account-section">
-            <h2>@Text["MembersTitle"]</h2>
-            <ul class="people-list">
-                @foreach (var member in _people.Members)
-                {
-                    var isMe = member.Id == Account.MemberId;
-                    <li @key="member.Id" class="person-card">
-                        <span class="person-name">@(member.Name) @(isMe ? Text["YouMarker"] : "")</span>
-                        <span class="person-meta">@PersonMeta(member)</span>
-                        @if (_removing == member.Id)
-                        {
-                            <span class="person-confirm" role="group" aria-label="@Text["RemoveMemberLabel", member.Name]">
-                                <span>@Text["RemoveConfirm", member.Name]</span>
-                                <span class="person-actions">
-                                    <button type="button" class="button button-danger" disabled="@_busy" @onclick="() => RemoveAsync(member)">@Text["Remove"]</button>
-                                    <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["Cancel"]</button>
-                                </span>
-                            </span>
-                        }
-                        else if (Account.MemberId is not null && !isMe)
-                        {
-                            <span class="person-actions">
-                                <button type="button" class="button button-outline" aria-label="@Text["RemoveMemberLabel", member.Name]" @onclick="() => _removing = member.Id">@Text["RemoveMember"]</button>
-                            </span>
-                        }
-                    </li>
-                }
-            </ul>
-            <p class="note">@Text["RemoveNote"]</p>
-        </section>
-    }
+    </div>
 }
 
 @code {

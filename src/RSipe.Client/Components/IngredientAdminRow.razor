@@ -5,9 +5,10 @@
 @inject IStringLocalizer<IngredientStrings> Words
 
 @* One ingredient in the admin's list. Its buttons open the edit fields or the remove question in the row. The remove question says
-   what uses the ingredient and asks for the ingredient that takes its place. Docs: docs/features/admin-ingredients.md. *@
+   what uses the ingredient and asks for the ingredient that takes its place. On a wide window they open in the page's right
+   column instead (Wide), as this row's own section; the row keeps its Edit button and is marked. Docs: docs/features/admin-ingredients.md. *@
 
-<li>
+<li class="@(Picked ? "picked" : null)" aria-current="@(Picked ? "true" : null)">
     <div class="ingredient-row">
         <div>
             <p><span class="swap-to" lang="@(English is null ? "nl" : null)">@Primary</span></p>
@@ -20,73 +21,96 @@
                 <p class="note">@(English is null ? Words["NoEnglishName"] : Words["NoDutchName"]) · @Used</p>
             }
         </div>
-        @if (_mode != Mode.Edit)
+        @if (_mode != Mode.Edit || Wide)
         {
             <button type="button" class="button button-outline" aria-label="@Words["EditNamed", Primary]" @ref="_editButton" @onclick="StartEdit">@Text["Edit"]</button>
         }
     </div>
 
-    @if (_mode == Mode.Edit)
+    @if (!Wide)
     {
-        <div class="ingredient-edit" role="group" aria-label="@Words["EditGroup", Primary]">
-            <IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
-                                   Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />
-            <div class="field-row field-wrap">
-                <button type="button" class="button button-primary" disabled="@_busy" @onclick="SaveAsync">@Words["Save"]</button>
-                <button type="button" class="button button-outline" @onclick="CloseEdit">@Text["Back"]</button>
-            </div>
-            <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Words["RemoveNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
-            @if (_message is not null)
-            {
-                <p class="notice notice-warning" role="alert">@_message</p>
-            }
-        </div>
+        @if (_mode == Mode.Edit)
+        {
+            @EditForm
+        }
+        else if (_mode == Mode.Remove)
+        {
+            @RemoveQuestion
+        }
     }
-    else if (_mode == Mode.Remove)
+    else if (_mode != Mode.None)
     {
-        <div class="notice notice-warning remove-ask" role="alert">
-            <p><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : _used ? Words["RemoveUsedIn"] : _needsReplacement ? Words["RemoveNeedsReplacement"] : Words["RemoveUnused"])</p>
-            @if (_usage is { } usage && _used)
+        @* One section name for each row, so two rows never ask for the same section while one closes and the other opens. *@
+        <SectionContent SectionName="@SectionName(Item.Id)">
+            @if (_mode == Mode.Edit)
             {
-                <ul class="uses">
-                    <li>@RecipesText(usage)</li>
-                    @if (usage.Variations > 0)
-                    {
-                        <li>@(usage.Variations == 1 ? Words["UsageVariationOne"] : Words["UsageVariationMany", usage.Variations])</li>
-                    }
-                    @if (usage.FoodRules > 0)
-                    {
-                        <li>@(usage.FoodRules == 1 ? Words["UsageRuleOne"] : Words["UsageRuleMany", usage.FoodRules])</li>
-                    }
-                    @if (usage.Swaps > 0)
-                    {
-                        <li>@(usage.Swaps == 1 ? Words["UsageSwapOne"] : Words["UsageSwapMany", usage.Swaps])</li>
-                    }
-                </ul>
+                <h2 class="ingredient-panel-title" tabindex="-1" @ref="_heading">@Words["EditGroup", Primary]</h2>
+                @EditForm
             }
-            @if (_needsReplacement)
+            else
             {
-                <div class="field">
-                    <label class="field-label" for="replace-@Item.Id">@Words["ReplaceWith"]</label>
-                    <IngredientPick Id="@($"replace-{Item.Id}")" Label="@Words["ReplaceWith"]" Catalogue="Catalogue" Except="Item.Id" Value="_replaceWith" ValueChanged="PickReplacement"
-                                    Required="true" Invalid="_replaceMissing" DescribedBy="@(_replaceMissing ? $"replace-{Item.Id}-error" : null)" />
-                    <FieldError Id="@($"replace-{Item.Id}-error")" Message="@(_replaceMissing ? Words["ErrorReplace"].Value : null)" Announce="true" />
-                </div>
-                <p>@Words["ReplaceNote"]</p>
+                @RemoveQuestion
             }
-            <div class="field-row field-wrap">
-                <button type="button" class="button button-danger-outline" disabled="@(_busy || _usage is null)" aria-label="@(_needsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(_needsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
-                <button type="button" class="button button-outline" @onclick="CloseRemove">@Text["Back"]</button>
-            </div>
-            @if (_message is not null)
-            {
-                <p>@_message</p>
-            }
-        </div>
+        </SectionContent>
     }
 </li>
 
 @code {
+    // The edit fields and the remove question: in the row on a phone, in the page's right column on a wide window.
+    private RenderFragment EditForm => @<div class="ingredient-edit" role="group" aria-label="@Words["EditGroup", Primary]">
+        <IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
+                               Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />
+        <div class="field-row field-wrap">
+            <button type="button" class="button button-primary" disabled="@_busy" @onclick="SaveAsync">@Words["Save"]</button>
+            <button type="button" class="button button-outline" @onclick="CloseEdit">@Text["Back"]</button>
+        </div>
+        <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Words["RemoveNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
+        @if (_message is not null)
+        {
+            <p class="notice notice-warning" role="alert">@_message</p>
+        }
+    </div>;
+
+    private RenderFragment RemoveQuestion => @<div class="notice notice-warning remove-ask" role="alert">
+        <p><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : _used ? Words["RemoveUsedIn"] : _needsReplacement ? Words["RemoveNeedsReplacement"] : Words["RemoveUnused"])</p>
+        @if (_usage is { } usage && _used)
+        {
+            <ul class="uses">
+                <li>@RecipesText(usage)</li>
+                @if (usage.Variations > 0)
+                {
+                    <li>@(usage.Variations == 1 ? Words["UsageVariationOne"] : Words["UsageVariationMany", usage.Variations])</li>
+                }
+                @if (usage.FoodRules > 0)
+                {
+                    <li>@(usage.FoodRules == 1 ? Words["UsageRuleOne"] : Words["UsageRuleMany", usage.FoodRules])</li>
+                }
+                @if (usage.Swaps > 0)
+                {
+                    <li>@(usage.Swaps == 1 ? Words["UsageSwapOne"] : Words["UsageSwapMany", usage.Swaps])</li>
+                }
+            </ul>
+        }
+        @if (_needsReplacement)
+        {
+            <div class="field">
+                <label class="field-label" for="replace-@Item.Id">@Words["ReplaceWith"]</label>
+                <IngredientPick Id="@($"replace-{Item.Id}")" Label="@Words["ReplaceWith"]" Catalogue="Catalogue" Except="Item.Id" Value="_replaceWith" ValueChanged="PickReplacement"
+                                Required="true" Invalid="_replaceMissing" DescribedBy="@(_replaceMissing ? $"replace-{Item.Id}-error" : null)" />
+                <FieldError Id="@($"replace-{Item.Id}-error")" Message="@(_replaceMissing ? Words["ErrorReplace"].Value : null)" Announce="true" />
+            </div>
+            <p>@Words["ReplaceNote"]</p>
+        }
+        <div class="field-row field-wrap">
+            <button type="button" class="button button-danger-outline" disabled="@(_busy || _usage is null)" aria-label="@(_needsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(_needsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
+            <button type="button" class="button button-outline" @onclick="CloseRemove">@Text["Back"]</button>
+        </div>
+        @if (_message is not null)
+        {
+            <p>@_message</p>
+        }
+    </div>;
+
     private enum Mode
     {
         None,
@@ -103,10 +127,30 @@
     private int _replaceWith;
     private bool _replaceMissing;
     private bool _focusEdit;
+    private bool _focusHeading;
     private ElementReference _editButton;
+    private ElementReference _heading;
 
     [Parameter, EditorRequired]
     public AdminIngredient Item { get; set; } = default!;
+
+    /// <summary>The window is wide: the form and the remove question show in the page's right column, and only the active row has one open.</summary>
+    [Parameter]
+    public bool Wide { get; set; }
+
+    /// <summary>The id of the row opened last. On a wide window every other row closes.</summary>
+    [Parameter]
+    public int ActiveId { get; set; }
+
+    /// <summary>Raised with the row's id when its form opens, so the page knows which row is the active one.</summary>
+    [Parameter]
+    public EventCallback<int> Opened { get; set; }
+
+    /// <summary>The name of the section that holds the form of the ingredient with this id: the page shows the section of the active row.</summary>
+    public static string SectionName(int id) => $"ingredient-form-{id}";
+
+    // Marked while its form or question shows in the right column.
+    private bool Picked => Wide && _mode != Mode.None;
 
     /// <summary>Every ingredient, for the pick of the replacement.</summary>
     [Parameter, EditorRequired]
@@ -128,12 +172,27 @@
 
     private bool _needsReplacement => _usage is { NeedsReplacement: true };
 
+    // One form shows at a time on a wide window: a row that is not the active one closes, and drops what was typed, as Back does.
+    protected override void OnParametersSet()
+    {
+        if (Wide && ActiveId != Item.Id && _mode != Mode.None)
+        {
+            _mode = Mode.None;
+        }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_focusEdit)
         {
             _focusEdit = false;
             await _editButton.FocusAsync();
+        }
+
+        if (_focusHeading && _heading.Id is not null)
+        {
+            _focusHeading = false;
+            await _heading.FocusAsync();
         }
     }
 
@@ -143,12 +202,21 @@
         return usage.FormerMemberRecipes > 0 ? $"{recipes} ({Words["UsageFormer", usage.FormerMemberRecipes]})" : recipes;
     }
 
-    private void StartEdit()
+    private async Task StartEdit()
     {
+        // The form is open in the right column already: Edit takes the focus there and keeps what was typed.
+        if (Wide && _mode == Mode.Edit)
+        {
+            _focusHeading = true;
+            return;
+        }
+
         _draft = IngredientDraft.Of(Item);
         _errors = [];
         _message = null;
         _mode = Mode.Edit;
+        _focusHeading = Wide;
+        await Opened.InvokeAsync(Item.Id);
     }
 
     private void CloseEdit()

@@ -1,18 +1,20 @@
 # Wide layout
 
-Source: the feature "Browser and tablet view", on 2026-12-18. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
+Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
 
 ## 1. Which screens get a wide layout?
 
 **Decision:** the recipe page, cooking mode, and Home with Find (Roel, 2026-12-18).
 
 **Alternatives**
-- **Recipe page, cooking mode, Home and Find (chosen):** the recipe page has the ingredients left and the steps right, cooking mode has the ingredients beside the current step, and Home and Find show the recipe cards in a grid. Every other page keeps the 640 px column.
-- Also the week plan and the shopping list: they read well as lists, so they wait for a later change.
+- **Recipe page, cooking mode, Home and Find (chosen):** the ingredients beside the steps, the ingredients beside the current step, and a grid of cards. Other pages keep the 640 px column.
+- Also the week plan and the shopping list: they read well as lists, so they wait.
 
-**Why:** these screens waste most of a wide screen, and cooking mode makes the cook swipe between ingredients and steps. **Undo:** easy: CSS and a few markup hooks.
+**Why:** these screens waste most of a wide screen, and cooking mode makes the cook swipe. **Undo:** easy: CSS and a few markup hooks.
 
 **Replaces** [record 2 of Start speed and the start animation](20261207-start-speed.md#2-how-are-the-app-pages-laid-out-on-a-wide-screen) for these pages.
+
+**Replaced in part by** [6](#6-how-does-the-admin-ingredients-page-use-a-wide-screen), [7](#7-how-does-the-admin-swaps-page-use-a-wide-screen) and [8](#8-how-does-the-admin-people-page-use-a-wide-screen) (2026-12-18): the admin Ingredients, Swaps and People pages get it too.
 
 ## 2. From what screen size does the wide layout start?
 
@@ -57,3 +59,48 @@ Source: the feature "Browser and tablet view", on 2026-12-18. Only Roel's decisi
 - A foldable.
 
 **Why:** a real device in the kitchen shows what a window size cannot, such as touch and the swipe hint. **Undo:** drop the check list.
+
+## 6. How does the admin Ingredients page use a wide screen?
+
+**Decision:** the list beside the edit form (Roel, 2026-12-18), from the autopilot question.
+
+**Alternatives**
+- **List beside the form (chosen):** the list is a third, the form of the picked row two thirds and stays in view. The form moves out of its row, so it takes more code than CSS.
+- Rows in two columns, the open row across the full width (recommended: CSS only).
+- One column, with only a wider form.
+
+**Why:** the form stays in view next to a long list. **Undo:** medium: the page code and CSS.
+
+## 7. How does the admin Swaps page use a wide screen?
+
+**Decision:** "Add a swap" on the left, the groups on the right (Roel, 2026-12-18), from the autopilot question.
+
+**Alternatives**
+- **Form left, groups right (chosen, recommended):** the same split as the recipe page; the form stays in view.
+- The form on top, the groups two across.
+- Keep the 640 px column.
+
+**Why:** the same split as the other wide pages. **Undo:** easy: CSS.
+
+## 8. How does the admin People page use a wide screen?
+
+**Decision:** "Invite someone" on the left, the invites and members as cards two across on the right (Roel, 2026-12-18), from the autopilot question.
+
+**Alternatives**
+- **Form left, cards right (chosen, recommended):** the same split as Swaps.
+- The form on top, the cards three across.
+- Keep the 640 px column.
+
+**Why:** the same split as Swaps. **Undo:** easy: CSS.
+
+## 9. Do the other pages get the wide layout now?
+
+**Decision:** no, later, as an idea in the product plan (Roel, 2026-12-18), from the autopilot question. This covers the Account, groups, food rules, settings, week plan and shopping list pages.
+
+**Alternatives**
+- **Later, with an idea in the plan (chosen, recommended).**
+- Later, with no entry.
+- The Account and groups pages now.
+- All of them now.
+
+**Why:** keeps this change small. **Undo:** easy.

@@ -33,6 +33,9 @@
   <data name="NoMatch" xml:space="preserve">
     <value>No ingredient matches.</value>
   </data>
+  <data name="PanelHint" xml:space="preserve">
+    <value>Pick Edit on an ingredient, or add one.</value>
+  </data>
   <data name="Add" xml:space="preserve">
     <value>Add ingredient</value>
   </data>

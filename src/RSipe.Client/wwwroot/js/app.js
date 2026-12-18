@@ -1,6 +1,6 @@
 // Browser features .NET can't reach by itself: localStorage, error reports to the API, the start time,
 // when the app comes back to the foreground, the language, the theme, whether the page is zoomed in,
-// printing, dialogs, the share sheet, the clipboard, full screen, the install offer, the history trail
+// printing, dialogs, the share sheet, the clipboard, full screen, whether the window is wide, the install offer, the history trail
 // and the context menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
 // first paint. The service worker and the app updates are in update.js.
 (() => {
@@ -448,6 +448,20 @@
                         callDotNet(listener, 'OnVisibleAsync');
                     }
                 });
+            },
+        },
+
+        // Whether the window is wide (Services/WideScreen.cs), for the admin Ingredients page, whose form moves out of its row.
+        // The query is the one of css/wide-layout.css.
+        wide: {
+            // Called by .NET once. Returns whether the window is wide now; .NET gets OnChanged(wide) each time that changes.
+            subscribe(listener) {
+                const query = window.matchMedia?.('screen and (min-width: 840px) and (min-height: 480px)');
+                if (!query) {
+                    return false;
+                }
+                query.addEventListener('change', () => callDotNet(listener, 'OnChanged', query.matches));
+                return query.matches;
             },
         },
 

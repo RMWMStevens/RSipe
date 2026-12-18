@@ -74,4 +74,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261215-swaps.md](20261215-swaps.md) | Swaps: who fills them, how they meet variations, Make it and the list mark, no mockup |
 | [20261215-week-plan.md](20261215-week-plan.md) | The week plan: who owns a plan, how a day is laid out, the freezer reminder and what it holds, shopping days, the freshness warning |
 | [20261218-admin-ingredients.md](20261218-admin-ingredients.md) | The admin's ingredient page: what can change, remove with a replacement, the author's note, former members, food rules, steps |
-| [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens, from what window size, foldables, the top bar, the tablet check |
+| [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens, from what window size, foldables, the top bar, the tablet check, the admin pages |
