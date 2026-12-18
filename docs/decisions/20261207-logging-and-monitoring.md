@@ -10,6 +10,8 @@ Source: project notes and chats, 2026-12-07 to 2026-12-18. Only Roel's decisions
 
 **Why:** self-hosted and free; changing the backend later only means changing the exporter. It is capped at 512 MiB of memory so it cannot squeeze {other-site} (218 MiB measured right after the start). It has had 5 critical advisories, so it listens on the server's own address only and is updated by hand. Never logged: login codes, tokens, email addresses (user numbers instead), allergies and photos. The user agent stays in request traces. **Undo:** only the exporter changes.
 
+**Replaced by** [record 9](#9-what-happens-when-openobserve-nears-its-memory-limit) (2026-12-18), in part: the cap is 768 MiB.
+
 ## 2. How should alerts reach Roel?
 
 **Decision:** push through ntfy, no mail (Roel, 2026-12-08).
@@ -91,3 +93,5 @@ Source: project notes and chats, 2026-12-07 to 2026-12-18. Only Roel's decisions
 - **Set OpenObserve's own memory settings lower:** test smaller budgets on the PC first. More work, and Roel had parked it on 2026-12-09.
 
 **Why:** its own memory grew from 352 to 395 MiB in a week with no restarts, so it would reach 512 MiB around 6 January (an estimate). Its budgets grow with the limit, so they are fixed to keep the extra room free. **Undo:** easy: the old unit file and a restart.
+
+**Replaces** [record 1](#1-where-do-the-apps-logs-and-traces-go), in part.
