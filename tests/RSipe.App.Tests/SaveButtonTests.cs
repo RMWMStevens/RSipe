@@ -38,6 +38,8 @@ public sealed partial class SaveButtonTests
         Assert.Contains("aria-hidden=\"true\"", markup, StringComparison.Ordinal);
         Assert.Contains("Text[\"Saved\"]", markup, StringComparison.Ordinal);
         Assert.Contains("StopTimer();", markup, StringComparison.Ordinal);
+        // A button that appears with Saved already true shows nothing.
+        Assert.Contains("OnInitialized() => _wasSaved = Saved", markup, StringComparison.Ordinal);
     }
 
     // The change is instant: the green look has no transition.
