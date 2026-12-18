@@ -4,49 +4,61 @@ Source: the features "Install page", on 2026-12-07, and "App without browser too
 
 ## 1. When does the install page go live?
 
-**Decision:** as soon as it is built (Roel, 2026-12-07). The page says RSipe is still being built and is invite-only.
+**Decision:** as soon as it is built (Roel, 2026-12-07; alternatives from the design question). The page says RSipe is still being built and is invite-only.
 
-**Alternatives:** not recorded, to fill in with Roel. The note lists nothing as rejected.
+**Alternatives**
+- **As soon as it is built (chosen).**
+- **Later, just before v1:** design it now, build it when login and recipes are close; "coming soon" stays until then.
 
 **Why:** family and the iPhone tester can then install the early app and try the steps. **Undo:** not recorded.
 
 ## 2. Should the page also download the app in the background?
 
-**Decision:** yes (Roel, 2026-12-07: "Pre-download is part of this piece"). Not on iPhone and iPad, and not when the phone has Data Saver on. Who chose those two exceptions is not recorded: they are in the design's scope.
+**Decision:** yes (Roel, 2026-12-07: "Pre-download is part of this piece"; alternatives from the design question). Not on iPhone and iPad, and not when the phone has Data Saver on. Who chose those two exceptions is not recorded: they are in the design's scope.
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Yes, in this piece (chosen).**
+- **Later, on its own:** only the install page now; the pre-download gets its own note.
 
 **Why:** the app downloads itself on its first start (2762 KiB on the main version at the time); the page can do it earlier. **Undo:** not recorded.
 
 ## 3. Which colours does the install page use?
 
-**Decision:** a blue accent on a neutral dark background, in place of the orange `#e8895c` on the blue-tinted `#16181d` (Roel, 2026-12-07, from a note line). Mockup palette: background `#161616`, panel `#232323`, text `#ececec`, muted text `#a3a3a3`, accent `#5b9dff` (6.7:1, computed with the WCAG formula).
+**Decision:** a blue accent on a neutral dark background, in place of the orange `#e8895c` on the blue-tinted `#16181d` (Roel, 2026-12-07, from a note line; alternatives from the note). Mockup palette: background `#161616`, panel `#232323`, text `#ececec`, muted text `#a3a3a3`, accent `#5b9dff` (6.7:1, computed with the WCAG formula).
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Blue on neutral dark (chosen).**
+- **The first mockup's orange:** `#e8895c` on the blue-tinted `#16181d`.
 
 **Why:** the orange "reminds me too much of your color scheme" (Roel). **Undo:** not recorded.
 
 ## 4. Does the whole product get the new palette?
 
-**Decision:** yes: the app in requirement R10 of the install page, and the down page as a follow-up of the wiring chat (Roel, 2026-12-07, from a note line).
+**Decision:** yes: the app in requirement R10 of the install page, and the down page as a follow-up of the wiring chat (Roel, 2026-12-07, from a note line; alternatives from the design question).
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **The whole product (chosen).**
+- **Only the install page:** the app and the down page keep the orange for now; decide later.
 
-**Why:** not recorded. **Undo:** not recorded.
+**Why:** one look everywhere (the option's own words). **Undo:** not recorded.
 
 ## 5. Does iPad get its own install steps?
 
-**Decision:** yes. The steps follow Apple's iPad guide: Share, then View More / Toon meer (iPadOS 27) or More (iPadOS 26), then Add to Home Screen (Roel, 2026-12-07, from a note line).
+**Decision:** yes. The steps follow Apple's iPad guide: Share, then View More / Toon meer (iPadOS 27) or More (iPadOS 26), then Add to Home Screen (Roel, 2026-12-07, from a note line; alternatives from the design question).
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **iPad gets its own steps (chosen).**
+- **Treat iPad like a PC:** iPad shows "Open RSipe" and runs in a Safari tab, like a computer.
 
 **Why:** a tablet in the kitchen suits cooking mode, and it costs a few lines of text. **Undo:** cheap, a few lines of text.
 
 ## 6. Are the iPhone and iPad install steps tested on a device before they ship?
 
-**Decision:** no: keep the steps, skip the test (Roel, 2026-12-07: "Keep the steps, skip the test", from a note line). The steps come from Apple's own pages, and R4 covers a saved `/`. R3 is checked in emulation only; the device check waits until after the deploy.
+**Decision:** no: keep the steps, skip the test (Roel, 2026-12-07: "Keep the steps, skip the test", from a note line; alternatives from the design question). The steps come from Apple's own pages, and R4 covers a saved `/`. R3 is checked in emulation only; the device check waits until after the deploy.
 
-**Alternatives:** not recorded, to fill in with Roel.
+**Alternatives**
+- **Keep the steps, skip the test (chosen).**
+- **Leave iPhone and iPad out:** they get the PC view ("Open RSipe" in Safari) with no steps, added once someone can test.
 
 **Why:** nobody can test on an iPhone now. **Undo:** the device check can still be done after the deploy.
 

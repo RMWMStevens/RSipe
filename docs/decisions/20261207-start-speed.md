@@ -28,14 +28,14 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 3. How big may the first download be?
 
-**Decision:** 2900 KiB, compressed, counted over every file of the app (Roel, 2026-12-07). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
+**Decision:** 2900 KiB, compressed, counted over every file of the app (Roel, 2026-12-07; alternatives from the design question and the note). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
 
-**Alternatives:** not recorded, to fill in with Roel. Measured and rejected on 2026-12-07:
-- the app as it was, 2762 KiB: about 5% left;
-- ignore time zone data, 2696 KiB: local time shows UTC;
-- ignore language data, 1685 KiB (the only one under 2 MB): a Dutch browser gets English text and dates;
-- the strongest trimming, 2666 KiB: the app does not start;
-- a check that only reports and never fails: not taken (Roel).
+**Alternatives**
+- **2900 KiB with language data (chosen):** about 5% over the app as it was (2762 KiB).
+- **No time zone data, 2696 KiB:** local time shows UTC.
+- **No language data, 1685 KiB:** the only one under 2 MB, but a Dutch browser gets English text and dates.
+- **A check that only reports:** it never fails.
+- Not possible: the strongest trimming (2666 KiB) does not start.
 
 **Why:** the budget catches growth, such as a heavy library loaded at start. **Undo:** one number.
 
@@ -45,11 +45,12 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 4. How does the app reach a fast cached start?
 
-**Decision:** partial AOT and no .NET language data; the app sets the Dutch and English formats itself (Roel, 2026-12-07).
+**Decision:** partial AOT and no .NET language data; the app sets the Dutch and English formats itself (Roel, 2026-12-07; alternatives from the note).
 
-**Alternatives:** not recorded, to fill in with Roel. Measured on the Zenfone:
-- no AOT (main): cached start about 715 ms, first download 2764 KiB;
-- full AOT: slower than partial (606 against 540 ms): its 14 MB of WebAssembly take about 95 ms longer to load.
+**Alternatives**
+- **Partial AOT (chosen).**
+- **No AOT:** cached start about 715 ms, first download 2764 KiB (Zenfone).
+- **Full AOT:** 606 against 540 ms for partial: its 14 MB of WebAssembly take about 95 ms longer to load.
 
 **Why:** a cached start of about 535 ms and a first download of 2363 KiB. Roel prefers a fast cached start; the start animation covers a slow first download. Costs: accent sorting follows character codes and .NET cannot remove accents in the browser (its own functions can); the start list must be recorded again after bigger changes (a stale list is slower, not wrong); the recorder uses an AOT profiler that Microsoft does not document for apps. **Undo:** full AOT or no AOT still work.
 
@@ -57,21 +58,26 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 5. Is the start fast enough to keep Blazor?
 
-**Decision:** yes. The target is met within the measurement noise, so the frontend choice (Blazor WebAssembly) is not revisited (Roel, 2026-12-07).
+**Decision:** yes. The target is met within the measurement noise, so the frontend choice (Blazor WebAssembly) is not revisited (Roel, 2026-12-07; alternatives from the design question).
 
-**Alternatives:** not recorded, to fill in with Roel. The skeleton note says the plan would revisit the frontend choice if the target was missed after tuning.
+**Alternatives**
+- **Met within the noise (chosen).**
+- **Measure more first:** 10 more cached starts on the Pixel, then decide on their median.
+- **Missed, revisit the frontend:** as the skeleton note's rule says, compare with a JavaScript frontend before building features; real time for 5 ms.
 
 **Why:** after tuning, the Pixel 9 Pro gave a median of 505 ms for 5 cached starts (installed app, closing and opening it), against 799 ms before and a target under 500 ms. The same build varies by 20 to 30 ms between batches on the Zenfone. ⚠️ UNCERTAIN: the Pixel 9 Pro is a fast phone, so a pass there says nothing about a slower device (requires human review).
 
 ## 6. Should every PR have a start-time check?
 
-**Decision:** yes, once a PR leaves draft and again on pushes after that; a draft gets no run. It fails when the PR's median cached start is more than 10% slower than main's (Roel, 2026-12-07, to save Actions minutes).
+**Decision:** yes, once a PR leaves draft and again on pushes after that. It fails when the PR's median cached start is more than 10% slower than main's (Roel, 2026-12-07, to save Actions minutes; alternatives from the design question and the note).
 
-**Alternatives:** not recorded, to fill in with Roel. The note names two rejected routes:
-- measure 3 starts instead of 10: saves about 1.5 of 6 to 7 minutes, but a median of 3 is too noisy for a 10% limit;
-- put the check inside the build job: a noisy result would turn the build red, and a rerun repeats the whole build.
+**Alternatives**
+- **When a PR is ready (chosen):** about 70 minutes a month.
+- **Only with a label:** the cheapest, but someone must remember it.
+- **Every push, 3 starts:** about 4.5 minutes a push, noisier, so it catches only a 20% slowdown.
+- **Inside the build job:** a noisy result turns the build red, and a rerun repeats the build.
 
-**Why:** both builds are measured on the same runner, in turns, so noise stays low; an absolute limit would be flaky on shared runners. A red check is Roel's call, not a block. **Undo:** easy.
+**Why:** both builds are measured on the same runner, in turns, so noise stays low. A red check is Roel's call, not a block. **Undo:** easy.
 
 **Replaced by** [record 8 of Delivery, CI and code standards](20261206-delivery-and-ci.md#8-how-much-ci-should-run) (2026-12-08): the start-time check runs only when a PR gets the label "start-time".
 
