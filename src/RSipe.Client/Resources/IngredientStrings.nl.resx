@@ -106,10 +106,10 @@
     <value>Opslaan</value>
   </data>
   <data name="RemoveButton" xml:space="preserve">
-    <value>Verwijderen…</value>
+    <value>Verwijder</value>
   </data>
   <data name="RemoveNamed" xml:space="preserve">
-    <value>{0} verwijderen…</value>
+    <value>{0} verwijderen</value>
   </data>
   <data name="RemoveAsk" xml:space="preserve">
     <value>{0} verwijderen?</value>

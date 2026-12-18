@@ -1,6 +1,6 @@
 # Admin ingredients
 
-Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (record 11), on 2026-12-18. Only Roel's decisions are here.
+Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (records 11 and 12), on 2026-12-18. Only Roel's decisions are here.
 
 ## 1. What does the admin page do with an ingredient that recipes use?
 
@@ -122,3 +122,13 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 - Edit form only.
 
 **Why:** Save is in one place on the page. **Undo:** easy: the markup order and one CSS class.
+
+## 12. What does the ingredient form's Remove button say?
+
+**Decision:** "Remove" / "Verwijder", without the three dots, also in its screen reader label (Roel, 2026-12-18 17:01).
+
+**Alternatives**
+- **No dots, the shorter Dutch word (chosen):** "Verwijder" fits the row at 360 px; the action is the button inside the remove question.
+- Keep "Remove…" / "Verwijderen…": the dots say a next step opens.
+
+**Why:** the shorter label fits; the label and the spoken name still match (WCAG 2.5.3). **Undo:** easy: two resource values.

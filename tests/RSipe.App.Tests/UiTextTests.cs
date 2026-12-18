@@ -94,6 +94,21 @@ public sealed class UiTextTests
         }
     }
 
+    // The ingredient form's Remove button has no dots (the real action is the button inside the question), and its accessible name
+    // still holds the visible word.
+    [Fact]
+    public void IngredientRemoveButton_HasNoDots_AndItsNameHoldsTheVisibleWord()
+    {
+        foreach (var (file, visible) in new[] { ("IngredientStrings.resx", "Remove"), ("IngredientStrings.nl.resx", "Verwijder") })
+        {
+            var texts = ResourceTexts.Read(file);
+            var name = texts["RemoveNamed"].Replace("{0}", "Sam");
+            Assert.Equal(visible, texts["RemoveButton"]);
+            Assert.DoesNotContain('…', name);
+            Assert.Contains(visible, name, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     // Every back button at the top of a page says only "Back" ("Terug"): BackLink takes no label, only the name of its target, which
     // is in its accessible name. A page that gave a label would name where it goes and bring back the long buttons.
     [Fact]
