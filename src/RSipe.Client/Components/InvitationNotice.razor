@@ -39,7 +39,7 @@
     // account's answer: that change renders again, and the list is asked for then. The store asks only while it has no list.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (Invitations.Count > 0)
+        if (Invitations.Count > 0 && Invitations.List is null && !Invitations.LoadFailed)
         {
             await Task.Yield();
             await Invitations.LoadAsync();
