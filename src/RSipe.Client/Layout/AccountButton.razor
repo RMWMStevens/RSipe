@@ -1,29 +1,42 @@
 @implements IDisposable
 @inject AccountStore Account
+@inject InvitationStore Invitations
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* The header's account button, on the right, while someone is signed in. *@
+@* The header's account button, on the right, while someone is signed in. While group invitations wait it shows their
+   number, as the shopping button shows its recipes: the count comes with the account's answer, after the first render. *@
 
 @if (Account.IsSignedIn)
 {
-    <a class="account-button" href="account" aria-label="@Text["YourAccount"]" aria-current="@(OnAccountPage ? "page" : null)">
+    <a class="account-button" href="account" aria-label="@Label" aria-current="@(OnAccountPage ? "page" : null)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+        @if (Invitations.Count > 0)
+        {
+            @* The same badge as the shopping button's. The link's label holds the number for a screen reader. *@
+            <span class="shopping-count" aria-hidden="true">@Invitations.Count</span>
+        }
     </a>
 }
 
 @code {
     private bool OnAccountPage => Navigation.ToBaseRelativePath(Navigation.Uri) == "account";
 
+    private string Label => Invitations.Count == 0
+        ? Text["YourAccount"]
+        : Text["YourAccountInvitations", Invitations.Count == 1 ? Text["GroupInvitationOne"].Value : Text["GroupInvitationMany", Invitations.Count].Value];
+
     protected override void OnInitialized()
     {
         Account.Changed += OnChanged;
+        Invitations.Changed += OnChanged;
         Navigation.LocationChanged += OnLocationChanged;
     }
 
     public void Dispose()
     {
         Account.Changed -= OnChanged;
+        Invitations.Changed -= OnChanged;
         Navigation.LocationChanged -= OnLocationChanged;
     }
 

@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject GroupApi Groups
+@inject InvitationStore Waiting
 @inject FoodRulesStore FoodStore
 @inject EatingChoice Eating
 @inject StartTimeStore StartTimes
@@ -218,6 +219,12 @@ else
         _groups = _loadFailed ? null : list.Result.Value;
         _default = current.Result.Value;
         _invitations = invitations.Result.Value;
+        // The badge and the start screen's line follow the list without a reload.
+        if (_invitations is not null)
+        {
+            Waiting.Set(_invitations);
+        }
+
         StateHasChanged();
     }
 

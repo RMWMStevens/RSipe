@@ -44,7 +44,9 @@
     justify-content: flex-end;
 }
 
-/* The shopping list button (Layout/ShoppingButton.razor) looks like the account button, with the number of recipes on it. */
+/* The shopping list button (Layout/ShoppingButton.razor) looks like the account button, with the number of recipes on it.
+   The account button carries the same badge for the group invitations that wait (Layout/AccountButton.razor). */
+.account-button,
 .shopping-button {
     position: relative;
 }

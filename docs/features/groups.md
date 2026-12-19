@@ -40,7 +40,7 @@ stateDiagram-v2
     Member --> [*]: leaves, or is removed
 ```
 
-Adding a person never puts them in the group. It makes an invite: a `GroupMembers` row with an empty `AcceptedAt`. An invited person counts for nothing: they are no groupmate (start screen, Find and the cook filter), their rules are in no check, and the group is closed to them (404 on every group call, `IsMemberAsync` means "accepted"). Others see only their name, marked "Invited". There is no mail: the Groups card on the account page and the "Invitations" section of `/account/groups` say that an invite waits.
+Adding a person never puts them in the group. It makes an invite: a `GroupMembers` row with an empty `AcceptedAt`. An invited person counts for nothing: they are no groupmate (start screen, Find and the cook filter), their rules are in no check, and the group is closed to them (404 on every group call, `IsMemberAsync` means "accepted"). Others see only their name, marked "Invited". There is no mail: the Groups card on the account page and the "Invitations" section of `/account/groups` say that an invite waits, and so do a line on the start screen and a number on the account button; a device that turned it on also gets a push notification with Accept and Decline ([Group invitation notices](group-invitation-notices.md)).
 
 - **The invitation** shows the group name and the names of the people who accepted, and nothing else (`GroupInvitation`): no rule, no invited person. "Accept" and "Decline" sit next to it.
 - **Accept** (`POST /api/v1/groups/{id}/members/me/accept`) sets `AcceptedAt`, makes the group the default when the person has none, and returns the group. A person who is in the group already stays as they are; a person who was never invited gets 404.
@@ -66,7 +66,7 @@ All calls need a signed-in member (401 otherwise) and a JSON body where one is s
 | `GET /api/v1/groups/{id}` | One group, or 404 |
 | `PUT /api/v1/groups/{id}` | `{"name"}`: renames it. 400 for a bad name, 404 |
 | `DELETE /api/v1/groups/{id}` | Deletes the group with its members: 204, or 404 |
-| `POST /api/v1/groups/{id}/members` | `{"userId"}`: invites a member and gives the group. 400 for a member who does not exist or left, 404 |
+| `POST /api/v1/groups/{id}/members` | `{"userId"}`: invites a member and gives the group, and queues a push notice for the invited member's devices that turned it on. 400 for a member who does not exist or left, 404 |
 | `DELETE /api/v1/groups/{id}/members/{userId}` | Takes a member or an invite out: 204, also for one who is not in it, 404 for a caller who has not accepted (an invited caller may remove only their own row) |
 | `DELETE /api/v1/groups/{id}/members/me` | The caller leaves or declines: 204, or 404 |
 | `GET /api/v1/groups/invitations` | The caller's invitations `[{groupId, name, acceptedNames}]` |
@@ -120,7 +120,7 @@ The migration `AddGroupConsent` adds `Users.ShareFoodRules` (default true, so ev
 
 ## Tests
 
-`GroupsApiTests` (create, names, who may read and change, add twice, add a member who left, remove, leave, delete, the member names without email), `GroupListsTests` (home, Find and the cook filter follow the groups, leaving a group or the app), `GroupConsentTests` (an invited person sees nothing and counts for nothing, the invitations, accept and decline, the sharing switch, the people and gaps in the checks, the list mark), `GroupInviteRaceTests` (two adds of the same member at once: the lost one is swallowed; a save that fails for another reason still throws), `GroupConsentMigrationTests`, `GroupsMigrationTests`, `SessionTests` (401 on every call), `ContactTextApiTests` and `ContactTextClientTests` (a refused name), and `GroupRulesTests` in the Lib tests. The tests of the food rules are listed in [Food rules of a group](group-food-rules.md#tests).
+`GroupsApiTests` (create, names, who may read and change, add twice, add a member who left, remove, leave, delete, the member names without email), `GroupListsTests` (home, Find and the cook filter follow the groups, leaving a group or the app), `InviteNoticeTests` (the push and the count on `/me`, in [Group invitation notices](group-invitation-notices.md#checks)), `GroupConsentTests` (an invited person sees nothing and counts for nothing, the invitations, accept and decline, the sharing switch, the people and gaps in the checks, the list mark), `GroupInviteRaceTests` (two adds of the same member at once: the lost one is swallowed; a save that fails for another reason still throws), `GroupConsentMigrationTests`, `GroupsMigrationTests`, `SessionTests` (401 on every call), `ContactTextApiTests` and `ContactTextClientTests` (a refused name), and `GroupRulesTests` in the Lib tests. The tests of the food rules are listed in [Food rules of a group](group-food-rules.md#tests).
 
 ## Files
 

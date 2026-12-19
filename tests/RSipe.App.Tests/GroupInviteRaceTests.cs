@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Groups;
+using RSipe.App.Push;
 using RSipe.App.Tests.Support;
 using RSipe.DAL.Entities;
 using RSipe.Lib;
@@ -49,7 +50,7 @@ public sealed class GroupInviteRaceTests : IAsyncLifetime
         });
         await using var database = _app.NewContext(other);
 
-        var result = await new GroupOrchestrator(database, TimeProvider.System, NullLogger<GroupOrchestrator>.Instance)
+        var result = await new GroupOrchestrator(database, TimeProvider.System, new InviteNoticeQueue(), NullLogger<GroupOrchestrator>.Instance)
             .AddMemberAsync(_groupId, _miaId, _basId, Token);
 
         Assert.Equal(GroupOutcome.Ok, result.Outcome);
@@ -64,7 +65,7 @@ public sealed class GroupInviteRaceTests : IAsyncLifetime
         await using var database = _app.NewContext(failing);
 
         await Assert.ThrowsAsync<DbUpdateException>(async () =>
-            await new GroupOrchestrator(database, TimeProvider.System, NullLogger<GroupOrchestrator>.Instance).AddMemberAsync(_groupId, _miaId, _basId, Token));
+            await new GroupOrchestrator(database, TimeProvider.System, new InviteNoticeQueue(), NullLogger<GroupOrchestrator>.Instance).AddMemberAsync(_groupId, _miaId, _basId, Token));
         Assert.Equal(1, await _app.WithDatabaseAsync(verify => verify.GroupMembers.CountAsync(row => row.GroupId == _groupId, Token)));
     }
 }

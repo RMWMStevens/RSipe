@@ -1,0 +1,93 @@
+# Group invitation notices
+
+A person who is invited to a [group](groups.md) sees it where the app opens: a line on the start screen and a number on the account button. A device that turned it on also gets a Web Push notification when the invitation is made, with Accept and Decline in it. What an invited person may see did not change: the group's name and the names of the people who accepted, nothing else. Decisions: [Groups](../decisions/20261214-groups.md) records 23 to 26.
+
+## What a member sees
+
+- **The start screen** shows one line at the top while invitations wait: "Group invitation · Home" for one, "2 group invitations" for more ("Groepsuitnodiging · Home", "2 groepsuitnodigingen"), with an arrow. A tap opens the Groups page, where Accept and Decline are. With none waiting there is no line and no request.
+- **The account button** has a number badge like the shopping button's, on every page. Its name says it: "Your account, 1 invitation".
+- **Settings, "Group invitations":** "Notify me on this device", off by default, per device, apart from the [freezer reminder](freezer-reminders.md). Ticking asks the browser's permission. A device with neither box on has no subscription.
+- **The notification:** "You are invited to Home" ("Je bent uitgenodigd voor Home"), "With Anna and Ben." ("Met Anna en Ben."), in the device's language, with the buttons Accept and Decline ("Accepteren", "Weigeren"). A tap on the notification opens `/app/account/groups`. A button answers from the service worker and shows the outcome as a notification with no buttons: "You are now in Home.", "Invitation declined.", or "Could not answer. Tap to open RSipe." (offline, signed out, invitation gone). A browser that shows no buttons has the tap.
+- **Not in scope:** mail, notices for other group events, naming who invited, closing a notification when the invitation is answered on another device.
+
+## The count and the line
+
+```mermaid
+sequenceDiagram
+    participant Start as Start screen and header
+    participant Store as InvitationStore
+    participant Api as /api/v1
+
+    Start->>Api: GET /me (after the first render)
+    Api-->>Store: Me with Invitations (a COUNT)
+    Store-->>Start: badge shows the count
+    Note over Store,Api: only when the count is above 0
+    Store->>Api: GET /groups/invitations
+    Api-->>Store: the list
+    Store-->>Start: the line names the group
+```
+
+- `Me.Invitations` is the number of `GroupMembers` rows of the member with an empty `AcceptedAt`, one `COUNT` on the indexed `UserId`. `/api/v1/me` and the sign-in answer both carry it, so a start asks nothing more for it.
+- `InvitationStore` (scoped) holds the count and the list. The list is asked only while the count is above 0, after the first render ([Fast start](../fast-start.md), rule 5). A failed ask is not repeated; the line then shows "1 group invitation" without the name. A fresh answer of `/api/v1/me` drops the list, a sign-out drops both, and the Groups page sets the list after Accept and Decline, so the badge and the line match at once without a reload.
+- `InvitationNotice.razor` is the line (a `.nav-card`); `AccountButton.razor` has the badge (`.shopping-count`).
+- After Accept the start screen reads the recipe list again when it opens, as it does at every open, so the group's recipes show.
+
+## The notification
+
+```mermaid
+sequenceDiagram
+    participant Inviter as A member (Add)
+    participant Group as GroupOrchestrator
+    participant Queue as InviteNoticeQueue
+    participant Service as InviteNoticeService
+    participant Push as Push service
+    participant Worker as Service worker
+
+    Inviter->>Group: POST /groups/{id}/members
+    Group->>Queue: (user, group), only when the row is new
+    Group-->>Inviter: 200, without waiting
+    Queue->>Service: next invitation
+    Service->>Push: one push per device with invite notices
+    Push->>Worker: push event
+    Worker->>Worker: show the notification
+```
+
+- **When:** `GroupOrchestrator.AddMemberAsync` queues the invitation only when its insert made the row. A repeat add, a member in the group already and a person who left send nothing.
+- **To whom:** `InviteNoticeOrchestrator` sends to each `PushSubscriptions` row of the invited member with `Invites` on and a session that is not past its lifetime. A device with only the freezer reminder gets nothing. A push service that answers 404 or 410 loses its row.
+- **Off the request:** the "Add" answer does not wait. The queue is in memory: an invitation still queued when the app stops gets no notice, and is not sent again. The line and the badge still show it. A failed send is logged with the group id and the subscription id, never the address.
+- **The payload** is `PushMessage`: `title`, `body`, `tag` (`rsipe-invite-{groupId}`, apart from the reminder's tag, so neither replaces the other) and `invite` (the group id and the words of both buttons and of the three outcomes: the service worker has no `.resx` files, so `InviteNoticeText` holds the words, the same as the Groups page's). It holds the group name and up to 5 names of people who accepted, then "and 2 more"; the longest possible push is under the 3,993 bytes one push holds. A freezer reminder's payload has only `title` and `body`, as before.
+- **The push lives** one day at the push service while the device is away.
+- **The service worker** (`service-worker.published.js`) shows the notification with the buttons `accept` and `decline` and `data.opens`. A button calls `POST /api/v1/groups/{id}/members/me/accept` or `DELETE /api/v1/groups/{id}/members/me` with the device's session cookie (the API has no CSRF token; the same call as the Groups page), then shows the outcome under the same tag. An answer from a notification does not reach a window that is open already (no `FoodStore.Invalidate()` and no new count there): its badge, line and food rules are read again at its next start, because the food rules are kept in memory only.
+
+## Settings and the subscription
+
+One browser subscription serves both the reminder and the invitation notices, so the row has both settings:
+
+| `Minutes` | `Invites` | The device gets |
+|---|---|---|
+| a time | off | the freezer reminder |
+| a time | on | both |
+| 1440 (`PushRules.NoReminder`) | on | invitation notices only |
+
+- `PUT /api/v1/push/subscription` takes `minutes` (a quarter of an hour, or `null` for no reminder) and `invites`. Both off is 400: the page sends `DELETE` instead.
+- 1440 is past the last minute of the day, so no reminder is ever due for the row, also in the release before this one.
+- `js/push.js` keeps `rsipe.invites` ("1" or empty) next to `rsipe.reminder`. Turning one box off saves the other; the browser subscription is removed only when both are off. Both entries are emptied at every end of a session (`AccountStore`), and `app.js` renews the subscription ten seconds after a start when either is on.
+
+## Data
+
+`PushSubscriptions.Invites` is a new `bool` column, default false. The migration `AddInviteNotices` only adds it, so the release before it still runs and saves a subscription ([migrations](../migrations.md)). `Me` gets `Invitations`, with a default of 0.
+
+## Checks
+
+- `tests/RSipe.App.Tests/InviteNoticeTests.cs` (who gets a push, repeats, ended sessions, the text, the count on `/me`), `InviteNoticeTextTests.cs`, `PushApiTests.cs`, `FreezerReminderTests.cs`, `InviteNoticeMigrationTests.cs`, `InvitationStoreTests.cs`.
+- `tests/RSipe.Lib.Tests/Push/PushRulesTests.cs`; `tests/js/push.test.mjs`, `tests/js/service-worker.test.mjs`, `tests/js/app-reminder.test.mjs`.
+- By hand, because the development service worker has no push handler: a published build, an invitation made from a second browser, then a tap on Accept, on Decline and on the notification (Chrome on Android shows the buttons; Firefox on Windows is not checked, and a browser without buttons has the tap).
+
+## Files
+
+- `src/RSipe.Lib/Accounts/Me.cs`, `src/RSipe.Lib/Push/PushRules.cs`, `src/RSipe.Lib/Push/PushSubscriptionRequest.cs`
+- `src/RSipe.App/Push/` (`InviteNoticeQueue`, `InviteNoticeService`, `InviteNoticeOrchestrator`, `InviteNoticeText`, `PushMessage`, `PushOrchestrator`, `PushSetup`), `src/RSipe.App/Groups/GroupOrchestrator.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Login/SignInOrchestrator.cs`
+- `src/RSipe.DAL/Entities/PushSubscription.cs`, `src/RSipe.DAL/Migrations/20261219041216_AddInviteNotices.cs`
+- `src/RSipe.Client/Services/InvitationStore.cs`, `src/RSipe.Client/Components/InvitationNotice.razor`, `src/RSipe.Client/Components/InviteSettings.razor`, `src/RSipe.Client/Layout/AccountButton.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Services/ReminderScript.cs`, `src/RSipe.Client/Services/AccountStore.cs`
+- `src/RSipe.Client/wwwroot/js/push.js`, `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`, `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css`
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`InvitationLine*`, `YourAccountInvitations`, `InviteNotice*`)

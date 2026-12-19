@@ -1935,4 +1935,43 @@
   <data name="GroupPeopleRulesNone" xml:space="preserve">
     <value>Niemand hier deelt voedselregels.</value>
   </data>
+  <data name="InvitationLineOne" xml:space="preserve">
+    <value>Groepsuitnodiging · {0}</value>
+  </data>
+  <data name="InvitationLineOneUnnamed" xml:space="preserve">
+    <value>1 groepsuitnodiging</value>
+  </data>
+  <data name="InvitationLineMany" xml:space="preserve">
+    <value>{0} groepsuitnodigingen</value>
+  </data>
+  <data name="YourAccountInvitations" xml:space="preserve">
+    <value>Je account, {0}</value>
+  </data>
+  <data name="InviteNoticeTitle" xml:space="preserve">
+    <value>Groepsuitnodigingen</value>
+  </data>
+  <data name="InviteNoticeHelp" xml:space="preserve">
+    <value>Een melding op dit apparaat als iemand je voor een groep uitnodigt, met Accepteren en Weigeren.</value>
+  </data>
+  <data name="InviteNoticeOn" xml:space="preserve">
+    <value>Meld me op dit apparaat</value>
+  </data>
+  <data name="InviteNoticeIsOn" xml:space="preserve">
+    <value>Uitnodigingsmeldingen staan aan op dit apparaat.</value>
+  </data>
+  <data name="InviteNoticeIsOff" xml:space="preserve">
+    <value>Uitnodigingsmeldingen staan uit op dit apparaat.</value>
+  </data>
+  <data name="InviteNoticeUnsupported" xml:space="preserve">
+    <value>Deze browser kan geen meldingen tonen. Zet RSipe op een telefoon eerst op je beginscherm.</value>
+  </data>
+  <data name="InviteNoticeDenied" xml:space="preserve">
+    <value>Je browser blokkeert meldingen van RSipe. Sta ze toe in de instellingen van de browser voor deze site en zet dit daarna weer aan.</value>
+  </data>
+  <data name="InviteNoticeFailed" xml:space="preserve">
+    <value>De instelling kon niet worden opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="InviteNoticeOffFailed" xml:space="preserve">
+    <value>De instelling kon niet worden uitgezet. Probeer het opnieuw.</value>
+  </data>
 </root>

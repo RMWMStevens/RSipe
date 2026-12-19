@@ -273,9 +273,10 @@
         }
     }
 
-    // A device with the freezer reminder on sends it to the server again, some seconds after the start, so a
-    // subscription that got lost comes back. Without one, nothing loads (js/push.js, docs/features/freezer-reminders.md).
-    if (readStorage('rsipe.reminder')) { // secret-ok: the name of a localStorage entry
+    // A device with the freezer reminder or the invitation notices on sends its subscription to the server again, some
+    // seconds after the start, so one that got lost comes back. Without either, nothing loads (js/push.js,
+    // docs/features/freezer-reminders.md).
+    if (readStorage('rsipe.reminder') || readStorage('rsipe.invites')) { // secret-ok: the names of localStorage entries
         setTimeout(() => import('./push.js')
             .then(push => push.refresh())
             .catch(error => console.warn('RSipe could not renew the reminder.', error)), reminderRenewDelayMs);

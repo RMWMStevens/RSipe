@@ -18,8 +18,12 @@ internal static class PushKit
     public static string Auth { get; } = Base64Url.EncodeToString(Enumerable.Repeat((byte)2, 16).ToArray());
 
     /// <summary>A reminder at 20:00, in English.</summary>
-    public static PushSubscriptionRequest Subscription(string endpoint = Endpoint, int minutes = PushRules.DefaultMinutes, string language = "en") =>
-        new(endpoint, P256dh, Auth, minutes, language);
+    public static PushSubscriptionRequest Subscription(string endpoint = Endpoint, int? minutes = PushRules.DefaultMinutes, string language = "en", bool invites = false) =>
+        new(endpoint, P256dh, Auth, minutes, language, invites);
+
+    /// <summary>Only the group invitation notices: no freezer reminder.</summary>
+    public static PushSubscriptionRequest InviteSubscription(string endpoint = Endpoint, string language = "en") =>
+        Subscription(endpoint, minutes: null, language, invites: true);
 
     public static Task<HttpResponseMessage> PutSubscriptionAsync(this HttpClient client, PushSubscriptionRequest request) =>
         client.PutAsJsonAsync(PushPaths.Subscription, request, RSipeJsonContext.Default.PushSubscriptionRequest, Token);

@@ -1,0 +1,113 @@
+@using ScriptException = System.Runtime.InteropServices.JavaScript.JSException
+@inject IStringLocalizer<Strings> Text
+@inject ILogger<InviteSettings> Logger
+
+@* The group invitation notices of this device, on the Settings page: off or on, apart from the freezer reminder
+   (ReminderSettings.razor). The work is in js/push.js. Docs: docs/features/groups.md, docs/features/freezer-reminders.md. *@
+
+@if (_loaded)
+{
+    <fieldset class="settings-group">
+        <legend>@Text["InviteNoticeTitle"]</legend>
+        @if (_unsupported)
+        {
+            <p class="note">@Text["InviteNoticeUnsupported"]</p>
+        }
+        else
+        {
+            <p class="note">@Text["InviteNoticeHelp"]</p>
+            <label class="choice-option @(_on ? "choice-option-checked" : null)">
+                <input type="checkbox" checked="@_on" disabled="@_busy" @onchange="ToggleAsync" />
+                <span>@Text["InviteNoticeOn"]</span>
+            </label>
+        }
+        <p class="note" role="status">@_status</p>
+        @if (_problem is not null)
+        {
+            <p class="notice notice-warning" role="alert">@_problem</p>
+        }
+    </fieldset>
+}
+
+@code {
+    private bool _loaded;
+    private bool _unsupported;
+    private bool _on;
+    private bool _busy;
+    private string? _status;
+    private string? _problem;
+
+    // The Settings page draws this after its first render, so no start waits for the script.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            await ReminderScript.LoadAsync();
+            Show(await ReminderScript.InvitesStateAsync());
+        }
+        catch (ScriptException exception)
+        {
+            Logger.LogError(exception, "The invitation notice script failed");
+            _problem = Text["InviteNoticeFailed"].Value;
+        }
+
+        _loaded = true;
+        StateHasChanged();
+    }
+
+    private void Show(string state)
+    {
+        _unsupported = state == "unsupported";
+        _on = state is "on" or "failed";
+        _problem = state switch
+        {
+            "denied" => Text["InviteNoticeDenied"].Value,
+            "failed" => Text["InviteNoticeFailed"].Value,
+            _ => null,
+        };
+    }
+
+    // The box shows the choice at once, and goes back when the choice does not work out.
+    private async Task ToggleAsync(ChangeEventArgs change)
+    {
+        var wanted = change.Value is true;
+        _on = wanted;
+        _busy = true;
+        _status = null;
+        _problem = null;
+        string result;
+        try
+        {
+            // The call runs before the first await, so the tap still counts when the browser asks for the permission.
+            result = await (wanted ? ReminderScript.TurnInvitesOnAsync() : ReminderScript.TurnInvitesOffAsync());
+        }
+        catch (ScriptException exception)
+        {
+            Logger.LogError(exception, "The invitation notice script failed");
+            result = "failed";
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        _on = result is "on" || (!wanted && result != "off");
+        _problem = result switch
+        {
+            "denied" => Text["InviteNoticeDenied"].Value,
+            "failed" => Text[wanted ? "InviteNoticeFailed" : "InviteNoticeOffFailed"].Value,
+            _ => null,
+        };
+        _status = result switch
+        {
+            "on" => Text["InviteNoticeIsOn"].Value,
+            "off" when !wanted => Text["InviteNoticeIsOff"].Value,
+            _ => null,
+        };
+    }
+}

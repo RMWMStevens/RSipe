@@ -1,9 +1,12 @@
+using RSipe.Lib.Push;
+
 namespace RSipe.DAL.Entities;
 
 /// <summary>
-/// The freezer reminder of one signed-in device: its Web Push subscription, the time and the language. It belongs to the
-/// device's session, so the database deletes it with the session: at sign-out, on all devices, and when the member
-/// leaves. See docs/features/freezer-reminders.md.
+/// The Web Push subscription of one signed-in device, with what it is for: the freezer reminder (a time) and/or group
+/// invitation notices (<see cref="Invites"/>), and the language. It belongs to the device's session, so the database
+/// deletes it with the session: at sign-out, on all devices, and when the member leaves.
+/// See docs/features/freezer-reminders.md.
 /// </summary>
 public sealed class PushSubscription
 {
@@ -20,8 +23,14 @@ public sealed class PushSubscription
     /// <summary>The browser's authentication secret, base64url.</summary>
     public string Auth { get; set; } = "";
 
-    /// <summary>The minute of the day in Amsterdam at which to remind.</summary>
+    /// <summary>
+    /// The minute of the day in Amsterdam at which to remind, or <see cref="PushRules.NoReminder"/> for a device that has
+    /// only invitation notices.
+    /// </summary>
     public int Minutes { get; set; }
+
+    /// <summary>Whether the device gets a notification when someone invites the member to a group.</summary>
+    public bool Invites { get; set; }
 
     /// <summary>"nl" or "en".</summary>
     public string Language { get; set; } = "";

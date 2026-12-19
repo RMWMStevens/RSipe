@@ -3,7 +3,8 @@
 // 1. A new version waits until the app sends SKIP_WAITING (a tap on the update banner) or APPLY_IF_ALONE (js/update.js).
 // 2. Asset URLs resolve against the site root, because the asset list names them app/_framework/...
 // 3. Only requests under /app/ go through the cache, and the photos of recipes (below).
-// 4. It shows the freezer reminders that the server pushes, and a tap on one opens the week page.
+// 4. It shows the freezer reminders and the group invitations that the server pushes. A tap on a reminder opens the week
+//    page, a tap on an invitation the Groups page, and its Accept and Decline buttons answer it.
 //
 // A photo of a recipe that the app kept for offline use (js/copies.js, cache `rsipe-photos`) is answered from there, else from
 // the network. A photo's path holds its random name, which changes with the photo, so a kept answer is never stale.
@@ -63,8 +64,14 @@ async function applyIfAlone(page) {
     }
 }
 
-// A freezer reminder: the server sends { title, body }. A browser demands a notification for every push. One
-// tag, so a new reminder takes the place of one that was not opened, and it still sounds (renotify).
+const weekPath = '/app/week';
+const groupsPath = '/app/account/groups';
+
+// A push is a freezer reminder, { title, body }, or a group invitation, which also has { tag, invite } (the group, and
+// the words of the buttons and the outcome: this file has no .resx). A browser demands a notification for every
+// push. A reminder has one tag, so a new reminder takes the place of one that was not opened; an invitation has a tag
+// per group. Both still sound (renotify). A tap on the notification opens `data.opens`; an invitation has the buttons
+// Accept and Decline.
 function onPush(event) {
     let message = {};
     try {
@@ -72,25 +79,61 @@ function onPush(event) {
     } catch (error) {
         console.warn('RSipe could not read a push.', error);
     }
-    event.waitUntil(self.registration.showNotification(message.title || 'RSipe', {
+    const invite = message.invite;
+    const options = {
         body: message.body || '',
         icon: '/app/icons/rsipe-logo-192.png',
-        tag: 'rsipe-reminder',
+        tag: message.tag || 'rsipe-reminder',
         renotify: true,
-    }));
+    };
+    if (invite) {
+        options.actions = [{ action: 'accept', title: invite.accept }, { action: 'decline', title: invite.decline }];
+        options.data = { opens: groupsPath, invite };
+    }
+    event.waitUntil(self.registration.showNotification(message.title || 'RSipe', options));
 }
 
-// A tap on a reminder opens the week page. A window that shows it already comes forward; any other window of the
-// app keeps its page, so nothing typed there is lost.
+// A tap on a reminder opens the week page; a tap on an invitation opens the Groups page, and a button answers the
+// invitation here. A window that shows the page already comes forward; any other window of the app keeps its page,
+// so nothing typed there is lost.
 function onNotificationClick(event) {
     event.notification.close();
-    event.waitUntil(openWeekPage());
+    const data = event.notification.data;
+    if (data?.invite && (event.action === 'accept' || event.action === 'decline')) {
+        event.waitUntil(answerInvite(event.action, data.invite, event.notification.tag));
+    } else {
+        event.waitUntil(openPage(data?.opens ?? weekPath));
+    }
 }
 
-async function openWeekPage() {
+async function openPage(path) {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const open = windows.find(client => new URL(client.url).pathname === '/app/week');
-    return open ? open.focus() : self.clients.openWindow('/app/week');
+    const open = windows.find(client => new URL(client.url).pathname === path);
+    return open ? open.focus() : self.clients.openWindow(path);
+}
+
+// Accepts or declines from the notification, with this device's session cookie (the API has no other token, and
+// no CSRF check). The outcome is a notification of its own with no buttons, under the same tag: it takes the
+// invitation's place. A tap on it opens the Groups page, also after a failure (offline, signed out, invite gone).
+async function answerInvite(action, invite, tag) {
+    const mine = `/api/v1/groups/${invite.groupId}/members/me`;
+    let said = invite.failed;
+    try {
+        const response = action === 'accept'
+            ? await fetch(`${mine}/accept`, { method: 'POST' })
+            : await fetch(mine, { method: 'DELETE' });
+        if (response.ok) {
+            said = action === 'accept' ? invite.accepted : invite.declined;
+        }
+    } catch (error) {
+        console.warn('RSipe could not answer an invitation.', error);
+    }
+    await self.registration.showNotification(said, {
+        icon: '/app/icons/rsipe-logo-192.png',
+        tag,
+        renotify: true,
+        data: { opens: groupsPath },
+    });
 }
 
 async function onActivate() {

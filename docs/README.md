@@ -18,22 +18,22 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time, "About this version" and the start-times page | R3, R6 |
 | [Navigation](features/navigation.md) | The back button and the title in the middle of the top row, and "RSipe" as a link to the start screen | Navigation R1 to R7 |
-| [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start; a recipe's page with its plus and More menus | Recipes R1 to R19 |
+| [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start; a recipe's page with plus and More menus | Recipes R1 to R19 |
 | [Recipe editor](features/recipe-editor.md) | The three-page editor, the coverage check, missing ingredients | Coverage check R1 to R10 (its bar replaced by missing ingredients R1 to R11) |
 | [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, Development sign-in, seed list | Recipes R1 to R19 |
 | [Recipe API](features/recipe-api.md) | The calls and their answers, and the rules of a save | Recipes R1 to R19 |
-| [Scaling and amounts in steps](features/scaling.md) | The servings stepper and its rounding, batches for recipes in pieces, and the amount shown in a step | Recipes R1 to R19 |
+| [Scaling and amounts in steps](features/scaling.md) | The servings stepper and its rounding, batches for recipes in pieces, the amount in a step | Recipes R1 to R19 |
 | [Variations](features/variations.md) | The author's variations: code, icon, picker, editor, rules, data | Variations R1 to R17 |
 | [Contributed variations](features/contributed-variations.md) | A member adds a variation to another's recipe: rights, API, check | Contributed variations R1 to R14 |
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
-| [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; the admin's ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
+| [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
-| [Food rules](features/food-rules.md) | A member's diet and avoided allergens and ingredients, warnings, fitting variation, list filter, privacy | Food rules R1 to R17 |
+| [Food rules](features/food-rules.md) | A member's diet, avoided allergens and ingredients, warnings, fitting variation, list filter, privacy | Food rules R1 to R17 |
 | [Recipe import](features/import.md) | "Import" on a new recipe: a link or text, the safe fetch, the screen and its summary | Import R1 to R12, import changes R1 to R7 |
 | [Recipe import: reading text](features/import-text.md) | How a line, a US amount and a step are read, save limits, grams per cup | Import R1 to R12, import changes R1 to R7 |
 | [Login](features/login.md) | Mailed-code sign-in, sessions, limits, the API, the switch, settings, go-live | Login R1 to R18 |
 | [Accounts](features/accounts.md) | The sign-in form, the account page, the People page and invites, leaving, and the tables | Login R1 to R18 |
-| [Groups](features/groups.md), [food rules](features/group-food-rules.md) | Pages, invitations, lists, food rules | Groups R1 to R16, group privacy R1 to R13 |
+| [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13 |
 | [Who's eating](features/whos-eating.md) | The pick the checks follow, and "Suggested" | Who's eating R1 to R10 |
 | [Login mail](features/mail.md) | The code mail and the invite mail, and the sender with its one retry | Login R1 to R18 |
 | [Step timers](features/step-timers.md) | Several step timers at once, the bar, the chime, screen kept on, background | Step timers R1 to R11 |
