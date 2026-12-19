@@ -6,7 +6,7 @@ The target (R6): the median of 5 cached starts is under 0.5 s on a Pixel 9 Pro, 
 
 ## What the user sees
 
-While .NET starts, the static shell shows the header and a start animation: a pan of sauce with a yellow pasta spiral and a few herbs, seen from above, with a hand stirring a spoon round and round, clockwise, and "Preparing…" ("Wordt bereid…") under it. The animation is centred across the window, with its middle at a third of the window height. It shows in the theme the device uses or the user picked: see [Theme](theme.md).
+While .NET starts, the static shell shows the header and a start animation: a pan of sauce with a yellow pasta spiral and a few herbs, seen from above, with a hand stirring a spoon round and round, clockwise, and "Preparing…" ("Wordt bereid…") under it. The animation is centred across the window, with its middle at a third of the window height. It shows in the theme the device uses or the user picked: see [Theme](theme.md). After a reload for an update, the caption reads "Updating…" ("Wordt bijgewerkt…") instead: see [App updates](app-updates.md#what-the-user-sees).
 
 ```mermaid
 block-beta
@@ -19,7 +19,7 @@ block-beta
     space
 ```
 
-With "reduce motion" set in the system, the spoon and the sauce stand still, and "Preparing…" fades out and in once every 1.6 s, in the brighter text colour. On Windows, **Settings → Accessibility → Visual effects → Animation effects** off counts as "reduce motion": Edge, Chrome and Firefox all read it.
+With "reduce motion" set in the system, the spoon and the sauce stand still, and the caption ("Preparing…" or "Updating…") fades out and in once every 1.6 s, in the brighter text colour. On Windows, **Settings → Accessibility → Visual effects → Animation effects** off counts as "reduce motion": Edge, Chrome and Firefox all read it.
 
 The start screen, the recipe list, replaces it at Blazor's first render: see [Recipes](recipes.md#the-start-screen-app). "About this version", `/app/about`, opens from a button at the bottom of the [account page](accounts.md#the-app). The page needs no sign-in, so its address works signed out too. Its [back button](navigation.md#the-back-button) reads "‹ Back" and goes to the account page while someone is signed in (accessible name "Back to Account"), else to the start screen ("Back to Recipes"):
 
