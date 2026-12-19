@@ -19,6 +19,9 @@ public static class GramsPerPieceSeed
     /// <summary>The seed file the migration <c>AddNutrition</c> uses.</summary>
     public const string First = "20261218-grams-per-piece.csv";
 
+    /// <summary>The seed file the migration <c>FixNevoLinks</c> uses: the weights it changes.</summary>
+    public const string Fixes = "20261218-grams-per-piece-fixes.csv";
+
     private const string Header = "name_en,grams_per_piece,confidence,source";
 
     /// <summary>
