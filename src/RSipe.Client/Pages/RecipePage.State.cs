@@ -76,6 +76,7 @@ public partial class RecipePage
     private ShareDialog? _share;
     private string? _shoppingStatus;
     private RecipeTopRow? _topRow;
+    private RecipeTitle? _title;
     private RecipeWeekAdd? _weekAdd;
 
     [Parameter]

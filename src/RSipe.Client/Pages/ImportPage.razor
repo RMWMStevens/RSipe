@@ -46,7 +46,7 @@ else
                 <p class="field-hint" id="link-hint">@Words["LinkHint"]</p>
             </div>
             <LanguageChoice Name="import-language-link" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
-            <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Label</button>
+            <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Label</button>
         </form>
     </div>
 
@@ -57,7 +57,7 @@ else
             <p class="field-hint" id="text-hint">@Words["TextHint"]</p>
         </div>
         <LanguageChoice Name="import-language-text" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
-        <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="ImportAsync">@Label</button>
+        <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="ImportAsync">@Label</button>
     </div>
 
     @* The wait of a link or a text read by the AI takes seconds and has no layout to show shapes for: the start screen's stirring pan.
@@ -177,7 +177,8 @@ else
 
             var draft = ImportDraftBuilder.Build(recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams));
             Editor.StartImported(_language is { } picked ? draft with { Language = picked } : draft);
-            Navigation.NavigateTo("recipes/new");
+            // Back to the New recipe page this one came from, so Back from the imported draft leaves it for the page before: the import is no entry to return to.
+            Navigation.BackOrReplace("recipes/new");
         }
         finally
         {

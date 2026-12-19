@@ -27,6 +27,7 @@ function fakeBrowser(startUrl = start, startState = null) {
                 entries[index] = { state, url: resolve(url) };
             },
             back() { index--; },
+            go(delta) { index += delta; },
             get length() { return entries.length; },
         },
         location: {
@@ -37,8 +38,8 @@ function fakeBrowser(startUrl = start, startState = null) {
     };
 }
 
-function open(browser) {
-    const { page } = runApp({ globals: browser });
+function open(browser, extra = {}) {
+    const { page } = runApp({ globals: { URL, ...browser, ...extra } });
     return {
         page,
         previous: () => page.rsipe.history.previous(),
@@ -189,4 +190,144 @@ test('entryState gives the state a page was pushed with, or null', () => {
     assert.equal(page.rsipe.history.entryState(), null);
     page.history.pushState({ _index: 4, userState: 5 }, '', '/app/settings');
     assert.equal(page.rsipe.history.entryState(), null);
+});
+
+// The editor's own entries: rsipe.history.editorDepth() counts them and editorBefore() gives the address before the first one
+// (Services/NavigationHistory.cs, LeaveEditorAsync).
+const editor = page => ({ depth: page.rsipe.history.editorDepth(), before: page.rsipe.history.editorBefore() });
+
+test('an editor entry is not known on a page that is not the editor', () => {
+    const { page, push } = open(fakeBrowser());
+    assert.deepEqual(editor(page), { depth: 0, before: null });
+    push('/app/recipes/1');
+    assert.deepEqual(editor(page), { depth: 0, before: null });
+});
+
+test('the editor opened from the recipe counts its pages, and the entry before is the recipe', () => {
+    const { page, push } = open(fakeBrowser());
+    push('/app/recipes/7');
+    push('/app/recipes/7/edit');
+    assert.deepEqual(editor(page), { depth: 1, before: 'http://rsipe.test/app/recipes/7' });
+    push('/app/recipes/7/edit/ingredients');
+    push('/app/recipes/7/edit/steps');
+    assert.deepEqual(editor(page), { depth: 3, before: 'http://rsipe.test/app/recipes/7' });
+});
+
+test('a new recipe from the start screen has the start screen before the editor, also after its first save replaced the entry', () => {
+    const { page, push } = open(fakeBrowser());
+    push('/app/recipes/new');
+    assert.deepEqual(editor(page), { depth: 1, before: start });
+    page.history.replaceState({ _index: 1, userState: null }, '', '/app/recipes/12/edit');
+    assert.deepEqual(editor(page), { depth: 1, before: start });
+    push('/app/recipes/12/edit/ingredients');
+    assert.deepEqual(editor(page), { depth: 2, before: start });
+});
+
+test('Back inside the editor and a push count from the entry it landed on', () => {
+    const browser = fakeBrowser();
+    const { page, push } = open(browser);
+    push('/app/recipes/7/edit');
+    push('/app/recipes/7/edit/ingredients');
+    push('/app/recipes/7/edit/steps');
+    browser.go(-1);
+    assert.equal(editor(page).depth, 2);
+    push('/app/recipes/7/edit/steps');
+    assert.equal(editor(page).depth, 3);
+});
+
+test('a window that starts in the editor has no entry before it, and the pushes after it still count', () => {
+    const { page, push } = open(fakeBrowser('http://rsipe.test/app/recipes/7/edit/steps'));
+    assert.deepEqual(editor(page), { depth: 0, before: null });
+    push('/app/recipes/7/edit/ingredients');
+    assert.deepEqual(editor(page), { depth: 2, before: null });
+});
+
+test('the import that replaces its own entry with the new recipe starts an editor visit before the entry the import had', () => {
+    const { page, push } = open(fakeBrowser());
+    push('/app/recipes/import');
+    page.history.replaceState({ _index: 1, userState: null }, '', '/app/recipes/new');
+    assert.deepEqual(editor(page), { depth: 1, before: start });
+});
+
+test('a push to a page that is not the editor leaves no editor entry', () => {
+    const { page, push } = open(fakeBrowser());
+    push('/app/recipes/7/edit');
+    push('/app/recipes/7');
+    assert.deepEqual(editor(page), { depth: 0, before: null });
+});
+
+test('a page that was reloaded in the editor still knows the depth', () => {
+    const state = { _index: 3, userState: null, rsipePrevious: 'http://rsipe.test/app/recipes/7/edit/ingredients', rsipeEditor: { depth: 3, before: start } };
+    const { page } = open(fakeBrowser('http://rsipe.test/app/recipes/7/edit/steps', state));
+    assert.deepEqual(editor(page), { depth: 3, before: start });
+});
+
+test('an address that only holds the words of the editor is no editor address', () => {
+    const { page, push } = open(fakeBrowser());
+    push('/app/recipes/7/variations/3/edit');
+    assert.equal(editor(page).depth, 0);
+    push('/app/recipes/7/edit/steps');
+    assert.equal(editor(page).depth, 1);
+});
+
+test('goAndWait makes the move and settles at the next popstate', async () => {
+    const browser = fakeBrowser();
+    const listeners = new Set();
+    const { page, push } = open(browser, {
+        addEventListener: (type, listener) => { if (type === 'popstate') listeners.add(listener); },
+        removeEventListener: (type, listener) => listeners.delete(listener),
+        setTimeout: () => 1,
+        clearTimeout: () => {},
+    });
+    push('/app/recipes/7');
+    push('/app/recipes/7/edit');
+    let settled = null;
+    const waiting = page.rsipe.history.goAndWait(-2).then(moved => { settled = moved; });
+    assert.equal(browser.location.href, start);
+    await Promise.resolve();
+    assert.equal(settled, null);
+    [...listeners].forEach(listener => listener());
+    await waiting;
+    assert.equal(settled, true);
+    assert.equal(listeners.size, 0);
+});
+
+test('goAndWait resolves false, with a warning, after a second when no popstate comes', async () => {
+    const timers = [];
+    const warnings = [];
+    const { page } = open(fakeBrowser(), {
+        setTimeout: (callback, milliseconds) => timers.push({ callback, milliseconds }),
+        clearTimeout: () => {},
+        removeEventListener: () => {},
+        console: { warn: message => warnings.push(message) },
+    });
+    const waiting = page.rsipe.history.goAndWait(0);
+    assert.equal(timers[0].milliseconds, 1000);
+    timers[0].callback();
+    assert.equal(await waiting, false);
+    assert.equal(warnings.length, 1);
+});
+
+// A button that is off while its call runs has aria-disabled="true": a click on it, or on what is inside it, is stopped.
+test('a click on a button with aria-disabled is stopped before it reaches the page', () => {
+    const listeners = [];
+    class FakeElement {
+        constructor(off) { this.off = off; }
+        closest(selector) { return selector === 'button[aria-disabled="true"]' && this.off ? this : null; }
+    }
+    const { page } = open(fakeBrowser(), {
+        Element: FakeElement,
+        addEventListener: (type, listener, capture) => listeners.push({ type, listener, capture }),
+    });
+    const click = listeners.find(entry => entry.type === 'click');
+    assert.ok(click, 'a click listener');
+    assert.equal(click.capture, true, 'it runs before the page\'s own listeners');
+
+    for (const [off, stopped] of [[true, true], [false, false]]) {
+        const calls = [];
+        click.listener({ target: new FakeElement(off), preventDefault: () => calls.push('default'), stopPropagation: () => calls.push('stop') });
+        assert.deepEqual(calls, stopped ? ['default', 'stop'] : []);
+    }
+    click.listener({ target: {}, preventDefault: () => assert.fail('no element'), stopPropagation: () => assert.fail('no element') });
+    assert.ok(page);
 });

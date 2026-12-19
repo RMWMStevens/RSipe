@@ -15,7 +15,7 @@
                 <p>@Sentence(note)</p>
             }
             <div class="field-row">
-                <button type="button" class="button button-outline" aria-label="@Words["ReplacedOkLabel"]" disabled="@_busy" @onclick="CloseAsync">@Words["ReplacedOk"]</button>
+                <button type="button" class="button button-outline" aria-label="@Words["ReplacedOkLabel"]" aria-disabled="@(_busy ? "true" : null)" @onclick="CloseAsync">@Words["ReplacedOk"]</button>
                 @foreach (var note in Notes)
                 {
                     <a class="button button-outline" href="@ChangeAddress(note)" aria-label="@Words["ReplacedChangeLabel", note.Now]">@Words["ReplacedChange"]</a>
@@ -39,6 +39,10 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyList<IngredientReplaced> Notes { get; set; } = [];
+
+    /// <summary>Raised once OK closed the notice for good: the page puts the focus on the recipe's title, because the OK button is gone.</summary>
+    [Parameter]
+    public EventCallback OnClosed { get; set; }
 
     // Another recipe, or the recipe again after a close, starts open.
     private int _shownFor;
@@ -75,6 +79,7 @@
             if (result.IsOk)
             {
                 await Copies.KeepClosedAsync(RecipeId);
+                await OnClosed.InvokeAsync();
             }
         }
         finally

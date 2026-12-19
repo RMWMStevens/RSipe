@@ -35,7 +35,7 @@ else
 
     <div class="actions">
         <FieldError Id="delete-error" Message="@_error" Announce />
-        <button type="button" class="button button-danger button-wide" disabled="@_busy" @onclick="DeleteAsync">@Text["DeleteMyAccount"]</button>
+        <button type="button" class="button button-danger button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="DeleteAsync">@Text["DeleteMyAccount"]</button>
         <a class="button button-outline button-wide" href="account" @onclick='() => Navigation.BackOrTo("account")' @onclick:preventDefault>@Text["KeepMyAccount"]</a>
     </div>
 }

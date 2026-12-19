@@ -603,6 +603,11 @@ textarea.input {
     color: var(--draft);
 }
 
+/* In the line form the hint sits under the Amount and Unit fields, with no mark above it to line up with. */
+.line-form .line-check-hint {
+    margin: 0;
+}
+
 .line-form {
     display: flex;
     flex-direction: column;

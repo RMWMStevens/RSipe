@@ -182,10 +182,10 @@
 }
 
 /* A press: the button shrinks a little while it is down. */
-:is(button, .button, .back-link):not(:disabled, .link-button, .banner) {
+:is(button, .button, .back-link):not(:disabled, [aria-disabled="true"], .link-button, .banner) {
     transition: transform var(--motion-quick) var(--motion-ease);
 }
 
-:is(button, .button, .back-link):not(:disabled, .link-button, .banner):active {
+:is(button, .button, .back-link):not(:disabled, [aria-disabled="true"], .link-button, .banner):active {
     transform: scale(var(--motion-press-to));
 }

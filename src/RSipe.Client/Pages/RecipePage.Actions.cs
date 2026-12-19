@@ -195,6 +195,15 @@ public partial class RecipePage
         }
     }
 
+    // OK on the replaced notice closed it: the OK button is gone, so the focus goes to the recipe's title.
+    private async Task FocusTitleAsync()
+    {
+        if (_title is not null)
+        {
+            await _title.FocusAsync();
+        }
+    }
+
     // The week form closed: the focus goes back to the "+" button that opened it.
     private async Task FocusAddAsync()
     {

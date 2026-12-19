@@ -26,7 +26,7 @@
         case ShareState.NoLink:
             <p class="note">@Text["ShareIntroNew"]</p>
             @AuthorSwitch
-            <button @ref="_makeButton" type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="MakeAsync">
+            <button @ref="_makeButton" type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="MakeAsync">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
                 @Text["ShareMake"]
             </button>
@@ -40,12 +40,12 @@
             <div class="share-buttons">
                 @if (_canShare)
                 {
-                    <button type="button" class="button button-primary" disabled="@_busy" @onclick="SendAsync">
+                    <button type="button" class="button button-primary" aria-disabled="@(_busy ? "true" : null)" @onclick="SendAsync">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
                         @Text["ShareSend"]
                     </button>
                 }
-                <button type="button" class="button @(_canShare ? "button-outline" : "button-primary")" disabled="@_busy" @onclick="CopyAsync">
+                <button type="button" class="button @(_canShare ? "button-outline" : "button-primary")" aria-disabled="@(_busy ? "true" : null)" @onclick="CopyAsync">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
                     @Text["ShareCopy"]
                 </button>
@@ -54,8 +54,8 @@
             @if (_confirm == Confirm.None)
             {
                 <div class="share-actions">
-                    <button @ref="_newButton" type="button" class="button button-outline-edge" disabled="@_busy" @onclick="() => Ask(Confirm.NewLink)">@Text["ShareNewLink"]</button>
-                    <button @ref="_stopButton" type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => Ask(Confirm.Stop)">@Text["ShareStop"]</button>
+                    <button @ref="_newButton" type="button" class="button button-outline-edge" aria-disabled="@(_busy ? "true" : null)" @onclick="() => Ask(Confirm.NewLink)">@Text["ShareNewLink"]</button>
+                    <button @ref="_stopButton" type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="() => Ask(Confirm.Stop)">@Text["ShareStop"]</button>
                 </div>
             }
             else
@@ -65,11 +65,11 @@
                     <div class="share-actions">
                         @if (_confirm == Confirm.NewLink)
                         {
-                            <button type="button" class="button button-primary" disabled="@_busy" @onclick="RenewAsync">@Text["ShareNewLink"]</button>
+                            <button type="button" class="button button-primary" aria-disabled="@(_busy ? "true" : null)" @onclick="RenewAsync">@Text["ShareNewLink"]</button>
                         }
                         else
                         {
-                            <button type="button" class="button button-danger" disabled="@_busy" @onclick="StopAsync">@Text["ShareStop"]</button>
+                            <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="StopAsync">@Text["ShareStop"]</button>
                         }
                         <button type="button" class="button button-outline" @onclick="CloseAsk">@Text["Close"]</button>
                     </div>

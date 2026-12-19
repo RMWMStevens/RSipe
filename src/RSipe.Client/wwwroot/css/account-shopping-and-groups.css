@@ -233,7 +233,8 @@
     margin: 0;
 }
 
-.link-button:disabled {
+.link-button:disabled,
+.link-button[aria-disabled="true"] {
     color: var(--muted);
     text-decoration: none;
     cursor: default;

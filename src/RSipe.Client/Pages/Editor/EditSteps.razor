@@ -110,12 +110,12 @@ else
         <p class="note actions-note">@Text["PageOf", 3, 3]</p>
         @if (Editor.IsPublished)
         {
-            <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="SaveAndCloseAsync">@Text["Save"]</button>
+            <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy ? "true" : null)" @onclick="SaveAndCloseAsync">@Text["Save"]</button>
         }
         else
         {
-            <button type="button" class="button button-primary button-wide" disabled="@Busy" @onclick="PublishAndCloseAsync">@Text["Publish"]</button>
-            <button type="button" class="button button-outline button-wide" disabled="@Busy" @onclick="SaveAndCloseAsync">@Text["SaveAsDraft"]</button>
+            <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy ? "true" : null)" @onclick="PublishAndCloseAsync">@Text["Publish"]</button>
+            <button type="button" class="button button-outline button-wide" aria-disabled="@(Busy ? "true" : null)" @onclick="SaveAndCloseAsync">@Text["SaveAsDraft"]</button>
             <p class="note actions-note">@Text["PublishNote"]</p>
         }
     </div>
@@ -327,7 +327,7 @@ else
     {
         if (await SaveAsync(toPublish: false))
         {
-            Close();
+            await CloseAsync();
             return;
         }
 
@@ -339,7 +339,7 @@ else
     {
         if (await SaveAsync(toPublish: true) && await PublishAsync())
         {
-            Close();
+            await CloseAsync();
             return;
         }
 
@@ -347,10 +347,11 @@ else
         ShowErrorTab();
     }
 
-    private void Close()
+    // The recipe shows in the history without the editor's pages: Back leaves the recipe for the page before the editor.
+    private async Task CloseAsync()
     {
         var id = Editor.Id;
         Editor.Close();
-        Navigation.NavigateTo($"recipes/{id}");
+        await Navigation.LeaveEditorAsync($"recipes/{id}");
     }
 }

@@ -205,15 +205,59 @@
         return state !== null && typeof state === 'object' && previous !== null ? { ...state, rsipePrevious: previous } : state;
     }
 
+    // The editor's own entries: an entry at an editor address (a new recipe, or a recipe's edit pages) also keeps
+    // rsipeEditor = { depth, before }. depth counts the entries of this editor visit up to and including this one
+    // (the first one is 1), and before is the address of the entry before the first one, or null when it is not
+    // known. After a save, .NET goes back `depth` entries to leave the editor's pages out of the history
+    // (Services/NavigationHistory.cs). An entry made by a push from a page that is not an editor address starts at
+    // 1. The first entry of a window has no state, so it counts as 1 for the push after it.
+    const editorAddress = /\/recipes\/(new|\d+\/edit)(\/|$)/;
+
+    function isEditorAddress(url) {
+        try {
+            return editorAddress.test(new URL(url, window.location.href).pathname);
+        } catch {
+            return false;
+        }
+    }
+
+    function withEditor(state, url, pushing) {
+        if (state === null || typeof state !== 'object' || !isEditorAddress(url ?? window.location.href)) {
+            return state;
+        }
+
+        const current = window.history.state;
+        const known = isEditorAddress(window.location.href) ? current?.rsipeEditor : undefined;
+        const before = current?.rsipePrevious ?? null;
+        if (pushing) {
+            if (!isEditorAddress(window.location.href)) {
+                return { ...state, rsipeEditor: { depth: 1, before: currentAddress() } };
+            }
+            return { ...state, rsipeEditor: { depth: (known?.depth ?? 1) + 1, before: known ? known.before : before } };
+        }
+        // A replace keeps the entry's place in the editor's visit.
+        return { ...state, rsipeEditor: known ?? { depth: 1, before } };
+    }
+
     const pushState = window.history.pushState;
     const replaceState = window.history.replaceState;
     window.history.pushState = function (state, unused, url) {
-        pushState.call(window.history, withPrevious(state, currentAddress()), unused, url);
+        pushState.call(window.history, withEditor(withPrevious(state, currentAddress()), url, true), unused, url);
     };
     // The entry before does not change, so a replace keeps what this entry knows of it.
     window.history.replaceState = function (state, unused, url) {
-        replaceState.call(window.history, withPrevious(state, window.history.state?.rsipePrevious ?? null), unused, url);
+        replaceState.call(window.history, withEditor(withPrevious(state, window.history.state?.rsipePrevious ?? null), url, false), unused, url);
     };
+
+    // A button that is off while its call runs has aria-disabled="true", not `disabled`: a disabled button drops the
+    // keyboard focus to the page. So a tap, Enter or Space on it must do nothing: this stops the click before
+    // Blazor's handlers, and before a form submits (Enter in a field clicks the form's first submit button).
+    window.addEventListener('click', event => {
+        if (event.target instanceof Element && event.target.closest('button[aria-disabled="true"]')) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
 
     // A reload keeps an open popup menu's history entry, but the menu is closed again and Blazor starts with no
     // history state, so no menu owns the entry and the first Back would do nothing. At the start this script
@@ -323,6 +367,37 @@
         history: {
             previous() {
                 return window.history.state?.rsipePrevious ?? null;
+            },
+
+            // For Services/NavigationHistory.cs (leaving the editor): how many entries this editor visit has up to and including
+            // this one, or 0 when this entry is not an editor entry this script made; and the address of the entry before the
+            // visit (without its #fragment), or null when that is not known.
+            editorDepth() {
+                return window.history.state?.rsipeEditor?.depth ?? 0;
+            },
+
+            editorBefore() {
+                return window.history.state?.rsipeEditor?.before ?? null;
+            },
+
+            // The same as history.go(delta), settled once the browser has made the move (Blazor's own popstate handler runs
+            // first, so the page has started to show the entry). Resolves true when the move came, and false (with a
+            // warning) after a second when none came.
+            goAndWait(delta) {
+                return new Promise(resolve => {
+                    const finish = moved => {
+                        window.removeEventListener('popstate', onMove);
+                        clearTimeout(timer);
+                        if (!moved) {
+                            console.warn(`history.go(${delta}) made no move within 1 s.`);
+                        }
+                        resolve(moved);
+                    };
+                    const onMove = () => finish(true);
+                    const timer = setTimeout(() => finish(false), 1000);
+                    window.addEventListener('popstate', onMove);
+                    window.history.go(delta);
+                });
             },
 
             // For Services/BrowserHistory.cs: the state this entry was pushed with (Blazor's userState, a string), or

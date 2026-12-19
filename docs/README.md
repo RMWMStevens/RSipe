@@ -17,7 +17,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, the service worker cache, the start time, "About this version" and the start-times page | R3, R6 |
-| [Navigation](features/navigation.md) | The back button and the title in the middle of the top row, and "RSipe" as a link to the start screen | Navigation R1 to R7 |
+| [Navigation](features/navigation.md), [history](features/history-after-a-save.md) | Back button, title, "RSipe" link; Back after a save | Navigation R1 to R7 |
 | [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start; a recipe's page with plus and More menus | Recipes R1 to R19 |
 | [Recipe editor](features/recipe-editor.md) | The three-page editor, the coverage check, missing ingredients | Coverage check R1 to R10 (its bar replaced by missing ingredients R1 to R11) |
 | [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, Development sign-in, seed list | Recipes R1 to R19 |

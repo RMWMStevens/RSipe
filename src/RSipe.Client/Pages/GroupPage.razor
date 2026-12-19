@@ -133,7 +133,7 @@ else
     </section>
 
     <section class="account-section" aria-labelledby="group-add-title">
-        <h2 id="group-add-title">@Text["GroupAddTitle"]</h2>
+        <h2 id="group-add-title" tabindex="-1" @ref="_addTitle">@Text["GroupAddTitle"]</h2>
         @if (_names is null)
         {
             <Loading Shape="LoadingShape.Lines" />
@@ -159,7 +159,7 @@ else
                     {
                         <li @key="person.Id" class="group-row">
                             <span class="group-row-name">@person.Name</span>
-                            <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["GroupAddLabel", person.Name]" @onclick="() => AddAsync(person)">@Text["Add"]</button>
+                            <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupAddLabel", person.Name]" @ref="_addButtons[person.Id]" @onclick="() => AddAsync(person)">@Text["Add"]</button>
                         </li>
                     }
                 </ul>
@@ -172,14 +172,14 @@ else
         {
             <p class="note">@Text["LeaveGroupLast"]</p>
         }
-        <button type="button" class="button button-outline button-wide" disabled="@_busy" @ref="_leaveButton" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
+        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy ? "true" : null)" @ref="_leaveButton" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
         @if (_confirmDelete)
         {
             <div class="person-confirm" role="group" aria-label="@Text["DeleteGroup"]">
                 <span>@Text["DeleteGroupConfirm", _group.Name]</span>
                 <span class="person-actions">
-                    <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAsync">@Text["Delete"]</button>
-                    <button type="button" class="button button-outline" @ref="_closeDeleteButton" @onclick="CloseDelete">@Text["Close"]</button>
+                    <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="DeleteAsync">@Text["Delete"]</button>
+                    <button type="button" class="button button-outline" @ref="_closeDeleteButton" @onclick="CloseDelete">@Text["KeepIt"]</button>
                 </span>
             </div>
         }
@@ -211,13 +211,13 @@ else
     private bool _loadStarted;
     private bool _busy;
     private bool _confirmDelete;
-    // "Delete group" and its question replace each other. The question takes the focus on its safe choice, Close: a held
-    // Enter key must not repeat into Delete. Close brings the focus back to "Delete group".
+    // "Delete group" and its question replace each other. The question takes the focus on its safe choice, Keep it: a held
+    // Enter key must not repeat into Delete. Keep it brings the focus back to "Delete group".
     private ElementReference _deleteButton;
     private ElementReference _closeDeleteButton;
     private bool _focusCloseDelete;
     private bool _focusDelete;
-    // A button that is off while its call runs loses the focus: after a failed Leave the focus goes back to "Leave group".
+    // After a failed Leave the focus goes to "Leave group" (the button keeps it while the call runs, as it is aria-disabled, not disabled).
     private ElementReference _leaveButton;
     private bool _focusLeave;
     private string _name = "";
@@ -229,6 +229,13 @@ else
     private int? _focusId;
     private bool _focusSearch;
     private ElementReference _searchInput;
+
+    // After an Add that worked, the focus goes to the Add button of the next person in the list, else the one before, else the search
+    // field; with no one left to add and no search text (no search field then) to the heading of that section.
+    private readonly Dictionary<int, ElementReference> _addButtons = [];
+    private int _focusAddId;
+    private bool _focusAddTitle;
+    private ElementReference _addTitle;
 
     [Parameter]
     public int Id { get; set; }
@@ -248,7 +255,29 @@ else
         if (_focusSearch)
         {
             _focusSearch = false;
-            await _searchInput.FocusAsync();
+            // The search field is in the page only while it holds text or someone can be added.
+            await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
+        }
+
+        if (_focusAddId != 0)
+        {
+            var id = _focusAddId;
+            _focusAddId = 0;
+            // The search can change while the call runs: a candidate it hides has no Add button, so its reference is stale.
+            if (_addButtons.TryGetValue(id, out var addButton) && Candidates.Any(person => person.Id == id))
+            {
+                await addButton.FocusAsync();
+            }
+            else
+            {
+                // Same target as the search branch above.
+                await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
+            }
+        }
+        else if (_focusAddTitle)
+        {
+            _focusAddTitle = false;
+            await _addTitle.FocusAsync();
         }
 
         if (_focusCloseDelete)
@@ -408,11 +437,17 @@ else
     {
         _status = null;
         _error = null;
+        var candidates = Candidates;
+        var index = candidates.FindIndex(other => other.Id == person.Id);
+        var neighbour = candidates.ElementAtOrDefault(index + 1) ?? (index > 0 ? candidates[index - 1] : null);
         var result = await RunAsync(() => Groups.AddMemberAsync(Id, person.Id));
         if (result?.Value is { } group)
         {
             Show(group);
             _status = Text["GroupAdded", person.Name];
+            _focusAddId = neighbour?.Id ?? 0;
+            _focusSearch = neighbour is null && _search.Length > 0;
+            _focusAddTitle = neighbour is null && _search.Length == 0;
             await RefreshPeopleAsync();
         }
         else if (result?.Outcome == ApiOutcome.Invalid)
@@ -491,7 +526,7 @@ else
         }
         else if (result is not null && !_confirmDelete)
         {
-            // Not while the delete question is open: the focus is on its Close button then.
+            // Not while the delete question is open: the focus is on its Keep it button then.
             _focusLeave = true;
         }
     }
@@ -507,7 +542,7 @@ else
         }
         else if (result is not null && _confirmDelete)
         {
-            // The question stays (Close may have closed it meanwhile) and its Delete button was off while the call ran: the focus goes to Close, the safe choice.
+            // The question stays (Keep it may have closed it meanwhile): the focus goes to Keep it, the safe choice.
             _focusCloseDelete = true;
         }
     }

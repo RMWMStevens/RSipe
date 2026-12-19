@@ -183,3 +183,14 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a feature Roel asked for, and a rebuild moves the size by 1 to 2 KiB. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 13](#13-may-the-download-budget-go-up-for-the-admin-ingredients-page).
+
+## 15. What if the fixed tool's new start list is over the budget?
+
+**Decision:** fix the recording tool, then decide from the Zenfone numbers, as in [record 11](#11-should-the-fresh-aot-start-list-go-in-if-it-is-over-the-download-budget) (Roel, 2026-12-19, from the autopilot question). Measured the same day: no gain, so the old list stays.
+
+**Alternatives**
+- **Fix the tool, decide by the Zenfone (chosen):** old list 641 ms, new list 593 ms (3 batches of A B B A, 5 starts a run), against a spread of 72 to 83 ms; first download 3,022.5 against 3,212.5 KiB (budget 3,050).
+- Fix the tool and keep the old list without measuring.
+- Use the new list and raise the budget.
+
+**Why:** the gain is inside the spread and the budget would break. **Undo:** easy: record again and measure.

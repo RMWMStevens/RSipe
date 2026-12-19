@@ -89,7 +89,7 @@ else
     var writtenFor = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, recipe.YieldAmount);
 
     <div class="@(_afterKnown ? "recipe-head no-enter" : "recipe-head")">
-        <RecipeTitle Name="@recipe.Name" Lang="@TextLang" Pinned="_pinned" Draft="recipe.IsDraft" />
+        <RecipeTitle @ref="_title" Name="@recipe.Name" Lang="@TextLang" Pinned="_pinned" Draft="recipe.IsDraft" />
         @if (recipe.IsDraft)
         {
             <p class="note no-print">@Text["DraftPrivate"]</p>
@@ -106,7 +106,7 @@ else
         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
         @if (_source?.ReplacedIngredients is { Count: > 0 } replaced && !_fromCopy)
         {
-            <ReplacedNotice RecipeId="recipe.Id" Notes="replaced" />
+            <ReplacedNotice RecipeId="recipe.Id" Notes="replaced" OnClosed="FocusTitleAsync" />
         }
         @if (_applied?.VariationName is { } variationName)
         {

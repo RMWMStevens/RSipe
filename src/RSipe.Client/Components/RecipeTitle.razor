@@ -3,7 +3,7 @@
 @* The recipe page's title: the name, the pin mark and the draft badge. The recipe page and its loading look (RecipeLoading) both draw
    it, so the title stays in the same place when the recipe arrives. *@
 
-<h1>
+<h1 tabindex="-1" @ref="_heading">
     <span lang="@Lang">@Name</span>
     @if (Pinned)
     {
@@ -17,6 +17,11 @@
 </h1>
 
 @code {
+    private ElementReference _heading;
+
+    /// <summary>Puts the keyboard focus on the title, for a button that goes away and has no other place for it.</summary>
+    public ValueTask FocusAsync() => _heading.FocusAsync();
+
     [Parameter, EditorRequired]
     public string Name { get; set; } = default!;
 

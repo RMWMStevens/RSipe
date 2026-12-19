@@ -101,7 +101,7 @@
     <label class="field-label" for="@(Id)-nevo-search">@Words["NevoSearch", IngredientAdminRules.NevoSearchMinLength]</label>
     <div class="field-row">
         <input id="@(Id)-nevo-search" type="search" class="input" autocomplete="off" @ref="_searchInput" @bind="_query" @bind:event="oninput" @onkeydown="SearchKey" />
-        <button type="button" class="button button-outline" disabled="@(_searching || _query.Trim().Length < IngredientAdminRules.NevoSearchMinLength)" @onclick="SearchAsync">@Words["NevoSearchButton"]</button>
+        <button type="button" class="button button-outline" disabled="@(_query.Trim().Length < IngredientAdminRules.NevoSearchMinLength)" aria-disabled="@(_searching ? "true" : null)" @onclick="SearchAsync">@Words["NevoSearchButton"]</button>
     </div>
     <div role="status">
         @if (_found is { Length: 0 })
