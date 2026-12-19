@@ -1,6 +1,6 @@
 # Wide layout
 
-On a window of at least 840 px wide and 480 px tall (a tablet, an unfolded foldable, a browser on a PC) six screens use the width: the recipe page puts the ingredients beside the steps, cooking mode puts the ingredients beside the current step, Home and Find show the recipe cards in a grid, and the three admin pages (Ingredients, Swaps, People) put a side column beside a main column. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
+On a window of at least 840 px wide and 480 px tall (a tablet, an unfolded foldable, a browser on a PC) seven screens use the width: the recipe page puts the ingredients beside the steps, cooking mode puts the ingredients beside the current step, Home and Find show the recipe cards in a grid, and the three admin pages (Ingredients, Swaps, People) put a side column beside a main column. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
 
 It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate, fold, unfold) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, a wrapper around the recipe page's two sections, a side column and a wrapper in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
 

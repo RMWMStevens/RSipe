@@ -254,11 +254,13 @@ else
         StateHasChanged();
     }
 
-    // The ingredients whose English or Dutch name holds the search text, ignoring case and accents. The server's order stays.
+    // The ingredients whose English or Dutch name holds the search text, ignoring case and accents, and every row whose form is open:
+    // a search must not drop a form with what was typed in it. The server's order stays.
     private List<AdminIngredient> Shown()
     {
         var query = TextNormalizer.Normalize(_search);
         return [.. _all!.Where(ingredient => query.Length == 0
+            || _open.Contains(ingredient.Id)
             || (ingredient.NameEn is { } english && TextNormalizer.Normalize(english).Contains(query, StringComparison.Ordinal))
             || (ingredient.NameNl is { } dutch && TextNormalizer.Normalize(dutch).Contains(query, StringComparison.Ordinal)))];
     }

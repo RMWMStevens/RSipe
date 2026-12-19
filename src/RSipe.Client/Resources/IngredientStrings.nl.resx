@@ -60,12 +60,6 @@
   <data name="NoEnglishName" xml:space="preserve">
     <value>Geen Engelse naam</value>
   </data>
-  <data name="UsedByOne" xml:space="preserve">
-    <value>1 recept</value>
-  </data>
-  <data name="UsedByMany" xml:space="preserve">
-    <value>{0} recepten</value>
-  </data>
   <data name="EditNamed" xml:space="preserve">
     <value>{0} wijzigen</value>
   </data>
@@ -104,9 +98,6 @@
   </data>
   <data name="NoneOfThese" xml:space="preserve">
     <value>Geen van deze</value>
-  </data>
-  <data name="Save" xml:space="preserve">
-    <value>Opslaan</value>
   </data>
   <data name="RemoveButton" xml:space="preserve">
     <value>Verwijder</value>
@@ -160,7 +151,7 @@
     <value>Vervang en verwijder</value>
   </data>
   <data name="ReplaceAndRemoveNamed" xml:space="preserve">
-    <value>{0} vervangen en verwijderen</value>
+    <value>Vervang en verwijder {0}</value>
   </data>
   <data name="RemoveOnly" xml:space="preserve">
     <value>Verwijderen</value>
@@ -169,7 +160,7 @@
     <value>Een ander ingrediënt heeft deze naam al.</value>
   </data>
   <data name="ErrorName" xml:space="preserve">
-    <value>Geef een naam van hooguit 80 tekens, in het Engels of Nederlands.</value>
+    <value>Geef een naam van hooguit {0} tekens, in het Engels of Nederlands.</value>
   </data>
   <data name="ErrorLabels" xml:space="preserve">
     <value>Kies een dieet, en de allergenen of "Geen van deze".</value>
@@ -199,7 +190,7 @@
     <value>Aanpassen</value>
   </data>
   <data name="ReplacedChangeLabel" xml:space="preserve">
-    <value>Pas de regel met {0} aan</value>
+    <value>Aanpassen: regel met {0}</value>
   </data>
   <data name="ReplacedFailed" xml:space="preserve">
     <value>Het bericht kon niet worden gesloten. Probeer het opnieuw.</value>

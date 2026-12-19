@@ -23,7 +23,8 @@ block-beta
 | Delete account | Account | Delete your account? |
 | Start times, Not found | Recipes (the start screen) | the page's title |
 | Your account, Shopping list, Week plan | Recipes (the start screen) | the page's title |
-| Food rules, Settings, People | Account | the page's title |
+| Food rules, Settings, People, Groups, Swaps (admin), Ingredients (admin) | Account | the page's title |
+| One group | Groups | the group's name |
 | About this version | Account, or Recipes when signed out | About this version |
 | Import | New recipe | Import a recipe |
 | Scan a box (`/app/scan`) | Import a recipe | Scan a box |
@@ -36,7 +37,7 @@ block-beta
 
 - **One component:** `src/RSipe.Client/Components/BackLink.razor` draws every button, so no page has a plain back link. It takes no label: the page passes only `Target`, the name of where it goes, and `BackLink` builds the accessible name from the `BackTo` text. `UiTextTests` fails when a page passes a label.
 - **Look:** at least 44 px high, a 1 px edge in `--edge`, text in `--text`, no underline, and the keyboard focus ring of every link. The edge has at least 3:1 and the text at least 4.5:1 on `--bg` in both themes ([Theme](theme.md)).
-- **The title in the middle:** a row that holds the back button and a title is three columns (`minmax(max-content, 1fr)`, the title, `minmax(max-content, 1fr)`), so the title is in the middle of the row (`.page-top:has(> .back-link + h1)` in `css/page-top-and-buttons.css`). The title's text is centred, and the side columns are equal, so a button at the end (Import, or the bin) keeps it in the middle of the page. Neither side is narrower than what it holds on one line: plain `1fr` columns left the Find page's two buttons 64 px in Dutch at 412 px, and they need 94 px (Edge, build before the fix, 17 Dec 2026). A title wider than the space between two equal sides moves away from the wider of the two side items, and wraps between its words only when it is wider than the space left beside them. It never goes under the button. With the short "‹ Back" button, a title sits at most 42 px off the middle at 360 to 412 px (Edge on Windows, 18 Dec 2026). A title beside a wider item at the end sits off the middle by the difference of the two sides: Find's title in Dutch sits 5 px left, because its two buttons (94 px) are wider than "‹ Terug" (83 px). Rows that do not hold a back button followed by a title (the recipe page, the cooking page while it loads, the start screen's title line) keep their own layout.
+- **The title in the middle:** a row that holds the back button and a title is three columns (`minmax(max-content, 1fr)`, the title, `minmax(max-content, 1fr)`), so the title is in the middle of the row (`.page-top:has(> .back-link + h1)` in `css/page-top-and-buttons.css`). The title's text is centred, and the side columns are equal, so a button at the end (Import, or the bin) keeps it in the middle of the page. Neither side is narrower than what it holds on one line: plain `1fr` columns left the Find page's two buttons 64 px in Dutch at 412 px, and they need 94 px (Edge, 17 Dec 2026). A title wider than the space between two equal sides moves away from the wider of the two side items, and wraps between its words only when it is wider than the space left beside them. It never goes under the button. With the short "‹ Back" button, a title sits at most 42 px off the middle at 360 to 412 px (Edge on Windows, 18 Dec 2026). A title beside a wider item at the end sits off the middle by the difference of the two sides: Find's title in Dutch sits 5 px left, because its two buttons (94 px) are wider than "‹ Terug" (83 px). Rows that do not hold a back button followed by a title (the recipe page, the cooking page while it loads, the start screen's title line) keep their own layout.
 - **Below 22.5 rem (360 px):** the row is a wrapping flex row instead: the title is beside the button, to the left, takes the free space and wraps in it. A title whose longest word is wider than the space beside the button (Dutch "Boodschappenlijst" beside "‹ Terug") goes to the next line, rather than running out of the window. A centred title could not do this: a single long word does not wrap in its column, and a centred "Boodschappenlijst" in the three columns runs past the side padding below 332 px (Edge on Windows, 18 Dec 2026; a phone's font may differ by a few pixels). So below this width the title is not in the middle. At 320 px in Dutch, the Find page's title "Recepten zoeken" leaves no room for the buttons beside "‹ Terug": its two buttons stay side by side and sit under the row's first line (Edge, 18 Dec 2026). The Import page's Scan button wraps the same way.
 - **Import** is at the end of the top row on page 1 of a new recipe only (`page-top-action`: the third column, or the right end of the flex row). On page 1 of a saved recipe the same place holds the round bin button ("Delete recipe", 44 px, in the danger colour), which opens a dialog: see [the editor](recipe-editor.md#the-editor). A Dutch "Recept bewerken" is one line from 390 px beside the bin, and two lines below that (measured with the real stylesheets, Edge, 13 Dec 2026). The editor's page count is not in the row: see [the editor](recipe-editor.md#the-editor).
 - **Back on page 1** drops what was typed and not saved (`RecipeEditor.Close`). `BackLink` runs its `OnClick` before the link opens its address, and the [import](import.md) banner's close button puts the focus on it (`BackLink.FocusAsync`).
@@ -94,24 +95,7 @@ A text that appears after the page has rendered (a failed load, "Scaled from 4 p
 
 ## Pull-to-refresh
 
-The document scrolls, so a pull down from the top of a page makes Chrome on Android reload it. No page needs that to get fresh data (an update applies by itself and the retry banner reloads by itself, the lists load fresh), and a reload loses what is only in memory. So some pages block it ([record 14](../decisions/20261210-navigation.md#14-which-pages-block-pull-to-refresh)):
-
-| Page | Pull-to-refresh | Why |
-|---|---|---|
-| Start screen, Find, recipe page, shopping list | kept | read pages: a pull shows the newest data |
-| Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
-| People | blocked | the invite form is lost |
-| Groups, one group | blocked | the new-group name, the rename and the add-people forms are in memory |
-| Cooking mode | blocked | it covers the whole page (no top bar) and is swipe-driven; a pull while scrolling up a long step restarts the app |
-| Editor (new, edit, ingredients, steps) | blocked | the unsaved typing is lost (`RecipeEditor` is memory only) |
-| Contributed variation (new, edit) | blocked | the form is in memory |
-| Import | blocked | the pasted text or photo is lost, and an AI call may run |
-| Food rules | blocked | a half-filled form |
-| Swaps (admin) | blocked | the add form and a swap being edited are in memory |
-| Recipe page and week page, while a meal form is open | blocked | the typed days, people and servings are in memory |
-| Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the 20 mails a day |
-
-One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of the ten blocked pages (the editor has three of them) and on the meal form (`WeekMealForm`) while it is open. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an [automatic app update](app-updates.md) from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
+Which pages block a pull down from the top (it reloads the page in Chrome on Android) is on the [App updates](app-updates.md#pull-to-refresh) page: the same class stops an automatic update.
 
 ## Files
 

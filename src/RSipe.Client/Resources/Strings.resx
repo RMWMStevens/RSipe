@@ -69,9 +69,6 @@
   <data name="InstallBannerInstall" xml:space="preserve">
     <value>Install</value>
   </data>
-  <data name="InstallBannerClose" xml:space="preserve">
-    <value>Close</value>
-  </data>
   <data name="CookingFullScreen" xml:space="preserve">
     <value>Full screen</value>
   </data>
@@ -1514,9 +1511,6 @@
   </data>
   <data name="ShareTitle" xml:space="preserve">
     <value>Share this recipe</value>
-  </data>
-  <data name="ShareClose" xml:space="preserve">
-    <value>Close</value>
   </data>
   <data name="ShareIntroNew" xml:space="preserve">
     <value>Anyone with the link can read this recipe, without an account. Search engines skip it. You can stop the link at any time.</value>

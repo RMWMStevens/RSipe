@@ -399,7 +399,7 @@ a.edit-button:hover {
 }
 
 /*
- * The Search and Filters buttons on the start screen's title line. Pressed (the field or the popover is open), or
+ * The Filters and search buttons on the start screen's title line. Pressed (the field or the popover is open), or
  * with filters on, they get the thicker accent edge, like a picked chip; the padding stays 0, so the size
  * stays 44px. The count of filters is a badge on the corner: accent background, with --on-accent text.
  */

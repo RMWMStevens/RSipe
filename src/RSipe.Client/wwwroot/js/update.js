@@ -91,6 +91,19 @@
         }
     }
 
+    // Writes a sessionStorage key, or removes it for a null value. A browser that refuses is only logged.
+    function writeStored(key, value) {
+        try {
+            if (value === null) {
+                window.sessionStorage.removeItem(key);
+            } else {
+                window.sessionStorage.setItem(key, value);
+            }
+        } catch (error) {
+            console.warn('RSipe could not write sessionStorage.', error);
+        }
+    }
+
     function hasTimers() {
         const text = storedValue('localStorage', timersKey);
         return Boolean(text) && !noTimersText.test(text);
@@ -106,11 +119,7 @@
     // A flag that is older than a minute is a leftover (the reload landed on the down page): it says nothing.
     const reloadFlag = storedValue('sessionStorage', updateReloadKey);
     if (reloadFlag !== null) {
-        try {
-            window.sessionStorage.removeItem(updateReloadKey);
-        } catch (error) {
-            console.warn('RSipe could not write sessionStorage.', error);
-        }
+        writeStored(updateReloadKey, null);
         if (Date.now() - Number(reloadFlag) < updateReloadMaxAgeMs) {
             updatedPending = true;
             document.documentElement.dataset.updating = '';
@@ -123,19 +132,11 @@
     }
 
     function rememberApply() {
-        try {
-            window.sessionStorage.setItem(appliedAtKey, String(Date.now()));
-        } catch (error) {
-            console.warn('RSipe could not write sessionStorage.', error);
-        }
+        writeStored(appliedAtKey, String(Date.now()));
     }
 
     function reloadForUpdate() {
-        try {
-            window.sessionStorage.setItem(updateReloadKey, String(Date.now()));
-        } catch (error) {
-            console.warn('RSipe could not write sessionStorage.', error);
-        }
+        writeStored(updateReloadKey, String(Date.now()));
         window.location.reload();
     }
 

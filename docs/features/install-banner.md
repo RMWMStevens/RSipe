@@ -49,7 +49,7 @@ sequenceDiagram
 
 ## Words
 
-English and Dutch, in the two resource files (`InstallBannerPrompt`, `InstallBannerMenu`, `InstallBannerInstall`, `InstallBannerClose`). The banner names the two menu entries that fit in a short text, spelled as the install page spells them. The install page has the full list (Firefox's **More**, **Install and create shortcut**, the warning against **Create shortcut**).
+English and Dutch, in the two resource files (`InstallBannerPrompt`, `InstallBannerMenu`, `InstallBannerInstall`; the close button uses the shared `Close`). The banner names the two menu entries that fit in a short text, spelled as the install page spells them. The install page has the full list (Firefox's **More**, **Install and create shortcut**, the warning against **Create shortcut**).
 
 ## Files
 

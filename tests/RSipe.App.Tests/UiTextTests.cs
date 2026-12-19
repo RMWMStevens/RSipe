@@ -61,6 +61,18 @@ public sealed class UiTextTests
         Assert.Equal(food[$"Diet{diet}"], strings[codeKey]);
     }
 
+    // After a reload, js/app.js takes a leftover menu entry off by the state string PopupHistory.State puts in it: the two must match.
+    [Fact]
+    public void PopupHistoryState_IsTheStringAppJsLooksFor()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var history = File.ReadAllText(Path.Combine(client, "Components", "PopupHistory.cs"));
+        var state = System.Text.RegularExpressions.Regex.Match(history, "const string State = \"([^\"]+)\"").Groups[1].Value;
+
+        Assert.NotEmpty(state);
+        Assert.Contains($"userState === '{state}'", File.ReadAllText(Path.Combine(client, "wwwroot", "js", "app.js")), StringComparison.Ordinal);
+    }
+
     // The food rules diet says "Vegan" in Dutch, so no Dutch text says "veganistisch".
     [Fact]
     public void DutchTexts_DoNotUseTheOtherWordForVegan()
@@ -154,6 +166,20 @@ public sealed class UiTextTests
             Assert.Equal(visible, texts["RemoveButton"]);
             Assert.Equal(named, name);
             Assert.StartsWith(visible, name, StringComparison.Ordinal);
+        }
+    }
+
+    // The accessible name of a button holds its visible words too (WCAG 2.5.3): the question's "Replace and remove" and the notice's "Change".
+    [Theory]
+    [InlineData("ReplaceAndRemoveNamed", "ReplaceAndRemove")]
+    [InlineData("ReplacedChangeLabel", "ReplacedChange")]
+    public void IngredientButtons_NameHoldsTheVisibleWords_InBothLanguages(string labelKey, string visibleKey)
+    {
+        foreach (var file in new[] { "IngredientStrings.resx", "IngredientStrings.nl.resx" })
+        {
+            var texts = ResourceTexts.Read(file);
+            var name = texts[labelKey].Replace("{0}", "Sam");
+            Assert.True(name.Contains(texts[visibleKey], StringComparison.OrdinalIgnoreCase), $"{file}: \"{name}\" does not hold \"{texts[visibleKey]}\"");
         }
     }
 

@@ -64,6 +64,53 @@ public sealed class RetryLoopTests
         Assert.Equal(2, calls);
     }
 
+    [Fact]
+    public async Task WhileFailedAsync_TheFlagIsClearAlready_MakesNoCall()
+    {
+        var calls = 0;
+
+        await RetryLoop.WhileFailedAsync(() => false, () => { calls++; return Task.CompletedTask; }, () => false, CancellationToken.None, Delay);
+
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task WhileFailedAsync_TheLoadFailsTwiceThenWorks_AsksThreeTimesOnTheSchedule()
+    {
+        var calls = 0;
+        var failed = true;
+
+        await RetryLoop.WhileFailedAsync(() => failed, () => { failed = ++calls < 3; return Task.CompletedTask; }, () => false, CancellationToken.None, Delay);
+
+        Assert.Equal(3, calls);
+        Assert.Equal([2, 5, 15], _waits.Select(wait => (int)wait.TotalSeconds));
+    }
+
+    [Fact]
+    public async Task WhileFailedAsync_AnotherPathClearsTheFlagWhileWaiting_EndsWithoutACall()
+    {
+        var calls = 0;
+        var failed = true;
+
+        await RetryLoop.WhileFailedAsync(() => failed, () => { calls++; return Task.CompletedTask; }, () => false, CancellationToken.None, (wait, token) =>
+        {
+            failed = false;
+            return Delay(wait, token);
+        });
+
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task WhileFailedAsync_TheApiIsUnreachable_EndsWithoutACall()
+    {
+        var calls = 0;
+
+        await RetryLoop.WhileFailedAsync(() => true, () => { calls++; return Task.CompletedTask; }, () => true, CancellationToken.None, Delay);
+
+        Assert.Equal(0, calls);
+    }
+
     private Task Delay(TimeSpan wait, CancellationToken cancellation)
     {
         _waits.Add(wait);

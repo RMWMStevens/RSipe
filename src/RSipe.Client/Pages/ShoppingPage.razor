@@ -33,9 +33,9 @@
     {
         <p class="notice notice-warning">@Text[_gone == 1 ? "ShoppingGoneOne" : "ShoppingGoneMany", _gone]</p>
     }
-    @if (_variationGone.Count > 0)
+    @foreach (var name in _variationGone)
     {
-        <p class="notice notice-warning">@Text["ShoppingVariationGone", string.Join(", ", _variationGone)]</p>
+        <p class="notice notice-warning">@Text["ShoppingVariationGone", name]</p>
     }
 </div>
 
@@ -163,7 +163,7 @@ else
                 <p role="alert" tabindex="-1" @ref="_confirmText">@Text["ShoppingClearConfirm"]</p>
                 <div class="share-buttons">
                     <button type="button" class="button button-danger" @onclick="ClearList">@Text["ShoppingClearYes"]</button>
-                    <button type="button" class="button button-outline" @onclick="CancelClear">@Text["Close"]</button>
+                    <button type="button" class="button button-outline" @onclick="CloseClear">@Text["Close"]</button>
                 </div>
             }
             else
@@ -257,11 +257,20 @@ else
         var run = ++_settleRun;
         _rulesSettled = false;
         _settling = true;
-        var swaps = Swaps.EnsureLoadedAsync(SwapCalls);
-        await FoodStore.EnsureLoadedAsync(Accounts);
-        if (FoodStore.Checked.Merged.HasAvoidRules)
+        try
         {
-            await swaps;
+            var swaps = Swaps.EnsureLoadedAsync(SwapCalls);
+            await FoodStore.EnsureLoadedAsync(Accounts);
+            if (FoodStore.Checked.Merged.HasAvoidRules)
+            {
+                await swaps;
+            }
+        }
+        catch (Exception exception)
+        {
+            // Runs in the background, so nobody awaits it: an unexpected error is reported (without the error bar) instead of lost,
+            // and the list shows with the rules it has, not as loading shapes for good.
+            ClientErrorLogger.ReportHandled($"Loading the food rules for the shopping list failed unexpectedly: {exception.Message}", exception.ToString());
         }
 
         if (run != _settleRun)
@@ -428,7 +437,7 @@ else
         _focusNext = FocusTarget.Confirm;
     }
 
-    private void CancelClear()
+    private void CloseClear()
     {
         _confirmClear = false;
         _focusNext = FocusTarget.Clear;

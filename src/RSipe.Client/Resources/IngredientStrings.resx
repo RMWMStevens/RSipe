@@ -60,12 +60,6 @@
   <data name="NoEnglishName" xml:space="preserve">
     <value>No English name</value>
   </data>
-  <data name="UsedByOne" xml:space="preserve">
-    <value>1 recipe</value>
-  </data>
-  <data name="UsedByMany" xml:space="preserve">
-    <value>{0} recipes</value>
-  </data>
   <data name="EditNamed" xml:space="preserve">
     <value>Edit {0}</value>
   </data>
@@ -104,9 +98,6 @@
   </data>
   <data name="NoneOfThese" xml:space="preserve">
     <value>None of these</value>
-  </data>
-  <data name="Save" xml:space="preserve">
-    <value>Save</value>
   </data>
   <data name="RemoveButton" xml:space="preserve">
     <value>Remove</value>
@@ -169,7 +160,7 @@
     <value>Another ingredient has this name already.</value>
   </data>
   <data name="ErrorName" xml:space="preserve">
-    <value>Give a name of up to 80 characters, in English or Dutch.</value>
+    <value>Give a name of up to {0} characters, in English or Dutch.</value>
   </data>
   <data name="ErrorLabels" xml:space="preserve">
     <value>Pick a diet, and the allergens or "None of these".</value>

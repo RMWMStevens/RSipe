@@ -4,7 +4,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IngredientAdminApi Api
 
-@* The fields of the admin's add and edit form of an ingredient: both names and plurals, the diet and the allergens. A name
+@* The fields of the admin's add and edit form of an ingredient: both names and plurals, the diet, the allergens, and the nutrition (the NEVO food and the grams per piece). A name
    that the translation service made says so under its field. Not a <form>: the page's buttons save. The names bind on every
    key, so a form that moves on a wide window (IngredientAdminRow.razor) loses nothing that was typed.
    Docs: docs/features/admin-ingredients.md. *@
@@ -22,7 +22,9 @@
     </div>
     <div class="field">
         <label class="field-label" for="@(Id)-plural-en">@Words["PluralEn"]</label>
-        <input id="@(Id)-plural-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralEn" @bind:event="oninput" />
+        <input id="@(Id)-plural-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralEn" @bind:event="oninput"
+               aria-invalid="@(Error("pluralEn") is null ? null : "true")" aria-describedby="@Describe("pluralEn", null)" />
+        <FieldError Id="@($"{Id}-pluralEn-error")" Message="@Error("pluralEn")" Announce="true" />
     </div>
     <div class="field">
         <label class="field-label" for="@(Id)-name-nl">@Words["NameNl"]</label>
@@ -36,7 +38,9 @@
     </div>
     <div class="field">
         <label class="field-label" for="@(Id)-plural-nl">@Words["PluralNl"]</label>
-        <input id="@(Id)-plural-nl" class="input" lang="nl" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralNl" @bind:event="oninput" />
+        <input id="@(Id)-plural-nl" class="input" lang="nl" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralNl" @bind:event="oninput"
+               aria-invalid="@(Error("pluralNl") is null ? null : "true")" aria-describedby="@Describe("pluralNl", null)" />
+        <FieldError Id="@($"{Id}-pluralNl-error")" Message="@Error("pluralNl")" Announce="true" />
     </div>
 </div>
 <FieldError Id="@($"{Id}-name-error")" Message="@Error("name")" Announce="true" />
@@ -80,15 +84,15 @@
 
 @* The nutrition of the ingredient: the NEVO food whose values stand for it (picked from a search on the server, which holds the
    table), and the weight of one piece. Docs: docs/features/nutrition.md. *@
-<fieldset class="field nevo-field">
+<fieldset class="field">
     <legend class="field-label">@Words["NutritionField"]</legend>
     @if (Draft.Nevo is { } food)
     {
-        <p class="nevo-chosen" id="@(Id)-nevo-chosen">
+        <p>
             <strong>@FoodName(food)</strong>
-            <span class="note">@Words["NevoKcal", food.Kcal.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)]</span>
+            <span class="note">@KcalText(food)</span>
         </p>
-        <button type="button" class="button button-outline" @onclick="() => Draft.Nevo = null">@Words["NevoClear"]</button>
+        <button type="button" class="button button-outline" @ref="_clearButton" @onclick="Clear">@Words["NevoClear"]</button>
     }
     else
     {
@@ -96,7 +100,7 @@
     }
     <label class="field-label" for="@(Id)-nevo-search">@Words["NevoSearch", IngredientAdminRules.NevoSearchMinLength]</label>
     <div class="field-row">
-        <input id="@(Id)-nevo-search" type="search" class="input" autocomplete="off" @bind="_query" @bind:event="oninput" @onkeydown="SearchKey" />
+        <input id="@(Id)-nevo-search" type="search" class="input" autocomplete="off" @ref="_searchInput" @bind="_query" @bind:event="oninput" @onkeydown="SearchKey" />
         <button type="button" class="button button-outline" disabled="@(_searching || _query.Trim().Length < IngredientAdminRules.NevoSearchMinLength)" @onclick="SearchAsync">@Words["NevoSearchButton"]</button>
     </div>
     <div role="status">
@@ -116,8 +120,8 @@
             {
                 var pick = option;
                 <li>
-                    <button type="button" class="button button-outline nevo-pick" @onclick="() => Pick(pick)">
-                        @FoodName(pick) <span class="note">@Words["NevoKcal", pick.Kcal.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)]</span>
+                    <button type="button" class="button button-outline" @onclick="() => Pick(pick)">
+                        @FoodName(pick) <span class="note">@KcalText(pick)</span>
                     </button>
                 </li>
             }
@@ -156,9 +160,37 @@
     private bool _searching;
     private bool _searchFailed;
 
-    // The food's name in the page's language, else the other one.
-    private string FoodName(NevoFoodInfo food) =>
-        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RecipeLanguages.Dutch ? food.NameNl : food.NameEn;
+    private bool _focusClear;
+    private bool _focusSearch;
+    private ElementReference _clearButton;
+    private ElementReference _searchInput;
+
+    // The food's name in the page's language.
+    private string FoodName(NevoFoodInfo food) => RecipeText.Language == RecipeLanguages.Dutch ? food.NameNl : food.NameEn;
+
+    private string KcalText(NevoFoodInfo food) =>
+        Words["NevoKcal", food.Kcal.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)];
+
+    // The button that had the focus is gone after a pick or a clear: the focus goes to what takes its place.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusClear && Draft.Nevo is not null)
+        {
+            _focusClear = false;
+            await _clearButton.FocusAsync();
+        }
+        else if (_focusSearch)
+        {
+            _focusSearch = false;
+            await _searchInput.FocusAsync();
+        }
+    }
+
+    private void Clear()
+    {
+        Draft.Nevo = null;
+        _focusSearch = true;
+    }
 
     private async Task SearchKey(KeyboardEventArgs key)
     {
@@ -192,6 +224,7 @@
         Draft.Nevo = food;
         _found = null;
         _query = "";
+        _focusClear = true;
     }
 
     // A box and "None of these" exclude each other.
@@ -226,7 +259,7 @@
             ("diet" or "allergens", _) => Words["ErrorLabels"],
             ("gramsPerPiece", _) => Words["ErrorGramsPerPiece", IngredientAdminRules.GramsPerPieceMax],
             ("nevoCode", _) => Words["ErrorNevo"],
-            _ => Words["ErrorName"],
+            _ => Words["ErrorName", RecipeRules.IngredientNameMax],
         };
     }
 
