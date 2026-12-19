@@ -159,3 +159,13 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 - **Always shown:** the state before. The layout stays the same, but with only own recipes Mine and Others do nothing.
 
 **Why:** with only own recipes the chips do nothing. **Undo:** easy: one rule in `RecipeOwnerFilter`.
+
+## 15. Does "Mine" include a recipe added with "Add to my recipes"?
+
+**Decision:** no: "Mine" means created by me, so an added recipe shows under "Others" (Roel, 2026-12-19, in his own words, to a maintenance finding: no contradiction with the row's name).
+
+**Alternatives**
+- **Mine = created by me (chosen):** the "Add to my recipes" row puts a recipe on the start list, the chips tell who made it.
+- Added recipes count as Mine, or the row is renamed: not chosen.
+
+**Why:** the chips are about the author. **Undo:** easy: one rule in `RecipeOwnerFilter`.

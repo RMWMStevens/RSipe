@@ -44,7 +44,7 @@ block-beta
     space:1 nav["Back and Next"]:2
 ```
 
-- Only the step screens have the side column: a `<section class="cook-side">` before the step, with a heading "Ingredients" and the same `CookingIngredients` as the ingredients screen, so ticks, the diet and allergen row, food rules and swaps are the same (its section names are level 3, and the "not loaded" alert is left out, so a screen reader does not hear it on every step). It is `display: none` below the breakpoint, so a phone neither shows nor reads it. A tick made there is the tick of the ingredients screen.
+- Only the step screens have the side column: a `<section class="cook-side">` before the keyed screen (both in `.cook-body`, a grid), so it keeps its place and scroll from step to step while the step slides, with a heading "Ingredients" and the same `CookingIngredients` as the ingredients screen, so ticks, the diet and allergen row, food rules and swaps are the same (its section names are level 3, and the "not loaded" alert is left out, so a screen reader does not hear it on every step). It is `display: none` below the breakpoint, so a phone neither shows nor reads it. A tick made there is the tick of the ingredients screen.
 - The column is as high as the free height of the screen and scrolls inside (`contain: size`), so a long list never pushes Back and Next out of the window.
 - The step (heading, text, tips, timer) is wrapped in `.cook-step`, which is `display: contents` on a phone, so its layout is unchanged.
 - `.cook` takes 72rem. The step text is 2rem (1.625rem on a phone). Lines in the side column are 44 px high (48 px on a phone).

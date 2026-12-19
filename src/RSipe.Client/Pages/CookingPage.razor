@@ -53,6 +53,17 @@ else
 
         @* The screen under the top row. A new key gives a new element, so the slide in plays on each change
            (css/motion.css); the first screen after the load has no direction and does not slide. *@
+        <div class="cook-body">
+        @if (_screen.Kind == CookingScreenKind.Step)
+        {
+            @* The ingredients beside the step on a wide screen (css/wide-layout.css); hidden, and out of the reading order, below it.
+               Outside the keyed screen, so the list keeps its place (and its scroll) from one step to the next. *@
+            <section class="cook-side" aria-labelledby="cook-side-title">
+                <h2 id="cook-side-title">@Text["IngredientsTitle"]</h2>
+                <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
+                                     SwapsAvailable="_swapsAvailable" OnShowOriginal="ShowOriginal" OnShowSwaps="ShowSwaps" InSideColumn="true" />
+            </section>
+        }
         <div class="@ScreenClass" @key="_screen">
             @switch (_screen.Kind)
             {
@@ -64,12 +75,6 @@ else
                     break;
 
                 case CookingScreenKind.Step:
-                    @* The ingredients beside the step on a wide screen (css/wide-layout.css); hidden, and out of the reading order, below it. *@
-                    <section class="cook-side" aria-labelledby="cook-side-title">
-                        <h2 id="cook-side-title">@Text["IngredientsTitle"]</h2>
-                        <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
-                                             SwapsAvailable="_swapsAvailable" OnShowOriginal="ShowOriginal" OnShowSwaps="ShowSwaps" InSideColumn="true" />
-                    </section>
                     <div class="cook-step">
                         <h1 class="cook-step-title" tabindex="-1" @ref="_heading">
                             @if (steps.Grouped)
@@ -88,6 +93,7 @@ else
                     <CookingOverview Lang="@TextLang" Recipe="recipe" Steps="steps" Current="step" Variation="_variation" IngredientCount="_applied!.Lines.Count" TickedCount="_ticked.Count" OnGo="Go" />
                     break;
             }
+        </div>
         </div>
 
         <CookingNav Screen="_screen" StepCount="steps.Count" OnGo="Go" OnFinish="Finish" />

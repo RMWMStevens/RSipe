@@ -38,6 +38,10 @@ else
         {
             <p class="notice notice-warning">@Words["LoadFailed"]</p>
         }
+        @if (_gone)
+        {
+            <p class="notice notice-warning">@Words["ErrorGone"]</p>
+        }
     </div>
 
     var activeId = Wide.IsWide ? ActiveId : 0; // only a wide window uses it
@@ -91,7 +95,7 @@ else
                         <ul class="swap-list">
                             @foreach (var ingredient in notChecked)
                             {
-                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync"
+                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" OnGone="RowGoneAsync"
                                                     Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
                             }
                         </ul>
@@ -104,7 +108,7 @@ else
                         <ul class="swap-list">
                             @foreach (var ingredient in checkedOnes)
                             {
-                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync"
+                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" OnGone="RowGoneAsync"
                                                     Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
                             }
                         </ul>
@@ -147,6 +151,9 @@ else
 
     private IReadOnlyList<AdminIngredient>? _all;
     private bool _loadFailed;
+
+    // An ingredient was removed by someone else while its row was in use.
+    private bool _gone;
     private string _search = "";
     private bool _adding;
     private bool _busy;
@@ -239,8 +246,17 @@ else
         }
     }
 
+    // A row's call found its ingredient gone: the list loads again, then the page says so (the row has left with the reload).
+    private async Task RowGoneAsync()
+    {
+        await LoadAsync();
+        _gone = true;
+        StateHasChanged();
+    }
+
     private async Task LoadAsync()
     {
+        _gone = false;
         var result = await Api.ListAsync();
         if (result.IsOk)
         {

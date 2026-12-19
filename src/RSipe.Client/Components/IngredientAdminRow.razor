@@ -170,6 +170,10 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
+    /// <summary>Raised when the server says the ingredient is not there any more: the page loads the list again and says so, because this row goes with the reload.</summary>
+    [Parameter]
+    public EventCallback OnGone { get; set; }
+
     private string? English => Item.NameEn;
 
     private string Primary => Item.NameEn ?? Item.NameNl ?? "";
@@ -360,9 +364,8 @@
                 await Account.SessionEndedAsync();
                 return true;
             case ApiOutcome.NotFound:
-                _message = Words["ErrorGone"].Value;
                 _mode = Mode.None; // the row is gone after the reload: it must not ask for the column again
-                await OnChanged.InvokeAsync();
+                await OnGone.InvokeAsync();
                 return true;
             default:
                 _message = Words["ErrorFailed"].Value;

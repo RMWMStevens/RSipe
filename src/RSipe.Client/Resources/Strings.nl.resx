@@ -418,7 +418,7 @@
     <value>Nog geen eigen recepten. Voeg er een toe met de knop + (Nieuw recept), of zoek recepten van anderen.</value>
   </data>
   <data name="FindRecipes" xml:space="preserve">
-    <value>Recepten zoeken</value>
+    <value>Zoeken</value>
   </data>
   <data name="FindNeedsConnection" xml:space="preserve">
     <value>Recepten zoeken heeft een verbinding nodig. Het laadt vanzelf als je weer online bent.</value>

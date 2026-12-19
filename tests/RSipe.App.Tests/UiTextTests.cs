@@ -258,6 +258,33 @@ public sealed class UiTextTests
         }
     }
 
+    // An ingredient that is gone (404) is said on the page, not in its row: the row leaves with the reload, so its own message is never seen.
+    [Fact]
+    public void IngredientsPage_SaysAnIngredientIsGone_NotItsRow()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var page = File.ReadAllText(Path.Combine(client, "Pages", "IngredientsPage.razor"));
+        var row = File.ReadAllText(Path.Combine(client, "Components", "IngredientAdminRow.razor"));
+
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(page, "OnGone=\"RowGoneAsync\"").Count);
+        Assert.Contains("Words[\"ErrorGone\"]", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("ErrorGone", row, StringComparison.Ordinal);
+    }
+
+    // Cooking mode's ingredients column sits before the keyed screen, not in it: a keyed element is made again at each step, which
+    // would rebuild the list and scroll it to the top (docs/features/cooking-mode.md, "Motion").
+    [Fact]
+    public void CookingPage_SideColumn_IsOutsideTheKeyedScreen()
+    {
+        var page = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Pages", "CookingPage.razor"));
+
+        var side = page.IndexOf("<section class=\"cook-side\"", StringComparison.Ordinal);
+        var keyed = page.IndexOf("@key=\"_screen\"", StringComparison.Ordinal);
+
+        Assert.True(side > 0 && keyed > 0);
+        Assert.True(side < keyed, "The ingredients column must come before the keyed screen.");
+    }
+
     // Returns the header of the block that holds the region starting at the line at index, or null. The block is an
     // @if or else if, or an else with nothing else in it.
     // A region with a text that depends on a condition (a "?" in its line) is in the page for both texts, so it is fine.
