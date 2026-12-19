@@ -12,7 +12,7 @@ namespace RSipe.DAL.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             // Data only: the new ingredients first, because their links and weights find them by name.
-            SwapSeed.InsertIngredients(migrationBuilder, IngredientSeed.NevoAdditions, skipRemoved: true);
+            SwapSeed.InsertIngredients(migrationBuilder, IngredientSeed.NevoAdditions, leaveAdminWork: true);
             NevoLinkSeed.Apply(migrationBuilder, NevoLinkSeed.Additions);
             GramsPerPieceSeed.Apply(migrationBuilder, GramsPerPieceSeed.Additions);
             NevoLinkSeed.Apply(migrationBuilder, NevoLinkSeed.MinceFix);

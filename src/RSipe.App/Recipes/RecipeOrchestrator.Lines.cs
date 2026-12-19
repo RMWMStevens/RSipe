@@ -155,7 +155,7 @@ public sealed partial class RecipeOrchestrator
     }
 
     // A member-added ingredient has one name. One typed in the app's language instead of the recipe's sits in the wrong slot:
-    // "pompoenpitten" typed in the English app is in the English slot. When the recipe's language is the other one, the name
+    // "moerbeien" typed in the English app is in the English slot. When the recipe's language is the other one, the name
     // moves to that slot, unless another recipe, variation or contributed variation uses the ingredient (it may be right there) or
     // another ingredient has that name in the slot already. recipeId is 0 for a recipe that is not saved yet.
     private async Task MoveMisfiledNamesAsync(

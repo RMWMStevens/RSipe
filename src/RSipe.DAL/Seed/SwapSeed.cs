@@ -62,18 +62,18 @@ public static class SwapSeed
     /// would then stop the migration, so that row takes the seed's labels and is marked verified, and in the other language it
     /// gets the seed's name instead of the one the member typed, unless another row holds the seed's name. When two typed rows share one ingredient, each holds one of its names: the row
     /// with the English name is the one the swaps find, and both take the labels. A row that is verified already stays as it
-    /// is. Only for a migration: it names the columns as <c>AddIngredientSwaps</c> found them. With <paramref name="skipRemoved"/>
-    /// (for a migration after <c>AddIngredientAdmin</c>, which made <c>RemovedIngredients</c>), a row whose name an earlier
-    /// removal holds is not inserted again (docs/migrations.md, rule 5). A row with <c>EditedByAdminAt</c> is verified, so the
-    /// rules above leave it as it is.
+    /// is. Only for a migration: it names the columns as <c>AddIngredientSwaps</c> found them. With <paramref name="leaveAdminWork"/>
+    /// (for a migration after <c>AddIngredientAdmin</c>, which made <c>RemovedIngredients</c>), a seed row whose name an earlier
+    /// removal holds is skipped, and so is a row with <c>EditedByAdminAt</c>, also one that is not verified (docs/migrations.md, rule 5).
     /// </summary>
-    public static void InsertIngredients(MigrationBuilder migrationBuilder, string fileName, bool skipRemoved = false)
+    public static void InsertIngredients(MigrationBuilder migrationBuilder, string fileName, bool leaveAdminWork = false)
     {
         foreach (var row in IngredientSeed.Read(fileName))
         {
             var labels = $"{(int)row.Diet}, {(int)row.Allergens}, {(int)row.Section}, {(row.IsStaple ? 1 : 0)}";
             var taken = $"\"NameNlNormalized\" = {Quote(row.NameNlNormalized)} OR \"NameEnNormalized\" = {Quote(row.NameEnNormalized)}";
-            var removed = skipRemoved ? $" AND NOT EXISTS (SELECT 1 FROM \"RemovedIngredients\" WHERE {taken})" : "";
+            var removed = leaveAdminWork ? $" AND NOT EXISTS (SELECT 1 FROM \"RemovedIngredients\" WHERE {taken})" : "";
+            var edited = leaveAdminWork ? " AND \"EditedByAdminAt\" IS NULL" : "";
             migrationBuilder.Sql(
                 "INSERT INTO \"Ingredients\" (\"NameNl\", \"PluralNl\", \"NameEn\", \"PluralEn\", \"NameNlNormalized\", \"NameEnNormalized\", \"Diet\", \"Allergens\", \"Section\", \"IsStaple\", \"LabelsVerified\") "
                 + $"SELECT {Quote(row.NameNl)}, {Quote(row.PluralNl)}, {Quote(row.NameEn)}, {Quote(row.PluralEn)}, {Quote(row.NameNlNormalized)}, {Quote(row.NameEnNormalized)}, {labels}, 1 "
@@ -83,15 +83,15 @@ public static class SwapSeed
             migrationBuilder.Sql(
                 $"UPDATE \"Ingredients\" SET \"NameEn\" = {Quote(row.NameEn)}, \"NameEnNormalized\" = {Quote(row.NameEnNormalized)} "
                 + $"WHERE \"NameNlNormalized\" = {Quote(row.NameNlNormalized)} AND \"LabelsVerified\" = 0 "
-                + $"AND NOT EXISTS (SELECT 1 FROM \"Ingredients\" other WHERE other.\"NameEnNormalized\" = {Quote(row.NameEnNormalized)});");
+                + $"AND NOT EXISTS (SELECT 1 FROM \"Ingredients\" other WHERE other.\"NameEnNormalized\" = {Quote(row.NameEnNormalized)}){edited}{removed};");
             migrationBuilder.Sql(
                 $"UPDATE \"Ingredients\" SET \"NameNl\" = {Quote(row.NameNl)}, \"NameNlNormalized\" = {Quote(row.NameNlNormalized)} "
                 + $"WHERE \"NameEnNormalized\" = {Quote(row.NameEnNormalized)} AND \"LabelsVerified\" = 0 "
-                + $"AND NOT EXISTS (SELECT 1 FROM \"Ingredients\" other WHERE other.\"NameNlNormalized\" = {Quote(row.NameNlNormalized)});");
+                + $"AND NOT EXISTS (SELECT 1 FROM \"Ingredients\" other WHERE other.\"NameNlNormalized\" = {Quote(row.NameNlNormalized)}){edited}{removed};");
             migrationBuilder.Sql(
                 "UPDATE \"Ingredients\" SET "
                 + $"\"Diet\" = {(int)row.Diet}, \"Allergens\" = {(int)row.Allergens}, \"Section\" = {(int)row.Section}, \"IsStaple\" = {(row.IsStaple ? 1 : 0)}, \"LabelsVerified\" = 1 "
-                + $"WHERE ({taken}) AND \"LabelsVerified\" = 0;");
+                + $"WHERE ({taken}) AND \"LabelsVerified\" = 0{edited}{removed};");
         }
     }
 

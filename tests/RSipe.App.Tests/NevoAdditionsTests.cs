@@ -25,9 +25,9 @@ public sealed class NevoAdditionsTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
-    [InlineData(IngredientSeed.NevoAdditions, "ee9c33f9474af88911890691b5061cd11a814a278383e68e2c0daa127576df7d")]
-    [InlineData(NevoLinkSeed.Additions, "0bfa740741451521e6c9eaa7d9f539499ae3de6719936a1a74590b7e8917c702")]
-    [InlineData(GramsPerPieceSeed.Additions, "6a1f0bb65ca50eb0a4a02361649682ed45543eacb703912024081670227196ae")]
+    [InlineData(IngredientSeed.NevoAdditions, "4d60bb6e3fc0468441bb91e8ba5881c365ae29e7dbd1477f69feb1cac0219e4c")]
+    [InlineData(NevoLinkSeed.Additions, "5ee23803ec6e7a2deb244835537e999d77dda264d7f5459367d800e78c1290d5")]
+    [InlineData(GramsPerPieceSeed.Additions, "b238447d41eb41ada9d151acf5e3862221d9647aa3d247e6c8b61b197497c220")]
     [InlineData(NevoLinkSeed.MinceFix, "c08fcd2e93fe3cef9cd7105813379e3f83a7d4906d72f055d912497f0fa87eb7")]
     public void Files_AreTheOnesTheMigrationUsed(string file, string expected)
     {
@@ -82,6 +82,8 @@ public sealed class NevoAdditionsTests
         Assert.All(Pieces, row => Assert.Contains(row.NameEnNormalized, names));
         Assert.Equal(Pieces.Count, Pieces.Select(row => row.NameEnNormalized).Distinct(StringComparer.Ordinal).Count());
         Assert.All(Pieces, row => Assert.StartsWith("estimate", row.Source, StringComparison.Ordinal));
+        // A row with plurals is counted in pieces, so it needs a weight.
+        Assert.All(Added.Where(row => row.PluralEn is not null), row => Assert.Contains(row.NameEnNormalized, Pieces.Select(piece => piece.NameEnNormalized)));
     }
 
     [Fact]
@@ -131,6 +133,11 @@ public sealed class NevoAdditionsTests
             await database.Database.ExecuteSqlRawAsync(
                 "INSERT INTO Ingredients (NameEn, NameEnNormalized, LabelsVerified, Section, IsStaple, Diet, EditedByAdminAt) VALUES ('Mango', 'mango', 1, 0, 0, 3, '2026-12-18 10:00:00')", Token);
             await database.Database.ExecuteSqlRawAsync("UPDATE Ingredients SET EditedByAdminAt = '2026-12-18 10:00:00' WHERE NameEnNormalized = 'vegetarian mince'", Token);
+            // The admin saved a typed row without labels (edited, not verified), and a member typed the Dutch name of a removed one.
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Ingredients (NameNl, NameNlNormalized, LabelsVerified, Section, IsStaple, EditedByAdminAt) VALUES ('kiwi', 'kiwi', 0, 0, 0, '2026-12-18 10:00:00')", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO RemovedIngredients (OldId, NameEnNormalized, RemovedAt) VALUES (9998, 'tahini', '2026-12-18 10:00:00')", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameNl, NameNlNormalized, LabelsVerified, Section, IsStaple) VALUES ('tahin', 'tahin', 0, 0, 0)", Token);
             var mince = await database.Database.SqlQueryRaw<int>("SELECT NevoCode AS \"Value\" FROM Ingredients WHERE NameEnNormalized = 'vegetarian mince'").SingleAsync(Token);
 
             await migrator.MigrateAsync(target, Token);
@@ -146,6 +153,12 @@ public sealed class NevoAdditionsTests
             Assert.Null(mango.GramsPerPiece);
             Assert.Equal(3, (int?)mango.Diet);
             Assert.Equal(mince, Assert.Single(rows, row => row.NameEnNormalized == "vegetarian mince").NevoCode);
+
+            var typed = await database.Ingredients.AsNoTracking().Where(row => row.NameNlNormalized == "kiwi" || row.NameNlNormalized == "tahin").ToListAsync(Token);
+            Assert.All(typed, row => Assert.False(row.LabelsVerified));
+            Assert.All(typed, row => Assert.Null(row.NameEn));
+            Assert.Equal(2, typed.Count);
+            Assert.Equal(0, await database.Ingredients.CountAsync(row => row.NameEnNormalized == "kiwi" || row.NameEnNormalized == "tahini", Token));
             return 0;
         });
     }

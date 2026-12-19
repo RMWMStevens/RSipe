@@ -3,7 +3,7 @@ vegetable oil,5041,high,NEVO average of vegetable oils; labels: oil from plants
 rapeseed oil,3449,high,NEVO rapeseed oil; labels: oil from plants
 egg yolk,85,high,NEVO raw chicken egg yolk; labels: NEVO group Eggs
 egg white,358,high,NEVO raw chicken egg white; labels: NEVO group Eggs
-mixed nuts,207,high,NEVO mixed unsalted nuts; labels: NEVO recipe: almonds; cashews; hazelnuts; pecans; walnuts and peanuts
+mixed nuts,207,high,NEVO mixed unsalted nuts; labels: NEVO recipe: 98.6% tree nuts (almonds; Brazil nuts; cashews; hazelnuts; macadamias; pecans; pistachios; walnuts) and 1.3% peanuts
 sunflower seeds,872,high,NEVO sunflower seeds; labels: NEVO group Nuts and seeds; a seed and not a tree nut
 pumpkin seeds,2806,high,NEVO pumpkin seeds; labels: NEVO group Nuts and seeds; a seed and not a tree nut
 linseed,867,high,NEVO linseeds; labels: NEVO group Nuts and seeds; a seed and not a tree nut
@@ -47,5 +47,4 @@ buckwheat flour,208,high,NEVO buckwheat flour; labels: NEVO group Cereal product
 rye flour,218,medium,NEVO wholemeal rye flour; labels: NEVO group Cereal products; rye holds gluten
 potato starch,226,high,NEVO potato starch; labels: NEVO group Cereal products; made from potato
 pizza dough,1914,high,NEVO unprepared pizza and savoury pie dough; labels: NEVO recipe: olive oil; wheat flour; water; yeast and salt
-desiccated coconut,5497,high,NEVO grated dried coconut; labels: NEVO group Fruit; coconut is not a tree nut in the EU 14
 tahini,1461,high,NEVO sesame paste tahin; labels: NEVO group Savoury bread spreads; sesame
