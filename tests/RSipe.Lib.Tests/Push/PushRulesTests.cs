@@ -45,6 +45,18 @@ public sealed class PushRulesTests
     [InlineData(1210, "time")]
     public void TheTime_IsAQuarterOfAnHourOfTheDay(int minutes, string? problem) => Assert.Equal(problem, PushRules.Problem(Request(minutes: minutes)));
 
+    [Theory]
+    [InlineData(null, false, "purpose")]
+    [InlineData(null, true, null)]
+    [InlineData(1200, false, null)]
+    [InlineData(1200, true, null)]
+    public void ADevice_NeedsTheReminderOrTheInvitationNotices(int? minutes, bool invites, string? problem) =>
+        Assert.Equal(problem, PushRules.Problem(new PushSubscriptionRequest("https://fcm.googleapis.com/fcm/send/abc", Key, Secret, minutes, "nl", invites)));
+
+    [Fact]
+    public void NoReminder_IsPastTheLastMinuteOfTheDay_SoTheTimeRuleRefusesIt() =>
+        Assert.Equal("time", PushRules.Problem(Request(minutes: PushRules.NoReminder)));
+
     [Fact]
     public void BrokenKeys_AndAnotherLanguage_AreRefused()
     {

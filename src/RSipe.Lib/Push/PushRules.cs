@@ -15,6 +15,12 @@ public static class PushRules
 
     private const int MinutesPerDay = 24 * 60;
 
+    /// <summary>
+    /// The stored time of a device with no freezer reminder: past the last minute of the day, so no reminder is ever due
+    /// for it, also in a release that does not know about invitation notices.
+    /// </summary>
+    public const int NoReminder = MinutesPerDay;
+
     // An uncompressed P-256 point (0x04, X, Y) and the authentication secret of RFC 8291.
     private const int P256dhBytes = 65;
     private const int AuthBytes = 16;
@@ -36,7 +42,7 @@ public static class PushRules
 
     /// <summary>
     /// Returns the name of the first field of <paramref name="request"/> that breaks a rule (<c>endpoint</c>,
-    /// <c>keys</c>, <c>time</c> or <c>language</c>), or <see langword="null"/> when it is fine.
+    /// <c>keys</c>, <c>time</c>, <c>purpose</c> or <c>language</c>), or <see langword="null"/> when it is fine.
     /// </summary>
     public static string? Problem(PushSubscriptionRequest request)
     {
@@ -50,9 +56,15 @@ public static class PushRules
             return "keys";
         }
 
-        if (request.Minutes is < 0 or >= MinutesPerDay || request.Minutes % MinutesStep != 0)
+        if (request.Minutes is { } minutes && (minutes is < 0 or >= MinutesPerDay || minutes % MinutesStep != 0))
         {
             return "time";
+        }
+
+        // A device that wants neither has no subscription: it is removed, not saved.
+        if (request.Minutes is null && !request.Invites)
+        {
+            return "purpose";
         }
 
         return request.Language is "nl" or "en" ? null : "language";

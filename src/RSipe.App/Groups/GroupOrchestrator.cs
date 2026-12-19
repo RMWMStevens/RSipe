@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Hosting;
+using RSipe.App.Push;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Groups;
@@ -11,10 +12,11 @@ namespace RSipe.App.Groups;
 /// The group actions behind the API. A group is read and changed only by the members who accepted it: anyone else,
 /// an invited person included, gets <see cref="GroupOutcome.NotFound"/>, as for someone else's draft. Any such member
 /// may rename the group, invite and remove people and delete it; a group with no accepted member left is deleted.
-/// An invited person sees only the invitation (<see cref="InvitationsAsync"/>) and may accept or decline it.
+/// An invited person sees only the invitation (<see cref="InvitationsAsync"/>) and may accept or decline it. A new
+/// invitation is queued for a notice to the invited person's devices (<see cref="InviteNoticeQueue"/>).
 /// See docs/features/groups.md.
 /// </summary>
-public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider clock, ILogger<GroupOrchestrator> logger)
+public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider clock, InviteNoticeQueue notices, ILogger<GroupOrchestrator> logger)
 {
     /// <summary>The caller's groups by name, each with its members by name. An invite is not a group yet.</summary>
     public async Task<GroupSummary[]> ListAsync(int me, CancellationToken cancellationToken)
@@ -134,10 +136,15 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
 
         if (!await database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId, cancellationToken))
         {
-            database.GroupMembers.Add(new GroupMember { GroupId = id, UserId = userId, AddedAt = clock.GetUtcNow().UtcDateTime });
+            var invite = database.GroupMembers.Add(new GroupMember { GroupId = id, UserId = userId, AddedAt = clock.GetUtcNow().UtcDateTime });
             // Two invites of the same person at the same moment: the unique index lets one row in, and that row is the invite.
             await database.SaveIgnoringConstraintAsync(cancellationToken);
-            logger.LogInformation("Group {GroupId}: user {UserId} invited a member", id, me);
+            if (invite.State == EntityState.Unchanged)
+            {
+                logger.LogInformation("Group {GroupId}: user {UserId} invited a member", id, me);
+                // The notice goes out on its own, so this answer does not wait for the push services.
+                notices.Add(userId, id);
+            }
         }
 
         return await GetAsync(id, me, cancellationToken);

@@ -95,6 +95,22 @@ public sealed class FreezerReminderTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ADeviceWithOnlyInvitationNotices_GetsNoReminder_AndOneWithBothStillDoes()
+    {
+        _app.Clock.Advance(TimeSpan.FromMinutes(2));
+        var invitesOnly = _app.ClientWithSession(await _app.SignInAsync(Mia, 2));
+        await _client.SubscribeAsync(Subscription(Endpoint + "-both", invites: true));
+        await invitesOnly.SubscribeAsync(InviteSubscription(Endpoint + "-invites"));
+        await AddMealAsync(Tomorrow, frozenIngredient: Ingredient(0));
+
+        // The last run of the day: a device with only invitation notices is not due at any time of it.
+        await MoveToAsync("2026-12-08T22:55:00Z");
+        await RunAsync();
+
+        Assert.Equal(Endpoint + "-both", Assert.Single(_app.Push.Sent).Target.Endpoint);
+    }
+
+    [Fact]
     public async Task NothingToMove_SendsNothing_AndTheDayIsDone()
     {
         await _client.SubscribeAsync();

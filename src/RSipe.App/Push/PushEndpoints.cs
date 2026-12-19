@@ -6,7 +6,7 @@ using RSipe.Lib.Push;
 namespace RSipe.App.Push;
 
 /// <summary>
-/// The Web Push API under <c>/api/v1/push</c>, for the freezer reminders. Every call needs a signed-in member, and a
+/// The Web Push API under <c>/api/v1/push</c>, for the freezer reminders and the group invitation notices. Every call needs a signed-in member, and a
 /// subscription belongs to the session of the call, so one device can't change another's. No log line holds the
 /// push address or a key.
 /// </summary>

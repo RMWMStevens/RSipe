@@ -6,7 +6,8 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The device's settings, per device and not per member: the language and the theme as radio buttons, both kept on the
-   device (localStorage), and the freezer reminder (ReminderSettings.razor), which the server knows too.
+   device (localStorage), and the freezer reminder (ReminderSettings.razor) and the group invitation notices
+   (InviteSettings.razor), which the server knows too.
    Docs: docs/features/settings.md. *@
 
 <div class="page-top">
@@ -44,6 +45,7 @@ else if (_started)
     </fieldset>
 
     <ReminderSettings />
+    <InviteSettings />
 }
 
 @code {

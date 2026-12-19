@@ -100,17 +100,27 @@ test('APPLY_IF_ALONE does not count the install page or a share page', async () 
     assert.deepEqual(replies, []);
 });
 
-// Runs the worker with a fake registration and fake windows, and returns what a push and a tap on it did.
-function runPushWorker(windows = []) {
+// Runs the worker with a fake registration and fake windows, and returns what a push and a tap on it did. The
+// worker's own calls to the API answer with `status`, or fail when `offline` is set.
+function runPushWorker(windows = [], { status = 200, offline = false } = {}) {
     const listeners = {};
-    const did = { shown: [], opened: [], focused: [], closed: 0 };
+    const did = { shown: [], opened: [], focused: [], closed: 0, fetched: [] };
     const self = {
         assetsManifest: { version: 'test', assets: [] },
         importScripts: () => {},
         addEventListener: (type, listener) => { listeners[type] = listener; },
         origin: 'https://rsipe.test',
         URL,
-        registration: { showNotification: async (title, options) => did.shown.push({ title, ...options }) },
+        console: { ...console, warn: () => {} },
+        fetch: async (path, options) => {
+            did.fetched.push(`${options.method} ${path}`);
+            if (offline) {
+                throw new TypeError('Failed to fetch');
+            }
+            return { ok: status < 300, status };
+        },
+        // The options are copied through JSON, so a test compares them with plain objects (the worker runs in its own realm).
+        registration: { showNotification: async (title, options) => did.shown.push({ title, ...JSON.parse(JSON.stringify(options)) }) },
         clients: {
             matchAll: async () => windows.map(url => ({ url, focus: async () => did.focused.push(url) })),
             openWindow: async url => did.opened.push(url),
@@ -127,8 +137,26 @@ function runPushWorker(windows = []) {
     };
     return {
         push: message => fire('push', { data: message === null ? null : { json: () => message } }),
-        tap: () => fire('notificationclick', { notification: { close: () => { did.closed++; } } }),
+        // A tap on the notification, or on one of its buttons (`action`). `shown` is what the notification was shown with.
+        tap: (shown = {}, action = '') => fire('notificationclick', {
+            action,
+            notification: { close: () => { did.closed++; }, data: shown.data, tag: shown.tag },
+        }),
     };
+}
+
+const invitePush = {
+    title: 'You are invited to Home',
+    body: 'With Anna and Ben.',
+    tag: 'rsipe-invite-3',
+    invite: { groupId: 3, accept: 'Accept', decline: 'Decline', accepted: 'You are now in Home.', declined: 'Invitation declined.', failed: 'Could not answer. Tap to open RSipe.' },
+};
+
+// Shows the invitation, and returns what it was shown with and the worker to tap it on.
+async function shownInvitation(windows, options) {
+    const worker = runPushWorker(windows, options);
+    const did = await worker.push(invitePush);
+    return { worker, did, shown: did.shown[0] };
 }
 
 test('a push shows the title and the text the server sent', async () => {
@@ -160,6 +188,76 @@ test('a tap on the notification opens the week page when no window shows it', as
     assert.deepEqual(did.opened, ['/app/week']);
     assert.deepEqual(did.focused, []);
 });
+
+test('an invitation shows its title, its text, a tag of its own per group and the buttons Accept and Decline', async () => {
+    const { shown } = await shownInvitation();
+
+    assert.equal(shown.title, 'You are invited to Home');
+    assert.equal(shown.body, 'With Anna and Ben.');
+    assert.equal(shown.tag, 'rsipe-invite-3');
+    assert.deepEqual(shown.actions, [{ action: 'accept', title: 'Accept' }, { action: 'decline', title: 'Decline' }]);
+});
+
+test('a reminder has no buttons, and a tap on it still opens the week page', async () => {
+    const did = await runPushWorker().push({ title: 'For tomorrow', body: 'Chicken: 2 portions' });
+
+    assert.equal(did.shown[0].actions, undefined);
+    assert.equal(did.shown[0].data, undefined);
+});
+
+test('a tap on the invitation opens the Groups page, and brings an open one forward', async () => {
+    const { worker, shown } = await shownInvitation([`${scope}recipes`]);
+    const opened = await worker.tap(shown);
+    assert.deepEqual(opened.opened, ['/app/account/groups']);
+    assert.deepEqual(opened.fetched, []);
+
+    const open = await shownInvitation([`${scope}account/groups`]);
+    const focused = await open.worker.tap(open.shown);
+    assert.deepEqual(focused.focused, [`${scope}account/groups`]);
+    assert.deepEqual(focused.opened, []);
+});
+
+test('Accept answers with this device\'s session and shows the outcome with no buttons, in the invitation\'s place', async () => {
+    const { worker, shown } = await shownInvitation();
+
+    const did = await worker.tap(shown, 'accept');
+
+    assert.equal(did.closed, 1);
+    assert.deepEqual(did.fetched, ['POST /api/v1/groups/3/members/me/accept']);
+    assert.deepEqual(did.opened, []);
+    const outcome = did.shown[1];
+    assert.equal(outcome.title, 'You are now in Home.');
+    assert.equal(outcome.tag, 'rsipe-invite-3');
+    assert.equal(outcome.actions, undefined);
+    assert.deepEqual(outcome.data, { opens: '/app/account/groups' });
+});
+
+test('Decline answers, and shows that the invitation is declined', async () => {
+    const { worker, shown } = await shownInvitation();
+
+    const did = await worker.tap(shown, 'decline');
+
+    assert.deepEqual(did.fetched, ['DELETE /api/v1/groups/3/members/me']);
+    assert.equal(did.shown[1].title, 'Invitation declined.');
+});
+
+for (const [name, options] of [['offline', { offline: true }], ['signed out', { status: 401 }], ['gone', { status: 404 }]]) {
+    for (const action of ['accept', 'decline']) {
+        test(`${action} while ${name} says so, and a tap on that opens the Groups page`, async () => {
+            const { worker, shown } = await shownInvitation([], options);
+
+            const did = await worker.tap(shown, action);
+
+            const outcome = did.shown[1];
+            assert.equal(outcome.title, 'Could not answer. Tap to open RSipe.');
+            assert.equal(outcome.actions, undefined);
+            assert.deepEqual(outcome.data, { opens: '/app/account/groups' });
+
+            const tapped = await worker.tap(outcome);
+            assert.deepEqual(tapped.opened, ['/app/account/groups']);
+        });
+    }
+}
 
 test('another message does nothing', async () => {
     const worker = runWorker([`${scope}recipes`]);

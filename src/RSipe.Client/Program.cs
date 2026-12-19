@@ -43,6 +43,7 @@ builder.Services.AddScoped<ImportApi>();
 builder.Services.AddScoped<AccountApi>();
 builder.Services.AddScoped<AccountRefresh>();
 builder.Services.AddScoped<GroupApi>();
+builder.Services.AddScoped<InvitationStore>();
 builder.Services.AddScoped<ProductApi>();
 builder.Services.AddScoped<SwapApi>();
 builder.Services.AddScoped<IngredientAdminApi>();

@@ -1935,4 +1935,40 @@
   <data name="WeekTitle" xml:space="preserve">
     <value>Week plan</value>
   </data>
+  <data name="InvitationLabelOne" xml:space="preserve">
+    <value>Group invitation</value>
+  </data>
+  <data name="InvitationLineOneUnnamed" xml:space="preserve">
+    <value>1 group invitation</value>
+  </data>
+  <data name="InvitationLineMany" xml:space="preserve">
+    <value>{0} group invitations</value>
+  </data>
+  <data name="YourAccountInvitations" xml:space="preserve">
+    <value>Your account, {0}</value>
+  </data>
+  <data name="InviteNoticeTitle" xml:space="preserve">
+    <value>Group invitations</value>
+  </data>
+  <data name="InviteNoticeHelp" xml:space="preserve">
+    <value>A notification on this device when someone invites you to a group, with Accept and Decline.</value>
+  </data>
+  <data name="InviteNoticeOn" xml:space="preserve">
+    <value>Notify me on this device</value>
+  </data>
+  <data name="InviteNoticeIsOn" xml:space="preserve">
+    <value>Invitation notifications are on for this device.</value>
+  </data>
+  <data name="InviteNoticeIsOff" xml:space="preserve">
+    <value>Invitation notifications are off for this device.</value>
+  </data>
+  <data name="InviteNoticeUnsupported" xml:space="preserve">
+    <value>This browser can't show notifications. On a phone, try adding RSipe to your home screen first.</value>
+  </data>
+  <data name="InviteNoticeFailed" xml:space="preserve">
+    <value>The setting could not be saved. Try again.</value>
+  </data>
+  <data name="InviteNoticeOffFailed" xml:space="preserve">
+    <value>The setting could not be turned off. Try again.</value>
+  </data>
 </root>
