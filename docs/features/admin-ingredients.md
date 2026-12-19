@@ -36,7 +36,7 @@ On a phone the form opens inside the row. The focus goes to what took the place 
 | Add ingredient | the add form's heading |
 | The form's Remove | the question's "Keep it"; "Keep it" goes back to the row's Edit |
 | A confirmed remove | the next row's Edit, else the row before, else the search field |
-| A save that moves the row (checked and unchecked are two lists) | that row's Edit, where it is now |
+| A save that moves the row (checked and unchecked are two lists) | that row's Edit, where it is now; the search field when a search no longer shows the row (a renamed ingredient) |
 | OK on the replaced notice (recipe page) | the recipe title (`tabindex="-1"`) |
 
 `IngredientAdminRow` raises `OnSaved` and `OnRemoved` before `OnChanged`; `IngredientsPage` keeps the rows by id (`_rows`), picks the row from the order shown (the unchecked list, then the checked list) and hands the focus over after the reload. It does nothing while another form is open.

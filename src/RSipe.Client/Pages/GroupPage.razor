@@ -255,7 +255,8 @@ else
         if (_focusSearch)
         {
             _focusSearch = false;
-            await _searchInput.FocusAsync();
+            // The search field is in the page only while it holds text or someone can be added.
+            await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
         }
 
         if (_focusAddId != 0)
@@ -269,7 +270,8 @@ else
             }
             else
             {
-                await _addTitle.FocusAsync();
+                // The search is not empty then, and its field is in the page.
+                await (_search.Length > 0 ? _searchInput : _addTitle).FocusAsync();
             }
         }
         else if (_focusAddTitle)

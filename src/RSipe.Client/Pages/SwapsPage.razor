@@ -213,6 +213,11 @@ else
         {
             await editButton.FocusAsync();
         }
+        else if (remove != 0 && _editing == remove && _forms.TryGetValue(remove, out var removeForm))
+        {
+            // Edit was pressed while the remove call ran: the Remove button is gone, the form has the focus.
+            await removeForm.FocusAsync();
+        }
         else if (remove != 0 && _removeButtons.TryGetValue(remove, out var removeButton))
         {
             await removeButton.FocusAsync();

@@ -295,9 +295,9 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Keep "Back" and "Cancel".
 - "Cancel" on the ingredients page.
 
-**Why:** one word for two actions (closing a form, leaving the page) confused Roel. **Undo:** easy: two resource keys and the button order.
+**Why:** one word for closing a form and leaving the page confused Roel. **Undo:** easy: two resource keys and the button order.
 
-**Replaced in part by** [record 29](#29-what-does-the-safe-button-of-a-delete-or-remove-question-say): delete and remove questions say "Keep it".
+**Replaced in part by** [record 29](#29-what-does-the-safe-button-of-a-delete-or-remove-question-say) (2026-12-19): delete and remove questions say "Keep it".
 
 ## 25. Do buttons that open a next step end in dots?
 
@@ -356,11 +356,11 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 30. Which way do buttons that are off during a call keep their focus?
 
-**Decision:** all 52 buttons whose off state came from a busy flag get `aria-disabled="true"` and the same dimmed look; a press does nothing until the call ends (Roel, 2026-12-19, from the autopilot question). Buttons off for another reason stay `disabled`.
+**Decision:** all 53 buttons whose off state came from a busy flag get `aria-disabled="true"` and the same dimmed look; a press does nothing until the call ends (Roel, 2026-12-19, from the autopilot question). Buttons off for another reason stay `disabled`.
 
 **Alternatives**
 - **All of them, one way (chosen):** `disabled` drops the focus to the page.
 - Only the buttons named in the bug list.
 - Keep `disabled` and restore the focus after.
 
-**Why:** one way everywhere. **Undo:** medium: 22 files.
+**Why:** one way everywhere. **Undo:** medium: 23 files.
