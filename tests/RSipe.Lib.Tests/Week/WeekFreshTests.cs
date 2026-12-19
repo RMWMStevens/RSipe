@@ -42,13 +42,25 @@ public sealed class WeekFreshTests
     }
 
     [Fact]
-    public void ForMeal_TheBuyingDayIsTheLastShoppingDayOnOrBeforeTheCookingDay()
+    public void ForMeal_CookedTheDayAfterALaterShoppingDay_CountsFromThatShoppingDay()
     {
         // Sunday's last shopping day is Saturday, not Wednesday: 1 day on, so 1 day fresh does not warn.
         var meal = Meal(1, 1, Sunday);
 
         Assert.Empty(WeekFresh.ForMeal(meal, [Line(1, "mince", 1)], WedSat, Monday, Monday));
         Assert.Single(WeekFresh.ForMeal(meal, [Line(1, "mince", 0)], WedSat, Monday, Monday));
+    }
+
+    [Fact]
+    public void ForMeal_ALatestBuyingDayBeforeToday_ShowsToday()
+    {
+        // Shopping on Monday only, today is Sunday: a meal cooked today counts from Monday (6 days on),
+        // so the latest buying day would be Saturday, before today. The shown day is today.
+        var meal = Meal(1, 1, Sunday);
+
+        var warning = Assert.Single(WeekFresh.ForMeal(meal, [Line(1, "salmon", 1)], ShoppingDays.Monday, Sunday, Monday));
+
+        Assert.Equal(Sunday, warning.LatestBuyingDay);
     }
 
     [Fact]

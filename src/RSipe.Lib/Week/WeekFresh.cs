@@ -3,7 +3,7 @@ namespace RSipe.Lib.Week;
 /// <summary>An ingredient line of a recipe as the freshness rule reads it: the catalogue id, the name in the language shown, and the days fresh.</summary>
 public sealed record FreshLine(int IngredientId, string Name, int? DaysFresh);
 
-/// <summary>One ingredient of a meal that is no longer fresh on the cooking day, with the latest day to buy it on.</summary>
+/// <summary>One ingredient of a meal that is no longer fresh on the cooking day, with the latest day to buy it on, never before today.</summary>
 public sealed record FreshWarning(int IngredientId, string IngredientName, DateOnly LatestBuyingDay);
 
 /// <summary>
@@ -50,7 +50,14 @@ public static class WeekFresh
             if (warnings.Any(warning => warning.IngredientId == line.IngredientId))
                 continue;
 
-            warnings.Add(new FreshWarning(line.IngredientId, line.Name, meal.Day.AddDays(-days)));
+            // The latest buying day can fall before today when a trip started earlier; one cannot buy in the past.
+            var latest = meal.Day.AddDays(-days);
+            if (latest < today)
+            {
+                latest = today;
+            }
+
+            warnings.Add(new FreshWarning(line.IngredientId, line.Name, latest));
         }
 
         return warnings;
@@ -62,12 +69,12 @@ public static class WeekFresh
         for (var offset = 0; offset < 7; offset++)
         {
             var candidate = day.AddDays(-offset);
-            if ((shopping & WeekTrips.Of(candidate.DayOfWeek)) != 0)
+            if (WeekTrips.IsShoppingDay(shopping, candidate))
             {
                 return candidate;
             }
         }
 
-        return day;
+        throw new InvalidOperationException($"No shopping day in the 7 days up to {day:yyyy-MM-dd}.");
     }
 }
