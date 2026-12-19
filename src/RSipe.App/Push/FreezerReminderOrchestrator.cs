@@ -80,8 +80,7 @@ public sealed class FreezerReminderOrchestrator(
 
             if (outcome == PushOutcome.Gone)
             {
-                await database.PushSubscriptions.Where(other => other.Id == row.Id).ExecuteDeleteAsync(cancellationToken);
-                logger.LogInformation("Freezer reminder {SubscriptionId} deleted: the push service no longer knows it", row.Id);
+                await push.DropAsync(row.Id, cancellationToken);
                 return;
             }
 

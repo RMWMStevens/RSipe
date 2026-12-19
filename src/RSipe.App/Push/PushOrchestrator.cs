@@ -61,6 +61,13 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
     public Task<int> RemoveAsync(int sessionId, CancellationToken cancellationToken) =>
         database.PushSubscriptions.Where(row => row.SessionId == sessionId).ExecuteDeleteAsync(cancellationToken);
 
+    /// <summary>Deletes a subscription that the push service dropped (it answered 404 or 410).</summary>
+    public async Task DropAsync(int subscriptionId, CancellationToken cancellationToken)
+    {
+        await database.PushSubscriptions.Where(row => row.Id == subscriptionId).ExecuteDeleteAsync(cancellationToken);
+        logger.LogInformation("Push subscription {SubscriptionId} deleted: the push service dropped it", subscriptionId);
+    }
+
     private Task<VapidKeys?> ReadKeysAsync(CancellationToken cancellationToken) =>
         database.PushKeys.AsNoTracking()
             .Where(row => row.Id == PushKey.SingleId)

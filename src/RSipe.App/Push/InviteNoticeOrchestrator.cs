@@ -76,8 +76,7 @@ public sealed class InviteNoticeOrchestrator(
         var outcome = await sender.SendAsync(new PushTarget(device.Endpoint, device.P256dh, device.Auth), keys, payload, TimeToLive, cancellationToken);
         if (outcome == PushOutcome.Gone)
         {
-            await database.PushSubscriptions.Where(other => other.Id == device.Id).ExecuteDeleteAsync(cancellationToken);
-            logger.LogInformation("Push subscription {SubscriptionId} deleted: the push service dropped it", device.Id);
+            await push.DropAsync(device.Id, cancellationToken);
             return;
         }
 
