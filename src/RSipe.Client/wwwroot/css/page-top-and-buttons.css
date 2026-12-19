@@ -414,7 +414,7 @@ a.edit-button:hover {
     background: var(--selected);
 }
 
-/* The number on the Filters button; the colours and the text are the shopping count's (below). */
+/* The number on the Filters button; the colours and the text are the icon badge's (.icon-badge, account-shopping-and-groups.css). */
 .button-badge {
     position: absolute;
     top: -6px;

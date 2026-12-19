@@ -4,8 +4,9 @@ using RSipe.Lib.Groups;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// The group invitations that wait for the signed-in member: how many (the account button's badge, the start screen's
-/// line), and which (the line names the group of a single one). One per app, scoped like the API classes it uses.
+/// The group invitations that wait for the signed-in member: how many (the account button's badge, the account page's
+/// Groups card, the start screen's line), and which (the line names the group of a single one). One per app, scoped like
+/// the API classes it uses.
 /// </summary>
 /// <remarks>
 /// The count comes with <c>/api/v1/me</c> (<see cref="Me.Invitations"/>), so a start asks nothing more
