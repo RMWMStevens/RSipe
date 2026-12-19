@@ -104,13 +104,16 @@
 
     // Before the first paint (this script is in the head): a start that follows a reload for an update says so.
     // A flag that is older than a minute is a leftover (the reload landed on the down page): it says nothing.
-    if (Date.now() - Number(storedValue('sessionStorage', updateReloadKey)) < updateReloadMaxAgeMs) {
-        updatedPending = true;
-        document.documentElement.dataset.updating = '';
+    const reloadFlag = storedValue('sessionStorage', updateReloadKey);
+    if (reloadFlag !== null) {
         try {
             window.sessionStorage.removeItem(updateReloadKey);
         } catch (error) {
             console.warn('RSipe could not write sessionStorage.', error);
+        }
+        if (Date.now() - Number(reloadFlag) < updateReloadMaxAgeMs) {
+            updatedPending = true;
+            document.documentElement.dataset.updating = '';
         }
     }
 

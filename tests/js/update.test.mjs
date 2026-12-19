@@ -608,6 +608,7 @@ test('the start after an update reads "Updating…" once: the flag is removed, a
 
     const leftover = runUpdate({ afterUpdate: 61_000 });
     assert.equal('updating' in leftover.documentElement.dataset, false, 'a flag older than a minute is a leftover');
+    assert.equal(leftover.session.has('rsipe.update-reload'), false, 'and it is removed');
     await leftover.flush();
     leftover.page.rsipe.update.subscribe(leftover.banner);
     assert.deepEqual(leftover.banner.bars, []);
