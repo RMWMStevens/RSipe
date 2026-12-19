@@ -123,13 +123,19 @@ async function startApp(folder) {
 }
 
 // Waits on the page, and on a timeout says what the browser console showed.
-async function waitFor(page, problems, what, condition) {
+async function waitFor(page, problems, what, condition, argument = null) {
     try {
-        await page.waitForFunction(condition, null, { timeout: 30000 });
+        await page.waitForFunction(condition, argument, { timeout: 30000 });
     } catch {
         fail(`waited 30 s for ${what}. Browser console:\n${problems.join('\n') || '(nothing)'}`);
     }
 }
+
+// The signed-in member that GET /api/v1/me answers (see newPage). The stored account value is built
+// from the same values (AccountStore.SignedIn: "in", role, id and name on separate lines), so the
+// wait below and the answer cannot drift apart.
+const member = { id: 1, name: 'Test cook', email: 'cook@example.com', role: 'Member' };
+const storedAccount = `in\n${member.role}\n${member.id}\n${member.name}`;
 
 async function startOnce(page, problems, origin, how) {
     if (how === 'first visit') {
@@ -143,8 +149,8 @@ async function startOnce(page, problems, origin, how) {
         () => document.querySelector('.recipes[data-list-state="fresh"] .recipe-card'));
     // The app keeps the API version once the health check answered.
     await waitFor(page, problems, `the health answer (${how})`, () => localStorage.getItem('rsipe.apiVersion') === '0.0.0');
-    // The app keeps the member's role and name once /api/v1/me answered.
-    await waitFor(page, problems, `the member answer (${how})`, () => localStorage.getItem('rsipe.account') === 'in\nMember\nTest cook');
+    // The app keeps the member's role, id and name once /api/v1/me answered.
+    await waitFor(page, problems, `the member answer (${how})`, stored => localStorage.getItem('rsipe.account') === stored, storedAccount);
 }
 
 // What a signed-in member's list could hold: 30 published recipes and drafts.
@@ -185,7 +191,12 @@ async function newPage(chrome) {
     page.on('console', message => message.type() === 'error' && problems.push(message.text()));
     page.on('pageerror', error => problems.push(error.message));
     await page.route('**/api/v1/health', route => route.fulfill({ json: { status: 'ok', version: '0.0.0' } }));
-    await page.route('**/api/v1/me', route => route.fulfill({ json: { id: 1, name: 'Test cook', email: 'cook@example.com', role: 'Member' } }));
+    await page.route('**/api/v1/me', route => route.fulfill({ json: member }));
+    // The member's food rules as GET /api/v1/me/checked-food-rules answers them (CheckedFoodRules, enums as
+    // numbers): no diet, no rules and no group part. Without a stub the app's own server answers 401.
+    await page.route('**/api/v1/me/checked-food-rules*', route => route.fulfill({
+        json: { mine: { diet: null, avoidAllergens: 0, avoidIngredients: [], dislikeIngredients: [], shareWithGroups: true }, group: null },
+    }));
     // By path: the start screen asks for `?by=home`.
     await page.route(url => url.pathname === '/api/v1/recipes', route => route.fulfill({ json: recipes }));
     await page.route(url => /^\/api\/v1\/recipes\/\d+$/.test(url.pathname), route =>
@@ -271,6 +282,14 @@ async function record() {
     // the recording). A list without the recipe page's methods crashes it, see docs/fast-start.md.
     await page.click('.recipe-card');
     await waitFor(page, problems, 'the recipe page', () => document.querySelector('.recipe-head h1'));
+
+    // An API call the stubs in newPage miss answers 401 from the app's own server (the login is off, so
+    // no member is signed in there): the recorded start then takes a path no real start takes.
+    if (problems.length > 0) {
+        console.warn(`record-aot-profile: the browser console showed ${problems.length} error(s) during the recording; a call may need a stub in newPage:\n${problems.join('\n')}`);
+    } else {
+        console.log('The browser console showed no errors during the recording.');
+    }
 
     const bytes = await page.evaluate(async () => {
         const runtime = globalThis.getDotnetRuntime(0);
