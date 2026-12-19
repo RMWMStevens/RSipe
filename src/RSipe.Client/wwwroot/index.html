@@ -36,7 +36,7 @@
     <!--
         The static shell: it shows before .NET starts. MainLayout.razor draws the same structure.
         The start animation is a pan seen from above, with a hand stirring a spoon round and round,
-        clockwise, and "Preparing…" under it. It is SVG with CSS animations (css/app.css), no script;
+        clockwise, and "Preparing…" (after a reload for an update, "Updating…") under it. It is SVG with CSS animations (css/app.css), no script;
         Blazor replaces it at its first render.
     -->
     <div id="app">
@@ -79,7 +79,8 @@
                         </div>
                     </div>
                 </div>
-                <p class="start-caption note"><span lang="nl">Wordt bereid…</span><span lang="en">Preparing…</span></p>
+                <!-- After a reload for an update, js/update.js sets data-updating on <html> before the first paint: then the "Updating…" pair shows. -->
+                <p class="start-caption note"><span class="start-preparing" lang="nl">Wordt bereid…</span><span class="start-preparing" lang="en">Preparing…</span><span class="start-updating" lang="nl">Wordt bijgewerkt…</span><span class="start-updating" lang="en">Updating…</span></p>
             </div>
         </main>
     </div>

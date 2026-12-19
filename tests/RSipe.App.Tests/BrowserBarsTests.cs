@@ -47,6 +47,23 @@ public sealed class BrowserBarsTests
         Assert.Contains("@if (_offer == \"prompt\")", banner, StringComparison.Ordinal);
     }
 
+    // The update indication (docs/features/app-updates.md): the "updating" and "updated" bars are text in the update banner's status region, in its colours, and a new
+    // version replaces them. The start shell's second caption pair is the one the page shows after a reload for an update.
+    [Fact]
+    public void UpdateBars_AreTextInTheStatusRegion_AndTheShellHasAnUpdatingCaption()
+    {
+        var banner = Read("Layout", "UpdateBanner.razor");
+        var region = banner[..banner.IndexOf("@code", StringComparison.Ordinal)];
+        Assert.Contains("<div role=\"status\" class=\"update-region\" tabindex=\"-1\" @ref=\"_region\">", region, StringComparison.Ordinal);
+        Assert.Contains("<p class=\"banner banner-update banner-notice\">", region, StringComparison.Ordinal);
+        Assert.DoesNotContain("<button", region[..region.IndexOf("else if (_updateReady)", StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.Contains("public void OnUpdateNotice(string kind)", banner, StringComparison.Ordinal);
+
+        var shell = Read("wwwroot", "index.html");
+        Assert.Contains("<span class=\"start-updating\" lang=\"nl\">Wordt bijgewerkt…</span>", shell, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"start-updating\" lang=\"en\">Updating…</span>", shell, StringComparison.Ordinal);
+    }
+
     // The words exist in English and Dutch.
     [Theory]
     [InlineData("CookingFullScreen")]
@@ -54,6 +71,8 @@ public sealed class BrowserBarsTests
     [InlineData("InstallBannerMenu")]
     [InlineData("InstallBannerInstall")]
     [InlineData("InstallBannerClose")]
+    [InlineData("UpdateBarUpdating")]
+    [InlineData("UpdateBarUpdated")]
     public void Words_ExistInBothLanguages(string name)
     {
         foreach (var file in new[] { "Strings.resx", "Strings.nl.resx" })

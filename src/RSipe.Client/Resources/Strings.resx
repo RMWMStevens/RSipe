@@ -54,6 +54,12 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>New version, tap to update</value>
   </data>
+  <data name="UpdateBarUpdating" xml:space="preserve">
+    <value>Updating to the new version…</value>
+  </data>
+  <data name="UpdateBarUpdated" xml:space="preserve">
+    <value>Updated to the new version</value>
+  </data>
   <data name="InstallBannerPrompt" xml:space="preserve">
     <value>Install RSipe to use it as an app, without the browser bars.</value>
   </data>

@@ -54,6 +54,12 @@
   <data name="UpdateBanner" xml:space="preserve">
     <value>Nieuwe versie, tik om bij te werken</value>
   </data>
+  <data name="UpdateBarUpdating" xml:space="preserve">
+    <value>Bijwerken naar de nieuwe versie…</value>
+  </data>
+  <data name="UpdateBarUpdated" xml:space="preserve">
+    <value>Bijgewerkt naar de nieuwe versie</value>
+  </data>
   <data name="InstallBannerPrompt" xml:space="preserve">
     <value>Installeer RSipe om het als app te gebruiken, zonder de balken van de browser.</value>
   </data>

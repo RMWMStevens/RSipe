@@ -42,7 +42,7 @@
     --hand-line: #b9b2a8;
     /* Only here: the spiral is golden yellow on the sauce in both palettes, not the accent (3.5:1 on the sauce at opacity 0.9). */
     --spiral: #f2c14e;
-    /* The opacity "Preparing…" pulses down to under "reduce motion". */
+    /* The opacity the start caption pulses down to under "reduce motion". */
     --pulse-faintest: 0.55;
 
     color-scheme: dark;
@@ -253,14 +253,21 @@ button,
     outline-offset: -6px;
 }
 
+/* The "updating" and "updated" bars (Layout/UpdateBanner.razor): the banner's look, but text only. */
+.banner-notice {
+    margin: 0;
+    cursor: default;
+}
+
 .banner-retry {
     color: var(--warning);
     background: var(--warning-bg);
 }
 
 /* The install offer (Layout/InstallBanner.razor): the update banner's colours, with its text, an Install button and a close button (.round-button .notice-close). */
-/* The region takes focus only so the focus has a place when a button of the banner goes; it shows no ring. */
-.install-region:focus {
+/* The status regions of the install banner and the update banner (.update-region) take focus only so the focus has a place when a button of the banner goes; they show no ring. */
+.install-region:focus,
+.update-region:focus {
     outline: none;
 }
 
@@ -412,8 +419,11 @@ button,
     display: none;
 }
 
-html:lang(nl) .start-caption span:lang(nl),
-html:lang(en) .start-caption span:lang(en) {
+/* "Preparing…" at a normal start, "Updating…" after a reload for an update (js/update.js sets data-updating on <html>). */
+html:lang(nl):not([data-updating]) .start-preparing:lang(nl),
+html:lang(en):not([data-updating]) .start-preparing:lang(en),
+html:lang(nl)[data-updating] .start-updating:lang(nl),
+html:lang(en)[data-updating] .start-updating:lang(en) {
     display: inline;
 }
 
@@ -423,7 +433,7 @@ html:lang(en) .start-caption span:lang(en) {
     }
 
     /*
-     * The spoon stands still: "Preparing…" fades out and in instead, once every 1.6 s, to show the
+     * The spoon stands still: the caption ("Preparing…" or "Updating…") fades out and in instead, once every 1.6 s, to show the
      * app is working. Opacity runs apart from the main thread, as transform does. In the text
      * colour, the caption keeps at least 5.3:1 contrast at its faintest (--pulse-faintest), in
      * both palettes; in the grey of .note it would not.

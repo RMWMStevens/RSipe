@@ -1,6 +1,6 @@
 # App updates
 
-After a deploy, a new version of the app applies by itself, when that disturbs nobody: at a start where nothing was touched yet, or when the app goes to the background. When it cannot, the app shows "New version, tap to update" ("Nieuwe versie, tik om bij te werken"), and a tap applies it. Requirement: R4 (the banner); the automatic apply is a feature of its own ([record 1](../decisions/20261214-app-updates.md#1-does-a-new-version-apply-by-itself)). The banner fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md).
+After a deploy, a new version of the app applies by itself, when that disturbs nobody: at a start where nothing was touched yet, or when the app goes to the background. When it cannot, the app shows "New version, tap to update" ("Nieuwe versie, tik om bij te werken"), and a tap applies it. Requirement: R4 (the banner); the automatic apply is a feature of its own ([record 1](../decisions/20261214-app-updates.md#1-does-a-new-version-apply-by-itself)). The banner fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md). An update also says so, so the reload does not look like a crash: see [What the user sees](#what-the-user-sees).
 
 ## How it works
 
@@ -24,6 +24,9 @@ sequenceDiagram
     Note over New: Installed, waits
     Browser-->>JS: statechange: installed, while the old worker controls the page
     alt early window or background, and safe to reload
+        opt page visible
+            JS->>Banner: OnUpdateNotice("updating"), then wait 1 s and check again
+        end
         JS->>New: postMessage APPLY_IF_ALONE
         New->>New: only one window of the app? skipWaiting(), activate, delete older caches
         Browser-->>JS: controllerchange
@@ -32,11 +35,13 @@ sequenceDiagram
         JS->>Banner: OnUpdateReady()
         Note over Banner: "New version, tap to update"
         Banner->>JS: rsipe.update.apply(), after a tap
+        JS->>Banner: OnUpdateNotice("updating")
         JS->>New: postMessage SKIP_WAITING
         Browser-->>JS: controllerchange
         JS->>Browser: location.reload()
     end
     Note over JS,Server: The page loads from the new cache and shows the new version
+    JS->>Banner: OnUpdateNotice("updated"), 3 s
 ```
 
 1. **The browser looks for a new worker** when the app loads. `js/update.js` also calls `registration.update()` each time the app comes back to the foreground, because an app left open on a phone would otherwise only check on a navigation. The worker is registered with `updateViaCache: 'none'`, and the server sends the worker files with `Cache-Control: no-cache`, so each check reaches the server.
@@ -44,6 +49,16 @@ sequenceDiagram
 3. **`js/update.js` sees the waiting worker:** one that already waits when the page loads, or one that reaches `installed` while the old worker controls the page.
 4. **It applies by itself, or shows the banner.** Both wait until .NET has rendered and `UpdateBanner` subscribed (`rsipe.update.subscribe`), so the banner does not flash before an automatic reload. See the two parts below.
 5. **A tap** calls `rsipe.update.apply`, which sends `{ type: 'SKIP_WAITING' }`. The worker calls `skipWaiting()`, becomes active and deletes the caches of older versions. The page reloads on `controllerchange`, whatever it is doing: the user chose it. The new worker serves the new files, and "About this version" shows the new app version.
+
+## What the user sees
+
+An update never reloads the app without a word ([records 5 and 6](../decisions/20261214-app-updates.md#5-what-shows-when-the-app-updates-itself-while-it-is-open)). Three signs, in the update banner's place and colours (`--on-accent` on `--accent`: 6.65:1 dark, 5.8:1 light, calculated and read in Chrome):
+
+1. **Before the reload: "Updating to the new version…"** ("Bijwerken naar de nieuwe versie…"). A visible page (the early window) shows this bar for 1 s (`updatingNoticeMs`) before the worker is told to take over. After that second, the page is checked again: when the user touched the app or something started that `isSafeToReload` refuses, the bar goes and the tap banner shows. A tap on the banner shows the same bar at once and reloads as before; when no takeover comes in 5 s, the bar goes and the button shows again. A page in the background gets no bar and no wait. The bar stays until the reload: in a local run in headless Chrome on Windows (19 Dec 2026, one run) the takeover took 1.0 s more, so the bar showed about 2 s (on the Zenfone it was under 20 ms, see below).
+2. **During the reload: "Updating…"** ("Wordt bijgewerkt…") under the start animation, instead of "Preparing…". Every reload for an update (automatic, in the background, or a tap) sets `sessionStorage` key `rsipe.update-reload` just before it. `js/update.js` reads and removes the key in the head, before the first paint, and sets `data-updating` on `<html>`; `css/app.css` then shows the second caption pair of `index.html`. A later plain reload of the tab reads "Preparing…", and so does a start that finds a key older than a minute (the reload landed on the down page). The caption keeps its reduce-motion pulse.
+3. **After the reload: "Updated to the new version"** ("Bijgewerkt naar de nieuwe versie"), for 3 s (`updatedNoticeMs`), once `UpdateBanner` subscribed, which is after the first screen. After a reload in the background it starts when the page is visible again, so a user who was away sees it. It shows once per update. A new version that waits replaces it with the tap banner.
+
+The bars are plain text in the banner's `role="status"` region, so a screen reader announces them. `OnUpdateNotice` and `OnUpdateReady` in `Layout/UpdateBanner.razor` set the bar; `OnUpdateReady` clears it. The region also takes the focus at a tap on the banner, so the focus does not fall back to the top of the page.
 
 ## When it applies by itself
 
@@ -60,16 +75,16 @@ Three more rules:
 
 When the worker took over but something started before the reload, the page does not reload. The banner shows, and the page reloads when it goes to the background and is safe, or at a tap.
 
-The banner stays away for the first 5 s of an automatic apply, so it does not flash before the reload. The offline cache names and the clean-up on activate are unchanged, and the kept recipes (IndexedDB `rsipe-copies`, cache `rsipe-photos`) are not touched by an update ([Offline recipes](offline-recipes.md)).
+The banner stays away for the first 6 s of a visible automatic apply (the 1 s bar, then the 5 s wait for the takeover), so it does not flash before the reload. The offline cache names and the clean-up on activate are unchanged, and the kept recipes (IndexedDB `rsipe-copies`, cache `rsipe-photos`) are not touched by an update ([Offline recipes](offline-recipes.md)).
 
 Measured on an ASUS Zenfone 9 (Android 14, Chrome 158.0.8127.107, 15 Dec 2026, one run). The developer option "Stay awake" was on, so the screen stayed on. A new version waited behind the banner. The home key left the app. The page wrote the time of the apply into `sessionStorage` (`rsipe.update-applied-at`). A test script added a listener that logged when the page went hidden, and read both back when the app was open again 5 s later, with the new page's `performance.timeOrigin`. The page applied 1.8 s after it went hidden: the delay is 1 s, and the rest is not explained (Chrome slows the timers of hidden pages, but the run does not show that is the cause). The worker took over and the new page started within 19 ms of the apply. The phone's clock ran 0.86 s behind the PC's (read with `adb shell date`); with that corrected, the new page started about 3 s before the app was opened again. So the reload began while the app was in the background, long before Chrome freezes a hidden page ([Step timers](step-timers.md) says after 5 minutes, in some versions after 1). The new version was active, with no banner. Not measured: other phones, or a phone whose screen is off. Nothing is lost if a reload runs on return instead; the start animation shows once.
 
 ## Files
 
 - `src/RSipe.Client/wwwroot/js/update.js` (registration, the early window, `isSafeToReload`, `rsipe.update`), `tests/js/update.test.mjs`
-- `src/RSipe.Client/wwwroot/index.html` (loads `update.js` after `app.js`)
-- `src/RSipe.Client/Layout/UpdateBanner.razor`
+- `src/RSipe.Client/wwwroot/index.html` (loads `update.js` after `app.js`; the "Preparing…" and "Updating…" captions), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-notice`, `.update-region`, which caption shows)
+- `src/RSipe.Client/Layout/UpdateBanner.razor`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`
 - `src/RSipe.Client/wwwroot/service-worker.published.js` (`SKIP_WAITING`, `APPLY_IF_ALONE`), `tests/js/service-worker.test.mjs`
 - `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/GroupPage.razor`, `src/RSipe.Client/Pages/SwapsPage.razor` (`no-pull-refresh`)
-- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`UpdateBanner`)
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`UpdateBanner`, `UpdateBarUpdating`, `UpdateBarUpdated`)
 - `src/RSipe.App/Hosting/ClientHostingExtensions.cs`, `tests/RSipe.App.Tests/ClientHostingTests.cs` (`Cache-Control` of the worker files)
