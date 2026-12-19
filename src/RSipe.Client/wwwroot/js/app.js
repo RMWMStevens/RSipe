@@ -251,7 +251,7 @@
 
     // A button that is off while its call runs has aria-disabled="true", not `disabled`: a disabled button drops the
     // keyboard focus to the page. So a tap, Enter or Space on it must do nothing: this stops the click before
-    // Blazor's handlers, and before a form submits (Enter in a field clicks the form's first button).
+    // Blazor's handlers, and before a form submits (Enter in a field clicks the form's first submit button).
     window.addEventListener('click', event => {
         if (event.target instanceof Element && event.target.closest('button[aria-disabled="true"]')) {
             event.preventDefault();
@@ -381,16 +381,21 @@
             },
 
             // The same as history.go(delta), settled once the browser has made the move (Blazor's own popstate handler runs
-            // first, so the page has started to show the entry). Settles after a second when no move comes.
+            // first, so the page has started to show the entry). Resolves true when the move came, and false (with a
+            // warning) after a second when none came.
             goAndWait(delta) {
                 return new Promise(resolve => {
-                    const done = () => {
-                        window.removeEventListener('popstate', done);
+                    const finish = moved => {
+                        window.removeEventListener('popstate', onMove);
                         clearTimeout(timer);
-                        resolve();
+                        if (!moved) {
+                            console.warn(`history.go(${delta}) made no move within 1 s.`);
+                        }
+                        resolve(moved);
                     };
-                    const timer = setTimeout(done, 1000);
-                    window.addEventListener('popstate', done);
+                    const onMove = () => finish(true);
+                    const timer = setTimeout(() => finish(false), 1000);
+                    window.addEventListener('popstate', onMove);
                     window.history.go(delta);
                 });
             },

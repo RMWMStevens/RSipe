@@ -211,13 +211,13 @@ else
     private bool _loadStarted;
     private bool _busy;
     private bool _confirmDelete;
-    // "Delete group" and its question replace each other. The question takes the focus on its safe choice, Close: a held
-    // Enter key must not repeat into Delete. Close brings the focus back to "Delete group".
+    // "Delete group" and its question replace each other. The question takes the focus on its safe choice, Keep it: a held
+    // Enter key must not repeat into Delete. Keep it brings the focus back to "Delete group".
     private ElementReference _deleteButton;
     private ElementReference _closeDeleteButton;
     private bool _focusCloseDelete;
     private bool _focusDelete;
-    // A button that is off while its call runs loses the focus: after a failed Leave the focus goes back to "Leave group".
+    // After a failed Leave the focus goes to "Leave group" (the button keeps it while the call runs, as it is aria-disabled, not disabled).
     private ElementReference _leaveButton;
     private bool _focusLeave;
     private string _name = "";
@@ -262,9 +262,14 @@ else
         {
             var id = _focusAddId;
             _focusAddId = 0;
-            if (_addButtons.TryGetValue(id, out var addButton))
+            // The search can change while the call runs: a candidate it hides has no Add button, so its reference is stale.
+            if (_addButtons.TryGetValue(id, out var addButton) && Candidates.Any(person => person.Id == id))
             {
                 await addButton.FocusAsync();
+            }
+            else
+            {
+                await _addTitle.FocusAsync();
             }
         }
         else if (_focusAddTitle)
@@ -519,7 +524,7 @@ else
         }
         else if (result is not null && !_confirmDelete)
         {
-            // Not while the delete question is open: the focus is on its Close button then.
+            // Not while the delete question is open: the focus is on its Keep it button then.
             _focusLeave = true;
         }
     }
@@ -535,7 +540,7 @@ else
         }
         else if (result is not null && _confirmDelete)
         {
-            // The question stays (Close may have closed it meanwhile) and its Delete button was off while the call ran: the focus goes to Close, the safe choice.
+            // The question stays (Keep it may have closed it meanwhile): the focus goes to Keep it, the safe choice.
             _focusCloseDelete = true;
         }
     }

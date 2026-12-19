@@ -281,28 +281,31 @@ test('goAndWait makes the move and settles at the next popstate', async () => {
     });
     push('/app/recipes/7');
     push('/app/recipes/7/edit');
-    let settled = false;
-    const waiting = page.rsipe.history.goAndWait(-2).then(() => { settled = true; });
+    let settled = null;
+    const waiting = page.rsipe.history.goAndWait(-2).then(moved => { settled = moved; });
     assert.equal(browser.location.href, start);
     await Promise.resolve();
-    assert.equal(settled, false);
+    assert.equal(settled, null);
     [...listeners].forEach(listener => listener());
     await waiting;
     assert.equal(settled, true);
     assert.equal(listeners.size, 0);
 });
 
-test('goAndWait settles after a second when no popstate comes', async () => {
+test('goAndWait resolves false, with a warning, after a second when no popstate comes', async () => {
     const timers = [];
+    const warnings = [];
     const { page } = open(fakeBrowser(), {
         setTimeout: (callback, milliseconds) => timers.push({ callback, milliseconds }),
         clearTimeout: () => {},
         removeEventListener: () => {},
+        console: { warn: message => warnings.push(message) },
     });
     const waiting = page.rsipe.history.goAndWait(0);
     assert.equal(timers[0].milliseconds, 1000);
     timers[0].callback();
-    await waiting;
+    assert.equal(await waiting, false);
+    assert.equal(warnings.length, 1);
 });
 
 // A button that is off while its call runs has aria-disabled="true": a click on it, or on what is inside it, is stopped.

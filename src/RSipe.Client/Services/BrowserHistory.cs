@@ -38,9 +38,12 @@ internal static partial class BrowserHistory
     [JSImport("globalThis.rsipe.history.editorBefore")]
     public static partial string? EditorBefore();
 
-    /// <summary>The same as <see cref="Go"/>, done once the browser has made the move and the page has started to show that entry.</summary>
+    /// <summary>
+    /// The same as <see cref="Go"/>, done once the browser has made the move and the page has started to show that entry.
+    /// Returns false (and the script warns in the console) when no move came within a second.
+    /// </summary>
     [JSImport("globalThis.rsipe.history.goAndWait")]
-    public static partial Task GoAndWaitAsync(int delta);
+    public static partial Task<bool> GoAndWaitAsync(int delta);
 
     /// <summary>
     /// The state the current history entry was pushed with (Blazor's <c>HistoryEntryState</c>), or null. After a reload

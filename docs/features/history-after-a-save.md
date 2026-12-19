@@ -17,9 +17,11 @@ After a save the editor's pages must not stay in the history: Back from the reci
 
 ```mermaid
 flowchart TD
-    save["Publish, Save, Save as draft"] --> known{"Is the depth known, with an entry before?"}
-    known -->|no| replace["Replace this entry with the recipe"]
-    known -->|yes| same{"Is the entry before the editor the recipe?"}
+    save["Publish, Save, Save as draft"] --> counted{"Does the entry have a depth?"}
+    counted -->|no| replace["Replace this entry with the recipe"]
+    counted -->|yes| known{"Is the entry before the editor known?"}
+    known -->|no| first["Go back to the editor's first page, replace it with the recipe"]
+    known -->|yes| same{"Is that entry the recipe?"}
     same -->|yes| go["history.go(-depth): the recipe is shown"]
     same -->|no| other["Go back depth entries, wait for the move, push the recipe"]
 ```
@@ -28,9 +30,9 @@ flowchart TD
 |---|---|---|
 | From a recipe's Edit button | Home, recipe | Home |
 | From the start screen's New recipe | start screen, recipe | the start screen |
-| By its address, after a reload with no state | the recipe, in place of the entry | the page before it |
+| By its address (no entry before it) | the recipe, in place of the editor's first page | the page before the editor, if any |
 
-`rsipe.history.goAndWait(delta)` is `history.go(delta)` that settles on the `popstate` it causes (after 1 s when none comes), so the push comes after the move.
+`rsipe.history.goAndWait(delta)` is `history.go(delta)` that settles on the `popstate` it causes, so the push comes after the move. It returns false, with a console warning, when no move comes within 1 s: the recipe then replaces the entry instead of being pushed.
 
 ## A saved contributed variation
 

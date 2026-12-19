@@ -272,7 +272,7 @@ public sealed class UiTextTests
     [Fact]
     public void Buttons_DoNotSetDisabledFromTheBusyFlagAlone()
     {
-        var busyFlags = new[] { "_busy", "Busy", "_saving", "_deleting", "Disabled" };
+        var busyFlags = new[] { "_busy", "Busy", "_saving", "_deleting", "_searching", "Disabled" };
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories))
@@ -282,7 +282,8 @@ public sealed class UiTextTests
                 File.ReadAllText(file), "<button\\b(?:(?!<).)*?\\sdisabled=\"@([^\"]*)\"", System.Text.RegularExpressions.RegexOptions.Singleline))
             {
                 var parts = match.Groups[1].Value.Trim('(', ')').Split("||", StringSplitOptions.TrimEntries);
-                if (parts.All(busyFlags.Contains))
+                // Any busy flag in the expression: the other reasons stay in `disabled`, the flag goes to aria-disabled.
+                if (parts.Any(busyFlags.Contains))
                 {
                     offenders.Add($"{Path.GetFileName(file)}: disabled=\"@{match.Groups[1].Value}\"");
                 }

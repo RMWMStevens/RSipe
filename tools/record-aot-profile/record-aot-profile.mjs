@@ -286,10 +286,10 @@ async function record() {
     // An API call the stubs in newPage miss answers 401 from the app's own server (the login is off, so
     // no member is signed in there): the recorded start then takes a path no real start takes.
     if (problems.length > 0) {
-        console.warn(`record-aot-profile: the browser console showed ${problems.length} error(s) during the recording; a call may need a stub in newPage:\n${problems.join('\n')}`);
-    } else {
-        console.log('The browser console showed no errors during the recording.');
+        fail(`the browser console showed ${problems.length} error(s) during the recording, so the list is not saved; a call may need a stub in newPage:\n${problems.join('\n')}`);
     }
+
+    console.log('The browser console showed no errors during the recording.');
 
     const bytes = await page.evaluate(async () => {
         const runtime = globalThis.getDotnetRuntime(0);

@@ -204,7 +204,12 @@ else
         // A button that replaced itself had the focus: it falls to the page, so a button of the same swap takes it.
         var (edit, remove, form, title, arrow) = (_focusEdit, _focusRemove, _focusForm, _focusTitle, _focusArrow);
         (_focusEdit, _focusRemove, _focusForm, _focusTitle, _focusArrow) = (0, 0, 0, false, null);
-        if (edit != 0 && _editButtons.TryGetValue(edit, out var editButton))
+        // A swap whose edit form is open has no Edit or arrow buttons in the page: their references are stale, so the form takes the focus.
+        if (edit != 0 && _editing == edit && _forms.TryGetValue(edit, out var openForm))
+        {
+            await openForm.FocusAsync();
+        }
+        else if (edit != 0 && _editButtons.TryGetValue(edit, out var editButton))
         {
             await editButton.FocusAsync();
         }
@@ -220,7 +225,7 @@ else
         {
             await _title.FocusAsync();
         }
-        else if (arrow is { } moved && ArrowToFocus(moved.Id, moved.Up) is { } button)
+        else if (arrow is { } moved && _editing != moved.Id && ArrowToFocus(moved.Id, moved.Up) is { } button)
         {
             await button.FocusAsync();
         }

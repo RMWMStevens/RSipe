@@ -255,9 +255,14 @@ else
         {
             var id = _focusRow;
             _focusRow = 0;
-            if (_rows.TryGetValue(id, out var row))
+            // A row that a search no longer shows (a saved rename) has no Edit button: its reference is stale.
+            if (_rows.TryGetValue(id, out var row) && Shown().Any(ingredient => ingredient.Id == id))
             {
                 await row.FocusEditAsync();
+            }
+            else
+            {
+                await _searchInput.FocusAsync();
             }
         }
         else if (_focusSearch)

@@ -189,7 +189,7 @@ else
 
     private void AskDelete()
     {
-        // The bin is disabled while a save or a photo upload runs, so a delete never starts while one runs.
+        // The bin is aria-disabled while a save or a photo upload runs (the click guard in app.js stops its click), so a delete never starts while one runs.
         if (!_deleting)
         {
             _deleteDialog?.Open();

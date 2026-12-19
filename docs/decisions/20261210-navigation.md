@@ -287,7 +287,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 24. What does the button that closes a form say?
 
-**Decision:** the form and question buttons that said "Back" or "Cancel" say "Close" ("Sluiten"); `BackLink` at the top of a page keeps "Back" (Roel, 2026-12-18, from the autopilot question and a change request). Where a form has a Save, its row is Close at the left, Save at the right end; the questions and the stacked buttons of the contributed variation page keep their order. Builds on [record 21](#21-what-do-the-back-buttons-say).
+**Decision:** the form and question buttons that said "Back" or "Cancel" say "Close" ("Sluiten"); `BackLink` at the top of a page keeps "Back" (Roel, 2026-12-18, from the autopilot question and a change request). Where a form has a Save, its row is Close at the left, Save at the right end; the questions and the stacked buttons of the contributed variation page keep their order.
 
 **Alternatives**
 - **"Close" on every button that closes a form or question (chosen):** "Back" only leaves the page.
@@ -295,9 +295,9 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Keep "Back" and "Cancel".
 - "Cancel" on the ingredients page.
 
-**Why:** the form's "Back" closes the form, the top-left one leaves the page: one word for two actions confused Roel. One word for every such button. **Undo:** easy: two resource keys and the button order in the forms.
+**Why:** one word for two actions (closing a form, leaving the page) confused Roel. **Undo:** easy: two resource keys and the button order.
 
-**Replaced in part by** [record 29](#29-what-does-the-safe-button-of-a-delete-or-remove-question-say) (2026-12-19): the questions that delete or remove say "Keep it" instead of "Close".
+**Replaced in part by** [record 29](#29-what-does-the-safe-button-of-a-delete-or-remove-question-say): delete and remove questions say "Keep it".
 
 ## 25. Do buttons that open a next step end in dots?
 
@@ -343,7 +343,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 29. What does the safe button of a delete or remove question say?
 
-**Decision:** "Keep it" ("Bewaren") on all 10 questions that delete or remove something; forms and other questions keep "Close" (Roel, 2026-12-19, from the autopilot question). The Share dialog's "Stop sharing" keeps "Close". **Replaces** [record 24](#24-what-does-the-button-that-closes-a-form-say) in part.
+**Decision:** "Keep it" ("Bewaren") on all 10 questions that delete or remove something; forms and other questions keep "Close" (Roel, 2026-12-19, from the autopilot question). The Share dialog's "Stop sharing" keeps "Close".
 
 **Alternatives**
 - **"Keep it" on every delete or remove question (chosen):** the word says what happens to the data.
@@ -351,6 +351,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Leave the 5 that had "Keep it".
 
 **Why:** one word for one kind of question. **Undo:** easy: resource keys.
+
+**Replaces** [record 24](#24-what-does-the-button-that-closes-a-form-say) in part.
 
 ## 30. Which way do buttons that are off during a call keep their focus?
 
