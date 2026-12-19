@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging.Abstractions;
-using RSipe.App.Hosting;
 using RSipe.App.Tests.Support;
 using RSipe.Lib;
 using RSipe.Lib.Recipes;
@@ -9,7 +6,7 @@ using static RSipe.App.Tests.Support.ContributedVariationApiKit;
 
 namespace RSipe.App.Tests;
 
-/// <summary>The size rule on the server: a body over 1,000,000 bytes is refused with a validation problem, and a body over the server's limit answers 413.</summary>
+/// <summary>The size rule on the server: a body over 1,000,000 bytes is refused with a validation problem (a body over the server's limit is in <c>BodyTooLargeMiddlewareTests</c>).</summary>
 public sealed class RecipeSizeApiTests : ContributedVariationApiBase
 {
     private static async Task<int> CountAsync(HttpClient client) => (await RecipeApiKit.ListAsync(client)).Length;
@@ -88,25 +85,4 @@ public sealed class RecipeSizeApiTests : ContributedVariationApiBase
         Assert.Equal(3, Assert.Single(after.ContributedVariations).Variation.Changes.Count);
     }
 
-    [Fact]
-    public async Task InvokeAsync_ABodyOverTheServerLimit_Answers413InsteadOfThrowing()
-    {
-        var context = new DefaultHttpContext();
-        var middleware = new BodyTooLargeMiddleware(
-            _ => throw new BadHttpRequestException("Request body too large.", StatusCodes.Status413PayloadTooLarge), NullLogger<BodyTooLargeMiddleware>.Instance);
-
-        await middleware.InvokeAsync(context);
-
-        Assert.Equal(StatusCodes.Status413PayloadTooLarge, context.Response.StatusCode);
-    }
-
-    [Fact]
-    public async Task InvokeAsync_AnotherBadRequest_PassesThrough()
-    {
-        var context = new DefaultHttpContext();
-        var middleware = new BodyTooLargeMiddleware(
-            _ => throw new BadHttpRequestException("Bad.", StatusCodes.Status400BadRequest), NullLogger<BodyTooLargeMiddleware>.Instance);
-
-        await Assert.ThrowsAsync<BadHttpRequestException>(() => middleware.InvokeAsync(context));
-    }
 }

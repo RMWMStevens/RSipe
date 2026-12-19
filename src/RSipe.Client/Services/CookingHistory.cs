@@ -2,8 +2,31 @@ using Microsoft.AspNetCore.Components;
 
 namespace RSipe.Client.Services;
 
+/// <summary>The browser calls <see cref="CookingHistory"/> makes, so a test can stand in for the browser.</summary>
+public interface ICookingBrowser
+{
+    /// <summary>The state of the current history entry, or null (<c>BrowserHistory.EntryState</c>).</summary>
+    string? EntryState();
+
+    /// <summary>The same as the browser's Back button.</summary>
+    void Back();
+
+    /// <summary>The same as <c>history.go(delta)</c>.</summary>
+    void Go(int delta);
+}
+
+/// <summary>The real browser, through <see cref="BrowserHistory"/>.</summary>
+internal sealed class CookingBrowser : ICookingBrowser
+{
+    public string? EntryState() => BrowserHistory.EntryState();
+
+    public void Back() => BrowserHistory.Back();
+
+    public void Go(int delta) => BrowserHistory.Go(delta);
+}
+
 /// <summary>What a move in the browser's history means for the cooking page's screen.</summary>
-internal enum HistoryMove
+public enum HistoryMove
 {
     /// <summary>Nothing changes on the screen.</summary>
     None,
@@ -23,8 +46,11 @@ internal enum HistoryMove
 /// </summary>
 /// <param name="navigation">The router's navigation manager.</param>
 /// <param name="recipePageAddress">The address of the recipe page this cooking page belongs to, relative to the base.</param>
-internal sealed class CookingHistory(NavigationManager navigation, Func<string> recipePageAddress)
+/// <param name="browser">The browser's history calls; null for the real browser (a test passes its own).</param>
+public sealed class CookingHistory(NavigationManager navigation, Func<string> recipePageAddress, ICookingBrowser? browser = null)
 {
+    private readonly ICookingBrowser _browser = browser ?? new CookingBrowser();
+
     // The state of the "All steps" history entry (CookingStore.Overview...) while that entry is on top, else null.
     private string? _overviewState;
 
@@ -44,7 +70,7 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     public bool OnOverviewEntry => _overviewState is not null;
 
     // The state of the current history entry. After a reload Blazor has none until the first move, so the browser's is read.
-    private string? EntryState => navigation.HistoryEntryState ?? BrowserHistory.EntryState();
+    private string? EntryState => navigation.HistoryEntryState ?? _browser.EntryState();
 
     /// <summary>
     /// Starts at the page's current address. A kept "All steps" screen that opens from "Start" has no entry of its own yet:
@@ -90,7 +116,7 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
     {
         // Cleared first, so the Back below is not taken for the cook's own Back (Moved).
         _overviewState = null;
-        BrowserHistory.Back();
+        _browser.Back();
     }
 
     /// <summary>
@@ -138,7 +164,7 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
         if (_overviewState == CookingStore.OverviewFromRecipePage)
         {
             _overviewState = null;
-            BrowserHistory.Go(-2);
+            _browser.Go(-2);
         }
         else if (_overviewState is not null)
         {
@@ -148,7 +174,7 @@ internal sealed class CookingHistory(NavigationManager navigation, Func<string> 
         }
         else if (EntryState == CookingStore.FromRecipePage)
         {
-            BrowserHistory.Back();
+            _browser.Back();
         }
         else
         {

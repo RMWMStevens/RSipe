@@ -86,6 +86,18 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Fact]
+    public void Build_CutInTheMiddleOfAnEmoji_DropsTheWholeEmoji()
+    {
+        // The emoji is a surrogate pair that starts at the last allowed position.
+        var step = new string('x', RecipeRules.StepTextMax - 1) + "😀 and more";
+
+        var draft = Build(Recipe(steps: [step]));
+
+        Assert.Equal(new string('x', RecipeRules.StepTextMax - 1), draft.Steps[0]);
+        Assert.Equal(1, draft.Report.Cut);
+    }
+
+    [Fact]
     public void Build_LongIngredientName_IsCutAndMarkedToCheck()
     {
         var draft = Build(Recipe([new ImportedLine("2 " + new string('z', RecipeRules.IngredientNameMax + 20), null)]));

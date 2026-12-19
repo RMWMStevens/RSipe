@@ -26,7 +26,9 @@ public static class ImportDraftBuilder
             if (value.Length <= max)
                 return value;
             cut++;
-            return value[..max].TrimEnd();
+            // Cut one unit earlier when the cut would split an emoji (a surrogate pair).
+            var end = char.IsHighSurrogate(value[max - 1]) ? max - 1 : max;
+            return value[..end].TrimEnd();
         }
 
         var parser = new IngredientLineParser(catalogue, gramsPerCup);

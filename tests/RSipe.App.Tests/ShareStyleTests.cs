@@ -92,18 +92,21 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
         Assert.All(words.Keys.Where(key => !app.ContainsKey(key)), key => Assert.StartsWith("Share", key, StringComparison.Ordinal));
     }
 
-    // The row's words are the app's (FoodStrings, without "Share" in front), and every allergen and diet has one.
+    // The row's words are the app's (FoodStrings, without "Share" in front), and every allergen and diet has one. The nutrition block's
+    // words are copies too.
     [Theory]
     [InlineData("FoodStrings.resx", false)]
     [InlineData("FoodStrings.nl.resx", true)]
-    public void LabelWords_AreTheAppsFoodWords_ForEveryDietAndAllergen(string file, bool dutch)
+    public void Words_AreTheAppsFoodWords_ForLabelsAndNutrition(string file, bool dutch)
     {
         var app = ResourceTexts.Read(file);
         var words = dutch ? SharePageText.DutchWords : SharePageText.EnglishWords;
 
         var keys = Enum.GetValues<Allergens>().Where(allergen => allergen != Allergens.None).Select(allergen => $"Allergen{allergen}")
             .Concat(Enum.GetValues<DietLevel>().Select(diet => $"LabelDiet{diet}"))
-            .Concat(["LabelsTitle", "LabelsNoAllergens", "LabelsUnknown"]);
+            .Concat(["LabelsTitle", "LabelsNoAllergens", "LabelsUnknown"])
+            .Concat(["NutritionPerPeople", "NutritionPerPieces", "NutritionPerTins", "NutritionAbout", "NutritionProtein", "NutritionCarbohydrate", "NutritionFat",
+                "NutritionNotCounted", "NutritionNote", "NutritionSource", "NutritionLicenseLink", "NutritionAdapted"]);
         foreach (var key in keys)
         {
             Assert.Equal(app[key], words[$"Share{key}"]);

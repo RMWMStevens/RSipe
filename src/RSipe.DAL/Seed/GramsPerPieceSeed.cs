@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore.Migrations;
-using RSipe.Lib.Ingredients;
 
 namespace RSipe.DAL.Seed;
 
@@ -23,6 +22,9 @@ public static class GramsPerPieceSeed
     public const string Fixes = "20261218-grams-per-piece-fixes.csv";
 
     private const string Header = "name_en,grams_per_piece,confidence,source";
+
+    // The seed's own limit: a file that a migration already used must keep loading if the admin rule changes later.
+    private const int SeedMax = 2000;
 
     /// <summary>
     /// Sets the grams per piece of each ingredient named in the embedded file <paramref name="fileName"/>. A row the admin has
@@ -47,8 +49,8 @@ public static class GramsPerPieceSeed
     public static IReadOnlyList<GramsPerPieceSeedRow> Parse(string csv, string source) =>
         SeedCsv.Parse(csv, source, Header, 4, (fields, line) =>
         {
-            if (!decimal.TryParse(fields[1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var grams) || grams <= 0 || grams > IngredientAdminRules.GramsPerPieceMax)
-                throw new InvalidDataException($"{source}, line {line}: grams_per_piece '{fields[1]}' is not a number above 0 and up to {IngredientAdminRules.GramsPerPieceMax}.");
+            if (!decimal.TryParse(fields[1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var grams) || grams <= 0 || grams > SeedMax)
+                throw new InvalidDataException($"{source}, line {line}: grams_per_piece '{fields[1]}' is not a number above 0 and up to {SeedMax}.");
             if (fields[2] is not ("high" or "medium" or "low"))
                 throw new InvalidDataException($"{source}, line {line}: confidence '{fields[2]}' is not high, medium or low.");
             if (fields[3].Length == 0)

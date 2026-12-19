@@ -67,8 +67,8 @@ else
                             }
                         </select>
                     </div>
-                    <SwapFields Id="swap-new" Factor="_factor" FactorChanged="value => _factor = value" Chosen="_unit" ChosenChanged="value => _unit = value"
-                                TipNl="_tipNl" TipNlChanged="value => _tipNl = value" TipEn="_tipEn" TipEnChanged="value => _tipEn = value" />
+                    <SwapFields Id="swap-new" Factor="@_factor" FactorChanged="value => _factor = value" Chosen="_unit" ChosenChanged="value => _unit = value"
+                                TipNl="@_tipNl" TipNlChanged="value => _tipNl = value" TipEn="@_tipEn" TipEnChanged="value => _tipEn = value" />
                     <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Food["SwapsAddButton"]</button>
                 </form>
             </section>
@@ -108,8 +108,8 @@ else
                                 </div>
                                 @if (_editing == swap.Id)
                                 {
-                                    <SwapFields Id="@($"swap-{swap.Id}")" Factor="_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
-                                                TipNl="_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="_editTipEn" TipEnChanged="value => _editTipEn = value" />
+                                    <SwapFields Id="@($"swap-{swap.Id}")" Factor="@_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
+                                                TipNl="@_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="@_editTipEn" TipEnChanged="value => _editTipEn = value" />
                                     <div class="field-row field-wrap">
                                         <button type="button" class="button button-outline" @onclick="() => CloseEdit(swap)">@Text["Close"]</button>
                                         <button type="button" class="button button-primary form-save" disabled="@_busy" @onclick="() => SaveAsync(swap)">@Food["SwapsSave"]</button>

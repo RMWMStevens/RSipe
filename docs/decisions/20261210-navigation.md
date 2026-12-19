@@ -178,7 +178,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.
 
-**Note (2026-12-17):** the class is on ten pages now, see [Navigation](../features/navigation.md#pull-to-refresh).
+**Note (2026-12-19):** the class is on eleven pages now, see [App updates](../features/app-updates.md#pull-to-refresh).
 
 ## 15. What does the phone's Back button do while a popup menu is open?
 
@@ -224,6 +224,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Why:** Roel's note asked for them "at the top under a '+' button". **Undo:** cheap: client only.
 
 **Replaces** [record 13](#13-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
+
+**Replaces** [record 3 of Shopping list](20261210-shopping-list.md#3-how-do-recipes-get-onto-the-shopping-list), in part.
 
 ## 19. Are there text links in the app?
 
@@ -304,3 +306,14 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Keep the dots everywhere except the ingredient form's Remove.
 
 **Why:** consistency with the ingredient form. Status texts ("Loading…") keep their dots. **Undo:** easy: six resource values.
+
+## 26. How does the Find title fit at 320 px in Dutch?
+
+**Decision:** the Dutch title of the Find page says "Zoeken", not "Recepten zoeken"; the button that opens the page keeps its name (Roel, 2026-12-19, in his own words, to a maintenance finding).
+
+**Alternatives**
+- **"Zoeken" (chosen):** the page is about recipes anyway; short enough to sit beside the buttons.
+- "Recepten": also short, but the start screen is "Recepten" too.
+- A new layout below 360 px: bigger change, not measured.
+
+**Why:** a short title needs no new layout. English stays "Find recipes". **Undo:** easy: one resource value (`FindTitle`).

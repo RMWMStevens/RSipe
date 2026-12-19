@@ -162,3 +162,23 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 **Why:** All steps works the same before and after a reload. **Undo:** easy: client code only, no stored data.
 
 **Replaces** the reload limit of [record 10](#10-what-does-the-phones-back-button-do-in-cooking-mode).
+
+## 16. Does the cooking history logic get tests?
+
+**Decision:** yes: `CookingHistory` takes the browser's history calls through a small interface (`ICookingBrowser`), so tests can stand in for the browser (Roel, 2026-12-19, to a maintenance finding).
+
+**Alternatives**
+- **Add the seam and tests (chosen, recommended):** no change in behaviour; ten tests for the entry, a reload and Close.
+- Leave it untested for now: a tracker row only.
+
+**Why:** the reload and Close logic is easy to break and was only checked by hand. **Undo:** easy: client code only.
+
+## 17. Where does the ingredients column of a wide step screen sit?
+
+**Decision:** outside the element that is made again at each step, so the list keeps its scroll from one step to the next; only the step slides (Roel, 2026-12-19, to a maintenance finding).
+
+**Alternatives**
+- **Beside the keyed screen, in a grid (chosen, recommended):** the layout is the same.
+- Leave it inside: each Next rebuilt the list and scrolled it to the top.
+
+**Why:** a cook who reads a long list keeps the place. **Undo:** easy: markup and CSS.

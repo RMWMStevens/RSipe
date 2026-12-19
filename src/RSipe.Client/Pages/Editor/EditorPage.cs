@@ -234,12 +234,13 @@ public abstract class EditorPage : ComponentBase, IDisposable
     // page. Returns true when it was there.
     private bool TakeTooBig()
     {
-        if (Errors.All(error => error.Rule != RecipeRule.TooBig))
-            return false;
+        Errors = RecipeText.WithoutTooBig(Errors, out var tooBig);
+        if (tooBig)
+        {
+            Message = RecipeText.TooBig(Text);
+        }
 
-        Errors = [.. Errors.Where(error => error.Rule != RecipeRule.TooBig)];
-        Message = RecipeText.TooBig(Text);
-        return true;
+        return tooBig;
     }
 
     /// <summary>Sends the photo changes that wait again, after one failed.</summary>

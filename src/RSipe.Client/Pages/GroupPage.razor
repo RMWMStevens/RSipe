@@ -179,7 +179,7 @@ else
                 <span>@Text["DeleteGroupConfirm", _group.Name]</span>
                 <span class="person-actions">
                     <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAsync">@Text["Delete"]</button>
-                    <button type="button" class="button button-outline" @ref="_cancelDeleteButton" @onclick="CancelDelete">@Text["Close"]</button>
+                    <button type="button" class="button button-outline" @ref="_closeDeleteButton" @onclick="CloseDelete">@Text["Close"]</button>
                 </span>
             </div>
         }
@@ -214,8 +214,8 @@ else
     // "Delete group" and its question replace each other. The question takes the focus on its safe choice, Close: a held
     // Enter key must not repeat into Delete. Close brings the focus back to "Delete group".
     private ElementReference _deleteButton;
-    private ElementReference _cancelDeleteButton;
-    private bool _focusCancelDelete;
+    private ElementReference _closeDeleteButton;
+    private bool _focusCloseDelete;
     private bool _focusDelete;
     // A button that is off while its call runs loses the focus: after a failed Leave the focus goes back to "Leave group".
     private ElementReference _leaveButton;
@@ -251,10 +251,10 @@ else
             await _searchInput.FocusAsync();
         }
 
-        if (_focusCancelDelete)
+        if (_focusCloseDelete)
         {
-            _focusCancelDelete = false;
-            await _cancelDeleteButton.FocusAsync();
+            _focusCloseDelete = false;
+            await _closeDeleteButton.FocusAsync();
         }
         else if (_focusDelete)
         {
@@ -280,10 +280,10 @@ else
     private void AskDelete()
     {
         _confirmDelete = true;
-        _focusCancelDelete = true;
+        _focusCloseDelete = true;
     }
 
-    private void CancelDelete()
+    private void CloseDelete()
     {
         _confirmDelete = false;
         _focusDelete = true;
@@ -487,7 +487,7 @@ else
         var result = await RunAsync(() => Groups.LeaveAsync(Id));
         if (result?.IsOk == true)
         {
-            Navigation.NavigateTo("account/groups");
+            Navigation.BackOrTo("account/groups");
         }
         else if (result is not null && !_confirmDelete)
         {
@@ -503,12 +503,12 @@ else
         var result = await RunAsync(() => Groups.DeleteAsync(Id));
         if (result?.IsOk == true)
         {
-            Navigation.NavigateTo("account/groups");
+            Navigation.BackOrTo("account/groups");
         }
         else if (result is not null && _confirmDelete)
         {
             // The question stays (Close may have closed it meanwhile) and its Delete button was off while the call ran: the focus goes to Close, the safe choice.
-            _focusCancelDelete = true;
+            _focusCloseDelete = true;
         }
     }
 

@@ -99,9 +99,9 @@ public sealed class ImportClientTests
     [Fact]
     public void UkHint_LineReadAsAUsPint_NamesTheUnitAndTheUkAmount()
     {
-        var text = ImportText.UkHint(new KeyLocalizer(), new StringsKeyLocalizer(), new UkValue(UsUnit.Pint, 570));
+        var text = ImportText.UkHint(new KeyLocalizer(), new EnglishWords(), new UkValue(UsUnit.Pint, 570));
 
-        Assert.Equal("LineCheckUk(UsPint, 570 UnitMillilitre)", text);
+        Assert.Equal("LineCheckUk(UsPint, 570 ml)", text);
     }
 
     [Theory]
@@ -160,16 +160,6 @@ public sealed class ImportClientTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
-    }
-
-    /// <summary>Gives each text of the editor's strings as its key.</summary>
-    private sealed class StringsKeyLocalizer : IStringLocalizer<Strings>
-    {
-        public LocalizedString this[string name] => new(name, name);
-
-        public LocalizedString this[string name, params object[] arguments] => new(name, name);
-
-        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
     }
 
     /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>

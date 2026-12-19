@@ -1,6 +1,6 @@
 # Save button
 
-After a successful save, a Save button shows the result itself: a check mark and "Saved" ("Opgeslagen" in Dutch) on a green fill, for 2 seconds, then its own text again. There is no "saved" line next to or under it. One component, `SaveButton`, does this on four pages, so the look and the timing are the same everywhere ([records 20 to 22 of Groups](../decisions/20261214-groups.md#20-how-does-a-save-button-show-that-it-saved)).
+After a successful save, a Save button shows the result itself: a check mark and "Saved" ("Opgeslagen" in Dutch) on a green fill, for 2 seconds, then its own text again. There is no "saved" line next to or under it. One component, `SaveButton`, does this on four buttons of three pages, so the look and the timing are the same everywhere ([records 20 to 22 of Groups](../decisions/20261214-groups.md#20-how-does-a-save-button-show-that-it-saved)).
 
 ## Where it is used
 
@@ -11,7 +11,7 @@ After a successful save, a Save button shows the result itself: a check mark and
 | [Food rules](food-rules.md) | Your rules (primary, wide) | Save | "Your food rules are saved." |
 | [Barcode scan](barcode-scan.md) | Product page, cooking time (primary) | Save time | "Saved." |
 
-The other Save buttons (the editor, the week meal form, the admin ingredient row) close the form or leave the page after a save, so they show no result. The "Copied" lines of Copy are not Save and stay text.
+The other Save buttons (the editor, the week meal form, the contributed variation page, the swap edit form, the add and edit forms of the admin Ingredients page) close the form or leave the page after a save, so they show no result. The "Copied" lines of Copy are not Save and stay text.
 
 ## How it works
 
@@ -30,7 +30,7 @@ stateDiagram-v2
 
 ## Screen readers (WCAG 4.1.3)
 
-Each page keeps a status region (`role="status"`) in the page from the start, because a screen reader may not announce a region that arrives with its text. After a save it holds the sentence in the table above, hidden from sight with `.visually-hidden`. The sentence stays until the next edit. A failed save is not hidden: the page shows its text line as before (`notice-warning` or the page's error line), and the button stays at its own text.
+Each page keeps a status region (`role="status"`) in the page from the start, because a screen reader may not announce a region that arrives with its text. After a save it holds the sentence in the table above, hidden from sight with `.visually-hidden`. The sentence stays until the next edit. A failed save is not hidden: the page shows its text line (`notice-warning` or the page's error line), and the button stays at its own text.
 
 ## Colours
 

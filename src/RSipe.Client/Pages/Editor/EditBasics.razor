@@ -5,11 +5,11 @@
 
 @if (Ready)
 {
-    <ImportSummary Draft="Draft" OnClosed="() => _cancel!.FocusAsync().AsTask()" />
+    <ImportSummary Draft="Draft" OnClosed="() => _backLink!.FocusAsync().AsTask()" />
 }
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@CancelHref" OnClick="Cancel" @ref="_cancel" />
+    <BackLink Href="@CancelHref" OnClick="Cancel" @ref="_backLink" />
     @if (Ready)
     {
         <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
@@ -148,7 +148,7 @@ else
     // enabled, so the focus stays on it.
     private bool _deleting;
 
-    private BackLink? _cancel;
+    private BackLink? _backLink;
 
     private DeleteRecipeDialog? _deleteDialog;
 

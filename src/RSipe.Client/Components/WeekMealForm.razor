@@ -90,7 +90,7 @@
         <p role="alert">@Words["RemoveConfirm"]</p>
         <div class="person-actions">
             <button type="button" class="button button-danger" disabled="@_busy" @onclick="RemoveAsync">@Text["Remove"]</button>
-            <button type="button" class="button button-outline" @ref="_cancelButton" @onclick="CancelRemove">@Text["Close"]</button>
+            <button type="button" class="button button-outline" @ref="_closeButton" @onclick="CloseRemove">@Text["Close"]</button>
         </div>
     }
     else
@@ -110,9 +110,9 @@
     private ElementReference _dayInput;
     // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Close:
     // a held Enter key must not repeat into Remove. Close, or a failed remove, brings the focus back to Remove meal.
-    private ElementReference _cancelButton;
+    private ElementReference _closeButton;
     private ElementReference _removeButton;
-    private bool _focusCancel;
+    private bool _focusClose;
     private bool _focusRemove;
     private WeekPlan _plan = default!;
     private DateOnly _day;
@@ -181,10 +181,10 @@
             await FocusAsync();
         }
 
-        if (_focusCancel)
+        if (_focusClose)
         {
-            _focusCancel = false;
-            await _cancelButton.FocusAsync();
+            _focusClose = false;
+            await _closeButton.FocusAsync();
         }
         else if (_focusRemove)
         {
@@ -196,10 +196,10 @@
     private void AskRemove()
     {
         _confirmRemove = true;
-        _focusCancel = true;
+        _focusClose = true;
     }
 
-    private void CancelRemove()
+    private void CloseRemove()
     {
         _confirmRemove = false;
         _focusRemove = true;

@@ -76,7 +76,7 @@ else
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
-        <a class="button button-outline button-wide" href="@RecipeAddress">@Text["Close"]</a>
+        <a class="button button-outline button-wide" href="@RecipeAddress" @onclick="() => Navigation.BackOrTo(RecipeAddress)" @onclick:preventDefault>@Text["Close"]</a>
     </div>
 }
 
@@ -260,12 +260,13 @@ else
     // Returns true when it was there.
     private bool TakeTooBig()
     {
-        if (_errors.All(error => error.Rule != RecipeRule.TooBig))
-            return false;
+        _errors = RecipeText.WithoutTooBig(_errors, out var tooBig);
+        if (tooBig)
+        {
+            _message = RecipeText.TooBig(Text);
+        }
 
-        _errors = [.. _errors.Where(error => error.Rule != RecipeRule.TooBig)];
-        _message = RecipeText.TooBig(Text);
-        return true;
+        return tooBig;
     }
 
     // What each answer means for the page: a saved variation opens on the recipe page.

@@ -34,7 +34,7 @@ public sealed class ShoppingSwapSumTests
     private static readonly RecipeVariation Vegan = new(
         "Vegan", [new RecipeVariationChange(VariationChangeKind.Replace, 2, Line(Leek, 2, Unit.Piece, SupermarketSection.VegetablesFruit))], [], VariationCode.Vegan);
 
-    private static ShoppingResult Sum(ShoppingPick pick, FoodRules? rules, IReadOnlyList<CatalogueSwap>? swaps)
+    private static ShoppingResult Sum(ShoppingPick pick, FoodRules rules, IReadOnlyList<CatalogueSwap>? swaps)
     {
         var recipe = Details(YieldUnit.People, 1, "Pasta carbonara", 4, Lines, Vegan);
         return ShoppingKit.Sum([ShoppingVariation.Apply(pick, recipe, recipe, rules, swaps, "en")]);
@@ -86,7 +86,7 @@ public sealed class ShoppingSwapSumTests
     [Fact]
     public void Of_TheVariationsLines_ReplaceTheOnesItChanges()
     {
-        var result = Sum(new ShoppingPick(1, 4, 1, "Vegan"), null, null);
+        var result = Sum(new ShoppingPick(1, 4, 1, "Vegan"), FoodRules.None, null);
 
         Assert.DoesNotContain(result.Lines, line => line.Ingredient.Id == Onion.Id);
         Assert.Equal(Leek.Id, Assert.Single(result.Lines, line => line.Ingredient.Id == Leek.Id).Ingredient.Id);

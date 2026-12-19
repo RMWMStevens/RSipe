@@ -342,7 +342,7 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
     }
 
     [Fact]
-    public void IsSame_VersionStampOrTranslationDiffers_IsFalse()
+    public void IsSame_VersionStampTranslationOrNotesDiffer_IsFalse()
     {
         var shown = RecipeKit.Details(1, 2);
 

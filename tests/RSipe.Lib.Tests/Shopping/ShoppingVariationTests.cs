@@ -51,7 +51,7 @@ public sealed class ShoppingVariationTests
 
         Assert.Equal((2, false), ShoppingVariation.Resolve(pick, recipe, Rules(diet: DietLevel.Vegan), "en"));
         Assert.Equal((RecipeVariations.Original, false), ShoppingVariation.Resolve(pick, recipe, Rules(), "en"));
-        Assert.Equal((RecipeVariations.Original, false), ShoppingVariation.Resolve(pick, recipe, null, "en"));
+        Assert.Equal((RecipeVariations.Original, false), ShoppingVariation.Resolve(pick, recipe, FoodRules.None, "en"));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class ShoppingVariationTests
     {
         var pick = new ShoppingPick(1, 4, 2, "Vegan");
 
-        Assert.Equal((2, false), ShoppingVariation.Resolve(pick, Recipe(Quick, Vegan), null, "en"));
+        Assert.Equal((2, false), ShoppingVariation.Resolve(pick, Recipe(Quick, Vegan), FoodRules.None, "en"));
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class ShoppingVariationTests
     {
         var pick = new ShoppingPick(1, 4, 2, "Vegan");
 
-        Assert.Equal((1, false), ShoppingVariation.Resolve(pick, Recipe(Vegan, Quick), null, "en"));
+        Assert.Equal((1, false), ShoppingVariation.Resolve(pick, Recipe(Vegan, Quick), FoodRules.None, "en"));
     }
 
     [Fact]
@@ -83,8 +83,8 @@ public sealed class ShoppingVariationTests
     {
         var pick = new ShoppingPick(1, 4, 2, "Vegan");
 
-        Assert.Equal((RecipeVariations.Original, true), ShoppingVariation.Resolve(pick, Recipe(Quick), null, "en"));
-        Assert.Equal((RecipeVariations.Original, true), ShoppingVariation.Resolve(pick, Recipe(Quick, Quick), null, "en"));
+        Assert.Equal((RecipeVariations.Original, true), ShoppingVariation.Resolve(pick, Recipe(Quick), FoodRules.None, "en"));
+        Assert.Equal((RecipeVariations.Original, true), ShoppingVariation.Resolve(pick, Recipe(Quick, Quick), FoodRules.None, "en"));
     }
 
     [Fact]
@@ -92,9 +92,9 @@ public sealed class ShoppingVariationTests
     {
         var recipe = Recipe() with { ContributedVariations = [Contributed(5)] };
 
-        Assert.Equal((-5, false), ShoppingVariation.Resolve(new ShoppingPick(1, 4, -5), recipe, null, "en"));
-        Assert.Equal((RecipeVariations.Original, true), ShoppingVariation.Resolve(new ShoppingPick(1, 4, -6), recipe, null, "en"));
-        Assert.Equal((RecipeVariations.Original, true), ShoppingVariation.Resolve(new ShoppingPick(1, 4, -5), Recipe(), null, "en"));
+        Assert.Equal((-5, false), ShoppingVariation.Resolve(new ShoppingPick(1, 4, -5), recipe, FoodRules.None, "en"));
+        Assert.Equal((RecipeVariations.Original, true), ShoppingVariation.Resolve(new ShoppingPick(1, 4, -6), recipe, FoodRules.None, "en"));
+        Assert.Equal((RecipeVariations.Original, true), ShoppingVariation.Resolve(new ShoppingPick(1, 4, -5), Recipe(), FoodRules.None, "en"));
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class ShoppingVariationTests
     public void Apply_SwapsOffOrNotLoaded_SumsTheVariationWithoutSwaps(bool swapsOff, bool rulesMissing)
     {
         var recipe = Recipe(Vegan);
-        var rules = rulesMissing ? null : Rules(allergens: Allergens.Milk);
+        var rules = rulesMissing ? FoodRules.None : Rules(allergens: Allergens.Milk);
         var pick = new ShoppingPick(1, 4, 1, "Vegan", swapsOff);
 
         var result = ShoppingVariation.Apply(pick, recipe, recipe, rules, Swaps, "en");
@@ -146,7 +146,7 @@ public sealed class ShoppingVariationTests
         var source = Recipe(Vegan);
         var translated = source with { Name = "Pilav", Variations = [Vegan with { Name = "Vegaans" }] };
 
-        var result = ShoppingVariation.Apply(new ShoppingPick(1, 4, 1, "Vegan"), source, translated, null, null, "nl");
+        var result = ShoppingVariation.Apply(new ShoppingPick(1, 4, 1, "Vegan"), source, translated, FoodRules.None, null, "nl");
 
         Assert.Equal("Vegaans", result.Applied.VariationName);
         Assert.Equal("Pilav", result.Recipe.Name);

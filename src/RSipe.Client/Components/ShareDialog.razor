@@ -9,7 +9,7 @@
 <dialog id="@DialogId" class="share-dialog" aria-labelledby="share-title" @onclose="Closed">
     <div class="share-head">
         <h2 id="share-title">@Text["ShareTitle"]</h2>
-        <button type="button" class="round-button share-close" aria-label="@Text["ShareClose"]" @onclick="Close">
+        <button type="button" class="round-button share-close" aria-label="@Text["Close"]" @onclick="Close">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
     </div>
@@ -71,7 +71,7 @@
                         {
                             <button type="button" class="button button-danger" disabled="@_busy" @onclick="StopAsync">@Text["ShareStop"]</button>
                         }
-                        <button type="button" class="button button-outline" @onclick="CancelAsk">@Text["Close"]</button>
+                        <button type="button" class="button button-outline" @onclick="CloseAsk">@Text["Close"]</button>
                     </div>
                 </div>
             }
@@ -266,7 +266,7 @@
         _focusNext = FocusTarget.Question;
     }
 
-    private void CancelAsk()
+    private void CloseAsk()
     {
         _focusNext = _confirm == Confirm.NewLink ? FocusTarget.NewButton : FocusTarget.StopButton;
         _confirm = Confirm.None;
