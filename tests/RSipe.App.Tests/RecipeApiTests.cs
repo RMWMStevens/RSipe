@@ -94,6 +94,18 @@ public sealed class RecipeApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Get_SendsTheCataloguesDaysFreshWithEachLine()
+    {
+        var client = _factory.CreateClientFor(Cook);
+        var created = await CreateAsync(client, Satay());
+
+        var recipe = (await client.GetFromJsonAsync(RecipePaths.Recipe(created.Id), RSipeJsonContext.Default.RecipeDetails, Token))!;
+
+        // Chicken thigh and onion have a days-fresh value in the seed file; ketjap manis and salt have none.
+        Assert.Equal(new int?[] { 1, null, 6, null }, recipe.Ingredients.Select(line => line.DaysFresh));
+    }
+
+    [Fact]
     public async Task Get_AnIngredientTypedInTheRecipe_HasNoSectionAndIsNoStaple()
     {
         var client = _factory.CreateClientFor(Cook);
@@ -106,6 +118,7 @@ public sealed class RecipeApiTests : IAsyncLifetime
 
         Assert.Null(line.ShopSection);
         Assert.False(line.IsStaple);
+        Assert.Null(line.DaysFresh);
     }
 
     [Fact]

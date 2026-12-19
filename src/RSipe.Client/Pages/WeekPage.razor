@@ -89,7 +89,7 @@ else
                         @foreach (var entry in entries)
                         {
                             <WeekMealRow @key="(entry.Meal.Id, entry.Kind)" Entry="entry" Recipe="@_recipes.GetValueOrDefault(entry.Meal.RecipeId)" Today="_today"
-                                         OnChanged="ReloadAsync" OnRemoved="RemovedAsync" />
+                                         Shopped="Shopped" WeekFrom="From" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" />
                         }
                     </ul>
                 }

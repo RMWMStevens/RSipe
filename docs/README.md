@@ -20,7 +20,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Navigation](features/navigation.md), [history](features/history-after-a-save.md) | Back button, title, "RSipe" link; Back after a save | Navigation R1 to R7 |
 | [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start; a recipe's page with plus and More menus | Recipes R1 to R19 |
 | [Recipe editor](features/recipe-editor.md) | The three-page editor, the coverage check, missing ingredients | Coverage check R1 to R10 (its bar replaced by missing ingredients R1 to R11) |
-| [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, Development sign-in, seed list | Recipes R1 to R19 |
+| [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, dev sign-in, seed list | Recipes R1 to R19 |
 | [Recipe API](features/recipe-api.md) | The calls and their answers, and the rules of a save | Recipes R1 to R19 |
 | [Scaling and amounts in steps](features/scaling.md) | The servings stepper and its rounding, batches for recipes in pieces, the amount in a step | Recipes R1 to R19 |
 | [Variations](features/variations.md) | The author's variations: code, icon, picker, editor, rules, data | Variations R1 to R17 |
@@ -44,7 +44,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Printing](features/printing.md) | Print row, steps-beside layout, palette, PDF name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, trips, push | Week plan R1 to R14, freshness R1 to R4 |
+| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |

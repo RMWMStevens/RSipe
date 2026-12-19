@@ -165,6 +165,12 @@
   <data name="FreezeAmount" xml:space="preserve">
     <value>Vries direct in: {0} voor {1}</value>
   </data>
+  <data name="FreshNote" xml:space="preserve">
+    <value>Koop vers: {0}. Of vries het in.</value>
+  </data>
+  <data name="FreshLine" xml:space="preserve">
+    <value>{0} op {1} of later</value>
+  </data>
   <data name="JoinAnd" xml:space="preserve">
     <value>{0} en {1}</value>
   </data>
