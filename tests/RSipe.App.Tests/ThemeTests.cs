@@ -119,7 +119,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         Assert.True(ratio >= minimum, Invariant($"--{foreground} on --{background} in {theme}: {ratio:0.00}:1, needs {minimum}:1"));
     }
 
-    // Under "reduce motion", "Preparing…" pulses in --text down to --pulse-faintest.
+    // Under "reduce motion", the start caption ("Preparing…" or "Updating…") pulses in --text down to --pulse-faintest.
     [Theory]
     [InlineData(Dark)]
     [InlineData(Light)]

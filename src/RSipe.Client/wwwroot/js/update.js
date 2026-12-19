@@ -20,8 +20,8 @@
     const applyGapMs = 60000;
     // How long a page stays hidden before it applies a version that waits (see the visibilitychange handler).
     const hiddenApplyDelayMs = 1000;
-    // How long an automatic apply may take before the banner shows. A late takeover still reloads the
-    // page. In one phone run (Zenfone 9, 15 Dec 2026) the takeover and the new page's start took under 20 ms.
+    // How long a takeover may take, after an automatic apply or a tap, before the banner (or, after a tap,
+    // the button) shows again. A late takeover still reloads the page. In one phone run (Zenfone 9, 15 Dec 2026) the takeover and the new page's start took under 20 ms.
     const takeoverWaitMs = 5000;
     // How long the "updating" bar shows before an automatic apply that someone can see.
     const updatingNoticeMs = 1000;
@@ -42,6 +42,8 @@
     let updateListener = null;
     let hiddenTimer = null;
     let earlyWindowOpen = true;
+    // The user did something (an input event) since the load.
+    let touched = false;
     let writesInFlight = 0;
     // 'tap' or 'auto' from the moment the waiting worker is told to take over, until the page reloads.
     let applyMode = null;
@@ -69,8 +71,10 @@
         };
     }
 
-    function endEarlyWindow() {
+    // Called with the event for an input, and without one when the 10 s are over.
+    function endEarlyWindow(event) {
         earlyWindowOpen = false;
+        touched = touched || Boolean(event);
         inputEvents.forEach(type => window.removeEventListener(type, endEarlyWindow, true));
     }
 
@@ -157,16 +161,16 @@
             return;
         }
         applyMode = 'auto';
-        rememberApply();
         if (document.visibilityState === 'hidden') {
             postApply();
             return;
         }
         // A page that someone looks at says so for a moment first, so the reload does not look like a crash.
-        // Something may have started in that moment: check again.
+        // Something may have started in that moment (a touch, a busy page): check again. The end of the
+        // 10 s is not a touch: a version that arrived at 9.5 s still applies.
         setNotice('updating');
         setTimeout(() => {
-            if (isSafeToReload()) {
+            if (!touched && isSafeToReload()) {
                 postApply();
             } else {
                 applyMode = null;
@@ -176,6 +180,7 @@
     }
 
     function postApply() {
+        rememberApply();
         waitingWorker.postMessage({ type: 'APPLY_IF_ALONE' });
         // A worker that never answers (it stopped, or a rolled-back version does not know the message) leaves the banner.
         setTimeout(() => {
