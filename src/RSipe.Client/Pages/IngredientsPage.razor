@@ -210,7 +210,7 @@ else
 
     // On a wide window the add form gives way to the row's form, unless its own call is still running (then it takes the column back when that ends).
     // The other rows close themselves then (OnParametersSet), so they leave the list of open forms: a search keeps only rows that are open.
-    // A row whose call is still running stays open until it ends, but it leaves the list too (it comes back through Opened when the call ends).
+    // A row whose call is still running stays open until it ends, but it leaves the list too (it comes back through Opened if the call ends with the form still open).
     private void RowOpened(int id)
     {
         Activate(id);
