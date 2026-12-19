@@ -64,6 +64,19 @@ public sealed class WeekFreshTests
     }
 
     [Fact]
+    public void ForMeal_AMealCookedBeforeToday_KeepsTheComputedLatestBuyingDay()
+    {
+        // Last Friday's meal, today Monday: the buying day was last Wednesday (2 days on), so salmon warns.
+        // The latest buying day was last Thursday, before today; a past meal keeps it, it is not clamped to today.
+        var lastFriday = Monday.AddDays(-3);
+        var meal = Meal(1, 1, lastFriday);
+
+        var warning = Assert.Single(WeekFresh.ForMeal(meal, [Line(1, "salmon", 1)], WedSat, Monday, Monday.AddDays(-7)));
+
+        Assert.Equal(lastFriday.AddDays(-1), warning.LatestBuyingDay);
+    }
+
+    [Fact]
     public void ForMeal_CookedOnAShoppingDay_CountsFromThatDayAndNeverWarns()
     {
         var meal = Meal(1, 1, Saturday);

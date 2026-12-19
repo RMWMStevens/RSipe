@@ -3,7 +3,7 @@ namespace RSipe.Lib.Week;
 /// <summary>An ingredient line of a recipe as the freshness rule reads it: the catalogue id, the name in the language shown, and the days fresh.</summary>
 public sealed record FreshLine(int IngredientId, string Name, int? DaysFresh);
 
-/// <summary>One ingredient of a meal that is no longer fresh on the cooking day, with the latest day to buy it on, never before today.</summary>
+/// <summary>One ingredient of a meal that is no longer fresh on the cooking day, with the latest day to buy it on, never before today when the meal is cooked today or later.</summary>
 public sealed record FreshWarning(int IngredientId, string IngredientName, DateOnly LatestBuyingDay);
 
 /// <summary>
@@ -51,8 +51,9 @@ public static class WeekFresh
                 continue;
 
             // The latest buying day can fall before today when a trip started earlier; one cannot buy in the past.
+            // A meal cooked on an earlier day keeps its computed day.
             var latest = meal.Day.AddDays(-days);
-            if (latest < today)
+            if (latest < today && meal.Day >= today)
             {
                 latest = today;
             }
