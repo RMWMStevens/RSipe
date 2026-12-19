@@ -5,7 +5,7 @@
    then its own text again; when Saved turns false (an edit, or a new save), it shows its own text at once. The page keeps the
    sentence for screen readers in a hidden status region (docs/features/save-button.md). *@
 
-<button type="@Type" class="button @Class @(_showing ? "button-saved" : null)" disabled="@Disabled" @onclick="OnClick">
+<button type="@Type" class="button @Class @(_showing ? "button-saved" : null)" aria-disabled="@(Disabled ? "true" : null)" @onclick="OnClick">
     @if (_showing)
     {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>

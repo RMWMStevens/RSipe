@@ -22,7 +22,7 @@
                    aria-invalid="@(_emailError is null ? null : "true")" aria-describedby="@(_emailError is null ? null : "sign-in-email-error")" />
             <FieldError Id="sign-in-email-error" Message="@_emailError" Announce />
         </div>
-        <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SendCode"]</button>
+        <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Text["SendCode"]</button>
     </form>
     <p class="note sign-in-text">@Text["NoInviteYet"]</p>
 }
@@ -39,11 +39,11 @@ else
             <FieldError Id="sign-in-code-error" Message="@_codeError" Announce />
             <FieldError Id="sign-in-mail-error" Message="@_mailError" Announce />
         </div>
-        <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SignInTitle"]</button>
+        <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Text["SignInTitle"]</button>
     </form>
     <p class="note sign-in-text">@Text["NoMailHint"]</p>
     <div class="sign-in-links">
-        <button type="button" class="link-button" disabled="@(_wait > 0 || _busy)" @onclick="SendNewCodeAsync">
+        <button type="button" class="link-button" disabled="@(_wait > 0)" aria-disabled="@(_busy ? "true" : null)" @onclick="SendNewCodeAsync">
             @(_wait > 0 ? Text["SendNewCodeIn", _wait] : Text["SendNewCode"])
         </button>
         @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@

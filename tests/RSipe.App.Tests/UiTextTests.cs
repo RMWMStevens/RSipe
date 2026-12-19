@@ -235,13 +235,62 @@ public sealed class UiTextTests
 
         Assert.Equal(["BackLink.razor", "CookingNav.razor"], backUses);
         Assert.All(
-            ["IngredientAdminRow.razor", "IngredientsPage.razor", "WeekMealForm.razor", "GroupPage.razor", "GroupsPage.razor", "SwapsPage.razor",
-             "IngredientForm.razor", "VariationsEditor.razor", "EditIngredients.razor", "People.razor", "ShoppingPage.razor", "ShareDialog.razor", "ContributedVariationPage.razor"],
+            ["IngredientAdminRow.razor", "IngredientsPage.razor", "WeekMealForm.razor", "GroupsPage.razor", "SwapsPage.razor",
+             "IngredientForm.razor", "VariationsEditor.razor", "EditIngredients.razor", "ShareDialog.razor", "ContributedVariationPage.razor"],
             file => Assert.Contains(file, closeUses));
         Assert.DoesNotContain("Cancel", ResourceTexts.Read("Strings.resx").Keys);
         Assert.DoesNotContain("Cancel", ResourceTexts.Read("Strings.nl.resx").Keys);
         Assert.Equal("Close", ResourceTexts.Read("Strings.resx")["Close"]);
         Assert.Equal("Sluiten", ResourceTexts.Read("Strings.nl.resx")["Close"]);
+    }
+
+    // The safe button of a question that deletes or removes says "Keep it" ("Bewaren"): it names what happens to the data. A form and
+    // any other question keep "Close". The Share dialog's "Stop sharing" question ends a link, so it keeps "Close" (record 24 of the
+    // navigation decisions). Each row is a file and a part of the line of that safe button.
+    [Theory]
+    [InlineData("Components/DeleteRecipeDialog.razor", "autofocus @onclick=\"Close\"")]
+    [InlineData("Components/VariationPicker.razor", "@onclick=\"KeepIt\"")]
+    [InlineData("Components/VariationsEditor.razor", "@onclick=\"() => _removing = null\"")]
+    [InlineData("Pages/Editor/EditIngredients.razor", "@onclick=\"KeepLine\"")]
+    [InlineData("Pages/SwapsPage.razor", "@onclick=\"() => KeepSwap(swap)\"")]
+    [InlineData("Components/IngredientAdminRow.razor", "@ref=\"_closeRemove\"")]
+    [InlineData("Components/WeekMealForm.razor", "@onclick=\"CloseRemove\"")]
+    [InlineData("Pages/GroupPage.razor", "@onclick=\"CloseDelete\"")]
+    [InlineData("Pages/People.razor", "@onclick=\"() => _removing = null\"")]
+    [InlineData("Pages/ShoppingPage.razor", "@onclick=\"CloseClear\"")]
+    public void QuestionsThatDeleteOrRemove_NameTheSafeButtonKeepIt(string file, string safeButton)
+    {
+        var lines = File.ReadAllLines(Path.Combine(Repository.Root(), "src", "RSipe.Client", file));
+
+        var button = Assert.Single(lines, line => line.Contains(safeButton, StringComparison.Ordinal));
+        Assert.Contains("Text[\"KeepIt\"]", button, StringComparison.Ordinal);
+    }
+
+    // A button that is off while its call runs stays focusable: it has aria-disabled="true" (and js/app.js stops its clicks), not `disabled`,
+    // which drops the keyboard focus to the page. A button that is off for another reason (the first row's Up) keeps `disabled`, also
+    // together with the busy flag: that part is `aria-disabled`.
+    [Fact]
+    public void Buttons_DoNotSetDisabledFromTheBusyFlagAlone()
+    {
+        var busyFlags = new[] { "_busy", "Busy", "_saving", "_deleting", "Disabled" };
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var offenders = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories))
+        {
+            // Inside one <button ...> tag: no "<" between its start and the attribute.
+            foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(
+                File.ReadAllText(file), "<button\\b(?:(?!<).)*?\\sdisabled=\"@([^\"]*)\"", System.Text.RegularExpressions.RegexOptions.Singleline))
+            {
+                var parts = match.Groups[1].Value.Trim('(', ')').Split("||", StringSplitOptions.TrimEntries);
+                if (parts.All(busyFlags.Contains))
+                {
+                    offenders.Add($"{Path.GetFileName(file)}: disabled=\"@{match.Groups[1].Value}\"");
+                }
+            }
+        }
+
+        Assert.Empty(offenders);
+        Assert.Contains("aria-disabled", File.ReadAllText(Path.Combine(client, "Components", "SaveButton.razor")), StringComparison.Ordinal);
     }
 
     // The delete page lists what leaving removes: every DeleteFact text is shown there, so none goes stale unseen.

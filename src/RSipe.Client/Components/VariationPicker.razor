@@ -76,7 +76,7 @@
             <div class="notice notice-warning" role="alert">
                 <p>@Text["VariationRemoveAsk", asked.Variation.Name]</p>
                 <div class="field-row">
-                    <button type="button" class="button button-danger-outline" disabled="@_busy" @onclick="() => RemoveAsync(asked)">@Text["VariationRemove"]</button>
+                    <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="() => RemoveAsync(asked)">@Text["VariationRemove"]</button>
                     <button type="button" class="button button-outline" @onclick="KeepIt">@Text["KeepIt"]</button>
                 </div>
             </div>

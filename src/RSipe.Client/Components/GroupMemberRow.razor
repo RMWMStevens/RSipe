@@ -12,7 +12,7 @@
     }</span>
     @if (!IsMe && CanRemove)
     {
-        <button type="button" class="button button-outline" disabled="@Busy" aria-label="@(Invited ? Text["GroupInviteBackLabel", Name] : Text["GroupRemoveLabel", Name])" @onclick="OnRemove" @ref="_button">@Text["Remove"]</button>
+        <button type="button" class="button button-outline" aria-disabled="@(Busy ? "true" : null)" aria-label="@(Invited ? Text["GroupInviteBackLabel", Name] : Text["GroupRemoveLabel", Name])" @onclick="OnRemove" @ref="_button">@Text["Remove"]</button>
     }
 </li>
 

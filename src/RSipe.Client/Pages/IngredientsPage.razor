@@ -52,7 +52,7 @@ else
                 <div class="search-field">
                     <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
                     <input id="ingredient-search" class="input search-input" type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"
-                           placeholder="@Words["SearchPlaceholder"]" value="@_search" @oninput="e => _search = e.Value?.ToString() ?? string.Empty" />
+                           placeholder="@Words["SearchPlaceholder"]" value="@_search" @oninput="e => _search = e.Value?.ToString() ?? string.Empty" @ref="_searchInput" />
                 </div>
             </div>
 
@@ -95,8 +95,8 @@ else
                         <ul class="swap-list">
                             @foreach (var ingredient in notChecked)
                             {
-                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" OnGone="RowGoneAsync"
-                                                    Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
+                                <IngredientAdminRow @key="ingredient.Id" @ref="_rows[ingredient.Id]" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" OnGone="RowGoneAsync"
+                                                    OnSaved="RowSaved" OnRemoved="RowRemoved" Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
                             }
                         </ul>
                     </section>
@@ -108,8 +108,8 @@ else
                         <ul class="swap-list">
                             @foreach (var ingredient in checkedOnes)
                             {
-                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" OnGone="RowGoneAsync"
-                                                    Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
+                                <IngredientAdminRow @key="ingredient.Id" @ref="_rows[ingredient.Id]" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" OnGone="RowGoneAsync"
+                                                    OnSaved="RowSaved" OnRemoved="RowRemoved" Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
                             }
                         </ul>
                     </section>
@@ -135,11 +135,11 @@ else
 @code {
     // The add form: in the left column on a phone, in the right column on a wide window.
     private RenderFragment AddForm => @<section class="ingredient-add ingredient-edit" aria-labelledby="ingredient-add-title">
-        <h2 id="ingredient-add-title" tabindex="@(Wide.IsWide ? "-1" : null)" @ref="_addHeading">@Words["AddTitle"]</h2>
+        <h2 id="ingredient-add-title" tabindex="-1" @ref="_addHeading">@Words["AddTitle"]</h2>
         <IngredientAdminFields Id="ingredient-new" Draft="_draft" Errors="_errors" />
         <div class="field-row field-wrap">
             <button type="button" class="button button-outline" @onclick="CloseAdd">@Text["Close"]</button>
-            <button type="button" class="button button-primary form-save" disabled="@_busy" @onclick="AddAsync">@Words["AddSave"]</button>
+            <button type="button" class="button button-primary form-save" aria-disabled="@(_busy ? "true" : null)" @onclick="AddAsync">@Words["AddSave"]</button>
         </div>
         <div role="status">
             @if (_addFailed)
@@ -164,6 +164,16 @@ else
     private IReadOnlyList<RuleError> _errors = [];
     private ElementReference _addButton;
     private ElementReference _addHeading;
+    private ElementReference _searchInput;
+
+    // On a phone, a save or a remove that worked moves the focus once the list is loaded again: to the Edit button of the row that
+    // was saved (it may have moved to the other list), or of the row after the removed one, else the row before it, else the search
+    // field. _wantRow and _wantSearch are set by the row; LoadAsync turns them into _focusRow and _focusSearch for the next render.
+    private readonly Dictionary<int, IngredientAdminRow> _rows = [];
+    private int _wantRow;
+    private bool _wantSearch;
+    private int _focusRow;
+    private bool _focusSearch;
 
     // The forms that are open, in the order they were opened: a row's id, or AddFormId for the add form. On a phone they can be
     // several. A wide window shows the last one that is still there (ActiveId) and closes the others.
@@ -241,6 +251,21 @@ else
             await _addHeading.FocusAsync();
         }
 
+        if (_focusRow != 0)
+        {
+            var id = _focusRow;
+            _focusRow = 0;
+            if (_rows.TryGetValue(id, out var row))
+            {
+                await row.FocusEditAsync();
+            }
+        }
+        else if (_focusSearch)
+        {
+            _focusSearch = false;
+            await _searchInput.FocusAsync();
+        }
+
         if (!firstRender)
             return;
 
@@ -274,7 +299,33 @@ else
         {
             await Account.SessionEndedAsync();
         }
+        (_focusRow, _focusSearch, _wantRow, _wantSearch) = (_wantRow, _wantSearch, 0, false);
         StateHasChanged();
+    }
+
+    // A save that worked: the row's Edit button takes the focus after the reload, where the row is then. Not when another form is open
+    // (the admin went on to it): the focus stays where they are typing. A wide window keeps its own focus (the row's).
+    private void RowSaved(int id)
+    {
+        if (!Wide.IsWide && _open.Count == 0)
+        {
+            _wantRow = id;
+        }
+    }
+
+    // A remove that worked: the row goes with the reload, so the focus goes to the next row's Edit button in the order on the page
+    // (the not-checked ones, then the checked ones), else the one before it, else the search field.
+    private void RowRemoved(int id)
+    {
+        if (Wide.IsWide || _open.Count != 0 || _all is null)
+            return;
+
+        var shown = Shown();
+        var order = shown.Where(ingredient => !ingredient.IsChecked).Concat(shown.Where(ingredient => ingredient.IsChecked)).ToList();
+        var index = order.FindIndex(ingredient => ingredient.Id == id);
+        var neighbour = order.ElementAtOrDefault(index + 1) ?? (index > 0 ? order[index - 1] : null);
+        _wantRow = neighbour?.Id ?? 0;
+        _wantSearch = neighbour is null;
     }
 
     // The ingredients whose English or Dutch name holds the search text, ignoring case and accents, and every row whose form is open:
@@ -303,7 +354,7 @@ else
         _addFailed = false;
         _adding = true;
         Activate(AddFormId);
-        _focusAddForm = Wide.IsWide;
+        _focusAddForm = true;
     }
 
     private void CloseAdd()

@@ -9,13 +9,13 @@
 
 <div class="field scan-box">
     <div class="scan-box-actions">
-        <button type="button" class="button button-outline" aria-expanded="@(_open ? "true" : "false")" aria-controls="@PanelId" disabled="@Disabled" @ref="_toggle" @onclick="Toggle">
+        <button type="button" class="button button-outline" aria-expanded="@(_open ? "true" : "false")" aria-controls="@PanelId" aria-disabled="@(Disabled ? "true" : null)" @ref="_toggle" @onclick="Toggle">
             @(_open ? Text["ScanBoxClose"] : Text["ScanBox"])
         </button>
         @if (Draft.SourceBarcode.Length > 0)
         {
             <span class="note">@Text["ScanBoxBarcode", Draft.SourceBarcode]</span>
-            <button type="button" class="button button-outline" disabled="@Disabled" @onclick="Remove">@Text["ScanBoxRemove"]</button>
+            <button type="button" class="button button-outline" aria-disabled="@(Disabled ? "true" : null)" @onclick="Remove">@Text["ScanBoxRemove"]</button>
         }
     </div>
 

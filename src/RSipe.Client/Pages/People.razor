@@ -49,7 +49,7 @@ else
                         <label class="radio"><input type="radio" name="invite-language" value="nl" checked="@_dutch" @onchange="() => _dutch = true" />@Text["LanguageDutch"]</label>
                         <label class="radio"><input type="radio" name="invite-language" value="en" checked="@(!_dutch)" @onchange="() => _dutch = false" />@Text["LanguageEnglish"]</label>
                     </fieldset>
-                    <button type="submit" class="button button-primary button-wide" disabled="@_busy">@Text["SendInvite"]</button>
+                    <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Text["SendInvite"]</button>
                 </form>
                 <p class="note">@Text["InviteHelp"]</p>
                 @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
@@ -93,8 +93,8 @@ else
                                 </span>
                                 <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
                                 <span class="person-actions">
-                                    <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["SendAgainLabel", invite.Name]" @onclick="() => SendAgainAsync(invite)">@Text["SendAgain"]</button>
-                                    <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["WithdrawLabel", invite.Name]" @onclick="() => WithdrawAsync(invite)">@Text["Withdraw"]</button>
+                                    <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["SendAgainLabel", invite.Name]" @onclick="() => SendAgainAsync(invite)">@Text["SendAgain"]</button>
+                                    <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["WithdrawLabel", invite.Name]" @onclick="() => WithdrawAsync(invite)">@Text["Withdraw"]</button>
                                 </span>
                             </li>
                         }
@@ -118,8 +118,8 @@ else
                                     <span class="person-confirm" role="group" aria-label="@Text["RemoveMemberLabel", member.Name]">
                                         <span>@Text["RemoveConfirm", member.Name]</span>
                                         <span class="person-actions">
-                                            <button type="button" class="button button-danger" disabled="@_busy" @onclick="() => RemoveAsync(member)">@Text["Remove"]</button>
-                                            <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["Close"]</button>
+                                            <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="() => RemoveAsync(member)">@Text["Remove"]</button>
+                                            <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["KeepIt"]</button>
                                         </span>
                                     </span>
                                 }

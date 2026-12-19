@@ -1,5 +1,7 @@
+@using RSipe.Lib.Import
 @using RSipe.Lib.Text
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<ImportStrings> Words
 
 @* Adds or changes one ingredient line. The ingredient field suggests catalogue ingredients that
    match the typed text, ignoring case and accents, and offers a new ingredient when none is the
@@ -12,7 +14,7 @@
         <div class="field field-amount">
             <label class="field-label" for="amount">@Text["AmountField"]</label>
             <input id="amount" class="input" inputmode="decimal" autocomplete="off" @bind="Line.AmountText"
-                   aria-invalid="@(_amountError is null ? null : "true")" aria-describedby="@(_amountError is null ? null : "amount-error")" />
+                   aria-invalid="@(_amountError is null ? null : "true")" aria-describedby="@AmountDescribedBy" />
         </div>
         <div class="field field-grow">
             <label class="field-label" for="unit">@Text["UnitField"]</label>
@@ -27,6 +29,11 @@
         </div>
     </div>
     <FieldError Id="amount-error" Message="@_amountError" />
+    @if (Line.Uk is { } uk)
+    {
+        @* The UK value of a line read with a US pint, quart, gallon or fluid ounce: it stays while the author fixes the line. *@
+        <p id="amount-uk-hint" class="line-check-hint">@ImportText.UkHint(Words, Text, uk)</p>
+    }
 
     <div class="field">
         <label class="field-label" for="ingredient">@Text["IngredientField"]</label>
@@ -139,6 +146,15 @@
     public EventCallback OnRemove { get; set; }
 
     private bool Open => _open && _options.Count > 0;
+
+    private string? AmountDescribedBy =>
+        (_amountError, Line.Uk) switch
+        {
+            (not null, not null) => "amount-error amount-uk-hint",
+            (not null, null) => "amount-error",
+            (null, not null) => "amount-uk-hint",
+            _ => null,
+        };
 
     protected override void OnInitialized() =>
         _query = Line.Ingredient is { } ingredient ? Label(ingredient) : Line.NewName;

@@ -40,7 +40,7 @@ else
             </div>
             <div class="person-actions">
                 <button type="button" class="button button-outline" @onclick="StopCreating">@Text["Close"]</button>
-                <button type="submit" class="button button-primary" disabled="@_busy">@Text["CreateGroup"]</button>
+                <button type="submit" class="button button-primary" aria-disabled="@(_busy ? "true" : null)">@Text["CreateGroup"]</button>
             </div>
         </form>
     }
@@ -72,8 +72,8 @@ else
                             <span class="group-count">@Text["GroupInvitationWith", string.Join(", ", invitation.AcceptedNames)]</span>
                         </span>
                         <span class="person-actions">
-                            <button type="button" class="button button-primary" disabled="@_busy" aria-label="@Text["GroupAcceptLabel", invitation.Name]" @onclick="() => AcceptAsync(invitation)">@Text["GroupAccept"]</button>
-                            <button type="button" class="button button-outline" disabled="@_busy" aria-label="@Text["GroupDeclineLabel", invitation.Name]" @onclick="() => DeclineAsync(invitation)">@Text["GroupDecline"]</button>
+                            <button type="button" class="button button-primary" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupAcceptLabel", invitation.Name]" @onclick="() => AcceptAsync(invitation)">@Text["GroupAccept"]</button>
+                            <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupDeclineLabel", invitation.Name]" @onclick="() => DeclineAsync(invitation)">@Text["GroupDecline"]</button>
                         </span>
                     </li>
                 }

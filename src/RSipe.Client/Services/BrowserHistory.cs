@@ -28,6 +28,21 @@ internal static partial class BrowserHistory
     public static partial string? Previous();
 
     /// <summary>
+    /// How many entries the editor visit this entry belongs to has, up to and including this one (the first is 1), or 0 when
+    /// this is not an editor entry that <c>js/app.js</c> made (<see cref="NavigationHistory.LeaveEditorAsync"/>).
+    /// </summary>
+    [JSImport("globalThis.rsipe.history.editorDepth")]
+    public static partial int EditorDepth();
+
+    /// <summary>The address, without its <c>#fragment</c>, of the entry before the first entry of this editor visit, or null when it is not known.</summary>
+    [JSImport("globalThis.rsipe.history.editorBefore")]
+    public static partial string? EditorBefore();
+
+    /// <summary>The same as <see cref="Go"/>, done once the browser has made the move and the page has started to show that entry.</summary>
+    [JSImport("globalThis.rsipe.history.goAndWait")]
+    public static partial Task GoAndWaitAsync(int delta);
+
+    /// <summary>
     /// The state the current history entry was pushed with (Blazor's <c>HistoryEntryState</c>), or null. After a reload
     /// Blazor starts with no state until the first move, so this is the only way to know the entry that is there
     /// (<see cref="CookingHistory"/>).
