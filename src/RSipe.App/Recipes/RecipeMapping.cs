@@ -92,9 +92,9 @@ internal static class RecipeMapping
             ? new PhotoInfo(photo.FileName, photo.Width, photo.Height, photo.SmallWidth, photo.SmallHeight, photo.FromOpenFoodFacts)
             : null;
 
-    // A stored line (of the recipe or of a variation's change) with the catalogue's section, staple flag and pack size.
+    // A stored line (of the recipe or of a variation's change) with the catalogue's section, staple flag, pack size and days fresh.
     internal static RecipeIngredientLine LineOf(Ingredient ingredient, decimal? amount, Unit unit, string? section, string? note, bool dontScale) =>
-        new(amount, unit, NameWithNutritionOf(ingredient), section, note, dontScale, ingredient.Section, ingredient.IsStaple == true, PackOf(ingredient));
+        new(amount, unit, NameWithNutritionOf(ingredient), section, note, dontScale, ingredient.Section, ingredient.IsStaple == true, PackOf(ingredient), ingredient.DaysFresh);
 
     // The catalogue's pack size of an ingredient, or null for one that is not sold in fixed packs.
     internal static PackSize? PackOf(Ingredient ingredient) =>

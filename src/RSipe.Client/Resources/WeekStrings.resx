@@ -165,6 +165,12 @@
   <data name="FreezeAmount" xml:space="preserve">
     <value>Freeze right away: {0} for {1}</value>
   </data>
+  <data name="FreshNote" xml:space="preserve">
+    <value>Buy fresh: {0}. Or freeze it.</value>
+  </data>
+  <data name="FreshLine" xml:space="preserve">
+    <value>{0} on {1} or later</value>
+  </data>
   <data name="JoinAnd" xml:space="preserve">
     <value>{0} and {1}</value>
   </data>

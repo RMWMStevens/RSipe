@@ -2,11 +2,13 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
-@* One meal on one day of the week page. On its cooking day it has an Edit button, which opens the meal form under it, and the
-   freeze note for a long meal. On the days it covers it says where it is eaten from: the fridge or the freezer. *@
+@* One meal on one day of the week page. On its cooking day it has an Edit button, which opens the meal form under it, the
+   freeze note for a long meal, and the freshness warning for an ingredient that would be old by then. On the days it
+   covers it says where it is eaten from: the fridge or the freezer. *@
 
 @{
     var meal = Entry.Meal;
+    IReadOnlyList<FreshWarning> fresh = Entry.Kind == WeekEntryKind.Cooked ? WeekFresh.ForMeal(meal, FreshLines(), Shopped, Today, WeekFrom) : [];
 }
 <li class="week-entry">
     @if (Entry.Kind == WeekEntryKind.Cooked)
@@ -21,6 +23,13 @@
         @if (meal.Days > WeekFreeze.FridgeDays)
         {
             <p class="week-freeze">@WeekText.FreezeNote(Words, meal, Recipe)</p>
+        }
+        @if (fresh.Count > 0)
+        {
+            <p class="week-fresh">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                @WeekText.FreshNote(Words, fresh)
+            </p>
         }
 
         @if (_editing)
@@ -52,6 +61,14 @@
     [Parameter]
     public DateOnly Today { get; set; }
 
+    // The plan's shopping days, for the buying day of the freshness warning.
+    [Parameter]
+    public ShoppingDays Shopped { get; set; }
+
+    // The first day of the week the page shows, for the freshness warning without shopping days.
+    [Parameter]
+    public DateOnly WeekFrom { get; set; }
+
     // Raised after the meal is edited, so the page reads the plan again.
     [Parameter]
     public EventCallback OnChanged { get; set; }
@@ -78,6 +95,11 @@
             builder.CloseElement();
         }
     };
+
+    // The recipe's lines as the freshness rule reads them, or null when the recipe is not available.
+    private FreshLine[]? FreshLines() => Recipe is null
+        ? null
+        : [.. Recipe.Ingredients.Select(line => new FreshLine(line.Ingredient.Id, IngredientText.Name(line.Ingredient, null, Unit.None, RecipeText.Language), line.DaysFresh))];
 
     private async Task SavedAsync(WeekMeal meal)
     {

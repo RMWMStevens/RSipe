@@ -43,6 +43,17 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
+    public async Task PutAsync_Recipe_KeepsTheDaysFreshOfALine()
+    {
+        var line = new RecipeIngredientLine(300, Unit.Gram, new IngredientName(1, "zalmfilet", null, "salmon fillet", null), null, null, false,
+            DaysFresh: 1);
+
+        await _store.PutAsync(RecipeKit.Details(5) with { Ingredients = [line] }, _store.Epoch);
+
+        Assert.Equal(1, Assert.Single((await _store.GetAsync(5))!.Ingredients).DaysFresh);
+    }
+
+    [Fact]
     public async Task ListAsync_CopyOfAnotherFormat_CountsAsOlderThanAnyVersion()
     {
         await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "", "", 2, "{}");

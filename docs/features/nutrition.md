@@ -75,7 +75,7 @@ The migration `AddNutrition` adds the table `NevoFoods` and two columns that may
 - A recipe line's `IngredientName` has an optional `Nutrition` (`IngredientNutrition`): the four values per 100 g, the grams per piece and the grams per cup. It is empty for an ingredient with no NEVO food.
 - The recipe call (`GET /api/v1/recipes/{id}`, with its variations and contributed variations) and the swaps call (`GET /api/v1/swaps`, for the ingredient a swap brings in) fill it. The catalogue list for the picker does not.
 - The NEVO table stays on the server. The app never downloads it, so the first download does not grow with it.
-- An offline copy made before this feature has no `Nutrition`, so the copy format went up (`RecipeCopyStore.Format`, now 6): every old copy counts as old and the next sync fetches the recipe again. The admin's changes raise the `ContentStamp` of the recipes that use the ingredient, as a label change does, so a copy reloads then too.
+- An offline copy made before this feature has no `Nutrition`, so the copy format went up (`RecipeCopyStore.Format`): every old copy counts as old and the next sync fetches the recipe again. The admin's changes raise the `ContentStamp` of the recipes that use the ingredient, as a label change does, so a copy reloads then too.
 
 ## The first download
 

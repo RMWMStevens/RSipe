@@ -554,6 +554,19 @@
     font-weight: 600;
 }
 
+.week-fresh {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    margin: 0.25rem 0 0;
+    font-weight: 600;
+}
+
+.week-fresh svg {
+    flex: none;
+    align-self: center;
+}
+
 .week-form {
     margin: 0.75rem 0 0.5rem;
     padding: 1rem;

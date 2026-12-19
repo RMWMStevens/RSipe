@@ -53,6 +53,10 @@ public static class WeekText
             : words["Freeze", days];
     }
 
+    /// <summary>"Buy fresh: salmon on Thu or later, spinach on Wed or later. Or freeze it."</summary>
+    public static string FreshNote(IStringLocalizer<WeekStrings> words, IReadOnlyList<FreshWarning> warnings) =>
+        words["FreshNote", string.Join(", ", warnings.Select(warning => words["FreshLine", warning.IngredientName, Weekday(warning.LatestBuyingDay)].Value))].Value;
+
     private static string JoinDays(IStringLocalizer<WeekStrings> words, IReadOnlyList<DateOnly> days) =>
         days.Count == 1
             ? Weekday(days[0])

@@ -44,7 +44,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Printing](features/printing.md) | Print row, steps-beside layout, palette, PDF name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, trips, push | Week plan R1 to R14, freshness R1 to R4 |
+| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, trips, push, the freshness warning | Week plan R1 to R14, freshness R1 to R9 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |

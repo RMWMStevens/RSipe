@@ -40,6 +40,10 @@ flowchart LR
 
 "For tomorrow" is `WeekThaw.ForDay`: the frozen portions of meals eaten that day, then the ingredients ticked "from the freezer" on meals cooked that day. A meal whose recipe is not available is left out. The [reminder](freezer-reminders.md#sending) uses the same builder.
 
+## The freshness warning
+
+A meal warns on its cooking day when an ingredient would be old by then: a line under the meal, after the freeze note, with a clock icon and words, not colour alone: "Buy fresh: salmon on Thu or later, spinach on Wed or later. Or freeze it." It names each distinct ingredient of the recipe with days fresh set whose cooking day is more than that many days after the buying day, with the latest day to buy it on (the cooking day minus the days fresh). The buying day is the last shopping day on or before the cooking day; with no shopping days set it is today, and the warning shows only on the week that holds today ([record 10](../decisions/20261215-week-plan.md#10-what-happens-on-a-plan-with-no-shopping-days)). An ingredient ticked "Take from the freezer" in Edit never warns, so ticking it and saving clears the warning, and a recipe that is not available never warns. The values are the catalogue's [days fresh](recipe-data.md#seed-list); an ingredient without a value never warns. The rule is `WeekFresh` in `src/RSipe.Lib/Week/`, next to `WeekFreeze`; the meal row reads it from the recipe's lines, which carry `DaysFresh` like they carry `ShopSection`.
+
 ## Pages and calls
 
 ```mermaid
@@ -57,7 +61,7 @@ sequenceDiagram
         Week-->>Page: the plan's shopping days
     end
     Page->>Recipes: each recipe of the days shown
-    Page->>Page: WeekDays, WeekThaw, WeekShopping
+    Page->>Page: WeekDays, WeekThaw, WeekFresh, WeekShopping
 ```
 
 The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "Today" comes from the device through `rsipe.today()` in `js/app.js`: the client has no time-zone data.
@@ -96,7 +100,7 @@ All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the
 
 ## Files
 
-- `src/RSipe.Lib/Week/` (`WeekMeal`, `WeekMealRequest`, `WeekPaths`, `WeekRules`, `WeekFreeze`, `WeekDays`, `WeekRecipe`, `WeekThaw`, `WeekShopping`, `ShoppingDays`, `WeekShoppingDays`, `WeekTrips`)
+- `src/RSipe.Lib/Week/` (`WeekMeal`, `WeekMealRequest`, `WeekPaths`, `WeekRules`, `WeekFreeze`, `WeekFresh`, `WeekDays`, `WeekRecipe`, `WeekThaw`, `WeekShopping`, `ShoppingDays`, `WeekShoppingDays`, `WeekTrips`)
 - `src/RSipe.DAL/Entities/PlannedMeal.cs`, `src/RSipe.DAL/Entities/PlannedMealFrozen.cs`, `src/RSipe.DAL/Entities/Group.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261215223412_AddWeekMeals.cs`, `src/RSipe.DAL/Migrations/20261216052648_AddShoppingDays.cs`
 - `src/RSipe.App/Week/` (`WeekEndpoints`, `WeekOrchestrator`, `WeekOutcome`, `WeekMealSweepService`), `src/RSipe.App/Hosting/DailySweepService.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving)
 - `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Components/WeekMealRow.razor`, `src/RSipe.Client/Components/WeekMealForm.razor`, `src/RSipe.Client/Components/RecipeWeekAdd.razor`, `src/RSipe.Client/Components/WeekText.cs`, `src/RSipe.Client/Components/ShoppingDaysPick.razor`, `src/RSipe.Client/Components/WeekShopButton.razor`, `src/RSipe.Client/Layout/WeekButton.razor`
