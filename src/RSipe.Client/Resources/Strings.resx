@@ -420,6 +420,9 @@
   <data name="FindRecipes" xml:space="preserve">
     <value>Find recipes</value>
   </data>
+  <data name="FindTitle" xml:space="preserve">
+    <value>Find recipes</value>
+  </data>
   <data name="FindNeedsConnection" xml:space="preserve">
     <value>Finding recipes needs a connection. It loads by itself when you are back online.</value>
   </data>

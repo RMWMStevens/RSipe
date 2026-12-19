@@ -309,11 +309,11 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 26. How does the Find title fit at 320 px in Dutch?
 
-**Decision:** the Dutch title and button of the Find page say "Zoeken", not "Recepten zoeken" (Roel, 2026-12-19, in his own words, to a maintenance finding).
+**Decision:** the Dutch title of the Find page says "Zoeken", not "Recepten zoeken"; the button that opens the page keeps its name (Roel, 2026-12-19, in his own words, to a maintenance finding).
 
 **Alternatives**
 - **"Zoeken" (chosen):** the page is about recipes anyway; short enough to sit beside the buttons.
 - "Recepten": also short, but the start screen is "Recepten" too.
 - A new layout below 360 px: bigger change, not measured.
 
-**Why:** a short title needs no new layout. English stays "Find recipes". **Undo:** easy: one resource value.
+**Why:** a short title needs no new layout. English stays "Find recipes". **Undo:** easy: one resource value (`FindTitle`).

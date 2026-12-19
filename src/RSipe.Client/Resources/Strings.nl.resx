@@ -418,6 +418,9 @@
     <value>Nog geen eigen recepten. Voeg er een toe met de knop + (Nieuw recept), of zoek recepten van anderen.</value>
   </data>
   <data name="FindRecipes" xml:space="preserve">
+    <value>Recepten zoeken</value>
+  </data>
+  <data name="FindTitle" xml:space="preserve">
     <value>Zoeken</value>
   </data>
   <data name="FindNeedsConnection" xml:space="preserve">

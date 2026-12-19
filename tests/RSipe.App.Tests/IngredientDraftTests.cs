@@ -21,7 +21,7 @@ public sealed class IngredientDraftTests
     }
 
     [Fact]
-    public void Allergens_AreTheTickedBoxes_NoneWhenNoneOfThese_AndUnknownWithNeither()
+    public void ToSave_TickedBoxesNoneOfTheseOrNeither_GivesTheAllergensNoneOrNull()
     {
         var ticked = new IngredientDraft { Ticked = Allergens.Gluten | Allergens.Milk };
         var none = new IngredientDraft { NoneOfThese = true };

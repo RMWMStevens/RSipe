@@ -24,7 +24,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** one readable width for all pages. **Undo:** easy.
 
-**Replaced by** [record 1 of Wide layout](20261218-wide-layout.md#1-which-screens-get-a-wide-layout) (2026-12-18): the recipe page, cooking mode, Home, Find and the admin Ingredients, Swaps and People pages are up to 72rem wide on a screen of 840 x 480 px or more; every other page keeps the 640 px column.
+**Replaced by** [record 1 of Wide layout](20261218-wide-layout.md#1-which-screens-get-a-wide-layout) (2026-12-18) and [records 6](20261218-wide-layout.md#6-how-does-the-admin-ingredients-page-use-a-wide-screen) to [8](20261218-wide-layout.md#8-how-does-the-admin-people-page-use-a-wide-screen): the recipe page, cooking mode, Home, Find and the admin pages are up to 72rem wide from 840 x 480 px; others keep the 640 px column.
 
 ## 3. How big may the first download be?
 

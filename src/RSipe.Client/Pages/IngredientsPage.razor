@@ -170,7 +170,7 @@ else
     private const int AddFormId = -1;
     private readonly List<int> _open = [];
 
-    // 0 when none is open. A form whose row is not in the list any more (a search, a remove) does not count.
+    // 0 when none is open. A form whose row is not in the list any more (a remove) does not count; a search keeps the rows with an open form (Shown).
     private int ActiveId => _open.LastOrDefault(id => id == AddFormId ? _adding : _all is not null && Shown().Any(ingredient => ingredient.Id == id));
 
     private void Activate(int id)
@@ -209,9 +209,15 @@ else
     }
 
     // On a wide window the add form gives way to the row's form, unless its own call is still running (then it takes the column back when that ends).
+    // The other rows close themselves then (OnParametersSet), so they leave the list of open forms: a search keeps only rows that are open.
     private void RowOpened(int id)
     {
         Activate(id);
+        if (Wide.IsWide)
+        {
+            _open.RemoveAll(open => open != id && open != AddFormId);
+        }
+
         if (Wide.IsWide && !_busy)
         {
             _adding = false;
