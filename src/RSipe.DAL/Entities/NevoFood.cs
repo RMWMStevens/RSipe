@@ -6,7 +6,7 @@ namespace RSipe.DAL.Entities;
 /// They stay on the server and are not sent to the app. Docs: docs/features/nutrition.md.
 /// </summary>
 /// <remarks>
-/// A few NEVO foods (drinks) are stated per 100 ml. RSipe reads them as per 100 g, which counts 1 ml as 1 g.
+/// A few NEVO foods (53, all infant formula and rehydration salts) are stated per 100 ml. RSipe reads them as per 100 g, which counts 1 ml as 1 g.
 /// </remarks>
 public sealed class NevoFood
 {

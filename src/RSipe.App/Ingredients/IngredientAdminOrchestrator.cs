@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Hosting;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -77,7 +78,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         {
             await database.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException exception) when (DatabaseExtensions.IsConstraintError(exception))
         {
             // Two adds of one name at the same moment: the unique index lets one in.
             database.ChangeTracker.Clear();
@@ -124,7 +125,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         {
             await database.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException exception) when (DatabaseExtensions.IsConstraintError(exception))
         {
             database.ChangeTracker.Clear();
             return IngredientAdminResult.Rejected("name", RecipeRule.NotUnique);
@@ -159,7 +160,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
             .ThenBy(food => Math.Min(food.NameNl.Length, food.NameEn.Length))
             .ThenBy(food => food.Code)
             .Take(NevoSearchMax)
-            .Select(food => new NevoFoodInfo(food.Code, food.NameNl, food.NameEn, food.Kcal))];
+            .Select(InfoOf)];
     }
 
     /// <summary>The most foods a search answers with.</summary>
@@ -182,7 +183,9 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
 
     private static AdminIngredient Mapped(Ingredient row, int recipes) =>
         new(row.Id, row.NameNl, row.PluralNl, row.NameEn, row.PluralEn, row.Diet, row.Allergens, row.LabelsVerified, row.MachineNameLanguage, recipes,
-            row.Nevo is { } food ? new NevoFoodInfo(food.Code, food.NameNl, food.NameEn, food.Kcal) : null, row.GramsPerPiece);
+            row.Nevo is { } food ? InfoOf(food) : null, row.GramsPerPiece);
+
+    private static NevoFoodInfo InfoOf(NevoFood food) => new(food.Code, food.NameNl, food.NameEn, food.Kcal);
 
     private async Task<AdminIngredient> WithCountAsync(AdminIngredient ingredient, CancellationToken cancellationToken) =>
         ingredient with { Recipes = (await IngredientUses.FindAsync(database, ingredient.Id, null, cancellationToken)).Select(use => use.RecipeId).Distinct().Count() };

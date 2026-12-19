@@ -336,6 +336,20 @@ public sealed class IngredientRemoveApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Change_ToANameOfARemovedIngredient_TakesTheNameBackFromItsRecord()
+    {
+        await _app.AddRecipeUsingAsync(_boId, "Soup", _typo, ["Chop the lovaje."]);
+        await _admin.RemoveAsync(_typo, _lovage);
+        var chervil = await _app.AddIngredientAsync("kervel", "chervil", verified: true);
+
+        var response = await _admin.ChangeAsync(chervil, IngredientAdminKit.Save(nameNl: "kervel", nameEn: "Lovaje"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var record = await InDatabaseAsync(database => database.RemovedIngredients.SingleAsync(row => row.OldId == _typo, Token));
+        Assert.Equal((null, _lovage), (record.NameEnNormalized, record.ReplacedById));
+    }
+
+    [Fact]
     public async Task Remove_InUse_ANameBothSlotsHave_GivesEachRecipeTheWordOfItsOwnLanguage()
     {
         var old = await _app.AddIngredientAsync("kardoen", "kardoen");
