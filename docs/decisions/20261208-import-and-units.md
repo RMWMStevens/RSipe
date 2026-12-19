@@ -197,3 +197,14 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 - Neither: only pint and quart.
 
 **Why:** one rule for every unit where UK and US differ. **Undo:** cheap: the import only.
+
+## 18. Where does the other-value hint show while the line is edited?
+
+**Decision:** in the line's form, right under Amount and Unit, with no "Check this line" mark (Roel, 2026-12-19, from the autopilot question). The line keeps the mark and the hint until Save.
+
+**Alternatives**
+- **The hint only (chosen):** the form replaces the marked line, and the author is already checking it.
+- The hint with the mark: the mark says nothing more there.
+- Leave it: the hint goes while the form is open.
+
+**Why:** the other value is what helps while the amount is fixed. Builds on [record 16](#16-where-does-the-hint-with-the-other-value-go). **Undo:** cheap: the app only.

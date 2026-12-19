@@ -91,7 +91,7 @@ else
                             var swap = group[index];
                             var position = index;
                             @* A swap with its edit fields or remove question open stacks as on a phone, also on a wide window. *@
-                            <li class="@(_editing == swap.Id || _askRemove == swap.Id ? "swap-open" : null)">
+                            <li @key="swap.Id" class="@(_editing == swap.Id || _askRemove == swap.Id ? "swap-open" : null)">
                                 <div class="swap-text">
                                     <p>
                                         <span class="swap-to">@Label(swap.To)</span>

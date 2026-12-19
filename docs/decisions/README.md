@@ -53,7 +53,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261208-step-timers.md](20261208-step-timers.md) | Step timers |
 | [20261209-variations.md](20261209-variations.md) | Variations, also those that members contribute |
 | [20261210-food-rules.md](20261210-food-rules.md) | Diet and allergen rules, warnings, icons |
-| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, the Delete bin, the More menu, the Close button of a form, no dots on buttons that open a next step |
+| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, the Delete bin, the More menu, the Close button of a form, no dots on buttons that open a next step, Back after a save or an import, the "Keep it" button, buttons that are off during a call |
 | [20261210-photos.md](20261210-photos.md) | Dish photo and box photo |
 | [20261210-shopping-list.md](20261210-shopping-list.md) | The shopping list |
 | [20261211-batches.md](20261211-batches.md) | The Start button and batches |

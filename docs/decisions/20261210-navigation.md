@@ -297,6 +297,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** the form's "Back" closes the form, the top-left one leaves the page: one word for two actions confused Roel. One word for every such button. **Undo:** easy: two resource keys and the button order in the forms.
 
+**Replaced in part by** [record 29](#29-what-does-the-safe-button-of-a-delete-or-remove-question-say) (2026-12-19): the questions that delete or remove say "Keep it" instead of "Close".
+
 ## 25. Do buttons that open a next step end in dots?
 
 **Decision:** no. A button or link that only opens a next step (a question, a menu, a page that asks) says its word and nothing more: "Remove" / "Verwijder" on People, "Delete my account" / "Mijn account verwijderen", "Share" / "Delen" (Roel, 2026-12-18, from a consistency request). Follows [record 12 of Admin ingredients](20261218-admin-ingredients.md#12-what-does-the-ingredient-forms-remove-button-say) and [record 13](20261218-admin-ingredients.md#13-what-is-the-screen-reader-name-of-the-ingredient-forms-remove-button).
@@ -317,3 +319,46 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - A new layout below 360 px: bigger change, not measured.
 
 **Why:** a short title needs no new layout. English stays "Find recipes". **Undo:** easy: one resource value (`FindTitle`).
+
+## 27. What does Back do after the editor saves?
+
+**Decision:** Publish, Save and Save as draft leave the editor's pages out of the history: Back from the recipe goes to the page before the editor (Roel, 2026-12-19, from the autopilot question). Back while editing still steps through page 3, 2 and 1.
+
+**Alternatives**
+- **Skip the editor's entries (chosen):** a saved recipe is not a place to go back into.
+- The editor as one entry: Back while editing leaves it at once.
+- Leave it: Back opens the closed editor.
+
+**Why:** Back after a save must leave the recipe, not reopen a form. **Undo:** easy: client only.
+
+## 28. What does Back do after an import fills the form?
+
+**Decision:** the Import page is skipped: Back from the new recipe goes to the page before Import (Roel, 2026-12-19, from the autopilot question). Opened by its address, Import is replaced.
+
+**Alternatives**
+- **Skip Import (chosen):** it is a back button whose target is the entry before ([record 17](#17-how-is-the-phones-back-on-the-start-screen-fixed)).
+- Keep Import for a second try.
+
+**Why:** an imported draft is one step on. **Undo:** easy: one call.
+
+## 29. What does the safe button of a delete or remove question say?
+
+**Decision:** "Keep it" ("Bewaren") on all 10 questions that delete or remove something; forms and other questions keep "Close" (Roel, 2026-12-19, from the autopilot question). The Share dialog's "Stop sharing" keeps "Close". **Replaces** [record 24](#24-what-does-the-button-that-closes-a-form-say) in part.
+
+**Alternatives**
+- **"Keep it" on every delete or remove question (chosen):** the word says what happens to the data.
+- "Close" everywhere (recommended by Claude).
+- Leave the 5 that had "Keep it".
+
+**Why:** one word for one kind of question. **Undo:** easy: resource keys.
+
+## 30. Which way do buttons that are off during a call keep their focus?
+
+**Decision:** all 52 buttons whose off state came from a busy flag get `aria-disabled="true"` and the same dimmed look; a press does nothing until the call ends (Roel, 2026-12-19, from the autopilot question). Buttons off for another reason stay `disabled`.
+
+**Alternatives**
+- **All of them, one way (chosen):** `disabled` drops the focus to the page.
+- Only the buttons named in the bug list.
+- Keep `disabled` and restore the focus after.
+
+**Why:** one way everywhere. **Undo:** medium: 22 files.

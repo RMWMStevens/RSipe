@@ -152,3 +152,14 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 - Leave it out: the row just disappears.
 
 **Why:** the message was written but never shown. **Undo:** easy: client code only.
+
+## 15. Where does the focus go on a phone after the admin's actions?
+
+**Decision:** Edit goes to the edit form, Add ingredient to its heading, the form's Remove to "Keep it", a confirmed remove to the next row's Edit (else the row before, else the search field), a save that moves the row to that row's Edit, and OK on the replaced notice to the recipe title (Roel, 2026-12-19, from the autopilot question). The Swaps page follows it at both widths. The wide Ingredients page keeps its focus.
+
+**Alternatives**
+- **Focus lands on what took the pressed button's place (chosen).**
+- The form's first field: opens the phone keyboard.
+- The page title for all.
+
+**Why:** the focus stays where the user was working. **Undo:** easy: client only.
