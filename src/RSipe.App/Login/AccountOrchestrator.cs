@@ -23,7 +23,9 @@ public sealed class AccountOrchestrator(
     public Task<Me?> MeAsync(int userId, CancellationToken cancellationToken) =>
         database.Users
             .Where(user => user.Id == userId && user.LeftAt == null)
-            .Select(user => new Me(user.Id, user.DisplayName, user.Email, user.Role))
+            .Select(user => new Me(
+                user.Id, user.DisplayName, user.Email, user.Role,
+                database.GroupMembers.Count(row => row.UserId == user.Id && row.AcceptedAt == null)))
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <summary>

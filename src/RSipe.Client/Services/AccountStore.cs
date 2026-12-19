@@ -19,8 +19,8 @@ namespace RSipe.Client.Services;
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data), who's eating (a
 /// group's name or member ids) and the shopping list (it holds recipe ids), the recipes kept in memory for this session,
-/// the offline copies of recipes (they hold drafts), and the freezer reminder's time (the server drops the subscription
-/// with the session; see docs/features/freezer-reminders.md).
+/// the offline copies of recipes (they hold drafts), and the freezer reminder's time and the invitation notices' switch (the
+/// server drops the subscription with the session; see docs/features/freezer-reminders.md).
 /// </para>
 /// </remarks>
 public sealed class AccountStore(
@@ -33,8 +33,9 @@ public sealed class AccountStore(
     private const string SignedOutText = "out";
     private const string SignedOutUnclearedText = "out-uncleared";
     private const string SignedInText = "in";
-    // js/push.js keeps the freezer reminder's time here; empty is off.
+    // js/push.js keeps the freezer reminder's time here, and whether the invitation notices are on; empty is off.
     private const string ReminderEntry = "rsipe.reminder"; // secret-ok: the name of a localStorage entry
+    private const string InvitesEntry = "rsipe.invites"; // secret-ok: the name of a localStorage entry
 
     private bool _read;
 
@@ -152,8 +153,9 @@ public sealed class AccountStore(
         cooking.Clear();
         shopping.Clear();
         memory.Clear();
-        // So the next member on this device does not renew the last one's reminder as their own.
+        // So the next member on this device does not renew the last one's reminder and notices as their own.
         storage.Set(ReminderEntry, "");
+        storage.Set(InvitesEntry, "");
         await timers.ClearAsync();
         if (!_copiesCleared)
         {

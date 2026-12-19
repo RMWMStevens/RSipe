@@ -15,8 +15,12 @@ test('a device with the reminder on renews it ten seconds after the start', () =
     assert.deepEqual(start({ 'rsipe.reminder': '1200' }), [10000]);
 });
 
-for (const [name, stored] of [['never on', {}], ['turned off', { 'rsipe.reminder': '' }]]) {
-    test(`a device with the reminder ${name} schedules nothing`, () => {
+test('a device with only the invitation notices on renews them ten seconds after the start', () => {
+    assert.deepEqual(start({ 'rsipe.invites': '1' }), [10000]);
+});
+
+for (const [name, stored] of [['never on', {}], ['turned off', { 'rsipe.reminder': '', 'rsipe.invites': '' }]]) {
+    test(`a device with the reminder and the invitation notices ${name} schedules nothing`, () => {
         assert.deepEqual(start(stored), []);
     });
 }

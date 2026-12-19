@@ -44,7 +44,9 @@
     justify-content: flex-end;
 }
 
-/* The shopping list button (Layout/ShoppingButton.razor) looks like the account button, with the number of recipes on it. */
+/* The shopping list button (Layout/ShoppingButton.razor) looks like the account button, with the number of recipes on it.
+   The account button carries the same badge for the group invitations that wait (Layout/AccountButton.razor). */
+.account-button,
 .shopping-button {
     position: relative;
 }
@@ -270,6 +272,12 @@
 .nav-card svg {
     flex: none;
     color: var(--accent);
+}
+
+/* The group's name in the start screen's invitation line: plain and muted beside the bold label. */
+.invitation-notice-group {
+    font-weight: 400;
+    color: var(--muted);
 }
 
 .account-section {

@@ -1,0 +1,50 @@
+@implements IDisposable
+@inject InvitationStore Invitations
+@inject IStringLocalizer<Strings> Text
+
+@* The start screen's line while group invitations wait: "Group invitation · Home" for one, "2 group invitations" for
+   more. A tap opens the Groups page, where Accept and Decline are. The count comes with the account's answer; the
+   list is asked after the first render, and only while the count is above 0 (docs/fast-start.md, rule 5).
+   Docs: docs/features/group-invitation-notices.md. *@
+
+@if (Invitations.Count > 0 && (Invitations.List is not null || Invitations.LoadFailed))
+{
+    <a class="nav-card invitation-notice" href="account/groups">
+        @if (Invitations.Count == 1 && Invitations.List is [var only])
+        {
+            @* The group name is plain text beside the bold label, as in the design. *@
+            <span>@Text["InvitationLabelOne"]<span class="invitation-notice-group"> · @only.Name</span></span>
+        }
+        else
+        {
+            <span>@Line</span>
+        }
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </a>
+}
+
+@code {
+    // Without the list, or with more than one invitation, the count says it.
+    private string Line => Invitations.Count switch
+    {
+        1 => Text["InvitationLineOneUnnamed"].Value,
+        var count => Text["InvitationLineMany", count].Value,
+    };
+
+    protected override void OnInitialized() => Invitations.Changed += OnChanged;
+
+    public void Dispose() => Invitations.Changed -= OnChanged;
+
+    // After a render, behind Task.Yield (docs/fast-start.md, rule 5). The count can arrive after the first render, with the
+    // account's answer: that change renders again, and the list is asked for then. The store asks only while it has no list.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Invitations.Count > 0 && Invitations.List is null && !Invitations.LoadFailed)
+        {
+            await Task.Yield();
+            await Invitations.LoadAsync();
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+}

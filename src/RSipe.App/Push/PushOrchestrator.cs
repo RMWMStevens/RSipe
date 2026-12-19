@@ -6,7 +6,10 @@ using RSipe.Lib.Push;
 
 namespace RSipe.App.Push;
 
-/// <summary>Keeps the server's VAPID keys and each device's push subscription. See docs/features/freezer-reminders.md.</summary>
+/// <summary>
+/// Keeps the server's VAPID keys and each device's push subscription, for the freezer reminders and the group invitation
+/// notices. See docs/features/freezer-reminders.md.
+/// </summary>
 public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender, ILogger<PushOrchestrator> logger)
 {
     /// <summary>Returns the server's key pair, and makes it at the first need.</summary>
@@ -47,7 +50,8 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
         kept.Endpoint = request.Endpoint;
         kept.P256dh = request.P256dh;
         kept.Auth = request.Auth;
-        kept.Minutes = request.Minutes;
+        kept.Minutes = request.Minutes ?? PushRules.NoReminder;
+        kept.Invites = request.Invites;
         kept.Language = request.Language;
         kept.CheckedOn = checkedOn;
         // The app renews the subscription at each start, so two calls of one device can cross: the first one stands.

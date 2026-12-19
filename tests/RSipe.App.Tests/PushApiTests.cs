@@ -101,6 +101,42 @@ public sealed class PushApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Put_OnlyInvitations_StoresNoReminderTime_ThatNoReleaseFindsDue()
+    {
+        await _mia.SubscribeAsync(InviteSubscription());
+
+        var row = Assert.Single(await RowsAsync());
+        Assert.Equal((PushRules.NoReminder, true), (row.Minutes, row.Invites));
+        // A reminder is due when its minute is at or before the minute of the day, which is at most 23:59.
+        Assert.True(row.Minutes > 23 * 60 + 59);
+    }
+
+    [Fact]
+    public async Task Put_TheTwoPurposesAreSavedApart_AndTheOtherOneStays()
+    {
+        await _mia.SubscribeAsync();
+        var reminder = Assert.Single(await RowsAsync());
+        Assert.Equal((PushRules.DefaultMinutes, false), (reminder.Minutes, reminder.Invites));
+
+        await _mia.SubscribeAsync(Subscription(invites: true));
+        var both = Assert.Single(await RowsAsync());
+        Assert.Equal((PushRules.DefaultMinutes, true), (both.Minutes, both.Invites));
+
+        await _mia.SubscribeAsync(InviteSubscription());
+        var invitesOnly = Assert.Single(await RowsAsync());
+        Assert.Equal((PushRules.NoReminder, true), (invitesOnly.Minutes, invitesOnly.Invites));
+    }
+
+    [Fact]
+    public async Task Put_WithNeitherPurpose_Returns400_AndStoresNothing()
+    {
+        var response = await _mia.PutSubscriptionAsync(Subscription(minutes: null, invites: false));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Empty(await RowsAsync());
+    }
+
+    [Fact]
     public async Task Put_WithTheDevelopmentSignIn_Returns400_ForItHasNoSession()
     {
         var response = await _app.CreateClientFor("Test cook").PutSubscriptionAsync(Subscription());

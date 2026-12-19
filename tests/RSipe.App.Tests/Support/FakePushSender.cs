@@ -3,8 +3,8 @@ using RSipe.Lib.Push;
 
 namespace RSipe.App.Tests.Support;
 
-/// <summary>A push that a test sent: where to, and the title and body of the notification.</summary>
-public sealed record SentPush(PushTarget Target, string Title, string Body, TimeSpan TimeToLive);
+/// <summary>A push that a test sent: where to, the title and body of the notification, and the whole payload as JSON.</summary>
+public sealed record SentPush(PushTarget Target, string Title, string Body, TimeSpan TimeToLive, string Json = "");
 
 /// <summary>Keeps the pushes instead of sending them, so no test reaches a real push service.</summary>
 public sealed class FakePushSender : IPushSender
@@ -25,8 +25,16 @@ public sealed class FakePushSender : IPushSender
     /// <summary>A send to this address throws, as a bug in one device's send would.</summary>
     public string? ThrowsFor { get; set; }
 
-    public Task<PushOutcome> SendAsync(PushTarget target, VapidKeys keys, byte[] payload, TimeSpan timeToLive, CancellationToken cancellationToken)
+    /// <summary>When set, every send waits until the test completes it, as a slow push service would.</summary>
+    public TaskCompletionSource? Hold { get; set; }
+
+    public async Task<PushOutcome> SendAsync(PushTarget target, VapidKeys keys, byte[] payload, TimeSpan timeToLive, CancellationToken cancellationToken)
     {
+        if (Hold is { } hold)
+        {
+            await hold.Task.WaitAsync(cancellationToken);
+        }
+
         if (target.Endpoint == ThrowsFor)
         {
             throw new InvalidOperationException("Synthetic test failure");
@@ -34,7 +42,8 @@ public sealed class FakePushSender : IPushSender
 
         using var message = JsonDocument.Parse(payload);
         Sent.Add(new SentPush(
-            target, message.RootElement.GetProperty("title").GetString()!, message.RootElement.GetProperty("body").GetString()!, timeToLive));
-        return Task.FromResult(Outcome);
+            target, message.RootElement.GetProperty("title").GetString()!, message.RootElement.GetProperty("body").GetString()!, timeToLive,
+            System.Text.Encoding.UTF8.GetString(payload)));
+        return Outcome;
     }
 }

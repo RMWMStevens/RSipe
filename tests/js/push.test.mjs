@@ -86,8 +86,97 @@ test('turning on asks first, subscribes with the server key and sends the time a
     assert.equal(values.get('rsipe.reminder'), '1200');
     assert.deepEqual(did.calls.map(call => `${call.method} ${call.path}`), ['GET /api/v1/push/key', 'PUT /api/v1/push/subscription']);
     assert.deepEqual(did.calls[1].body, {
-        endpoint: 'https://fcm.googleapis.com/fcm/send/synthetic', p256dh: 'p', auth: 'a', minutes: 1200, language: 'nl',
+        endpoint: 'https://fcm.googleapis.com/fcm/send/synthetic', p256dh: 'p', auth: 'a', minutes: 1200, invites: false, language: 'nl',
     });
+});
+
+test('the invitation notices are saved with no reminder time, and the reminder stays off', async () => {
+    const { did, values } = browser({ permission: 'default' });
+
+    assert.equal(await push.turnInvitesOn(), 'on');
+
+    assert.equal(did.asked, 1);
+    assert.equal(values.get('rsipe.invites'), '1');
+    assert.equal(values.get('rsipe.reminder'), undefined);
+    assert.equal(did.calls[1].method, 'PUT');
+    assert.deepEqual(did.calls[1].body, {
+        endpoint: 'https://fcm.googleapis.com/fcm/send/synthetic', p256dh: 'p', auth: 'a', minutes: null, invites: true, language: 'nl',
+    });
+    assert.equal(await push.state(), 'off');
+    assert.equal(await push.invitesState(), 'on');
+});
+
+test('the two boxes keep the subscription for each other', async () => {
+    const { did, values } = browser({ stored: { 'rsipe.reminder': '1200' }, subscribedKey: serverKey });
+
+    // Invitation notices on beside the reminder: one subscription, both purposes.
+    assert.equal(await push.turnInvitesOn(), 'on');
+    assert.deepEqual([did.calls[1].body.minutes, did.calls[1].body.invites], [1200, true]);
+
+    // The reminder off: the subscription stays, for the invitations.
+    did.calls.length = 0;
+    assert.equal(await push.turnOff(), 'off');
+    assert.deepEqual(did.calls.map(call => call.method), ['GET', 'PUT']);
+    assert.deepEqual([did.calls[1].body.minutes, did.calls[1].body.invites], [null, true]);
+    assert.equal(did.unsubscribed, 0);
+    assert.equal(values.get('rsipe.reminder'), '');
+
+    // The reminder back on keeps the invitations on.
+    did.calls.length = 0;
+    assert.equal(await push.turnOn(1230), 'on');
+    assert.deepEqual([did.calls[1].body.minutes, did.calls[1].body.invites], [1230, true]);
+
+    // The invitations off: the subscription stays, for the reminder.
+    did.calls.length = 0;
+    assert.equal(await push.turnInvitesOff(), 'off');
+    assert.deepEqual([did.calls[1].body.minutes, did.calls[1].body.invites], [1230, false]);
+    assert.equal(did.unsubscribed, 0);
+    assert.equal(values.get('rsipe.invites'), '');
+});
+
+test('the subscription is removed only when both are off', async () => {
+    const { did, values } = browser({ stored: { 'rsipe.invites': '1' }, subscribedKey: serverKey });
+
+    assert.equal(await push.turnInvitesOff(), 'off');
+
+    assert.equal(did.calls[0].method, 'DELETE');
+    assert.equal(did.unsubscribed, 1);
+    assert.equal(values.get('rsipe.invites'), '');
+});
+
+test('turning the invitation notices off that removes nothing keeps them on', async () => {
+    const { values } = browser({ stored: { 'rsipe.invites': '1' }, deleteStatus: 500 });
+
+    assert.equal(await push.turnInvitesOff(), 'failed');
+    assert.equal(values.get('rsipe.invites'), '1');
+});
+
+for (const [answer, result] of [['denied', 'denied'], ['default', 'off']]) {
+    test(`a permission answer of ${answer} turns the invitation notices off`, async () => {
+        const { did, values } = browser({ permission: 'default', answer });
+
+        assert.equal(await push.turnInvitesOn(), result);
+
+        assert.equal(did.calls.length, 0);
+        assert.equal(values.get('rsipe.invites'), undefined);
+    });
+}
+
+test('the state of both boxes sends one renewal', async () => {
+    const { did } = browser({ stored: { 'rsipe.reminder': '1200', 'rsipe.invites': '1' }, subscribedKey: serverKey });
+
+    const states = await Promise.all([push.state(), push.invitesState()]);
+
+    assert.deepEqual(states, ['on:1200', 'on']);
+    assert.equal(did.calls.filter(call => call.method === 'PUT').length, 1);
+});
+
+test('the invitation notices are denied when the browser blocks notifications, and failed when the renewal fails', async () => {
+    browser({ permission: 'denied', stored: { 'rsipe.invites': '1' } });
+    assert.equal(await push.invitesState(), 'denied');
+
+    browser({ stored: { 'rsipe.invites': '1' }, putStatus: 500 });
+    assert.equal(await push.invitesState(), 'failed');
 });
 
 for (const [answer, result] of [['denied', 'denied'], ['default', 'off']]) {
@@ -173,4 +262,8 @@ test('the renewal after a start sends only for a signed-in member', async () => 
     const signedIn = browser({ stored: { 'rsipe.reminder': '1200', 'rsipe.account': 'in\nMia' } });
     await push.refresh();
     assert.equal(signedIn.did.calls[1].method, 'PUT');
+
+    const invitesOnly = browser({ stored: { 'rsipe.invites': '1', 'rsipe.account': 'in\nMia' } });
+    await push.refresh();
+    assert.deepEqual([invitesOnly.did.calls[1].body.minutes, invitesOnly.did.calls[1].body.invites], [null, true]);
 });

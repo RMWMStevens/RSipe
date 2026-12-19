@@ -59,6 +59,11 @@ else
         }
     </div>
 
+    @if (!Store.SignedOut)
+    {
+        <InvitationNotice />
+    }
+
     @if (Suggested && !Store.SignedOut)
     {
         @* "Suggested" can't be worked out: say so, and show the newest first. *@
