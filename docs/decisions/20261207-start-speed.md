@@ -24,14 +24,14 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** one readable width for all pages. **Undo:** easy.
 
-**Replaced by** [record 1 of Wide layout](20261218-wide-layout.md#1-which-screens-get-a-wide-layout) (2026-12-18): the recipe page, cooking mode, Home and Find are up to 72rem wide on a screen of 840 x 480 px or more; every other page keeps the 640 px column.
+**Replaced by** [record 1 of Wide layout](20261218-wide-layout.md#1-which-screens-get-a-wide-layout) (2026-12-18): the recipe page, cooking mode, Home, Find and the admin Ingredients, Swaps and People pages are up to 72rem wide on a screen of 840 x 480 px or more; every other page keeps the 640 px column.
 
 ## 3. How big may the first download be?
 
-**Decision:** 2900 KiB, compressed, over all the app's files (Roel, 2026-12-07; alternatives from the design question and the note). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
+**Decision:** 2900 KiB, compressed, over all the app's files (Roel, 2026-12-07). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
 
 **Alternatives**
-- **2900 KiB with language data (chosen):** Dutch formats and local times work; about 5% over the app then (2762 KiB).
+- **2900 KiB with language data (chosen):** Dutch formats and local times work; about 5% of room above the app's 2762 KiB.
 - **No time zone data, 2696 KiB:** local time shows UTC.
 - **No language data, 1685 KiB:** under 2 MB, but the app sets language and Dutch formats itself, and "é" sorts after "z".
 - **Report only:** never fails.
@@ -39,7 +39,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** the budget catches growth, such as a heavy library at start. **Undo:** one number.
 
-**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT; 2369 KiB in CI, so 2900 KiB stayed.
+**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT and no .NET language data; 2369 KiB in CI, so 2900 KiB stayed.
 
 **Replaced by** [record 12](#12-may-the-download-budget-go-up-for-the-week-plan) (2026-12-15): 3000 KiB.
 
@@ -63,7 +63,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Alternatives**
 - **Met within the noise (chosen).**
 - **Measure more first:** 10 more cached starts on the Pixel, then decide on their median.
-- **Missed, revisit the frontend:** as the skeleton note's rule says, compare with a JavaScript frontend before building features; real time for 5 ms.
+- **Missed, revisit the frontend:** as the skeleton note's rule says, compare with a JavaScript frontend before building features: a lot of work for a 5 ms miss.
 
 **Why:** after tuning, the Pixel 9 Pro gave a median of 505 ms for 5 cached starts (installed app, closing and opening it), against 799 ms before and a target under 500 ms. The same build varies by 20 to 30 ms between batches on the Zenfone. ⚠️ UNCERTAIN: the Pixel 9 Pro is a fast phone, so a pass there says nothing about a slower device (requires human review).
 

@@ -178,7 +178,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.
 
-**Note (2026-12-17):** the class is on ten pages now, see [Navigation](../features/navigation.md#pull-to-refresh).
+**Note (2026-12-19):** the class is on eleven pages now, see [App updates](../features/app-updates.md#pull-to-refresh).
 
 ## 15. What does the phone's Back button do while a popup menu is open?
 
@@ -224,6 +224,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Why:** Roel's note asked for them "at the top under a '+' button". **Undo:** cheap: client only.
 
 **Replaces** [record 13](#13-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
+
+**Replaces** [record 3 of Shopping list](20261210-shopping-list.md#3-how-do-recipes-get-onto-the-shopping-list), in part.
 
 ## 19. Are there text links in the app?
 

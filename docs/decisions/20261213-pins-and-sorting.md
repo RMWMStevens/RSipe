@@ -52,7 +52,8 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 
 **Decision:** with nothing pinned, the whole Pinned block is hidden; every sort with a direction gets both directions, so the list has eight options: Recent, Newest (the default), Oldest, Popular, A to Z, Z to A, Time shortest first and Time longest first (instead of Quickest and Slowest); Recent is first in the sort menu; the pin button sits to the right of Print (Roel, 2026-12-13, his own wording).
 
-**Alternatives:** not offered: these are Roel's own wishes.
+**Alternatives**
+- No other options were weighed: Roel's wishes.
 
 **Why:** no empty heading, both directions where they make sense, the most used choice on top, the pin as the last button. **Undo:** cheap: the menu list and markup.
 
