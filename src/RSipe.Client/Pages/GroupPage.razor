@@ -231,7 +231,7 @@ else
     private ElementReference _searchInput;
 
     // After an Add that worked, the focus goes to the Add button of the next person in the list, else the one before, else the search
-    // field; with no one left to add (no search field then) to the heading of that section.
+    // field; with no one left to add and no search text (no search field then) to the heading of that section.
     private readonly Dictionary<int, ElementReference> _addButtons = [];
     private int _focusAddId;
     private bool _focusAddTitle;
@@ -270,8 +270,8 @@ else
             }
             else
             {
-                // The search is not empty then, and its field is in the page.
-                await (_search.Length > 0 ? _searchInput : _addTitle).FocusAsync();
+                // Same target as the search branch above.
+                await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
             }
         }
         else if (_focusAddTitle)
