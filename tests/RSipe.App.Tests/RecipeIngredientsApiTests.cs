@@ -23,7 +23,7 @@ public sealed class RecipeIngredientsApiTests : IAsyncLifetime
         var ingredients = await _factory.CreateClientFor(Cook)
             .GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token);
 
-        Assert.InRange(ingredients!.Length, 180, 230);
+        Assert.InRange(ingredients!.Length, 230, 300);
         Assert.Contains(ingredients, i => i is { NameEn: "onion", NameNl: "ui", PluralEn: "onions", PluralNl: "uien" });
         Assert.All(ingredients, i => Assert.False(string.IsNullOrEmpty(i.NameNl) || string.IsNullOrEmpty(i.NameEn)));
     }

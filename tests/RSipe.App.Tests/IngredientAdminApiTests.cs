@@ -298,14 +298,14 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
     [Fact]
     public async Task Change_MovingANameToTheOtherSlot_LeavesTheDutchStepsAlone()
     {
-        var seeds = await _app.AddIngredientAsync(null, "pompoenpitten");
-        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soep", seeds, ["Rooster de pompoenpitten."], language: "nl");
+        var seeds = await _app.AddIngredientAsync(null, "moerbeien");
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soep", seeds, ["Pureer de moerbeien."], language: "nl");
 
-        var response = await _admin.ChangeAsync(seeds, IngredientAdminKit.Save(nameNl: "pompoenpitten", nameEn: "pumpkin seeds", diet: null, allergens: null));
+        var response = await _admin.ChangeAsync(seeds, IngredientAdminKit.Save(nameNl: "moerbeien", nameEn: "mulberries", diet: null, allergens: null));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var step = await _app.WithDatabaseAsync(database => database.Set<Step>().Where(s => s.RecipeId == recipe).Select(s => s.Text).SingleAsync(Token));
-        Assert.Equal("Rooster de pompoenpitten.", step);
+        Assert.Equal("Pureer de moerbeien.", step);
     }
 
     [Fact]
@@ -324,15 +324,15 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
     [Fact]
     public async Task Save_OfARecipeInADifferentLanguage_KeepsTheNameTheAdminSaved()
     {
-        var seeds = await _app.AddIngredientAsync(null, "pumpkin sedes");
-        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soep", seeds, ["Roast the pumpkin sedes."], published: false);
-        await _admin.ChangeAsync(seeds, IngredientAdminKit.Save(nameEn: "pumpkin seeds", diet: null, allergens: null));
+        var seeds = await _app.AddIngredientAsync(null, "mulberies");
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Soep", seeds, ["Mash the mulberies."], published: false);
+        await _admin.ChangeAsync(seeds, IngredientAdminKit.Save(nameEn: "mulberries", diet: null, allergens: null));
         var line = new RecipeIngredientSave(1m, Unit.Piece, seeds, null, null, null, null, false);
 
         var response = await RecipeApiKit.PutAsync(_bo, recipe, RecipeApiKit.Draft("Soep") with { Version = 3, Language = "nl", Ingredients = [line] });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var row = await RowAsync(seeds);
-        Assert.Equal((null, "pumpkin seeds"), (row.NameNl, row.NameEn));
+        Assert.Equal((null, "mulberries"), (row.NameNl, row.NameEn));
     }
 }

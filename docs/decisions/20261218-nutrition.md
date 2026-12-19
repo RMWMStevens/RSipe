@@ -1,6 +1,6 @@
 # Nutrition per recipe
 
-Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO seed fixes" (record 9), on 2026-12-18. Only Roel's decisions are here.
+Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO seed fixes" (record 9), on 2026-12-18, and "NEVO review of the ingredient seed" (records 10 and 11), on 2026-12-19. Only Roel's decisions are here.
 
 ## 1. Where do the nutrition values of the ingredients come from?
 
@@ -103,3 +103,25 @@ Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO see
 **Why:** a check of 304 rows by hand is not worth Roel's time. **Undo:** easy, a new seed and migration.
 
 **Replaces** the checking part of [record 7](#7-where-do-the-weights-per-piece-come-from).
+
+## 10. Which parts of the NEVO review of the ingredient seed are built?
+
+**Decision:** fix the wrong NEVO links and add common foods (Roel, 2026-12-19, from the autopilot question).
+
+**Alternatives**
+- **Fix links and add common foods (chosen):** vegetarian mince moves to a vegan NEVO food; foods such as vegetable oil, pear and lamb get rows with labels and a link.
+- Also NEVO synonyms as search words: the picker and recipe search would read short words, which is more code for a small gain.
+- Also rename seed rows to NEVO wording: NEVO writes table names ("Kool bloem- rauw"), which read worse.
+
+**Why:** the links give wrong values, and missing foods have no labels or nutrition. NEVO holds no allergen data, so no label changes. **Undo:** easy, a later seed file.
+
+## 11. How many common foods are added to the seed?
+
+**Decision:** about 50 (Roel, 2026-12-19, from the autopilot question).
+
+**Alternatives**
+- **About 50 (chosen):** foods that 3 or more NEVO recipes use, plus everyday foods that ranking misses.
+- About 25: only the top of the ranking.
+- About 90: every candidate.
+
+**Why:** covers the clear gaps in one batch. **Undo:** the admin removes rows; a later file adds more.

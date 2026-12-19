@@ -1,0 +1,51 @@
+name_en,nevo_code,confidence,note
+vegetable oil,5041,high,NEVO average of vegetable oils; labels: oil from plants
+rapeseed oil,3449,high,NEVO rapeseed oil; labels: oil from plants
+egg yolk,85,high,NEVO raw chicken egg yolk; labels: NEVO group Eggs
+egg white,358,high,NEVO raw chicken egg white; labels: NEVO group Eggs
+mixed nuts,207,high,NEVO mixed unsalted nuts; labels: NEVO recipe: almonds; cashews; hazelnuts; pecans; walnuts and peanuts
+sunflower seeds,872,high,NEVO sunflower seeds; labels: NEVO group Nuts and seeds; a seed and not a tree nut
+pumpkin seeds,2806,high,NEVO pumpkin seeds; labels: NEVO group Nuts and seeds; a seed and not a tree nut
+linseed,867,high,NEVO linseeds; labels: NEVO group Nuts and seeds; a seed and not a tree nut
+pecan nuts,1895,high,NEVO unroasted unsalted pecan nuts; labels: NEVO group Nuts and seeds; tree nut
+white cabbage,69,high,NEVO raw white cabbage; labels: NEVO group Vegetables
+chinese cabbage,21,high,NEVO raw Chinese cabbage; labels: NEVO group Vegetables
+butterhead lettuce,46,high,NEVO raw butterhead lettuce; labels: NEVO group Vegetables
+lamb's lettuce,65,high,NEVO raw lamb's lettuce; labels: NEVO group Vegetables
+green pepper,31,high,NEVO raw green sweet pepper; labels: NEVO group Vegetables
+yellow pepper,2740,high,NEVO raw yellow sweet pepper; labels: NEVO group Vegetables
+radish,124,high,NEVO raw radish; labels: NEVO group Vegetables
+parsnip,3127,high,NEVO raw parsnip; labels: NEVO group Vegetables
+fennel,849,high,NEVO raw fennel; labels: NEVO group Vegetables
+green asparagus,3220,high,NEVO raw green asparagus; labels: NEVO group Vegetables
+pak choi,1892,high,NEVO raw pak choi; labels: NEVO group Vegetables
+pear,2748,high,NEVO raw pear with skin; labels: NEVO group Fruit
+grapes,160,high,NEVO average grapes with skin; labels: NEVO group Fruit
+mango,692,high,NEVO mango; labels: NEVO group Fruit
+raspberries,161,high,NEVO raspberries; labels: NEVO group Fruit
+blueberries,152,high,NEVO blueberries; labels: NEVO group Fruit
+blackberries,157,high,NEVO blackberries; labels: NEVO group Fruit
+cherries,163,high,NEVO sweet cherries; labels: NEVO group Fruit
+plums,170,high,NEVO plums with skin; labels: NEVO group Fruit
+pineapple,150,high,NEVO fresh pineapple; labels: NEVO group Fruit
+kiwi,1056,high,NEVO green kiwi; labels: NEVO group Fruit
+melon,5369,medium,NEVO average of melons; labels: NEVO group Fruit
+watermelon,1105,high,NEVO watermelon; labels: NEVO group Fruit
+dried dates,181,high,NEVO dried dates; labels: NEVO group Fruit
+currants,185,high,NEVO dried currants; labels: NEVO group Fruit
+lamb,1675,medium,NEVO raw lamb average with more than 10 g fat; labels: NEVO group Meat and poultry
+turkey fillet,1936,high,NEVO raw turkey fillet; labels: NEVO group Meat and poultry
+edam,511,high,NEVO Edam 40+; labels: NEVO group Cheese
+cheddar,725,high,NEVO Cheddar; labels: NEVO group Cheese
+brie,593,medium,NEVO Brie 50+ (NEVO also has 60+); labels: NEVO group Cheese
+ricotta,3377,high,NEVO Ricotta; labels: NEVO group Cheese
+gorgonzola,1939,high,NEVO blue-mould Gorgonzola; labels: NEVO group Cheese
+wholemeal flour,222,high,NEVO wholemeal wheat flour; labels: NEVO group Cereal products; wheat
+quinoa,3153,high,NEVO raw quinoa; labels: NEVO group Cereal products; a seed without gluten
+barley,1890,medium,NEVO raw whole grain barley (pearl barley is polished); labels: NEVO group Cereal products; barley holds gluten
+buckwheat flour,208,high,NEVO buckwheat flour; labels: NEVO group Cereal products; buckwheat holds no gluten
+rye flour,218,medium,NEVO wholemeal rye flour; labels: NEVO group Cereal products; rye holds gluten
+potato starch,226,high,NEVO potato starch; labels: NEVO group Cereal products; made from potato
+pizza dough,1914,high,NEVO unprepared pizza and savoury pie dough; labels: NEVO recipe: olive oil; wheat flour; water; yeast and salt
+desiccated coconut,5497,high,NEVO grated dried coconut; labels: NEVO group Fruit; coconut is not a tree nut in the EU 14
+tahini,1461,high,NEVO sesame paste tahin; labels: NEVO group Savoury bread spreads; sesame

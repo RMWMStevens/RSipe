@@ -62,18 +62,22 @@ public static class SwapSeed
     /// would then stop the migration, so that row takes the seed's labels and is marked verified, and in the other language it
     /// gets the seed's name instead of the one the member typed, unless another row holds the seed's name. When two typed rows share one ingredient, each holds one of its names: the row
     /// with the English name is the one the swaps find, and both take the labels. A row that is verified already stays as it
-    /// is. Only for a migration: it names the columns as <c>AddIngredientSwaps</c> found them.
+    /// is. Only for a migration: it names the columns as <c>AddIngredientSwaps</c> found them. With <paramref name="skipRemoved"/>
+    /// (for a migration after <c>AddIngredientAdmin</c>, which made <c>RemovedIngredients</c>), a row whose name an earlier
+    /// removal holds is not inserted again (docs/migrations.md, rule 5). A row with <c>EditedByAdminAt</c> is verified, so the
+    /// rules above leave it as it is.
     /// </summary>
-    public static void InsertIngredients(MigrationBuilder migrationBuilder, string fileName)
+    public static void InsertIngredients(MigrationBuilder migrationBuilder, string fileName, bool skipRemoved = false)
     {
         foreach (var row in IngredientSeed.Read(fileName))
         {
             var labels = $"{(int)row.Diet}, {(int)row.Allergens}, {(int)row.Section}, {(row.IsStaple ? 1 : 0)}";
             var taken = $"\"NameNlNormalized\" = {Quote(row.NameNlNormalized)} OR \"NameEnNormalized\" = {Quote(row.NameEnNormalized)}";
+            var removed = skipRemoved ? $" AND NOT EXISTS (SELECT 1 FROM \"RemovedIngredients\" WHERE {taken})" : "";
             migrationBuilder.Sql(
                 "INSERT INTO \"Ingredients\" (\"NameNl\", \"PluralNl\", \"NameEn\", \"PluralEn\", \"NameNlNormalized\", \"NameEnNormalized\", \"Diet\", \"Allergens\", \"Section\", \"IsStaple\", \"LabelsVerified\") "
                 + $"SELECT {Quote(row.NameNl)}, {Quote(row.PluralNl)}, {Quote(row.NameEn)}, {Quote(row.PluralEn)}, {Quote(row.NameNlNormalized)}, {Quote(row.NameEnNormalized)}, {labels}, 1 "
-                + $"WHERE NOT EXISTS (SELECT 1 FROM \"Ingredients\" WHERE {taken});");
+                + $"WHERE NOT EXISTS (SELECT 1 FROM \"Ingredients\" WHERE {taken}){removed};");
             // A typed row found by one name takes the seed's name in the other language, unless another row holds that name already:
             // then that row is the one the swaps find, and both rows take the labels below.
             migrationBuilder.Sql(

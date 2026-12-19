@@ -20,6 +20,13 @@ public static class IngredientSeed
     /// <summary>The seed file the migration <c>AddRecipes</c> inserts.</summary>
     public const string First = "20261208-ingredients.csv";
 
+    /// <summary>
+    /// The seed file the migration <c>AddNevoAdditions</c> inserts, with <see cref="SwapSeed.InsertIngredients"/>: common foods
+    /// that NEVO has and the catalogue lacked. Its links and weights are in <see cref="NevoLinkSeed.Additions"/> and
+    /// <see cref="GramsPerPieceSeed.Additions"/>.
+    /// </summary>
+    public const string NevoAdditions = "20261219-nevo-additions.csv";
+
     private static readonly string[] Header = ["name_nl", "plural_nl", "name_en", "plural_en", "diet", "allergens", "section", "staple"];
 
     private static readonly Dictionary<string, DietLevel> Diets = new(StringComparer.Ordinal)
