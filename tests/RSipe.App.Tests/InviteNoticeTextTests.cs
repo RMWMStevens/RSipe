@@ -1,4 +1,5 @@
 using RSipe.App.Push;
+using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
 
@@ -19,25 +20,31 @@ public sealed class InviteNoticeTextTests
     [InlineData("nl", new[] { "Anna", "Ben", "Cas" }, "Met Anna, Ben en Cas.")]
     [InlineData("en", new[] { "A", "B", "C", "D", "E" }, "With A, B, C, D and E.")]
     [InlineData("en", new[] { "A", "B", "C", "D", "E", "F", "G" }, "With A, B, C, D, E and 2 more.")]
-    [InlineData("nl", new[] { "A", "B", "C", "D", "E", "F" }, "Met A, B, C, D, E en 1 anderen.")]
+    [InlineData("nl", new[] { "A", "B", "C", "D", "E", "F" }, "Met A, B, C, D, E en 1 ander.")]
+    [InlineData("nl", new[] { "A", "B", "C", "D", "E", "F", "G" }, "Met A, B, C, D, E en 2 anderen.")]
     [InlineData("en", new string[0], "")]
     public void Body_ListsThePeopleWhoAccepted(string language, string[] names, string body) => Assert.Equal(body, InviteNoticeText.Body(language, names));
 
-    [Fact]
-    public void Notice_HasTheWordsOfTheGroupsPage_InTheLanguageOfTheDevice()
+    [Theory]
+    [InlineData("en", "")]
+    [InlineData("nl", ".nl")]
+    public void Notice_HasTheWordsOfTheGroupsPage_InTheLanguageOfTheDevice(string language, string resourceLanguage)
     {
-        Assert.Equal(new InviteNotice(3, "Accept", "Decline", "You are now in Home.", "Invitation declined.", "Could not answer. Tap to open RSipe."), InviteNoticeText.Notice("en", 3, "Home"));
+        // The server has no .resx files and repeats the words of the client's: this keeps the two copies the same.
+        var strings = ResourceTexts.Read($"Strings{resourceLanguage}.resx");
 
-        var nl = InviteNoticeText.Notice("nl", 3, "Home");
-        Assert.Equal(("Accepteren", "Weigeren", "Je zit nu in Home.", "Uitnodiging geweigerd."), (nl.Accept, nl.Decline, nl.Accepted, nl.Declined));
+        var notice = InviteNoticeText.Notice(language, 3, "Home");
+
+        Assert.Equal((3, strings["GroupAccept"], strings["GroupDecline"], string.Format(strings["GroupAccepted"], "Home"), strings["GroupDeclined"]),
+            (notice.GroupId, notice.Accept, notice.Decline, notice.Accepted, notice.Declined));
     }
 
     [Fact]
-    public void ThePush_OfTheLongestNamesAndLetters_StaysUnderTheLimitOfAPush()
+    public void Notice_LongestNamesAndLetters_StaysUnderThePushLimit()
     {
-        // Group of 60 characters, five names of 50: all letters that the JSON writes as six bytes.
-        var group = new string('é', 60);
-        var names = Enumerable.Range(0, 6).Select(index => new string((char)('à' + index), 50)).ToList();
+        // The longest group name and five display names, all letters that the JSON writes as six bytes.
+        var group = new string('é', RSipe.Lib.Groups.GroupRules.NameMax);
+        var names = Enumerable.Range(0, 6).Select(index => new string((char)('à' + index), RSipe.Lib.Accounts.SignInRules.NameMax)).ToList();
         var message = new PushMessage(
             InviteNoticeText.Title("nl", group), InviteNoticeText.Body("nl", names), InviteNoticeText.Tag(2_000_000_000), InviteNoticeText.Notice("nl", 2_000_000_000, group));
 

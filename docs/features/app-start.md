@@ -113,7 +113,7 @@ The published worker, `service-worker.published.js`, works as follows:
 - **Activate:** it deletes the caches of older versions. The cache of the kept photos (`rsipe-photos`) has no version and is not touched: the app fills and empties it ([Offline recipes](offline-recipes.md#photos)).
 - **A photo of a recipe:** it looks in `rsipe-photos` (ignoring the `Vary` header, because an `<img>` sends other `Accept` headers than the `fetch` that kept the file) and goes to the network when the file is not there. The photo's name changes with the photo, so a kept answer is never old.
 - **A new version** waits until the page applies it by itself (a start nobody touched yet, or the app in the background, when a reload loses nothing) or the user taps the update banner. See [App updates](app-updates.md).
-- **A push** shows the [freezer reminder](freezer-reminders.md), and a tap on it opens the week page.
+- **A push** shows the [freezer reminder](freezer-reminders.md), and a tap on it opens the week page. A push of a [group invitation](group-invitation-notices.md#the-notification) has the buttons Accept and Decline, which the worker answers itself, and a tap on it opens the Groups page.
 
 The landing page at `/` registers the same worker, with the same options, so the app is often in the cache before its first start. See [Landing page](landing-page.md#pre-download).
 

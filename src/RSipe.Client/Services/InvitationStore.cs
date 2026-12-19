@@ -11,7 +11,7 @@ namespace RSipe.Client.Services;
 /// The count comes with <c>/api/v1/me</c> (<see cref="Me.Invitations"/>), so a start asks nothing more
 /// for it. The list is asked only while the count is above 0, after the first render
 /// (docs/fast-start.md, rule 5). A fresh answer of <c>/api/v1/me</c> drops the list, and the Groups page sets it after
-/// Accept and Decline. A sign-out drops both. Docs: docs/features/groups.md.
+/// Accept and Decline. A sign-out drops both. Docs: docs/features/group-invitation-notices.md.
 /// </remarks>
 public sealed class InvitationStore : IDisposable
 {

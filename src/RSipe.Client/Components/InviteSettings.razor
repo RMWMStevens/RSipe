@@ -1,9 +1,10 @@
 @using ScriptException = System.Runtime.InteropServices.JavaScript.JSException
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<WeekStrings> Words
 @inject ILogger<InviteSettings> Logger
 
 @* The group invitation notices of this device, on the Settings page: off or on, apart from the freezer reminder
-   (ReminderSettings.razor). The work is in js/push.js. Docs: docs/features/groups.md, docs/features/freezer-reminders.md. *@
+   (ReminderSettings.razor). The work is in js/push.js. Docs: docs/features/group-invitation-notices.md. *@
 
 @if (_loaded)
 {
@@ -66,7 +67,7 @@
         _on = state is "on" or "failed";
         _problem = state switch
         {
-            "denied" => Text["InviteNoticeDenied"].Value,
+            "denied" => Words["ReminderDenied"].Value,
             "failed" => Text["InviteNoticeFailed"].Value,
             _ => null,
         };
@@ -99,7 +100,7 @@
         _on = result is "on" || (!wanted && result != "off");
         _problem = result switch
         {
-            "denied" => Text["InviteNoticeDenied"].Value,
+            "denied" => Words["ReminderDenied"].Value,
             "failed" => Text[wanted ? "InviteNoticeFailed" : "InviteNoticeOffFailed"].Value,
             _ => null,
         };

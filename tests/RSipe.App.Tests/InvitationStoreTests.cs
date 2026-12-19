@@ -9,7 +9,7 @@ using RSipe.Lib.Groups;
 namespace RSipe.App.Tests;
 
 // The waiting group invitations on the client: the count that comes with the account's answer, and the list that is
-// asked only while the count is above 0 (docs/features/groups.md, docs/fast-start.md).
+// asked only while the count is above 0 (docs/features/group-invitation-notices.md, docs/fast-start.md).
 public sealed class InvitationStoreTests
 {
     private static readonly GroupInvitation Home = new(3, "Home", ["Anna", "Ben"]);
@@ -31,7 +31,7 @@ public sealed class InvitationStoreTests
     private void SignIn(int invitations) => _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member, invitations));
 
     [Fact]
-    public async Task NobodySignedIn_HasNoInvitations_AndAsksNothing()
+    public async Task LoadAsync_NobodySignedIn_HasNoInvitations_AndAsksNothing()
     {
         await _store.LoadAsync();
 
@@ -40,7 +40,7 @@ public sealed class InvitationStoreTests
     }
 
     [Fact]
-    public async Task NoInvitations_SendsNoRequest_AtTheStart()
+    public async Task LoadAsync_NoInvitations_SendsNoRequest()
     {
         SignIn(0);
 
@@ -52,7 +52,7 @@ public sealed class InvitationStoreTests
     }
 
     [Fact]
-    public async Task TheCountComesWithTheAccount_AndTheListIsAskedOnceWhileItIsAbove0()
+    public async Task LoadAsync_CountFromTheAccount_AsksForTheListOnce()
     {
         SignIn(1);
         Assert.Equal(1, _store.Count);
@@ -83,7 +83,7 @@ public sealed class InvitationStoreTests
     }
 
     [Fact]
-    public async Task AFreshAnswerOfTheAccount_DropsTheList_SoTheNextStartAsksAgain()
+    public async Task LoadAsync_AfterAFreshAnswerOfTheAccount_AsksAgain()
     {
         SignIn(1);
         _api.Invitations = [Home];
@@ -100,7 +100,7 @@ public sealed class InvitationStoreTests
     }
 
     [Fact]
-    public async Task ASignOut_ForgetsTheInvitations()
+    public async Task Count_AfterASignOut_IsForgotten()
     {
         SignIn(1);
         _api.Invitations = [Home];
@@ -113,7 +113,7 @@ public sealed class InvitationStoreTests
     }
 
     [Fact]
-    public async Task AFailedAsk_KeepsTheCount_IsNotRepeated_AndIsTriedAgainAfterAFreshAnswer()
+    public async Task LoadAsync_AfterAFailedAsk_KeepsTheCount_AndAsksAgainOnlyAfterAFreshAnswer()
     {
         SignIn(1);
         _api.Status = HttpStatusCode.ServiceUnavailable;
@@ -134,7 +134,7 @@ public sealed class InvitationStoreTests
     }
 
     [Fact]
-    public async Task A401_EndsTheSession()
+    public async Task LoadAsync_A401_EndsTheSession()
     {
         SignIn(1);
         _api.Status = HttpStatusCode.Unauthorized;
@@ -146,7 +146,7 @@ public sealed class InvitationStoreTests
     }
 
     [Fact]
-    public async Task AnAnswerThatComesAfterTheListWasSet_IsDropped()
+    public async Task LoadAsync_AnAnswerAfterSet_IsDropped()
     {
         SignIn(1);
         var gate = new TaskCompletionSource();

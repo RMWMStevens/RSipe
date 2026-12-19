@@ -1971,9 +1971,6 @@
   <data name="InviteNoticeUnsupported" xml:space="preserve">
     <value>Deze browser kan geen meldingen tonen. Zet RSipe op een telefoon eerst op je beginscherm.</value>
   </data>
-  <data name="InviteNoticeDenied" xml:space="preserve">
-    <value>Je browser blokkeert meldingen van RSipe. Sta ze toe in de instellingen van de browser voor deze site en zet dit daarna weer aan.</value>
-  </data>
   <data name="InviteNoticeFailed" xml:space="preserve">
     <value>De instelling kon niet worden opgeslagen. Probeer het opnieuw.</value>
   </data>

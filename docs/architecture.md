@@ -13,7 +13,7 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/mail.md#mail) | Server |
 | `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts for a box's name, brand, allergens and photo, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
 | `RSipe.Providers.Translation` | Translates recipe text between Dutch and English with one call to Mistral's chat API, for the [translations](features/translations.md#the-provider) | Server |
-| `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md) | Server |
+| `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md) and the [group invitation notices](features/group-invitation-notices.md) | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own in-memory SQLite database | CI |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | CI |
 

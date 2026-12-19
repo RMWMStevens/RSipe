@@ -14,6 +14,9 @@ public sealed class InviteNoticeQueue
 {
     private readonly Channel<InviteMade> _channel = Channel.CreateUnbounded<InviteMade>(new UnboundedChannelOptions { SingleReader = true });
 
+    /// <summary>True when no invitation waits for its notice.</summary>
+    public bool IsEmpty => !_channel.Reader.TryPeek(out _);
+
     public void Add(int userId, int groupId) => _channel.Writer.TryWrite(new InviteMade(userId, groupId));
 
     public IAsyncEnumerable<InviteMade> ReadAllAsync(CancellationToken cancellationToken) => _channel.Reader.ReadAllAsync(cancellationToken);

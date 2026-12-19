@@ -1,6 +1,6 @@
 # Settings
 
-The Settings page holds the choices a device keeps: the **language** (Same as device, Nederlands or English), the **theme** (Same as device, Light or Dark), the [freezer reminder](freezer-reminders.md) (off, or on with a time) and the [group invitation notices](group-invitation-notices.md) (off or on). It is at `/app/settings`, and the only way in is the "Settings" card on the [account page](accounts.md#the-app), after Food rules. All are per device, not per member: they live in the browser's `localStorage`, and the reminder also on the server. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules.
+The Settings page holds the choices a device keeps: the **language** (Same as device, Nederlands or English), the **theme** (Same as device, Light or Dark), the [freezer reminder](freezer-reminders.md) (off, or on with a time) and the [group invitation notices](group-invitation-notices.md) (off or on). It is at `/app/settings`, and the only way in is the "Settings" card on the [account page](accounts.md#the-app), after Food rules. All are per device, not per member: they live in the browser's `localStorage`, and the reminder and the invitation notices also on the server. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules.
 
 ```mermaid
 block-beta

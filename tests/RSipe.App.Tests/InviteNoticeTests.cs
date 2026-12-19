@@ -15,7 +15,7 @@ namespace RSipe.App.Tests;
 // The push that goes to a member's devices when someone invites them to a group, and the invitation count on /api/v1/me.
 // The notice is sent in the background, after the "add" answer, so a test waits for the pushes it expects. A test that
 // expects no push for an invitation makes a second invitation that does send, and waits for that one: the queue
-// handles invitations in order, so the earlier one is done by then. See docs/features/groups.md.
+// handles invitations in order, so the earlier one is done by then. See docs/features/group-invitation-notices.md.
 public sealed class InviteNoticeTests : IAsyncLifetime
 {
     private const string Mia = "mia@example.com";
@@ -215,7 +215,22 @@ public sealed class InviteNoticeTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Invite_AnswersBeforeThePushIsSent_AndOneDeviceThatFailsDoesNotStopTheOthers()
+    public async Task Invite_AnswersBeforeThePushIsSent()
+    {
+        await _bas.SubscribeAsync(InviteSubscription());
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _app.Push.Hold = hold;
+
+        var answer = await InviteAsync(_mia, _group, _basId, Token);
+
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        Assert.Empty(_app.Push.Sent.Snapshot());
+        hold.SetResult();
+        await WaitForPushesAsync(1);
+    }
+
+    [Fact]
+    public async Task Invite_OneDeviceThatFails_DoesNotStopTheOthers()
     {
         await _bas.SubscribeAsync(InviteSubscription(Endpoint + "-bas"));
         var tablet = await SessionAsync(Bas);

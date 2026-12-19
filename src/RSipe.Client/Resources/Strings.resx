@@ -1971,9 +1971,6 @@
   <data name="InviteNoticeUnsupported" xml:space="preserve">
     <value>This browser can't show notifications. On a phone, try adding RSipe to your home screen first.</value>
   </data>
-  <data name="InviteNoticeDenied" xml:space="preserve">
-    <value>Your browser blocks notifications from RSipe. Allow them in the browser's settings for this site, then turn this on again.</value>
-  </data>
   <data name="InviteNoticeFailed" xml:space="preserve">
     <value>The setting could not be saved. Try again.</value>
   </data>

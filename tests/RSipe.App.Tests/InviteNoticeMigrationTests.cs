@@ -49,7 +49,7 @@ public sealed class InviteNoticeMigrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TheReleaseBefore_StillSavesASubscription_AndNeverFindsAnInviteOnlyDeviceDue()
+    public async Task FreezerReminderOrchestrator_ReleaseBefore_StillSavesASubscription_AndNeverFindsAnInviteOnlyDeviceDue()
     {
         await _factory.WithDatabaseAsync(async database =>
         {

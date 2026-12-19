@@ -8,7 +8,7 @@
 
     // How long a print has to show a beforeprint event, in an iPhone or iPad Home Screen app.
     const printNoticeDelayMs = 1000;
-    // Well after the start, so renewing the freezer reminder costs the start nothing.
+    // Well after the start, so renewing the freezer reminder or the invitation notices costs the start nothing.
     const reminderRenewDelayMs = 10000;
     // The title of index.html: its <title> comes before this script.
     const appTitle = document.title;

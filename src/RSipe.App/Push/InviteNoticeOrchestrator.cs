@@ -11,7 +11,7 @@ namespace RSipe.App.Push;
 /// <summary>
 /// Sends the notice of one invitation to the devices of the invited member that turned invitation notices on. A device
 /// of an ended session gets nothing. The notice shows what the member sees in the app before they accept: the group's
-/// name and the names of the people who accepted, nothing else. See docs/features/groups.md.
+/// name and the names of the people who accepted, nothing else. See docs/features/group-invitation-notices.md.
 /// </summary>
 public sealed class InviteNoticeOrchestrator(
     RSipeDbContext database,

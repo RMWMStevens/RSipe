@@ -7,7 +7,7 @@ namespace RSipe.App.Push;
 public static class InviteNoticeText
 {
     // A push holds under 4 KB, and the JSON writes a letter such as é as six bytes: with a group name of 60 characters
-    // and names of 50, five names fit with room to spare.
+    // and names of 80, five names fit with room to spare.
     private const int NamesMax = 5;
 
     public static string Title(string language, string group) =>
@@ -28,7 +28,7 @@ public static class InviteNoticeText
         var shown = names.Take(NamesMax).ToList();
         var more = names.Count - shown.Count;
         var list = more > 0
-            ? string.Join(", ", shown) + (nl ? $" en {more} anderen" : $" and {more} more")
+            ? string.Join(", ", shown) + (nl ? (more == 1 ? " en 1 ander" : $" en {more} anderen") : $" and {more} more")
             : shown.Count == 1
                 ? shown[0]
                 : string.Join(", ", shown.SkipLast(1)) + (nl ? " en " : " and ") + shown[^1];

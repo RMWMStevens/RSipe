@@ -29,7 +29,7 @@ sequenceDiagram
     JS->>JS: keep the time under rsipe.reminder
 ```
 
-- `js/push.js` is an ES module that loads only when the Settings page shows it, and ten seconds after a start on a device that has the reminder on ([Fast start](../fast-start.md), rule 7). That second load sends the subscription again, so one that the browser or the server lost comes back, and the server gets the current language. It does so only for a signed-in member.
+- `js/push.js` is an ES module that loads only when the Settings page shows it, and ten seconds after a start on a device that has the reminder or the invitation notices on ([Fast start](../fast-start.md), rule 7). That second load sends the subscription again, so one that the browser or the server lost comes back, and the server gets the current language. It does so only for a signed-in member.
 - The device keeps the time under `rsipe.reminder` in `localStorage`; empty or absent is off. Every end of a session empties it (`AccountStore`), so the next member of the device does not take it over.
 - The same browser subscription also serves the [group invitation notices](group-invitation-notices.md#settings-and-the-subscription). `save()` sends both settings (`minutes` and `invites`). Turning the reminder off while the notices are on saves `minutes: null`; the subscription is removed only when both are off.
 - A server with another key (a restored database) makes the module drop the old subscription and make a new one.

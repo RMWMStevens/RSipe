@@ -50,10 +50,12 @@ public sealed class GroupInviteRaceTests : IAsyncLifetime
         });
         await using var database = _app.NewContext(other);
 
-        var result = await new GroupOrchestrator(database, TimeProvider.System, new InviteNoticeQueue(), NullLogger<GroupOrchestrator>.Instance)
+        var notices = new InviteNoticeQueue();
+        var result = await new GroupOrchestrator(database, TimeProvider.System, notices, NullLogger<GroupOrchestrator>.Instance)
             .AddMemberAsync(_groupId, _miaId, _basId, Token);
 
         Assert.Equal(GroupOutcome.Ok, result.Outcome);
+        Assert.True(notices.IsEmpty);
         Assert.Equal(2, await _app.WithDatabaseAsync(verify => verify.GroupMembers.CountAsync(row => row.GroupId == _groupId, Token)));
         Assert.Equal(1, await _app.WithDatabaseAsync(verify => verify.GroupMembers.CountAsync(row => row.GroupId == _groupId && row.UserId == _basId, Token)));
     }

@@ -25,8 +25,16 @@ public sealed class FakePushSender : IPushSender
     /// <summary>A send to this address throws, as a bug in one device's send would.</summary>
     public string? ThrowsFor { get; set; }
 
-    public Task<PushOutcome> SendAsync(PushTarget target, VapidKeys keys, byte[] payload, TimeSpan timeToLive, CancellationToken cancellationToken)
+    /// <summary>When set, every send waits until the test completes it, as a slow push service would.</summary>
+    public TaskCompletionSource? Hold { get; set; }
+
+    public async Task<PushOutcome> SendAsync(PushTarget target, VapidKeys keys, byte[] payload, TimeSpan timeToLive, CancellationToken cancellationToken)
     {
+        if (Hold is { } hold)
+        {
+            await hold.Task.WaitAsync(cancellationToken);
+        }
+
         if (target.Endpoint == ThrowsFor)
         {
             throw new InvalidOperationException("Synthetic test failure");
@@ -36,6 +44,6 @@ public sealed class FakePushSender : IPushSender
         Sent.Add(new SentPush(
             target, message.RootElement.GetProperty("title").GetString()!, message.RootElement.GetProperty("body").GetString()!, timeToLive,
             System.Text.Encoding.UTF8.GetString(payload)));
-        return Task.FromResult(Outcome);
+        return Outcome;
     }
 }

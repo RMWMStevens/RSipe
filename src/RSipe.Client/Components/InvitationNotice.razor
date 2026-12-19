@@ -5,7 +5,7 @@
 @* The start screen's line while group invitations wait: "Group invitation · Home" for one, "2 group invitations" for
    more. A tap opens the Groups page, where Accept and Decline are. The count comes with the account's answer; the
    list is asked after the first render, and only while the count is above 0 (docs/fast-start.md, rule 5).
-   Docs: docs/features/groups.md. *@
+   Docs: docs/features/group-invitation-notices.md. *@
 
 @if (Invitations.Count > 0 && (Invitations.List is not null || Invitations.LoadFailed))
 {
@@ -35,23 +35,13 @@
 
     public void Dispose() => Invitations.Changed -= OnChanged;
 
-    // After the first render, behind Task.Yield (docs/fast-start.md, rule 5).
+    // After a render, behind Task.Yield (docs/fast-start.md, rule 5). The count can arrive after the first render, with the
+    // account's answer: that change renders again, and the list is asked for then. The store asks only while it has no list.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
-        {
-            await Task.Yield();
-            await Invitations.LoadAsync();
-        }
+        await Task.Yield();
+        await Invitations.LoadAsync();
     }
 
-    // The count can arrive after the first render, with the account's answer: ask for the list then.
-    private void OnChanged()
-    {
-        _ = InvokeAsync(async () =>
-        {
-            StateHasChanged();
-            await Invitations.LoadAsync();
-        });
-    }
+    private void OnChanged() => InvokeAsync(StateHasChanged);
 }
