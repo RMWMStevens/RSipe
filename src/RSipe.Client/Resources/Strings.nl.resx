@@ -1935,8 +1935,8 @@
   <data name="GroupPeopleRulesNone" xml:space="preserve">
     <value>Niemand hier deelt voedselregels.</value>
   </data>
-  <data name="InvitationLineOne" xml:space="preserve">
-    <value>Groepsuitnodiging · {0}</value>
+  <data name="InvitationLabelOne" xml:space="preserve">
+    <value>Groepsuitnodiging</value>
   </data>
   <data name="InvitationLineOneUnnamed" xml:space="preserve">
     <value>1 groepsuitnodiging</value>

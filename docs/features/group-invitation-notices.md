@@ -4,7 +4,7 @@ A person who is invited to a [group](groups.md) sees it where the app opens: a l
 
 ## What a member sees
 
-- **The start screen** shows one line at the top while invitations wait: "Group invitation · Home" for one, "2 group invitations" for more ("Groepsuitnodiging · Home", "2 groepsuitnodigingen"), with an arrow. A tap opens the Groups page, where Accept and Decline are. With none waiting there is no line and no request.
+- **The start screen** shows one line at the top while invitations wait: "Group invitation · Home" for one, "2 group invitations" for more ("Groepsuitnodiging · Home", "2 groepsuitnodigingen"), with an arrow. The group's name is plain and muted beside the bold label. A tap opens the Groups page, where Accept and Decline are. With none waiting there is no line and no request.
 - **The account button** has a number badge like the shopping button's, on every page. Its name says it: "Your account, 1 invitation".
 - **Settings, "Group invitations":** "Notify me on this device", off by default, per device, apart from the [freezer reminder](freezer-reminders.md). Ticking asks the browser's permission. A device with neither box on has no subscription.
 - **The notification:** "You are invited to Home" ("Je bent uitgenodigd voor Home"), "With Anna and Ben." ("Met Anna en Ben."), in the device's language, with the buttons Accept and Decline ("Accepteren", "Weigeren"). A tap on the notification opens `/app/account/groups`. A button answers from the service worker and shows the outcome as a notification with no buttons: "You are now in Home.", "Invitation declined.", or "Could not answer. Tap to open RSipe." (offline, signed out, invitation gone). A browser that shows no buttons has the tap.
@@ -90,4 +90,4 @@ One browser subscription serves both the reminder and the invitation notices, so
 - `src/RSipe.DAL/Entities/PushSubscription.cs`, `src/RSipe.DAL/Migrations/20261219041216_AddInviteNotices.cs`
 - `src/RSipe.Client/Services/InvitationStore.cs`, `src/RSipe.Client/Components/InvitationNotice.razor`, `src/RSipe.Client/Components/InviteSettings.razor`, `src/RSipe.Client/Layout/AccountButton.razor`, `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Services/ReminderScript.cs`, `src/RSipe.Client/Services/AccountStore.cs`
 - `src/RSipe.Client/wwwroot/js/push.js`, `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`, `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css`
-- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`InvitationLine*`, `YourAccountInvitations`, `InviteNotice*`)
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`InvitationLabelOne`, `InvitationLine*`, `YourAccountInvitations`, `InviteNotice*`)

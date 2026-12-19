@@ -274,6 +274,12 @@
     color: var(--accent);
 }
 
+/* The group's name in the start screen's invitation line: plain and muted beside the bold label. */
+.invitation-notice-group {
+    font-weight: 400;
+    color: var(--muted);
+}
+
 .account-section {
     display: flex;
     flex-direction: column;

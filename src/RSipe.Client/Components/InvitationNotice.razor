@@ -10,16 +10,23 @@
 @if (Invitations.Count > 0 && (Invitations.List is not null || Invitations.LoadFailed))
 {
     <a class="nav-card invitation-notice" href="account/groups">
-        <span>@Line</span>
+        @if (Invitations.Count == 1 && Invitations.List is [var only])
+        {
+            @* The group name is plain text beside the bold label, as in the design. *@
+            <span>@Text["InvitationLabelOne"]<span class="invitation-notice-group"> · @only.Name</span></span>
+        }
+        else
+        {
+            <span>@Line</span>
+        }
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </a>
 }
 
 @code {
-    // A single invitation names its group when the list is known; without the list the count still says it.
+    // Without the list, or with more than one invitation, the count says it.
     private string Line => Invitations.Count switch
     {
-        1 when Invitations.List is [var only] => Text["InvitationLineOne", only.Name].Value,
         1 => Text["InvitationLineOneUnnamed"].Value,
         var count => Text["InvitationLineMany", count].Value,
     };

@@ -1935,8 +1935,8 @@
   <data name="WeekTitle" xml:space="preserve">
     <value>Week plan</value>
   </data>
-  <data name="InvitationLineOne" xml:space="preserve">
-    <value>Group invitation · {0}</value>
+  <data name="InvitationLabelOne" xml:space="preserve">
+    <value>Group invitation</value>
   </data>
   <data name="InvitationLineOneUnnamed" xml:space="preserve">
     <value>1 group invitation</value>
