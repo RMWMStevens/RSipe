@@ -52,7 +52,7 @@
 }
 
 /* The same colours as a primary button, so the contrast is the buttons'. The Filters button's number shares them. */
-.shopping-count,
+.icon-badge,
 .button-badge {
     box-sizing: border-box;
     font-size: 0.75rem;
@@ -62,7 +62,7 @@
     background: var(--accent);
 }
 
-.shopping-count {
+.icon-badge {
     position: absolute;
     top: 3px;
     right: 0;
