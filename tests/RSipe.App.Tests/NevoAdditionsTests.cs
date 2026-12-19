@@ -138,6 +138,11 @@ public sealed class NevoAdditionsTests
                 "INSERT INTO Ingredients (NameNl, NameNlNormalized, LabelsVerified, Section, IsStaple, EditedByAdminAt) VALUES ('kiwi', 'kiwi', 0, 0, 0, '2026-12-18 10:00:00')", Token);
             await database.Database.ExecuteSqlRawAsync("INSERT INTO RemovedIngredients (OldId, NameEnNormalized, RemovedAt) VALUES (9998, 'tahini', '2026-12-18 10:00:00')", Token);
             await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameNl, NameNlNormalized, LabelsVerified, Section, IsStaple) VALUES ('tahin', 'tahin', 0, 0, 0)", Token);
+            // The same for an English name: an edited row without labels, and one whose Dutch name is removed.
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Ingredients (NameEn, NameEnNormalized, LabelsVerified, Section, IsStaple, EditedByAdminAt) VALUES ('Lamb', 'lamb', 0, 0, 0, '2026-12-18 10:00:00')", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO RemovedIngredients (OldId, NameNlNormalized, RemovedAt) VALUES (9997, 'kalkoenfilet', '2026-12-18 10:00:00')", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Ingredients (NameEn, NameEnNormalized, LabelsVerified, Section, IsStaple) VALUES ('Turkey fillet', 'turkey fillet', 0, 0, 0)", Token);
             var mince = await database.Database.SqlQueryRaw<int>("SELECT NevoCode AS \"Value\" FROM Ingredients WHERE NameEnNormalized = 'vegetarian mince'").SingleAsync(Token);
 
             await migrator.MigrateAsync(target, Token);
@@ -159,6 +164,11 @@ public sealed class NevoAdditionsTests
             Assert.All(typed, row => Assert.Null(row.NameEn));
             Assert.Equal(2, typed.Count);
             Assert.Equal(0, await database.Ingredients.CountAsync(row => row.NameEnNormalized == "kiwi" || row.NameEnNormalized == "tahini", Token));
+            var typedEnglish = await database.Ingredients.AsNoTracking().Where(row => row.NameEnNormalized == "lamb" || row.NameEnNormalized == "turkey fillet").ToListAsync(Token);
+            Assert.Equal(2, typedEnglish.Count);
+            Assert.All(typedEnglish, row => Assert.False(row.LabelsVerified));
+            Assert.All(typedEnglish, row => Assert.Null(row.NameNl));
+            Assert.Equal(0, await database.Ingredients.CountAsync(row => row.NameNlNormalized == "lamsvlees" || row.NameNlNormalized == "kalkoenfilet", Token));
             return 0;
         });
     }
