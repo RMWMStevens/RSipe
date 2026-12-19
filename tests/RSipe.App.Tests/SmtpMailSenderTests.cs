@@ -201,11 +201,11 @@ public sealed class SmtpMailSenderTests
         var logs = new LogCapture();
         var settings = new SmtpMailOptions { Host = "127.0.0.1", Port = ((IPEndPoint)listener.LocalEndpoint).Port, User = "u", Password = "p", From = "noreply@example.com" };
         var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new SmtpClient(), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(50));
-        var started = DateTime.UtcNow;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
 
         var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
 
-        var took = DateTime.UtcNow - started;
+        var took = watch.Elapsed;
         listener.Stop();
         await Assert.ThrowsAnyAsync<Exception>(() => accepting);
         foreach (var client in accepted)

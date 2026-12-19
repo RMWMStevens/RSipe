@@ -44,7 +44,7 @@
         <SectionContent SectionName="@SectionName(Item.Id)">
             @if (_mode == Mode.Edit)
             {
-                <h2 class="ingredient-panel-title" tabindex="-1" @ref="_heading">@Words["EditGroup", Primary]</h2>
+                <h2 id="@HeadingId" class="ingredient-panel-title" tabindex="-1" @ref="_heading">@Words["EditGroup", Primary]</h2>
                 @EditForm
             }
             else
@@ -57,13 +57,14 @@
 
 @code {
     // The edit fields and the remove question: in the row on a phone, in the page's right column on a wide window.
-    private RenderFragment EditForm => @<div class="ingredient-edit" role="group" aria-label="@Words["EditGroup", Primary]">
+    // Named by the panel's heading when there is one (a wide window), else by its own label: a screen reader says the name once.
+    private RenderFragment EditForm => @<div class="ingredient-edit" role="group" aria-label="@(Wide ? null : Words["EditGroup", Primary].Value)" aria-labelledby="@(Wide ? HeadingId : null)">
         <IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
                                Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />
         <div class="field-row field-wrap form-buttons-last">
-            <button type="button" class="button button-outline" @onclick="CloseEdit">@Text["Close"]</button>
+            <button type="button" class="button button-outline" @onclick="CloseAsync">@Text["Close"]</button>
             <button type="button" class="button button-danger-outline" disabled="@_busy" aria-label="@Words["RemoveFormNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
-            <button type="button" class="button button-primary form-save" disabled="@_busy" @onclick="SaveAsync">@Words["Save"]</button>
+            <button type="button" class="button button-primary form-save" disabled="@_busy" @onclick="SaveAsync">@Text["Save"]</button>
         </div>
         @if (_message is not null)
         {
@@ -71,9 +72,10 @@
         }
     </div>;
 
-    private RenderFragment RemoveQuestion => @<div class="notice notice-warning remove-ask" role="alert">
-        <p><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : _used ? Words["RemoveUsedIn"] : _needsReplacement ? Words["RemoveNeedsReplacement"] : Words["RemoveUnused"])</p>
-        @if (_usage is { } usage && _used)
+    // Only the question's text is an alert: the pick of the replacement inside the box must not make a screen reader read it all again.
+    private RenderFragment RemoveQuestion => @<div class="notice notice-warning remove-ask">
+        <p role="alert"><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : InUse ? Words["RemoveUsedIn"] : NeedsReplacement ? Words["RemoveNeedsReplacement"] : Words["RemoveUnused"])</p>
+        @if (_usage is { } usage && InUse)
         {
             <ul class="uses">
                 <li>@RecipesText(usage)</li>
@@ -91,7 +93,7 @@
                 }
             </ul>
         }
-        @if (_needsReplacement)
+        @if (NeedsReplacement)
         {
             <div class="field">
                 <label class="field-label" for="replace-@Item.Id">@Words["ReplaceWith"]</label>
@@ -102,13 +104,15 @@
             <p>@Words["ReplaceNote"]</p>
         }
         <div class="field-row field-wrap">
-            <button type="button" class="button button-danger-outline" disabled="@(_busy || _usage is null)" aria-label="@(_needsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(_needsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
-            <button type="button" class="button button-outline" @onclick="CloseRemove">@Text["Close"]</button>
+            <button type="button" class="button button-danger-outline" disabled="@(_busy || _usage is null)" aria-label="@(NeedsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(NeedsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
+            <button type="button" class="button button-outline" @ref="_closeRemove" @onclick="CloseAsync">@Text["Close"]</button>
         </div>
-        @if (_message is not null)
-        {
-            <p>@_message</p>
-        }
+        <div role="status">
+            @if (_message is not null)
+            {
+                <p>@_message</p>
+            }
+        </div>
     </div>;
 
     private enum Mode
@@ -128,8 +132,10 @@
     private bool _replaceMissing;
     private bool _focusEdit;
     private bool _focusHeading;
+    private bool _focusCloseRemove;
     private ElementReference _editButton;
     private ElementReference _heading;
+    private ElementReference _closeRemove;
 
     [Parameter, EditorRequired]
     public AdminIngredient Item { get; set; } = default!;
@@ -164,17 +170,23 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
+    /// <summary>Raised when the server says the ingredient is not there any more: the page loads the list again and says so, because this row goes with the reload.</summary>
+    [Parameter]
+    public EventCallback OnGone { get; set; }
+
     private string? English => Item.NameEn;
 
     private string Primary => Item.NameEn ?? Item.NameNl ?? "";
 
     private string? Secondary => Item.NameEn is not null ? Item.NameNl : null;
 
-    private string Used => Item.Recipes == 1 ? Words["UsedByOne"] : Words["UsedByMany", Item.Recipes];
+    private string Used => Item.Recipes == 1 ? Text["RecipeCountOne"] : Text["RecipeCount", Item.Recipes];
 
-    private bool _used => _usage is { } usage && usage.Recipes + usage.Variations + usage.FoodRules + usage.Swaps > 0;
+    private string HeadingId => $"ingredient-title-{Item.Id}";
 
-    private bool _needsReplacement => _usage is { NeedsReplacement: true };
+    private bool InUse => _usage is { } usage && usage.Recipes + usage.Variations + usage.FoodRules + usage.Swaps > 0;
+
+    private bool NeedsReplacement => _usage is { NeedsReplacement: true };
 
     // This row's form is the one the wide window shows (always true on a phone).
     private bool IsActive => !Wide || ActiveId == Item.Id;
@@ -211,11 +223,18 @@
             _focusHeading = false;
             await _heading.FocusAsync();
         }
+
+        // The edit form is gone and with it the Remove button that had the focus: the question's safe choice takes it.
+        if (_focusCloseRemove && _closeRemove.Id is not null)
+        {
+            _focusCloseRemove = false;
+            await _closeRemove.FocusAsync();
+        }
     }
 
     private string RecipesText(IngredientUsage usage)
     {
-        var recipes = usage.Recipes == 1 ? Words["UsedByOne"].Value : Words["UsedByMany", usage.Recipes].Value;
+        var recipes = usage.Recipes == 1 ? Text["RecipeCountOne"].Value : Text["RecipeCount", usage.Recipes].Value;
         return usage.FormerMemberRecipes > 0 ? $"{recipes} ({Words["UsageFormer", usage.FormerMemberRecipes]})" : recipes;
     }
 
@@ -236,14 +255,8 @@
         await Opened.InvokeAsync(Item.Id);
     }
 
-    private async Task CloseEdit()
-    {
-        _mode = Mode.None;
-        _focusEdit = true;
-        await Closed.InvokeAsync(Item.Id);
-    }
-
-    private async Task CloseRemove()
+    // Closes the edit form or the remove question: what was typed is dropped, the focus goes back to Edit.
+    private async Task CloseAsync()
     {
         _mode = Mode.None;
         _focusEdit = true;
@@ -283,6 +296,7 @@
     private async Task AskRemoveAsync()
     {
         _mode = Mode.Remove;
+        _focusCloseRemove = true;
         _usage = null;
         _replaceWith = 0;
         _replaceMissing = false;
@@ -306,7 +320,7 @@
 
     private async Task RemoveAsync()
     {
-        if (_needsReplacement && _replaceWith == 0)
+        if (NeedsReplacement && _replaceWith == 0)
         {
             _replaceMissing = true;
             return;
@@ -350,9 +364,8 @@
                 await Account.SessionEndedAsync();
                 return true;
             case ApiOutcome.NotFound:
-                _message = Words["ErrorGone"].Value;
                 _mode = Mode.None; // the row is gone after the reload: it must not ask for the column again
-                await OnChanged.InvokeAsync();
+                await OnGone.InvokeAsync();
                 return true;
             default:
                 _message = Words["ErrorFailed"].Value;

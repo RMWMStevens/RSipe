@@ -142,3 +142,13 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 - Keep one name, "{0} verwijderen", for both buttons: in Dutch the visible "Verwijder" is only a word start of it.
 
 **Why:** the name holds the visible word at its start in both languages. **Undo:** easy: one markup attribute and two resource values.
+
+## 14. What happens when someone else removed the ingredient?
+
+**Decision:** the page loads the list again and says "This ingredient is not there any more" above the list, if that stays small (Roel, 2026-12-19, in his own words: unlikely with one admin, fix it only if it adds little code).
+
+**Alternatives**
+- **Message on the page (chosen):** one flag, one callback from the row; the row's own message was never seen, because the reload removes the row.
+- Leave it out: the row just disappears.
+
+**Why:** the message was written but never shown. **Undo:** easy: client code only.

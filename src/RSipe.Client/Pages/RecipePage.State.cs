@@ -66,6 +66,10 @@ public partial class RecipePage
     private int _addTaps;
     private int _pinTaps;
 
+    // The recipe of the last tap on each: a load of another recipe (a tap on the timers bar) must not take the tapped state of this one.
+    private int _addTapId;
+    private int _pinTapId;
+
     // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
     private bool _disposed;
@@ -254,13 +258,13 @@ public partial class RecipePage
         }
 
         // A tap on the add row or the pin started or ended since this load began, or one is still running: the server may have read the
-        // recipe before the tap, so the tapped state stays.
-        if (addTaps != _addTaps || _addBusy)
+        // recipe before the tap, so the tapped state stays (when the tap was on this recipe).
+        if ((addTaps != _addTaps || _addBusy) && _addTapId == id)
         {
             _added = addedNow;
         }
 
-        if (pinTaps != _pinTaps || _pinBusy)
+        if ((pinTaps != _pinTaps || _pinBusy) && _pinTapId == id)
         {
             _pinned = pinnedNow;
         }

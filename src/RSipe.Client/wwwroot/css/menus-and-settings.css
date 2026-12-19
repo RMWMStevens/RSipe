@@ -80,7 +80,7 @@
 }
 
 /*
- * "Who's eating" (Components/EatingButton.razor): a round button as search and Filters are, and its panel under the title
+ * "Who's eating" (Components/EatingButton.razor): a round button as Filters and search are, and its panel under the title
  * line, placed as the filters popover is.
  */
 .page-top:has(.eating) {

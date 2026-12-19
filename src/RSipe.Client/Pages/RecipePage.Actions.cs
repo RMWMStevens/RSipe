@@ -6,7 +6,7 @@ using RSipe.Lib.Shopping;
 
 namespace RSipe.Client.Pages;
 
-// What a tap on the recipe page does: share, pin, print, start cooking, servings, the shopping list and the week plan form.
+// What a tap on the recipe page does: share, pin, "Add to my recipes", print, start cooking, servings, the shopping list and the week plan form.
 public partial class RecipePage
 {
     private async Task OpenShareAsync()
@@ -26,7 +26,11 @@ public partial class RecipePage
         _pinBusy = true;
         _pinTaps++;
         _pinFailed = false;
-        var id = _recipe.Id;
+        // This recipe, kept before the await: a tap on the timers bar can open another one while the call runs.
+        var recipe = _recipe;
+        var source = _source;
+        var id = recipe.Id;
+        _pinTapId = id;
         var pin = !_pinned;
         _pinned = pin;
         var result = await (pin ? Recipes.PinAsync(id) : Recipes.UnpinAsync(id));
@@ -34,7 +38,7 @@ public partial class RecipePage
         _pinTaps++;
         if (result.Outcome == ApiOutcome.Ok)
         {
-            KeepListInStep(pin);
+            KeepListInStep(recipe, source, pin);
             return;
         }
 
@@ -72,6 +76,7 @@ public partial class RecipePage
         _addFailed = false;
         _addStatus = null;
         var source = _source;
+        _addTapId = source.Id;
         var add = !_added;
         _added = add;
         var result = await Adds.SetAsync(source, _recipe.Name, add);
@@ -120,17 +125,13 @@ public partial class RecipePage
 
     // A pin of another member's recipe adds it to the list kept on the device (the fresh list follows when the start screen opens).
     // An unpin only clears the pin time: the recipe of a groupmate, or one the member added, stays on the start screen, and the fresh list drops any other.
-    private void KeepListInStep(bool pin)
+    private void KeepListInStep(RecipeDetails recipe, RecipeDetails? source, bool pin)
     {
-        var recipe = _recipe;
-        if (recipe is null)
-            return;
-
         var pinnedAt = pin ? DateTime.UtcNow : (DateTime?)null;
         ListStore.Change(recipe.Id, listed => listed with { PinnedAt = pinnedAt });
 
         // The pin time stands in for the publish time until the fresh list replaces this summary.
-        if (pin && !recipe.IsMine && _source is { } source)
+        if (pin && !recipe.IsMine && source is not null)
         {
             ListStore.AddIfMissing(AddedRecipes.Summary(source, recipe.Name, pinnedAt!.Value, pinnedAt));
         }

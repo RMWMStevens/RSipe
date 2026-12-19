@@ -307,19 +307,16 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         _ = KeepTryingAsync(() => Search.Failed && Searching, SearchAsync, () => _searchRetrying = false);
     }
 
-    // Another path (a pick, a changed query, a good health check) may have settled the load while the loop waited: then it ends.
+    // Runs in the background, so nobody awaits it: an unexpected error is reported (without the error bar) instead of lost.
     private async Task KeepTryingAsync(Func<bool> failed, Func<Task> load, Action done)
     {
         try
         {
-            await RetryLoop.RunAsync(TimeSpan.Zero, async () =>
-            {
-                if (!failed())
-                    return null;
-
-                await InvokeAsync(load);
-                return failed() ? TimeSpan.Zero : null;
-            }, () => Api.IsUnreachable, _stop.Token);
+            await RetryLoop.WhileFailedAsync(failed, () => InvokeAsync(load), () => Api.IsUnreachable, _stop.Token);
+        }
+        catch (Exception exception)
+        {
+            ClientErrorLogger.ReportHandled($"Asking for the recipes again failed unexpectedly: {exception.Message}", exception.ToString());
         }
         finally
         {

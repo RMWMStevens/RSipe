@@ -55,5 +55,25 @@ public static class RetryLoop
         }
     }
 
+    /// <summary>
+    /// <see cref="RunAsync"/> for a load with a failure flag: asks again while <paramref name="failed"/> is true. Another path (a
+    /// pick, a changed query, a good health check) may settle the load while the loop waits: the loop then ends without a call.
+    /// </summary>
+    /// <param name="failed">True while the last call failed.</param>
+    /// <param name="load">Makes the call, and sets what <paramref name="failed"/> reads.</param>
+    /// <param name="paused">True while the API can't be reached.</param>
+    /// <param name="cancellation">Ends the loop.</param>
+    /// <param name="delay">Waits; <see langword="null"/> is <see cref="Task.Delay(TimeSpan, CancellationToken)"/>. A test replaces it.</param>
+    public static Task WhileFailedAsync(
+        Func<bool> failed, Func<Task> load, Func<bool> paused, CancellationToken cancellation, Func<TimeSpan, CancellationToken, Task>? delay = null) =>
+        RunAsync(TimeSpan.Zero, async () =>
+        {
+            if (!failed())
+                return null;
+
+            await load();
+            return failed() ? TimeSpan.Zero : null;
+        }, paused, cancellation, delay);
+
     private static TimeSpan Max(TimeSpan a, TimeSpan b) => a > b ? a : b;
 }

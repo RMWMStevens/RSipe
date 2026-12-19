@@ -4,7 +4,7 @@ A recipe shows roughly how much energy, protein, carbohydrate and fat one portio
 
 ## What the reader sees
 
-- **Where:** right under the diet and allergen row, on the [recipe page](recipe-page.md), on cooking mode's ingredients screen ([cooking mode](cooking-mode.md)), on [paper](printing.md) and on the [shared page](share-links.md#the-shared-page-rcode). One shared calculation ([`RecipeNutrition`](#how-a-portion-is-worked-out)) feeds all four, so they agree.
+- **Where:** right under the diet and allergen row, on the [recipe page](recipe-page.md), on cooking mode's ingredients screen and, in the [wide layout](wide-layout.md), beside each step ([cooking mode](cooking-mode.md)), on [paper](printing.md) and on the [shared page](share-links.md#the-shared-page-rcode). One shared calculation ([`RecipeNutrition`](#how-a-portion-is-worked-out)) feeds all four, so they agree.
 - **In the app** it is one folded line, a button of 44 px at least: "Nutrition per person · about 540 kcal". It opens to protein, carbohydrate and fat, the ingredients that were not counted, "Rough values from ingredient tables, not advice." and the source line. The button says whether it is open (`aria-expanded`) and names the part it opens (`aria-controls`). The block is a labelled group.
 - **On paper and on the shared page** it is open, and the title is text.
 - **The word in the title** follows the recipe's yield: "per person" for people, "per piece" for pieces, "per tin" for tins ("per persoon", "per stuk", "per vorm" in Dutch).
@@ -26,7 +26,7 @@ A recipe shows roughly how much energy, protein, carbohydrate and fat one portio
 | pinch | 0.5 g, for every ingredient |
 | piece, no unit | the amount times the ingredient's grams per piece; null without one |
 
-The spoon sizes, the pinch and the density are RSipe's own data, as are the grams per piece. A few NEVO foods (53, drinks) are stated per 100 ml; RSipe reads them as per 100 g, which counts 1 ml as 1 g.
+The spoon sizes, the pinch and the density are RSipe's own data, as are the grams per piece. A few NEVO foods (53, all infant formula and rehydration salts) are stated per 100 ml; RSipe reads them as per 100 g, which counts 1 ml as 1 g.
 
 ```mermaid
 flowchart LR

@@ -6,7 +6,7 @@ Each record is short but exact: every number, price, date and name stays, and th
 
 - **Heading:** the question in plain words, on one line, numbered from 1 on its page, in the order the records were added (a new record goes at the end).
 - **Decision:** one sentence: what was chosen, who chose, the date (no time).
-- **Alternatives:** one bullet per option, the chosen one first and marked "(chosen)": what it is, and its trade-off, in one or two short sentences. When the options were not recorded, one line: "Not recorded, to fill in with Roel."
+- **Alternatives:** one bullet per option, the chosen one first and marked "(chosen)": what it is, and its trade-off, in one or two short sentences. When the options were not recorded, one line: "Not recorded, to fill in with Roel." When none were weighed (a wish), one line: "No other options were weighed: Roel's wish."
 - **Why:** one or two sentences, with the source (a note, a doc, a measured value) only when a reader needs it to check.
 - **Undo:** what changing it later costs, in a few words.
 
@@ -35,7 +35,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 
 | Page | Topic |
 |---|---|
-| [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service, who sees which recipe, read-only share links, the words the share page and the app share |
+| [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service, who sees which recipe, read-only share links, the words the share page and the app share, asking again who is signed in |
 | [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, code standards, the tests' database |
 | [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page |
 | [20261207-install-page.md](20261207-install-page.md) | The install page: colours, iPad steps, the device test, the install banner in the app |

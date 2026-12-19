@@ -65,7 +65,7 @@ The bars are plain text in the banner's `role="status"` region, so a screen read
 Both of these must hold ([records 2 to 4](../decisions/20261214-app-updates.md)):
 
 - **The early window is open, or the page is in the background.** The early window runs from the page load until the first `pointerdown`, `keydown` or `wheel`, or until 10 s after the load, whichever comes first. So a version that arrives while the app has just started and nothing was touched applies right away, before anything can be lost. A version that arrives later waits until the page has been hidden for 1 s (the user switches away or locks the phone), then reloads unseen; a version that reaches `installed` while the page is hidden already applies at once. The reload keeps the same URL. Scroll position and search text are lost. Coming back to the app does not start a new window: a version that still waits stays behind the banner until the next time the page goes to the background, or the next start.
-- **It is safe to reload** (`isSafeToReload` in `js/update.js`). Not safe: a page with input that lives only in memory (`.cook`, `.sign-in-form` or `.no-pull-refresh` on the page: cooking mode, the sign-in form, the editor, a contributed variation, the import, the food rules, People, the groups pages, Swaps, and an open meal form of the week plan; the same marks as pull-to-refresh, see [Navigation](navigation.md#pull-to-refresh)); a step timer on the device (`rsipe.timers` holds one: running, paused or done); a call that changes data that has not answered yet (`js/update.js` wraps `window.fetch` to count them: saves, photo uploads, the import). The editor's draft and a pending photo live on the editor's pages, which carry the mark.
+- **It is safe to reload** (`isSafeToReload` in `js/update.js`). Not safe: a page with input that lives only in memory (`.cook`, `.sign-in-form` or `.no-pull-refresh` on the page: cooking mode, the sign-in form, the editor, a contributed variation, the import, the food rules, People, the groups pages, Swaps, the admin Ingredients page, and an open meal form of the week plan; the same marks as pull-to-refresh, see [Pull-to-refresh](#pull-to-refresh)); a step timer on the device (`rsipe.timers` holds one: running, paused or done); a call that changes data that has not answered yet (`js/update.js` wraps `window.fetch` to count them: saves, photo uploads, the import). The editor's draft and a pending photo live on the editor's pages, which carry the mark.
 
 Three more rules:
 
@@ -79,12 +79,33 @@ The banner stays away for the first 6 s of a visible automatic apply (the 1 s ba
 
 Measured on an ASUS Zenfone 9 (Android 14, Chrome 158.0.8127.107, 15 Dec 2026, one run). The developer option "Stay awake" was on, so the screen stayed on. A new version waited behind the banner. The home key left the app. The page wrote the time of the apply into `sessionStorage` (`rsipe.update-applied-at`). A test script added a listener that logged when the page went hidden, and read both back when the app was open again 5 s later, with the new page's `performance.timeOrigin`. The page applied 1.8 s after it went hidden: the delay is 1 s, and the rest is not explained (Chrome slows the timers of hidden pages, but the run does not show that is the cause). The worker took over and the new page started within 19 ms of the apply. The phone's clock ran 0.86 s behind the PC's (read with `adb shell date`); with that corrected, the new page started about 3 s before the app was opened again. So the reload began while the app was in the background, long before Chrome freezes a hidden page ([Step timers](step-timers.md) says after 5 minutes, in some versions after 1). The new version was active, with no banner. Not measured: other phones, or a phone whose screen is off. Nothing is lost if a reload runs on return instead; the start animation shows once.
 
+## Pull-to-refresh
+
+The document scrolls, so a pull down from the top of a page makes Chrome on Android reload it. No page needs that to get fresh data (an update applies by itself and the retry banner reloads by itself, the lists load fresh), and a reload loses what is only in memory. So some pages block it ([record 14 of Navigation](../decisions/20261210-navigation.md#14-which-pages-block-pull-to-refresh)):
+
+| Page | Pull-to-refresh | Why |
+|---|---|---|
+| Start screen, Find, recipe page, shopping list | kept | read pages: a pull shows the newest data |
+| Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
+| People | blocked | the invite form is lost |
+| Groups, one group | blocked | the new-group name, the rename and the add-people forms are in memory |
+| Cooking mode | blocked | it covers the whole page (no top bar) and is swipe-driven; a pull while scrolling up a long step restarts the app |
+| Editor (new, edit, ingredients, steps) | blocked | the unsaved typing is lost (`RecipeEditor` is memory only) |
+| Contributed variation (new, edit) | blocked | the form is in memory |
+| Import | blocked | the pasted text or photo is lost, and an AI call may run |
+| Food rules | blocked | a half-filled form |
+| Swaps (admin), Ingredients (admin) | blocked | the add form and a swap or an ingredient being edited are in memory |
+| Recipe page and week page, while a meal form is open | blocked | the typed days, people and servings are in memory |
+| Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the 20 mails a day |
+
+One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of the eleven blocked pages (the editor has three of them) and on the meal form (`WeekMealForm`) while it is open. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an automatic app update from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
+
 ## Files
 
 - `src/RSipe.Client/wwwroot/js/update.js` (registration, the early window, `isSafeToReload`, `rsipe.update`), `tests/js/update.test.mjs`
 - `src/RSipe.Client/wwwroot/index.html` (loads `update.js` after `app.js`; the "Preparing…" and "Updating…" captions), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-notice`, `.update-region`, which caption shows)
 - `src/RSipe.Client/Layout/UpdateBanner.razor`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`
 - `src/RSipe.Client/wwwroot/service-worker.published.js` (`SKIP_WAITING`, `APPLY_IF_ALONE`), `tests/js/service-worker.test.mjs`
-- `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/GroupPage.razor`, `src/RSipe.Client/Pages/SwapsPage.razor` (`no-pull-refresh`)
+- `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/GroupPage.razor`, `src/RSipe.Client/Pages/SwapsPage.razor` and every other page with `no-pull-refresh` (the table above), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the pull-to-refresh rule)
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`UpdateBanner`, `UpdateBarUpdating`, `UpdateBarUpdated`)
 - `src/RSipe.App/Hosting/ClientHostingExtensions.cs`, `tests/RSipe.App.Tests/ClientHostingTests.cs` (`Cache-Control` of the worker files)

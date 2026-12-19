@@ -58,6 +58,7 @@ public sealed class NevoSeedTests
         Assert.All(Foods, food =>
         {
             Assert.InRange(food.Kcal, 0, 900);
+            Assert.Equal(decimal.Truncate(food.Kcal), food.Kcal);
             Assert.InRange(food.Protein, 0, 100);
             Assert.InRange(food.Carbohydrate, 0, 100);
             Assert.InRange(food.Fat, 0, 100);

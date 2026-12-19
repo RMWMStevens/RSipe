@@ -16,6 +16,11 @@
     display: contents;
 }
 
+/* The box around the ingredients column and the keyed screen: no box of its own below the wide layout. */
+.cook-body {
+    display: contents;
+}
+
 @media screen and (min-width: 840px) and (min-height: 480px) {
     /* The pages that change are up to 72rem wide, in the middle of the window. */
     .app-main:has(> .recipe-top, > .recipes, > .admin-columns) {
@@ -97,14 +102,19 @@
         padding-inline: max(1rem, calc((100% - 72rem) / 2));
     }
 
-    .cook-screen:has(> .cook-side) {
+    .cook-body:has(> .cook-side) {
         display: grid;
+        flex: 1;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
         gap: 2.5rem;
     }
 
+    .cook-body > .cook-screen {
+        min-width: 0;
+    }
+
     /* The ingredients and "All steps" screens, and the row under them, stay a 40rem column. */
-    .cook-screen:not(:has(> .cook-side)),
+    .cook-body:not(:has(> .cook-side)) > .cook-screen,
     .cook-nav {
         box-sizing: border-box;
         width: 100%;

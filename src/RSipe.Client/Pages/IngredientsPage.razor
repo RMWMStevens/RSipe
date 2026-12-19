@@ -38,6 +38,10 @@ else
         {
             <p class="notice notice-warning">@Words["LoadFailed"]</p>
         }
+        @if (_gone)
+        {
+            <p class="notice notice-warning">@Words["ErrorGone"]</p>
+        }
     </div>
 
     var activeId = Wide.IsWide ? ActiveId : 0; // only a wide window uses it
@@ -91,7 +95,7 @@ else
                         <ul class="swap-list">
                             @foreach (var ingredient in notChecked)
                             {
-                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync"
+                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" OnGone="RowGoneAsync"
                                                     Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
                             }
                         </ul>
@@ -104,7 +108,7 @@ else
                         <ul class="swap-list">
                             @foreach (var ingredient in checkedOnes)
                             {
-                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync"
+                                <IngredientAdminRow @key="ingredient.Id" Item="ingredient" Catalogue="_all" OnChanged="LoadAsync" OnGone="RowGoneAsync"
                                                     Wide="Wide.IsWide" ActiveId="activeId" Opened="RowOpened" Closed="RowClosed" />
                             }
                         </ul>
@@ -147,6 +151,9 @@ else
 
     private IReadOnlyList<AdminIngredient>? _all;
     private bool _loadFailed;
+
+    // An ingredient was removed by someone else while its row was in use.
+    private bool _gone;
     private string _search = "";
     private bool _adding;
     private bool _busy;
@@ -163,7 +170,7 @@ else
     private const int AddFormId = -1;
     private readonly List<int> _open = [];
 
-    // 0 when none is open. A form whose row is not in the list any more (a search, a remove) does not count.
+    // 0 when none is open. A form whose row is not in the list any more (a remove) does not count; a search keeps the rows with an open form (Shown).
     private int ActiveId => _open.LastOrDefault(id => id == AddFormId ? _adding : _all is not null && Shown().Any(ingredient => ingredient.Id == id));
 
     private void Activate(int id)
@@ -202,9 +209,16 @@ else
     }
 
     // On a wide window the add form gives way to the row's form, unless its own call is still running (then it takes the column back when that ends).
+    // The other rows close themselves then (OnParametersSet), so they leave the list of open forms: a search keeps only rows that are open.
+    // A row whose call is still running stays open until it ends, but it leaves the list too (it comes back through Opened if the call ends with the form still open).
     private void RowOpened(int id)
     {
         Activate(id);
+        if (Wide.IsWide)
+        {
+            _open.RemoveAll(open => open != id && open != AddFormId);
+        }
+
         if (Wide.IsWide && !_busy)
         {
             _adding = false;
@@ -239,8 +253,17 @@ else
         }
     }
 
+    // A row's call found its ingredient gone: the list loads again, then the page says so (the row has left with the reload).
+    private async Task RowGoneAsync()
+    {
+        await LoadAsync();
+        _gone = true;
+        StateHasChanged();
+    }
+
     private async Task LoadAsync()
     {
+        _gone = false;
         var result = await Api.ListAsync();
         if (result.IsOk)
         {
@@ -254,11 +277,13 @@ else
         StateHasChanged();
     }
 
-    // The ingredients whose English or Dutch name holds the search text, ignoring case and accents. The server's order stays.
+    // The ingredients whose English or Dutch name holds the search text, ignoring case and accents, and every row whose form is open:
+    // a search must not drop a form with what was typed in it. The server's order stays.
     private List<AdminIngredient> Shown()
     {
         var query = TextNormalizer.Normalize(_search);
         return [.. _all!.Where(ingredient => query.Length == 0
+            || _open.Contains(ingredient.Id)
             || (ingredient.NameEn is { } english && TextNormalizer.Normalize(english).Contains(query, StringComparison.Ordinal))
             || (ingredient.NameNl is { } dutch && TextNormalizer.Normalize(dutch).Contains(query, StringComparison.Ordinal)))];
     }

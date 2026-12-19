@@ -238,6 +238,16 @@ public static class RecipeText
     /// <summary>The message at the top of the editor for a recipe over the size budget, also for a 413 answer.</summary>
     public static string TooBig(IStringLocalizer<Strings> text) => text["RuleTooBig"];
 
+    /// <summary>
+    /// Returns <paramref name="errors"/> without the size rule, which is about the whole recipe and not a field: it shows as
+    /// <see cref="TooBig"/> at the top of the page. <paramref name="tooBig"/> says whether it was there.
+    /// </summary>
+    public static IReadOnlyList<RuleError> WithoutTooBig(IReadOnlyList<RuleError> errors, out bool tooBig)
+    {
+        tooBig = errors.Any(error => error.Rule == RecipeRule.TooBig);
+        return tooBig ? [.. errors.Where(error => error.Rule != RecipeRule.TooBig)] : errors;
+    }
+
     /// <summary>The text for a broken rule, for the field it names.</summary>
     public static string Rule(IStringLocalizer<Strings> text, RuleError error)
     {

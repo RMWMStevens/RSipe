@@ -69,9 +69,6 @@
   <data name="InstallBannerInstall" xml:space="preserve">
     <value>Installeren</value>
   </data>
-  <data name="InstallBannerClose" xml:space="preserve">
-    <value>Sluiten</value>
-  </data>
   <data name="CookingFullScreen" xml:space="preserve">
     <value>Volledig scherm</value>
   </data>
@@ -422,6 +419,9 @@
   </data>
   <data name="FindRecipes" xml:space="preserve">
     <value>Recepten zoeken</value>
+  </data>
+  <data name="FindTitle" xml:space="preserve">
+    <value>Zoeken</value>
   </data>
   <data name="FindNeedsConnection" xml:space="preserve">
     <value>Recepten zoeken heeft een verbinding nodig. Het laadt vanzelf als je weer online bent.</value>
@@ -1514,9 +1514,6 @@
   </data>
   <data name="ShareTitle" xml:space="preserve">
     <value>Deel dit recept</value>
-  </data>
-  <data name="ShareClose" xml:space="preserve">
-    <value>Sluiten</value>
   </data>
   <data name="ShareIntroNew" xml:space="preserve">
     <value>Iedereen met de link kan dit recept lezen, zonder account. Zoekmachines slaan het over. Je kunt de link altijd stoppen.</value>

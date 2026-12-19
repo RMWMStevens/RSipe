@@ -41,7 +41,7 @@ public sealed class BrowserBarsTests
         Assert.Contains("<div role=\"status\" class=\"install-region\" tabindex=\"-1\" @ref=\"_region\">", banner, StringComparison.Ordinal);
         // The focus goes to the region before the button that has it is removed.
         Assert.Contains("_region.FocusAsync()", banner, StringComparison.Ordinal);
-        Assert.Contains("aria-label=\"@Text[\"InstallBannerClose\"]\"", banner, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"@Text[\"Close\"]\"", banner, StringComparison.Ordinal);
         Assert.Contains("rsipe.install.subscribe", banner, StringComparison.Ordinal);
         // Only the Install button depends on the browser's own dialog.
         Assert.Contains("@if (_offer == \"prompt\")", banner, StringComparison.Ordinal);
@@ -70,7 +70,6 @@ public sealed class BrowserBarsTests
     [InlineData("InstallBannerPrompt")]
     [InlineData("InstallBannerMenu")]
     [InlineData("InstallBannerInstall")]
-    [InlineData("InstallBannerClose")]
     [InlineData("UpdateBarUpdating")]
     [InlineData("UpdateBarUpdated")]
     public void Words_ExistInBothLanguages(string name)

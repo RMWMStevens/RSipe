@@ -34,9 +34,9 @@ public sealed class IngredientNutritionApiTests : IAsyncLifetime
     private Task<Ingredient> RowAsync(int id) =>
         _app.WithDatabaseAsync(database => database.Ingredients.AsNoTracking().SingleAsync(row => row.Id == id, Token));
 
-    // The code of the seed's link for an English name.
+    // The code of the seed's link for an English name: the fixes file wins over the first file.
     private static int SeedCode(string nameEn) =>
-        NevoLinkSeed.Read(NevoLinkSeed.First).Single(row => row.NameEn == nameEn).Code!.Value;
+        NevoLinkSeed.Read(NevoLinkSeed.First).Concat(NevoLinkSeed.Read(NevoLinkSeed.Fixes)).Last(row => row.NameEn == nameEn).Code!.Value;
 
     [Fact]
     public async Task Search_ForAMember_Is403_AndNotSignedIn_Is401()
