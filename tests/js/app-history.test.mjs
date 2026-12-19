@@ -313,7 +313,7 @@ test('a click on a button or an input with aria-disabled is stopped before it re
     const listeners = [];
     class FakeElement {
         constructor(tag, off) { this.tag = tag; this.off = off; }
-        closest(selector) { return this.off && selector.includes(this.tag) ? this : null; }
+        closest(selector) { return this.off && selector.split(', ').includes(`${this.tag}[aria-disabled="true"]`) ? this : null; }
     }
     const { page } = open(fakeBrowser(), {
         Element: FakeElement,
@@ -338,7 +338,7 @@ test('a change on a select with aria-disabled puts the pick back and stops the e
     const listeners = [];
     class FakeSelect {
         constructor(off) { this.off = off; this.value = 'picked'; }
-        closest(selector) { return selector === 'select[aria-disabled="true"]' && this.off ? this : null; }
+        matches(selector) { return selector === 'select[aria-disabled="true"]' && this.off; }
         querySelector(selector) { return selector === 'option[selected]' ? { value: 'kept' } : null; }
     }
     const { page } = open(fakeBrowser(), {

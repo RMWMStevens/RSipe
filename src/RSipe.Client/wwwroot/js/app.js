@@ -266,7 +266,7 @@
     // This also undoes a pick made from a phone's picker while the call ran.
     window.addEventListener('change', event => {
         const target = event.target;
-        if (target instanceof Element && target.closest('select[aria-disabled="true"]')) {
+        if (target instanceof Element && target.matches('select[aria-disabled="true"]')) {
             const kept = target.querySelector('option[selected]');
             if (kept) {
                 target.value = kept.value;
