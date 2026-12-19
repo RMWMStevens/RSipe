@@ -64,6 +64,8 @@ public sealed class InvitationStore : IDisposable
             // Who is signed in, or the account's answer, changed while the call was on its way.
             if (version != _version)
             {
+                // The render that follows asks again: it came while this call was still running.
+                Changed?.Invoke();
                 return;
             }
 

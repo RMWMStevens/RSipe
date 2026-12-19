@@ -39,9 +39,12 @@
     // account's answer: that change renders again, and the list is asked for then. The store asks only while it has no list.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await Task.Yield();
-        await Invitations.LoadAsync();
+        if (Invitations.Count > 0)
+        {
+            await Task.Yield();
+            await Invitations.LoadAsync();
+        }
     }
 
-    private void OnChanged() => InvokeAsync(StateHasChanged);
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 }

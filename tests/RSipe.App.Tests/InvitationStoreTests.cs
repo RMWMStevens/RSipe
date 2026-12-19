@@ -162,6 +162,28 @@ public sealed class InvitationStoreTests
         Assert.Empty(_store.List!);
     }
 
+    [Fact]
+    public async Task LoadAsync_AFreshAnswerOfTheAccountDuringTheAsk_RaisesChanged_SoTheNextRenderAsksAgain()
+    {
+        SignIn(1);
+        var gate = new TaskCompletionSource();
+        _api.Gate = gate.Task;
+        _api.Invitations = [Home];
+
+        var asking = _store.LoadAsync();
+        SignIn(1);
+        var before = _changed;
+        gate.SetResult();
+        await asking;
+
+        // The late answer is dropped, but the change makes the component render and ask again.
+        Assert.Equal(before + 1, _changed);
+        Assert.Null(_store.List);
+        await _store.LoadAsync();
+        Assert.Equal(2, _api.Calls);
+        Assert.Equal("Home", Assert.Single(_store.List!).Name);
+    }
+
     private sealed class Api : HttpMessageHandler
     {
         public GroupInvitation[] Invitations { get; set; } = [];
