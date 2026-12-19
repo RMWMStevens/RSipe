@@ -7,7 +7,7 @@ using RSipe.DAL.Seed;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The NEVO foods, the links from the seed ingredients to them, and the weights per piece, with the migration that writes them
+/// The NEVO foods, the links from the seed ingredients to them, and the weights per piece, with the migrations that write them
 /// (docs/features/nutrition.md). Like the other seed files, a file never changes once a migration uses it.
 /// </summary>
 public sealed class NevoSeedTests
@@ -19,6 +19,8 @@ public sealed class NevoSeedTests
     private static readonly IReadOnlyList<NevoFoodSeedRow> Foods = NevoFoodSeed.Read(NevoFoodSeed.First);
     private static readonly IReadOnlyList<NevoLinkSeedRow> Links = NevoLinkSeed.Read(NevoLinkSeed.First);
     private static readonly IReadOnlyList<GramsPerPieceSeedRow> Pieces = GramsPerPieceSeed.Read(GramsPerPieceSeed.First);
+    private static readonly IReadOnlyList<NevoLinkSeedRow> LinkFixes = NevoLinkSeed.Read(NevoLinkSeed.Fixes);
+    private static readonly IReadOnlyList<GramsPerPieceSeedRow> PieceFixes = GramsPerPieceSeed.Read(GramsPerPieceSeed.Fixes);
 
     // Every ingredient the earlier seeds put in the catalogue: the first list and the plant ingredients of the swaps.
     private static readonly IReadOnlyList<string> SeedNames =
@@ -30,11 +32,13 @@ public sealed class NevoSeedTests
     [InlineData(NevoFoodSeed.First)]
     [InlineData(NevoLinkSeed.First)]
     [InlineData(GramsPerPieceSeed.First)]
+    [InlineData(NevoLinkSeed.Fixes)]
+    [InlineData(GramsPerPieceSeed.Fixes)]
     public void Files_AreTheOnesTheMigrationUsed(string file)
     {
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(IngredientSeed.ReadText(file))));
 
-        // A new database runs AddNutrition again, so an edited file would give it other values than rsipe.com.
+        // A new database runs AddNutrition and FixNevoLinks again, so an edited file would give it other values than rsipe.com.
         Assert.True(Hashes[file] == hash, $"{file} changed. Put the change in a new seed file with a new migration, and leave this file as it was.");
     }
 
@@ -43,6 +47,8 @@ public sealed class NevoSeedTests
         [NevoFoodSeed.First] = "ce993a140c828ec9f378200fe17ce66f46599f40ff91fc82d5d7c16e33b5dc42",
         [NevoLinkSeed.First] = "70e076abd18b78eb63087ac30ef5d511b4f2072cf93510493fdaf81b8d4aefab",
         [GramsPerPieceSeed.First] = "72188896df5fb4bcba9daff7d3093ebfafcfa6bf6815119adc49a8ecabb5273c",
+        [NevoLinkSeed.Fixes] = "5c380e571ec9e2a7bc07717c462f46f117ae6e02a686de40508a334b0acd96c7",
+        [GramsPerPieceSeed.Fixes] = "12967e1f98b65fb92d31af238716992da5ec76299e9c1db09e7625dda68ad560",
     };
 
     [Fact]
@@ -85,6 +91,22 @@ public sealed class NevoSeedTests
     }
 
     [Fact]
+    public void Fixes_NameSeedIngredientsOnce_AndCodesOfTheNevoFile_AndChangeTheirValue()
+    {
+        var codes = Foods.Select(food => food.Code).ToHashSet();
+
+        Assert.All(LinkFixes, row => Assert.Contains(row.NameEnNormalized, SeedNames));
+        Assert.Equal(LinkFixes.Count, LinkFixes.Select(row => row.NameEnNormalized).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(LinkFixes.Where(row => row.Code is not null), row => Assert.Contains(row.Code!.Value, codes));
+        Assert.All(LinkFixes.Where(row => row.Code is null), row => Assert.StartsWith(NevoLinkSeed.LeftOut, row.Note, StringComparison.Ordinal));
+        Assert.All(PieceFixes, row => Assert.Contains(row.NameEnNormalized, SeedNames));
+        Assert.Equal(PieceFixes.Count, PieceFixes.Select(row => row.NameEnNormalized).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(PieceFixes, row => Assert.StartsWith("estimate", row.Source, StringComparison.Ordinal));
+        Assert.All(LinkFixes, row => Assert.NotEqual(Links.Single(first => first.NameEnNormalized == row.NameEnNormalized).Code, row.Code));
+        Assert.All(PieceFixes, row => Assert.NotEqual(Pieces.Single(first => first.NameEnNormalized == row.NameEnNormalized).Grams, row.Grams));
+    }
+
+    [Fact]
     public async Task Migrate_LoadsTheFoods_LinksTheIngredients_AndSetsTheWeights()
     {
         await using var factory = new AppFactory();
@@ -96,11 +118,25 @@ public sealed class NevoSeedTests
 
         Assert.Equal(Foods.Select(food => (food.Code, food.NameNl, food.NameEn, food.Kcal, food.Protein, food.Carbohydrate, food.Fat)),
             stored.Item1.Select(food => (food.Code, food.NameNl, food.NameEn, food.Kcal, food.Protein, food.Carbohydrate, food.Fat)));
+
+        // The first files, then the fixes of FixNevoLinks on top.
+        var links = Links.ToDictionary(row => row.NameEnNormalized, row => row.Code);
+        foreach (var fix in LinkFixes)
+        {
+            links[fix.NameEnNormalized] = fix.Code;
+        }
+
+        var pieces = Pieces.ToDictionary(row => row.NameEnNormalized, row => row.Grams);
+        foreach (var fix in PieceFixes)
+        {
+            pieces[fix.NameEnNormalized] = fix.Grams;
+        }
+
         Assert.Equal(
-            Links.Where(row => row.Code is not null).ToDictionary(row => row.NameEnNormalized, row => row.Code),
+            links.Where(pair => pair.Value is not null).ToDictionary(),
             stored.Item2.Where(row => row.NevoCode is not null).ToDictionary(row => row.NameEnNormalized!, row => row.NevoCode));
         Assert.Equal(
-            Pieces.ToDictionary(row => row.NameEnNormalized, row => row.Grams),
+            pieces,
             stored.Item2.Where(row => row.GramsPerPiece is not null).ToDictionary(row => row.NameEnNormalized!, row => row.GramsPerPiece!.Value));
     }
 

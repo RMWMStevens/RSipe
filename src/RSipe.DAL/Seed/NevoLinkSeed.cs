@@ -20,20 +20,25 @@ public static class NevoLinkSeed
 
     private const string Header = "name_en,nevo_code,confidence,note";
 
+    /// <summary>The seed file the migration <c>FixNevoLinks</c> uses: the links it changes, and the ones it takes away.</summary>
+    public const string Fixes = "20261218-nevo-link-fixes.csv";
+
     /// <summary>The start of the note of a row that has no NEVO food.</summary>
     public const string LeftOut = "left out:";
 
     /// <summary>
-    /// Links each ingredient named in the embedded file <paramref name="fileName"/> to its NEVO food. A row the admin has
-    /// edited, and a name that an earlier removal holds, stays as it is (docs/migrations.md, rule 5).
+    /// Links each ingredient named in the embedded file <paramref name="fileName"/> to its NEVO food, and clears the link of a row
+    /// that is left out. A row the admin has edited, and a name that an earlier removal holds, stays as it is
+    /// (docs/migrations.md, rule 5).
     /// </summary>
     public static void Apply(MigrationBuilder migrationBuilder, string fileName)
     {
-        foreach (var row in Read(fileName).Where(row => row.Code is not null))
+        foreach (var row in Read(fileName))
         {
             var name = row.NameEnNormalized.Replace("'", "''", StringComparison.Ordinal);
+            var code = row.Code?.ToString(CultureInfo.InvariantCulture) ?? "NULL";
             migrationBuilder.Sql(
-                $"UPDATE \"Ingredients\" SET \"NevoCode\" = {row.Code!.Value.ToString(CultureInfo.InvariantCulture)} WHERE \"NameEnNormalized\" = '{name}' AND \"EditedByAdminAt\" IS NULL " +
+                $"UPDATE \"Ingredients\" SET \"NevoCode\" = {code} WHERE \"NameEnNormalized\" = '{name}' AND \"EditedByAdminAt\" IS NULL " +
                 $"AND NOT EXISTS (SELECT 1 FROM \"RemovedIngredients\" WHERE \"NameEnNormalized\" = '{name}');");
         }
     }
