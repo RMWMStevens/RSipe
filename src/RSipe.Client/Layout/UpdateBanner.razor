@@ -4,7 +4,11 @@
 
 @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
 <div role="status">
-    @if (_updateReady)
+    @if (_notice is not "")
+    {
+        <p class="banner banner-update banner-notice">@(_notice == "updated" ? Text["UpdateBarUpdated"] : Text["UpdateBarUpdating"])</p>
+    }
+    else if (_updateReady)
     {
         <button type="button" class="banner banner-update" @onclick="ApplyUpdateAsync">@Text["UpdateBanner"]</button>
     }
@@ -14,13 +18,27 @@
     private DotNetObjectReference<UpdateBanner>? _reference;
     private bool _updateReady;
 
+    // "updating" or "updated" while js/update.js shows its bar, else "".
+    private string _notice = "";
+
     /// <summary>
-    /// Called by js/update.js when a new version waits and does not apply by itself.
+    /// Called by js/update.js when a new version waits and does not apply by itself. It replaces any bar.
     /// </summary>
     [JSInvokable]
     public void OnUpdateReady()
     {
         _updateReady = true;
+        _notice = "";
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Called by js/update.js to show the "updating" or "updated" bar, or with "" to take it away.
+    /// </summary>
+    [JSInvokable]
+    public void OnUpdateNotice(string kind)
+    {
+        _notice = kind;
         StateHasChanged();
     }
 

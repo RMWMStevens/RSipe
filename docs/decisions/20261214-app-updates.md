@@ -1,6 +1,6 @@
 # App updates
 
-Source: the feature "Apply app update automatically", 2026-12-14. Only Roel's decisions are here.
+Source: the features "Apply app update automatically", 2026-12-14, and "App update: show that the app is updating", 2026-12-19. Only Roel's decisions are here.
 
 ## 1. Does a new version apply by itself?
 
@@ -46,3 +46,26 @@ Source: the feature "Apply app update automatically", 2026-12-14. Only Roel's de
 - A return after 30 min or more away opens a new early window.
 
 **Why:** soonest without being seen. **Undo:** easy: one branch in `js/update.js`.
+
+## 5. What shows when the app updates itself while it is open?
+
+**Decision:** a bar before, "Updating…" on the start screen during, and "Updated" after, also for a tap on the banner (Roel, 2026-12-19, from the autopilot question).
+
+**Alternatives**
+- **Bar, start screen and after (chosen):** "Updating to the new version…" under the header, "Updating…" under the start animation, then "Updated to the new version" for 3 s.
+- Bar, then start screen, nothing after (recommended by Claude).
+- Only the start screen caption: smallest, but it shows for about half a second on a phone.
+- The start screen covers the page at once, with no bar.
+
+**Why:** the reload looked like a crash; this is clear before, during and after, also for a user who was away during a background update. **Undo:** easy: client only.
+
+## 6. How long does the bar show before the reload?
+
+**Decision:** 1 second (Roel, 2026-12-19, from the autopilot question).
+
+**Alternatives**
+- **1 second (chosen, recommended):** long enough to read four words.
+- 2 seconds.
+- Half a second.
+
+**Why:** the user rarely starts something in between; if they do, the update waits as before. **Undo:** easy: one constant, `updatingNoticeMs`.

@@ -253,6 +253,12 @@ button,
     outline-offset: -6px;
 }
 
+/* The "updating" and "updated" bars (Layout/UpdateBanner.razor): the banner's look, but text only. */
+.banner-notice {
+    margin: 0;
+    cursor: default;
+}
+
 .banner-retry {
     color: var(--warning);
     background: var(--warning-bg);
@@ -412,8 +418,11 @@ button,
     display: none;
 }
 
-html:lang(nl) .start-caption span:lang(nl),
-html:lang(en) .start-caption span:lang(en) {
+/* "Preparing…" at a normal start, "Updating…" after a reload for an update (js/update.js sets data-updating on <html>). */
+html:lang(nl):not([data-updating]) .start-preparing:lang(nl),
+html:lang(en):not([data-updating]) .start-preparing:lang(en),
+html:lang(nl)[data-updating] .start-updating:lang(nl),
+html:lang(en)[data-updating] .start-updating:lang(en) {
     display: inline;
 }
 

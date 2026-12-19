@@ -21,7 +21,8 @@ function fakeWorker(state = 'installed') {
 }
 
 // Runs update.js once. waiting: a worker that waits at load. controller: false for the very first visit.
-function runUpdate({ waiting = null, controller = true, hidden = false, busyPage = false, timers = null, appliedAt = null } = {}) {
+// afterUpdate: this start follows a reload for an update (the flag in sessionStorage).
+function runUpdate({ waiting = null, controller = true, hidden = false, busyPage = false, timers = null, appliedAt = null, afterUpdate = false } = {}) {
     const clock = { now: 1_000_000, timeouts: [], lastId: 0 };
     const listeners = {};
     const documentListeners = {};
@@ -29,7 +30,11 @@ function runUpdate({ waiting = null, controller = true, hidden = false, busyPage
     const state = { busyPage, reloads: 0, updates: 0, hidden };
     const local = new Map(timers ? [['rsipe.timers', timers]] : []);
     const session = new Map(appliedAt === null ? [] : [['rsipe.update-applied-at', String(clock.now - appliedAt)]]);
-    const storage = map => ({ getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) });
+    if (afterUpdate) {
+        session.set('rsipe.update-reload', '1');
+    }
+    const storage = map => ({ getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key) });
+    const documentElement = { dataset: {} };
     const registrationListeners = {};
     const registration = {
         waiting,
@@ -54,6 +59,7 @@ function runUpdate({ waiting = null, controller = true, hidden = false, busyPage
             },
         },
         document: {
+            documentElement,
             get visibilityState() { return state.hidden ? 'hidden' : 'visible'; },
             addEventListener: (type, listener) => { documentListeners[type] = listener; },
             querySelector: () => (state.busyPage ? {} : null),
@@ -69,9 +75,21 @@ function runUpdate({ waiting = null, controller = true, hidden = false, busyPage
     page.rsipe = {};
     vm.runInContext(updateScript, page, { filename: 'update.js' });
 
-    const banner = { shown: 0, invokeMethodAsync: () => { banner.shown++; return Promise.resolve(); } };
+    // shown: calls of OnUpdateReady (the tap banner). bars: what OnUpdateNotice was told, in order.
+    const banner = {
+        shown: 0,
+        bars: [],
+        invokeMethodAsync: (method, kind) => {
+            if (method === 'OnUpdateNotice') {
+                banner.bars.push(kind);
+            } else {
+                banner.shown++;
+            }
+            return Promise.resolve();
+        },
+    };
     return {
-        page, state, banner, registration, fetches, local, session, controllerChange: () => workerListeners.controllerchange(),
+        page, state, banner, registration, documentElement, fetches, local, session, controllerChange: () => workerListeners.controllerchange(),
         flush: () => new Promise(resolve => setImmediate(resolve)),
         // The app has started: the worker is registered and .NET subscribed the banner (UpdateBanner.razor).
         async start() {
@@ -106,6 +124,8 @@ test('a version that arrives after the start applies at once, without the banner
 
     app.page.rsipe.update.subscribe(app.banner);
 
+    assert.deepEqual(worker.messages, [], 'the bar shows first');
+    app.tick(1000);
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
     assert.equal(app.banner.shown, 0);
     assert.ok(app.session.has('rsipe.update-applied-at'));
@@ -121,6 +141,7 @@ test('a version that waits at the start applies at once, without the banner (R1)
     assert.deepEqual(worker.messages, [], 'nothing before .NET has started');
 
     app.page.rsipe.update.subscribe(app.banner);
+    app.tick(1000);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
     assert.equal(app.banner.shown, 0);
@@ -144,6 +165,7 @@ test('a version that arrives inside the early window applies at once (R2)', asyn
 
     app.tick(9000);
     app.installNew(worker);
+    app.tick(1000);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
 });
@@ -198,6 +220,7 @@ test('never applies while a call that changes data has not answered (R3)', async
     await app.flush();
     const later = fakeWorker('installing');
     app.installNew(later);
+    app.tick(1000);
     assert.deepEqual(later.messages, ['APPLY_IF_ALONE'], 'only a GET is in flight');
 });
 
@@ -211,6 +234,7 @@ test('a failed call that changes data stops counting too (R3)', async () => {
     const worker = fakeWorker('installing');
 
     app.installNew(worker);
+    app.tick(1000);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
 });
@@ -221,6 +245,7 @@ test('a timer text with no timer in it does not hold the update back (R3)', asyn
     const worker = fakeWorker('installing');
 
     app.installNew(worker);
+    app.tick(1000);
 
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
 });
@@ -310,6 +335,7 @@ test('at most one automatic apply per minute in a tab (R5)', async () => {
     await allowed.start();
     const old = fakeWorker('installing');
     allowed.installNew(old);
+    allowed.tick(1000);
     assert.deepEqual(old.messages, ['APPLY_IF_ALONE']);
 });
 
@@ -318,6 +344,7 @@ test('a worker that does not take over leaves the banner and starts no loop (R5)
     await app.start();
     const worker = fakeWorker('installing');
     app.installNew(worker);
+    app.tick(1000);
 
     app.tick(4900);
     assert.equal(app.banner.shown, 0, 'the apply is still on its way');
@@ -341,6 +368,7 @@ test('the wait for a takeover adds nothing after a refusal or a tap (R5, R6)', a
     const refused = runUpdate();
     await refused.start();
     refused.installNew(fakeWorker('installing'));
+    refused.tick(1000);
     refused.fromWorker('NOT_APPLIED');
     refused.tick(5000);
     assert.equal(refused.banner.shown, 1, 'the refusal showed it once');
@@ -349,6 +377,7 @@ test('the wait for a takeover adds nothing after a refusal or a tap (R5, R6)', a
     await tapped.start();
     const worker = fakeWorker('installing');
     tapped.installNew(worker);
+    tapped.tick(1000);
     tapped.page.rsipe.update.apply();
     tapped.tick(5000);
     assert.deepEqual(worker.messages, ['APPLY_IF_ALONE', 'SKIP_WAITING']);
@@ -431,4 +460,160 @@ test('the busy pages of update.js are the pages that block pull-to-refresh in th
     assert.ok(scriptSelector, 'busyPageSelector not found in update.js');
     assert.ok(cssSelector, 'the pull-to-refresh rule not found in the CSS');
     assert.equal(scriptSelector, cssSelector);
+});
+
+// The update indication (docs/features/app-updates.md, "What the user sees").
+
+test('a visible automatic apply shows the bar for 1 s, then applies (R1)', async () => {
+    const app = runUpdate();
+    await app.start();
+    const worker = fakeWorker('installing');
+
+    app.installNew(worker);
+    assert.deepEqual(app.banner.bars, ['updating']);
+    app.tick(999);
+    assert.deepEqual(worker.messages, []);
+    app.tick(1);
+    assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
+
+    app.controllerChange();
+    assert.equal(app.state.reloads, 1);
+    assert.equal(app.session.get('rsipe.update-reload'), '1', 'the next start knows it follows an update');
+    assert.equal(app.banner.shown, 0);
+});
+
+test('something that starts during the bar stops the apply: the bar goes and the tap banner shows (R5)', async () => {
+    const app = runUpdate();
+    await app.start();
+    const worker = fakeWorker('installing');
+    app.installNew(worker);
+
+    app.state.busyPage = true;
+    app.tick(1000);
+
+    assert.deepEqual(worker.messages, []);
+    assert.equal(app.banner.shown, 1, 'OnUpdateReady replaces the bar');
+    app.controllerChange();
+    assert.equal(app.state.reloads, 0);
+});
+
+test('a refusal or a silent worker takes the bar away and shows the tap banner (R5)', async () => {
+    const refused = runUpdate();
+    await refused.start();
+    refused.installNew(fakeWorker('installing'));
+    refused.tick(1000);
+    refused.fromWorker('NOT_APPLIED');
+    assert.equal(refused.banner.shown, 1);
+
+    const silent = runUpdate();
+    await silent.start();
+    silent.installNew(fakeWorker('installing'));
+    silent.tick(1000);
+    silent.tick(5000);
+    assert.equal(silent.banner.shown, 1);
+});
+
+test('a version that applies in the background gets no bar and no extra wait (R6)', async () => {
+    const app = runUpdate({ hidden: true });
+    await app.start();
+    const worker = fakeWorker('installing');
+
+    app.installNew(worker);
+
+    assert.deepEqual(worker.messages, ['APPLY_IF_ALONE']);
+    assert.deepEqual(app.banner.bars, []);
+});
+
+test('a tap shows the bar at once and reloads as before; a silent worker gives the button back (R3)', async () => {
+    const worker = fakeWorker();
+    const app = runUpdate({ waiting: worker, busyPage: true });
+    await app.start();
+
+    app.page.rsipe.update.apply();
+    assert.deepEqual(app.banner.bars, ['updating']);
+    assert.deepEqual(worker.messages, ['SKIP_WAITING']);
+    app.controllerChange();
+    assert.equal(app.state.reloads, 1);
+    assert.equal(app.session.get('rsipe.update-reload'), '1');
+
+    const silent = runUpdate({ waiting: fakeWorker(), busyPage: true });
+    await silent.start();
+    silent.page.rsipe.update.apply();
+    silent.tick(5000);
+    assert.deepEqual(silent.banner.bars, ['updating', '']);
+});
+
+test('every reload for an update leaves the flag: tap on an activated worker, and a reload in the background (R2)', async () => {
+    const taken = fakeWorker();
+    const tap = runUpdate({ waiting: taken, busyPage: true });
+    await tap.start();
+    taken.become('activated');
+    tap.page.rsipe.update.apply();
+    assert.equal(tap.state.reloads, 1);
+    assert.equal(tap.session.get('rsipe.update-reload'), '1');
+
+    const late = runUpdate();
+    await late.start();
+    late.installNew(fakeWorker('installing'));
+    late.tick(1000);
+    late.state.busyPage = true;
+    late.controllerChange();
+    late.state.busyPage = false;
+    late.hide(true);
+    late.tick(1000);
+    assert.equal(late.state.reloads, 1);
+    assert.equal(late.session.get('rsipe.update-reload'), '1');
+});
+
+test('the start after an update reads "Updating…" once: the flag is removed, and a plain reload is a normal start (R2)', async () => {
+    const after = runUpdate({ afterUpdate: true });
+    assert.equal('updating' in after.documentElement.dataset, true);
+    assert.equal(after.session.has('rsipe.update-reload'), false);
+
+    const plain = runUpdate();
+    assert.equal('updating' in plain.documentElement.dataset, false);
+});
+
+test('after an update the "updated" bar shows for 3 s once the first screen is drawn, once per update (R8)', async () => {
+    const app = runUpdate({ afterUpdate: true });
+    await app.flush();
+    assert.deepEqual(app.banner.bars, [], 'nothing before .NET subscribed');
+
+    app.page.rsipe.update.subscribe(app.banner);
+    assert.deepEqual(app.banner.bars, ['updated']);
+    app.tick(2999);
+    assert.deepEqual(app.banner.bars, ['updated']);
+    app.tick(1);
+    assert.deepEqual(app.banner.bars, ['updated', '']);
+
+    app.hide(true);
+    app.hide(false);
+    assert.deepEqual(app.banner.bars, ['updated', ''], 'once only');
+    assert.equal(runUpdate().banner.bars.length, 0);
+});
+
+test('an update in the background shows the "updated" bar when the page is visible again (R8)', async () => {
+    const app = runUpdate({ afterUpdate: true, hidden: true });
+    await app.flush();
+    app.page.rsipe.update.subscribe(app.banner);
+    app.tick(10000);
+    assert.deepEqual(app.banner.bars, [], 'nobody looks yet');
+
+    app.hide(false);
+    assert.deepEqual(app.banner.bars, ['updated']);
+    app.tick(2999);
+    assert.deepEqual(app.banner.bars, ['updated']);
+    app.tick(1);
+    assert.deepEqual(app.banner.bars, ['updated', '']);
+});
+
+test('a new version that waits replaces the "updated" bar, and its end does not hide the banner (R8)', async () => {
+    const app = runUpdate({ afterUpdate: true, busyPage: true });
+    await app.flush();
+    app.page.rsipe.update.subscribe(app.banner);
+    app.installNew(fakeWorker('installing'));
+    assert.equal(app.banner.shown, 1);
+
+    app.tick(3000);
+    assert.deepEqual(app.banner.bars, ['updated'], 'the timer does not send "" over the banner');
 });
