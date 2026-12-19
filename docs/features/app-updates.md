@@ -55,10 +55,10 @@ sequenceDiagram
 An update never reloads the app without a word ([records 5 and 6](../decisions/20261214-app-updates.md#5-what-shows-when-the-app-updates-itself-while-it-is-open)). Three signs, in the update banner's place and colours (`--on-accent` on `--accent`: 6.65:1 dark, 5.8:1 light, calculated and read in Chrome):
 
 1. **Before the reload: "Updating to the new version…"** ("Bijwerken naar de nieuwe versie…"). A visible page (the early window) shows this bar for 1 s (`updatingNoticeMs`) before the worker is told to take over. After that second, the page is checked again: when the user touched the app or something started that `isSafeToReload` refuses, the bar goes and the tap banner shows. A tap on the banner shows the same bar at once and reloads as before; when no takeover comes in 5 s, the bar goes and the button shows again. A page in the background gets no bar and no wait. The bar stays until the reload: in a local run in headless Chrome on Windows (19 Dec 2026, one run) the takeover took 1.0 s more, so the bar showed about 2 s (on the Zenfone it was under 20 ms, see below).
-2. **During the reload: "Updating…"** ("Wordt bijgewerkt…") under the start animation, instead of "Preparing…". Every reload for an update (automatic, in the background, or a tap) sets `sessionStorage` key `rsipe.update-reload` just before it. `js/update.js` reads and removes the key in the head, before the first paint, and sets `data-updating` on `<html>`; `css/app.css` then shows the second caption pair of `index.html`. A later plain reload of the tab reads "Preparing…". The caption keeps its reduce-motion pulse.
+2. **During the reload: "Updating…"** ("Wordt bijgewerkt…") under the start animation, instead of "Preparing…". Every reload for an update (automatic, in the background, or a tap) sets `sessionStorage` key `rsipe.update-reload` just before it. `js/update.js` reads and removes the key in the head, before the first paint, and sets `data-updating` on `<html>`; `css/app.css` then shows the second caption pair of `index.html`. A later plain reload of the tab reads "Preparing…", and so does a start that finds a key older than a minute (the reload landed on the down page). The caption keeps its reduce-motion pulse.
 3. **After the reload: "Updated to the new version"** ("Bijgewerkt naar de nieuwe versie"), for 3 s (`updatedNoticeMs`), once `UpdateBanner` subscribed, which is after the first screen. After a reload in the background it starts when the page is visible again, so a user who was away sees it. It shows once per update. A new version that waits replaces it with the tap banner.
 
-The bars are plain text in the banner's `role="status"` region, so a screen reader announces them. `OnUpdateNotice` and `OnUpdateReady` in `Layout/UpdateBanner.razor` set the bar; `OnUpdateReady` clears it.
+The bars are plain text in the banner's `role="status"` region, so a screen reader announces them. `OnUpdateNotice` and `OnUpdateReady` in `Layout/UpdateBanner.razor` set the bar; `OnUpdateReady` clears it. The region also takes the focus at a tap on the banner, so the focus does not fall back to the top of the page.
 
 ## When it applies by itself
 
@@ -82,7 +82,7 @@ Measured on an ASUS Zenfone 9 (Android 14, Chrome 158.0.8127.107, 15 Dec 2026, o
 ## Files
 
 - `src/RSipe.Client/wwwroot/js/update.js` (registration, the early window, `isSafeToReload`, `rsipe.update`), `tests/js/update.test.mjs`
-- `src/RSipe.Client/wwwroot/index.html` (loads `update.js` after `app.js`; the "Preparing…" and "Updating…" captions), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-notice`, which caption shows)
+- `src/RSipe.Client/wwwroot/index.html` (loads `update.js` after `app.js`; the "Preparing…" and "Updating…" captions), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-notice`, `.update-region`, which caption shows)
 - `src/RSipe.Client/Layout/UpdateBanner.razor`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`
 - `src/RSipe.Client/wwwroot/service-worker.published.js` (`SKIP_WAITING`, `APPLY_IF_ALONE`), `tests/js/service-worker.test.mjs`
 - `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/GroupPage.razor`, `src/RSipe.Client/Pages/SwapsPage.razor` (`no-pull-refresh`)

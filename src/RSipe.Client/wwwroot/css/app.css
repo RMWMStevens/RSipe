@@ -265,7 +265,7 @@ button,
 }
 
 /* The install offer (Layout/InstallBanner.razor): the update banner's colours, with its text, an Install button and a close button (.round-button .notice-close). */
-/* The region takes focus only so the focus has a place when a button of the banner goes; it shows no ring. */
+/* The status regions of the install banner and the update banner (.update-region) take focus only so the focus has a place when a button of the banner goes; they show no ring. */
 .install-region:focus,
 .update-region:focus {
     outline: none;

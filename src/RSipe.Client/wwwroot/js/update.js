@@ -30,6 +30,7 @@
     const appliedAtKey = 'rsipe.update-applied-at';
     // Set just before a reload for an update, read once at the next start: the caption says "Updating…" and the "updated" bar follows.
     const updateReloadKey = 'rsipe.update-reload';
+    const updateReloadMaxAgeMs = 60000;
     // What the user starts doing in the app.
     const inputEvents = ['pointerdown', 'keydown', 'wheel'];
     // Pages that keep what was typed in memory only: the same marks as the pull-to-refresh block in css/step-timers-and-cooking-mode.css.
@@ -71,15 +72,16 @@
         };
     }
 
-    // Called with the event for an input, and without one when the 10 s are over.
-    function endEarlyWindow(event) {
+    // The first input ends the early window, and it counts as a touch for as long as the page lives: an
+    // "updating" bar that spans the 10 s mark must still see a touch after them.
+    function onInput() {
         earlyWindowOpen = false;
-        touched = touched || Boolean(event);
-        inputEvents.forEach(type => window.removeEventListener(type, endEarlyWindow, true));
+        touched = true;
+        inputEvents.forEach(type => window.removeEventListener(type, onInput, true));
     }
 
-    inputEvents.forEach(type => window.addEventListener(type, endEarlyWindow, { capture: true, passive: true }));
-    setTimeout(endEarlyWindow, earlyWindowMs);
+    inputEvents.forEach(type => window.addEventListener(type, onInput, { capture: true, passive: true }));
+    setTimeout(() => { earlyWindowOpen = false; }, earlyWindowMs);
 
     function storedValue(storage, key) {
         try {
@@ -101,7 +103,8 @@
     }
 
     // Before the first paint (this script is in the head): a start that follows a reload for an update says so.
-    if (storedValue('sessionStorage', updateReloadKey)) {
+    // A flag that is older than a minute is a leftover (the reload landed on the down page): it says nothing.
+    if (Date.now() - Number(storedValue('sessionStorage', updateReloadKey)) < updateReloadMaxAgeMs) {
         updatedPending = true;
         document.documentElement.dataset.updating = '';
         try {
@@ -126,7 +129,7 @@
 
     function reloadForUpdate() {
         try {
-            window.sessionStorage.setItem(updateReloadKey, '1');
+            window.sessionStorage.setItem(updateReloadKey, String(Date.now()));
         } catch (error) {
             console.warn('RSipe could not write sessionStorage.', error);
         }

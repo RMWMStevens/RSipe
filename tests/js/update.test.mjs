@@ -31,7 +31,8 @@ function runUpdate({ waiting = null, controller = true, hidden = false, busyPage
     const local = new Map(timers ? [['rsipe.timers', timers]] : []);
     const session = new Map(appliedAt === null ? [] : [['rsipe.update-applied-at', String(clock.now - appliedAt)]]);
     if (afterUpdate) {
-        session.set('rsipe.update-reload', '1');
+        // afterUpdate: true is a flag set a second ago; a number is its age in ms.
+        session.set('rsipe.update-reload', String(clock.now - (afterUpdate === true ? 1000 : afterUpdate)));
     }
     const storage = map => ({ getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key) });
     const documentElement = { dataset: {} };
@@ -478,7 +479,7 @@ test('a visible automatic apply shows the bar for 1 s, then applies', async () =
 
     app.controllerChange();
     assert.equal(app.state.reloads, 1);
-    assert.equal(app.session.get('rsipe.update-reload'), '1', 'the next start knows it follows an update');
+    assert.equal(app.session.get('rsipe.update-reload'), String(app.page.Date.now()), 'the next start knows it follows an update');
     assert.equal(app.banner.shown, 0);
 });
 
@@ -566,7 +567,7 @@ test('a tap shows the bar at once and reloads as before; a silent worker gives t
     assert.deepEqual(worker.messages, ['SKIP_WAITING']);
     app.controllerChange();
     assert.equal(app.state.reloads, 1);
-    assert.equal(app.session.get('rsipe.update-reload'), '1');
+    assert.ok(app.session.get('rsipe.update-reload'));
 
     const silent = runUpdate({ waiting: fakeWorker(), busyPage: true });
     await silent.start();
@@ -582,7 +583,7 @@ test('every reload for an update leaves the flag: tap on an activated worker, an
     taken.become('activated');
     tap.page.rsipe.update.apply();
     assert.equal(tap.state.reloads, 1);
-    assert.equal(tap.session.get('rsipe.update-reload'), '1');
+    assert.ok(tap.session.get('rsipe.update-reload'));
 
     const late = runUpdate();
     await late.start();
@@ -594,7 +595,7 @@ test('every reload for an update leaves the flag: tap on an activated worker, an
     late.hide(true);
     late.tick(1000);
     assert.equal(late.state.reloads, 1);
-    assert.equal(late.session.get('rsipe.update-reload'), '1');
+    assert.ok(late.session.get('rsipe.update-reload'));
 });
 
 test('the start after an update reads "Updating…" once: the flag is removed, and a plain reload is a normal start', async () => {
@@ -604,6 +605,27 @@ test('the start after an update reads "Updating…" once: the flag is removed, a
 
     const plain = runUpdate();
     assert.equal('updating' in plain.documentElement.dataset, false);
+
+    const leftover = runUpdate({ afterUpdate: 61_000 });
+    assert.equal('updating' in leftover.documentElement.dataset, false, 'a flag older than a minute is a leftover');
+    await leftover.flush();
+    leftover.page.rsipe.update.subscribe(leftover.banner);
+    assert.deepEqual(leftover.banner.bars, []);
+});
+
+test('a touch after the 10 s of the early window still stops an apply that the bar spans', async () => {
+    const app = runUpdate();
+    await app.start();
+    app.tick(9500);
+    const worker = fakeWorker('installing');
+    app.installNew(worker);
+
+    app.tick(600);
+    app.input('pointerdown');
+    app.tick(400);
+
+    assert.deepEqual(worker.messages, []);
+    assert.equal(app.banner.shown, 1);
 });
 
 test('after an update the "updated" bar shows for 3 s once the first screen is drawn, once per update', async () => {
