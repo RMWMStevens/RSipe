@@ -308,12 +308,14 @@ else
         StateHasChanged();
     }
 
-    // A save that worked: the row's Edit button takes the focus after the reload, where the row is then. Not when another form is open
-    // (the admin went on to it): the focus stays where they are typing. A wide window keeps its own focus (the row's).
+    // A save that worked: the row's Edit button takes the focus at once and again after the reload, where the row is
+    // then. Not when another form is open (the admin went on to it): the focus stays where they are typing.
+    // A wide window keeps its own focus (the row's).
     private void RowSaved(int id)
     {
         if (!Wide.IsWide && _open.Count == 0)
         {
+            _focusRow = id;
             _wantRow = id;
         }
     }

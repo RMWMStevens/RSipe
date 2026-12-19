@@ -308,12 +308,12 @@ test('goAndWait resolves false, with a warning, after a second when no popstate 
     assert.equal(warnings.length, 1);
 });
 
-// A button that is off while its call runs has aria-disabled="true": a click on it, or on what is inside it, is stopped.
-test('a click on a button with aria-disabled is stopped before it reaches the page', () => {
+// A control that is off while its call runs has aria-disabled="true": a click on it, or on what is inside it, is stopped.
+test('a click on a button or an input with aria-disabled is stopped before it reaches the page', () => {
     const listeners = [];
     class FakeElement {
-        constructor(off) { this.off = off; }
-        closest(selector) { return selector === 'button[aria-disabled="true"]' && this.off ? this : null; }
+        constructor(tag, off) { this.tag = tag; this.off = off; }
+        closest(selector) { return this.off && selector.includes(this.tag) ? this : null; }
     }
     const { page } = open(fakeBrowser(), {
         Element: FakeElement,
@@ -323,11 +323,42 @@ test('a click on a button with aria-disabled is stopped before it reaches the pa
     assert.ok(click, 'a click listener');
     assert.equal(click.capture, true, 'it runs before the page\'s own listeners');
 
-    for (const [off, stopped] of [[true, true], [false, false]]) {
+    for (const [tag, off, stopped] of [['button', true, true], ['button', false, false], ['input', true, true], ['input', false, false]]) {
         const calls = [];
-        click.listener({ target: new FakeElement(off), preventDefault: () => calls.push('default'), stopPropagation: () => calls.push('stop') });
-        assert.deepEqual(calls, stopped ? ['default', 'stop'] : []);
+        click.listener({ target: new FakeElement(tag, off), preventDefault: () => calls.push('default'), stopPropagation: () => calls.push('stop') });
+        assert.deepEqual(calls, stopped ? ['default', 'stop'] : [], `${tag}, aria-disabled ${off}`);
     }
     click.listener({ target: {}, preventDefault: () => assert.fail('no element'), stopPropagation: () => assert.fail('no element') });
+    assert.ok(page);
+});
+
+// A pick on a select that is off while its call runs is undone: the value goes back to the option Blazor marked
+// selected, and the event is stopped, so Blazor never sees the pick. A select that is not off is left alone.
+test('a change on a select with aria-disabled puts the pick back and stops the event', () => {
+    const listeners = [];
+    class FakeSelect {
+        constructor(off) { this.off = off; this.value = 'picked'; }
+        closest(selector) { return selector === 'select[aria-disabled="true"]' && this.off ? this : null; }
+        querySelector(selector) { return selector === 'option[selected]' ? { value: 'kept' } : null; }
+    }
+    const { page } = open(fakeBrowser(), {
+        Element: FakeSelect,
+        addEventListener: (type, listener, capture) => listeners.push({ type, listener, capture }),
+    });
+    const change = listeners.find(entry => entry.type === 'change');
+    assert.ok(change, 'a change listener');
+    assert.equal(change.capture, true, 'it runs before the page\'s own listeners');
+
+    const off = new FakeSelect(true);
+    const calls = [];
+    change.listener({ target: off, stopPropagation: () => calls.push('stop') });
+    assert.equal(off.value, 'kept', 'the pick goes back to the option marked selected');
+    assert.deepEqual(calls, ['stop'], 'the event is stopped');
+
+    const on = new FakeSelect(false);
+    const callsOn = [];
+    change.listener({ target: on, stopPropagation: () => callsOn.push('stop') });
+    assert.equal(on.value, 'picked', 'a select that is not off keeps its pick');
+    assert.deepEqual(callsOn, [], 'the event is left alone');
     assert.ok(page);
 });

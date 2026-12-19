@@ -249,12 +249,28 @@
         replaceState.call(window.history, withEditor(withPrevious(state, window.history.state?.rsipePrevious ?? null), url, false), unused, url);
     };
 
-    // A button that is off while its call runs has aria-disabled="true", not `disabled`: a disabled button drops the
+    // A control that is off while its call runs has aria-disabled="true", not `disabled`: a disabled control drops the
     // keyboard focus to the page. So a tap, Enter or Space on it must do nothing: this stops the click before
     // Blazor's handlers, and before a form submits (Enter in a field clicks the form's first submit button).
+    // A prevented click on a tick box leaves it as it was, with no change event (standard browser behaviour);
+    // a click on its label reaches the box as a click and is stopped here too.
     window.addEventListener('click', event => {
-        if (event.target instanceof Element && event.target.closest('button[aria-disabled="true"]')) {
+        if (event.target instanceof Element && event.target.closest('button[aria-disabled="true"], input[aria-disabled="true"]')) {
             event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
+
+    // A change cannot be cancelled, so a pick on a select that is off while its call runs is undone here: the value
+    // goes back to the option Blazor marked selected, and the event is stopped, so Blazor never sees the pick.
+    // This also undoes a pick made from a phone's picker while the call ran.
+    window.addEventListener('change', event => {
+        const target = event.target;
+        if (target instanceof Element && target.closest('select[aria-disabled="true"]')) {
+            const kept = target.querySelector('option[selected]');
+            if (kept) {
+                target.value = kept.value;
+            }
             event.stopPropagation();
         }
     }, true);

@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20), "Find buttons side by side and Back on every back button" (record 21), "Ingredients page: Remove button on the far right" (record 24) and "Drop the dots from buttons that open a question" (record 25), 2026-12-10 to 2026-12-18. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20), "Find buttons side by side and Back on every back button" (record 21), "Ingredients page: Remove button on the far right" (record 24) and "Drop the dots from buttons that open a question" (record 25), "Bug list 2026-12-19" (records 29 and 30) and "Vibe test 2: focus follow-up bundle" (records 31 to 33), 2026-12-10 to 2026-12-19. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -364,3 +364,36 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Keep `disabled` and restore the focus after.
 
 **Why:** one way everywhere. **Undo:** medium: 23 files.
+
+## 31. Where does the focus go after "Send a new code"?
+
+**Decision:** a send that starts the one-minute wait moves the focus to the code field; the button stays `disabled` while the wait runs (Roel, 2026-12-19, from the autopilot question). [Record 30](#30-which-way-do-buttons-that-are-off-during-a-call-keep-their-focus) holds for the button.
+
+**Alternatives**
+- **Focus the code field (chosen):** the new code is typed there.
+- `aria-disabled` on the button during the wait: changes record 30, which keeps `disabled` for a button off for another reason.
+- Leave the focus on the button.
+
+**Why:** the new code is typed in the code field, and "too many tries" shows under it. **Undo:** easy, one line.
+
+## 32. How do the Settings tick boxes and the time pick behave while their call runs?
+
+**Decision:** they get `aria-disabled="true"` during their call, the same dimmed look, and a guard in `app.js`: a click or Space does nothing, and a pick on the select is put back (Roel, 2026-12-19, from the autopilot question).
+
+**Alternatives**
+- **`aria-disabled` with the guard (chosen):** one way for every control, and the focus stays.
+- Keep `disabled` and give the focus back after the call.
+- Leave them as they were.
+
+**Why:** one way for every control that is off during its call. **Undo:** easy, client only.
+
+## 33. Are the Share dialog's author switch and the photo field's file input fixed too?
+
+**Decision:** no, they stay out of this bundle; the UI text test skips them by name (Roel, 2026-12-19, from the autopilot question).
+
+**Alternatives**
+- **Keep to the four items (chosen):** the bundle's scope stays fixed.
+- Include both.
+- The Share dialog's switch only.
+
+**Why:** the same busy `disabled` flaw is real there, but the bundle was scoped to four items. **Undo:** easy, a later fix.

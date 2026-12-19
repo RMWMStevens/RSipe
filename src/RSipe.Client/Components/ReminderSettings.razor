@@ -19,14 +19,14 @@
         {
             <p class="note">@Words["ReminderHelp"]</p>
             <label class="choice-option @(_on ? "choice-option-checked" : null)">
-                <input type="checkbox" checked="@_on" disabled="@_busy" @onchange="ToggleAsync" />
+                <input type="checkbox" checked="@_on" aria-disabled="@(_busy ? "true" : null)" @onchange="ToggleAsync" />
                 <span>@Words["ReminderOn"]</span>
             </label>
             @if (_on)
             {
                 <div class="field">
                     <label class="field-label" for="reminder-time">@Words["ReminderTime"]</label>
-                    <select id="reminder-time" class="input" disabled="@_busy" @onchange="PickTimeAsync">
+                    <select id="reminder-time" class="input" aria-disabled="@(_busy ? "true" : null)" @onchange="PickTimeAsync">
                         @for (var minute = 0; minute < 24 * 60; minute += PushRules.MinutesStep)
                         {
                             <option value="@minute" selected="@(minute == _minutes)">@Clock(minute)</option>

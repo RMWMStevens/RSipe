@@ -303,8 +303,9 @@
             }
 
             _mode = Mode.None;
-            // Not when the admin has gone on to another form meanwhile: the focus stays where they are typing.
-            _focusEdit = IsActive;
+            // On a phone the page moves the focus (RowSaved), so a save that ends while another form is open
+            // leaves it where the admin is typing. A wide window keeps its own focus (the row's).
+            _focusEdit = Wide && IsActive;
             await Closed.InvokeAsync(Item.Id);
             await OnSaved.InvokeAsync(Item.Id);
             await OnChanged.InvokeAsync();

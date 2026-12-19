@@ -18,7 +18,7 @@
         {
             <p class="note">@Text["InviteNoticeHelp"]</p>
             <label class="choice-option @(_on ? "choice-option-checked" : null)">
-                <input type="checkbox" checked="@_on" disabled="@_busy" @onchange="ToggleAsync" />
+                <input type="checkbox" checked="@_on" aria-disabled="@(_busy ? "true" : null)" @onchange="ToggleAsync" />
                 <span>@Text["InviteNoticeOn"]</span>
             </label>
         }
