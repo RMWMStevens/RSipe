@@ -23,6 +23,15 @@ public static class NevoLinkSeed
     /// <summary>The seed file the migration <c>FixNevoLinks</c> uses: the links it changes, and the ones it takes away.</summary>
     public const string Fixes = "20261218-nevo-link-fixes.csv";
 
+    /// <summary>The seed file the migration <c>AddNevoAdditions</c> uses for the link it changes: vegetarian mince.</summary>
+    public const string MinceFix = "20261219-nevo-link-fixes.csv";
+
+    /// <summary>
+    /// The seed file the migration <c>AddNevoAdditions</c> uses for the links of the ingredients it adds
+    /// (<see cref="IngredientSeed.NevoAdditions"/>). The note of each row also says what the labels of the new row rest on.
+    /// </summary>
+    public const string Additions = "20261219-nevo-additions-links.csv";
+
     /// <summary>The start of the note of a row that has no NEVO food.</summary>
     public const string LeftOut = "left out:";
 

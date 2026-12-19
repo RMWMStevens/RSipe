@@ -17,7 +17,7 @@ public sealed class RecipeLanguageDraftTests
 
     private static ImportDraft Imported(string? language) => new(
         "Cake", "", 4, null, SourceKind.Own, "", "",
-        [new ImportDraftLine(null, Unit.None, null, "pompoenpitten", null, "", false)], ["Bak."], new ImportReport(1, 1, 0, 0), language);
+        [new ImportDraftLine(null, Unit.None, null, "moerbeien", null, "", false)], ["Bak."], new ImportReport(1, 1, 0, 0), language);
 
     [Theory]
     [InlineData("nl")]
@@ -93,7 +93,7 @@ public sealed class RecipeLanguageDraftTests
 
         var line = Assert.Single(editor.ToSave().Save.Ingredients);
 
-        Assert.Equal(("pompoenpitten", "en"), (line.NewIngredientName, line.NewIngredientLanguage));
+        Assert.Equal(("moerbeien", "en"), (line.NewIngredientName, line.NewIngredientLanguage));
     }
 
     [Fact]

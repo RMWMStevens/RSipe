@@ -23,9 +23,9 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
 
-    // A recipe with one new ingredient, named "pompoenpitten" (pumpkin seeds) unless another name is given. The line's own
+    // A recipe with one new ingredient, named "moerbeien" (mulberries) unless another name is given. The line's own
     // language is the app language the member typed it in: "en" here, as in the English app.
-    private static RecipeSave Recipe(string? language, string name = "pompoenpitten", string lineLanguage = "en", string title = "Soup") => new(
+    private static RecipeSave Recipe(string? language, string name = "moerbeien", string lineLanguage = "en", string title = "Soup") => new(
         title, null, RecipeTypes.Dinner, 2, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 0,
         [new RecipeIngredientSave(30m, Unit.Gram, null, name, lineLanguage, null, null, false)],
         [new RecipeStep($"Roast the {name}.", null, false)],
@@ -76,11 +76,11 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
     {
         var client = _factory.CreateClientFor(Cook);
 
-        var dutch = await CreateAsync(client, Recipe("nl", "pompoenpitten", lineLanguage: "en"));
-        var english = await CreateAsync(client, Recipe("en", "pumpkin seeds", lineLanguage: "nl", title: "Seeds"));
+        var dutch = await CreateAsync(client, Recipe("nl", "moerbeien", lineLanguage: "en"));
+        var english = await CreateAsync(client, Recipe("en", "mulberries", lineLanguage: "nl", title: "Seeds"));
 
-        Assert.Equal(("pompoenpitten", null), await NamesAsync(dutch.Ingredients[0].Ingredient.Id));
-        Assert.Equal((null, "pumpkin seeds"), await NamesAsync(english.Ingredients[0].Ingredient.Id));
+        Assert.Equal(("moerbeien", null), await NamesAsync(dutch.Ingredients[0].Ingredient.Id));
+        Assert.Equal((null, "mulberries"), await NamesAsync(english.Ingredients[0].Ingredient.Id));
     }
 
     [Fact]
@@ -88,10 +88,10 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
     {
         var client = _factory.CreateClientFor(Cook);
 
-        var created = await CreateAsync(client, Recipe(null, "pompoenpitten", lineLanguage: "nl"));
+        var created = await CreateAsync(client, Recipe(null, "moerbeien", lineLanguage: "nl"));
 
         Assert.Null(created.Language);
-        Assert.Equal(("pompoenpitten", null), await NamesAsync(created.Ingredients[0].Ingredient.Id));
+        Assert.Equal(("moerbeien", null), await NamesAsync(created.Ingredients[0].Ingredient.Id));
     }
 
     [Fact]
@@ -137,11 +137,11 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
     [Fact]
     public async Task Save_ADutchNameInTheEnglishSlot_MovesToTheDutchSlot()
     {
-        // The recipe was saved before the language existed, in the English app: "pompoenpitten" sits in the English slot.
+        // The recipe was saved before the language existed, in the English app: "moerbeien" sits in the English slot.
         var client = _factory.CreateClientFor(Cook);
         var created = await CreateAsync(client, Recipe(null));
         var id = created.Ingredients[0].Ingredient.Id;
-        Assert.Equal((null, "pompoenpitten"), await NamesAsync(id));
+        Assert.Equal((null, "moerbeien"), await NamesAsync(id));
 
         var response = await PutAsync(client, created, Recipe("nl") with
         {
@@ -149,9 +149,9 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
         });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(("pompoenpitten", null), await NamesAsync(id));
+        Assert.Equal(("moerbeien", null), await NamesAsync(id));
         var saved = await GetAsync(client, created.Id);
-        Assert.Equal(("pompoenpitten", null), (saved.Ingredients[0].Ingredient.NameNl, saved.Ingredients[0].Ingredient.NameEn));
+        Assert.Equal(("moerbeien", null), (saved.Ingredients[0].Ingredient.NameNl, saved.Ingredients[0].Ingredient.NameEn));
     }
 
     [Fact]
@@ -161,9 +161,9 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
         var created = await CreateAsync(client, Recipe(null));
         var id = created.Ingredients[0].Ingredient.Id;
 
-        await PutAsync(client, created, Recipe("nl", "Pompoenpitten"));
+        await PutAsync(client, created, Recipe("nl", "Moerbeien"));
 
-        Assert.Equal(("pompoenpitten", null), await NamesAsync(id));
+        Assert.Equal(("moerbeien", null), await NamesAsync(id));
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class RecipeLanguageApiTests : IAsyncLifetime
 
         await PutAsync(client, first, Recipe("nl"));
 
-        Assert.Equal((null, "pompoenpitten"), await NamesAsync(id));
+        Assert.Equal((null, "moerbeien"), await NamesAsync(id));
     }
 
     [Fact]

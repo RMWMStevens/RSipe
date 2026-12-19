@@ -1,0 +1,11 @@
+name_en,grams_per_piece,confidence,source
+egg yolk,18,medium,estimate: yolk of a medium egg
+egg white,32,medium,estimate: white of a medium egg
+green pepper,170,medium,estimate: one green pepper deseeded
+yellow pepper,170,medium,estimate: one yellow pepper deseeded
+radish,12,low,estimate: one trimmed radish
+parsnip,150,medium,estimate: one medium parsnip peeled
+pear,160,medium,estimate: one medium pear
+mango,200,medium,estimate: flesh of one medium mango
+kiwi,75,medium,estimate: one peeled kiwi
+turkey fillet,150,medium,estimate: one turkey fillet

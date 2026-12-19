@@ -1,0 +1,50 @@
+name_nl,plural_nl,name_en,plural_en,diet,allergens,section,staple
+plantaardige olie,,vegetable oil,,vegan,,soups-sauces-herbs-oil,yes
+koolzaadolie,,rapeseed oil,,vegan,,soups-sauces-herbs-oil,yes
+eidooier,eidooiers,egg yolk,egg yolks,vegetarian,eggs,dairy-eggs,no
+eiwit,eiwitten,egg white,egg whites,vegetarian,eggs,dairy-eggs,no
+gemengde noten,,mixed nuts,,vegan,nuts;peanuts,snacks,no
+zonnebloempitten,,sunflower seeds,,vegan,,snacks,no
+pompoenpitten,,pumpkin seeds,,vegan,,snacks,no
+lijnzaad,,linseed,,vegan,,baking,no
+pecannoten,,pecan nuts,,vegan,nuts,snacks,no
+witte kool,,white cabbage,,vegan,,vegetables-fruit,no
+chinese kool,,chinese cabbage,,vegan,,vegetables-fruit,no
+kropsla,,butterhead lettuce,,vegan,,vegetables-fruit,no
+veldsla,,lamb's lettuce,,vegan,,vegetables-fruit,no
+groene paprika,groene paprika's,green pepper,green peppers,vegan,,vegetables-fruit,no
+gele paprika,gele paprika's,yellow pepper,yellow peppers,vegan,,vegetables-fruit,no
+radijs,radijsjes,radish,radishes,vegan,,vegetables-fruit,no
+pastinaak,pastinaken,parsnip,parsnips,vegan,,vegetables-fruit,no
+venkel,,fennel,,vegan,,vegetables-fruit,no
+groene asperges,,green asparagus,,vegan,,vegetables-fruit,no
+paksoi,,pak choi,,vegan,,vegetables-fruit,no
+peer,peren,pear,pears,vegan,,vegetables-fruit,no
+druiven,,grapes,,vegan,,vegetables-fruit,no
+mango,mango's,mango,mangoes,vegan,,vegetables-fruit,no
+frambozen,,raspberries,,vegan,,vegetables-fruit,no
+blauwe bessen,,blueberries,,vegan,,vegetables-fruit,no
+bramen,,blackberries,,vegan,,vegetables-fruit,no
+kersen,,cherries,,vegan,,vegetables-fruit,no
+pruimen,,plums,,vegan,,vegetables-fruit,no
+ananas,,pineapple,,vegan,,vegetables-fruit,no
+kiwi,kiwi's,kiwi,kiwis,vegan,,vegetables-fruit,no
+meloen,,melon,,vegan,,vegetables-fruit,no
+watermeloen,,watermelon,,vegan,,vegetables-fruit,no
+gedroogde dadels,,dried dates,,vegan,,baking,no
+krenten,,currants,,vegan,,baking,no
+lamsvlees,,lamb,,meat,,meat-fish-vegetarian,no
+kalkoenfilet,kalkoenfilets,turkey fillet,turkey fillets,meat,,meat-fish-vegetarian,no
+edammer kaas,,edam,,vegetarian,milk,cheese-cold-cuts,no
+cheddar,,cheddar,,vegetarian,milk,cheese-cold-cuts,no
+brie,,brie,,vegetarian,milk,cheese-cold-cuts,no
+ricotta,,ricotta,,vegetarian,milk,cheese-cold-cuts,no
+gorgonzola,,gorgonzola,,vegetarian,milk,cheese-cold-cuts,no
+volkorenmeel,,wholemeal flour,,vegan,gluten,baking,yes
+quinoa,,quinoa,,vegan,,pasta-rice-world,no
+gerst,,barley,,vegan,gluten,pasta-rice-world,no
+boekweitmeel,,buckwheat flour,,vegan,,baking,no
+roggemeel,,rye flour,,vegan,gluten,baking,no
+aardappelzetmeel,,potato starch,,vegan,,baking,no
+pizzadeeg,,pizza dough,,vegan,gluten,bread-bakery,no
+tahin,,tahini,,vegan,sesame,breakfast-spreads,no

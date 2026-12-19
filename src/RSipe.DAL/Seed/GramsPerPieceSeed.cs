@@ -21,6 +21,9 @@ public static class GramsPerPieceSeed
     /// <summary>The seed file the migration <c>FixNevoLinks</c> uses: the weights it changes.</summary>
     public const string Fixes = "20261218-grams-per-piece-fixes.csv";
 
+    /// <summary>The seed file the migration <c>AddNevoAdditions</c> uses: the weights of the ingredients it adds that are counted in pieces.</summary>
+    public const string Additions = "20261219-nevo-additions-grams-per-piece.csv";
+
     private const string Header = "name_en,grams_per_piece,confidence,source";
 
     // The seed's own limit: a file that a migration already used must keep loading if the admin rule changes later.
