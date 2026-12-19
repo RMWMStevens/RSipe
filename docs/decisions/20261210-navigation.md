@@ -389,7 +389,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 33. Are the Share dialog's author switch and the photo field's file input fixed too?
 
-**Decision:** no, they stay out of this bundle; the UI text test skips them by name (Roel, 2026-12-19, from the autopilot question).
+**Decision:** no, they stay out of this bundle; the UI text test leaves out those two matches (Roel, 2026-12-19, from the autopilot question).
 
 **Alternatives**
 - **Keep to the four items (chosen):** the bundle's scope stays fixed.

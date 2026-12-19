@@ -174,7 +174,7 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
-    /// <summary>Raised with the row's id after a save that worked, before <see cref="OnChanged"/>: the page puts the focus on the row's Edit button once the list is loaded, also when the row moved.</summary>
+    /// <summary>Raised with the row's id after a save that worked, before <see cref="OnChanged"/>: the page puts the focus on the row's Edit button at once and once the list is loaded, also when the row moved (IngredientsPage.RowSaved).</summary>
     [Parameter]
     public EventCallback<int> OnSaved { get; set; }
 
