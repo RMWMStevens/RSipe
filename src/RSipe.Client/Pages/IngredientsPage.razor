@@ -166,9 +166,10 @@ else
     private ElementReference _addHeading;
     private ElementReference _searchInput;
 
-    // On a phone, a save or a remove that worked moves the focus once the list is loaded again: to the Edit button of the row that
-    // was saved (it may have moved to the other list), or of the row after the removed one, else the row before it, else the search
-    // field. _wantRow and _wantSearch are set by the row; LoadAsync turns them into _focusRow and _focusSearch for the next render.
+    // On a phone, a save that worked moves the focus at once and again once the list is loaded; a remove once the list is loaded:
+    // to the Edit button of the row that was saved (it may have moved to the other list), or of the row after the removed one, else
+    // the row before it, else the search field. RowSaved and RowRemoved set _wantRow and _wantSearch (RowSaved also _focusRow);
+    // LoadAsync turns them into _focusRow and _focusSearch for the next render.
     private readonly Dictionary<int, IngredientAdminRow> _rows = [];
     private int _wantRow;
     private bool _wantSearch;
@@ -308,12 +309,14 @@ else
         StateHasChanged();
     }
 
-    // A save that worked: the row's Edit button takes the focus after the reload, where the row is then. Not when another form is open
-    // (the admin went on to it): the focus stays where they are typing. A wide window keeps its own focus (the row's).
+    // A save that worked: the row's Edit button takes the focus at once and again after the reload, where the row is
+    // then. Not when another form is open (the admin went on to it): the focus stays where they are typing.
+    // A wide window keeps its own focus (the row's).
     private void RowSaved(int id)
     {
         if (!Wide.IsWide && _open.Count == 0)
         {
+            _focusRow = id;
             _wantRow = id;
         }
     }

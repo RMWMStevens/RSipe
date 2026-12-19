@@ -161,6 +161,10 @@ else
                 _codeError = Text["AccountFailed"];
                 break;
         }
+
+        // A send that starts the wait moves the focus to the code field, as the first send does: the new code is typed
+        // there, and "too many tries" shows under it. A failure that starts no wait leaves the focus on the button.
+        _focusCode = _wait > 0;
     }
 
     private async Task VerifyAsync()

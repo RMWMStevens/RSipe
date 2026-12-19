@@ -152,6 +152,12 @@
     accent-color: var(--accent);
 }
 
+/* A tick box that is off while its call runs keeps the focus (aria-disabled, not disabled): the same dimmed look. */
+.choice-option input[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.6;
+}
+
 .choice-option-text {
     display: flex;
     flex-direction: column;

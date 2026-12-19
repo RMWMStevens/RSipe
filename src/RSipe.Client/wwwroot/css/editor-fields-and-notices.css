@@ -96,6 +96,12 @@ textarea.input {
     border-color: var(--danger);
 }
 
+/* A field that is off while its call runs keeps the focus (aria-disabled, not disabled): the same dimmed look. */
+.input[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.6;
+}
+
 .field-error {
     display: flex;
     align-items: flex-start;

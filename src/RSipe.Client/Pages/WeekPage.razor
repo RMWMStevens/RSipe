@@ -49,9 +49,9 @@ else
     }
 
     <div class="week-nav">
-        <button type="button" class="button button-outline" disabled="@(_meals is null)" @onclick="() => MoveAsync(-WeekRules.DaysMax)">@Words["Earlier"]</button>
+        <button type="button" class="button button-outline" aria-disabled="@(_meals is null ? "true" : null)" @onclick="() => MoveAsync(-WeekRules.DaysMax)">@Words["Earlier"]</button>
         <span class="week-range" role="status">@Words["Range", WeekText.ShortDay(From), WeekText.ShortDay(To)]</span>
-        <button type="button" class="button button-outline" disabled="@(_meals is null)" @onclick="() => MoveAsync(WeekRules.DaysMax)">@Words["Later"]</button>
+        <button type="button" class="button button-outline" aria-disabled="@(_meals is null ? "true" : null)" @onclick="() => MoveAsync(WeekRules.DaysMax)">@Words["Later"]</button>
     </div>
 
     @if (_meals is null)
@@ -331,6 +331,10 @@ else
 
     private async Task MoveAsync(int days)
     {
+        // A press while the days load does nothing; the click guard in app.js stops it too.
+        if (_meals is null)
+            return;
+
         _shift += days;
         await LoadMealsAsync();
     }
