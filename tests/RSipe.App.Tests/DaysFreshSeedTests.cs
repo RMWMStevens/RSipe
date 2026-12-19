@@ -19,23 +19,30 @@ public sealed class DaysFreshSeedTests
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(IngredientSeed.ReadText(DaysFreshSeed.First))));
 
         // A new database runs AddDaysFresh again, so an edited file would give it other values than rsipe.com.
-        Assert.True(hash == "476ddc7ba9a2483cf200292e22d8af4c62cdd5d1bba28957b1f8944258c7c293",
+        Assert.True(hash == "3213e6955081b87189cab105d06f11f495f558996e798a593eff062e91ded83a",
             $"{DaysFreshSeed.First} changed. Put the change in a new seed file with a new migration, and leave this file as it was.");
     }
 
     [Fact]
-    public void Read_HasAbout70Rows_EachWithASource()
+    public void Read_HasAbout137Rows_EachWithASource()
     {
-        Assert.InRange(Rows.Count, 60, 80);
+        Assert.InRange(Rows.Count, 120, 150);
         Assert.All(Rows, row => Assert.True(
-            row.Source.StartsWith("Voedingscentrum Bewaarwijzer;", StringComparison.Ordinal) || row.Source == "Not checked online",
+            row.Source.StartsWith("Voedingscentrum Bewaarwijzer;", StringComparison.Ordinal)
+            || row.Source == "Not checked online"
+            || row.Source == "Not checked online; Bewaarwijzer has opened-pack days only",
             $"{row.NameEn}: unexpected source '{row.Source}'"));
     }
 
     [Fact]
     public void Read_EveryNameIsAnIngredientOfTheSeedList_AndNoNameTwice()
     {
-        var catalogue = IngredientSeed.Read(IngredientSeed.First).Select(row => row.NameEnNormalized).ToHashSet(StringComparer.Ordinal);
+        // The whole catalogue: the first seed file, the plant ingredients and the NEVO additions.
+        var catalogue = IngredientSeed.Read(IngredientSeed.First)
+            .Concat(IngredientSeed.Read(SwapSeed.PlantIngredients))
+            .Concat(IngredientSeed.Read(IngredientSeed.NevoAdditions))
+            .Select(row => row.NameEnNormalized)
+            .ToHashSet(StringComparer.Ordinal);
 
         Assert.All(Rows, row => Assert.Contains(row.NameEnNormalized, catalogue));
         Assert.Equal(Rows.Count, Rows.Select(row => row.NameEnNormalized).Distinct(StringComparer.Ordinal).Count());

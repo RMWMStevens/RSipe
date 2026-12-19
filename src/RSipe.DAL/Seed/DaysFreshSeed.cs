@@ -11,6 +11,8 @@ namespace RSipe.DAL.Seed;
 /// no comma and no quote. The ingredient is found by its normalized English name; a name that is not in the
 /// catalogue changes nothing. The days are the days after the day of buying that the item keeps, unopened
 /// and stored as advised (0 = use the buying day); an ingredient without a row never warns.
+/// It does not skip rows the admin edited (docs/migrations.md, rule 5): the admin cannot change days fresh,
+/// and skipping would leave an edited row without a value.
 /// </remarks>
 public static class DaysFreshSeed
 {
