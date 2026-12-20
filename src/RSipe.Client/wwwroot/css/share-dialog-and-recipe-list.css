@@ -235,7 +235,7 @@
     gap: 0.5rem;
 }
 
-div.recipe-card:hover {
+.import-job div.recipe-card:hover {
     background: var(--panel);
 }
 
