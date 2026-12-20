@@ -331,11 +331,11 @@ public sealed class VariationDraftTests
             change.To!.Ingredient = null;
         }
 
-        draft.Variations[0].Changes[0].To!.NewName = "seitan";
-        draft.Variations[0].Changes[1].To!.NewName = "quinoa";
+        draft.Variations[0].Changes[0].To!.NewName = "zorbleaf";
+        draft.Variations[0].Changes[1].To!.NewName = "quuxberry";
 
         var step = Assert.Single(draft.ReadBaseSteps(draft.Variations[0], "en"))!;
 
-        Assert.Equal("Fry the seitan. Add the quinoa.", step.Step.Text);
+        Assert.Equal("Fry the zorbleaf. Add the quuxberry.", step.Step.Text);
     }
 }

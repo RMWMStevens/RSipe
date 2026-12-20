@@ -556,21 +556,17 @@ public sealed class TranslationTests : IAsyncLifetime
     [Fact]
     public void Budget_StartsAgainAtTheNextUtcDay()
     {
-        var clock = new SettableClock(new DateTimeOffset(2026, 12, 14, 23, 59, 0, TimeSpan.Zero));
+        var clock = new TestClock();
+        // A minute before midnight UTC, so the next call is on the next day.
+        clock.Advance(TimeSpan.FromDays(1) - clock.GetUtcNow().TimeOfDay - TimeSpan.FromMinutes(1));
+        Assert.Equal(new TimeSpan(23, 59, 0), clock.GetUtcNow().TimeOfDay);
         var budget = new TranslationBudget(clock, Microsoft.Extensions.Options.Options.Create(new TranslationOptions { DailyCap = 1 }));
 
         Assert.True(budget.TryTake());
         Assert.False(budget.TryTake());
-        clock.Now = clock.Now.AddMinutes(2);
+        clock.Advance(TimeSpan.FromMinutes(2));
 
         Assert.True(budget.TryTake());
-    }
-
-    private sealed class SettableClock(DateTimeOffset now) : TimeProvider
-    {
-        public DateTimeOffset Now { get; set; } = now;
-
-        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     [Fact]
