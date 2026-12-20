@@ -574,7 +574,7 @@ public sealed class TranslationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Start_InDevelopmentWithoutAKey_ChecksEveryServiceAndHasNoTranslator()
+    public async Task Start_InDevelopmentWithoutAKey_ChecksEveryService_HasNoTranslatorAndWarnsToSetMistralApiKey()
     {
         // Development checks that every service can be built when the host starts.
         await using var app = new AppFactory { EnvironmentName = "Development" };

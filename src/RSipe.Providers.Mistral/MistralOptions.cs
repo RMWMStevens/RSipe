@@ -21,7 +21,7 @@ public sealed class MistralOptions
 
     /// <summary>
     /// The <c>reasoning_effort</c> sent with a translation call, passed on as written (the Flash test of 2026-12-20 ran <c>low</c> and
-    /// <c>high</c>). Blank sends none, which is Flash's default effort. Another task gets a setting of its own.
+    /// <c>high</c>). Blank sends none, which is Flash's default effort.
     /// </summary>
     public string TranslationReasoningEffort { get; set; } = "";
 

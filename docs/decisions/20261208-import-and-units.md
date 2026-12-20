@@ -51,13 +51,13 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** Mistral on the EU endpoint (Roel, 2026-12-10). Mistral Small 4, training off, zero data retention requested, EUR 10 of credits with auto recharge off, EUR 5 monthly limit on the key. If Small 4 is not on the EU endpoint, the build asks again.
 
 **Alternatives**
-- **Mistral, EU endpoint (chosen):** processed in the EU and EFTA only; 10% dearer.
-- Mistral, global endpoint: 10% cheaper, no promise where it is processed.
-- No AI, Lens then paste: Lens "copy text", then text import. No cost, no photo leaves the phone, more taps.
+- **Mistral, EU endpoint (chosen):** EU and EFTA only; 10% dearer.
+- Mistral, global endpoint: 10% cheaper, no processing promise.
+- No AI, Lens then paste: Google Lens "copy text", then text import. No cost, no photo leaves the phone, more taps, weaker on handwriting.
 
-**Why:** Mistral has no free API tier and keeps inputs 30 days unless zero data retention is granted. A photo costs about $0.0005 (estimate). The photo is shrunk in the browser, sent once, never stored or logged. **Undo:** cheap; the AI part can be removed alone.
+**Why:** Mistral has no free API tier and keeps inputs 30 days unless zero data retention is granted. A photo costs about $0.0005. Shrunk in the browser, sent once, never stored or logged. **Undo:** cheap; the AI part can be removed alone.
 
-**Replaced by** [record 6](20261214-translations.md#6-which-provider-and-model-translate-recipes-now) (2026-12-20): Mistral 5 Flash.
+**Replaced by** [record 6 of Recipe translations](20261214-translations.md#6-which-provider-and-model-translate-recipes-now) (2026-12-20): Mistral 5 Flash.
 
 ## 6. Does the app make imported steps the author's own words?
 
