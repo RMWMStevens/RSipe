@@ -54,14 +54,11 @@
             }
         </div>
         <p class="note variation-summary" role="status">@Summary()</p>
-        @if (Chosen is { CanManage: true })
+        @if (Chosen is { CanManage: true } picked)
         {
             <div class="field-row field-wrap">
-                @if (Chosen is { CanManage: true } picked)
-                {
-                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))">@Text["Edit"]</a>
-                    <button type="button" class="button button-danger-outline" @ref="_removeButton" @onclick="() => _askRemove = true">@Text["VariationRemove"]</button>
-                }
+                <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))">@Text["Edit"]</a>
+                <button type="button" class="button button-danger-outline" @ref="_removeButton" @onclick="() => _askRemove = true">@Text["VariationRemove"]</button>
             </div>
         }
         @if (_askRemove && Chosen is { CanManage: true } asked)
