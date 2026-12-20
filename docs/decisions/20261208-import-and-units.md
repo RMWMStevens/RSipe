@@ -1,6 +1,6 @@
 # Recipe import and units
 
-Source: the features "Recipe import", "Import changes", "Navigation: back button everywhere" and "Import and British units", 2026-12-08 to 2026-12-18. Only Roel's decisions are here.
+Source: the features "Recipe import", "Import changes", "Navigation: back button everywhere", "Import and British units" and "Photo gaps as three dots, pasted text read by Flash first", 2026-12-08 to 2026-12-20. Only Roel's decisions are here.
 
 ## 1. What happens to the plan row "Metric only, US units converted on import"?
 
@@ -231,3 +231,27 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 - Photos only, messy text later: a smaller PR, but the same code is reviewed twice.
 
 **Why:** the parser only guesses at text with no headings. **Undo:** cheap, the switch (`RecipeTextParser.HasHeadings`) can be removed.
+
+**Replaced by** [record 22](#22-does-pasted-text-go-to-the-ai) (2026-12-20): all pasted text goes to the AI first.
+
+## 21. What does the app do with a spot the AI could not read?
+
+**Decision:** the reader writes `...` there (or `…`), a draft may keep the gap, and a recipe with one cannot be published; a gap never becomes a catalogue ingredient, so a new ingredient's name with one is refused on every save (Roel, 2026-12-20, from a note line and the autopilot questions).
+
+**Alternatives**
+- **Block at publishing, refuse the name at every save (chosen):** drafts are private and reach nobody; a line's name cannot be stored without a catalogue row.
+- Block on every save: page 1's Next would stop for a gap on page 3.
+- Keep a gap as a text-only line: a nullable ingredient and a text column, and every reader of a line needs a case for it.
+
+**Why:** with the `...` rule, facts dropped without a word fell from 10 to 2 in 9 runs; a visible gap is better than a silent drop or a guessed word. **Undo:** cheap, remove the rule.
+
+## 22. Does pasted text go to the AI?
+
+**Decision:** yes, all of it, with or without headings (Roel, 2026-12-20, from a note line). When the AI is not available (no key, paused, over the daily limit, busy, a failed read), the browser parser reads the text and the draft's banner says to check it well; `NoRecipe` stays an error.
+
+**Alternatives**
+- **AI first, parser with a notice (chosen):** text import always works.
+- Parser only with no key, an error otherwise: the member waits or types the recipe.
+- The split by headings of [record 20](#20-does-text-without-headings-go-to-the-ai).
+
+**Why:** Flash beat the parser on 6 of 8 samples and tied on 2, at 2 to 5 s and $0.0004 a read. **Undo:** cheap, one branch in the import page. **Replaces** [record 20](#20-does-text-without-headings-go-to-the-ai).

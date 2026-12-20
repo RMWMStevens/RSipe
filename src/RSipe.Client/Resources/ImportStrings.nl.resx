@@ -46,7 +46,7 @@
     <value>Recepttekst</value>
   </data>
   <data name="TextHint" xml:space="preserve">
-    <value>Gebruik kopjes zoals Ingrediënten en Bereiding, dan blijft de tekst op je apparaat. Zonder kopjes leest een AI-dienst (Mistral, in de EU) hem.</value>
+    <value>De tekst gaat naar een AI-dienst (Mistral, in de EU). Als de AI niet beschikbaar is, wordt hij op je apparaat gelezen.</value>
   </data>
   <data name="ImportAction" xml:space="preserve">
     <value>Importeren</value>
@@ -67,7 +67,7 @@
     <value>Deze tekst is te lang. Gebruik hoogstens {0} tekens.</value>
   </data>
   <data name="ErrNoRecipeInText" xml:space="preserve">
-    <value>Geen ingrediënten of stappen gevonden in deze tekst. Gebruik kopjes zoals Ingrediënten en Bereiding, of zet een hoeveelheid aan het begin van elke ingrediëntregel.</value>
+    <value>Geen ingrediënten of stappen gevonden in deze tekst. Zet een hoeveelheid aan het begin van elke ingrediëntregel.</value>
   </data>
   <data name="ErrBadLink" xml:space="preserve">
     <value>Dit is geen weblink. Een weblink begint met https://.</value>
@@ -100,19 +100,19 @@
     <value>Foto-import staat nog niet aan. Gebruik Link of Tekst.</value>
   </data>
   <data name="ErrAiPaused" xml:space="preserve">
-    <value>AI-import staat stil tot volgende maand. Gebruik Link, of Tekst met kopjes.</value>
+    <value>AI-import staat stil tot volgende maand. Gebruik Link, of plak de tekst.</value>
   </data>
   <data name="ErrAiBusy" xml:space="preserve">
     <value>AI-import is druk. Probeer het later opnieuw.</value>
   </data>
   <data name="ErrAiFailed" xml:space="preserve">
-    <value>De AI kon dit niet lezen. Probeer het opnieuw, of gebruik Link of Tekst met kopjes.</value>
+    <value>De AI kon dit niet lezen. Probeer het opnieuw, of gebruik Link of plak de tekst.</value>
   </data>
   <data name="ErrAiNoRecipe" xml:space="preserve">
-    <value>Geen recept gevonden. Probeer een scherpere foto, of plak de tekst met kopjes.</value>
+    <value>Geen recept gevonden. Probeer een scherpere foto, of plak de tekst.</value>
   </data>
   <data name="ErrAiTooMany" xml:space="preserve">
-    <value>De AI-imports van vandaag zijn op. Gebruik Link, of Tekst met kopjes.</value>
+    <value>De AI-imports van vandaag zijn op. Gebruik Link, of plak de tekst.</value>
   </data>
   <data name="ErrFailed" xml:space="preserve">
     <value>Het importeren is niet gelukt. Probeer het opnieuw.</value>
@@ -173,6 +173,9 @@
   </data>
   <data name="OwnWords" xml:space="preserve">
     <value>Geïmporteerde stappen: zet ze in je eigen woorden voordat je publiceert.</value>
+  </data>
+  <data name="ReadOnDeviceNote" xml:space="preserve">
+    <value>De AI was niet beschikbaar, dus de tekst is op je apparaat gelezen: controleer die goed.</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Sluiten</value>

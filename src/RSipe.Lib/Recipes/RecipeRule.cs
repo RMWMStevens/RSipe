@@ -33,4 +33,7 @@ public enum RecipeRule
 
     /// <summary>A recipe (or a contributed variation) whose save body is over <see cref="RecipeRules.BodyMax"/> bytes.</summary>
     TooBig,
+
+    /// <summary>A gap (<see cref="Text.Gaps.HasGap"/>): three or more dots in a row, or the ellipsis character. A draft may keep it; publishing may not, and no new ingredient name may hold one.</summary>
+    HasGap,
 }

@@ -123,6 +123,21 @@ public sealed class UiTextTests
         Assert.StartsWith(texts["RemoveMember"], texts["RemoveMemberLabel"], StringComparison.Ordinal);
     }
 
+    // The gap error says to fill in the ... spot, in both languages; the ingredient one names the ingredient.
+    [Fact]
+    public void GapErrors_SayToFillInTheSpot_InBothLanguages()
+    {
+        var english = ResourceTexts.Read("Strings.resx");
+        var dutch = ResourceTexts.Read("Strings.nl.resx");
+
+        Assert.Contains("...", english["RuleGap"], StringComparison.Ordinal);
+        Assert.Contains("...", dutch["RuleGap"], StringComparison.Ordinal);
+        Assert.Contains("...", english["RuleGapIngredient"], StringComparison.Ordinal);
+        Assert.Contains("...", dutch["RuleGapIngredient"], StringComparison.Ordinal);
+        Assert.NotEqual(english["RuleGap"], dutch["RuleGap"]);
+        Assert.NotEqual(english["RuleGapIngredient"], dutch["RuleGapIngredient"]);
+    }
+
     // Only a status text ends in dots (a wait or a retry, not a button). The list is the keys that may: a new text with dots fails here,
     // so a button label cannot get them back unseen. The type picker's "…" button is markup (TypePicker.razor), not a resource text.
     [Fact]

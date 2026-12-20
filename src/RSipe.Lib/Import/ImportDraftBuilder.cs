@@ -48,6 +48,11 @@ public static class ImportDraftBuilder
             var name = parsed.Ingredient is null ? Fit(parsed.NewName, RecipeRules.IngredientNameMax, oneLine: true) : "";
             var shortened = cut > cutBefore;
             var section = Fit(imported.Section, RecipeRules.SectionMax, oneLine: true);
+            if (RecipeTextParser.IsIngredientsHeading(section))
+            {
+                // The reader echoed the ingredients heading as a section: it is not one.
+                section = "";
+            }
             lines.Add(new ImportDraftLine(
                 parsed.Amount,
                 parsed.Unit,

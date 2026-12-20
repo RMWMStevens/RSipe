@@ -89,4 +89,12 @@ public sealed class ContributedRulesTests
 
         Assert.Equal(["variations[0].changes Required", "variations[0].steps Required"], Fields(errors));
     }
+
+    [Fact]
+    public void CheckContributed_GapInAChangeLinesNewIngredientName_IsRefused()
+    {
+        var save = Save(changes: [new RecipeVariationChangeSave(VariationChangeKind.Add, null, new RecipeIngredientSave(100m, Unit.Gram, null, "…", "nl", null, null, false))]);
+
+        Assert.Contains(new RuleError("variations[0].changes[0].to.ingredient", RecipeRule.HasGap), Check(save));
+    }
 }
