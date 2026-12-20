@@ -54,37 +54,31 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
         var log = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(LogCategory);
         string? name = null;
         AiImportReason? failure = null;
-        if (scope.ServiceProvider.GetService<IRecipeReader>() is not { } reader)
+        try
         {
-            log.LogInformation("Import job {JobId}: not set up, there is no Mistral__ApiKey", work.JobId);
-            failure = AiImportReason.NotSetUp;
+            // The endpoint refuses a photo when there is no reader, so a queued job always has one; a missing registration ends the job failed here.
+            var reader = scope.ServiceProvider.GetRequiredService<IRecipeReader>();
+            var result = await reader.ReadPhotosAsync(work.Photos, cancellationToken);
+            if (result.Recipe.Ingredients.Count == 0 && result.Recipe.Steps.Count == 0)
+            {
+                log.LogInformation("Import job {JobId}: no recipe found, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
+                failure = AiImportReason.NoRecipe;
+            }
+            else
+            {
+                log.LogInformation("Import job {JobId}: read, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
+                await jobs.DoneAsync(work.JobId, result.Recipe, cancellationToken);
+                name = result.Recipe.Name;
+            }
         }
-        else
+        catch (RecipeReadException exception)
         {
-            try
-            {
-                var result = await reader.ReadPhotosAsync(work.Photos, cancellationToken);
-                if (result.Recipe.Ingredients.Count == 0 && result.Recipe.Steps.Count == 0)
-                {
-                    log.LogInformation("Import job {JobId}: no recipe found, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
-                    failure = AiImportReason.NoRecipe;
-                }
-                else
-                {
-                    log.LogInformation("Import job {JobId}: read, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
-                    await jobs.DoneAsync(work.JobId, result.Recipe, cancellationToken);
-                    name = result.Recipe.Name;
-                }
-            }
-            catch (RecipeReadException exception)
-            {
-                failure = AiImportEndpoints.ReasonOf(log, "job " + work.JobId, exception);
-            }
-            catch (Exception exception) when (exception is not OperationCanceledException)
-            {
-                log.LogError(exception, "Import job {JobId}: the read failed", work.JobId);
-                failure = AiImportReason.Failed;
-            }
+            failure = AiImportEndpoints.ReasonOf(log, "job " + work.JobId, exception);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            log.LogError(exception, "Import job {JobId}: the read failed", work.JobId);
+            failure = AiImportReason.Failed;
         }
 
         if (failure is { } reason)

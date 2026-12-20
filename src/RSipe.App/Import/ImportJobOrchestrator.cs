@@ -91,17 +91,17 @@ public sealed class ImportJobOrchestrator(
     }
 
     /// <summary>Ends a job that reads as done, with the recipe the AI read. A job that is not reading any more is left alone.</summary>
-    public async Task<bool> DoneAsync(int jobId, ImportedRecipe recipe, CancellationToken cancellationToken)
+    public async Task DoneAsync(int jobId, ImportedRecipe recipe, CancellationToken cancellationToken)
     {
         var json = JsonSerializer.Serialize(recipe, RSipeJsonContext.Default.ImportedRecipe);
         var now = Now;
-        return await database.ImportJobs.Where(row => row.Id == jobId && row.Status == ImportJobStatus.Reading)
+        await database.ImportJobs.Where(row => row.Id == jobId && row.Status == ImportJobStatus.Reading)
             .ExecuteUpdateAsync(
                 set => set.SetProperty(row => row.Status, ImportJobStatus.Done)
                     .SetProperty(row => row.RecipeName, recipe.Name)
                     .SetProperty(row => row.ResultJson, json)
                     .SetProperty(row => row.FinishedAt, now),
-                cancellationToken) > 0;
+                cancellationToken);
     }
 
     /// <summary>Ends a job that reads as failed, with the reason. A job that is not reading any more is left alone.</summary>
@@ -117,7 +117,7 @@ public sealed class ImportJobOrchestrator(
     }
 
     /// <summary>Ends the jobs, of one member or of all (<paramref name="userId"/> null), that read for too long and that no read holds, and pushes each member.</summary>
-    public async Task EndStoppedAsync(int? userId, CancellationToken cancellationToken)
+    private async Task EndStoppedAsync(int? userId, CancellationToken cancellationToken)
     {
         var cutoff = Now - StopAfter;
         var reading = await database.ImportJobs.AsNoTracking()
