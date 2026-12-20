@@ -43,8 +43,10 @@
         grid-template-columns: repeat(auto-fill, minmax(9rem, 12rem));
     }
 
-    /* The tiles in the row fill their third, side by side (the mockup of the wide recipe page). */
-    .recipe-body > .recipe-facts .tiles {
+    /* The tiles in the row fill their third, side by side (the mockup of the wide recipe page). Only with steps: a recipe
+       without steps keeps one column and the auto-fill rule above. The loading page always has a .print-steps shape, so it
+       keeps this rule. */
+    .recipe-body:has(.print-steps) > .recipe-facts .tiles {
         grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     }
 
