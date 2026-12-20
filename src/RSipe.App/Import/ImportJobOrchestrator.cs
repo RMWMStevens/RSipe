@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Push;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib;
@@ -10,10 +11,15 @@ namespace RSipe.App.Import;
 /// <summary>
 /// The photo import jobs of the members: makes a job, lists and reads a member's jobs, removes one, and ends one when its
 /// read is done. A job that still reads <see cref="StopAfter"/> after it was made, and that the <see cref="ImportJobQueue"/>
-/// does not hold (the app restarted), is ended as <see cref="AiImportReason.Stopped"/> when it is listed, read or swept: the
-/// app does no database work at its start. See docs/features/photo-import.md.
+/// does not hold (the app restarted), is ended as <see cref="AiImportReason.Stopped"/> when it is listed, read or swept, and
+/// the member gets the "could not be read" push then: the app does no database work at its start. See docs/features/photo-import.md.
 /// </summary>
-public sealed class ImportJobOrchestrator(RSipeDbContext database, ImportJobQueue queue, TimeProvider clock)
+public sealed class ImportJobOrchestrator(
+    RSipeDbContext database,
+    ImportJobQueue queue,
+    ImportNoticeOrchestrator notices,
+    TimeProvider clock,
+    ILogger<ImportJobOrchestrator> logger)
 {
     /// <summary>How long a job may read, with the wait for its turn, before a restart is the only reason it still does.</summary>
     public static readonly TimeSpan StopAfter = TimeSpan.FromSeconds(180);
@@ -109,17 +115,33 @@ public sealed class ImportJobOrchestrator(RSipeDbContext database, ImportJobQueu
                 cancellationToken) > 0;
     }
 
-    /// <summary>Ends the jobs, of one member or of all (<paramref name="userId"/> null), that read for too long and that no read holds.</summary>
+    /// <summary>Ends the jobs, of one member or of all (<paramref name="userId"/> null), that read for too long and that no read holds, and pushes each member.</summary>
     public async Task EndStoppedAsync(int? userId, CancellationToken cancellationToken)
     {
         var cutoff = Now - StopAfter;
         var reading = await database.ImportJobs.AsNoTracking()
             .Where(row => row.Status == ImportJobStatus.Reading && row.CreatedAt < cutoff && (userId == null || row.UserId == userId))
-            .Select(row => row.Id)
+            .Select(row => new { row.Id, row.UserId })
             .ToListAsync(cancellationToken);
-        foreach (var id in reading.Where(id => !queue.Holds(id)))
+        foreach (var job in reading.Where(job => !queue.Holds(job.Id)))
         {
-            await FailedAsync(id, AiImportReason.Stopped, cancellationToken);
+            if (await FailedAsync(job.Id, AiImportReason.Stopped, cancellationToken))
+            {
+                await TellStoppedAsync(job.UserId, job.Id, cancellationToken);
+            }
+        }
+    }
+
+    // A push that fails is logged and never changes the job.
+    private async Task TellStoppedAsync(int userId, int jobId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await notices.SendAsync(userId, jobId, false, null, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "The push for import job {JobId} failed", jobId);
         }
     }
 

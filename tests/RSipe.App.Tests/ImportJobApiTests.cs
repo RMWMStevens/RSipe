@@ -7,6 +7,7 @@ using RSipe.Lib;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Tests.Photos;
+using static RSipe.App.Tests.Support.PushKit;
 
 namespace RSipe.App.Tests;
 
@@ -260,6 +261,31 @@ public sealed class ImportJobApiTests
         var stopped = late.Single(job => job.Id == orphan);
         Assert.Equal((ImportJobStatus.Failed, AiImportReason.Stopped), (stopped.Status, stopped.Reason));
         hold.SetResult();
+    }
+
+    [Fact]
+    public async Task Job_ThatStillReadsAfterARestart_GetsTheCouldNotBeReadPushWhenItIsEnded()
+    {
+        var (app, client, userId) = await StartSignedInAsync(new FakeRecipeReader());
+        await using var _ = app;
+        using var __ = client;
+        await client.SubscribeAsync(Subscription(Endpoint + "-phone"));
+        // A job row that no read holds: what a restart leaves behind.
+        var orphan = await app.WithDatabaseAsync(async database =>
+        {
+            var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = 2, CreatedAt = app.Clock.GetUtcNow().UtcDateTime };
+            database.ImportJobs.Add(job);
+            await database.SaveChangesAsync(Token);
+            return job.Id;
+        });
+
+        app.Clock.Advance(TimeSpan.FromSeconds(181));
+        var job = Assert.Single(await client.JobsAsync());
+
+        Assert.Equal((orphan, ImportJobStatus.Failed, AiImportReason.Stopped), (job.Id, job.Status, job.Reason));
+        var push = Assert.Single(app.Push.Sent.Snapshot());
+        Assert.Equal(Endpoint + "-phone", push.Target.Endpoint);
+        Assert.Equal(("Recipe could not be read", "Pick the photos again."), (push.Title, push.Body));
     }
 
     [Fact]
