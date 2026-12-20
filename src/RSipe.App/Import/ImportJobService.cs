@@ -80,6 +80,11 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
             {
                 failure = AiImportEndpoints.ReasonOf(log, "job " + work.JobId, exception);
             }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                log.LogError(exception, "Import job {JobId}: the read failed", work.JobId);
+                failure = AiImportReason.Failed;
+            }
         }
 
         if (failure is { } reason)

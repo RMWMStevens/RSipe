@@ -18,6 +18,9 @@ public sealed class FakeRecipeReader : IRecipeReader
 
     public RecipeReadException? Failure { get; set; }
 
+    /// <summary>When set, every read throws this, as a bug in the reader would.</summary>
+    public Exception? Throws { get; set; }
+
     /// <summary>The size of each photo it was given.</summary>
     public LockedList<int> Photos { get; } = [];
 
@@ -70,5 +73,13 @@ public sealed class FakeRecipeReader : IRecipeReader
         return Answer();
     }
 
-    private Task<RecipeReadResult> Answer() => Failure is null ? Task.FromResult(Result) : Task.FromException<RecipeReadResult>(Failure);
+    private Task<RecipeReadResult> Answer()
+    {
+        if (Throws is { } throws)
+        {
+            return Task.FromException<RecipeReadResult>(throws);
+        }
+
+        return Failure is null ? Task.FromResult(Result) : Task.FromException<RecipeReadResult>(Failure);
+    }
 }

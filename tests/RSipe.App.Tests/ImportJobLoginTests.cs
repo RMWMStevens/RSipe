@@ -94,6 +94,20 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Failed_AnUnexpectedExceptionFromTheReader_EndsTheJobFailedAndStillPushes()
+    {
+        _reader.Throws = new InvalidOperationException("Synthetic bug in the reader");
+        await _bas.SubscribeAsync(Subscription(Endpoint + "-phone"));
+
+        var job = await _bas.WaitForJobAsync(await _bas.StartJobAsync());
+        await WaitForPushesAsync(1);
+
+        Assert.Equal((ImportJobStatus.Failed, AiImportReason.Failed), (job.Status, job.Reason));
+        var push = Assert.Single(_app.Push.Sent.Snapshot());
+        Assert.Equal(("Recipe could not be read", "Pick the photos again."), (push.Title, push.Body));
+    }
+
+    [Fact]
     public async Task Done_ForADeviceWhoseSessionEnded_OrWhoseSessionIsOld_SendsNoPush()
     {
         var signedOut = await SessionAsync(Bas);
