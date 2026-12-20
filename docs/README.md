@@ -12,7 +12,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 |---|---|---|
 | [Architecture](architecture.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; the pinned SDK | R1 |
 | [Fast start](fast-start.md) | Rules that keep a cached start fast, partial AOT, measuring a start | R6, R7 |
-| [Migrations](migrations.md) | The rules every migration follows, the copy before each migration, and how to put it back | Backups R1 to R7 |
+| [Migrations](migrations.md) | The rules every migration follows, the copy before each migration, how to put it back, and each migration so far | Backups R1 to R7 |
 | [Landing page](features/landing-page.md) | `/`: the install page per platform, in Dutch or English, and the app's pre-download | R2, the install page's R1 to R9, Browser toolbars R6 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, and the three content security policies | R11 |
