@@ -34,7 +34,7 @@ public sealed class AiImportApiTests
     [InlineData(RecipeReadFailure.RateLimited, AiImportReason.Busy)]
     [InlineData(RecipeReadFailure.BadAnswer, AiImportReason.Failed)]
     [InlineData(RecipeReadFailure.Unavailable, AiImportReason.Failed)]
-    [InlineData(RecipeReadFailure.TimedOut, AiImportReason.TimedOut)]
+    [InlineData(RecipeReadFailure.TimedOut, AiImportReason.Failed)]
     public async Task Text_WhenTheReaderFails_AnswersTheReasonOfTheFailure(RecipeReadFailure failure, AiImportReason reason)
     {
         var reader = new FakeRecipeReader { Failure = new RecipeReadException(failure, "failed") };

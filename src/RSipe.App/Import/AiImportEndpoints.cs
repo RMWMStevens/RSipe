@@ -69,7 +69,9 @@ public static class AiImportEndpoints
         }
         catch (RecipeReadException exception)
         {
-            return Reason(ReasonOf(log, "text", exception));
+            // A text read keeps the answer it had before the photo jobs: a time-out is "the AI could not read this", not "took too long".
+            var reason = ReasonOf(log, "text", exception);
+            return Reason(reason == AiImportReason.TimedOut ? AiImportReason.Failed : reason);
         }
     }
 
