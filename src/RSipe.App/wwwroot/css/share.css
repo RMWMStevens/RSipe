@@ -329,10 +329,6 @@ span.source-badge {
     .nutrition-info::details-content {
         content-visibility: visible !important;
     }
-
-    .nutrition-info > *:not(summary) {
-        display: block !important;
-    }
 }
 
 .ingredient-lines {
