@@ -533,6 +533,11 @@
         },
 
         visibility: {
+            // Whether the page is hidden now (another tab, a locked screen), for the cards of the photo imports, which ask only while it shows.
+            hidden() {
+                return document.visibilityState === 'hidden';
+            },
+
             // Called by .NET once: the app checks the API again each time it comes back to the foreground.
             subscribe(listener) {
                 document.addEventListener('visibilitychange', () => {

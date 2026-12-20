@@ -1,0 +1,57 @@
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+/// <summary>
+/// The markup of the photo import cards and the Import page, read as text: the project has no component test host, so a rule
+/// that the markup must keep is checked here (docs/features/photo-import.md).
+/// </summary>
+public sealed class ImportJobCardsSourceTests
+{
+    private static string Source(params string[] path) =>
+        File.ReadAllText(Path.Combine([Repository.Root(), "src", "RSipe.Client", .. path]));
+
+    [Fact]
+    public void ImportPage_PhotoInput_TakesSeveralPhotos()
+    {
+        Assert.Contains("type=\"file\" accept=\"image/*\" multiple", Source("Pages", "ImportPage.razor"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cards_ReadingCard_IsNotALinkAndHasAStatusRegion()
+    {
+        var cards = Source("Components", "ImportJobCards.razor");
+        var reading = cards[cards.IndexOf("else", cards.IndexOf("ImportJobStatus.Done", StringComparison.Ordinal), StringComparison.Ordinal)..];
+
+        Assert.Contains("<div class=\"recipe-card\">", reading, StringComparison.Ordinal);
+        Assert.Contains("role=\"status\"", reading, StringComparison.Ordinal);
+        Assert.DoesNotContain("<a class=\"recipe-card\"", reading, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cards_DoneCard_LinksToTheDraftAndShowsTheDraftBadge()
+    {
+        var cards = Source("Components", "ImportJobCards.razor");
+
+        Assert.Contains("href=\"@($\"recipes/import/{job.Id}\")\"", cards, StringComparison.Ordinal);
+        Assert.Contains("badge-draft", cards, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Home_ShowsTheCards_InAllAndMineOnly()
+    {
+        var home = Source("Pages", "RecipeList.razor");
+
+        Assert.Contains("@if (Picked != RecipeOwner.Others)", home, StringComparison.Ordinal);
+        Assert.Contains("<ImportJobCards />", home, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cards_RemoveAndTryAgain_ArePlainButtonsOfTheAppsOwnStyle()
+    {
+        var cards = Source("Components", "ImportJobCards.razor");
+
+        Assert.Contains("class=\"button button-outline\" href=\"recipes/import\"", cards, StringComparison.Ordinal);
+        Assert.Contains("<button type=\"button\" class=\"button button-outline\"", cards, StringComparison.Ordinal);
+    }
+}

@@ -28,10 +28,49 @@
     <value>Foto</value>
   </data>
   <data name="PhotoLabel" xml:space="preserve">
-    <value>Receptfoto</value>
+    <value>Receptfoto's</value>
+  </data>
+  <data name="PhotoOneRecipe" xml:space="preserve">
+    <value>Eén import is één recept.</value>
   </data>
   <data name="PhotoHint" xml:space="preserve">
-    <value>Maak of kies één foto van een receptkaart of -pagina. Een AI-dienst (Mistral, in de EU) leest hem. De foto wordt niet bewaard.</value>
+    <value>Maak of kies 1 tot 3 foto's van hetzelfde recept, in de volgorde van de pagina's. Een AI-dienst (Mistral, in de EU) leest ze op de achtergrond. De foto's worden niet bewaard.</value>
+  </data>
+  <data name="ErrTooManyPhotos" xml:space="preserve">
+    <value>Kies hoogstens 3 foto's van één recept.</value>
+  </data>
+  <data name="ErrAiTimedOut" xml:space="preserve">
+    <value>De AI deed er te lang over. Probeer het opnieuw, of gebruik minder foto's.</value>
+  </data>
+  <data name="ErrAiStopped" xml:space="preserve">
+    <value>Het lezen is gestopt. Kies de foto's opnieuw.</value>
+  </data>
+  <data name="JobNoName" xml:space="preserve">
+    <value>Recept van foto</value>
+  </data>
+  <data name="JobReadingOne" xml:space="preserve">
+    <value>1 foto wordt gelezen…</value>
+  </data>
+  <data name="JobReadingMany" xml:space="preserve">
+    <value>{0} foto's worden gelezen…</value>
+  </data>
+  <data name="JobReady" xml:space="preserve">
+    <value>Klaar om te controleren</value>
+  </data>
+  <data name="JobTryAgain" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="JobRemove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="JobRemoveFailed" xml:space="preserve">
+    <value>Verwijderen lukte niet. Probeer het opnieuw.</value>
+  </data>
+  <data name="JobOpening" xml:space="preserve">
+    <value>Het recept wordt geopend</value>
+  </data>
+  <data name="JobGone" xml:space="preserve">
+    <value>Deze import bestaat niet meer. Kies de foto's opnieuw.</value>
   </data>
   <data name="LanguageHint" xml:space="preserve">
     <value>Automatisch leest de taal van de pagina, of schat die uit de tekst. Je kunt die in de editor aanpassen.</value>

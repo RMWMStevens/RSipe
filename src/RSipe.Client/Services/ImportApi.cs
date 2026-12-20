@@ -46,8 +46,9 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
             logger);
 
     /// <summary>
-    /// Shrinks the photo picked in the input with this id in the browser and has the server read it with the AI. The photo is not
-    /// kept anywhere. The module loads here, so a start on another page loads nothing of it.
+    /// Shrinks the one to three photos picked in the input with this id in the browser and sends them as one import. The server
+    /// starts a job that reads them with the AI (<see cref="ImportJobApi"/>). The photos are not kept anywhere. The module loads
+    /// here, so a start on another page loads nothing of it.
     /// </summary>
     public async Task<PhotoReading> PhotoAsync(string inputId)
     {
@@ -60,38 +61,58 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
         catch (Exception exception) when (exception is JSException or PlatformNotSupportedException)
         {
             logger.LogWarning(exception, "The photo script could not run");
-            return new PhotoReading(false, null);
+            return new PhotoReading(false, false, null, null);
         }
 
         return ReadPhotoReply(reply);
     }
 
     /// <summary>
-    /// Reads the reply of <c>importPhoto</c> in <c>photo.js</c>: empty when no file is picked, "!" when the browser could not read
-    /// the photo, else the status, the Retry-After seconds and the body, separated by tabs.
+    /// Reads the reply of <c>importPhoto</c> in <c>photo.js</c>: empty when no file is picked, "+" when more than three are picked,
+    /// "!" when the browser could not read a photo, else the status, the Retry-After seconds and the body, separated by tabs.
     /// </summary>
     public static PhotoReading ReadPhotoReply(string reply)
     {
         if (reply.Length == 0)
-            return new PhotoReading(true, null);
+            return new PhotoReading(true, false, null, null);
+        if (reply == "+")
+            return new PhotoReading(false, true, null, null);
         if (reply == "!")
-            return new PhotoReading(false, null);
+            return new PhotoReading(false, false, null, null);
 
         var parts = reply.Split('\t', 3);
         if (parts.Length < 3 || !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var code))
-            return new PhotoReading(false, ApiCall.Failed<AiImportAnswer>());
+            return new PhotoReading(false, false, null, ApiCall.Failed<AiImportAnswer>());
+
+        if (code == 202)
+        {
+            return ReadStarted(parts[2]) is { } started
+                ? new PhotoReading(false, false, started.Id, null)
+                : new PhotoReading(false, false, null, ApiCall.Failed<AiImportAnswer>());
+        }
 
         TimeSpan? retryAfter = int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
             ? TimeSpan.FromSeconds(seconds)
             : null;
-        var answer = code is 200 or 400 ? ReadAiAnswer(parts[2]) : null;
+        var answer = code == 400 ? ReadAiAnswer(parts[2]) : null;
         ApiResult<AiImportAnswer> result = code switch
         {
-            200 when answer?.Recipe is not null => new(ApiOutcome.Ok, answer, []),
             400 when answer?.Reason is not null => new(ApiOutcome.Invalid, answer, []),
             _ => ApiCall.OfStatus<AiImportAnswer>((System.Net.HttpStatusCode)code, retryAfter) ?? ApiCall.Failed<AiImportAnswer>(),
         };
-        return new PhotoReading(false, result);
+        return new PhotoReading(false, false, null, result);
+    }
+
+    private static ImportJobStarted? ReadStarted(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(json, RSipeJsonContext.Default.ImportJobStarted);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static AiImportAnswer? ReadAiAnswer(string json)
@@ -107,7 +128,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
     }
 
     // A 400 from an import call holds the reason; a 400 without one is a failure.
-    private static async Task<ApiResult<T>> ReadReasonAsync<T>(HttpResponseMessage response, JsonTypeInfo<T> type, Func<T, bool> hasReason)
+    internal static async Task<ApiResult<T>> ReadReasonAsync<T>(HttpResponseMessage response, JsonTypeInfo<T> type, Func<T, bool> hasReason)
         where T : class
     {
         try

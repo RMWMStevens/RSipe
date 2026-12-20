@@ -9,7 +9,7 @@ import test from 'node:test';
 const source = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/photo.js', import.meta.url), 'utf8');
 // A data: URL, so the file loads as a module whatever Node's own rule for a .js file is.
 const photo = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
-const { BUNDLE_TYPE, LARGE_BYTES, LARGE_EDGE, SMALL_BYTES, SMALL_EDGE, create, fitSize, packBundle, stripMetadata } = photo;
+const { BUNDLE_TYPE, IMPORT_TYPE, LARGE_BYTES, LARGE_EDGE, SMALL_BYTES, SMALL_EDGE, create, fitSize, packBundle, packPhotos, stripMetadata } = photo;
 
 // A synthetic JPEG with the markers of a real one: JFIF, a table, a frame, one scan with a stuffed byte and a restart marker.
 // A typed array, because building a scan of 800 KB with spread and Array.from takes seconds.
@@ -255,30 +255,79 @@ test('release frees the preview and the photo', async () => {
     assert.equal(await script.upload('1', '/x'), '0\t');
 });
 
-test('importPhoto shrinks to one JPEG under the limits and POSTs it as image/jpeg, with no metadata', async () => {
+// Splits the body of an import: each photo is its length as four bytes (big-endian), then its bytes.
+function unpack(body) {
+    const photos = [];
+    const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
+    for (let position = 0; position < body.length;) {
+        const length = view.getUint32(position, false);
+        photos.push(body.subarray(position + 4, position + 4 + length));
+        position += 4 + length;
+    }
+    return photos;
+}
+
+test('importPhoto shrinks one photo under the limits and POSTs it as an import body, with no metadata', async () => {
     const { env, calls, input } = fakeBrowser({ withExif: true });
+    env.status = 202;
 
     const answer = await create(env).importPhoto('photo-input', '/api/v1/import/photo');
 
-    assert.equal(answer, '200\t\t{"name":"abc"}');
+    assert.equal(answer, '202\t\t{"name":"abc"}');
     // Only the large version is made: 1600 px on the long edge, 2400 by 1200 scaled to 1600 by 800.
     assert.deepEqual(calls.canvases.map(canvas => [canvas.width, canvas.height]), [[1600, 800]]);
     const { url, options } = calls.fetches[0];
     assert.equal(url, '/api/v1/import/photo');
     assert.equal(options.method, 'POST');
-    assert.equal(options.headers['Content-Type'], 'image/jpeg');
+    assert.equal(options.headers['Content-Type'], IMPORT_TYPE);
     assert.equal(options.credentials, 'same-origin');
-    assert.ok(options.body.length <= LARGE_BYTES);
-    assert.equal(hasMarker(options.body, 0xE1), false, 'no Exif');
-    assert.equal(hasMarker(options.body, 0xE0), true, 'JFIF stays');
+    const [only, ...rest] = unpack(options.body);
+    assert.deepEqual(rest, []);
+    assert.ok(only.length <= LARGE_BYTES);
+    assert.equal(hasMarker(only, 0xE1), false, 'no Exif');
+    assert.equal(hasMarker(only, 0xE0), true, 'JFIF stays');
     assert.equal(input.value, 'C:\\fakepath\\a.jpg', 'the file stays picked, so a second try needs no new pick');
     assert.equal(calls.created.length, 0, 'no preview is made');
 });
 
-test('importPhoto answers the status and the Retry-After text, and reads the body for 200 and 400 only', async () => {
+for (const [count, cap] of [[1, 800], [2, 480], [3, 320]]) {
+    test(`importPhoto with ${count} photo(s) keeps each under ${cap} KiB, so the whole body is under 1 MiB, in the order picked`, async () => {
+        // Every photo is 700 KiB at the best quality and shrinks with the quality: only a smaller cap needs a lower one.
+        const sizes = quality => Math.round(quality * 800 * 1024);
+        const { env, calls } = fakeBrowser({ files: ['a', 'b', 'c'].slice(0, count), sizes });
+        env.status = 202;
+
+        await create(env).importPhoto('photo-input', '/x');
+
+        const photos = unpack(calls.fetches[0].options.body);
+        assert.equal(photos.length, count);
+        assert.ok(photos.every(photo => photo.length <= cap * 1024), `each photo is at most ${cap} KiB`);
+        assert.ok(calls.fetches[0].options.body.length <= 1024 * 1024, 'the body is under the 1 MiB request limit');
+        // The photos come one after the other, so the order picked is the page order.
+        assert.equal(calls.canvases.length >= count, true);
+    });
+}
+
+test('importPhoto refuses a fourth photo with "+", and sends nothing', async () => {
+    const { env, calls } = fakeBrowser({ files: ['a', 'b', 'c', 'd'] });
+
+    assert.equal(await create(env).importPhoto('photo-input', '/x'), '+');
+    assert.equal(calls.fetches.length, 0);
+    assert.equal(calls.canvases.length, 0);
+});
+
+test('packPhotos joins the photos with their lengths, as RSipe.Lib ImportPhotos reads them', () => {
+    const body = packPhotos([Uint8Array.of(1, 2, 3), Uint8Array.of(9)]);
+
+    assert.deepEqual([...body], [0, 0, 0, 3, 1, 2, 3, 0, 0, 0, 1, 9]);
+});
+
+test('importPhoto answers the status and the Retry-After text, and reads the body for 202 and 400 only', async () => {
     const { env } = fakeBrowser();
     const script = create(env);
 
+    env.status = 200;
+    assert.equal(await script.importPhoto('photo-input', '/x'), '200\t\t');
     env.status = 400;
     assert.equal(await script.importPhoto('photo-input', '/x'), '400\t\t{"name":"abc"}');
     env.status = 429;

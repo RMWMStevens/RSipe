@@ -98,6 +98,7 @@ else
     }
     else if (Store.Recipes is { Count: 0 } && !Searching)
     {
+        <ImportJobCards />
         <p>@Text["NoRecipesYet"]</p>
     }
     else
@@ -125,6 +126,11 @@ else
             @if (pinned.Count > 0)
             {
                 @PinnedRow(pinned)
+            }
+            @* The member's photo imports are the first cards of the list, in All and Mine, whatever the sort. *@
+            @if (Picked != RecipeOwner.Others)
+            {
+                <ImportJobCards />
             }
             @* Under "Suggested" nothing may fit: the head, with the sort button, stays. *@
             @if (rest.Count > 0 || (Suggested && ofOwner.Count > pinned.Count))
