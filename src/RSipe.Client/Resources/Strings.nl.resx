@@ -1456,7 +1456,7 @@
     <value>Pas een paar ingrediënten van dit recept aan en voeg stappen toe of vervang ze. Iedereen die het recept opent, kan deze variant kiezen.</value>
   </data>
   <data name="ContributedAddTitle" xml:space="preserve">
-    <value>Voeg je variant toe</value>
+    <value>Voeg een variant toe</value>
   </data>
   <data name="ContributedChangeTitle" xml:space="preserve">
     <value>Wijzig de variant</value>
@@ -1492,7 +1492,7 @@
     <value>Moet worden bijgewerkt</value>
   </data>
   <data name="VariationAddMine" xml:space="preserve">
-    <value>Voeg je variant toe</value>
+    <value>Voeg een variant toe</value>
   </data>
   <data name="CodeCheckNo" xml:space="preserve">
     <value>Volgens de ingrediëntenlijst passen deze niet bij {0}: {1}.</value>

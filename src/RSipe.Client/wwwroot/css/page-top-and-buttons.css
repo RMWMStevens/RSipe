@@ -168,6 +168,12 @@ h2 {
     height: 1.15rem;
 }
 
+/* The shape of the recipe page's row of the Variation picker and Start (Loading.razor). */
+.loading-actions {
+    width: 40%;
+    height: 2.75rem;
+}
+
 /* The More button's place in the recipe page's top row: a shape, not an outlined button (it does nothing yet). */
 .page-actions > .loading-shape {
     border-color: transparent;

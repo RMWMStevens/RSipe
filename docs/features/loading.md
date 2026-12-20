@@ -25,7 +25,7 @@ flowchart TD
 | Shape | Used for |
 |---|---|
 | `Page` (default) | a page of text: a title and five lines (sign-in wait, Food rules, the page-level wait of a group) |
-| `Recipe` | the ingredients and the steps of a recipe: two sections, each with a heading and lines |
+| `Recipe` | the row of the Variation picker and Start, the left column (pills, nutrition, ingredients) and the steps of a recipe: shapes in the loaded page's own wrappers, so the wide grid places them |
 | `Cards` | six recipe cards, with a photo square: the start screen's first list and Find |
 | `Lines` | three lines in a panel or a section: the filter panel, the Share dialog, the groups and people lists |
 

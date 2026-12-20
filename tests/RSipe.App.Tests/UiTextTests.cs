@@ -16,7 +16,6 @@ public sealed class UiTextTests
     [
         ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
         ("ImportSummary.razor", "@if (Draft.Import is { } report && !Draft.ImportBannerClosed)"),
-        ("VariationPicker.razor", "@if (Recipe.Variations.Count > 0 || Recipe.ContributedVariations.Count > 0)"),
     ];
 
     // A screen reader does not announce a status region that enters the page together with its text

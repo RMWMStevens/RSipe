@@ -1,13 +1,14 @@
 @inherits PopupMenuBase
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
+@inject NavigationManager Navigation
 
 @* The "+" button of the recipe page's top row, and the menu it opens: "Add to shopping list", "Add to week plan" and, for
-   a recipe of another member, "Add to my recipes" or "Remove from my recipes". A published recipe only. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves
+   a recipe of another member, "Add to my recipes" or "Remove from my recipes", and "Add a variation". A published recipe only. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves
    through the rows. The menu is the More menu's popover (.popup-menu, .menu-backdrop, .more-row); the open, close, focus
    and Back code is in PopupMenuBase. The menu is anchored to the right end of the title line (.page-top:has(.add-wrap) in
    css/page-top-and-buttons.css), not to its button, so it stays on a 320 px screen. Another row is one more
-   <button class="more-row"> and one more EventCallback.
+   <button class="more-row"> and one more EventCallback; a row that goes to another page is a link, as in MakeItPill.
    Docs: docs/features/recipe-page.md. *@
 
 <div class="more add-wrap" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
@@ -37,6 +38,14 @@
                     @Text[Added ? "RemoveFromMyRecipes" : "AddToMyRecipes"]
                 </button>
             }
+            @if (CanAddVariation)
+            {
+                @* A link, as in MakeItPill: it replaces the menu's own history entry, so Back from the editor comes back to the recipe. *@
+                <a class="more-row" href="@VariationAddress" @onclick="GoVariation" @onclick:preventDefault>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    @Text["VariationAddMine"]
+                </a>
+            }
         </div>
     }
 </div>
@@ -49,6 +58,18 @@
     /// <summary>True for a recipe of another member: the row "Add to my recipes" shows.</summary>
     [Parameter]
     public bool CanAdd { get; set; }
+
+    /// <summary>The recipe's id, for the row "Add a variation".</summary>
+    [Parameter]
+    public int Id { get; set; }
+
+    /// <summary>True when the recipe page was opened from the Find page: the variation editor's address carries it, so Back there still goes to Find.</summary>
+    [Parameter]
+    public bool FromFind { get; set; }
+
+    /// <summary>True for a published recipe of another member: the row "Add a variation" shows (the menu itself renders for a published recipe only).</summary>
+    [Parameter]
+    public bool CanAddVariation { get; set; }
 
     /// <summary>True while the recipe is in the member's own recipes: the row says "Remove from my recipes" and shows a filled bookmark.</summary>
     [Parameter]
@@ -64,6 +85,11 @@
     public EventCallback OnWeek { get; set; }
 
     protected override ValueTask FocusOnOpenAsync() => _shopping.FocusAsync();
+
+    private string VariationAddress => $"recipes/{Id}/variations/new{RecipeText.WithFromFind("", FromFind)}";
+
+    // The link goes where the old button went. The menu's history entry is replaced, not kept under the new page.
+    private void GoVariation() => Navigation.NavigateTo(VariationAddress, new NavigationOptions { ReplaceHistoryEntry = true });
 
     /// <summary>Puts the focus back on the "+" button, for a form that closes.</summary>
     public ValueTask FocusAsync() => Button.FocusAsync();

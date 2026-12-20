@@ -1,6 +1,6 @@
 # Wide layout
 
-Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
+Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it vegan width" (records 10 and 11), on 2026-12-20. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
 
 ## 1. Which screens get a wide layout?
 
@@ -110,3 +110,24 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 - All of them now.
 
 **Why:** keeps this change small. **Undo:** easy.
+
+## 10. Where do the wide steps start?
+
+**Decision:** neither under the Variation picker nor under the tiles: even higher, on the same level as the tiles (Roel, 2026-12-20, from the autopilot question, round 1).
+
+**Alternatives**
+- **On the same level as the tiles (chosen):** Start at the far right of the tile row, with the Variation picker between.
+- A: the steps under the Variation picker.
+- B: the steps under the tiles.
+
+**Why:** the empty space above the steps goes. **Undo:** easy, client only.
+
+## 11. Which wide layout: C1 or C2?
+
+**Decision:** C2: one row of the tiles, the Variation picker and Start; under it the left column (pills, nutrition, notices, ingredients) beside the steps from the pills' height; Variation and Start move above the pills and nutrition in the page order, also on the phone (Roel, 2026-12-20, from the autopilot question, round 2).
+
+**Alternatives**
+- **C2 (chosen):** the ingredients about 140 px higher, the steps about 120 px lower than C1.
+- C1: the steps start at the tiles; the left column holds tiles, pills, nutrition, Variation, Start, ingredients; phone and order unchanged.
+
+**Why:** the steps sit higher and the row reads left to right. **Undo:** easy, client only.

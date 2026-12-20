@@ -2,7 +2,7 @@
 
 On a window of at least 840 px wide and 480 px tall (a tablet, an unfolded foldable, a browser on a PC) seven screens use the width: the recipe page puts the ingredients beside the steps, cooking mode puts the ingredients beside the current step, Home and Find show the recipe cards in a grid, and the three admin pages (Ingredients, Swaps, People) put a side column beside a main column. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
 
-It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate, fold, unfold) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, a wrapper around the recipe page's two sections, a side column and two wrappers (`.cook-body`, `.cook-step`) in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
+It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate, fold, unfold) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, the wrappers around the recipe page's parts (`.recipe-body`, `.recipe-actions`, `.recipe-side`), a side column and two wrappers (`.cook-body`, `.cook-step`) in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
 
 ## When it applies
 
@@ -24,15 +24,16 @@ The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the 
 ```mermaid
 block-beta
     columns 3
-    head["Name, description, tiles, diet and allergen labels"]:3
-    start["Start (as wide as the ingredients)"]:1 space:2
-    ing["Ingredients (a third, stays in view)"]:1 steps["Steps (two thirds)"]:2
+    head["Name, photo, description"]:3
+    facts["Tiles (a third)"]:1 actions["Variation picker, Start (12rem, at the right)"]:2
+    side["Pills, nutrition, notices, ingredients (a third, stays in view)"]:1 steps["Steps (two thirds)"]:2
 ```
 
-- The head, the tiles, the labels and "Start" sit across the top. The description keeps 48rem, and each tile is at most 12rem wide. "Start" is as wide as the ingredients column under it.
-- `.recipe-columns` is a grid of 1fr and 2fr with a gap of 2.5rem. It wraps the ingredients section and the steps section, which are in this order in the page, so the reading and Tab order is the screen order. A recipe with no steps keeps one column.
+- The head sits across the top. Under it one row holds the tiles (a third), the Variation picker and "Start" (about 12rem, at the right end); under that row the left column (the diet and allergen pills, the nutrition, the food rule notices, the ingredients) sits beside the steps, which start at the pills' height. The description keeps 48rem, and the tiles in the row fill their third, side by side.
+- `.recipe-body` is the grid (1fr and 2fr, a column gap of 2.5rem, areas "facts actions" and "side steps"). The page order is tiles, Variation, Start, pills, nutrition, notices, ingredients, steps at every size, so the reading and Tab order is the screen order; on a phone this moves Variation and Start above the pills and the nutrition, and nothing else changes. A recipe with no steps keeps one column (the grid applies only with steps), and a recipe with no variations shows no Variation block, so the row holds the tiles and Start.
+- `.recipe-actions` is a flex row on a wide screen: the picker at the left, Start at the right end, the "shown as" line under them (its `order` puts Start on the picker's row although the status line sits between them in the page). `.recipe-side` stretches to the row's height, so the sticky ingredients keep a tall containing block.
 - The ingredients column is sticky (`top: 1rem`): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 2rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter, so the bar never covers its end.
-- The loading shapes keep their phone layout (two sections one under the other); the tiles of the loading page use the wide tile size, so they do not jump when the recipe arrives.
+- The loading shapes use the same wrappers (`RecipeLoading.razor`, `Loading.razor`), so the grid places them and the page does not jump when the recipe arrives; the tiles of the loading page sit in `.recipe-facts` there too.
 
 ## Cooking mode
 
@@ -96,6 +97,6 @@ flowchart TD
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/css/wide-layout.css`, `src/RSipe.Client/wwwroot/index.html` (the link), `src/RSipe.Client/wwwroot/css/print.css` (`.recipe-columns`), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (`.cook-lines .amount`, `--timer-bar-max`)
-- `src/RSipe.Client/Pages/RecipePage.razor` (`.recipe-columns`), `src/RSipe.Client/Components/RecipeTopRow.razor` (`.recipe-top`), `src/RSipe.Client/Pages/CookingPage.razor` (`.cook-body`, `.cook-side`, `.cook-step`), `src/RSipe.Client/Components/CookingIngredients.razor` (`InSideColumn`)
+- `src/RSipe.Client/wwwroot/css/wide-layout.css`, `src/RSipe.Client/wwwroot/index.html` (the link), `src/RSipe.Client/wwwroot/css/print.css` (the recipe page's wrappers flat), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (`.cook-lines .amount`, `--timer-bar-max`)
+- `src/RSipe.Client/Pages/RecipePage.razor` (`.recipe-body`, `.recipe-actions`, `.recipe-side`), `src/RSipe.Client/Components/RecipeTopRow.razor` (`.recipe-top`), `src/RSipe.Client/Components/RecipeLoading.razor`, `Loading.razor` (the shapes in the same wrappers), `src/RSipe.Client/Pages/CookingPage.razor` (`.cook-body`, `.cook-side`, `.cook-step`), `src/RSipe.Client/Components/CookingIngredients.razor` (`InSideColumn`)
 - The admin pages: `src/RSipe.Client/Pages/IngredientsPage.razor`, `SwapsPage.razor`, `People.razor` (`.admin-columns`), `src/RSipe.Client/Components/IngredientAdminRow.razor` (the form in the row or in the column), `IngredientAdminFields.razor` (`oninput`), `src/RSipe.Client/Services/WideScreen.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.wide`), `src/RSipe.Client/Resources/IngredientStrings*.resx` (`PanelHint`), `tests/js/app-wide.test.mjs`

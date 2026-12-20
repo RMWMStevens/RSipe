@@ -275,8 +275,9 @@ public static class SharePageRenderer
         html.Append("</div>\n");
     }
 
-    // The nutrition of one portion, as the app's NutritionBlock shows it, but open: a page that is read has no use for a fold.
-    // The numbers come from the same RecipeNutrition, for the recipe as written.
+    // The nutrition of one portion, as the app's NutritionBlock shows it: the values open, the note and the source
+    // behind an (i). The (i) is a details, so the page needs no script. The numbers come from the same RecipeNutrition,
+    // for the recipe as written.
     private static void Nutrition(StringBuilder html, RecipeDetails recipe, SharePageText text)
     {
         var nutrition = RecipeNutrition.Of(recipe.Ingredients, recipe.YieldAmount, recipe.YieldUnit);
@@ -304,10 +305,14 @@ public static class SharePageRenderer
             html.Append("<p class=\"note nutrition-not-counted\">").Append(Encode(notCounted)).Append("</p>\n");
         }
 
-        html.Append("<p class=\"note\">").Append(Encode(text["ShareNutritionNote"])).Append("</p>\n")
+        // The note and the source behind the (i): a details with the (i) as its summary, so no script is needed.
+        html.Append("<details class=\"nutrition-info\">\n<summary>")
+            .Append("<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16v-4M12 8h.01\"/></svg>")
+            .Append("<span class=\"visually-hidden\">").Append(Encode(text["ShareNutritionInfoLabel"])).Append("</span></summary>\n")
+            .Append("<p class=\"note\">").Append(Encode(text["ShareNutritionNote"])).Append("</p>\n")
             .Append("<p class=\"note nutrition-source\">").Append(Encode(text["ShareNutritionSource"]))
             .Append(" <a href=\"").Append(Encode(text["ShareNutritionLicenseLink"])).Append("\" target=\"_blank\" rel=\"noopener\">CC BY 4.0 <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span></a>. ")
-            .Append(Encode(text["ShareNutritionAdapted"])).Append("</p>\n</section>\n");
+            .Append(Encode(text["ShareNutritionAdapted"])).Append("</p>\n</details>\n</section>\n");
     }
 
     private static void Fact(StringBuilder html, string name, string grams, SharePageText text) =>

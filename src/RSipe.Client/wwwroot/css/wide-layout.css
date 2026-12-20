@@ -32,23 +32,89 @@
         max-width: 72rem;
     }
 
-    /* Recipe page: the head across the top, then the ingredients (a third) beside the steps. */
+    /* Recipe page: the head across the top, then one row of the tiles, the Variation picker and Start, then the left
+       column (a third) beside the steps (two thirds). */
     .recipe-description {
         max-width: 48rem;
     }
 
-    /* Also the tiles of the loading page (RecipeLoading.razor), which sit outside .recipe-facts, so they do not jump. */
+    /* The tiles, also those of the loading page (RecipeLoading.razor), which sit in .recipe-facts there too, so they do not jump. */
     .tiles {
         grid-template-columns: repeat(auto-fill, minmax(9rem, 12rem));
     }
 
-    /* As wide as the ingredients column under it: (the width - the gap) / 3. */
-    .cook-start {
-        width: calc((100% - 2.5rem) / 3);
+    /* The tiles in the row fill their third, side by side (the mockup of the wide recipe page). */
+    .recipe-body > .recipe-facts .tiles {
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     }
 
-    /* The recipe page and the admin pages: a side column (a third) beside a main column (two thirds), in this order in the page. */
-    .recipe-columns,
+    /* One row of the tiles, the Variation picker and Start; under it the left column beside the steps. A recipe with no
+       steps keeps one column, as on a phone, so the grid applies only with steps. The loading page (RecipeLoading.razor,
+       Loading.razor) has the same wrappers, so the grid places its shapes too; its .loading wrappers are flat here. */
+    .recipe-body:has(.print-steps) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        grid-template-areas:
+            "facts actions"
+            "side steps";
+        column-gap: 2.5rem;
+        align-items: start;
+    }
+
+    .recipe-body:has(.print-steps) .loading,
+    .recipe-body:has(.print-steps) .loading-shapes {
+        display: contents;
+    }
+
+    .recipe-body > .recipe-facts {
+        grid-area: facts;
+    }
+
+    /* The Variation picker at the left, Start (about 12rem) at the right end, the "shown as" line under them. The order
+       puts Start on the picker's row although the status line sits between them in the page. */
+    .recipe-body:has(.print-steps) .recipe-actions {
+        grid-area: actions;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.75rem 1rem;
+    }
+
+    .recipe-actions > .variation-picker {
+        order: 1;
+    }
+
+    .recipe-actions > .cook-start {
+        order: 2;
+        width: 12rem;
+        margin: 1.6rem 0 0 auto;
+    }
+
+    .recipe-actions:not(:has(> .variation-picker)) > .cook-start {
+        margin-top: 0;
+    }
+
+    .recipe-actions > [role="status"] {
+        order: 3;
+        flex: 1 1 100%;
+    }
+
+    /* The left column: the pills, the nutrition, the notices and the ingredients. It stretches to the row's height, so
+       the ingredients stay in view while the steps scroll (the sticky rule below). */
+    .recipe-body:has(.print-steps) .recipe-side {
+        grid-area: side;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .recipe-body:has(.print-steps) .print-steps {
+        grid-area: steps;
+        min-width: 0;
+    }
+
+    /* The admin pages: a side column (a third) beside a main column (two thirds), in this order in the page. */
     .admin-columns {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -56,14 +122,9 @@
         align-items: start;
     }
 
-    /* A recipe with no steps keeps its ingredients in one column. */
-    .recipe-columns:not(:has(> .print-steps)) {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     /* The ingredients stay in view while the steps scroll; a list taller than the window scrolls by itself. The same for
        the column of an admin page that is marked `admin-sticky`. */
-    .recipe-columns > .print-ingredients,
+    .recipe-side > .print-ingredients,
     .admin-sticky {
         position: sticky;
         top: 1rem;
@@ -72,7 +133,7 @@
     }
 
     /* The timers bar sticks to the bottom: the column ends above its tallest size. */
-    #app:has(.timer-bar) .recipe-columns > .print-ingredients,
+    #app:has(.timer-bar) .recipe-side > .print-ingredients,
     #app:has(.timer-bar) .admin-sticky {
         max-height: calc(100dvh - 2rem - var(--timer-bar-max));
     }
