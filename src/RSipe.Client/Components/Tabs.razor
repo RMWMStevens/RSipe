@@ -1,0 +1,80 @@
+@* Chip tabs above their panels. The page owns which tab is open and draws the panels; this draws the tabs as the
+   ARIA pattern has them: one tab in the tab order, and the arrow keys, Home and End move between them. The tab ids
+   are {IdPrefix}tab-{key} and the panel ids {IdPrefix}panel-{key}. *@
+
+<div class="@($"chips {Class}")" role="tablist" aria-label="@Label">
+    @for (var i = 0; i < Items.Count; i++)
+    {
+        var index = i;
+        var (key, text) = Items[index];
+        var open = key == Selected;
+        <button type="button" role="tab" id="@($"{IdPrefix}tab-{key}")" class="chip" aria-selected="@(open ? "true" : "false")"
+                aria-controls="@($"{IdPrefix}panel-{key}")" tabindex="@(open ? 0 : -1)" @ref="_buttons[index]"
+                @onclick="() => SelectAsync(index, focus: false)" @onkeydown="args => OnKeyAsync(args, index)">@text</button>
+    }
+</div>
+
+@code {
+    private ElementReference[] _buttons = [];
+
+    /// <summary>The extra CSS classes of the tab row.</summary>
+    [Parameter]
+    public string Class { get; set; } = "";
+
+    /// <summary>The accessible name of the tab row.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>Put before <c>tab-</c> and <c>panel-</c> in the ids, so two tab rows on one page keep their own.</summary>
+    [Parameter]
+    public string IdPrefix { get; set; } = "";
+
+    /// <summary>The tabs, in order: the key that goes in the ids, and the text.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<(string Key, string Text)> Items { get; set; } = [];
+
+    /// <summary>The key of the open tab.</summary>
+    [Parameter, EditorRequired]
+    public string Selected { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> SelectedChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_buttons.Length != Items.Count)
+        {
+            _buttons = new ElementReference[Items.Count];
+        }
+    }
+
+    // The arrow keys move to the next or the previous tab (round the ends), Home and End to the first and the last; the focus follows.
+    private async Task OnKeyAsync(KeyboardEventArgs key, int current)
+    {
+        int? target = key.Key switch
+        {
+            "ArrowRight" => (current + 1) % Items.Count,
+            "ArrowLeft" => (current + Items.Count - 1) % Items.Count,
+            "Home" => 0,
+            "End" => Items.Count - 1,
+            _ => null,
+        };
+        if (target is { } next)
+        {
+            await SelectAsync(next, focus: true);
+        }
+    }
+
+    private async Task SelectAsync(int index, bool focus)
+    {
+        var key = Items[index].Key;
+        if (key != Selected)
+        {
+            await SelectedChanged.InvokeAsync(key);
+        }
+        if (focus)
+        {
+            await _buttons[index].FocusAsync();
+        }
+    }
+}

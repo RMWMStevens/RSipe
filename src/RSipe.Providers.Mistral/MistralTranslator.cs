@@ -1,6 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Options;
@@ -31,43 +28,28 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
     public async Task<TranslationResult> TranslateAsync(TranslationRequest request, CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(new Uri(settings.Endpoint), "/v1/chat/completions"))
-        {
-            Content = new StringContent(BuildBody(settings, request), Encoding.UTF8, "application/json"),
-        };
-        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
-
-        HttpResponseMessage response;
+        string answer;
         try
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
-            response = await http.SendAsync(message, timeout.Token);
+            answer = await MistralChat.PostAsync(http, settings, BuildBody(settings, request), settings.TimeoutSeconds, cancellationToken);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (MistralCallException exception)
         {
-            throw new TranslationException(TranslationFailure.Unavailable, "The translation call did not finish: " + exception.GetType().Name, exception);
+            throw new TranslationException(FailureOf(exception.Failure), "The translation call failed: " + exception.Message, exception);
         }
 
-        using (response)
-        {
-            if (!response.IsSuccessStatusCode)
-                throw new TranslationException(FailureOf(response.StatusCode), $"The translation provider answered {(int)response.StatusCode}");
-
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
-            return Parse(body, request);
-        }
+        return Parse(answer, request);
     }
 
-    internal static TranslationFailure FailureOf(HttpStatusCode status) => status switch
+    private static TranslationFailure FailureOf(MistralFailure failure) => failure switch
     {
-        HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => TranslationFailure.Unauthorized,
-        HttpStatusCode.PaymentRequired => TranslationFailure.CreditUsedUp,
-        HttpStatusCode.TooManyRequests => TranslationFailure.RateLimited,
+        MistralFailure.Unauthorized => TranslationFailure.Unauthorized,
+        MistralFailure.CreditUsedUp => TranslationFailure.CreditUsedUp,
+        MistralFailure.RateLimited => TranslationFailure.RateLimited,
         _ => TranslationFailure.Unavailable,
     };
 
-    internal static string BuildBody(MistralOptions settings, TranslationRequest request)
+    internal static JsonObject BuildBody(MistralOptions settings, TranslationRequest request)
     {
         var texts = new JsonObject();
         foreach (var (key, text) in request.Texts)
@@ -105,7 +87,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
             body["reasoning_effort"] = settings.TranslationReasoningEffort.Trim();
         }
 
-        return body.ToJsonString();
+        return body;
     }
 
     internal static TranslationResult Parse(string body, TranslationRequest request)
@@ -114,7 +96,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         {
             using var document = JsonDocument.Parse(body);
             var root = document.RootElement;
-            var content = ContentText(root.GetProperty("choices")[0].GetProperty("message").GetProperty("content"))
+            var content = MistralChat.ContentText(root.GetProperty("choices")[0].GetProperty("message").GetProperty("content"))
                 ?? throw new TranslationException(TranslationFailure.BadAnswer, "The answer has no content");
             var usage = root.GetProperty("usage");
             var tokens = new TranslationUsage(usage.GetProperty("prompt_tokens").GetInt32(), usage.GetProperty("completion_tokens").GetInt32());
@@ -130,29 +112,6 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         }
     }
 
-    // A model's message content is a string, or (Flash) a list of chunks: the "text" chunks are joined and the "thinking" ones are skipped, never kept or logged.
-    internal static string? ContentText(JsonElement content)
-    {
-        if (content.ValueKind == JsonValueKind.String)
-            return content.GetString();
-
-        if (content.ValueKind != JsonValueKind.Array)
-            return null;
-
-        var text = new StringBuilder();
-        foreach (var chunk in content.EnumerateArray())
-        {
-            if (chunk.ValueKind == JsonValueKind.Object
-                && chunk.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.String && type.GetString() == "text"
-                && chunk.TryGetProperty("text", out var part) && part.ValueKind == JsonValueKind.String)
-            {
-                text.Append(part.GetString());
-            }
-        }
-
-        return text.Length == 0 ? null : text.ToString();
-    }
-
     // The strings of one object of the answer, for the keys that were asked for only; a text that is blank, too long or not a string is left out.
     private static Dictionary<string, string> Strings(JsonElement root, string property, HashSet<string> wanted)
     {
@@ -165,7 +124,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
             if (!wanted.Contains(item.Name) || item.Value.ValueKind != JsonValueKind.String)
                 continue;
 
-            var text = Clean(item.Value.GetString()!);
+            var text = MistralChat.Clean(item.Value.GetString()!);
             if (text.Length is > 0 and <= TextMax)
             {
                 found[item.Name] = text;
@@ -174,7 +133,4 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
 
         return found;
     }
-
-    // Control characters other than a line break are dropped, as the editor's rules do not allow them.
-    private static string Clean(string text) => string.Concat(text.Where(character => !char.IsControl(character) || character == '\n')).Trim();
 }

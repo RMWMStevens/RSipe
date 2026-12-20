@@ -12,7 +12,8 @@ namespace RSipe.App.Import;
 /// <summary>
 /// The import API: reading a recipe page for a link (<c>POST /api/v1/import/link</c>), and the grams
 /// per cup the browser needs to turn a cup into grams. Every call needs a signed-in member. Text
-/// import runs in the browser and has no endpoint.
+/// with headings is read in the browser and has no call; photos and text without headings go to
+/// <see cref="AiImportEndpoints"/>.
 /// </summary>
 public static class ImportEndpoints
 {
@@ -28,6 +29,7 @@ public static class ImportEndpoints
     {
         builder.Services.AddSingleton<AddressCheck>(PublicAddress.IsPublic);
         builder.Services.AddSingleton<LinkImporter>();
+        builder.Services.AddSingleton<AiImportBudget>();
         return builder;
     }
 
@@ -36,6 +38,7 @@ public static class ImportEndpoints
         var import = endpoints.MapGroup("").AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         import.MapPost(ImportPaths.Link, LinkAsync);
         import.MapGet(ImportPaths.GramsPerCup, GramsPerCupAsync);
+        endpoints.MapAiImportEndpoints();
         return endpoints;
     }
 

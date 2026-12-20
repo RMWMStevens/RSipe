@@ -6,8 +6,8 @@ namespace RSipe.Lib.Import;
 /// Splits pasted text, such as a note from Google Keep, into a recipe: the name, how many it serves,
 /// the ingredient lines and the steps. It looks for headings in Dutch and English ("Ingrediënten",
 /// "Bereiding", "Ingredients", "Method"). Without headings, a line that starts with an amount is an
-/// ingredient and any other line is a step. It runs in the browser, so pasted text never leaves the
-/// phone.
+/// ingredient and any other line is a step. It runs in the browser: text with headings never leaves the
+/// phone. Text without headings goes to the AI reader when one is set up (<see cref="HasHeadings"/>).
 /// </summary>
 public static class RecipeTextParser
 {
@@ -41,17 +41,31 @@ public static class RecipeTextParser
         Steps,
     }
 
-    /// <summary>Reads the text. Empty text gives an empty recipe.</summary>
-    public static ImportedRecipe Parse(string text)
-    {
-        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n')
+    /// <summary>
+    /// Whether the text has an ingredients or a steps heading. Text without one is only guessed at by <see cref="Parse"/>, so
+    /// the import hands it to an AI when one is set up.
+    /// </summary>
+    public static bool HasHeadings(string text) => FindHeadings(ReadLines(text)).HasHeadings;
+
+    private static List<string> ReadLines(string text) =>
+        text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n')
             .Select(line => line.Replace(' ', ' ').Trim())
             .Where(line => line.Length > 0)
             .ToList();
+
+    private static (bool HasHeadings, bool HasIngredientsHeading, bool HasStepsHeading, int FirstStepsHeading) FindHeadings(List<string> lines)
+    {
         var firstStepsHeading = lines.FindIndex(line => HeadingOf(line, allowIntro: true) == Part.Steps);
         var hasStepsHeading = firstStepsHeading >= 0;
         var hasIngredientsHeading = lines.Where((line, index) => HeadingOf(line, allowIntro: !hasStepsHeading || index < firstStepsHeading) == Part.Ingredients).Any();
-        var hasHeadings = hasIngredientsHeading || hasStepsHeading;
+        return (hasIngredientsHeading || hasStepsHeading, hasIngredientsHeading, hasStepsHeading, firstStepsHeading);
+    }
+
+    /// <summary>Reads the text. Empty text gives an empty recipe.</summary>
+    public static ImportedRecipe Parse(string text)
+    {
+        var lines = ReadLines(text);
+        var (hasHeadings, hasIngredientsHeading, hasStepsHeading, firstStepsHeading) = FindHeadings(lines);
 
         var name = "";
         int? yield = null;

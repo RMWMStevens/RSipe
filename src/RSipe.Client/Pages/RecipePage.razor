@@ -194,9 +194,9 @@ else
             }
             @if (found is not null)
             {
-                <TwoTabs Class="prep-tabs no-print" Label="@Text["StepsViewTabs"]" IdPrefix="prep-" FirstKey="all" SecondKey="prep"
-                         FirstText="@Text["AllSteps"]" SecondText="@Text["PrepAhead"]"
-                         Second="showPrep" SecondChanged="open => _showPrep = open" />
+                <Tabs Class="prep-tabs no-print" Label="@Text["StepsViewTabs"]" IdPrefix="prep-"
+                      Items="@(new[] { ("all", Text["AllSteps"].Value), ("prep", Text["PrepAhead"].Value) })"
+                      Selected="@(showPrep ? "prep" : "all")" SelectedChanged='tab => _showPrep = tab == "prep"' />
             }
             <div id="prep-panel-all" role="@(found is null ? null : "tabpanel")" aria-labelledby="@(found is null ? null : "prep-tab-all")" class="steps-panel @(showPrep ? "steps-panel-off" : null)">
             @if (recipe.StepLayout == StepLayout.PrepFirst)

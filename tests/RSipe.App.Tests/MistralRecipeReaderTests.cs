@@ -1,0 +1,240 @@
+using System.Net;
+using System.Text.Json;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using RSipe.Lib.Import;
+using RSipe.Providers.Mistral;
+
+namespace RSipe.App.Tests;
+
+// The Mistral recipe reader with a fake HTTP handler: the request it builds for a photo and for text, the answer it reads, and how it fails.
+public sealed class MistralRecipeReaderTests
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private static readonly byte[] Photo = [0xFF, 0xD8, 1, 2, 3, 0xFF, 0xD9];
+
+    private const string Recipe = """
+        {"name":"Bladerdeegtaart","description":null,"yield":4,"minutes":null,"language":"nl",
+         "ingredients":[{"heading":null,"line":"400 gr broccoli"},{"heading":"Saus","line":"2 eieren"},{"heading":null,"line":"  "}],
+         "steps":["Snijd de broccoli.","Bak de taart af.",""]}
+        """;
+
+    private static string Answer(string content, int input = 2100, int output = 410) => JsonSerializer.Serialize(new
+    {
+        id = "x",
+        choices = new[] { new { index = 0, finish_reason = "stop", message = new { role = "assistant", content } } },
+        usage = new { prompt_tokens = input, completion_tokens = output, total_tokens = input + output },
+    });
+
+    private static MistralRecipeReader Reader(Func<HttpRequestMessage, HttpResponseMessage> answer, MistralOptions? options = null) =>
+        new(new HttpClient(new StubHandler(answer)), Options.Create(options ?? new MistralOptions { ApiKey = "test-key" }));
+
+    private static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK) =>
+        new(status) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
+
+    [Fact]
+    public async Task ReadPhoto_SendsOneCallWithTheImageAsADataUrl_AndAStrictSchema_AndNoTemperature()
+    {
+        HttpRequestMessage? sent = null;
+        string? body = null;
+        var reader = Reader(request =>
+        {
+            sent = request;
+            body = request.Content!.ReadAsStringAsync(Token).Result;
+            return Json(Answer(Recipe));
+        });
+
+        await reader.ReadPhotoAsync(Photo, Token);
+
+        Assert.Equal("https://api.eu.mistral.ai/v1/chat/completions", sent!.RequestUri!.ToString());
+        Assert.Equal("test-key", sent.Headers.Authorization!.Parameter);
+        using var document = JsonDocument.Parse(body!);
+        var root = document.RootElement;
+        Assert.Equal("mistral-5-flash", root.GetProperty("model").GetString());
+        var format = root.GetProperty("response_format");
+        Assert.Equal("json_schema", format.GetProperty("type").GetString());
+        Assert.True(format.GetProperty("json_schema").GetProperty("strict").GetBoolean());
+        Assert.False(root.TryGetProperty("temperature", out _));
+        Assert.Equal("low", root.GetProperty("reasoning_effort").GetString());
+        var user = root.GetProperty("messages")[1];
+        Assert.Equal("user", user.GetProperty("role").GetString());
+        var image = user.GetProperty("content")[1];
+        Assert.Equal("image_url", image.GetProperty("type").GetString());
+        Assert.Equal("data:image/jpeg;base64," + Convert.ToBase64String(Photo), image.GetProperty("image_url").GetString());
+        Assert.Contains("turned or sideways", root.GetProperty("messages")[0].GetProperty("content").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ReadText_SendsTheTextAsTheUserMessage_AndTheEffortComesFromTheSetting()
+    {
+        string? body = null;
+        var reader = Reader(
+            request =>
+            {
+                body = request.Content!.ReadAsStringAsync(Token).Result;
+                return Json(Answer(Recipe));
+            },
+            new MistralOptions { ApiKey = "k", ImportReasoningEffort = " " });
+
+        await reader.ReadTextAsync("Soup\n2 eggs", Token);
+
+        using var document = JsonDocument.Parse(body!);
+        var root = document.RootElement;
+        Assert.Equal("Soup\n2 eggs", root.GetProperty("messages")[1].GetProperty("content").GetString());
+        Assert.False(root.TryGetProperty("reasoning_effort", out _));
+        Assert.Contains("no headings", root.GetProperty("messages")[0].GetProperty("content").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Read_MapsTheAnswerToAnImportedRecipe_AndLeavesBlankLinesAndStepsOut()
+    {
+        var result = await Reader(_ => Json(Answer(Recipe))).ReadPhotoAsync(Photo, Token);
+
+        Assert.Equal(2100, result.InputTokens);
+        Assert.Equal(410, result.OutputTokens);
+        var recipe = result.Recipe;
+        Assert.Equal("Bladerdeegtaart", recipe.Name);
+        Assert.Null(recipe.Description);
+        Assert.Equal(4, recipe.YieldAmount);
+        Assert.Null(recipe.ReadyInMinutes);
+        Assert.Equal("nl", recipe.Language);
+        Assert.Equal([("400 gr broccoli", null), ("2 eieren", "Saus")], recipe.Ingredients.Select(line => (line.Text, line.Section)));
+        Assert.Equal(["Snijd de broccoli.", "Bak de taart af."], recipe.Steps);
+    }
+
+    [Fact]
+    public async Task Read_ContentAsAListOfChunks_JoinsTheTextAndSkipsTheThinking()
+    {
+        // Flash answers content as [thinking, text]; the thinking is never read.
+        var chunks = JsonSerializer.Serialize(new
+        {
+            choices = new[]
+            {
+                new
+                {
+                    message = new
+                    {
+                        content = new object[]
+                        {
+                            new { type = "thinking", thinking = new[] { new { type = "text", text = "I think the page is turned. {not json" } } },
+                            new { type = "text", text = Recipe },
+                        },
+                    },
+                },
+            },
+            usage = new { prompt_tokens = 10, completion_tokens = 20 },
+        });
+
+        var result = await Reader(_ => Json(chunks)).ReadPhotoAsync(Photo, Token);
+
+        Assert.Equal("Bladerdeegtaart", result.Recipe.Name);
+        Assert.Equal(20, result.OutputTokens);
+    }
+
+    [Fact]
+    public async Task Read_AnUnknownLanguageOrABadNumber_BecomesNull()
+    {
+        const string Odd = """{"name":"x","description":"d","yield":0,"minutes":"soon","language":"de","ingredients":[],"steps":[]}""";
+
+        var recipe = (await Reader(_ => Json(Answer(Odd))).ReadTextAsync("x", Token)).Recipe;
+
+        Assert.Null(recipe.Language);
+        Assert.Null(recipe.YieldAmount);
+        Assert.Null(recipe.ReadyInMinutes);
+        Assert.Equal("d", recipe.Description);
+    }
+
+    [Theory]
+    [InlineData("not json at all")]
+    [InlineData("""{"name":"x"}""")]
+    [InlineData("""{"name":"x","ingredients":"two eggs","steps":[]}""")]
+    [InlineData("""{"name":"x","ingredients":[{"heading":null}],"steps":[]}""")]
+    [InlineData("[]")]
+    public async Task Read_AnAnswerThatIsNotTheShape_IsABadAnswer(string content)
+    {
+        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => Reader(_ => Json(Answer(content))).ReadPhotoAsync(Photo, Token));
+
+        Assert.Equal(RecipeReadFailure.BadAnswer, exception.Failure);
+    }
+
+    [Fact]
+    public async Task Read_AnAnswerWithNoContent_IsABadAnswer()
+    {
+        var empty = JsonSerializer.Serialize(new { choices = new[] { new { message = new { content = new object[0] } } }, usage = new { prompt_tokens = 1, completion_tokens = 1 } });
+
+        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => Reader(_ => Json(empty)).ReadPhotoAsync(Photo, Token));
+
+        Assert.Equal(RecipeReadFailure.BadAnswer, exception.Failure);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, RecipeReadFailure.Unauthorized)]
+    [InlineData(HttpStatusCode.Forbidden, RecipeReadFailure.Unauthorized)]
+    [InlineData(HttpStatusCode.PaymentRequired, RecipeReadFailure.CreditUsedUp)]
+    [InlineData(HttpStatusCode.TooManyRequests, RecipeReadFailure.RateLimited)]
+    [InlineData(HttpStatusCode.InternalServerError, RecipeReadFailure.Unavailable)]
+    [InlineData(HttpStatusCode.BadRequest, RecipeReadFailure.Unavailable)]
+    public async Task Read_MapsTheStatusToAFailure_AndTheMessageHoldsNeitherThePhotoNorTheAnswer(HttpStatusCode status, RecipeReadFailure failure)
+    {
+        var reader = Reader(_ => Json("""{"message":"secret body text"}""", status));
+
+        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadPhotoAsync(Photo, Token));
+
+        Assert.Equal(failure, exception.Failure);
+        Assert.DoesNotContain("secret", exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(Convert.ToBase64String(Photo), exception.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Read_WhenTheCallTimesOut_IsUnavailable()
+    {
+        var reader = new MistralRecipeReader(new HttpClient(new HangingHandler()), Options.Create(new MistralOptions { ApiKey = "k", ImportTimeoutSeconds = 1 }));
+
+        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadTextAsync("x", Token));
+
+        Assert.Equal(RecipeReadFailure.Unavailable, exception.Failure);
+    }
+
+    [Fact]
+    public void ImportSettings_DefaultToLowEffortAndAHundredTwentySeconds()
+    {
+        var options = new MistralOptions();
+
+        Assert.Equal("low", options.ImportReasoningEffort);
+        Assert.Equal(25, options.ImportTimeoutSeconds);
+    }
+
+    [Fact]
+    public void AddMistral_WithAKey_RegistersTheReader_AndWithoutOneRegistersNothing()
+    {
+        IServiceProvider Build(string? key, out bool registered)
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Mistral:ApiKey"] = key }).Build();
+            var services = new ServiceCollection();
+            registered = services.AddMistral(configuration);
+            return services.BuildServiceProvider();
+        }
+
+        Assert.Null(Build(null, out var off).GetService<IRecipeReader>());
+        Assert.False(off);
+        Assert.IsType<MistralRecipeReader>(Build("key", out var on).GetService<IRecipeReader>());
+        Assert.True(on);
+    }
+
+    private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(answer(request));
+    }
+
+    private sealed class HangingHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage();
+        }
+    }
+}

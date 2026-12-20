@@ -155,6 +155,91 @@ public sealed class ImportClientTests
         Assert.Equal(ApiOutcome.Failed, result.Outcome);
     }
 
+    [Fact]
+    public async Task Text_BadRequestWithAReason_IsInvalidWithThatReason()
+    {
+        var body = JsonSerializer.Serialize(new AiImportAnswer(null, AiImportReason.Busy), RSipeJsonContext.Default.AiImportAnswer);
+
+        var result = await ApiAnswering(HttpStatusCode.BadRequest, body).TextAsync("2 eggs");
+
+        Assert.Equal(ApiOutcome.Invalid, result.Outcome);
+        Assert.Equal(AiImportReason.Busy, result.Value!.Reason);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("not json")]
+    public async Task Text_BadRequestWithoutAReason_Fails(string body)
+    {
+        var result = await ApiAnswering(HttpStatusCode.BadRequest, body).TextAsync("2 eggs");
+
+        Assert.Equal(ApiOutcome.Failed, result.Outcome);
+    }
+
+    private static string AiBody(AiImportAnswer answer) => JsonSerializer.Serialize(answer, RSipeJsonContext.Default.AiImportAnswer);
+
+    [Fact]
+    public void PhotoReply_Empty_IsNoFile()
+    {
+        var reading = ImportApi.ReadPhotoReply("");
+
+        Assert.True(reading.NoFile);
+        Assert.Null(reading.Answer);
+    }
+
+    [Fact]
+    public void PhotoReply_Bang_IsAPhotoTheBrowserCouldNotRead()
+    {
+        var reading = ImportApi.ReadPhotoReply("!");
+
+        Assert.False(reading.NoFile);
+        Assert.Null(reading.Answer);
+    }
+
+    [Fact]
+    public void PhotoReply_200WithARecipe_IsOk()
+    {
+        var recipe = new ImportedRecipe("Soup", null, null, null, null, null, [], ["Boil."]);
+
+        var reading = ImportApi.ReadPhotoReply("200\t\t" + AiBody(new AiImportAnswer(recipe, null)));
+
+        Assert.Equal(ApiOutcome.Ok, reading.Answer!.Outcome);
+        Assert.Equal("Soup", reading.Answer.Value!.Recipe!.Name);
+    }
+
+    [Fact]
+    public void PhotoReply_400WithAReason_IsInvalidWithThatReason()
+    {
+        var reading = ImportApi.ReadPhotoReply("400\t\t" + AiBody(new AiImportAnswer(null, AiImportReason.NoRecipe)));
+
+        Assert.Equal(ApiOutcome.Invalid, reading.Answer!.Outcome);
+        Assert.Equal(AiImportReason.NoRecipe, reading.Answer.Value!.Reason);
+    }
+
+    [Fact]
+    public void PhotoReply_429_IsTooManyWithTheRetryAfter()
+    {
+        var reading = ImportApi.ReadPhotoReply("429\t3600\t");
+
+        Assert.Equal(ApiOutcome.TooMany, reading.Answer!.Outcome);
+        Assert.Equal(TimeSpan.FromHours(1), reading.Answer.RetryAfter);
+    }
+
+    [Theory]
+    [InlineData("0\t\t")]
+    [InlineData("504\t\t")]
+    [InlineData("200\t\tnot json")]
+    [InlineData("400\t\t{}")]
+    [InlineData("garbage")]
+    [InlineData("x\t\t")]
+    public void PhotoReply_AnythingElse_Fails(string reply)
+    {
+        var reading = ImportApi.ReadPhotoReply(reply);
+
+        Assert.False(reading.NoFile);
+        Assert.Equal(ApiOutcome.Failed, reading.Answer!.Outcome);
+    }
+
     // A stand-in server: every call gets the same status and JSON body.
     private sealed class Answer(HttpStatusCode status, string body) : HttpMessageHandler
     {

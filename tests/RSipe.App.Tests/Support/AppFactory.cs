@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using RSipe.App.Security;
 using RSipe.App.Translations;
 using RSipe.DAL;
+using RSipe.Lib.Import;
 using RSipe.Lib.Mail;
 using RSipe.Lib.Products;
 using RSipe.Lib.Push;
@@ -53,6 +54,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     /// <summary>A translation service for the app to use, such as <see cref="FakeTranslator"/>. Without one the app translates nothing.</summary>
     public ITranslator? Translator { get; init; }
+
+    /// <summary>A recipe reader for the app to use, such as <see cref="FakeRecipeReader"/>. Without one the app has none, as with no <c>Mistral__ApiKey</c>.</summary>
+    public IRecipeReader? RecipeReader { get; init; }
 
     /// <summary>A product source for the app to use, such as <see cref="FakeProductSource"/>. Without one a product call throws, so no test reaches the real Open Food Facts by mistake.</summary>
     public IProductSource? ProductSource { get; init; }
@@ -135,6 +139,11 @@ public sealed class AppFactory : WebApplicationFactory<Program>
                     services.Remove(hosted);
                 }
             });
+        }
+
+        if (RecipeReader is not null)
+        {
+            builder.ConfigureTestServices(services => services.AddSingleton(RecipeReader));
         }
 
         builder.ConfigureTestServices(services =>

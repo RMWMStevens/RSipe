@@ -10,9 +10,10 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<ImportStrings> Words
 
-@* Import a recipe from a link or from pasted text. The link goes to the server, which reads the
-   page's recipe data; the text is read here in the browser. Either way the result opens in the
-   editor as a draft the author finishes. Docs: docs/features/import.md. *@
+@* Import a recipe from a link, from pasted text or from a photo. The link goes to the server, which reads the
+   page's recipe data; text with headings is read here in the browser. A photo, and text without headings,
+   go to the server, where an AI reads them. Whichever way, the result opens in the editor as a draft the
+   author finishes. Docs: docs/features/import.md. *@
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="recipes/new" Target="@Text["NewRecipeTitle"]" />
@@ -33,9 +34,9 @@
 }
 else
 {
-    <TwoTabs Class="import-tabs" Label="@Words["TabsLabel"]" FirstKey="link" SecondKey="text"
-             FirstText="@Words["TabLink"]" SecondText="@Words["TabText"]"
-             Second="_tab == Way.Text" SecondChanged="Select" />
+    <Tabs Class="import-tabs" Label="@Words["TabsLabel"]"
+          Items="@(new[] { ("link", Words["TabLink"].Value), ("text", Words["TabText"].Value), ("photo", Words["TabPhoto"].Value) })"
+          Selected="@TabKey" SelectedChanged="Select" />
 
     <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
         <form @onsubmit="ImportAsync" novalidate>
@@ -60,7 +61,17 @@ else
         <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="ImportAsync">@Label</button>
     </div>
 
-    @* The wait of a link or a text read by the AI takes seconds and has no layout to show shapes for: the start screen's stirring pan.
+    <div role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden="@(_tab != Way.Photo)">
+        <div class="field">
+            <label class="field-label" for="import-photo">@Words["PhotoLabel"]</label>
+            <input id="import-photo" class="input" type="file" accept="image/*" aria-describedby="@Described("photo-hint")" aria-invalid="@Invalid" />
+            <p class="field-hint" id="photo-hint">@Words["PhotoHint"]</p>
+        </div>
+        <LanguageChoice Name="import-language-photo" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
+        <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="ImportAsync">@Label</button>
+    </div>
+
+    @* The wait of a link, a photo or a text read by the AI takes seconds and has no layout to show shapes for: the start screen's stirring pan.
        Always in the page, so a screen reader announces the text when it appears. *@
     <div class="import-wait" role="status">
         @if (_busy)
@@ -80,7 +91,16 @@ else
     {
         Link,
         Text,
+        Photo,
     }
+
+    // The id of a tab and of its panel is its key: tab-link and panel-link, and so on.
+    private string TabKey => _tab switch
+    {
+        Way.Text => "text",
+        Way.Photo => "photo",
+        _ => "link",
+    };
 
     private Way _tab = Way.Link;
     private string _link = "";
@@ -116,9 +136,14 @@ else
         }
     }
 
-    private void Select(bool text)
+    private void Select(string key)
     {
-        _tab = text ? Way.Text : Way.Link;
+        _tab = key switch
+        {
+            "text" => Way.Text,
+            "photo" => Way.Photo,
+            _ => Way.Link,
+        };
         _error = null;
     }
 
@@ -155,11 +180,17 @@ else
             var catalogueCall = Recipes.IngredientsAsync();
             var gramsCall = Import.GramsPerCupAsync();
             var linkCall = _tab == Way.Link ? Import.LinkAsync(link) : null;
+            // A photo goes to the AI, and so does text without headings (the parser only guesses at it); text with headings is read here.
+            var photoCall = _tab == Way.Photo ? Import.PhotoAsync("import-photo") : null;
+            var textCall = _tab == Way.Text && !RecipeTextParser.HasHeadings(text) ? Import.TextAsync(text) : null;
             var catalogue = await catalogueCall;
             var grams = await gramsCall;
             var linked = linkCall is null ? null : await linkCall;
+            var photo = photoCall is null ? (PhotoReading?)null : await photoCall;
+            var aiText = textCall is null ? null : await textCall;
 
-            if (catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut || linked?.Outcome == ApiOutcome.SignedOut)
+            if (catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut || linked?.Outcome == ApiOutcome.SignedOut
+                || photo?.Answer?.Outcome == ApiOutcome.SignedOut || aiText?.Outcome == ApiOutcome.SignedOut)
             {
                 _signedOut = true;
                 return;
@@ -171,7 +202,7 @@ else
                 return;
             }
 
-            var recipe = linked is null ? ReadText(text) : ReadLink(linked);
+            var recipe = linked is not null ? ReadLink(linked) : photo is { } read ? ReadPhoto(read) : aiText is not null ? ReadAiText(text, aiText) : ReadText(text);
             if (recipe is null)
                 return;
 
@@ -195,6 +226,60 @@ else
             _error = Words["ErrNoRecipeInText"];
         }
         return _error is null ? recipe : null;
+    }
+
+    // Text without headings comes back from the AI. With no AI set up, the parser reads it as it always did.
+    private ImportedRecipe? ReadAiText(string text, ApiResult<AiImportAnswer> result)
+    {
+        var reason = result.Outcome == ApiOutcome.Invalid ? result.Value?.Reason : null;
+        if (reason == AiImportReason.NotSetUp)
+            return ReadText(text);
+
+        var recipe = ReadAi(result);
+        if (reason == AiImportReason.NoRecipe)
+        {
+            _error = Words["ErrNoRecipeInText"];
+        }
+        return recipe;
+    }
+
+    private ImportedRecipe? ReadPhoto(PhotoReading reading)
+    {
+        if (reading.NoFile)
+        {
+            _error = Words["ErrNoPhoto"];
+            return null;
+        }
+
+        if (reading.Answer is not { } answer)
+        {
+            _error = Words["ErrPhotoUnreadable"];
+            return null;
+        }
+
+        return ReadAi(answer);
+    }
+
+    // Returns null, with the error set, when the AI gave no recipe.
+    private ImportedRecipe? ReadAi(ApiResult<AiImportAnswer> result)
+    {
+        if (result.Outcome == ApiOutcome.Ok && result.Value?.Recipe is { } recipe)
+            return recipe;
+
+        _error = result.Outcome switch
+        {
+            ApiOutcome.Invalid => result.Value?.Reason switch
+            {
+                AiImportReason.NotSetUp => Words["ErrAiNotSetUp"],
+                AiImportReason.Paused => Words["ErrAiPaused"],
+                AiImportReason.Busy => Words["ErrAiBusy"],
+                AiImportReason.NoRecipe => Words["ErrAiNoRecipe"],
+                _ => Words["ErrAiFailed"],
+            },
+            ApiOutcome.TooMany => $"{Words["ErrAiTooMany"]} {AccountText.TryAgain(Text, result.RetryAfter)}",
+            _ => Words["ErrAiFailed"],
+        };
+        return null;
     }
 
     // Returns null, with the error set, when the server gave no recipe.

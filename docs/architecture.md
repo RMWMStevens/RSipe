@@ -11,7 +11,7 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Lib` | Code the server and the client share: the health response, the recipe API's records and rules, the login API's records and rules, the mail sender's interface, scaling and amount formats, the step timer rules and their stored text, cooking mode's screens, swipe rule and kept places with their stored text, the shopping list and its stored text, the food rules check, the photo check, bundle and paths, random names, name normalizing, the JSON context, the app version, the median, and the app's Dutch and English cultures | Both |
 | `RSipe.DAL` | EF Core on SQLite: `RSipeDbContext`, its entities, its migrations and the ingredient seed list | Server |
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/mail.md#mail) | Server |
-| `RSipe.Providers.Mistral` | The app's one client for Mistral's chat API (the `Mistral` settings): translates recipe text between Dutch and English, for the [translations](features/translations.md#the-provider) | Server |
+| `RSipe.Providers.Mistral` | The app's one client for Mistral's chat API (the `Mistral` settings): translates recipe text between Dutch and English, for the [translations](features/translations.md#the-provider), and reads a recipe from a photo or from text with no headings, for the [photo import](features/photo-import.md) | Server |
 | `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts for a box's name, brand, allergens and photo, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
 | `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md) and the [group invitation notices](features/group-invitation-notices.md) | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own in-memory SQLite database | CI |
@@ -84,6 +84,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/api/v1/recipes/{id}/share` and below | The recipe's share link; 401 without a signed-in member | [Share links](features/share-links.md#api) |
 | `/r/{code}`, `/r/{code}/photo/{name}` and `…/small` | A shared recipe as a light page, and its photos, without an account; GET and HEAD | [Share links](features/share-links.md) |
 | `/api/v1/import/link`, `/api/v1/ingredients/grams-per-cup` | The recipe import: read the recipe of a link, and the grams in a cup of an ingredient; 401 without a signed-in member | [Recipe import](features/import.md), [grams per cup](features/import-text.md#grams-per-cup) |
+| `/api/v1/import/photo`, `/api/v1/import/text` | The AI import: read one `image/jpeg` photo, or pasted text with no headings, with Mistral; 401 without a signed-in member, 400 with a reason, 429 over the daily limit | [Photo import](features/photo-import.md) |
 | `/api/v1/me/food-rules` | The caller's food rules: GET and PUT; 401 without a signed-in member | [Food rules](features/food-rules.md#api) |
 | `/api/v1/push` and below | Freezer reminders and group invitation notices; 401 without a member | [Reminders](features/freezer-reminders.md#the-calls) |
 | `/api/v1/swaps` and below | The catalogue's swaps: every member reads; 401 without a member, 403 for a member on a change | [Swaps](features/swaps.md#data-and-api) |

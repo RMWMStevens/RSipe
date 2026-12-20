@@ -24,6 +24,15 @@
   <data name="TabText" xml:space="preserve">
     <value>Text</value>
   </data>
+  <data name="TabPhoto" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="PhotoLabel" xml:space="preserve">
+    <value>Recipe photo</value>
+  </data>
+  <data name="PhotoHint" xml:space="preserve">
+    <value>Take or pick one photo of a recipe card or page. An AI service (Mistral, in the EU) reads it. The photo is not stored.</value>
+  </data>
   <data name="LanguageHint" xml:space="preserve">
     <value>Automatic reads the language of the page, or guesses it from the text. You can change it in the editor.</value>
   </data>
@@ -37,7 +46,7 @@
     <value>Recipe text</value>
   </data>
   <data name="TextHint" xml:space="preserve">
-    <value>Use headings such as Ingredients and Method. The text stays on your device.</value>
+    <value>Use headings such as Ingredients and Method, and the text stays on your device. Without headings an AI service (Mistral, in the EU) reads it.</value>
   </data>
   <data name="ImportAction" xml:space="preserve">
     <value>Import</value>
@@ -80,6 +89,30 @@
   </data>
   <data name="ErrTooMany" xml:space="preserve">
     <value>You imported many links in the last hour. You can paste the text instead.</value>
+  </data>
+  <data name="ErrNoPhoto" xml:space="preserve">
+    <value>Pick a photo first.</value>
+  </data>
+  <data name="ErrPhotoUnreadable" xml:space="preserve">
+    <value>This photo could not be read. Try another photo.</value>
+  </data>
+  <data name="ErrAiNotSetUp" xml:space="preserve">
+    <value>Photo import is not set up. Use Link or Text.</value>
+  </data>
+  <data name="ErrAiPaused" xml:space="preserve">
+    <value>AI import is paused until next month. Use Link, or Text with headings.</value>
+  </data>
+  <data name="ErrAiBusy" xml:space="preserve">
+    <value>AI import is busy. Try again later.</value>
+  </data>
+  <data name="ErrAiFailed" xml:space="preserve">
+    <value>The AI could not read this. Try again, or use Link or Text with headings.</value>
+  </data>
+  <data name="ErrAiNoRecipe" xml:space="preserve">
+    <value>No recipe found. Try a clearer photo, or paste the text with headings.</value>
+  </data>
+  <data name="ErrAiTooMany" xml:space="preserve">
+    <value>Today's AI imports are used up. Use Link, or Text with headings.</value>
   </data>
   <data name="ErrFailed" xml:space="preserve">
     <value>The import didn't work. Try again.</value>
