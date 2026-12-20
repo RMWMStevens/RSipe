@@ -93,7 +93,7 @@ The reader is checked against the real model, not in CI (`MistralRecipeReaderTes
 
 ## Files
 
-- `src/RSipe.Lib/Import/` (`IRecipeReader`, `RecipeReadException`, `AiImportAnswer`, `AiImportReason`, `ImportJobDtos`, `TextImportRequest`, `ImportPaths`, `RecipeTextParser`), `src/RSipe.Lib/Photos/ImportPhotos.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- `src/RSipe.Lib/Import/` (`IRecipeReader`, `RecipeReadException`, `AiImportAnswer`, `AiImportReason`, `ImportJobStatus`, `ImportJobStarted`, `ImportJobSummary`, `TextImportRequest`, `ImportPaths`, `RecipeTextParser`), `src/RSipe.Lib/Photos/ImportPhotos.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.Providers.Mistral/` (`MistralRecipeReader`, `MistralChat`, `MistralOptions`, `ServiceCollectionExtensions`)
 - `src/RSipe.App/Import/` (`AiImportEndpoints`, `AiImportBudget`, `ImportEndpoints`, `ImportJobEndpoints`, `ImportJobOrchestrator`, `ImportJobQueue`, `ImportJobService`, `ImportJobSweepService`), `src/RSipe.App/Push/` (`ImportNoticeOrchestrator`, `ImportNoticeText`), `src/RSipe.App/Login/AccountOrchestrator.cs`
 - `src/RSipe.DAL/Entities/ImportJob.cs`, `src/RSipe.DAL/Migrations/20261220214722_AddImportJobs.cs`, `src/RSipe.DAL/RSipeDbContext.cs`
