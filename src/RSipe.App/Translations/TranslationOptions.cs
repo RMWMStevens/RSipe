@@ -9,7 +9,7 @@ public sealed class TranslationOptions
     public const string Section = "Translation";
 
     /// <summary>
-    /// The most provider calls in one UTC day. Prepaid credit is the other limit; this one stops a loop from spending it. The count is
+    /// The most provider calls in one UTC day. The Pro plan's API allowance is the other limit; this one stops a loop from using it up. The count is
     /// kept in memory, so a restart starts it again.
     /// </summary>
     public int DailyCap { get; set; } = 200;

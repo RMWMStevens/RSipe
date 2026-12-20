@@ -20,10 +20,10 @@ public sealed class MistralOptions
     public string Model { get; set; } = "mistral-5-flash";
 
     /// <summary>
-    /// The <c>reasoning_effort</c> sent with each call: <c>low</c>, <c>high</c> or <c>max</c> (the values Flash accepts). Blank sends none,
-    /// which is Flash's default effort.
+    /// The <c>reasoning_effort</c> sent with a translation call, passed on as written (the Flash test of 2026-12-20 ran <c>low</c> and
+    /// <c>high</c>). Blank sends none, which is Flash's default effort. Another task gets a setting of its own.
     /// </summary>
-    public string ReasoningEffort { get; set; } = "";
+    public string TranslationReasoningEffort { get; set; } = "";
 
     public int TimeoutSeconds { get; set; } = 90;
 

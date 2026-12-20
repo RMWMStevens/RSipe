@@ -100,9 +100,9 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         };
 
         // Flash answers HTTP 400 to a temperature of 0, so none is sent; its effort is a setting.
-        if (!string.IsNullOrWhiteSpace(settings.ReasoningEffort))
+        if (!string.IsNullOrWhiteSpace(settings.TranslationReasoningEffort))
         {
-            body["reasoning_effort"] = settings.ReasoningEffort.Trim();
+            body["reasoning_effort"] = settings.TranslationReasoningEffort.Trim();
         }
 
         return body.ToJsonString();

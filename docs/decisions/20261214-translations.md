@@ -60,17 +60,16 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 
 ## 6. Which provider and model translate recipes now?
 
-**Decision:** Mistral 5 Flash (`mistral-5-flash`) on the EU endpoint, with an API key of Roel's Pro plan (Roel, 2026-12-20, after the Flash test). Only this provider is built, with no switch.
+**Decision:** Mistral 5 Flash (`mistral-5-flash`) on the EU endpoint, with an API key of Roel's Pro plan, for translations and photo import (Roel, 2026-12-20, after the Flash test). Only this provider is built, with no switch.
 
 **Alternatives**
 - **Mistral 5 Flash (chosen):** in the test on 10 recipes it made 0.9 errors per recipe and no major error. Haiku 5.5 made 2.3 (0.7 major), Small 4 3.8 (1.3 major). A preview model.
 - Claude Haiku 5.5 on Claude's own API (no EU option), as the fallback: not built.
-- Both behind a setting: about double the provider code.
-- Mistral Small 4 (record 1): worse in the test.
+- Mistral Small 4 ([record 1](#1-which-service-translates-recipes)): worse in the test.
 
-**Why:** best test result, and one provider for translations and import. **Undo:** cheap: `Mistral:Model` is a setting, and another provider is one small project behind `ITranslator`.
+**Why:** best test result, and one provider for both tasks. **Undo:** cheap: `Mistral:Model` is a setting, and another provider is one small project behind `ITranslator`.
 
-**Replaces** [record 1](#1-which-service-translates-recipes).
+**Replaces** [record 1](#1-which-service-translates-recipes) and [record 5 of Import and units](20261208-import-and-units.md#5-how-does-photo-import-read-the-picture).
 
 ## 7. May Flash see real recipes while it is a preview model?
 

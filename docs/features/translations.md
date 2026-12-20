@@ -70,7 +70,7 @@ sequenceDiagram
 
 ### The provider
 
-`src/RSipe.Providers.Mistral/` is the app's one project for Mistral (the project of an outside system, as [architecture](../architecture.md) says); `MistralTranslator` implements `ITranslator` (`RSipe.Lib`). It posts one JSON request to `https://api.eu.mistral.ai/v1/chat/completions` with the model `mistral-5-flash` (Mistral 5 Flash, a public preview model), `response_format` `json_object` and a bearer key. It sends no `temperature`, because Flash answers HTTP 400 to 0, and no `reasoning_effort` unless the setting has one. Flash answers `content` as a list of chunks (a `thinking` chunk, then a `text` chunk); the parser joins the `text` chunks, skips the `thinking` ones (never kept or logged) and also takes a plain string. The request holds the language of the texts, the texts, the glossary and the names. The answer must be JSON with the texts and the names. Keys the call did not ask for, blank texts and texts over 4000 characters are dropped, and control characters except a line break are removed. HTTP 401 and 403 give `Unauthorized`, 402 `CreditUsedUp`, 429 `RateLimited`, and other errors, a timeout (90 s) or a network error `Unavailable`. The key is never logged.
+`src/RSipe.Providers.Mistral/` is the app's one project for Mistral (the project of an outside system, as [architecture](../architecture.md) says); `MistralTranslator` implements `ITranslator` (`RSipe.Lib`). It posts one JSON request to `https://api.eu.mistral.ai/v1/chat/completions` with the model `mistral-5-flash` (Mistral 5 Flash, a public preview model), `response_format` `json_object` and a bearer key. It sends no `temperature`, because Flash answers HTTP 400 to 0, and no `reasoning_effort` unless `TranslationReasoningEffort` has one. Flash answers `content` as a list of chunks (a `thinking` chunk, then a `text` chunk); the parser joins the `text` chunks, skips the `thinking` ones (never kept or logged) and also takes a plain string. The request holds the language of the texts, the texts, the glossary and the names. The answer must be JSON with the texts and the names. Keys the call did not ask for, blank texts and texts over 4000 characters are dropped, and control characters except a line break are removed. HTTP 401 and 403 give `Unauthorized`, 402 `CreditUsedUp`, 429 `RateLimited`, and other errors, a timeout (90 s) or a network error `Unavailable`. The key is never logged.
 
 Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 
@@ -79,13 +79,11 @@ Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 | `Mistral:ApiKey` | none | Turns translation on. Set it as `Mistral__ApiKey` in `/etc/rsipe-com/app.env` |
 | `Mistral:Endpoint` | `https://api.eu.mistral.ai` | The EU endpoint |
 | `Mistral:Model` | `mistral-5-flash` | The model |
-| `Mistral:ReasoningEffort` | none | `low`, `high` or `max` (the values Flash accepts), sent as `reasoning_effort`; blank sends none |
+| `Mistral:TranslationReasoningEffort` | none | Sent as `reasoning_effort` with a translation call, as written (the Flash test ran `low` and `high`); blank sends none |
 | `Mistral:TimeoutSeconds` | 90 | One call |
 | `Translation:DailyCap` | 200 | Calls per UTC day |
 | `Translation:SweepMinutes` | 10 | The time between sweeps |
 | `Translation:WakeDelaySeconds` | 30 | The wait after a publish or a save |
-
-An old `Translation__ApiKey` on a server is no longer read: it turns nothing on.
 
 To turn it on, once, after the deploy:
 

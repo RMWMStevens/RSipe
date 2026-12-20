@@ -78,7 +78,7 @@ public sealed class MistralTranslatorTests
                 body = request.Content!.ReadAsStringAsync(Token).Result;
                 return Json(Answer("""{"texts":{},"names":{}}"""));
             },
-            new MistralOptions { ApiKey = "test-key", Model = "other-model", ReasoningEffort = "low" });
+            new MistralOptions { ApiKey = "test-key", Model = "other-model", TranslationReasoningEffort = "low" });
 
         await translator.TranslateAsync(Request(), Token);
 

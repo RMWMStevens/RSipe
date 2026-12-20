@@ -6,7 +6,7 @@ public enum TranslationFailure
     /// <summary>The provider refused the key (401, 403).</summary>
     Unauthorized,
 
-    /// <summary>The prepaid credit is used up (402).</summary>
+    /// <summary>The provider's API allowance is used up (402).</summary>
     CreditUsedUp,
 
     /// <summary>Too many calls (429).</summary>
