@@ -61,7 +61,8 @@ a:hover {
     color: var(--accent-hover);
 }
 
-a:focus-visible {
+a:focus-visible,
+.nutrition-info > summary:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
 }
@@ -311,6 +312,12 @@ span.source-badge {
 
 .nutrition-info[open] > summary {
     background: var(--selected);
+}
+
+/* The note and the source keep the 0.375rem gap they had as flex children of .nutrition; a details lays its content out
+   itself, so the gap is a margin here. */
+.nutrition-info > p + p {
+    margin-top: 0.375rem;
 }
 
 @media print {
