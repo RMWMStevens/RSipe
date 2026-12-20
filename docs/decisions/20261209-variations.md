@@ -1,6 +1,6 @@
 # Variations
 
-Source: the features "Variations" and "Contributed variations", 2026-12-09 to 2026-12-10, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it vegan width" (records 8 to 10), on 2026-12-19 and 2026-12-20. Only Roel's decisions are here.
+Source: the features "Variations" and "Contributed variations", 2026-12-09 to 2026-12-10, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 8 to 10), on 2026-12-19 and 2026-12-20. Only Roel's decisions are here.
 
 ## 1. What do the author's own variations cover?
 

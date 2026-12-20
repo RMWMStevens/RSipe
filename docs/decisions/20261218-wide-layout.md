@@ -1,6 +1,6 @@
 # Wide layout
 
-Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it vegan width" (records 10 and 11), on 2026-12-20. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
+Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
 
 ## 1. Which screens get a wide layout?
 

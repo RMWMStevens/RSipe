@@ -1,6 +1,6 @@
 # Nutrition per recipe
 
-Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO seed fixes" (record 9), on 2026-12-18, "NEVO review of the ingredient seed" (records 10 and 11), on 2026-12-19, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it vegan width" (records 12 and 13), on 2026-12-20. Only Roel's decisions are here.
+Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO seed fixes" (record 9), on 2026-12-18, "NEVO review of the ingredient seed" (records 10 and 11), on 2026-12-19, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 12 and 13), on 2026-12-20. Only Roel's decisions are here.
 
 ## 1. Where do the nutrition values of the ingredients come from?
 
