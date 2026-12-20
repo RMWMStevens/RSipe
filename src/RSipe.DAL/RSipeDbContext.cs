@@ -65,6 +65,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<PushKey> PushKeys => Set<PushKey>();
 
+    public DbSet<ImportJob> ImportJobs => Set<ImportJob>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // SHA-256 in hex.
@@ -274,6 +276,14 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             add.HasIndex(a => a.UserId);
             add.HasOne<Recipe>().WithMany().HasForeignKey(a => a.RecipeId).OnDelete(DeleteBehavior.Cascade);
             add.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ImportJob>(job =>
+        {
+            // The list of a member's jobs, and the sweep by the day a job finished.
+            job.HasIndex(j => j.UserId);
+            job.HasIndex(j => j.FinishedAt);
+            job.HasOne<User>().WithMany().HasForeignKey(j => j.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Group>(group => group.Property(g => g.Name).HasMaxLength(Group.NameMax));

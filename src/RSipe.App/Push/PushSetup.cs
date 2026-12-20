@@ -18,6 +18,7 @@ public static class PushSetup
         services.AddHostedService(provider => provider.GetRequiredService<FreezerReminderService>());
         services.AddSingleton<InviteNoticeQueue>();
         services.AddScoped<InviteNoticeOrchestrator>();
+        services.AddScoped<ImportNoticeOrchestrator>();
         services.AddHostedService<InviteNoticeService>();
         return builder;
     }

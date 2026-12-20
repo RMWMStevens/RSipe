@@ -30,6 +30,11 @@ public static class ImportEndpoints
         builder.Services.AddSingleton<AddressCheck>(PublicAddress.IsPublic);
         builder.Services.AddSingleton<LinkImporter>();
         builder.Services.AddSingleton<AiImportBudget>();
+        builder.Services.AddSingleton<ImportJobQueue>();
+        builder.Services.AddScoped<ImportJobOrchestrator>();
+        builder.Services.AddHostedService<ImportJobService>();
+        builder.Services.AddSingleton<ImportJobSweepService>();
+        builder.Services.AddHostedService(provider => provider.GetRequiredService<ImportJobSweepService>());
         return builder;
     }
 
@@ -39,6 +44,7 @@ public static class ImportEndpoints
         import.MapPost(ImportPaths.Link, LinkAsync);
         import.MapGet(ImportPaths.GramsPerCup, GramsPerCupAsync);
         endpoints.MapAiImportEndpoints();
+        endpoints.MapImportJobEndpoints();
         return endpoints;
     }
 

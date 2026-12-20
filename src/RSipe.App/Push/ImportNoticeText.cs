@@ -1,0 +1,32 @@
+namespace RSipe.App.Push;
+
+/// <summary>
+/// The words of the push that a photo import sends when its read ends, in Dutch or English. The server has no .resx files, so
+/// the words of the Home cards (Resources/ImportStrings.resx) are repeated here.
+/// </summary>
+public static class ImportNoticeText
+{
+    /// <summary>The page a tap opens: Home, under the app's base path.</summary>
+    public const string Opens = "/app/";
+
+    public static string Title(string language, bool done) => (language == "nl", done) switch
+    {
+        (true, true) => "Recept klaar om te controleren",
+        (true, false) => "Recept kon niet worden gelezen",
+        (false, true) => "Recipe ready to check",
+        (false, false) => "Recipe could not be read",
+    };
+
+    /// <summary>The recipe's name for a done read (a text of its own when the read has none), and a hint for a failed one.</summary>
+    public static string Body(string language, bool done, string? recipeName)
+    {
+        var nl = language == "nl";
+        if (!done)
+            return nl ? "Kies de foto's opnieuw." : "Pick the photos again.";
+
+        return string.IsNullOrWhiteSpace(recipeName) ? (nl ? "Recept van foto" : "Recipe from photo") : recipeName.Trim();
+    }
+
+    /// <summary>One tag per job, apart from the tags of the freezer reminder and the invitations.</summary>
+    public static string Tag(int jobId) => $"rsipe-import-{jobId}";
+}

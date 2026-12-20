@@ -5,8 +5,17 @@ public static class ImportPaths
 {
     public const string Link = "/api/v1/import/link";
 
-    /// <summary>One photo, as an <c>image/jpeg</c> body, read by the AI.</summary>
+    /// <summary>
+    /// One to three photos of one recipe, as an <c>ImportPhotos</c> body. The AI reads them in a background job: the answer is 202
+    /// with an <c>ImportJobStarted</c>.
+    /// </summary>
     public const string Photo = "/api/v1/import/photo";
+
+    /// <summary>The member's photo import jobs: GET lists them.</summary>
+    public const string Jobs = "/api/v1/import/jobs";
+
+    /// <summary>One job: GET reads a done job, DELETE removes a done or failed one. <c>{0}</c> is its id.</summary>
+    public const string Job = "/api/v1/import/jobs/{0}";
 
     /// <summary>Pasted text that has no headings, as JSON, read by the AI.</summary>
     public const string Text = "/api/v1/import/text";

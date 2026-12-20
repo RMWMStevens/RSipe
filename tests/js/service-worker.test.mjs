@@ -259,6 +259,33 @@ for (const [name, options] of [['offline', { offline: true }], ['signed out', { 
     }
 }
 
+const importPush = { title: 'Recipe ready to check', body: 'Tomato soup', tag: 'rsipe-import-5', opens: '/app/' };
+
+test('a photo import push shows its tag and no buttons, and a tap opens Home or brings an open Home forward', async () => {
+    const worker = runPushWorker([`${scope}recipes`]);
+    const did = await worker.push(importPush);
+    const shown = did.shown[0];
+
+    assert.equal(shown.title, 'Recipe ready to check');
+    assert.equal(shown.tag, 'rsipe-import-5');
+    assert.equal(shown.actions, undefined);
+    assert.deepEqual(shown.data, { opens: '/app/' });
+    assert.deepEqual((await worker.tap(shown)).opened, ['/app/']);
+
+    const open = runPushWorker([scope]);
+    const focused = await open.tap((await open.push(importPush)).shown[0]);
+    assert.deepEqual(focused.focused, [scope]);
+    assert.deepEqual(focused.opened, []);
+});
+
+test('a push that asks to open a page outside the app is shown, and a tap opens the week page', async () => {
+    const worker = runPushWorker();
+    const shown = (await worker.push({ title: 'x', body: 'y', opens: 'https://example.com/' })).shown[0];
+
+    assert.equal(shown.data, undefined);
+    assert.deepEqual((await worker.tap(shown)).opened, ['/app/week']);
+});
+
 test('another message does nothing', async () => {
     const worker = runWorker([`${scope}recipes`]);
 

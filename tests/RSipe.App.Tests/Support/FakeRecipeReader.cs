@@ -5,6 +5,9 @@ namespace RSipe.App.Tests.Support;
 /// <summary>An <see cref="IRecipeReader"/> that makes no call: it answers <see cref="Result"/>, or throws <see cref="Failure"/>. It records what it was given.</summary>
 public sealed class FakeRecipeReader : IRecipeReader
 {
+    private readonly Lock _lock = new();
+    private int _running;
+
     public static ImportedRecipe Soup { get; } = new(
         "Tomato soup", "A quick soup.", 4, 30, null, null,
         [new ImportedLine("500 g tomatoes", null), new ImportedLine("1 onion", "For the soup")],
@@ -16,15 +19,49 @@ public sealed class FakeRecipeReader : IRecipeReader
     public RecipeReadException? Failure { get; set; }
 
     /// <summary>The size of each photo it was given.</summary>
-    public List<int> Photos { get; } = [];
+    public LockedList<int> Photos { get; } = [];
+
+    /// <summary>How many photos each photo read was given.</summary>
+    public LockedList<int> PhotoCalls { get; } = [];
 
     /// <summary>Each text it was given.</summary>
     public List<string> Texts { get; } = [];
 
-    public Task<RecipeReadResult> ReadPhotoAsync(ReadOnlyMemory<byte> jpeg, CancellationToken cancellationToken)
+    /// <summary>When set, every photo read waits until the test completes it, as a slow AI would.</summary>
+    public TaskCompletionSource? Hold { get; set; }
+
+    /// <summary>The most photo reads that ran at the same time.</summary>
+    public int MostAtOnce { get; private set; }
+
+    public async Task<RecipeReadResult> ReadPhotosAsync(IReadOnlyList<ReadOnlyMemory<byte>> jpegs, CancellationToken cancellationToken)
     {
-        Photos.Add(jpeg.Length);
-        return Answer();
+        foreach (var jpeg in jpegs)
+        {
+            Photos.Add(jpeg.Length);
+        }
+
+        PhotoCalls.Add(jpegs.Count);
+        lock (_lock)
+        {
+            MostAtOnce = Math.Max(MostAtOnce, ++_running);
+        }
+
+        try
+        {
+            if (Hold is { } hold)
+            {
+                await hold.Task.WaitAsync(cancellationToken);
+            }
+
+            return await Answer();
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                _running--;
+            }
+        }
     }
 
     public Task<RecipeReadResult> ReadTextAsync(string text, CancellationToken cancellationToken)

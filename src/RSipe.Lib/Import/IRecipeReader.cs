@@ -7,8 +7,11 @@ namespace RSipe.Lib.Import;
 /// </summary>
 public interface IRecipeReader
 {
-    /// <summary>Reads the recipe in one JPEG photo. The photo is sent once and kept nowhere.</summary>
-    Task<RecipeReadResult> ReadPhotoAsync(ReadOnlyMemory<byte> jpeg, CancellationToken cancellationToken);
+    /// <summary>
+    /// Reads the recipe in one to three JPEG photos of the same recipe, in page order, in one call. The photos are sent once
+    /// and kept nowhere.
+    /// </summary>
+    Task<RecipeReadResult> ReadPhotosAsync(IReadOnlyList<ReadOnlyMemory<byte>> jpegs, CancellationToken cancellationToken);
 
     /// <summary>Reads the recipe in pasted text that has no headings.</summary>
     Task<RecipeReadResult> ReadTextAsync(string text, CancellationToken cancellationToken);

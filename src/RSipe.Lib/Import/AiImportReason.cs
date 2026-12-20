@@ -17,4 +17,10 @@ public enum AiImportReason
 
     /// <summary>The photo or the text holds no recipe.</summary>
     NoRecipe,
+
+    /// <summary>The read took longer than the photo time-out.</summary>
+    TimedOut,
+
+    /// <summary>A job that the app stopped (a restart) before the read ended. Only a job has it.</summary>
+    Stopped,
 }
