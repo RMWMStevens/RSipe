@@ -2,18 +2,16 @@ using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.Lib;
 using RSipe.Lib.Import;
-using RSipe.Lib.Photos;
 
 namespace RSipe.App.Import;
 
 /// <summary>
-/// The imports that an AI reads: one to three photos of one recipe (<c>POST /api/v1/import/photo</c>, an
-/// <see cref="ImportPhotos"/> body) and pasted text that has no headings (<c>POST /api/v1/import/text</c>, JSON). Both need a
-/// signed-in member and count once against <see cref="AiImportBudget"/>. The text is read during the call and answers an
-/// <see cref="AiImportAnswer"/>: 200 with the recipe or 400 with the reason. The photos are read in a background job: the call
-/// answers 202 with an <see cref="ImportJobStarted"/> (see <see cref="ImportJobEndpoints"/>). Over the limit the answer is 429
-/// with <c>Retry-After</c>. With no <see cref="IRecipeReader"/> registered (no <c>Mistral__ApiKey</c>) the reason is
-/// <see cref="AiImportReason.NotSetUp"/>. The photos and the text are kept in memory only and are never logged.
+/// The text import that an AI reads: pasted text that has no headings (<c>POST /api/v1/import/text</c>, JSON). It needs a
+/// signed-in member and counts once against <see cref="AiImportBudget"/>. The text is read during the call and answers an
+/// <see cref="AiImportAnswer"/>: 200 with the recipe or 400 with the reason. Over the limit the answer is 429 with
+/// <c>Retry-After</c>. With no <see cref="IRecipeReader"/> registered (no <c>Mistral__ApiKey</c>) the reason is
+/// <see cref="AiImportReason.NotSetUp"/>. The photo import is a background job: see <see cref="ImportJobEndpoints"/>.
+/// The text is kept in memory only and is never logged.
 /// </summary>
 public static class AiImportEndpoints
 {
