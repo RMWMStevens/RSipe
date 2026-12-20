@@ -10,7 +10,7 @@ public interface IRecipeReader
     /// <summary>Reads the recipe in one JPEG photo. The photo is sent once and kept nowhere.</summary>
     Task<RecipeReadResult> ReadPhotoAsync(ReadOnlyMemory<byte> jpeg, CancellationToken cancellationToken);
 
-    /// <summary>Reads the recipe in pasted text that has no headings.</summary>
+    /// <summary>Reads the recipe in pasted text.</summary>
     Task<RecipeReadResult> ReadTextAsync(string text, CancellationToken cancellationToken);
 }
 

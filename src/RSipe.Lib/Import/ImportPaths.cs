@@ -8,7 +8,7 @@ public static class ImportPaths
     /// <summary>One photo, as an <c>image/jpeg</c> body, read by the AI.</summary>
     public const string Photo = "/api/v1/import/photo";
 
-    /// <summary>Pasted text that has no headings, as JSON, read by the AI.</summary>
+    /// <summary>Pasted text, as JSON, read by the AI.</summary>
     public const string Text = "/api/v1/import/text";
 
     /// <summary>The grams in a cup, for the ingredients that have a value.</summary>
