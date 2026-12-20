@@ -35,7 +35,9 @@ public sealed class ImportJobPollerTests
         {
             await Delay(wait, cancellation);
             if (++waits == 3)
+            {
                 visible = true;
+            }
         }
 
         await ImportJobPoller.RunAsync(() => { calls++; return Task.FromResult(false); }, () => visible, CancellationToken.None, Wait);

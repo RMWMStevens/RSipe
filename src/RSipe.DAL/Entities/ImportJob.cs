@@ -5,8 +5,8 @@ namespace RSipe.DAL.Entities;
 /// <summary>
 /// One photo import of a member: the photos are read in the background, and the job holds the read until the member
 /// opens it as a draft, removes it, or the daily sweep deletes it 30 days after it finished. The photos are never stored,
-/// only the text the AI read from them. The member's row stays when they leave, so leaving deletes their jobs by hand.
-/// See docs/features/photo-import.md.
+/// only the text the AI read from them. The user row stays when the member leaves, so the delete does not cascade:
+/// AccountOrchestrator removes their jobs by hand. See docs/features/photo-import.md.
 /// </summary>
 public sealed class ImportJob
 {

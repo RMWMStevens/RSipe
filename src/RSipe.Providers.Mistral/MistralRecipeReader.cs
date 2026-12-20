@@ -107,7 +107,7 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
         MistralFailure.CreditUsedUp => RecipeReadFailure.CreditUsedUp,
         MistralFailure.RateLimited => RecipeReadFailure.RateLimited,
         MistralFailure.TimedOut => RecipeReadFailure.TimedOut,
-        _ =>RecipeReadFailure.Unavailable,
+        _ => RecipeReadFailure.Unavailable,
     };
 
     private static JsonObject BuildBody(MistralOptions settings, string instructions, JsonNode userContent)

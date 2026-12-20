@@ -98,7 +98,10 @@ else
     }
     else if (Store.Recipes is { Count: 0 } && !Searching)
     {
-        <ImportJobCards />
+        @if (Picked != RecipeOwner.Others)
+        {
+            <ImportJobCards />
+        }
         <p>@Text["NoRecipesYet"]</p>
     }
     else
