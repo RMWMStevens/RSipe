@@ -29,7 +29,7 @@ public static class ImportJobEndpoints
     }
 
     private static async Task<IResult> PhotoAsync(
-        HttpContext context, AiImportBudget budget, ImportJobOrchestrator jobs, ImportJobQueue queue, ILoggerFactory loggers, CancellationToken cancellationToken)
+        HttpContext context, AiImportBudget budget, ImportJobOrchestrator jobs, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var log = loggers.CreateLogger(LogCategory);
         if (!string.Equals(context.Request.ContentType, ImportPhotos.BundleType, StringComparison.OrdinalIgnoreCase))
@@ -65,8 +65,7 @@ public static class ImportJobEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
         }
 
-        var id = await jobs.StartAsync(userId, photos.Count, cancellationToken);
-        queue.Add(new ImportJobWork(id, userId, photos));
+        var id = await jobs.StartAsync(userId, photos, cancellationToken);
         log.LogInformation("Import photo: job {JobId} queued, {Count} photos", id, photos.Count);
         return TypedResults.Json(new ImportJobStarted(id), RSipeJsonContext.Default.ImportJobStarted, statusCode: StatusCodes.Status202Accepted);
     }

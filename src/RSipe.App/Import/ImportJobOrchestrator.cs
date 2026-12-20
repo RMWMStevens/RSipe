@@ -29,12 +29,13 @@ public sealed class ImportJobOrchestrator(
 
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
-    /// <summary>Makes a job that reads, and returns its id.</summary>
-    public async Task<int> StartAsync(int userId, int photoCount, CancellationToken cancellationToken)
+    /// <summary>Makes a job that reads, queues its photos, and returns the job's id.</summary>
+    public async Task<int> StartAsync(int userId, IReadOnlyList<ReadOnlyMemory<byte>> photos, CancellationToken cancellationToken)
     {
-        var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = photoCount, CreatedAt = Now };
+        var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = photos.Count, CreatedAt = Now };
         database.ImportJobs.Add(job);
         await database.SaveChangesAsync(cancellationToken);
+        queue.Add(new ImportJobWork(job.Id, userId, photos));
         return job.Id;
     }
 

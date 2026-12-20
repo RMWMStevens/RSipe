@@ -7,7 +7,7 @@ namespace RSipe.App.Import;
 public sealed record ImportJobWork(int JobId, int UserId, IReadOnlyList<ReadOnlyMemory<byte>> Photos);
 
 /// <summary>
-/// The photo imports that wait for their read. The call that takes the photos adds the job here and answers 202; the
+/// The photo imports that wait for their read. The orchestrator that makes a job adds it here and the call answers 202; the
 /// <see cref="ImportJobService"/> reads them. One per app. The queue lives in memory, so a restart empties it: a job that
 /// still reads and that this queue does not hold is reported as stopped (<see cref="ImportJobOrchestrator"/>).
 /// </summary>
