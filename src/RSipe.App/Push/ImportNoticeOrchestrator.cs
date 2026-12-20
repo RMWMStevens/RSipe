@@ -1,8 +1,4 @@
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using RSipe.App.Login;
-using RSipe.DAL;
-using RSipe.DAL.Entities;
 using RSipe.Lib.Push;
 
 namespace RSipe.App.Push;
@@ -12,12 +8,7 @@ namespace RSipe.App.Push;
 /// every device of the member that has a push subscription (a reminder, invitations or both), in the language of that device. A
 /// device of an ended session gets nothing. A tap opens Home. See docs/features/photo-import.md.
 /// </summary>
-public sealed class ImportNoticeOrchestrator(
-    RSipeDbContext database,
-    PushOrchestrator push,
-    IPushSender sender,
-    TimeProvider clock,
-    ILogger<ImportNoticeOrchestrator> logger)
+public sealed class ImportNoticeOrchestrator(PushOrchestrator push, ILogger<ImportNoticeOrchestrator> logger)
 {
     /// <summary>How long a push service keeps the push for a device that is away.</summary>
     public static readonly TimeSpan TimeToLive = TimeSpan.FromDays(1);
@@ -28,14 +19,7 @@ public sealed class ImportNoticeOrchestrator(
     /// </summary>
     public async Task SendAsync(int userId, int jobId, bool done, string? recipeName, CancellationToken cancellationToken)
     {
-        var sessionsSince = clock.GetUtcNow().UtcDateTime - Sessions.Lifetime;
-        var devices = await database.PushSubscriptions.AsNoTracking()
-            .Join(
-                database.Sessions.Where(session => session.UserId == userId && session.LastUsedAt > sessionsSince),
-                row => row.SessionId,
-                session => session.Id,
-                (row, _) => row)
-            .ToListAsync(cancellationToken);
+        var devices = await push.DevicesAsync(userId, invitesOnly: false, cancellationToken);
         if (devices.Count == 0)
         {
             return;
@@ -52,14 +36,11 @@ public sealed class ImportNoticeOrchestrator(
             var payload = JsonSerializer.SerializeToUtf8Bytes(message, PushMessageJsonContext.Default.PushMessage);
             try
             {
-                var outcome = await sender.SendAsync(new PushTarget(device.Endpoint, device.P256dh, device.Auth), keys, payload, TimeToLive, cancellationToken);
-                if (outcome == PushOutcome.Gone)
+                var outcome = await push.SendToAsync(device, keys, payload, TimeToLive, cancellationToken);
+                if (outcome != PushOutcome.Gone)
                 {
-                    await push.DropAsync(device.Id, cancellationToken);
-                    continue;
+                    logger.LogInformation("Import notice for job {JobId} to subscription {SubscriptionId}: {Outcome}", jobId, device.Id, outcome);
                 }
-
-                logger.LogInformation("Import notice for job {JobId} to subscription {SubscriptionId}: {Outcome}", jobId, device.Id, outcome);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
