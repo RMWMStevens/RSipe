@@ -81,7 +81,7 @@
 
     private string VariationAddress => $"recipes/{Id}/variations/new{RecipeText.WithFromFind("", FromFind)}";
 
-    // The link goes where the old button went. The menu's history entry is replaced, not kept under the new page.
+    // Opens the variation editor. The menu's history entry is replaced, not kept under the new page.
     private void GoVariation() => Navigation.NavigateTo(VariationAddress, new NavigationOptions { ReplaceHistoryEntry = true });
 
     /// <summary>Puts the focus back on the "+" button, for a form that closes.</summary>

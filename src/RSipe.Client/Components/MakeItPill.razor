@@ -64,6 +64,6 @@
 
     protected override ValueTask FocusOnOpenAsync() => _links[0].FocusAsync();
 
-    // The link goes where the old button went. The popup's history entry is replaced, not kept under the new page.
+    // Opens the page the option leads to. The popup's history entry is replaced, not kept under the new page.
     private void Go(string address) => Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
 }
