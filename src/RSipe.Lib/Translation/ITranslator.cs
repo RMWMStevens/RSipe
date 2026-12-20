@@ -1,7 +1,7 @@
 namespace RSipe.Lib.Translation;
 
 /// <summary>
-/// Translates recipe text between Dutch and English. One removable provider implements it (<c>RSipe.Providers.Translation</c>).
+/// Translates recipe text between Dutch and English. One removable provider implements it (<c>RSipe.Providers.Mistral</c>).
 /// </summary>
 public interface ITranslator
 {

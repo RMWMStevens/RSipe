@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using RSipe.Lib.Translation;
-using RSipe.Providers.Translation;
+using RSipe.Providers.Mistral;
 
 namespace RSipe.App.Tests;
 
@@ -52,8 +52,11 @@ public sealed class MistralTranslatorTests
         Assert.Equal("test-key", sent.Headers.Authorization.Parameter);
         using var document = JsonDocument.Parse(body!);
         var root = document.RootElement;
-        Assert.Equal("mistral-small-2603", root.GetProperty("model").GetString());
+        Assert.Equal("mistral-5-flash", root.GetProperty("model").GetString());
         Assert.Equal("json_object", root.GetProperty("response_format").GetProperty("type").GetString());
+        // Flash answers HTTP 400 to a temperature of 0, and no effort is set by default.
+        Assert.False(root.TryGetProperty("temperature", out _));
+        Assert.False(root.TryGetProperty("reasoning_effort", out _));
         var messages = root.GetProperty("messages");
         Assert.Equal("system", messages[0].GetProperty("role").GetString());
         using var input = JsonDocument.Parse(messages[1].GetProperty("content").GetString()!);
@@ -63,6 +66,65 @@ public sealed class MistralTranslatorTests
         Assert.Equal("en", input.RootElement.GetProperty("names").GetProperty("ing:9").GetProperty("from").GetString());
         // The key is a header only.
         Assert.DoesNotContain("test-key", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Translate_WithAReasoningEffortSetting_SendsIt()
+    {
+        string? body = null;
+        var translator = Translator(
+            request =>
+            {
+                body = request.Content!.ReadAsStringAsync(Token).Result;
+                return Json(Answer("""{"texts":{},"names":{}}"""));
+            },
+            new MistralOptions { ApiKey = "test-key", Model = "other-model", TranslationReasoningEffort = "low" });
+
+        await translator.TranslateAsync(Request(), Token);
+
+        using var document = JsonDocument.Parse(body!);
+        Assert.Equal("low", document.RootElement.GetProperty("reasoning_effort").GetString());
+        Assert.Equal("other-model", document.RootElement.GetProperty("model").GetString());
+    }
+
+    [Fact]
+    public async Task Translate_ContentAsAListOfChunks_JoinsTheTextAndSkipsTheThinking()
+    {
+        // The shape Flash answers with: a "thinking" chunk, then the "text" chunk (synthetic words).
+        var chunks = new object[]
+        {
+            new { type = "thinking", thinking = new[] { new { type = "text", text = "The glossary has no entry, so I keep going." } } },
+            new { type = "text", text = "{\"texts\":{\"name\":\"Kipsaté\"," },
+            new { type = "text", text = "\"step:0\":\"Meng de kippendij.\"},\"names\":{\"ing:9\":\"drakenfruit\"}}" },
+        };
+        var body = JsonSerializer.Serialize(new
+        {
+            choices = new[] { new { message = new { role = "assistant", content = chunks } } },
+            usage = new { prompt_tokens = 10, completion_tokens = 20 },
+        });
+        var translator = Translator(_ => Json(body));
+
+        var result = await translator.TranslateAsync(Request(), Token);
+
+        Assert.Equal("Kipsaté", result.Texts["name"]);
+        Assert.Equal("Meng de kippendij.", result.Texts["step:0"]);
+        Assert.Equal("drakenfruit", result.Names["ing:9"]);
+        Assert.Equal(new TranslationUsage(10, 20), result.Usage);
+    }
+
+    [Theory]
+    [InlineData("""[{"type":"thinking","thinking":[{"type":"text","text":"hmm"}]}]""")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    [InlineData("42")]
+    public async Task Translate_ContentWithNoTextChunk_IsABadAnswer(string content)
+    {
+        var body = """{"choices":[{"message":{"role":"assistant","content":""" + content + """}}],"usage":{"prompt_tokens":1,"completion_tokens":1}}""";
+        var translator = Translator(_ => Json(body));
+
+        var exception = await Assert.ThrowsAsync<TranslationException>(() => translator.TranslateAsync(Request(), Token));
+
+        Assert.Equal(TranslationFailure.BadAnswer, exception.Failure);
     }
 
     [Fact]
@@ -150,20 +212,23 @@ public sealed class MistralTranslatorTests
     }
 
     [Fact]
-    public void AddMistralTranslation_RegistersTheTranslatorOnlyWithAKey()
+    public void AddMistral_RegistersTheTranslatorOnlyWithAKey()
     {
-        static ServiceProvider Build(string? key)
+        static ServiceProvider Build(string name, string? key, bool registered)
         {
             var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?> { ["Translation:ApiKey"] = key })
+                .AddInMemoryCollection(new Dictionary<string, string?> { [name] = key })
                 .Build();
             var services = new ServiceCollection();
-            Assert.Equal(key is not null, services.AddMistralTranslation(configuration));
+            Assert.Equal(registered, services.AddMistral(configuration));
             return services.BuildServiceProvider();
         }
 
-        Assert.Null(Build(null).GetService<ITranslator>());
-        Assert.IsType<MistralTranslator>(Build("key").GetService<ITranslator>());
+        Assert.Null(Build("Mistral:ApiKey", null, registered: false).GetService<ITranslator>());
+        Assert.Null(Build("Mistral:ApiKey", " ", registered: false).GetService<ITranslator>());
+        // The key of the old section name turns nothing on.
+        Assert.Null(Build("Translation:ApiKey", "key", registered: false).GetService<ITranslator>());
+        Assert.IsType<MistralTranslator>(Build("Mistral:ApiKey", "key", registered: true).GetService<ITranslator>());
     }
 
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler

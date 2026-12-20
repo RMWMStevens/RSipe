@@ -1,15 +1,15 @@
 namespace RSipe.App.Translations;
 
 /// <summary>
-/// The sweep's settings under <c>Translation</c> (the provider's key and model are in the same section, read by
-/// <c>RSipe.Providers.Translation</c>).
+/// The sweep's settings under <c>Translation</c>. The provider's key and model are under <c>Mistral</c>, read by
+/// <c>RSipe.Providers.Mistral</c>.
 /// </summary>
 public sealed class TranslationOptions
 {
     public const string Section = "Translation";
 
     /// <summary>
-    /// The most provider calls in one UTC day. Prepaid credit is the other limit; this one stops a loop from spending it. The count is
+    /// The most provider calls in one UTC day. The Pro plan's API allowance is the other limit; this one stops a loop from using it up. The count is
     /// kept in memory, so a restart starts it again.
     /// </summary>
     public int DailyCap { get; set; } = 200;

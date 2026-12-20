@@ -574,7 +574,7 @@ public sealed class TranslationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Start_InDevelopmentWithoutAKey_ChecksEveryServiceAndHasNoTranslator()
+    public async Task Start_InDevelopmentWithoutAKey_ChecksEveryService_HasNoTranslatorAndWarnsToSetMistralApiKey()
     {
         // Development checks that every service can be built when the host starts.
         await using var app = new AppFactory { EnvironmentName = "Development" };
@@ -584,5 +584,7 @@ public sealed class TranslationTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Null(app.Services.GetService<ITranslator>());
+        // The warning is the operator's pointer to the setting that turns translation on.
+        Assert.Contains(app.Logs.Lines, line => line.StartsWith("Warning", StringComparison.Ordinal) && line.Contains("Mistral__ApiKey", StringComparison.Ordinal));
     }
 }

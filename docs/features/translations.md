@@ -64,34 +64,36 @@ sequenceDiagram
 ### Failures and cost
 
 - **A failure leaves the original showing.** The sweep logs the cause (`Unauthorized`, `CreditUsedUp`, `RateLimited`, `BadAnswer`, `Unavailable`) as a warning, with no recipe text. A bad answer (not the JSON asked for) skips that recipe and goes on. A text the answer leaves out counts as a failed try: the others are stored, and the next try asks for the missing text only. When the author saves another language while the provider works, the answer is dropped, because it went the wrong way round. The other failures stop the sweep, and the next one tries again.
-- **Daily cap:** `Translation:DailyCap` calls per UTC day (200 by default). The count is kept in memory, so a restart starts it again. The prepaid credit is the other limit.
+- **Daily cap:** `Translation:DailyCap` calls per UTC day (200 by default). The count is kept in memory, so a restart starts it again. The Pro plan's API allowance is the other limit: when it is used up, Mistral answers 402 (`CreditUsedUp`; pay as you go is off) and the sweep waits for its next try.
 - **Logs:** each call logs the number of texts and names, and the input and output token counts. A recipe's text is never logged.
-- **No key, no translation:** without `Translation__ApiKey` the app runs, the sweep logs one warning at the start and ends, and readers see the originals.
+- **No key, no translation:** without `Mistral__ApiKey` the app runs, the sweep logs one warning at the start and ends, and readers see the originals.
 
 ### The provider
 
-`src/RSipe.Providers.Translation/` is one project behind `ITranslator` (`RSipe.Lib`). `MistralTranslator` posts one JSON request to `https://api.eu.mistral.ai/v1/chat/completions` with the model `mistral-small-2603` (Mistral Small 4), temperature 0 and `response_format` `json_object`, and a bearer key. The request holds the language of the texts, the texts, the glossary and the names. The answer must be JSON with the texts and the names. Keys the call did not ask for, blank texts and texts over 4000 characters are dropped, and control characters except a line break are removed. HTTP 401 and 403 give `Unauthorized`, 402 `CreditUsedUp`, 429 `RateLimited`, and other errors, a timeout (90 s) or a network error `Unavailable`. The key is never logged.
+`src/RSipe.Providers.Mistral/` is the app's one project for Mistral (the project of an outside system, as [architecture](../architecture.md) says); `MistralTranslator` implements `ITranslator` (`RSipe.Lib`). It posts one JSON request to `https://api.eu.mistral.ai/v1/chat/completions` with the model `mistral-5-flash` (Mistral 5 Flash, a public preview model), `response_format` `json_object` and a bearer key. It sends no `temperature`, because Flash answers HTTP 400 to 0, and no `reasoning_effort` unless `TranslationReasoningEffort` has one. Flash answers `content` as a list of chunks (a `thinking` chunk, then a `text` chunk); the parser joins the `text` chunks, skips the `thinking` ones (never kept or logged) and also takes a plain string. The request holds the language of the texts, the texts, the glossary and the names. The answer must be JSON with the texts and the names. Keys the call did not ask for, blank texts and texts over 4000 characters are dropped, and control characters except a line break are removed. HTTP 401 and 403 give `Unauthorized`, 402 `CreditUsedUp`, 429 `RateLimited`, and other errors, a timeout (90 s) or a network error `Unavailable`. The key is never logged.
 
-Settings, under `Translation`:
+Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `ApiKey` | none | Turns translation on. Set it as `Translation__ApiKey` in `/etc/rsipe-com/app.env` |
-| `Endpoint` | `https://api.eu.mistral.ai` | The EU endpoint |
-| `Model` | `mistral-small-2603` | The model |
-| `TimeoutSeconds` | 90 | One call |
-| `DailyCap` | 200 | Calls per UTC day |
-| `SweepMinutes` | 10 | The time between sweeps |
-| `WakeDelaySeconds` | 30 | The wait after a publish or a save |
+| `Mistral:ApiKey` | none | Turns translation on. Set it as `Mistral__ApiKey` in `/etc/rsipe-com/app.env` |
+| `Mistral:Endpoint` | `https://api.eu.mistral.ai` | The EU endpoint |
+| `Mistral:Model` | `mistral-5-flash` | The model |
+| `Mistral:TranslationReasoningEffort` | none | Sent as `reasoning_effort` with a translation call, as written (the Flash test ran `low` and `high`); blank sends none |
+| `Mistral:TimeoutSeconds` | 90 | One call |
+| `Translation:DailyCap` | 200 | Calls per UTC day |
+| `Translation:SweepMinutes` | 10 | The time between sweeps |
+| `Translation:WakeDelaySeconds` | 30 | The wait after a publish or a save |
 
 To turn it on, once, after the deploy:
 
-1. Make a Mistral account (console.mistral.ai). Turn off the use of the data for training, ask for zero data retention, and buy prepaid credit with auto recharge off (as for AI import: record 5 in [import and units](../decisions/20261208-import-and-units.md)).
-2. Make an API key with a monthly limit of EUR 5 (record 5).
-3. On the server, add the line `Translation__ApiKey=<the key>` to `/etc/rsipe-com/app.env` (root only), then run `sudo systemctl restart rsipe-com`.
-4. The first sweep runs a minute after the restart and translates every published recipe from before that has a language (up to `DailyCap` calls), so this first run spends credit on all of them. Look in `journalctl -u rsipe-com` for the lines "Translated recipe …" (they show the token counts) and open one recipe in the other language. A line "Translation of recipe … failed: Unavailable" can mean the model `mistral-small-2603` is not on `api.eu.mistral.ai`, or a timeout or network error: check the model and the endpoint first.
+1. In admin.mistral.ai, on the Pro plan, make an API key named `rsipe-server` (Admin Panel › API › API Keys). Leave pay as you go off: the key then uses the Pro plan's API allowance, and Mistral answers 402 when it is used up.
+2. On the server, add the line `Mistral__ApiKey=<the key>` to `/etc/rsipe-com/app.env` (root only), then run `sudo systemctl restart rsipe-com`.
+3. The first sweep runs a minute after the restart and translates every published recipe from before that has a language (up to `Translation:DailyCap` calls), so this first run uses the allowance for all of them. Look in `journalctl -u rsipe-com` for the lines "Translated recipe …" (they show the token counts) and open one recipe in the other language. A line "Translation of recipe … failed: Unavailable" can mean the model `mistral-5-flash` is not on `api.eu.mistral.ai`, or a timeout or network error: check the model and the endpoint first.
 
-Mistral's list prices for Mistral Small 4 are $0.15 per 1M input tokens and $0.60 per 1M output tokens, and regional inference (`api.eu.mistral.ai`) costs 1.1 times the list price (docs.mistral.ai/inference/pricing and docs.mistral.ai/inference/regional-inference, read 14 Dec 2026). The logged token counts show the real cost.
+Mistral 5 Flash is a public preview model. Under Mistral's Commercial Terms (section 4.3, effective 2026-09-25) the training opt-out and zero data retention do not apply to preview models, so recipe text may be used for training while Flash is in preview; Roel accepted this for now, because only he and his partner use the app ([record 7 of Recipe translations](../decisions/20261214-translations.md#7-may-flash-see-real-recipes-while-it-is-a-preview-model)). Check before real users join whether Flash has left preview. Mistral retires a preview model with one month's notice; `Mistral:Model` changes the model without code.
+
+Mistral's list prices for Mistral 5 Flash are $0.21 per 1M input tokens and $0.60 per 1M output tokens, and regional inference (`api.eu.mistral.ai`) costs 1.1 times the list price (docs.mistral.ai/inference/pricing and docs.mistral.ai/inference/regional-inference, read 20 Dec 2026). In the Flash test of 20 Dec 2026 (10 recipes, default effort) a recipe cost about $0.0015 at list price and took 13 s on average, 31 s at most. The logged token counts show the real cost; the Pro plan's API allowance is not published.
 
 ## Data
 
@@ -136,7 +138,7 @@ The choices behind this page are in [Recipe translations](../decisions/20261214-
 - `src/RSipe.Lib/Translation/ITranslator.cs`, `src/RSipe.Lib/Translation/TextLanguage.cs`, `src/RSipe.Lib/Translation/TranslationException.cs`, `src/RSipe.Lib/Translation/TextHash.cs`
 - `src/RSipe.Lib/Translation/RecipeTexts.cs`, `src/RSipe.Lib/Translation/RecipeTranslator.cs`, `src/RSipe.Lib/Recipes/RecipeTranslated.cs`
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `src/RSipe.Lib/Recipes/RecipeListText.cs`
-- `src/RSipe.Providers.Translation/MistralTranslator.cs`, `src/RSipe.Providers.Translation/MistralOptions.cs`, `src/RSipe.Providers.Translation/ServiceCollectionExtensions.cs`
+- `src/RSipe.Providers.Mistral/MistralTranslator.cs`, `src/RSipe.Providers.Mistral/MistralOptions.cs`, `src/RSipe.Providers.Mistral/ServiceCollectionExtensions.cs`
 - `src/RSipe.App/Translations/TranslationOrchestrator.cs`, `src/RSipe.App/Translations/TranslationSweepService.cs`, `src/RSipe.App/Translations/TranslationWake.cs`, `src/RSipe.App/Translations/TranslationBudget.cs`, `src/RSipe.App/Translations/TranslationOptions.cs`, `src/RSipe.App/Translations/TranslationSetup.cs`, `src/RSipe.App/Translations/StoredTranslations.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Recipes/RecipeMapping.cs`, `src/RSipe.App/Recipes/ContributionOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`
 - `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214112927_AddRecipeTranslations.cs`

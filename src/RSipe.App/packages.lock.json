@@ -335,13 +335,13 @@
           "RSipe.Lib": "[0.1.0, )"
         }
       },
-      "rsipe.providers.openfoodfacts": {
+      "rsipe.providers.mistral": {
         "type": "Project",
         "dependencies": {
           "RSipe.Lib": "[0.1.0, )"
         }
       },
-      "rsipe.providers.translation": {
+      "rsipe.providers.openfoodfacts": {
         "type": "Project",
         "dependencies": {
           "RSipe.Lib": "[0.1.0, )"

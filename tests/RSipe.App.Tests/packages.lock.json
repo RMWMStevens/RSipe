@@ -656,8 +656,8 @@
           "RSipe.DAL": "[0.1.0, )",
           "RSipe.Lib": "[0.1.0, )",
           "RSipe.Providers.Email": "[0.1.0, )",
+          "RSipe.Providers.Mistral": "[0.1.0, )",
           "RSipe.Providers.OpenFoodFacts": "[0.1.0, )",
-          "RSipe.Providers.Translation": "[0.1.0, )",
           "RSipe.Providers.WebPush": "[0.1.0, )"
         }
       },
@@ -686,13 +686,13 @@
           "RSipe.Lib": "[0.1.0, )"
         }
       },
-      "rsipe.providers.openfoodfacts": {
+      "rsipe.providers.mistral": {
         "type": "Project",
         "dependencies": {
           "RSipe.Lib": "[0.1.0, )"
         }
       },
-      "rsipe.providers.translation": {
+      "rsipe.providers.openfoodfacts": {
         "type": "Project",
         "dependencies": {
           "RSipe.Lib": "[0.1.0, )"
