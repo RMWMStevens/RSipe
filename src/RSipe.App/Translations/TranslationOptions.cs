@@ -1,8 +1,8 @@
 namespace RSipe.App.Translations;
 
 /// <summary>
-/// The sweep's settings under <c>Translation</c> (the provider's key and model are in the same section, read by
-/// <c>RSipe.Providers.Translation</c>).
+/// The sweep's settings under <c>Translation</c>. The provider's key and model are under <c>Mistral</c>, read by
+/// <c>RSipe.Providers.Mistral</c>.
 /// </summary>
 public sealed class TranslationOptions
 {

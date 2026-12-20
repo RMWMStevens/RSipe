@@ -13,6 +13,8 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 
 **Why:** matching words, and the account AI import needs too. **Undo:** medium: one project behind `ITranslator`.
 
+**Replaced by** [record 6](#6-which-provider-and-model-translate-recipes-now) (2026-12-20): Mistral 5 Flash, not Small 4.
+
 ## 2. When does a reader see the translation?
 
 **Decision:** at once, translated in the background when the author publishes or edits (Roel, 2026-12-14, from the autopilot question).
@@ -55,3 +57,37 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - Exact per text, from the server: the server would send each text's language (own design).
 
 **Why:** a screen reader reads English text with Dutch sounds otherwise. A translated copy that keeps a few original texts is marked as translated until the next translation try. **Undo:** cheap: markup only.
+
+## 6. Which provider and model translate recipes now?
+
+**Decision:** Mistral 5 Flash (`mistral-5-flash`) on the EU endpoint, with an API key of Roel's Pro plan (Roel, 2026-12-20, after the Flash test). Only this provider is built, with no switch.
+
+**Alternatives**
+- **Mistral 5 Flash (chosen):** in the test on 10 recipes it made 0.9 errors per recipe and no major error. Haiku 5.5 made 2.3 (0.7 major), Small 4 3.8 (1.3 major). A preview model.
+- Claude Haiku 5.5 on Claude's own API (no EU option), as the fallback: not built.
+- Both behind a setting: about double the provider code.
+- Mistral Small 4 (record 1): worse in the test.
+
+**Why:** best test result, and one provider for translations and import. **Undo:** cheap: `Mistral:Model` is a setting, and another provider is one small project behind `ITranslator`.
+
+**Replaces** [record 1](#1-which-service-translates-recipes).
+
+## 7. May Flash see real recipes while it is a preview model?
+
+**Decision:** yes, for now (Roel, 2026-12-20). Mistral's terms (section 4.3, 2026-09-25) say the training opt-out and zero data retention do not apply to preview models. Only Roel and his partner use the app. Check again before real users join.
+
+**Alternatives**
+- **Yes while only the two of them use it (chosen):** he expects Flash to leave preview before there are real users.
+- Wait for general availability: no translations until then.
+
+**Why:** nobody else's text is sent yet. **Undo:** cheap: remove the key, and the app shows the originals.
+
+## 8. How is the Mistral work split?
+
+**Decision:** two pull requests (Roel, 2026-12-20): translations and the shared Mistral project first, photo import and messy text after.
+
+**Alternatives**
+- **Two pull requests (chosen):** translations go live without waiting for the photo answer key.
+- One pull request.
+
+**Why:** the first one is small and turns translations on. **Undo:** n/a: the order only.

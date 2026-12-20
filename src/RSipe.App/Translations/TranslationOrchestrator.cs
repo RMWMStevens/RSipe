@@ -25,7 +25,7 @@ public sealed class TranslationOrchestrator(
     private static readonly TimeSpan RetryAfter = TimeSpan.FromHours(1);
 
     // The app starts without a provider (no key): the container then gives no translator, and the sweep never runs.
-    private ITranslator Provider => translator ?? throw new InvalidOperationException("No translation provider is set up: set Translation__ApiKey");
+    private ITranslator Provider => translator ?? throw new InvalidOperationException("No translation provider is set up: set Mistral__ApiKey");
 
     // What a recipe or a contributed variation holds for the sweep.
     // CurrentLanguage reads the language as it is stored now: the author may change it while the provider works.

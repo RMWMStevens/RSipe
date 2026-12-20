@@ -19,7 +19,7 @@ public sealed class TranslationSweepService(
         {
             if (scope.ServiceProvider.GetService<ITranslator>() is null)
             {
-                logger.LogWarning("Recipe translation is off: set Translation__ApiKey (for example in /etc/rsipe-com/app.env) to turn it on");
+                logger.LogWarning("Recipe translation is off: set Mistral__ApiKey (for example in /etc/rsipe-com/app.env) to turn it on");
                 return;
             }
         }

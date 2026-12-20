@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Options;
 using RSipe.Lib.Translation;
 
-namespace RSipe.Providers.Translation;
+namespace RSipe.Providers.Mistral;
 
 /// <summary>
 /// Translates with one call to Mistral's chat completions: the model translates the texts into the other language, and names the
@@ -33,7 +33,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         var settings = options.Value;
         using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(new Uri(settings.Endpoint), "/v1/chat/completions"))
         {
-            Content = new StringContent(BuildBody(settings.Model, request), Encoding.UTF8, "application/json"),
+            Content = new StringContent(BuildBody(settings, request), Encoding.UTF8, "application/json"),
         };
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
 
@@ -67,7 +67,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         _ => TranslationFailure.Unavailable,
     };
 
-    internal static string BuildBody(string model, TranslationRequest request)
+    internal static string BuildBody(MistralOptions settings, TranslationRequest request)
     {
         var texts = new JsonObject();
         foreach (var (key, text) in request.Texts)
@@ -90,8 +90,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         var input = new JsonObject { ["from"] = request.From.Code(), ["texts"] = texts, ["glossary"] = glossary, ["names"] = names };
         var body = new JsonObject
         {
-            ["model"] = model,
-            ["temperature"] = 0,
+            ["model"] = settings.Model,
             ["response_format"] = new JsonObject { ["type"] = "json_object" },
             ["messages"] = new JsonArray
             {
@@ -99,6 +98,13 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
                 new JsonObject { ["role"] = "user", ["content"] = input.ToJsonString() },
             },
         };
+
+        // Flash answers HTTP 400 to a temperature of 0, so none is sent; its effort is a setting.
+        if (!string.IsNullOrWhiteSpace(settings.ReasoningEffort))
+        {
+            body["reasoning_effort"] = settings.ReasoningEffort.Trim();
+        }
+
         return body.ToJsonString();
     }
 
@@ -108,7 +114,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         {
             using var document = JsonDocument.Parse(body);
             var root = document.RootElement;
-            var content = root.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()
+            var content = ContentText(root.GetProperty("choices")[0].GetProperty("message").GetProperty("content"))
                 ?? throw new TranslationException(TranslationFailure.BadAnswer, "The answer has no content");
             var usage = root.GetProperty("usage");
             var tokens = new TranslationUsage(usage.GetProperty("prompt_tokens").GetInt32(), usage.GetProperty("completion_tokens").GetInt32());
@@ -122,6 +128,29 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         {
             throw new TranslationException(TranslationFailure.BadAnswer, "The answer is not the JSON that was asked for", exception);
         }
+    }
+
+    // A model's message content is a string, or (Flash) a list of chunks: the "text" chunks are joined and the "thinking" ones are skipped, never kept or logged.
+    internal static string? ContentText(JsonElement content)
+    {
+        if (content.ValueKind == JsonValueKind.String)
+            return content.GetString();
+
+        if (content.ValueKind != JsonValueKind.Array)
+            return null;
+
+        var text = new StringBuilder();
+        foreach (var chunk in content.EnumerateArray())
+        {
+            if (chunk.ValueKind == JsonValueKind.Object
+                && chunk.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.String && type.GetString() == "text"
+                && chunk.TryGetProperty("text", out var part) && part.ValueKind == JsonValueKind.String)
+            {
+                text.Append(part.GetString());
+            }
+        }
+
+        return text.Length == 0 ? null : text.ToString();
     }
 
     // The strings of one object of the answer, for the keys that were asked for only; a text that is blank, too long or not a string is left out.

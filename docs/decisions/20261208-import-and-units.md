@@ -48,14 +48,16 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 
 ## 5. How does photo import read the picture?
 
-**Decision:** Mistral on the EU endpoint (Roel, 2026-12-10). Settings: Mistral Small 4, training off, zero data retention requested, about EUR 10 of credits with auto recharge off, EUR 5 monthly limit on the key. If Small 4 is not on the EU endpoint, the build asks again.
+**Decision:** Mistral on the EU endpoint (Roel, 2026-12-10). Mistral Small 4, training off, zero data retention requested, EUR 10 of credits, EUR 5 monthly limit.
 
 **Alternatives**
 - **Mistral, EU endpoint (chosen, recommended):** processed in the EU and EFTA only; 10% dearer.
-- Mistral, global endpoint: 10% cheaper, no promise where the photo is processed.
-- No AI, Lens then paste: the app explains Google Lens "copy text" in Google Photos, then text import. No cost, no photo leaves the phone, but more taps, and handwriting works only as well as Lens reads it.
+- Mistral, global endpoint: 10% cheaper, no promise where it is processed.
+- No AI, Lens then paste: Google Lens "copy text", then text import. No cost, no photo leaves the phone, but more taps and weaker on handwriting.
 
-**Why:** Mistral has no free API tier any more and keeps inputs 30 days unless zero data retention is granted. A photo costs about $0.0005 (estimate). The photo is shrunk in the browser, sent once, never stored or logged. **Undo:** cheap; the AI part can be removed alone.
+**Why:** Mistral has no free API tier and keeps inputs 30 days unless zero data retention is granted. The photo is shrunk in the browser, sent once, never stored or logged. **Undo:** cheap; the AI part can be removed alone.
+
+**Replaced by** [record 6 of Decisions: recipe translations](20261214-translations.md#6-which-provider-and-model-translate-recipes-now) (2026-12-20): Mistral 5 Flash on the Pro plan's key, not Small 4 with credits.
 
 ## 6. Does the app make imported steps the author's own words?
 

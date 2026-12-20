@@ -1,11 +1,11 @@
-using RSipe.Providers.Translation;
+using RSipe.Providers.Mistral;
 
 namespace RSipe.App.Translations;
 
 public static class TranslationSetup
 {
     /// <summary>
-    /// Registers the translation sweep and, when <c>Translation:ApiKey</c> is set, the provider. Without a key the app runs and
+    /// Registers the translation sweep and, when <c>Mistral:ApiKey</c> is set, the provider. Without a key the app runs and
     /// shows every recipe as written; the sweep logs once that translation is off.
     /// </summary>
     public static WebApplicationBuilder AddRSipeTranslation(this WebApplicationBuilder builder)
@@ -14,7 +14,7 @@ public static class TranslationSetup
         services.Configure<TranslationOptions>(builder.Configuration.GetSection(TranslationOptions.Section));
         services.AddSingleton<TranslationWake>();
         services.AddSingleton<TranslationBudget>();
-        services.AddMistralTranslation(builder.Configuration);
+        services.AddMistral(builder.Configuration);
         services.AddScoped<TranslationOrchestrator>();
         services.AddHostedService<TranslationSweepService>();
         return builder;

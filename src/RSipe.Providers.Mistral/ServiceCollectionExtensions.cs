@@ -2,15 +2,15 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RSipe.Lib.Translation;
 
-namespace RSipe.Providers.Translation;
+namespace RSipe.Providers.Mistral;
 
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers <see cref="MistralTranslator"/> as the <see cref="ITranslator"/>, with the settings under <c>Translation</c>, when
-    /// <c>Translation:ApiKey</c> is set. Returns false, and registers nothing, when it is not: the app then starts without translating.
+    /// Registers <see cref="MistralTranslator"/> as the <see cref="ITranslator"/>, with the settings under <c>Mistral</c>, when
+    /// <c>Mistral:ApiKey</c> is set. Returns false, and registers nothing, when it is not: the app then starts without translating.
     /// </summary>
-    public static bool AddMistralTranslation(this IServiceCollection services, IConfiguration configuration)
+    public static bool AddMistral(this IServiceCollection services, IConfiguration configuration)
     {
         var section = configuration.GetSection(MistralOptions.Section);
         if (!(section.Get<MistralOptions>() ?? new MistralOptions()).HasKey)

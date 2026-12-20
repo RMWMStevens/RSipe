@@ -20,8 +20,8 @@
     <ProjectReference Include="..\RSipe.DAL\RSipe.DAL.csproj" />
     <ProjectReference Include="..\RSipe.Lib\RSipe.Lib.csproj" />
     <ProjectReference Include="..\RSipe.Providers.Email\RSipe.Providers.Email.csproj" />
+    <ProjectReference Include="..\RSipe.Providers.Mistral\RSipe.Providers.Mistral.csproj" />
     <ProjectReference Include="..\RSipe.Providers.OpenFoodFacts\RSipe.Providers.OpenFoodFacts.csproj" />
-    <ProjectReference Include="..\RSipe.Providers.Translation\RSipe.Providers.Translation.csproj" />
     <ProjectReference Include="..\RSipe.Providers.WebPush\RSipe.Providers.WebPush.csproj" />
   </ItemGroup>
 
