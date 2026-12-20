@@ -6,7 +6,7 @@ namespace RSipe.App.Translations;
 /// <summary>
 /// Runs the translation sweep: the first time a minute after the start, then every <see cref="TranslationOptions.SweepMinutes"/> minutes, and
 /// after a wake (<see cref="TranslationWake"/>) once <see cref="TranslationOptions.WakeDelaySeconds"/> have passed. A failed sweep is logged and the
-/// next one still runs. Without a provider key the service logs that translation is off and ends.
+/// next one still runs. Without a provider key the service logs that translation and AI import are off and ends.
 /// </summary>
 public sealed class TranslationSweepService(
     IServiceScopeFactory scopes, TranslationWake wake, IOptions<TranslationOptions> options, ILogger<TranslationSweepService> logger) : BackgroundService

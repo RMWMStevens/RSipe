@@ -36,8 +36,9 @@ public sealed class MistralOptions
 
     /// <summary>
     /// The seconds one photo or text import may take. It stays under Apache's <c>ProxyTimeout</c> of 30 s
-    /// (<c>deploy/rsipe-com-ssl.conf</c>), which cuts the request first. A stained handwritten page took 71 s in the Flash test
-    /// and fails at this limit; raising it needs a longer proxy time-out for <c>/api/v1/import/</c> in that file.
+    /// (<c>deploy/rsipe-com-ssl.conf</c>), which cuts the request first. The slowest page of the answer key run took 21.7 s, but one
+    /// stained page took 71 s in the earlier Flash test, so a read can pass this limit; raising it needs a longer proxy time-out
+    /// for <c>/api/v1/import/</c> in that file.
     /// </summary>
     public int ImportTimeoutSeconds { get; set; } = 25;
 

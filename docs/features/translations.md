@@ -76,7 +76,7 @@ Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `Mistral:ApiKey` | none | Turns translation on. Set it as `Mistral__ApiKey` in `/etc/rsipe-com/app.env` |
+| `Mistral:ApiKey` | none | Turns translation and AI import on. Set it as `Mistral__ApiKey` in `/etc/rsipe-com/app.env` |
 | `Mistral:Endpoint` | `https://api.eu.mistral.ai` | The EU endpoint |
 | `Mistral:Model` | `mistral-5-flash` | The model |
 | `Mistral:TranslationReasoningEffort` | none | Sent as `reasoning_effort` with a translation call, as written (the Flash test ran `low` and `high`); blank sends none |
