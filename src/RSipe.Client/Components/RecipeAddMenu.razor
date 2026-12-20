@@ -37,9 +37,6 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Added ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
                     @Text[Added ? "RemoveFromMyRecipes" : "AddToMyRecipes"]
                 </button>
-            }
-            @if (CanAddVariation)
-            {
                 @* A link, as in MakeItPill: it replaces the menu's own history entry, so Back from the editor comes back to the recipe. *@
                 <a class="more-row" href="@VariationAddress" @onclick="GoVariation" @onclick:preventDefault>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -55,7 +52,7 @@
 
     private ElementReference _shopping;
 
-    /// <summary>True for a recipe of another member: the row "Add to my recipes" shows.</summary>
+    /// <summary>True for a recipe of another member: the rows "Add to my recipes" and "Add a variation" show.</summary>
     [Parameter]
     public bool CanAdd { get; set; }
 
@@ -66,10 +63,6 @@
     /// <summary>True when the recipe page was opened from the Find page: the variation editor's address carries it, so Back there still goes to Find.</summary>
     [Parameter]
     public bool FromFind { get; set; }
-
-    /// <summary>True for a published recipe of another member: the row "Add a variation" shows (the menu itself renders for a published recipe only).</summary>
-    [Parameter]
-    public bool CanAddVariation { get; set; }
 
     /// <summary>True while the recipe is in the member's own recipes: the row says "Remove from my recipes" and shows a filled bookmark.</summary>
     [Parameter]

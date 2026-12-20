@@ -10,7 +10,7 @@
         <div class="page-actions">
             @if (!Recipe.IsDraft)
             {
-                <RecipeAddMenu @ref="_add" Id="Id" FromFind="FromFind" OnShopping="OnShopping" OnWeek="OnWeek" CanAdd="@(!Recipe.IsMine)" CanAddVariation="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" />
+                <RecipeAddMenu @ref="_add" Id="Id" FromFind="FromFind" OnShopping="OnShopping" OnWeek="OnWeek" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" />
             }
             @if (Recipe.IsMine)
             {
