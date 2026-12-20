@@ -229,8 +229,17 @@ else
     }
 
     // Text without headings comes back from the AI. With no AI set up, the parser reads it as it always did.
-    private ImportedRecipe? ReadAiText(string text, ApiResult<AiImportAnswer> result) =>
-        result.Outcome == ApiOutcome.Invalid && result.Value?.Reason == AiImportReason.NotSetUp ? ReadText(text) : ReadAi(result);
+    private ImportedRecipe? ReadAiText(string text, ApiResult<AiImportAnswer> result)
+    {
+        var reason = result.Outcome == ApiOutcome.Invalid ? result.Value?.Reason : null;
+        if (reason == AiImportReason.NotSetUp)
+            return ReadText(text);
+
+        var recipe = ReadAi(result);
+        if (reason == AiImportReason.NoRecipe)
+            _error = Words["ErrNoRecipeInText"];
+        return recipe;
+    }
 
     private ImportedRecipe? ReadPhoto(PhotoReading reading)
     {

@@ -112,7 +112,7 @@
     <value>No recipe found. Try a clearer photo, or paste the text with headings.</value>
   </data>
   <data name="ErrAiTooMany" xml:space="preserve">
-    <value>You used all of today's AI imports. Use Link, or Text with headings.</value>
+    <value>Today's AI imports are used up. Use Link, or Text with headings.</value>
   </data>
   <data name="ErrFailed" xml:space="preserve">
     <value>The import didn't work. Try again.</value>

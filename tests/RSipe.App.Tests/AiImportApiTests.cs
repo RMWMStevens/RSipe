@@ -246,17 +246,11 @@ public sealed class AiImportApiTests
         Assert.Equal(AiImportReason.NotSetUp, (await AnswerOf(response)).Reason);
     }
 
-    private sealed class SettableClock(DateTimeOffset now) : TimeProvider
-    {
-        public DateTimeOffset Now { get; set; } = now;
-
-        public override DateTimeOffset GetUtcNow() => Now;
-    }
-
     [Fact]
     public void Budget_StopsAMemberAtTwentyAndAllMembersAtOneHundred_AndStartsAgainAtMidnightUtc()
     {
-        var clock = new SettableClock(new DateTimeOffset(2026, 12, 20, 22, 0, 0, TimeSpan.Zero));
+        var clock = new TestClock();
+        clock.Advance(TimeSpan.FromHours(13)); // 09:00 becomes 22:00 UTC
         var budget = new AiImportBudget(clock);
 
         for (var count = 0; count < AiImportBudget.PerMember; count++)
@@ -274,7 +268,7 @@ public sealed class AiImportApiTests
         }
 
         Assert.NotNull(budget.TryTake(6));
-        clock.Now = clock.Now.AddHours(2);
+        clock.Advance(TimeSpan.FromHours(2));
         Assert.Null(budget.TryTake(1));
         Assert.Null(budget.TryTake(6));
     }

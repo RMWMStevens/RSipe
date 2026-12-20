@@ -65,7 +65,7 @@ internal static class MistralChat
         }
     }
 
-    internal static MistralFailure FailureOf(HttpStatusCode status) => status switch
+    private static MistralFailure FailureOf(HttpStatusCode status) => status switch
     {
         HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => MistralFailure.Unauthorized,
         HttpStatusCode.PaymentRequired => MistralFailure.CreditUsedUp,

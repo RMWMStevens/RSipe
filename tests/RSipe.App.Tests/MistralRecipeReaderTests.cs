@@ -203,7 +203,7 @@ public sealed class MistralRecipeReaderTests
         var options = new MistralOptions();
 
         Assert.Equal("low", options.ImportReasoningEffort);
-        Assert.Equal(120, options.ImportTimeoutSeconds);
+        Assert.Equal(25, options.ImportTimeoutSeconds);
     }
 
     [Fact]

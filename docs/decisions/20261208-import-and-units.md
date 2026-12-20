@@ -213,7 +213,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 
 ## 19. What must photo import pass before it ships?
 
-**Decision:** a run against the real model first: at least 8 of 10 synthetic cards and at least 2 of 3 handwritten pages with every ingredient's amount, unit and name and the step count right, and the PR stays a draft until it passes (Roel, 2026-12-15). The 3 handwritten pages are Roel's own Dutch recipe pages (Roel, 2026-12-20).
+**Decision:** the PR stays a draft until a run against the real model passes (Roel, 2026-12-15, from a note line). The bar is the design's R18: at least 8 of 10 synthetic cards and 2 of 3 handwritten pages with every ingredient's amount, unit and name and the step count right. The 3 pages are Roel's own Dutch recipe pages (given 2026-12-20).
 
 **Alternatives**
 - **Test first, with Roel's real pages (chosen, recommended):** real handwriting is what no benchmark covers.
@@ -224,7 +224,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 
 ## 20. Does text without headings go to the AI?
 
-**Decision:** yes, in the same PR as photo import (Roel, 2026-12-15). Text with headings is still read in the browser and stays on the device.
+**Decision:** yes, in the same PR as photo import (Roel, 2026-12-15, from a note line). Text with headings is still read in the browser and stays on the device.
 
 **Alternatives**
 - **Same PR (chosen, recommended):** same provider, limits and setting; one review.

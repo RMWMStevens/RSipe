@@ -112,7 +112,7 @@
     <value>Geen recept gevonden. Probeer een scherpere foto, of plak de tekst met kopjes.</value>
   </data>
   <data name="ErrAiTooMany" xml:space="preserve">
-    <value>Je hebt alle AI-imports van vandaag gebruikt. Gebruik Link, of Tekst met kopjes.</value>
+    <value>De AI-imports van vandaag zijn op. Gebruik Link, of Tekst met kopjes.</value>
   </data>
   <data name="ErrFailed" xml:space="preserve">
     <value>Het importeren is niet gelukt. Probeer het opnieuw.</value>

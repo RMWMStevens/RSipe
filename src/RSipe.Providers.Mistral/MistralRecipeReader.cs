@@ -105,7 +105,7 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
         _ => RecipeReadFailure.Unavailable,
     };
 
-    internal static JsonObject BuildBody(MistralOptions settings, string instructions, JsonNode userContent)
+    private static JsonObject BuildBody(MistralOptions settings, string instructions, JsonNode userContent)
     {
         var body = new JsonObject
         {
@@ -131,7 +131,7 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
         return body;
     }
 
-    internal static RecipeReadResult Parse(string body)
+    private static RecipeReadResult Parse(string body)
     {
         try
         {

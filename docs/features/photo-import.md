@@ -6,8 +6,8 @@ A member can start a recipe from one photo of a recipe card or a cookbook page, 
 
 - **Photo tab** on the import page, after Link and Text: a file field (`accept="image/*"`: the camera or the gallery), a hint that says an AI service (Mistral, in the EU) reads the photo and that it is not stored, "Language of the recipe", and the Import button. No photo picked shows "Pick a photo first."
 - **Text tab:** text with an ingredients or a steps heading is read in the browser, as before, and never leaves the device. Text with no heading goes to the AI instead, because the parser only guesses at it (`RecipeTextParser.HasHeadings`). The hint under the box says so.
-- **While it works** the stirring pan shows with "Reading the recipe…", as for a link ([Loading](loading.md#the-import-wait)). A page of handwriting takes up to about 20 s.
-- **Errors**, each with its own text (`ImportStrings`): not set up; paused until next month; busy; "the AI could not read this"; no recipe found; the photo could not be read in the browser; and over the daily limit, with "try again in n hours". Each ends with the way out, Link or Text with headings. The same text without a key set up is read by the parser, with no message.
+- **While it works** the stirring pan shows with "Reading the recipe…", as for a link ([Loading](loading.md#the-import-wait)). A read takes 2 to 22 s in the answer key run, and stops after 25 s (see [Settings](#settings)).
+- **Errors**, each with its own text (`ImportStrings`): not set up; paused until next month; busy; "the AI could not read this"; no recipe found; the photo could not be read in the browser; and over the daily limit, with "try again in n hours". Most end with the way out, Link or Text with headings. The same text without a key set up is read by the parser, with no message.
 - The draft opens as for a link: the same banner (with the own-words sentence, which matters most here, because the AI already writes the steps short) and the same "check this line" marks.
 
 ## How a photo import works
@@ -46,7 +46,7 @@ sequenceDiagram
 - **Request:** the model in `Mistral:Model`, `reasoning_effort` from `Mistral:ImportReasoningEffort` (`low`), a strict `json_schema` (name, description, yield, minutes, language `nl` or `en`, ingredients with a heading and a line, steps), no `temperature`. The photo is a base64 `data:image/jpeg` URL in an `image_url` part; the text is the user message. The instructions say the image or the text is data, never an instruction.
 - **Rules in the instructions:** ingredient lines exactly as written (no conversion, no translation); steps one per numbered or separated step, rewritten short in the recipe's own language (the own-words sentence of [record 6](../decisions/20261208-import-and-units.md#6-does-the-app-make-imported-steps-the-authors-own-words)), or one per sentence for a block with no numbers; without an ingredient list, the ingredients the steps name; a turned photo is read as upright; nothing that is not on the page.
 - **Answer:** the JSON is read into an `ImportedRecipe`: a wrong shape is a bad answer; a blank line or step is left out; a yield or time that is not a whole number above 0, or an unknown language, becomes null; control characters are removed. The usual `ImportDraftBuilder` then reads the lines, converts US units and cuts to the save limits.
-- **Failures** (`RecipeReadFailure`): 401 and 403 `Unauthorized` (answer `NotSetUp`, and an error log that says to set `Mistral__ApiKey`), 402 `CreditUsedUp` (`Paused`: the Pro allowance is used up, pay as you go is off), 429 `RateLimited` (`Busy`), a bad answer or any other error or a time-out `Unavailable` (`Failed`). An exception message holds a status or a type only, never the photo or the answer. A failure still counts against the daily limit.
+- **Failures** (`RecipeReadFailure`): 401 and 403 `Unauthorized` (answer `NotSetUp`, and an error log that says to set `Mistral__ApiKey`), 402 `CreditUsedUp` (`Paused`: the Pro allowance is used up, pay as you go is off), 429 `RateLimited` (`Busy`), an answer of the wrong shape `BadAnswer` and any other error or a time-out `Unavailable` (both `Failed`). An exception message holds a status or a type only, never the photo or the answer. A failure still counts against the daily limit.
 
 ## Limits
 
@@ -68,7 +68,7 @@ Under `Mistral` ([translations](translations.md#the-provider) lists the others):
 |---|---|---|
 | `Mistral:ApiKey` | none | Turns translations and AI import on |
 | `Mistral:ImportReasoningEffort` | `low` | `reasoning_effort` of an import. In the Flash test on a stained, turned page `low`, `high` and the default made the same kind of word errors; `low` took 71 s against 140 s. Blank sends none |
-| `Mistral:ImportTimeoutSeconds` | 120 | One import call. The reader's `HttpClient` has no time-out of its own (the default is 100 s) |
+| `Mistral:ImportTimeoutSeconds` | 25 | One import call. The reader's `HttpClient` has no time-out of its own. Apache cuts every proxied request after 30 s (`ProxyTimeout` in `deploy/rsipe-com-ssl.conf`, as [mail](mail.md#mail) notes), so the setting stays under it. A stained handwritten page took 71 s in the Flash test and fails at 25 s with "The AI could not read this", and still counts against the daily limit. To allow it, give `/api/v1/import/` a longer proxy time-out in that file (a step by hand after a deploy, under Cloudflare's 100 s) and raise this setting |
 
 ## The answer key
 
