@@ -15,7 +15,7 @@ flowchart TD
     Pages -->|"every other page"| Column["The 40rem (640 px) column"]
 ```
 
-The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the wrapper `display: contents`, so its floats work as before. A window under 480 px tall, such as a phone in landscape, keeps the phone layout. A folded foldable gets the phone layout and an unfolded one gets what its size gets.
+The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the recipe page's wrappers (`.recipe-body`, `.recipe-actions`, `.recipe-side`) `display: contents`, so the floats work as before. A window under 480 px tall, such as a phone in landscape, keeps the phone layout. A folded foldable gets the phone layout and an unfolded one gets what its size gets.
 
 The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives) `.app-main:has(> .recipes)` (Home and Find; the sign-in form on Home has no `.recipes`, so it keeps its column) and `.app-main:has(> .admin-columns)` (an admin page; only the admin's view renders it, so a member or a signed-out visitor keeps the column). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar does not change.
 
