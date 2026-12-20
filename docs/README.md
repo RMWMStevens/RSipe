@@ -4,7 +4,7 @@ RSipe is a small recipe app for family and friends, at [rsipe.com](https://rsipe
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned, added and group recipes, with a Find page for the rest. A recipe scales, has step timers and cooks one step per screen, and can have variations, a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import add recipes. Invited people sign in by mail. Recipes show diet and allergen icons. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
+RSipe has an install page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned, added and group recipes, with a Find page for the rest. A recipe scales, has step timers and cooks one step per screen, and can have variations, a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import (link, text, photo) add recipes. Invited people sign in by mail. Recipes show diet and allergen icons. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
 
 ## Pages
 
@@ -29,8 +29,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
 | [Food rules](features/food-rules.md) | A member's diet, avoided allergens and ingredients, warnings, fitting variation, list filter, privacy | Food rules R1 to R17 |
-| [Recipe import](features/import.md) | "Import" on a new recipe: a link or text, the safe fetch, the screen and its summary | Import R1 to R12, import changes R1 to R7 |
-| [Recipe import: reading text](features/import-text.md) | How a line, a US amount and a step are read, save limits, grams per cup | Import R1 to R12, import changes R1 to R7 |
+| [Recipe import](features/import.md), [reading text](features/import-text.md), [photo import](features/photo-import.md) | "Import" on a new recipe: link, text or photo; the safe fetch; how a line is read; the AI reader and its limits | Import R1 to R19, import changes R1 to R7 |
 | [Login](features/login.md) | Mailed-code sign-in, sessions, limits, the API, the switch, settings, go-live | Login R1 to R18 |
 | [Accounts](features/accounts.md) | The sign-in form, the account page, the People page and invites, leaving, and the tables | Login R1 to R18 |
 | [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13, group invitations R1 to R13 |

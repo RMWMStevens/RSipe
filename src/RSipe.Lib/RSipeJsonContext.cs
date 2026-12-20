@@ -34,6 +34,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(IngredientName[]))]
 [JsonSerializable(typeof(LinkImportRequest))]
 [JsonSerializable(typeof(LinkImportAnswer))]
+[JsonSerializable(typeof(TextImportRequest))]
+[JsonSerializable(typeof(AiImportAnswer))]
 [JsonSerializable(typeof(GramsPerCup[]))]
 [JsonSerializable(typeof(ValidationProblemBody))]
 [JsonSerializable(typeof(CodeRequest))]

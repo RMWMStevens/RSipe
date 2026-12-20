@@ -2,7 +2,7 @@ namespace RSipe.Providers.Mistral;
 
 /// <summary>
 /// The settings under <c>Mistral</c>. On the server the key comes from <c>/etc/rsipe-com/app.env</c> as
-/// <c>Mistral__ApiKey</c>, never from the repo. Without a key the app starts and does not use Mistral (no translations).
+/// <c>Mistral__ApiKey</c>, never from the repo. Without a key the app starts and does not use Mistral (no translations, no AI import).
 /// </summary>
 public sealed class MistralOptions
 {
@@ -26,6 +26,16 @@ public sealed class MistralOptions
     public string TranslationReasoningEffort { get; set; } = "";
 
     public int TimeoutSeconds { get; set; } = 90;
+
+    /// <summary>
+    /// The <c>reasoning_effort</c> sent with a photo or text import. <c>low</c> by default: on a stained, turned page <c>low</c>,
+    /// <c>high</c> and the default made the same kind of word errors, and <c>low</c> took 71 s against 140 s (Flash test, 2026-12-20).
+    /// Blank sends none.
+    /// </summary>
+    public string ImportReasoningEffort { get; set; } = "low";
+
+    /// <summary>The seconds one photo or text import may take: reading a handwritten page takes over a minute.</summary>
+    public int ImportTimeoutSeconds { get; set; } = 120;
 
     public bool HasKey => !string.IsNullOrWhiteSpace(ApiKey);
 }

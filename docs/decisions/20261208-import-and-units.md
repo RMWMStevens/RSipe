@@ -37,7 +37,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 
 ## 4. How is recipe import split into releases?
 
-**Decision:** two releases (Roel, 2026-12-10). Release 1: Import screen, link import, text import with headings, line parser, US units and grams per cup, no AI. Release 2: the Mistral AI provider for photos and text the parser cannot split. The app's git log holds no commit for release 2 yet.
+**Decision:** two releases (Roel, 2026-12-10). Release 1: Import screen, link import, text import with headings, line parser, US units and grams per cup, no AI. Release 2: the Mistral AI provider for photos and text the parser cannot split. Release 2 is [photo import and messy text](../features/photo-import.md), with [record 19](#19-what-must-photo-import-pass-before-it-ships) and [record 20](#20-does-text-without-headings-go-to-the-ai).
 
 **Alternatives**
 - **Two releases (chosen, recommended):** release 1 is useful alone and smaller to review.
@@ -210,3 +210,24 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 - Leave it: the hint goes while the form is open.
 
 **Why:** the other value is what helps while the amount is fixed. Builds on [record 16](#16-where-does-the-hint-with-the-other-value-go). **Undo:** cheap: the app only.
+
+## 19. What must photo import pass before it ships?
+
+**Decision:** a run against the real model first: at least 8 of 10 synthetic cards and at least 2 of 3 handwritten pages with every ingredient's amount, unit and name and the step count right, and the PR stays a draft until it passes (Roel, 2026-12-15). The 3 handwritten pages are Roel's own Dutch recipe pages (Roel, 2026-12-20).
+
+**Alternatives**
+- **Test first, with Roel's real pages (chosen, recommended):** real handwriting is what no benchmark covers.
+- Test first, with handwriting made by a font: too neat to tell anything.
+- Ship and watch real imports: the first bad import would be a member's.
+
+**Why:** the model's quality on Dutch handwriting can only be found by trying it. **Undo:** n/a, it is a test.
+
+## 20. Does text without headings go to the AI?
+
+**Decision:** yes, in the same PR as photo import (Roel, 2026-12-15). Text with headings is still read in the browser and stays on the device.
+
+**Alternatives**
+- **Same PR (chosen, recommended):** same provider, limits and setting; one review.
+- Photos only, messy text later: a smaller PR, but the same code is reviewed twice.
+
+**Why:** the parser only guesses at text with no headings. **Undo:** cheap, the switch (`RecipeTextParser.HasHeadings`) can be removed.

@@ -70,7 +70,7 @@ sequenceDiagram
 
 ### The provider
 
-`src/RSipe.Providers.Mistral/` is the app's one project for Mistral (the project of an outside system, as [architecture](../architecture.md) says); `MistralTranslator` implements `ITranslator` (`RSipe.Lib`). It posts one JSON request to `https://api.eu.mistral.ai/v1/chat/completions` with the model `mistral-5-flash` (Mistral 5 Flash, a public preview model), `response_format` `json_object` and a bearer key. It sends no `temperature`, because Flash answers HTTP 400 to 0, and no `reasoning_effort` unless `TranslationReasoningEffort` has one. Flash answers `content` as a list of chunks (a `thinking` chunk, then a `text` chunk); the parser joins the `text` chunks, skips the `thinking` ones (never kept or logged) and also takes a plain string. The request holds the language of the texts, the texts, the glossary and the names. The answer must be JSON with the texts and the names. Keys the call did not ask for, blank texts and texts over 4000 characters are dropped, and control characters except a line break are removed. HTTP 401 and 403 give `Unauthorized`, 402 `CreditUsedUp`, 429 `RateLimited`, and other errors, a timeout (90 s) or a network error `Unavailable`. The key is never logged.
+`src/RSipe.Providers.Mistral/` is the app's one project for Mistral (the project of an outside system, as [architecture](../architecture.md) says); `MistralTranslator` implements `ITranslator` (`RSipe.Lib`); `MistralRecipeReader` reads photos for the [photo import](photo-import.md), and both send through `MistralChat`. It posts one JSON request to `https://api.eu.mistral.ai/v1/chat/completions` with the model `mistral-5-flash` (Mistral 5 Flash, a public preview model), `response_format` `json_object` and a bearer key. It sends no `temperature`, because Flash answers HTTP 400 to 0, and no `reasoning_effort` unless `TranslationReasoningEffort` has one. Flash answers `content` as a list of chunks (a `thinking` chunk, then a `text` chunk); the parser joins the `text` chunks, skips the `thinking` ones (never kept or logged) and also takes a plain string. The request holds the language of the texts, the texts, the glossary and the names. The answer must be JSON with the texts and the names. Keys the call did not ask for, blank texts and texts over 4000 characters are dropped, and control characters except a line break are removed. HTTP 401 and 403 give `Unauthorized`, 402 `CreditUsedUp`, 429 `RateLimited`, and other errors, a timeout (90 s) or a network error `Unavailable`. The key is never logged.
 
 Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 
@@ -80,7 +80,8 @@ Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 | `Mistral:Endpoint` | `https://api.eu.mistral.ai` | The EU endpoint |
 | `Mistral:Model` | `mistral-5-flash` | The model |
 | `Mistral:TranslationReasoningEffort` | none | Sent as `reasoning_effort` with a translation call, as written (the Flash test ran `low` and `high`); blank sends none |
-| `Mistral:TimeoutSeconds` | 90 | One call |
+| `Mistral:TimeoutSeconds` | 90 | One translation call |
+| `Mistral:ImportReasoningEffort`, `Mistral:ImportTimeoutSeconds` | `low`, 120 | The photo and text import's effort and time-out ([Photo import](photo-import.md#settings)) |
 | `Translation:DailyCap` | 200 | Calls per UTC day |
 | `Translation:SweepMinutes` | 10 | The time between sweeps |
 | `Translation:WakeDelaySeconds` | 30 | The wait after a publish or a save |
@@ -138,7 +139,7 @@ The choices behind this page are in [Recipe translations](../decisions/20261214-
 - `src/RSipe.Lib/Translation/ITranslator.cs`, `src/RSipe.Lib/Translation/TextLanguage.cs`, `src/RSipe.Lib/Translation/TranslationException.cs`, `src/RSipe.Lib/Translation/TextHash.cs`
 - `src/RSipe.Lib/Translation/RecipeTexts.cs`, `src/RSipe.Lib/Translation/RecipeTranslator.cs`, `src/RSipe.Lib/Recipes/RecipeTranslated.cs`
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `src/RSipe.Lib/Recipes/RecipeListText.cs`
-- `src/RSipe.Providers.Mistral/MistralTranslator.cs`, `src/RSipe.Providers.Mistral/MistralOptions.cs`, `src/RSipe.Providers.Mistral/ServiceCollectionExtensions.cs`
+- `src/RSipe.Providers.Mistral/MistralTranslator.cs`, `src/RSipe.Providers.Mistral/MistralChat.cs`, `src/RSipe.Providers.Mistral/MistralOptions.cs`, `src/RSipe.Providers.Mistral/ServiceCollectionExtensions.cs`
 - `src/RSipe.App/Translations/TranslationOrchestrator.cs`, `src/RSipe.App/Translations/TranslationSweepService.cs`, `src/RSipe.App/Translations/TranslationWake.cs`, `src/RSipe.App/Translations/TranslationBudget.cs`, `src/RSipe.App/Translations/TranslationOptions.cs`, `src/RSipe.App/Translations/TranslationSetup.cs`, `src/RSipe.App/Translations/StoredTranslations.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Recipes/RecipeMapping.cs`, `src/RSipe.App/Recipes/ContributionOrchestrator.cs`, `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`
 - `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214112927_AddRecipeTranslations.cs`

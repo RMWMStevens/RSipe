@@ -1,9 +1,10 @@
 # Recipe import
 
-A member can start a recipe from a link or from pasted text. "Import" on the first page of a new recipe, at the end of the top row (in Dutch "Import."), opens `/app/recipes/import`, which has two tabs: Link and Text, and the "Scan" button of the [barcode scan](barcode-scan.md) in its top row. The edit page of an existing recipe has no Import button, and the recipe list has none either. The result opens in the [editor](recipe-editor.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
+A member can start a recipe from a link, from pasted text or from a photo. "Import" on the first page of a new recipe, at the end of the top row (in Dutch "Import."), opens `/app/recipes/import`, which has three tabs: Link, Text and Photo, and the "Scan" button of the [barcode scan](barcode-scan.md) in its top row. The edit page of an existing recipe has no Import button, and the recipe list has none either. The result opens in the [editor](recipe-editor.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
 
 - **Link:** the server fetches the page and reads the recipe data in it (the `Recipe` JSON-LD that most recipe sites publish).
-- **Text:** the browser reads the pasted text. The text never leaves the device. The page only asks the server for the ingredient catalogue and the grams per cup, as it does for a link too.
+- **Text:** the browser reads the pasted text. Text with an ingredients or a steps heading never leaves the device: the page only asks the server for the ingredient catalogue and the grams per cup, as it does for a link too. Text with no heading goes to the AI ([Photo import](photo-import.md)).
+- **Photo:** one photo of a recipe card or page, shrunk in the browser and read by an AI on the server ([Photo import](photo-import.md)).
 
 The import is metric. A US amount in the source (cups, ounces, pounds, a stick of butter, °F) becomes grams, millilitres or °C while importing; a US amount in a note, such as `1 (14 oz) can tomatoes`, stays as written. The unit list gets no new unit.
 
@@ -13,15 +14,15 @@ The import is metric. A US amount in the source (cups, ounces, pounds, a stick o
 block-beta
     columns 1
     top["‹ Back (to New recipe, with what was typed there still in place) · Import a recipe"]
-    tabs["[ Link ] [ Text ]"]
+    tabs["[ Link ] [ Text ] [ Photo ]"]
     field["Link to the recipe: https://…  (Works with most recipe sites.)"]
     action["Import"]
     error["Error line, with an icon, read out when it appears"]
 ```
 
-- **Tabs:** Link and Text, with the tab pattern: the arrow keys, Home and End move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes. The tabs are the shared `TwoTabs` component, which the [Prep ahead](prep-ahead.md) tabs use too.
-- **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. Both tabs need a value first: an empty field shows an error and sends nothing.
-- **Language:** each tab asks "Language of the recipe": Automatic (the default), Dutch or English. Automatic takes the page's `inLanguage`, else guesses from the text (`RecipeLanguages.Guess`), else keeps the app's language. The editor shows the result on page 1.
+- **Tabs:** Link, Text and Photo, with the tab pattern: the arrow keys (round the ends), Home and End move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes. The tabs are the shared `Tabs` component, which the [Prep ahead](prep-ahead.md) tabs use too.
+- **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. **Photo tab:** a file field and the Import button ([Photo import](photo-import.md#what-the-user-sees)). Each tab needs a value first: an empty field shows an error and sends nothing.
+- **Language:** each tab asks "Language of the recipe": Automatic (the default), Dutch or English. Automatic takes the page's `inLanguage` (for a photo or AI text, the language the AI read), else guesses from the text (`RecipeLanguages.Guess`), else keeps the app's language. The editor shows the result on page 1.
 - **While it works** the button says "Importing…" and is off, so a second press does nothing. Under the page the start screen's stirring pan shows with "Reading the recipe…" in a status region (`StirringPan`, [Loading](loading.md#the-import-wait)).
 - **Then** the editor opens on page 1 (`/app/recipes/new`) with the recipe filled in. An import replaces what was typed on the page before.
   - A banner at the top of page 1, above the top row ("‹ Back", the title and "Import"), in the colours of the update banner (`ImportSummary`, `role="status"`): "Imported: 12 ingredients, 6 steps; 3 US amounts converted; 2 lines to check. Lines to check are marked on the ingredients page. Imported steps: put them in your own words before you publish." The count of lines to check falls as the author checks them. Anything cut to fit the save limits (lines, steps or text) adds "Some text was cut to fit." The last sentence blocks nothing.
@@ -73,7 +74,7 @@ A member's link makes the server call another address, so the fetch is built not
 
 ### The limit
 
-A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Text import has no limit: it costs the server nothing.
+A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Text with headings has no limit: it costs the server nothing. Photos and text without headings share a daily limit of their own ([Photo import](photo-import.md#limits)).
 
 ### What the JSON-LD reader accepts
 
@@ -89,17 +90,17 @@ How a pasted text and an ingredient line are read, how a US amount becomes metri
 
 - One log event per link import: `Import link {Outcome} for host {Host}`, at Information, and at Warning for `NotAllowed`. The link, its path and its query are never logged, nor is anything from the page. Two more lines at Information: a body that is not a link in JSON, and a member over the limit.
 - One span `import link` from its own `ActivitySource`, `RSipe.Import`, with the tags `url.scheme` and `server.address` only. The `System.Net.Http` instrumentation is not added, because its span carries the whole address, query included. `TelemetryExtensions` adds the source.
-- The text import runs in the browser and has no server event.
+- Text with headings runs in the browser and has no server event. The log of a photo or an AI text read is in [Photo import](photo-import.md#logging).
 
 ## Settings
 
-None. The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, and a `TimeLimit` that only tests change). The browser's CSP stays `connect-src 'self'`: the browser only calls RSipe's own API, and the server makes the outside call.
+None for the link and text import; the Mistral settings of photo import are in [Photo import](photo-import.md#settings). The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, and a `TimeLimit` that only tests change). The browser's CSP stays `connect-src 'self'`: the browser only calls RSipe's own API, and the server makes the outside call.
 
 ## Files
 
 - `src/RSipe.Lib/Import/` (`ImportedRecipe`, `ImportedLine`, `RecipeJsonLd`, `ImportPaths`, `LinkImportRequest`, `LinkImportAnswer`, `LinkImportReason`; the text and line parsers are in [Recipe import: reading text](import-text.md#files)), `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with its partial files `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
-- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Components/TwoTabs.razor`, `src/RSipe.Client/Components/StirringPan.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor` (the Import button and the banner), `src/RSipe.Client/Pages/Editor/` (the line mark)
+- `src/RSipe.App/Import/` (`PublicAddress`, `AddressCheck`, `LinkImporter`, `ImportEndpoints`; the AI import's files are in [Photo import](photo-import.md#files)), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with its partial files `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
+- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Components/Tabs.razor`, `src/RSipe.Client/Components/StirringPan.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor` (the Import button and the banner), `src/RSipe.Client/Pages/Editor/` (the line mark)
 - `src/RSipe.Client/Components/` (`ImportSummary.razor`, `ImportLineMark.razor`, `ImportText.cs`, `LanguageChoice.razor`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportDraftMapper.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`)
 - `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`, `ImportStrings.cs`; `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (the "Import" block)
 - `tests/RSipe.Lib.Tests/Import/`, `tests/RSipe.App.Tests/` (`LinkImporterTests`, `ImportApiTests`, `PublicAddressTests`, `ImportClientTests`, `LineDraftTests`, `Support/PageServer.cs`)

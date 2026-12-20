@@ -1,8 +1,9 @@
 // The browser side of a recipe's photo: it turns a picked file into the two small JPEGs the server
 // accepts and sends them. .NET can't decode an image, so this file does it. The bytes stay here:
-// .NET holds a handle, and asks for the preview and the upload by it. An ES module that .NET imports
-// when page 1 of the editor opens with JSHost.ImportAsync (Services/PhotoScript.cs), so a start on
-// another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
+// .NET holds a handle, and asks for the preview and the upload by it. The photo import (Photo tab of the
+// import page) uses the same shrink and sends one JPEG without a handle. An ES module that .NET imports
+// with JSHost.ImportAsync when page 1 of the editor opens or a photo import starts (Services/PhotoScript.cs),
+// so a start on another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
 //
 // The limits repeat RSipe.Lib's PhotoLimits; the server checks them again (JpegCheck).
 
@@ -240,6 +241,38 @@ export function create(env) {
                 return '0\t';
             }
         },
+
+        // The photo import: shrinks the file picked in the input with this id to one JPEG (the large version) and sends it
+        // with POST to the url as an image/jpeg body. Nothing is kept: no handle, no preview, and the input keeps its file so
+        // a second try needs no new pick. Returns "" when there is no file and "!" when the browser can't read it; else the
+        // status code (0 when there was no answer), the Retry-After header's text (empty when none) and the answer's text,
+        // separated by tabs. The answer's text is read for 200 and 400 only: the other answers have no body that matters.
+        async importPhoto(inputId, url) {
+            const file = env.document.getElementById(inputId)?.files?.[0];
+            if (!file) {
+                return '';
+            }
+
+            let large;
+            try {
+                large = await makeVersion(await env.decode(file), LARGE_EDGE, LARGE_BYTES);
+            } catch {
+                return '!';
+            }
+
+            try {
+                const response = await env.fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'image/jpeg' },
+                    body: large.bytes,
+                    credentials: 'same-origin',
+                });
+                const text = response.status === 200 || response.status === 400 ? await response.text() : '';
+                return `${response.status}\t${response.headers?.get('Retry-After') ?? ''}\t${text}`;
+            } catch {
+                return '0\t\t';
+            }
+        },
     };
 }
 
@@ -288,3 +321,4 @@ function inBrowser() {
 export const prepare = inputId => inBrowser().prepare(inputId);
 export const release = handle => inBrowser().release(handle);
 export const upload = (handle, url) => inBrowser().upload(handle, url);
+export const importPhoto = (inputId, url) => inBrowser().importPhoto(inputId, url);

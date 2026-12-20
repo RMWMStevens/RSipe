@@ -564,7 +564,7 @@ textarea.input {
     outline-offset: -5px;
 }
 
-/* The Link and Text tabs are chips, as the variation tabs are, and so are the "All steps" and "Prep ahead" tabs above a recipe's steps (TwoTabs). */
+/* The Link, Text and Photo tabs are chips, as the variation tabs are, and so are the "All steps" and "Prep ahead" tabs above a recipe's steps (Tabs). */
 .import-tabs,
 .prep-tabs {
     margin-bottom: 1rem;

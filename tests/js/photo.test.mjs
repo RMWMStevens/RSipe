@@ -109,7 +109,12 @@ function fakeBrowser({ image = { width: 2400, height: 1200 }, sizes = () => 50, 
                 throw new TypeError('network');
             }
             const status = env.status ?? 200;
-            return { status, ok: status < 300, text: async () => '{"name":"abc"}' };
+            return {
+                status,
+                ok: status < 300,
+                text: async () => '{"name":"abc"}',
+                headers: { get: name => (name === 'Retry-After' ? env.retryAfter ?? null : null) },
+            };
         },
         decode: async () => {
             if (decodeFails) {
@@ -248,6 +253,49 @@ test('release frees the preview and the photo', async () => {
 
     assert.deepEqual(calls.revoked, ['blob:fake/1']);
     assert.equal(await script.upload('1', '/x'), '0\t');
+});
+
+test('importPhoto shrinks to one JPEG under the limits and POSTs it as image/jpeg, with no metadata', async () => {
+    const { env, calls, input } = fakeBrowser({ withExif: true });
+
+    const answer = await create(env).importPhoto('photo-input', '/api/v1/import/photo');
+
+    assert.equal(answer, '200\t\t{"name":"abc"}');
+    // Only the large version is made: 1600 px on the long edge, 2400 by 1200 scaled to 1600 by 800.
+    assert.deepEqual(calls.canvases.map(canvas => [canvas.width, canvas.height]), [[1600, 800]]);
+    const { url, options } = calls.fetches[0];
+    assert.equal(url, '/api/v1/import/photo');
+    assert.equal(options.method, 'POST');
+    assert.equal(options.headers['Content-Type'], 'image/jpeg');
+    assert.equal(options.credentials, 'same-origin');
+    assert.ok(options.body.length <= LARGE_BYTES);
+    assert.equal(hasMarker(options.body, 0xE1), false, 'no Exif');
+    assert.equal(hasMarker(options.body, 0xE0), true, 'JFIF stays');
+    assert.equal(input.value, 'C:\\fakepath\\a.jpg', 'the file stays picked, so a second try needs no new pick');
+    assert.equal(calls.created.length, 0, 'no preview is made');
+});
+
+test('importPhoto answers the status and the Retry-After text, and reads the body for 200 and 400 only', async () => {
+    const { env } = fakeBrowser();
+    const script = create(env);
+
+    env.status = 400;
+    assert.equal(await script.importPhoto('photo-input', '/x'), '400\t\t{"name":"abc"}');
+    env.status = 429;
+    env.retryAfter = '3600';
+    assert.equal(await script.importPhoto('photo-input', '/x'), '429\t3600\t');
+    env.fetchFails = true;
+    assert.equal(await script.importPhoto('photo-input', '/x'), '0\t\t');
+});
+
+test('importPhoto answers with nothing for no file, and "!" for a file the browser cannot read, and sends nothing', async () => {
+    const none = fakeBrowser({ files: [] });
+    assert.equal(await create(none.env).importPhoto('photo-input', '/x'), '');
+    assert.equal(await create(none.env).importPhoto('another-input', '/x'), '');
+
+    const broken = fakeBrowser({ decodeFails: true });
+    assert.equal(await create(broken.env).importPhoto('photo-input', '/x'), '!');
+    assert.equal(none.calls.fetches.length + broken.calls.fetches.length, 0);
 });
 
 test('each prepared photo has its own handle', async () => {
