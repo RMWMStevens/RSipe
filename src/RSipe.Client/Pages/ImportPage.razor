@@ -237,7 +237,9 @@ else
 
         var recipe = ReadAi(result);
         if (reason == AiImportReason.NoRecipe)
+        {
             _error = Words["ErrNoRecipeInText"];
+        }
         return recipe;
     }
 

@@ -68,7 +68,7 @@ Under `Mistral` ([translations](translations.md#the-provider) lists the others):
 |---|---|---|
 | `Mistral:ApiKey` | none | Turns translations and AI import on |
 | `Mistral:ImportReasoningEffort` | `low` | `reasoning_effort` of an import. In the Flash test on a stained, turned page `low`, `high` and the default made the same kind of word errors; `low` took 71 s against 140 s. Blank sends none |
-| `Mistral:ImportTimeoutSeconds` | 25 | One import call. The reader's `HttpClient` has no time-out of its own. Apache cuts every proxied request after 30 s (`ProxyTimeout` in `deploy/rsipe-com-ssl.conf`, as [mail](mail.md#mail) notes), so the setting stays under it. The slowest page of the answer key run took 21.7 s, but one stained page took 71 s in the earlier Flash test: a read that passes 25 s fails with "The AI could not read this" and still counts against the daily limit. To allow it, give `/api/v1/import/` a longer proxy time-out in that file (a step by hand after a deploy, under Cloudflare's 100 s) and raise this setting |
+| `Mistral:ImportTimeoutSeconds` | 25 | One import call. The reader's `HttpClient` has no time-out of its own. Apache cuts every proxied request after 30 s (`ProxyTimeout` in `deploy/rsipe-com-ssl.conf`, as [mail](mail.md#mail) notes), so the setting stays under it. The slowest page of the answer key run took 21.7 s, but the same stained page took 71 s in the earlier Flash test (plain text, no schema), so the time varies: a read that passes 25 s fails with "The AI could not read this" and still counts against the daily limit. To allow it, give `/api/v1/import/` a longer proxy time-out in that file (a step by hand after a deploy, under Cloudflare's 100 s) and raise this setting |
 
 ## The answer key
 
