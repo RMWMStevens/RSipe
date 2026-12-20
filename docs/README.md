@@ -29,7 +29,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
 | [Food rules](features/food-rules.md) | A member's diet, avoided allergens and ingredients, warnings, fitting variation, list filter, privacy | Food rules R1 to R17 |
-| [Recipe import](features/import.md), [reading text](features/import-text.md), [photo import](features/photo-import.md) | "Import" on a new recipe: link, text or photo; the safe fetch; how a line is read; the AI reader and its limits | Import R1 to R19, import changes R1 to R7 |
+| [Recipe import](features/import.md), [reading text](features/import-text.md), [photo import](features/photo-import.md) | "Import" on a new recipe: link, text or 1 to 3 photos; the safe fetch; how a line is read; the AI reader, its limits, and the background job with its Home cards | Import R1 to R19, import changes R1 to R7 |
 | [Login](features/login.md) | Mailed-code sign-in, sessions, limits, the API, the switch, settings, go-live | Login R1 to R18 |
 | [Accounts](features/accounts.md) | The sign-in form, the account page, the People page and invites, leaving, and the tables | Login R1 to R18 |
 | [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13, group invitations R1 to R13 |
