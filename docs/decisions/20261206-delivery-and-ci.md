@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B" and "Tests: in-memory SQLite database". Dates: 2026-12-06 to 2026-12-17. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B", "Tests: in-memory SQLite database" and "CI: skip the .NET test run on main". Dates: 2026-12-06 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
@@ -12,6 +12,8 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - Side choices the note turned down: a GitHub environment (not on the Free plan for a private repo), a rollback drill on production (the CI test of the deploy script proves the same switch), one big wiring PR (reviewed files are safer to install).
 
 **Why:** on the Free plan the deploy uses repository secrets; the real limit is on the server, because the deploy key can do nothing else. A rollback moves only the code, so a migration must also work with the previous release.
+
+**Partly replaced by** [record 24](#24-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21): a push to main no longer runs the .NET tests or the format check.
 
 ## 2. Does the server carry its own .NET, or use Ubuntu's?
 
@@ -257,3 +259,14 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - A migrated template file, copied per test: fewer writes, but still a file per test.
 
 **Why:** Roel wants the tests to leave his SSD alone and the PC's memory use low. **Undo:** easy, one constructor in `AppFactory`.
+
+## 24. Does a push to main still run the .NET tests and the format check?
+
+**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only in a run started by hand, never on a push to main; the checks the builder runs on the PC before a merge (`dotnet test RSipe.slnx`, `dotnet format RSipe.slnx --verify-no-changes`) are the test and format run (Roel, 2026-12-21, in the feature note).
+
+**Alternatives**
+- **Skip both on main (chosen):** a push to main takes about 5.5 min instead of 14 min 55 s (estimate from run 50805419806; the first run after the Actions budget returns measures it).
+- A deploy-only run on main plus a size-only run for branches: not chosen; an idea for later.
+- Leave as is: every push to main keeps costing about 15 min of Actions time.
+
+**Why:** Actions minutes on GitHub Free are too few, and the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build and publish. **Undo:** easy, drop the two `if` conditions.
