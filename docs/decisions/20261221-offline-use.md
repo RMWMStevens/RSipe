@@ -101,7 +101,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 
 ## 10. How long does a call wait for an answer?
 
-**Decision:** every call gives up after 30 seconds; a call with its own limit (the health check, the recipe lists) keeps that limit (Roel, 2026-12-21, from the review question).
+**Decision:** every call gives up after 30 seconds; a call with its own limit (the health check, the recipe lists, the Me call) keeps that limit (Roel, 2026-12-21, from the review question).
 
 **Alternatives**
 - **30 seconds on every call (chosen):** under Apache's own cut of 30 s, so the app gives up first and says why, and a hanging save stops holding the editor.
