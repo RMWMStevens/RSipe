@@ -195,4 +195,31 @@ public sealed class ImportPageMarkupTests
         Assert.Contains("@Text[\"ChangePhoto\"]", field, StringComparison.Ordinal);
         Assert.Contains("@Text[\"RemovePhoto\"]", field, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void PhotoFieldInputs_MarkTheirErrorAndStayFocusableWhileOff()
+    {
+        var field = Text("Components", "PhotoField.razor");
+
+        Assert.Equal(2, Count(field, "disabled=\"@(!_ready)\" aria-disabled=\"@(Disabled ? \"true\" : null)\""));
+        Assert.Equal(2, Count(field, "aria-invalid=\"@(_error is null ? null : \"true\")\""));
+        var css = Text("wwwroot", "css", "share-dialog-and-recipe-list.css");
+        foreach (var look in new[] { "photo-pick", "photo-tile" })
+        {
+            Assert.Matches($@"\.{look}:has\(input:disabled\),\s*\.{look}:has\(input\[aria-disabled=""true""\]\) \{{", css);
+        }
+    }
+
+    [Fact]
+    public void PhotoField_AfterTheFirstPickAndARemove_FocusesTheInputThatReplacesTheOldControl()
+    {
+        // The tile and the preview replace each other, so the control that had the focus leaves the page.
+        var field = Text("Components", "PhotoField.razor");
+
+        Assert.Equal(2, Count(field, "@ref=\"_input\""));
+        Assert.Contains("_focusInput = !hadPreview;", field, StringComparison.Ordinal);
+        var remove = field.IndexOf("private void RemoveClicked", StringComparison.Ordinal);
+        Assert.Contains("_focusInput = true;", field[remove..], StringComparison.Ordinal);
+        Assert.Contains("await _input.FocusAsync();", field, StringComparison.Ordinal);
+    }
 }

@@ -288,13 +288,10 @@ public sealed class UiTextTests
     // A control that is off while its call runs stays focusable: it has aria-disabled="true" (and js/app.js stops its clicks and
     // undoes a pick on a select), not `disabled`, which drops the keyboard focus to the page. A control that is off for another
     // reason (the first row's Up) keeps `disabled`, also together with the busy flag: that part is `aria-disabled`.
-    // One match stays out: the photo field's file input still sets `disabled` from a busy flag, a later fix (record 33 of the
-    // navigation decisions). Every other control is checked.
     [Fact]
     public void Controls_DoNotSetDisabledFromTheBusyFlagAlone()
     {
         var busyFlags = new[] { "_busy", "Busy", "_saving", "_deleting", "_searching", "Disabled", "_meals is null" };
-        var skipped = new[] { "PhotoField.razor: disabled=\"@(Disabled || !_ready)\"" };
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories))
@@ -312,7 +309,7 @@ public sealed class UiTextTests
             }
         }
 
-        Assert.Empty(offenders.Except(skipped));
+        Assert.Empty(offenders);
         Assert.Contains("aria-disabled", File.ReadAllText(Path.Combine(client, "Components", "SaveButton.razor")), StringComparison.Ordinal);
     }
 
