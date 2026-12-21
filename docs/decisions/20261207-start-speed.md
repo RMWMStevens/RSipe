@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list" and "Fix the download size check on main after the photo import merge", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge" and "Seen nearby 2026-12-21", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -204,3 +204,13 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Raise the budget: rejected, the budget should keep failing on growth ([record 14](#14-may-the-download-budget-go-up-for-the-nutrition-block)).
 
 **Why:** CI on `main` measured 3051.0 KiB against the 3050 KiB budget, so the deploy was skipped; a local publish counts about 5 KiB less than CI, so the branch had passed locally. **Undo:** the mode attributes in `RSipeJsonContext.cs`.
+
+## 17. Is the run-to-run drift of the publish size looked into?
+
+**Decision:** yes, as research in an ask item (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Research in an ask item (chosen):** publish one commit twice into empty folders and diff the files.
+- Leave it: the 3043 KiB trigger for a full CI run covers the risk.
+
+**Why:** PR 163 and PR 164 both met the budget edge. **Undo:** n/a.
