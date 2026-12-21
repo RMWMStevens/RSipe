@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ImportTitle" xml:space="preserve">
-    <value>Recept importeren</value>
+    <value>Importeren</value>
   </data>
   <data name="TabsLabel" xml:space="preserve">
     <value>Waar komt het recept vandaan</value>
@@ -28,13 +28,34 @@
     <value>Foto</value>
   </data>
   <data name="PhotoLabel" xml:space="preserve">
-    <value>Receptfoto's</value>
+    <value>Foto's van één recept</value>
   </data>
-  <data name="PhotoOneRecipe" xml:space="preserve">
-    <value>Eén import is één recept.</value>
+  <data name="InfoHowItWorks" xml:space="preserve">
+    <value>Hoe werkt het?</value>
   </data>
-  <data name="PhotoHint" xml:space="preserve">
-    <value>Maak of kies 1 tot 3 foto's van hetzelfde recept, in de volgorde van de pagina's. Een AI-dienst (Mistral, in de EU) leest ze op de achtergrond. De foto's worden niet bewaard.</value>
+  <data name="PhotoInfoOneRecipe" xml:space="preserve">
+    <value>Eén import is één recept. Voeg per pagina een foto toe, in volgorde.</value>
+  </data>
+  <data name="PhotoInfoAi" xml:space="preserve">
+    <value>Een AI-dienst (Mistral, in de EU) leest de foto's; ze worden niet bewaard. Na Importeren staat het recept op Home terwijl het gelezen wordt.</value>
+  </data>
+  <data name="PhotoInfoAuto" xml:space="preserve">
+    <value>Auto leest de taal uit het recept. Je kunt die in de editor aanpassen.</value>
+  </data>
+  <data name="PhotoAdd" xml:space="preserve">
+    <value>Foto's toevoegen</value>
+  </data>
+  <data name="PhotoAddSub" xml:space="preserve">
+    <value>Tot 3 pagina's</value>
+  </data>
+  <data name="PhotoAddPage" xml:space="preserve">
+    <value>Pagina toevoegen</value>
+  </data>
+  <data name="PhotoPageRemove" xml:space="preserve">
+    <value>Pagina {0} verwijderen</value>
+  </data>
+  <data name="PhotoPageAlt" xml:space="preserve">
+    <value>Pagina {0}</value>
   </data>
   <data name="ErrTooManyPhotos" xml:space="preserve">
     <value>Kies hoogstens 3 foto's van één recept.</value>
@@ -72,20 +93,23 @@
   <data name="JobGone" xml:space="preserve">
     <value>Deze import bestaat niet meer. Kies de foto's opnieuw.</value>
   </data>
-  <data name="LanguageHint" xml:space="preserve">
-    <value>Automatisch leest de taal van de pagina, of schat die uit de tekst. Je kunt die in de editor aanpassen.</value>
-  </data>
   <data name="LinkLabel" xml:space="preserve">
     <value>Link naar het recept</value>
   </data>
-  <data name="LinkHint" xml:space="preserve">
-    <value>Werkt met de meeste receptensites.</value>
+  <data name="LinkInfoWorks" xml:space="preserve">
+    <value>Werkt met de meeste receptensites: RSipe leest de receptgegevens op de pagina.</value>
+  </data>
+  <data name="LinkInfoAuto" xml:space="preserve">
+    <value>Auto neemt de taal van de pagina. Je kunt die in de editor aanpassen.</value>
   </data>
   <data name="TextLabel" xml:space="preserve">
     <value>Recepttekst</value>
   </data>
-  <data name="TextHint" xml:space="preserve">
+  <data name="TextInfoAi" xml:space="preserve">
     <value>De tekst gaat naar een AI-dienst (Mistral, in de EU). Als de AI niet beschikbaar is, wordt hij op je apparaat gelezen.</value>
+  </data>
+  <data name="TextInfoAuto" xml:space="preserve">
+    <value>Auto schat de taal uit de tekst. Je kunt die in de editor aanpassen.</value>
   </data>
   <data name="ImportAction" xml:space="preserve">
     <value>Importeren</value>

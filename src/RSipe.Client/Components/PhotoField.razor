@@ -3,31 +3,36 @@
 @inject IStringLocalizer<Strings> Text
 @inject ILogger<PhotoField> Logger
 
-@* A photo of the recipe on page 1 of the editor: the preview, "Add photo" or "Change photo", and
-   "Remove photo". The file input sits inside the label that looks like the button, so it is a real
-   control: the keyboard and a screen reader reach it. A pick or a removal only waits in the slot
-   until the recipe saves (RecipeEditor); js/photo.js does the work on the file. *@
+@* A photo of the recipe on page 1 of the editor. While the field holds no photo it is the same tile as the
+   import's photo picker (Components/PhotoTile.razor); with a photo it shows the preview, "Change photo" and
+   "Remove photo". The file input sits inside the label that looks like the button or the tile, so it is a real
+   control: the keyboard and a screen reader reach it. A pick or a removal only waits in the slot until the
+   recipe saves (RecipeEditor); js/photo.js does the work on the file. *@
 
 <div class="field photo-field" role="group" aria-labelledby="@(InputId)-label">
     <span id="@(InputId)-label" class="field-label">@Title <span class="field-hint">@Text["Optional"]</span></span>
-    <div class="photo-row">
-        @if (Slot.PreviewUrl(RecipeId) is { } url)
-        {
-            var (width, height) = Slot.PreviewSize;
+    @if (Slot.PreviewUrl(RecipeId) is { } url)
+    {
+        var (width, height) = Slot.PreviewSize;
+        <div class="photo-row">
             <img class="photo-preview" src="@url" width="@width" height="@height" alt="@Title" />
-        }
-        <div class="photo-actions">
-            <label class="button button-outline photo-pick">
-                <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(Disabled || !_ready)"
-                       aria-describedby="@(_error is null ? null : $"{InputId}-error")" @onchange="PickedAsync" />
-                @Text[Slot.HasPhoto ? "ChangePhoto" : "AddPhoto"]
-            </label>
-            @if (Slot.HasPhoto)
-            {
+            <div class="photo-actions">
+                <label class="button button-outline photo-pick">
+                    <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(Disabled || !_ready)"
+                           aria-describedby="@(_error is null ? null : $"{InputId}-error")" @onchange="PickedAsync" />
+                    @Text["ChangePhoto"]
+                </label>
                 <button type="button" class="button button-outline" aria-disabled="@(Disabled ? "true" : null)" @onclick="RemoveClicked">@Text["RemovePhoto"]</button>
-            }
+            </div>
         </div>
-    </div>
+    }
+    else
+    {
+        <PhotoTile Title="@Text["AddPhoto"]">
+            <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(Disabled || !_ready)"
+                   aria-describedby="@(_error is null ? null : $"{InputId}-error")" @onchange="PickedAsync" />
+        </PhotoTile>
+    }
     <FieldError Id="@($"{InputId}-error")" Message="@_error" Announce="true" />
     @if (Slot.PickedHandle is not null)
     {

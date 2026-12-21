@@ -26,11 +26,12 @@ public sealed class NutritionBlockMarkupTests
     public void TheFold_IsAtLeast44PixelsHigh_WithTheEdgeOfTheOtherPills()
     {
         var css = Text("wwwroot", "css", "search-and-recipe-page.css");
+        var fields = Text("wwwroot", "css", "editor-fields-and-notices.css");
 
         Assert.Matches(@"\.nutrition-toggle \{[^}]*min-height: 2\.75rem;", css);
         Assert.Matches(@"\.nutrition-toggle \{[^}]*border: 1px solid var\(--edge\);", css);
-        Assert.Matches(@"\.nutrition-info \{[^}]*width: 44px;", css);
-        Assert.Matches(@"\.nutrition-info \{[^}]*height: 44px;", css);
+        Assert.Matches(@"\.info-button \{[^}]*width: 44px;", fields);
+        Assert.Matches(@"\.info-button \{[^}]*height: 44px;", fields);
     }
 
     [Fact]
@@ -38,7 +39,7 @@ public sealed class NutritionBlockMarkupTests
     {
         var markup = Text("Components", "NutritionBlock.razor");
 
-        Assert.Contains("class=\"nutrition-info\" aria-expanded=\"@(_infoOpen ? \"true\" : \"false\")\" aria-controls=\"@_infoId\" aria-label=\"@Food[\"NutritionInfoLabel\"]\"", markup, StringComparison.Ordinal);
+        Assert.Contains("class=\"info-button\" aria-expanded=\"@(_infoOpen ? \"true\" : \"false\")\" aria-controls=\"@_infoId\" aria-label=\"@Food[\"NutritionInfoLabel\"]\"", markup, StringComparison.Ordinal);
         Assert.Contains("id=\"@_infoId\" class=\"nutrition-info-body\" hidden=\"@(!_infoOpen)\"", markup, StringComparison.Ordinal);
         // The note and the source sit inside the info body, after the values, not between them.
         var body = markup.IndexOf("class=\"nutrition-info-body\"", StringComparison.Ordinal);

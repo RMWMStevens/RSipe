@@ -2,8 +2,8 @@
  * The sort menu (Components/RecipeSortMenu.razor), the More menu (Components/RecipeMoreMenu.razor), the "+" menu
  * (Components/RecipeAddMenu.razor), the Make it popup of a pill (Components/MakeItPill.razor) and the filters popover
  * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the
- * filters popover, the "+" menu and the pill popup are placed under their row, see .filters-menu, .page-top:has(.add-wrap) in css/page-top-and-buttons.css, and .make-menu). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
- * (Pages/SettingsPage.razor, .settings-group) use .choice-option too, plus .choice-option-text and .choice-hint.
+ * filters popover, the "+" menu and the pill popup are placed under their row, see .filters-menu, .page-top:has(.add-wrap) in css/page-top-and-buttons.css, and .make-menu). The sort menu also uses .choice-option with its -checked variant and input rule.
+ * The Settings page (Pages/SettingsPage.razor, .settings-group) draws its language and theme as .lang-switch pills.
  */
 
 /* Under the menu, over the rest of the page, while the menu is open. */
@@ -158,19 +158,7 @@
     opacity: 0.6;
 }
 
-.choice-option-text {
-    display: flex;
-    flex-direction: column;
-}
-
-/* "Now light", "Now English" and so on, under Same as device. */
-.choice-hint {
-    font-size: 0.875rem;
-    font-weight: 400;
-    color: var(--muted);
-}
-
-/* A group of radio rows on the Settings page (Pages/SettingsPage.razor): a title, then the rows. */
+/* A group on the Settings page (Pages/SettingsPage.razor): a title, then its control. */
 .settings-group {
     display: flex;
     flex-direction: column;
@@ -192,5 +180,15 @@
 }
 
 .settings-group .notice {
+    margin: 0.5rem 0 0;
+}
+
+/* The Settings page's language and theme pills: the same switch as the editor's, with the note under it that says
+   what the device gives while Device is picked (Pages/SettingsPage.razor). */
+.settings-pill .lang-switch {
+    margin-top: 0.5rem;
+}
+
+.settings-pill > .note {
     margin: 0.5rem 0 0;
 }

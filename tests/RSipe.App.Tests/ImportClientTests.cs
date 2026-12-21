@@ -295,6 +295,33 @@ public sealed class ImportClientTests
         Assert.Equal(ApiOutcome.Failed, reading.Refused!.Outcome);
     }
 
+    [Fact]
+    public void AddedPhotos_Ok_ListsTheHandleAndPreviewOfEachKeptPhoto()
+    {
+        var (over, added) = ImportApi.ReadAddedPhotos("ok\n1\tblob:fake/1\n2\tblob:fake/2");
+
+        Assert.False(over);
+        Assert.Equal([("1", "blob:fake/1"), ("2", "blob:fake/2")], added);
+    }
+
+    [Fact]
+    public void AddedPhotos_Over_SaysSoAndKeepsTheFirstPhotos()
+    {
+        var (over, added) = ImportApi.ReadAddedPhotos("over\n1\tblob:fake/1");
+
+        Assert.True(over);
+        Assert.Equal([("1", "blob:fake/1")], added);
+    }
+
+    [Fact]
+    public void AddedPhotos_WithoutLines_HasNoPhoto()
+    {
+        var (over, added) = ImportApi.ReadAddedPhotos("ok");
+
+        Assert.False(over);
+        Assert.Empty(added);
+    }
+
     // A stand-in server: every call gets the same status and JSON body.
     private sealed class Answer(HttpStatusCode status, string body) : HttpMessageHandler
     {

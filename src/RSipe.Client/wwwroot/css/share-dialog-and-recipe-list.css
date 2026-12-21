@@ -484,6 +484,128 @@
     opacity: 0.6;
 }
 
+/* The photo picker tile (Components/PhotoTile.razor): the label of a hidden file input, so a click or Enter opens the
+   picker and the keyboard and a screen reader reach the input. The import's add tile (Pages/ImportPage.razor) and the
+   editor's empty photo field (Components/PhotoField.razor). */
+.photo-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    box-sizing: border-box;
+    min-height: 128px;
+    padding: 1rem;
+    border: 2px dashed var(--edge);
+    border-radius: 14px;
+    background: var(--field);
+    color: var(--text);
+    text-align: center;
+    cursor: pointer;
+}
+
+.photo-tile:hover {
+    border-color: var(--accent);
+}
+
+.photo-tile:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.photo-tile:has(input:disabled) {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.photo-tile-title {
+    font-weight: 600;
+}
+
+.photo-tile-sub {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.photo-tile svg {
+    color: var(--accent);
+}
+
+/* The picked pages of a photo import (Pages/ImportPage.razor): thumbnails in page order, each with its number and a
+   remove button, then the tile for the next page while there is room. */
+.photo-pages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.photo-page {
+    position: relative;
+}
+
+.photo-page img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.photo-page-number {
+    position: absolute;
+    left: 0.375rem;
+    bottom: 0.375rem;
+    min-width: 1.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+/* The remove button: a 32 px circle you see, inside the 44 px target. */
+.photo-page-remove {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.photo-page-remove span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    background: var(--bg);
+}
+
+/* The add tile inside the list takes the height of a thumbnail, not the 128 px of the big tile. */
+.photo-pages .photo-tile {
+    min-height: 0;
+    height: 100%;
+    aspect-ratio: 3 / 4;
+    padding: 0.5rem;
+}
+
 /* Text and an edge in the same colour, so the badge does not rely on colour alone. */
 .badge-draft {
     padding: 0.125rem 0.5rem;

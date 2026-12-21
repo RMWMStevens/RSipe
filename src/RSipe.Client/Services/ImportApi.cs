@@ -45,17 +45,17 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
             logger);
 
     /// <summary>
-    /// Shrinks the one to three photos picked in the input with this id in the browser and sends them as one import. The server
-    /// starts a job that reads them with the AI (<see cref="ImportJobApi"/>). The photos are not kept anywhere. The module loads
-    /// here, so a start on another page loads nothing of it.
+    /// Sends the kept pages of a photo import, in the order of their handles (comma-separated), as one import, with the picked
+    /// language (null for the automatic choice). The server starts a job that reads them with the AI (<see cref="ImportJobApi"/>).
+    /// The photos are not kept anywhere. The module loads here, so a start on another page loads nothing of it.
     /// </summary>
-    public async Task<PhotoReading> PhotoAsync(string inputId)
+    public async Task<PhotoReading> PhotoAsync(string? language, string handles)
     {
         string reply;
         try
         {
             await PhotoScript.LoadAsync();
-            reply = await PhotoScript.ImportPhotoAsync(inputId, ImportPaths.Photo);
+            reply = await PhotoScript.SendImportPhotosAsync(ImportPaths.Photo, language, handles);
         }
         catch (Exception exception) when (exception is JSException or PlatformNotSupportedException)
         {
@@ -67,7 +67,22 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
     }
 
     /// <summary>
-    /// Reads the reply of <c>importPhoto</c> in <c>photo.js</c>: empty when no file is picked, "+" when more than three are picked,
+    /// Reads the reply of <c>addImportPhotos</c> in <c>photo.js</c>: the first line is "over" when the pick held more files
+    /// than the room left, else "ok"; then one line per kept photo, its handle and preview address separated by a tab.
+    /// </summary>
+    public static (bool Over, (string Handle, string PreviewUrl)[] Added) ReadAddedPhotos(string reply)
+    {
+        var lines = reply.Split('\n');
+        var added = lines.Skip(1)
+            .Select(line => line.Split('\t'))
+            .Where(parts => parts.Length == 2)
+            .Select(parts => (parts[0], parts[1]))
+            .ToArray();
+        return (lines.Length > 0 && lines[0] == "over", added);
+    }
+
+    /// <summary>
+    /// Reads the reply of <c>sendImportPhotos</c> in <c>photo.js</c>: empty when no page is kept, "+" when more than three are
     /// "!" when the browser could not read a photo, else the status, the Retry-After seconds and the body, separated by tabs.
     /// </summary>
     public static PhotoReading ReadPhotoReply(string reply)

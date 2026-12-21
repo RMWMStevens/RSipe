@@ -361,26 +361,6 @@ a.more-row:hover {
     gap: 0.5rem;
 }
 
-.nutrition-info {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--edge);
-    border-radius: 50%;
-    color: var(--text);
-    background: transparent;
-    cursor: pointer;
-}
-
-.nutrition-info[aria-expanded="true"] {
-    background: var(--selected);
-}
-
 .nutrition-info-body {
     display: flex;
     flex-direction: column;

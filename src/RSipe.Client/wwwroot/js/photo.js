@@ -1,7 +1,8 @@
 // The browser side of a recipe's photo: it turns a picked file into the two small JPEGs the server
 // accepts and sends them. .NET can't decode an image, so this file does it. The bytes stay here:
 // .NET holds a handle, and asks for the preview and the upload by it. The photo import (Photo tab of the
-// import page) uses the same shrink and sends one to three JPEGs of one recipe without a handle. An ES module that .NET imports
+// import page) keeps the picked files here by handle, one per page, and sends them as one to three JPEGs
+// of one recipe when .NET asks; .NET owns the list and the order. An ES module that .NET imports
 // with JSHost.ImportAsync when page 1 of the editor opens or a photo import starts (Services/PhotoScript.cs),
 // so a start on another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
 //
@@ -173,6 +174,8 @@ export function create(env) {
     let lastHandle = 0;
     /** @type {Map<string, { body: Uint8Array, previewUrl: string }>} */
     const items = new Map();
+    /** @type {Map<string, { file: any, previewUrl: string }>} The import's picked pages, by handle; .NET owns the list. */
+    const importPhotos = new Map();
 
     function toJpeg(canvas, quality) {
         return new Promise((resolve, reject) => {
@@ -266,35 +269,73 @@ export function create(env) {
             }
         },
 
-        // The photo import: shrinks the files picked in the input with this id (the pages of one recipe, in the order picked) to
-        // one JPEG each, as small as IMPORT_BYTES says for their number, and sends them with POST to the url as one
-        // IMPORT_TYPE body. Nothing is kept: no handle, no preview, and the input keeps its files so a second try needs no new
-        // pick. Returns "" when there is no file, "+" when there are more than IMPORT_MAX_PHOTOS (nothing is sent) and "!" when the
-        // browser can't read one; else the status code (0 when there was no answer), the Retry-After header's text (empty when
-        // none) and the answer's text, separated by tabs. The answer's text is read for 202 (the job) and 400 (the reason) only:
-        // the other answers have no body that matters.
-        async importPhoto(inputId, url) {
-            const files = [...(env.document.getElementById(inputId)?.files ?? [])];
-            if (files.length === 0) {
+        // The photo import, one page at a time: keeps the files picked in the input with this id, up to room more, each
+        // with a preview address, and clears the input so the same file can be picked again. Returns the first line "over"
+        // when the pick held more files than the room left (the first room files are kept), else "ok", then one line per
+        // kept file: its handle and preview address, separated by a tab. Nothing is decoded yet: that happens at the send.
+        async addImportPhotos(inputId, room) {
+            const input = env.document.getElementById(inputId);
+            const files = [...(input?.files ?? [])];
+            if (input) {
+                input.value = '';
+            }
+
+            const kept = files.slice(0, Math.max(0, room));
+            const added = kept.map(file => {
+                const handle = String(++lastHandle);
+                const previewUrl = env.URL.createObjectURL(file);
+                importPhotos.set(handle, { file, previewUrl });
+                return handle + '\t' + previewUrl;
+            });
+            return [files.length > kept.length ? 'over' : 'ok', ...added].join('\n');
+        },
+
+        // Forgets one picked page and frees its preview.
+        removeImportPhoto(handle) {
+            const item = importPhotos.get(handle);
+            if (item) {
+                env.URL.revokeObjectURL(item.previewUrl);
+                importPhotos.delete(handle);
+            }
+        },
+
+        // The photo import: shrinks the kept pages, in the order of the handles, to one JPEG each, as small as
+        // IMPORT_BYTES says for their number, and sends them with POST to the url as one IMPORT_TYPE body, with the
+        // picked language as the X-RSipe-Language header when there is one. Returns "" when there is no page, "+" when
+        // there are more than IMPORT_MAX_PHOTOS (nothing is sent) and "!" when the browser can't read one or a handle is
+        // unknown; else the status code (0 when there was no answer), the Retry-After header's text (empty when none) and
+        // the answer's text, separated by tabs. The answer's text is read for 202 (the job) and 400 (the reason) only.
+        // The pages stay kept, so a failed send can be tried again; .NET removes them when the job starts.
+        async sendImportPhotos(url, language, handlesCsv) {
+            const handles = handlesCsv.split(',').filter(handle => handle.length > 0);
+            if (handles.length === 0) {
                 return '';
             }
-            if (files.length > IMPORT_MAX_PHOTOS) {
+            if (handles.length > IMPORT_MAX_PHOTOS) {
                 return '+';
             }
 
             const photos = [];
             try {
-                for (const file of files) {
-                    photos.push((await makeVersion(await env.decode(file), LARGE_EDGE, IMPORT_BYTES[files.length])).bytes);
+                for (const handle of handles) {
+                    const item = importPhotos.get(handle);
+                    if (!item) {
+                        return '!';
+                    }
+                    photos.push((await makeVersion(await env.decode(item.file), LARGE_EDGE, IMPORT_BYTES[handles.length])).bytes);
                 }
             } catch {
                 return '!';
             }
 
             try {
+                const headers = { 'Content-Type': IMPORT_TYPE };
+                if (language) {
+                    headers['X-RSipe-Language'] = language;
+                }
                 const response = await env.fetch(url, {
                     method: 'POST',
-                    headers: { 'Content-Type': IMPORT_TYPE },
+                    headers,
                     body: packPhotos(photos),
                     credentials: 'same-origin',
                 });
@@ -352,4 +393,6 @@ function inBrowser() {
 export const prepare = inputId => inBrowser().prepare(inputId);
 export const release = handle => inBrowser().release(handle);
 export const upload = (handle, url) => inBrowser().upload(handle, url);
-export const importPhoto = (inputId, url) => inBrowser().importPhoto(inputId, url);
+export const addImportPhotos = (inputId, room) => inBrowser().addImportPhotos(inputId, room);
+export const removeImportPhoto = handle => inBrowser().removeImportPhoto(handle);
+export const sendImportPhotos = (url, language, handles) => inBrowser().sendImportPhotos(url, language, handles);

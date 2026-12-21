@@ -76,6 +76,38 @@ public sealed class ImportJobApiTests
     }
 
     [Fact]
+    public async Task Photo_WithALanguageHeader_EndsTheJobWithThatLanguage_AndWithoutOneKeepsTheReadOne()
+    {
+        var reader = new FakeRecipeReader();
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var picked = await client.StartJobAsync(1, "nl");
+        var automatic = await client.StartJobAsync(1);
+        await client.WaitForJobAsync(picked);
+        await client.WaitForJobAsync(automatic);
+
+        var pickedRead = await AnswerOf(await client.JobAsync(picked));
+        var automaticRead = await AnswerOf(await client.JobAsync(automatic));
+        Assert.Equal("nl", pickedRead.Recipe!.Language);
+        Assert.Equal("en", automaticRead.Recipe!.Language);
+    }
+
+    [Fact]
+    public async Task Photo_WithALanguageHeaderThatIsNotNlOrEn_Answers400_AndNoJobIsMade()
+    {
+        var reader = new FakeRecipeReader();
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var response = await client.PostPhotosAsync(1, "fr");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Empty(reader.PhotoCalls.Snapshot());
+        Assert.Empty(await client.JobsAsync());
+    }
+
+    [Fact]
     public async Task Photo_NoReader_AnswersNotSetUp_AndNoJobIsMade()
     {
         await using var app = await StartAsync(null);
