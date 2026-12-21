@@ -297,6 +297,14 @@
             document.querySelector(selector)?.focus();
         },
 
+        // For a control that takes the place of the one that had the focus: moves it only when nothing has it, so a user
+        // who went on to another field stays there, and without a scroll.
+        focusIfLost(selector) {
+            if (document.activeElement === document.body) {
+                document.querySelector(selector)?.focus({ preventScroll: true });
+            }
+        },
+
         storage: {
             get: readStorage,
             set: writeStorage,

@@ -216,10 +216,10 @@ public sealed class ImportPageMarkupTests
         // The tile and the preview replace each other, so the control that had the focus leaves the page.
         var field = Text("Components", "PhotoField.razor");
 
-        Assert.Equal(2, Count(field, "@ref=\"_input\""));
         Assert.Contains("_focusInput = !hadPreview;", field, StringComparison.Ordinal);
         var remove = field.IndexOf("private void RemoveClicked", StringComparison.Ordinal);
         Assert.Contains("_focusInput = true;", field[remove..], StringComparison.Ordinal);
-        Assert.Contains("_input.FocusAsync(preventScroll: true)", field, StringComparison.Ordinal);
+        // Only when nothing has the focus: a pick takes a moment, and the user may be typing elsewhere by then.
+        Assert.Contains("\"rsipe.focusIfLost\", $\"#{InputId}\"", field, StringComparison.Ordinal);
     }
 }

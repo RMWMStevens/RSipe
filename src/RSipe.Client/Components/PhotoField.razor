@@ -2,6 +2,7 @@
 @using Microsoft.Extensions.Logging
 @inject IStringLocalizer<Strings> Text
 @inject ILogger<PhotoField> Logger
+@inject IJSRuntime JS
 
 @* A photo of the recipe on page 1 of the editor. While the field holds no photo it is the same tile as the
    import's photo picker (Components/PhotoTile.razor); with a photo it shows the preview, "Change photo" and
@@ -18,7 +19,7 @@
             <img class="photo-preview" src="@url" width="@width" height="@height" alt="@Title" />
             <div class="photo-actions">
                 <label class="button button-outline photo-pick">
-                    <input id="@InputId" @ref="_input" class="visually-hidden" type="file" accept="image/*" disabled="@(!_ready)" aria-disabled="@(Disabled ? "true" : null)"
+                    <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(!_ready)" aria-disabled="@(Disabled ? "true" : null)"
                            aria-describedby="@(_error is null ? null : $"{InputId}-error")" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
                     @Text["ChangePhoto"]
                 </label>
@@ -29,7 +30,7 @@
     else
     {
         <PhotoTile Title="@Text["AddPhoto"]">
-            <input id="@InputId" @ref="_input" class="visually-hidden" type="file" accept="image/*" disabled="@(!_ready)" aria-disabled="@(Disabled ? "true" : null)"
+            <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(!_ready)" aria-disabled="@(Disabled ? "true" : null)"
                    aria-describedby="@(_error is null ? null : $"{InputId}-error")" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
         </PhotoTile>
     }
@@ -47,7 +48,6 @@
 @code {
     private string? _error;
     private bool _ready;
-    private ElementReference _input;
     private bool _focusInput;
 
     /// <summary>The photo this field edits.</summary>
@@ -113,15 +113,15 @@
         _focusInput = true;
     }
 
-    // The empty tile and the preview replace each other, so the control that had the focus leaves the page: after the
-    // first pick and after a remove the focus goes to the new file input, without a scroll: a mouse or touch user
-    // must see the page stay where it is. Not an `async` method: that one adds 2.8 KiB to the first download.
+    // The empty tile and the preview replace each other, so the control that had the focus leaves the page. After the
+    // first pick and after a remove the focus then goes to the new file input.
+    // Not an `async` method: that makes the first download larger.
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
         if (!_focusInput)
             return Task.CompletedTask;
 
         _focusInput = false;
-        return _input.FocusAsync(preventScroll: true).AsTask();
+        return JS.InvokeVoidAsync("rsipe.focusIfLost", $"#{InputId}").AsTask();
     }
 }
