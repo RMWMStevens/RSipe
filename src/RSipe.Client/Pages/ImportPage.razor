@@ -109,7 +109,7 @@ else
     // The language the member picked; null (Automatic) lets the import read it from the page or guess it from the text.
     private string? _language;
     private string? _error;
-    private bool _readOnDevice;
+    private bool _aiNotAvailable;
     private bool _busy;
     private bool _signedOut;
 
@@ -154,7 +154,7 @@ else
             return;
 
         _error = null;
-        _readOnDevice = false;
+        _aiNotAvailable = false;
         var link = _link.Trim();
         var text = _text.Trim();
         if (_tab == Way.Link && link.Length == 0)
@@ -210,9 +210,9 @@ else
                 return;
 
             var draft = ImportDraftBuilder.Build(recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams));
-            if (_readOnDevice)
+            if (_aiNotAvailable)
             {
-                draft = draft with { Report = draft.Report with { ReadOnDevice = true } };
+                draft = draft with { Report = draft.Report with { AiNotAvailable = true } };
             }
 
             Editor.StartImported(_language is { } picked ? draft with { Language = picked } : draft);
@@ -253,7 +253,7 @@ else
         var parsed = ReadText(text);
         if (parsed is not null && decision == TextImportRouting.Decision.ReadOnDeviceWithNotice)
         {
-            _readOnDevice = true;
+            _aiNotAvailable = true;
         }
 
         return parsed;

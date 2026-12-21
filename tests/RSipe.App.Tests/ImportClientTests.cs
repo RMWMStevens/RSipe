@@ -292,11 +292,11 @@ public sealed class ImportClientTests
     }
 
     [Fact]
-    public void Summary_ReadOnDevice_AddsTheNotice()
+    public void Summary_AiNotAvailable_AddsTheNotice()
     {
-        var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(2, 3, 0, 0, ReadOnDevice: true), toCheck: 0);
+        var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(2, 3, 0, 0, AiNotAvailable: true), toCheck: 0);
 
-        Assert.Equal("SummaryStart(IngredientsCountMany(2), StepsCountMany(3)) ReadOnDeviceNote OwnWords", text);
+        Assert.Equal("SummaryStart(IngredientsCountMany(2), StepsCountMany(3)) AiNotAvailableNote OwnWords", text);
     }
 
     /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>

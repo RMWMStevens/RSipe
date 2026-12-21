@@ -174,7 +174,7 @@
   <data name="OwnWords" xml:space="preserve">
     <value>Imported steps: put them in your own words before you publish.</value>
   </data>
-  <data name="ReadOnDeviceNote" xml:space="preserve">
+  <data name="AiNotAvailableNote" xml:space="preserve">
     <value>The AI was not available, so the text was read on your device: check it well.</value>
   </data>
   <data name="Close" xml:space="preserve">

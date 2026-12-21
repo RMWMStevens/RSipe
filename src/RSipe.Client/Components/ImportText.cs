@@ -27,9 +27,9 @@ public static class ImportText
         }
 
         var sentences = new List<string> { words["SummaryStart", string.Join("; ", parts)] };
-        if (report.ReadOnDevice)
+        if (report.AiNotAvailable)
         {
-            sentences.Add(words["ReadOnDeviceNote"]);
+            sentences.Add(words["AiNotAvailableNote"]);
         }
 
         if (report.Cut > 0)
