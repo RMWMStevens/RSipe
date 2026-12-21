@@ -254,9 +254,11 @@ function lexJs(source, i, state) {
         state.lastWord = null;
         return { end: i + 2, comment: false };
     }
-    if (ch === '.') {
-        // The mark for the word branch above: a name after a dot is a property. Any other
-        // token replaces the mark; whitespace and comments leave it, like the rest of the state.
+    if (ch === '.' && source[i + 1] !== '.' && source[i - 1] !== '.') {
+        // The mark for the word branch above: a name after a member-access dot is a property.
+        // The dots of a spread ... are not member access, so they fall through to the
+        // punctuator branch below and a keyword after the spread keeps its own status (a regex
+        // may follow it). Any other token replaces the mark; whitespace and comments leave it.
         state.prev = 'operator';
         state.lastWord = '.';
         return { end: i + 1, comment: false };

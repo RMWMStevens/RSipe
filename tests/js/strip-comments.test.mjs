@@ -77,6 +77,17 @@ test('stripJs treats a name after a dot as a property, not a keyword', () => {
     assert.equal(stripJs(source), 'x.if(a) / 2; \nx.while(a) / 2;\nx.for(a) / 2;\nx.with(a) / 2;\nx.return / 2; \nx.delete / 2;\n');
 });
 
+test('stripJs keeps a regex after a keyword that follows a spread', () => {
+    // The dots of a spread are not a member-access dot, so a keyword after the spread keeps
+    // its own status: a slash after yield there begins a regex, and a comment mark inside
+    // that regex is not a comment that eats the rest of the file.
+    const source = 'function* g() { const a = [...yield /a\\/*b/]; }\n';
+    assert.equal(stripJs(source), source);
+    // A real comment after the regex still goes.
+    assert.equal(stripJs('function* g() { const a = [...yield /a\\/*b/]; } /* note */\n'),
+        'function* g() { const a = [...yield /a\\/*b/]; } \n');
+});
+
 test('stripJs keeps a comment that must stay', () => {
     assert.equal(stripJs('/*! license */\nx();\n'), '/*! license */\nx();\n');
     assert.equal(stripJs('/* @license MIT */\nx();\n'), '/* @license MIT */\nx();\n');
