@@ -293,6 +293,10 @@
             document.documentElement.dataset.startTime = String(Math.round(milliseconds));
         },
 
+        focus(selector) {
+            document.querySelector(selector)?.focus();
+        },
+
         storage: {
             get: readStorage,
             set: writeStorage,

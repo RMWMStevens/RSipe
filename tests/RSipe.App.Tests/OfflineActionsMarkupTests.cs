@@ -110,6 +110,7 @@ public sealed class OfflineActionsMarkupTests
         Assert.Contains("NotConnected", notice, StringComparison.Ordinal);
         Assert.Contains("account-button", icon, StringComparison.Ordinal);
         Assert.Contains("aria-label", icon, StringComparison.Ordinal);
+        Assert.Contains("rsipe.focus", icon, StringComparison.Ordinal);
         Assert.Contains("ConnectionIcon", title, StringComparison.Ordinal);
         Assert.Contains("ConnectionNotice", layout, StringComparison.Ordinal);
         Assert.DoesNotContain("RetryBanner", layout, StringComparison.Ordinal);

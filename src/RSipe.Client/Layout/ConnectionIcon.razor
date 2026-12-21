@@ -1,5 +1,6 @@
 @inherits PopupMenuBase
 @inject ApiStatus Api
+@inject IJSRuntime JS
 @inject IStringLocalizer<Strings> Text
 
 @* The top bar's offline icon, next to the RSipe name and outside the title link (AppTitle places it there):
@@ -31,6 +32,7 @@
 
 @code {
     private ElementReference _dialog;
+    private bool _focusTitle;
 
     protected override void OnInitialized()
     {
@@ -44,14 +46,29 @@
         base.Dispose();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            // The button and the dialog leave the page with the icon, so the focus would fall to the body:
+            // put it on the title link.
+            await JS.InvokeVoidAsync("rsipe.focus", ".app-title");
+        }
+    }
+
     protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();
 
     private void OnChanged()
     {
-        // The connection came back while the panel was open: close it with its history entry.
+        // The connection came back while the panel was open: close it with its history entry. The focus moves
+        // to the title link after the render, because the dialog that had it leaves the page with the icon.
         if (!Api.IsUnreachable && IsOpen)
         {
             Dismiss();
+            _focusTitle = true;
         }
 
         _ = InvokeAsync(StateHasChanged);

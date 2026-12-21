@@ -54,3 +54,16 @@ test('the app back in the foreground still asks .NET', () => {
     fireDocument('visibilitychange');
     assert.deepEqual(listener.calls, [['OnVisibleAsync']]);
 });
+
+// The connection icon uses rsipe.focus to move the focus to the title link when the connection returns
+// while its panel is open (Layout/ConnectionIcon.razor): the panel leaves the page with the icon.
+test('rsipe.focus puts the focus on the element the selector finds, and ignores a miss', () => {
+    const focused = [];
+    const title = { focus: () => focused.push('title') };
+    const { page } = runApp({ document: { querySelector: selector => (selector === '.app-title' ? title : null) } });
+
+    page.rsipe.focus('.app-title');
+    page.rsipe.focus('.missing');
+
+    assert.deepEqual(focused, ['title']);
+});
