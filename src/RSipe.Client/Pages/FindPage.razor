@@ -15,7 +15,7 @@
     <div class="page-top page-top-tight">
         <BackLink Href="" Target="@Text["Recipes"]" />
         <h1>@Text["FindTitle"]</h1>
-        @if (HasSearch)
+        @if (HasSearch && !Api.IsUnreachable)
         {
             <div class="page-actions">
                 <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="FindSearch.All" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"

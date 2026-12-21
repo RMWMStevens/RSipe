@@ -42,6 +42,7 @@ public sealed class OfflineActionsMarkupTests
 
         Assert.Contains("Api.IsUnreachable", page, StringComparison.Ordinal);
         Assert.Contains("FindNeedsConnection", page, StringComparison.Ordinal);
+        Assert.Contains("HasSearch && !Api.IsUnreachable", page, StringComparison.Ordinal);
     }
 
     [Fact]
