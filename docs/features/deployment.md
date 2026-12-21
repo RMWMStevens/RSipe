@@ -33,7 +33,7 @@ Then, for what the PR changes:
 - `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists (the build job runs `deploy/tests/test-check-cloudflare-ips.sh`, the script's own test);
 - `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and, for a migration or model change, the migration bundle's run. Which run: see below.
 
-A client PR whose local size comes out above 3044 KiB also gets a full CI run on the branch (`gh workflow run ci.yml --ref <branch>`) before it leaves draft: the size the budget checks is then measured before the merge, not after it ([Download size](#download-size)).
+A client PR whose local size comes out above 3043 KiB also gets a full CI run on the branch (`gh workflow run ci.yml --ref <branch>`) before it leaves draft: the size the budget checks is then measured before the merge, not after it ([Download size](#download-size)). The trigger is 3043 KiB because the gap was up to 5.5 KiB, and a rebuild moves the size up to 1 KiB.
 
 ### Light run or full run
 
