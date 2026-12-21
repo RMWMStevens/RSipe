@@ -20,7 +20,7 @@ internal static partial class BrowserTheme
     [JSImport("globalThis.rsipe.theme.choice")]
     public static partial string Choice();
 
-    /// <summary>Returns what Same as device gives now: <see cref="Light"/> or <see cref="Dark"/>.</summary>
+    /// <summary>Returns what Device gives now: <see cref="Light"/> or <see cref="Dark"/>.</summary>
     [JSImport("globalThis.rsipe.theme.device")]
     public static partial string Device();
 

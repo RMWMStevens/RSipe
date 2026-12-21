@@ -78,8 +78,8 @@
   <data name="LanguageTitle" xml:space="preserve">
     <value>Language</value>
   </data>
-  <data name="LanguageSameAsDevice" xml:space="preserve">
-    <value>Same as device</value>
+  <data name="DeviceOption" xml:space="preserve">
+    <value>Device</value>
   </data>
   <data name="LanguageNow" xml:space="preserve">
     <value>Now {0}</value>
@@ -92,9 +92,6 @@
   </data>
   <data name="ThemeTitle" xml:space="preserve">
     <value>Theme</value>
-  </data>
-  <data name="ThemeSameAsDevice" xml:space="preserve">
-    <value>Same as device</value>
   </data>
   <data name="ThemeLight" xml:space="preserve">
     <value>Light</value>
@@ -943,7 +940,7 @@
     <value>English</value>
   </data>
   <data name="RecipeLanguageAuto" xml:space="preserve">
-    <value>Automatic</value>
+    <value>Auto</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Edit</value>

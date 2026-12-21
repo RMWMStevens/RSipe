@@ -78,8 +78,8 @@
   <data name="LanguageTitle" xml:space="preserve">
     <value>Taal</value>
   </data>
-  <data name="LanguageSameAsDevice" xml:space="preserve">
-    <value>Zelfde als apparaat</value>
+  <data name="DeviceOption" xml:space="preserve">
+    <value>Apparaat</value>
   </data>
   <data name="LanguageNow" xml:space="preserve">
     <value>Nu {0}</value>
@@ -92,9 +92,6 @@
   </data>
   <data name="ThemeTitle" xml:space="preserve">
     <value>Thema</value>
-  </data>
-  <data name="ThemeSameAsDevice" xml:space="preserve">
-    <value>Zelfde als apparaat</value>
   </data>
   <data name="ThemeLight" xml:space="preserve">
     <value>Licht</value>
@@ -943,7 +940,7 @@
     <value>Engels</value>
   </data>
   <data name="RecipeLanguageAuto" xml:space="preserve">
-    <value>Automatisch</value>
+    <value>Auto</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Wijzig</value>

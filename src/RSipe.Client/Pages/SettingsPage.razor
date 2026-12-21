@@ -5,10 +5,10 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* The device's settings, per device and not per member: the language and the theme as radio buttons, both kept on the
-   device (localStorage), and the freezer reminder (ReminderSettings.razor) and the group invitation notices
-   (InviteSettings.razor), which the server knows too.
-   Docs: docs/features/settings.md. *@
+@* The device's settings, per device and not per member: the language and the theme as one three-part pill each
+   (the automatic choice in the middle, as on the Import page), both kept on the device (localStorage), and the
+   freezer reminder (ReminderSettings.razor) and the group invitation notices (InviteSettings.razor), which the
+   server knows too. Docs: docs/features/settings.md. *@
 
 <div class="page-top">
     <BackLink Href="account" Target="@Text["Account"]" />
@@ -25,23 +25,35 @@
 else if (_started)
 {
     @* @key: after a pick that could not be kept, a new fieldset puts the checked button back on the stored choice. *@
-    <fieldset class="settings-group" aria-describedby="language-help" @key="_languageVersion">
+    <fieldset class="settings-group settings-pill" aria-describedby="language-help" @key="_languageVersion">
         <legend>@Text["LanguageTitle"]</legend>
         <p id="language-help" class="note">@Text["LanguageHelp"]</p>
-        @Choice("language", _languageRows, 0, BrowserLanguage.SameAsDevice, _language, Text["LanguageSameAsDevice"], null, NowLanguage(), PickLanguage)
-        @Choice("language", _languageRows, 1, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, null, PickLanguage)
-        @Choice("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, null, PickLanguage)
+        <div class="lang-switch">
+            @Pill("language", _languageRows, 0, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, true, PickLanguage)
+            @Pill("language", _languageRows, 1, BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, false, PickLanguage)
+            @Pill("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, true, PickLanguage)
+        </div>
+        @if (_language == BrowserLanguage.SameAsDevice)
+        {
+            <p class="note">@NowLanguage()</p>
+        }
         @if (_languageError is not null)
         {
             <p class="notice notice-warning" role="alert">@_languageError</p>
         }
     </fieldset>
 
-    <fieldset class="settings-group">
+    <fieldset class="settings-group settings-pill">
         <legend>@Text["ThemeTitle"]</legend>
-        @Choice("theme", _themeRows, 0, BrowserTheme.SameAsDevice, _theme, Text["ThemeSameAsDevice"], null, NowTheme(), PickTheme)
-        @Choice("theme", _themeRows, 1, BrowserTheme.Light, _theme, Text["ThemeLight"], null, null, PickTheme)
-        @Choice("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, null, PickTheme)
+        <div class="lang-switch">
+            @Pill("theme", _themeRows, 0, BrowserTheme.Light, _theme, Text["ThemeLight"], null, false, PickTheme)
+            @Pill("theme", _themeRows, 1, BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, false, PickTheme)
+            @Pill("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, false, PickTheme)
+        </div>
+        @if (_theme == BrowserTheme.SameAsDevice)
+        {
+            <p class="note">@NowTheme()</p>
+        }
     </fieldset>
 
     <ReminderSettings />
@@ -49,13 +61,13 @@ else if (_started)
 }
 
 @code {
-    private static readonly string[] LanguageChoices = [BrowserLanguage.SameAsDevice, BrowserLanguage.Dutch, BrowserLanguage.English];
+    // The language rows in the order of the pill: Dutch, Device, English. Only these rows are read (the focus after a
+    // refused pick); Pill keeps every row it draws, so the theme group gets an array of its own size.
+    private static readonly string[] LanguageChoices = [BrowserLanguage.Dutch, BrowserLanguage.SameAsDevice, BrowserLanguage.English];
 
-    // Same as device, Light and Dark.
+    // Light, Device and Dark.
     private const int ThemeChoiceCount = 3;
 
-    // The radio buttons of each group, in the order of the choices. Only the language rows are read (the focus after a
-    // refused pick); Choice keeps every row it draws, so the theme group gets an array of its own size.
     private readonly ElementReference[] _languageRows = new ElementReference[LanguageChoices.Length];
     private readonly ElementReference[] _themeRows = new ElementReference[ThemeChoiceCount];
     private bool _started;
@@ -114,25 +126,20 @@ else if (_started)
         @Text[_deviceTheme == BrowserTheme.Light ? "ThemeNowLight" : "ThemeNowDark"]
     };
 
-    // One radio row. rows[index] keeps its input, lang is the language of the label when it differs from the app's.
-    private RenderFragment Choice(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, RenderFragment? hint, Action<string> pick) => __builder =>
+    // One part of a pill: a real radio button in a label, so the arrow keys and a screen reader work, with the flag
+    // when the part has one and the name in its own language when it differs from the app's. rows[index] keeps its
+    // input for the focus after a refused pick.
+    private RenderFragment Pill(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, bool flag, Action<string> pick) => __builder =>
     {
         var isChecked = value == current;
-        <label class="choice-option @(isChecked ? "choice-option-checked" : null)">
-            <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="rows[index]"
-                   @onchange="() => pick(value)" />
-            @if (hint is null)
+        <label class="lang-option">
+            <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="rows[index]" @onchange="() => pick(value)" />
+            @if (flag)
             {
-                <span lang="@lang">@label</span>
+                <LanguageFlag Code="@value" />
             }
-            else
-            {
-                <span class="choice-option-text">
-                    <span lang="@lang">@label</span>
-                    <span class="choice-hint">@hint</span>
-                </span>
-            }
-        </label>
+            <span lang="@lang">@label</span>
+        </label>;
     };
 
     private void PickTheme(string choice)

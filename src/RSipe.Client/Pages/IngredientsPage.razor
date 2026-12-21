@@ -44,7 +44,7 @@ else
         }
     </div>
 
-    var activeId = Wide.IsWide ? ActiveId : 0; // only a wide window uses it
+    var activeId = Wide.IsWide ? _forms.ActiveId(RowIsListed) : 0; // only a wide window uses it
     <div class="admin-columns">
         <div class="admin-side">
             <div class="ingredient-search" role="search">
@@ -57,7 +57,7 @@ else
             </div>
 
             @* On a wide window the add form is in the right column, so the button stays. *@
-            @if (_adding && !Wide.IsWide)
+            @if (_forms.Adding && !Wide.IsWide)
             {
                 @AddForm
             }
@@ -121,7 +121,7 @@ else
         {
             @* The form of the picked row (it shows its own section here), or the add form; with nothing open, a hint. *@
             <div class="admin-main admin-sticky ingredient-panel">
-                @if (_adding && activeId == AddFormId)
+                @if (_forms.Adding && activeId == OpenForms.AddFormId)
                 {
                     @AddForm
                 }
@@ -155,7 +155,6 @@ else
     // An ingredient was removed by someone else while its row was in use.
     private bool _gone;
     private string _search = "";
-    private bool _adding;
     private bool _busy;
     private bool _addFailed;
     private bool _focusAdd;
@@ -176,19 +175,12 @@ else
     private int _focusRow;
     private bool _focusSearch;
 
-    // The forms that are open, in the order they were opened: a row's id, or AddFormId for the add form. On a phone they can be
-    // several. A wide window shows the last one that is still there (ActiveId) and closes the others.
-    private const int AddFormId = -1;
-    private readonly List<int> _open = [];
+    // The forms that are open and the rules around them (the order, the active one, a wide window): OpenForms.
+    private readonly OpenForms _forms = new();
 
-    // 0 when none is open. A form whose row is not in the list any more (a remove) does not count; a search keeps the rows with an open form (Shown).
-    private int ActiveId => _open.LastOrDefault(id => id == AddFormId ? _adding : _all is not null && Shown().Any(ingredient => ingredient.Id == id));
-
-    private void Activate(int id)
-    {
-        _open.Remove(id);
-        _open.Add(id);
-    }
+    // A row counts as still there while the catalogue list holds it. Shown() keeps every row whose form is open, so
+    // for an id in the open list checking _all is the same as checking Shown().
+    private bool RowIsListed(int id) => _all is not null && _all.Any(ingredient => ingredient.Id == id);
 
     protected override void OnInitialized()
     {
@@ -198,45 +190,21 @@ else
 
     public void Dispose() => Wide.Changed -= OnWideChanged;
 
-    // Going wide keeps the form that is open and was opened last: the rows close themselves (Wide and ActiveId), and so does the add form.
+    // Going wide keeps the form that is open and was opened last: the rows close themselves (Wide and the active id), and so does the add form.
     private void OnWideChanged()
     {
         if (Wide.IsWide)
         {
-            var keep = ActiveId;
-            _open.Clear();
-            if (keep != 0)
-            {
-                _open.Add(keep);
-            }
-
-            if (_adding && keep != AddFormId)
-            {
-                _adding = false;
-            }
+            _forms.WentWide(RowIsListed);
         }
 
         _ = InvokeAsync(StateHasChanged);
     }
 
-    // On a wide window the add form gives way to the row's form, unless its own call is still running (then it takes the column back when that ends).
-    // The other rows close themselves then (OnParametersSet), so they leave the list of open forms: a search keeps only rows that are open.
-    // A row whose call is still running stays open until it ends, but it leaves the list too (it comes back through Opened if the call ends with the form still open).
-    private void RowOpened(int id)
-    {
-        Activate(id);
-        if (Wide.IsWide)
-        {
-            _open.RemoveAll(open => open != id && open != AddFormId);
-        }
+    // The rules (the other rows leave the list, the add form gives way unless its own call runs) sit in OpenForms.RowOpened.
+    private void RowOpened(int id) => _forms.RowOpened(id, Wide.IsWide, _busy);
 
-        if (Wide.IsWide && !_busy)
-        {
-            _adding = false;
-        }
-    }
-
-    private void RowClosed(int id) => _open.Remove(id);
+    private void RowClosed(int id) => _forms.RowClosed(id);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -314,7 +282,7 @@ else
     // A wide window keeps its own focus (the row's).
     private void RowSaved(int id)
     {
-        if (!Wide.IsWide && _open.Count == 0)
+        if (!Wide.IsWide && _forms.Count == 0)
         {
             _focusRow = id;
             _wantRow = id;
@@ -325,7 +293,7 @@ else
     // (the not-checked ones, then the checked ones), else the one before it, else the search field.
     private void RowRemoved(int id)
     {
-        if (Wide.IsWide || _open.Count != 0 || _all is null)
+        if (Wide.IsWide || _forms.Count != 0 || _all is null)
             return;
 
         var shown = Shown();
@@ -342,7 +310,7 @@ else
     {
         var query = TextNormalizer.Normalize(_search);
         return [.. _all!.Where(ingredient => query.Length == 0
-            || _open.Contains(ingredient.Id)
+            || _forms.IsOpen(ingredient.Id)
             || (ingredient.NameEn is { } english && TextNormalizer.Normalize(english).Contains(query, StringComparison.Ordinal))
             || (ingredient.NameNl is { } dutch && TextNormalizer.Normalize(dutch).Contains(query, StringComparison.Ordinal)))];
     }
@@ -350,9 +318,8 @@ else
     private void StartAdd()
     {
         // The form is open in the right column already: the button takes the focus there and keeps what was typed.
-        if (_adding && Wide.IsWide)
+        if (_forms.StartAdd(Wide.IsWide))
         {
-            Activate(AddFormId);
             _focusAddForm = true;
             return;
         }
@@ -360,15 +327,12 @@ else
         _draft = new IngredientDraft();
         _errors = [];
         _addFailed = false;
-        _adding = true;
-        Activate(AddFormId);
         _focusAddForm = true;
     }
 
     private void CloseAdd()
     {
-        _adding = false;
-        _open.Remove(AddFormId);
+        _forms.CloseAdd();
         _focusAdd = true;
     }
 
@@ -399,9 +363,8 @@ else
             }
 
             // The focus stays where the admin is typing when they went on to a row's form meanwhile.
-            _focusAdd = !Wide.IsWide || ActiveId == AddFormId;
-            _adding = false;
-            _open.Remove(AddFormId);
+            _focusAdd = !Wide.IsWide || _forms.ActiveId(RowIsListed) == OpenForms.AddFormId;
+            _forms.CloseAdd();
             _search = "";
             await LoadAsync();
         }
@@ -409,10 +372,7 @@ else
         {
             _busy = false;
             // A call that ended with the form still open (a refusal, a failure) takes the column back, so its message shows.
-            if (_adding && Wide.IsWide && ActiveId != AddFormId)
-            {
-                Activate(AddFormId);
-            }
+            _forms.TakeColumnBack(Wide.IsWide, RowIsListed);
         }
     }
 }
