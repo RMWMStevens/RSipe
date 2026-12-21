@@ -153,6 +153,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Why:** the wait hid the device's matches. **Undo:** easy: one property, `RecipeApi.ListTimeout`.
 
+**Replaced by** [record 10 of Offline use](20261221-offline-use.md#10-how-long-does-a-call-wait-for-an-answer) (2026-12-21), in part: the other calls give up at 30 s too, not the browser's 100 s.
+
 ## 14. How do the filters open?
 
 **Decision:** in a popover over the list, like the sort menu: under the title line, the width of the column on a phone and 28 rem on a desktop, scrolling inside itself when it is tall, on the start screen and the Find page (Roel, 2026-12-15, from the autopilot question).
