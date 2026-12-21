@@ -53,7 +53,7 @@ sequenceDiagram
 
 `wwwroot/js/photo.js` does the work that .NET can't: it decodes the file through an `<img>`, which draws a photo upright by its orientation tag in every browser the app supports, and scales it on a canvas. The large version has its longer edge at most 1600 px and at most 800 KiB; the small one 320 px and 120 KiB. The JPEG quality steps down from 0.85 to 0.35, and when even that is too large, the picture shrinks by 15% and the steps run again. A transparent PNG gets a white background. The script then keeps only the segments the server accepts (the tables, the restart interval, the frame and scan headers, and a JFIF header) and drops the rest, so Exif, GPS, a colour profile and a comment never leave the phone. A file the browser can't decode gives "This photo can't be read".
 
-The bytes stay in JavaScript: `RecipeEditor` holds a handle per slot (`PhotoSlot`), and the preview is a `blob:` address. The module loads when page 1 opens (`PhotoScript.LoadAsync`), so a start on another page loads nothing of it ([Fast start](../fast-start.md), rule 7). The file input sits inside the label that looks like the button, so the keyboard and a screen reader reach it.
+The bytes stay in JavaScript: `RecipeEditor` holds a handle per slot (`PhotoSlot`), and the preview is a `blob:` address. The module loads when page 1 opens (`PhotoScript.LoadAsync`), so a start on another page loads nothing of it ([Fast start](../fast-start.md), rule 7). The file input sits inside the label that looks like the button or the tile, so the keyboard and a screen reader reach it.
 
 ### On the server
 
