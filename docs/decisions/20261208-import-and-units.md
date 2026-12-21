@@ -75,7 +75,8 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** its own honest name, "RSipe/1.0 (+https://rsipe.com)" (Roel, 2026-12-10).
 
 **Alternatives**
-- **Honest name (chosen, recommended):** a refusing site gets "This site doesn't allow it: copy the recipe text and paste it".- Claim to be Chrome: Jumbo and allrecipes work, but it goes around a bot check the site did not allow; Albert Heijn still fails.
+- **Honest name (chosen, recommended):** a refusing site gets "This site doesn't allow it: copy the recipe text and paste it". Jumbo and Albert Heijn need the paste.
+- Claim to be Chrome: Jumbo and allrecipes work, but it goes around a bot check the site did not allow; Albert Heijn still fails.
 
 **Why:** measured 2026-12-09 from Roel's PC: Jumbo and allrecipes refuse a fetch that says it is a server; Albert Heijn refuses both. **Undo:** cheap; one setting.
 
@@ -95,7 +96,8 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** it moves into the banner (Roel, 2026-12-11, from the autopilot question).
 
 **Alternatives**
-- **Merge into the banner (chosen):** page 3's note goes; its sentence ends the banner on page 1.- Same banner style on page 3 as well (the recommended option): the note stays where the steps are.
+- **Merge into the banner (chosen):** page 3's note goes; its sentence ends the banner on page 1.
+- Same banner style on page 3 as well (the recommended option): the note stays where the steps are.
 - Leave it as it is: the same field-like box stays on page 3.
 
 **Why:** one message about the import instead of two. **Undo:** cheap, the app only.
@@ -121,7 +123,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 
 **Alternatives**
 - **Small button on its own line (chosen):** it takes one line under the top row.
-- A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap; it takes one line too.
+- A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap.
 - A round icon at the end of the top row: saves the line, but an icon alone is harder to understand, and the row wraps on a 320 px phone in Dutch.
 
 **Why:** Roel's choice; it keeps the short label and the button he knows. **Undo:** cheap, the app only.
@@ -147,7 +149,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** "Import." with the dot, to show it is a short form (Roel, 2026-12-12, from the autopilot question; the wording is his own).
 
 **Alternatives**
-- **"Import." (chosen, Roel's own):** short enough for "Nieuw recept" to stay on one line from 375 px (measured on the design mockup).
+- **"Import." (chosen, Roel's own):** "Nieuw recept" stays on one line from 375 px (measured on the design mockup).
 - "Import" (recommended): about the same width, no dot; "Nieuw recept" is on one line at 390 px and on two lines at 360 px.
 - "Importeren" (as built): the full word, but the title wraps to two lines up to 390 px.
 - A round icon button: the narrowest, but an icon alone is harder to understand.
