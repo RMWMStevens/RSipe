@@ -82,7 +82,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
     }
 
     /// <summary>
-    /// Reads the reply of <c>sendImportPhotos</c> in <c>photo.js</c>: empty when no page is kept, "+" when more than three are
+    /// Reads the reply of <c>sendImportPhotos</c> in <c>photo.js</c>: empty when no page is kept, "+" when more than three are picked,
     /// "!" when the browser could not read a photo, else the status, the Retry-After seconds and the body, separated by tabs.
     /// </summary>
     public static PhotoReading ReadPhotoReply(string reply)
