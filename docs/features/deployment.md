@@ -1,6 +1,6 @@
 # Deployment
 
-A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/`, Markdown files or `tools/` starts no CI run. The [start-time check](#start-time-check) runs only on demand. rsipe.com [answers only Cloudflare](#only-cloudflare), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
+A merge to `main` builds, tests and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. A pull request gets no CI run: before it leaves draft, the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/`, Markdown files or `tools/` starts no CI run. The [start-time check](start-time-check.md) runs only on demand. rsipe.com [answers only Cloudflare](#only-cloudflare), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
 This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
@@ -33,7 +33,7 @@ Then, for what the PR changes:
 - `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists (the build job runs `deploy/tests/test-check-cloudflare-ips.sh`, the script's own test);
 - `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and, for a migration or model change, the migration bundle's run. Which run: see below.
 
-A local publish counts about 5 KiB less than CI ([Download size](#download-size)), so a client PR whose local size comes out above 3044 KiB also gets a full CI run on the branch (`gh workflow run ci.yml --ref <branch>`) before it leaves draft: the size the budget checks is then measured before the merge, not after it.
+A client PR whose local size comes out above 3044 KiB also gets a full CI run on the branch (`gh workflow run ci.yml --ref <branch>`) before it leaves draft: the size the budget checks is then measured before the merge, not after it ([Download size](#download-size)).
 
 ### Light run or full run
 
@@ -100,18 +100,6 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 `.github/scripts/check-download-size.sh` adds up every file under `wwwroot/app/` in the publish output, without `.map` files, each at the size of its `.br` copy where one exists. Above 3050 KiB the build fails ([record 14](../decisions/20261207-start-speed.md#14-may-the-download-budget-go-up-for-the-nutrition-block)). The job summary lists the total and the 10 largest files. It also adds up `wwwroot/scanner/` (the [barcode reader](barcode-scan.md#the-scan-in-the-browser), loaded on demand) the same way, fails above 400 KiB, and fails when `service-worker-assets.js` names the folder, so it can't slip into the first download.
 
 A publish on a Windows PC counts about 5 KiB less than the same commit in CI on Linux (measured 5.1 and 5.5 KiB on 2026-12-21, almost all of it in `dotnet.native.wasm`). The budget fails on the CI number, so a local pass close to the budget can still fail there.
-
-## Start-time check
-
-`.github/workflows/start-time.yml` checks that a pull request does not make a start from the cache slower. It runs only on demand: when a pull request that changes `src/`, `tools/`, the build files or the check's own files gets the label `start-time` (`gh pr edit <number> --add-label start-time`). For another run, remove the label and add it again. A run takes 8 to 11 minutes (the 5 successful runs from 8 to 15 Dec 2026 took 8.2 to 10.7 minutes from start to end), and the comparison on a phone (see [Checks before a merge](#checks-before-a-merge)) measures the start before a PR leaves draft.
-
-1. It checks out the PR's merge commit, and the base (the merge commit's first parent) in a second folder.
-2. It publishes both with `.github/scripts/publish-app.sh`, the script the build job uses for the release. Both use the PR's copy of the script, so a change to the script itself is not measured. Each tree gets the SDK and the `wasm-tools` workload set of its own `global.json`, as the build job does, and is published from its own folder, because `dotnet` takes the SDK from the `global.json` of the folder it runs in. So a PR that moves the SDK is compared with a base that still builds with the old one: the base's lock files fail a locked restore with the new SDK. The base is published first, since the PR's workload set replaces the base's when only the patch version differs (one SDK feature band).
-3. It builds the PR's migration bundle and runs it once on a new SQLite file. Both builds use that file.
-4. `tools/measure-start/compare-start.mjs` runs the builds in the order base, PR, PR, base. Each run starts the build and opens it in Google Chrome with a new profile (made by `tools/chrome-profile.mjs`, which stores Chrome's Windows password answer so a PC does not log a failed sign-in), a Dutch browser language, a 412 x 915 window and a dark colour scheme, so the base and the PR draw the same palette. One visit installs the app, then warm-up starts follow: three in the first run, one in the others. Then it counts 5 starts from the cache, each in a new tab with a 4x CPU slowdown. The number is the app's own start time, from `<html data-start-time>`. The app runs as Production with `Login__Enabled=false`, because Production's login needs the mail settings of `app.env`. So the start screen of a PR build says that sign-in is coming: the check measures a start without a signed-in member.
-5. The check fails when the PR's median of 10 starts is more than 10% above the base's. The job summary shows both medians, the change, the largest contentful paint and each run's median.
-
-A red check does not block the merge. Rerun it once to rule out noise. A PR that makes the start slower on purpose says why in its description. A CPU slowdown is not a phone: the check catches more work at start, not effects that only a phone shows.
 
 ## Around the app
 
