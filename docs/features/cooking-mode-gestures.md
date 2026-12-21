@@ -30,7 +30,7 @@ The swipe, the swipe hint, the full height and the full screen button of [cookin
 
 ## Files
 
-- The swipe: `src/RSipe.Client/Pages/CookingPage.razor` (the touch listeners on `.cook`), `src/RSipe.Lib/Cooking/CookingSwipe.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (`html:has(.cook)`), `tests/RSipe.Lib.Tests/Cooking/CookingSwipeTests.cs`
+- The swipe: `src/RSipe.Client/Pages/CookingPage.razor` (the touch listeners on `.cook`), `src/RSipe.Lib/Cooking/CookingSwipe.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (`html:has(.cook)`), `tests/RSipe.Lib.Tests/Cooking/CookingSwipeTests.cs`, `tests/js/app-print.test.mjs` (`rsipe.zoomedIn`)
 - The swipe hint: `src/RSipe.Client/Components/CookingHints.razor` and the arrow rules in `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css`
 - Full height: `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (`.cook`, `.cook-nav`) and `src/RSipe.Client/wwwroot/css/print.css`
 - Full screen: `src/RSipe.Client/Components/FullScreenButton.razor`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.fullscreen`), `tests/js/app-fullscreen-install.test.mjs`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`
