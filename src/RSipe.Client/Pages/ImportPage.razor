@@ -203,7 +203,7 @@ else
         }
         catch (JSException)
         {
-            // The circuit is gone; the browser frees the previews with the page.
+            // The JS runtime is gone; the browser frees the previews with the page.
         }
     }
 
@@ -255,8 +255,9 @@ else
             var (over, added) = ImportApi.ReadAddedPhotos(reply);
             _photos.AddRange(added.Select(photo => new PickedPhoto(photo.Handle, photo.PreviewUrl)));
             Array.Resize(ref _removeButtons, _photos.Count);
-            if (added.Length > 0)
+            if (added.Length > 0 && _photos.Count < ImportPhotos.MaxCount)
             {
+                // Only while an add tile still renders: at the maximum no input exists to focus.
                 _focusAdd = true;
             }
 
