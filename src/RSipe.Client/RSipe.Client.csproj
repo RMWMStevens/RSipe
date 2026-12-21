@@ -88,9 +88,11 @@
 
     <ItemGroup>
       <!-- The wwwroot CSS and JS that are content, without the service worker files: the SDK
-           publishes those through the ServiceWorker item, updated below. -->
+           publishes those through the ServiceWorker item, updated below. The identity compare
+           normalizes the slashes first, as the SDK's own targets do: on Unix MSBuild writes
+           forward slashes in item specs, so a raw compare against wwwroot\ never matches there. -->
       <_StripCommentsSwap Include="@(Content)"
-                          Condition="$([System.String]::Copy('%(Content.Identity)').StartsWith('wwwroot\')) and ('%(Content.Extension)' == '.css' or '%(Content.Extension)' == '.js')" />
+                          Condition="$([System.String]::Copy('%(Content.Identity)').Replace('\', '/').StartsWith('wwwroot/')) and ('%(Content.Extension)' == '.css' or '%(Content.Extension)' == '.js')" />
       <_StripCommentsSwap Remove="@(ServiceWorker)" />
       <_StripCommentsSwap Remove="@(ServiceWorker->'%(PublishedContent)')" />
       <Content Remove="@(_StripCommentsSwap)" />
