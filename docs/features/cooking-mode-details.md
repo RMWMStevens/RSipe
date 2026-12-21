@@ -69,7 +69,7 @@ Cooking mode follows [Fast start](../fast-start.md):
 
 ## Files
 
-- `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/Services/BrowserZoom.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.zoomedIn`), `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Components/RecipeText.cs` (`TimerRowState`)
+- `src/RSipe.Client/Services/CookingStore.cs`, `src/RSipe.Client/Services/StepTimerService.cs`, `src/RSipe.Client/Services/StepTimerScript.cs`, `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Components/RecipeText.cs` (`TimerRowState`)
 - Food rules: `src/RSipe.Client/Components/FoodRuleBlock.razor`, `RuleLine.razor`, `src/RSipe.Client/Services/FoodRulesStore.cs`, `src/RSipe.Lib/Food/`
 - `src/RSipe.Client/Services/AccountStore.cs` (clears the places at a session end), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Lib/Cooking/` (`CookingPlace`, `CookingPlaces`, `CookingText`)
