@@ -79,7 +79,8 @@ public static partial class RecipeRules
 
     /// <summary>
     /// Returns every rule the recipe breaks to be published: the save rules, a type, an ingredient
-    /// and a step, and a change or a step in each variation. A published recipe keeps to these on every save.
+    /// and a step, a change or a step in each variation, and no gap in its texts. A published recipe
+    /// keeps to these on every save.
     /// </summary>
     public static IReadOnlyList<RuleError> CheckPublish(RecipeSave recipe)
     {
