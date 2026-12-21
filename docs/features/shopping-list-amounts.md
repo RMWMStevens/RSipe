@@ -73,4 +73,4 @@ flowchart TD
 
 - The sums: `src/RSipe.Lib/Shopping/ShoppingSum.cs` (with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingPacks`, `ShoppingLine` and `ShoppingResult`), `src/RSipe.Lib/Recipes/Scaling.cs`, `src/RSipe.Lib/Recipes/ServingRules.cs` (`Fit`), `src/RSipe.Lib/Shopping/ShoppingLineText.cs` (`Export`), `tests/RSipe.Lib.Tests/Shopping/ShoppingSumTests.cs`
 - Packs: `src/RSipe.Lib/Recipes/PackSize.cs`, `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`Pack`), `tests/RSipe.Lib.Tests/Shopping/ShoppingPacksTests.cs`
-- Variations and swaps: `src/RSipe.Lib/Shopping/ShoppingVariation.cs`, `src/RSipe.Lib/Swaps/RecipeSwaps.cs`, `src/RSipe.Lib/Food/FitVariation.cs`, `src/RSipe.App/Swaps/SwapOrchestrator.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingVariationTests.cs` and `ShoppingSwapSumTests.cs`
+- Variations and swaps: `src/RSipe.Lib/Shopping/ShoppingVariation.cs`, `src/RSipe.Lib/Swaps/RecipeSwaps.cs`, `src/RSipe.Lib/Swaps/CatalogueSwap.cs`, `src/RSipe.Lib/Food/FitVariation.cs`, `src/RSipe.App/Swaps/SwapOrchestrator.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingVariationTests.cs` and `ShoppingSwapSumTests.cs`
