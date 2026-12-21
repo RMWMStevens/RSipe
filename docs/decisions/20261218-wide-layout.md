@@ -139,12 +139,12 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 **Decision:** one width, 72rem, on every page, on a window wider than 74rem, with the phone's offsets (Roel, 2026-12-21, from the autopilot question).
 
 **Alternatives**
-- **One width, 72rem (chosen):** they never move between pages, the start screen's logo cannot jump, one CSS rule; on a 40rem page they sit 256 px outside the column.
+- **One width, 72rem (chosen):** they never move between pages, the start screen's logo cannot jump, one CSS rule; on a 40rem page the logo sits 256 px and the last button 264 px outside the column.
 - Follow each page, 40rem or 72rem: lines up with every page, but jumps 256 px between the two kinds of page and can jump once at the start.
 
 **Why:** on a big screen the logo and icons sat far from the content. **Undo:** easy, CSS only.
 
-**Replaces** [record 4](#4-does-the-top-bar-change-on-a-wide-screen) in part: the bar keeps its contents, only their width changes; and [record 2 of App logo](20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar) in part: on a window wider than 74rem the logo keeps to the page width instead of 16 px from the window's edge.
+**Replaces** [record 4](#4-does-the-top-bar-change-on-a-wide-screen) in part: the logo's and buttons' width changes; and [record 2 of App logo](20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar) in part: on a window wider than 74rem the logo keeps to the page width instead of 16 px from the window's edge.
 
 ## 13. Do the update, install and retry banners keep to the same width?
 
