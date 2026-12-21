@@ -265,7 +265,9 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 - The radio list with its hint, as [record 19 of Recipes](20261207-recipes.md#19-which-pages-get-the-language-switch) had: more text in plain sight, and three copies of the choice.
 - The switch below the panels, above Import (the first mockup): not the editor's place.
 
-**Why:** Roel asked for the editor's pill-like button and less text in plain sight. **Undo:** easy, one component. **Replaces** [record 19 of Recipes](20261207-recipes.md#19-which-pages-get-the-language-switch).
+**Why:** Roel asked for the editor's pill-like button and less text in plain sight. **Undo:** easy, one component.
+
+**Replaces** [record 19 of Recipes](20261207-recipes.md#19-which-pages-get-the-language-switch).
 
 ## 24. What does the Import page look like?
 
