@@ -12,7 +12,7 @@ namespace RSipe.App.Import;
 /// The photo import jobs of the members: makes a job, lists and reads a member's jobs, removes one, and ends one when its
 /// read is done. A job that still reads <see cref="StopAfter"/> after it was made, and that the <see cref="ImportJobQueue"/>
 /// does not hold (the app restarted), is ended as <see cref="AiImportReason.Stopped"/> when it is listed, read or swept, and
-/// the member gets the "could not be read" push then: the app does no database work at its start. See docs/features/photo-import.md.
+/// the member gets the failed push then: the app does no database work at its start. See docs/features/photo-import.md.
 /// </summary>
 public sealed class ImportJobOrchestrator(
     RSipeDbContext database,
