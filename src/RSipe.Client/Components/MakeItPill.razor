@@ -5,7 +5,7 @@
 
 @* A diet or allergen pill of the recipe page that leads to "Make it …" options: a button that opens a small popup with one
    link for each option the recipe offers. The open, close, focus and Back code is in PopupMenuBase. The popup is under the
-   row of pills (css: .label-chips holds the position), as wide as the row. A link replaces the popup's own history entry,
+   row of pills (css: .label-chips holds the position), at its left, as wide as the "+" and More menus. A link replaces the popup's own history entry,
    so Back from the page it opens comes back to the recipe, not to a copy of it. The chevron and the accent edge show that
    the pill is a button without motion or colour alone; the ring that pulses at the load is in css/motion.css.
    Docs: docs/features/swaps.md. *@
@@ -64,6 +64,6 @@
 
     protected override ValueTask FocusOnOpenAsync() => _links[0].FocusAsync();
 
-    // The link goes where the old button went. The popup's history entry is replaced, not kept under the new page.
+    // Opens the page the option leads to. The popup's history entry is replaced, not kept under the new page.
     private void Go(string address) => Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
 }

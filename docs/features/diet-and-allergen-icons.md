@@ -14,7 +14,7 @@ block-beta
     picker["Variation: (o) Original  ( ) Vegan"]:4
 ```
 
-- **The row** sits under the tiles (Type, Ready in) on the recipe page, above the food rules block on cooking mode's ingredients screen, under the rule below the facts on paper, and under the tiles on the shared page. The step screens and the overview of cooking mode don't have it.
+- **The row** sits under Start (after the tiles and the Variation picker) on the recipe page, above the food rules block on cooking mode's ingredients screen, under the rule below the facts on paper, and under the tiles on the shared page. The step screens and the overview of cooking mode don't have it.
 - **The diet chip** is first and bold: a leaf for Vegan and Vegetarian (the leaf of the variation icons), a fish for Pescatarian, a steak for Meat.
 - **An allergen chip** has the allergen's own icon and its name, in the order of the EU list (Gluten, Crustaceans, Eggs, Fish, Peanuts, Soybeans, Milk, Nuts, Celery, Mustard, Sesame, Sulphites, Lupin, Molluscs).
 - **No allergens:** a recipe whose ingredients are all labelled and hold no allergen shows a chip "No allergens listed".

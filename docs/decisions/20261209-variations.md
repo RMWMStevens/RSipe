@@ -1,6 +1,6 @@
 # Variations
 
-Source: the features "Variations" and "Contributed variations", 2026-12-09 to 2026-12-10. Only Roel's decisions are here.
+Source: the features "Variations" and "Contributed variations", 2026-12-09 to 2026-12-10, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 8 to 10), on 2026-12-19 and 2026-12-20. Only Roel's decisions are here.
 
 ## 1. What do the author's own variations cover?
 
@@ -79,3 +79,33 @@ Source: the features "Variations" and "Contributed variations", 2026-12-09 to 20
 - No check: nothing helps the creator.
 
 **Why:** the code (Vegan, Vegetarian, Gluten free, Dairy free) is the creator's free choice, and auto-apply later trusts it; this covers the author's variations too. The check reads the catalogue's diet and, for Gluten free and Dairy free, the gluten and milk allergen tags. **Undo:** cheap.
+
+## 8. Does "Add a variation" stay under the picker?
+
+**Decision:** no, it moves to the "+" menu of the top row, only there; a recipe without variations shows no Variation block (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **Only in the "+" menu (chosen):** the picker loses its add button; the row looks cleaner.
+- In both places: the button stays under the picker too.
+
+**Why:** one place for the action, and the picker shows only what there is to pick. **Undo:** easy, client only.
+
+## 9. Who sees "Add a variation" in the "+" menu?
+
+**Decision:** only members who are not the author (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **Not the author (chosen):** the author adds variations in the editor.
+- Also the author, opening the editor.
+
+**Why:** the author's way in is the editor; the menu row is for readers. **Undo:** easy.
+
+## 10. Does "Add your variation" become "Add a variation"?
+
+**Decision:** yes, in English and Dutch: "Add a variation", "Voeg een variant toe" (Roel, 2026-12-19, his note).
+
+**Alternatives**
+- **Rename (chosen):** his wording, in both keys and both languages.
+- Keep "Add your variation".
+
+**Why:** his wording. **Undo:** easy, two strings.

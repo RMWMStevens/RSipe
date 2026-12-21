@@ -29,6 +29,22 @@ public sealed class NutritionBlockMarkupTests
 
         Assert.Matches(@"\.nutrition-toggle \{[^}]*min-height: 2\.75rem;", css);
         Assert.Matches(@"\.nutrition-toggle \{[^}]*border: 1px solid var\(--edge\);", css);
+        Assert.Matches(@"\.nutrition-info \{[^}]*width: 44px;", css);
+        Assert.Matches(@"\.nutrition-info \{[^}]*height: 44px;", css);
+    }
+
+    [Fact]
+    public void TheInfoButton_ShowsTheNoteAndTheSource_WithItsStateAndName()
+    {
+        var markup = Text("Components", "NutritionBlock.razor");
+
+        Assert.Contains("class=\"nutrition-info\" aria-expanded=\"@(_infoOpen ? \"true\" : \"false\")\" aria-controls=\"@_infoId\" aria-label=\"@Food[\"NutritionInfoLabel\"]\"", markup, StringComparison.Ordinal);
+        Assert.Contains("id=\"@_infoId\" class=\"nutrition-info-body\" hidden=\"@(!_infoOpen)\"", markup, StringComparison.Ordinal);
+        // The note and the source sit inside the info body, after the values, not between them.
+        var body = markup.IndexOf("class=\"nutrition-info-body\"", StringComparison.Ordinal);
+        Assert.True(body > markup.IndexOf("class=\"nutrition-facts\"", StringComparison.Ordinal));
+        Assert.Contains("NutritionNote", markup[body..], StringComparison.Ordinal);
+        Assert.Contains("NutritionSource", markup[body..], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -37,6 +53,7 @@ public sealed class NutritionBlockMarkupTests
         var print = Text("wwwroot", "css", "print.css");
 
         Assert.Matches(@"\.nutrition-body,\s*\.nutrition-body\[hidden\] \{[^}]*display: flex !important;", print);
+        Assert.Matches(@"\.nutrition-info-body,\s*\.nutrition-info-body\[hidden\] \{[^}]*display: flex !important;", print);
         Assert.Matches(@"\.nutrition-toggle \{[^}]*display: none !important;", print);
         Assert.Contains("class=\"print-only nutrition-print-title\"", Text("Components", "NutritionBlock.razor"), StringComparison.Ordinal);
     }

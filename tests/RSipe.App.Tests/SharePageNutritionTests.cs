@@ -51,6 +51,22 @@ public sealed class SharePageNutritionTests : SharePageBase
     }
 
     [Fact]
+    public async Task Page_HidesTheNoteAndTheSourceBehindAnInfoDisclosure_InBothLanguages()
+    {
+        var english = await PageAsync();
+        var dutch = await PageAsync("nl");
+
+        // The values stay visible; only the note and the source are behind the (i), which needs no script.
+        Assert.True(english.IndexOf("<dl class=\"nutrition-facts\">", StringComparison.Ordinal) < english.IndexOf("<details class=\"nutrition-info\">", StringComparison.Ordinal));
+        Assert.Contains("<details class=\"nutrition-info\">\n<summary>", english, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"visually-hidden\">About these values</span></summary>", english, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"visually-hidden\">Over deze waarden</span></summary>", dutch, StringComparison.Ordinal);
+        var details = english.IndexOf("<details class=\"nutrition-info\">", StringComparison.Ordinal);
+        Assert.Contains("Rough values from ingredient tables, not advice.", english[details..], StringComparison.Ordinal);
+        Assert.Contains("NEVO-online", english[details..], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Page_OfARecipeInPieces_SaysPerPiece()
     {
         var save = ShareKit.Satay("Satay skewers") with { YieldAmount = 12, YieldUnit = YieldUnit.Pieces };

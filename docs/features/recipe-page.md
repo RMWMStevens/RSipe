@@ -1,6 +1,6 @@
 # Recipe page
 
-A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md). On a window of 840 x 480 px or more the page is up to 72rem wide, with the ingredients in a column beside the steps ([Wide layout](wide-layout.md)); the rest of this page describes the phone layout, which is also the reading and Tab order.
+A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md). On a window of 840 x 480 px or more the page is up to 72rem wide, with one row of the tiles, the Variation picker and Start, and then the pills, nutrition and ingredients in a column beside the steps ([Wide layout](wide-layout.md)); the rest of this page describes the phone layout, which is also the reading and Tab order: tiles, Variation, Start, pills, nutrition, ingredients, steps.
 
 ## What the page shows
 
@@ -12,8 +12,10 @@ block-beta
     title["Chicken satay with rice"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
-    labels["(steak) Meat ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
+    variation["Variation: (•) Original   ( ) Vegan"]:4
     start["(play) Start"]:4
+    labels["(steak) Meat ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
+    nutrition["Nutrition per person · about 540 kcal ⌄"]:4
     serves["Serves"] minus["−"] amount["6"] plus2["+ people"]
     scaled["Scaled from 4 people. Back to 4"]:4
     line1["900 g"] name1["chicken thighs, in cubes"]:3
@@ -33,16 +35,16 @@ block-beta
 - **Steps** under "Prep" and "Cook" in the prep-first layout, or as one list. A step with a duration of 1 minute or more has a start button for a timer, see [Step timers](step-timers.md); a step with 0 minutes shows "· 0 min". Where a step names an ingredient for the first time, its amount stands right after the name, in brackets and bold: [Amounts in steps](scaling.md#amounts-in-steps). When some step counts as side work (chopping, marinating, preheating), two tabs above the steps, "All steps" and "Prep ahead", show all of them or only that work: [Prep ahead](prep-ahead.md).
 - **Edit** is a round pencil button for the author only, named "Edit" or "Bewerken" (`aria-label` and `title`). It opens the editor. It sits right next to the More button, in `.page-actions` at the right end of the top row, and Back is alone at the left ([record 13](../decisions/20261210-navigation.md#13-where-does-the-edit-button-sit-on-the-recipe-page)). It has no text, so the top row (Back, "+", Edit, More) fits on one line at 320, 360 and 390 px, in English and Dutch, also for the author's own recipe opened from Find (the back button is short: "Back"). Where a narrow row still does not fit, `.page-actions` wraps under Back as a group, the designed fallback. It is not printed.
 - **"+"** is a round button with a plus at the right end of the top row, left of Edit and More, on a published recipe once it has loaded (a draft has none). While the recipe loads, a shape holds its place, as for More. It opens [the plus menu](#the-plus-menu), and it is not printed.
-- **Nutrition** sits right under the diet and allergen row: one folded line "Nutrition per person · about 540 kcal" that opens to protein, carbohydrate and fat, what was not counted and the source ([Nutrition](nutrition.md)). It follows the picked variation and swaps, not the servings, and it prints open.
-- **The pills** under the tiles (diet and allergens) that lead to a "Make it …" option are buttons with a chevron: see [Swaps](swaps.md#what-a-member-sees).
+- **Nutrition** sits right under the diet and allergen row: one folded line "Nutrition per person · about 540 kcal" that opens to protein, carbohydrate and fat and what was not counted; an (i) button beside the values opens the note and the source ([Nutrition](nutrition.md)). It follows the picked variation and swaps, not the servings, and it prints open.
+- **The pills** under Start (diet and allergens) that lead to a "Make it …" option are buttons with a chevron: see [Swaps](swaps.md#what-a-member-sees).
 - **More** is a round button with three vertical dots at the right end of the top row, for every member, once the recipe has loaded. It opens a menu with Share, Print and Pin (or Unpin): see [The More menu](#the-more-menu). It is not printed.
 - **Print** is a row of the More menu, for every member. It opens the browser's print dialog; the recipe prints without the app's chrome, see [Printing](printing.md). While the recipe is open, the page title is its name, so "Save as PDF" names the file after it; every other page is titled "RSipe".
 - **Pin** is a row of the More menu, for every member, also on a draft. It pins the recipe to the member's start screen, or unpins it: see [Pins and views](pins-and-views.md). While the recipe is pinned, a small filled pin follows its name in the heading. It is not printed. Opening the page also counts a view there.
 - **A draft** has a "Draft" badge after the name (0.5 rem from it, also after the pin mark) and the line "Only you see this draft. Publish shows it to everyone." under the title, with the same 0.5 rem gap as the other items of the head above and below it. It is not printed.
 - **Share** is the first row of the More menu, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
-- **Diet and allergens:** a row under the tiles with one diet icon and word (Vegan, Vegetarian, Pescatarian, Meat), one chip per allergen, and a line naming the ingredients whose labels are not known. It follows the picked variation, is the same for every reader and is printed. See [Diet and allergen icons](diet-and-allergen-icons.md).
+- **Diet and allergens:** a row under Start with one diet icon and word (Vegan, Vegetarian, Pescatarian, Meat), one chip per allergen, and a line naming the ingredients whose labels are not known. It follows the picked variation, is the same for every reader and is printed. See [Diet and allergen icons](diet-and-allergen-icons.md).
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. None of it is printed. See [Food rules](food-rules.md).
-- **Start:** a wide button under the tiles, for a recipe with at least one step in the picked variation. It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
+- **Start:** a wide button under the tiles and the Variation picker (when the recipe has one), for a recipe with at least one step in the picked variation (on a wide screen it sits at the right end of the row with the tiles and the picker, about 12rem wide). It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
 - **Scaling:** the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](scaling.md#batches). More in [Scaling](scaling.md#scaling).
 
 ## The admin's note
@@ -51,11 +53,12 @@ Under the title (after the translation notice) a member sees "The admin replaced
 
 ## The plus menu
 
-`Components/RecipeAddMenu.razor` is a second disclosure of the top row, built like the More menu on `PopupMenuBase` and the same popover and `.more-row` rows. It opens under the title line (`.page-top:has(.add-wrap)` in `css/page-top-and-buttons.css`, anchored to the line, not to its button), so it stays on the screen at 320 px. Its rows are "Add to shopping list", "Add to week plan" and, on a recipe of another member only, "Add to my recipes", in that order; another row is one more button and one more callback.
+`Components/RecipeAddMenu.razor` is a second disclosure of the top row, built like the More menu on `PopupMenuBase` and the same popover and `.more-row` rows. It opens under the title line (`.page-top:has(.add-wrap)` in `css/page-top-and-buttons.css`, anchored to the line, not to its button), so it stays on the screen at 320 px. Its rows are "Add to shopping list", "Add to week plan" and, on a recipe of another member only, "Add to my recipes" and "Add a variation", in that order; another row is one more button and one more callback, and a row that opens another page is a link, as in the Make it popup.
 
 - **Add to shopping list** puts the recipe on the [shopping list](shopping-list.md) at the servings shown (`RecipePage.Actions.cs`, `AddToShopping`). A status line under the top row (`role="status"`, always in the page) says what happened and links to the list. It names the variation shown, and "with swaps" when a swap was made ("On your shopping list for 4 people, Vegan, with swaps."). Adding again like this says "Already on your shopping list for 4 people."; the list holds the recipe once, and an Add with another variation or swaps state replaces the first. The list keeps the variation and whether the swaps were on ([Variations and swaps](shopping-list.md#variations-and-swaps)). The count of the recipe is its servings, changed with the − and + of the list page.
 - **Add to week plan** opens the meal form under the top row, with the focus on the cooking day ([Week plan](week-plan.md)). Its status line sits there too. After the form closes, the focus goes back to the "+" button.
 - **Add to my recipes** (or "Remove from my recipes" while the recipe is added) puts the recipe of another member on the member's own recipes, or takes it off: see [Added recipes](added-recipes.md#in-the-app). The row changes at once. When the API took the tap, a status line under the top row says "Added to your recipes." or "Removed from your recipes." (its own status region under the shopping line's, always in the page); a failed call puts the row back and shows a warning line instead.
+- **Add a variation** (a published recipe of another member only) is a link to `recipes/{id}/variations/new`, keeping `?from=find`: see [Contributed variations](contributed-variations.md#the-app). Like the Make it links it replaces the menu's own history entry, so Back from the editor comes back to the recipe.
 
 ## The More menu
 

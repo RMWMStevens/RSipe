@@ -106,7 +106,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
             .Concat(Enum.GetValues<DietLevel>().Select(diet => $"LabelDiet{diet}"))
             .Concat(["LabelsTitle", "LabelsNoAllergens", "LabelsUnknown"])
             .Concat(["NutritionPerPeople", "NutritionPerPieces", "NutritionPerTins", "NutritionAbout", "NutritionProtein", "NutritionCarbohydrate", "NutritionFat",
-                "NutritionNotCounted", "NutritionNote", "NutritionSource", "NutritionLicenseLink", "NutritionAdapted"]);
+                "NutritionNotCounted", "NutritionNote", "NutritionSource", "NutritionLicenseLink", "NutritionAdapted", "NutritionInfoLabel"]);
         foreach (var key in keys)
         {
             Assert.Equal(app[key], words[$"Share{key}"]);
