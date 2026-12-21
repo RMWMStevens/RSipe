@@ -4,7 +4,7 @@ Source: the features "Light mode" and "Import page: short title, photo picker, i
 
 ## 1. How does someone pick light mode?
 
-**Decision:** three choices, "Same as device", "Light" and "Dark", with "Same as device" as the default, kept per device (Roel, 2026-12-08): "the same as device should be the default (dark in my case)." This replaces the plan's "dark by default".
+**Decision:** three choices, "Same as device", "Light" and "Dark", with "Same as device" as the default, kept per device (Roel, 2026-12-08): "Dark/Light/Same as device (phone or computer) and the same as device should be the default (dark in my case)." This replaces the plan's "dark by default".
 
 **Alternatives**
 - **Dark / light / same as device (chosen):** "Same as device" follows the phone or computer and changes with it. Needs a small menu instead of a one-tap button.
