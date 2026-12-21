@@ -74,9 +74,9 @@ a:focus-visible,
 }
 
 /*
- * On a window wider than the content (42rem with its padding), the logo lines up with the content's
- * left edge, like the app's top bar does with the wide pages. Below that width, and on paper, the
- * padding stays 1rem.
+ * On a window wider than the content (42rem with its padding), the logo lines up with the left edge
+ * of the 40rem of text, like the app's top bar does with the wide pages. Below that width, and on
+ * paper, the padding stays 1rem.
  */
 @media screen {
     .site-header {
