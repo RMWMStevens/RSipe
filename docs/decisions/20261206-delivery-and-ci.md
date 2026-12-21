@@ -159,6 +159,8 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** most `deploy/` changes need only the Linux checks. A change to `src/RSipe.DAL`, `.github/` or a Dependabot NuGet, SDK or Actions PR still gets the full run. **Undo:** revert the PR.
 
+**Replaced by** [record 28](#28-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21), in part: a push to main no longer runs every step.
+
 ## 15. Which branch runs may the CI-minutes PR start?
 
 **Decision:** one light run and one full run, about 12 billed minutes (Roel, 2026-12-14, from the autopilot question).
@@ -304,13 +306,13 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 28. Does a push to main still run the .NET tests and the format check?
 
-**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only in a run by hand, never on a push to main; the PC checks before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
+**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only by hand, never on a push to main; the PC checks before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
 
 **Alternatives**
-- **Skip both on main (chosen):** a push to main takes about 5 min 15 s instead of 14 min 55 s (estimate from run 50805419806; the first run measures it).
-- A deploy-only main run plus a size-only branch run: not chosen; idea for later.
-- Leave as is: a push to main keeps costing about 15 min.
+- **Skip both on main (chosen):** a push to main takes about 5 min 15 s instead of 14 min 55 s (estimate, run 50805419806; the first run measures it).
+- A deploy-only main run plus a size-only branch run: not chosen.
+- Leave as is: a push to main costs about 15 min.
 
-**Why:** Actions minutes are too few; the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build and publish. **Undo:** easy, drop the two `if` conditions.
+**Why:** Actions minutes are too few; the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build. **Undo:** drop the two `if` conditions.
 
-**Replaces** [record 1](#1-how-does-a-release-reach-the-server), in part.
+**Replaces** [record 1](#1-how-does-a-release-reach-the-server) and [record 14](#14-can-a-branch-run-be-cheaper-than-the-full-build), in part.
