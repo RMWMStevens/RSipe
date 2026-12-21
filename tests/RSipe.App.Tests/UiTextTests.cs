@@ -136,6 +136,8 @@ public sealed class UiTextTests
         Assert.Contains("drie puntjes", dutch["RuleGapIngredient"], StringComparison.Ordinal);
         Assert.Contains("(...)", english["RuleGap"], StringComparison.Ordinal);
         Assert.Contains("(...)", dutch["RuleGap"], StringComparison.Ordinal);
+        Assert.Contains("(...)", english["RuleGapIngredient"], StringComparison.Ordinal);
+        Assert.Contains("(...)", dutch["RuleGapIngredient"], StringComparison.Ordinal);
         Assert.NotEqual(english["RuleGap"], dutch["RuleGap"]);
         Assert.NotEqual(english["RuleGapIngredient"], dutch["RuleGapIngredient"]);
     }
