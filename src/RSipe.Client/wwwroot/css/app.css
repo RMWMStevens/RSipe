@@ -313,12 +313,15 @@ button,
 }
 
 /*
- * On a window wider than 74rem (1184px at the default 16px root) the close button ends where the top
- * bar's last button ends: the banner's padding puts its content edge at the 72rem column's right edge,
- * and this margin puts the button 8px past it, as the top bar's buttons sit. Below that width the
- * -0.75rem of .notice-close stays, so nothing moves.
+ * On a window wider than 74rem the close button ends where the top bar's last button ends: the
+ * banner's padding puts its content edge at the 72rem column's right edge, and this margin puts the
+ * button 8px past it, as the top bar's buttons sit. Below that width the -0.75rem of .notice-close
+ * stays, so nothing moves. The threshold is in rem, so it tracks the root font size like the padding
+ * does (74.0625rem = 1185px at a 16px root, strictly above 74rem); with a scrollbar it can switch a
+ * few px before the bar moves, where the close still aligns with the top bar's button but sits 4px
+ * off the phone look.
  */
-@media screen and (min-width: 1185px) {
+@media screen and (min-width: 74.0625rem) {
     .banner-install .notice-close {
         margin-right: -0.5rem;
     }
