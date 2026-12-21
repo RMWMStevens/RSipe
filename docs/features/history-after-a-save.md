@@ -1,6 +1,27 @@
-# History after a save
+# History
 
-Back after a save, an import or a saved variation leaves the page that was just finished. How a plain move pushes an entry, and how a back button picks its target, is on the [Navigation](navigation.md#history-entries) page.
+A move inside the app adds no needless history entry, and Back after a save, an import or a saved variation leaves the page that was just finished. The back button itself is on the [Navigation](navigation.md#the-back-button) page.
+
+## History entries
+
+A plain link or `NavigateTo` pushes a history entry. Left alone, the back button to Recipes from a recipe would leave the start screen, the recipe and the start screen again, and the phone's Back on the start screen would go to the recipe instead of leaving the app. So every back button, "RSipe" in the top bar, the empty shopping list's "Go to the recipes" button and the moves after sign-in, sign-out, deleting the account, "Keep my account", deleting a recipe, the Close of a contributed variation, leaving or deleting a group, and an ended session on the Find page call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
+
+```mermaid
+flowchart TD
+    click["Back button, RSipe, sign-in, sign-out, delete"] --> before{"Is the entry before this one the target?"}
+    before -->|yes| back["history.back()"]
+    before -->|no| home{"Is the target the start screen?"}
+    home -->|yes| replace["Replace this entry with the start screen"]
+    home -->|no| push["Push the address, as a link does"]
+```
+
+- **The trail:** `js/app.js` wraps `history.pushState` and `replaceState`. Each entry the page pushes keeps the address of the entry before it in its state (`rsipePrevious`, next to Blazor's own fields), without a `#fragment`. The browser keeps the state across a reload, so the trail survives one. `rsipe.history.previous()` reads it, and is null for the first entry of a window and for an entry the script did not make. A replace keeps what the entry knows. In a browser tab, Back, a replace, then Forward leaves the old address in the entry ahead; the installed app has no Forward button. `tests/js/app-history.test.mjs` runs the trail in a fake browser.
+- **After a save or an import:** Publish, Save and Save as draft in the editor, a saved contributed variation and a finished import take their own entries out of the history, so Back from the result leaves it: see [the editor's entries](#the-editors-entries) and the sections after it.
+- **No dead end:** a page opened with no entry before it (a link, a restart) and its back button to Recipes replace the page with the start screen, so Back there leaves the app.
+- **Other entries:** the cooking page's own entries (`CookingHistory`) and the popup menus' entries (`PopupHistory`, [record 13](../decisions/20261210-navigation.md#13-what-does-the-phones-back-button-do-while-a-popup-menu-is-open)) push and pop entries at the same address. A popup menu that is removed while open (the page took it away with no move) takes its entry off again; after a move to another address nothing is taken off. A reload keeps an open menu's entry, but the menu is closed and Blazor has no state for it, so `js/app.js` takes it off with `history.back()` at its start, before .NET starts, when the entry's state is `popup-menu` (the same string as `PopupHistory.State`, each names the other): the first Back after the reload goes to the page before. The entry ahead stays: a browser tab's Forward onto it opens no menu. A choice run through `PopupMenuBase.PickAsync` must not move to another address at once: it does not wait for the Back that takes the entry off, and no such choice exists. The Make it popup's links and the Who's eating panel's "Your groups" button replace the menu's entry instead (`MakeItPill`, `GoButton` with `Replace`).
+- **Modifier clicks:** a back button, "RSipe" and the empty shopping list's button have `@onclick:preventDefault`, so Ctrl+click or Shift+click on them runs the move in the same tab and opens no new tab or window. The long press menu of a link, with "Open in new tab", is off in the app already.
+- **Checked (Zenfone 9, Android 14, Chrome 158, installed app, 17 Dec 2026):** start, a recipe, the back button to Recipes keeps `history.length` at 2, and Back closes the app, also after a reload of the recipe page.
+- ⚠️ UNCERTAIN: on Roel's Pixel, Back on the start screen of the installed app shows a black, dead page before a second Back closes the app. The Zenfone does not show it, and no code reads or pushes an entry at the start. If it still shows, it is a check on the Pixel after the deploy (requires human review).
 
 ## The editor's entries
 
@@ -13,7 +34,7 @@ After a save the editor's pages must not stay in the history: Back from the reci
 - A push from a page that is not an editor starts at 1. A push from an editor entry adds 1 and keeps `before`. A replace keeps the entry's place. The first entry of a window has no state, so it counts as 1 for the push after it.
 - The browser keeps the state over a reload, so the count survives one.
 
-`NavigationManager.LeaveEditorAsync` (`Services/NavigationHistory.cs`) runs after Publish, Save and Save as draft ([record 27](../decisions/20261210-navigation.md#27-what-does-back-do-after-the-editor-saves)):
+`NavigationManager.LeaveEditorAsync` (`Services/NavigationHistory.cs`) runs after Publish, Save and Save as draft ([record 22](../decisions/20261210-navigation.md#22-what-does-back-do-after-the-editor-saves)):
 
 ```mermaid
 flowchart TD
@@ -48,6 +69,7 @@ Firefox and Chrome with Playwright on a local run, 19 Dec 2026, phone width: the
 
 ## Files
 
-- `src/RSipe.Client/Services/NavigationHistory.cs` (`LeaveEditorAsync`, `ReplaceRecipeAsync`, `BackOrReplace`), `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js`
+- `src/RSipe.Client/Services/NavigationHistory.cs` (`BackOrTo`, `LeaveEditorAsync`, `ReplaceRecipeAsync`, `BackOrReplace`), `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (the history trail and the drop of a leftover popup menu entry at start)
+- `src/RSipe.Client/Components/PopupHistory.cs`, `src/RSipe.Client/Components/PopupMenuBase.cs`
 - `src/RSipe.Client/Pages/Editor/EditSteps.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Pages/ImportPage.razor`
-- `tests/js/app-history.test.mjs` (the editor's count, `goAndWait`)
+- `tests/js/app-history.test.mjs` (the trail, the editor's count, `goAndWait`)

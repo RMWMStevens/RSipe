@@ -1,6 +1,6 @@
 # Docs and decision records
 
-Source: the feature "Size scan and decisions into docs/decisions", on 2026-12-14. Only Roel's decisions are here.
+Source: the features "Size scan and decisions into docs/decisions" (2026-12-14) and "Seen nearby: docs size trims and splits" (records 5 and 6, 2026-12-21). Only Roel's decisions are here.
 
 ## 1. Which size limit do the docs pages get?
 
@@ -12,6 +12,8 @@ Source: the feature "Size scan and decisions into docs/decisions", on 2026-12-14
 - Only the two worst: split recipes.md and login.md, with no written limit.
 
 **Why:** a trim alone saves only 5 to 10%, because the text is mostly exact UI facts. The sizes and counts are those of the question, measured on `main` at `c744dbd`. **Undo:** cheap: one line in `CLAUDE.md`.
+
+**Replaced by** [record 5](#5-what-happens-to-decision-pages-over-20000-bytes) (2026-12-21), in part: the limit holds for decision pages too.
 
 ## 2. What happens to the long decision pages?
 
@@ -45,3 +47,26 @@ Source: the feature "Size scan and decisions into docs/decisions", on 2026-12-14
 - Also split app.css: into a few files by area, with the head links, service worker and tests updated, and a start-time compare on the Zenfone.
 
 **Why:** splitting code is a code change with its own risks: app.css (74,888 bytes) changes how the app loads and three tests that read it. **Undo:** n/a, nothing changed.
+
+## 5. What happens to decision pages over 20,000 bytes?
+
+**Decision:** split both by topic, and the 20,000-byte limit in `CLAUDE.md` holds for decision pages too (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Split both (chosen, recommended):** Navigation (25,093 bytes, 33 records) and Delivery (21,847 bytes, 28 records). Moved and later records get new numbers, so older notes and PR texts can point at the wrong one.
+- Split only Delivery, which clearly holds two topics, and keep the rule.
+- Split neither, as the rule said: all record numbers stay.
+
+**Why:** the rule was unclear to chats, which already treated decision pages as limited. **Undo:** possible, but the numbers change again.
+
+**Replaces** [record 1](#1-which-size-limit-do-the-docs-pages-get) in part.
+
+## 6. Which docs pages does the size trim split?
+
+**Decision:** the four listed pages, and `food-rules.md` and `navigation.md` too (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Split those two as well (chosen, recommended):** both are less than 1,000 bytes under the limit (19,508 and 19,028), so one or two text edits put them over.
+- Only the four listed: a smaller PR.
+
+**Why:** otherwise a feature PR has to split them. **Undo:** easy, git history holds the old pages.

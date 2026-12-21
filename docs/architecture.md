@@ -85,7 +85,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/r/{code}`, `/r/{code}/photo/{name}` and `…/small` | A shared recipe as a light page, and its photos, without an account; GET and HEAD | [Share links](features/share-links.md) |
 | `/api/v1/import/link`, `/api/v1/ingredients/grams-per-cup` | The recipe import: read the recipe of a link, and the grams in a cup of an ingredient; 401 without a signed-in member | [Recipe import](features/import.md), [grams per cup](features/import-text.md#grams-per-cup) |
 | `/api/v1/import/photo`, `/api/v1/import/text`, `/api/v1/import/jobs` and below | The AI import: 1 to 3 photos as one background job (202 with its id), or pasted text read during the call, with Mistral; the member's jobs: list, read, remove; 401 without a signed-in member, 400 with a reason, 429 over the daily limit | [Photo import](features/photo-import.md) |
-| `/api/v1/me/food-rules` | The caller's food rules: GET and PUT; 401 without a signed-in member | [Food rules](features/food-rules.md#api) |
+| `/api/v1/me/food-rules` | The caller's food rules: GET and PUT; 401 without a signed-in member | [Food rules](features/food-rules-details.md#api) |
 | `/api/v1/push` and below | Freezer reminders and group invitation notices; 401 without a member | [Reminders](features/freezer-reminders.md#the-calls) |
 | `/api/v1/swaps` and below | The catalogue's swaps: every member reads; 401 without a member, 403 for a member on a change | [Swaps](features/swaps.md#data-and-api) |
 | `/api/v1/groups` and below, `/api/v1/members` | The groups, their members and invitations, a group's food rules, the default group, and every member's name; 401 without a member | [Groups](features/groups.md#api) |
@@ -139,7 +139,7 @@ Every night the home server fetches a checked copy of `rsipe.db` and the photos,
 
 `Directory.Build.props` applies to every project: .NET 10, nullable reference types, warnings as errors, the latest analyzers with all security rules, code style checked in the build, lock files for every dependency (locked restore in CI), and NuGet audit at level low.
 
-`.editorconfig` sets the code style. An `if`, `else` or loop body has braces, unless it is one `return`, `break`, `continue`, `throw` or `yield break` on the line below a one-line condition. The build's IDE0011 cannot tell that exception apart, so `BracesTests` reads every `.cs` and `.razor` file under `src` and `tests` (not `Migrations`) and names the file and line of each other body without braces, when its `if`, `else` or loop statement starts a line. Records 21 and 22 of [Delivery, CI and code standards](decisions/20261206-delivery-and-ci.md#21-braces-after-an-if-add-them-or-change-the-rule).
+`.editorconfig` sets the code style. An `if`, `else` or loop body has braces, unless it is one `return`, `break`, `continue`, `throw` or `yield break` on the line below a one-line condition. The build's IDE0011 cannot tell that exception apart, so `BracesTests` reads every `.cs` and `.razor` file under `src` and `tests` (not `Migrations`) and names the file and line of each other body without braces, when its `if`, `else` or loop statement starts a line. Records 3 and 4 of [Code standards and tests](decisions/20261207-code-standards-and-tests.md#3-braces-after-an-if-add-them-or-change-the-rule).
 
 The version is `VersionPrefix` from `Directory.Build.props` plus the commit sha, which the .NET SDK adds. `AppVersion.Of` shortens the sha to 7 characters: `0.1.0+abc1234`.
 

@@ -81,7 +81,7 @@ Measured on an ASUS Zenfone 9 (Android 14, Chrome 158.0.8127.107, 15 Dec 2026, o
 
 ## Pull-to-refresh
 
-The document scrolls, so a pull down from the top of a page makes Chrome on Android reload it. No page needs that to get fresh data (an update applies by itself and the retry banner reloads by itself, the lists load fresh), and a reload loses what is only in memory. So some pages block it ([record 14 of Navigation](../decisions/20261210-navigation.md#14-which-pages-block-pull-to-refresh)):
+The document scrolls, so a pull down from the top of a page makes Chrome on Android reload it. No page needs that to get fresh data (an update applies by itself and the retry banner reloads by itself, the lists load fresh), and a reload loses what is only in memory. So some pages block it ([record 12 of Navigation](../decisions/20261210-navigation.md#12-which-pages-block-pull-to-refresh)):
 
 | Page | Pull-to-refresh | Why |
 |---|---|---|

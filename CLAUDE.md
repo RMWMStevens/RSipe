@@ -8,7 +8,7 @@
 - Before you open a PR or push to one, find the pages to check: `git diff --name-only origin/main...HEAD`, then search `docs/` for each changed path. Each page ends with the files it describes. Read each page you find against the new code.
 - Check that every Mermaid block still renders and every relative link still works.
 - When no page needs a change, say so in the PR description.
-- Size limits, checked with `wc -c`: a page in `docs/` (outside `docs/decisions/`) over 20,000 bytes is split by topic, and new text aims at 15,000. A README (`docs/README.md`, `docs/decisions/README.md`) stays at or under 10,000 bytes. Every page is listed in its index.
+- Size limits, checked with `wc -c`: a page in `docs/` over 20,000 bytes is split by topic, and new text aims at 15,000. A README (`docs/README.md`, `docs/decisions/README.md`) stays at or under 10,000 bytes. Every page is listed in its index.
 
 ## Decision records
 

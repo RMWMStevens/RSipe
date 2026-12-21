@@ -67,5 +67,5 @@ sequenceDiagram
 
 ## Files
 
-- The amounts in steps: `src/RSipe.Lib/Recipes/StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`. `IngredientMentions.cs` finds the names, see [Recipe editor](recipe-editor.md#files)
+- The amounts in steps: `src/RSipe.Lib/Recipes/StepAmounts.cs`, `StepPiece.cs`; `src/RSipe.Client/Components/StepText.razor`, `StepList.razor`. `IngredientMentions.cs` finds the names, see [Ingredient coverage](ingredient-coverage.md#files)
 - `tests/RSipe.Lib.Tests/Recipes/` (`StepAmountsTests`, `ScalingTests`, `ServingRulesTests`), `tests/RSipe.App.Tests/RecipeTextBatchTests.cs`

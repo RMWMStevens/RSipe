@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Editor: step spacing, Delete in the top row, ingredient synonyms", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 18), "Bug list 2026-12-17 (c)" (records 19 and 20), "Find buttons side by side and Back on every back button" (record 21), "Ingredients page: Remove button on the far right" (record 24) and "Drop the dots from buttons that open a question" (record 25), "Bug list 2026-12-19" (records 29 and 30) and "Vibe test 2: focus follow-up bundle" (records 31 to 33), 2026-12-10 to 2026-12-19. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 16), "Bug list 2026-12-17 (c)" (record 17), "Find buttons side by side and Back on every back button" (record 18) and "Bug list 2026-12-19" (records 22 and 23), 2026-12-10 to 2026-12-19. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -71,9 +71,9 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** Roel prefers short button labels in English and Dutch. **Undo:** cheap, the app only.
 
-**Replaced by** [record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button) (2026-12-13): the Edit button says "Edit" ("Bewerken") instead of "Wijzig".
+**Replaced by** [record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button) (2026-12-13): the Edit button says "Edit" ("Bewerken") instead of "Wijzig".
 
-**Replaced by** [record 21](#21-what-do-the-back-buttons-say) (2026-12-17): every back button says "Back".
+**Replaced by** [record 18](#18-what-do-the-back-buttons-say) (2026-12-17): every back button says "Back".
 
 ## 7. Where does the page title sit in the top row?
 
@@ -101,28 +101,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaces** [record 5](#5-what-does-the-back-button-look-like).
 
-## 9. What does the Delete button in the top row look like?
-
-**Decision:** a round bin icon button in the danger colour, read out as "Delete recipe" (Roel, 2026-12-13, from the autopilot question and his bug row of 13 Dec). It sits at the end of the top row of a saved recipe's first page, where Import sits on a new recipe.
-
-**Alternatives**
-- **A round bin icon button (chosen):** the Dutch title "Recept bewerken" stays on one line from 390 px; a bin is a known sign for delete.
-- The word "Delete" / "Verwijderen" (recommended): the clearest, but "Recept bewerken" takes two lines at 360 to 412 px.
-- "Delete" / "Wissen": the Dutch title is on one line only from 412 px.
-
-**Why:** the title stays on one line on most phones. **Undo:** cheap, the app only.
-
-## 10. Where does the question "Delete this recipe?" show?
-
-**Decision:** in a dialog over the dimmed page, like Share (Roel, 2026-12-13, from the autopilot question).
-
-**Alternatives**
-- **A dialog over the dimmed page (chosen):** nothing on the page moves, and the focus stays inside the dialog until it is answered.
-- The same red notice right under the top row (recommended): reuses the old code, but the form moves down.
-
-**Why:** the question stands apart from the form. **Undo:** cheap, the app only.
-
-## 11. How does the recipe page's top row fit the Pin button?
+## 9. How does the recipe page's top row fit the Pin button?
 
 **Decision:** Edit becomes a round pencil button with no text, like Share, Print and Pin, in the order Back, Edit, Share, Print, Pin (Roel, 2026-12-13, from the autopilot question). Its name is "Edit", in Dutch "Bewerken"; the other Edit buttons (variations) still say "Wijzig".
 
@@ -133,11 +112,11 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** everything fits on one line. **Undo:** cheap.
 
-**Replaced by** [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin) (2026-12-13): Share, Print and Pin move into a More menu, so the row is Back, Edit and More.
+**Replaced by** [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin) (2026-12-13): Share, Print and Pin move into a More menu, so the row is Back, Edit and More.
 
 **Replaces** [record 6](#6-which-words-go-on-the-back-buttons).
 
-## 12. How does the recipe page's top row fit Share, Print and Pin?
+## 10. How does the recipe page's top row fit Share, Print and Pin?
 
 **Decision:** a round More button with three vertical dots opens a menu with Share, Print and Pin; Edit stays visible next to Back (Roel, 2026-12-13, from a line of the plan's Bugs and changes table; alternatives from Roel, 2026-12-18).
 
@@ -145,29 +124,29 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - **A More menu (chosen).**
 - No other options were weighed: Roel's wish.
 
-**Why:** the row held five buttons, and at 320 px Pin wrapped to a second line ([record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** cheap: the four buttons come back in one client change.
+**Why:** the row held five buttons, and at 320 px Pin wrapped to a second line ([record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** cheap: the four buttons come back in one client change.
 
 **Replaces** [record 2 of Printing](20261208-printing.md#2-what-does-the-print-button-look-like).
 
-**Replaces** [record 11](#11-how-does-the-recipe-pages-top-row-fit-the-pin-button).
+**Replaces** [record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button).
 
-**Replaced by** [record 13](#13-where-does-the-edit-button-sit-on-the-recipe-page) (2026-12-14): Edit sits next to More at the right, not next to Back.
+**Replaced by** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page) (2026-12-14): Edit sits next to More at the right, not next to Back.
 
-## 13. Where does the Edit button sit on the recipe page?
+## 11. Where does the Edit button sit on the recipe page?
 
 **Decision:** on an existing recipe, Edit sits right next to the More button at the right end of the top row, and Back is alone at the left (Roel, 2026-12-14, from a line of the plan's Bugs and changes table).
 
 **Alternatives**
 - **Edit next to More (chosen):** the two actions belong together, as in the mockup.
-- Edit next to Back (as built, [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin)): Back and Edit read as one group.
+- Edit next to Back (as built, [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin)): Back and Edit read as one group.
 
 **Why:** the actions belong together. **Undo:** cheap: a wrapper element and its style.
 
-**Replaced by** [record 18](#18-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
+**Replaced by** [record 16](#16-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
 
-**Replaces** [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), in part.
+**Replaces** [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), in part.
 
-## 14. Which pages block pull-to-refresh?
+## 12. Which pages block pull-to-refresh?
 
 **Decision:** the pages where a reload loses work or makes no sense block pull-to-refresh: cooking mode, the editor, a contributed variation, the import, the food rules, People (the invite form), and any page while the sign-in form shows. Roel left the choice per page to Claude (2026-12-14, from a line of the plan's Bugs and changes table).
 
@@ -180,7 +159,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Note (2026-12-19):** the class is on eleven pages now, see [App updates](../features/app-updates.md#pull-to-refresh).
 
-## 15. What does the phone's Back button do while a popup menu is open?
+## 13. What does the phone's Back button do while a popup menu is open?
 
 **Decision:** Back closes the More menu and the sort menu and stays on the page. Roel picked "try first, then fix" (2026-12-14, from the autopilot question).
 
@@ -191,9 +170,9 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** Back should close an open popup, and the history entry adds no script call at start. **Undo:** cheap: code only.
 
-## 16. Where is the shared code of the More and sort menus built?
+## 14. Where is the shared code of the More and sort menus built?
 
-**Decision:** in the "Seen nearby: client and app code tidy" PR, as one base class, `PopupMenuBase`. It holds the open, close, focus and Back code of the menus of [record 12](#12-how-does-the-recipe-pages-top-row-fit-share-print-and-pin) and [record 15](#15-what-does-the-phones-back-button-do-while-a-popup-menu-is-open) (Roel, 2026-12-14, from the autopilot question).
+**Decision:** in the "Seen nearby: client and app code tidy" PR, as one base class, `PopupMenuBase`. It holds the open, close, focus and Back code of the menus of [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin) and [record 13](#13-what-does-the-phones-back-button-do-while-a-popup-menu-is-open) (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **In this PR (chosen):** Back is kept once for both menus.
@@ -202,7 +181,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** one place for Back. **Undo:** easy.
 
-## 17. How is the phone's Back on the start screen fixed?
+## 15. How is the phone's Back on the start screen fixed?
 
 **Decision:** stop stacking history entries, and look for the black page on a phone with the app installed (Roel, 2026-12-17, from the autopilot question).
 
@@ -213,7 +192,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).
 
-## 18. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
+## 16. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
 
 **Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
 
@@ -223,22 +202,11 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** Roel's note asked for them "at the top under a '+' button". **Undo:** cheap: client only.
 
-**Replaces** [record 13](#13-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
+**Replaces** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
 
 **Replaces** [record 3 of Shopping list](20261210-shopping-list.md#3-how-do-recipes-get-onto-the-shopping-list), in part.
 
-## 19. Are there text links in the app?
-
-**Decision:** no: an in-app move in or beside a sentence is a button (Roel, 2026-12-17, from a note line: "Don't use those at all anymore"; alternatives from Roel, 2026-12-18). Cards, back buttons, the name of a recipe or variation in a list, timer rows and outside links stay.
-
-**Alternatives**
-- **Buttons, some links stay (chosen):** a `GoButton`, 44 px, with the same address.
-- **Links styled as buttons:** 44 px, and they keep the address, but they are still links, if links are what fails in the installed app.
-- **Buttons everywhere:** one rule, but cards and names in lists lose what a link does.
-
-**Why:** Roel says text links do not work in the installed app; the cause was not measured. **Undo:** easy: markup only.
-
-## 20. In which order are the start screen's buttons?
+## 17. In which order are the start screen's buttons?
 
 **Decision:** from the left: the person button, Filters, Search, New (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
 
@@ -251,7 +219,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaces** [record 15 of Groups](20261214-groups.md#15-where-is-the-whos-eating-button), in part: the button is first of the row, not next to "New".
 
-## 21. What do the back buttons say?
+## 18. What do the back buttons say?
 
 **Decision:** every back button says "Back" ("Terug") with its chevron, and its accessible name names the target, "Back to Recipes" (Roel, 2026-12-17, from a note line: "Back everywhere, unless you can think of a better text or icon").
 
@@ -264,7 +232,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaces** [record 6](#6-which-words-go-on-the-back-buttons).
 
-## 22. Does an open meal form block pull-to-refresh and the automatic update?
+## 19. Does an open meal form block pull-to-refresh and the automatic update?
 
 **Decision:** yes: the open meal form of the week plan carries `no-pull-refresh` (Roel, 2026-12-18, from the autopilot question).
 
@@ -272,11 +240,11 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - **Block them while the form is open (chosen):** the typed days, people and servings are not lost. The pages keep the pull when no form is open.
 - Design it first: a row in Bugs and changes, the form stays as it is for now.
 
-**Why:** the form lives only in memory, and [record 14](#14-which-pages-block-pull-to-refresh) says such pages block the pull. **Undo:** easy: one class on `WeekMealForm`.
+**Why:** the form lives only in memory, and [record 12](#12-which-pages-block-pull-to-refresh) says such pages block the pull. **Undo:** easy: one class on `WeekMealForm`.
 
-## 23. In which order are the Find page's buttons?
+## 20. In which order are the Find page's buttons?
 
-**Decision:** Filters, then search, the start screen's order (Roel, 2026-12-18, from the autopilot question). Builds on [record 20](#20-in-which-order-are-the-start-screens-buttons).
+**Decision:** Filters, then search, the start screen's order (Roel, 2026-12-18, from the autopilot question). Builds on [record 17](#17-in-which-order-are-the-start-screens-buttons).
 
 **Alternatives**
 - **Filters, then search (chosen):** the same two buttons keep their place on both pages.
@@ -285,31 +253,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** one habit for both pages. **Undo:** easy: move one element in `FindPage.razor`.
 
-## 24. What does the button that closes a form say?
-
-**Decision:** the form and question buttons that said "Back" or "Cancel" say "Close" ("Sluiten"); `BackLink` at the top of a page keeps "Back" (Roel, 2026-12-18, from the autopilot question and a change request). Where a form has a Save, its row is Close at the left, Save at the right end; the questions and the stacked buttons of the contributed variation page keep their order.
-
-**Alternatives**
-- **"Close" on every button that closes a form or question (chosen):** "Back" only leaves the page.
-- "Close" on the ingredients page only (recommended by Claude): the other forms keep "Back".
-- Keep "Back" and "Cancel".
-- "Cancel" on the ingredients page.
-
-**Why:** one word for closing a form and leaving the page confused Roel. **Undo:** easy: two resource keys and the button order.
-
-**Replaced in part by** [record 29](#29-what-does-the-safe-button-of-a-delete-or-remove-question-say) (2026-12-19): delete and remove questions say "Keep it".
-
-## 25. Do buttons that open a next step end in dots?
-
-**Decision:** no. A button or link that only opens a next step (a question, a menu, a page that asks) says its word and nothing more: "Remove" / "Verwijder" on People, "Delete my account" / "Mijn account verwijderen", "Share" / "Delen" (Roel, 2026-12-18, from a consistency request). Follows [record 12 of Admin ingredients](20261218-admin-ingredients.md#12-what-does-the-ingredient-forms-remove-button-say) and [record 13](20261218-admin-ingredients.md#13-what-is-the-screen-reader-name-of-the-ingredient-forms-remove-button).
-
-**Alternatives**
-- **No dots on every such button (chosen):** one rule; the next step says what happens.
-- Keep the dots everywhere except the ingredient form's Remove.
-
-**Why:** consistency with the ingredient form. Status texts ("Loading…") keep their dots. **Undo:** easy: six resource values.
-
-## 26. How does the Find title fit at 320 px in Dutch?
+## 21. How does the Find title fit at 320 px in Dutch?
 
 **Decision:** the Dutch title of the Find page says "Zoeken", not "Recepten zoeken"; the button that opens the page keeps its name (Roel, 2026-12-19, in his own words, to a maintenance finding).
 
@@ -320,7 +264,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** a short title needs no new layout. English stays "Find recipes". **Undo:** easy: one resource value (`FindTitle`).
 
-## 27. What does Back do after the editor saves?
+## 22. What does Back do after the editor saves?
 
 **Decision:** Publish, Save and Save as draft leave the editor's pages out of the history: Back from the recipe goes to the page before the editor (Roel, 2026-12-19, from the autopilot question). Back while editing still steps through page 3, 2 and 1.
 
@@ -331,69 +275,12 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** Back after a save must leave the recipe, not reopen a form. **Undo:** easy: client only.
 
-## 28. What does Back do after an import fills the form?
+## 23. What does Back do after an import fills the form?
 
 **Decision:** the Import page is skipped: Back from the new recipe goes to the page before Import (Roel, 2026-12-19, from the autopilot question). Opened by its address, Import is replaced.
 
 **Alternatives**
-- **Skip Import (chosen):** it is a back button whose target is the entry before ([record 17](#17-how-is-the-phones-back-on-the-start-screen-fixed)).
+- **Skip Import (chosen):** it is a back button whose target is the entry before ([record 15](#15-how-is-the-phones-back-on-the-start-screen-fixed)).
 - Keep Import for a second try.
 
 **Why:** an imported draft is one step on. **Undo:** easy: one call.
-
-## 29. What does the safe button of a delete or remove question say?
-
-**Decision:** "Keep it" ("Bewaren") on all 10 questions that delete or remove something; forms and other questions keep "Close" (Roel, 2026-12-19, from the autopilot question). The Share dialog's "Stop sharing" keeps "Close".
-
-**Alternatives**
-- **"Keep it" on every delete or remove question (chosen):** the word says what happens to the data.
-- "Close" everywhere (recommended by Claude).
-- Leave the 5 that had "Keep it".
-
-**Why:** one word for one kind of question. **Undo:** easy: resource keys.
-
-**Replaces** [record 24](#24-what-does-the-button-that-closes-a-form-say) in part.
-
-## 30. Which way do buttons that are off during a call keep their focus?
-
-**Decision:** all 53 buttons whose off state came from a busy flag get `aria-disabled="true"` and the same dimmed look; a press does nothing until the call ends (Roel, 2026-12-19, from the autopilot question). Buttons off for another reason stay `disabled`.
-
-**Alternatives**
-- **All of them, one way (chosen):** `disabled` drops the focus to the page.
-- Only the buttons named in the bug list.
-- Keep `disabled` and restore the focus after.
-
-**Why:** one way everywhere. **Undo:** medium: 23 files.
-
-## 31. Where does the focus go after "Send a new code"?
-
-**Decision:** a send that starts the one-minute wait moves the focus to the code field; the button stays `disabled` while the wait runs (Roel, 2026-12-19, from the autopilot question). [Record 30](#30-which-way-do-buttons-that-are-off-during-a-call-keep-their-focus) holds for the button.
-
-**Alternatives**
-- **Focus the code field (chosen):** the new code is typed there.
-- `aria-disabled` on the button during the wait: changes record 30, which keeps `disabled` for a button off for another reason.
-- Leave the focus on the button.
-
-**Why:** the new code is typed in the code field, and "too many tries" shows under it. **Undo:** easy, one line.
-
-## 32. How do the Settings tick boxes and the time pick behave while their call runs?
-
-**Decision:** they get `aria-disabled="true"` during their call, the same dimmed look, and a guard in `app.js`: a click or Space does nothing, and a pick on the select is put back (Roel, 2026-12-19, from the autopilot question).
-
-**Alternatives**
-- **`aria-disabled` with the guard (chosen):** one way for every control, and the focus stays.
-- Keep `disabled` and give the focus back after the call.
-- Leave them as they were.
-
-**Why:** one way for every control that is off during its call. **Undo:** easy, client only.
-
-## 33. Are the Share dialog's author switch and the photo field's file input fixed too?
-
-**Decision:** no, they stay out of this bundle; the UI text test leaves out those two matches (Roel, 2026-12-19, from the autopilot question).
-
-**Alternatives**
-- **Keep to the four items (chosen):** the bundle's scope stays fixed.
-- Include both.
-- The Share dialog's switch only.
-
-**Why:** the same busy `disabled` flaw is real there, but the bundle was scoped to four items. **Undo:** easy, a later fix.
