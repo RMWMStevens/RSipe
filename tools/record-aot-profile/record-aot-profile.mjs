@@ -263,7 +263,7 @@ async function record() {
     const publish = spawnSync('dotnet', ['publish', path.join(copy, 'src', 'RSipe.App'), '-c', 'Release',
         '-p:RecordAotProfile=true', '-o', publishFolder, '-nologo', '-v', 'q'], { stdio: 'inherit' });
     if (publish.status !== 0) {
-        fail('dotnet publish failed (see above). It needs the wasm-tools workload: dotnet workload install wasm-tools --version "$(dotnet --version)"');
+        fail('dotnet publish failed: the error above says why. For NETSDK1147 (the wasm-tools workload is missing), run: dotnet workload install wasm-tools --version "$(dotnet --version)"');
     }
 
     const started = await startApp(publishFolder);

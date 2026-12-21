@@ -1,6 +1,6 @@
 # Recipe import and units
 
-Source: the features "Recipe import", "Import changes", "Navigation: back button everywhere", "Import and British units", "Photo gaps as three dots, pasted text read by Flash first" and "Import page: short title, photo picker, info icon, language pill", 2026-12-08 to 2026-12-21. Only Roel's decisions are here.
+Source: the features "Recipe import", "Import changes", "Navigation: back button everywhere", "Import and British units", "Photo gaps as three dots, pasted text read by Flash first", "Import page: short title, photo picker, info icon, language pill" and "Seen nearby 2026-12-21", 2026-12-08 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. What happens to the plan row "Metric only, US units converted on import"?
 
@@ -12,7 +12,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 - Converter only, no caller: nothing uses it until an import exists.
 - Wait for the first import: the row stays "Not started" and is handed over again later.
 
-**Why:** recipes are already metric only (grams, kilograms, millilitres, litres, spoons, pieces, pinch, no unit) and every import row in the plan is Should or Could, so a converter now has no caller. **Undo:** nothing was built.
+**Why:** recipes are already metric only and every import row in the plan is Should or Could, so a converter now has no caller. **Undo:** nothing was built.
 
 ## 2. What does a cup of a dry ingredient become?
 
@@ -75,7 +75,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** its own honest name, "RSipe/1.0 (+https://rsipe.com)" (Roel, 2026-12-10).
 
 **Alternatives**
-- **Honest name (chosen, recommended):** a refusing site gets "This site doesn't allow it: copy the recipe text and paste it". Jumbo and Albert Heijn links need the paste route.
+- **Honest name (chosen, recommended):** a refusing site gets "This site doesn't allow it: copy the recipe text and paste it". Jumbo and Albert Heijn need the paste.
 - Claim to be Chrome: Jumbo and allrecipes work, but it goes around a bot check the site did not allow; Albert Heijn still fails.
 
 **Why:** measured 2026-12-09 from Roel's PC: Jumbo and allrecipes refuse a fetch that says it is a server; Albert Heijn refuses both. **Undo:** cheap; one setting.
@@ -96,7 +96,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** it moves into the banner (Roel, 2026-12-11, from the autopilot question).
 
 **Alternatives**
-- **Merge into the banner (chosen):** page 3's note goes; its sentence ends the banner on page 1. One import message.
+- **Merge into the banner (chosen):** page 3's note goes; its sentence ends the banner on page 1.
 - Same banner style on page 3 as well (the recommended option): the note stays where the steps are.
 - Leave it as it is: the same field-like box stays on page 3.
 
@@ -122,8 +122,8 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** the small "Import" button on its own line under the top row, at the right (Roel, 2026-12-12, from the autopilot question).
 
 **Alternatives**
-- **Small button on its own line (chosen):** the same button as before, with its short label. It takes one line under the top row.
-- A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap; it takes one line too.
+- **Small button on its own line (chosen):** takes one line.
+- A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap; one line too.
 - A round icon at the end of the top row: saves the line, but an icon alone is harder to understand, and the row wraps on a 320 px phone in Dutch.
 
 **Why:** Roel's choice; it keeps the short label and the button he knows. **Undo:** cheap, the app only.
@@ -137,7 +137,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** at the end of the top row, where "Page 1 of 3" was (Roel, 2026-12-12, from a note line; the options come from the design).
 
 **Alternatives**
-- **At the end of the top row (chosen):** the same small outline button, in the row of the back button and the title; it saves a line.
+- **At the end of the top row (chosen):** the same small outline button.
 - On its own line under the top row (as built): it takes a line of its own.
 
 **Why:** it saves a line and puts Import where the eye goes. **Undo:** cheap, the app only.
@@ -149,7 +149,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** "Import." with the dot, to show it is a short form (Roel, 2026-12-12, from the autopilot question; the wording is his own).
 
 **Alternatives**
-- **"Import." (chosen, Roel's own):** short enough for "Nieuw recept" to stay on one line from 375 px (measured on the design mockup); the dot shows it is short for "Importeren".
+- **"Import." (chosen, Roel's own):** "Nieuw recept" stays on one line from 375 px (measured on the design mockup).
 - "Import" (recommended): about the same width, no dot; "Nieuw recept" is on one line at 390 px and on two lines at 360 px.
 - "Importeren" (as built): the full word, but the title wraps to two lines up to 390 px.
 - A round icon button: the narrowest, but an icon alone is harder to understand.
@@ -184,7 +184,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** under the "Check this line" mark (Roel, 2026-12-18, from the autopilot question).
 
 **Alternatives**
-- **Under the mark (chosen):** it goes when the mark goes; nothing is saved.
+- **Under the mark (chosen):** it goes when the mark goes.
 - In the line's note: no editor change, but it is saved with the recipe unless the author deletes it.
 
 **Why:** nothing stays in the recipe. **Undo:** cheap: the app only.
@@ -254,14 +254,16 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 - Parser only with no key, an error otherwise: the member waits or types the recipe.
 - The split by headings of [record 20](#20-does-text-without-headings-go-to-the-ai).
 
-**Why:** Flash beat the parser on 6 of 8 samples and tied on 2, at 2 to 5 s and $0.0004 a read. **Undo:** cheap, one branch in the import page. **Replaces** [record 20](#20-does-text-without-headings-go-to-the-ai).
+**Why:** Flash beat the parser on 6 of 8 samples and tied on 2, at 2 to 5 s and $0.0004 a read. **Undo:** cheap, one branch in the import page.
+
+**Replaces** [record 20](#20-does-text-without-headings-go-to-the-ai).
 
 ## 23. Which language choice does the Import page get?
 
 **Decision:** the same three-part switch as editor page 1, Dutch | Auto | English, under the title row and above the tabs, Auto the default; one switch and one Import button serve all three tabs (Roel, 2026-12-20, his note and the autopilot question; the position from his note line of 22:55).
 
 **Alternatives**
-- **The three-part switch at the top (chosen):** one look with the editor, less text in plain sight; the hint moves behind the tab's (i).
+- **The three-part switch at the top (chosen):** one look with the editor; the hint moves behind the tab's (i).
 - The radio list with its hint, as [record 19 of Recipes](20261207-recipes.md#19-which-pages-get-the-language-switch) had: more text in plain sight, and three copies of the choice.
 - The switch below the panels, above Import (the first mockup): not the editor's place.
 
@@ -274,7 +276,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** the title is "Import" ("Importeren"), each tab keeps one short label with an (i) that opens its detail, and the browser's file input is replaced by a photo picker of its own (Roel, 2026-12-20, his note of 21:28).
 
 **Alternatives**
-- **Short title, (i) details, own picker (chosen):** less text in plain sight; the detail is one tap away where it applies.
+- **Short title, (i) details, own picker (chosen):** the detail is one tap away where it applies.
 - Today's page: a long title, three hint lines and the browser's "Browse…" input.
 
 **Why:** "The text is also once again too long. I do not want as much info in plain sight, but a little (i) icon is fine." **Undo:** easy, client only.
@@ -284,7 +286,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** one at a time, each removable, shown as thumbnails in page order (Roel, 2026-12-20, from the autopilot question).
 
 **Alternatives**
-- **One at a time, remove each (chosen):** the camera gives one photo per pick, so each shot is one page; the member sees the pages and their order.
+- **One at a time, remove each (chosen):** each shot is one page; the member sees the pages and their order.
 - All at once, a new pick replaces them: fewer taps, but the camera then gives one page per import.
 
 **Why:** the camera gives one photo per pick. **Undo:** easy, client.
@@ -294,7 +296,17 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** only behind the tab's (i), not in plain sight (Roel, 2026-12-20, from the autopilot question).
 
 **Alternatives**
-- **Only behind the (i) (chosen):** the page stays short; the notice is one tap away where it applies.
+- **Only behind the (i) (chosen):** the notice is one tap away where it applies.
 - Also a short line in plain sight: visible without a tap, but the page grows again.
 
 **Why:** the page stays short. **Undo:** easy, strings.
+
+## 27. When Mistral refuses the app's key, does the member see a notice?
+
+**Decision:** no: a refused key counts as not set up, so pasted text opens as a draft the browser parser read, with no message; only the docs change (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **No notice, correct the docs (chosen):** a refused key is a setup fault, like a missing key; the member gets the draft either way.
+- A reason of its own, with the notice that the text went to the AI: the member knows it was sent, but the import interface and its tests change.
+
+**Why:** only the admin can fix a key, and the server logs an error that says how. **Undo:** easy, one more reason in the import answer.
