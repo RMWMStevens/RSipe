@@ -74,7 +74,7 @@ A member's link makes the server call another address, so the fetch is built not
 
 ### The limit
 
-A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Photos and pasted text share a daily limit of their own ([Photo import](photo-import.md#limits)); a text the parser reads on the device costs the server nothing.
+A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Photos and pasted text share a daily limit of their own ([Photo import](photo-import.md#limits)). A text the parser reads costs no AI call, and stays in RSipe, only when no key is set up or the daily limit is used up; on a paused, busy or failed read the text reached Mistral first and counted against that limit.
 
 ### What the JSON-LD reader accepts
 
